@@ -5726,10 +5726,10 @@ var generateBaseSliderStyle = (attributes2) => {
         }
         .${blockId}.gslider-testimonial-wrapper .gslider-testimonial-review-date-wrapper .gslider-testimonial-review-date {
             ${reviewDateFontFamily ? `font-family: ${reviewDateFontFamily};` : ""}
-            ${reviewDateFontSize.Desktop && reviewDateFontSizeUnits.Desktop ? `font-size: ${reviewDateFontSize.Desktop}${reviewDateFontSizeUnits.Desktop};` : ""}
-            ${reviewDateLineHeight.Desktop && reviewDateLineHeightUnits.Desktop ? `line-height: ${reviewDateLineHeight.Desktop}${reviewDateLineHeightUnits.Desktop};` : ""}
-            ${reviewDateLetterSpacing.Desktop && reviewDateLetterSpacingUnits.Desktop ? `letter-spacing: ${reviewDateLetterSpacing.Desktop}${reviewDateLetterSpacingUnits.Desktop};` : ""}
-            ${reviewDateWordSpacing.Desktop && reviewDateWordSpacingUnits.Desktop ? `word-spacing: ${reviewDateWordSpacing.Desktop}${reviewDateWordSpacingUnits.Desktop};` : ""}
+            ${reviewDateFontSize.Desktop ? `font-size: ${reviewDateFontSize.Desktop}${reviewDateFontSizeUnits?.Desktop || "px"};` : ""}
+            ${reviewDateLineHeight.Desktop ? `line-height: ${reviewDateLineHeight.Desktop}${reviewDateLineHeightUnits?.Desktop || "px"};` : ""}
+            ${reviewDateLetterSpacing.Desktop ? `letter-spacing: ${reviewDateLetterSpacing.Desktop}${reviewDateLetterSpacingUnits?.Desktop || "px"};` : ""}
+            ${reviewDateWordSpacing.Desktop ? `word-spacing: ${reviewDateWordSpacing.Desktop}${reviewDateWordSpacingUnits?.Desktop || "px"};` : ""}
             ${reviewDateFontWeight ? `font-weight: ${reviewDateFontWeight};` : ""}
             ${reviewDateFontStyle ? `font-style: ${reviewDateFontStyle};` : ""}
             ${reviewDateTextTransform ? `text-transform: ${reviewDateTextTransform};` : ""}
@@ -6274,10 +6274,10 @@ var generateBaseSliderStyle = (attributes2) => {
             }
             .${blockId}.gslider-testimonial-wrapper .gslider-testimonial-review-date-wrapper .gslider-testimonial-review-date {
                 ${reviewDateFontFamily ? `font-family: ${reviewDateFontFamily};` : ""}
-                ${reviewDateFontSize.Tablet && reviewDateFontSizeUnits.Tablet ? `font-size: ${reviewDateFontSize.Tablet}${reviewDateFontSizeUnits.Tablet};` : ""}
-                ${reviewDateLineHeight.Tablet && reviewDateLineHeightUnits.Tablet ? `line-height: ${reviewDateLineHeight.Tablet}${reviewDateLineHeightUnits.Tablet};` : ""}
-                ${reviewDateLetterSpacing.Tablet && reviewDateLetterSpacingUnits.Tablet ? `letter-spacing: ${reviewDateLetterSpacing.Tablet}${reviewDateLetterSpacingUnits.Tablet};` : ""}
-                ${reviewDateWordSpacing.Tablet && reviewDateWordSpacingUnits.Tablet ? `word-spacing: ${reviewDateWordSpacing.Tablet}${reviewDateWordSpacingUnits.Tablet};` : ""}
+                ${reviewDateFontSize.Tablet ? `font-size: ${reviewDateFontSize.Tablet}${reviewDateFontSizeUnits?.Tablet || "px"};` : ""}
+                ${reviewDateLineHeight.Tablet ? `line-height: ${reviewDateLineHeight.Tablet}${reviewDateLineHeightUnits?.Tablet || "px"};` : ""}
+                ${reviewDateLetterSpacing.Tablet ? `letter-spacing: ${reviewDateLetterSpacing.Tablet}${reviewDateLetterSpacingUnits?.Tablet || "px"};` : ""}
+                ${reviewDateWordSpacing.Tablet ? `word-spacing: ${reviewDateWordSpacing.Tablet}${reviewDateWordSpacingUnits?.Tablet || "px"};` : ""}
                 ${reviewDateFontWeight ? `font-weight: ${reviewDateFontWeight};` : ""}
                 ${reviewDateFontStyle ? `font-style: ${reviewDateFontStyle};` : ""}
                 ${reviewDateTextTransform ? `text-transform: ${reviewDateTextTransform};` : ""}
@@ -6605,10 +6605,10 @@ var generateBaseSliderStyle = (attributes2) => {
             }
             .${blockId}.gslider-testimonial-wrapper .gslider-testimonial-review-date-wrapper .gslider-testimonial-review-date {
                 ${reviewDateFontFamily ? `font-family: ${reviewDateFontFamily};` : ""}
-                ${reviewDateFontSize.Mobile && reviewDateFontSizeUnits.Mobile ? `font-size: ${reviewDateFontSize.Mobile}${reviewDateFontSizeUnits.Mobile};` : ""}
-                ${reviewDateLineHeight.Mobile && reviewDateLineHeightUnits.Mobile ? `line-height: ${reviewDateLineHeight.Mobile}${reviewDateLineHeightUnits.Mobile};` : ""}
-                ${reviewDateLetterSpacing.Mobile && reviewDateLetterSpacingUnits.Mobile ? `letter-spacing: ${reviewDateLetterSpacing.Mobile}${reviewDateLetterSpacingUnits.Mobile};` : ""}
-                ${reviewDateWordSpacing.Mobile && reviewDateWordSpacingUnits.Mobile ? `word-spacing: ${reviewDateWordSpacing.Mobile}${reviewDateWordSpacingUnits.Mobile};` : ""}
+                ${reviewDateFontSize.Mobile ? `font-size: ${reviewDateFontSize.Mobile}${reviewDateFontSizeUnits?.Mobile || "px"};` : ""}
+                ${reviewDateLineHeight.Mobile ? `line-height: ${reviewDateLineHeight.Mobile}${reviewDateLineHeightUnits?.Mobile || "px"};` : ""}
+                ${reviewDateLetterSpacing.Mobile ? `letter-spacing: ${reviewDateLetterSpacing.Mobile}${reviewDateLetterSpacingUnits?.Mobile || "px"};` : ""}
+                ${reviewDateWordSpacing.Mobile ? `word-spacing: ${reviewDateWordSpacing.Mobile}${reviewDateWordSpacingUnits?.Mobile || "px"};` : ""}
                 ${reviewDateFontWeight ? `font-weight: ${reviewDateFontWeight};` : ""}
                 ${reviewDateFontStyle ? `font-style: ${reviewDateFontStyle};` : ""}
                 ${reviewDateTextTransform ? `text-transform: ${reviewDateTextTransform};` : ""}

@@ -1044,6 +1044,7 @@ const Inspector = ( {
 	/** Load Google Font */
 	LoadGoogleFont( authorNameFontFamily );
 	LoadGoogleFont( authorDesignationFontFamily );
+	LoadGoogleFont( reviewDateFontFamily );
 	LoadGoogleFont( testimonialTextFontFamily );
 	LoadGoogleFont( testimonialTitleFontFamily );
 	LoadGoogleFont( ratingNumberFontFamily );

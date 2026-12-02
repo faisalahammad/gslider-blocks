@@ -1324,26 +1324,31 @@ const generateBaseSliderStyle = ( attributes ) => {
 					: ''
 			}
             ${
-				reviewDateFontSize.Desktop && reviewDateFontSizeUnits.Desktop
-					? `font-size: ${ reviewDateFontSize.Desktop }${ reviewDateFontSizeUnits.Desktop };`
+				reviewDateFontSize.Desktop
+					? `font-size: ${ reviewDateFontSize.Desktop }${
+							reviewDateFontSizeUnits?.Desktop || 'px'
+					  };`
 					: ''
 			}
             ${
-				reviewDateLineHeight.Desktop &&
-				reviewDateLineHeightUnits.Desktop
-					? `line-height: ${ reviewDateLineHeight.Desktop }${ reviewDateLineHeightUnits.Desktop };`
+				reviewDateLineHeight.Desktop
+					? `line-height: ${ reviewDateLineHeight.Desktop }${
+							reviewDateLineHeightUnits?.Desktop || 'px'
+					  };`
 					: ''
 			}
             ${
-				reviewDateLetterSpacing.Desktop &&
-				reviewDateLetterSpacingUnits.Desktop
-					? `letter-spacing: ${ reviewDateLetterSpacing.Desktop }${ reviewDateLetterSpacingUnits.Desktop };`
+				reviewDateLetterSpacing.Desktop
+					? `letter-spacing: ${ reviewDateLetterSpacing.Desktop }${
+							reviewDateLetterSpacingUnits?.Desktop || 'px'
+					  };`
 					: ''
 			}
             ${
-				reviewDateWordSpacing.Desktop &&
-				reviewDateWordSpacingUnits.Desktop
-					? `word-spacing: ${ reviewDateWordSpacing.Desktop }${ reviewDateWordSpacingUnits.Desktop };`
+				reviewDateWordSpacing.Desktop
+					? `word-spacing: ${ reviewDateWordSpacing.Desktop }${
+							reviewDateWordSpacingUnits?.Desktop || 'px'
+					  };`
 					: ''
 			}
             ${
@@ -2833,26 +2838,31 @@ const generateBaseSliderStyle = ( attributes ) => {
 						: ''
 				}
                 ${
-					reviewDateFontSize.Tablet && reviewDateFontSizeUnits.Tablet
-						? `font-size: ${ reviewDateFontSize.Tablet }${ reviewDateFontSizeUnits.Tablet };`
+					reviewDateFontSize.Tablet
+						? `font-size: ${ reviewDateFontSize.Tablet }${
+								reviewDateFontSizeUnits?.Tablet || 'px'
+						  };`
 						: ''
 				}
                 ${
-					reviewDateLineHeight.Tablet &&
-					reviewDateLineHeightUnits.Tablet
-						? `line-height: ${ reviewDateLineHeight.Tablet }${ reviewDateLineHeightUnits.Tablet };`
+					reviewDateLineHeight.Tablet
+						? `line-height: ${ reviewDateLineHeight.Tablet }${
+								reviewDateLineHeightUnits?.Tablet || 'px'
+						  };`
 						: ''
 				}
                 ${
-					reviewDateLetterSpacing.Tablet &&
-					reviewDateLetterSpacingUnits.Tablet
-						? `letter-spacing: ${ reviewDateLetterSpacing.Tablet }${ reviewDateLetterSpacingUnits.Tablet };`
+					reviewDateLetterSpacing.Tablet
+						? `letter-spacing: ${ reviewDateLetterSpacing.Tablet }${
+								reviewDateLetterSpacingUnits?.Tablet || 'px'
+						  };`
 						: ''
 				}
                 ${
-					reviewDateWordSpacing.Tablet &&
-					reviewDateWordSpacingUnits.Tablet
-						? `word-spacing: ${ reviewDateWordSpacing.Tablet }${ reviewDateWordSpacingUnits.Tablet };`
+					reviewDateWordSpacing.Tablet
+						? `word-spacing: ${ reviewDateWordSpacing.Tablet }${
+								reviewDateWordSpacingUnits?.Tablet || 'px'
+						  };`
 						: ''
 				}
                 ${
@@ -3886,26 +3896,31 @@ const generateBaseSliderStyle = ( attributes ) => {
 						: ''
 				}
                 ${
-					reviewDateFontSize.Mobile && reviewDateFontSizeUnits.Mobile
-						? `font-size: ${ reviewDateFontSize.Mobile }${ reviewDateFontSizeUnits.Mobile };`
+					reviewDateFontSize.Mobile
+						? `font-size: ${ reviewDateFontSize.Mobile }${
+								reviewDateFontSizeUnits?.Mobile || 'px'
+						  };`
 						: ''
 				}
                 ${
-					reviewDateLineHeight.Mobile &&
-					reviewDateLineHeightUnits.Mobile
-						? `line-height: ${ reviewDateLineHeight.Mobile }${ reviewDateLineHeightUnits.Mobile };`
+					reviewDateLineHeight.Mobile
+						? `line-height: ${ reviewDateLineHeight.Mobile }${
+								reviewDateLineHeightUnits?.Mobile || 'px'
+						  };`
 						: ''
 				}
                 ${
-					reviewDateLetterSpacing.Mobile &&
-					reviewDateLetterSpacingUnits.Mobile
-						? `letter-spacing: ${ reviewDateLetterSpacing.Mobile }${ reviewDateLetterSpacingUnits.Mobile };`
+					reviewDateLetterSpacing.Mobile
+						? `letter-spacing: ${ reviewDateLetterSpacing.Mobile }${
+								reviewDateLetterSpacingUnits?.Mobile || 'px'
+						  };`
 						: ''
 				}
                 ${
-					reviewDateWordSpacing.Mobile &&
-					reviewDateWordSpacingUnits.Mobile
-						? `word-spacing: ${ reviewDateWordSpacing.Mobile }${ reviewDateWordSpacingUnits.Mobile };`
+					reviewDateWordSpacing.Mobile
+						? `word-spacing: ${ reviewDateWordSpacing.Mobile }${
+								reviewDateWordSpacingUnits?.Mobile || 'px'
+						  };`
 						: ''
 				}
                 ${

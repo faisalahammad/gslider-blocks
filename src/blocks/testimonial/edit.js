@@ -585,12 +585,13 @@ export default function Edit( {
 	 * Used for RichText component changes
 	 */
 	const updateItem = ( index, field, value ) => {
-		const newItems = sliderItems.map( ( item, i ) => {
+		const newItems = sliderItemList.map( ( item, i ) => {
 			if ( i === index ) {
 				return { ...item, [ field ]: value };
 			}
 			return item;
 		} );
+		setSliderItemList( newItems );
 		setAttributes( { sliderItems: newItems } );
 	};
 
@@ -1090,8 +1091,8 @@ export default function Edit( {
 																				onChange={ (
 																					value
 																				) =>
-																					updateItem(
-																						index,
+																					handleChangeItem(
+																						item.id,
 																						'reviewDate',
 																						value
 																					)
