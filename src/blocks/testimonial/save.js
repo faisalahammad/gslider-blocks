@@ -34,6 +34,7 @@ export default function Save( { attributes } ) {
 
 		showAuthorName,
 		showAuthorDesignation,
+		showReviewDate,
 		showTestimonialTitle,
 		showTestimonialText,
 		showAuthorImage,
@@ -49,6 +50,7 @@ export default function Save( { attributes } ) {
 		paginationPositionType,
 		authorNameHtmlTag,
 		authorDesignationHtmlTag,
+		reviewDateHtmlTag,
 		testimonialTitleHtmlTag,
 		testimonialTextHtmlTag,
 		globalID,
@@ -104,6 +106,16 @@ export default function Save( { attributes } ) {
 		paginationEnabled.Mobile ||
 		paginationEnabled.Tablet ||
 		paginationEnabled.Desktop;
+
+	const reviewDateEnabled = {
+		Mobile: !! showReviewDate?.Mobile,
+		Tablet: !! showReviewDate?.Tablet,
+		Desktop: !! showReviewDate?.Desktop,
+	};
+	const anyReviewDateEnabled =
+		reviewDateEnabled.Mobile ||
+		reviewDateEnabled.Tablet ||
+		reviewDateEnabled.Desktop;
 
 	const swiperSettings = JSON.stringify( {
 		effect: sliderType === 'carousel' ? carouselEffect : slideEffect,
@@ -465,6 +477,20 @@ export default function Save( { attributes } ) {
 														className="gslider-testimonial-author-designation"
 														value={
 															item.authorDesignation
+														}
+													/>
+												</div>
+											) }
+										{ anyReviewDateEnabled &&
+											item.reviewDate && (
+												<div className="gslider-testimonial-review-date-wrapper">
+													<RichText.Content
+														tagName={
+															reviewDateHtmlTag
+														}
+														className="gslider-testimonial-review-date"
+														value={
+															item.reviewDate
 														}
 													/>
 												</div>

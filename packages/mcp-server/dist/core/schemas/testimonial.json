@@ -25,7 +25,7 @@
       "carousel"
     ]
   },
-  "totalAttributes": 565,
+  "totalAttributes": 583,
   "slideItemSchema": {
     "type": "object",
     "properties": {
@@ -48,6 +48,10 @@
       "authorDesignation": {
         "type": "string",
         "default": "Software Engineer, Google"
+      },
+      "reviewDate": {
+        "type": "string",
+        "default": ""
       },
       "authorImage": {
         "type": "object",
@@ -417,6 +421,20 @@
       "normal",
       "hover"
     ],
+    "reviewDateColorSwitcher": [
+      "normal",
+      "hover"
+    ],
+    "reviewDateHtmlTag": [
+      "h1",
+      "h2",
+      "h3",
+      "h4",
+      "h5",
+      "h6",
+      "p",
+      "span"
+    ],
     "slideEffect": [
       "slide",
       "fade",
@@ -491,6 +509,7 @@
           "testimonialText": "This is the best testimonial plugin I have ever used. Highly recommended for any WordPress site!",
           "authorName": "Alex Hunter",
           "authorDesignation": "Software Engineer, Google",
+          "reviewDate": "",
           "authorImage": {
             "url": "",
             "id": "",
@@ -566,6 +585,7 @@
           "testimonialText": "I've tried many solutions, but this one stands out. It's intuitive, powerful, and exactly what I needed.",
           "authorName": "Jane Smith",
           "authorDesignation": "UX Designer, Google",
+          "reviewDate": "",
           "authorImage": {
             "url": "",
             "id": "",
@@ -641,6 +661,7 @@
           "testimonialText": "Fantastic results! The implementation was smooth and the performance is top-notch. Truly impressed with the quality.",
           "authorName": "Michael Brown",
           "authorDesignation": "Senior Software Engineer, Google",
+          "reviewDate": "",
           "authorImage": {
             "url": "",
             "id": "",
@@ -733,6 +754,10 @@
           "authorDesignation": {
             "type": "string",
             "default": "Software Engineer, Google"
+          },
+          "reviewDate": {
+            "type": "string",
+            "default": ""
           },
           "authorImage": {
             "type": "object",
@@ -970,6 +995,14 @@
       "type": "boolean",
       "default": true
     },
+    "showReviewDate": {
+      "type": "object",
+      "default": {
+        "Desktop": true,
+        "Tablet": true,
+        "Mobile": true
+      }
+    },
     "showTestimonialTitle": {
       "type": "boolean",
       "default": true
@@ -1114,6 +1147,10 @@
     "authorDesignationHtmlTag": {
       "type": "string",
       "default": "h5"
+    },
+    "reviewDateHtmlTag": {
+      "type": "string",
+      "default": "p"
     },
     "contentPaddingUnits": {
       "type": "object",
@@ -1561,6 +1598,102 @@
     "authorDesignationPaddingLink": {
       "type": "boolean",
       "default": true
+    },
+    "reviewDateFontFamily": {
+      "type": "string",
+      "default": ""
+    },
+    "reviewDateFontSize": {
+      "type": "object",
+      "default": {
+        "Desktop": "14",
+        "Tablet": "14",
+        "Mobile": "14"
+      }
+    },
+    "reviewDateFontSizeUnits": {
+      "type": "object",
+      "default": {
+        "Desktop": "px",
+        "Tablet": "px",
+        "Mobile": "px"
+      }
+    },
+    "reviewDateFontWeight": {
+      "type": "string",
+      "default": ""
+    },
+    "reviewDateFontStyle": {
+      "type": "string",
+      "default": ""
+    },
+    "reviewDateTextTransform": {
+      "type": "string",
+      "default": ""
+    },
+    "reviewDateTextDecoration": {
+      "type": "string",
+      "default": ""
+    },
+    "reviewDateLineHeight": {
+      "type": "object",
+      "default": {
+        "Desktop": "",
+        "Tablet": "",
+        "Mobile": ""
+      }
+    },
+    "reviewDateLineHeightUnits": {
+      "type": "object",
+      "default": {
+        "Desktop": "px",
+        "Tablet": "px",
+        "Mobile": "px"
+      }
+    },
+    "reviewDateLetterSpacing": {
+      "type": "object",
+      "default": {
+        "Desktop": "",
+        "Tablet": "",
+        "Mobile": ""
+      }
+    },
+    "reviewDateLetterSpacingUnits": {
+      "type": "object",
+      "default": {
+        "Desktop": "px",
+        "Tablet": "px",
+        "Mobile": "px"
+      }
+    },
+    "reviewDateWordSpacing": {
+      "type": "object",
+      "default": {
+        "Desktop": "",
+        "Tablet": "",
+        "Mobile": ""
+      }
+    },
+    "reviewDateWordSpacingUnits": {
+      "type": "object",
+      "default": {
+        "Desktop": "px",
+        "Tablet": "px",
+        "Mobile": "px"
+      }
+    },
+    "reviewDateColorSwitcher": {
+      "type": "string",
+      "default": "normal"
+    },
+    "reviewDateColor": {
+      "type": "string",
+      "default": ""
+    },
+    "reviewDateColorHover": {
+      "type": "string",
+      "default": ""
     },
     "authorImageSize": {
       "type": "object",

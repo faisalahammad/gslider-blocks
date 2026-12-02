@@ -871,12 +871,19 @@ class BlockParserTest {
 						'authorName'      => 'Ada',
 						'testimonialText' => 'Great',
 						'ratingNumber'    => 5,
+						'reviewDate'      => 'March 2026',
+					],
+					[
+						'id'         => 't-2',
+						'authorName' => 'Bob',
 					],
 				],
 			],
 			'gslider-blocks/testimonial'
 		);
 		$this->assert_true( 'Ada' === $testimonial['slides'][0]['authorName'] && ! isset( $testimonial['slides'][0]['subTitle'] ), 'testimonial slides keep testimonial fields' );
+		$this->assert_true( '' === $testimonial['slides'][1]['reviewDate'], 'testimonial slide without a date returns an empty date' );
+		$this->assert_true( 'March 2026' === $testimonial['slides'][0]['reviewDate'], 'testimonial review date reaches headless slides' );
 
 		$flexi = BlockParser::normalize_block(
 			[

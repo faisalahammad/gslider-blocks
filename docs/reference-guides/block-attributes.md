@@ -150,10 +150,11 @@ Items stored in `logos` array attribute:
 - `hoverEffect` (*string*): `"grayscale"`, `"opacity"`, `"scale"`, `"move-up"`.
 
 ### 4. Testimonial Carousel (`gslider-blocks/testimonial`)
-Items stored in `testimonials` array attribute:
+Items stored in `sliderItems` array attribute:
 - `id` (*integer*): Slide ID.
 - `authorName` (*string*): Reviewer's full name.
 - `authorRole` (*string*): Designation or company.
+- `reviewDate` (*string*): Optional review date, shown as entered (for example `March 2026`). Hidden when blank or when the responsive `showReviewDate` toggle is off for the device.
 - `companyLogo` (*string*): Optional company emblem URL.
 - `rating` (*number*): Star rating (`1` to `5`, supports half stars).
 - `avatarUrl` (*string*): Author photo URL.

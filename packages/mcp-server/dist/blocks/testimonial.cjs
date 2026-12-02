@@ -141,6 +141,7 @@ var attributes = {
         testimonialText: "This is the best testimonial plugin I have ever used. Highly recommended for any WordPress site!",
         authorName: "Alex Hunter",
         authorDesignation: "Software Engineer, Google",
+        reviewDate: "",
         authorImage: {
           url: "",
           id: "",
@@ -207,6 +208,7 @@ var attributes = {
         testimonialText: "I've tried many solutions, but this one stands out. It's intuitive, powerful, and exactly what I needed.",
         authorName: "Jane Smith",
         authorDesignation: "UX Designer, Google",
+        reviewDate: "",
         authorImage: {
           url: "",
           id: "",
@@ -273,6 +275,7 @@ var attributes = {
         testimonialText: "Fantastic results! The implementation was smooth and the performance is top-notch. Truly impressed with the quality.",
         authorName: "Michael Brown",
         authorDesignation: "Senior Software Engineer, Google",
+        reviewDate: "",
         authorImage: {
           url: "",
           id: "",
@@ -356,6 +359,10 @@ var attributes = {
         authorDesignation: {
           type: "string",
           default: "Software Engineer, Google"
+        },
+        reviewDate: {
+          type: "string",
+          default: ""
         },
         authorImage: {
           type: "object",
@@ -587,6 +594,14 @@ var attributes = {
     type: "boolean",
     default: true
   },
+  showReviewDate: {
+    type: "object",
+    default: {
+      Desktop: true,
+      Tablet: true,
+      Mobile: true
+    }
+  },
   showTestimonialTitle: {
     type: "boolean",
     default: true
@@ -728,6 +743,10 @@ var attributes = {
   authorDesignationHtmlTag: {
     type: "string",
     default: "h5"
+  },
+  reviewDateHtmlTag: {
+    type: "string",
+    default: "p"
   },
   /** End Layout & Content Setting */
   /** Start Content Padding */
@@ -1198,6 +1217,108 @@ var attributes = {
   },
   /** End Author Designation Padding */
   /** End Author Designation */
+  /** Start Review Date */
+  /** Start Review Date Typography */
+  reviewDateFontFamily: {
+    type: "string",
+    default: ""
+  },
+  reviewDateFontSize: {
+    type: "object",
+    default: {
+      Desktop: "14",
+      Tablet: "14",
+      Mobile: "14"
+    }
+  },
+  reviewDateFontSizeUnits: {
+    type: "object",
+    default: {
+      Desktop: "px",
+      Tablet: "px",
+      Mobile: "px"
+    }
+  },
+  reviewDateFontWeight: {
+    type: "string",
+    default: ""
+  },
+  reviewDateFontStyle: {
+    type: "string",
+    default: ""
+  },
+  reviewDateTextTransform: {
+    type: "string",
+    default: ""
+  },
+  reviewDateTextDecoration: {
+    type: "string",
+    default: ""
+  },
+  reviewDateLineHeight: {
+    type: "object",
+    default: {
+      Desktop: "",
+      Tablet: "",
+      Mobile: ""
+    }
+  },
+  reviewDateLineHeightUnits: {
+    type: "object",
+    default: {
+      Desktop: "px",
+      Tablet: "px",
+      Mobile: "px"
+    }
+  },
+  reviewDateLetterSpacing: {
+    type: "object",
+    default: {
+      Desktop: "",
+      Tablet: "",
+      Mobile: ""
+    }
+  },
+  reviewDateLetterSpacingUnits: {
+    type: "object",
+    default: {
+      Desktop: "px",
+      Tablet: "px",
+      Mobile: "px"
+    }
+  },
+  reviewDateWordSpacing: {
+    type: "object",
+    default: {
+      Desktop: "",
+      Tablet: "",
+      Mobile: ""
+    }
+  },
+  reviewDateWordSpacingUnits: {
+    type: "object",
+    default: {
+      Desktop: "px",
+      Tablet: "px",
+      Mobile: "px"
+    }
+  },
+  /** End Review Date Typography */
+  /** Start Review Date Color */
+  reviewDateColorSwitcher: {
+    type: "string",
+    default: "normal"
+  },
+  reviewDateColor: {
+    type: "string",
+    default: ""
+  },
+  reviewDateColorHover: {
+    type: "string",
+    default: ""
+  },
+  /** End Review Date Color */
+  /** End Review Date */
   /** Start Author Image Style */
   /** Start Author Image Size */
   authorImageSize: {
@@ -4146,6 +4267,7 @@ function Save({ attributes: attributes2 }) {
     dynamicBullets,
     showAuthorName,
     showAuthorDesignation,
+    showReviewDate,
     showTestimonialTitle,
     showTestimonialText,
     showAuthorImage,
@@ -4161,6 +4283,7 @@ function Save({ attributes: attributes2 }) {
     paginationPositionType,
     authorNameHtmlTag,
     authorDesignationHtmlTag,
+    reviewDateHtmlTag,
     testimonialTitleHtmlTag,
     testimonialTextHtmlTag,
     globalID,
@@ -4196,6 +4319,12 @@ function Save({ attributes: attributes2 }) {
     Desktop: !!showPagination?.Desktop
   };
   const anyPaginationEnabled = paginationEnabled.Mobile || paginationEnabled.Tablet || paginationEnabled.Desktop;
+  const reviewDateEnabled = {
+    Mobile: !!showReviewDate?.Mobile,
+    Tablet: !!showReviewDate?.Tablet,
+    Desktop: !!showReviewDate?.Desktop
+  };
+  const anyReviewDateEnabled = reviewDateEnabled.Mobile || reviewDateEnabled.Tablet || reviewDateEnabled.Desktop;
   const swiperSettings = JSON.stringify({
     effect: sliderType === "carousel" ? carouselEffect : slideEffect,
     breakpoints: {
@@ -4510,6 +4639,14 @@ function Save({ attributes: attributes2 }) {
                       className: "gslider-testimonial-author-designation",
                       value: item.authorDesignation
                     }
+                  ) }),
+                  anyReviewDateEnabled && item.reviewDate && /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "gslider-testimonial-review-date-wrapper", children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+                    import_block_editor.RichText.Content,
+                    {
+                      tagName: reviewDateHtmlTag,
+                      className: "gslider-testimonial-review-date",
+                      value: item.reviewDate
+                    }
                   ) })
                 ] })
               ]
@@ -4710,6 +4847,7 @@ var generateBaseSliderStyle = (attributes2) => {
     dynamicBullets,
     /** Start Show/Hide Elements */
     showAuthorName,
+    showReviewDate,
     showTestimonialTitle,
     showTestimonialText,
     showNavigation,
@@ -4811,6 +4949,24 @@ var generateBaseSliderStyle = (attributes2) => {
     authorDesignationMobilePaddingCssStyle,
     authorDesignationPaddingLink,
     /** End Author Designation Typography, Color, Margin & Padding */
+    /** Start Review Date Typography & Color */
+    reviewDateFontFamily,
+    reviewDateFontSize,
+    reviewDateFontSizeUnits,
+    reviewDateFontWeight,
+    reviewDateFontStyle,
+    reviewDateTextTransform,
+    reviewDateTextDecoration,
+    reviewDateLineHeight,
+    reviewDateLineHeightUnits,
+    reviewDateLetterSpacing,
+    reviewDateLetterSpacingUnits,
+    reviewDateWordSpacing,
+    reviewDateWordSpacingUnits,
+    reviewDateColorSwitcher,
+    reviewDateColor,
+    reviewDateColorHover,
+    /** End Review Date Typography & Color */
     /** Start Testimonial Title Typography, Color, Margin & Padding */
     testimonialTitleFontFamily,
     testimonialTitleFontSize,
@@ -5564,6 +5720,29 @@ var generateBaseSliderStyle = (attributes2) => {
             ${authorDesignationColorHover ? `color: ${authorDesignationColorHover};` : ""}
         }
 
+        /** Start Review Date Style */
+        .${blockId}.gslider-testimonial-wrapper .gslider-testimonial-review-date-wrapper {
+            display: ${showReviewDate?.Desktop ? "block" : "none"};
+        }
+        .${blockId}.gslider-testimonial-wrapper .gslider-testimonial-review-date-wrapper .gslider-testimonial-review-date {
+            ${reviewDateFontFamily ? `font-family: ${reviewDateFontFamily};` : ""}
+            ${reviewDateFontSize.Desktop && reviewDateFontSizeUnits.Desktop ? `font-size: ${reviewDateFontSize.Desktop}${reviewDateFontSizeUnits.Desktop};` : ""}
+            ${reviewDateLineHeight.Desktop && reviewDateLineHeightUnits.Desktop ? `line-height: ${reviewDateLineHeight.Desktop}${reviewDateLineHeightUnits.Desktop};` : ""}
+            ${reviewDateLetterSpacing.Desktop && reviewDateLetterSpacingUnits.Desktop ? `letter-spacing: ${reviewDateLetterSpacing.Desktop}${reviewDateLetterSpacingUnits.Desktop};` : ""}
+            ${reviewDateWordSpacing.Desktop && reviewDateWordSpacingUnits.Desktop ? `word-spacing: ${reviewDateWordSpacing.Desktop}${reviewDateWordSpacingUnits.Desktop};` : ""}
+            ${reviewDateFontWeight ? `font-weight: ${reviewDateFontWeight};` : ""}
+            ${reviewDateFontStyle ? `font-style: ${reviewDateFontStyle};` : ""}
+            ${reviewDateTextTransform ? `text-transform: ${reviewDateTextTransform};` : ""}
+            ${reviewDateTextDecoration ? `text-decoration: ${reviewDateTextDecoration};` : ""}
+            ${reviewDateColor ? `color: ${reviewDateColor};` : ""}
+            transition: color .3s ease-in-out;
+        }
+        .${blockId}.gslider-testimonial-wrapper:hover .gslider-testimonial-review-date-wrapper .gslider-testimonial-review-date {
+            ${reviewDateColorHover ? `color: ${reviewDateColorHover};` : ""}
+        }
+        /** End Review Date Style */
+
+
         /** Start Author Image Style */
         .${blockId} .gslider-testimonial-author-image-wrapper .gslider-testimonial-author-image {
             ${authorImageSize?.Desktop ? `width: ${authorImageSize.Desktop}${authorImageSizeUnits?.Desktop || "px"};` : ""}
@@ -6089,6 +6268,23 @@ var generateBaseSliderStyle = (attributes2) => {
                 ${authorDesignationTabletMarginCssStyle ? `margin: ${authorDesignationTabletMarginCssStyle};` : ""} 
                 ${authorDesignationTabletPaddingCssStyle ? `padding: ${authorDesignationTabletPaddingCssStyle};` : ""}
             }
+
+            .${blockId}.gslider-testimonial-wrapper .gslider-testimonial-review-date-wrapper {
+                display: ${showReviewDate?.Tablet ? "block" : "none"};
+            }
+            .${blockId}.gslider-testimonial-wrapper .gslider-testimonial-review-date-wrapper .gslider-testimonial-review-date {
+                ${reviewDateFontFamily ? `font-family: ${reviewDateFontFamily};` : ""}
+                ${reviewDateFontSize.Tablet && reviewDateFontSizeUnits.Tablet ? `font-size: ${reviewDateFontSize.Tablet}${reviewDateFontSizeUnits.Tablet};` : ""}
+                ${reviewDateLineHeight.Tablet && reviewDateLineHeightUnits.Tablet ? `line-height: ${reviewDateLineHeight.Tablet}${reviewDateLineHeightUnits.Tablet};` : ""}
+                ${reviewDateLetterSpacing.Tablet && reviewDateLetterSpacingUnits.Tablet ? `letter-spacing: ${reviewDateLetterSpacing.Tablet}${reviewDateLetterSpacingUnits.Tablet};` : ""}
+                ${reviewDateWordSpacing.Tablet && reviewDateWordSpacingUnits.Tablet ? `word-spacing: ${reviewDateWordSpacing.Tablet}${reviewDateWordSpacingUnits.Tablet};` : ""}
+                ${reviewDateFontWeight ? `font-weight: ${reviewDateFontWeight};` : ""}
+                ${reviewDateFontStyle ? `font-style: ${reviewDateFontStyle};` : ""}
+                ${reviewDateTextTransform ? `text-transform: ${reviewDateTextTransform};` : ""}
+                ${reviewDateTextDecoration ? `text-decoration: ${reviewDateTextDecoration};` : ""}
+                ${reviewDateColor ? `color: ${reviewDateColor};` : ""}
+                transition: color .3s ease-in-out;
+            }
             
             /** Start Quote Icon Style */
             .${blockId} .gslider-testimonial-quote-icon-wrapper {
@@ -6402,6 +6598,23 @@ var generateBaseSliderStyle = (attributes2) => {
                 ${authorDesignationWordSpacing.Mobile && authorDesignationWordSpacingUnits.Mobile ? `word-spacing: ${authorDesignationWordSpacing.Mobile}${authorDesignationWordSpacingUnits.Mobile};` : ""}
                 ${authorDesignationMobileMarginCssStyle ? `margin: ${authorDesignationMobileMarginCssStyle};` : ""} 
                 ${authorDesignationMobilePaddingCssStyle ? `padding: ${authorDesignationMobilePaddingCssStyle};` : ""}
+            }
+
+            .${blockId}.gslider-testimonial-wrapper .gslider-testimonial-review-date-wrapper {
+                display: ${showReviewDate?.Mobile ? "block" : "none"};
+            }
+            .${blockId}.gslider-testimonial-wrapper .gslider-testimonial-review-date-wrapper .gslider-testimonial-review-date {
+                ${reviewDateFontFamily ? `font-family: ${reviewDateFontFamily};` : ""}
+                ${reviewDateFontSize.Mobile && reviewDateFontSizeUnits.Mobile ? `font-size: ${reviewDateFontSize.Mobile}${reviewDateFontSizeUnits.Mobile};` : ""}
+                ${reviewDateLineHeight.Mobile && reviewDateLineHeightUnits.Mobile ? `line-height: ${reviewDateLineHeight.Mobile}${reviewDateLineHeightUnits.Mobile};` : ""}
+                ${reviewDateLetterSpacing.Mobile && reviewDateLetterSpacingUnits.Mobile ? `letter-spacing: ${reviewDateLetterSpacing.Mobile}${reviewDateLetterSpacingUnits.Mobile};` : ""}
+                ${reviewDateWordSpacing.Mobile && reviewDateWordSpacingUnits.Mobile ? `word-spacing: ${reviewDateWordSpacing.Mobile}${reviewDateWordSpacingUnits.Mobile};` : ""}
+                ${reviewDateFontWeight ? `font-weight: ${reviewDateFontWeight};` : ""}
+                ${reviewDateFontStyle ? `font-style: ${reviewDateFontStyle};` : ""}
+                ${reviewDateTextTransform ? `text-transform: ${reviewDateTextTransform};` : ""}
+                ${reviewDateTextDecoration ? `text-decoration: ${reviewDateTextDecoration};` : ""}
+                ${reviewDateColor ? `color: ${reviewDateColor};` : ""}
+                transition: color .3s ease-in-out;
             }
             
             /** Start Quote Icon Style */

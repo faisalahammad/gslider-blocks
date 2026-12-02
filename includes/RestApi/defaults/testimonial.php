@@ -38,6 +38,7 @@ return [
 			'testimonialText' => 'This is the best testimonial plugin I have ever used. Highly recommended for any WordPress site!',
 			'authorName' => 'Alex Hunter',
 			'authorDesignation' => 'Software Engineer, Google',
+			'reviewDate' => '',
 			'authorImage' => [
 				'url' => '',
 				'id' => '',
@@ -113,6 +114,7 @@ return [
 			'testimonialText' => 'I\'ve tried many solutions, but this one stands out. It\'s intuitive, powerful, and exactly what I needed.',
 			'authorName' => 'Jane Smith',
 			'authorDesignation' => 'UX Designer, Google',
+			'reviewDate' => '',
 			'authorImage' => [
 				'url' => '',
 				'id' => '',
@@ -188,6 +190,7 @@ return [
 			'testimonialText' => 'Fantastic results! The implementation was smooth and the performance is top-notch. Truly impressed with the quality.',
 			'authorName' => 'Michael Brown',
 			'authorDesignation' => 'Senior Software Engineer, Google',
+			'reviewDate' => '',
 			'authorImage' => [
 				'url' => '',
 				'id' => '',
@@ -294,6 +297,11 @@ return [
 	'dynamicBullets' => false,
 	'showAuthorName' => true,
 	'showAuthorDesignation' => true,
+	'showReviewDate' => [
+		'Desktop' => true,
+		'Tablet' => true,
+		'Mobile' => true,
+	],
 	'showTestimonialTitle' => true,
 	'showTestimonialText' => true,
 	'showAuthorImage' => true,
@@ -367,6 +375,7 @@ return [
 	'testimonialTextHtmlTag' => 'p',
 	'authorNameHtmlTag' => 'h4',
 	'authorDesignationHtmlTag' => 'h5',
+	'reviewDateHtmlTag' => 'p',
 	'contentPaddingUnits' => [
 		'Desktop' => 'px',
 		'Tablet' => 'px',
@@ -598,6 +607,54 @@ return [
 	],
 	'authorDesignationMobilePaddingCssStyle' => '',
 	'authorDesignationPaddingLink' => true,
+	'reviewDateFontFamily' => '',
+	'reviewDateFontSize' => [
+		'Desktop' => '14',
+		'Tablet' => '14',
+		'Mobile' => '14',
+	],
+	'reviewDateFontSizeUnits' => [
+		'Desktop' => 'px',
+		'Tablet' => 'px',
+		'Mobile' => 'px',
+	],
+	'reviewDateFontWeight' => '',
+	'reviewDateFontStyle' => '',
+	'reviewDateTextTransform' => '',
+	'reviewDateTextDecoration' => '',
+	'reviewDateLineHeight' => [
+		'Desktop' => '',
+		'Tablet' => '',
+		'Mobile' => '',
+	],
+	'reviewDateLineHeightUnits' => [
+		'Desktop' => 'px',
+		'Tablet' => 'px',
+		'Mobile' => 'px',
+	],
+	'reviewDateLetterSpacing' => [
+		'Desktop' => '',
+		'Tablet' => '',
+		'Mobile' => '',
+	],
+	'reviewDateLetterSpacingUnits' => [
+		'Desktop' => 'px',
+		'Tablet' => 'px',
+		'Mobile' => 'px',
+	],
+	'reviewDateWordSpacing' => [
+		'Desktop' => '',
+		'Tablet' => '',
+		'Mobile' => '',
+	],
+	'reviewDateWordSpacingUnits' => [
+		'Desktop' => 'px',
+		'Tablet' => 'px',
+		'Mobile' => 'px',
+	],
+	'reviewDateColorSwitcher' => 'normal',
+	'reviewDateColor' => '',
+	'reviewDateColorHover' => '',
 	'authorImageSize' => [
 		'Desktop' => '80',
 		'Tablet' => '64',

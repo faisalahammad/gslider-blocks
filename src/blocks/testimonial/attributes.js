@@ -31,6 +31,7 @@ const attributes = {
 					'This is the best testimonial plugin I have ever used. Highly recommended for any WordPress site!',
 				authorName: 'Alex Hunter',
 				authorDesignation: 'Software Engineer, Google',
+				reviewDate: '',
 				authorImage: {
 					url: '',
 					id: '',
@@ -101,6 +102,7 @@ const attributes = {
 					"I've tried many solutions, but this one stands out. It's intuitive, powerful, and exactly what I needed.",
 				authorName: 'Jane Smith',
 				authorDesignation: 'UX Designer, Google',
+				reviewDate: '',
 				authorImage: {
 					url: '',
 					id: '',
@@ -171,6 +173,7 @@ const attributes = {
 					'Fantastic results! The implementation was smooth and the performance is top-notch. Truly impressed with the quality.',
 				authorName: 'Michael Brown',
 				authorDesignation: 'Senior Software Engineer, Google',
+				reviewDate: '',
 				authorImage: {
 					url: '',
 					id: '',
@@ -258,6 +261,10 @@ const attributes = {
 				authorDesignation: {
 					type: 'string',
 					default: 'Software Engineer, Google',
+				},
+				reviewDate: {
+					type: 'string',
+					default: '',
 				},
 				authorImage: {
 					type: 'object',
@@ -494,6 +501,14 @@ const attributes = {
 		type: 'boolean',
 		default: true,
 	},
+	showReviewDate: {
+		type: 'object',
+		default: {
+			Desktop: true,
+			Tablet: true,
+			Mobile: true,
+		},
+	},
 	showTestimonialTitle: {
 		type: 'boolean',
 		default: true,
@@ -636,6 +651,10 @@ const attributes = {
 	authorDesignationHtmlTag: {
 		type: 'string',
 		default: 'h5',
+	},
+	reviewDateHtmlTag: {
+		type: 'string',
+		default: 'p',
 	},
 	/** End Layout & Content Setting */
 
@@ -1118,6 +1137,112 @@ const attributes = {
 	/** End Author Designation Padding */
 
 	/** End Author Designation */
+
+	/** Start Review Date */
+
+	/** Start Review Date Typography */
+	reviewDateFontFamily: {
+		type: 'string',
+		default: '',
+	},
+	reviewDateFontSize: {
+		type: 'object',
+		default: {
+			Desktop: '14',
+			Tablet: '14',
+			Mobile: '14',
+		},
+	},
+	reviewDateFontSizeUnits: {
+		type: 'object',
+		default: {
+			Desktop: 'px',
+			Tablet: 'px',
+			Mobile: 'px',
+		},
+	},
+	reviewDateFontWeight: {
+		type: 'string',
+		default: '',
+	},
+	reviewDateFontStyle: {
+		type: 'string',
+		default: '',
+	},
+	reviewDateTextTransform: {
+		type: 'string',
+		default: '',
+	},
+	reviewDateTextDecoration: {
+		type: 'string',
+		default: '',
+	},
+	reviewDateLineHeight: {
+		type: 'object',
+		default: {
+			Desktop: '',
+			Tablet: '',
+			Mobile: '',
+		},
+	},
+	reviewDateLineHeightUnits: {
+		type: 'object',
+		default: {
+			Desktop: 'px',
+			Tablet: 'px',
+			Mobile: 'px',
+		},
+	},
+	reviewDateLetterSpacing: {
+		type: 'object',
+		default: {
+			Desktop: '',
+			Tablet: '',
+			Mobile: '',
+		},
+	},
+	reviewDateLetterSpacingUnits: {
+		type: 'object',
+		default: {
+			Desktop: 'px',
+			Tablet: 'px',
+			Mobile: 'px',
+		},
+	},
+	reviewDateWordSpacing: {
+		type: 'object',
+		default: {
+			Desktop: '',
+			Tablet: '',
+			Mobile: '',
+		},
+	},
+	reviewDateWordSpacingUnits: {
+		type: 'object',
+		default: {
+			Desktop: 'px',
+			Tablet: 'px',
+			Mobile: 'px',
+		},
+	},
+	/** End Review Date Typography */
+
+	/** Start Review Date Color */
+	reviewDateColorSwitcher: {
+		type: 'string',
+		default: 'normal',
+	},
+	reviewDateColor: {
+		type: 'string',
+		default: '',
+	},
+	reviewDateColorHover: {
+		type: 'string',
+		default: '',
+	},
+	/** End Review Date Color */
+
+	/** End Review Date */
 
 	/** Start Author Image Style */
 

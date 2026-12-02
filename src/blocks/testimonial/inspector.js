@@ -119,6 +119,7 @@ const Inspector = ( {
 		/** Start Show/Hide Elements */
 		showAuthorName,
 		showAuthorDesignation,
+		showReviewDate,
 		showTestimonialTitle,
 		showTestimonialText,
 		showAuthorImage,
@@ -145,6 +146,7 @@ const Inspector = ( {
 		contentHorizontalAlignment,
 		authorNameHtmlTag,
 		authorDesignationHtmlTag,
+		reviewDateHtmlTag,
 		testimonialTitleHtmlTag,
 		testimonialTextHtmlTag,
 		/** End Layout & Content Setting */
@@ -235,6 +237,25 @@ const Inspector = ( {
 		authorDesignationMobilePaddingCssStyle,
 		authorDesignationPaddingLink,
 		/** End Author Designation Typography, Color, Margin & Padding */
+
+		/** Start Review Date Typography & Color */
+		reviewDateFontFamily,
+		reviewDateFontSize,
+		reviewDateFontSizeUnits,
+		reviewDateFontWeight,
+		reviewDateFontStyle,
+		reviewDateTextTransform,
+		reviewDateTextDecoration,
+		reviewDateLineHeight,
+		reviewDateLineHeightUnits,
+		reviewDateLetterSpacing,
+		reviewDateLetterSpacingUnits,
+		reviewDateWordSpacing,
+		reviewDateWordSpacingUnits,
+		reviewDateColorSwitcher,
+		reviewDateColor,
+		reviewDateColorHover,
+		/** End Review Date Typography & Color */
 
 		/** Start Author Image Style */
 		authorImageSize,
@@ -1096,6 +1117,15 @@ const Inspector = ( {
 						setAttributes( { showAuthorDesignation: value } )
 					}
 				/>
+				<ResponsiveToggleControl
+					label={ __( 'Show Review Date', 'gslider-blocks' ) }
+					toggleValue={ showReviewDate }
+					setToggleValue={ ( value ) =>
+						setAttributes( { showReviewDate: value } )
+					}
+					deviceType={ deviceType }
+					setAttributes={ setAttributes }
+				/>
 				<ToggleControl
 					label={ __( 'Show Author Image', 'gslider-blocks' ) }
 					checked={ showAuthorImage }
@@ -1373,6 +1403,15 @@ const Inspector = ( {
 					value={ authorDesignationHtmlTag }
 					onChange={ ( value ) =>
 						setAttributes( { authorDesignationHtmlTag: value } )
+					}
+				/>
+
+				<HtmlTagControl
+					label={ __( 'Review Date Tag', 'gslider-blocks' ) }
+					options={ HTML_TAGS }
+					value={ reviewDateHtmlTag }
+					onChange={ ( value ) =>
+						setAttributes( { reviewDateHtmlTag: value } )
 					}
 				/>
 			</PanelBody>
@@ -3029,6 +3068,132 @@ const Inspector = ( {
 							} )
 						}
 					/>
+				</PanelBody>
+			) }
+
+			{ showReviewDate?.[ deviceType ] && (
+				<PanelBody
+					title={ __( 'Review Date', 'gslider-blocks' ) }
+					opened={ openPanels.styles === 'reviewDate' }
+					onToggle={ () => togglePanel( 'styles', 'reviewDate' ) }
+				>
+					<ResponsiveTypographyControl
+						fontFamily={ reviewDateFontFamily }
+						onChangeFontFamily={ ( value ) =>
+							setAttributes( {
+								reviewDateFontFamily: value,
+							} )
+						}
+						fontSize={ reviewDateFontSize }
+						onChangeFontSize={ ( value ) =>
+							setAttributes( {
+								reviewDateFontSize: value,
+							} )
+						}
+						fontSizeUnits={ reviewDateFontSizeUnits }
+						onChangeFontSizeUnit={ ( value ) =>
+							setAttributes( {
+								reviewDateFontSizeUnits: value,
+							} )
+						}
+						fontWeight={ reviewDateFontWeight }
+						onChangeFontWeight={ ( value ) =>
+							setAttributes( {
+								reviewDateFontWeight: value,
+							} )
+						}
+						fontStyle={ reviewDateFontStyle }
+						onChangeFontStyle={ ( value ) =>
+							setAttributes( {
+								reviewDateFontStyle: value,
+							} )
+						}
+						textTransform={ reviewDateTextTransform }
+						onChangeTextTransform={ ( value ) =>
+							setAttributes( {
+								reviewDateTextTransform: value,
+							} )
+						}
+						textDecoration={ reviewDateTextDecoration }
+						onChangeTextDecoration={ ( value ) =>
+							setAttributes( {
+								reviewDateTextDecoration: value,
+							} )
+						}
+						lineHeight={ reviewDateLineHeight }
+						onChangeLineHeight={ ( value ) =>
+							setAttributes( {
+								reviewDateLineHeight: value,
+							} )
+						}
+						lineHeightUnits={ reviewDateLineHeightUnits }
+						onChangeLineHeightUnit={ ( value ) =>
+							setAttributes( {
+								reviewDateLineHeightUnits: value,
+							} )
+						}
+						letterSpacing={ reviewDateLetterSpacing }
+						onChangeLetterSpacing={ ( value ) =>
+							setAttributes( {
+								reviewDateLetterSpacing: value,
+							} )
+						}
+						letterSpacingUnits={ reviewDateLetterSpacingUnits }
+						onChangeLetterSpacingUnit={ ( value ) =>
+							setAttributes( {
+								reviewDateLetterSpacingUnits: value,
+							} )
+						}
+						wordSpacing={ reviewDateWordSpacing }
+						onChangeWordSpacing={ ( value ) =>
+							setAttributes( {
+								reviewDateWordSpacing: value,
+							} )
+						}
+						wordSpacingUnits={ reviewDateWordSpacingUnits }
+						onChangeWordSpacingUnit={ ( value ) =>
+							setAttributes( {
+								reviewDateWordSpacingUnits: value,
+							} )
+						}
+						deviceType={ deviceType }
+					/>
+					<SwitcherControl
+						label={ __( 'Color', 'gslider-blocks' ) }
+						options={ NORMAL_HOVER }
+						value={ reviewDateColorSwitcher }
+						onChange={ ( value ) =>
+							setAttributes( {
+								reviewDateColorSwitcher: value,
+							} )
+						}
+					/>
+
+					{ reviewDateColorSwitcher === 'normal' && (
+						<ColorControl
+							label={ __( 'Normal Color', 'gslider-blocks' ) }
+							color={ reviewDateColor }
+							onChangeColor={ ( value ) =>
+								setAttributes( {
+									reviewDateColor: value,
+								} )
+							}
+							defaultColor=""
+						/>
+					) }
+
+					{ reviewDateColorSwitcher === 'hover' && (
+						<ColorControl
+							label={ __( 'Hover Color', 'gslider-blocks' ) }
+							color={ reviewDateColorHover }
+							onChangeColor={ ( value ) =>
+								setAttributes( {
+									reviewDateColorHover: value,
+								} )
+							}
+							defaultColor=""
+						/>
+					) }
 				</PanelBody>
 			) }
 

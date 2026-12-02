@@ -59,6 +59,7 @@ export default function Edit( {
 
 		showAuthorName,
 		showAuthorDesignation,
+		showReviewDate,
 		showTestimonialTitle,
 		showTestimonialText,
 		showAuthorImage,
@@ -75,6 +76,7 @@ export default function Edit( {
 		verticalPaginationAlignment,
 		authorNameHtmlTag,
 		authorDesignationHtmlTag,
+		reviewDateHtmlTag,
 		testimonialTitleHtmlTag,
 		testimonialTextHtmlTag,
 		globalID,
@@ -358,6 +360,7 @@ export default function Edit( {
 				'This is the best testimonial plugin I have ever used. Highly recommended for any WordPress site!',
 			authorName: 'Alex Hunter',
 			authorDesignation: 'Software Engineer, Google',
+			reviewDate: '',
 			authorImage: {
 				url: authorImagePlaceholder,
 				id: '',
@@ -1068,6 +1071,35 @@ export default function Edit( {
 																					)
 																				}
 																				placeholder="Enter author designation"
+																			/>
+																		</div>
+																	) }
+																{ showReviewDate?.[
+																	deviceType
+																] &&
+																	item.reviewDate && (
+																		<div className="gslider-testimonial-review-date-wrapper">
+																			<RichText
+																				tagName={
+																					reviewDateHtmlTag
+																				}
+																				className="gslider-testimonial-review-date"
+																				value={
+																					item.reviewDate
+																				}
+																				onChange={ (
+																					value
+																				) =>
+																					updateItem(
+																						index,
+																						'reviewDate',
+																						value
+																					)
+																				}
+																				placeholder={ __(
+																					'Enter review date',
+																					'gslider-blocks'
+																				) }
 																			/>
 																		</div>
 																	) }

@@ -149,6 +149,7 @@ export interface GSliderSlide {
   description?: string;
   authorName?: string;
   authorDesignation?: string;
+  reviewDate?: string;
   ratingNumber?: number;
   [key: string]: unknown;
 }

@@ -37,6 +37,7 @@ const SLIDE_FIELDS: Record< GeneratableSlug, string[] > = {
 		'testimonialText',
 		'authorName',
 		'authorDesignation',
+		'reviewDate',
 		'authorImageUrl',
 		'authorImageAlt',
 		'rating',
@@ -86,6 +87,7 @@ const slideSchema = z
 		testimonialText: z.string().optional(),
 		authorName: z.string().optional(),
 		authorDesignation: z.string().optional(),
+		reviewDate: z.string().optional(),
 		authorImageUrl: z.string().optional(),
 		authorImageAlt: z.string().optional(),
 		rating: z.number().int().min( 0 ).max( 5 ).optional(),
@@ -315,6 +317,7 @@ function buildSlide(
 		copy( 'testimonialText', 'testimonialText' );
 		copy( 'authorName', 'authorName' );
 		copy( 'authorDesignation', 'authorDesignation' );
+		copy( 'reviewDate', 'reviewDate' );
 		copy( 'rating', 'ratingNumber' );
 		if (
 			slide.authorImageUrl !== undefined ||

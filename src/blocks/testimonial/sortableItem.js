@@ -19,6 +19,7 @@ import {
  */
 import BackgroundControl from '@Components/background-control';
 import ImageControl from '@Components/image-control';
+import InputControls from '@Components/input-control';
 import { ICON_IMAGE_ALIGN } from '@Constants';
 import SwitcherControl from '@Components/switcher-control';
 
@@ -203,6 +204,24 @@ export default function SortableItem( {
 											)
 										}
 										help="Leave blank to hide designation"
+									/>
+									<InputControls
+										label={ __(
+											'Review Date',
+											'gslider-blocks'
+										) }
+										value={ item.reviewDate || '' }
+										onChangeValue={ ( value ) =>
+											handleChangeItem(
+												item.id,
+												'reviewDate',
+												value
+											)
+										}
+										helpText={ __(
+											'Leave blank to hide review date. Written as entered, for example: March 2026.',
+											'gslider-blocks'
+										) }
 									/>
 									<ImageControl
 										label={ __(
