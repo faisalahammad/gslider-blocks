@@ -32,6 +32,100 @@
 		}
 	}
 
+	// The video ignores pointer events, so it gets a separate toggle button.
+	// The top corner stays clear of the pagination and the bottom navigation.
+	.flexi-content-item > .gslider-video-toggle {
+		position: absolute;
+		top: 1rem;
+		right: 1rem;
+		z-index: 2;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		box-sizing: border-box;
+		width: 2.5rem;
+		height: 2.5rem;
+		min-width: 0;
+		min-height: 0;
+		margin: 0;
+		padding: 0;
+		border: 0;
+		border-radius: 50%;
+		background: rgba(0, 0, 0, 0.5);
+		color: #fff;
+		font: inherit;
+		line-height: 1;
+		box-shadow: none;
+		appearance: none;
+		cursor: pointer;
+
+		// Hidden until JavaScript binds the video, an inert button helps nobody
+		&[hidden] {
+			display: none;
+		}
+
+		&:hover,
+		&:focus-visible {
+			background: rgba(0, 0, 0, 0.8);
+		}
+
+		&:focus-visible {
+			// The dark halo keeps the outline readable on light video frames
+			outline: 2px solid #fff;
+			outline-offset: 2px;
+			box-shadow: 0 0 0 6px rgba(0, 0, 0, 0.6);
+		}
+
+		.gslider-video-toggle-icon {
+			position: relative;
+			display: block;
+			width: 0.75rem;
+			height: 0.875rem;
+
+			// Pause bars show while the video plays.
+			&::before,
+			&::after {
+				content: "";
+				position: absolute;
+				top: 0;
+				width: 0.25rem;
+				height: 100%;
+				border-radius: 1px;
+				background: currentcolor;
+			}
+
+			&::before {
+				left: 0;
+			}
+
+			&::after {
+				right: 0;
+			}
+		}
+
+		&[data-state="paused"] .gslider-video-toggle-icon {
+
+			// The play triangle points slightly right of center to look centered.
+			&::before {
+				top: 50%;
+				left: 50%;
+				width: 0;
+				height: 0;
+				border: 0;
+				border-top: 0.4375rem solid transparent;
+				border-bottom: 0.4375rem solid transparent;
+				border-left: 0.625rem solid currentcolor;
+				border-radius: 0;
+				background: none;
+				transform: translate(-45%, -50%);
+			}
+
+			&::after {
+				display: none;
+			}
+		}
+	}
+
 	// Linear timing keeps the marquee at one speed.
 	// Media queries match the Swiper breakpoints in save.js.
 	&.gslider-marquee-mode > .swiper > .swiper-wrapper {

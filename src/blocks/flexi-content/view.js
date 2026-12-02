@@ -61,8 +61,13 @@ document.addEventListener( 'DOMContentLoaded', () => {
 	 *
 	 * @param {HTMLElement} sliderContainer - Slider wrapper element.
 	 * @param {Object}      swiper          - Swiper instance of this slider.
+	 * @param {Function}    isPaused        - Returns true while the toggle has focus.
 	 */
-	const initializeMarquee = ( sliderContainer, swiper ) => {
+	const initializeMarquee = (
+		sliderContainer,
+		swiper,
+		isPaused = () => false
+	) => {
 		let frozen = null;
 		let onResumeEnd = null;
 
@@ -99,7 +104,12 @@ document.addEventListener( 'DOMContentLoaded', () => {
 
 		// Autoplay is false on breakpoints without marquee or autoplay
 		const startAutoplay = () => {
-			if ( ! swiper.destroyed && swiper.params.autoplay ) {
+			// Focused video controls keep their slide on screen
+			if (
+				! isPaused() &&
+				! swiper.destroyed &&
+				swiper.params.autoplay
+			) {
 				swiper.autoplay.start();
 			}
 		};
@@ -289,30 +299,86 @@ document.addEventListener( 'DOMContentLoaded', () => {
 	);
 
 	/**
+	 * Show the action that matches the current state of a background video.
+	 *
+	 * @param {HTMLVideoElement} video - Background video of a slide.
+	 */
+	const updateVideoToggle = ( video ) => {
+		// The button is a sibling of the video, so nested sliders keep their own
+		const button = video.parentElement.querySelector(
+			':scope > .gslider-video-toggle'
+		);
+		if ( ! button ) {
+			return;
+		}
+
+		// The saved button stays hidden when JavaScript cannot control the video
+		button.hidden = false;
+
+		const isPlaying = ! video.paused && ! video.ended;
+		button.dataset.state = isPlaying ? 'playing' : 'paused';
+		button.setAttribute(
+			'aria-label',
+			isPlaying ? 'Pause video' : 'Play video'
+		);
+	};
+
+	/**
+	 * Start a background video and keep the toggle honest on failure.
+	 * Browsers can block the play call even after the click came from a visitor.
+	 *
+	 * @param {HTMLVideoElement} video - Background video of a slide.
+	 */
+	const playSlideVideo = ( video ) => {
+		video.play().then(
+			() => updateVideoToggle( video ),
+			() => updateVideoToggle( video )
+		);
+	};
+
+	/**
 	 * Play the background videos of the visible slides and pause the others.
+	 * A visitor's own pause or play choice wins over the automatic behavior.
 	 *
 	 * @param {Object} swiper - Swiper instance.
 	 */
 	const syncSlideVideos = ( swiper ) => {
-		// Visible slides are next to each other in the DOM, loop mode too
-		const perView = Math.ceil( swiper.slidesPerViewDynamic() );
-
-		swiper.slides.forEach( ( slide, index ) => {
+		swiper.slides.forEach( ( slide ) => {
 			// Direct child only, videos of a nested slider belong to it
 			const video = slide.querySelector( ':scope > .gslider-video-bg' );
 			if ( ! video ) {
 				return;
 			}
 
+			if ( ! video.dataset.controlsBound ) {
+				video.dataset.controlsBound = 'true';
+				[ 'play', 'playing', 'pause', 'ended', 'error' ].forEach(
+					( type ) => {
+						video.addEventListener( type, () =>
+							updateVideoToggle( video )
+						);
+					}
+				);
+				updateVideoToggle( video );
+			}
+
+			// Reduced motion stops the autoplay, an explicit play is respected
+			const autoPlayAllowed =
+				! reducedMotion.matches || video.dataset.playback === 'playing';
+			// Swiper knows which slides really show, centered mode included
+			const isVisible = slide.classList.contains(
+				swiper.params.slideVisibleClass
+			);
+
 			if (
-				! reducedMotion.matches &&
-				index >= swiper.activeIndex &&
-				index < swiper.activeIndex + perView
+				autoPlayAllowed &&
+				isVisible &&
+				video.dataset.playback !== 'paused'
 			) {
 				// A finished video without loop stays stopped while in view
 				if ( ! video.ended ) {
 					// Browsers block autoplay of unmuted videos, poster stays visible then
-					video.play().catch( () => {} );
+					playSlideVideo( video );
 				}
 			} else {
 				video.pause();
@@ -321,7 +387,121 @@ document.addEventListener( 'DOMContentLoaded', () => {
 					video.currentTime = 0;
 				}
 			}
+
+			updateVideoToggle( video );
 		} );
+	};
+
+	/**
+	 * Let visitors pause and resume a slide's background video.
+	 * Pausing the video does not stop the slider autoplay, but keyboard focus
+	 * on the toggle stops it so the slide cannot move away under the focus.
+	 *
+	 * @param {HTMLElement} swiperElement   - Swiper element of this slider.
+	 * @param {Object}      swiper          - Swiper instance of this slider.
+	 * @param {HTMLElement} sliderContainer - Slider wrapper element.
+	 */
+	const initializeVideoControls = (
+		swiperElement,
+		swiper,
+		sliderContainer
+	) => {
+		const getOwnToggle = ( target ) => {
+			// Focus can land on the document, which has no closest()
+			if ( ! target || typeof target.closest !== 'function' ) {
+				return null;
+			}
+
+			const button = target.closest( '.gslider-video-toggle' );
+			// Buttons of a nested slider are handled by that slider
+			return button && button.closest( '.swiper' ) === swiperElement
+				? button
+				: null;
+		};
+
+		// Focus pauses also for toggles of a nested slider, the slide
+		// containing them must not move away either
+		const isFocusToggle = ( target ) => {
+			if ( ! target || typeof target.closest !== 'function' ) {
+				return false;
+			}
+
+			const toggle = target.closest( '.gslider-video-toggle' );
+			return !! toggle && swiperElement.contains( toggle );
+		};
+
+		let focusedToggle = false;
+		let focusedAutoplay = false;
+		let hoverPaused = false;
+
+		// Only a keyboard focus stops the slider, a click just focuses
+		swiperElement.addEventListener( 'focusin', ( event ) => {
+			if (
+				! isFocusToggle( event.target ) ||
+				! event.target.matches( ':focus-visible' )
+			) {
+				return;
+			}
+
+			focusedToggle = true;
+			if ( swiper.autoplay && swiper.autoplay.running ) {
+				swiper.autoplay.stop();
+				focusedAutoplay = true;
+			} else if ( sliderContainer.matches( ':hover' ) ) {
+				// Hover paused it first, the resume waits for the focus too
+				hoverPaused = true;
+			}
+		} );
+
+		swiperElement.addEventListener( 'focusout', ( event ) => {
+			// Focus moving between the parts of the same button is not a leave
+			if ( ! focusedToggle || isFocusToggle( event.relatedTarget ) ) {
+				return;
+			}
+
+			const resumeAutoplay =
+				focusedAutoplay || ( hoverPaused && swiper.params.autoplay );
+
+			focusedToggle = false;
+			focusedAutoplay = false;
+			hoverPaused = false;
+
+			// A pointer over the slider keeps its own hover pause
+			if ( resumeAutoplay && ! sliderContainer.matches( ':hover' ) ) {
+				swiper.autoplay.start();
+			}
+		} );
+
+		swiperElement.addEventListener( 'click', ( event ) => {
+			const button = getOwnToggle( event.target );
+			if ( ! button ) {
+				return;
+			}
+
+			const video = button.parentElement.querySelector(
+				':scope > .gslider-video-bg'
+			);
+			if ( ! video ) {
+				return;
+			}
+
+			if ( video.paused || video.ended ) {
+				video.dataset.playback = 'playing';
+				// An ended video starts again from the beginning
+				if ( video.ended ) {
+					video.currentTime = 0;
+				}
+				playSlideVideo( video );
+			} else {
+				video.dataset.playback = 'paused';
+				video.pause();
+			}
+
+			updateVideoToggle( video );
+		} );
+
+		// The marquee reads this before it resumes after a hover pause
+		return () => focusedToggle;
 	};
 
 	/**
@@ -581,9 +761,16 @@ document.addEventListener( 'DOMContentLoaded', () => {
 					settings.observer = true;
 					settings.observeParents = true;
 					settings.resizeObserver = true;
+					// Slide videos use the visibility classes this maintains
+					settings.watchSlidesProgress = true;
 
 					// Initialize Swiper with parsed settings
 					const swiper = new Swiper( swiperElement, settings );
+					const isVideoToggleFocused = initializeVideoControls(
+						swiperElement,
+						swiper,
+						sliderContainer
+					);
 					syncSlideVideos( swiper );
 					// slideChange pauses the old video before the transition starts,
 					// resize runs after Swiper re-measures, covers a new slidesPerView
@@ -620,7 +807,11 @@ document.addEventListener( 'DOMContentLoaded', () => {
 					}
 
 					if ( hasMarquee ) {
-						initializeMarquee( sliderContainer, swiper );
+						initializeMarquee(
+							sliderContainer,
+							swiper,
+							isVideoToggleFocused
+						);
 					}
 				}
 			} catch ( error ) {
