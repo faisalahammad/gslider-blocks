@@ -1,4 +1,4 @@
-/* eslint-disable no-unused-vars, jsdoc/require-param, jsdoc/check-tag-names */
+/* eslint-disable no-unused-vars, jsdoc/require-param */
 /**
  * Image Slider Block - Style Generation
  * Returns Dynamic Generated CSS
@@ -63,7 +63,7 @@ const getHasPaginationCss = (
 /**
  * Generate block styles from attributes
  * @param {Object} attributes - Block attributes
- * @returns {string} CSS string
+ * @return {string} CSS string
  */
 const generateImageSliderStyle = ( attributes ) => {
 	const {
@@ -764,6 +764,72 @@ const generateImageSliderStyle = ( attributes ) => {
 			getGlobalBackgroundHoverStyles( 'Mobile' )
 		);
 
+	/**
+	 * Get image background normal styles
+	 */
+	const getImageBackgroundNormalStyles = () => {
+		const bgType = imageNormalBackgroundType;
+		const bgColor = imageNormalClassicColor;
+		const bgGradient = imageNormalGradientColor;
+		const customGradient = imageNormalCustomGradientInputValue;
+		const customGradientEnabled = imageNormalCustomGradientSwitcher;
+
+		if ( bgType === 'gradient' ) {
+			if ( customGradientEnabled && customGradient ) {
+				return { background: customGradient };
+			} else if ( bgGradient ) {
+				return { background: bgGradient };
+			} else if ( bgColor ) {
+				return { background: bgColor };
+			}
+			return {};
+		}
+
+		return bgColor ? { background: bgColor } : {};
+	};
+
+	/**
+	 * Get image background hover styles
+	 */
+	const getImageBackgroundHoverStyles = () => {
+		const bgType = imageHoverBackgroundType;
+		const bgColor = imageHoverClassicColor;
+		const bgGradient = imageHoverGradientColor;
+		const customGradient = imageHoverCustomGradientInputValue;
+		const customGradientEnabled = imageHoverCustomGradientSwitcher;
+
+		if ( bgType === 'gradient' ) {
+			if ( customGradientEnabled && customGradient ) {
+				return { background: customGradient };
+			} else if ( bgGradient ) {
+				return { background: bgGradient };
+			} else if ( bgColor ) {
+				return { background: bgColor };
+			}
+			return {};
+		}
+
+		return bgColor ? { background: bgColor } : {};
+	};
+
+	/**
+	 * Convert object to string
+	 */
+	const imageBackgroundStyleObjectToString = ( styleObj ) =>
+		Object.entries( styleObj )
+			.map( ( [ key, value ] ) => `${ key }: ${ value };` )
+			.join( ' ' );
+
+	/**
+	 * Get image background styles
+	 */
+	const imageBackgroundNormalStyles = imageBackgroundStyleObjectToString(
+		getImageBackgroundNormalStyles()
+	);
+	const imageBackgroundHoverStyles = imageBackgroundStyleObjectToString(
+		getImageBackgroundHoverStyles()
+	);
+
 	/** Start All Block Style */
 	const imageSliderCSS = `
         .${ blockId }.gslider-image-slider-wrapper {
@@ -830,7 +896,7 @@ const generateImageSliderStyle = ( attributes ) => {
             ${
 				layoutHeight.Desktop
 					? `height: ${ layoutHeight.Desktop }${ layoutHeightUnits.Desktop };`
-					: 'auto'
+					: ''
 			}
             ${
 				imagePaddingDesktopCssStyle
@@ -858,8 +924,10 @@ const generateImageSliderStyle = ( attributes ) => {
             align-items: center;
             justify-content: ${ verticalAlign.Desktop || 'center' };
             transition: background-color .3s ease-in-out, border-color .3s ease-in-out, box-shadow .3s ease-in-out;
+            ${ imageBackgroundNormalStyles }
         }
         .${ blockId }.gslider-image-slider-wrapper .gslider-image-slider-content-wrapper:hover {
+            ${ imageBackgroundHoverStyles }
             ${
 				imageBorderHoverColor
 					? `border-color: ${ imageBorderHoverColor };`
@@ -920,7 +988,8 @@ const generateImageSliderStyle = ( attributes ) => {
 			}
         }
 
-        .${ blockId }.gslider-image-slider-wrapper .gslider-image-slider-caption {           
+        .${ blockId }.gslider-image-slider-wrapper .gslider-image-slider-caption {
+            display: ${ showCaption?.Desktop ? 'block' : 'none' };           
         
             ${
 				imageCaptionFontFamily
@@ -1710,7 +1779,7 @@ const generateImageSliderStyle = ( attributes ) => {
 				}  
                 ${
 					globalBorderRadiusTabletCssStyle
-						? `border-radius: ${ globalBorderRadiusTabletCssStyle };`
+						? `border-radius: ${ globalBorderRadiusTabletCssStyle } !important;`
 						: ''
 				}
                 ${
@@ -1727,7 +1796,7 @@ const generateImageSliderStyle = ( attributes ) => {
                 ${
 					layoutHeight.Tablet
 						? `height: ${ layoutHeight.Tablet }${ layoutHeightUnits.Tablet };`
-						: 'auto'
+						: ''
 				}
                 ${
 					imagePaddingTabletCssStyle
@@ -1741,7 +1810,7 @@ const generateImageSliderStyle = ( attributes ) => {
 				}  
                 ${
 					imageBorderRadiusTabletCssStyle
-						? `border-radius: ${ imageBorderRadiusTabletCssStyle };`
+						? `border-radius: ${ imageBorderRadiusTabletCssStyle } !important;`
 						: ''
 				}
                 display: flex;
@@ -1777,6 +1846,7 @@ const generateImageSliderStyle = ( attributes ) => {
             }
 
             .${ blockId }.gslider-image-slider-wrapper .gslider-image-slider-caption {
+            display: ${ showCaption?.Tablet ? 'block' : 'none' };
                 ${
 					imageCaptionFontSize.Tablet &&
 					imageCaptionFontSizeUnits.Tablet
@@ -2238,7 +2308,7 @@ const generateImageSliderStyle = ( attributes ) => {
 				}  
                 ${
 					globalBorderRadiusMobileCssStyle
-						? `border-radius: ${ globalBorderRadiusMobileCssStyle };`
+						? `border-radius: ${ globalBorderRadiusMobileCssStyle } !important;`
 						: ''
 				}
                 ${
@@ -2255,7 +2325,7 @@ const generateImageSliderStyle = ( attributes ) => {
                 ${
 					layoutHeight.Mobile
 						? `height: ${ layoutHeight.Mobile }${ layoutHeightUnits.Mobile };`
-						: 'auto'
+						: ''
 				}
                 ${
 					imagePaddingMobileCssStyle
@@ -2269,7 +2339,7 @@ const generateImageSliderStyle = ( attributes ) => {
 				}  
                 ${
 					imageBorderRadiusMobileCssStyle
-						? `border-radius: ${ imageBorderRadiusMobileCssStyle };`
+						? `border-radius: ${ imageBorderRadiusMobileCssStyle } !important;`
 						: ''
 				}
                 display: flex;
@@ -2305,6 +2375,7 @@ const generateImageSliderStyle = ( attributes ) => {
             }
 
             .${ blockId }.gslider-image-slider-wrapper .gslider-image-slider-caption {
+            display: ${ showCaption?.Mobile ? 'block' : 'none' };
                 ${
 					imageCaptionFontSize.Mobile &&
 					imageCaptionFontSizeUnits.Mobile

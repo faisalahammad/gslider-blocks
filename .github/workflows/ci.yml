@@ -8,6 +8,10 @@ on:
     branches:
       - main
 
+# Least privilege: every job here reads the repository and runs build code
+permissions:
+  contents: read
+
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -56,6 +60,13 @@ jobs:
         run: |
           if ! git diff --exit-code -- packages/mcp-server/src/core/schemas packages/mcp-server/dist/core/schemas packages/mcp-server/dist/blocks; then
             echo "::error::Committed MCP schemas or block bundles are out of date. Run \"npm run mcp:build\" and commit packages/mcp-server/src/core/schemas, dist/core/schemas, and dist/blocks."
+            exit 1
+          fi
+
+      - name: Verify Committed Admin Bundle and REST Defaults
+        run: |
+          if ! git diff --exit-code -- assets/admin includes/RestApi/defaults; then
+            echo "::error::Committed admin assets or REST defaults are out of date. Run \"npm run build && npm run admin:build\" and commit assets/admin and includes/RestApi/defaults."
             exit 1
           fi
 

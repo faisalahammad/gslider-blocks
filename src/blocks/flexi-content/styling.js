@@ -41,6 +41,51 @@ const getResponsiveOutsideOffset = ( offsetObj, unitObj, devices ) => {
 	return '30px';
 };
 
+const getVerticalPaginationWrapperMarginCss = (
+	blockId,
+	device,
+	showPagination,
+	verticalPaginationAlignment,
+	paginationOutsideOffset,
+	paginationOutsideOffsetUnits
+) => {
+	const isLeft = verticalPaginationAlignment === 'left';
+	const marginProp = isLeft ? 'margin-left' : 'margin-right';
+	const oppositeMargin = isLeft ? ' margin-right: 0;' : '';
+
+	if ( device === 'Tablet' ) {
+		if ( showPagination?.Tablet ) {
+			const offset = getResponsiveOutsideOffset(
+				paginationOutsideOffset,
+				paginationOutsideOffsetUnits,
+				[ 'Tablet', 'Desktop' ]
+			);
+			return `.${ blockId }.gslider-flexi-content-wrapper.has-pagination { ${ marginProp }: ${ offset };${ oppositeMargin } }`;
+		}
+		if ( showPagination?.Desktop ) {
+			return `.${ blockId }.gslider-flexi-content-wrapper.has-pagination { ${ marginProp }: 0; }`;
+		}
+		return '';
+	}
+
+	if ( device === 'Mobile' ) {
+		if ( showPagination?.Mobile ) {
+			const offset = getResponsiveOutsideOffset(
+				paginationOutsideOffset,
+				paginationOutsideOffsetUnits,
+				[ 'Mobile', 'Tablet', 'Desktop' ]
+			);
+			return `.${ blockId }.gslider-flexi-content-wrapper.has-pagination { ${ marginProp }: ${ offset };${ oppositeMargin } }`;
+		}
+		if ( showPagination?.Desktop || showPagination?.Tablet ) {
+			return `.${ blockId }.gslider-flexi-content-wrapper.has-pagination { ${ marginProp }: 0; }`;
+		}
+		return '';
+	}
+
+	return '';
+};
+
 const getShapeDividerCss = ( blockId, position, divider, device ) => {
 	const { enable, color, height, heightUnits, opacity, flip, invert } =
 		divider;
@@ -212,6 +257,7 @@ const generateFlexiContentStyle = ( attributes ) => {
 		showNavigation,
 		showPagination,
 		paginationPositionType,
+		verticalPaginationAlignment,
 		/** End Show/Hide Elements */
 
 		/** Start Layout & Content Setting */
@@ -791,7 +837,7 @@ const generateFlexiContentStyle = ( attributes ) => {
             ${
 				layoutHeight.Desktop && layoutHeightSwitcher === 'fixed'
 					? `min-height: ${ layoutHeight.Desktop }${ layoutHeightUnits.Desktop };`
-					: 'auto'
+					: ''
 			}
         }
 
@@ -821,7 +867,7 @@ const generateFlexiContentStyle = ( attributes ) => {
 				layoutHeightSwitcher === 'fixed' &&
 				direction !== 'vertical'
 					? `min-height: ${ layoutHeight.Desktop }${ layoutHeightUnits.Desktop };`
-					: 'auto'
+					: ''
 			}
         }
         
@@ -1413,7 +1459,71 @@ const generateFlexiContentStyle = ( attributes ) => {
 		}
 
         ${
-			paginationPositionType === 'outside' && showPagination?.Desktop
+			paginationPositionType === 'inside' &&
+			direction === 'vertical' &&
+			verticalPaginationAlignment === 'left'
+				? `
+            .${ blockId }.gslider-flexi-content-wrapper .swiper-pagination-bullets.swiper-pagination-vertical,
+            .${ blockId }.gslider-flexi-content-wrapper .swiper-pagination-vertical.swiper-pagination-bullets {
+                left: 10px !important;
+                right: auto !important;
+            }
+        `
+				: ''
+		}
+
+        ${
+			paginationPositionType === 'outside' && direction === 'vertical'
+				? `
+            .${ blockId }.gslider-flexi-content-wrapper .swiper-pagination-bullets.swiper-pagination-vertical,
+            .${ blockId }.gslider-flexi-content-wrapper .swiper-pagination-vertical.swiper-pagination-bullets {
+                top: 50%;
+                bottom: auto !important;
+                z-index: 100 !important;
+                pointer-events: auto !important;
+                ${
+					verticalPaginationAlignment === 'left'
+						? `left: -${
+								paginationOutsideOffset?.Desktop
+									? `${ paginationOutsideOffset.Desktop }${
+											paginationOutsideOffsetUnits?.Desktop ||
+											'px'
+									  }`
+									: '30px'
+						  } !important; right: auto !important;`
+						: `left: auto; right: -${
+								paginationOutsideOffset?.Desktop
+									? `${ paginationOutsideOffset.Desktop }${
+											paginationOutsideOffsetUnits?.Desktop ||
+											'px'
+									  }`
+									: '30px'
+						  } !important;`
+				}
+                transform: translate3d(0, -50%, 0);
+            }
+            .${ blockId } .swiper-pagination-vertical.swiper-pagination-clickable .swiper-pagination-bullet {
+                cursor: pointer;
+                pointer-events: auto;
+                position: relative;
+            }
+            .${ blockId } .swiper-pagination-vertical.swiper-pagination-clickable .swiper-pagination-bullet::after {
+                content: '';
+                position: absolute;
+                top: -6px;
+                bottom: -6px;
+                left: -10px;
+                right: -10px;
+                pointer-events: auto;
+            }
+        `
+				: ''
+		}
+
+        ${
+			paginationPositionType === 'outside' &&
+			showPagination?.Desktop &&
+			( direction !== 'vertical' || paginationType !== 'bullets' )
 				? `
         .${ blockId }.gslider-flexi-content-wrapper.has-pagination {
             margin-bottom: ${
@@ -1423,6 +1533,37 @@ const generateFlexiContentStyle = ( attributes ) => {
 					  }`
 					: '30px'
 			};
+        }
+        `
+				: ''
+		}
+
+        ${
+			paginationPositionType === 'outside' &&
+			showPagination?.Desktop &&
+			direction === 'vertical' &&
+			paginationType === 'bullets'
+				? `
+        .${ blockId }.gslider-flexi-content-wrapper.has-pagination {
+            ${
+				verticalPaginationAlignment === 'left'
+					? `margin-left: ${
+							paginationOutsideOffset?.Desktop
+								? `${ paginationOutsideOffset.Desktop }${
+										paginationOutsideOffsetUnits?.Desktop ||
+										'px'
+								  }`
+								: '30px'
+					  }; margin-right: 0;`
+					: `margin-right: ${
+							paginationOutsideOffset?.Desktop
+								? `${ paginationOutsideOffset.Desktop }${
+										paginationOutsideOffsetUnits?.Desktop ||
+										'px'
+								  }`
+								: '30px'
+					  };`
+			}
         }
         `
 				: ''
@@ -1487,7 +1628,7 @@ const generateFlexiContentStyle = ( attributes ) => {
 				}  
                 ${
 					globalBorderRadiusTabletCssStyle
-						? `border-radius: ${ globalBorderRadiusTabletCssStyle };`
+						? `border-radius: ${ globalBorderRadiusTabletCssStyle } !important;`
 						: ''
 				}
                 ${
@@ -1505,7 +1646,7 @@ const generateFlexiContentStyle = ( attributes ) => {
                 ${
 					layoutHeight.Tablet && layoutHeightSwitcher === 'fixed'
 						? `min-height: ${ layoutHeight.Tablet }${ layoutHeightUnits.Tablet };`
-						: 'auto'
+						: ''
 				}
             }
 
@@ -1535,7 +1676,7 @@ const generateFlexiContentStyle = ( attributes ) => {
 					layoutHeightSwitcher === 'fixed' &&
 					direction !== 'vertical'
 						? `min-height: ${ layoutHeight.Tablet }${ layoutHeightUnits.Tablet };`
-						: 'auto'
+						: ''
 				}
             }
             
@@ -1913,7 +2054,36 @@ const generateFlexiContentStyle = ( attributes ) => {
 			}
 
             ${
-				paginationPositionType === 'outside'
+				paginationPositionType === 'outside' && direction === 'vertical'
+					? `
+                .${ blockId }.gslider-flexi-content-wrapper .swiper-pagination-bullets.swiper-pagination-vertical,
+                .${ blockId }.gslider-flexi-content-wrapper .swiper-pagination-vertical.swiper-pagination-bullets {
+                    top: 50%;
+                    bottom: auto !important;
+                    z-index: 100 !important;
+                    pointer-events: auto !important;
+                    ${
+						verticalPaginationAlignment === 'left'
+							? `left: -${ getResponsiveOutsideOffset(
+									paginationOutsideOffset,
+									paginationOutsideOffsetUnits,
+									[ 'Tablet', 'Desktop' ]
+							  ) } !important; right: auto !important;`
+							: `left: auto; right: -${ getResponsiveOutsideOffset(
+									paginationOutsideOffset,
+									paginationOutsideOffsetUnits,
+									[ 'Tablet', 'Desktop' ]
+							  ) } !important;`
+					}
+                    transform: translate3d(0, -50%, 0);
+                }
+            `
+					: ''
+			}
+
+            ${
+				paginationPositionType === 'outside' &&
+				( direction !== 'vertical' || paginationType !== 'bullets' )
 					? `
                 ${ getHasPaginationCss(
 					blockId,
@@ -1927,6 +2097,21 @@ const generateFlexiContentStyle = ( attributes ) => {
 					)
 				) }
             `
+					: ''
+			}
+
+            ${
+				paginationPositionType === 'outside' &&
+				direction === 'vertical' &&
+				paginationType === 'bullets'
+					? getVerticalPaginationWrapperMarginCss(
+							blockId,
+							'Tablet',
+							showPagination,
+							verticalPaginationAlignment,
+							paginationOutsideOffset,
+							paginationOutsideOffsetUnits
+					  )
 					: ''
 			}
             ${ getShapeDividerCss( blockId, 'top', topDivider, 'Tablet' ) }
@@ -1966,7 +2151,7 @@ const generateFlexiContentStyle = ( attributes ) => {
 				}  
                 ${
 					globalBorderRadiusMobileCssStyle
-						? `border-radius: ${ globalBorderRadiusMobileCssStyle };`
+						? `border-radius: ${ globalBorderRadiusMobileCssStyle } !important;`
 						: ''
 				}
                 ${
@@ -1984,7 +2169,7 @@ const generateFlexiContentStyle = ( attributes ) => {
                 ${
 					layoutHeight.Mobile && layoutHeightSwitcher === 'fixed'
 						? `min-height: ${ layoutHeight.Mobile }${ layoutHeightUnits.Mobile };`
-						: 'auto'
+						: ''
 				}
             }
 
@@ -2014,7 +2199,7 @@ const generateFlexiContentStyle = ( attributes ) => {
 					layoutHeightSwitcher === 'fixed' &&
 					direction !== 'vertical'
 						? `min-height: ${ layoutHeight.Mobile }${ layoutHeightUnits.Mobile };`
-						: 'auto'
+						: ''
 				}
             }
             
@@ -2392,7 +2577,36 @@ const generateFlexiContentStyle = ( attributes ) => {
 			}
 
             ${
-				paginationPositionType === 'outside'
+				paginationPositionType === 'outside' && direction === 'vertical'
+					? `
+                .${ blockId }.gslider-flexi-content-wrapper .swiper-pagination-bullets.swiper-pagination-vertical,
+                .${ blockId }.gslider-flexi-content-wrapper .swiper-pagination-vertical.swiper-pagination-bullets {
+                    top: 50%;
+                    bottom: auto !important;
+                    z-index: 100 !important;
+                    pointer-events: auto !important;
+                    ${
+						verticalPaginationAlignment === 'left'
+							? `left: -${ getResponsiveOutsideOffset(
+									paginationOutsideOffset,
+									paginationOutsideOffsetUnits,
+									[ 'Mobile', 'Tablet', 'Desktop' ]
+							  ) } !important; right: auto !important;`
+							: `left: auto; right: -${ getResponsiveOutsideOffset(
+									paginationOutsideOffset,
+									paginationOutsideOffsetUnits,
+									[ 'Mobile', 'Tablet', 'Desktop' ]
+							  ) } !important;`
+					}
+                    transform: translate3d(0, -50%, 0);
+                }
+            `
+					: ''
+			}
+
+            ${
+				paginationPositionType === 'outside' &&
+				( direction !== 'vertical' || paginationType !== 'bullets' )
 					? `
                 ${ getHasPaginationCss(
 					blockId,
@@ -2406,6 +2620,21 @@ const generateFlexiContentStyle = ( attributes ) => {
 					)
 				) }
             `
+					: ''
+			}
+
+            ${
+				paginationPositionType === 'outside' &&
+				direction === 'vertical' &&
+				paginationType === 'bullets'
+					? getVerticalPaginationWrapperMarginCss(
+							blockId,
+							'Mobile',
+							showPagination,
+							verticalPaginationAlignment,
+							paginationOutsideOffset,
+							paginationOutsideOffsetUnits
+					  )
 					: ''
 			}
             ${ getShapeDividerCss( blockId, 'top', topDivider, 'Mobile' ) }

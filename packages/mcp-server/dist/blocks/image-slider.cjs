@@ -32,7 +32,7 @@ var block_default = {
   $schema: "https://schemas.wp.org/trunk/block.json",
   apiVersion: 3,
   name: "gslider-blocks/image-slider",
-  version: "1.2.1",
+  version: "1.2.2",
   title: "Image Slider",
   category: "gslider-blocks",
   description: "Versatile image slider with captions, lightbox, and advanced interactive effects.",
@@ -107,7 +107,11 @@ var attributes = {
         alt: { type: "string" },
         link: { type: "string" },
         caption: { type: "string" },
-        tooltipText: { type: "string" }
+        tooltipText: { type: "string" },
+        /** Old slides have no video keys, which means the same as 'html5' */
+        videoSource: { type: "string" },
+        videoExternalUrl: { type: "string" },
+        videoExternalId: { type: "string" }
       }
     }
   },
@@ -401,7 +405,7 @@ var attributes = {
   },
   imageNormalGradientColor: {
     type: "string",
-    default: null
+    default: ""
   },
   imageNormalCustomGradientSwitcher: {
     type: "boolean",
@@ -421,7 +425,7 @@ var attributes = {
   },
   imageHoverGradientColor: {
     type: "string",
-    default: null
+    default: ""
   },
   imageHoverCustomGradientSwitcher: {
     type: "boolean",
@@ -681,7 +685,7 @@ var attributes = {
   },
   imageCaptionNormalGradientColor: {
     type: "string",
-    default: null
+    default: ""
   },
   imageCaptionNormalCustomGradientSwitcher: {
     type: "boolean",
@@ -701,7 +705,7 @@ var attributes = {
   },
   imageCaptionHoverGradientColor: {
     type: "string",
-    default: null
+    default: ""
   },
   imageCaptionHoverCustomGradientSwitcher: {
     type: "boolean",
@@ -1269,7 +1273,7 @@ var attributes = {
   },
   navigationArrowNormalGradientColor: {
     type: "string",
-    default: null
+    default: ""
   },
   navigationArrowNormalCustomGradientSwitcher: {
     type: "boolean",
@@ -1289,7 +1293,7 @@ var attributes = {
   },
   navigationArrowHoverGradientColor: {
     type: "string",
-    default: null
+    default: ""
   },
   navigationArrowHoverCustomGradientSwitcher: {
     type: "boolean",
@@ -2288,7 +2292,7 @@ var attributes = {
   },
   globalNormalGradientColor: {
     type: "string",
-    default: null
+    default: ""
   },
   globalNormalCustomGradientSwitcher: {
     type: "boolean",
@@ -2348,7 +2352,7 @@ var attributes = {
   },
   globalHoverGradientColor: {
     type: "string",
-    default: null
+    default: ""
   },
   globalHoverCustomGradientSwitcher: {
     type: "boolean",
@@ -2703,6 +2707,11 @@ var renderIcon_default = renderSVG;
 
 // ../../src/blocks/image-slider/save.js
 var import_jsx_runtime2 = require("react/jsx-runtime");
+var VIDEO_ID_PATTERNS = {
+  youtube: /^[\w-]{11}$/,
+  vimeo: /^\d+(\/[\da-f]+)?$/
+};
+var isExternalVideo = (item) => (item.videoSource === "youtube" || item.videoSource === "vimeo") && !!item.videoExternalId && VIDEO_ID_PATTERNS[item.videoSource].test(item.videoExternalId);
 function Save({ attributes: attributes2 }) {
   const {
     blockId,
@@ -2747,8 +2756,10 @@ function Save({ attributes: attributes2 }) {
     imageLinkHoverEffect,
     enableLazyLoad
   } = attributes2;
+  const trimmedGlobalClass = globalClass?.trim();
   const blockProps = import_block_editor.useBlockProps.save({
-    className: `gslider-image-slider-wrapper ${blockId} ${navigationArrowPositionType} ${navigationArrowPosition} ${showPagination?.Desktop || showPagination?.Tablet || showPagination?.Mobile ? "has-pagination" : ""}`
+    className: `gslider-image-slider-wrapper ${blockId} ${navigationArrowPositionType} ${navigationArrowPosition} ${showPagination?.Desktop || showPagination?.Tablet || showPagination?.Mobile ? "has-pagination" : ""}${trimmedGlobalClass ? ` ${trimmedGlobalClass}` : ""}`,
+    ...globalID ? { id: globalID } : {}
   });
   const captionEnabled = {
     Mobile: !!showCaption?.Mobile,
@@ -2834,6 +2845,85 @@ function Save({ attributes: attributes2 }) {
       clickable: true
     }
   });
+  const renderItemMedia = (item) => {
+    if (isExternalVideo(item)) {
+      return /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(
+        "div",
+        {
+          className: "gslider-embed-video",
+          "data-embed-type": item.videoSource,
+          "data-embed-id": item.videoExternalId,
+          children: [
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+              "img",
+              {
+                className: "gslider-embed-video-poster",
+                src: item.url,
+                alt: item.alt || `video ${images.indexOf(item) + 1}`,
+                loading: enableLazyLoad ? "lazy" : void 0
+              }
+            ),
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+              "button",
+              {
+                type: "button",
+                className: "gslider-embed-video-play",
+                "aria-label": "Play video"
+              }
+            )
+          ]
+        }
+      );
+    }
+    if (lightboxDevices) {
+      return /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+        "a",
+        {
+          href: item.url,
+          "data-fslightbox": blockId,
+          "data-caption": item.caption,
+          className: "gslider-image-link",
+          ...linkOnLightboxOff && item.link && {
+            "data-image-link": item.link,
+            "data-image-link-target": imageLinkTarget,
+            "data-image-link-rel": imageLinkRel
+          },
+          children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+            "img",
+            {
+              src: item.url,
+              alt: item.alt || `image ${images.indexOf(item) + 1}`,
+              loading: enableLazyLoad ? "lazy" : void 0
+            }
+          )
+        }
+      );
+    }
+    return /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(import_jsx_runtime2.Fragment, { children: enableimageLinks && item.link ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+      "a",
+      {
+        href: item.link,
+        target: imageLinkTarget,
+        rel: imageLinkRel,
+        className: "gslider-image-link",
+        children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+          "img",
+          {
+            src: item.url,
+            alt: item.alt || `image ${images.indexOf(item) + 1}`,
+            loading: enableLazyLoad ? "lazy" : void 0
+          }
+        )
+      }
+    ) : /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+      "img",
+      {
+        src: item.url,
+        alt: item.alt || `image ${images.indexOf(item) + 1}`,
+        loading: enableLazyLoad ? "lazy" : void 0
+      }
+    ) });
+  };
   return /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(
     "div",
     {
@@ -2844,82 +2934,27 @@ function Save({ attributes: attributes2 }) {
       },
       children: [
         /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "swiper", role: "region", "aria-label": "Image Slider", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "swiper-wrapper", children: images.map((item) => /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: `swiper-slide`, children: /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(
-            "div",
-            {
-              className: `gslider-image-slider-content-wrapper ${globalClass}`,
-              ...globalID && { id: globalID },
-              children: [
-                /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(
-                  "div",
-                  {
-                    className: "gslider-image-item",
-                    "data-hover-effect": imageLinkHoverEffect,
-                    children: [
-                      lightboxDevices ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
-                        "a",
-                        {
-                          href: item.url,
-                          "data-fslightbox": blockId,
-                          "data-caption": item.caption,
-                          className: "gslider-image-link",
-                          ...linkOnLightboxOff && item.link && {
-                            "data-image-link": item.link,
-                            "data-image-link-target": imageLinkTarget,
-                            "data-image-link-rel": imageLinkRel
-                          },
-                          children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
-                            "img",
-                            {
-                              src: item.url,
-                              alt: item.alt || `image ${images.indexOf(item) + 1}`,
-                              loading: enableLazyLoad ? "lazy" : void 0
-                            }
-                          )
-                        }
-                      ) : /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(import_jsx_runtime2.Fragment, { children: enableimageLinks && item.link ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
-                        "a",
-                        {
-                          href: item.link,
-                          target: imageLinkTarget,
-                          rel: imageLinkRel,
-                          className: "gslider-image-link",
-                          children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
-                            "img",
-                            {
-                              src: item.url,
-                              alt: item.alt || `image ${images.indexOf(
-                                item
-                              ) + 1}`,
-                              loading: enableLazyLoad ? "lazy" : void 0
-                            }
-                          )
-                        }
-                      ) : /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
-                        "img",
-                        {
-                          src: item.url,
-                          alt: item.alt || `image ${images.indexOf(
-                            item
-                          ) + 1}`,
-                          loading: enableLazyLoad ? "lazy" : void 0
-                        }
-                      ) }),
-                      showTooltip && item.tooltipText && /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "gslider-image-tooltip", children: item.tooltipText })
-                    ]
-                  }
-                ),
-                anyCaptionEnabled && item.caption ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
-                  "div",
-                  {
-                    className: "gslider-image-slider-caption",
-                    "aria-live": "polite",
-                    children: item.caption
-                  }
-                ) : null
-              ]
-            }
-          ) }, item.id)) }),
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "swiper-wrapper", children: images.map((item) => /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: `swiper-slide`, children: /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "gslider-image-slider-content-wrapper", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(
+              "div",
+              {
+                className: "gslider-image-item",
+                "data-hover-effect": imageLinkHoverEffect,
+                children: [
+                  renderItemMedia(item),
+                  showTooltip && item.tooltipText && /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "gslider-image-tooltip", children: item.tooltipText })
+                ]
+              }
+            ),
+            anyCaptionEnabled && item.caption ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+              "div",
+              {
+                className: "gslider-image-slider-caption",
+                "aria-live": "polite",
+                children: item.caption
+              }
+            ) : null
+          ] }) }, item.id)) }),
           anyNavigationEnabled && !navigationArrowsIconSwitcher && navigationArrowPositionType === "inside" && /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(import_jsx_runtime2.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(
             "div",
             {
@@ -3701,6 +3736,49 @@ var generateImageSliderStyle = (attributes2) => {
   const globalMobileBackgroundHoverStyles = globalBackgroundStyleObjectToString(
     getGlobalBackgroundHoverStyles("Mobile")
   );
+  const getImageBackgroundNormalStyles = () => {
+    const bgType = imageNormalBackgroundType;
+    const bgColor = imageNormalClassicColor;
+    const bgGradient = imageNormalGradientColor;
+    const customGradient = imageNormalCustomGradientInputValue;
+    const customGradientEnabled = imageNormalCustomGradientSwitcher;
+    if (bgType === "gradient") {
+      if (customGradientEnabled && customGradient) {
+        return { background: customGradient };
+      } else if (bgGradient) {
+        return { background: bgGradient };
+      } else if (bgColor) {
+        return { background: bgColor };
+      }
+      return {};
+    }
+    return bgColor ? { background: bgColor } : {};
+  };
+  const getImageBackgroundHoverStyles = () => {
+    const bgType = imageHoverBackgroundType;
+    const bgColor = imageHoverClassicColor;
+    const bgGradient = imageHoverGradientColor;
+    const customGradient = imageHoverCustomGradientInputValue;
+    const customGradientEnabled = imageHoverCustomGradientSwitcher;
+    if (bgType === "gradient") {
+      if (customGradientEnabled && customGradient) {
+        return { background: customGradient };
+      } else if (bgGradient) {
+        return { background: bgGradient };
+      } else if (bgColor) {
+        return { background: bgColor };
+      }
+      return {};
+    }
+    return bgColor ? { background: bgColor } : {};
+  };
+  const imageBackgroundStyleObjectToString = (styleObj) => Object.entries(styleObj).map(([key, value]) => `${key}: ${value};`).join(" ");
+  const imageBackgroundNormalStyles = imageBackgroundStyleObjectToString(
+    getImageBackgroundNormalStyles()
+  );
+  const imageBackgroundHoverStyles = imageBackgroundStyleObjectToString(
+    getImageBackgroundHoverStyles()
+  );
   const imageSliderCSS = `
         .${blockId}.gslider-image-slider-wrapper {
             ${globalDesktopBackgroundNormalStyles}
@@ -3729,7 +3807,7 @@ var generateImageSliderStyle = (attributes2) => {
         }
         
         .${blockId}.gslider-image-slider-wrapper .gslider-image-slider-content-wrapper {
-            ${layoutHeight.Desktop ? `height: ${layoutHeight.Desktop}${layoutHeightUnits.Desktop};` : "auto"}
+            ${layoutHeight.Desktop ? `height: ${layoutHeight.Desktop}${layoutHeightUnits.Desktop};` : ""}
             ${imagePaddingDesktopCssStyle ? `padding: ${imagePaddingDesktopCssStyle};` : ""}
             ${imageBorder ? `border: ${imageBorder};` : ""}
 			${imageBorderDesktopCssStyle ? `border-width: ${imageBorderDesktopCssStyle};` : ""}  
@@ -3740,8 +3818,10 @@ var generateImageSliderStyle = (attributes2) => {
             align-items: center;
             justify-content: ${verticalAlign.Desktop || "center"};
             transition: background-color .3s ease-in-out, border-color .3s ease-in-out, box-shadow .3s ease-in-out;
+            ${imageBackgroundNormalStyles}
         }
         .${blockId}.gslider-image-slider-wrapper .gslider-image-slider-content-wrapper:hover {
+            ${imageBackgroundHoverStyles}
             ${imageBorderHoverColor ? `border-color: ${imageBorderHoverColor};` : ""}
             ${imageBoxShadowHoverCssValue ? `box-shadow: ${imageBoxShadowHoverCssValue} !important;` : ""}
         }
@@ -3766,7 +3846,8 @@ var generateImageSliderStyle = (attributes2) => {
             ${imageLinkHoverEffect === "move-up" ? "transform: translateY(calc(-1 * var(--hover-lift)));" : ""}
         }
 
-        .${blockId}.gslider-image-slider-wrapper .gslider-image-slider-caption {           
+        .${blockId}.gslider-image-slider-wrapper .gslider-image-slider-caption {
+            display: ${showCaption?.Desktop ? "block" : "none"};           
         
             ${imageCaptionFontFamily ? `font-family: ${imageCaptionFontFamily};` : ""} 
             ${imageCaptionFontSize.Desktop && imageCaptionFontSizeUnits.Desktop ? `font-size: ${imageCaptionFontSize.Desktop}${imageCaptionFontSizeUnits.Desktop};` : ""}
@@ -4068,7 +4149,7 @@ var generateImageSliderStyle = (attributes2) => {
                 ${globalMarginTabletCssStyle ? `margin: ${globalMarginTabletCssStyle};` : ""} 
                 ${globalPaddingTabletCssStyle ? `padding: ${globalPaddingTabletCssStyle};` : ""}
                 ${globalBorderTabletCssStyle ? `border-width: ${globalBorderTabletCssStyle};` : ""}  
-                ${globalBorderRadiusTabletCssStyle ? `border-radius: ${globalBorderRadiusTabletCssStyle};` : ""}
+                ${globalBorderRadiusTabletCssStyle ? `border-radius: ${globalBorderRadiusTabletCssStyle} !important;` : ""}
                 ${globalZIndex.Tablet ? `z-index: ${globalZIndex.Tablet};` : ""}
             }
             .${blockId}.gslider-image-slider-wrapper:hover { 
@@ -4076,10 +4157,10 @@ var generateImageSliderStyle = (attributes2) => {
             }
 
             .${blockId}.gslider-image-slider-wrapper .gslider-image-slider-content-wrapper {
-                ${layoutHeight.Tablet ? `height: ${layoutHeight.Tablet}${layoutHeightUnits.Tablet};` : "auto"}
+                ${layoutHeight.Tablet ? `height: ${layoutHeight.Tablet}${layoutHeightUnits.Tablet};` : ""}
                 ${imagePaddingTabletCssStyle ? `padding: ${imagePaddingTabletCssStyle};` : ""}
 			    ${imageBorderTabletCssStyle ? `border-width: ${imageBorderTabletCssStyle};` : ""}  
-                ${imageBorderRadiusTabletCssStyle ? `border-radius: ${imageBorderRadiusTabletCssStyle};` : ""}
+                ${imageBorderRadiusTabletCssStyle ? `border-radius: ${imageBorderRadiusTabletCssStyle} !important;` : ""}
                 display: flex;
                 align-items: center;
                 justify-content: ${verticalAlign.Tablet || "center"};
@@ -4099,6 +4180,7 @@ var generateImageSliderStyle = (attributes2) => {
             }
 
             .${blockId}.gslider-image-slider-wrapper .gslider-image-slider-caption {
+            display: ${showCaption?.Tablet ? "block" : "none"};
                 ${imageCaptionFontSize.Tablet && imageCaptionFontSizeUnits.Tablet ? `font-size: ${imageCaptionFontSize.Tablet}${imageCaptionFontSizeUnits.Tablet};` : ""}
                 ${imageCaptionLineHeight.Tablet && imageCaptionLineHeightUnits.Tablet ? `line-height: ${imageCaptionLineHeight.Tablet}${imageCaptionLineHeightUnits.Tablet};` : ""}
                 ${imageCaptionLetterSpacing.Tablet && imageCaptionLetterSpacingUnits.Tablet ? `letter-spacing: ${imageCaptionLetterSpacing.Tablet}${imageCaptionLetterSpacingUnits.Tablet};` : ""}
@@ -4272,7 +4354,7 @@ var generateImageSliderStyle = (attributes2) => {
                 ${globalMarginMobileCssStyle ? `margin: ${globalMarginMobileCssStyle};` : ""} 
                 ${globalPaddingMobileCssStyle ? `padding: ${globalPaddingMobileCssStyle};` : ""}
                 ${globalBorderMobileCssStyle ? `border-width: ${globalBorderMobileCssStyle};` : ""}  
-                ${globalBorderRadiusMobileCssStyle ? `border-radius: ${globalBorderRadiusMobileCssStyle};` : ""}
+                ${globalBorderRadiusMobileCssStyle ? `border-radius: ${globalBorderRadiusMobileCssStyle} !important;` : ""}
                 ${globalZIndex.Mobile ? `z-index: ${globalZIndex.Mobile};` : ""}
             }
             .${blockId}.gslider-image-slider-wrapper:hover { 
@@ -4280,10 +4362,10 @@ var generateImageSliderStyle = (attributes2) => {
             }
 
             .${blockId}.gslider-image-slider-wrapper .gslider-image-slider-content-wrapper {
-                ${layoutHeight.Mobile ? `height: ${layoutHeight.Mobile}${layoutHeightUnits.Mobile};` : "auto"}
+                ${layoutHeight.Mobile ? `height: ${layoutHeight.Mobile}${layoutHeightUnits.Mobile};` : ""}
                 ${imagePaddingMobileCssStyle ? `padding: ${imagePaddingMobileCssStyle};` : ""}
                 ${imageBorderMobileCssStyle ? `border-width: ${imageBorderMobileCssStyle};` : ""}  
-                ${imageBorderRadiusMobileCssStyle ? `border-radius: ${imageBorderRadiusMobileCssStyle};` : ""}
+                ${imageBorderRadiusMobileCssStyle ? `border-radius: ${imageBorderRadiusMobileCssStyle} !important;` : ""}
                 display: flex;
                 align-items: center;
                 justify-content: ${verticalAlign.Mobile || "center"};
@@ -4303,6 +4385,7 @@ var generateImageSliderStyle = (attributes2) => {
             }
 
             .${blockId}.gslider-image-slider-wrapper .gslider-image-slider-caption {
+            display: ${showCaption?.Mobile ? "block" : "none"};
                 ${imageCaptionFontSize.Mobile && imageCaptionFontSizeUnits.Mobile ? `font-size: ${imageCaptionFontSize.Mobile}${imageCaptionFontSizeUnits.Mobile};` : ""}
                 ${imageCaptionLineHeight.Mobile && imageCaptionLineHeightUnits.Mobile ? `line-height: ${imageCaptionLineHeight.Mobile}${imageCaptionLineHeightUnits.Mobile};` : ""}
                 ${imageCaptionLetterSpacing.Mobile && imageCaptionLetterSpacingUnits.Mobile ? `letter-spacing: ${imageCaptionLetterSpacing.Mobile}${imageCaptionLetterSpacingUnits.Mobile};` : ""}
@@ -6387,7 +6470,385 @@ var v1_2_1 = {
     ] });
   }
 };
-var deprecated_default = [v1_2_1, v1_2_0, v1_1_7, v1_1_6, v1_1_5];
+var v1_2_1_globalid = {
+  attributes: attributes_default,
+  supports: {
+    html: false,
+    anchor: false,
+    align: ["wide", "full"]
+  },
+  save({ attributes: attributes2 }) {
+    const {
+      blockId,
+      carouselPerColumn,
+      carouselPerColumnGap,
+      speed,
+      autoplay,
+      autoplayDelay,
+      infiniteLoop,
+      allowTouchMove,
+      pauseOnHover,
+      stopOnLastSlide,
+      reverseDirection,
+      carouselEffect,
+      mousewheelControl,
+      keyboardNavigation,
+      paginationType,
+      dynamicBullets,
+      images,
+      showCaption,
+      paginationPositionType,
+      showNavigation,
+      showPagination,
+      globalID,
+      globalClass,
+      navigationArrowPositionType,
+      navigationArrowPosition,
+      navigationArrowsIconSwitcher,
+      navigationArrowsIconLeftAlign,
+      navigationArrowsIconLeft,
+      navigationArrowsIconLeftImageUrl,
+      navigationArrowsIconLeftImageAlt,
+      navigationArrowsIconRightAlign,
+      navigationArrowsIconRight,
+      navigationArrowsIconRightImageUrl,
+      navigationArrowsIconRightImageAlt,
+      enableimageLinks,
+      enableLightbox,
+      showTooltip,
+      imageLinkTarget,
+      imageLinkRel,
+      imageLinkHoverEffect,
+      enableLazyLoad
+    } = attributes2;
+    const blockProps = import_block_editor2.useBlockProps.save({
+      className: `gslider-image-slider-wrapper ${blockId} ${navigationArrowPositionType} ${navigationArrowPosition} ${showPagination?.Desktop || showPagination?.Tablet || showPagination?.Mobile ? "has-pagination" : ""}`
+    });
+    const captionEnabled = {
+      Mobile: !!showCaption?.Mobile,
+      Tablet: !!showCaption?.Tablet,
+      Desktop: !!showCaption?.Desktop
+    };
+    const anyCaptionEnabled = captionEnabled.Mobile || captionEnabled.Tablet || captionEnabled.Desktop;
+    const navigationEnabled = {
+      Mobile: !!showNavigation?.Mobile,
+      Tablet: !!showNavigation?.Tablet,
+      Desktop: !!showNavigation?.Desktop
+    };
+    const anyNavigationEnabled = navigationEnabled.Mobile || navigationEnabled.Tablet || navigationEnabled.Desktop;
+    const paginationEnabled = {
+      Mobile: !!showPagination?.Mobile,
+      Tablet: !!showPagination?.Tablet,
+      Desktop: !!showPagination?.Desktop
+    };
+    const anyPaginationEnabled = paginationEnabled.Mobile || paginationEnabled.Tablet || paginationEnabled.Desktop;
+    const lightboxDevices = ["Desktop", "Tablet", "Mobile"].filter((device) => enableLightbox?.[device] === true).join(" ");
+    const linkOnLightboxOff = enableimageLinks && lightboxDevices && lightboxDevices !== "Desktop Tablet Mobile";
+    const swiperSettings = JSON.stringify({
+      effect: carouselEffect,
+      // Responsive breakpoints for Desktop, Tablet, and Mobile
+      breakpoints: {
+        0: {
+          slidesPerView: carouselPerColumn?.Mobile || 1,
+          spaceBetween: carouselPerColumnGap?.Mobile || 0,
+          speed: speed?.Mobile || 800,
+          autoplay: autoplay ? {
+            delay: autoplayDelay?.Mobile || 1e3
+          } : false,
+          navigation: { enabled: navigationEnabled.Mobile },
+          pagination: { enabled: paginationEnabled.Mobile }
+        },
+        768: {
+          slidesPerView: carouselPerColumn?.Tablet || 2,
+          spaceBetween: carouselPerColumnGap?.Tablet ?? 20,
+          speed: speed?.Tablet || 800,
+          autoplay: autoplay ? {
+            delay: autoplayDelay?.Tablet || 1e3
+          } : false,
+          navigation: { enabled: navigationEnabled.Tablet },
+          pagination: { enabled: paginationEnabled.Tablet }
+        },
+        1025: {
+          slidesPerView: carouselPerColumn?.Desktop || 2,
+          spaceBetween: carouselPerColumnGap?.Desktop ?? 20,
+          speed: speed?.Desktop || 800,
+          autoplay: autoplay ? {
+            delay: autoplayDelay?.Desktop || 1e3
+          } : false,
+          navigation: { enabled: navigationEnabled.Desktop },
+          pagination: { enabled: paginationEnabled.Desktop }
+        }
+      },
+      // Common settings
+      loop: infiniteLoop,
+      autoplay: autoplay ? {
+        pauseOnMouseEnter: pauseOnHover,
+        disableOnInteraction: false,
+        stopOnLastSlide,
+        reverseDirection
+      } : false,
+      allowTouchMove,
+      mousewheel: mousewheelControl,
+      keyboard: keyboardNavigation ? {
+        enabled: true,
+        onlyInViewport: true,
+        pageUpDown: false
+      } : false,
+      navigation: {
+        enabled: anyNavigationEnabled,
+        nextEl: ".swiper-button-next",
+        prevEl: ".swiper-button-prev"
+      },
+      pagination: {
+        enabled: anyPaginationEnabled,
+        // Patterns keep blockId empty, so fall back to an unscoped selector.
+        el: blockId ? `.${blockId} .swiper-pagination-image-slider` : ".swiper-pagination-image-slider",
+        type: paginationType,
+        dynamicBullets: paginationType === "bullets" ? dynamicBullets : false,
+        clickable: true
+      }
+    });
+    return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
+      "div",
+      {
+        ...blockProps,
+        "data-swiper-settings": swiperSettings,
+        ...lightboxDevices && {
+          "data-slide-lightbox": lightboxDevices
+        },
+        children: [
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "swiper", role: "region", "aria-label": "Image Slider", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "swiper-wrapper", children: images.map((item) => /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: `swiper-slide`, children: /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
+              "div",
+              {
+                className: `gslider-image-slider-content-wrapper ${globalClass}`,
+                ...globalID && { id: globalID },
+                children: [
+                  /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
+                    "div",
+                    {
+                      className: "gslider-image-item",
+                      "data-hover-effect": imageLinkHoverEffect,
+                      children: [
+                        lightboxDevices ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+                          "a",
+                          {
+                            href: item.url,
+                            "data-fslightbox": blockId,
+                            "data-caption": item.caption,
+                            className: "gslider-image-link",
+                            ...linkOnLightboxOff && item.link && {
+                              "data-image-link": item.link,
+                              "data-image-link-target": imageLinkTarget,
+                              "data-image-link-rel": imageLinkRel
+                            },
+                            children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+                              "img",
+                              {
+                                src: item.url,
+                                alt: item.alt || `image ${images.indexOf(
+                                  item
+                                ) + 1}`,
+                                loading: enableLazyLoad ? "lazy" : void 0
+                              }
+                            )
+                          }
+                        ) : /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(import_jsx_runtime3.Fragment, { children: enableimageLinks && item.link ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+                          "a",
+                          {
+                            href: item.link,
+                            target: imageLinkTarget,
+                            rel: imageLinkRel,
+                            className: "gslider-image-link",
+                            children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+                              "img",
+                              {
+                                src: item.url,
+                                alt: item.alt || `image ${images.indexOf(
+                                  item
+                                ) + 1}`,
+                                loading: enableLazyLoad ? "lazy" : void 0
+                              }
+                            )
+                          }
+                        ) : /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+                          "img",
+                          {
+                            src: item.url,
+                            alt: item.alt || `image ${images.indexOf(
+                              item
+                            ) + 1}`,
+                            loading: enableLazyLoad ? "lazy" : void 0
+                          }
+                        ) }),
+                        showTooltip && item.tooltipText && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "gslider-image-tooltip", children: item.tooltipText })
+                      ]
+                    }
+                  ),
+                  anyCaptionEnabled && item.caption ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+                    "div",
+                    {
+                      className: "gslider-image-slider-caption",
+                      "aria-live": "polite",
+                      children: item.caption
+                    }
+                  ) : null
+                ]
+              }
+            ) }, item.id)) }),
+            anyNavigationEnabled && !navigationArrowsIconSwitcher && navigationArrowPositionType === "inside" && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(import_jsx_runtime3.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
+              "div",
+              {
+                className: `gslider-navigation-default-icon-wrapper ${navigationArrowPositionType} ${navigationArrowPosition}`,
+                children: [
+                  /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+                    "div",
+                    {
+                      className: "swiper-button-prev",
+                      role: "button",
+                      tabIndex: 0,
+                      "aria-label": "Previous slide"
+                    }
+                  ),
+                  /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+                    "div",
+                    {
+                      className: "swiper-button-next",
+                      role: "button",
+                      tabIndex: 0,
+                      "aria-label": "Next slide"
+                    }
+                  )
+                ]
+              }
+            ) }),
+            anyNavigationEnabled && navigationArrowsIconSwitcher && navigationArrowPositionType === "inside" && /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
+              "div",
+              {
+                className: `gslider-navigation-custom-icon-wrapper ${navigationArrowPositionType} ${navigationArrowPosition}`,
+                children: [
+                  /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+                    "div",
+                    {
+                      className: "swiper-button-prev",
+                      role: "button",
+                      tabIndex: 0,
+                      "aria-label": "Previous slide",
+                      children: navigationArrowsIconLeftAlign === "image" && navigationArrowsIconLeftImageUrl ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+                        "img",
+                        {
+                          src: navigationArrowsIconLeftImageUrl,
+                          alt: navigationArrowsIconLeftImageAlt
+                        }
+                      ) : renderIcon_default(navigationArrowsIconLeft)
+                    }
+                  ),
+                  /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+                    "div",
+                    {
+                      className: "swiper-button-next",
+                      role: "button",
+                      tabIndex: 0,
+                      "aria-label": "Next slide",
+                      children: navigationArrowsIconRightAlign === "image" && navigationArrowsIconRightImageUrl ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+                        "img",
+                        {
+                          src: navigationArrowsIconRightImageUrl,
+                          alt: navigationArrowsIconRightImageAlt
+                        }
+                      ) : renderIcon_default(navigationArrowsIconRight)
+                    }
+                  )
+                ]
+              }
+            ),
+            anyPaginationEnabled && paginationPositionType === "inside" && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(import_jsx_runtime3.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+              "div",
+              {
+                className: "swiper-pagination swiper-pagination-image-slider",
+                "aria-label": "Carousel pagination"
+              }
+            ) })
+          ] }),
+          anyNavigationEnabled && !navigationArrowsIconSwitcher && navigationArrowPositionType === "outside" && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(import_jsx_runtime3.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
+            "div",
+            {
+              className: `gslider-navigation-default-icon-wrapper ${navigationArrowPositionType} ${navigationArrowPosition}`,
+              children: [
+                /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+                  "div",
+                  {
+                    className: "swiper-button-prev",
+                    role: "button",
+                    tabIndex: 0,
+                    "aria-label": "Previous slide"
+                  }
+                ),
+                /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+                  "div",
+                  {
+                    className: "swiper-button-next",
+                    role: "button",
+                    tabIndex: 0,
+                    "aria-label": "Next slide"
+                  }
+                )
+              ]
+            }
+          ) }),
+          anyNavigationEnabled && navigationArrowsIconSwitcher && navigationArrowPositionType === "outside" && /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
+            "div",
+            {
+              className: `gslider-navigation-custom-icon-wrapper ${navigationArrowPositionType} ${navigationArrowPosition}`,
+              children: [
+                /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+                  "div",
+                  {
+                    className: "swiper-button-prev",
+                    role: "button",
+                    tabIndex: 0,
+                    "aria-label": "Previous slide",
+                    children: navigationArrowsIconLeftAlign === "image" && navigationArrowsIconLeftImageUrl ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+                      "img",
+                      {
+                        src: navigationArrowsIconLeftImageUrl,
+                        alt: navigationArrowsIconLeftImageAlt
+                      }
+                    ) : renderIcon_default(navigationArrowsIconLeft)
+                  }
+                ),
+                /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+                  "div",
+                  {
+                    className: "swiper-button-next",
+                    role: "button",
+                    tabIndex: 0,
+                    "aria-label": "Next slide",
+                    children: navigationArrowsIconRightAlign === "image" && navigationArrowsIconRightImageUrl ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+                      "img",
+                      {
+                        src: navigationArrowsIconRightImageUrl,
+                        alt: navigationArrowsIconRightImageAlt
+                      }
+                    ) : renderIcon_default(navigationArrowsIconRight)
+                  }
+                )
+              ]
+            }
+          ),
+          anyPaginationEnabled && paginationPositionType === "outside" && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(import_jsx_runtime3.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+            "div",
+            {
+              className: `swiper-pagination swiper-pagination-image-slider${blockId ? ` swiper-pagination-${blockId}` : ""}`,
+              "aria-label": "Carousel pagination"
+            }
+          ) })
+        ]
+      }
+    );
+  }
+};
+var deprecated_default = [v1_2_1_globalid, v1_2_1, v1_2_0, v1_1_7, v1_1_6, v1_1_5];
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {
   attributes,

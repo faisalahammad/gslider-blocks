@@ -1,4 +1,4 @@
-/* eslint-disable no-unused-vars, react-hooks/exhaustive-deps, object-shorthand, jsdoc/require-param, no-nested-ternary */
+/* eslint-disable no-unused-vars, react-hooks/exhaustive-deps, object-shorthand, jsdoc/require-param */
 import { __ } from '@wordpress/i18n';
 import {
 	RichText,
@@ -18,6 +18,16 @@ import { normalizeContentOrder } from './content-order';
 // Swiper is loaded globally via FrontendAssets.php (swiper-bundle.min.js)
 // We use vanilla JS Swiper in useEffect instead of swiper/react
 
+/**
+ * Testimonial Slider Gutenberg editor component.
+ *
+ * @param {Object}   props               Block editor component props.
+ * @param {Object}   props.attributes    Current block attributes.
+ * @param {Function} props.setAttributes Attribute setter callback.
+ * @param {string}   props.clientId      Unique block client ID.
+ * @param {boolean}  props.isSelected    Whether the block is selected in the editor.
+ * @return {Element} Rendered block editor element.
+ */
 export default function Edit( {
 	attributes,
 	setAttributes,
@@ -62,6 +72,7 @@ export default function Edit( {
 		showNavigation,
 		showPagination,
 		paginationPositionType,
+		verticalPaginationAlignment,
 		authorNameHtmlTag,
 		authorDesignationHtmlTag,
 		testimonialTitleHtmlTag,
@@ -80,6 +91,7 @@ export default function Edit( {
 		navigationArrowsIconRight,
 		navigationArrowsIconRightImageUrl,
 
+		direction,
 		layoutHeightSwitcher,
 		contentOrder,
 		authorPlaceholderUrl,
@@ -106,6 +118,8 @@ export default function Edit( {
 	}, [ attributes, blockId ] );
 	/** End Generate Block Style */
 
+	const trimmedGlobalClass = globalClass?.trim();
+
 	// Block props for container
 	const blockProps = useBlockProps( {
 		className: `gslider-testimonial-wrapper ${ blockId } ${ navigationArrowPositionType } ${ navigationArrowPosition } ${
@@ -114,7 +128,7 @@ export default function Edit( {
 			showPagination?.Mobile
 				? 'has-pagination'
 				: ''
-		}`,
+		}${ trimmedGlobalClass ? ` ${ trimmedGlobalClass }` : '' }`,
 	} );
 
 	const [ sliderItemList, setSliderItemList ] = useState( sliderItems );
@@ -219,9 +233,12 @@ export default function Edit( {
 					},
 				},
 			} ),
-			...( layoutHeightSwitcher === 'adapt' && {
-				autoHeight: true,
-			} ),
+			...( direction === 'vertical' && { direction: 'vertical' } ),
+			// Vertical slides use the fixed height, autoHeight does not work with it
+			...( layoutHeightSwitcher === 'adapt' &&
+				direction !== 'vertical' && {
+					autoHeight: true,
+				} ),
 			loop: infiniteLoop,
 			autoplay: autoplay
 				? {
@@ -265,7 +282,12 @@ export default function Edit( {
 			...( slideEffect === 'creative' && {
 				creativeEffect: {
 					prev: { shadow: true, translate: [ 0, 0, -400 ] },
-					next: { translate: [ '100%', 0, 0 ] },
+					next: {
+						translate:
+							direction === 'vertical'
+								? [ 0, '100%', 0 ]
+								: [ '100%', 0, 0 ],
+					},
 				},
 			} ),
 			on: {
@@ -310,6 +332,7 @@ export default function Edit( {
 		showNavigation,
 		showPagination,
 		paginationPositionType,
+		verticalPaginationAlignment,
 		paginationType,
 		dynamicBullets,
 		navigationArrowPositionType,
@@ -317,6 +340,7 @@ export default function Edit( {
 		navigationArrowsIconSwitcher,
 		navigationArrowsIconLeft,
 		navigationArrowsIconRight,
+		direction,
 		layoutHeightSwitcher,
 	] );
 
@@ -349,7 +373,7 @@ export default function Edit( {
 
 			normalItemBackgroundType: 'classic',
 			normalItemClassicColor: '#EDEDED',
-			normalItemGradientColor: null,
+			normalItemGradientColor: '',
 			normalItemCustomGradientSwitcher: false,
 			normalItemCustomGradientInputValue: '',
 
@@ -392,7 +416,7 @@ export default function Edit( {
 			itemBackgroundOverlaySwitcher: false,
 			itemBackgroundOverlayType: 'classic',
 			itemBackgroundOverlayClassicColor: '#000',
-			itemBackgroundOverlayGradientColor: null,
+			itemBackgroundOverlayGradientColor: '',
 			itemBackgroundOverlayCustomGradientSwitcher: false,
 			itemBackgroundOverlayCustomGradientInputValue: '',
 			itemBackgroundOverlayOpacity: 0.5,
@@ -600,6 +624,36 @@ export default function Edit( {
 		);
 	};
 
+	const isInsidePaginationActive =
+		Boolean( showPagination?.[ deviceType ] ) &&
+		paginationPositionType === 'inside';
+	const isOutsidePaginationActive =
+		Boolean( showPagination?.[ deviceType ] ) &&
+		paginationPositionType === 'outside';
+
+	const getPaginationModifierClasses = ( isActive ) => {
+		if ( ! isActive ) {
+			return '';
+		}
+		const dirClass =
+			direction === 'vertical'
+				? 'swiper-pagination-vertical'
+				: 'swiper-pagination-horizontal';
+
+		let typeClass = '';
+		if ( paginationType === 'bullets' ) {
+			typeClass = dynamicBullets
+				? 'swiper-pagination-bullets swiper-pagination-bullets-dynamic'
+				: 'swiper-pagination-bullets';
+		} else if ( paginationType === 'fraction' ) {
+			typeClass = 'swiper-pagination-fraction';
+		} else if ( paginationType === 'progressbar' ) {
+			typeClass = 'swiper-pagination-progressbar';
+		}
+
+		return `${ dirClass } ${ typeClass } swiper-pagination-clickable`.trim();
+	};
+
 	return (
 		<>
 			<Inspector
@@ -615,14 +669,21 @@ export default function Edit( {
 			{ renderSliderToolbarControls() }
 
 			<div { ...blockProps }>
-				<div className="swiper" ref={ swiperContainerRef }>
+				<div
+					className={ `swiper ${
+						direction === 'vertical'
+							? 'swiper-vertical'
+							: 'swiper-horizontal'
+					}` }
+					ref={ swiperContainerRef }
+					{ ...( globalID && { id: globalID } ) }
+				>
 					<div className="swiper-wrapper">
 						{ sliderItemList.map( ( item, index ) => {
 							return (
 								<div className="swiper-slide" key={ item.id }>
 									<div
-										className={ `gslider-content-wrapper ${ item.id } ${ globalClass }` }
-										{ ...( globalID && { id: globalID } ) }
+										className={ `gslider-content-wrapper ${ item.id }` }
 										ref={ panelRef }
 									>
 										<div className="gslider-content-inner-wrapper">
@@ -1042,13 +1103,19 @@ export default function Edit( {
 										type="button"
 										ref={ prevRef }
 										className="swiper-button-prev"
-										aria-label="Previous slide"
+										aria-label={ __(
+											'Previous slide',
+											'gslider-blocks'
+										) }
 									></button>
 									<button
 										type="button"
 										ref={ nextRef }
 										className="swiper-button-next"
-										aria-label="Next slide"
+										aria-label={ __(
+											'Next slide',
+											'gslider-blocks'
+										) }
 									></button>
 								</div>
 							</>
@@ -1064,7 +1131,10 @@ export default function Edit( {
 									type="button"
 									className="swiper-button-prev"
 									ref={ prevRef }
-									aria-label="Previous slide"
+									aria-label={ __(
+										'Previous slide',
+										'gslider-blocks'
+									) }
 								>
 									{ navigationArrowsIconLeftAlign ===
 										'image' &&
@@ -1088,7 +1158,10 @@ export default function Edit( {
 									type="button"
 									className="swiper-button-next"
 									ref={ nextRef }
-									aria-label="Next slide"
+									aria-label={ __(
+										'Next slide',
+										'gslider-blocks'
+									) }
 								>
 									{ navigationArrowsIconRightAlign ===
 										'image' &&
@@ -1113,7 +1186,9 @@ export default function Edit( {
 
 					{ /* Pagination inside swiper container */ }
 					<div
-						className="swiper-pagination swiper-pagination-testimonial-slider"
+						className={ `swiper-pagination swiper-pagination-testimonial-slider ${ getPaginationModifierClasses(
+							isInsidePaginationActive
+						) }`.trim() }
 						ref={ paginationInsideRef }
 					></div>
 				</div>
@@ -1129,13 +1204,19 @@ export default function Edit( {
 									type="button"
 									ref={ prevRef }
 									className="swiper-button-prev"
-									aria-label="Previous slide"
+									aria-label={ __(
+										'Previous slide',
+										'gslider-blocks'
+									) }
 								></button>
 								<button
 									type="button"
 									ref={ nextRef }
 									className="swiper-button-next"
-									aria-label="Next slide"
+									aria-label={ __(
+										'Next slide',
+										'gslider-blocks'
+									) }
 								></button>
 							</div>
 						</>
@@ -1151,7 +1232,10 @@ export default function Edit( {
 								type="button"
 								className="swiper-button-prev"
 								ref={ prevRef }
-								aria-label="Previous slide"
+								aria-label={ __(
+									'Previous slide',
+									'gslider-blocks'
+								) }
 							>
 								{ navigationArrowsIconLeftAlign === 'image' &&
 								navigationArrowsIconLeftImageUrl ? (
@@ -1172,7 +1256,10 @@ export default function Edit( {
 								type="button"
 								className="swiper-button-next"
 								ref={ nextRef }
-								aria-label="Next slide"
+								aria-label={ __(
+									'Next slide',
+									'gslider-blocks'
+								) }
 							>
 								{ navigationArrowsIconRightAlign === 'image' &&
 								navigationArrowsIconRightImageUrl ? (
@@ -1196,9 +1283,11 @@ export default function Edit( {
 
 				{ /* Pagination outside swiper container */ }
 				<div
-					className={ `swiper-pagination swiper-pagination-testimonial-slider swiper-pagination-${ blockId }` }
+					className={ `swiper-pagination swiper-pagination-testimonial-slider swiper-pagination-${ blockId } ${ getPaginationModifierClasses(
+						isOutsidePaginationActive
+					) }`.trim() }
 					ref={ paginationOutsideRef }
-					aria-label="Slider pagination"
+					aria-label={ __( 'Slider pagination', 'gslider-blocks' ) }
 				></div>
 			</div>
 			<style>{ blockStyle }</style>

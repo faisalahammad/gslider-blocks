@@ -1,4 +1,4 @@
-/* eslint-disable no-unused-vars, jsdoc/require-param, jsdoc/check-tag-names */
+/* eslint-disable no-unused-vars, jsdoc/require-param */
 /**
  * Logo carousel Slider Block - Style Generation
  * Returns Dynamic Generated CSS
@@ -63,7 +63,7 @@ const getHasPaginationCss = (
 /**
  * Generate block styles from attributes
  * @param {Object} attributes - Block attributes
- * @returns {string} CSS string
+ * @return {string} CSS string
  */
 const generateLogoCarouselStyle = ( attributes ) => {
 	const {
@@ -964,7 +964,7 @@ const generateLogoCarouselStyle = ( attributes ) => {
             ${
 				layoutHeight.Desktop
 					? `height: ${ layoutHeight.Desktop }${ layoutHeightUnits.Desktop };`
-					: 'auto'
+					: ''
 			}
             ${
 				logoPaddingDesktopCssStyle
@@ -1037,7 +1037,8 @@ const generateLogoCarouselStyle = ( attributes ) => {
 			}ms;
         }
 
-        .${ blockId }.gslider-logo-carousel-wrapper .gslider-logo-carousel-caption {           
+        .${ blockId }.gslider-logo-carousel-wrapper .gslider-logo-carousel-caption {
+            display: ${ showCaption?.Desktop ? 'block' : 'none' };           
         
             ${
 				logoCaptionFontFamily
@@ -1827,7 +1828,7 @@ const generateLogoCarouselStyle = ( attributes ) => {
 				}  
                 ${
 					globalBorderRadiusTabletCssStyle
-						? `border-radius: ${ globalBorderRadiusTabletCssStyle };`
+						? `border-radius: ${ globalBorderRadiusTabletCssStyle } !important;`
 						: ''
 				}
                 ${
@@ -1844,7 +1845,7 @@ const generateLogoCarouselStyle = ( attributes ) => {
                 ${
 					layoutHeight.Tablet
 						? `height: ${ layoutHeight.Tablet }${ layoutHeightUnits.Tablet };`
-						: 'auto'
+						: ''
 				}
                 ${
 					logoPaddingTabletCssStyle
@@ -1859,7 +1860,7 @@ const generateLogoCarouselStyle = ( attributes ) => {
 				}  
                 ${
 					logoBorderRadiusTabletCssStyle
-						? `border-radius: ${ logoBorderRadiusTabletCssStyle };`
+						? `border-radius: ${ logoBorderRadiusTabletCssStyle } !important;`
 						: ''
 				}
                 display: flex;
@@ -1899,6 +1900,7 @@ const generateLogoCarouselStyle = ( attributes ) => {
             }
 
             .${ blockId }.gslider-logo-carousel-wrapper .gslider-logo-carousel-caption {
+            display: ${ showCaption?.Tablet ? 'block' : 'none' };
                 ${
 					logoCaptionFontSize.Tablet &&
 					logoCaptionFontSizeUnits.Tablet
@@ -2360,7 +2362,7 @@ const generateLogoCarouselStyle = ( attributes ) => {
 				}  
                 ${
 					globalBorderRadiusMobileCssStyle
-						? `border-radius: ${ globalBorderRadiusMobileCssStyle };`
+						? `border-radius: ${ globalBorderRadiusMobileCssStyle } !important;`
 						: ''
 				}
                 ${
@@ -2377,7 +2379,7 @@ const generateLogoCarouselStyle = ( attributes ) => {
                 ${
 					layoutHeight.Mobile
 						? `height: ${ layoutHeight.Mobile }${ layoutHeightUnits.Mobile };`
-						: 'auto'
+						: ''
 				}
                 ${
 					logoPaddingMobileCssStyle
@@ -2392,7 +2394,7 @@ const generateLogoCarouselStyle = ( attributes ) => {
 				}  
                 ${
 					logoBorderRadiusMobileCssStyle
-						? `border-radius: ${ logoBorderRadiusMobileCssStyle };`
+						? `border-radius: ${ logoBorderRadiusMobileCssStyle } !important;`
 						: ''
 				}
                 display: flex;
@@ -2432,6 +2434,7 @@ const generateLogoCarouselStyle = ( attributes ) => {
             }
 
             .${ blockId }.gslider-logo-carousel-wrapper .gslider-logo-carousel-caption {
+            display: ${ showCaption?.Mobile ? 'block' : 'none' };
                 ${
 					logoCaptionFontSize.Mobile &&
 					logoCaptionFontSizeUnits.Mobile

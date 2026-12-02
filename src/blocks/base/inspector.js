@@ -83,6 +83,7 @@ const Inspector = ( {
 		carouselEffect,
 		mousewheelControl,
 		keyboardNavigation,
+		enableHashNavigation,
 		paginationType,
 		dynamicBullets,
 
@@ -726,9 +727,30 @@ const Inspector = ( {
 	}, [] );
 
 	/** Format Spacing */
+	const formatSpacingSide = ( value, unit ) =>
+		value === '' || value === undefined || value === null
+			? '0'
+			: `${ value }${ unit }`;
+
 	const spacingFormat = ( spacing, units ) => {
-		return spacing.top || spacing.right || spacing.bottom || spacing.left
-			? `${ spacing.top }${ units } ${ spacing.right }${ units } ${ spacing.bottom }${ units } ${ spacing.left }${ units }`
+		const hasValue = ( v ) => v !== '' && v !== undefined && v !== null;
+		const hasAny =
+			hasValue( spacing?.top ) ||
+			hasValue( spacing?.right ) ||
+			hasValue( spacing?.bottom ) ||
+			hasValue( spacing?.left );
+
+		return hasAny
+			? `${ formatSpacingSide(
+					spacing.top,
+					units
+			  ) } ${ formatSpacingSide(
+					spacing.right,
+					units
+			  ) } ${ formatSpacingSide(
+					spacing.bottom,
+					units
+			  ) } ${ formatSpacingSide( spacing.left, units ) }`
 			: '';
 	};
 
@@ -911,25 +933,11 @@ const Inspector = ( {
 	/** end if have default padding then set the css style */
 
 	/** Load Google Font */
-	if ( subtitleFontFamily !== 'Default' ) {
-		LoadGoogleFont( subtitleFontFamily );
-	}
-
-	if ( titleFontFamily !== 'Default' ) {
-		LoadGoogleFont( titleFontFamily );
-	}
-
-	if ( descriptionFontFamily !== 'Default' ) {
-		LoadGoogleFont( descriptionFontFamily );
-	}
-
-	if ( primaryButtonFontFamily !== 'Default' ) {
-		LoadGoogleFont( primaryButtonFontFamily );
-	}
-
-	if ( secondaryButtonFontFamily !== 'Default' ) {
-		LoadGoogleFont( secondaryButtonFontFamily );
-	}
+	LoadGoogleFont( subtitleFontFamily );
+	LoadGoogleFont( titleFontFamily );
+	LoadGoogleFont( descriptionFontFamily );
+	LoadGoogleFont( primaryButtonFontFamily );
+	LoadGoogleFont( secondaryButtonFontFamily );
 	/** End Load Google Font */
 
 	/** Show Secondary Button Style if have secondary button enabled in slider items */
@@ -1268,6 +1276,17 @@ const Inspector = ( {
 					onChange={ ( value ) =>
 						setAttributes( { keyboardNavigation: value } )
 					}
+				/>
+				<ToggleControl
+					label={ __( 'Hash Navigation', 'gslider-blocks' ) }
+					checked={ enableHashNavigation }
+					onChange={ ( value ) =>
+						setAttributes( { enableHashNavigation: value } )
+					}
+					help={ __(
+						'Deep-link slides with #hash values and update the URL while swiping.',
+						'gslider-blocks'
+					) }
 				/>
 				<ToggleControl
 					label={ __( 'Autoplay', 'gslider-blocks' ) }

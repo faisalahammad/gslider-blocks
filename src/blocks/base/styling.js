@@ -1022,7 +1022,7 @@ const generateBaseSliderStyle = ( attributes ) => {
             ${
 				layoutHeight.Desktop && layoutHeightSwitcher === 'fixed'
 					? `min-height: ${ layoutHeight.Desktop }${ layoutHeightUnits.Desktop };`
-					: 'auto'
+					: ''
 			}
         }
 
@@ -1035,7 +1035,7 @@ const generateBaseSliderStyle = ( attributes ) => {
             ${
 				layoutHeight.Desktop && layoutHeightSwitcher === 'fixed'
 					? `min-height: ${ layoutHeight.Desktop }${ layoutHeightUnits.Desktop };`
-					: 'auto'
+					: ''
 			}
         }
         
@@ -2131,7 +2131,7 @@ const generateBaseSliderStyle = ( attributes ) => {
 				}  
                 ${
 					globalBorderRadiusTabletCssStyle
-						? `border-radius: ${ globalBorderRadiusTabletCssStyle };`
+						? `border-radius: ${ globalBorderRadiusTabletCssStyle } !important;`
 						: ''
 				}
                 ${
@@ -2148,7 +2148,7 @@ const generateBaseSliderStyle = ( attributes ) => {
                 ${
 					layoutHeight.Tablet && layoutHeightSwitcher === 'fixed'
 						? `min-height: ${ layoutHeight.Tablet }${ layoutHeightUnits.Tablet };`
-						: 'auto'
+						: ''
 				}
             }
 
@@ -2156,7 +2156,7 @@ const generateBaseSliderStyle = ( attributes ) => {
                 ${
 					layoutHeight.Tablet && layoutHeightSwitcher === 'fixed'
 						? `min-height: ${ layoutHeight.Tablet }${ layoutHeightUnits.Tablet };`
-						: 'auto'
+						: ''
 				}
             }
             
@@ -2797,7 +2797,7 @@ const generateBaseSliderStyle = ( attributes ) => {
 				}  
                 ${
 					globalBorderRadiusMobileCssStyle
-						? `border-radius: ${ globalBorderRadiusMobileCssStyle };`
+						? `border-radius: ${ globalBorderRadiusMobileCssStyle } !important;`
 						: ''
 				}
                 ${
@@ -2815,7 +2815,7 @@ const generateBaseSliderStyle = ( attributes ) => {
                 ${
 					layoutHeight.Mobile && layoutHeightSwitcher === 'fixed'
 						? `min-height: ${ layoutHeight.Mobile }${ layoutHeightUnits.Mobile };`
-						: 'auto'
+						: ''
 				}
             }
 
@@ -2823,7 +2823,7 @@ const generateBaseSliderStyle = ( attributes ) => {
                 ${
 					layoutHeight.Mobile && layoutHeightSwitcher === 'fixed'
 						? `min-height: ${ layoutHeight.Mobile }${ layoutHeightUnits.Mobile };`
-						: 'auto'
+						: ''
 				}
             }
             

@@ -1,4 +1,4 @@
-/* eslint-disable no-unused-vars, react-hooks/exhaustive-deps, object-shorthand, jsdoc/require-param, no-nested-ternary */
+/* eslint-disable no-unused-vars, react-hooks/exhaustive-deps, object-shorthand, jsdoc/require-param */
 import { __ } from '@wordpress/i18n';
 import {
 	useBlockProps,
@@ -117,6 +117,8 @@ export default function Edit( {
 	}, [ attributes, blockId ] );
 	/** End Generate Block Style */
 
+	const trimmedGlobalClass = globalClass?.trim();
+
 	// Block props for container
 	const blockProps = useBlockProps( {
 		className: `gslider-logo-carousel-wrapper ${ blockId } ${ navigationArrowPositionType } ${ navigationArrowPosition } ${
@@ -125,7 +127,7 @@ export default function Edit( {
 			showPagination?.Mobile
 				? 'has-pagination'
 				: ''
-		}`,
+		}${ trimmedGlobalClass ? ` ${ trimmedGlobalClass }` : '' }`,
 	} );
 
 	const onSelectFromPlaceholder = ( selection ) => {
@@ -150,7 +152,19 @@ export default function Edit( {
 					( m.type === 'image' ||
 						( m.mime && m.mime.startsWith( 'image/' ) ) )
 			)
-			.map( mapMedia );
+			.map( ( m ) => {
+				const fresh = mapMedia( m );
+				// Keep per-logo settings (link, tooltip) of logos already in the carousel
+				const existing = logos.find( ( logo ) => logo.id === m.id );
+				if ( ! existing ) {
+					return fresh;
+				}
+				return {
+					...fresh,
+					link: existing.link ?? fresh.link,
+					tooltipText: existing.tooltipText ?? fresh.tooltipText,
+				};
+			} );
 		setAttributes( { logos: next } );
 	};
 
@@ -383,6 +397,13 @@ export default function Edit( {
 		);
 	};
 
+	let linkTooltipButtonLabel = __( 'Edit Tooltip', 'gslider-blocks' );
+	if ( enableLogoLinks && showTooltip ) {
+		linkTooltipButtonLabel = __( 'Edit Link & Tooltip', 'gslider-blocks' );
+	} else if ( enableLogoLinks ) {
+		linkTooltipButtonLabel = __( 'Edit Link', 'gslider-blocks' );
+	}
+
 	return (
 		<>
 			{ isSelected && (
@@ -423,14 +444,14 @@ export default function Edit( {
 						className="swiper"
 						ref={ swiperContainerRef }
 						role="region"
-						aria-label="Logo Carousel"
+						aria-label={ __( 'Logo Carousel', 'gslider-blocks' ) }
+						{ ...( globalID && { id: globalID } ) }
 					>
 						<div className="swiper-wrapper">
 							{ logos.map( ( item, index ) => (
 								<div className="swiper-slide" key={ item.id }>
 									<div
-										className={ `gslider-logo-carousel-content-wrapper ${ globalClass }` }
-										{ ...( globalID && { id: globalID } ) }
+										className="gslider-logo-carousel-content-wrapper"
 										ref={ panelRef }
 									>
 										<div
@@ -674,21 +695,7 @@ export default function Edit( {
 														)
 													}
 													label={
-														enableLogoLinks &&
-														showTooltip
-															? __(
-																	'Edit Link & Tooltip',
-																	'gslider-blocks'
-															  )
-															: enableLogoLinks
-															? __(
-																	'Edit Link',
-																	'gslider-blocks'
-															  )
-															: __(
-																	'Edit Tooltip',
-																	'gslider-blocks'
-															  )
+														linkTooltipButtonLabel
 													}
 													showTooltip={ true }
 												/>
@@ -816,14 +823,20 @@ export default function Edit( {
 											className="swiper-button-prev"
 											role="button"
 											tabIndex={ 0 }
-											aria-label="Previous slide"
+											aria-label={ __(
+												'Previous slide',
+												'gslider-blocks'
+											) }
 										></div>
 										<div
 											ref={ nextRef }
 											className="swiper-button-next"
 											role="button"
 											tabIndex={ 0 }
-											aria-label="Next slide"
+											aria-label={ __(
+												'Next slide',
+												'gslider-blocks'
+											) }
 										></div>
 									</div>
 								</>
@@ -840,7 +853,10 @@ export default function Edit( {
 										ref={ prevRef }
 										role="button"
 										tabIndex={ 0 }
-										aria-label="Previous slide"
+										aria-label={ __(
+											'Previous slide',
+											'gslider-blocks'
+										) }
 									>
 										{ navigationArrowsIconLeftAlign ===
 											'image' &&
@@ -864,7 +880,10 @@ export default function Edit( {
 										ref={ nextRef }
 										role="button"
 										tabIndex={ 0 }
-										aria-label="Next slide"
+										aria-label={ __(
+											'Next slide',
+											'gslider-blocks'
+										) }
 									>
 										{ navigationArrowsIconRightAlign ===
 											'image' &&
@@ -906,14 +925,20 @@ export default function Edit( {
 									className="swiper-button-prev"
 									role="button"
 									tabIndex={ 0 }
-									aria-label="Previous slide"
+									aria-label={ __(
+										'Previous slide',
+										'gslider-blocks'
+									) }
 								></div>
 								<div
 									ref={ nextRef }
 									className="swiper-button-next"
 									role="button"
 									tabIndex={ 0 }
-									aria-label="Next slide"
+									aria-label={ __(
+										'Next slide',
+										'gslider-blocks'
+									) }
 								></div>
 							</div>
 						</>
@@ -930,7 +955,10 @@ export default function Edit( {
 								ref={ prevRef }
 								role="button"
 								tabIndex={ 0 }
-								aria-label="Previous slide"
+								aria-label={ __(
+									'Previous slide',
+									'gslider-blocks'
+								) }
 							>
 								{ navigationArrowsIconLeftAlign === 'image' &&
 								navigationArrowsIconLeftImageUrl ? (
@@ -947,7 +975,10 @@ export default function Edit( {
 								ref={ nextRef }
 								role="button"
 								tabIndex={ 0 }
-								aria-label="Next slide"
+								aria-label={ __(
+									'Next slide',
+									'gslider-blocks'
+								) }
 							>
 								{ navigationArrowsIconRightAlign === 'image' &&
 								navigationArrowsIconRightImageUrl ? (
@@ -970,7 +1001,7 @@ export default function Edit( {
 				<div
 					className="swiper-pagination swiper-pagination-logo-carousel"
 					ref={ paginationOutsideRef }
-					aria-label="Carousel pagination"
+					aria-label={ __( 'Carousel pagination', 'gslider-blocks' ) }
 				></div>
 			</div>
 			<style>{ blockStyle }</style>

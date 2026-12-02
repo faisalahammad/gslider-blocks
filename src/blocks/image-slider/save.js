@@ -1,6 +1,18 @@
 import { useBlockProps } from '@wordpress/block-editor';
 import renderSVG from '@Components/icon-picker/components/icon-picker/controls/renderIcon';
 
+// Same strict ID shapes view.js accepts, a tampered ID renders the plain image instead of a dead facade
+const VIDEO_ID_PATTERNS = {
+	youtube: /^[\w-]{11}$/,
+	vimeo: /^\d+(\/[\da-f]+)?$/,
+};
+
+// A slide plays an external video only when a provider ID was parsed and saved
+const isExternalVideo = ( item ) =>
+	( item.videoSource === 'youtube' || item.videoSource === 'vimeo' ) &&
+	!! item.videoExternalId &&
+	VIDEO_ID_PATTERNS[ item.videoSource ].test( item.videoExternalId );
+
 export default function Save( { attributes } ) {
 	const {
 		blockId,
@@ -51,6 +63,8 @@ export default function Save( { attributes } ) {
 		enableLazyLoad,
 	} = attributes;
 
+	const trimmedGlobalClass = globalClass?.trim();
+
 	const blockProps = useBlockProps.save( {
 		className: `gslider-image-slider-wrapper ${ blockId } ${ navigationArrowPositionType } ${ navigationArrowPosition } ${
 			showPagination?.Desktop ||
@@ -58,7 +72,8 @@ export default function Save( { attributes } ) {
 			showPagination?.Mobile
 				? 'has-pagination'
 				: ''
-		}`,
+		}${ trimmedGlobalClass ? ` ${ trimmedGlobalClass }` : '' }`,
+		...( globalID ? { id: globalID } : {} ),
 	} );
 
 	const captionEnabled = {
@@ -186,6 +201,94 @@ export default function Save( { attributes } ) {
 		},
 	} );
 
+	/**
+	 * Render the saved media of one slide: the embed facade, the lightbox
+	 * link, or the plain image the block writes.
+	 * @param {Object} item The slide's own item.
+	 * @return {JSX.Element} The element saved for it.
+	 */
+	const renderItemMedia = ( item ) => {
+		if ( isExternalVideo( item ) ) {
+			return (
+				<div
+					className="gslider-embed-video"
+					data-embed-type={ item.videoSource }
+					data-embed-id={ item.videoExternalId }
+				>
+					{ /* Facade only, view.js loads the player iframe on play click */ }
+					<img
+						className="gslider-embed-video-poster"
+						src={ item.url }
+						alt={
+							item.alt || `video ${ images.indexOf( item ) + 1 }`
+						}
+						loading={ enableLazyLoad ? 'lazy' : undefined }
+					/>
+					<button
+						type="button"
+						className="gslider-embed-video-play"
+						aria-label="Play video"
+					></button>
+				</div>
+			);
+		}
+
+		if ( lightboxDevices ) {
+			return (
+				<a
+					href={ item.url }
+					data-fslightbox={ blockId }
+					data-caption={ item.caption }
+					className="gslider-image-link"
+					{ ...( linkOnLightboxOff &&
+						item.link && {
+							'data-image-link': item.link,
+							'data-image-link-target': imageLinkTarget,
+							'data-image-link-rel': imageLinkRel,
+						} ) }
+				>
+					<img
+						src={ item.url }
+						alt={
+							item.alt || `image ${ images.indexOf( item ) + 1 }`
+						}
+						loading={ enableLazyLoad ? 'lazy' : undefined }
+					/>
+				</a>
+			);
+		}
+
+		return (
+			<>
+				{ enableimageLinks && item.link ? (
+					<a
+						href={ item.link }
+						target={ imageLinkTarget }
+						rel={ imageLinkRel }
+						className="gslider-image-link"
+					>
+						<img
+							src={ item.url }
+							alt={
+								item.alt ||
+								`image ${ images.indexOf( item ) + 1 }`
+							}
+							loading={ enableLazyLoad ? 'lazy' : undefined }
+						/>
+					</a>
+				) : (
+					<img
+						src={ item.url }
+						alt={
+							item.alt || `image ${ images.indexOf( item ) + 1 }`
+						}
+						loading={ enableLazyLoad ? 'lazy' : undefined }
+					/>
+				) }
+			</>
+		);
+	};
+
 	return (
 		<div
 			{ ...blockProps }
@@ -198,92 +301,12 @@ export default function Save( { attributes } ) {
 				<div className="swiper-wrapper">
 					{ images.map( ( item ) => (
 						<div key={ item.id } className={ `swiper-slide` }>
-							<div
-								className={ `gslider-image-slider-content-wrapper ${ globalClass }` }
-								{ ...( globalID && { id: globalID } ) }
-							>
+							<div className="gslider-image-slider-content-wrapper">
 								<div
 									className="gslider-image-item"
 									data-hover-effect={ imageLinkHoverEffect }
 								>
-									{ lightboxDevices ? (
-										<a
-											href={ item.url }
-											data-fslightbox={ blockId }
-											data-caption={ item.caption }
-											className="gslider-image-link"
-											{ ...( linkOnLightboxOff &&
-												item.link && {
-													'data-image-link':
-														item.link,
-													'data-image-link-target':
-														imageLinkTarget,
-													'data-image-link-rel':
-														imageLinkRel,
-												} ) }
-										>
-											<img
-												src={ item.url }
-												alt={
-													item.alt ||
-													`image ${
-														images.indexOf( item ) +
-														1
-													}`
-												}
-												loading={
-													enableLazyLoad
-														? 'lazy'
-														: undefined
-												}
-											/>
-										</a>
-									) : (
-										<>
-											{ enableimageLinks && item.link ? (
-												<a
-													href={ item.link }
-													target={ imageLinkTarget }
-													rel={ imageLinkRel }
-													className="gslider-image-link"
-												>
-													<img
-														src={ item.url }
-														alt={
-															item.alt ||
-															`image ${
-																images.indexOf(
-																	item
-																) + 1
-															}`
-														}
-														loading={
-															enableLazyLoad
-																? 'lazy'
-																: undefined
-														}
-													/>
-												</a>
-											) : (
-												<img
-													src={ item.url }
-													alt={
-														item.alt ||
-														`image ${
-															images.indexOf(
-																item
-															) + 1
-														}`
-													}
-													loading={
-														enableLazyLoad
-															? 'lazy'
-															: undefined
-													}
-												/>
-											) }
-										</>
-									) }
+									{ renderItemMedia( item ) }
 									{ showTooltip && item.tooltipText && (
 										<div className="gslider-image-tooltip">
 											{ item.tooltipText }

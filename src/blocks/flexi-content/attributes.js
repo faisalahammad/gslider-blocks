@@ -85,6 +85,14 @@ const attributes = {
 		type: 'boolean',
 		default: true,
 	},
+	enableGrabCursor: {
+		type: 'boolean',
+		default: false,
+	},
+	centeredSlides: {
+		type: 'boolean',
+		default: false,
+	},
 	allowTouchMove: {
 		type: 'boolean',
 		default: true,
@@ -271,6 +279,10 @@ const attributes = {
 	paginationPositionType: {
 		type: 'string',
 		default: 'inside',
+	},
+	verticalPaginationAlignment: {
+		type: 'string',
+		default: 'right',
 	},
 	/** End Show/Hide Elements */
 
@@ -505,7 +517,7 @@ const attributes = {
 	},
 	navigationArrowNormalGradientColor: {
 		type: 'string',
-		default: null,
+		default: '',
 	},
 	navigationArrowNormalCustomGradientSwitcher: {
 		type: 'boolean',
@@ -525,7 +537,7 @@ const attributes = {
 	},
 	navigationArrowHoverGradientColor: {
 		type: 'string',
-		default: null,
+		default: '',
 	},
 	navigationArrowHoverCustomGradientSwitcher: {
 		type: 'boolean',
@@ -1664,7 +1676,7 @@ const attributes = {
 	},
 	globalNormalGradientColor: {
 		type: 'string',
-		default: null,
+		default: '',
 	},
 	globalNormalCustomGradientSwitcher: {
 		type: 'boolean',
@@ -1725,7 +1737,7 @@ const attributes = {
 	},
 	globalHoverGradientColor: {
 		type: 'string',
-		default: null,
+		default: '',
 	},
 	globalHoverCustomGradientSwitcher: {
 		type: 'boolean',

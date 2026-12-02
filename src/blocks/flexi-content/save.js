@@ -14,7 +14,9 @@ export default function Save( { attributes } ) {
 		enableAutoplayProgress,
 		autoplayProgressPosition,
 		infiniteLoop,
+		centeredSlides,
 		allowTouchMove,
+		enableGrabCursor,
 		pauseOnHover,
 		stopOnLastSlide,
 		reverseDirection,
@@ -94,6 +96,8 @@ export default function Save( { attributes } ) {
 		} )
 		.join( ' ' );
 
+	const trimmedGlobalClass = globalClass?.trim();
+
 	const blockProps = useBlockProps.save( {
 		className: `gslider-flexi-content-wrapper ${ blockId } ${ navigationArrowPositionType } ${ navigationArrowPosition } ${
 			showPagination?.Desktop ||
@@ -101,7 +105,10 @@ export default function Save( { attributes } ) {
 			showPagination?.Mobile
 				? 'has-pagination'
 				: ''
-		}${ marqueeClasses ? ` ${ marqueeClasses }` : '' }`,
+		}${ marqueeClasses ? ` ${ marqueeClasses }` : '' }${
+			trimmedGlobalClass ? ` ${ trimmedGlobalClass }` : ''
+		}`,
+		...( globalID ? { id: globalID } : {} ),
 	} );
 
 	const innerBlocksProps = useInnerBlocksProps.save( {
@@ -175,6 +182,8 @@ export default function Save( { attributes } ) {
 		.filter( ( device ) => enableCursorFollower?.[ device ] === true )
 		.join( ' ' );
 
+	const isGrabCursor = Boolean( enableGrabCursor && allowTouchMove );
+
 	// Configure Swiper settings for frontend rendering
 	const swiperSettings = JSON.stringify( {
 		// Marquee needs the slide effect, other effects can not move in a line
@@ -193,6 +202,7 @@ export default function Save( { attributes } ) {
 				autoplay: getBreakpointAutoplay( 'Mobile' ),
 				navigation: { enabled: navigationEnabled.Mobile },
 				pagination: { enabled: paginationEnabled.Mobile },
+				...( isGrabCursor && { grabCursor: true } ),
 			},
 			768: {
 				...( sliderType === 'carousel' && {
@@ -205,6 +215,7 @@ export default function Save( { attributes } ) {
 				autoplay: getBreakpointAutoplay( 'Tablet' ),
 				navigation: { enabled: navigationEnabled.Tablet },
 				pagination: { enabled: paginationEnabled.Tablet },
+				...( isGrabCursor && { grabCursor: true } ),
 			},
 			1025: {
 				...( sliderType === 'carousel' && {
@@ -217,6 +228,7 @@ export default function Save( { attributes } ) {
 				autoplay: getBreakpointAutoplay( 'Desktop' ),
 				navigation: { enabled: navigationEnabled.Desktop },
 				pagination: { enabled: paginationEnabled.Desktop },
+				...( isGrabCursor && { grabCursor: true } ),
 			},
 		},
 
@@ -229,6 +241,11 @@ export default function Save( { attributes } ) {
 
 		// Common settings
 		loop: anyMarqueeEnabled || infiniteLoop,
+		// Centered mode is serialized only when on, so a slider saved
+		// before it existed keeps byte-identical output
+		...( centeredSlides && {
+			centeredSlides: true,
+		} ),
 		autoplay:
 			autoplay || anyMarqueeEnabled
 				? {
@@ -241,6 +258,9 @@ export default function Save( { attributes } ) {
 				  }
 				: false,
 		allowTouchMove,
+		...( isGrabCursor && {
+			grabCursor: true,
+		} ),
 		mousewheel: mousewheelControl,
 
 		keyboard: keyboardNavigation
@@ -291,10 +311,7 @@ export default function Save( { attributes } ) {
 				'data-cursor-follower': cursorFollowerDevices,
 			} ) }
 		>
-			<div
-				className={ `swiper ${ globalClass }` }
-				{ ...( globalID && { id: globalID } ) }
-			>
+			<div className="swiper">
 				<div { ...innerBlocksProps } />
 
 				{ cursorFollowerDevices && (

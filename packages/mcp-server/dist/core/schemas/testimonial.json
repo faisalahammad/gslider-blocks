@@ -25,7 +25,7 @@
       "carousel"
     ]
   },
-  "totalAttributes": 561,
+  "totalAttributes": 565,
   "slideItemSchema": {
     "type": "object",
     "properties": {
@@ -83,7 +83,7 @@
       },
       "normalItemGradientColor": {
         "type": "string",
-        "default": null
+        "default": ""
       },
       "normalItemCustomGradientSwitcher": {
         "type": "boolean",
@@ -172,7 +172,7 @@
       },
       "itemBackgroundOverlayGradientColor": {
         "type": "string",
-        "default": null
+        "default": ""
       },
       "itemBackgroundOverlayCustomGradientSwitcher": {
         "type": "boolean",
@@ -249,6 +249,10 @@
       "flex-start",
       "center",
       "flex-end"
+    ],
+    "direction": [
+      "horizontal",
+      "vertical"
     ],
     "globalBorder": [
       "none",
@@ -451,6 +455,10 @@
       "h6",
       "p",
       "span"
+    ],
+    "verticalPaginationAlignment": [
+      "left",
+      "right"
     ]
   },
   "attributes": {
@@ -497,7 +505,7 @@
           },
           "normalItemBackgroundType": "classic",
           "normalItemClassicColor": "#EDEDED",
-          "normalItemGradientColor": null,
+          "normalItemGradientColor": "",
           "normalItemCustomGradientSwitcher": false,
           "normalItemCustomGradientInputValue": "",
           "normalBackgroundImageUrl": {
@@ -547,7 +555,7 @@
           "itemBackgroundOverlaySwitcher": false,
           "itemBackgroundOverlayType": "classic",
           "itemBackgroundOverlayClassicColor": "#000",
-          "itemBackgroundOverlayGradientColor": null,
+          "itemBackgroundOverlayGradientColor": "",
           "itemBackgroundOverlayCustomGradientSwitcher": false,
           "itemBackgroundOverlayCustomGradientInputValue": "",
           "itemBackgroundOverlayOpacity": 0.5
@@ -572,7 +580,7 @@
           },
           "normalItemBackgroundType": "classic",
           "normalItemClassicColor": "#EDEDED",
-          "normalItemGradientColor": null,
+          "normalItemGradientColor": "",
           "normalItemCustomGradientSwitcher": false,
           "normalItemCustomGradientInputValue": "",
           "normalBackgroundImageUrl": {
@@ -622,7 +630,7 @@
           "itemBackgroundOverlaySwitcher": false,
           "itemBackgroundOverlayType": "classic",
           "itemBackgroundOverlayClassicColor": "#000",
-          "itemBackgroundOverlayGradientColor": null,
+          "itemBackgroundOverlayGradientColor": "",
           "itemBackgroundOverlayCustomGradientSwitcher": false,
           "itemBackgroundOverlayCustomGradientInputValue": "",
           "itemBackgroundOverlayOpacity": 0.5
@@ -647,7 +655,7 @@
           },
           "normalItemBackgroundType": "classic",
           "normalItemClassicColor": "#EDEDED",
-          "normalItemGradientColor": null,
+          "normalItemGradientColor": "",
           "normalItemCustomGradientSwitcher": false,
           "normalItemCustomGradientInputValue": "",
           "normalBackgroundImageUrl": {
@@ -697,7 +705,7 @@
           "itemBackgroundOverlaySwitcher": false,
           "itemBackgroundOverlayType": "classic",
           "itemBackgroundOverlayClassicColor": "#000",
-          "itemBackgroundOverlayGradientColor": null,
+          "itemBackgroundOverlayGradientColor": "",
           "itemBackgroundOverlayCustomGradientSwitcher": false,
           "itemBackgroundOverlayCustomGradientInputValue": "",
           "itemBackgroundOverlayOpacity": 0.5
@@ -760,7 +768,7 @@
           },
           "normalItemGradientColor": {
             "type": "string",
-            "default": null
+            "default": ""
           },
           "normalItemCustomGradientSwitcher": {
             "type": "boolean",
@@ -849,7 +857,7 @@
           },
           "itemBackgroundOverlayGradientColor": {
             "type": "string",
-            "default": null
+            "default": ""
           },
           "itemBackgroundOverlayCustomGradientSwitcher": {
             "type": "boolean",
@@ -869,6 +877,10 @@
     "sliderType": {
       "type": "string",
       "default": "slider"
+    },
+    "direction": {
+      "type": "string",
+      "default": "horizontal"
     },
     "carouselPerColumn": {
       "type": "object",
@@ -998,6 +1010,10 @@
       "type": "string",
       "default": "outside"
     },
+    "verticalPaginationAlignment": {
+      "type": "string",
+      "default": "right"
+    },
     "contentOrder": {
       "type": "array",
       "default": [
@@ -1020,6 +1036,22 @@
       }
     },
     "layoutHeightUnits": {
+      "type": "object",
+      "default": {
+        "Desktop": "px",
+        "Tablet": "px",
+        "Mobile": "px"
+      }
+    },
+    "verticalHeight": {
+      "type": "object",
+      "default": {
+        "Desktop": "500",
+        "Tablet": "420",
+        "Mobile": "350"
+      }
+    },
+    "verticalHeightUnits": {
       "type": "object",
       "default": {
         "Desktop": "px",
@@ -2454,7 +2486,7 @@
     },
     "quoteImageID": {
       "type": "number",
-      "default": ""
+      "default": 0
     },
     "quoteIconSize": {
       "type": "object",
@@ -2950,7 +2982,7 @@
     },
     "navigationArrowNormalGradientColor": {
       "type": "string",
-      "default": null
+      "default": ""
     },
     "navigationArrowNormalCustomGradientSwitcher": {
       "type": "boolean",
@@ -2970,7 +3002,7 @@
     },
     "navigationArrowHoverGradientColor": {
       "type": "string",
-      "default": null
+      "default": ""
     },
     "navigationArrowHoverCustomGradientSwitcher": {
       "type": "boolean",
@@ -3926,7 +3958,7 @@
     },
     "globalNormalGradientColor": {
       "type": "string",
-      "default": null
+      "default": ""
     },
     "globalNormalCustomGradientSwitcher": {
       "type": "boolean",
@@ -3995,7 +4027,7 @@
     },
     "globalHoverGradientColor": {
       "type": "string",
-      "default": null
+      "default": ""
     },
     "globalHoverCustomGradientSwitcher": {
       "type": "boolean",

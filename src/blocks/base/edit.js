@@ -44,6 +44,7 @@ export default function Edit( {
 		slideEffect,
 		mousewheelControl,
 		keyboardNavigation,
+		enableHashNavigation,
 		paginationType,
 		dynamicBullets,
 
@@ -96,6 +97,8 @@ export default function Edit( {
 	}, [ attributes, blockId ] );
 	/** End Generate Block Style */
 
+	const trimmedGlobalClass = globalClass?.trim();
+
 	// Block props for container
 	const blockProps = useBlockProps( {
 		className: `gslider-base-wrapper ${ blockId } ${ navigationArrowPositionType } ${ navigationArrowPosition } ${
@@ -104,7 +107,7 @@ export default function Edit( {
 			showPagination?.Mobile
 				? 'has-pagination'
 				: ''
-		}`,
+		}${ trimmedGlobalClass ? ` ${ trimmedGlobalClass }` : '' }`,
 	} );
 
 	// Local state management for slider items and active slide index
@@ -156,6 +159,10 @@ export default function Edit( {
 		// Build Swiper settings
 		const swiperSettings = {
 			effect: sliderType === 'carousel' ? carouselEffect : slideEffect,
+			// Deep links, used only when the option is on
+			...( enableHashNavigation && {
+				hashNavigation: { watchState: true },
+			} ),
 			...( sliderType === 'carousel' && {
 				breakpoints: {
 					0: {
@@ -254,6 +261,7 @@ export default function Edit( {
 		infiniteLoop,
 		autoplay,
 		autoplayDelay,
+		enableHashNavigation,
 		pauseOnHover,
 		stopOnLastSlide,
 		reverseDirection,
@@ -283,6 +291,7 @@ export default function Edit( {
 	const handleAddItem = () => {
 		const newItem = {
 			id: `item-${ sliderItems.length + 1 }`,
+			slideHash: '',
 			subTitle: 'Sub Title',
 			title: `Slider Item ${ sliderItems.length + 1 }`,
 			description:
@@ -302,7 +311,7 @@ export default function Edit( {
 
 			normalItemBackgroundType: 'classic',
 			normalItemClassicColor: '#EDEDED',
-			normalItemGradientColor: null,
+			normalItemGradientColor: '',
 			normalItemCustomGradientSwitcher: false,
 			normalItemCustomGradientInputValue: '',
 
@@ -345,7 +354,7 @@ export default function Edit( {
 			itemBackgroundOverlaySwitcher: false,
 			itemBackgroundOverlayType: 'classic',
 			itemBackgroundOverlayClassicColor: '#000',
-			itemBackgroundOverlayGradientColor: null,
+			itemBackgroundOverlayGradientColor: '',
 			itemBackgroundOverlayCustomGradientSwitcher: false,
 			itemBackgroundOverlayCustomGradientInputValue: '',
 			itemBackgroundOverlayOpacity: 0.5,
@@ -539,13 +548,23 @@ export default function Edit( {
 			{ renderSliderToolbarControls() }
 
 			<div { ...blockProps }>
-				<div className="swiper" ref={ swiperContainerRef }>
+				<div
+					className="swiper"
+					ref={ swiperContainerRef }
+					{ ...( globalID && { id: globalID } ) }
+				>
 					<div className="swiper-wrapper">
 						{ sliderItemList.map( ( item, index ) => (
-							<div className="swiper-slide" key={ item.id }>
+							<div
+								className="swiper-slide"
+								key={ item.id }
+								{ ...( enableHashNavigation &&
+									item.slideHash && {
+										'data-hash': item.slideHash,
+									} ) }
+							>
 								<div
-									className={ `gslider-content-wrapper ${ item.id } ${ globalClass }` }
-									{ ...( globalID && { id: globalID } ) }
+									className={ `gslider-content-wrapper ${ item.id }` }
 									ref={ panelRef }
 								>
 									<div className="gslider-content-inner-wrapper">
@@ -798,14 +817,20 @@ export default function Edit( {
 										className="swiper-button-prev"
 										role="button"
 										tabIndex={ 0 }
-										aria-label="Previous slide"
+										aria-label={ __(
+											'Previous slide',
+											'gslider-blocks'
+										) }
 									></div>
 									<div
 										ref={ nextRef }
 										className="swiper-button-next"
 										role="button"
 										tabIndex={ 0 }
-										aria-label="Next slide"
+										aria-label={ __(
+											'Next slide',
+											'gslider-blocks'
+										) }
 									></div>
 								</div>
 							</>
@@ -822,7 +847,10 @@ export default function Edit( {
 									ref={ prevRef }
 									role="button"
 									tabIndex={ 0 }
-									aria-label="Previous slide"
+									aria-label={ __(
+										'Previous slide',
+										'gslider-blocks'
+									) }
 								>
 									{ navigationArrowsIconLeftAlign ===
 										'image' &&
@@ -844,7 +872,10 @@ export default function Edit( {
 									ref={ nextRef }
 									role="button"
 									tabIndex={ 0 }
-									aria-label="Next slide"
+									aria-label={ __(
+										'Next slide',
+										'gslider-blocks'
+									) }
 								>
 									{ navigationArrowsIconRightAlign ===
 										'image' &&
@@ -868,7 +899,10 @@ export default function Edit( {
 					<div
 						className="swiper-pagination swiper-pagination-base-slider"
 						ref={ paginationInsideRef }
-						aria-label="Carousel pagination"
+						aria-label={ __(
+							'Carousel pagination',
+							'gslider-blocks'
+						) }
 					></div>
 				</div>
 
@@ -884,14 +918,20 @@ export default function Edit( {
 									className="swiper-button-prev"
 									role="button"
 									tabIndex={ 0 }
-									aria-label="Previous slide"
+									aria-label={ __(
+										'Previous slide',
+										'gslider-blocks'
+									) }
 								></div>
 								<div
 									ref={ nextRef }
 									className="swiper-button-next"
 									role="button"
 									tabIndex={ 0 }
-									aria-label="Next slide"
+									aria-label={ __(
+										'Next slide',
+										'gslider-blocks'
+									) }
 								></div>
 							</div>
 						</>
@@ -908,7 +948,10 @@ export default function Edit( {
 								ref={ prevRef }
 								role="button"
 								tabIndex={ 0 }
-								aria-label="Previous slide"
+								aria-label={ __(
+									'Previous slide',
+									'gslider-blocks'
+								) }
 							>
 								{ navigationArrowsIconLeftAlign === 'image' &&
 								navigationArrowsIconLeftImageUrl ? (
@@ -925,7 +968,10 @@ export default function Edit( {
 								ref={ nextRef }
 								role="button"
 								tabIndex={ 0 }
-								aria-label="Next slide"
+								aria-label={ __(
+									'Next slide',
+									'gslider-blocks'
+								) }
 							>
 								{ navigationArrowsIconRightAlign === 'image' &&
 								navigationArrowsIconRightImageUrl ? (
@@ -948,7 +994,7 @@ export default function Edit( {
 				<div
 					className={ `swiper-pagination swiper-pagination-base-slider swiper-pagination-${ blockId }` }
 					ref={ paginationOutsideRef }
-					aria-label="Slider pagination"
+					aria-label={ __( 'Slider pagination', 'gslider-blocks' ) }
 				></div>
 			</div>
 			<style>{ blockStyle }</style>

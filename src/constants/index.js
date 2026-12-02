@@ -33,6 +33,16 @@ export const ARROW_ICON_ALIGN = [
 	{ label: <Dashicon icon={ 'format-image' } />, value: 'image' },
 ];
 
+export const ICON_TYPE = [
+	{ label: __( 'Icon', 'gslider-blocks' ), value: 'icon' },
+	{ label: __( 'Image', 'gslider-blocks' ), value: 'image' },
+];
+
+export const ICON_POSITION = [
+	{ label: __( 'Left', 'gslider-blocks' ), value: 'left' },
+	{ label: __( 'Right', 'gslider-blocks' ), value: 'right' },
+];
+
 export const ICON_ALIGN = [
 	{ label: <Dashicon icon={ 'remove' } />, value: 'none' },
 	{ label: <Dashicon icon={ 'admin-generic' } />, value: 'icon' },
@@ -207,6 +217,10 @@ export const PAGINATION_POSITION_TYPE = [
 	{ label: __( 'Inside', 'gslider-blocks' ), value: 'inside' },
 	{ label: __( 'Outside', 'gslider-blocks' ), value: 'outside' },
 ];
+export const VERTICAL_PAGINATION_ALIGNMENT = [
+	{ label: __( 'Left', 'gslider-blocks' ), value: 'left' },
+	{ label: __( 'Right', 'gslider-blocks' ), value: 'right' },
+];
 
 export const NAVIGATION_ARROW_POSITION = [
 	{ label: __( 'Center Center', 'gslider-blocks' ), value: 'center' },
@@ -283,11 +297,22 @@ export const AUTOPLAY_PROGRESS_POSITION = [
 	{ label: __( 'Bottom', 'gslider-blocks' ), value: 'bottom' },
 ];
 
+export const WIDTH_MODE = [
+	{ label: __( 'Inline', 'gslider-blocks' ), value: 'inline' },
+	{ label: __( 'Full Width', 'gslider-blocks' ), value: 'full' },
+];
+
 export const OBJECT_FIT_OPTIONS = [
 	{ label: __( 'Contain', 'gslider-blocks' ), value: 'contain' },
 	{ label: __( 'Cover', 'gslider-blocks' ), value: 'cover' },
 	{ label: __( 'Fill', 'gslider-blocks' ), value: 'fill' },
 	{ label: __( 'Scale-down', 'gslider-blocks' ), value: 'scale-down' },
+];
+
+export const IMAGE_SLIDER_VIDEO_SOURCE = [
+	{ label: __( 'None', 'gslider-blocks' ), value: 'html5' },
+	{ label: __( 'YouTube', 'gslider-blocks' ), value: 'youtube' },
+	{ label: __( 'Vimeo', 'gslider-blocks' ), value: 'vimeo' },
 ];
 
 export const GOOGLE_FONTS = async () => {

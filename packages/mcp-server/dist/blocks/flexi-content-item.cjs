@@ -32,7 +32,7 @@ var block_default = {
   $schema: "https://schemas.wp.org/trunk/block.json",
   apiVersion: 3,
   name: "gslider-blocks/flexi-content-item",
-  version: "1.2.1",
+  version: "1.2.2",
   title: "Flexi Content Item",
   category: "gslider-blocks",
   description: "Display any content seamlessly in slide or carousel modes.",
@@ -85,7 +85,7 @@ var attributes = {
   },
   sliderItemNormalGradientColor: {
     type: "string",
-    default: null
+    default: ""
   },
   sliderItemNormalCustomGradientSwitcher: {
     type: "boolean",
@@ -145,7 +145,7 @@ var attributes = {
   },
   sliderItemHoverGradientColor: {
     type: "string",
-    default: null
+    default: ""
   },
   sliderItemHoverCustomGradientSwitcher: {
     type: "boolean",
