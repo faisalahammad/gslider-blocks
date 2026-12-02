@@ -337,59 +337,87 @@ document.addEventListener( 'DOMContentLoaded', () => {
 	};
 
 	/**
+	 * A slide shows only when the slides that hold it show too.
+	 * A nested slider has no idea its outer slide is off screen.
+	 *
+	 * @param {HTMLElement} slide        - Slide that holds the video.
+	 * @param {string}      visibleClass - Visibility class of this slider.
+	 * @return {boolean} True when the slide and every slide above it are visible.
+	 */
+	const isSlideVisible = ( slide, visibleClass ) => {
+		let element = slide;
+
+		while ( element ) {
+			if ( ! element.classList.contains( visibleClass ) ) {
+				return false;
+			}
+
+			// Move up to the slide that holds this one, if there is any
+			const parent = element.parentElement;
+			element = parent ? parent.closest( '.swiper-slide' ) : null;
+		}
+
+		return true;
+	};
+
+	/**
 	 * Play the background videos of the visible slides and pause the others.
 	 * A visitor's own pause or play choice wins over the automatic behavior.
 	 *
 	 * @param {Object} swiper - Swiper instance.
 	 */
 	const syncSlideVideos = ( swiper ) => {
-		swiper.slides.forEach( ( slide ) => {
-			// Direct child only, videos of a nested slider belong to it
-			const video = slide.querySelector( ':scope > .gslider-video-bg' );
-			if ( ! video ) {
-				return;
-			}
+		// Nested videos are included, they stop while their slide is hidden
+		swiper.el
+			.querySelectorAll( '.gslider-video-bg' )
+			.forEach( ( video ) => {
+				const slide = video.closest( '.swiper-slide' );
+				if ( ! slide ) {
+					return;
+				}
 
-			if ( ! video.dataset.controlsBound ) {
-				video.dataset.controlsBound = 'true';
-				[ 'play', 'playing', 'pause', 'ended', 'error' ].forEach(
-					( type ) => {
-						video.addEventListener( type, () =>
-							updateVideoToggle( video )
-						);
-					}
+				if ( ! video.dataset.controlsBound ) {
+					video.dataset.controlsBound = 'true';
+					[ 'play', 'playing', 'pause', 'ended', 'error' ].forEach(
+						( type ) => {
+							video.addEventListener( type, () =>
+								updateVideoToggle( video )
+							);
+						}
+					);
+					updateVideoToggle( video );
+				}
+
+				// Reduced motion stops the autoplay, an explicit play is respected
+				const autoPlayAllowed =
+					! reducedMotion.matches ||
+					video.dataset.playback === 'playing';
+				// Swiper knows which slides really show, centered mode included
+				const isVisible = isSlideVisible(
+					slide,
+					swiper.params.slideVisibleClass
 				);
+
+				if (
+					autoPlayAllowed &&
+					isVisible &&
+					video.dataset.playback !== 'paused'
+				) {
+					// A finished video without loop stays stopped while in view
+					if ( ! video.ended ) {
+						// Browsers block autoplay of unmuted videos, poster stays visible then
+						playSlideVideo( video );
+					}
+				} else {
+					video.pause();
+					// Start over the next time the slide comes into view
+					if ( video.ended ) {
+						video.currentTime = 0;
+					}
+				}
+
 				updateVideoToggle( video );
-			}
-
-			// Reduced motion stops the autoplay, an explicit play is respected
-			const autoPlayAllowed =
-				! reducedMotion.matches || video.dataset.playback === 'playing';
-			// Swiper knows which slides really show, centered mode included
-			const isVisible = slide.classList.contains(
-				swiper.params.slideVisibleClass
-			);
-
-			if (
-				autoPlayAllowed &&
-				isVisible &&
-				video.dataset.playback !== 'paused'
-			) {
-				// A finished video without loop stays stopped while in view
-				if ( ! video.ended ) {
-					// Browsers block autoplay of unmuted videos, poster stays visible then
-					playSlideVideo( video );
-				}
-			} else {
-				video.pause();
-				// Start over the next time the slide comes into view
-				if ( video.ended ) {
-					video.currentTime = 0;
-				}
-			}
-
-			updateVideoToggle( video );
-		} );
+			} );
 	};
 
 	/**
