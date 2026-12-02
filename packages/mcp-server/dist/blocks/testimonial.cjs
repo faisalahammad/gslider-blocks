@@ -631,6 +631,98 @@ var attributes = {
     type: "string",
     default: "right"
   },
+  enableCursorFollower: {
+    type: "object",
+    default: {
+      Desktop: false,
+      Tablet: false,
+      Mobile: false
+    }
+  },
+  cursorFollowerType: {
+    type: "string",
+    default: "icon"
+  },
+  cursorFollowerLeftIcon: {
+    type: "string",
+    default: "arrow-left"
+  },
+  cursorFollowerRightIcon: {
+    type: "string",
+    default: "arrow-right"
+  },
+  cursorFollowerLeftImageUrl: {
+    type: "string",
+    default: ""
+  },
+  cursorFollowerLeftImageAlt: {
+    type: "string",
+    default: "Previous"
+  },
+  cursorFollowerLeftImageID: {
+    type: "string",
+    default: ""
+  },
+  cursorFollowerRightImageUrl: {
+    type: "string",
+    default: ""
+  },
+  cursorFollowerRightImageAlt: {
+    type: "string",
+    default: "Next"
+  },
+  cursorFollowerRightImageID: {
+    type: "string",
+    default: ""
+  },
+  cursorFollowerDirectionalText: {
+    type: "boolean",
+    default: false
+  },
+  cursorFollowerText: {
+    type: "string",
+    default: "DRAG"
+  },
+  cursorFollowerLeftText: {
+    type: "string",
+    default: "PREV"
+  },
+  cursorFollowerRightText: {
+    type: "string",
+    default: "NEXT"
+  },
+  cursorFollowerFontWeight: {
+    type: "string",
+    default: "700"
+  },
+  cursorFollowerTextTransform: {
+    type: "string",
+    default: "uppercase"
+  },
+  cursorFollowerBg: {
+    type: "string",
+    default: "rgba(0, 0, 0, 0.75)"
+  },
+  cursorFollowerColor: {
+    type: "string",
+    default: "#ffffff"
+  },
+  cursorFollowerSize: {
+    type: "object",
+    default: {
+      Desktop: "48",
+      Tablet: "48",
+      Mobile: "40"
+    }
+  },
+  cursorFollowerInnerSize: {
+    type: "object",
+    default: {
+      Desktop: "18",
+      Tablet: "16",
+      Mobile: "14"
+    }
+  },
   /** End Show/Hide Elements */
   /** Layout & Content Setting */
   contentOrder: {
@@ -4159,6 +4251,18 @@ function Save({ attributes: attributes2 }) {
     showNavigation,
     showPagination,
     paginationPositionType,
+    enableCursorFollower,
+    cursorFollowerType,
+    cursorFollowerLeftIcon,
+    cursorFollowerRightIcon,
+    cursorFollowerLeftImageUrl,
+    cursorFollowerLeftImageAlt,
+    cursorFollowerRightImageUrl,
+    cursorFollowerRightImageAlt,
+    cursorFollowerDirectionalText,
+    cursorFollowerText,
+    cursorFollowerLeftText,
+    cursorFollowerRightText,
     authorNameHtmlTag,
     authorDesignationHtmlTag,
     testimonialTitleHtmlTag,
@@ -4196,6 +4300,7 @@ function Save({ attributes: attributes2 }) {
     Desktop: !!showPagination?.Desktop
   };
   const anyPaginationEnabled = paginationEnabled.Mobile || paginationEnabled.Tablet || paginationEnabled.Desktop;
+  const cursorFollowerDevices = ["Desktop", "Tablet", "Mobile"].filter((device) => enableCursorFollower?.[device] === true).join(" ");
   const swiperSettings = JSON.stringify({
     effect: sliderType === "carousel" ? carouselEffect : slideEffect,
     breakpoints: {
@@ -4412,279 +4517,336 @@ function Save({ attributes: attributes2 }) {
     }
     return null;
   };
-  return /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { ...blockProps, "data-swiper-settings": swiperSettings, children: [
-    /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "swiper", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "swiper-wrapper", children: sliderItems.map((item) => {
-        const renderGroupMap = {
-          quote: showQuoteIcon && quoteIconAlign !== "none" ? /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(
+  return /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(
+    "div",
+    {
+      ...blockProps,
+      "data-swiper-settings": swiperSettings,
+      ...cursorFollowerDevices && {
+        "data-cursor-follower": cursorFollowerDevices
+      },
+      children: [
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "swiper", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "swiper-wrapper", children: sliderItems.map((item) => {
+            const renderGroupMap = {
+              quote: showQuoteIcon && quoteIconAlign !== "none" ? /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(
+                "div",
+                {
+                  className: "gslider-testimonial-quote-icon-wrapper",
+                  children: [
+                    quoteIconAlign === "icon" && renderIcon_default(quoteIcon),
+                    quoteIconAlign === "image" && quoteImageUrl && /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+                      "img",
+                      {
+                        src: quoteImageUrl,
+                        alt: quoteImageAlt
+                      }
+                    )
+                  ]
+                },
+                "quote"
+              ) : null,
+              content: /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(
+                "div",
+                {
+                  className: "gslider-testimonial-content-group",
+                  children: [
+                    showTestimonialTitle && item.testimonialTitle && /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "gslider-testimonial-title-wrapper", children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+                      import_block_editor.RichText.Content,
+                      {
+                        tagName: testimonialTitleHtmlTag,
+                        className: "gslider-testimonial-title",
+                        value: item.testimonialTitle
+                      }
+                    ) }),
+                    showTestimonialText && item.testimonialText && /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "gslider-testimonial-text-wrapper", children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+                      import_block_editor.RichText.Content,
+                      {
+                        tagName: testimonialTextHtmlTag,
+                        className: "gslider-testimonial-text",
+                        value: item.testimonialText
+                      }
+                    ) })
+                  ]
+                },
+                "content"
+              ),
+              rating: showRating ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+                "div",
+                {
+                  className: "gslider-testimonial-rating-wrapper",
+                  children: /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "gslider-testimonial-rating-inner", children: [
+                    /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "gslider-testimonial-rating-wrap", children: renderRatingIcons(item) }),
+                    showRatingNumber && /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "gslider-testimonial-rating-number", children: [
+                      "(",
+                      Math.max(
+                        0,
+                        Math.min(
+                          5,
+                          parseFloat(
+                            item.ratingNumber || 0
+                          )
+                        )
+                      ),
+                      ")"
+                    ] })
+                  ] })
+                },
+                "rating"
+              ) : null,
+              author: /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(
+                "div",
+                {
+                  className: "gslider-author-info-group",
+                  children: [
+                    showAuthorImage && (item.authorImage?.url || authorImagePlaceholder) && /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "gslider-testimonial-author-image-wrapper", children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+                      "img",
+                      {
+                        src: item.authorImage?.url || authorImagePlaceholder,
+                        alt: item.authorImage?.alt || "Author",
+                        className: "gslider-testimonial-author-image"
+                      }
+                    ) }),
+                    /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "gslider-author-meta", children: [
+                      showAuthorName && item.authorName && /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "gslider-testimonial-author-name-wrapper", children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+                        import_block_editor.RichText.Content,
+                        {
+                          tagName: authorNameHtmlTag,
+                          className: "gslider-testimonial-author-name",
+                          value: item.authorName
+                        }
+                      ) }),
+                      showAuthorDesignation && item.authorDesignation && /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "gslider-testimonial-author-designation-wrapper", children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+                        import_block_editor.RichText.Content,
+                        {
+                          tagName: authorDesignationHtmlTag,
+                          className: "gslider-testimonial-author-designation",
+                          value: item.authorDesignation
+                        }
+                      ) })
+                    ] })
+                  ]
+                },
+                "author"
+              )
+            };
+            return /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+              "div",
+              {
+                className: `swiper-slide ${sliderType === "slider" ? "slide-mode" : ""}`,
+                children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+                  "div",
+                  {
+                    className: `gslider-content-wrapper ${item.id}`,
+                    children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "gslider-content-inner-wrapper", children: normalizedContentOrder.map(
+                      (groupKey) => renderGroupMap[groupKey] || null
+                    ) })
+                  }
+                )
+              },
+              item.id
+            );
+          }) }),
+          anyNavigationEnabled && !navigationArrowsIconSwitcher && navigationArrowPositionType === "inside" && /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(import_jsx_runtime2.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(
             "div",
             {
-              className: "gslider-testimonial-quote-icon-wrapper",
+              className: `gslider-navigation-default-icon-wrapper ${navigationArrowPositionType} ${navigationArrowPosition}`,
               children: [
-                quoteIconAlign === "icon" && renderIcon_default(quoteIcon),
-                quoteIconAlign === "image" && quoteImageUrl && /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
-                  "img",
+                /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+                  "button",
                   {
-                    src: quoteImageUrl,
-                    alt: quoteImageAlt
+                    type: "button",
+                    className: "swiper-button-prev",
+                    "aria-label": "Previous slide"
+                  }
+                ),
+                /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+                  "button",
+                  {
+                    type: "button",
+                    className: "swiper-button-next",
+                    "aria-label": "Next slide"
                   }
                 )
               ]
-            },
-            "quote"
-          ) : null,
-          content: /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(
+            }
+          ) }),
+          anyNavigationEnabled && navigationArrowsIconSwitcher && navigationArrowPositionType === "inside" && /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(
             "div",
             {
-              className: "gslider-testimonial-content-group",
+              className: `gslider-navigation-custom-icon-wrapper ${navigationArrowPositionType} ${navigationArrowPosition}`,
               children: [
-                showTestimonialTitle && item.testimonialTitle && /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "gslider-testimonial-title-wrapper", children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
-                  import_block_editor.RichText.Content,
+                /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+                  "button",
                   {
-                    tagName: testimonialTitleHtmlTag,
-                    className: "gslider-testimonial-title",
-                    value: item.testimonialTitle
+                    type: "button",
+                    className: "swiper-button-prev",
+                    "aria-label": "Previous slide",
+                    children: navigationArrowsIconLeftAlign === "image" && navigationArrowsIconLeftImageUrl ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+                      "img",
+                      {
+                        src: navigationArrowsIconLeftImageUrl,
+                        alt: "",
+                        "aria-hidden": "true"
+                      }
+                    ) : /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { "aria-hidden": "true", children: renderIcon_default(
+                      navigationArrowsIconLeft
+                    ) })
                   }
-                ) }),
-                showTestimonialText && item.testimonialText && /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "gslider-testimonial-text-wrapper", children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
-                  import_block_editor.RichText.Content,
+                ),
+                /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+                  "button",
                   {
-                    tagName: testimonialTextHtmlTag,
-                    className: "gslider-testimonial-text",
-                    value: item.testimonialText
+                    type: "button",
+                    className: "swiper-button-next",
+                    "aria-label": "Next slide",
+                    children: navigationArrowsIconRightAlign === "image" && navigationArrowsIconRightImageUrl ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+                      "img",
+                      {
+                        src: navigationArrowsIconRightImageUrl,
+                        alt: "",
+                        "aria-hidden": "true"
+                      }
+                    ) : /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { "aria-hidden": "true", children: renderIcon_default(
+                      navigationArrowsIconRight
+                    ) })
                   }
-                ) })
+                )
               ]
-            },
-            "content"
+            }
           ),
-          rating: showRating ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+          anyPaginationEnabled && paginationPositionType === "inside" && /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(import_jsx_runtime2.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
             "div",
             {
-              className: "gslider-testimonial-rating-wrapper",
-              children: /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "gslider-testimonial-rating-inner", children: [
-                /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "gslider-testimonial-rating-wrap", children: renderRatingIcons(item) }),
-                showRatingNumber && /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "gslider-testimonial-rating-number", children: [
-                  "(",
-                  Math.max(
-                    0,
-                    Math.min(
-                      5,
-                      parseFloat(
-                        item.ratingNumber || 0
-                      )
-                    )
-                  ),
-                  ")"
-                ] })
-              ] })
-            },
-            "rating"
-          ) : null,
-          author: /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(
-            "div",
-            {
-              className: "gslider-author-info-group",
-              children: [
-                showAuthorImage && (item.authorImage?.url || authorImagePlaceholder) && /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "gslider-testimonial-author-image-wrapper", children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
-                  "img",
-                  {
-                    src: item.authorImage?.url || authorImagePlaceholder,
-                    alt: item.authorImage?.alt || "Author",
-                    className: "gslider-testimonial-author-image"
-                  }
-                ) }),
-                /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "gslider-author-meta", children: [
-                  showAuthorName && item.authorName && /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "gslider-testimonial-author-name-wrapper", children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
-                    import_block_editor.RichText.Content,
-                    {
-                      tagName: authorNameHtmlTag,
-                      className: "gslider-testimonial-author-name",
-                      value: item.authorName
-                    }
-                  ) }),
-                  showAuthorDesignation && item.authorDesignation && /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "gslider-testimonial-author-designation-wrapper", children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
-                    import_block_editor.RichText.Content,
-                    {
-                      tagName: authorDesignationHtmlTag,
-                      className: "gslider-testimonial-author-designation",
-                      value: item.authorDesignation
-                    }
-                  ) })
-                ] })
-              ]
-            },
-            "author"
-          )
-        };
-        return /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+              className: "swiper-pagination swiper-pagination-testimonial-slider",
+              "aria-label": "Carousel pagination"
+            }
+          ) }),
+          cursorFollowerDevices && /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "gslider-cursor-follower", "aria-hidden": "true", children: [
+            (!cursorFollowerType || cursorFollowerType === "icon") && /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(import_jsx_runtime2.Fragment, { children: [
+              /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "gslider-cursor-icon gslider-cursor-left", children: renderIcon_default(
+                cursorFollowerLeftIcon || "arrow-left"
+              ) }),
+              /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "gslider-cursor-icon gslider-cursor-right", children: renderIcon_default(
+                cursorFollowerRightIcon || "arrow-right"
+              ) })
+            ] }),
+            cursorFollowerType === "image" && /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(import_jsx_runtime2.Fragment, { children: [
+              cursorFollowerLeftImageUrl && /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "gslider-cursor-image gslider-cursor-left", children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+                "img",
+                {
+                  src: cursorFollowerLeftImageUrl,
+                  alt: cursorFollowerLeftImageAlt || "Previous"
+                }
+              ) }),
+              cursorFollowerRightImageUrl && /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "gslider-cursor-image gslider-cursor-right", children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+                "img",
+                {
+                  src: cursorFollowerRightImageUrl,
+                  alt: cursorFollowerRightImageAlt || "Next"
+                }
+              ) })
+            ] }),
+            cursorFollowerType === "text" && (cursorFollowerDirectionalText ? /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(import_jsx_runtime2.Fragment, { children: [
+              /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "gslider-cursor-text gslider-cursor-left", children: cursorFollowerLeftText || "PREV" }),
+              /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "gslider-cursor-text gslider-cursor-right", children: cursorFollowerRightText || "NEXT" })
+            ] }) : /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "gslider-cursor-text", children: cursorFollowerText || "DRAG" }))
+          ] })
+        ] }),
+        anyNavigationEnabled && !navigationArrowsIconSwitcher && navigationArrowPositionType === "outside" && /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(import_jsx_runtime2.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(
           "div",
           {
-            className: `swiper-slide ${sliderType === "slider" ? "slide-mode" : ""}`,
-            children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
-              "div",
-              {
-                className: `gslider-content-wrapper ${item.id}`,
-                children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "gslider-content-inner-wrapper", children: normalizedContentOrder.map(
-                  (groupKey) => renderGroupMap[groupKey] || null
-                ) })
-              }
-            )
-          },
-          item.id
-        );
-      }) }),
-      anyNavigationEnabled && !navigationArrowsIconSwitcher && navigationArrowPositionType === "inside" && /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(import_jsx_runtime2.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(
-        "div",
-        {
-          className: `gslider-navigation-default-icon-wrapper ${navigationArrowPositionType} ${navigationArrowPosition}`,
-          children: [
-            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
-              "button",
-              {
-                type: "button",
-                className: "swiper-button-prev",
-                "aria-label": "Previous slide"
-              }
-            ),
-            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
-              "button",
-              {
-                type: "button",
-                className: "swiper-button-next",
-                "aria-label": "Next slide"
-              }
-            )
-          ]
-        }
-      ) }),
-      anyNavigationEnabled && navigationArrowsIconSwitcher && navigationArrowPositionType === "inside" && /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(
-        "div",
-        {
-          className: `gslider-navigation-custom-icon-wrapper ${navigationArrowPositionType} ${navigationArrowPosition}`,
-          children: [
-            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
-              "button",
-              {
-                type: "button",
-                className: "swiper-button-prev",
-                "aria-label": "Previous slide",
-                children: navigationArrowsIconLeftAlign === "image" && navigationArrowsIconLeftImageUrl ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
-                  "img",
-                  {
-                    src: navigationArrowsIconLeftImageUrl,
-                    alt: "",
-                    "aria-hidden": "true"
-                  }
-                ) : /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { "aria-hidden": "true", children: renderIcon_default(
-                  navigationArrowsIconLeft
-                ) })
-              }
-            ),
-            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
-              "button",
-              {
-                type: "button",
-                className: "swiper-button-next",
-                "aria-label": "Next slide",
-                children: navigationArrowsIconRightAlign === "image" && navigationArrowsIconRightImageUrl ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
-                  "img",
-                  {
-                    src: navigationArrowsIconRightImageUrl,
-                    alt: "",
-                    "aria-hidden": "true"
-                  }
-                ) : /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { "aria-hidden": "true", children: renderIcon_default(
-                  navigationArrowsIconRight
-                ) })
-              }
-            )
-          ]
-        }
-      ),
-      anyPaginationEnabled && paginationPositionType === "inside" && /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(import_jsx_runtime2.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
-        "div",
-        {
-          className: "swiper-pagination swiper-pagination-testimonial-slider",
-          "aria-label": "Carousel pagination"
-        }
-      ) })
-    ] }),
-    anyNavigationEnabled && !navigationArrowsIconSwitcher && navigationArrowPositionType === "outside" && /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(import_jsx_runtime2.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(
-      "div",
-      {
-        className: `gslider-navigation-default-icon-wrapper ${navigationArrowPositionType} ${navigationArrowPosition}`,
-        children: [
-          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
-            "button",
-            {
-              type: "button",
-              className: "swiper-button-prev",
-              "aria-label": "Previous slide"
-            }
-          ),
-          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
-            "button",
-            {
-              type: "button",
-              className: "swiper-button-next",
-              "aria-label": "Next slide"
-            }
-          )
-        ]
-      }
-    ) }),
-    anyNavigationEnabled && navigationArrowsIconSwitcher && navigationArrowPositionType === "outside" && /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(
-      "div",
-      {
-        className: `gslider-navigation-custom-icon-wrapper ${navigationArrowPositionType} ${navigationArrowPosition}`,
-        children: [
-          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
-            "button",
-            {
-              type: "button",
-              className: "swiper-button-prev",
-              "aria-label": "Previous slide",
-              children: navigationArrowsIconLeftAlign === "image" && navigationArrowsIconLeftImageUrl ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
-                "img",
+            className: `gslider-navigation-default-icon-wrapper ${navigationArrowPositionType} ${navigationArrowPosition}`,
+            children: [
+              /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+                "button",
                 {
-                  src: navigationArrowsIconLeftImageUrl,
-                  alt: "",
-                  "aria-hidden": "true"
+                  type: "button",
+                  className: "swiper-button-prev",
+                  "aria-label": "Previous slide"
                 }
-              ) : /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { "aria-hidden": "true", children: renderIcon_default(navigationArrowsIconLeft) })
-            }
-          ),
-          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
-            "button",
-            {
-              type: "button",
-              className: "swiper-button-next",
-              "aria-label": "Next slide",
-              children: navigationArrowsIconRightAlign === "image" && navigationArrowsIconRightImageUrl ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
-                "img",
+              ),
+              /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+                "button",
                 {
-                  src: navigationArrowsIconRightImageUrl,
-                  alt: "",
-                  "aria-hidden": "true"
+                  type: "button",
+                  className: "swiper-button-next",
+                  "aria-label": "Next slide"
                 }
-              ) : /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { "aria-hidden": "true", children: renderIcon_default(navigationArrowsIconRight) })
-            }
-          )
-        ]
-      }
-    ),
-    anyPaginationEnabled && paginationPositionType === "outside" && /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(import_jsx_runtime2.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
-      "div",
-      {
-        className: `swiper-pagination swiper-pagination-testimonial-slider${blockId ? ` swiper-pagination-${blockId}` : ""}`,
-        "aria-label": "Carousel pagination"
-      }
-    ) })
-  ] });
+              )
+            ]
+          }
+        ) }),
+        anyNavigationEnabled && navigationArrowsIconSwitcher && navigationArrowPositionType === "outside" && /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(
+          "div",
+          {
+            className: `gslider-navigation-custom-icon-wrapper ${navigationArrowPositionType} ${navigationArrowPosition}`,
+            children: [
+              /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+                "button",
+                {
+                  type: "button",
+                  className: "swiper-button-prev",
+                  "aria-label": "Previous slide",
+                  children: navigationArrowsIconLeftAlign === "image" && navigationArrowsIconLeftImageUrl ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+                    "img",
+                    {
+                      src: navigationArrowsIconLeftImageUrl,
+                      alt: "",
+                      "aria-hidden": "true"
+                    }
+                  ) : /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { "aria-hidden": "true", children: renderIcon_default(navigationArrowsIconLeft) })
+                }
+              ),
+              /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+                "button",
+                {
+                  type: "button",
+                  className: "swiper-button-next",
+                  "aria-label": "Next slide",
+                  children: navigationArrowsIconRightAlign === "image" && navigationArrowsIconRightImageUrl ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+                    "img",
+                    {
+                      src: navigationArrowsIconRightImageUrl,
+                      alt: "",
+                      "aria-hidden": "true"
+                    }
+                  ) : /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { "aria-hidden": "true", children: renderIcon_default(navigationArrowsIconRight) })
+                }
+              )
+            ]
+          }
+        ),
+        anyPaginationEnabled && paginationPositionType === "outside" && /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(import_jsx_runtime2.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+          "div",
+          {
+            className: `swiper-pagination swiper-pagination-testimonial-slider${blockId ? ` swiper-pagination-${blockId}` : ""}`,
+            "aria-label": "Carousel pagination"
+          }
+        ) })
+      ]
+    }
+  );
 }
 
 // ../../src/blocks/testimonial/styling.js
+var getCursorFollowerSizeCss = (blockId, enabled, size, innerSize) => {
+  if (!enabled) {
+    return "";
+  }
+  let css = "";
+  if (size) {
+    css += `.${blockId}.gslider-testimonial-wrapper > .swiper > .gslider-cursor-follower { width: ${size}px; height: ${size}px; }`;
+  }
+  if (innerSize) {
+    css += `
+        .${blockId}.gslider-testimonial-wrapper > .swiper > .gslider-cursor-follower .gslider-cursor-icon svg { width: ${innerSize}px; height: ${innerSize}px; }
+        .${blockId}.gslider-testimonial-wrapper > .swiper > .gslider-cursor-follower .gslider-cursor-image { width: ${innerSize}px; height: ${innerSize}px; }
+        .${blockId}.gslider-testimonial-wrapper > .swiper > .gslider-cursor-follower .gslider-cursor-text { font-size: ${innerSize}px; }
+        `;
+  }
+  return css;
+};
 var generateBaseSliderStyle = (attributes2) => {
   const {
     blockId,
@@ -4716,6 +4878,13 @@ var generateBaseSliderStyle = (attributes2) => {
     showPagination,
     paginationPositionType,
     verticalPaginationAlignment,
+    enableCursorFollower,
+    cursorFollowerBg,
+    cursorFollowerColor,
+    cursorFollowerSize,
+    cursorFollowerInnerSize,
+    cursorFollowerFontWeight,
+    cursorFollowerTextTransform,
     /** End Show/Hide Elements */
     /** Start Layout & Content Setting */
     direction,
@@ -5467,6 +5636,9 @@ var generateBaseSliderStyle = (attributes2) => {
   const globalMobileBackgroundHoverStyles = globalBackgroundStyleObjectToString(
     getGlobalBackgroundHoverStyles("Mobile")
   );
+  const hasCursorFollower = Object.values(enableCursorFollower || {}).some(
+    Boolean
+  );
   const baseSliderCSS = `
         .${blockId}.gslider-testimonial-wrapper {
             ${globalDesktopBackgroundNormalStyles}
@@ -6013,7 +6185,29 @@ var generateBaseSliderStyle = (attributes2) => {
         }
         ` : ""}
 
+        ${hasCursorFollower ? `.${blockId}.gslider-testimonial-wrapper > .swiper > .gslider-cursor-follower {
+            ${cursorFollowerBg ? `background: ${cursorFollowerBg};` : ""}
+            ${cursorFollowerColor ? `color: ${cursorFollowerColor};` : ""}
+        }
+        .${blockId}.gslider-testimonial-wrapper > .swiper > .gslider-cursor-follower .gslider-cursor-text {
+            ${cursorFollowerFontWeight ? `font-weight: ${cursorFollowerFontWeight};` : ""}
+            ${cursorFollowerTextTransform && cursorFollowerTextTransform !== "inherit" ? `text-transform: ${cursorFollowerTextTransform};` : ""}
+        }` : ""}
+        ${getCursorFollowerSizeCss(
+    blockId,
+    hasCursorFollower,
+    cursorFollowerSize?.Desktop,
+    cursorFollowerInnerSize?.Desktop
+  )}
+
         @media only screen and (max-width: 1024px) {
+
+            ${getCursorFollowerSizeCss(
+    blockId,
+    hasCursorFollower,
+    cursorFollowerSize?.Tablet,
+    cursorFollowerInnerSize?.Tablet
+  )}
 
             .${blockId}.gslider-testimonial-wrapper {
                 ${globalTabletBackgroundNormalStyles}
@@ -6327,6 +6521,13 @@ var generateBaseSliderStyle = (attributes2) => {
         }
         
         @media only screen and (max-width: 767px) {
+
+            ${getCursorFollowerSizeCss(
+    blockId,
+    hasCursorFollower,
+    cursorFollowerSize?.Mobile,
+    cursorFollowerInnerSize?.Mobile
+  )}
 
             .${blockId}.gslider-testimonial-wrapper {
                 ${globalMobileBackgroundNormalStyles}
