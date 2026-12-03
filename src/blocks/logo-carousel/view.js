@@ -151,6 +151,9 @@ document.addEventListener( 'DOMContentLoaded', () => {
 	/**
 	 * Start or stop autoplay for both dual-row tracks.
 	 *
+	 * Stopping autoplay cancels its timer but lets the in-flight transition
+	 * finish, so pause also freezes each track at its rendered offset.
+	 *
 	 * @param {HTMLElement} sliderContainer Carousel wrapper element.
 	 * @param {boolean}     paused          Whether to stop autoplay.
 	 */
@@ -160,11 +163,28 @@ document.addEventListener( 'DOMContentLoaded', () => {
 			if ( ! swiper || swiper.destroyed || ! swiper.autoplay ) {
 				return;
 			}
-			if ( paused ) {
-				swiper.autoplay.stop();
-			} else {
+			if ( ! paused ) {
+				// Swiper applies the next slide's duration, so the frozen
+				// offset is the starting point and resume does not jump.
 				swiper.autoplay.start();
+				return;
 			}
+
+			const frozenTranslate = swiper.getTranslate();
+			swiper.autoplay.stop();
+			swiper.setTransition( 0 );
+			swiper.setTranslate( frozenTranslate );
+
+			// The interrupted transition never emits transitionend. Clear its
+			// stale handler so the next transition can register a fresh one.
+			if ( swiper.onSlideToWrapperTransitionEnd ) {
+				swiper.wrapperEl.removeEventListener(
+					'transitionend',
+					swiper.onSlideToWrapperTransitionEnd
+				);
+				delete swiper.onSlideToWrapperTransitionEnd;
+			}
+			swiper.animating = false;
 		} );
 	};
 
