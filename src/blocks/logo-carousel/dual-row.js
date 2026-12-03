@@ -75,7 +75,7 @@ export const getLoopSafeSlides = ( rowLogos = [], carouselPerColumn ) => {
 		const logo = rowLogos[ index % rowLogos.length ];
 		slides.push( {
 			logo,
-			key: `${ logo.id }-${ index }`,
+			key: `${ logo.id }-${ Math.floor( index / rowLogos.length ) }`,
 		} );
 	}
 	return slides;

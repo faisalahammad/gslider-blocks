@@ -8,6 +8,7 @@ import {
 
 document.addEventListener( 'DOMContentLoaded', () => {
 	const dualRowMotionListeners = new Map();
+	const pausedTracks = new WeakMap();
 
 	/**
 	 * Read settings from a row first, then fall back to the legacy single-row
@@ -121,7 +122,7 @@ document.addEventListener( 'DOMContentLoaded', () => {
 				} );
 
 			const button = syncTickerButton( sliderContainer );
-			if ( button.getAttribute( 'aria-pressed' ) === 'true' ) {
+			if ( button.dataset.paused === 'true' ) {
 				setTracksPaused( sliderContainer, true );
 			}
 		} );
@@ -145,14 +146,16 @@ document.addEventListener( 'DOMContentLoaded', () => {
 				? __( 'Play logo carousel', 'gslider-blocks' )
 				: __( 'Pause logo carousel', 'gslider-blocks' )
 		);
-		button.setAttribute( 'aria-pressed', String( paused ) );
+		button.dataset.paused = String( paused );
 	};
 
 	/**
 	 * Start or stop autoplay for both dual-row tracks.
 	 *
-	 * Stopping autoplay cancels its timer but lets the in-flight transition
-	 * finish, so pause also freezes each track at its rendered offset.
+	 * Pause freezes each track at its rendered offset. Play first completes the
+	 * interrupted movement to the current target snap before restarting
+	 * autoplay, because slidePrev() cannot resolve a prior snap from an off-grid
+	 * offset.
 	 *
 	 * @param {HTMLElement} sliderContainer Carousel wrapper element.
 	 * @param {boolean}     paused          Whether to stop autoplay.
@@ -164,27 +167,122 @@ document.addEventListener( 'DOMContentLoaded', () => {
 				return;
 			}
 			if ( ! paused ) {
-				// Swiper applies the next slide's duration, so the frozen
-				// offset is the starting point and resume does not jump.
-				swiper.autoplay.start();
+				const pausedTrack = pausedTracks.get( swiper );
+
+				if ( ! pausedTrack ) {
+					swiper.autoplay.start();
+					return;
+				}
+				pausedTrack.resuming = true;
+
+				// A slide made manually while paused supersedes the old target.
+				const targetSnap = swiper.snapGrid[ swiper.snapIndex ] || 0;
+				pausedTrack.index = swiper.activeIndex;
+				pausedTrack.translate = swiper.rtlTranslate
+					? targetSnap
+					: -targetSnap;
+
+				// slidePrev() only accepts an exact, settled snap for its lookup.
+				if (
+					! swiper.animating &&
+					swiper.translate === pausedTrack.translate
+				) {
+					pausedTracks.delete( swiper );
+					swiper.autoplay.start();
+					return;
+				}
+
+				const onCatchUpEnd = () => {
+					if (
+						swiper.destroyed ||
+						pausedTracks.get( swiper ) !== pausedTrack
+					) {
+						return;
+					}
+					pausedTracks.delete( swiper );
+					if ( ! swiper.autoplay.running ) {
+						swiper.autoplay.start();
+					}
+				};
+				pausedTrack.onTransitionEnd = onCatchUpEnd;
+				swiper.once( 'transitionEnd', onCatchUpEnd );
+
+				// A manual slide already has its own transitionend handler.
+				if ( swiper.animating ) {
+					return;
+				}
+
+				if (
+					false ===
+					swiper.slideTo(
+						pausedTrack.index,
+						swiper.params.speed,
+						true,
+						true
+					)
+				) {
+					// A resized snap grid may already contain the saved target.
+					swiper.off( 'transitionEnd', onCatchUpEnd );
+					onCatchUpEnd();
+				}
 				return;
 			}
 
-			const frozenTranslate = swiper.getTranslate();
-			swiper.autoplay.stop();
-			swiper.setTransition( 0 );
-			swiper.setTranslate( frozenTranslate );
-
-			// The interrupted transition never emits transitionend. Clear its
-			// stale handler so the next transition can register a fresh one.
-			if ( swiper.onSlideToWrapperTransitionEnd ) {
-				swiper.wrapperEl.removeEventListener(
-					'transitionend',
-					swiper.onSlideToWrapperTransitionEnd
-				);
-				delete swiper.onSlideToWrapperTransitionEnd;
+			const previousTrack = pausedTracks.get( swiper );
+			if ( previousTrack?.onTransitionEnd ) {
+				swiper.off( 'transitionEnd', previousTrack.onTransitionEnd );
 			}
-			swiper.animating = false;
+
+			const pausedTrack = {
+				wasEnabled: previousTrack?.wasEnabled ?? swiper.enabled,
+			};
+			pausedTracks.set( swiper, pausedTrack );
+			// slideNext()/slidePrev() return immediately while Swiper is disabled.
+			// A zero-delay proceed() already queued by autoplay must not advance the
+			// active index between the two freeze passes.
+			swiper.enabled = false;
+
+			const freezeTrack = () => {
+				if (
+					swiper.destroyed ||
+					pausedTracks.get( swiper ) !== pausedTrack ||
+					pausedTrack.resuming
+				) {
+					return;
+				}
+
+				const frozenTranslate = swiper.getTranslate();
+				swiper.autoplay.stop();
+				swiper.setTransition( 0 );
+				swiper.setTranslate( frozenTranslate );
+
+				// The interrupted transition never emits transitionend. Clear its
+				// stale handler so the next transition can register a fresh one.
+				if ( swiper.onSlideToWrapperTransitionEnd ) {
+					swiper.wrapperEl.removeEventListener(
+						'transitionend',
+						swiper.onSlideToWrapperTransitionEnd
+					);
+					delete swiper.onSlideToWrapperTransitionEnd;
+				}
+				swiper.animating = false;
+			};
+
+			freezeTrack();
+			// stop() cannot cancel a zero-delay proceed() that autoplay already
+			// queued. Re-freeze after that frame unless Play superseded this pause.
+			window.requestAnimationFrame( () => {
+				if (
+					swiper.destroyed ||
+					pausedTracks.get( swiper ) !== pausedTrack
+				) {
+					return;
+				}
+				if ( ! pausedTrack.resuming ) {
+					freezeTrack();
+				}
+				swiper.enabled = pausedTrack.wasEnabled;
+			} );
 		} );
 	};
 
@@ -203,7 +301,7 @@ document.addEventListener( 'DOMContentLoaded', () => {
 			button.className = 'gslider-ticker-toggle';
 			setTickerButtonState( button, false );
 			button.addEventListener( 'click', () => {
-				const paused = button.getAttribute( 'aria-pressed' ) !== 'true';
+				const paused = button.dataset.paused !== 'true';
 				setTracksPaused( sliderContainer, paused );
 				setTickerButtonState( button, paused );
 			} );
