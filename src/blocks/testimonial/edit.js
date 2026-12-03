@@ -135,6 +135,10 @@ export default function Edit( {
 
 	const [ sliderItemList, setSliderItemList ] = useState( sliderItems );
 	const [ selectedSlideIndex, setSelectedSlideIndex ] = useState( 0 );
+	// Slide whose review date is being edited, kept mounted while the value is empty
+	const [ editingReviewDateId, setEditingReviewDateId ] = useState( null );
+	// Serialized slide list last shared between local state and the attribute
+	const syncedItemsRef = useRef( JSON.stringify( sliderItems ) );
 
 	// Refs for vanilla JS Swiper
 	const swiperContainerRef = useRef( null );
@@ -586,11 +590,25 @@ export default function Edit( {
 	};
 
 	/**
-	 * Keep sliderItems attribute in sync with local state
+	 * Keep the local slide list and the sliderItems attribute in sync
+	 * A list restored by undo or redo replaces the local state, while local
+	 * edits are written back to the attribute
 	 */
 	useEffect( () => {
-		setAttributes( { sliderItems: sliderItemList } );
-	}, [ sliderItemList, setAttributes ] );
+		const attributeItems = JSON.stringify( sliderItems );
+		const localItems = JSON.stringify( sliderItemList );
+
+		if ( attributeItems === syncedItemsRef.current ) {
+			if ( localItems !== syncedItemsRef.current ) {
+				syncedItemsRef.current = localItems;
+				setAttributes( { sliderItems: sliderItemList } );
+			}
+			return;
+		}
+
+		syncedItemsRef.current = attributeItems;
+		setSliderItemList( sliderItems );
+	}, [ sliderItems, sliderItemList, setAttributes ] );
 
 	/**
 	 * Updates a specific field of a slide at the given index
@@ -1090,7 +1108,9 @@ export default function Edit( {
 																{ showReviewDate?.[
 																	deviceType
 																] &&
-																	item.reviewDate && (
+																	( item.reviewDate ||
+																		editingReviewDateId ===
+																			item.id ) && (
 																		<div className="gslider-testimonial-review-date-wrapper">
 																			<RichText
 																				tagName={
@@ -1107,6 +1127,16 @@ export default function Edit( {
 																						item.id,
 																						'reviewDate',
 																						value
+																					)
+																				}
+																				onFocus={ () =>
+																					setEditingReviewDateId(
+																						item.id
+																					)
+																				}
+																				onBlur={ () =>
+																					setEditingReviewDateId(
+																						null
 																					)
 																				}
 																				placeholder={ __(
