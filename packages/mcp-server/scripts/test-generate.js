@@ -978,12 +978,10 @@ if ( JSON.stringify( renderedLogos ) !== JSON.stringify( expectedLogos ) ) {
 		) }`
 	);
 }
-const hiddenSlides = [
-	...dualRowMarkup.matchAll( /aria-hidden="true"/g ),
-].length;
-const nonFocusableLinks = [
-	...dualRowMarkup.matchAll( /tabindex="-1"/g ),
-].length;
+const hiddenSlides = [ ...dualRowMarkup.matchAll( /aria-hidden="true"/g ) ]
+	.length;
+const nonFocusableLinks = [ ...dualRowMarkup.matchAll( /tabindex="-1"/g ) ]
+	.length;
 if ( hiddenSlides !== 6 || nonFocusableLinks !== 2 ) {
 	fail(
 		`logo-carousel loop copies are not hidden from assistive technology: ${ JSON.stringify(
