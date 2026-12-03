@@ -139,6 +139,8 @@ export default function Edit( {
 	// Refs for vanilla JS Swiper
 	const swiperContainerRef = useRef( null );
 	const swiperInstanceRef = useRef( null );
+	// Last active slide, so inline canvas edits do not snap the preview back to slide 1
+	const activeSlideIndexRef = useRef( 0 );
 
 	// Ref for panel settings focus management
 	const panelRef = useRef( null );
@@ -252,6 +254,11 @@ export default function Edit( {
 				  }
 				: false,
 			speed: speed?.[ deviceType ] || 800,
+			// Rebuilt instances resume on the slide the author was viewing
+			initialSlide: Math.min(
+				activeSlideIndexRef.current,
+				Math.max( sliderItemList.length - 1, 0 )
+			),
 			allowTouchMove: allowTouchMove,
 			mousewheel: mousewheelControl,
 			keyboard: keyboardNavigation
@@ -293,9 +300,14 @@ export default function Edit( {
 				},
 			} ),
 			on: {
-				init: ( swiper ) => setSelectedSlideIndex( swiper.realIndex ),
-				slideChange: ( swiper ) =>
-					setSelectedSlideIndex( swiper.realIndex ),
+				init: ( swiper ) => {
+					activeSlideIndexRef.current = swiper.realIndex;
+					setSelectedSlideIndex( swiper.realIndex );
+				},
+				slideChange: ( swiper ) => {
+					activeSlideIndexRef.current = swiper.realIndex;
+					setSelectedSlideIndex( swiper.realIndex );
+				},
 			},
 		};
 
