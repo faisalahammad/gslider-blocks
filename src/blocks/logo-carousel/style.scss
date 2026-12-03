@@ -2,6 +2,7 @@
 
 	// Independent rows use linear transitions for continuous counter-scrolling.
 	&.has-two-rows {
+		position: relative;
 
 		// Explicit width prevents Swiper's auto margins from shrinking tracks.
 		> .swiper {
@@ -10,6 +11,37 @@
 
 		.swiper-wrapper {
 			transition-timing-function: linear;
+		}
+
+		// Keyboard-operable pause mechanism for continuous motion.
+		> .gslider-ticker-toggle {
+			position: absolute;
+			top: 4px;
+			right: 4px;
+			z-index: 4;
+			min-height: 32px;
+			padding: 4px 10px;
+			border: 1px solid rgba(0, 0, 0, 0.25);
+			border-radius: 4px;
+			background: rgba(255, 255, 255, 0.92);
+			color: #1e1e1e;
+			cursor: pointer;
+			font: inherit;
+			font-size: 12px;
+			line-height: 1.4;
+
+			&:hover {
+				background: #fff;
+			}
+
+			&:focus-visible {
+				outline: 2px solid #2271b1;
+				outline-offset: 2px;
+			}
+
+			&[hidden] {
+				display: none;
+			}
 		}
 	}
 

@@ -29,7 +29,10 @@ import {
 	ToolbarLinkIcon,
 } from '@Utils/svgIcons';
 import useBlockIdGenerator from '@Utils/useBlockIdGenerator';
-import { applyReducedMotionSwiperSettings } from '@Utils/animation-utils';
+import {
+	applyReducedMotionSwiperSettings,
+	onReducedMotionChange,
+} from '@Utils/animation-utils';
 import generateLogoCarouselStyle from './styling';
 import {
 	isDualRowLayout,
@@ -144,6 +147,7 @@ export default function Edit( {
 		} ${ layoutClass }${
 			trimmedGlobalClass ? ` ${ trimmedGlobalClass }` : ''
 		}`,
+		...( isDualRow && globalID ? { id: globalID } : {} ),
 	} );
 
 	// Continuous two-row tracks intentionally have no navigation controls.
@@ -354,31 +358,47 @@ export default function Edit( {
 		if ( isDualRow ) {
 			const rows = splitLogosIntoRows( logos );
 			const containers = [ swiperContainerRef, secondSwiperContainerRef ];
+			const initializeDualRowTracks = () => {
+				rows.forEach( ( rowLogos, rowIndex ) => {
+					const container = containers[ rowIndex ];
+					if ( ! container.current || ! rowLogos.length ) {
+						return;
+					}
 
-			rows.forEach( ( rowLogos, rowIndex ) => {
-				const container = containers[ rowIndex ];
-				if ( ! container.current || ! rowLogos.length ) {
+					const instance = new window.Swiper(
+						container.current,
+						getDualRowSettings( rowIndex )
+					);
+
+					if ( rowIndex === 0 ) {
+						swiperInstanceRef.current = instance;
+					} else {
+						secondSwiperInstanceRef.current = instance;
+					}
+				} );
+			};
+
+			initializeDualRowTracks();
+
+			const unsubscribeReducedMotion = onReducedMotionChange( () => {
+				if ( ! swiperContainerRef.current?.isConnected ) {
 					return;
 				}
-
-				const instance = new window.Swiper(
-					container.current,
-					getDualRowSettings( rowIndex )
-				);
-
-				if ( rowIndex === 0 ) {
-					swiperInstanceRef.current = instance;
-				} else {
-					secondSwiperInstanceRef.current = instance;
-				}
+				destroyInstances();
+				initializeDualRowTracks();
 			} );
-		} else {
-			// Initialize single Swiper instance
-			swiperInstanceRef.current = new window.Swiper(
-				swiperContainerRef.current,
-				swiperSettings
-			);
+
+			return () => {
+				unsubscribeReducedMotion();
+				destroyInstances();
+			};
 		}
+
+		// Initialize single Swiper instance
+		swiperInstanceRef.current = new window.Swiper(
+			swiperContainerRef.current,
+			swiperSettings
+		);
 
 		// Cleanup on unmount or before re-initialization
 		return destroyInstances;
@@ -825,8 +845,6 @@ export default function Edit( {
 												'gslider-blocks'
 										  )
 								}
-								{ ...( rowIndex === 0 &&
-									globalID && { id: globalID } ) }
 							>
 								<div className="swiper-wrapper">
 									{ getLoopSafeSlides(

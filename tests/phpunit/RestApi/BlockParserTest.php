@@ -873,10 +873,37 @@ class BlockParserTest {
 					'Tablet'  => 24,
 					'Mobile'  => 16,
 				],
+				'logos'      => [
+					[
+						'id'  => 1,
+						'url' => 'https://example.com/one.png',
+						'alt' => 'One',
+					],
+					[
+						'id'  => 2,
+						'url' => 'https://example.com/two.png',
+						'alt' => 'Two',
+					],
+					[
+						'id'  => 3,
+						'url' => 'https://example.com/three.png',
+						'alt' => 'Three',
+					],
+					[
+						'id'  => 4,
+						'url' => 'https://example.com/four.png',
+						'alt' => 'Four',
+					],
+				],
 			],
 			'gslider-blocks/logo-carousel'
 		);
 		$this->assert_true( 2 === $dual_logo['attrs']['layoutRows'] && [ 'Desktop' => 32, 'Tablet' => 24, 'Mobile' => 16 ] === $dual_logo['attrs']['rowGap'], 'logo carousel keeps all two-row overrides' );
+		$this->assert_true(
+			4 === $dual_logo['totalSlides']
+			&& [ 'https://example.com/one.png', 'https://example.com/two.png', 'https://example.com/three.png', 'https://example.com/four.png' ] === array_column( $dual_logo['slides'], 'url' ),
+			'two-row parsing keeps the original logo list in attribute order'
+		);
 
 		$testimonial = $this->normalize(
 			[

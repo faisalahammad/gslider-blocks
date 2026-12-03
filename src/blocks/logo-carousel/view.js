@@ -1,4 +1,5 @@
 /* global Swiper */
+import { __ } from '@wordpress/i18n';
 import {
 	applyReducedMotionSwiperSettings,
 	onReducedMotionChange,
@@ -118,9 +119,79 @@ document.addEventListener( 'DOMContentLoaded', () => {
 						console.error( 'Error updating slider motion:', error );
 					}
 				} );
+
+			const button = syncTickerButton( sliderContainer );
+			if ( button.getAttribute( 'aria-pressed' ) === 'true' ) {
+				setTracksPaused( sliderContainer, true );
+			}
 		} );
 
 		dualRowMotionListeners.set( sliderContainer, unsubscribe );
+	};
+
+	/**
+	 * Update the accessible pause button state.
+	 *
+	 * @param {HTMLButtonElement} button Pause button.
+	 * @param {boolean}           paused Whether both tracks are paused.
+	 */
+	const setTickerButtonState = ( button, paused ) => {
+		button.textContent = paused
+			? __( 'Play', 'gslider-blocks' )
+			: __( 'Pause', 'gslider-blocks' );
+		button.setAttribute(
+			'aria-label',
+			paused
+				? __( 'Play logo carousel', 'gslider-blocks' )
+				: __( 'Pause logo carousel', 'gslider-blocks' )
+		);
+		button.setAttribute( 'aria-pressed', String( paused ) );
+	};
+
+	/**
+	 * Start or stop autoplay for both dual-row tracks.
+	 *
+	 * @param {HTMLElement} sliderContainer Carousel wrapper element.
+	 * @param {boolean}     paused          Whether to stop autoplay.
+	 */
+	const setTracksPaused = ( sliderContainer, paused ) => {
+		sliderContainer.querySelectorAll( '.swiper' ).forEach( ( swiperEl ) => {
+			const swiper = swiperEl.swiper;
+			if ( ! swiper || swiper.destroyed || ! swiper.autoplay ) {
+				return;
+			}
+			if ( paused ) {
+				swiper.autoplay.stop();
+			} else {
+				swiper.autoplay.start();
+			}
+		} );
+	};
+
+	/**
+	 * Add or refresh the keyboard-operable pause control for a two-row ticker.
+	 *
+	 * @param {HTMLElement} sliderContainer Carousel wrapper element.
+	 * @return {HTMLButtonElement} The pause button.
+	 */
+	const syncTickerButton = ( sliderContainer ) => {
+		let button = sliderContainer.querySelector( '.gslider-ticker-toggle' );
+
+		if ( ! button ) {
+			button = document.createElement( 'button' );
+			button.type = 'button';
+			button.className = 'gslider-ticker-toggle';
+			setTickerButtonState( button, false );
+			button.addEventListener( 'click', () => {
+				const paused = button.getAttribute( 'aria-pressed' ) !== 'true';
+				setTracksPaused( sliderContainer, paused );
+				setTickerButtonState( button, paused );
+			} );
+			sliderContainer.append( button );
+		}
+
+		button.hidden = prefersReducedMotion();
+		return button;
 	};
 
 	const initializeSliders = () => {
@@ -136,7 +207,22 @@ document.addEventListener( 'DOMContentLoaded', () => {
 
 				sliderContainer
 					.querySelectorAll( '.swiper' )
-					.forEach( ( swiperEl ) => {
+					.forEach( ( swiperEl, rowIndex ) => {
+						if ( isDualRow ) {
+							swiperEl.setAttribute(
+								'aria-label',
+								rowIndex === 0
+									? __(
+											'Logo Carousel Row 1',
+											'gslider-blocks'
+									  )
+									: __(
+											'Logo Carousel Row 2',
+											'gslider-blocks'
+									  )
+							);
+						}
+
 						try {
 							if (
 								! swiperEl.classList.contains(
@@ -157,6 +243,7 @@ document.addEventListener( 'DOMContentLoaded', () => {
 
 				if ( isDualRow ) {
 					bindDualRowMotion( sliderContainer );
+					syncTickerButton( sliderContainer );
 				}
 
 				// Initialize hover effects for logo links

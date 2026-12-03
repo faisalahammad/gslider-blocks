@@ -3,6 +3,24 @@
  */
 
 /**
+ * Highest column count exposed by the block inspector.
+ */
+const MAX_ROW_COLUMNS = 12;
+
+/**
+ * Keep externally supplied column values inside the editor-supported range.
+ *
+ * @param {*} value Raw responsive column value.
+ * @return {number} Safe slides-per-view count.
+ */
+const normalizeColumnCount = ( value ) => {
+	const count = Number( value );
+	return Number.isFinite( count )
+		? Math.min( Math.max( count, 1 ), MAX_ROW_COLUMNS )
+		: 1;
+};
+
+/**
  * Check whether the block asks for the two-row layout.
  *
  * @param {number|string} layoutRows Raw layoutRows attribute.
@@ -44,12 +62,13 @@ export const getLoopSafeSlides = ( rowLogos = [], carouselPerColumn ) => {
 	}
 
 	const widestRow = Math.max(
-		Number( carouselPerColumn?.Desktop ) || 1,
-		Number( carouselPerColumn?.Tablet ) || 1,
-		Number( carouselPerColumn?.Mobile ) || 1
+		normalizeColumnCount( carouselPerColumn?.Desktop ),
+		normalizeColumnCount( carouselPerColumn?.Tablet ),
+		normalizeColumnCount( carouselPerColumn?.Mobile )
 	);
 	const minimumSlides = widestRow * 2 + 1;
-	const slideCount = Math.max( rowLogos.length, minimumSlides );
+	const slideCount =
+		Math.ceil( minimumSlides / rowLogos.length ) * rowLogos.length;
 
 	const slides = [];
 	for ( let index = 0; index < slideCount; index++ ) {

@@ -2622,7 +2622,6 @@ var attributes_default = attributes;
 
 // ../../src/blocks/logo-carousel/save.js
 var import_block_editor = require("@wordpress/block-editor");
-var import_i18n2 = require("@wordpress/i18n");
 
 // ../../src/components/icon-picker/components/icon-picker/controls/renderIcon.js
 var import_i18n = require("@wordpress/i18n");
@@ -2783,6 +2782,11 @@ function renderSVG(svg, setAttributes = false, extraProps = {}) {
 var renderIcon_default = renderSVG;
 
 // ../../src/blocks/logo-carousel/dual-row.js
+var MAX_ROW_COLUMNS = 12;
+var normalizeColumnCount = (value) => {
+  const count = Number(value);
+  return Number.isFinite(count) ? Math.min(Math.max(count, 1), MAX_ROW_COLUMNS) : 1;
+};
 var isDualRowLayout = (layoutRows) => Number(layoutRows) === 2;
 var splitLogosIntoRows = (logos = []) => {
   const rows = [[], []];
@@ -2796,12 +2800,12 @@ var getLoopSafeSlides = (rowLogos = [], carouselPerColumn) => {
     return [];
   }
   const widestRow = Math.max(
-    Number(carouselPerColumn?.Desktop) || 1,
-    Number(carouselPerColumn?.Tablet) || 1,
-    Number(carouselPerColumn?.Mobile) || 1
+    normalizeColumnCount(carouselPerColumn?.Desktop),
+    normalizeColumnCount(carouselPerColumn?.Tablet),
+    normalizeColumnCount(carouselPerColumn?.Mobile)
   );
   const minimumSlides = widestRow * 2 + 1;
-  const slideCount = Math.max(rowLogos.length, minimumSlides);
+  const slideCount = Math.ceil(minimumSlides / rowLogos.length) * rowLogos.length;
   const slides = [];
   for (let index = 0; index < slideCount; index++) {
     const logo = rowLogos[index % rowLogos.length];
@@ -3045,13 +3049,7 @@ function Save({ attributes: attributes2 }) {
             {
               className: "swiper",
               role: "region",
-              "aria-label": rowIndex === 0 ? (0, import_i18n2.__)(
-                "Logo Carousel Row 1",
-                "gslider-blocks"
-              ) : (0, import_i18n2.__)(
-                "Logo Carousel Row 2",
-                "gslider-blocks"
-              ),
+              "aria-label": rowIndex === 0 ? "Logo Carousel Row 1" : "Logo Carousel Row 2",
               "data-swiper-settings": getDualRowSettings(
                 rowIndex
               ),

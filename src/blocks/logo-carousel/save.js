@@ -1,5 +1,4 @@
 import { useBlockProps } from '@wordpress/block-editor';
-import { __ } from '@wordpress/i18n';
 import renderSVG from '@Components/icon-picker/components/icon-picker/controls/renderIcon';
 import {
 	isDualRowLayout,
@@ -318,14 +317,8 @@ export default function Save( { attributes } ) {
 							role="region"
 							aria-label={
 								rowIndex === 0
-									? __(
-											'Logo Carousel Row 1',
-											'gslider-blocks'
-									  )
-									: __(
-											'Logo Carousel Row 2',
-											'gslider-blocks'
-									  )
+									? 'Logo Carousel Row 1'
+									: 'Logo Carousel Row 2'
 							}
 							data-swiper-settings={ getDualRowSettings(
 								rowIndex
