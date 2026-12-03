@@ -45,6 +45,8 @@ const Inspector = ( { attributes, setAttributes, clientId } ) => {
 		blockStyle,
 		carouselPerColumn,
 		carouselPerColumnGap,
+		layoutRows,
+		rowGap,
 		speed,
 		autoplay,
 		autoplayDelay,
@@ -743,24 +745,28 @@ const Inspector = ( { attributes, setAttributes, clientId } ) => {
 					deviceType={ deviceType }
 					setAttributes={ setAttributes }
 				/>
-				<ResponsiveToggleControl
-					label={ __( 'Show Navigation', 'gslider-blocks' ) }
-					toggleValue={ showNavigation }
-					setToggleValue={ ( value ) =>
-						setAttributes( { showNavigation: value } )
-					}
-					deviceType={ deviceType }
-					setAttributes={ setAttributes }
-				/>
-				<ResponsiveToggleControl
-					label={ __( 'Show Pagination', 'gslider-blocks' ) }
-					toggleValue={ showPagination }
-					setToggleValue={ ( value ) =>
-						setAttributes( { showPagination: value } )
-					}
-					deviceType={ deviceType }
-					setAttributes={ setAttributes }
-				/>
+				{ layoutRows !== 2 && (
+					<ResponsiveToggleControl
+						label={ __( 'Show Navigation', 'gslider-blocks' ) }
+						toggleValue={ showNavigation }
+						setToggleValue={ ( value ) =>
+							setAttributes( { showNavigation: value } )
+						}
+						deviceType={ deviceType }
+						setAttributes={ setAttributes }
+					/>
+				) }
+				{ layoutRows !== 2 && (
+					<ResponsiveToggleControl
+						label={ __( 'Show Pagination', 'gslider-blocks' ) }
+						toggleValue={ showPagination }
+						setToggleValue={ ( value ) =>
+							setAttributes( { showPagination: value } )
+						}
+						deviceType={ deviceType }
+						setAttributes={ setAttributes }
+					/>
+				) }
 				<ToggleControl
 					label={ __( 'Enable Logo Links', 'gslider-blocks' ) }
 					help={ __(
@@ -830,6 +836,27 @@ const Inspector = ( { attributes, setAttributes, clientId } ) => {
 				opened={ openPanels.general === 'carousel-settings' }
 				onToggle={ () => togglePanel( 'general', 'carousel-settings' ) }
 			>
+				<SwitcherControl
+					label={ __( 'Layout Rows', 'gslider-blocks' ) }
+					options={ [
+						{
+							label: __( 'Single row', 'gslider-blocks' ),
+							value: 1,
+						},
+						{
+							label: __( 'Two rows', 'gslider-blocks' ),
+							value: 2,
+						},
+					] }
+					value={ layoutRows || 1 }
+					onChange={ ( value ) =>
+						setAttributes( { layoutRows: Number( value ) } )
+					}
+					help={ __(
+						'Two rows split logos alternately and scroll in opposite directions.',
+						'gslider-blocks'
+					) }
+				/>
 				<ResponsiveRangeControl
 					min={ 1 }
 					max={ 12 }
@@ -856,13 +883,30 @@ const Inspector = ( { attributes, setAttributes, clientId } ) => {
 					resetFallbackValue={ '10' }
 					isRangeUnit={ false }
 				/>
-				<ToggleControl
-					label={ __( 'Infinite Loop', 'gslider-blocks' ) }
-					checked={ infiniteLoop }
-					onChange={ ( value ) =>
-						setAttributes( { infiniteLoop: value } )
-					}
-				/>
+				{ layoutRows === 2 && (
+					<ResponsiveRangeControl
+						min={ 0 }
+						max={ 100 }
+						label={ __( 'Row Gap (px)', 'gslider-blocks' ) }
+						rangeValue={ rowGap }
+						onChangeValue={ ( value ) =>
+							setAttributes( { rowGap: value } )
+						}
+						deviceType={ deviceType }
+						step={ 1 }
+						resetFallbackValue={ '20' }
+						isRangeUnit={ false }
+					/>
+				) }
+				{ layoutRows !== 2 && (
+					<ToggleControl
+						label={ __( 'Infinite Loop', 'gslider-blocks' ) }
+						checked={ infiniteLoop }
+						onChange={ ( value ) =>
+							setAttributes( { infiniteLoop: value } )
+						}
+					/>
+				) }
 				<ToggleControl
 					label={ __( 'Touch Swipe Control', 'gslider-blocks' ) }
 					checked={ allowTouchMove }
@@ -877,20 +921,22 @@ const Inspector = ( { attributes, setAttributes, clientId } ) => {
 						setAttributes( { pauseOnHover: value } )
 					}
 				/>
-				<ToggleControl
-					label={ __(
-						'Stop Autoplay at Last Slide',
-						'gslider-blocks'
-					) }
-					checked={ stopOnLastSlide }
-					onChange={ ( value ) => {
-						setAttributes( { stopOnLastSlide: value } );
-						if ( value ) {
-							setAttributes( { infiniteLoop: false } );
-							setAttributes( { autoplay: true } );
-						}
-					} }
-				/>
+				{ layoutRows !== 2 && (
+					<ToggleControl
+						label={ __(
+							'Stop Autoplay at Last Slide',
+							'gslider-blocks'
+						) }
+						checked={ stopOnLastSlide }
+						onChange={ ( value ) => {
+							setAttributes( { stopOnLastSlide: value } );
+							if ( value ) {
+								setAttributes( { infiniteLoop: false } );
+								setAttributes( { autoplay: true } );
+							}
+						} }
+					/>
+				) }
 				<ToggleControl
 					label={ __(
 						'Reverse Autoplay Direction',
@@ -904,28 +950,37 @@ const Inspector = ( { attributes, setAttributes, clientId } ) => {
 						}
 					} }
 				/>
-				<ToggleControl
-					label={ __( 'Mousewheel Navigation', 'gslider-blocks' ) }
-					checked={ mousewheelControl }
-					onChange={ ( value ) =>
-						setAttributes( { mousewheelControl: value } )
-					}
-				/>
-				<ToggleControl
-					label={ __( 'Keyboard Navigation', 'gslider-blocks' ) }
-					checked={ keyboardNavigation }
-					onChange={ ( value ) =>
-						setAttributes( { keyboardNavigation: value } )
-					}
-				/>
-				<ToggleControl
-					label={ __( 'Autoplay', 'gslider-blocks' ) }
-					checked={ autoplay }
-					onChange={ ( value ) =>
-						setAttributes( { autoplay: value } )
-					}
-				/>
-				{ autoplay && (
+				{ layoutRows !== 2 && (
+					<ToggleControl
+						label={ __(
+							'Mousewheel Navigation',
+							'gslider-blocks'
+						) }
+						checked={ mousewheelControl }
+						onChange={ ( value ) =>
+							setAttributes( { mousewheelControl: value } )
+						}
+					/>
+				) }
+				{ layoutRows !== 2 && (
+					<ToggleControl
+						label={ __( 'Keyboard Navigation', 'gslider-blocks' ) }
+						checked={ keyboardNavigation }
+						onChange={ ( value ) =>
+							setAttributes( { keyboardNavigation: value } )
+						}
+					/>
+				) }
+				{ layoutRows !== 2 && (
+					<ToggleControl
+						label={ __( 'Autoplay', 'gslider-blocks' ) }
+						checked={ autoplay }
+						onChange={ ( value ) =>
+							setAttributes( { autoplay: value } )
+						}
+					/>
+				) }
+				{ layoutRows !== 2 && autoplay && (
 					<ResponsiveRangeControl
 						min={ 500 }
 						max={ 20000 }
@@ -1073,22 +1128,26 @@ const Inspector = ( { attributes, setAttributes, clientId } ) => {
 					isRangeUnit={ false }
 				/>
 			</PanelBody>
-			<PanelBody
-				title={ __( 'Carousel Effect', 'gslider-blocks' ) }
-				opened={ openPanels.general === 'carousel-effect' }
-				onToggle={ () => togglePanel( 'general', 'carousel-effect' ) }
-			>
-				<SelectControls
-					label={ __( 'Effect Type', 'gslider-blocks' ) }
-					options={ CAROUSEL_EFFECT_OPTIONS }
-					value={ carouselEffect }
-					onChange={ ( value ) =>
-						setAttributes( { carouselEffect: value } )
+			{ layoutRows !== 2 && (
+				<PanelBody
+					title={ __( 'Carousel Effect', 'gslider-blocks' ) }
+					opened={ openPanels.general === 'carousel-effect' }
+					onToggle={ () =>
+						togglePanel( 'general', 'carousel-effect' )
 					}
-				/>
-			</PanelBody>
+				>
+					<SelectControls
+						label={ __( 'Effect Type', 'gslider-blocks' ) }
+						options={ CAROUSEL_EFFECT_OPTIONS }
+						value={ carouselEffect }
+						onChange={ ( value ) =>
+							setAttributes( { carouselEffect: value } )
+						}
+					/>
+				</PanelBody>
+			) }
 
-			{ showNavigation?.[ deviceType ] && (
+			{ layoutRows !== 2 && showNavigation?.[ deviceType ] && (
 				<PanelBody
 					title={ __( 'Navigation', 'gslider-blocks' ) }
 					opened={ openPanels.general === 'navigation' }
@@ -1640,7 +1699,7 @@ const Inspector = ( { attributes, setAttributes, clientId } ) => {
 				</PanelBody>
 			) }
 
-			{ showPagination?.[ deviceType ] && (
+			{ layoutRows !== 2 && showPagination?.[ deviceType ] && (
 				<PanelBody
 					title={ __( 'Pagination', 'gslider-blocks' ) }
 					opened={ openPanels.general === 'pagination' }
@@ -2745,7 +2804,7 @@ const Inspector = ( { attributes, setAttributes, clientId } ) => {
 				</PanelBody>
 			) }
 
-			{ showNavigation?.[ deviceType ] && (
+			{ layoutRows !== 2 && showNavigation?.[ deviceType ] && (
 				<PanelBody
 					title={ __( 'Navigation', 'gslider-blocks' ) }
 					opened={ openPanels.styles === 'navigation' }
@@ -3150,7 +3209,7 @@ const Inspector = ( { attributes, setAttributes, clientId } ) => {
 				</PanelBody>
 			) }
 
-			{ showPagination?.[ deviceType ] && (
+			{ layoutRows !== 2 && showPagination?.[ deviceType ] && (
 				<PanelBody
 					title={ __( 'Pagination', 'gslider-blocks' ) }
 					opened={ openPanels.styles === 'pagination' }

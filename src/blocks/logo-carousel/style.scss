@@ -1,5 +1,18 @@
 .gslider-logo-carousel-wrapper {
 
+	// Independent rows use linear transitions for continuous counter-scrolling.
+	&.has-two-rows {
+
+		// Explicit width prevents Swiper's auto margins from shrinking tracks.
+		> .swiper {
+			width: 100%;
+		}
+
+		.swiper-wrapper {
+			transition-timing-function: linear;
+		}
+	}
+
 	.swiper:not(.swiper-initialized) {
 		overflow: hidden;
 

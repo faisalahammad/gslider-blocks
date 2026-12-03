@@ -16,6 +16,7 @@
  * 11. Post Carousel preserves enclosing host post context across multiple carousels and restores prior post state.
  * 12. Reusable block (synced pattern) expansion only happens for published, unprotected, or readable wp_block posts.
  * 13. Testimonial vertical direction reaches swiperConfig and turns off autoHeight.
+ * 14. Logo Carousel row layout defaults and stored two-row overrides reach REST output.
  *
  * @package GSlider\Tests\RestApi
  */
@@ -862,6 +863,20 @@ class BlockParserTest {
 			'gslider-blocks/logo-carousel'
 		);
 		$this->assert_true( 'https://example.com/logo.png' === $logo['slides'][0]['url'] && ! isset( $logo['slides'][0]['title'] ), 'logo slides stay logo items' );
+		$this->assert_true( 1 === $logo['attrs']['layoutRows'] && 20 === $logo['attrs']['rowGap']['Mobile'], 'logo carousel fills row layout defaults' );
+
+		$dual_logo = $this->normalize(
+			[
+				'layoutRows' => 2,
+				'rowGap'     => [
+					'Desktop' => 32,
+					'Tablet'  => 24,
+					'Mobile'  => 16,
+				],
+			],
+			'gslider-blocks/logo-carousel'
+		);
+		$this->assert_true( 2 === $dual_logo['attrs']['layoutRows'] && [ 'Desktop' => 32, 'Tablet' => 24, 'Mobile' => 16 ] === $dual_logo['attrs']['rowGap'], 'logo carousel keeps all two-row overrides' );
 
 		$testimonial = $this->normalize(
 			[

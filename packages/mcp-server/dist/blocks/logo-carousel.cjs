@@ -124,6 +124,18 @@ var attributes = {
       Mobile: 10
     }
   },
+  layoutRows: {
+    type: "number",
+    default: 1
+  },
+  rowGap: {
+    type: "object",
+    default: {
+      Desktop: 20,
+      Tablet: 20,
+      Mobile: 20
+    }
+  },
   speed: {
     type: "object",
     default: {
@@ -2610,6 +2622,7 @@ var attributes_default = attributes;
 
 // ../../src/blocks/logo-carousel/save.js
 var import_block_editor = require("@wordpress/block-editor");
+var import_i18n2 = require("@wordpress/i18n");
 
 // ../../src/components/icon-picker/components/icon-picker/controls/renderIcon.js
 var import_i18n = require("@wordpress/i18n");
@@ -2769,6 +2782,37 @@ function renderSVG(svg, setAttributes = false, extraProps = {}) {
 }
 var renderIcon_default = renderSVG;
 
+// ../../src/blocks/logo-carousel/dual-row.js
+var isDualRowLayout = (layoutRows) => Number(layoutRows) === 2;
+var splitLogosIntoRows = (logos = []) => {
+  const rows = [[], []];
+  logos.forEach((logo, index) => {
+    rows[index % 2].push(logo);
+  });
+  return rows;
+};
+var getLoopSafeSlides = (rowLogos = [], carouselPerColumn) => {
+  if (!rowLogos.length) {
+    return [];
+  }
+  const widestRow = Math.max(
+    Number(carouselPerColumn?.Desktop) || 1,
+    Number(carouselPerColumn?.Tablet) || 1,
+    Number(carouselPerColumn?.Mobile) || 1
+  );
+  const minimumSlides = widestRow * 2 + 1;
+  const slideCount = Math.max(rowLogos.length, minimumSlides);
+  const slides = [];
+  for (let index = 0; index < slideCount; index++) {
+    const logo = rowLogos[index % rowLogos.length];
+    slides.push({
+      logo,
+      key: `${logo.id}-${index}`
+    });
+  }
+  return slides;
+};
+
 // ../../src/blocks/logo-carousel/save.js
 var import_jsx_runtime2 = require("react/jsx-runtime");
 function Save({ attributes: attributes2 }) {
@@ -2776,6 +2820,7 @@ function Save({ attributes: attributes2 }) {
     blockId,
     carouselPerColumn,
     carouselPerColumnGap,
+    layoutRows,
     speed,
     autoplay,
     autoplayDelay,
@@ -2815,8 +2860,12 @@ function Save({ attributes: attributes2 }) {
     enableLazyLoad
   } = attributes2;
   const trimmedGlobalClass = globalClass?.trim();
+  const isDualRow = isDualRowLayout(layoutRows);
+  const hasPaginationClass = showPagination?.Desktop || showPagination?.Tablet || showPagination?.Mobile ? "has-pagination" : "";
+  const layoutClass = isDualRow ? "has-two-rows" : hasPaginationClass;
+  const positionClasses = isDualRow ? "" : `${navigationArrowPositionType} ${navigationArrowPosition}`;
   const blockProps = import_block_editor.useBlockProps.save({
-    className: `gslider-logo-carousel-wrapper ${blockId} ${navigationArrowPositionType} ${navigationArrowPosition} ${showPagination?.Desktop || showPagination?.Tablet || showPagination?.Mobile ? "has-pagination" : ""}${trimmedGlobalClass ? ` ${trimmedGlobalClass}` : ""}`,
+    className: `gslider-logo-carousel-wrapper ${blockId}${positionClasses ? ` ${positionClasses}` : ""} ${layoutClass}${trimmedGlobalClass ? ` ${trimmedGlobalClass}` : ""}`,
     ...globalID ? { id: globalID } : {}
   });
   const captionEnabled = {
@@ -2830,13 +2879,13 @@ function Save({ attributes: attributes2 }) {
     Tablet: !!showNavigation?.Tablet,
     Desktop: !!showNavigation?.Desktop
   };
-  const anyNavigationEnabled = navigationEnabled.Mobile || navigationEnabled.Tablet || navigationEnabled.Desktop;
+  const anyNavigationEnabled = !isDualRow && (navigationEnabled.Mobile || navigationEnabled.Tablet || navigationEnabled.Desktop);
   const paginationEnabled = {
     Mobile: !!showPagination?.Mobile,
     Tablet: !!showPagination?.Tablet,
     Desktop: !!showPagination?.Desktop
   };
-  const anyPaginationEnabled = paginationEnabled.Mobile || paginationEnabled.Tablet || paginationEnabled.Desktop;
+  const anyPaginationEnabled = !isDualRow && (paginationEnabled.Mobile || paginationEnabled.Tablet || paginationEnabled.Desktop);
   const swiperSettings = JSON.stringify({
     effect: carouselEffect,
     // Responsive breakpoints for Desktop, Tablet, and Mobile
@@ -2901,9 +2950,41 @@ function Save({ attributes: attributes2 }) {
       clickable: true
     }
   });
-  return /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { ...blockProps, "data-swiper-settings": swiperSettings, children: [
-    /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "swiper", role: "region", "aria-label": "Logo Carousel", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "swiper-wrapper", children: logos.map((item) => /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: `swiper-slide`, children: /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "gslider-logo-carousel-content-wrapper", children: [
+  const getDualRowSettings = (rowIndex) => JSON.stringify({
+    effect: "slide",
+    loop: true,
+    allowTouchMove,
+    autoplay: {
+      delay: 0,
+      waitForTransition: true,
+      disableOnInteraction: false,
+      pauseOnMouseEnter: pauseOnHover,
+      reverseDirection: rowIndex === 0 ? !!reverseDirection : !reverseDirection
+    },
+    breakpoints: {
+      0: {
+        slidesPerView: carouselPerColumn?.Mobile || 1,
+        spaceBetween: carouselPerColumnGap?.Mobile || 0,
+        speed: speed?.Mobile || 800
+      },
+      768: {
+        slidesPerView: carouselPerColumn?.Tablet || 2,
+        spaceBetween: carouselPerColumnGap?.Tablet ?? 20,
+        speed: speed?.Tablet || 800
+      },
+      1025: {
+        slidesPerView: carouselPerColumn?.Desktop || 2,
+        spaceBetween: carouselPerColumnGap?.Desktop ?? 20,
+        speed: speed?.Desktop || 800
+      }
+    }
+  });
+  const renderSlide = (item, slideKey, isLoopDuplicate = false) => /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+    "div",
+    {
+      className: `swiper-slide`,
+      "aria-hidden": isLoopDuplicate || void 0,
+      children: /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "gslider-logo-carousel-content-wrapper", children: [
         /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(
           "div",
           {
@@ -2917,6 +2998,7 @@ function Save({ attributes: attributes2 }) {
                   target: logoLinkTarget,
                   rel: logoLinkRel,
                   className: "gslider-logo-link",
+                  tabIndex: isLoopDuplicate ? -1 : void 0,
                   children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
                     "img",
                     {
@@ -2946,155 +3028,209 @@ function Save({ attributes: attributes2 }) {
             children: item.caption
           }
         ) : null
-      ] }) }, item.id)) }),
-      anyNavigationEnabled && !navigationArrowsIconSwitcher && navigationArrowPositionType === "inside" && /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(import_jsx_runtime2.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(
-        "div",
-        {
-          className: `gslider-navigation-default-icon-wrapper ${navigationArrowPositionType} ${navigationArrowPosition}`,
-          children: [
-            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
-              "div",
-              {
-                className: "swiper-button-prev",
-                role: "button",
-                tabIndex: 0,
-                "aria-label": "Previous slide"
-              }
-            ),
-            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
-              "div",
-              {
-                className: "swiper-button-next",
-                role: "button",
-                tabIndex: 0,
-                "aria-label": "Next slide"
-              }
-            )
-          ]
-        }
-      ) }),
-      anyNavigationEnabled && navigationArrowsIconSwitcher && navigationArrowPositionType === "inside" && /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(
-        "div",
-        {
-          className: `gslider-navigation-custom-icon-wrapper ${navigationArrowPositionType} ${navigationArrowPosition}`,
-          children: [
-            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
-              "div",
-              {
-                className: "swiper-button-prev",
-                role: "button",
-                tabIndex: 0,
-                "aria-label": "Previous slide",
-                children: navigationArrowsIconLeftAlign === "image" && navigationArrowsIconLeftImageUrl ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
-                  "img",
-                  {
-                    src: navigationArrowsIconLeftImageUrl,
-                    alt: navigationArrowsIconLeftImageAlt
-                  }
-                ) : renderIcon_default(navigationArrowsIconLeft)
-              }
-            ),
-            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
-              "div",
-              {
-                className: "swiper-button-next",
-                role: "button",
-                tabIndex: 0,
-                "aria-label": "Next slide",
-                children: navigationArrowsIconRightAlign === "image" && navigationArrowsIconRightImageUrl ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
-                  "img",
-                  {
-                    src: navigationArrowsIconRightImageUrl,
-                    alt: navigationArrowsIconRightImageAlt
-                  }
-                ) : renderIcon_default(navigationArrowsIconRight)
-              }
-            )
-          ]
-        }
-      ),
-      anyPaginationEnabled && paginationPositionType === "inside" && /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(import_jsx_runtime2.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
-        "div",
-        {
-          className: "swiper-pagination swiper-pagination-logo-carousel",
-          "aria-label": "Carousel pagination"
-        }
-      ) })
-    ] }),
-    anyNavigationEnabled && !navigationArrowsIconSwitcher && navigationArrowPositionType === "outside" && /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(import_jsx_runtime2.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(
-      "div",
-      {
-        className: `gslider-navigation-default-icon-wrapper ${navigationArrowPositionType} ${navigationArrowPosition}`,
-        children: [
-          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+      ] })
+    },
+    slideKey
+  );
+  const dualRows = isDualRow ? splitLogosIntoRows(logos) : [];
+  return /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(
+    "div",
+    {
+      ...blockProps,
+      ...isDualRow ? {} : { "data-swiper-settings": swiperSettings },
+      children: [
+        isDualRow && dualRows.map(
+          (rowLogos, rowIndex) => rowLogos.length ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
             "div",
             {
-              className: "swiper-button-prev",
-              role: "button",
-              tabIndex: 0,
-              "aria-label": "Previous slide"
-            }
-          ),
-          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
-            "div",
-            {
-              className: "swiper-button-next",
-              role: "button",
-              tabIndex: 0,
-              "aria-label": "Next slide"
-            }
-          )
-        ]
-      }
-    ) }),
-    anyNavigationEnabled && navigationArrowsIconSwitcher && navigationArrowPositionType === "outside" && /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(
-      "div",
-      {
-        className: `gslider-navigation-custom-icon-wrapper ${navigationArrowPositionType} ${navigationArrowPosition}`,
-        children: [
-          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
-            "div",
-            {
-              className: "swiper-button-prev",
-              role: "button",
-              tabIndex: 0,
-              "aria-label": "Previous slide",
-              children: navigationArrowsIconLeftAlign === "image" && navigationArrowsIconLeftImageUrl ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
-                "img",
+              className: "swiper",
+              role: "region",
+              "aria-label": rowIndex === 0 ? (0, import_i18n2.__)(
+                "Logo Carousel Row 1",
+                "gslider-blocks"
+              ) : (0, import_i18n2.__)(
+                "Logo Carousel Row 2",
+                "gslider-blocks"
+              ),
+              "data-swiper-settings": getDualRowSettings(
+                rowIndex
+              ),
+              children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "swiper-wrapper", children: getLoopSafeSlides(
+                rowLogos,
+                carouselPerColumn
+              ).map(
+                ({ logo, key }, slideIndex) => renderSlide(
+                  logo,
+                  key,
+                  slideIndex >= rowLogos.length
+                )
+              ) })
+            },
+            rowIndex
+          ) : null
+        ),
+        !isDualRow && /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(
+          "div",
+          {
+            className: "swiper",
+            role: "region",
+            "aria-label": "Logo Carousel",
+            children: [
+              /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "swiper-wrapper", children: logos.map(
+                (item) => renderSlide(item, item.id)
+              ) }),
+              anyNavigationEnabled && !navigationArrowsIconSwitcher && navigationArrowPositionType === "inside" && /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(import_jsx_runtime2.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(
+                "div",
                 {
-                  src: navigationArrowsIconLeftImageUrl,
-                  alt: navigationArrowsIconLeftImageAlt
+                  className: `gslider-navigation-default-icon-wrapper ${navigationArrowPositionType} ${navigationArrowPosition}`,
+                  children: [
+                    /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+                      "div",
+                      {
+                        className: "swiper-button-prev",
+                        role: "button",
+                        tabIndex: 0,
+                        "aria-label": "Previous slide"
+                      }
+                    ),
+                    /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+                      "div",
+                      {
+                        className: "swiper-button-next",
+                        role: "button",
+                        tabIndex: 0,
+                        "aria-label": "Next slide"
+                      }
+                    )
+                  ]
                 }
-              ) : renderIcon_default(navigationArrowsIconLeft)
-            }
-          ),
-          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
-            "div",
-            {
-              className: "swiper-button-next",
-              role: "button",
-              tabIndex: 0,
-              "aria-label": "Next slide",
-              children: navigationArrowsIconRightAlign === "image" && navigationArrowsIconRightImageUrl ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
-                "img",
+              ) }),
+              anyNavigationEnabled && navigationArrowsIconSwitcher && navigationArrowPositionType === "inside" && /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(
+                "div",
                 {
-                  src: navigationArrowsIconRightImageUrl,
-                  alt: navigationArrowsIconRightImageAlt
+                  className: `gslider-navigation-custom-icon-wrapper ${navigationArrowPositionType} ${navigationArrowPosition}`,
+                  children: [
+                    /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+                      "div",
+                      {
+                        className: "swiper-button-prev",
+                        role: "button",
+                        tabIndex: 0,
+                        "aria-label": "Previous slide",
+                        children: navigationArrowsIconLeftAlign === "image" && navigationArrowsIconLeftImageUrl ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+                          "img",
+                          {
+                            src: navigationArrowsIconLeftImageUrl,
+                            alt: navigationArrowsIconLeftImageAlt
+                          }
+                        ) : renderIcon_default(navigationArrowsIconLeft)
+                      }
+                    ),
+                    /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+                      "div",
+                      {
+                        className: "swiper-button-next",
+                        role: "button",
+                        tabIndex: 0,
+                        "aria-label": "Next slide",
+                        children: navigationArrowsIconRightAlign === "image" && navigationArrowsIconRightImageUrl ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+                          "img",
+                          {
+                            src: navigationArrowsIconRightImageUrl,
+                            alt: navigationArrowsIconRightImageAlt
+                          }
+                        ) : renderIcon_default(navigationArrowsIconRight)
+                      }
+                    )
+                  ]
                 }
-              ) : renderIcon_default(navigationArrowsIconRight)
-            }
-          )
-        ]
-      }
-    ),
-    anyPaginationEnabled && paginationPositionType === "outside" && /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(import_jsx_runtime2.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
-      "div",
-      {
-        className: `swiper-pagination swiper-pagination-logo-carousel${blockId ? ` swiper-pagination-${blockId}` : ""}`,
-        "aria-label": "Carousel pagination"
-      }
-    ) })
-  ] });
+              ),
+              anyPaginationEnabled && paginationPositionType === "inside" && /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(import_jsx_runtime2.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+                "div",
+                {
+                  className: "swiper-pagination swiper-pagination-logo-carousel",
+                  "aria-label": "Carousel pagination"
+                }
+              ) })
+            ]
+          }
+        ),
+        anyNavigationEnabled && !navigationArrowsIconSwitcher && navigationArrowPositionType === "outside" && /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(import_jsx_runtime2.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(
+          "div",
+          {
+            className: `gslider-navigation-default-icon-wrapper ${navigationArrowPositionType} ${navigationArrowPosition}`,
+            children: [
+              /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+                "div",
+                {
+                  className: "swiper-button-prev",
+                  role: "button",
+                  tabIndex: 0,
+                  "aria-label": "Previous slide"
+                }
+              ),
+              /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+                "div",
+                {
+                  className: "swiper-button-next",
+                  role: "button",
+                  tabIndex: 0,
+                  "aria-label": "Next slide"
+                }
+              )
+            ]
+          }
+        ) }),
+        anyNavigationEnabled && navigationArrowsIconSwitcher && navigationArrowPositionType === "outside" && /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(
+          "div",
+          {
+            className: `gslider-navigation-custom-icon-wrapper ${navigationArrowPositionType} ${navigationArrowPosition}`,
+            children: [
+              /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+                "div",
+                {
+                  className: "swiper-button-prev",
+                  role: "button",
+                  tabIndex: 0,
+                  "aria-label": "Previous slide",
+                  children: navigationArrowsIconLeftAlign === "image" && navigationArrowsIconLeftImageUrl ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+                    "img",
+                    {
+                      src: navigationArrowsIconLeftImageUrl,
+                      alt: navigationArrowsIconLeftImageAlt
+                    }
+                  ) : renderIcon_default(navigationArrowsIconLeft)
+                }
+              ),
+              /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+                "div",
+                {
+                  className: "swiper-button-next",
+                  role: "button",
+                  tabIndex: 0,
+                  "aria-label": "Next slide",
+                  children: navigationArrowsIconRightAlign === "image" && navigationArrowsIconRightImageUrl ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+                    "img",
+                    {
+                      src: navigationArrowsIconRightImageUrl,
+                      alt: navigationArrowsIconRightImageAlt
+                    }
+                  ) : renderIcon_default(navigationArrowsIconRight)
+                }
+              )
+            ]
+          }
+        ),
+        anyPaginationEnabled && paginationPositionType === "outside" && /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(import_jsx_runtime2.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+          "div",
+          {
+            className: `swiper-pagination swiper-pagination-logo-carousel${blockId ? ` swiper-pagination-${blockId}` : ""}`,
+            "aria-label": "Carousel pagination"
+          }
+        ) })
+      ]
+    }
+  );
 }
 
 // ../../src/blocks/logo-carousel/styling.js
@@ -3138,6 +3274,8 @@ var generateLogoCarouselStyle = (attributes2) => {
     blockStyle,
     carouselPerColumn,
     carouselPerColumnGap,
+    layoutRows,
+    rowGap,
     speed,
     autoplay,
     autoplayDelay,
@@ -3848,6 +3986,14 @@ var generateLogoCarouselStyle = (attributes2) => {
             align-items: center;
             justify-content: center;
         }
+
+        ${Number(layoutRows) === 2 ? `
+        .${blockId}.gslider-logo-carousel-wrapper.has-two-rows {
+            display: flex;
+            flex-direction: column;
+            row-gap: ${rowGap?.Desktop || 0}px;
+        }
+        ` : ""}
         
         .${blockId}.gslider-logo-carousel-wrapper .gslider-logo-carousel-content-wrapper {
             ${layoutHeight.Desktop ? `height: ${layoutHeight.Desktop}${layoutHeightUnits.Desktop};` : ""}
@@ -4196,6 +4342,12 @@ var generateLogoCarouselStyle = (attributes2) => {
                 ${globalTabletBackgroundHoverStyles}
             }
 
+            ${Number(layoutRows) === 2 ? `
+            .${blockId}.gslider-logo-carousel-wrapper.has-two-rows {
+                row-gap: ${rowGap?.Tablet || 0}px;
+            }
+            ` : ""}
+
             .${blockId}.gslider-logo-carousel-wrapper .gslider-logo-carousel-content-wrapper {
                 ${layoutHeight.Tablet ? `height: ${layoutHeight.Tablet}${layoutHeightUnits.Tablet};` : ""}
                 ${logoPaddingTabletCssStyle ? `padding: ${logoPaddingTabletCssStyle};` : ""}
@@ -4405,6 +4557,12 @@ var generateLogoCarouselStyle = (attributes2) => {
             .${blockId}.gslider-logo-carousel-wrapper:hover { 
                 ${globalMobileBackgroundHoverStyles}
             }
+
+            ${Number(layoutRows) === 2 ? `
+            .${blockId}.gslider-logo-carousel-wrapper.has-two-rows {
+                row-gap: ${rowGap?.Mobile || 0}px;
+            }
+            ` : ""}
 
             .${blockId}.gslider-logo-carousel-wrapper .gslider-logo-carousel-content-wrapper {
                 ${layoutHeight.Mobile ? `height: ${layoutHeight.Mobile}${layoutHeightUnits.Mobile};` : ""}

@@ -40,6 +40,12 @@ return [
 		'Tablet' => 10,
 		'Mobile' => 10,
 	],
+	'layoutRows' => 1,
+	'rowGap' => [
+		'Desktop' => 20,
+		'Tablet' => 20,
+		'Mobile' => 20,
+	],
 	'speed' => [
 		'Desktop' => 800,
 		'Tablet' => 800,

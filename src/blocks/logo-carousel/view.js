@@ -1,5 +1,128 @@
 /* global Swiper */
+import {
+	applyReducedMotionSwiperSettings,
+	onReducedMotionChange,
+	prefersReducedMotion,
+} from '@Utils/animation-utils';
+
 document.addEventListener( 'DOMContentLoaded', () => {
+	const dualRowMotionListeners = new Map();
+
+	/**
+	 * Read settings from a row first, then fall back to the legacy single-row
+	 * wrapper attribute.
+	 *
+	 * @param {HTMLElement} swiperEl        Swiper element to initialize.
+	 * @param {HTMLElement} sliderContainer Carousel wrapper element.
+	 * @return {Object|null} Parsed settings or null when absent.
+	 */
+	const getTrackSettings = ( swiperEl, sliderContainer ) => {
+		const swiperSettings =
+			swiperEl.dataset.swiperSettings ||
+			sliderContainer.dataset.swiperSettings;
+
+		if ( ! swiperSettings ) {
+			return null;
+		}
+
+		const settings = JSON.parse( swiperSettings );
+
+		if ( settings.navigation && typeof settings.navigation === 'object' ) {
+			const nextEl = sliderContainer.querySelector(
+				'.swiper-button-next'
+			);
+			const prevEl = sliderContainer.querySelector(
+				'.swiper-button-prev'
+			);
+			if ( nextEl ) {
+				settings.navigation.nextEl = nextEl;
+			}
+			if ( prevEl ) {
+				settings.navigation.prevEl = prevEl;
+			}
+		}
+
+		// Resolve pagination inside this wrapper: an unscoped selector
+		// matches every id-less slider of the same type on the page.
+		if (
+			settings.pagination &&
+			typeof settings.pagination.el === 'string'
+		) {
+			// Content saved with an empty blockId holds ". .swiper-pagination-…".
+			settings.pagination.el = settings.pagination.el.replace(
+				/^\. (?=\.)/,
+				''
+			);
+			const paginationEl = sliderContainer.querySelector(
+				settings.pagination.el
+			);
+			if ( paginationEl ) {
+				settings.pagination.el = paginationEl;
+			}
+		}
+
+		return settings;
+	};
+
+	const initializeTrack = ( swiperEl, sliderContainer ) => {
+		const settings = getTrackSettings( swiperEl, sliderContainer );
+		if ( ! settings ) {
+			return;
+		}
+
+		if ( sliderContainer.classList.contains( 'has-two-rows' ) ) {
+			applyReducedMotionSwiperSettings( settings );
+
+			// Manual drag and arrow keys keep every logo reachable without motion.
+			if ( prefersReducedMotion() ) {
+				settings.allowTouchMove = true;
+				settings.keyboard = {
+					enabled: true,
+					onlyInViewport: true,
+					pageUpDown: false,
+				};
+			}
+		}
+
+		// Initialize Swiper with parsed settings
+		new Swiper( swiperEl, settings );
+	};
+
+	/**
+	 * Rebuild both rows when the reduced-motion preference changes.
+	 *
+	 * @param {HTMLElement} sliderContainer Carousel wrapper element.
+	 */
+	const bindDualRowMotion = ( sliderContainer ) => {
+		if ( dualRowMotionListeners.has( sliderContainer ) ) {
+			return;
+		}
+
+		const unsubscribe = onReducedMotionChange( () => {
+			if ( ! sliderContainer.isConnected ) {
+				unsubscribe();
+				dualRowMotionListeners.delete( sliderContainer );
+				return;
+			}
+
+			sliderContainer
+				.querySelectorAll( '.swiper' )
+				.forEach( ( swiperEl ) => {
+					try {
+						if ( swiperEl.swiper && ! swiperEl.swiper.destroyed ) {
+							swiperEl.swiper.destroy( true, true );
+						}
+						initializeTrack( swiperEl, sliderContainer );
+					} catch ( error ) {
+						// eslint-disable-next-line no-console
+						console.error( 'Error updating slider motion:', error );
+					}
+				} );
+		} );
+
+		dualRowMotionListeners.set( sliderContainer, unsubscribe );
+	};
+
 	const initializeSliders = () => {
 		// Select all slider containers
 		const sliders = document.querySelectorAll(
@@ -8,59 +131,32 @@ document.addEventListener( 'DOMContentLoaded', () => {
 
 		sliders.forEach( ( sliderContainer ) => {
 			try {
-				const swiperEl = sliderContainer.querySelector( '.swiper' );
-				if (
-					swiperEl &&
-					! swiperEl.classList.contains( 'swiper-initialized' )
-				) {
-					// Get the Swiper settings from the data attribute
-					const swiperSettings =
-						sliderContainer.dataset.swiperSettings;
+				const isDualRow =
+					sliderContainer.classList.contains( 'has-two-rows' );
 
-					if ( swiperSettings ) {
-						const settings = JSON.parse( swiperSettings );
-
-						if (
-							settings.navigation &&
-							typeof settings.navigation === 'object'
-						) {
-							const nextEl = sliderContainer.querySelector(
-								'.swiper-button-next'
-							);
-							const prevEl = sliderContainer.querySelector(
-								'.swiper-button-prev'
-							);
-							if ( nextEl ) {
-								settings.navigation.nextEl = nextEl;
+				sliderContainer
+					.querySelectorAll( '.swiper' )
+					.forEach( ( swiperEl ) => {
+						try {
+							if (
+								! swiperEl.classList.contains(
+									'swiper-initialized'
+								)
+							) {
+								initializeTrack( swiperEl, sliderContainer );
 							}
-							if ( prevEl ) {
-								settings.navigation.prevEl = prevEl;
-							}
+						} catch ( error ) {
+							// One malformed track must not disable the other.
+							// eslint-disable-next-line no-console
+							console.error(
+								'Error initializing slider track:',
+								error
+							);
 						}
+					} );
 
-						// Resolve pagination inside this wrapper: an unscoped selector
-						// matches every id-less slider of the same type on the page.
-						if (
-							settings.pagination &&
-							typeof settings.pagination.el === 'string'
-						) {
-							// Content saved with an empty blockId holds ". .swiper-pagination-…".
-							settings.pagination.el =
-								settings.pagination.el.replace(
-									/^\. (?=\.)/,
-									''
-								);
-							const paginationEl = sliderContainer.querySelector(
-								settings.pagination.el
-							);
-							if ( paginationEl ) {
-								settings.pagination.el = paginationEl;
-							}
-						}
-
-						// Initialize Swiper with parsed settings
-						new Swiper( swiperEl, settings );
-					}
+				if ( isDualRow ) {
+					bindDualRowMotion( sliderContainer );
 				}
 
 				// Initialize hover effects for logo links

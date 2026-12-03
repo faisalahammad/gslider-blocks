@@ -29,7 +29,13 @@ import {
 	ToolbarLinkIcon,
 } from '@Utils/svgIcons';
 import useBlockIdGenerator from '@Utils/useBlockIdGenerator';
+import { applyReducedMotionSwiperSettings } from '@Utils/animation-utils';
 import generateLogoCarouselStyle from './styling';
+import {
+	isDualRowLayout,
+	splitLogosIntoRows,
+	getLoopSafeSlides,
+} from './dual-row';
 
 const mapMedia = ( m ) => ( {
 	id: m.id,
@@ -52,6 +58,7 @@ export default function Edit( {
 		deviceType,
 		carouselPerColumn,
 		carouselPerColumnGap,
+		layoutRows,
 		speed,
 		autoplay,
 		autoplayDelay,
@@ -118,17 +125,29 @@ export default function Edit( {
 	/** End Generate Block Style */
 
 	const trimmedGlobalClass = globalClass?.trim();
+	const isDualRow = isDualRowLayout( layoutRows );
+	const hasPaginationClass =
+		showPagination?.Desktop ||
+		showPagination?.Tablet ||
+		showPagination?.Mobile
+			? 'has-pagination'
+			: '';
+	const layoutClass = isDualRow ? 'has-two-rows' : hasPaginationClass;
+	const positionClasses = isDualRow
+		? ''
+		: `${ navigationArrowPositionType } ${ navigationArrowPosition }`;
 
 	// Block props for container
 	const blockProps = useBlockProps( {
-		className: `gslider-logo-carousel-wrapper ${ blockId } ${ navigationArrowPositionType } ${ navigationArrowPosition } ${
-			showPagination?.Desktop ||
-			showPagination?.Tablet ||
-			showPagination?.Mobile
-				? 'has-pagination'
-				: ''
-		}${ trimmedGlobalClass ? ` ${ trimmedGlobalClass }` : '' }`,
+		className: `gslider-logo-carousel-wrapper ${ blockId }${
+			positionClasses ? ` ${ positionClasses }` : ''
+		} ${ layoutClass }${
+			trimmedGlobalClass ? ` ${ trimmedGlobalClass }` : ''
+		}`,
 	} );
+
+	// Continuous two-row tracks intentionally have no navigation controls.
+	const navigationVisible = ! isDualRow && showNavigation?.[ deviceType ];
 
 	const onSelectFromPlaceholder = ( selection ) => {
 		const list = Array.isArray( selection ) ? selection : [ selection ];
@@ -174,6 +193,8 @@ export default function Edit( {
 	// Refs for vanilla JS Swiper
 	const swiperContainerRef = useRef( null );
 	const swiperInstanceRef = useRef( null );
+	const secondSwiperContainerRef = useRef( null );
+	const secondSwiperInstanceRef = useRef( null );
 
 	// State for link editing popover
 	const [ editingLogoId, setEditingLogoId ] = useState( null );
@@ -195,7 +216,7 @@ export default function Edit( {
 	 * Destroys and recreates Swiper when settings change for instant updates
 	 */
 	useEffect( () => {
-		// Check if Swiper is available globally and container exists
+		// Check if Swiper is available globally and a container exists
 		if (
 			! window.Swiper ||
 			! swiperContainerRef.current ||
@@ -204,11 +225,19 @@ export default function Edit( {
 			return;
 		}
 
-		// Destroy previous instance if exists
-		if ( swiperInstanceRef.current ) {
-			swiperInstanceRef.current.destroy( true, true );
-			swiperInstanceRef.current = null;
-		}
+		const destroyInstances = () => {
+			if ( swiperInstanceRef.current ) {
+				swiperInstanceRef.current.destroy( true, true );
+				swiperInstanceRef.current = null;
+			}
+			if ( secondSwiperInstanceRef.current ) {
+				secondSwiperInstanceRef.current.destroy( true, true );
+				secondSwiperInstanceRef.current = null;
+			}
+		};
+
+		// Destroy previous instances if they exist
+		destroyInstances();
 
 		// Clear both pagination elements to prevent stale bullets when switching position
 		if ( paginationInsideRef.current ) {
@@ -281,19 +310,78 @@ export default function Edit( {
 			},
 		};
 
-		// Initialize new Swiper instance
-		swiperInstanceRef.current = new window.Swiper(
-			swiperContainerRef.current,
-			swiperSettings
-		);
+		// Build continuous settings for one independent two-row track.
+		const getDualRowSettings = ( rowIndex ) => {
+			const settings = {
+				effect: 'slide',
+				loop: true,
+				allowTouchMove,
+				autoplay: {
+					delay: 0,
+					waitForTransition: true,
+					disableOnInteraction: false,
+					pauseOnMouseEnter: pauseOnHover,
+					reverseDirection:
+						rowIndex === 0
+							? !! reverseDirection
+							: ! reverseDirection,
+				},
+				breakpoints: {
+					0: {
+						slidesPerView: carouselPerColumn?.[ deviceType ] || 1,
+						spaceBetween: carouselPerColumnGap?.[ deviceType ] || 0,
+						speed: speed?.[ deviceType ] || 800,
+					},
+					768: {
+						slidesPerView: carouselPerColumn?.[ deviceType ] || 2,
+						spaceBetween:
+							carouselPerColumnGap?.[ deviceType ] ?? 20,
+						speed: speed?.[ deviceType ] || 800,
+					},
+					1025: {
+						slidesPerView: carouselPerColumn?.[ deviceType ] || 2,
+						spaceBetween:
+							carouselPerColumnGap?.[ deviceType ] ?? 20,
+						speed: speed?.[ deviceType ] || 800,
+					},
+				},
+			};
+
+			applyReducedMotionSwiperSettings( settings );
+			return settings;
+		};
+
+		if ( isDualRow ) {
+			const rows = splitLogosIntoRows( logos );
+			const containers = [ swiperContainerRef, secondSwiperContainerRef ];
+
+			rows.forEach( ( rowLogos, rowIndex ) => {
+				const container = containers[ rowIndex ];
+				if ( ! container.current || ! rowLogos.length ) {
+					return;
+				}
+
+				const instance = new window.Swiper(
+					container.current,
+					getDualRowSettings( rowIndex )
+				);
+
+				if ( rowIndex === 0 ) {
+					swiperInstanceRef.current = instance;
+				} else {
+					secondSwiperInstanceRef.current = instance;
+				}
+			} );
+		} else {
+			// Initialize single Swiper instance
+			swiperInstanceRef.current = new window.Swiper(
+				swiperContainerRef.current,
+				swiperSettings
+			);
+		}
 
 		// Cleanup on unmount or before re-initialization
-		return () => {
-			if ( swiperInstanceRef.current ) {
-				swiperInstanceRef.current.destroy( true, true );
-				swiperInstanceRef.current = null;
-			}
-		};
+		return destroyInstances;
 	}, [
 		blockId,
 		deviceType,
@@ -301,6 +389,7 @@ export default function Edit( {
 		carouselEffect,
 		carouselPerColumn,
 		carouselPerColumnGap,
+		layoutRows,
 		infiniteLoop,
 		autoplay,
 		autoplayDelay,
@@ -404,6 +493,279 @@ export default function Edit( {
 		linkTooltipButtonLabel = __( 'Edit Link', 'gslider-blocks' );
 	}
 
+	const renderSlide = ( item, index, slideKey, isLoopDuplicate = false ) => (
+		<div
+			className="swiper-slide"
+			key={ slideKey }
+			aria-hidden={ isLoopDuplicate || undefined }
+		>
+			<div
+				className="gslider-logo-carousel-content-wrapper"
+				ref={ panelRef }
+			>
+				<div
+					className="gslider-logo-item"
+					data-hover-effect={ logoLinkHoverEffect }
+					onMouseEnter={ ( e ) => {
+						if (
+							logoLinkHoverEffect &&
+							logoLinkHoverEffect !== 'none' &&
+							logoLinkHoverEffect !== 'grayscale'
+						) {
+							if (
+								logoLinkHoverEffect === 'opacity' ||
+								logoLinkHoverEffect === 'both'
+							) {
+								e.currentTarget.style.opacity =
+									logoLinkHoverOpacity?.[ deviceType ] || 0.8;
+							}
+							if (
+								logoLinkHoverEffect === 'scale' ||
+								logoLinkHoverEffect === 'both'
+							) {
+								e.currentTarget.style.transform = `scale(${
+									logoLinkHoverScale?.[ deviceType ] || 1.05
+								})`;
+							}
+							if ( logoLinkHoverEffect === 'move-up' ) {
+								e.currentTarget.style.transform = `translateY(-${
+									logoLinkHoverLift?.[ deviceType ] || 10
+								}${
+									logoLinkHoverLiftUnits?.[ deviceType ] ||
+									'px'
+								})`;
+							}
+						}
+					} }
+					onMouseLeave={ ( e ) => {
+						if (
+							logoLinkHoverEffect &&
+							logoLinkHoverEffect !== 'none' &&
+							logoLinkHoverEffect !== 'grayscale'
+						) {
+							e.currentTarget.style.opacity = 1;
+							e.currentTarget.style.transform =
+								'scale(1) translateY(0)';
+						}
+					} }
+				>
+					<img
+						src={ item.url }
+						alt={
+							item.alt || `Logo ${ logos.indexOf( item ) + 1 }`
+						}
+						loading={ enableLazyLoad ? 'lazy' : undefined }
+					/>
+					{ showTooltip && item.tooltipText && (
+						<div className="gslider-logo-tooltip">
+							{ item.tooltipText }
+						</div>
+					) }
+				</div>
+				{ showCaption?.[ deviceType ] && item.caption ? (
+					<div
+						className="gslider-logo-carousel-caption"
+						aria-live="polite"
+					>
+						{ item.caption }
+					</div>
+				) : null }
+
+				{ ! isLoopDuplicate && (
+					<>
+						{ /* Logo Action Toolbar */ }
+						<div className="gslider-logo-action-toolbar">
+							{ /* Move Left Button */ }
+							{ index > 0 && (
+								<Button
+									icon={ <ToolbarMoveLeftIcon /> }
+									className="gslider-logo-action-btn gslider-logo-move-btn"
+									onClick={ () => {
+										const newLogos = [ ...logos ];
+										const temp = newLogos[ index - 1 ];
+										newLogos[ index - 1 ] =
+											newLogos[ index ];
+										newLogos[ index ] = temp;
+										setAttributes( {
+											logos: newLogos,
+										} );
+									} }
+									label={ __(
+										'Move Left',
+										'gslider-blocks'
+									) }
+									showTooltip={ true }
+								/>
+							) }
+
+							{ /* Move Right Button */ }
+							{ index < logos.length - 1 && (
+								<Button
+									icon={ <ToolbarMoveRightIcon /> }
+									className="gslider-logo-action-btn gslider-logo-move-btn"
+									onClick={ () => {
+										const newLogos = [ ...logos ];
+										const temp = newLogos[ index + 1 ];
+										newLogos[ index + 1 ] =
+											newLogos[ index ];
+										newLogos[ index ] = temp;
+										setAttributes( {
+											logos: newLogos,
+										} );
+									} }
+									label={ __(
+										'Move Right',
+										'gslider-blocks'
+									) }
+									showTooltip={ true }
+								/>
+							) }
+
+							{ /* Divider */ }
+							{ ( index > 0 || index < logos.length - 1 ) && (
+								<div className="gslider-toolbar-divider" />
+							) }
+
+							<Button
+								icon={ <ToolbarDeleteIcon /> }
+								className="gslider-logo-action-btn gslider-logo-delete-btn"
+								onClick={ () => {
+									const updatedLogos = logos.filter(
+										( logo ) => logo.id !== item.id
+									);
+									setAttributes( {
+										logos: updatedLogos,
+									} );
+								} }
+								label={ __( 'Delete', 'gslider-blocks' ) }
+								showTooltip={ true }
+							/>
+
+							<Button
+								icon={ <ToolbarDuplicateIcon /> }
+								className="gslider-logo-action-btn gslider-logo-duplicate-btn"
+								onClick={ () => {
+									const duplicatedLogo = {
+										...item,
+										id: Date.now() + Math.random(),
+									};
+									const logoIndex = logos.findIndex(
+										( logo ) => logo.id === item.id
+									);
+									const updatedLogos = [
+										...logos.slice( 0, logoIndex + 1 ),
+										duplicatedLogo,
+										...logos.slice( logoIndex + 1 ),
+									];
+									setAttributes( {
+										logos: updatedLogos,
+									} );
+								} }
+								label={ __( 'Duplicate', 'gslider-blocks' ) }
+								showTooltip={ true }
+							/>
+
+							{ ( enableLogoLinks || showTooltip ) && (
+								<Button
+									icon={ <ToolbarLinkIcon /> }
+									className="gslider-logo-action-btn gslider-logo-edit-btn"
+									onClick={ () =>
+										handleEditLink(
+											item.id,
+											item.link,
+											item.tooltipText
+										)
+									}
+									label={ linkTooltipButtonLabel }
+									showTooltip={ true }
+								/>
+							) }
+						</div>
+
+						{ editingLogoId === item.id && (
+							<Popover
+								position="middle center"
+								onClose={ () => setEditingLogoId( null ) }
+								focusOnMount="firstElement"
+								className="gslider-logo-link-popover"
+							>
+								<div className="gslider-logo-link-popover-wrapper">
+									{ enableLogoLinks && (
+										<TextControl
+											label={ __(
+												'Logo Link URL',
+												'gslider-blocks'
+											) }
+											className="gslider-logo-link-url"
+											value={ tempLinkUrl }
+											onChange={ ( value ) =>
+												setTempLinkUrl( value )
+											}
+											placeholder="https://example.com"
+											help={ __(
+												'Enter the URL for this logo',
+												'gslider-blocks'
+											) }
+										/>
+									) }
+									{ showTooltip && (
+										<TextControl
+											label={ __(
+												'Tooltip Text',
+												'gslider-blocks'
+											) }
+											className="gslider-logo-tooltip-text"
+											value={ tempTooltipText }
+											onChange={ ( value ) =>
+												setTempTooltipText( value )
+											}
+											placeholder="Visit our website"
+											help={ __(
+												'Text shown when hovering over the logo',
+												'gslider-blocks'
+											) }
+										/>
+									) }
+									<div className="gslider-logo-link-popover-buttons-wrapper">
+										<Button
+											variant="primary"
+											onClick={ handleSaveLink }
+											className="gslider-logo-link-save-button"
+										>
+											{ __( 'Save', 'gslider-blocks' ) }
+										</Button>
+										{ item.link && (
+											<Button
+												variant="secondary"
+												isDestructive
+												onClick={ handleRemoveLink }
+												className="gslider-logo-link-remove-button"
+											>
+												{ __(
+													'Remove Link',
+													'gslider-blocks'
+												) }
+											</Button>
+										) }
+										<Button
+											variant="tertiary"
+											onClick={ () =>
+												setEditingLogoId( null )
+											}
+											className="gslider-logo-link-cancel-button"
+										>
+											{ __( 'Cancel', 'gslider-blocks' ) }
+										</Button>
+									</div>
+								</div>
+							</Popover>
+						) }
+					</>
+				) }
+			</div>
+		</div>
+	);
+
 	return (
 		<>
 			{ isSelected && (
@@ -439,7 +801,53 @@ export default function Edit( {
 					/>
 				) }
 
-				{ logos?.length > 0 && (
+				{ isDualRow &&
+					logos.length > 0 &&
+					splitLogosIntoRows( logos ).map( ( rowLogos, rowIndex ) =>
+						rowLogos.length ? (
+							<div
+								key={ rowIndex }
+								className="swiper"
+								ref={
+									rowIndex === 0
+										? swiperContainerRef
+										: secondSwiperContainerRef
+								}
+								role="region"
+								aria-label={
+									rowIndex === 0
+										? __(
+												'Logo Carousel Row 1',
+												'gslider-blocks'
+										  )
+										: __(
+												'Logo Carousel Row 2',
+												'gslider-blocks'
+										  )
+								}
+								{ ...( rowIndex === 0 &&
+									globalID && { id: globalID } ) }
+							>
+								<div className="swiper-wrapper">
+									{ getLoopSafeSlides(
+										rowLogos,
+										carouselPerColumn
+									).map( ( { logo, key }, slideIndex ) =>
+										renderSlide(
+											logo,
+											logos.findIndex(
+												( item ) => item.id === logo.id
+											),
+											key,
+											slideIndex >= rowLogos.length
+										)
+									) }
+								</div>
+							</div>
+						) : null
+					) }
+
+				{ ! isDualRow && logos?.length > 0 && (
 					<div
 						className="swiper"
 						ref={ swiperContainerRef }
@@ -448,370 +856,12 @@ export default function Edit( {
 						{ ...( globalID && { id: globalID } ) }
 					>
 						<div className="swiper-wrapper">
-							{ logos.map( ( item, index ) => (
-								<div className="swiper-slide" key={ item.id }>
-									<div
-										className="gslider-logo-carousel-content-wrapper"
-										ref={ panelRef }
-									>
-										<div
-											className="gslider-logo-item"
-											data-hover-effect={
-												logoLinkHoverEffect
-											}
-											onMouseEnter={ ( e ) => {
-												if (
-													logoLinkHoverEffect &&
-													logoLinkHoverEffect !==
-														'none' &&
-													logoLinkHoverEffect !==
-														'grayscale'
-												) {
-													if (
-														logoLinkHoverEffect ===
-															'opacity' ||
-														logoLinkHoverEffect ===
-															'both'
-													) {
-														e.currentTarget.style.opacity =
-															logoLinkHoverOpacity?.[
-																deviceType
-															] || 0.8;
-													}
-													if (
-														logoLinkHoverEffect ===
-															'scale' ||
-														logoLinkHoverEffect ===
-															'both'
-													) {
-														e.currentTarget.style.transform = `scale(${
-															logoLinkHoverScale?.[
-																deviceType
-															] || 1.05
-														})`;
-													}
-													if (
-														logoLinkHoverEffect ===
-														'move-up'
-													) {
-														e.currentTarget.style.transform = `translateY(-${
-															logoLinkHoverLift?.[
-																deviceType
-															] || 10
-														}${
-															logoLinkHoverLiftUnits?.[
-																deviceType
-															] || 'px'
-														})`;
-													}
-												}
-											} }
-											onMouseLeave={ ( e ) => {
-												if (
-													logoLinkHoverEffect &&
-													logoLinkHoverEffect !==
-														'none' &&
-													logoLinkHoverEffect !==
-														'grayscale'
-												) {
-													e.currentTarget.style.opacity = 1;
-													e.currentTarget.style.transform =
-														'scale(1) translateY(0)';
-												}
-											} }
-										>
-											<img
-												src={ item.url }
-												alt={
-													item.alt ||
-													`Logo ${
-														logos.indexOf( item ) +
-														1
-													}`
-												}
-												loading={
-													enableLazyLoad
-														? 'lazy'
-														: undefined
-												}
-											/>
-											{ showTooltip &&
-												item.tooltipText && (
-													<div className="gslider-logo-tooltip">
-														{ item.tooltipText }
-													</div>
-												) }
-										</div>
-										{ showCaption?.[ deviceType ] &&
-										item.caption ? (
-											<div
-												className="gslider-logo-carousel-caption"
-												aria-live="polite"
-											>
-												{ item.caption }
-											</div>
-										) : null }
-
-										{ /* Logo Action Toolbar */ }
-										<div className="gslider-logo-action-toolbar">
-											{ /* Move Left Button */ }
-											{ index > 0 && (
-												<Button
-													icon={
-														<ToolbarMoveLeftIcon />
-													}
-													className="gslider-logo-action-btn gslider-logo-move-btn"
-													onClick={ () => {
-														const newLogos = [
-															...logos,
-														];
-														const temp =
-															newLogos[
-																index - 1
-															];
-														newLogos[ index - 1 ] =
-															newLogos[ index ];
-														newLogos[ index ] =
-															temp;
-														setAttributes( {
-															logos: newLogos,
-														} );
-													} }
-													label={ __(
-														'Move Left',
-														'gslider-blocks'
-													) }
-													showTooltip={ true }
-												/>
-											) }
-
-											{ /* Move Right Button */ }
-											{ index < logos.length - 1 && (
-												<Button
-													icon={
-														<ToolbarMoveRightIcon />
-													}
-													className="gslider-logo-action-btn gslider-logo-move-btn"
-													onClick={ () => {
-														const newLogos = [
-															...logos,
-														];
-														const temp =
-															newLogos[
-																index + 1
-															];
-														newLogos[ index + 1 ] =
-															newLogos[ index ];
-														newLogos[ index ] =
-															temp;
-														setAttributes( {
-															logos: newLogos,
-														} );
-													} }
-													label={ __(
-														'Move Right',
-														'gslider-blocks'
-													) }
-													showTooltip={ true }
-												/>
-											) }
-
-											{ /* Divider */ }
-											{ ( index > 0 ||
-												index < logos.length - 1 ) && (
-												<div className="gslider-toolbar-divider" />
-											) }
-
-											<Button
-												icon={ <ToolbarDeleteIcon /> }
-												className="gslider-logo-action-btn gslider-logo-delete-btn"
-												onClick={ () => {
-													const updatedLogos =
-														logos.filter(
-															( logo ) =>
-																logo.id !==
-																item.id
-														);
-													setAttributes( {
-														logos: updatedLogos,
-													} );
-												} }
-												label={ __(
-													'Delete',
-													'gslider-blocks'
-												) }
-												showTooltip={ true }
-											/>
-
-											<Button
-												icon={
-													<ToolbarDuplicateIcon />
-												}
-												className="gslider-logo-action-btn gslider-logo-duplicate-btn"
-												onClick={ () => {
-													const duplicatedLogo = {
-														...item,
-														id:
-															Date.now() +
-															Math.random(),
-													};
-													const logoIndex =
-														logos.findIndex(
-															( logo ) =>
-																logo.id ===
-																item.id
-														);
-													const updatedLogos = [
-														...logos.slice(
-															0,
-															logoIndex + 1
-														),
-														duplicatedLogo,
-														...logos.slice(
-															logoIndex + 1
-														),
-													];
-													setAttributes( {
-														logos: updatedLogos,
-													} );
-												} }
-												label={ __(
-													'Duplicate',
-													'gslider-blocks'
-												) }
-												showTooltip={ true }
-											/>
-
-											{ ( enableLogoLinks ||
-												showTooltip ) && (
-												<Button
-													icon={ <ToolbarLinkIcon /> }
-													className="gslider-logo-action-btn gslider-logo-edit-btn"
-													onClick={ () =>
-														handleEditLink(
-															item.id,
-															item.link,
-															item.tooltipText
-														)
-													}
-													label={
-														linkTooltipButtonLabel
-													}
-													showTooltip={ true }
-												/>
-											) }
-										</div>
-
-										{ editingLogoId === item.id && (
-											<Popover
-												position="middle center"
-												onClose={ () =>
-													setEditingLogoId( null )
-												}
-												focusOnMount="firstElement"
-												className="gslider-logo-link-popover"
-											>
-												<div className="gslider-logo-link-popover-wrapper">
-													{ enableLogoLinks && (
-														<TextControl
-															label={ __(
-																'Logo Link URL',
-																'gslider-blocks'
-															) }
-															className="gslider-logo-link-url"
-															value={
-																tempLinkUrl
-															}
-															onChange={ (
-																value
-															) =>
-																setTempLinkUrl(
-																	value
-																)
-															}
-															placeholder="https://example.com"
-															help={ __(
-																'Enter the URL for this logo',
-																'gslider-blocks'
-															) }
-														/>
-													) }
-													{ showTooltip && (
-														<TextControl
-															label={ __(
-																'Tooltip Text',
-																'gslider-blocks'
-															) }
-															className="gslider-logo-tooltip-text"
-															value={
-																tempTooltipText
-															}
-															onChange={ (
-																value
-															) =>
-																setTempTooltipText(
-																	value
-																)
-															}
-															placeholder="Visit our website"
-															help={ __(
-																'Text shown when hovering over the logo',
-																'gslider-blocks'
-															) }
-														/>
-													) }
-													<div className="gslider-logo-link-popover-buttons-wrapper">
-														<Button
-															variant="primary"
-															onClick={
-																handleSaveLink
-															}
-															className="gslider-logo-link-save-button"
-														>
-															{ __(
-																'Save',
-																'gslider-blocks'
-															) }
-														</Button>
-														{ item.link && (
-															<Button
-																variant="secondary"
-																isDestructive
-																onClick={
-																	handleRemoveLink
-																}
-																className="gslider-logo-link-remove-button"
-															>
-																{ __(
-																	'Remove Link',
-																	'gslider-blocks'
-																) }
-															</Button>
-														) }
-														<Button
-															variant="tertiary"
-															onClick={ () =>
-																setEditingLogoId(
-																	null
-																)
-															}
-															className="gslider-logo-link-cancel-button"
-														>
-															{ __(
-																'Cancel',
-																'gslider-blocks'
-															) }
-														</Button>
-													</div>
-												</div>
-											</Popover>
-										) }
-									</div>
-								</div>
-							) ) }
+							{ logos.map( ( item, index ) =>
+								renderSlide( item, index, item.id )
+							) }
 						</div>
 
-						{ showNavigation?.[ deviceType ] &&
+						{ navigationVisible &&
 							! navigationArrowsIconSwitcher &&
 							navigationArrowPositionType === 'inside' && (
 								<>
@@ -842,7 +892,7 @@ export default function Edit( {
 								</>
 							) }
 
-						{ showNavigation?.[ deviceType ] &&
+						{ navigationVisible &&
 							navigationArrowsIconSwitcher &&
 							navigationArrowPositionType === 'inside' && (
 								<div
@@ -913,7 +963,7 @@ export default function Edit( {
 					</div>
 				) }
 
-				{ showNavigation?.[ deviceType ] &&
+				{ navigationVisible &&
 					! navigationArrowsIconSwitcher &&
 					navigationArrowPositionType === 'outside' && (
 						<>
@@ -944,7 +994,7 @@ export default function Edit( {
 						</>
 					) }
 
-				{ showNavigation?.[ deviceType ] &&
+				{ navigationVisible &&
 					navigationArrowsIconSwitcher &&
 					navigationArrowPositionType === 'outside' && (
 						<div
@@ -998,11 +1048,16 @@ export default function Edit( {
 					) }
 
 				{ /* Pagination outside swiper container */ }
-				<div
-					className="swiper-pagination swiper-pagination-logo-carousel"
-					ref={ paginationOutsideRef }
-					aria-label={ __( 'Carousel pagination', 'gslider-blocks' ) }
-				></div>
+				{ ! isDualRow && (
+					<div
+						className="swiper-pagination swiper-pagination-logo-carousel"
+						ref={ paginationOutsideRef }
+						aria-label={ __(
+							'Carousel pagination',
+							'gslider-blocks'
+						) }
+					></div>
+				) }
 			</div>
 			<style>{ blockStyle }</style>
 		</>

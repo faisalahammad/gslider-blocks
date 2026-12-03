@@ -44,6 +44,18 @@ const attributes = {
 			Mobile: 10,
 		},
 	},
+	layoutRows: {
+		type: 'number',
+		default: 1,
+	},
+	rowGap: {
+		type: 'object',
+		default: {
+			Desktop: 20,
+			Tablet: 20,
+			Mobile: 20,
+		},
+	},
 	speed: {
 		type: 'object',
 		default: {

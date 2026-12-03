@@ -12,7 +12,7 @@
       "coverflow"
     ]
   },
-  "totalAttributes": 413,
+  "totalAttributes": 415,
   "slideItemSchema": {
     "type": "object",
     "properties": {
@@ -275,6 +275,18 @@
         "Desktop": 10,
         "Tablet": 10,
         "Mobile": 10
+      }
+    },
+    "layoutRows": {
+      "type": "number",
+      "default": 1
+    },
+    "rowGap": {
+      "type": "object",
+      "default": {
+        "Desktop": 20,
+        "Tablet": 20,
+        "Mobile": 20
       }
     },
     "speed": {
