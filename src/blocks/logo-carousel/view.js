@@ -187,6 +187,7 @@ document.addEventListener( 'DOMContentLoaded', () => {
 					! swiper.animating &&
 					swiper.translate === pausedTrack.translate
 				) {
+					swiper.enabled = pausedTrack.wasEnabled;
 					pausedTracks.delete( swiper );
 					swiper.autoplay.start();
 					return;
@@ -199,6 +200,7 @@ document.addEventListener( 'DOMContentLoaded', () => {
 					) {
 						return;
 					}
+					swiper.enabled = pausedTrack.wasEnabled;
 					pausedTracks.delete( swiper );
 					if ( ! swiper.autoplay.running ) {
 						swiper.autoplay.start();
