@@ -9,6 +9,7 @@ import GradientColorControl from '@Components/gradient-color-control';
 import ColorControl from '@Components/color-control';
 import InputControls from '@Components/input-control';
 import { POST_CAROUSEL_PRESETS } from '../../preset';
+import buildPresetUpdates from '../buildPresetUpdates';
 import useDerivedAttributes from '../useDerivedAttributes';
 
 const LAYOUT_MODE_OPTIONS = [
@@ -29,6 +30,26 @@ const LAYOUT_MODE_OPTIONS = [
 		value: 'timeline',
 	},
 ];
+
+/**
+ * Layouts whose text sits on the photo under a dark scrim. Every other
+ * layout puts it on the card surface.
+ */
+const PHOTO_SURFACE_LAYOUTS = [ 'overlay', 'hero' ];
+
+/**
+ * The preset designed for each layout, applied when a layout change moves
+ * the text between the card surface and the photo.
+ */
+const LAYOUT_PRESETS = {
+	classic: 'classic-card',
+	overlay: 'modern-overlay',
+	horizontal: 'editorial-split',
+	hero: 'cinematic-hero',
+	minimal: 'minimal-typo',
+	newsroom: 'newsroom-stage',
+	timeline: 'changelog-timeline',
+};
 
 const TIMELINE_DATE_POSITION_OPTIONS = [
 	{ label: __( 'Above Dot', 'gslider-blocks' ), value: 'above' },
@@ -351,6 +372,25 @@ const LayoutModePanel = ( { attributes, setAttributes, isOpen, onToggle } ) => {
 		setAttributes( preset ? { ...updates, presetStyle: preset } : updates );
 	};
 
+	/**
+	 * Colours are designed per surface, so a layout change that moves the
+	 * text between the card surface and the photo also needs the preset
+	 * designed for the chosen layout.
+	 *
+	 * @param {string} value Selected layout mode.
+	 * @return {Object} The preset's attribute updates, or none when the surface stays.
+	 */
+	const getSurfacePresetUpdates = ( value ) => {
+		const changesSurface =
+			PHOTO_SURFACE_LAYOUTS.includes( value ) !==
+			PHOTO_SURFACE_LAYOUTS.includes( postLayoutMode );
+		return (
+			( changesSurface &&
+				buildPresetUpdates( LAYOUT_PRESETS[ value ], attributes ) ) ||
+			{}
+		);
+	};
+
 	return (
 		<PanelBody
 			title={ __( 'Presets & Layout', 'gslider-blocks' ) }
@@ -375,7 +415,10 @@ const LayoutModePanel = ( { attributes, setAttributes, isOpen, onToggle } ) => {
 				options={ LAYOUT_MODE_OPTIONS }
 				value={ postLayoutMode }
 				onChange={ ( value ) =>
-					setAttributes( { postLayoutMode: value } )
+					setAttributes( {
+						postLayoutMode: value,
+						...getSurfacePresetUpdates( value ),
+					} )
 				}
 			/>
 
