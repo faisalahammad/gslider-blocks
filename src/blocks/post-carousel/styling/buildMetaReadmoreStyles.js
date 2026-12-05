@@ -584,11 +584,6 @@ export const buildReadMoreStyles = ( attributes, device ) => {
 				: ''
 		}
 
-        .${ blockId } .gslider-post-carousel-readmore a.gslider-post-carousel-readmore-btn:focus {
-            outline: none;
-            box-shadow: none;
-        }
-
         .${ blockId } .gslider-post-carousel-readmore a.gslider-post-carousel-readmore-btn .gslider-readmore-icon-wrap {
             display: inline-flex;
             align-items: center;

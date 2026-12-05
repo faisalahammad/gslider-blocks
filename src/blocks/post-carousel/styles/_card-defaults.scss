@@ -423,6 +423,20 @@
 	}
 }
 
+/*
+ * Keyboard focus ring of the Read More button (WCAG 2.4.7). Blocks saved
+ * before the generated `:focus { outline: none }` reset was removed still
+ * carry it in their stored CSS, so this needs more weight than that rule.
+ */
+.gslider-post-carousel-wrapper .gslider-post-carousel-card .gslider-post-carousel-readmore a.gslider-post-carousel-readmore-btn:focus-visible {
+	outline: 2px solid #007cba;
+	outline-offset: 2px;
+}
+
+.gslider-post-carousel-wrapper:is(.is-layout-overlay, .is-layout-hero) .gslider-post-carousel-card .gslider-post-carousel-readmore a.gslider-post-carousel-readmore-btn:focus-visible {
+	outline-color: #fff;
+}
+
 @media (prefers-reduced-motion: reduce) {
 
 	:where(.gslider-post-carousel-wrapper) {
