@@ -8,11 +8,23 @@
 		aspect-ratio: auto;
 		height: 100%;
 		min-height: 220px;
+		box-shadow: none;
+	}
+
+	/* A flush image must not cast its hover shadow on the text column. */
+	.gslider-post-carousel-card:hover .gslider-post-carousel-image {
+		box-shadow: none;
 	}
 
 	.gslider-post-carousel-body {
 		padding: 24px;
 		justify-content: center;
+
+		/* In-body taxonomy chips need air before the title. */
+		> .gslider-post-carousel-categories,
+		> .gslider-post-carousel-tags {
+			margin-bottom: 12px;
+		}
 	}
 
 	.gslider-post-carousel-card {
