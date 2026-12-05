@@ -439,6 +439,7 @@ class CardMarkupBuilderTest {
 		$this->test_render_card_layout_modes_ordering_and_clickable_links();
 		$this->test_render_card_taxonomy_cap_overlay_and_fallback_thumbnails();
 		$this->test_render_card_meta_separators_readmore_and_xss_escaping();
+		$this->test_render_title_character_limit_keeps_entities_intact();
 
 		fwrite( STDOUT, "\nAll CardMarkupBuilder unit tests passed successfully!\n" );
 	}
@@ -734,6 +735,44 @@ class CardMarkupBuilderTest {
 		$this->assert_true(
 			strpos( $card_html, 'class="gslider-readmore-icon-wrap"' ) < strpos( $card_html, 'class="gslider-readmore-text"' ),
 			'render_card() places Read More icon before label when icon position is left'
+		);
+	}
+
+	/**
+	 * Verifies the character title limit counts and cuts decoded characters, never entity markup.
+	 *
+	 * @return void
+	 */
+	public function test_render_title_character_limit_keeps_entities_intact(): void {
+		$this->reset_state();
+
+		$GLOBALS['gslider_card_active_post_id']  = 51;
+		$GLOBALS['gslider_card_test_titles'][51] = 'Don&#8217;t stop believing';
+
+		$context = [
+			'content_order'           => [ 'title' ],
+			'any_title_enabled'       => true,
+			'enable_post_title_limit' => true,
+			'post_title_limit_type'   => 'characters',
+			'post_title_limit'        => [ 'Desktop' => 6 ],
+			'post_title_limit_suffix' => '...',
+		];
+
+		$trimmed_html = CardMarkupBuilder::render_card( 51, $context );
+		$this->assert_true(
+			false !== strpos( $trimmed_html, '<span class="gslider-post-title-text">Don’t ...</span>' ),
+			'Character limit cuts after 6 real characters of a texturized title'
+		);
+		$this->assert_true(
+			false === strpos( $trimmed_html, '#8' ),
+			'Character limit never leaves a broken entity fragment in the title'
+		);
+
+		$context['post_title_limit'] = [ 'Desktop' => 20 ];
+		$exact_html                  = CardMarkupBuilder::render_card( 51, $context );
+		$this->assert_true(
+			false === strpos( $exact_html, '...' ),
+			'A 20-character title is not trimmed by a 20-character limit even when it contains an entity'
 		);
 	}
 }

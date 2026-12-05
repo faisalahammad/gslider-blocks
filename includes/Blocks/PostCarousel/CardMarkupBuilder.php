@@ -384,8 +384,12 @@ if ( ! class_exists( CardMarkupBuilder::class, false ) ) {
 
                 if ( 'words' === $limit_type ) {
                     $rendered_title = wp_trim_words( $raw_title, $limit_val, $limit_suffix );
-                } elseif ( mb_strlen( $raw_title ) > $limit_val ) {
-                    $rendered_title = mb_substr( $raw_title, 0, $limit_val ) . $limit_suffix;
+                } else {
+                    // get_the_title() is texturized, so count and cut real characters instead of entity markup.
+                    $plain_title = html_entity_decode( $raw_title, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+                    if ( mb_strlen( $plain_title ) > $limit_val ) {
+                        $rendered_title = mb_substr( $plain_title, 0, $limit_val ) . $limit_suffix;
+                    }
                 }
             }
 
