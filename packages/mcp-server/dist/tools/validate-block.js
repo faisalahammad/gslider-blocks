@@ -1,8 +1,7 @@
 import { z } from 'zod';
 import { BLOCK_ID_PREFIX } from '../core/registry.js';
-import { attributeDefaults, prepareBlock, } from '../core/block-runtime.js';
+import { attributeDefaults, prepareBlock, validationIssues, } from '../core/block-runtime.js';
 import { blockNameFromMarkup, commentAttributes } from '../core/markup.js';
-import { validationIssues } from '../core/block-runtime.js';
 import { GENERATABLE_SLUGS } from './generate-block.js';
 const validateInputZod = z
     .object({

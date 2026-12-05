@@ -56,11 +56,14 @@ export declare function prepareBlock(slug: string): {
  *
  * `validateBlock` checks one block against its own save output, so a tampered
  * or invalid inner block is only found by walking the tree.
- * @param blocksApi
- * @param block
- * @param path
+ *
+ * @param api               Blocks API used to validate each block.
+ * @param api.validateBlock Validates one block against its save output.
+ * @param block             Block to validate, together with its inner blocks.
+ * @param path              Location of the block in the tree, used to prefix each issue.
+ * @return The issues of the block and of all nested blocks.
  */
-export declare function validationIssues(blocksApi: {
+export declare function validationIssues(api: {
     validateBlock: (block: unknown) => unknown;
 }, block: unknown, path?: string): unknown[];
 export declare function validationOf(raw: unknown): {

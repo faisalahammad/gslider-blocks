@@ -209,17 +209,20 @@ export function prepareBlock( slug: string ): {
  *
  * `validateBlock` checks one block against its own save output, so a tampered
  * or invalid inner block is only found by walking the tree.
- * @param blocksApi
- * @param block
- * @param path
+ *
+ * @param api               Blocks API used to validate each block.
+ * @param api.validateBlock Validates one block against its save output.
+ * @param block             Block to validate, together with its inner blocks.
+ * @param path              Location of the block in the tree, used to prefix each issue.
+ * @return The issues of the block and of all nested blocks.
  */
 export function validationIssues(
-	blocksApi: { validateBlock: ( block: unknown ) => unknown },
+	api: { validateBlock: ( block: unknown ) => unknown },
 	block: unknown,
 	path = 'block'
 ): unknown[] {
 	const current = block as { innerBlocks?: unknown[] };
-	const result = validationOf( blocksApi.validateBlock( current ) );
+	const result = validationOf( api.validateBlock( current ) );
 	const own = result.isValid
 		? []
 		: result.issues.map(
@@ -231,7 +234,7 @@ export function validationIssues(
 					}`
 		  );
 	const nested = ( current.innerBlocks ?? [] ).flatMap( ( child, index ) =>
-		validationIssues( blocksApi, child, `${ path }.innerBlocks[${ index }]` )
+		validationIssues( api, child, `${ path }.innerBlocks[${ index }]` )
 	);
 	return [ ...own, ...nested ];
 }

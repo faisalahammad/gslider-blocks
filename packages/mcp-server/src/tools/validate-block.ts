@@ -3,10 +3,9 @@ import { BLOCK_ID_PREFIX, type SupportedBlockSlug } from '../core/registry.js';
 import {
 	attributeDefaults,
 	prepareBlock,
-	validationOf,
+	validationIssues,
 } from '../core/block-runtime.js';
 import { blockNameFromMarkup, commentAttributes } from '../core/markup.js';
-import { validationIssues } from '../core/block-runtime.js';
 import { GENERATABLE_SLUGS, type GeneratableSlug } from './generate-block.js';
 
 const validateInputZod = z
