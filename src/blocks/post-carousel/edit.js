@@ -20,6 +20,7 @@ import useBlockIdGenerator from '@Utils/useBlockIdGenerator';
 import generatePostCarouselStyle from './styling';
 import { normalizeContentOrder } from './content-order';
 import { toAllDevices } from './inspector/deviceIndependent';
+import useDerivedAttributes from './inspector/useDerivedAttributes';
 import usePostQuery from '@Utils/hooks/usePostQuery';
 import {
 	getFeaturedImageUrl,
@@ -61,6 +62,12 @@ const renderCustomArrowIcon = ( align, icon, imageUrl, imageAlt ) => {
 	}
 	return renderSVG( icon );
 };
+
+/**
+ * The preview device is editor state, not a style edit, so switching it must
+ * not make useBlockIdGenerator issue a new block ID.
+ */
+const BLOCK_ID_EXCLUDE_KEYS = [ 'deviceType' ];
 
 /**
  * Return the number of preview slides the newsroom queue asks for.
@@ -270,13 +277,19 @@ export default function Edit( {
 		isSelected,
 		attributes,
 		setAttributes,
+		excludeKeys: BLOCK_ID_EXCLUDE_KEYS,
 	} );
 
 	/** Start Generate Block Style */
+	const setDerivedAttributes = useDerivedAttributes(
+		attributes,
+		setAttributes
+	);
 	useEffect( () => {
 		if ( blockId ) {
-			const css = generatePostCarouselStyle( attributes );
-			setAttributes( { blockStyle: css } );
+			setDerivedAttributes( {
+				blockStyle: generatePostCarouselStyle( attributes ),
+			} );
 		}
 	}, [ attributes, blockId ] );
 	/** End Generate Block Style */

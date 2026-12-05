@@ -1,6 +1,6 @@
 /* eslint-disable import/no-unresolved */
 import { __ } from '@wordpress/i18n';
-import { useEffect, useState } from '@wordpress/element';
+import { useEffect, useRef, useState } from '@wordpress/element';
 import { PanelBody, ToggleControl } from '@wordpress/components';
 import PresetSelector from '@Components/preset-selector';
 import SelectControls from '@Components/select-controls';
@@ -9,6 +9,7 @@ import GradientColorControl from '@Components/gradient-color-control';
 import ColorControl from '@Components/color-control';
 import InputControls from '@Components/input-control';
 import { POST_CAROUSEL_PRESETS } from '../../preset';
+import useDerivedAttributes from '../useDerivedAttributes';
 
 const LAYOUT_MODE_OPTIONS = [
 	{ label: __( 'Classic', 'gslider-blocks' ), value: 'classic' },
@@ -98,6 +99,11 @@ const clampFloat = ( raw, min, max, fallback ) => {
  * @return {Element} Layout & Presets inspector panel.
  */
 const LayoutModePanel = ( { attributes, setAttributes, isOpen, onToggle } ) => {
+	const setDerivedAttributes = useDerivedAttributes(
+		attributes,
+		setAttributes
+	);
+	const pendingPreset = useRef( null );
 	const {
 		presetStyle = 'classic-card',
 		postLayoutMode = 'classic',
@@ -317,6 +323,34 @@ const LayoutModePanel = ( { attributes, setAttributes, isOpen, onToggle } ) => {
 		}
 	};
 
+	/**
+	 * PresetSelector reports the chosen preset first and its attribute
+	 * overrides second. Hold the slug so both land in one change, which makes
+	 * a preset a single undo step.
+	 *
+	 * @param {string} value Selected preset slug.
+	 */
+	const handlePresetChange = ( value ) => {
+		pendingPreset.current = value;
+	};
+
+	/**
+	 * Store what PresetSelector writes: the preset overrides as one edit, and
+	 * its synced `*CssStyle` strings as derived values outside the history.
+	 *
+	 * @param {Object} updates Attribute updates emitted by PresetSelector.
+	 */
+	const applyPresetAttributes = ( updates ) => {
+		const keys = Object.keys( updates );
+		if ( keys.every( ( key ) => key.endsWith( 'CssStyle' ) ) ) {
+			setDerivedAttributes( updates );
+			return;
+		}
+		const preset = pendingPreset.current;
+		pendingPreset.current = null;
+		setAttributes( preset ? { ...updates, presetStyle: preset } : updates );
+	};
+
 	return (
 		<PanelBody
 			title={ __( 'Presets & Layout', 'gslider-blocks' ) }
@@ -328,10 +362,8 @@ const LayoutModePanel = ( { attributes, setAttributes, isOpen, onToggle } ) => {
 					label={ __( 'Card Preset', 'gslider-blocks' ) }
 					presets={ POST_CAROUSEL_PRESETS }
 					value={ presetStyle }
-					onChange={ ( value ) =>
-						setAttributes( { presetStyle: value } )
-					}
-					setAttributes={ setAttributes }
+					onChange={ handlePresetChange }
+					setAttributes={ applyPresetAttributes }
 					currentAttributes={ attributes }
 					columns={ 2 }
 					defaultPresetValue="classic-card"

@@ -3,6 +3,7 @@ import { useEffect } from '@wordpress/element';
 import LoadGoogleFont from '@Utils/loadGoogleFont';
 import generateSvgIcon from '@Utils/generateSvgIcon';
 import { useDeviceType } from '@Utils/displayType';
+import useDerivedAttributes from './useDerivedAttributes';
 
 /**
  * Formats responsive spacing object and unit into a CSS shorthand string.
@@ -196,10 +197,14 @@ const useInspectorEffects = ( attributes, setAttributes ) => {
 	} = attributes;
 
 	const currentDeviceType = useDeviceType();
+	const setDerivedAttributes = useDerivedAttributes(
+		attributes,
+		setAttributes
+	);
 
 	useEffect( () => {
-		setAttributes( { deviceType: currentDeviceType } );
-	}, [ currentDeviceType, setAttributes ] );
+		setDerivedAttributes( { deviceType: currentDeviceType } );
+	}, [ currentDeviceType, setDerivedAttributes ] );
 
 	LoadGoogleFont( postTitleFontFamily );
 	LoadGoogleFont( postExcerptFontFamily );
@@ -225,31 +230,31 @@ const useInspectorEffects = ( attributes, setAttributes ) => {
 	);
 
 	useEffect( () => {
-		setAttributes( buildSyncedSpacingAttributes( attributes ) );
+		setDerivedAttributes( buildSyncedSpacingAttributes( attributes ) );
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, spacingDeps );
 
 	useEffect( () => {
-		setAttributes( {
+		setDerivedAttributes( {
 			readMoreButtonIconHtml: generateSvgIcon( readMoreButtonIcon ),
 		} );
-	}, [ readMoreButtonIcon, setAttributes ] );
+	}, [ readMoreButtonIcon, setDerivedAttributes ] );
 
 	useEffect( () => {
-		setAttributes( {
+		setDerivedAttributes( {
 			navigationArrowsIconLeftHtml: generateSvgIcon(
 				navigationArrowsIconLeft
 			),
 		} );
-	}, [ navigationArrowsIconLeft, setAttributes ] );
+	}, [ navigationArrowsIconLeft, setDerivedAttributes ] );
 
 	useEffect( () => {
-		setAttributes( {
+		setDerivedAttributes( {
 			navigationArrowsIconRightHtml: generateSvgIcon(
 				navigationArrowsIconRight
 			),
 		} );
-	}, [ navigationArrowsIconRight, setAttributes ] );
+	}, [ navigationArrowsIconRight, setDerivedAttributes ] );
 };
 
 export default useInspectorEffects;

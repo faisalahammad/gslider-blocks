@@ -1,5 +1,5 @@
 import { store as blockEditorStore } from '@wordpress/block-editor';
-import { useSelect } from '@wordpress/data';
+import { useDispatch, useSelect } from '@wordpress/data';
 import { useEffect, useRef } from '@wordpress/element';
 
 let mountSequence = 0;
@@ -161,6 +161,12 @@ const useBlockIdGenerator = ( {
 	// Track previous attributes to detect style changes
 	const prevAttributesRef = useRef( attributes );
 
+	// A generated ID follows an edit or an insert, it is not an edit of its own.
+	// Written as a regular change it adds an undo level that Undo reverts and
+	// this hook writes straight back, which blocks the history.
+	const { __unstableMarkNextChangeAsNotPersistent } =
+		useDispatch( blockEditorStore );
+
 	// Record mount sequence so a copy pasted before an existing block is still recognized as newer
 	useEffect( () => {
 		if ( ! clientId || typeof clientId !== 'string' ) {
@@ -198,6 +204,7 @@ const useBlockIdGenerator = ( {
 				! blockId ||
 				( hasDuplicateBlockId && blockId !== expectedIdPrefix )
 			) {
+				__unstableMarkNextChangeAsNotPersistent();
 				setAttributes( {
 					blockId: expectedIdPrefix,
 				} );
@@ -233,6 +240,7 @@ const useBlockIdGenerator = ( {
 				);
 
 				if ( hasStyleChange ) {
+					__unstableMarkNextChangeAsNotPersistent();
 					setAttributes( {
 						blockId: expectedIdPrefix,
 					} );
@@ -251,6 +259,7 @@ const useBlockIdGenerator = ( {
 		setAttributes,
 		excludeKeys,
 		hasDuplicateBlockId,
+		__unstableMarkNextChangeAsNotPersistent,
 	] );
 };
 
