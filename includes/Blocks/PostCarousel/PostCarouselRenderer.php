@@ -552,12 +552,13 @@ if ( ! class_exists( PostCarouselRenderer::class, false ) ) {
                 : $fallback_post_type;
 
             $query_args = array(
-                'post_type'      => $resolved_post_type,
-                'posts_per_page' => $options['posts_per_page'],
-                'post_status'    => 'publish',
-                'orderby'        => $options['orderby'],
-                'order'          => $options['order'],
-                'no_found_rows'  => true,
+                'post_type'           => $resolved_post_type,
+                'posts_per_page'      => $options['posts_per_page'],
+                'post_status'         => 'publish',
+                'orderby'             => $options['orderby'],
+                'order'               => $options['order'],
+                'no_found_rows'       => true,
+                'ignore_sticky_posts' => true,
             );
 
             $related_tax = (string) $options['related_posts_taxonomy'];
@@ -627,12 +628,13 @@ if ( ! class_exists( PostCarouselRenderer::class, false ) ) {
          */
         private static function build_standard_query_args( array $options, int $host_post_id = 0 ): array {
             $query_args = array(
-                'post_type'      => $options['post_type'],
-                'posts_per_page' => $options['posts_per_page'],
-                'post_status'    => 'publish',
-                'orderby'        => $options['orderby'],
-                'order'          => $options['order'],
-                'no_found_rows'  => true,
+                'post_type'           => $options['post_type'],
+                'posts_per_page'      => $options['posts_per_page'],
+                'post_status'         => 'publish',
+                'orderby'             => $options['orderby'],
+                'order'               => $options['order'],
+                'no_found_rows'       => true,
+                'ignore_sticky_posts' => true,
             );
 
             $tax_query = Helper::build_tax_query(

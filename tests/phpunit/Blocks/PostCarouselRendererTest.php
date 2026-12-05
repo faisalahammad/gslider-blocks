@@ -1022,6 +1022,7 @@ class PostCarouselRendererTest {
 		$this->assert_same( 1, $args_low['posts_per_page'], 'Negative postsPerPage clamps to minimum 1' );
 		$this->assert_true( ! isset( $args_low['offset'] ), 'Negative/zero offset omits offset query parameter' );
 		$this->assert_same( array( 11, 12, 88, 99 ), $args_low['post__not_in'], 'Sticky exclude merges sticky_posts with excludePosts' );
+		$this->assert_same( true, $args_low['ignore_sticky_posts'] ?? null, 'Standard query ignores sticky ordering so stickies cannot bypass filters' );
 
 		// Upper bound clamp + sticky 'only' empty fallback -> post__in=[0] + sticky overflow slice cap.
 		$this->reset_state();
@@ -1131,6 +1132,7 @@ class PostCarouselRendererTest {
 		$this->assert_same( 'date', $rel_args['orderby'], 'Related posts mode forces meta_value orderby fallback to date' );
 		$this->assert_same( 'OR', $rel_args['tax_query']['relation'], 'Combined category + post_tag uses OR relation' );
 		$this->assert_same( array( 500, 12 ), array_values( $rel_args['post__not_in'] ), 'Related query excludes current post and deduplicates excludePosts' );
+		$this->assert_same( true, $rel_args['ignore_sticky_posts'] ?? null, 'Related query ignores sticky ordering' );
 
 		// When current post has zero categories and tags, sets post__in => [0] so unrelated posts never leak.
 		$GLOBALS['gslider_test_related_cats'] = array();
