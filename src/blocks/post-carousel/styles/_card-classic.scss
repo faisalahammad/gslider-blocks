@@ -17,10 +17,6 @@
 		.gslider-post-author-wrapper {
 			flex: 0 0 100%;
 		}
-
-		.gslider-post-author-wrapper + .gslider-meta-sep {
-			display: none;
-		}
 	}
 
 	/* Too narrow for date and reading time side by side: one item per row. */
@@ -30,10 +26,6 @@
 		.gslider-post-reading-time-wrapper,
 		.gslider-post-comments-wrapper {
 			flex: 0 0 100%;
-		}
-
-		.gslider-meta-sep {
-			display: none;
 		}
 	}
 }

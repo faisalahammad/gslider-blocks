@@ -171,9 +171,17 @@
 		flex-wrap: wrap;
 		align-items: center;
 		justify-content: flex-start;
-		row-gap: 6px;
+		gap: 6px var(--gslider-meta-gap, 22px);
 		border: none;
 		padding: 0;
+
+		/* A separator sits in the gap before its item. When the item starts a
+		   line the separator falls outside the row, where this hides it. */
+		clip-path: inset(-8px -2px);
+
+		> * {
+			position: relative;
+		}
 
 		.gslider-post-author-wrapper {
 			display: flex;
@@ -214,10 +222,18 @@
 		}
 
 		.gslider-meta-sep {
+			position: absolute;
+			top: 0;
+			bottom: 0;
+			inset-inline-start: calc(-1 * var(--gslider-meta-gap, 22px));
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			width: var(--gslider-meta-gap, 22px);
 			color: var(--gslider-meta-sep-color, #94a3b8);
 			font-size: 14px;
 			line-height: 1;
-			margin: 0 8px;
+			pointer-events: none;
 			user-select: none;
 		}
 

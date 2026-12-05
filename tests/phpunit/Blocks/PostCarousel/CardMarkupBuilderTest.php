@@ -731,6 +731,11 @@ class CardMarkupBuilderTest {
 		$this->assert_true( false !== strpos( $card_html, '>1 comment</a>' ), 'render_card() uses singular comment label when comment count is 1' );
 		$this->assert_true( false === stripos( $card_html, 'javascript:' ), 'render_card() strips javascript: protocol from comment link URL' );
 		$this->assert_true( false !== strpos( $card_html, '<span class="gslider-meta-sep" aria-hidden="true">|</span>' ), 'render_card() joins metadata elements with pipe separator' );
+		$this->assert_true( false !== strpos( $card_html, '<div class="gslider-post-carousel-meta"><div class="gslider-post-author-wrapper"><div class="gslider-post-author-avatar-wrapper">' ), 'render_card() renders no separator before the first meta part' );
+		$this->assert_true( false !== strpos( $card_html, '<div class="gslider-post-date-wrapper"><span class="gslider-meta-sep" aria-hidden="true">|</span><time ' ), 'render_card() renders the separator inside the date part' );
+		$this->assert_true( false !== strpos( $card_html, '<div class="gslider-post-reading-time-wrapper"><span class="gslider-meta-sep" aria-hidden="true">|</span><span class="gslider-post-reading-time">' ), 'render_card() renders the separator inside the reading time part' );
+		$this->assert_true( false !== strpos( $card_html, '<div class="gslider-post-comments-wrapper"><span class="gslider-meta-sep" aria-hidden="true">|</span><span class="gslider-post-comments">' ), 'render_card() renders the separator inside the comments part' );
+		$this->assert_same( 3, substr_count( $card_html, 'class="gslider-meta-sep"' ), 'render_card() renders one separator fewer than meta parts' );
 		$this->assert_true( false !== strpos( $card_html, 'href="https://example.org/docs?a=1&amp;b=2" target="_blank" rel="noopener noreferrer nofollow"' ), 'render_card() renders escaped custom Read More link and rel tokens' );
 		$this->assert_true( false !== strpos( $card_html, '<span class="gslider-readmore-text">Read &lt;Story&gt;</span>' ), 'render_card() escapes Read More button text' );
 		$this->assert_true(

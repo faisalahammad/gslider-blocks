@@ -212,8 +212,17 @@
 		}
 
 		.gslider-post-carousel-meta {
+			--gslider-meta-gap: 32px;
 			justify-content: center;
-			gap: 16px;
+
+			/* A centred row that wraps starts inside the row's box, so its
+			   leading separator cannot be clipped away. */
+			@media (max-width: 767px) {
+
+				.gslider-meta-sep {
+					display: none;
+				}
+			}
 		}
 	}
 
@@ -235,8 +244,17 @@
 		}
 
 		.gslider-post-carousel-meta {
+			--gslider-meta-gap: 32px;
 			justify-content: center;
-			gap: 16px;
+
+			/* A centred row that wraps starts inside the row's box, so its
+			   leading separator cannot be clipped away. */
+			@media (max-width: 767px) {
+
+				.gslider-meta-sep {
+					display: none;
+				}
+			}
 		}
 	}
 
