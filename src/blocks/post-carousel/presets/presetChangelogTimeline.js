@@ -18,7 +18,7 @@ export const changelogTimelineStyles = {
 	overlayGradientScrim:
 		'linear-gradient(to top, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.4) 60%, transparent 100%)',
 	overlayScrimHeight: 75,
-	timelineStemColor: '#e2e8f0',
+	timelineStemColor: '#cbd5e1',
 	timelineStemThickness: 2,
 	timelineDotSize: 16,
 	timelineDotColor: '#007cba',
@@ -147,10 +147,10 @@ export const changelogTimelineStyles = {
 	readMoreButtonHoverClassicColor: 'transparent',
 	readMoreButtonTextDecoration: 'none',
 	readMoreButtonDesktopPadding: {
-		top: '',
-		right: '',
-		bottom: '',
-		left: '',
+		top: '8',
+		right: '4',
+		bottom: '8',
+		left: '0',
 	},
 	readMoreButtonDesktopBorderRadius: {
 		top: '',
