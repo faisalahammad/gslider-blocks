@@ -319,25 +319,27 @@ const LayoutModePanel = ( { attributes, setAttributes, isOpen, onToggle } ) => {
 
 	return (
 		<PanelBody
-			title={ __( 'Layout & Presets', 'gslider-blocks' ) }
+			title={ __( 'Presets & Layout', 'gslider-blocks' ) }
 			opened={ isOpen }
 			onToggle={ onToggle }
 		>
-			<PresetSelector
-				label={ __( 'Card Preset', 'gslider-blocks' ) }
-				presets={ POST_CAROUSEL_PRESETS }
-				value={ presetStyle }
-				onChange={ ( value ) =>
-					setAttributes( { presetStyle: value } )
-				}
-				setAttributes={ setAttributes }
-				currentAttributes={ attributes }
-				columns={ 3 }
-				defaultPresetValue="classic-card"
-			/>
+			<div className="gslider-post-carousel-preset-picker">
+				<PresetSelector
+					label={ __( 'Card Preset', 'gslider-blocks' ) }
+					presets={ POST_CAROUSEL_PRESETS }
+					value={ presetStyle }
+					onChange={ ( value ) =>
+						setAttributes( { presetStyle: value } )
+					}
+					setAttributes={ setAttributes }
+					currentAttributes={ attributes }
+					columns={ 2 }
+					defaultPresetValue="classic-card"
+				/>
+			</div>
 
 			<SelectControls
-				label={ __( 'Layout Archetype', 'gslider-blocks' ) }
+				label={ __( 'Card Layout', 'gslider-blocks' ) }
 				options={ LAYOUT_MODE_OPTIONS }
 				value={ postLayoutMode }
 				onChange={ ( value ) =>
@@ -702,7 +704,7 @@ const LayoutModePanel = ( { attributes, setAttributes, isOpen, onToggle } ) => {
 				enableSpotlight ) && (
 				<ToggleControl
 					__nextHasNoMarginBottom
-					label={ __( 'Spotlight Focus Stage', 'gslider-blocks' ) }
+					label={ __( 'Highlight Center Slide', 'gslider-blocks' ) }
 					help={ __(
 						'Emphasize the centered slide while scaling and dimming neighbor slides.',
 						'gslider-blocks'

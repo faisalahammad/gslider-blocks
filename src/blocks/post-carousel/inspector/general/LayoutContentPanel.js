@@ -35,7 +35,7 @@ const LayoutContentPanel = ( {
 
 	return (
 		<PanelBody
-			title={ __( 'Layout & Content Setting', 'gslider-blocks' ) }
+			title={ __( 'Card Layout', 'gslider-blocks' ) }
 			opened={ isOpen }
 			onToggle={ onToggle }
 		>

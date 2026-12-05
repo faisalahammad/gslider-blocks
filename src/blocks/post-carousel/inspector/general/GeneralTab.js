@@ -8,12 +8,10 @@ import LayoutContentPanel from './LayoutContentPanel';
 import ContentOrderPanel from './ContentOrderPanel';
 import MetaSettingsPanel from './MetaSettingsPanel';
 import CarouselSettingsPanel from './CarouselSettingsPanel';
-import CarouselEffectPanel from './CarouselEffectPanel';
 import ReadMoreSettingsPanel from './ReadMoreSettingsPanel';
 import NavigationSettingsPanel from './NavigationSettingsPanel';
 import PaginationSettingsPanel from './PaginationSettingsPanel';
-import PerformanceSettingsPanel from './PerformanceSettingsPanel';
-import SeoPerformancePanel from './SeoPerformancePanel';
+import PerformanceSeoPanel from './PerformanceSeoPanel';
 import { syncAllDevices } from '../deviceIndependent';
 
 const DEVICE_INDEPENDENT_QUERY_KEYS = [ 'postsPerPage', 'offset' ];
@@ -69,30 +67,6 @@ const GeneralTab = ( {
 				onToggle={ () => onTogglePanel( 'layout-presets' ) }
 			/>
 
-			<ShowHidePanel
-				attributes={ attributes }
-				setAttributes={ setAttributes }
-				deviceType={ deviceType }
-				isOpen={ openPanel === 'show-hide-elements' }
-				onToggle={ () => onTogglePanel( 'show-hide-elements' ) }
-			/>
-
-			<LayoutContentPanel
-				attributes={ attributes }
-				setAttributes={ setAttributes }
-				deviceType={ deviceType }
-				isOpen={ openPanel === 'layout-content-setting' }
-				onToggle={ () => onTogglePanel( 'layout-content-setting' ) }
-			/>
-
-			<AnimationControl
-				attributes={ attributes }
-				setAttributes={ setAttributes }
-				deviceType={ deviceType }
-				opened={ openPanel === 'animation-settings' }
-				onToggle={ () => onTogglePanel( 'animation-settings' ) }
-			/>
-
 			<QuerySettingsPanel
 				attributes={ attributes }
 				setAttributes={ setQueryAttributes }
@@ -101,6 +75,14 @@ const GeneralTab = ( {
 				panelTitle={ __( 'Query Settings', 'gslider-blocks' ) }
 				deviceType={ deviceType }
 				showRelatedPostsQuery={ true }
+			/>
+
+			<ShowHidePanel
+				attributes={ attributes }
+				setAttributes={ setAttributes }
+				deviceType={ deviceType }
+				isOpen={ openPanel === 'show-hide-elements' }
+				onToggle={ () => onTogglePanel( 'show-hide-elements' ) }
 			/>
 
 			<ContentOrderPanel
@@ -119,19 +101,12 @@ const GeneralTab = ( {
 				onToggle={ () => onTogglePanel( 'meta-settings' ) }
 			/>
 
-			<CarouselSettingsPanel
+			<LayoutContentPanel
 				attributes={ attributes }
 				setAttributes={ setAttributes }
 				deviceType={ deviceType }
-				isOpen={ openPanel === 'carousel-settings' }
-				onToggle={ () => onTogglePanel( 'carousel-settings' ) }
-			/>
-
-			<CarouselEffectPanel
-				attributes={ attributes }
-				setAttributes={ setAttributes }
-				isOpen={ openPanel === 'carousel-effect' }
-				onToggle={ () => onTogglePanel( 'carousel-effect' ) }
+				isOpen={ openPanel === 'layout-content-setting' }
+				onToggle={ () => onTogglePanel( 'layout-content-setting' ) }
 			/>
 
 			{ showReadMoreButton?.[ deviceType ] && (
@@ -142,6 +117,14 @@ const GeneralTab = ( {
 					onToggle={ () => onTogglePanel( 'read-more-button' ) }
 				/>
 			) }
+
+			<CarouselSettingsPanel
+				attributes={ attributes }
+				setAttributes={ setAttributes }
+				deviceType={ deviceType }
+				isOpen={ openPanel === 'carousel-settings' }
+				onToggle={ () => onTogglePanel( 'carousel-settings' ) }
+			/>
 
 			{ showNavigation?.[ deviceType ] && (
 				<NavigationSettingsPanel
@@ -162,18 +145,19 @@ const GeneralTab = ( {
 				/>
 			) }
 
-			<PerformanceSettingsPanel
+			<AnimationControl
 				attributes={ attributes }
 				setAttributes={ setAttributes }
-				isOpen={ openPanel === 'performance-settings' }
-				onToggle={ () => onTogglePanel( 'performance-settings' ) }
+				deviceType={ deviceType }
+				opened={ openPanel === 'animation-settings' }
+				onToggle={ () => onTogglePanel( 'animation-settings' ) }
 			/>
 
-			<SeoPerformancePanel
+			<PerformanceSeoPanel
 				attributes={ attributes }
 				setAttributes={ setAttributes }
-				isOpen={ openPanel === 'seo-structured-data' }
-				onToggle={ () => onTogglePanel( 'seo-structured-data' ) }
+				isOpen={ openPanel === 'performance-seo' }
+				onToggle={ () => onTogglePanel( 'performance-seo' ) }
 			/>
 		</>
 	);

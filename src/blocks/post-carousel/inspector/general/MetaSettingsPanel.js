@@ -40,7 +40,7 @@ const MetaSettingsPanel = ( {
 
 	return (
 		<PanelBody
-			title={ __( 'Editorial Meta Settings', 'gslider-blocks' ) }
+			title={ __( 'Post Meta', 'gslider-blocks' ) }
 			opened={ isOpen }
 			onToggle={ onToggle }
 		>

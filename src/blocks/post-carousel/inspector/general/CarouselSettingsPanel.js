@@ -1,8 +1,10 @@
 /* eslint-disable import/no-unresolved */
 import { __ } from '@wordpress/i18n';
 import { PanelBody, ToggleControl, RangeControl } from '@wordpress/components';
+import { CAROUSEL_EFFECT_OPTIONS } from '@Constants';
 import ResponsiveRangeControl from '@Components/responsive-range-control';
 import SelectControls from '@Components/select-controls';
+import Select2Control from '@Components/select2-control';
 import ColorControl from '@Components/color-control';
 
 const CAROUSEL_MODE_OPTIONS = [
@@ -83,6 +85,17 @@ const CarouselSettingsPanel = ( {
 					setAttributes( { carouselMode: value } )
 				}
 			/>
+
+			{ activeMode !== 'marquee' && (
+				<Select2Control
+					label={ __( 'Transition Effect', 'gslider-blocks' ) }
+					options={ CAROUSEL_EFFECT_OPTIONS }
+					value={ attributes.carouselEffect }
+					onChange={ ( value ) =>
+						setAttributes( { carouselEffect: value } )
+					}
+				/>
+			) }
 
 			{ activeMode === 'marquee' && (
 				<>
