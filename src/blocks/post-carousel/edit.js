@@ -26,6 +26,7 @@ import useBlockIdGenerator from '@Utils/useBlockIdGenerator';
 import generatePostCarouselStyle from './styling';
 import { normalizeContentOrder } from './content-order';
 import blockAttributes from './attributes';
+import createFittedSwiper from './fitColumns';
 import { toAllDevices } from './inspector/deviceIndependent';
 import buildPresetUpdates from './inspector/buildPresetUpdates';
 import useDerivedAttributes from './inspector/useDerivedAttributes';
@@ -768,9 +769,13 @@ export default function Edit( {
 				return mainSwiper;
 			}
 
-			const standardSwiper = new window.Swiper(
+			// Every breakpoint carries the previewed device's columns here, so
+			// all of them are fitted, except in the Mobile preview.
+			const standardSwiper = createFittedSwiper(
+				window.Swiper,
 				swiperContainerRef.current,
-				createSwiperSettings( reduceMotion )
+				createSwiperSettings( reduceMotion ),
+				deviceType === 'Mobile' ? Infinity : 0
 			);
 			if ( canShowAutoplayProgress && autoplayProgressFillRef.current ) {
 				standardSwiper.on(

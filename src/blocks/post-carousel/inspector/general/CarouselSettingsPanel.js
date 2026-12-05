@@ -7,6 +7,15 @@ import SelectControls from '@Components/select-controls';
 import Select2Control from '@Components/select2-control';
 import ColorControl from '@Components/color-control';
 
+/**
+ * Shown under each column control: the frontend and the canvas drop columns
+ * the container cannot hold (see fitColumns.js).
+ */
+const COLUMN_FIT_NOTE = __(
+	'On tablets and desktops a narrow container shows fewer columns, so cards stay readable.',
+	'gslider-blocks'
+);
+
 const CAROUSEL_MODE_OPTIONS = [
 	{ label: __( 'Standard Carousel', 'gslider-blocks' ), value: 'carousel' },
 	{
@@ -112,6 +121,9 @@ const CarouselSettingsPanel = ( {
 						resetFallbackValue={ '3' }
 						isRangeUnit={ false }
 					/>
+					<p className="components-base-control__help">
+						{ COLUMN_FIT_NOTE }
+					</p>
 					<ResponsiveRangeControl
 						min={ 0 }
 						max={ 200 }
@@ -186,6 +198,9 @@ const CarouselSettingsPanel = ( {
 						resetFallbackValue={ '2' }
 						isRangeUnit={ false }
 					/>
+					<p className="components-base-control__help">
+						{ COLUMN_FIT_NOTE }
+					</p>
 					<ResponsiveRangeControl
 						min={ 0 }
 						max={ 200 }
@@ -234,6 +249,9 @@ const CarouselSettingsPanel = ( {
 						resetFallbackValue={ '2' }
 						isRangeUnit={ false }
 					/>
+					<p className="components-base-control__help">
+						{ COLUMN_FIT_NOTE }
+					</p>
 					<ResponsiveRangeControl
 						min={ 0 }
 						max={ 200 }

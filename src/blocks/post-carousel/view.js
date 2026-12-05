@@ -8,6 +8,7 @@ import {
 	registerReducedMotionSwiper,
 	onReducedMotionChange,
 } from '@Utils/animation-utils';
+import createFittedSwiper from './fitColumns';
 
 document.addEventListener( 'DOMContentLoaded', () => {
 	/**
@@ -139,10 +140,22 @@ document.addEventListener( 'DOMContentLoaded', () => {
 							} );
 						}
 					} else {
-						registerReducedMotionSwiper( sliderContainer, Swiper );
+						// A constructor that fits the column count to the container,
+						// also used when reduced motion re-creates the carousel.
+						const FittedSwiper = function ( element, options ) {
+							return createFittedSwiper(
+								Swiper,
+								element,
+								options
+							);
+						};
+						registerReducedMotionSwiper(
+							sliderContainer,
+							FittedSwiper
+						);
 
 						// Initialize Swiper with parsed settings
-						const swiper = new Swiper(
+						const swiper = new FittedSwiper(
 							sliderContainer.querySelector( '.swiper' ),
 							settings
 						);
