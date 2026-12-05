@@ -113,7 +113,7 @@ const desktopThumbsPerView = ( isDesktop, deviceType ) => {
  */
 const heroHeightFor = ( deviceType, attributes ) => {
 	if ( deviceType === 'Mobile' ) {
-		return attributes?.heroHeightMobile ?? 340;
+		return attributes?.heroHeightMobile ?? 400;
 	}
 	if ( deviceType === 'Tablet' ) {
 		return attributes?.heroHeightTablet ?? 420;

@@ -73,7 +73,7 @@ const MEDIA_POSITION_OPTIONS = [
 ];
 
 const DEFAULT_OVERLAY_SCRIM =
-	'linear-gradient(to top, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.4) 60%, transparent 100%)';
+	'linear-gradient(to top, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.64) 50%, rgba(0, 0, 0, 0.55) 88%, rgba(0, 0, 0, 0.2) 100%)';
 
 /**
  * Clamp numeric integer input within inclusive bounds.
@@ -130,7 +130,7 @@ const LayoutModePanel = ( { attributes, setAttributes, isOpen, onToggle } ) => {
 		postLayoutMode = 'classic',
 		heroHeightDesktop = 520,
 		heroHeightTablet = 420,
-		heroHeightMobile = 340,
+		heroHeightMobile = 400,
 		heroContentAlignment = 'bottom-left',
 		enableSpotlight = false,
 		spotlightScaleSide = 0.92,

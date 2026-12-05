@@ -129,7 +129,7 @@ export const buildCardDesktop = ( attributes ) => {
 		postLayoutMode = 'classic',
 		heroHeightDesktop = 520,
 		heroHeightTablet = 420,
-		heroHeightMobile = 340,
+		heroHeightMobile = 400,
 		spotlightScaleSide = 0.92,
 		spotlightOpacitySide = 0.65,
 		newsroomMainWidth = 65,
@@ -178,7 +178,7 @@ export const buildCardDesktop = ( attributes ) => {
 	);
 	const safeHeroHeightMobile = Math.min(
 		1200,
-		Math.max( 200, parseInt( heroHeightMobile, 10 ) || 340 )
+		Math.max( 200, parseInt( heroHeightMobile, 10 ) || 400 )
 	);
 	const safeNewsroomMainWidth = Math.min(
 		80,
@@ -225,7 +225,7 @@ export const buildCardDesktop = ( attributes ) => {
 		).toFixed( 2 )
 	);
 	const defaultScrim =
-		'linear-gradient(to top, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.4) 60%, transparent 100%)';
+		'linear-gradient(to top, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.64) 50%, rgba(0, 0, 0, 0.55) 88%, rgba(0, 0, 0, 0.2) 100%)';
 	const strippedScrim =
 		typeof overlayGradientScrim === 'string'
 			? overlayGradientScrim.replace( /[;{}<>]/g, '' ).trim()

@@ -359,7 +359,7 @@ var layoutAttributes = {
   },
   heroHeightMobile: {
     type: "number",
-    default: 340
+    default: 400
   },
   heroContentAlignment: {
     type: "string",
@@ -395,7 +395,7 @@ var layoutAttributes = {
   },
   overlayGradientScrim: {
     type: "string",
-    default: "linear-gradient(to top, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.4) 60%, transparent 100%)"
+    default: "linear-gradient(to top, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.64) 50%, rgba(0, 0, 0, 0.55) 88%, rgba(0, 0, 0, 0.2) 100%)"
   },
   overlayScrimHeight: {
     type: "number",
@@ -6255,7 +6255,7 @@ var buildCardDesktop = (attributes2) => {
     postLayoutMode = "classic",
     heroHeightDesktop = 520,
     heroHeightTablet = 420,
-    heroHeightMobile = 340,
+    heroHeightMobile = 400,
     spotlightScaleSide = 0.92,
     spotlightOpacitySide = 0.65,
     newsroomMainWidth = 65,
@@ -6303,7 +6303,7 @@ var buildCardDesktop = (attributes2) => {
   );
   const safeHeroHeightMobile = Math.min(
     1200,
-    Math.max(200, parseInt(heroHeightMobile, 10) || 340)
+    Math.max(200, parseInt(heroHeightMobile, 10) || 400)
   );
   const safeNewsroomMainWidth = Math.min(
     80,
@@ -6349,7 +6349,7 @@ var buildCardDesktop = (attributes2) => {
       )
     ).toFixed(2)
   );
-  const defaultScrim = "linear-gradient(to top, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.4) 60%, transparent 100%)";
+  const defaultScrim = "linear-gradient(to top, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.64) 50%, rgba(0, 0, 0, 0.55) 88%, rgba(0, 0, 0, 0.2) 100%)";
   const strippedScrim = typeof overlayGradientScrim === "string" ? overlayGradientScrim.replace(/[;{}<>]/g, "").trim() : "";
   const safeOverlayScrim = strippedScrim !== "" ? strippedScrim : defaultScrim;
   const normalBg = buildPostCardBackgroundStyles(attributes2, "Normal");

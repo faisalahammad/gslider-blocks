@@ -55,7 +55,7 @@ const layoutAttributes = {
 	},
 	heroHeightMobile: {
 		type: 'number',
-		default: 340,
+		default: 400,
 	},
 	heroContentAlignment: {
 		type: 'string',
@@ -92,7 +92,7 @@ const layoutAttributes = {
 	overlayGradientScrim: {
 		type: 'string',
 		default:
-			'linear-gradient(to top, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.4) 60%, transparent 100%)',
+			'linear-gradient(to top, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.64) 50%, rgba(0, 0, 0, 0.55) 88%, rgba(0, 0, 0, 0.2) 100%)',
 	},
 	overlayScrimHeight: {
 		type: 'number',

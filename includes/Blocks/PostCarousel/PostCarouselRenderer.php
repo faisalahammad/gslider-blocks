@@ -1013,7 +1013,7 @@ if ( ! class_exists( PostCarouselRenderer::class, false ) ) {
             $media_position     = in_array( $raw_media_position, self::ALLOWED_MEDIA_POSITIONS, true ) ? $raw_media_position : 'left';
             $raw_queue_position = isset( $attributes['newsroomQueuePosition'] ) ? sanitize_key( (string) $attributes['newsroomQueuePosition'] ) : 'right';
             $queue_position     = in_array( $raw_queue_position, self::ALLOWED_QUEUE_POSITIONS, true ) ? $raw_queue_position : 'right';
-            $default_scrim      = 'linear-gradient(to top, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.4) 60%, transparent 100%)';
+            $default_scrim      = 'linear-gradient(to top, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.64) 50%, rgba(0, 0, 0, 0.55) 88%, rgba(0, 0, 0, 0.2) 100%)';
             $raw_scrim          = isset( $attributes['overlayGradientScrim'] ) && is_string( $attributes['overlayGradientScrim'] )
                 ? trim( (string) preg_replace( '/[;{}<>]/', '', $attributes['overlayGradientScrim'] ) )
                 : '';
@@ -1046,7 +1046,7 @@ if ( ! class_exists( PostCarouselRenderer::class, false ) ) {
                 'preset_style'                           => $preset_style,
                 'hero_height_desktop'                    => isset( $attributes['heroHeightDesktop'] ) ? min( 1200, max( 200, intval( $attributes['heroHeightDesktop'] ) ) ) : 520,
                 'hero_height_tablet'                     => isset( $attributes['heroHeightTablet'] ) ? min( 1200, max( 200, intval( $attributes['heroHeightTablet'] ) ) ) : 420,
-                'hero_height_mobile'                     => isset( $attributes['heroHeightMobile'] ) ? min( 1200, max( 200, intval( $attributes['heroHeightMobile'] ) ) ) : 340,
+                'hero_height_mobile'                     => isset( $attributes['heroHeightMobile'] ) ? min( 1200, max( 200, intval( $attributes['heroHeightMobile'] ) ) ) : 400,
                 'hero_content_alignment'                 => $hero_content_align,
                 'enable_spotlight'                       => ! empty( $attributes['enableSpotlight'] ),
                 'spotlight_scale_side'                   => isset( $attributes['spotlightScaleSide'] ) ? round( min( 0.98, max( 0.80, floatval( $attributes['spotlightScaleSide'] ) ) ), 2 ) : 0.92,
