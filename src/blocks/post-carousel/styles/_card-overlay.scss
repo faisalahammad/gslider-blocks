@@ -33,7 +33,7 @@
 
 	.gslider-post-carousel-categories span,
 	.gslider-post-carousel-tags span {
-		background-color: rgba(255, 255, 255, 0.18);
+		background-color: rgba(15, 23, 42, 0.6);
 		backdrop-filter: blur(8px);
 		-webkit-backdrop-filter: blur(8px);
 		color: #fff;
@@ -63,6 +63,11 @@
 		}
 	}
 
+	/* Badges pinned to the top stack above the scrim, so it does not dim them. */
+	.gslider-post-carousel-image:has(.gslider-badge-position-top-left, .gslider-badge-position-top-right) {
+		z-index: auto;
+	}
+
 	/* Keep the text clear of badges pinned to the top; the card grows instead. */
 	.gslider-post-carousel-card:has(.gslider-badge-position-top-left, .gslider-badge-position-top-right) .gslider-post-carousel-body {
 		padding-top: 64px;
@@ -73,6 +78,12 @@
 		overflow: hidden;
 		min-height: 360px;
 		border-radius: 14px;
+
+		/* Keep the text block on the bottom edge of the card. */
+		&.has-equal-height .gslider-post-carousel-body > .gslider-post-carousel-readmore {
+			margin-top: 24px;
+			padding-top: 0;
+		}
 
 		&:where(.is-clickable) {
 
