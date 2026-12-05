@@ -170,7 +170,8 @@
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		justify-content: space-between;
+		justify-content: flex-start;
+		row-gap: 6px;
 		border: none;
 		padding: 0;
 
@@ -214,7 +215,9 @@
 
 		.gslider-meta-sep {
 			color: var(--gslider-meta-sep-color, #94a3b8);
-			margin: 0 6px;
+			font-size: 14px;
+			line-height: 1;
+			margin: 0 8px;
 			user-select: none;
 		}
 
@@ -224,7 +227,7 @@
 		}
 
 		.gslider-post-reading-time {
-			font-size: 12px;
+			font-size: 14px;
 			color: var(--gslider-meta-color, #45464d);
 		}
 
@@ -237,7 +240,7 @@
 			display: inline-flex;
 			align-items: center;
 			gap: 4px;
-			font-size: 12px;
+			font-size: 14px;
 			color: var(--gslider-meta-color, #45464d);
 
 			.gslider-post-comments-link {
