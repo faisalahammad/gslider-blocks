@@ -440,6 +440,7 @@ class CardMarkupBuilderTest {
 		$this->test_render_card_taxonomy_cap_overlay_and_fallback_thumbnails();
 		$this->test_render_card_meta_separators_readmore_and_xss_escaping();
 		$this->test_render_title_character_limit_keeps_entities_intact();
+		$this->test_thumbnail_link_is_hidden_from_assistive_tech_when_title_links();
 
 		fwrite( STDOUT, "\nAll CardMarkupBuilder unit tests passed successfully!\n" );
 	}
@@ -773,6 +774,52 @@ class CardMarkupBuilderTest {
 		$this->assert_true(
 			false === strpos( $exact_html, '...' ),
 			'A 20-character title is not trimmed by a 20-character limit even when it contains an entity'
+		);
+	}
+
+	/**
+	 * Verifies the thumbnail link leaves the tab order and accessibility tree only when the title link is rendered on every device.
+	 *
+	 * @return void
+	 */
+	public function test_thumbnail_link_is_hidden_from_assistive_tech_when_title_links(): void {
+		$this->reset_state();
+
+		$GLOBALS['gslider_card_active_post_id']  = 61;
+		$GLOBALS['gslider_card_test_titles'][61] = 'Single Link Card';
+
+		$context = [
+			'content_order'             => [ 'thumbnail', 'title' ],
+			'any_image_enabled'         => true,
+			'enable_fallback_thumbnail' => true,
+			'any_title_enabled'         => true,
+			'all_title_enabled'         => true,
+			'enable_post_title_link'    => true,
+		];
+
+		$linked_title_html = CardMarkupBuilder::render_card( 61, $context );
+		$this->assert_true(
+			1 === preg_match( '/<a class="gslider-post-thumb-link"[^>]*tabindex="-1" aria-hidden="true">/', $linked_title_html ),
+			'Thumbnail link is removed from the tab order and accessibility tree when the title links to the post'
+		);
+		$this->assert_true(
+			0 === preg_match( '/<a class="gslider-post-thumb-link"[^>]*aria-label=/', $linked_title_html ),
+			'Hidden thumbnail link carries no aria-label'
+		);
+
+		$context['enable_post_title_link'] = false;
+		$plain_title_html                  = CardMarkupBuilder::render_card( 61, $context );
+		$this->assert_true(
+			1 === preg_match( '/<a class="gslider-post-thumb-link"[^>]*aria-label=/', $plain_title_html ) && 0 === preg_match( '/<a class="gslider-post-thumb-link"[^>]*tabindex="-1"/', $plain_title_html ),
+			'Thumbnail link stays focusable and labelled when the title is not a link'
+		);
+
+		$context['enable_post_title_link'] = true;
+		$context['all_title_enabled']      = false;
+		$partial_title_html                = CardMarkupBuilder::render_card( 61, $context );
+		$this->assert_true(
+			0 === preg_match( '/<a class="gslider-post-thumb-link"[^>]*tabindex="-1"/', $partial_title_html ),
+			'Thumbnail link stays focusable when the title is hidden on a device'
 		);
 	}
 }

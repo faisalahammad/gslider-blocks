@@ -328,10 +328,13 @@ if ( ! class_exists( CardMarkupBuilder::class, false ) ) {
                 'alt'     => get_the_title( $post_id ),
             );
 
+            // The title already links to the post, so the image link is a pointer-only duplicate.
+            $title_is_link = ! empty( $context['all_title_enabled'] ) && ! empty( $context['enable_post_title_link'] );
+
             ob_start();
             ?>
             <div class="gslider-post-carousel-image">
-                <a class="gslider-post-thumb-link" href="<?php the_permalink(); ?>" aria-label="<?php the_title_attribute(); ?>">
+                <a class="gslider-post-thumb-link" href="<?php the_permalink(); ?>"<?php if ( $title_is_link ) : ?> tabindex="-1" aria-hidden="true"<?php else : ?> aria-label="<?php the_title_attribute(); ?>"<?php endif; ?>>
                     <?php if ( $has_post_thumb ) : ?>
                         <?php the_post_thumbnail( 'medium_large', $img_attributes ); ?>
                     <?php elseif ( '' !== $fallback_attachment ) : ?>
