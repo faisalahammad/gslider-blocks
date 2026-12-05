@@ -12,6 +12,7 @@
 		margin: 0;
 		border-radius: 0;
 		aspect-ratio: auto;
+		background-color: #334155;
 		z-index: 0;
 
 		img,
@@ -19,6 +20,11 @@
 			width: 100%;
 			height: 100%;
 			object-fit: cover;
+		}
+
+		/* Blend the light placeholder into the dark stage under white text. */
+		.gslider-post-carousel-placeholder-svg {
+			mix-blend-mode: multiply;
 		}
 	}
 
@@ -36,12 +42,32 @@
 	}
 
 	.gslider-post-carousel-title-wrapper .gslider-post-carousel-title {
-		font-size: clamp(1.85rem, 4.5vw, 3.25rem);
+		display: -webkit-box;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 3;
+		overflow: hidden;
+
+		/* Room for descenders on the last line, which the clip would cut. */
+		padding-bottom: 0.1em;
+		margin-bottom: -0.1em;
+
+		/* Scales with the card, not the viewport; the vw value is the fallback. */
+		font-size: clamp(1.5rem, 4.5vw, 3.25rem);
+		font-size: clamp(1.5rem, 5cqi, 3.25rem);
 		font-weight: 800;
 		line-height: 1.15;
 		letter-spacing: -0.025em;
 		color: #fff;
 		text-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+
+		@media (max-width: 1024px) {
+			font-size: clamp(1.5rem, 4.5vw, 2.25rem);
+			font-size: clamp(1.5rem, 5cqi, 2.25rem);
+		}
+
+		@media (max-width: 767px) {
+			font-size: 1.5rem;
+		}
 
 		a {
 			color: #fff;
@@ -50,6 +76,29 @@
 
 	.gslider-post-carousel-excerpt {
 		color: rgba(255, 255, 255, 0.9);
+
+		@media (max-width: 1024px) {
+			-webkit-line-clamp: 2;
+		}
+	}
+
+	.gslider-post-carousel-readmore {
+		margin-top: 20px;
+	}
+
+	@media (max-width: 767px) {
+
+		.gslider-post-carousel-title-wrapper {
+			margin-bottom: 12px;
+		}
+
+		.gslider-post-carousel-excerpt-wrapper {
+			margin-bottom: 16px;
+		}
+
+		.gslider-post-carousel-readmore {
+			margin-top: 16px;
+		}
 	}
 
 	.gslider-post-author,
@@ -66,17 +115,21 @@
 		margin: 24px;
 		padding: 28px 32px;
 		border-radius: 14px;
-		background: rgba(0, 0, 0, 0.45);
+		background: rgba(15, 23, 42, 0.6);
 		backdrop-filter: blur(12px);
 		-webkit-backdrop-filter: blur(12px);
 		border: 1px solid rgba(255, 255, 255, 0.16);
 		color: #fff;
 		pointer-events: none;
 
+		@media (max-width: 1024px) {
+			padding: 24px 28px;
+		}
+
 		@media (max-width: 767px) {
 			max-width: calc(100% - 24px);
 			margin: 12px;
-			padding: 20px;
+			padding: 16px;
 		}
 
 		.gslider-post-carousel-title a,
@@ -102,6 +155,7 @@
 		overflow: hidden;
 		min-height: var(--gslider-hero-height-desktop, 520px);
 		border-radius: 16px;
+		container-type: inline-size;
 
 		&::before {
 			content: "";
@@ -123,6 +177,10 @@
 		&.has-equal-height .gslider-post-carousel-body > .gslider-post-carousel-readmore {
 			margin-top: 20px;
 			padding-top: 0;
+
+			@media (max-width: 767px) {
+				margin-top: 16px;
+			}
 		}
 
 		&:where(.is-clickable) {
@@ -180,6 +238,11 @@
 			justify-content: center;
 			gap: 16px;
 		}
+	}
+
+	/* Equal height stretches the slide; the panel stays content-sized. */
+	.gslider-post-carousel-card.has-equal-height .gslider-post-carousel-body {
+		flex: 0 0 auto;
 	}
 }
 

@@ -9,7 +9,7 @@ export const cinematicHeroStyles = {
 	spotlightOpacitySide: 0.65,
 	heroHeightDesktop: 520,
 	heroHeightTablet: 420,
-	heroHeightMobile: 340,
+	heroHeightMobile: 400,
 	heroContentAlignment: 'bottom-left',
 	newsroomMainWidth: 65,
 	newsroomQueuePosition: 'right',
