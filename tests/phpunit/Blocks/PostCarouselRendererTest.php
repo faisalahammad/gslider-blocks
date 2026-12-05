@@ -1930,6 +1930,9 @@ class PostCarouselRendererTest {
 		$this->assert_same( false, $marquee_settings['allowTouchMove'], 'Marquee disables touch move' );
 		$this->assert_same( false, $marquee_settings['breakpoints'][1025]['navigation']['enabled'], 'Marquee disables breakpoint navigation' );
 		$this->assert_same( false, $marquee_settings['breakpoints'][1025]['pagination']['enabled'], 'Marquee disables breakpoint pagination' );
+		$this->assert_same( 10, $marquee_settings['breakpoints'][1025]['spaceBetween'], 'Marquee Desktop gap falls back to the attribute default of 10' );
+		$this->assert_same( 10, $marquee_settings['breakpoints'][768]['spaceBetween'], 'Marquee Tablet gap falls back to the attribute default of 10' );
+		$this->assert_same( 10, $marquee_settings['breakpoints'][0]['spaceBetween'], 'Marquee Mobile gap falls back to the attribute default of 10' );
 
 		// 2. Desktop-Grid / Mobile-Carousel mode Swiper settings & HTML output
 		$mobile_only_attrs = array(

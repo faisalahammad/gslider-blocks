@@ -718,7 +718,7 @@ if ( ! class_exists( PostCarouselRenderer::class, false ) ) {
                     : array( 'Desktop' => 3, 'Tablet' => 2, 'Mobile' => 1 );
                 $carousel_per_column_gap = isset( $attributes['carouselPerColumnGap'] ) && is_array( $attributes['carouselPerColumnGap'] )
                     ? $attributes['carouselPerColumnGap']
-                    : array( 'Desktop' => 20, 'Tablet' => 20, 'Mobile' => 10 );
+                    : array( 'Desktop' => 10, 'Tablet' => 10, 'Mobile' => 10 );
 
                 return array(
                     'effect'         => 'slide',
