@@ -19,6 +19,7 @@ import POST_CAROUSEL_PRESETS from './preset';
 import useBlockIdGenerator from '@Utils/useBlockIdGenerator';
 import generatePostCarouselStyle from './styling';
 import { normalizeContentOrder } from './content-order';
+import blockAttributes from './attributes';
 import { toAllDevices } from './inspector/deviceIndependent';
 import useDerivedAttributes from './inspector/useDerivedAttributes';
 import usePostQuery from '@Utils/hooks/usePostQuery';
@@ -61,6 +62,78 @@ const renderCustomArrowIcon = ( align, icon, imageUrl, imageAlt ) => {
 		return imageUrl ? <img src={ imageUrl } alt={ imageAlt } /> : null;
 	}
 	return renderSVG( icon );
+};
+
+/**
+ * Order-insensitive comparison of two attribute values.
+ *
+ * @param {*} a First value.
+ * @param {*} b Second value.
+ * @return {boolean} True when both hold the same data.
+ */
+const isSameValue = ( a, b ) => {
+	const normalize = ( value ) =>
+		JSON.stringify(
+			value && typeof value === 'object' && ! Array.isArray( value )
+				? Object.fromEntries( Object.entries( value ).sort() )
+				: value
+		);
+	return normalize( a ) === normalize( b );
+};
+
+/**
+ * Build the attribute updates that apply a preset: its values plus the
+ * `*CssStyle` strings derived from its spacing boxes.
+ *
+ * @param {string} presetSlug Preset to apply.
+ * @param {Object} attributes Current block attributes (source of the units).
+ * @return {Object|null} Attribute updates, or null for an unknown preset.
+ */
+const buildPresetUpdates = ( presetSlug, attributes ) => {
+	const preset = POST_CAROUSEL_PRESETS.find(
+		( p ) => p.value === presetSlug
+	);
+	if ( ! preset ) {
+		return null;
+	}
+
+	const sides = [ 'top', 'right', 'bottom', 'left' ];
+	const merged = { ...attributes, ...( preset.styles || {} ) };
+	const updates = { presetStyle: presetSlug, ...( preset.styles || {} ) };
+
+	Object.entries( preset.styles || {} ).forEach( ( [ key, value ] ) => {
+		const deviceMatch = key.match( /(Desktop|Tablet|Mobile)/ );
+		if ( ! deviceMatch ) {
+			return;
+		}
+		const device = deviceMatch[ 1 ];
+		if (
+			! value ||
+			typeof value !== 'object' ||
+			Array.isArray( value ) ||
+			! sides.every( ( s ) => s in value )
+		) {
+			return;
+		}
+		const units =
+			merged?.[ `${ key.replace( device, '' ) }Units` ]?.[ device ] ||
+			'px';
+		const fmt = ( v ) =>
+			v === '' || v === undefined || v === null
+				? '0'
+				: `${ v }${ units }`;
+		const hasAny = sides.some(
+			( s ) =>
+				value[ s ] !== '' &&
+				value[ s ] !== undefined &&
+				value[ s ] !== null
+		);
+		updates[ `${ key }CssStyle` ] = hasAny
+			? sides.map( ( s ) => fmt( value[ s ] ) ).join( ' ' )
+			: '';
+	} );
+
+	return updates;
 };
 
 /**
@@ -285,6 +358,34 @@ export default function Edit( {
 		attributes,
 		setAttributes
 	);
+	// A block that has no ID yet was just created. Give it the look of its
+	// preset once: the preset is shown as selected, but its values are only
+	// written on a click. Keys already changed by a transform or a pattern
+	// are kept.
+	useEffect( () => {
+		if ( blockId ) {
+			return;
+		}
+		const updates = buildPresetUpdates(
+			presetStyle || 'classic-card',
+			attributes
+		);
+		if ( ! updates ) {
+			return;
+		}
+		setDerivedAttributes(
+			Object.fromEntries(
+				Object.entries( updates ).filter( ( [ key ] ) =>
+					isSameValue(
+						attributes[ key ],
+						blockAttributes[ key ]?.default
+					)
+				)
+			)
+		);
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [] );
+
 	useEffect( () => {
 		if ( blockId ) {
 			setDerivedAttributes( {
@@ -909,50 +1010,10 @@ export default function Edit( {
 	);
 
 	const handleSelectPreset = ( presetSlug ) => {
-		const preset = POST_CAROUSEL_PRESETS.find(
-			( p ) => p.value === presetSlug
-		);
-		if ( ! preset ) {
-			return;
+		const updates = buildPresetUpdates( presetSlug, attributes );
+		if ( updates ) {
+			setAttributes( updates );
 		}
-
-		const sides = [ 'top', 'right', 'bottom', 'left' ];
-		const merged = { ...attributes, ...( preset.styles || {} ) };
-		const updates = { presetStyle: presetSlug, ...( preset.styles || {} ) };
-
-		Object.entries( preset.styles || {} ).forEach( ( [ key, value ] ) => {
-			const deviceMatch = key.match( /(Desktop|Tablet|Mobile)/ );
-			if ( ! deviceMatch ) {
-				return;
-			}
-			const device = deviceMatch[ 1 ];
-			if (
-				! value ||
-				typeof value !== 'object' ||
-				Array.isArray( value ) ||
-				! sides.every( ( s ) => s in value )
-			) {
-				return;
-			}
-			const units =
-				merged?.[ `${ key.replace( device, '' ) }Units` ]?.[ device ] ||
-				'px';
-			const fmt = ( v ) =>
-				v === '' || v === undefined || v === null
-					? '0'
-					: `${ v }${ units }`;
-			const hasAny = sides.some(
-				( s ) =>
-					value[ s ] !== '' &&
-					value[ s ] !== undefined &&
-					value[ s ] !== null
-			);
-			updates[ `${ key }CssStyle` ] = hasAny
-				? sides.map( ( s ) => fmt( value[ s ] ) ).join( ' ' )
-				: '';
-		} );
-
-		setAttributes( updates );
 	};
 
 	const rawPostsPerPage = attributes?.postsPerPage;
