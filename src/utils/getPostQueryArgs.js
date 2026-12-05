@@ -106,6 +106,16 @@ export const getPostQueryArgs = (
 	) {
 		safeOrderBy = 'date';
 	}
+	// The REST posts endpoint rejects relevance ordering without a search
+	// term, while WP_Query silently falls back to date on the frontend.
+	if (
+		safeOrderBy === 'relevance' &&
+		( useRelatedPostsQuery ||
+			typeof searchQuery !== 'string' ||
+			searchQuery.trim() === '' )
+	) {
+		safeOrderBy = 'date';
+	}
 	const normalizedOrder =
 		typeof order === 'string' ? order.toLowerCase() : '';
 	const safeOrder = [ 'asc', 'desc' ].includes( normalizedOrder )
