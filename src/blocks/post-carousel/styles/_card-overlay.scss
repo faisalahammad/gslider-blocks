@@ -63,6 +63,11 @@
 		}
 	}
 
+	/* Keep the text clear of badges pinned to the top; the card grows instead. */
+	.gslider-post-carousel-card:has(.gslider-badge-position-top-left, .gslider-badge-position-top-right) .gslider-post-carousel-body {
+		padding-top: 64px;
+	}
+
 	.gslider-post-carousel-card {
 		position: relative;
 		overflow: hidden;
