@@ -8,14 +8,55 @@ import {
 	buildTypographyCss,
 } from './styleHelpers';
 
+const DEVICES = [ 'Desktop', 'Tablet', 'Mobile' ];
+
 /**
- * Resolve outside-navigation padding rule for the block wrapper.
+ * Exact viewport range of each device, so a rule emitted for one device
+ * never cascades into another.
+ */
+const DEVICE_MEDIA = {
+	Desktop: '(min-width: 1025px)',
+	Tablet: '(min-width: 768px) and (max-width: 1024px)',
+	Mobile: '(max-width: 767px)',
+};
+
+/**
+ * Whether arrows or pagination are rendered on a device.
+ *
+ * Marquee mode has no controls, and the desktop grid of the mobile-only mode
+ * hides them from 1025px up.
+ *
+ * @param {Object} attributes Block attributes.
+ * @param {Object} toggle     Responsive show/hide map of the control.
+ * @param {string} device     Target device breakpoint.
+ * @return {boolean} True when the control takes up space on the device.
+ */
+const rendersControl = ( attributes, toggle, device ) =>
+	attributes.carouselMode !== 'marquee' &&
+	! ( attributes.carouselMode === 'mobile-only' && device === 'Desktop' ) &&
+	Boolean( toggle?.[ device ] );
+
+/**
+ * Wrap a rule in the media query of a single device.
+ *
+ * @param {string} device Target device breakpoint.
+ * @param {string} rule   CSS rule to scope.
+ * @return {string} Device-scoped CSS block.
+ */
+const scopeToDevice = ( device, rule ) => `
+    @media only screen and ${ DEVICE_MEDIA[ device ] } {
+        ${ rule }
+    }
+`;
+
+/**
+ * Resolve outside-navigation padding rule for the block wrapper on one device.
  *
  * @param {Object} attributes Block attributes.
  * @param {string} device     Target device breakpoint.
  * @return {string} CSS rule string.
  */
-const buildOutsideWrapperPadding = ( attributes, device ) => {
+const buildOutsideWrapperPaddingRule = ( attributes, device ) => {
 	const {
 		blockId,
 		navigationArrowPosition,
@@ -48,6 +89,24 @@ const buildOutsideWrapperPadding = ( attributes, device ) => {
         }
 	`;
 };
+
+/**
+ * Reserve room for outside arrows only on the devices that render them.
+ *
+ * @param {Object} attributes Block attributes.
+ * @return {string} Device-scoped CSS blocks.
+ */
+const buildOutsideWrapperPadding = ( attributes ) =>
+	DEVICES.filter( ( device ) =>
+		rendersControl( attributes, attributes.showNavigation, device )
+	)
+		.map( ( device ) =>
+			scopeToDevice(
+				device,
+				buildOutsideWrapperPaddingRule( attributes, device )
+			)
+		)
+		.join( '' );
 
 /**
  * Resolve positioning CSS declarations for non-center navigation arrow wrappers.
@@ -160,8 +219,6 @@ export const buildNavigationStyles = ( attributes, device ) => {
 
 	if ( ! isDesktop ) {
 		return `
-            ${ buildOutsideWrapperPadding( attributes, device ) }
-
             ${
 				navigationArrowPosition && navigationArrowPosition !== 'center'
 					? `
@@ -212,7 +269,7 @@ export const buildNavigationStyles = ( attributes, device ) => {
 	);
 
 	return `
-        ${ buildOutsideWrapperPadding( attributes, 'Desktop' ) }
+        ${ buildOutsideWrapperPadding( attributes ) }
 
         ${ wrapperSelector } {
             z-index: 100 !important;
@@ -429,11 +486,31 @@ export const buildPaginationStyles = ( attributes, device ) => {
         }
 	`;
 
-	const hasPaginationRule = `
-        .${ blockId }.gslider-post-carousel-wrapper.has-pagination {
-            margin-bottom: ${ outsideOffset };
-        }
-	`;
+	// Outside bullets sit below the slider, so keep room for them only on
+	// the devices that render outside pagination.
+	const hasPaginationRule =
+		paginationPositionType === 'outside'
+			? DEVICES.filter( ( target ) =>
+					rendersControl(
+						attributes,
+						attributes.showPagination,
+						target
+					)
+			  )
+					.map( ( target ) =>
+						scopeToDevice(
+							target,
+							`.${ blockId }.gslider-post-carousel-wrapper.has-pagination {
+                                margin-bottom: ${
+									paginationOutsideOffset[ target ]
+										? `${ paginationOutsideOffset[ target ] }${ paginationOutsideOffsetUnits[ target ] }`
+										: '30px'
+								};
+                            }`
+						)
+					)
+					.join( '' )
+			: '';
 
 	if ( ! isDesktop ) {
 		return `
@@ -504,14 +581,7 @@ export const buildPaginationStyles = ( attributes, device ) => {
 				}
             }
 
-            ${
-				paginationPositionType === 'outside'
-					? `
-                ${ outsideBulletsRule }
-                ${ hasPaginationRule }
-            `
-					: ''
-			}
+            ${ paginationPositionType === 'outside' ? outsideBulletsRule : '' }
 		`;
 	}
 

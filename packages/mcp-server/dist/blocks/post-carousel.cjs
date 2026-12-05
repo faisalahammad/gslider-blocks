@@ -6698,7 +6698,19 @@ var buildImageTagResponsive = (attributes2, device) => {
 };
 
 // ../../src/blocks/post-carousel/styling/buildNavPaginationStyles.js
-var buildOutsideWrapperPadding = (attributes2, device) => {
+var DEVICES = ["Desktop", "Tablet", "Mobile"];
+var DEVICE_MEDIA = {
+  Desktop: "(min-width: 1025px)",
+  Tablet: "(min-width: 768px) and (max-width: 1024px)",
+  Mobile: "(max-width: 767px)"
+};
+var rendersControl = (attributes2, toggle, device) => attributes2.carouselMode !== "marquee" && !(attributes2.carouselMode === "mobile-only" && device === "Desktop") && Boolean(toggle?.[device]);
+var scopeToDevice = (device, rule) => `
+    @media only screen and ${DEVICE_MEDIA[device]} {
+        ${rule}
+    }
+`;
+var buildOutsideWrapperPaddingRule = (attributes2, device) => {
   const {
     blockId,
     navigationArrowPosition,
@@ -6720,6 +6732,14 @@ var buildOutsideWrapperPadding = (attributes2, device) => {
         }
 	`;
 };
+var buildOutsideWrapperPadding = (attributes2) => DEVICES.filter(
+  (device) => rendersControl(attributes2, attributes2.showNavigation, device)
+).map(
+  (device) => scopeToDevice(
+    device,
+    buildOutsideWrapperPaddingRule(attributes2, device)
+  )
+).join("");
 var buildNavigationOffsets = (attributes2, device) => {
   const {
     navigationArrowPosition,
@@ -6788,8 +6808,6 @@ var buildNavigationStyles = (attributes2, device) => {
   const iconFontSize = navigationArrowSize[device] ? `font-size: ${navigationArrowSize[device]}${navigationArrowSizeUnits[device]};` : "";
   if (!isDesktop) {
     return `
-            ${buildOutsideWrapperPadding(attributes2, device)}
-
             ${navigationArrowPosition && navigationArrowPosition !== "center" ? `
                 ${wrapperSelector} {
                     gap: ${gapVal};
@@ -6834,7 +6852,7 @@ var buildNavigationStyles = (attributes2, device) => {
     "Hover"
   );
   return `
-        ${buildOutsideWrapperPadding(attributes2, "Desktop")}
+        ${buildOutsideWrapperPadding(attributes2)}
 
         ${wrapperSelector} {
             z-index: 100 !important;
@@ -6988,11 +7006,20 @@ var buildPaginationStyles = (attributes2, device) => {
             bottom: -${outsideOffset} !important;
         }
 	`;
-  const hasPaginationRule = `
-        .${blockId}.gslider-post-carousel-wrapper.has-pagination {
-            margin-bottom: ${outsideOffset};
-        }
-	`;
+  const hasPaginationRule = paginationPositionType === "outside" ? DEVICES.filter(
+    (target) => rendersControl(
+      attributes2,
+      attributes2.showPagination,
+      target
+    )
+  ).map(
+    (target) => scopeToDevice(
+      target,
+      `.${blockId}.gslider-post-carousel-wrapper.has-pagination {
+                                margin-bottom: ${paginationOutsideOffset[target] ? `${paginationOutsideOffset[target]}${paginationOutsideOffsetUnits[target]}` : "30px"};
+                            }`
+    )
+  ).join("") : "";
   if (!isDesktop) {
     return `
             .${blockId} .swiper-pagination {
@@ -7026,10 +7053,7 @@ var buildPaginationStyles = (attributes2, device) => {
                 ${paginationProgressbarHeight[device] ? `height: ${paginationProgressbarHeight[device]}${paginationProgressbarHeightUnits[device]};` : ""}
             }
 
-            ${paginationPositionType === "outside" ? `
-                ${outsideBulletsRule}
-                ${hasPaginationRule}
-            ` : ""}
+            ${paginationPositionType === "outside" ? outsideBulletsRule : ""}
 		`;
   }
   return `
