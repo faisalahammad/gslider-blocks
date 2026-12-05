@@ -33,7 +33,7 @@ return [
 	'showNavigation' => [
 		'Desktop' => true,
 		'Tablet' => true,
-		'Mobile' => true,
+		'Mobile' => false,
 	],
 	'showPagination' => [
 		'Desktop' => true,
@@ -375,9 +375,9 @@ return [
 		'Mobile' => 'px',
 	],
 	'navigationArrowPositionOutsidePadding' => [
-		'Desktop' => '30',
-		'Tablet' => '30',
-		'Mobile' => '30',
+		'Desktop' => '56',
+		'Tablet' => '56',
+		'Mobile' => '40',
 	],
 	'navigationArrowPositionOutsidePaddingUnits' => [
 		'Desktop' => 'px',

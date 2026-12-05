@@ -299,7 +299,7 @@
       "default": {
         "Desktop": true,
         "Tablet": true,
-        "Mobile": true
+        "Mobile": false
       }
     },
     "showPagination": {
@@ -1082,9 +1082,9 @@
     "navigationArrowPositionOutsidePadding": {
       "type": "object",
       "default": {
-        "Desktop": "30",
-        "Tablet": "30",
-        "Mobile": "30"
+        "Desktop": "56",
+        "Tablet": "56",
+        "Mobile": "40"
       }
     },
     "navigationArrowPositionOutsidePaddingUnits": {

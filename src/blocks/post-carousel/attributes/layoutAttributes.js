@@ -17,12 +17,13 @@ const layoutAttributes = {
 		type: 'string',
 		default: 'outside',
 	},
+	// Phones swipe and use the bullets, so arrows are off there by default.
 	showNavigation: {
 		type: 'object',
 		default: {
 			Desktop: true,
 			Tablet: true,
-			Mobile: true,
+			Mobile: false,
 		},
 	},
 	showPagination: {

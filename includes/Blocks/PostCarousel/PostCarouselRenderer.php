@@ -969,7 +969,12 @@ if ( ! class_exists( PostCarouselRenderer::class, false ) ) {
                 'Mobile'  => true,
             );
 
-            $show_navigation     = isset( $attributes['showNavigation'] ) ? $attributes['showNavigation'] : $default_show;
+            // Mirrors the attribute default: arrows are off on phones unless the author turns them on.
+            $show_navigation     = isset( $attributes['showNavigation'] ) ? $attributes['showNavigation'] : array(
+                'Desktop' => true,
+                'Tablet'  => true,
+                'Mobile'  => false,
+            );
             $show_pagination     = isset( $attributes['showPagination'] ) ? $attributes['showPagination'] : $default_show;
             $show_featured_image = isset( $attributes['showFeaturedImage'] ) ? $attributes['showFeaturedImage'] : $default_show;
             $show_post_title     = isset( $attributes['showPostTitle'] ) ? $attributes['showPostTitle'] : $default_show;

@@ -286,6 +286,26 @@
 		outline-offset: 3px;
 	}
 
+	/* Centered outside arrows sit in the gutter the wrapper reserves for them. */
+	&:where(.outside.center) {
+		--swiper-navigation-sides-offset: 0;
+	}
+
+	/* A 24px hit area per bullet on touch screens, without changing its size. */
+	@media (pointer: coarse) {
+		--swiper-pagination-bullet-horizontal-gap: 8px;
+
+		.swiper-pagination-bullet {
+			position: relative;
+
+			&::after {
+				content: "";
+				position: absolute;
+				inset: -8px;
+			}
+		}
+	}
+
 	/* Autoplay Progress Line */
 	.gslider-autoplay-progress {
 		position: absolute;

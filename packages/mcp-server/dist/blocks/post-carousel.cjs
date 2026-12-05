@@ -322,12 +322,13 @@ var layoutAttributes = {
     type: "string",
     default: "outside"
   },
+  // Phones swipe and use the bullets, so arrows are off there by default.
   showNavigation: {
     type: "object",
     default: {
       Desktop: true,
       Tablet: true,
-      Mobile: true
+      Mobile: false
     }
   },
   showPagination: {
@@ -1141,12 +1142,13 @@ var carouselAttributes = {
       Mobile: "px"
     }
   },
+  // Arrow width plus a gap, so outside arrows never sit on the cards.
   navigationArrowPositionOutsidePadding: {
     type: "object",
     default: {
-      Desktop: "30",
-      Tablet: "30",
-      Mobile: "30"
+      Desktop: "56",
+      Tablet: "56",
+      Mobile: "40"
     }
   },
   navigationArrowPositionOutsidePaddingUnits: {
