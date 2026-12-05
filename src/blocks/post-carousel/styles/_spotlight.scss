@@ -2,23 +2,41 @@
 
 :where(.gslider-post-carousel-wrapper.is-spotlight) {
 
-	.swiper-slide {
+	/*
+	 * Swiper's stylesheet loads after this one and already styles the slide:
+	 * `.swiper-slide` sets transition-property and
+	 * `.swiper-backface-hidden .swiper-slide` sets transform. The side slides
+	 * are therefore sized with the `scale` property, and the `.swiper` ancestor
+	 * keeps this transition ahead of Swiper's.
+	 */
+	.swiper .swiper-slide {
 		transition:
-			transform 0.5s cubic-bezier(0.25, 1, 0.5, 1),
+			scale 0.5s cubic-bezier(0.25, 1, 0.5, 1),
 			opacity 0.5s ease;
-		transform: scale(var(--gslider-spotlight-scale, 0.92));
+		scale: var(--gslider-spotlight-scale, 0.92);
 		opacity: var(--gslider-spotlight-opacity, 0.65);
 		z-index: 1;
 
 		&.swiper-slide-active {
-			transform: scale(1);
+			scale: 1;
 			opacity: 1;
 			z-index: 3;
 
+			/* The slide wrapper clips its overflow, which would hide the card shadow. */
+			.gslider-post-carousel-content-wrapper {
+				overflow: visible;
+			}
+
+			/* Spread equals blur: the shadow stays within the card width. */
 			.gslider-post-carousel-card {
-				box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.25);
+				box-shadow: 0 24px 24px -24px rgba(0, 0, 0, 0.5);
 			}
 		}
+	}
+
+	/* Clip the slides sideways only, so the shadow can fall below the card. */
+	.swiper.swiper-horizontal {
+		overflow: clip visible;
 	}
 
 	&.is-layout-overlay .gslider-post-carousel-image {
@@ -33,7 +51,7 @@
 
 	:where(.gslider-post-carousel-wrapper.is-spotlight) {
 
-		.swiper-slide {
+		.swiper .swiper-slide {
 			transition: none;
 		}
 	}
