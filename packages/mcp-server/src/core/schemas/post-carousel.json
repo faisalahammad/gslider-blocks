@@ -4461,7 +4461,7 @@
     },
     "readMoreButtonText": {
       "type": "string",
-      "default": "Read More"
+      "default": ""
     },
     "readMoreButtonLinkType": {
       "type": "string",

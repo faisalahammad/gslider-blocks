@@ -57,6 +57,10 @@ const ReadMoreSettingsPanel = ( {
 				onChangeValue={ ( value ) =>
 					setAttributes( { readMoreButtonText: value } )
 				}
+				helpText={ __(
+					'Leave empty to use the translated "Read More" label.',
+					'gslider-blocks'
+				) }
 			/>
 
 			<SwitcherControl

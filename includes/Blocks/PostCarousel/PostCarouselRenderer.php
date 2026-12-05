@@ -1095,7 +1095,7 @@ if ( ! class_exists( PostCarouselRenderer::class, false ) ) {
                 'tilt_perspective'                       => self::get_responsive_int( $attributes['cardTiltPerspective'] ?? null, array( 'Desktop' => 800, 'Tablet' => 800, 'Mobile' => 800 ) ),
                 'tilt_scale'                             => self::get_responsive_float( $attributes['cardTiltHoverScale'] ?? null, array( 'Desktop' => 1.02, 'Tablet' => 1.02, 'Mobile' => 1.02 ) ),
                 'tilt_speed'                             => self::get_responsive_int( $attributes['cardTiltTransitionSpeed'] ?? null, array( 'Desktop' => 400, 'Tablet' => 400, 'Mobile' => 400 ) ),
-                'read_more_button_text'                  => ! empty( $attributes['readMoreButtonText'] ) ? sanitize_text_field( (string) $attributes['readMoreButtonText'] ) : 'Read More',
+                'read_more_button_text'                  => ! empty( $attributes['readMoreButtonText'] ) ? sanitize_text_field( (string) $attributes['readMoreButtonText'] ) : __( 'Read More', 'gslider-blocks' ),
                 'read_more_button_link_type'             => isset( $attributes['readMoreButtonLinkType'] ) ? sanitize_text_field( (string) $attributes['readMoreButtonLinkType'] ) : 'post',
                 'read_more_button_link'                  => isset( $attributes['readMoreButtonLink'] ) ? $attributes['readMoreButtonLink'] : '#',
                 'read_more_button_target_link'           => isset( $attributes['readMoreButtonTargetLink'] ) ? (bool) $attributes['readMoreButtonTargetLink'] : true,

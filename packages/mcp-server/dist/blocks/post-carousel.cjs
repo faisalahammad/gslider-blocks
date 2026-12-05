@@ -4664,9 +4664,10 @@ var elementAttributes = {
   },
   /** End Post Date Padding */
   /** End Post Date */
+  // Empty resolves to the translated "Read More" label in edit.js and PHP.
   readMoreButtonText: {
     type: "string",
-    default: "Read More"
+    default: ""
   },
   readMoreButtonLinkType: {
     type: "string",

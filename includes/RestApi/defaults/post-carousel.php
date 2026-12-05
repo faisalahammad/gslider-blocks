@@ -2038,7 +2038,7 @@ return [
 	],
 	'postDateMobilePaddingCssStyle' => '',
 	'postDatePaddingLink' => true,
-	'readMoreButtonText' => 'Read More',
+	'readMoreButtonText' => '',
 	'readMoreButtonLinkType' => 'post',
 	'readMoreButtonLink' => '#',
 	'readMoreButtonTargetLink' => true,

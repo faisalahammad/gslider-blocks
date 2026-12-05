@@ -1465,6 +1465,10 @@ class PostCarouselRendererTest {
 		);
 		$this->assert_same( 100, $overlay_ctx_high['overlay_scrim_height'], 'overlayScrimHeight clamps to maximum 100' );
 
+		$this->assert_same( 'Read More', PostCarouselRenderer::build_render_context( array() )['read_more_button_text'], 'Missing readMoreButtonText resolves to the default Read More label' );
+		$this->assert_same( 'Read More', PostCarouselRenderer::build_render_context( array( 'readMoreButtonText' => '' ) )['read_more_button_text'], 'Empty readMoreButtonText resolves to the default Read More label' );
+		$this->assert_same( 'Continue', PostCarouselRenderer::build_render_context( array( 'readMoreButtonText' => 'Continue' ) )['read_more_button_text'], 'Custom readMoreButtonText is preserved' );
+
 		// 3. Editorial Horizontal Split preset classes, media-position-left/right, width clamping, and has-no-image fallback.
 		$horizontal_left_html = PostCarouselRenderer::render(
 			array(
