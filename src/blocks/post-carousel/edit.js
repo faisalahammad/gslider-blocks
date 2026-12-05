@@ -19,6 +19,7 @@ import POST_CAROUSEL_PRESETS from './preset';
 import useBlockIdGenerator from '@Utils/useBlockIdGenerator';
 import generatePostCarouselStyle from './styling';
 import { normalizeContentOrder } from './content-order';
+import { toAllDevices } from './inspector/deviceIndependent';
 import usePostQuery from '@Utils/hooks/usePostQuery';
 import {
 	getFeaturedImageUrl,
@@ -400,7 +401,9 @@ export default function Edit( {
 	/** Construct dynamic query arguments for the REST API */
 	const queryArgs = getPostQueryArgs(
 		attributes,
-		deviceType,
+		// The server runs one query per request and reads the Desktop count
+		// and offset, so the preview does the same on every device.
+		'Desktop',
 		currentPostId,
 		taxonomies,
 		currentPostCategories,
@@ -916,11 +919,7 @@ export default function Edit( {
 	const rawPostsPerPage = attributes?.postsPerPage;
 	const currentPostCount =
 		typeof rawPostsPerPage === 'object' && rawPostsPerPage !== null
-			? Number(
-					rawPostsPerPage?.[ deviceType ] ??
-						rawPostsPerPage?.Desktop ??
-						6
-			  ) || 6
+			? Number( rawPostsPerPage?.Desktop ?? 6 ) || 6
 			: Number( rawPostsPerPage ) || 6;
 
 	const handleUpdatePostCount = ( delta ) => {
@@ -928,16 +927,7 @@ export default function Edit( {
 			1,
 			Math.min( 30, currentPostCount + delta )
 		);
-		if ( typeof rawPostsPerPage === 'object' && rawPostsPerPage !== null ) {
-			setAttributes( {
-				postsPerPage: {
-					...rawPostsPerPage,
-					[ deviceType || 'Desktop' ]: newCount,
-				},
-			} );
-		} else {
-			setAttributes( { postsPerPage: newCount } );
-		}
+		setAttributes( { postsPerPage: toAllDevices( newCount ) } );
 	};
 
 	const hasActiveFilters = Boolean(
@@ -1087,7 +1077,7 @@ export default function Edit( {
 									postExcerptLimit,
 									postExcerptLimitSuffix,
 									postExcerptSource,
-									deviceType,
+									deviceType: 'Desktop',
 								} );
 								const authorName = getAuthorName( post );
 								const authorAvatarUrl =
@@ -1397,9 +1387,7 @@ export default function Edit( {
 																	) {
 																		const limitVal =
 																			parseInt(
-																				postTitleLimit?.[
-																					deviceType
-																				] ||
+																				postTitleLimit?.Desktop ||
 																					( postTitleLimitType ===
 																					'words'
 																						? '10'

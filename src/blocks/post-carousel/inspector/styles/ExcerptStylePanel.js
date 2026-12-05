@@ -14,6 +14,7 @@ import {
 	BoundColorSwitcherControl,
 	BoundSpacingControl,
 } from '../sharedControls';
+import { syncAllDevices } from '../deviceIndependent';
 
 const EXCERPT_SOURCE_OPTIONS = [
 	{ label: __( 'Auto Fallback', 'gslider-blocks' ), value: 'auto' },
@@ -110,7 +111,13 @@ const ExcerptStylePanel = ( {
 						}
 						rangeValue={ postExcerptLimit }
 						onChangeValue={ ( value ) =>
-							setAttributes( { postExcerptLimit: value } )
+							setAttributes( {
+								postExcerptLimit: syncAllDevices(
+									postExcerptLimit,
+									value,
+									deviceType
+								),
+							} )
 						}
 						deviceType={ deviceType }
 						step={ 1 }

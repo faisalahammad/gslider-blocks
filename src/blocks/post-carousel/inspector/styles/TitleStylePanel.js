@@ -14,6 +14,7 @@ import {
 	BoundBackgroundControl,
 	BoundSpacingControl,
 } from '../sharedControls';
+import { syncAllDevices } from '../deviceIndependent';
 
 const LIMIT_TYPE_OPTIONS = [
 	{ label: __( 'Words', 'gslider-blocks' ), value: 'words' },
@@ -107,7 +108,13 @@ const TitleStylePanel = ( {
 						}
 						rangeValue={ postTitleLimit }
 						onChangeValue={ ( value ) =>
-							setAttributes( { postTitleLimit: value } )
+							setAttributes( {
+								postTitleLimit: syncAllDevices(
+									postTitleLimit,
+									value,
+									deviceType
+								),
+							} )
 						}
 						deviceType={ deviceType }
 						step={ 1 }

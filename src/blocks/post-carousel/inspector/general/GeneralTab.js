@@ -14,6 +14,9 @@ import NavigationSettingsPanel from './NavigationSettingsPanel';
 import PaginationSettingsPanel from './PaginationSettingsPanel';
 import PerformanceSettingsPanel from './PerformanceSettingsPanel';
 import SeoPerformancePanel from './SeoPerformancePanel';
+import { syncAllDevices } from '../deviceIndependent';
+
+const DEVICE_INDEPENDENT_QUERY_KEYS = [ 'postsPerPage', 'offset' ];
 
 /**
  * Renders the General inspector tab with all modular configuration panels.
@@ -36,6 +39,26 @@ const GeneralTab = ( {
 	onTogglePanel,
 } ) => {
 	const { showReadMoreButton, showNavigation, showPagination } = attributes;
+
+	/**
+	 * Store the post count and offset on every breakpoint: the server runs
+	 * the query once and only reads the Desktop key.
+	 *
+	 * @param {Object} updates Attribute updates emitted by the query panel.
+	 */
+	const setQueryAttributes = ( updates ) => {
+		const next = { ...updates };
+		DEVICE_INDEPENDENT_QUERY_KEYS.forEach( ( key ) => {
+			if ( next[ key ] && typeof next[ key ] === 'object' ) {
+				next[ key ] = syncAllDevices(
+					attributes[ key ],
+					next[ key ],
+					deviceType
+				);
+			}
+		} );
+		setAttributes( next );
+	};
 
 	return (
 		<>
@@ -72,7 +95,7 @@ const GeneralTab = ( {
 
 			<QuerySettingsPanel
 				attributes={ attributes }
-				setAttributes={ setAttributes }
+				setAttributes={ setQueryAttributes }
 				opened={ openPanel === 'query-settings' }
 				onToggle={ () => onTogglePanel( 'query-settings' ) }
 				panelTitle={ __( 'Query Settings', 'gslider-blocks' ) }
