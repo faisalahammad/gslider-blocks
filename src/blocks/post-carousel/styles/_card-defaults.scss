@@ -411,6 +411,16 @@
 			}
 		}
 	}
+
+	/*
+	 * Outside arrows are siblings of .swiper, so Swiper's own
+	 * "navigation disabled" rule cannot reach them on a breakpoint where
+	 * navigation is off.
+	 */
+	&:has(> .swiper.swiper-navigation-disabled) > .gslider-navigation-default-icon-wrapper,
+	&:has(> .swiper.swiper-navigation-disabled) > .gslider-navigation-custom-icon-wrapper {
+		display: none;
+	}
 }
 
 @media (prefers-reduced-motion: reduce) {
