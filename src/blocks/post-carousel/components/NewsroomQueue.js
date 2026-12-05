@@ -2,7 +2,7 @@
 import { __, _n, sprintf } from '@wordpress/i18n';
 import {
 	getFeaturedImageUrl,
-	getFormattedDate,
+	getSiteFormattedDate,
 	decodeHtmlEntities,
 	calculateReadingTime,
 } from '@Utils/postHelpers';
@@ -16,7 +16,7 @@ import {
 const getReadingTime = ( post ) => {
 	const rawContent = post?.content?.rendered || '';
 	if ( ! rawContent ) {
-		return getFormattedDate( post ) || '';
+		return getSiteFormattedDate( post ) || '';
 	}
 
 	const minutes = calculateReadingTime( rawContent );
@@ -67,7 +67,7 @@ export default function NewsroomQueue( {
 					const thumbUrl = getFeaturedImageUrl( post );
 					const meta = showReadingTime
 						? getReadingTime( post )
-						: getFormattedDate( post ) || '';
+						: getSiteFormattedDate( post ) || '';
 					const isActive = activeIndex === index;
 
 					return (
