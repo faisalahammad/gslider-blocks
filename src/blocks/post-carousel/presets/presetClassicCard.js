@@ -44,7 +44,7 @@ export const classicCardStyles = {
 	contentOrder: [ ...DEFAULT_POST_CAROUSEL_CONTENT_ORDER ],
 	enableTaxonomyBadgeOverlay: true,
 	imageHeight: {
-		Desktop: '200',
+		Desktop: '',
 		Tablet: '',
 		Mobile: '',
 	},

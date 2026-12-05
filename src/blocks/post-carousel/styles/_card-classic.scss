@@ -6,4 +6,34 @@
 		display: flex;
 		flex-direction: column;
 	}
+
+	.gslider-post-carousel-meta {
+		container-type: inline-size;
+	}
+
+	/* Too narrow for one row: the author gets its own row above the date. */
+	@container (max-width: 419.98px) {
+
+		.gslider-post-author-wrapper {
+			flex: 0 0 100%;
+		}
+
+		.gslider-post-author-wrapper + .gslider-meta-sep {
+			display: none;
+		}
+	}
+
+	/* Too narrow for date and reading time side by side: one item per row. */
+	@container (max-width: 229.98px) {
+
+		.gslider-post-date-wrapper,
+		.gslider-post-reading-time-wrapper,
+		.gslider-post-comments-wrapper {
+			flex: 0 0 100%;
+		}
+
+		.gslider-meta-sep {
+			display: none;
+		}
+	}
 }
