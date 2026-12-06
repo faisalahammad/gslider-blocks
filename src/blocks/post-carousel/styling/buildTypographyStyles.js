@@ -2,10 +2,14 @@
  * Post Title and Excerpt CSS builders for the Post Carousel block.
  */
 
-import { buildTitleColorStyles, buildTypographyCss } from './styleHelpers';
+import {
+	buildTitleColorStyles,
+	buildTypographyCss,
+	toTextAlign,
+} from './styleHelpers';
 
 /**
- * Resolve margin-right value for the Post Title divider from alignment.
+ * Resolve the inline-end margin of the Post Title divider from alignment.
  *
  * @param {string} align Title alignment keyword.
  * @return {string} Margin value ('0' or 'auto').
@@ -128,8 +132,8 @@ const buildTitleDivider = ( attributes, device ) => {
 
 		return `
             .${ blockId } .gslider-post-carousel-title-wrapper.has-divider::after {
-                margin-left: ${ marginLeft } !important;
-                margin-right: ${ marginRight } !important;
+                margin-inline-start: ${ marginLeft } !important;
+                margin-inline-end: ${ marginRight } !important;
                 width: ${ widthVal } !important;
                 ${ sizeRule }
             }
@@ -154,8 +158,8 @@ const buildTitleDivider = ( attributes, device ) => {
             content: '' !important;
             display: block !important;
             margin-top: 10px !important;
-            margin-left: ${ marginLeft } !important;
-            margin-right: ${ marginRight } !important;
+            margin-inline-start: ${ marginLeft } !important;
+            margin-inline-end: ${ marginRight } !important;
             width: ${ widthVal } !important;
             height: 0 !important;
             ${ dividerStyleCss }
@@ -200,7 +204,9 @@ export const buildTitleStyles = ( attributes, device ) => {
         .${ blockId } .gslider-post-carousel-title-wrapper .gslider-post-carousel-title {
             ${
 				postTitleAlign?.[ device ]
-					? `text-align: ${ postTitleAlign[ device ] };`
+					? `text-align: ${ toTextAlign(
+							postTitleAlign[ device ]
+					  ) };`
 					: ''
 			}
             ${ buildTypographyCss( attributes, 'postTitle', device ) }
@@ -262,7 +268,9 @@ export const buildExcerptStyles = ( attributes, device ) => {
         .${ blockId } .gslider-post-carousel-excerpt-wrapper .gslider-post-carousel-excerpt {
             ${
 				postExcerptAlign?.[ device ]
-					? `text-align: ${ postExcerptAlign[ device ] };`
+					? `text-align: ${ toTextAlign(
+							postExcerptAlign[ device ]
+					  ) };`
 					: ''
 			}
             ${ buildTypographyCss( attributes, 'postExcerpt', device ) }

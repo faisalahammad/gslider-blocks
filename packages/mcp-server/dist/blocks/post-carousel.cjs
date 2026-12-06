@@ -6012,6 +6012,7 @@ var buildReadMoreIconHoverTransform = (attributes2, device) => {
   }
   return transform.trim();
 };
+var toTextAlign = (align) => ({ left: "start", right: "end" })[align] || align;
 var buildFlexJustify = (align) => {
   if (!align) {
     return "";
@@ -6045,14 +6046,14 @@ var buildBadgeOverlayPositionStyles = (attributes2, device) => {
   const leftVal = `${leftOffset}${leftUnit}`;
   switch (taxonomyBadgeOverlayPosition) {
     case "top-right":
-      return `top: ${topVal}; right: ${leftVal}; bottom: auto; left: auto;`;
+      return `top: ${topVal}; inset-inline-end: ${leftVal}; bottom: auto; inset-inline-start: auto;`;
     case "bottom-left":
-      return `bottom: ${topVal}; left: ${leftVal}; top: auto; right: auto;`;
+      return `bottom: ${topVal}; inset-inline-start: ${leftVal}; top: auto; inset-inline-end: auto;`;
     case "bottom-right":
-      return `bottom: ${topVal}; right: ${leftVal}; top: auto; left: auto;`;
+      return `bottom: ${topVal}; inset-inline-end: ${leftVal}; top: auto; inset-inline-start: auto;`;
     case "top-left":
     default:
-      return `top: ${topVal}; left: ${leftVal}; bottom: auto; right: auto;`;
+      return `top: ${topVal}; inset-inline-start: ${leftVal}; bottom: auto; inset-inline-end: auto;`;
   }
 };
 var buildNavArrowBorderRadius = (attributes2, device) => {
@@ -6762,17 +6763,17 @@ var buildNavigationOffsets = (attributes2, device) => {
   const bottomVal = navigationArrowPositionBottomOffset[device] ? `${navigationArrowPositionBottomOffset[device]}${navigationArrowPositionBottomOffsetUnits[device]}` : "0";
   switch (navigationArrowPosition) {
     case "top-left":
-      return `top: ${topVal}; left: ${leftVal};`;
+      return `top: ${topVal}; inset-inline-start: ${leftVal};`;
     case "top-center":
       return `top: ${topVal}; left: ${leftCenterVal}; transform: translateX(-50%);`;
     case "top-right":
-      return `top: ${topVal}; right: ${rightVal};`;
+      return `top: ${topVal}; inset-inline-end: ${rightVal};`;
     case "bottom-left":
-      return `bottom: ${bottomVal}; left: ${leftVal};`;
+      return `bottom: ${bottomVal}; inset-inline-start: ${leftVal};`;
     case "bottom-center":
       return `bottom: ${bottomVal}; left: ${leftCenterVal}; transform: translateX(-50%);`;
     case "bottom-right":
-      return `bottom: ${bottomVal}; right: ${rightVal};`;
+      return `bottom: ${bottomVal}; inset-inline-end: ${rightVal};`;
     default:
       return "";
   }
@@ -7201,8 +7202,8 @@ var buildTitleDivider = (attributes2, device) => {
     const sizeRule = postTitleDividerStyle === "gradient" ? `height: ${heightVal} !important;` : `border-bottom-width: ${heightVal} !important;`;
     return `
             .${blockId} .gslider-post-carousel-title-wrapper.has-divider::after {
-                margin-left: ${marginLeft} !important;
-                margin-right: ${marginRight} !important;
+                margin-inline-start: ${marginLeft} !important;
+                margin-inline-end: ${marginRight} !important;
                 width: ${widthVal} !important;
                 ${sizeRule}
             }
@@ -7219,8 +7220,8 @@ var buildTitleDivider = (attributes2, device) => {
             content: '' !important;
             display: block !important;
             margin-top: 10px !important;
-            margin-left: ${marginLeft} !important;
-            margin-right: ${marginRight} !important;
+            margin-inline-start: ${marginLeft} !important;
+            margin-inline-end: ${marginRight} !important;
             width: ${widthVal} !important;
             height: 0 !important;
             ${dividerStyleCss}
@@ -7241,7 +7242,9 @@ var buildTitleStyles = (attributes2, device) => {
   const hoverColor = isDesktop ? buildTitleColorStyles(attributes2, "Hover") : "";
   return `
         .${blockId} .gslider-post-carousel-title-wrapper .gslider-post-carousel-title {
-            ${postTitleAlign?.[device] ? `text-align: ${postTitleAlign[device]};` : ""}
+            ${postTitleAlign?.[device] ? `text-align: ${toTextAlign(
+    postTitleAlign[device]
+  )};` : ""}
             ${buildTypographyCss(attributes2, "postTitle", device)}
             ${normalColor}
             ${margin ? `margin: ${margin};` : ""}
@@ -7283,7 +7286,9 @@ var buildExcerptStyles = (attributes2, device) => {
         ` : "";
   return `
         .${blockId} .gslider-post-carousel-excerpt-wrapper .gslider-post-carousel-excerpt {
-            ${postExcerptAlign?.[device] ? `text-align: ${postExcerptAlign[device]};` : ""}
+            ${postExcerptAlign?.[device] ? `text-align: ${toTextAlign(
+    postExcerptAlign[device]
+  )};` : ""}
             ${buildTypographyCss(attributes2, "postExcerpt", device)}
             ${isDesktop && postExcerptColor ? `color: ${postExcerptColor};` : ""}
             ${margin ? `margin: ${margin};` : ""}
@@ -7582,7 +7587,9 @@ var buildReadMoreStyles = (attributes2, device) => {
             .${blockId} .gslider-post-carousel-readmore {
                 display: ${showReadMoreButton?.[device] ? "block" : "none"};
                 ${btnMargin ? `margin: ${btnMargin};` : ""}
-                ${readMoreButtonAlign?.[device] ? `text-align: ${readMoreButtonAlign[device]};` : ""}
+                ${readMoreButtonAlign?.[device] ? `text-align: ${toTextAlign(
+      readMoreButtonAlign[device]
+    )};` : ""}
             }
 
             .${blockId} .gslider-post-carousel-readmore a.gslider-post-carousel-readmore-btn {
@@ -7640,7 +7647,9 @@ var buildReadMoreStyles = (attributes2, device) => {
         .${blockId} .gslider-post-carousel-readmore {
             display: ${showReadMoreButton?.Desktop ? "block" : "none"};
             ${btnMargin ? `margin: ${btnMargin};` : ""}
-            ${readMoreButtonAlign?.Desktop ? `text-align: ${readMoreButtonAlign.Desktop};` : ""}
+            ${readMoreButtonAlign?.Desktop ? `text-align: ${toTextAlign(
+    readMoreButtonAlign.Desktop
+  )};` : ""}
         }
 
         .${blockId} .gslider-post-carousel-readmore a.gslider-post-carousel-readmore-btn {

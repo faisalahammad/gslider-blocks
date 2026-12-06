@@ -327,6 +327,17 @@ export const buildReadMoreIconHoverTransform = ( attributes, device ) => {
 };
 
 /**
+ * Convert a left/center/right alignment keyword into a text-align value.
+ * Left and right mean the start and the end of the line, so a right-to-left
+ * page mirrors them, the way flex-start and flex-end already do.
+ *
+ * @param {string} align Alignment keyword.
+ * @return {string} text-align value.
+ */
+export const toTextAlign = ( align ) =>
+	( { left: 'start', right: 'end' } )[ align ] || align;
+
+/**
  * Convert left/center/right alignment keyword into flexbox justify-content value.
  *
  * @param {string} align Alignment keyword.
@@ -379,14 +390,14 @@ export const buildBadgeOverlayPositionStyles = ( attributes, device ) => {
 
 	switch ( taxonomyBadgeOverlayPosition ) {
 		case 'top-right':
-			return `top: ${ topVal }; right: ${ leftVal }; bottom: auto; left: auto;`;
+			return `top: ${ topVal }; inset-inline-end: ${ leftVal }; bottom: auto; inset-inline-start: auto;`;
 		case 'bottom-left':
-			return `bottom: ${ topVal }; left: ${ leftVal }; top: auto; right: auto;`;
+			return `bottom: ${ topVal }; inset-inline-start: ${ leftVal }; top: auto; inset-inline-end: auto;`;
 		case 'bottom-right':
-			return `bottom: ${ topVal }; right: ${ leftVal }; top: auto; left: auto;`;
+			return `bottom: ${ topVal }; inset-inline-end: ${ leftVal }; top: auto; inset-inline-start: auto;`;
 		case 'top-left':
 		default:
-			return `top: ${ topVal }; left: ${ leftVal }; bottom: auto; right: auto;`;
+			return `top: ${ topVal }; inset-inline-start: ${ leftVal }; bottom: auto; inset-inline-end: auto;`;
 	}
 };
 

@@ -1918,7 +1918,15 @@ export default function Edit( {
 																			) {
 																				iconMarkup =
 																					(
-																						<span className="gslider-readmore-icon-wrap">
+																						<span
+																							className={ `gslider-readmore-icon-wrap${
+																								/(^|-)(left|right)(-|$)/.test(
+																									readMoreButtonIcon
+																								)
+																									? ' is-directional'
+																									: ''
+																							}` }
+																						>
 																							{ renderSVG(
 																								readMoreButtonIcon
 																							) }

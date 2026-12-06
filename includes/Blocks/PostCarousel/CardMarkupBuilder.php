@@ -594,7 +594,7 @@ if ( ! class_exists( CardMarkupBuilder::class, false ) ) {
 
             $icon_markup = '';
             if ( $has_read_more_svg_icon ) {
-                $icon_markup = '<span class="gslider-readmore-icon-wrap">' . $svg_icon_html . '</span>';
+                $icon_markup = '<span class="gslider-readmore-icon-wrap' . ( ! empty( $context['read_more_icon_is_directional'] ) ? ' is-directional' : '' ) . '">' . $svg_icon_html . '</span>';
             } elseif ( $has_read_more_image_icon ) {
                 $icon_markup = '<span class="gslider-readmore-icon-wrap"><img src="' . esc_url( $img_url ) . '" alt="' . esc_attr( $img_alt ) . '" /></span>';
             }

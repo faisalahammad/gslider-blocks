@@ -441,6 +441,7 @@ class CardMarkupBuilderTest {
 		$this->test_render_card_meta_separators_readmore_and_xss_escaping();
 		$this->test_render_title_character_limit_keeps_entities_intact();
 		$this->test_thumbnail_link_is_hidden_from_assistive_tech_when_title_links();
+		$this->test_read_more_icon_is_marked_directional_for_rtl();
 
 		fwrite( STDOUT, "\nAll CardMarkupBuilder unit tests passed successfully!\n" );
 	}
@@ -849,6 +850,27 @@ class CardMarkupBuilderTest {
 			0 === preg_match( '/<a class="gslider-post-thumb-link"[^>]*tabindex="-1"/', $partial_title_html ),
 			'Thumbnail link stays focusable when the title is hidden on a device'
 		);
+	}
+
+	/**
+	 * Verifies that only an icon named for a side is marked for right-to-left mirroring.
+	 *
+	 * @return void
+	 */
+	public function test_read_more_icon_is_marked_directional_for_rtl(): void {
+		$context = [
+			'content_order'                => [ 'readmore' ],
+			'any_read_more_button_enabled' => true,
+			'read_more_button_text'        => 'Read More',
+			'has_read_more_svg_icon'       => true,
+			'read_more_svg_icon_html'      => '<svg></svg>',
+		];
+
+		$directional_html = CardMarkupBuilder::render_card( 61, array_merge( $context, [ 'read_more_icon_is_directional' => true ] ) );
+		$this->assert_true( false !== strpos( $directional_html, '<span class="gslider-readmore-icon-wrap is-directional"><svg></svg></span>' ), 'render_card() marks a directional Read More icon' );
+
+		$plain_html = CardMarkupBuilder::render_card( 61, array_merge( $context, [ 'read_more_icon_is_directional' => false ] ) );
+		$this->assert_true( false !== strpos( $plain_html, '<span class="gslider-readmore-icon-wrap"><svg></svg></span>' ), 'render_card() leaves a non-directional Read More icon unmarked' );
 	}
 }
 

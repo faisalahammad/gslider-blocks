@@ -69,6 +69,12 @@
 	&:hover .gslider-readmore-icon-wrap {
 		transform: translateX(4px);
 	}
+
+	/* An arrow that points right in a left-to-right line points left here.
+	   `scale` leaves the hover `transform` of the wrap alone. */
+	[dir="rtl"] & .gslider-readmore-icon-wrap.is-directional svg {
+		scale: -1 1;
+	}
 }
 
 :where(.gslider-post-carousel-wrapper) {
@@ -305,6 +311,45 @@
 	/* Centered outside arrows sit in the gutter the wrapper reserves for them. */
 	&:where(.outside.center) {
 		--swiper-navigation-sides-offset: 0;
+	}
+
+	/*
+	 * Arrows rendered outside `.swiper` are not reached by Swiper's own
+	 * right-to-left rules (`.swiper-rtl …`). Place them by line direction:
+	 * previous at the start, next at the end.
+	 */
+	> .gslider-navigation-default-icon-wrapper,
+	> .gslider-navigation-custom-icon-wrapper {
+
+		/* One logical shorthand per arrow: it sets both sides, so the result
+		   does not depend on the order the minifier leaves declarations in. */
+		.swiper-button-prev {
+			inset-inline: var(--swiper-navigation-sides-offset, 10px) auto;
+		}
+
+		.swiper-button-next {
+			inset-inline: auto var(--swiper-navigation-sides-offset, 10px);
+		}
+	}
+
+	/* On a right-to-left page "previous" sits at the right and points right. */
+	[dir="rtl"] & > .gslider-navigation-default-icon-wrapper {
+
+		.swiper-button-prev::after {
+			content: "next";
+		}
+
+		.swiper-button-next::after {
+			content: "prev";
+		}
+	}
+
+	[dir="rtl"] & > .gslider-navigation-custom-icon-wrapper {
+
+		.swiper-button-prev :is(svg, img),
+		.swiper-button-next :is(svg, img) {
+			transform: scaleX(-1);
+		}
 	}
 
 	/* A 24px hit area per bullet on touch screens, without changing its size. */

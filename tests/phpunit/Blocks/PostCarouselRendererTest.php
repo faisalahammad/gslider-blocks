@@ -1572,6 +1572,10 @@ class PostCarouselRendererTest {
 			)
 		);
 		$this->assert_same( 200, $hero_ctx_bounds_low['hero_height_desktop'], 'heroHeightDesktop clamps to minimum 200' );
+		$this->assert_true( $hero_ctx_bounds_low['read_more_icon_is_directional'], 'The default arrow-right Read More icon is directional' );
+		$this->assert_true( PostCarouselRenderer::build_render_context( array( 'readMoreButtonIcon' => 'chevron-left' ) )['read_more_icon_is_directional'], 'An icon named for the left side is directional' );
+		$this->assert_true( ! PostCarouselRenderer::build_render_context( array( 'readMoreButtonIcon' => 'star' ) )['read_more_icon_is_directional'], 'An icon without a side in its name is not directional' );
+		$this->assert_true( ! PostCarouselRenderer::build_render_context( array( 'readMoreButtonIcon' => 'copyright' ) )['read_more_icon_is_directional'], 'A name that only contains "right" is not directional' );
 		$this->assert_same( 200, $hero_ctx_bounds_low['hero_height_tablet'], 'heroHeightTablet clamps to minimum 200' );
 		$this->assert_same( 200, $hero_ctx_bounds_low['hero_height_mobile'], 'heroHeightMobile clamps to minimum 200' );
 

@@ -8,6 +8,7 @@ import {
 	buildGradientOrClassicBackground,
 	buildReadMoreIconHoverTransform,
 	buildTypographyCss,
+	toTextAlign,
 } from './styleHelpers';
 
 /**
@@ -426,7 +427,9 @@ export const buildReadMoreStyles = ( attributes, device ) => {
                 ${ btnMargin ? `margin: ${ btnMargin };` : '' }
                 ${
 					readMoreButtonAlign?.[ device ]
-						? `text-align: ${ readMoreButtonAlign[ device ] };`
+						? `text-align: ${ toTextAlign(
+								readMoreButtonAlign[ device ]
+						  ) };`
 						: ''
 				}
             }
@@ -500,7 +503,9 @@ export const buildReadMoreStyles = ( attributes, device ) => {
             ${ btnMargin ? `margin: ${ btnMargin };` : '' }
             ${
 				readMoreButtonAlign?.Desktop
-					? `text-align: ${ readMoreButtonAlign.Desktop };`
+					? `text-align: ${ toTextAlign(
+							readMoreButtonAlign.Desktop
+					  ) };`
 					: ''
 			}
         }

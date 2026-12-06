@@ -146,17 +146,17 @@ const buildNavigationOffsets = ( attributes, device ) => {
 
 	switch ( navigationArrowPosition ) {
 		case 'top-left':
-			return `top: ${ topVal }; left: ${ leftVal };`;
+			return `top: ${ topVal }; inset-inline-start: ${ leftVal };`;
 		case 'top-center':
 			return `top: ${ topVal }; left: ${ leftCenterVal }; transform: translateX(-50%);`;
 		case 'top-right':
-			return `top: ${ topVal }; right: ${ rightVal };`;
+			return `top: ${ topVal }; inset-inline-end: ${ rightVal };`;
 		case 'bottom-left':
-			return `bottom: ${ bottomVal }; left: ${ leftVal };`;
+			return `bottom: ${ bottomVal }; inset-inline-start: ${ leftVal };`;
 		case 'bottom-center':
 			return `bottom: ${ bottomVal }; left: ${ leftCenterVal }; transform: translateX(-50%);`;
 		case 'bottom-right':
-			return `bottom: ${ bottomVal }; right: ${ rightVal };`;
+			return `bottom: ${ bottomVal }; inset-inline-end: ${ rightVal };`;
 		default:
 			return '';
 	}

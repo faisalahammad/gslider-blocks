@@ -1110,6 +1110,8 @@ if ( ! class_exists( PostCarouselRenderer::class, false ) ) {
                 'read_more_button_icon_img_url'          => $read_more_icon_img_url,
                 'read_more_button_icon_img_alt'          => isset( $attributes['readMoreButtonIconImageAlt'] ) ? sanitize_text_field( (string) $attributes['readMoreButtonIconImageAlt'] ) : 'Right Arrow',
                 'read_more_svg_icon_html'                => $read_more_svg_icon_html,
+                // An icon named for a side (arrow-right, chevron-left) points somewhere and is mirrored on right-to-left pages.
+                'read_more_icon_is_directional'          => 1 === preg_match( '/(^|-)(left|right)(-|$)/', isset( $attributes['readMoreButtonIcon'] ) ? sanitize_key( (string) $attributes['readMoreButtonIcon'] ) : 'arrow-right' ),
                 'has_read_more_svg_icon'                 => '' !== $read_more_svg_icon_html,
                 'has_read_more_image_icon'               => $read_more_icon_switcher && 'image' === $read_more_icon_type && '' !== $read_more_icon_img_url,
                 'post_taxonomy_display'                  => isset( $attributes['postTaxonomyDisplay'] ) ? (string) $attributes['postTaxonomyDisplay'] : 'category',
