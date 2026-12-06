@@ -1614,12 +1614,20 @@ export default function Edit( {
 																		] ??
 																			true ) &&
 																		authorName;
+																	// The timeline rail already shows the
+																	// date; the default format would repeat it.
 																	const canShowDate =
 																		( showMetaDate?.[
 																			deviceType
 																		] ??
 																			true ) &&
-																		post.date;
+																		post.date &&
+																		! (
+																			activeLayoutMode ===
+																				'timeline' &&
+																			dateFormat !==
+																				'relative'
+																		);
 																	const canShowReadingTime =
 																		showReadingTime ??
 																		true;
@@ -2084,10 +2092,15 @@ export default function Edit( {
 																			? 'date-position-below'
 																			: 'date-position-above'
 																	}` }
-																	aria-hidden="true"
 																>
-																	<div className="gslider-timeline-stem"></div>
-																	<div className="gslider-timeline-dot">
+																	<div
+																		className="gslider-timeline-stem"
+																		aria-hidden="true"
+																	></div>
+																	<div
+																		className="gslider-timeline-dot"
+																		aria-hidden="true"
+																	>
 																		<div className="gslider-timeline-dot-inner"></div>
 																	</div>
 																	<time

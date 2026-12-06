@@ -587,6 +587,29 @@ class CardMarkupBuilderTest {
 			strpos( $timeline_html, 'gslider-post-carousel-image' ) < strpos( $timeline_html, 'gslider-post-carousel-body' ),
 			'render_card() renders image container before unified body in timeline layout'
 		);
+		$this->assert_true( false !== strpos( $timeline_html, '<div class="gslider-timeline-node date-position-below">' ), 'render_card() leaves the timeline node exposed to assistive technology' );
+		$this->assert_true( false !== strpos( $timeline_html, '<div class="gslider-timeline-stem" aria-hidden="true"></div>' ) && false !== strpos( $timeline_html, '<div class="gslider-timeline-dot" aria-hidden="true">' ), 'render_card() hides only the decorative stem and dot of the timeline node' );
+
+		// The rail shows the date, so the meta row repeats it only in the relative format.
+		$timeline_meta_context = [
+			'post_layout_mode'   => 'timeline',
+			'content_order'      => [ 'title', 'meta' ],
+			'any_title_enabled'  => true,
+			'any_meta_enabled'   => true,
+			'any_author_enabled' => true,
+			'any_date_enabled'   => true,
+			'show_reading_time'  => true,
+		];
+		$timeline_default_html = CardMarkupBuilder::render_card( 21, $timeline_meta_context );
+		$this->assert_true( false !== strpos( $timeline_default_html, 'class="gslider-timeline-date"' ), 'render_card() renders the date on the timeline rail' );
+		$this->assert_true( false === strpos( $timeline_default_html, 'gslider-post-date-wrapper' ), 'render_card() omits the default-format meta date in timeline layout' );
+		$this->assert_true( false !== strpos( $timeline_default_html, 'gslider-post-reading-time-wrapper' ), 'render_card() keeps the other meta parts in timeline layout' );
+
+		$timeline_relative_html = CardMarkupBuilder::render_card( 21, array_merge( $timeline_meta_context, [ 'date_format' => 'relative' ] ) );
+		$this->assert_true( false !== strpos( $timeline_relative_html, 'gslider-post-date-wrapper' ), 'render_card() keeps the relative meta date in timeline layout' );
+
+		$classic_meta_html = CardMarkupBuilder::render_card( 21, array_merge( $timeline_meta_context, [ 'post_layout_mode' => 'classic' ] ) );
+		$this->assert_true( false !== strpos( $classic_meta_html, 'gslider-post-date-wrapper' ), 'render_card() keeps the meta date outside the timeline layout' );
 	}
 
 	/**

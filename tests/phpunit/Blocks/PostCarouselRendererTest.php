@@ -1753,8 +1753,8 @@ class PostCarouselRendererTest {
 
 		// 3. Timeline node DOM elements
 		$this->assert_true( false !== strpos( $timeline_html, 'class="gslider-timeline-node date-position-above"' ), 'Timeline node contains date-position-above by default' );
-		$this->assert_true( false !== strpos( $timeline_html, '<div class="gslider-timeline-stem"></div>' ), 'Timeline node renders connector stem' );
-		$this->assert_true( false !== strpos( $timeline_html, '<div class="gslider-timeline-dot">' ), 'Timeline node renders milestone dot' );
+		$this->assert_true( false !== strpos( $timeline_html, '<div class="gslider-timeline-stem" aria-hidden="true"></div>' ), 'Timeline node renders connector stem' );
+		$this->assert_true( false !== strpos( $timeline_html, '<div class="gslider-timeline-dot" aria-hidden="true">' ), 'Timeline node renders milestone dot' );
 		$this->assert_true( false !== strpos( $timeline_html, '<div class="gslider-timeline-dot-inner"></div>' ), 'Timeline dot contains inner element' );
 		$this->assert_true( false !== strpos( $timeline_html, '<time class="gslider-timeline-date" datetime="2026-11-10">' ), 'Timeline node renders date element with ISO datetime' );
 
