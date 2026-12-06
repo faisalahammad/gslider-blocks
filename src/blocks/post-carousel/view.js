@@ -9,6 +9,7 @@ import {
 	onReducedMotionChange,
 } from '@Utils/animation-utils';
 import createFittedSwiper from './fitColumns';
+import { ARROW_OFFSET_PROPERTY, watchArrowOffset } from './arrowPosition';
 
 document.addEventListener( 'DOMContentLoaded', () => {
 	/**
@@ -183,6 +184,32 @@ document.addEventListener( 'DOMContentLoaded', () => {
 					error
 				);
 			}
+
+			// Keep centred arrows level with the card image. The arrows carry
+			// a transition, which is skipped so they do not slide into place.
+			watchArrowOffset( sliderContainer, ( offset ) => {
+				const arrows = sliderContainer.querySelectorAll(
+					'.swiper-button-prev, .swiper-button-next'
+				);
+				arrows.forEach( ( arrow ) => {
+					arrow.style.transition = 'none';
+				} );
+				if ( offset ) {
+					sliderContainer.style.setProperty(
+						ARROW_OFFSET_PROPERTY,
+						offset
+					);
+				} else {
+					sliderContainer.style.removeProperty(
+						ARROW_OFFSET_PROPERTY
+					);
+				}
+				// Apply the new position before the transition comes back.
+				sliderContainer.getBoundingClientRect();
+				arrows.forEach( ( arrow ) => {
+					arrow.style.transition = '';
+				} );
+			} );
 
 			// Initialize animations (stagger BEFORE entrance so delays stack)
 			applyStaggerDelays( sliderContainer );

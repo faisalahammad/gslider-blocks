@@ -27,6 +27,7 @@ import generatePostCarouselStyle from './styling';
 import { normalizeContentOrder } from './content-order';
 import blockAttributes from './attributes';
 import createFittedSwiper from './fitColumns';
+import { ARROW_OFFSET_PROPERTY, watchArrowOffset } from './arrowPosition';
 import { toAllDevices } from './inspector/deviceIndependent';
 import buildPresetUpdates from './inspector/buildPresetUpdates';
 import useDerivedAttributes from './inspector/useDerivedAttributes';
@@ -385,6 +386,9 @@ export default function Edit( {
 			showPagination?.Mobile
 	);
 
+	// Top offset that keeps centred arrows level with the card image.
+	const [ arrowOffset, setArrowOffset ] = useState( '' );
+
 	/** Block props for container */
 	const blockProps = useBlockProps( {
 		className: `gslider-post-carousel-wrapper ${ blockId } is-layout-${ activeLayoutMode } is-preset-${ activePresetStyle } is-mode-${ activeCarouselMode }${
@@ -405,6 +409,9 @@ export default function Edit( {
 				: ''
 		}${ trimmedGlobalClass ? ` ${ trimmedGlobalClass }` : '' }`,
 		...( globalID && { id: globalID } ),
+		...( arrowOffset && {
+			style: { [ ARROW_OFFSET_PROPERTY ]: arrowOffset },
+		} ),
 		'data-animation-settings': hasEntranceAnimation
 			? JSON.stringify( {
 					duration: {
@@ -883,8 +890,16 @@ export default function Edit( {
 			}
 		}
 
+		const stopWatchingArrows = watchArrowOffset(
+			swiperContainerRef.current?.closest(
+				'.gslider-post-carousel-wrapper'
+			),
+			setArrowOffset
+		);
+
 		// Cleanup on unmount or before re-initialization
 		return () => {
+			stopWatchingArrows();
 			unsubscribeReducedMotion();
 			if ( swiperInstanceRef.current ) {
 				swiperInstanceRef.current.destroy( true, true );
