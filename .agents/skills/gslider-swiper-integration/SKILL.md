@@ -118,3 +118,10 @@ const swiperSettings = {
    - `paginationPositionType === 'inside'`: Place the pagination `div` inside the `.swiper` container.
 3. **FsLightbox Integration**:
    - For image sliders, ensure slides with lightbox links have `data-fslightbox="gslider-lightbox-${blockId}"` and refresh lightbox on init with `if (window.refreshFsLightbox) window.refreshFsLightbox();`.
+4. **Columns Follow the Container**:
+   - Breakpoints stay keyed on the viewport (`0`, `768`, `1025`) so they match the device styles, but the column count is capped by what the Swiper container can hold. Post Carousel creates its Swiper through `createFittedSwiper()` in `src/blocks/post-carousel/fitColumns.js`: a card keeps at least 200px (380px where image and text sit side by side), from the tablet breakpoint up, in `view.js` and in `edit.js` alike (#886).
+   - To change `slidesPerView` on a live instance, do not destroy and recreate it. On Swiper's `beforeResize` event write the new value into `swiper.params.breakpoints[ key ]` and set `swiper.currentBreakpoint = undefined`; Swiper applies its breakpoints right after that event and rebuilds the loop itself when the count changed.
+5. **Outside Arrows and Disabled Navigation**:
+   - Swiper puts `swiper-navigation-disabled` on the `.swiper` element only. Arrows rendered outside `.swiper` are not its descendants, so they stay visible on a device where navigation is off unless a rule on the wrapper hides them, for example `.wrapper:has( .swiper.swiper-navigation-disabled ) .swiper-button-next` (#858).
+6. **Measuring in a Background Tab**:
+   - A page in a hidden tab does not advance CSS transitions. A computed style read after a change then returns the value the transition started from. Finish running animations (`document.getAnimations().forEach( ( a ) => a.finish() )`) before reading, or the check reports the previous state.
