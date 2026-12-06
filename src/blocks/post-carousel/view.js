@@ -188,6 +188,13 @@ document.addEventListener( 'DOMContentLoaded', () => {
 			// Keep centred arrows level with the card image. The arrows carry
 			// a transition, which is skipped so they do not slide into place.
 			watchArrowOffset( sliderContainer, ( offset ) => {
+				if (
+					sliderContainer.style.getPropertyValue(
+						ARROW_OFFSET_PROPERTY
+					) === offset
+				) {
+					return;
+				}
 				const arrows = sliderContainer.querySelectorAll(
 					'.swiper-button-prev, .swiper-button-next'
 				);

@@ -27,7 +27,11 @@ import generatePostCarouselStyle from './styling';
 import { normalizeContentOrder } from './content-order';
 import blockAttributes from './attributes';
 import createFittedSwiper from './fitColumns';
-import { ARROW_OFFSET_PROPERTY, watchArrowOffset } from './arrowPosition';
+import {
+	ARROW_OFFSET_PROPERTY,
+	getArrowOffset,
+	watchArrowOffset,
+} from './arrowPosition';
 import { toAllDevices } from './inspector/deviceIndependent';
 import buildPresetUpdates from './inspector/buildPresetUpdates';
 import useDerivedAttributes from './inspector/useDerivedAttributes';
@@ -975,6 +979,18 @@ export default function Edit( {
 		cardStaggerDelay,
 		enableSpotlight,
 	] );
+
+	// An attribute can move the image or the arrows without resizing anything
+	// the watcher observes (content order, arrow position), so the offset is
+	// also read again after every attribute change.
+	useEffect( () => {
+		const wrapper = swiperContainerRef.current?.closest(
+			'.gslider-post-carousel-wrapper'
+		);
+		if ( wrapper ) {
+			setArrowOffset( getArrowOffset( wrapper ) );
+		}
+	}, [ attributes ] );
 
 	const skeletonColumns = Math.max(
 		1,

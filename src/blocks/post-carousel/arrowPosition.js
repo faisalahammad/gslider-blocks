@@ -29,6 +29,11 @@ const offsetTopWithin = ( element, ancestor ) => {
 	while ( node && node !== ancestor ) {
 		top += node.offsetTop;
 		node = node.offsetParent;
+		// offsetTop starts at the offset parent's padding edge, so the border
+		// of every offset parent passed on the way has to be added.
+		if ( node && node !== ancestor ) {
+			top += node.clientTop;
+		}
 	}
 	return node === ancestor ? top : null;
 };
@@ -55,61 +60,70 @@ export const getArrowOffset = ( wrapper ) => {
 	const arrow = wrapper.querySelector(
 		'.swiper-button-prev, .swiper-button-next'
 	);
-	const image = [
+	const images = [
 		...( track?.querySelectorAll( '.gslider-post-carousel-image' ) || [] ),
-	].find( ( candidate ) => candidate.offsetHeight > 0 );
+	].filter( ( candidate ) => candidate.offsetHeight > 0 );
 	// The arrows are positioned inside their offset parent, which is the
 	// wrapper, the `.swiper`, or the arrow container, so both are measured
 	// from the wrapper.
 	const parent = arrow?.offsetParent;
-	if ( ! parent || ! image ) {
+	if ( ! parent || ! images.length ) {
 		return '';
 	}
-	const imageTop = offsetTopWithin( image, wrapper );
-	const parentTop =
+	const centres = images.map( ( image ) => {
+		const top = offsetTopWithin( image, wrapper );
+		return top === null ? null : top + image.offsetHeight / 2;
+	} );
+	// The arrows' `top` counts from the padding edge of their offset parent.
+	const parentOffset =
 		parent === wrapper ? 0 : offsetTopWithin( parent, wrapper );
-	if ( imageTop === null || parentTop === null ) {
+	// One offset serves every card, so the images have to share a centre. A
+	// content order with the title above the image gives each card its own.
+	if (
+		parentOffset === null ||
+		centres.includes( null ) ||
+		Math.max( ...centres ) - Math.min( ...centres ) > 1
+	) {
 		return '';
 	}
-	// Swiper centres an arrow with a fixed negative margin that assumes its
-	// default size, so the arrow's real height is taken into account.
-	const marginTop =
-		parseFloat(
-			wrapper.ownerDocument.defaultView.getComputedStyle( arrow )
-				.marginTop
-		) || 0;
-	const imageCentre = imageTop - parentTop + image.offsetHeight / 2;
-	return `${ Math.round(
-		imageCentre - marginTop - arrow.offsetHeight / 2
-	) }px`;
+	const parentTop = parent === wrapper ? 0 : parentOffset + parent.clientTop;
+	// The block stylesheet hangs a centred arrow on its `top` by its middle.
+	return `${ Math.round( centres[ 0 ] - parentTop ) }px`;
 };
 
 /**
- * Report the arrow offset now and whenever the block resizes.
+ * Report the arrow offset now and whenever something it depends on changes:
+ * the size of the block or of an image, and the wrapper's classes (equal
+ * height, arrow position and layout are classes).
  *
  * @param {HTMLElement} wrapper  The block wrapper.
- * @param {Function}    onChange Called with the new offset when it changes.
+ * @param {Function}    onChange Called with the current offset; it may repeat.
  * @return {Function} Stops watching.
  */
 export const watchArrowOffset = ( wrapper, onChange ) => {
 	// The wrapper can live in the editor's canvas iframe, so use its window.
-	const Observer = wrapper?.ownerDocument.defaultView?.ResizeObserver;
-	if ( ! Observer ) {
+	const view = wrapper?.ownerDocument.defaultView;
+	if ( ! view?.ResizeObserver ) {
 		return () => {};
 	}
-	let current = null;
-	const report = () => {
-		const next = getArrowOffset( wrapper );
-		if ( next !== current ) {
-			current = next;
-			onChange( next );
-		}
-	};
-	const observer = new Observer( report );
-	observer.observe( wrapper );
+	// No cache here: the editor also sets the offset from its own effect, and
+	// a remembered value would hide a change back to it.
+	const report = () => onChange( getArrowOffset( wrapper ) );
+	const sizeObserver = new view.ResizeObserver( report );
+	sizeObserver.observe( wrapper );
 	wrapper
 		.querySelectorAll( '.gslider-post-carousel-image' )
-		.forEach( ( image ) => observer.observe( image ) );
+		.forEach( ( image ) => sizeObserver.observe( image ) );
+	const classObserver = view.MutationObserver
+		? new view.MutationObserver( report )
+		: null;
+	classObserver?.observe( wrapper, {
+		attributes: true,
+		attributeFilter: [ 'class' ],
+	} );
 	report();
-	return () => observer.disconnect();
+	return () => {
+		sizeObserver.disconnect();
+		classObserver?.disconnect();
+	};
 };

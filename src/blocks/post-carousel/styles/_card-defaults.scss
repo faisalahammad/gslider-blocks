@@ -332,6 +332,20 @@
 		}
 	}
 
+	/*
+	 * A centred arrow hangs on its `top` by its own middle. Swiper's negative
+	 * margin does that only for its default arrow height.
+	 */
+	.gslider-navigation-default-icon-wrapper.center,
+	.gslider-navigation-custom-icon-wrapper.center {
+
+		.swiper-button-prev,
+		.swiper-button-next {
+			margin-top: 0;
+			translate: 0 -50%;
+		}
+	}
+
 	/* On a right-to-left page "previous" sits at the right and points right. */
 	[dir="rtl"] & > .gslider-navigation-default-icon-wrapper {
 
