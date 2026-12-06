@@ -72,7 +72,62 @@ export const fitBreakpoints = (
 	);
 
 /**
- * Create a Swiper whose column count follows the width of its container.
+ * Whether Swiper has enough slides to loop. It needs one slide more than it
+ * shows, counts an even number of centred slides as one more, and needs two
+ * spare slides for the cards effect. With fewer it logs a warning on every
+ * resize and reorders the slides it has.
+ *
+ * @param {*}       columns                 slidesPerView of the breakpoint.
+ * @param {number}  slideCount              Number of slides in the carousel.
+ * @param {Object}  settings                Swiper settings.
+ * @param {boolean} settings.centeredSlides Whether slides are centred.
+ * @param {string}  settings.effect         Transition effect.
+ * @return {boolean} True when loop can be left on.
+ */
+export const canLoop = (
+	columns,
+	slideCount,
+	{ centeredSlides, effect } = {}
+) => {
+	const count = parseFloat( columns );
+	if ( Number.isNaN( count ) ) {
+		return true;
+	}
+	let shown = Math.ceil( count );
+	if ( centeredSlides && shown % 2 === 0 ) {
+		shown += 1;
+	}
+	return slideCount >= shown + ( effect === 'cards' ? 2 : 1 );
+};
+
+/**
+ * Turn loop off on the breakpoints that lack the slides for it. Rewind takes
+ * its place there, so a carousel that can still slide wraps around.
+ *
+ * @param {Object} breakpoints Swiper breakpoints keyed by min-width.
+ * @param {Object} settings    Swiper settings the breakpoints belong to.
+ * @param {number} slideCount  Number of slides in the carousel.
+ * @return {Object} A copy of the breakpoints with `loop` and `rewind` set.
+ */
+export const fitLoop = ( breakpoints, settings, slideCount ) => {
+	if ( ! settings.loop ) {
+		return breakpoints;
+	}
+	return Object.fromEntries(
+		Object.entries( breakpoints || {} ).map( ( [ key, breakpoint ] ) => {
+			const loop = canLoop(
+				breakpoint.slidesPerView,
+				slideCount,
+				settings
+			);
+			return [ key, { ...breakpoint, loop, rewind: ! loop } ];
+		} )
+	);
+};
+
+/**
+ * Create a Swiper whose column count follows the width of its container and
+ * whose loop is on only where it has the slides for it.
  *
  * @param {Function}    SwiperClass    Swiper constructor.
  * @param {HTMLElement} element        The `.swiper` container.
@@ -89,12 +144,19 @@ const createFittedSwiper = (
 	const minCardWidth = element.closest( '.is-layout-horizontal' )
 		? MIN_HORIZONTAL_CARD_WIDTH
 		: MIN_CARD_WIDTH;
+	const slideCount = element.querySelectorAll(
+		':scope > .swiper-wrapper > .swiper-slide'
+	).length;
 	const fit = () =>
-		fitBreakpoints(
-			settings.breakpoints,
-			element.clientWidth,
-			minCardWidth,
-			fromBreakpoint
+		fitLoop(
+			fitBreakpoints(
+				settings.breakpoints,
+				element.clientWidth,
+				minCardWidth,
+				fromBreakpoint
+			),
+			settings,
+			slideCount
 		);
 
 	const swiper = new SwiperClass( element, {
@@ -104,19 +166,21 @@ const createFittedSwiper = (
 
 	// Swiper applies its breakpoints right after this event. Refit them first
 	// and clear the current breakpoint so a changed count is applied, with
-	// Swiper rebuilding the loop itself when it needs to.
+	// Swiper creating or removing the loop itself when it needs to.
 	swiper.on( 'beforeResize', () => {
 		const fitted = fit();
 		let changed = false;
 		Object.keys( fitted ).forEach( ( key ) => {
 			const current = swiper.params.breakpoints?.[ key ];
-			if (
-				current &&
-				current.slidesPerView !== fitted[ key ].slidesPerView
-			) {
-				current.slidesPerView = fitted[ key ].slidesPerView;
-				changed = true;
+			if ( ! current ) {
+				return;
 			}
+			[ 'slidesPerView', 'loop', 'rewind' ].forEach( ( param ) => {
+				if ( current[ param ] !== fitted[ key ][ param ] ) {
+					current[ param ] = fitted[ key ][ param ];
+					changed = true;
+				}
+			} );
 		} );
 		if ( changed ) {
 			swiper.currentBreakpoint = undefined;

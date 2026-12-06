@@ -447,6 +447,13 @@
 	&:has(> .swiper.swiper-navigation-disabled) > .gslider-navigation-custom-icon-wrapper {
 		display: none;
 	}
+
+	/* Swiper locks the arrows when every slide is already in view. Its own
+	   rule for that class loses to the arrow styles of this block. */
+	.swiper-button-prev.swiper-button-lock,
+	.swiper-button-next.swiper-button-lock {
+		display: none !important;
+	}
 }
 
 /*
