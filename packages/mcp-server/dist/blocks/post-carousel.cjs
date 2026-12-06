@@ -20,7 +20,7 @@ var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: tru
 var post_carousel_entry_exports = {};
 __export(post_carousel_entry_exports, {
   attributes: () => attributes_default,
-  deprecated: () => deprecated,
+  deprecated: () => deprecated_default,
   meta: () => block_default,
   save: () => save,
   styling: () => styling_default
@@ -7812,8 +7812,9 @@ var generatePostCarouselStyle = (attributes2) => {
 };
 var styling_default = generatePostCarouselStyle;
 
-// ../../src/blocks/post-carousel/post-carousel-entry.js
+// ../../src/blocks/post-carousel/deprecated.js
 var deprecated = [];
+var deprecated_default = deprecated;
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {
   attributes,
