@@ -136,3 +136,20 @@
 		}
 	}
 }
+
+/*
+ * A meta row directly above the button belongs to the card's footer: the free
+ * space of an equal-height card goes above the meta row, so the meta row and
+ * the button both line up across the cards. Overlay and hero anchor their
+ * content to the photo instead and are left out.
+ */
+:where(.gslider-post-carousel-wrapper:not(.is-layout-overlay, .is-layout-hero)) .gslider-post-carousel-card.has-equal-height .gslider-post-carousel-body {
+
+	> .gslider-post-carousel-meta:has(+ .gslider-post-carousel-readmore) {
+		margin-top: auto;
+	}
+
+	> .gslider-post-carousel-meta + .gslider-post-carousel-readmore {
+		margin-top: 0;
+	}
+}
