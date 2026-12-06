@@ -15,3 +15,27 @@ Generate the dashboard JSON with:
 references are all JavaScript files from the PO file once it has run. That
 also covers block-editor entries this map does not map: they would be deleted
 from the PO even though no JSON was generated for them.
+
+## audit/
+
+Tooling for a visual block audit. The method is described in
+`.agents/skills/gslider-block-audit/SKILL.md`.
+
+- `audit/preview.js` builds two standalone preview pages (wide alignment and
+  content column) of a dynamic block: attribute defaults, preset values and
+  generated CSS come from a source tree, the markup from the block's PHP
+  renderer on a local site. It writes only to
+  `wp-content/uploads/gslider-audit/` and saves nothing to the database.
+- `audit/browser/audit.js` runs in the page and exposes `window.gsliderAudit`
+  with `measure()`, `flags()` and `scan()`: sizes, overlaps, contrast ratios
+  and row-edge separators at several widths.
+- `audit/lib/` holds the WP-CLI render script and the `@wordpress/i18n`
+  stand-in used when block modules are bundled for Node.
+
+Build previews with:
+
+    GSLIDER_AUDIT_FRAME_URL='http://<site>/?page_id=<id>' node scripts/audit/preview.js --block post-carousel --preset classic-card --name base-classic-card
+
+`GSLIDER_AUDIT_FRAME_URL` is a published page that holds one block of that
+type. `GSLIDER_AUDIT_WP_ROOT` and `GSLIDER_AUDIT_WP` override the WordPress
+root and the WP-CLI command.

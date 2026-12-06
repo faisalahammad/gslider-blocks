@@ -55,6 +55,7 @@ When developing or modifying code in this repository, reference the dedicated wo
 | **[`gslider-php-backend`](.agents/skills/gslider-php-backend/SKILL.md)** | Backend architecture, PSR-4 autoloading, WordPress hooks, Singleton pattern, security/sanitization, and dynamic block registration. |
 | **[`gslider-qa-and-release`](.agents/skills/gslider-qa-and-release/SKILL.md)** | Quality Assurance, testing, linting, version synchronization, production builds, and distributable zip packaging. |
 | **[`gslider-testing-standards`](.agents/skills/gslider-testing-standards/SKILL.md)** | Modern enterprise PHP testing standards, 1-to-1 class-to-test mapping (matching Google Site Kit, WooCommerce, and 10up), and test execution. |
+| **[`gslider-block-audit`](.agents/skills/gslider-block-audit/SKILL.md)** | Visual and behavioural audit of a block, its presets or a new feature: read-only preview pages, measurements at three widths, the defect checklist, confirming findings before filing, and splitting an audit between agents. |
 
 ---
 
@@ -120,6 +121,7 @@ When developing or modifying code in this repository, reference the dedicated wo
       - Tested on GitHub Actions across a PHP 7.4 through 8.5 matrix on every PR.
     - `scripts/`: Internal developer automation utilities.
       - `scripts/generate-block-defaults.js`: Reads block schemas and compiles PHP attribute defaults for headless REST parsing.
+      - `scripts/audit/`: Block audit tooling. `preview.js` builds read-only preview pages of a dynamic block from a source tree; `browser/audit.js` measures a page in the browser. See the `gslider-block-audit` skill.
 12. **Branch Preservation Rule (Zero Branch Deletion)**:
     - Feature, bugfix, and chore branches MUST NEVER be deleted after PR merge (neither locally nor remotely).
     - NEVER run `git branch -d`, `git branch -D`, `git push origin --delete`, or use `--delete-branch` flags in `gh pr merge`.
