@@ -101,7 +101,7 @@
 
 		&:has(> .gslider-cursor-text) {
 			width: auto;
-			max-width: min(320px, 80vw);
+			max-width: min(320px, 80vw, 100%);
 			padding: 0 16px;
 			border-radius: 999px;
 
