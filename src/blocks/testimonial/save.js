@@ -620,7 +620,7 @@ export default function Save( { attributes } ) {
 						) }
 						{ cursorFollowerType === 'image' && (
 							<>
-								{ cursorFollowerLeftImageUrl && (
+								{ cursorFollowerLeftImageUrl ? (
 									<div className="gslider-cursor-image gslider-cursor-left">
 										<img
 											src={ cursorFollowerLeftImageUrl }
@@ -630,8 +630,15 @@ export default function Save( { attributes } ) {
 											}
 										/>
 									</div>
+								) : (
+									<div className="gslider-cursor-icon gslider-cursor-left">
+										{ renderSVG(
+											cursorFollowerLeftIcon ||
+												'arrow-left'
+										) }
+									</div>
 								) }
-								{ cursorFollowerRightImageUrl && (
+								{ cursorFollowerRightImageUrl ? (
 									<div className="gslider-cursor-image gslider-cursor-right">
 										<img
 											src={ cursorFollowerRightImageUrl }
@@ -640,6 +647,13 @@ export default function Save( { attributes } ) {
 												'Next'
 											}
 										/>
+									</div>
+								) : (
+									<div className="gslider-cursor-icon gslider-cursor-right">
+										{ renderSVG(
+											cursorFollowerRightIcon ||
+												'arrow-right'
+										) }
 									</div>
 								) }
 							</>

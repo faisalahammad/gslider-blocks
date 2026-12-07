@@ -4732,19 +4732,23 @@ function Save({ attributes: attributes2 }) {
               ) })
             ] }),
             cursorFollowerType === "image" && /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(import_jsx_runtime2.Fragment, { children: [
-              cursorFollowerLeftImageUrl && /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "gslider-cursor-image gslider-cursor-left", children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+              cursorFollowerLeftImageUrl ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "gslider-cursor-image gslider-cursor-left", children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
                 "img",
                 {
                   src: cursorFollowerLeftImageUrl,
                   alt: cursorFollowerLeftImageAlt || "Previous"
                 }
+              ) }) : /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "gslider-cursor-icon gslider-cursor-left", children: renderIcon_default(
+                cursorFollowerLeftIcon || "arrow-left"
               ) }),
-              cursorFollowerRightImageUrl && /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "gslider-cursor-image gslider-cursor-right", children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+              cursorFollowerRightImageUrl ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "gslider-cursor-image gslider-cursor-right", children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
                 "img",
                 {
                   src: cursorFollowerRightImageUrl,
                   alt: cursorFollowerRightImageAlt || "Next"
                 }
+              ) }) : /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "gslider-cursor-icon gslider-cursor-right", children: renderIcon_default(
+                cursorFollowerRightIcon || "arrow-right"
               ) })
             ] }),
             cursorFollowerType === "text" && (cursorFollowerDirectionalText ? /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(import_jsx_runtime2.Fragment, { children: [

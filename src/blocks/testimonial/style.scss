@@ -99,6 +99,19 @@
 			white-space: nowrap;
 		}
 
+		&:has(> .gslider-cursor-text) {
+			width: auto;
+			max-width: min(320px, 80vw);
+			padding: 0 16px;
+			border-radius: 999px;
+
+			.gslider-cursor-text {
+				min-width: 0;
+				overflow: hidden;
+				text-overflow: ellipsis;
+			}
+		}
+
 		.gslider-cursor-left {
 			display: none;
 		}
