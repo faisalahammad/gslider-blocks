@@ -11,15 +11,23 @@
  * @param {boolean} enabled   Whether the follower is enabled on any device.
  * @param {string}  size      Bubble size in pixels.
  * @param {string}  innerSize Inner icon/image/text size in pixels.
+ * @param {string}  [type]    Follower type; text uses a minimum width so its pill can grow.
  * @return {string} CSS string.
  */
-const getCursorFollowerSizeCss = ( blockId, enabled, size, innerSize ) => {
+const getCursorFollowerSizeCss = (
+	blockId,
+	enabled,
+	size,
+	innerSize,
+	type
+) => {
 	if ( ! enabled ) {
 		return '';
 	}
 	let css = '';
 	if ( size ) {
-		css += `.${ blockId }.gslider-testimonial-wrapper > .swiper > .gslider-cursor-follower { width: ${ size }px; height: ${ size }px; }`;
+		const widthProperty = type === 'text' ? 'min-width' : 'width';
+		css += `.${ blockId }.gslider-testimonial-wrapper > .swiper > .gslider-cursor-follower { ${ widthProperty }: ${ size }px; height: ${ size }px; }`;
 	}
 	if ( innerSize ) {
 		css += `
@@ -69,6 +77,7 @@ const generateBaseSliderStyle = ( attributes ) => {
 		paginationPositionType,
 		verticalPaginationAlignment,
 		enableCursorFollower,
+		cursorFollowerType,
 		cursorFollowerBg,
 		cursorFollowerColor,
 		cursorFollowerSize,
@@ -2552,7 +2561,8 @@ const generateBaseSliderStyle = ( attributes ) => {
 			blockId,
 			hasCursorFollower,
 			cursorFollowerSize?.Desktop,
-			cursorFollowerInnerSize?.Desktop
+			cursorFollowerInnerSize?.Desktop,
+			cursorFollowerType
 		) }
 
         @media only screen and (max-width: 1024px) {
@@ -2561,7 +2571,8 @@ const generateBaseSliderStyle = ( attributes ) => {
 				blockId,
 				hasCursorFollower,
 				cursorFollowerSize?.Tablet,
-				cursorFollowerInnerSize?.Tablet
+				cursorFollowerInnerSize?.Tablet,
+				cursorFollowerType
 			) }
 
             .${ blockId }.gslider-testimonial-wrapper {
@@ -3564,7 +3575,8 @@ const generateBaseSliderStyle = ( attributes ) => {
 				blockId,
 				hasCursorFollower,
 				cursorFollowerSize?.Mobile,
-				cursorFollowerInnerSize?.Mobile
+				cursorFollowerInnerSize?.Mobile,
+				cursorFollowerType
 			) }
 
             .${ blockId }.gslider-testimonial-wrapper {

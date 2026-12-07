@@ -4834,13 +4834,14 @@ function Save({ attributes: attributes2 }) {
 }
 
 // ../../src/blocks/testimonial/styling.js
-var getCursorFollowerSizeCss = (blockId, enabled, size, innerSize) => {
+var getCursorFollowerSizeCss = (blockId, enabled, size, innerSize, type) => {
   if (!enabled) {
     return "";
   }
   let css = "";
   if (size) {
-    css += `.${blockId}.gslider-testimonial-wrapper > .swiper > .gslider-cursor-follower { width: ${size}px; height: ${size}px; }`;
+    const widthProperty = type === "text" ? "min-width" : "width";
+    css += `.${blockId}.gslider-testimonial-wrapper > .swiper > .gslider-cursor-follower { ${widthProperty}: ${size}px; height: ${size}px; }`;
   }
   if (innerSize) {
     css += `
@@ -4883,6 +4884,7 @@ var generateBaseSliderStyle = (attributes2) => {
     paginationPositionType,
     verticalPaginationAlignment,
     enableCursorFollower,
+    cursorFollowerType,
     cursorFollowerBg,
     cursorFollowerColor,
     cursorFollowerSize,
@@ -6201,7 +6203,8 @@ var generateBaseSliderStyle = (attributes2) => {
     blockId,
     hasCursorFollower,
     cursorFollowerSize?.Desktop,
-    cursorFollowerInnerSize?.Desktop
+    cursorFollowerInnerSize?.Desktop,
+    cursorFollowerType
   )}
 
         @media only screen and (max-width: 1024px) {
@@ -6210,7 +6213,8 @@ var generateBaseSliderStyle = (attributes2) => {
     blockId,
     hasCursorFollower,
     cursorFollowerSize?.Tablet,
-    cursorFollowerInnerSize?.Tablet
+    cursorFollowerInnerSize?.Tablet,
+    cursorFollowerType
   )}
 
             .${blockId}.gslider-testimonial-wrapper {
@@ -6530,7 +6534,8 @@ var generateBaseSliderStyle = (attributes2) => {
     blockId,
     hasCursorFollower,
     cursorFollowerSize?.Mobile,
-    cursorFollowerInnerSize?.Mobile
+    cursorFollowerInnerSize?.Mobile,
+    cursorFollowerType
   )}
 
             .${blockId}.gslider-testimonial-wrapper {

@@ -110,6 +110,10 @@
 				overflow: hidden;
 				text-overflow: ellipsis;
 			}
+
+			.gslider-cursor-text:not(.gslider-cursor-left):not(.gslider-cursor-right) {
+				display: block;
+			}
 		}
 
 		.gslider-cursor-left {
@@ -120,10 +124,18 @@
 			display: flex;
 		}
 
+		.gslider-cursor-text.gslider-cursor-right {
+			display: block;
+		}
+
 		&.is-left {
 
 			.gslider-cursor-left {
 				display: flex;
+			}
+
+			.gslider-cursor-text.gslider-cursor-left {
+				display: block;
 			}
 
 			.gslider-cursor-right {

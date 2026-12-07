@@ -116,6 +116,7 @@ document.addEventListener( 'DOMContentLoaded', () => {
 		} );
 
 		swiper.on( 'slideChangeTransitionEnd', scheduleRender );
+		window.addEventListener( 'resize', scheduleRender );
 
 		swiperElement.addEventListener( 'click', ( event ) => {
 			// allowClick is false right after a drag, the drag already moved the slide
