@@ -79,26 +79,33 @@ const ResponsiveTypographyControl = ( {
 	const [ availableFontWeights, setAvailableFontWeights ] = useState( [] );
 
 	useEffect( () => {
-		GOOGLE_FONTS().then( ( fetchedFonts ) => {
-			setFontOptions( fetchedFonts );
+		GOOGLE_FONTS()
+			.then( ( fetchedFonts ) => {
+				setFontOptions( fetchedFonts );
 
-			const { selection, weights } = buildFontSelection(
-				fetchedFonts,
-				fontFamily
-			);
+				const { selection, weights } = buildFontSelection(
+					fetchedFonts,
+					fontFamily
+				);
 
-			setSelectedFontFamilyOption( selection );
-			setAvailableFontWeights( weights );
-		} );
+				setSelectedFontFamilyOption( selection );
+				setAvailableFontWeights( weights );
+			} )
+			.catch( () => {
+				// Keep the fallback selection if the catalog fails to load.
+				const { selection, weights } = buildFontSelection(
+					[],
+					fontFamily
+				);
+
+				setSelectedFontFamilyOption( selection );
+				setAvailableFontWeights( weights );
+			} );
 	}, [] );
 
 	// Re-sync the displayed font when the attribute changes outside the
 	// control, e.g. switching presets or resetting typography.
 	useEffect( () => {
-		if ( ! fontOptions.length ) {
-			return;
-		}
-
 		const { selection, weights } = buildFontSelection(
 			fontOptions,
 			fontFamily
