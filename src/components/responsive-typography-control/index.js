@@ -92,14 +92,9 @@ const ResponsiveTypographyControl = ( {
 				setAvailableFontWeights( weights );
 			} )
 			.catch( () => {
-				// Keep the fallback selection if the catalog fails to load.
-				const { selection, weights } = buildFontSelection(
-					[],
-					fontFamily
-				);
-
-				setSelectedFontFamilyOption( selection );
-				setAvailableFontWeights( weights );
+				// Leave the selection unchanged if the catalog fails to load.
+				// The resync effect below already syncs the current attribute
+				// against the empty font options.
 			} );
 	}, [] );
 
