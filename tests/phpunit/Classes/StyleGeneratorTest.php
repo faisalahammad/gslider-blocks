@@ -129,6 +129,14 @@ class StyleGeneratorTest {
 		$generator = StyleGenerator::getInstance();
 		$generator->register();
 
+		$has_pre_filter = false;
+		foreach ( $wp_filters['pre_render_block'] ?? [] as $filter ) {
+			if ( is_array( $filter['callback'] ) && $filter['callback'][0] instanceof StyleGenerator && 'render_hidden_flexi_item' === $filter['callback'][1] ) {
+				$has_pre_filter = true;
+				break;
+			}
+		}
+
 		// Check render_block filter.
 		$has_filter = false;
 		if ( ! empty( $wp_filters['render_block'] ) ) {
@@ -139,8 +147,8 @@ class StyleGeneratorTest {
 				}
 			}
 		}
-		if ( ! $has_filter ) {
-			fwrite( STDERR, "FAIL: StyleGenerator does not hook collect_and_render_dynamic_styles into render_block\n" );
+		if ( ! $has_pre_filter || ! $has_filter ) {
+			fwrite( STDERR, "FAIL: StyleGenerator does not hook the expected pre_render_block and render_block callbacks\n" );
 			exit( 1 );
 		}
 		echo "OK: StyleGenerator hooks into render_block filter\n";
@@ -642,14 +650,24 @@ class StyleGeneratorTest {
 			],
 		];
 
+		$pre_render = $generator->render_hidden_flexi_item( null, $block );
+		$visible = $block;
+		$visible['attrs']['isSlideHidden'] = false;
+		if ( '' !== $pre_render || null !== $generator->render_hidden_flexi_item( null, $visible ) ) {
+			fwrite( STDERR, "FAIL: pre_render_block did not distinguish hidden and visible Flexi slides\n" );
+			exit( 1 );
+		}
+
 		$output = $generator->collect_and_render_dynamic_styles( '<div>Draft</div>', $block );
 		if ( '' !== $output ) {
 			fwrite( STDERR, "FAIL: Hidden Flexi slide leaked rendered content: $output\n" );
 			exit( 1 );
 		}
+		if ( [] !== StyleGenerator::get_collected_styles() ) {
+			fwrite( STDERR, "FAIL: Hidden Flexi slide collected styles before returning empty content\n" );
+			exit( 1 );
+		}
 
-		$visible = $block;
-		$visible['attrs']['isSlideHidden'] = false;
 		$output = $generator->collect_and_render_dynamic_styles( '<div>Visible</div>', $visible );
 		if ( false === strpos( $output, '<style id="gslider-style-gslider-hidden-flexi-slide">' ) ) {
 			fwrite( STDERR, "FAIL: Unhidden Flexi slide lost its style tag\n" );

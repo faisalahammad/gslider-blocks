@@ -1132,24 +1132,61 @@ class BlockParserTest {
 				'innerBlocks' => [
 					[
 						'blockName'   => 'gslider-blocks/flexi-content-item',
-						'attrs'       => [ 'blockId' => 'slide-visible' ],
-						'innerBlocks' => [],
+						'attrs'       => [
+							'blockId'    => 'gslider-flexi-visible',
+							'blockStyle' => '.gslider-flexi-visible{color:#111111}',
+						],
+						'innerBlocks' => [
+							[
+								'blockName'   => 'gslider-blocks/flexi-content-item',
+								'attrs'       => [
+									'blockId'       => 'gslider-nested-hidden',
+									'blockStyle'    => '.gslider-nested-hidden{color:#222222}',
+									'isSlideHidden' => true,
+								],
+								'innerBlocks' => [
+									[
+										'blockName'   => 'core/paragraph',
+										'attrs'       => [],
+										'innerBlocks' => [],
+										'innerHTML'   => '<p>secret nested</p>',
+									],
+								],
+								'innerHTML'   => '<div>secret nested</div>',
+							],
+						],
 					],
 					[
 						'blockName'   => 'gslider-blocks/flexi-content-item',
 						'attrs'       => [
-							'blockId'       => 'slide-hidden',
+							'blockId'       => 'gslider-flexi-hidden',
+							'blockStyle'    => '.gslider-flexi-hidden{color:#333333}',
 							'isSlideHidden' => true,
 						],
-						'innerBlocks' => [],
+						'innerBlocks' => [
+							[
+								'blockName'   => 'core/paragraph',
+								'attrs'       => [],
+								'innerBlocks' => [],
+								'innerHTML'   => '<p>secret</p>',
+							],
+						],
 					],
 					[
 						'blockName'   => 'gslider-blocks/flexi-content-item',
 						'attrs'       => [
-							'blockId'       => 'slide-bad',
+							'blockId'       => 'gslider-flexi-bad',
+							'blockStyle'    => '.gslider-flexi-bad{color:#444444}',
 							'isSlideHidden' => 'yes',
 						],
-						'innerBlocks' => [],
+						'innerBlocks' => [
+							[
+								'blockName'   => 'core/paragraph',
+								'attrs'       => [],
+								'innerBlocks' => [],
+								'innerHTML'   => '<p>secret bad</p>',
+							],
+						],
 					],
 				],
 			]
@@ -1162,6 +1199,8 @@ class BlockParserTest {
 		$this->assert_true( true === $slides[2]['isSlideHidden'], 'flexi isSlideHidden is cast to boolean' );
 		$this->assert_true( '' === $slides[1]['innerHtml'] && '' === $slides[1]['css'] && [] === $slides[1]['innerBlocks'], 'flexi hidden slide exposes no HTML, CSS, or inner blocks' );
 		$this->assert_true( '' === $slides[2]['innerHtml'] && '' === $slides[2]['css'] && [] === $slides[2]['innerBlocks'], 'flexi cast-hidden slide exposes no content' );
+		$this->assert_true( false !== strpos( $slides[0]['css'], '.gslider-flexi-visible{color:#111111}' ) && false === strpos( $slides[0]['css'], 'nested-hidden' ), 'flexi visible slide keeps its own CSS without nested hidden CSS' );
+		$this->assert_true( [] === $slides[0]['innerBlocks'][0]['innerBlocks'] && '' === ( $slides[0]['innerBlocks'][0]['innerHTML'] ?? '' ), 'flexi normalization redacts hidden descendants inside visible slides' );
 	}
 
 	/**

@@ -81,9 +81,31 @@ if ( ! class_exists( StyleGenerator::class, false ) ) {
          * @return void
          */
         public function register(): void {
+            add_filter( 'pre_render_block', [ $this, 'render_hidden_flexi_item' ], 10, 3 );
             add_filter( 'render_block', [ $this, 'collect_and_render_dynamic_styles' ], 10, 2 );
             add_action( 'wp_footer', [ $this, 'print_footer_styles' ], 20 );
             add_action( 'wp_enqueue_scripts', [ $this, 'register_style_handle' ], 20 );
+        }
+
+        /**
+         * Short-circuits drafted Flexi slides before WordPress renders their
+         * children, so nested styles and fonts cannot be collected.
+         *
+         * @param string|null $pre_render Short-circuit output. Null lets core render normally.
+         * @param array       $block      Parsed block being rendered.
+         * @return string|null Empty string for a hidden Flexi item, otherwise null.
+         */
+        public function render_hidden_flexi_item( $pre_render, $block ) {
+            if (
+                is_array( $block ) &&
+                isset( $block['blockName'] ) &&
+                'gslider-blocks/flexi-content-item' === $block['blockName'] &&
+                ! empty( $block['attrs']['isSlideHidden'] )
+            ) {
+                return '';
+            }
+
+            return $pre_render;
         }
 
         /**
@@ -118,9 +140,8 @@ if ( ! class_exists( StyleGenerator::class, false ) ) {
                 return $block_content;
             }
 
-            // A drafted Flexi slide stays in the editor, but never reaches
-            // public markup or any REST render. Return before font and
-            // style collection so its styles cannot leak either.
+            // Defense in depth for direct render_block( $block ) calls,
+            // which do not pass through pre_render_block.
             if (
                 'gslider-blocks/flexi-content-item' === $block['blockName'] &&
                 ! empty( $block['attrs']['isSlideHidden'] )
