@@ -83,6 +83,32 @@ msgstr ""
 msgid "Testimonial"
 msgstr ""
 
+#: includes/Classes/RegistrationBlocks.php:164
+msgid "Play"
+msgstr ""
+
+#: includes/Classes/RegistrationBlocks.php:165
+msgid "Pause"
+msgstr ""
+
+#: includes/Classes/RegistrationBlocks.php:166
+msgid "Play logo carousel"
+msgstr ""
+
+#: includes/Classes/RegistrationBlocks.php:167
+msgid "Pause logo carousel"
+msgstr ""
+
+#: includes/Classes/RegistrationBlocks.php:168
+#: src/blocks/logo-carousel/edit.js:840
+msgid "Logo Carousel Row 1"
+msgstr ""
+
+#: includes/Classes/RegistrationBlocks.php:169
+#: src/blocks/logo-carousel/edit.js:844
+msgid "Logo Carousel Row 2"
+msgstr ""
+
 #: includes/Admin/DashboardController.php:443
 msgid "Response status."
 msgstr ""

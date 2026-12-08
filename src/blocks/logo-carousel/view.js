@@ -1,5 +1,4 @@
 /* global Swiper */
-import { __ } from '@wordpress/i18n';
 import {
 	applyReducedMotionSwiperSettings,
 	onReducedMotionChange,
@@ -133,18 +132,21 @@ document.addEventListener( 'DOMContentLoaded', () => {
 	/**
 	 * Update the accessible pause button state.
 	 *
-	 * @param {HTMLButtonElement} button Pause button.
-	 * @param {boolean}           paused Whether both tracks are paused.
+	 * @param {HTMLButtonElement} button          Pause button.
+	 * @param {boolean}           paused          Whether both tracks are paused.
+	 * @param {HTMLElement}       sliderContainer Carousel wrapper element.
 	 */
-	const setTickerButtonState = ( button, paused ) => {
+	const setTickerButtonState = ( button, paused, sliderContainer ) => {
+		const { tickerPlay, tickerPause, tickerPlayLabel, tickerPauseLabel } =
+			sliderContainer.dataset;
 		button.textContent = paused
-			? __( 'Play', 'gslider-blocks' )
-			: __( 'Pause', 'gslider-blocks' );
+			? tickerPlay || 'Play'
+			: tickerPause || 'Pause';
 		button.setAttribute(
 			'aria-label',
 			paused
-				? __( 'Play logo carousel', 'gslider-blocks' )
-				: __( 'Pause logo carousel', 'gslider-blocks' )
+				? tickerPlayLabel || 'Play logo carousel'
+				: tickerPauseLabel || 'Pause logo carousel'
 		);
 		button.dataset.paused = String( paused );
 	};
@@ -301,11 +303,11 @@ document.addEventListener( 'DOMContentLoaded', () => {
 			button = document.createElement( 'button' );
 			button.type = 'button';
 			button.className = 'gslider-ticker-toggle';
-			setTickerButtonState( button, false );
+			setTickerButtonState( button, false, sliderContainer );
 			button.addEventListener( 'click', () => {
 				const paused = button.dataset.paused !== 'true';
 				setTracksPaused( sliderContainer, paused );
-				setTickerButtonState( button, paused );
+				setTickerButtonState( button, paused, sliderContainer );
 			} );
 			sliderContainer.append( button );
 		}
@@ -329,17 +331,14 @@ document.addEventListener( 'DOMContentLoaded', () => {
 					.querySelectorAll( '.swiper' )
 					.forEach( ( swiperEl, rowIndex ) => {
 						if ( isDualRow ) {
+							const rowLabel =
+								rowIndex === 0
+									? sliderContainer.dataset.rowLabelOne
+									: sliderContainer.dataset.rowLabelTwo;
 							swiperEl.setAttribute(
 								'aria-label',
-								rowIndex === 0
-									? __(
-											'Logo Carousel Row 1',
-											'gslider-blocks'
-									  )
-									: __(
-											'Logo Carousel Row 2',
-											'gslider-blocks'
-									  )
+								rowLabel ||
+									`Logo Carousel Row ${ rowIndex + 1 }`
 							);
 						}
 

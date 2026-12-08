@@ -41,6 +41,7 @@ if ( ! class_exists( RegistrationBlocks::class, false ) ) {
          */
         public function register(): void {
             add_action( 'init', [ $this, 'register_blocks' ] );
+            add_filter( 'render_block_gslider-blocks/logo-carousel', [ $this, 'add_dual_row_frontend_labels' ], 10, 2 );
         }
 
         /**
@@ -116,6 +117,63 @@ if ( ! class_exists( RegistrationBlocks::class, false ) ) {
             }
 
             $this->prepare_view_script( sanitize_file_name( $block ) );
+        }
+
+        /**
+         * Provides translated dual-row labels without a frontend i18n dependency.
+         *
+         * Only two-row blocks receive these attributes, so existing single-row
+         * markup and script dependencies stay unchanged.
+         *
+         * @param string $block_content The block content being rendered.
+         * @param array  $block         The full block data including attributes.
+         * @return string The block content with translated frontend labels.
+         */
+        public function add_dual_row_frontend_labels( $block_content, $block ) {
+            if ( ! is_array( $block ) || 2 !== ( $block['attrs']['layoutRows'] ?? 1 ) ) {
+                return $block_content;
+            }
+
+            if ( ! class_exists( 'WP_HTML_Tag_Processor' ) ) {
+                return $block_content;
+            }
+
+            $processor = new \WP_HTML_Tag_Processor( $block_content );
+            $found     = false;
+
+            // The no-argument form keeps this compatible with the plugin minimum.
+            while ( $processor->next_tag() ) {
+                if ( $processor->is_tag_closer() ) {
+                    continue;
+                }
+
+                $classes = $processor->get_attribute( 'class' );
+                $classes = is_string( $classes ) ? ' ' . preg_replace( '/\s+/', ' ', $classes ) . ' ' : '';
+
+                if ( false !== strpos( $classes, ' gslider-logo-carousel-wrapper ' ) ) {
+                    $found = true;
+                    break;
+                }
+            }
+
+            if ( ! $found ) {
+                return $block_content;
+            }
+
+            $labels = [
+                'data-ticker-play'        => __( 'Play', 'gslider-blocks' ),
+                'data-ticker-pause'       => __( 'Pause', 'gslider-blocks' ),
+                'data-ticker-play-label'  => __( 'Play logo carousel', 'gslider-blocks' ),
+                'data-ticker-pause-label' => __( 'Pause logo carousel', 'gslider-blocks' ),
+                'data-row-label-one'      => __( 'Logo Carousel Row 1', 'gslider-blocks' ),
+                'data-row-label-two'      => __( 'Logo Carousel Row 2', 'gslider-blocks' ),
+            ];
+
+            foreach ( $labels as $attribute => $label ) {
+                $processor->set_attribute( $attribute, $label );
+            }
+
+            return $processor->get_updated_html();
         }
 
         /**

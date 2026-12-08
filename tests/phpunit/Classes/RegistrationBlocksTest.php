@@ -11,6 +11,7 @@
  * 5. register_blocks() registers Swiper itself, even when build/ is missing.
  * 6. Swiper dependency is not added if Swiper script is not registered.
  * 7. Swiper dependency is not duplicated if already present.
+ * 8. Dual-row frontend labels are added from PHP without a script i18n dependency.
  *
  * Block registration uses temporary fixture block.json files, never the git-ignored build/ folder.
  *
@@ -54,6 +55,7 @@ class RegistrationBlocksTest {
 		$this->test_register_blocks_registers_swiper_without_build();
 		$this->test_swiper_dependency_not_added_when_unregistered();
 		$this->test_swiper_dependency_not_duplicated();
+		$this->test_dual_row_frontend_labels();
 
 		echo "\nAll RegistrationBlocks unit tests passed successfully!\n";
 	}
@@ -367,6 +369,45 @@ class RegistrationBlocksTest {
 			exit( 1 );
 		}
 		echo "OK: Swiper dependency is not duplicated when already present\n";
+	}
+
+	/**
+	 * Test 9: Verify translated dual-row labels come from PHP and leave other layouts unchanged.
+	 *
+	 * @return void
+	 */
+	public function test_dual_row_frontend_labels(): void {
+		global $wp_filters;
+
+		$instance = RegistrationBlocks::getInstance();
+		$instance->register();
+
+		$has_hook = false;
+		foreach ( $wp_filters['render_block_gslider-blocks/logo-carousel'] ?? [] as $filter ) {
+			if ( is_array( $filter['callback'] ) && $filter['callback'][0] instanceof RegistrationBlocks && 'add_dual_row_frontend_labels' === $filter['callback'][1] ) {
+				$has_hook = true;
+				break;
+			}
+		}
+		if ( ! $has_hook ) {
+			$this->fail( 'RegistrationBlocks does not hook add_dual_row_frontend_labels into render_block_gslider-blocks/logo-carousel' );
+		}
+		echo "OK: Dual-row frontend labels hook is registered\n";
+
+		$html  = '<div class="gslider-logo-carousel-wrapper has-two-rows"><div class="swiper"></div></div>';
+		$dual  = $instance->add_dual_row_frontend_labels( $html, [ 'attrs' => [ 'layoutRows' => 2 ] ] );
+		foreach ( [ 'data-ticker-play="Play"', 'data-ticker-pause="Pause"', 'data-ticker-play-label="Play logo carousel"', 'data-ticker-pause-label="Pause logo carousel"', 'data-row-label-one="Logo Carousel Row 1"', 'data-row-label-two="Logo Carousel Row 2"' ] as $expected ) {
+			if ( false === strpos( $dual, $expected ) ) {
+				$this->fail( "Dual-row labels are missing {$expected}: {$dual}" );
+			}
+		}
+		echo "OK: Dual-row frontend labels are added from PHP\n";
+
+		$single = $instance->add_dual_row_frontend_labels( $html, [ 'attrs' => [ 'layoutRows' => 1 ] ] );
+		if ( $single !== $html ) {
+			$this->fail( 'Single-row markup must not receive dual-row frontend labels' );
+		}
+		echo "OK: Single-row markup is unchanged by the dual-row label filter\n";
 	}
 }
 
