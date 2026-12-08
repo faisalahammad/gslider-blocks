@@ -827,20 +827,29 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 
 				$inner_name  = $inner_block['blockName'] ?? '';
 				$inner_attrs = isset( $inner_block['attrs'] ) && is_array( $inner_block['attrs'] ) ? $inner_block['attrs'] : [];
-				$slide_id    = isset( $inner_attrs['blockId'] ) ? sanitize_key( $inner_attrs['blockId'] ) : ( 'slide-' . ( $index + 1 ) );
+				$slide_id      = isset( $inner_attrs['blockId'] ) ? sanitize_key( $inner_attrs['blockId'] ) : ( 'slide-' . ( $index + 1 ) );
+				$is_hidden     = self::base_flag( $inner_attrs, 'isSlideHidden', false );
 
-				// Render through StyleGenerator so the slide keeps its scoped <style> tags in REST output.
-				$inner_html = class_exists( StyleGenerator::class )
-					? StyleGenerator::render_block_with_styles( $inner_block )
-					: render_block( $inner_block );
+				if ( $is_hidden ) {
+					$inner_html = '';
+					$slide_css  = '';
+					$inner_blocks = [];
+				} else {
+					// Render through StyleGenerator so the slide keeps its scoped <style> tags in REST output.
+					$inner_html = class_exists( StyleGenerator::class )
+						? StyleGenerator::render_block_with_styles( $inner_block )
+						: render_block( $inner_block );
+					$slide_css    = self::collect_inner_block_styles( $inner_block );
+					$inner_blocks = $inner_block['innerBlocks'] ?? [];
+				}
 
 				$slides[] = [
 					'id'            => $slide_id,
 					'blockName'     => $inner_name,
-					'isSlideHidden' => self::base_flag( $inner_attrs, 'isSlideHidden', false ),
+					'isSlideHidden' => $is_hidden,
 					'innerHtml'     => $inner_html,
-					'css'           => self::collect_inner_block_styles( $inner_block ),
-					'innerBlocks'   => $inner_block['innerBlocks'] ?? [],
+					'css'           => $slide_css,
+					'innerBlocks'   => $inner_blocks,
 				];
 			}
 

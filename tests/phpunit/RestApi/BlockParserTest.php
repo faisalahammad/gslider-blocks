@@ -1119,8 +1119,8 @@ class BlockParserTest {
 	/**
 	 * Test 10: Flexi Content hidden slide flag in REST payloads.
 	 *
-	 * Verifies that isSlideHidden is exposed per slide and defaults to
-	 * false so headless consumers can filter drafted slides.
+	 * Verifies that isSlideHidden defaults to false, and drafted slides
+	 * expose no HTML, CSS, or inner blocks in REST output.
 	 *
 	 * @return void
 	 */
@@ -1160,6 +1160,8 @@ class BlockParserTest {
 		$this->assert_true( false === $slides[0]['isSlideHidden'], 'flexi slide without the flag defaults isSlideHidden to false' );
 		$this->assert_true( true === $slides[1]['isSlideHidden'], 'flexi hidden slide exposes isSlideHidden true' );
 		$this->assert_true( true === $slides[2]['isSlideHidden'], 'flexi isSlideHidden is cast to boolean' );
+		$this->assert_true( '' === $slides[1]['innerHtml'] && '' === $slides[1]['css'] && [] === $slides[1]['innerBlocks'], 'flexi hidden slide exposes no HTML, CSS, or inner blocks' );
+		$this->assert_true( '' === $slides[2]['innerHtml'] && '' === $slides[2]['css'] && [] === $slides[2]['innerBlocks'], 'flexi cast-hidden slide exposes no content' );
 	}
 
 	/**

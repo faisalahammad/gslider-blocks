@@ -13,6 +13,7 @@
  * 7. LCP image optimization (WP_HTML_Tag_Processor) prioritizes only the first real slide image,
  *    skips testimonial rating icons, cannot be abused via attribute values (XSS), and can be disabled.
  * 8. reset_styles() resets collected styles, printed IDs, and optimization state.
+ * 9. Drafted Flexi slides render nothing and collect no styles.
  *
  * @package GSlider\Tests\Classes
  */
@@ -59,6 +60,7 @@ class StyleGeneratorTest {
 		$this->test_rest_request_exclusion();
 		$this->test_json_accept_ajax_keeps_styles();
 		$this->test_headless_render_keeps_styles_in_rest();
+		$this->test_hidden_flexi_slide_render_exclusion();
 		$this->test_lcp_image_optimization();
 		$this->test_lcp_preserves_existing_fetchpriority_and_decoding();
 		$this->test_lcp_xss_payload_creates_no_attribute();
@@ -618,6 +620,42 @@ class StyleGeneratorTest {
 		echo "OK: Headless scope is restored after rendering\n";
 
 		$is_rest_mock = false;
+	}
+
+	/**
+	 * Verify a drafted Flexi slide renders nothing and collects no styles.
+	 *
+	 * @return void
+	 */
+	public function test_hidden_flexi_slide_render_exclusion(): void {
+		global $is_rest_mock;
+		$is_rest_mock = false;
+
+		StyleGenerator::reset_styles();
+		$generator = StyleGenerator::getInstance();
+		$block     = [
+			'blockName' => 'gslider-blocks/flexi-content-item',
+			'attrs'     => [
+				'blockId'       => 'gslider-hidden-flexi-slide',
+				'blockStyle'    => '.gslider-hidden-flexi-slide { background: #123456; }',
+				'isSlideHidden' => true,
+			],
+		];
+
+		$output = $generator->collect_and_render_dynamic_styles( '<div>Draft</div>', $block );
+		if ( '' !== $output ) {
+			fwrite( STDERR, "FAIL: Hidden Flexi slide leaked rendered content: $output\n" );
+			exit( 1 );
+		}
+
+		$visible = $block;
+		$visible['attrs']['isSlideHidden'] = false;
+		$output = $generator->collect_and_render_dynamic_styles( '<div>Visible</div>', $visible );
+		if ( false === strpos( $output, '<style id="gslider-style-gslider-hidden-flexi-slide">' ) ) {
+			fwrite( STDERR, "FAIL: Unhidden Flexi slide lost its style tag\n" );
+			exit( 1 );
+		}
+		echo "OK: Hidden Flexi slides render nothing and collect no styles\n";
 	}
 
 	/**

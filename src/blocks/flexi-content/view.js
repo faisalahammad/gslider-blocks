@@ -415,28 +415,6 @@ document.addEventListener( 'DOMContentLoaded', () => {
 			'.gslider-flexi-content-wrapper'
 		);
 
-		// Draft slides hidden through the item toggle leave the DOM before
-		// lightbox binding and Swiper init, so slide counts, pagination and
-		// loop duplicates match the visible slides
-		sliders.forEach( ( sliderContainer ) => {
-			const swiperElement = sliderContainer.querySelector( '.swiper' );
-			if (
-				! swiperElement ||
-				swiperElement.classList.contains( 'swiper-initialized' )
-			) {
-				return;
-			}
-
-			swiperElement
-				.querySelectorAll( '.swiper-slide.is-slide-hidden' )
-				.forEach( ( hiddenSlide ) => {
-					// A slide inside a nested slider is pruned by that slider
-					if ( hiddenSlide.closest( '.swiper' ) === swiperElement ) {
-						hiddenSlide.remove();
-					}
-				} );
-		} );
-
 		// Bind and refresh before Swiper init, loop mode reorders the slides in the DOM
 		const lightboxSliders = [ ...sliders ].filter( ( sliderContainer ) => {
 			const swiperElement = sliderContainer.querySelector( '.swiper' );
@@ -474,132 +452,133 @@ document.addEventListener( 'DOMContentLoaded', () => {
 				// Get the Swiper settings from the data attribute
 				const swiperSettings = sliderContainer.dataset.swiperSettings;
 
-				// Nothing to slide when every draft slide is hidden
+				// Nothing to slide when every draft slide is hidden on the
+				// server, or the wrapper has no Swiper settings.
 				if (
-					! swiperElement.querySelector( '.swiper-slide' ) ||
+					! swiperElement.querySelector( ':scope > .swiper-wrapper' )
+						?.children.length ||
 					! swiperSettings
 				) {
+					sliderContainer.hidden = true;
 					return;
 				}
 
-				if ( swiperSettings ) {
-					const settings = JSON.parse( swiperSettings );
+				const settings = JSON.parse( swiperSettings );
 
-					// Fix for fade effect: disable initial transition to prevent right-to-left glitch on page load
-					if ( settings.effect === 'fade' ) {
-						const wrapper =
-							swiperElement?.querySelector( '.swiper-wrapper' );
-						const slides =
-							swiperElement?.querySelectorAll( '.swiper-slide' );
+				// Fix for fade effect: disable initial transition to prevent right-to-left glitch on page load
+				if ( settings.effect === 'fade' ) {
+					const wrapper =
+						swiperElement?.querySelector( '.swiper-wrapper' );
+					const slides =
+						swiperElement?.querySelectorAll( '.swiper-slide' );
 
-						// Temporarily disable transition on wrapper AND all slides before Swiper initializes
-						if ( wrapper ) {
-							wrapper.style.transition = 'none';
-						}
-						if ( slides ) {
-							slides.forEach( ( slide ) => {
-								slide.style.transition = 'none';
-							} );
-						}
+					// Temporarily disable transition on wrapper AND all slides before Swiper initializes
+					if ( wrapper ) {
+						wrapper.style.transition = 'none';
+					}
+					if ( slides ) {
+						slides.forEach( ( slide ) => {
+							slide.style.transition = 'none';
+						} );
+					}
 
-						// Add init callback to restore transitions after initial positioning
-						settings.on = {
-							...settings.on,
-							init() {
-								// Use requestAnimationFrame to ensure DOM has updated
+					// Add init callback to restore transitions after initial positioning
+					settings.on = {
+						...settings.on,
+						init() {
+							// Use requestAnimationFrame to ensure DOM has updated
+							requestAnimationFrame( () => {
 								requestAnimationFrame( () => {
-									requestAnimationFrame( () => {
-										if ( wrapper ) {
-											wrapper.style.transition = '';
-										}
-										if ( slides ) {
-											slides.forEach( ( slide ) => {
-												slide.style.transition = '';
-											} );
-										}
-									} );
+									if ( wrapper ) {
+										wrapper.style.transition = '';
+									}
+									if ( slides ) {
+										slides.forEach( ( slide ) => {
+											slide.style.transition = '';
+										} );
+									}
 								} );
-							},
-						};
-					}
+							} );
+						},
+					};
+				}
 
-					if (
-						settings.navigation &&
-						typeof settings.navigation === 'object'
-					) {
-						const nextEl = sliderContainer.querySelector(
-							'.swiper-button-next'
-						);
-						const prevEl = sliderContainer.querySelector(
-							'.swiper-button-prev'
-						);
-						if ( nextEl ) {
-							settings.navigation.nextEl = nextEl;
-						}
-						if ( prevEl ) {
-							settings.navigation.prevEl = prevEl;
-						}
-					}
-
-					const hasMarquee = Object.values( BREAKPOINT_DEVICES ).some(
-						( device ) => hasMarqueeClass( sliderContainer, device )
+				if (
+					settings.navigation &&
+					typeof settings.navigation === 'object'
+				) {
+					const nextEl = sliderContainer.querySelector(
+						'.swiper-button-next'
 					);
-
-					// Moving content is turned off for users who ask for less motion
-					if (
-						hasMarquee &&
-						window.matchMedia( '(prefers-reduced-motion: reduce)' )
-							.matches
-					) {
-						Object.entries( settings.breakpoints || {} ).forEach(
-							( [ width, params ] ) => {
-								if (
-									hasMarqueeClass(
-										sliderContainer,
-										BREAKPOINT_DEVICES[ width ] || ''
-									)
-								) {
-									// No autoplay and no long animation on navigation
-									params.autoplay = false;
-									params.speed = 0;
-								}
-							}
-						);
-					}
-
-					settings.observer = true;
-					settings.observeParents = true;
-					settings.resizeObserver = true;
-
-					// Initialize Swiper with parsed settings
-					const swiper = new Swiper( swiperElement, settings );
-
-					if ( sliderContainer.dataset.cursorFollower ) {
-						initializeCursorFollower(
-							sliderContainer,
-							swiperElement,
-							swiper
-						);
-					}
-
-					const progressFill = swiperElement.querySelector(
-						':scope > .gslider-autoplay-progress > .gslider-autoplay-progress-fill'
+					const prevEl = sliderContainer.querySelector(
+						'.swiper-button-prev'
 					);
-					if ( progressFill ) {
-						// Progress goes from 1 to 0 while the delay runs out
-						swiper.on(
-							'autoplayTimeLeft',
-							( s, timeLeft, progress ) => {
-								progressFill.style.transform = `scaleX(${
-									1 - progress
-								})`;
-							}
-						);
+					if ( nextEl ) {
+						settings.navigation.nextEl = nextEl;
 					}
+					if ( prevEl ) {
+						settings.navigation.prevEl = prevEl;
+					}
+				}
 
-					if ( hasMarquee ) {
-						initializeMarquee( sliderContainer, swiper );
-					}
+				const hasMarquee = Object.values( BREAKPOINT_DEVICES ).some(
+					( device ) => hasMarqueeClass( sliderContainer, device )
+				);
+
+				// Moving content is turned off for users who ask for less motion
+				if (
+					hasMarquee &&
+					window.matchMedia( '(prefers-reduced-motion: reduce)' )
+						.matches
+				) {
+					Object.entries( settings.breakpoints || {} ).forEach(
+						( [ width, params ] ) => {
+							if (
+								hasMarqueeClass(
+									sliderContainer,
+									BREAKPOINT_DEVICES[ width ] || ''
+								)
+							) {
+								// No autoplay and no long animation on navigation
+								params.autoplay = false;
+								params.speed = 0;
+							}
+						}
+					);
+				}
+
+				settings.observer = true;
+				settings.observeParents = true;
+				settings.resizeObserver = true;
+
+				// Initialize Swiper with parsed settings
+				const swiper = new Swiper( swiperElement, settings );
+
+				if ( sliderContainer.dataset.cursorFollower ) {
+					initializeCursorFollower(
+						sliderContainer,
+						swiperElement,
+						swiper
+					);
+				}
+
+				const progressFill = swiperElement.querySelector(
+					':scope > .gslider-autoplay-progress > .gslider-autoplay-progress-fill'
+				);
+				if ( progressFill ) {
+					// Progress goes from 1 to 0 while the delay runs out
+					swiper.on(
+						'autoplayTimeLeft',
+						( s, timeLeft, progress ) => {
+							progressFill.style.transform = `scaleX(${
+								1 - progress
+							})`;
+						}
+					);
+				}
+
+				if ( hasMarquee ) {
+					initializeMarquee( sliderContainer, swiper );
 				}
 			} catch ( error ) {
 				// eslint-disable-next-line no-console

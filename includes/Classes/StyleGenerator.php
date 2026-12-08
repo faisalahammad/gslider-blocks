@@ -118,6 +118,16 @@ if ( ! class_exists( StyleGenerator::class, false ) ) {
                 return $block_content;
             }
 
+            // A drafted Flexi slide stays in the editor, but never reaches
+            // public markup or any REST render. Return before font and
+            // style collection so its styles cannot leak either.
+            if (
+                'gslider-blocks/flexi-content-item' === $block['blockName'] &&
+                ! empty( $block['attrs']['isSlideHidden'] )
+            ) {
+                return '';
+            }
+
             // Never print styles or touch markup inside RSS/Atom feeds (#312).
             if ( function_exists( 'is_feed' ) && is_feed() ) {
                 return $block_content;
