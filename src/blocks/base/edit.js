@@ -5,7 +5,9 @@ import {
 	RichText,
 	useBlockProps,
 	BlockControls,
+	store as blockEditorStore,
 } from '@wordpress/block-editor';
+import { useDispatch } from '@wordpress/data';
 import { ToolbarGroup, ToolbarButton } from '@wordpress/components';
 import { useState, useEffect, useRef } from '@wordpress/element';
 import renderSVG from '@Components/icon-picker/components/icon-picker/controls/renderIcon';
@@ -88,10 +90,17 @@ export default function Edit( {
 	} );
 
 	/** Start Generate Block Style */
+	const { __unstableMarkNextChangeAsNotPersistent } =
+		useDispatch( blockEditorStore );
 	useEffect( () => {
 		if ( blockId ) {
 			const css = generateBaseSliderStyle( attributes );
-			setAttributes( { blockStyle: css } );
+			// Derived from the other attributes: written as a regular change it adds an
+			// undo level that Undo reverts and this effect writes straight back
+			if ( css !== attributes.blockStyle ) {
+				__unstableMarkNextChangeAsNotPersistent();
+				setAttributes( { blockStyle: css } );
+			}
 		}
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [ attributes, blockId ] );
@@ -110,9 +119,13 @@ export default function Edit( {
 		}${ trimmedGlobalClass ? ` ${ trimmedGlobalClass }` : '' }`,
 	} );
 
-	// Local state management for slider items and active slide index
-	const [ sliderItemList, setSliderItemList ] = useState( sliderItems );
+	// Active slide index
 	const [ selectedSlideIndex, setSelectedSlideIndex ] = useState( 0 );
+
+	// Rebuild Swiper only when slides are added, removed, reordered or re-hashed, not on text edits
+	const slideStructureKey = sliderItems
+		.map( ( item ) => `${ item.id }:${ item.slideHash || '' }` )
+		.join( '|' );
 
 	// Refs for vanilla JS Swiper
 	const swiperContainerRef = useRef( null );
@@ -137,7 +150,7 @@ export default function Edit( {
 		if (
 			! window.Swiper ||
 			! swiperContainerRef.current ||
-			sliderItemList.length === 0
+			! slideStructureKey
 		) {
 			return;
 		}
@@ -253,7 +266,7 @@ export default function Edit( {
 	}, [
 		deviceType,
 		sliderType,
-		sliderItemList,
+		slideStructureKey,
 		carouselEffect,
 		slideEffect,
 		carouselPerColumn,
@@ -285,12 +298,18 @@ export default function Edit( {
 	/* Custom Icon Navigation - handled by main useEffect now */
 
 	/**
+	 * Returns an ID that stays unique after slides are deleted and re-added
+	 */
+	const generateSlideId = () =>
+		`item-${ Date.now() }-${ Math.random().toString( 36 ).slice( 2, 7 ) }`;
+
+	/**
 	 * Creates and adds a new slide with default content and settings
 	 * Generates a unique ID for the new slide
 	 */
 	const handleAddItem = () => {
 		const newItem = {
-			id: `item-${ sliderItems.length + 1 }`,
+			id: generateSlideId(),
 			slideHash: '',
 			subTitle: 'Sub Title',
 			title: `Slider Item ${ sliderItems.length + 1 }`,
@@ -360,7 +379,6 @@ export default function Edit( {
 			itemBackgroundOverlayOpacity: 0.5,
 		};
 		setAttributes( { sliderItems: [ ...sliderItems, newItem ] } );
-		setSliderItemList( [ ...sliderItemList, newItem ] );
 	};
 
 	/**
@@ -371,7 +389,7 @@ export default function Edit( {
 		// Get current device type ("Desktop", "Tablet", or "Mobile")
 		const currentDevice = deviceType;
 
-		const updatedItems = sliderItemList.map( ( item ) => {
+		const updatedItems = sliderItems.map( ( item ) => {
 			if ( item.id === id ) {
 				// Handle normal background image updates for the current device only
 				if ( key === 'normalBackgroundImageID' ) {
@@ -420,7 +438,6 @@ export default function Edit( {
 			return item;
 		} );
 
-		setSliderItemList( updatedItems );
 		setAttributes( { sliderItems: updatedItems } );
 	};
 
@@ -432,10 +449,9 @@ export default function Edit( {
 		if ( itemToDuplicate ) {
 			const newItem = {
 				...itemToDuplicate,
-				id: `item-${ sliderItems.length + 1 }`,
+				id: generateSlideId(),
 			};
 			setAttributes( { sliderItems: [ ...sliderItems, newItem ] } );
-			setSliderItemList( [ ...sliderItemList, newItem ] );
 		}
 	};
 
@@ -454,7 +470,6 @@ export default function Edit( {
 			);
 			const updatedItems = arrayMove( sliderItems, oldIndex, newIndex );
 			setAttributes( { sliderItems: updatedItems } );
-			setSliderItemList( updatedItems );
 		}
 	};
 
@@ -463,19 +478,9 @@ export default function Edit( {
 	 * Updates both state and block attributes
 	 */
 	const handleDeleteItem = ( id ) => {
-		const updatedItems = sliderItemList.filter(
-			( item ) => item.id !== id
-		);
+		const updatedItems = sliderItems.filter( ( item ) => item.id !== id );
 		setAttributes( { sliderItems: updatedItems } );
-		setSliderItemList( updatedItems );
 	};
-
-	/**
-	 * Keep sliderItems attribute in sync with local state
-	 */
-	useEffect( () => {
-		setAttributes( { sliderItems: sliderItemList } );
-	}, [ sliderItemList, setAttributes ] );
 
 	/**
 	 * Updates a specific field of a slide at the given index
@@ -554,7 +559,7 @@ export default function Edit( {
 					{ ...( globalID && { id: globalID } ) }
 				>
 					<div className="swiper-wrapper">
-						{ sliderItemList.map( ( item, index ) => (
+						{ sliderItems.map( ( item, index ) => (
 							<div
 								className="swiper-slide"
 								key={ item.id }

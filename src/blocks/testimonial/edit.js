@@ -4,7 +4,9 @@ import {
 	RichText,
 	useBlockProps,
 	BlockControls,
+	store as blockEditorStore,
 } from '@wordpress/block-editor';
+import { useDispatch } from '@wordpress/data';
 import { ToolbarGroup, ToolbarButton } from '@wordpress/components';
 import { useState, useEffect, useRef } from '@wordpress/element';
 import renderSVG from '@Components/icon-picker/components/icon-picker/controls/renderIcon';
@@ -113,10 +115,17 @@ export default function Edit( {
 	} );
 
 	/** Start Generate Block Style */
+	const { __unstableMarkNextChangeAsNotPersistent } =
+		useDispatch( blockEditorStore );
 	useEffect( () => {
 		if ( blockId ) {
 			const css = generateBaseSliderStyle( attributes );
-			setAttributes( { blockStyle: css } );
+			// Derived from the other attributes: written as a regular change it adds an
+			// undo level that Undo reverts and this effect writes straight back
+			if ( css !== attributes.blockStyle ) {
+				__unstableMarkNextChangeAsNotPersistent();
+				setAttributes( { blockStyle: css } );
+			}
 		}
 	}, [ attributes, blockId ] );
 	/** End Generate Block Style */
@@ -134,8 +143,9 @@ export default function Edit( {
 		}${ trimmedGlobalClass ? ` ${ trimmedGlobalClass }` : '' }`,
 	} );
 
-	const [ sliderItemList, setSliderItemList ] = useState( sliderItems );
 	const [ selectedSlideIndex, setSelectedSlideIndex ] = useState( 0 );
+	// Rebuild Swiper only when slides are added, removed or reordered, not on text edits
+	const slideIdsKey = sliderItems.map( ( item ) => item.id ).join( '|' );
 	// Slide whose review date is being edited, kept mounted while the value is empty
 	const [ editingReviewDateId, setEditingReviewDateId ] = useState( null );
 
@@ -170,8 +180,8 @@ export default function Edit( {
 
 		const placeholderToUse = authorPlaceholderUrl || calculatedPlaceholder;
 
-		if ( sliderItemList.some( ( item ) => ! item.authorImage?.url ) ) {
-			const updatedItems = sliderItemList.map( ( item ) => {
+		if ( sliderItems.some( ( item ) => ! item.authorImage?.url ) ) {
+			const updatedItems = sliderItems.map( ( item ) => {
 				const updatedItem = { ...item };
 
 				if ( placeholderToUse && ! item.authorImage?.url ) {
@@ -184,7 +194,6 @@ export default function Edit( {
 
 				return updatedItem;
 			} );
-			setSliderItemList( updatedItems );
 			setAttributes( { sliderItems: updatedItems } );
 		}
 	}, [] );
@@ -198,7 +207,7 @@ export default function Edit( {
 		if (
 			! window.Swiper ||
 			! swiperContainerRef.current ||
-			sliderItemList.length === 0
+			! slideIdsKey
 		) {
 			return;
 		}
@@ -319,7 +328,7 @@ export default function Edit( {
 		blockId,
 		deviceType,
 		sliderType,
-		sliderItemList,
+		slideIdsKey,
 		carouselEffect,
 		slideEffect,
 		carouselPerColumn,
@@ -428,24 +437,6 @@ export default function Edit( {
 			itemBackgroundOverlayOpacity: 0.5,
 		};
 		setAttributes( { sliderItems: [ ...sliderItems, newItem ] } );
-		setSliderItemList(
-			withLatestReviewDates( [ ...sliderItemList, newItem ] )
-		);
-	};
-
-	/**
-	 * Keeps the latest review dates when rebuilding the local slide list
-	 */
-	const withLatestReviewDates = ( items ) => {
-		const latestDates = new Map(
-			sliderItems.map( ( item ) => [ item.id, item.reviewDate ?? '' ] )
-		);
-
-		return items.map( ( item ) =>
-			latestDates.has( item.id )
-				? { ...item, reviewDate: latestDates.get( item.id ) }
-				: item
-		);
 	};
 
 	/**
@@ -456,7 +447,7 @@ export default function Edit( {
 		// Get current device type ("Desktop", "Tablet", or "Mobile")
 		const currentDevice = deviceType;
 
-		const updatedItems = sliderItemList.map( ( item ) => {
+		const updatedItems = sliderItems.map( ( item ) => {
 			if ( item.id === id ) {
 				// Handle normal background image updates for the current device only
 				if ( key === 'normalBackgroundImageID' ) {
@@ -542,7 +533,7 @@ export default function Edit( {
 			return item;
 		} );
 
-		setSliderItemList( withLatestReviewDates( updatedItems ) );
+		setAttributes( { sliderItems: updatedItems } );
 	};
 
 	/**
@@ -558,9 +549,6 @@ export default function Edit( {
 					.substr( 2, 5 ) }`,
 			};
 			setAttributes( { sliderItems: [ ...sliderItems, newItem ] } );
-			setSliderItemList(
-				withLatestReviewDates( [ ...sliderItemList, newItem ] )
-			);
 		}
 	};
 
@@ -577,11 +565,8 @@ export default function Edit( {
 			const newIndex = sliderItems.findIndex(
 				( item ) => item.id === over.id
 			);
-			const updatedItems = withLatestReviewDates(
-				arrayMove( sliderItems, oldIndex, newIndex )
-			);
+			const updatedItems = arrayMove( sliderItems, oldIndex, newIndex );
 			setAttributes( { sliderItems: updatedItems } );
-			setSliderItemList( updatedItems );
 		}
 	};
 
@@ -590,19 +575,9 @@ export default function Edit( {
 	 * Updates both state and block attributes
 	 */
 	const handleDeleteItem = ( id ) => {
-		const updatedItems = withLatestReviewDates(
-			sliderItemList.filter( ( item ) => item.id !== id )
-		);
+		const updatedItems = sliderItems.filter( ( item ) => item.id !== id );
 		setAttributes( { sliderItems: updatedItems } );
-		setSliderItemList( updatedItems );
 	};
-
-	/**
-	 * Keep sliderItems attribute in sync with local state
-	 */
-	useEffect( () => {
-		setAttributes( { sliderItems: sliderItemList } );
-	}, [ sliderItemList, setAttributes ] );
 
 	/**
 	 * Updates a specific field of a slide at the given index
@@ -619,7 +594,7 @@ export default function Edit( {
 	};
 
 	/**
-	 * Updates a review date by slide ID without changing the local slide list
+	 * Updates a review date by slide ID
 	 */
 	const updateReviewDate = ( id, value ) => {
 		const newItems = sliderItems.map( ( item ) => {
@@ -720,12 +695,8 @@ export default function Edit( {
 					{ ...( globalID && { id: globalID } ) }
 				>
 					<div className="swiper-wrapper">
-						{ sliderItemList.map( ( item, index ) => {
-							const attributeItem = sliderItems.find(
-								( slide ) => slide.id === item.id
-							);
-							const attributeReviewDate =
-								attributeItem?.reviewDate ?? '';
+						{ sliderItems.map( ( item, index ) => {
+							const reviewDate = item.reviewDate ?? '';
 							return (
 								<div className="swiper-slide" key={ item.id }>
 									<div
@@ -1118,7 +1089,7 @@ export default function Edit( {
 																		</div>
 																	) }
 																{ showReviewDate &&
-																	( attributeReviewDate ||
+																	( reviewDate ||
 																		editingReviewDateId ===
 																			item.id ) && (
 																		<div className="gslider-testimonial-review-date-wrapper">
@@ -1128,7 +1099,7 @@ export default function Edit( {
 																				}
 																				className="gslider-testimonial-review-date"
 																				value={
-																					attributeReviewDate
+																					reviewDate
 																				}
 																				__unstableDisableFormats
 																				disableLineBreaks={
