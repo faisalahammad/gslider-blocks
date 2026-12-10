@@ -146,8 +146,6 @@ export default function Edit( {
 	const [ selectedSlideIndex, setSelectedSlideIndex ] = useState( 0 );
 	// Rebuild Swiper only when slides are added, removed or reordered, not on text edits
 	const slideIdsKey = sliderItems.map( ( item ) => item.id ).join( '|' );
-	// Slide whose review date is being edited, kept mounted while the value is empty
-	const [ editingReviewDateId, setEditingReviewDateId ] = useState( null );
 
 	// Refs for vanilla JS Swiper
 	const swiperContainerRef = useRef( null );
@@ -740,54 +738,52 @@ export default function Edit( {
 															key="content"
 															className="gslider-testimonial-content-group"
 														>
-															{ showTestimonialTitle &&
-																item.testimonialTitle && (
-																	<div className="gslider-testimonial-title-wrapper">
-																		<RichText
-																			tagName={
-																				testimonialTitleHtmlTag
-																			}
-																			className="gslider-testimonial-title"
-																			value={
-																				item.testimonialTitle
-																			}
-																			onChange={ (
+															{ showTestimonialTitle && (
+																<div className="gslider-testimonial-title-wrapper">
+																	<RichText
+																		tagName={
+																			testimonialTitleHtmlTag
+																		}
+																		className="gslider-testimonial-title"
+																		value={
+																			item.testimonialTitle
+																		}
+																		onChange={ (
+																			value
+																		) =>
+																			updateItem(
+																				index,
+																				'testimonialTitle',
 																				value
-																			) =>
-																				updateItem(
-																					index,
-																					'testimonialTitle',
-																					value
-																				)
-																			}
-																			placeholder="Enter title"
-																		/>
-																	</div>
-																) }
-															{ showTestimonialText &&
-																item.testimonialText && (
-																	<div className="gslider-testimonial-text-wrapper">
-																		<RichText
-																			tagName={
-																				testimonialTextHtmlTag
-																			}
-																			className="gslider-testimonial-text"
-																			value={
-																				item.testimonialText
-																			}
-																			onChange={ (
+																			)
+																		}
+																		placeholder="Enter title"
+																	/>
+																</div>
+															) }
+															{ showTestimonialText && (
+																<div className="gslider-testimonial-text-wrapper">
+																	<RichText
+																		tagName={
+																			testimonialTextHtmlTag
+																		}
+																		className="gslider-testimonial-text"
+																		value={
+																			item.testimonialText
+																		}
+																		onChange={ (
+																			value
+																		) =>
+																			updateItem(
+																				index,
+																				'testimonialText',
 																				value
-																			) =>
-																				updateItem(
-																					index,
-																					'testimonialText',
-																					value
-																				)
-																			}
-																			placeholder="Enter description"
-																		/>
-																	</div>
-																) }
+																			)
+																		}
+																		placeholder="Enter description"
+																	/>
+																</div>
+															) }
 														</div>
 													),
 
@@ -1040,98 +1036,83 @@ export default function Edit( {
 																	</div>
 																) }
 															<div className="gslider-author-meta">
-																{ showAuthorName &&
-																	item.authorName && (
-																		<div className="gslider-testimonial-author-name-wrapper">
-																			<RichText
-																				tagName={
-																					authorNameHtmlTag
-																				}
-																				className="gslider-testimonial-author-name"
-																				value={
-																					item.authorName
-																				}
-																				onChange={ (
+																{ showAuthorName && (
+																	<div className="gslider-testimonial-author-name-wrapper">
+																		<RichText
+																			tagName={
+																				authorNameHtmlTag
+																			}
+																			className="gslider-testimonial-author-name"
+																			value={
+																				item.authorName
+																			}
+																			onChange={ (
+																				value
+																			) =>
+																				updateItem(
+																					index,
+																					'authorName',
 																					value
-																				) =>
-																					updateItem(
-																						index,
-																						'authorName',
+																				)
+																			}
+																			placeholder="Enter author name"
+																		/>
+																	</div>
+																) }
+																{ showAuthorDesignation && (
+																	<div className="gslider-testimonial-author-designation-wrapper">
+																		<RichText
+																			tagName={
+																				authorDesignationHtmlTag
+																			}
+																			className="gslider-testimonial-author-designation"
+																			value={
+																				item.authorDesignation
+																			}
+																			onChange={ (
+																				value
+																			) =>
+																				updateItem(
+																					index,
+																					'authorDesignation',
+																					value
+																				)
+																			}
+																			placeholder="Enter author designation"
+																		/>
+																	</div>
+																) }
+																{ showReviewDate && (
+																	<div className="gslider-testimonial-review-date-wrapper">
+																		<RichText
+																			tagName={
+																				reviewDateHtmlTag
+																			}
+																			className="gslider-testimonial-review-date"
+																			value={
+																				reviewDate
+																			}
+																			__unstableDisableFormats
+																			disableLineBreaks={
+																				true
+																			}
+																			onChange={ (
+																				value
+																			) =>
+																				updateReviewDate(
+																					item.id,
+																					encodeReviewDate(
 																						value
 																					)
-																				}
-																				placeholder="Enter author name"
-																			/>
-																		</div>
-																	) }
-																{ showAuthorDesignation &&
-																	item.authorDesignation && (
-																		<div className="gslider-testimonial-author-designation-wrapper">
-																			<RichText
-																				tagName={
-																					authorDesignationHtmlTag
-																				}
-																				className="gslider-testimonial-author-designation"
-																				value={
-																					item.authorDesignation
-																				}
-																				onChange={ (
-																					value
-																				) =>
-																					updateItem(
-																						index,
-																						'authorDesignation',
-																						value
-																					)
-																				}
-																				placeholder="Enter author designation"
-																			/>
-																		</div>
-																	) }
-																{ showReviewDate &&
-																	( reviewDate ||
-																		editingReviewDateId ===
-																			item.id ) && (
-																		<div className="gslider-testimonial-review-date-wrapper">
-																			<RichText
-																				tagName={
-																					reviewDateHtmlTag
-																				}
-																				className="gslider-testimonial-review-date"
-																				value={
-																					reviewDate
-																				}
-																				__unstableDisableFormats
-																				disableLineBreaks={
-																					true
-																				}
-																				onChange={ (
-																					value
-																				) =>
-																					updateReviewDate(
-																						item.id,
-																						encodeReviewDate(
-																							value
-																						)
-																					)
-																				}
-																				onFocus={ () =>
-																					setEditingReviewDateId(
-																						item.id
-																					)
-																				}
-																				onBlur={ () =>
-																					setEditingReviewDateId(
-																						null
-																					)
-																				}
-																				placeholder={ __(
-																					'Enter review date',
-																					'gslider-blocks'
-																				) }
-																			/>
-																		</div>
-																	) }
+																				)
+																			}
+																			placeholder={ __(
+																				'Enter review date',
+																				'gslider-blocks'
+																			) }
+																		/>
+																	</div>
+																) }
 															</div>
 														</div>
 													),
