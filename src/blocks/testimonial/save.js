@@ -34,6 +34,7 @@ export default function Save( { attributes } ) {
 
 		showAuthorName,
 		showAuthorDesignation,
+		showReviewDate,
 		showTestimonialTitle,
 		showTestimonialText,
 		showAuthorImage,
@@ -49,6 +50,7 @@ export default function Save( { attributes } ) {
 		paginationPositionType,
 		authorNameHtmlTag,
 		authorDesignationHtmlTag,
+		reviewDateHtmlTag,
 		testimonialTitleHtmlTag,
 		testimonialTextHtmlTag,
 		globalID,
@@ -469,6 +471,17 @@ export default function Save( { attributes } ) {
 													/>
 												</div>
 											) }
+										{ showReviewDate && item.reviewDate && (
+											<div className="gslider-testimonial-review-date-wrapper">
+												<RichText.Content
+													tagName={
+														reviewDateHtmlTag
+													}
+													className="gslider-testimonial-review-date"
+													value={ item.reviewDate }
+												/>
+											</div>
+										) }
 									</div>
 								</div>
 							),

@@ -147,6 +147,25 @@ const generateBaseSliderStyle = ( attributes ) => {
 		authorDesignationPaddingLink,
 		/** End Author Designation Typography, Color, Margin & Padding */
 
+		/** Start Review Date Typography & Color */
+		reviewDateFontFamily,
+		reviewDateFontSize,
+		reviewDateFontSizeUnits,
+		reviewDateFontWeight,
+		reviewDateFontStyle,
+		reviewDateTextTransform,
+		reviewDateTextDecoration,
+		reviewDateLineHeight,
+		reviewDateLineHeightUnits,
+		reviewDateLetterSpacing,
+		reviewDateLetterSpacingUnits,
+		reviewDateWordSpacing,
+		reviewDateWordSpacingUnits,
+		reviewDateColorSwitcher,
+		reviewDateColor,
+		reviewDateColorHover,
+		/** End Review Date Typography & Color */
+
 		/** Start Testimonial Title Typography, Color, Margin & Padding */
 		testimonialTitleFontFamily,
 		testimonialTitleFontSize,
@@ -1292,6 +1311,72 @@ const generateBaseSliderStyle = ( attributes ) => {
 					: ''
 			}
         }
+
+        /** Start Review Date Style */
+        .${ blockId }.gslider-testimonial-wrapper .gslider-testimonial-review-date-wrapper .gslider-testimonial-review-date {
+            margin: 0;
+            margin-top: 4px;
+            ${
+				reviewDateFontFamily
+					? `font-family: ${ reviewDateFontFamily };`
+					: ''
+			}
+            ${
+				reviewDateFontSize.Desktop
+					? `font-size: ${ reviewDateFontSize.Desktop }${
+							reviewDateFontSizeUnits?.Desktop || 'px'
+					  };`
+					: ''
+			}
+            ${
+				reviewDateLineHeight.Desktop
+					? `line-height: ${ reviewDateLineHeight.Desktop }${
+							reviewDateLineHeightUnits?.Desktop || 'px'
+					  };`
+					: ''
+			}
+            ${
+				reviewDateLetterSpacing.Desktop
+					? `letter-spacing: ${ reviewDateLetterSpacing.Desktop }${
+							reviewDateLetterSpacingUnits?.Desktop || 'px'
+					  };`
+					: ''
+			}
+            ${
+				reviewDateWordSpacing.Desktop
+					? `word-spacing: ${ reviewDateWordSpacing.Desktop }${
+							reviewDateWordSpacingUnits?.Desktop || 'px'
+					  };`
+					: ''
+			}
+            ${
+				reviewDateFontWeight
+					? `font-weight: ${ reviewDateFontWeight };`
+					: ''
+			}
+            ${
+				reviewDateFontStyle
+					? `font-style: ${ reviewDateFontStyle };`
+					: ''
+			}
+            ${
+				reviewDateTextTransform
+					? `text-transform: ${ reviewDateTextTransform };`
+					: ''
+			}
+            ${
+				reviewDateTextDecoration
+					? `text-decoration: ${ reviewDateTextDecoration };`
+					: ''
+			}
+            ${ reviewDateColor ? `color: ${ reviewDateColor };` : '' }
+            transition: color .3s ease-in-out;
+        }
+        .${ blockId }.gslider-testimonial-wrapper:hover .gslider-testimonial-review-date-wrapper .gslider-testimonial-review-date {
+            ${ reviewDateColorHover ? `color: ${ reviewDateColorHover };` : '' }
+        }
+        /** End Review Date Style */
+
 
         /** Start Author Image Style */
         .${ blockId } .gslider-testimonial-author-image-wrapper .gslider-testimonial-author-image {
@@ -2740,6 +2825,37 @@ const generateBaseSliderStyle = ( attributes ) => {
 						: ''
 				}
             }
+
+            .${ blockId }.gslider-testimonial-wrapper .gslider-testimonial-review-date-wrapper .gslider-testimonial-review-date {
+                ${
+					reviewDateFontSize.Tablet
+						? `font-size: ${ reviewDateFontSize.Tablet }${
+								reviewDateFontSizeUnits?.Tablet || 'px'
+						  };`
+						: ''
+				}
+                ${
+					reviewDateLineHeight.Tablet
+						? `line-height: ${ reviewDateLineHeight.Tablet }${
+								reviewDateLineHeightUnits?.Tablet || 'px'
+						  };`
+						: ''
+				}
+                ${
+					reviewDateLetterSpacing.Tablet
+						? `letter-spacing: ${ reviewDateLetterSpacing.Tablet }${
+								reviewDateLetterSpacingUnits?.Tablet || 'px'
+						  };`
+						: ''
+				}
+                ${
+					reviewDateWordSpacing.Tablet
+						? `word-spacing: ${ reviewDateWordSpacing.Tablet }${
+								reviewDateWordSpacingUnits?.Tablet || 'px'
+						  };`
+						: ''
+				}
+            }
             
             /** Start Quote Icon Style */
             .${ blockId } .gslider-testimonial-quote-icon-wrapper {
@@ -3734,6 +3850,37 @@ const generateBaseSliderStyle = ( attributes ) => {
                 ${
 					authorDesignationMobilePaddingCssStyle
 						? `padding: ${ authorDesignationMobilePaddingCssStyle };`
+						: ''
+				}
+            }
+
+            .${ blockId }.gslider-testimonial-wrapper .gslider-testimonial-review-date-wrapper .gslider-testimonial-review-date {
+                ${
+					reviewDateFontSize.Mobile
+						? `font-size: ${ reviewDateFontSize.Mobile }${
+								reviewDateFontSizeUnits?.Mobile || 'px'
+						  };`
+						: ''
+				}
+                ${
+					reviewDateLineHeight.Mobile
+						? `line-height: ${ reviewDateLineHeight.Mobile }${
+								reviewDateLineHeightUnits?.Mobile || 'px'
+						  };`
+						: ''
+				}
+                ${
+					reviewDateLetterSpacing.Mobile
+						? `letter-spacing: ${ reviewDateLetterSpacing.Mobile }${
+								reviewDateLetterSpacingUnits?.Mobile || 'px'
+						  };`
+						: ''
+				}
+                ${
+					reviewDateWordSpacing.Mobile
+						? `word-spacing: ${ reviewDateWordSpacing.Mobile }${
+								reviewDateWordSpacingUnits?.Mobile || 'px'
+						  };`
 						: ''
 				}
             }

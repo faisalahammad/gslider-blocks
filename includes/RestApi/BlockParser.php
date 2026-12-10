@@ -741,6 +741,7 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 					'id'                => $item['id'] ?? ( $index + 1 ),
 					'authorName'        => wp_kses_post( $item['authorName'] ?? '' ),
 					'authorDesignation' => wp_kses_post( $item['authorDesignation'] ?? '' ),
+					'reviewDate'        => wp_kses_post( $item['reviewDate'] ?? '' ),
 					'authorImageUrl'    => $author_image_url,
 					'authorImageAlt'    => $author_image_alt,
 					'testimonialTitle'  => wp_kses_post( $item['testimonialTitle'] ?? '' ),

@@ -14,6 +14,7 @@ import Inspector from './inspector';
 import useBlockIdGenerator from '@Utils/useBlockIdGenerator';
 import generateBaseSliderStyle from './styling';
 import { normalizeContentOrder } from './content-order';
+import { encodeReviewDate } from './review-date';
 
 // Swiper is loaded globally via FrontendAssets.php (swiper-bundle.min.js)
 // We use vanilla JS Swiper in useEffect instead of swiper/react
@@ -59,6 +60,7 @@ export default function Edit( {
 
 		showAuthorName,
 		showAuthorDesignation,
+		showReviewDate,
 		showTestimonialTitle,
 		showTestimonialText,
 		showAuthorImage,
@@ -75,6 +77,7 @@ export default function Edit( {
 		verticalPaginationAlignment,
 		authorNameHtmlTag,
 		authorDesignationHtmlTag,
+		reviewDateHtmlTag,
 		testimonialTitleHtmlTag,
 		testimonialTextHtmlTag,
 		globalID,
@@ -133,6 +136,8 @@ export default function Edit( {
 
 	const [ sliderItemList, setSliderItemList ] = useState( sliderItems );
 	const [ selectedSlideIndex, setSelectedSlideIndex ] = useState( 0 );
+	// Slide whose review date is being edited, kept mounted while the value is empty
+	const [ editingReviewDateId, setEditingReviewDateId ] = useState( null );
 
 	// Refs for vanilla JS Swiper
 	const swiperContainerRef = useRef( null );
@@ -358,6 +363,7 @@ export default function Edit( {
 				'This is the best testimonial plugin I have ever used. Highly recommended for any WordPress site!',
 			authorName: 'Alex Hunter',
 			authorDesignation: 'Software Engineer, Google',
+			reviewDate: 'March 2026',
 			authorImage: {
 				url: authorImagePlaceholder,
 				id: '',
@@ -422,7 +428,24 @@ export default function Edit( {
 			itemBackgroundOverlayOpacity: 0.5,
 		};
 		setAttributes( { sliderItems: [ ...sliderItems, newItem ] } );
-		setSliderItemList( [ ...sliderItemList, newItem ] );
+		setSliderItemList(
+			withLatestReviewDates( [ ...sliderItemList, newItem ] )
+		);
+	};
+
+	/**
+	 * Keeps the latest review dates when rebuilding the local slide list
+	 */
+	const withLatestReviewDates = ( items ) => {
+		const latestDates = new Map(
+			sliderItems.map( ( item ) => [ item.id, item.reviewDate ?? '' ] )
+		);
+
+		return items.map( ( item ) =>
+			latestDates.has( item.id )
+				? { ...item, reviewDate: latestDates.get( item.id ) }
+				: item
+		);
 	};
 
 	/**
@@ -519,7 +542,7 @@ export default function Edit( {
 			return item;
 		} );
 
-		setSliderItemList( updatedItems );
+		setSliderItemList( withLatestReviewDates( updatedItems ) );
 	};
 
 	/**
@@ -535,7 +558,9 @@ export default function Edit( {
 					.substr( 2, 5 ) }`,
 			};
 			setAttributes( { sliderItems: [ ...sliderItems, newItem ] } );
-			setSliderItemList( [ ...sliderItemList, newItem ] );
+			setSliderItemList(
+				withLatestReviewDates( [ ...sliderItemList, newItem ] )
+			);
 		}
 	};
 
@@ -552,7 +577,9 @@ export default function Edit( {
 			const newIndex = sliderItems.findIndex(
 				( item ) => item.id === over.id
 			);
-			const updatedItems = arrayMove( sliderItems, oldIndex, newIndex );
+			const updatedItems = withLatestReviewDates(
+				arrayMove( sliderItems, oldIndex, newIndex )
+			);
 			setAttributes( { sliderItems: updatedItems } );
 			setSliderItemList( updatedItems );
 		}
@@ -563,8 +590,8 @@ export default function Edit( {
 	 * Updates both state and block attributes
 	 */
 	const handleDeleteItem = ( id ) => {
-		const updatedItems = sliderItemList.filter(
-			( item ) => item.id !== id
+		const updatedItems = withLatestReviewDates(
+			sliderItemList.filter( ( item ) => item.id !== id )
 		);
 		setAttributes( { sliderItems: updatedItems } );
 		setSliderItemList( updatedItems );
@@ -585,6 +612,19 @@ export default function Edit( {
 		const newItems = sliderItems.map( ( item, i ) => {
 			if ( i === index ) {
 				return { ...item, [ field ]: value };
+			}
+			return item;
+		} );
+		setAttributes( { sliderItems: newItems } );
+	};
+
+	/**
+	 * Updates a review date by slide ID without changing the local slide list
+	 */
+	const updateReviewDate = ( id, value ) => {
+		const newItems = sliderItems.map( ( item ) => {
+			if ( item.id === id ) {
+				return { ...item, reviewDate: value };
 			}
 			return item;
 		} );
@@ -661,6 +701,7 @@ export default function Edit( {
 				setAttributes={ setAttributes }
 				handleAddItem={ handleAddItem }
 				handleChangeItem={ handleChangeItem }
+				handleReviewDateChange={ updateReviewDate }
 				handleDuplicateItem={ handleDuplicateItem }
 				handleDragEnd={ handleDragEnd }
 				handleDeleteItem={ handleDeleteItem }
@@ -680,6 +721,11 @@ export default function Edit( {
 				>
 					<div className="swiper-wrapper">
 						{ sliderItemList.map( ( item, index ) => {
+							const attributeItem = sliderItems.find(
+								( slide ) => slide.id === item.id
+							);
+							const attributeReviewDate =
+								attributeItem?.reviewDate ?? '';
 							return (
 								<div className="swiper-slide" key={ item.id }>
 									<div
@@ -1068,6 +1114,50 @@ export default function Edit( {
 																					)
 																				}
 																				placeholder="Enter author designation"
+																			/>
+																		</div>
+																	) }
+																{ showReviewDate &&
+																	( attributeReviewDate ||
+																		editingReviewDateId ===
+																			item.id ) && (
+																		<div className="gslider-testimonial-review-date-wrapper">
+																			<RichText
+																				tagName={
+																					reviewDateHtmlTag
+																				}
+																				className="gslider-testimonial-review-date"
+																				value={
+																					attributeReviewDate
+																				}
+																				__unstableDisableFormats
+																				disableLineBreaks={
+																					true
+																				}
+																				onChange={ (
+																					value
+																				) =>
+																					updateReviewDate(
+																						item.id,
+																						encodeReviewDate(
+																							value
+																						)
+																					)
+																				}
+																				onFocus={ () =>
+																					setEditingReviewDateId(
+																						item.id
+																					)
+																				}
+																				onBlur={ () =>
+																					setEditingReviewDateId(
+																						null
+																					)
+																				}
+																				placeholder={ __(
+																					'Enter review date',
+																					'gslider-blocks'
+																				) }
 																			/>
 																		</div>
 																	) }

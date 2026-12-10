@@ -150,14 +150,17 @@ Items stored in `logos` array attribute:
 - `hoverEffect` (*string*): `"grayscale"`, `"opacity"`, `"scale"`, `"move-up"`.
 
 ### 4. Testimonial Carousel (`gslider-blocks/testimonial`)
-Items stored in `testimonials` array attribute:
-- `id` (*integer*): Slide ID.
+Items stored in `sliderItems` array attribute:
+- `id` (*string*): Slide ID, for example `item-1`.
+- `testimonialTitle` (*string*): Review headline.
+- `testimonialText` (*string*): Review quote text.
 - `authorName` (*string*): Reviewer's full name.
-- `authorRole` (*string*): Designation or company.
-- `companyLogo` (*string*): Optional company emblem URL.
-- `rating` (*number*): Star rating (`1` to `5`, supports half stars).
-- `avatarUrl` (*string*): Author photo URL.
-- `content` (*string*): Review quote text.
+- `authorDesignation` (*string*): Designation or company.
+- `reviewDate` (*string*): Optional review date, shown as entered (for example `March 2026`). Hidden when blank or when the `showReviewDate` toggle is off (off by default).
+- `authorImage` (*object*): Author photo as `{ url, id, alt }`.
+- `ratingIconAlign` (*string*): Rating display, `"none"`, `"icon"` or `"image"`.
+- `ratingNumber` (*number*): Star rating from `0` to `5`, supports fractional values such as `4.5`.
+- `ratingImage` (*object*): Custom rating image as `{ url, id, alt }`, used when `ratingIconAlign` is `"image"`.
 
 ### 5. Flexi Content (`gslider-blocks/flexi-content`)
 Dynamic slide container:

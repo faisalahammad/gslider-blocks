@@ -24,6 +24,7 @@ export declare const generateBlockInputZod: z.ZodObject<{
         testimonialText: z.ZodOptional<z.ZodString>;
         authorName: z.ZodOptional<z.ZodString>;
         authorDesignation: z.ZodOptional<z.ZodString>;
+        reviewDate: z.ZodOptional<z.ZodString>;
         authorImageUrl: z.ZodOptional<z.ZodString>;
         authorImageAlt: z.ZodOptional<z.ZodString>;
         rating: z.ZodOptional<z.ZodNumber>;

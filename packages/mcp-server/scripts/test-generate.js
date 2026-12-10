@@ -23,7 +23,12 @@ function slideFor( slug ) {
 		return { title: 'Hello', description: 'World' };
 	}
 	if ( slug === 'testimonial' ) {
-		return { testimonialText: 'Great', authorName: 'Ada', rating: 5 };
+		return {
+			testimonialText: 'Great',
+			authorName: 'Ada',
+			reviewDate: 'March 2026',
+			rating: 5,
+		};
 	}
 	return { url: 'https://example.com/slide.jpg', alt: 'Slide' };
 }
@@ -217,6 +222,67 @@ if ( 'autoHeight' in verticalSettings ) {
 	fail( 'testimonial vertical markup must not include autoHeight' );
 }
 console.log( 'ok testimonial swiper settings direction handling' );
+
+// The generated payload also carries the block comment, whose attribute JSON
+// repeats the slide text and the class names, so these checks must run on the
+// saved HTML only.
+function savedHtml( markup ) {
+	const end = markup.indexOf( '-->' );
+	return ( end === -1 ? markup : markup.slice( end + 3 ) ).replace(
+		/\\"/g,
+		'"'
+	);
+}
+
+// The review date is off by default (issue #117): a slide date renders
+// nothing until showReviewDate is on.
+if (
+	savedHtml( testimonialHorizontal.markup ).includes(
+		'gslider-testimonial-review-date'
+	)
+) {
+	fail( 'testimonial saved HTML must omit the review date by default' );
+}
+const showDate = { showReviewDate: true };
+const withDate = await generate( {
+	blockSlug: 'testimonial',
+	slides: [ slideFor( 'testimonial' ) ],
+	attributes: showDate,
+} );
+if (
+	! /class="gslider-testimonial-review-date">March 2026</.test(
+		savedHtml( withDate.markup )
+	)
+) {
+	fail( 'testimonial saved HTML must render the slide review date' );
+}
+const noDate = await generate( {
+	blockSlug: 'testimonial',
+	slides: [ { ...slideFor( 'testimonial' ), reviewDate: '' } ],
+	attributes: showDate,
+} );
+if (
+	savedHtml( noDate.markup ).includes( 'gslider-testimonial-review-date' )
+) {
+	fail( 'testimonial saved HTML must omit an empty review date' );
+}
+// The review date is plain text, so markup characters are stored encoded
+// and render as text, matching the editor.
+const markupDate = await generate( {
+	blockSlug: 'testimonial',
+	slides: [
+		{ ...slideFor( 'testimonial' ), reviewDate: '<em>March</em> & co' },
+	],
+	attributes: showDate,
+} );
+if (
+	! savedHtml( markupDate.markup ).includes(
+		'class="gslider-testimonial-review-date">&lt;em&gt;March&lt;/em&gt; &amp; co<'
+	)
+) {
+	fail( 'testimonial review date must be stored HTML-encoded as plain text' );
+}
+console.log( 'ok testimonial review date rendering' );
 
 // Testimonial vertical styling must use the dedicated verticalHeight
 // defaults and never fall back to the horizontal layoutHeight attributes.

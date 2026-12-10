@@ -45,6 +45,7 @@
 		"@wordpress/data": "^10.57.0",
 		"@wordpress/dependency-extraction-webpack-plugin": "^6.57.0",
 		"@wordpress/element": "^9.0.0",
+		"@wordpress/html-entities": "^4.57.0",
 		"@wordpress/i18n": "^6.30.0",
 		"@wordpress/scripts": "^30.27.0",
 		"babel-loader": "^10.1.1",
