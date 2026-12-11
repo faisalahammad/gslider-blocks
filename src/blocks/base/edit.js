@@ -563,6 +563,7 @@ export default function Edit( {
 							<div
 								className="swiper-slide"
 								key={ item.id }
+								data-swiper-slide-index={ index }
 								{ ...( enableHashNavigation &&
 									item.slideHash && {
 										'data-hash': item.slideHash,

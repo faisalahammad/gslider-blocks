@@ -449,7 +449,11 @@ export default function Edit( {
 					>
 						<div className="swiper-wrapper">
 							{ logos.map( ( item, index ) => (
-								<div className="swiper-slide" key={ item.id }>
+								<div
+									className="swiper-slide"
+									key={ item.id }
+									data-swiper-slide-index={ index }
+								>
 									<div
 										className="gslider-logo-carousel-content-wrapper"
 										ref={ panelRef }

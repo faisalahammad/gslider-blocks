@@ -696,7 +696,11 @@ export default function Edit( {
 						{ sliderItems.map( ( item, index ) => {
 							const reviewDate = item.reviewDate ?? '';
 							return (
-								<div className="swiper-slide" key={ item.id }>
+								<div
+									className="swiper-slide"
+									key={ item.id }
+									data-swiper-slide-index={ index }
+								>
 									<div
 										className={ `gslider-content-wrapper ${ item.id }` }
 										ref={ panelRef }

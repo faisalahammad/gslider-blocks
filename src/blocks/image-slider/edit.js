@@ -639,7 +639,11 @@ export default function Edit( {
 					>
 						<div className="swiper-wrapper">
 							{ images.map( ( item, index ) => (
-								<div className="swiper-slide" key={ item.id }>
+								<div
+									className="swiper-slide"
+									key={ item.id }
+									data-swiper-slide-index={ index }
+								>
 									<div
 										className="gslider-image-slider-content-wrapper"
 										ref={ panelRef }
