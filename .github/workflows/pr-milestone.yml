@@ -9,11 +9,14 @@ name: Assign Release Milestone
 # from before the merge keeps a release pull request that bumps 1.2.2 to 1.2.3 in
 # the 1.2.3 milestone, and the first merge after it goes to 1.2.4.
 #
-# No pull request code is checked out or run, so this is safe for forks.
+# It runs on `push` to `main`, like Gutenberg's `addMilestone` task on `trunk`,
+# and finds the merged pull request from the pushed commit. GitHub blocks
+# `pull_request_target` in public repositories by default, and a push to `main`
+# only comes from people with write access. No pull request code is checked out
+# or run.
 
 on:
-  pull_request_target:
-    types: [closed]
+  push:
     branches: [main]
   workflow_dispatch:
     inputs:
@@ -23,7 +26,7 @@ on:
         type: number
 
 concurrency:
-  group: pr-milestone-${{ github.event.pull_request.number || inputs.pr_number }}
+  group: pr-milestone-${{ inputs.pr_number || github.sha }}
   cancel-in-progress: false
 
 permissions:
@@ -35,17 +38,27 @@ jobs:
   assign-milestone:
     name: Assign Release Milestone
     runs-on: ubuntu-latest
-    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.merged == true
     steps:
       - name: Assign the next release milestone
         uses: actions/github-script@v9
         env:
-          PR_NUMBER: ${{ github.event.pull_request.number || inputs.pr_number }}
+          PR_NUMBER: ${{ inputs.pr_number }}
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           script: |
             const { owner, repo } = context.repo;
-            const prNumber = Number( process.env.PR_NUMBER );
+
+            // The pull request comes from the input, or from the commit pushed to main.
+            let prNumber = Number( process.env.PR_NUMBER );
+            if ( ! prNumber ) {
+              const { data: prs } = await github.rest.repos.listPullRequestsAssociatedWithCommit( { owner, repo, commit_sha: context.sha } );
+              const merged = prs.find( ( p ) => p.merged_at && p.merge_commit_sha === context.sha );
+              if ( ! merged ) {
+                core.info( `${ context.sha } is not the merge of a pull request. Nothing to do.` );
+                return;
+              }
+              prNumber = merged.number;
+            }
 
             const { data: pr } = await github.rest.pulls.get( { owner, repo, pull_number: prNumber } );
             if ( ! pr.merged || ! pr.merge_commit_sha ) {
