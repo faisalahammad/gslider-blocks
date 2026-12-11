@@ -1,0 +1,166 @@
+name: Assign Release Milestone
+
+# When a pull request is merged into `main`, put it, and the issues it closes,
+# in the milestone of the next release. A milestone that is already set by hand
+# is never changed.
+#
+# The next release is the patch after the version in `package.json` just before
+# the merge: 1.2.2 on `main` means the change ships in 1.2.3. Reading the version
+# from before the merge keeps a release pull request that bumps 1.2.2 to 1.2.3 in
+# the 1.2.3 milestone, and the first merge after it goes to 1.2.4.
+#
+# No pull request code is checked out or run, so this is safe for forks.
+
+on:
+  pull_request_target:
+    types: [closed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: 'Merged pull request number to assign a milestone to'
+        required: true
+        type: number
+
+concurrency:
+  group: pr-milestone-${{ github.event.pull_request.number || inputs.pr_number }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+
+jobs:
+  assign-milestone:
+    name: Assign Release Milestone
+    runs-on: ubuntu-latest
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.merged == true
+    steps:
+      - name: Assign the next release milestone
+        uses: actions/github-script@v9
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number || inputs.pr_number }}
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const { owner, repo } = context.repo;
+            const prNumber = Number( process.env.PR_NUMBER );
+
+            const { data: pr } = await github.rest.pulls.get( { owner, repo, pull_number: prNumber } );
+            if ( ! pr.merged || ! pr.merge_commit_sha ) {
+              core.info( `#${ prNumber } is not merged. Nothing to do.` );
+              return;
+            }
+            if ( pr.base.ref !== 'main' ) {
+              core.info( `#${ prNumber } was merged into ${ pr.base.ref }, not main. Nothing to do.` );
+              return;
+            }
+
+            // Version on main just before this merge.
+            const { data: mergeCommit } = await github.rest.repos.getCommit( { owner, repo, ref: pr.merge_commit_sha } );
+            const beforeMerge = mergeCommit.parents[ 0 ]?.sha;
+            if ( ! beforeMerge ) {
+              core.warning( `Could not find the commit before the merge of #${ prNumber }.` );
+              return;
+            }
+            const { data: file } = await github.rest.repos.getContent( { owner, repo, path: 'package.json', ref: beforeMerge } );
+            const version = JSON.parse( Buffer.from( file.content, 'base64' ).toString( 'utf8' ) ).version;
+            const match = /^(\d+)\.(\d+)\.(\d+)$/.exec( version || '' );
+            if ( ! match ) {
+              core.warning( `package.json version "${ version }" is not MAJOR.MINOR.PATCH. Set the milestone by hand.` );
+              return;
+            }
+            const title = `${ match[ 1 ] }.${ match[ 2 ] }.${ Number( match[ 3 ] ) + 1 }`;
+
+            // Find the milestone, or create it.
+            const findMilestone = async () => {
+              const milestones = await github.paginate( github.rest.issues.listMilestones, { owner, repo, state: 'all', per_page: 100 } );
+              return milestones.find( ( m ) => m.title === title );
+            };
+            let milestone = await findMilestone();
+            if ( ! milestone ) {
+              try {
+                ( { data: milestone } = await github.rest.issues.createMilestone( { owner, repo, title } ) );
+                core.info( `Created milestone ${ title }.` );
+              } catch ( error ) {
+                // Another run created it after our lookup: use that one.
+                const alreadyExists = error.status === 422 && ( error.response?.data?.errors || [] ).some( ( e ) => e.code === 'already_exists' );
+                if ( ! alreadyExists ) {
+                  throw error;
+                }
+                milestone = await findMilestone();
+                if ( ! milestone ) {
+                  throw error;
+                }
+              }
+            }
+            if ( milestone.state !== 'open' ) {
+              core.warning( `Milestone ${ title } is already closed. Set the milestone of #${ prNumber } by hand.` );
+              return;
+            }
+
+            const assign = async ( number, kind ) => {
+              let item;
+              try {
+                ( { data: item } = await github.rest.issues.get( { owner, repo, issue_number: number } ) );
+              } catch ( error ) {
+                if ( error.status === 404 || error.status === 410 ) {
+                  core.info( `${ kind } #${ number } does not exist. Skipped.` );
+                  return;
+                }
+                throw error;
+              }
+              if ( kind === 'Issue' && item.pull_request ) {
+                core.info( `#${ number } is a pull request, not an issue. Skipped.` );
+                return;
+              }
+              if ( item.milestone ) {
+                core.info( `${ kind } #${ number } already has milestone ${ item.milestone.title }. Left as is.` );
+                return;
+              }
+              await github.rest.issues.update( { owner, repo, issue_number: number, milestone: milestone.number } );
+              core.info( `${ kind } #${ number } -> ${ title }` );
+            };
+
+            await assign( prNumber, 'Pull request' );
+
+            // Issues this pull request closes. GitHub links those named in the
+            // description; those named only in a commit message are closed on merge
+            // but not linked, so read the commit messages too.
+            const fullName = `${ owner }/${ repo }`.toLowerCase();
+            const issueNumbers = new Set();
+
+            const { repository } = await github.graphql(
+              `query( $owner: String!, $repo: String!, $number: Int! ) {
+                repository( owner: $owner, name: $repo ) {
+                  pullRequest( number: $number ) {
+                    closingIssuesReferences( first: 50 ) {
+                      nodes { number repository { nameWithOwner } }
+                    }
+                  }
+                }
+              }`,
+              { owner, repo, number: prNumber }
+            );
+            for ( const issue of repository.pullRequest.closingIssuesReferences.nodes ) {
+              if ( issue.repository.nameWithOwner.toLowerCase() === fullName ) {
+                issueNumbers.add( issue.number );
+              }
+            }
+
+            const commits = await github.paginate( github.rest.pulls.listCommits, { owner, repo, pull_number: prNumber, per_page: 100 } );
+            const messages = [ mergeCommit.commit.message, ...commits.map( ( c ) => c.commit.message ) ];
+            const keyword = /\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\s*:?\s+(?:https:\/\/github\.com\/([\w.-]+\/[\w.-]+)\/issues\/|([\w.-]+\/[\w.-]+)#|#)(\d+)\b/gi;
+            for ( const message of messages ) {
+              for ( const [ , urlRepo, refRepo, number ] of ( message || '' ).matchAll( keyword ) ) {
+                const target = ( urlRepo || refRepo || fullName ).toLowerCase();
+                if ( target === fullName && Number( number ) !== prNumber ) {
+                  issueNumbers.add( Number( number ) );
+                }
+              }
+            }
+
+            for ( const number of issueNumbers ) {
+              await assign( number, 'Issue' );
+            }
