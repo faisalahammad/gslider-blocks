@@ -484,7 +484,16 @@ if ( ! class_exists( SupportSVG::class, false ) ) {
             }
 
             // Outside wp-admin the file belongs to another plugin, so it is
-            // refused above when unsafe and otherwise left exactly as sent.
+            // left exactly as sent. Refuse only the content that loads or
+            // applies something else when the file is opened: an
+            // xml-stylesheet instruction, a CSS @import rule, an external
+            // reference, or xml:base. The sanitizer drops these in wp-admin
+            // instead of refusing the file.
+            if ( ! $in_admin && $this->hasExternalContent( $doc ) ) {
+                $file['error'] = $this->uploadError( __( 'SVG contains prohibited elements or attributes.', 'gslider-blocks' ) );
+                return $file;
+            }
+
             if ( ! $in_admin ) {
                 return $file;
             }
@@ -497,6 +506,55 @@ if ( ! class_exists( SupportSVG::class, false ) ) {
             }
 
             return $file;
+        }
+
+        /**
+         * Whether a parsed SVG loads or applies something outside the file.
+         *
+         * Used for uploads owned by another plugin outside wp-admin, where
+         * the file is left unchanged. An xml-stylesheet instruction applies
+         * a stylesheet when the file is opened. An external href on a
+         * non-link element and xml:base make a reference point at another
+         * document. A CSS @import rule in a style element loads a
+         * stylesheet, including an escaped spelling of the keyword.
+         *
+         * @since 1.2.3
+         *
+         * @param \DOMDocument $doc Parsed SVG document.
+         * @return bool True if the file loads or applies external content.
+         */
+        private function hasExternalContent( \DOMDocument $doc ): bool {
+            $instructions = ( new \DOMXPath( $doc ) )->query( '//processing-instruction()' );
+            if ( false === $instructions ) {
+                return true;
+            }
+            foreach ( $instructions as $instruction ) {
+                if ( 'xml-stylesheet' === strtolower( (string) $instruction->nodeName ) ) {
+                    return true;
+                }
+            }
+
+            foreach ( $doc->getElementsByTagName( '*' ) as $element ) {
+                $tag_name = strtolower( (string) ( $element->localName ?? $element->nodeName ) );
+                foreach ( $element->attributes as $attribute ) {
+                    $name = strtolower( (string) ( $attribute->localName ?? $attribute->nodeName ) );
+                    if ( 'base' === $name && 'http://www.w3.org/XML/1998/namespace' === $attribute->namespaceURI ) {
+                        return true;
+                    }
+                    if ( 'href' === $name && 'a' !== $tag_name && 0 !== strpos( trim( (string) $attribute->value ), '#' ) ) {
+                        return true;
+                    }
+                }
+
+                if ( 'style' === $tag_name ) {
+                    $css = (string) $element->textContent;
+                    if ( false !== strpos( $css, '@' ) && $this->hasCssImportRule( $css ) ) {
+                        return true;
+                    }
+                }
+            }
+
+            return false;
         }
 
         /**
@@ -674,11 +732,11 @@ if ( ! class_exists( SupportSVG::class, false ) ) {
          *
          * Comments and processing instructions are left out. An
          * xml-stylesheet instruction never reaches here, since the caller
-         * has already rejected it. Text nodes left next to each other by a
-         * removed comment or instruction are merged into one descriptor.
-         * A CDATA section merges into a plain text node before it, but a
-         * text node after a CDATA section stays separate, because the
-         * saved file parses back the same way.
+         * has already rejected it. Character-data nodes left next to each
+         * other by a removed comment or instruction are merged how the
+         * saved file parses back: adjacent text nodes become one, adjacent
+         * CDATA sections become one, and a CDATA section after a text node
+         * stays separate from it.
          *
          * @param \DOMNode $node Parent node.
          * @return array<int,array{node:\DOMNode,text:mixed}> Drawing children.
@@ -689,12 +747,12 @@ if ( ! class_exists( SupportSVG::class, false ) ) {
                 if ( XML_COMMENT_NODE === $child->nodeType || XML_PI_NODE === $child->nodeType ) {
                     continue;
                 }
-                if ( XML_TEXT_NODE === $child->nodeType ) {
+                if ( XML_TEXT_NODE === $child->nodeType || XML_CDATA_SECTION_NODE === $child->nodeType ) {
                     $index = count( $children ) - 1;
                     $last  = $index >= 0 ? $children[ $index ] : null;
                     $merge = null !== $last
                         && $last['node'] instanceof \DOMText
-                        && ! $last['node'] instanceof \DOMCdataSection
+                        && ( $last['node'] instanceof \DOMCdataSection ) === ( $child instanceof \DOMCdataSection )
                         && is_string( $last['text'] );
                     if ( $merge ) {
                         $children[ $index ]['text'] .= (string) $child->nodeValue;
@@ -1248,6 +1306,49 @@ if ( ! class_exists( SupportSVG::class, false ) ) {
             );
 
             return is_string( $decoded ) && 'import' === strtolower( $decoded );
+        }
+
+        /**
+         * Whether CSS text holds an @import rule outside a comment or string.
+         *
+         * Reads the text the way removeCssImports() does, but only reports
+         * a rule: a comment or quoted value that mentions "@import" is not
+         * a rule, and removing it is not needed to refuse the file.
+         *
+         * @since 1.2.3
+         *
+         * @param string $css CSS text.
+         * @return bool True if an @import rule is present.
+         */
+        private function hasCssImportRule( string $css ): bool {
+            $length = strlen( $css );
+            $offset = 0;
+            while ( $offset < $length ) {
+                $char = $css[ $offset ];
+                if ( '/' === $char && '*' === ( $css[ $offset + 1 ] ?? '' ) ) {
+                    $end    = strpos( $css, '*/', $offset + 2 );
+                    $offset = false === $end ? $length : $end + 2;
+                    continue;
+                }
+                if ( '"' === $char || "'" === $char ) {
+                    if ( 1 === preg_match( '/\G' . $char . '(?:[^' . $char . '\\\\\n\r\f]|\\\\(?:\r\n|.))*+' . $char . '?/s', $css, $match, 0, $offset ) ) {
+                        $offset += strlen( $match[0] );
+                        continue;
+                    }
+                }
+                if ( '\\' === $char ) {
+                    $offset += min( 2, $length - $offset );
+                    continue;
+                }
+                if ( '@' === $char
+                    && 1 === preg_match( '/\G' . substr( self::CSS_AT_KEYWORD, 1 ), $css, $match, 0, $offset )
+                    && $this->isCssImportKeyword( $match[1] ) ) {
+                    return true;
+                }
+                ++$offset;
+            }
+
+            return false;
         }
     }
 }

@@ -22,6 +22,7 @@
  * 7g. validateSvgUpload() drops external href on non-link elements and @import rules, keeping the rest of the drawing.
  * 7h. validateSvgUpload() keeps only known attributes on SVG elements, and leaves editor namespaces alone.
  * 7i. Outside wp-admin, validateSvgUpload() only refuses prohibited content and leaves the file unchanged.
+ * 7k. Outside wp-admin, validateSvgUpload() refuses content that loads or applies something else.
  * 7j. isSafeSvgContent() accepts clean files with comments between indented elements.
  * 8. fixSvgThumbnail() sets full size dimensions for SVG attachments only.
  *
@@ -391,6 +392,7 @@ class SupportSVGTest {
 		$this->test_validate_svg_upload_drops_external_references();
 		$this->test_validate_svg_upload_keeps_only_known_attributes();
 		$this->test_validate_svg_upload_outside_admin_only_refuses_prohibited_content();
+		$this->test_validate_svg_upload_outside_admin_refuses_external_content();
 		$this->test_is_safe_svg_content_matches_upload_output();
 		$this->test_fix_svg_thumbnail_dimensions();
 		$this->test_sanitize_inline_svg_preserves_clean_icon_markup();
@@ -968,6 +970,47 @@ class SupportSVGTest {
 		$is_admin_mock = $saved_admin;
 	}
 
+	/**
+	 * Test 7k: Outside wp-admin, content that loads or applies something
+	 * else is refused, because the file is left unchanged there.
+	 *
+	 * @return void
+	 */
+	public function test_validate_svg_upload_outside_admin_refuses_external_content(): void {
+		global $current_caps, $is_admin_mock, $wp_filesystem;
+		$refused = [
+			'an xml-stylesheet instruction' => '<?xml version="1.0"?><?xml-stylesheet type="text/xsl" href="https://example.com/x.xsl"?><svg xmlns="http://www.w3.org/2000/svg"><rect width="1" height="1"/></svg>',
+			'a CSS @import rule'           => '<svg xmlns="http://www.w3.org/2000/svg"><style>@import url(https://example.com/a.css); .a{fill:#0a0}</style><rect class="a"/></svg>',
+			'an escaped CSS @import rule'  => '<svg xmlns="http://www.w3.org/2000/svg"><style>@\69mport url(https://example.com/a.css); .a{fill:#0a0}</style><rect class="a"/></svg>',
+			'an external href'             => '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><filter id="f"><feImage href="https://example.com/x.png"/></filter><rect width="10" height="10"/></svg>',
+			'xml:base'                     => '<svg xmlns="http://www.w3.org/2000/svg" xml:base="https://example.com/a.svg"><rect width="1" height="1"/></svg>',
+		];
+		$accepted = [
+			'a style comment that mentions @import' => '<svg xmlns="http://www.w3.org/2000/svg"><style>/* do not use @import here */ .a{fill:#0a0}</style><rect class="a"/></svg>',
+			'a quoted @import mention'              => '<svg xmlns="http://www.w3.org/2000/svg"><style>[aria-label="@import"]{fill:#0a0}</style><rect aria-label="@import"/></svg>',
+			'a same-file reference'                 => '<svg xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g"/></defs><rect width="10" height="10" fill="url(#g)"/></svg>',
+			'an external link'                      => '<svg xmlns="http://www.w3.org/2000/svg"><a href="https://example.com/"><rect width="10" height="10"/></a></svg>',
+		];
+
+		$saved_caps  = $current_caps;
+		$saved_admin = $is_admin_mock ?? null;
+		$current_caps    = [];
+		$is_admin_mock   = false;
+
+		foreach ( $refused as $label => $content ) {
+			$file = $this->upload_svg( $content );
+			$this->assert_same( 'GSlider Blocks: SVG contains prohibited elements or attributes.', $file['error'], "validateSvgUpload() refuses {$label} outside wp-admin" );
+		}
+		foreach ( $accepted as $label => $content ) {
+			$file = $this->upload_svg( $content );
+			$this->assert_same( 0, $file['error'], "validateSvgUpload() accepts {$label} outside wp-admin" );
+			$this->assert_same( $content, $wp_filesystem->get_contents( self::TMP_NAME ), "validateSvgUpload() leaves {$label} unchanged outside wp-admin" );
+		}
+
+		$current_caps  = $saved_caps;
+		$is_admin_mock = $saved_admin;
+	}
+
 	public function test_is_safe_svg_content_matches_upload_output(): void {
 		$svg = SupportSVG::getInstance();
 
@@ -986,6 +1029,13 @@ class SupportSVGTest {
 		if ( is_readable( $pattern ) ) {
 			$this->assert_true( $svg->isSafeSvgContent( (string) file_get_contents( $pattern ) ), 'isSafeSvgContent() accepts the bundled logo-1.svg pattern' );
 		}
+
+		// Adjacent CDATA sections join into one when the saved file parses
+		// back, so a comment between them must not flag a clean file.
+		$this->assert_true( $svg->isSafeSvgContent( '<svg xmlns="http://www.w3.org/2000/svg"><text><![CDATA[a]]><!-- note --><![CDATA[b]]></text></svg>' ), 'isSafeSvgContent() accepts CDATA sections split by a comment' );
+		$this->assert_true( $svg->isSafeSvgContent( '<svg xmlns="http://www.w3.org/2000/svg"><text><![CDATA[a]]><?xpacket begin=""?><![CDATA[b]]></text></svg>' ), 'isSafeSvgContent() accepts CDATA sections split by an instruction' );
+		$this->assert_true( $svg->isSafeSvgContent( '<svg xmlns="http://www.w3.org/2000/svg"><text>a<![CDATA[b]]><!--x--><![CDATA[c]]></text></svg>' ), 'isSafeSvgContent() accepts text and CDATA after a removed comment' );
+		$this->assert_true( ! $svg->isSafeSvgContent( '<svg xmlns="http://www.w3.org/2000/svg"><style><![CDATA[@import url(https://example.com/a.css); .a{fill:#0a0}]]></style><rect class="a"/></svg>' ), 'isSafeSvgContent() flags an @import rule inside CDATA' );
 	}
 
 	/**
