@@ -516,7 +516,9 @@ if ( ! class_exists( SupportSVG::class, false ) ) {
          * a stylesheet when the file is opened. An external href on a
          * non-link element and xml:base make a reference point at another
          * document. A CSS @import rule in a style element loads a
-         * stylesheet, including an escaped spelling of the keyword.
+         * stylesheet, including an escaped spelling of the keyword. An
+         * external CSS url() target in a presentation attribute or style
+         * text loads another file as well; same-file url(#id) stays.
          *
          * @since 1.2.3
          *
@@ -544,11 +546,22 @@ if ( ! class_exists( SupportSVG::class, false ) ) {
                     if ( 'href' === $name && 'a' !== $tag_name && 0 !== strpos( trim( (string) $attribute->value ), '#' ) ) {
                         return true;
                     }
+                    // Presentation attributes can hold a CSS url() that loads
+                    // another file when the SVG is opened. Same-file
+                    // references such as fill="url(#id)" stay accepted.
+                    if ( in_array( $name, [ 'style', 'fill', 'stroke', 'mask', 'filter', 'clip-path', 'marker', 'marker-start', 'marker-mid', 'marker-end', 'cursor' ], true )
+                        && false !== stripos( (string) $attribute->value, 'url(' )
+                        && $this->hasExternalCssUrl( (string) $attribute->value ) ) {
+                        return true;
+                    }
                 }
 
                 if ( 'style' === $tag_name ) {
                     $css = (string) $element->textContent;
                     if ( false !== strpos( $css, '@' ) && $this->hasCssImportRule( $css ) ) {
+                        return true;
+                    }
+                    if ( false !== stripos( $css, 'url(' ) && $this->hasExternalCssUrl( $css ) ) {
                         return true;
                     }
                 }
@@ -1095,7 +1108,7 @@ if ( ! class_exists( SupportSVG::class, false ) ) {
          * @return string The sanitized SVG XML content.
          */
         private function sanitizeSvgContent( $content ) {
-            libxml_use_internal_errors( true );
+            $previous_libxml = libxml_use_internal_errors( true );
             $doc = new \DOMDocument();
 
             // Prevent XXE by disabling external entities via LIBXML_NONET.
@@ -1103,6 +1116,7 @@ if ( ! class_exists( SupportSVG::class, false ) ) {
 
             if ( ! $loadResult ) {
                 libxml_clear_errors();
+                libxml_use_internal_errors( $previous_libxml );
                 return '';
             }
 
@@ -1170,6 +1184,7 @@ if ( ! class_exists( SupportSVG::class, false ) ) {
             }
 
             libxml_clear_errors();
+            libxml_use_internal_errors( $previous_libxml );
             return $doc->saveXML();
         }
 
@@ -1225,6 +1240,15 @@ if ( ! class_exists( SupportSVG::class, false ) ) {
                 $char  = $css[ $offset ];
                 $span  = 1;
                 $plain = false;
+
+                $url_token = $this->cssUrlTokenLength( $css, $offset );
+                if ( $url_token > 0 ) {
+                    if ( ! $inRule ) {
+                        $output .= substr( $css, $offset, $url_token );
+                    }
+                    $offset += $url_token;
+                    continue;
+                }
 
                 if ( '/' === $char && '*' === ( $css[ $offset + 1 ] ?? '' ) ) {
                     $end  = strpos( $css, '*/', $offset + 2 );
@@ -1293,6 +1317,188 @@ if ( ! class_exists( SupportSVG::class, false ) ) {
          * @return bool
          */
         private function isCssImportKeyword( string $name ): bool {
+            return 'import' === strtolower( $this->decodeCssEscapes( $name ) );
+        }
+
+        /**
+         * Length of the CSS url() token at the current offset, if any.
+         *
+         * Reads the token the way a CSS parser does. A quoted URL ends at
+         * its closing quote. An unquoted URL ends at the first unescaped
+         * ")", so a quote inside it ("url(a'b)") is data, not the start of
+         * a string. Returns 0 when the text at the offset is not a url()
+         * function token. The function name may hold CSS escapes, which are
+         * decoded before comparing, as with at-keywords.
+         *
+         * @since 1.2.3
+         *
+         * @param string $css CSS text.
+         * @param int    $offset Byte offset to read from.
+         * @return int Token length in bytes, or 0 if there is no url() token.
+         */
+        private function cssUrlTokenLength( string $css, int $offset ): int {
+            // The name must start a function token, not continue a longer one.
+            if ( $offset > 0 ) {
+                $prev = $css[ $offset - 1 ];
+                if ( ctype_alnum( $prev ) || '_' === $prev || '-' === $prev || '\\' === $prev || ord( $prev ) >= 128 ) {
+                    return 0;
+                }
+            }
+            if ( 1 !== preg_match( '/\G((?:[a-zA-Z_-]|\\\\[0-9a-fA-F]{1,6}(?:\r\n|[ \t\n\r\f])?|\\\\[^\n\r\f0-9a-fA-F])++)\(/', $css, $match, 0, $offset ) ) {
+                return 0;
+            }
+            if ( 'url' !== strtolower( $this->decodeCssEscapes( $match[1] ) ) ) {
+                return 0;
+            }
+
+            $length = strlen( $css );
+            $pos    = $offset + strlen( $match[0] );
+            while ( $pos < $length && ( ' ' === $css[ $pos ] || "\t" === $css[ $pos ] || "\n" === $css[ $pos ] || "\r" === $css[ $pos ] || "\f" === $css[ $pos ] ) ) {
+                ++$pos;
+            }
+            if ( $pos >= $length ) {
+                return $length - $offset;
+            }
+            if ( '"' === $css[ $pos ] || "'" === $css[ $pos ] ) {
+                $quote = $css[ $pos ];
+                ++$pos;
+                while ( $pos < $length ) {
+                    if ( '\\' === $css[ $pos ] ) {
+                        $pos += min( 2, $length - $pos );
+                        continue;
+                    }
+                    if ( $quote === $css[ $pos ] ) {
+                        ++$pos;
+                        break;
+                    }
+                    if ( "\n" === $css[ $pos ] || "\r" === $css[ $pos ] || "\f" === $css[ $pos ] ) {
+                        break;
+                    }
+                    ++$pos;
+                }
+                while ( $pos < $length && ( ' ' === $css[ $pos ] || "\t" === $css[ $pos ] || "\n" === $css[ $pos ] || "\r" === $css[ $pos ] || "\f" === $css[ $pos ] ) ) {
+                    ++$pos;
+                }
+                if ( $pos < $length && ')' === $css[ $pos ] ) {
+                    ++$pos;
+                }
+                return $pos - $offset;
+            }
+
+            // Unquoted URL: ends at the first unescaped ")".
+            while ( $pos < $length ) {
+                if ( '\\' === $css[ $pos ] ) {
+                    $pos += min( 2, $length - $pos );
+                    continue;
+                }
+                if ( ')' === $css[ $pos ] ) {
+                    ++$pos;
+                    break;
+                }
+                ++$pos;
+            }
+            return $pos - $offset;
+        }
+
+        /**
+         * Whether CSS text holds a url() target outside the file.
+         *
+         * Reads the text the way removeCssImports() does, skipping comments
+         * and quoted strings. A same-file fragment ("url(#id)") stays
+         * accepted. An empty target loads nothing and stays accepted. CSS
+         * escapes in the target are decoded before comparing, so an escaped
+         * spelling cannot hide a reference to another file.
+         *
+         * @since 1.2.3
+         *
+         * @param string $css CSS text.
+         * @return bool True if a url() target points outside the file.
+         */
+        private function hasExternalCssUrl( string $css ): bool {
+            $length = strlen( $css );
+            $offset = 0;
+            while ( $offset < $length ) {
+                $char = $css[ $offset ];
+                $url_token = $this->cssUrlTokenLength( $css, $offset );
+                if ( $url_token > 0 ) {
+                    if ( $this->cssUrlTargetIsExternal( substr( $css, $offset, $url_token ) ) ) {
+                        return true;
+                    }
+                    $offset += $url_token;
+                    continue;
+                }
+                if ( '/' === $char && '*' === ( $css[ $offset + 1 ] ?? '' ) ) {
+                    $end    = strpos( $css, '*/', $offset + 2 );
+                    $offset = false === $end ? $length : $end + 2;
+                    continue;
+                }
+                if ( '"' === $char || "'" === $char ) {
+                    if ( 1 === preg_match( '/\G' . $char . '(?:[^' . $char . '\\\\\n\r\f]|\\\\(?:\r\n|.))*+' . $char . '?/s', $css, $match, 0, $offset ) ) {
+                        $offset += strlen( $match[0] );
+                        continue;
+                    }
+                }
+                if ( '\\' === $char ) {
+                    $offset += min( 2, $length - $offset );
+                    continue;
+                }
+                ++$offset;
+            }
+
+            return false;
+        }
+
+        /**
+         * Whether one url() token points outside the file.
+         *
+         * @since 1.2.3
+         *
+         * @param string $token A full url() token, as written.
+         * @return bool True if the target is present and is not a same-file fragment.
+         */
+        private function cssUrlTargetIsExternal( string $token ): bool {
+            $open = strpos( $token, '(' );
+            if ( false === $open ) {
+                return true;
+            }
+            $inner = trim( substr( $token, $open + 1 ) );
+            if ( '' !== $inner && ( '"' === $inner[0] || "'" === $inner[0] ) ) {
+                $quote = $inner[0];
+                $pos   = 1;
+                $len   = strlen( $inner );
+                while ( $pos < $len ) {
+                    if ( '\\' === $inner[ $pos ] ) {
+                        $pos += min( 2, $len - $pos );
+                        continue;
+                    }
+                    if ( $quote === $inner[ $pos ] ) {
+                        break;
+                    }
+                    ++$pos;
+                }
+                $target = substr( $inner, 1, max( 0, $pos - 1 ) );
+            } else {
+                $target = $inner;
+                if ( '' !== $target && ')' === substr( $target, -1 ) ) {
+                    $target = substr( $target, 0, -1 );
+                }
+                $target = trim( $target );
+            }
+            $target = $this->decodeCssEscapes( $target );
+            $target = trim( $target );
+
+            return '' !== $target && 0 !== strpos( $target, '#' );
+        }
+
+        /**
+         * Decodes CSS escapes in a name or URL target.
+         *
+         * @since 1.2.3
+         *
+         * @param string $value Text as written.
+         * @return string Text with escapes decoded.
+         */
+        private function decodeCssEscapes( string $value ): string {
             $decoded = preg_replace_callback(
                 '/\\\\(?:([0-9a-fA-F]{1,6})(?:\r\n|[ \t\n\r\f])?|(.))/s',
                 static function ( array $escape ): string {
@@ -1302,10 +1508,10 @@ if ( ! class_exists( SupportSVG::class, false ) ) {
                     $codepoint = hexdec( $escape[1] );
                     return $codepoint > 0 && $codepoint < 128 ? chr( (int) $codepoint ) : '?';
                 },
-                $name
+                $value
             );
 
-            return is_string( $decoded ) && 'import' === strtolower( $decoded );
+            return is_string( $decoded ) ? $decoded : $value;
         }
 
         /**
@@ -1325,6 +1531,11 @@ if ( ! class_exists( SupportSVG::class, false ) ) {
             $offset = 0;
             while ( $offset < $length ) {
                 $char = $css[ $offset ];
+                $url_token = $this->cssUrlTokenLength( $css, $offset );
+                if ( $url_token > 0 ) {
+                    $offset += $url_token;
+                    continue;
+                }
                 if ( '/' === $char && '*' === ( $css[ $offset + 1 ] ?? '' ) ) {
                     $end    = strpos( $css, '*/', $offset + 2 );
                     $offset = false === $end ? $length : $end + 2;

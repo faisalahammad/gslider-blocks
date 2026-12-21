@@ -22,7 +22,7 @@
  * 7g. validateSvgUpload() drops external href on non-link elements and @import rules, keeping the rest of the drawing.
  * 7h. validateSvgUpload() keeps only known attributes on SVG elements, and leaves editor namespaces alone.
  * 7i. Outside wp-admin, validateSvgUpload() only refuses prohibited content and leaves the file unchanged.
- * 7k. Outside wp-admin, validateSvgUpload() refuses content that loads or applies something else.
+ * 7k. Outside wp-admin, validateSvgUpload() refuses content that loads or applies something else, including @import after a bad url and external CSS url() targets.
  * 7j. isSafeSvgContent() accepts clean files with comments between indented elements.
  * 8. fixSvgThumbnail() sets full size dimensions for SVG attachments only.
  *
@@ -863,6 +863,15 @@ class SupportSVGTest {
 			$this->assert_true( false !== strpos( $saved, '.a{fill:#0a0}' ), "validateSvgUpload() keeps the other CSS rules after @import written with {$label}" );
 		}
 
+		// A quote inside an unquoted url() is data, not a string start, so
+		// an @import after it is still removed and the url() stays whole.
+		$file  = $this->upload_svg( '<svg xmlns="http://www.w3.org/2000/svg"><style>@unknown url(a\'b); @import url(https://example.com/a.css); .a{fill:#0a0}</style><rect class="a"/></svg>' );
+		$saved = (string) $wp_filesystem->get_contents( self::TMP_NAME );
+		$this->assert_same( 0, $file['error'], 'validateSvgUpload() accepts an SVG with an @import after a bad url' );
+		$this->assert_same( 0, preg_match( '/@import/i', $saved ), 'validateSvgUpload() drops an @import after an unquoted url with a quote' );
+		$this->assert_true( false !== strpos( $saved, "url(a'b)" ), 'validateSvgUpload() keeps the unquoted url with a quote whole' );
+		$this->assert_true( false !== strpos( $saved, '.a{fill:#0a0}' ), 'validateSvgUpload() keeps the rules after that @import' );
+
 		// Removing a rule takes all of it and nothing else.
 		$this->upload_svg( '<svg xmlns="http://www.w3.org/2000/svg"><style>@import url("https://fonts.example.com/css2?family=Roboto:wght@400;700&amp;display=swap"); .a{fill:#0a0}</style><rect class="a"/></svg>' );
 		$saved = (string) $wp_filesystem->get_contents( self::TMP_NAME );
@@ -981,6 +990,11 @@ class SupportSVGTest {
 		$refused = [
 			'an xml-stylesheet instruction' => '<?xml version="1.0"?><?xml-stylesheet type="text/xsl" href="https://example.com/x.xsl"?><svg xmlns="http://www.w3.org/2000/svg"><rect width="1" height="1"/></svg>',
 			'a CSS @import rule'           => '<svg xmlns="http://www.w3.org/2000/svg"><style>@import url(https://example.com/a.css); .a{fill:#0a0}</style><rect class="a"/></svg>',
+			'an @import after a bad url'   => '<svg xmlns="http://www.w3.org/2000/svg"><style>@unknown url(a\'b); @import url(https://example.com/a.css); \'</style><rect class="a"/></svg>',
+			'an external url in style'     => '<svg xmlns="http://www.w3.org/2000/svg"><path style="fill:url(https://evil.example/x.svg#a)" d="M0 0h10v10H0z"/></svg>',
+			'an external url in fill'      => '<svg xmlns="http://www.w3.org/2000/svg"><rect width="10" height="10" fill="url(https://evil.example/x.svg#a)"/></svg>',
+			'an external url in mask'      => '<svg xmlns="http://www.w3.org/2000/svg"><rect width="10" height="10" mask="url(https://evil.example/m.svg)"/></svg>',
+			'an external url in style text' => '<svg xmlns="http://www.w3.org/2000/svg"><style>.a{cursor:url(https://evil.example/c.cur)}</style><rect class="a" width="10" height="10"/></svg>',
 			'an escaped CSS @import rule'  => '<svg xmlns="http://www.w3.org/2000/svg"><style>@\69mport url(https://example.com/a.css); .a{fill:#0a0}</style><rect class="a"/></svg>',
 			'an external href'             => '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><filter id="f"><feImage href="https://example.com/x.png"/></filter><rect width="10" height="10"/></svg>',
 			'xml:base'                     => '<svg xmlns="http://www.w3.org/2000/svg" xml:base="https://example.com/a.svg"><rect width="1" height="1"/></svg>',
@@ -1036,6 +1050,13 @@ class SupportSVGTest {
 		$this->assert_true( $svg->isSafeSvgContent( '<svg xmlns="http://www.w3.org/2000/svg"><text><![CDATA[a]]><?xpacket begin=""?><![CDATA[b]]></text></svg>' ), 'isSafeSvgContent() accepts CDATA sections split by an instruction' );
 		$this->assert_true( $svg->isSafeSvgContent( '<svg xmlns="http://www.w3.org/2000/svg"><text>a<![CDATA[b]]><!--x--><![CDATA[c]]></text></svg>' ), 'isSafeSvgContent() accepts text and CDATA after a removed comment' );
 		$this->assert_true( ! $svg->isSafeSvgContent( '<svg xmlns="http://www.w3.org/2000/svg"><style><![CDATA[@import url(https://example.com/a.css); .a{fill:#0a0}]]></style><rect class="a"/></svg>' ), 'isSafeSvgContent() flags an @import rule inside CDATA' );
+
+		// The caller's libxml error mode is restored after the check.
+		$mode_before = libxml_use_internal_errors( false );
+		$svg->isSafeSvgContent( '<svg xmlns="http://www.w3.org/2000/svg"><rect width="10" height="10"/></svg>' );
+		$mode_after = libxml_use_internal_errors( true );
+		libxml_use_internal_errors( $mode_before );
+		$this->assert_true( false === $mode_after, 'isSafeSvgContent() restores the caller libxml error mode' );
 	}
 
 	/**
