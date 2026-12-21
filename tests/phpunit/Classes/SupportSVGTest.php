@@ -21,6 +21,8 @@
  * 7f. validateSvgUpload() accepts only known SVG elements in the SVG namespace.
  * 7g. validateSvgUpload() drops external href on non-link elements and @import rules, keeping the rest of the drawing.
  * 7h. validateSvgUpload() keeps only known attributes on SVG elements, and leaves editor namespaces alone.
+ * 7i. Outside wp-admin, validateSvgUpload() only refuses prohibited content and leaves the file unchanged.
+ * 7j. isSafeSvgContent() accepts clean files with comments between indented elements.
  * 8. fixSvgThumbnail() sets full size dimensions for SVG attachments only.
  *
  * Uploaded files live in an in-memory filesystem, so nothing is written to disk.
@@ -388,6 +390,7 @@ class SupportSVGTest {
 		$this->test_validate_svg_upload_allows_only_known_svg_elements();
 		$this->test_validate_svg_upload_drops_external_references();
 		$this->test_validate_svg_upload_keeps_only_known_attributes();
+		$this->test_validate_svg_upload_outside_admin_only_refuses_prohibited_content();
 		$this->test_is_safe_svg_content_matches_upload_output();
 		$this->test_fix_svg_thumbnail_dimensions();
 		$this->test_sanitize_inline_svg_preserves_clean_icon_markup();
@@ -931,6 +934,40 @@ class SupportSVGTest {
 	 *
 	 * @return void
 	 */
+	/**
+	 * Test 7i: Outside wp-admin, only prohibited content is refused.
+	 *
+	 * Another plugin owns such uploads, so a visitor without upload_files
+	 * can still upload a clean file there, and the file is left exactly
+	 * as sent instead of being rewritten by this plugin's sanitizer.
+	 *
+	 * @return void
+	 */
+	public function test_validate_svg_upload_outside_admin_only_refuses_prohibited_content(): void {
+		global $current_caps, $is_admin_mock, $wp_filesystem;
+		$clean  = '<svg xmlns="http://www.w3.org/2000/svg"><!-- note --><rect width="1" height="1" madeup="1"/></svg>';
+		$script = '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>';
+
+		$saved_caps  = $current_caps;
+		$saved_admin = $is_admin_mock ?? null;
+		$current_caps    = [];
+		$is_admin_mock   = false;
+
+		$file = $this->upload_svg( $clean );
+		$this->assert_same( 0, $file['error'], 'validateSvgUpload() accepts a clean SVG outside wp-admin from a user without upload_files' );
+		$this->assert_same( $clean, $wp_filesystem->get_contents( self::TMP_NAME ), 'validateSvgUpload() leaves the file unchanged outside wp-admin' );
+
+		$file = $this->upload_svg( $script );
+		$this->assert_same( 'GSlider Blocks: SVG contains prohibited elements or attributes.', $file['error'], 'validateSvgUpload() still refuses prohibited content outside wp-admin' );
+
+		$is_admin_mock = true;
+		$file          = $this->upload_svg( $clean );
+		$this->assert_same( 'GSlider Blocks: Sorry, you are not allowed to upload SVG files.', $file['error'], 'validateSvgUpload() still requires the upload capability in wp-admin' );
+
+		$current_caps  = $saved_caps;
+		$is_admin_mock = $saved_admin;
+	}
+
 	public function test_is_safe_svg_content_matches_upload_output(): void {
 		$svg = SupportSVG::getInstance();
 
@@ -939,6 +976,16 @@ class SupportSVGTest {
 		$this->assert_true( ! $svg->isSafeSvgContent( '<svg xmlns="http://www.w3.org/2000/svg"><style>@import url(https://example.com/a.css); .a{fill:#0a0}</style><rect class="a"/></svg>' ), 'isSafeSvgContent() flags a CSS @import an upload would strip' );
 		$this->assert_true( ! $svg->isSafeSvgContent( '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><filter id="f"><feImage href="https://example.com/x.png"/></filter><rect width="10" height="10"/></svg>' ), 'isSafeSvgContent() flags an external reference an upload would drop' );
 		$this->assert_true( ! $svg->isSafeSvgContent( '<svg xmlns="http://www.w3.org/2000/svg" madeup="1"><rect width="10" height="10"/></svg>' ), 'isSafeSvgContent() flags an unknown attribute an upload would strip' );
+
+		// An indented comment splits one whitespace text node into two in the
+		// stored file, while the sanitized copy holds one merged node.
+		$indented = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 200 80\">\n  <g fill=\"#1e293b\">\n    <!-- Hexagon Mark -->\n    <polygon points=\"32,24 48,24 56,38 48,52 32,52 24,38\" fill=\"none\" stroke=\"#1e293b\" stroke-width=\"4\"/>\n  </g>\n</svg>";
+		$this->assert_true( $svg->isSafeSvgContent( $indented ), 'isSafeSvgContent() accepts a clean file with a comment between indented elements' );
+
+		$pattern = dirname( __DIR__, 3 ) . '/assets/images/patterns/logo-1.svg';
+		if ( is_readable( $pattern ) ) {
+			$this->assert_true( $svg->isSafeSvgContent( (string) file_get_contents( $pattern ) ), 'isSafeSvgContent() accepts the bundled logo-1.svg pattern' );
+		}
 	}
 
 	/**

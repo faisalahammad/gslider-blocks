@@ -296,7 +296,8 @@ if ( ! class_exists( SupportSVG::class, false ) ) {
          *
          * Registered in every context. It does not allow SVG uploads by
          * itself: the MIME allowance stays in wp-admin, so outside it this
-         * only checks files another plugin or the theme already allowed.
+         * only refuses files with prohibited content that another plugin or
+         * the theme already allowed, and leaves their content unchanged.
          * Sites can turn checking off with the gslider_svg_upload_enabled
          * filter, which leaves SVG handling to another plugin.
          *
@@ -394,13 +395,16 @@ if ( ! class_exists( SupportSVG::class, false ) ) {
         }
 
         /**
-         * Validates and sanitizes an uploaded SVG file.
+         * Validates an uploaded SVG file and, in wp-admin, sanitizes it.
          *
          * Runs for every .svg/.svgz file name regardless of the
          * client-sent MIME type, and rejects image/svg+xml sent with
          * any other extension. Reads content, validates XML
-         * structure, checks for prohibited elements/attributes,
-         * and sanitizes the SVG before saving.
+         * structure, and checks for prohibited elements/attributes.
+         * In wp-admin the user must also be allowed to upload SVG and
+         * the file is saved sanitized. Outside wp-admin another plugin
+         * or the theme owns the upload, so this only refuses files with
+         * prohibited content and leaves the file content unchanged.
          *
          * @since 1.0.0
          *
@@ -429,7 +433,10 @@ if ( ! class_exists( SupportSVG::class, false ) ) {
                 return $file;
             }
 
-            if ( ! $this->canUploadSvg() ) {
+            // Outside wp-admin another plugin owns the upload and its own
+            // capability rules, so only prohibited content is refused below.
+            $in_admin = is_admin();
+            if ( $in_admin && ! $this->canUploadSvg() ) {
                 $file['error'] = $this->uploadError( __( 'Sorry, you are not allowed to upload SVG files.', 'gslider-blocks' ) );
                 return $file;
             }
@@ -473,6 +480,12 @@ if ( ! class_exists( SupportSVG::class, false ) ) {
             $isValid = $this->isSafeDoctype( $doc ) && $this->validateSvgContent( $doc );
             if ( ! $isValid ) {
                 $file['error'] = $this->uploadError( __( 'SVG contains prohibited elements or attributes.', 'gslider-blocks' ) );
+                return $file;
+            }
+
+            // Outside wp-admin the file belongs to another plugin, so it is
+            // refused above when unsafe and otherwise left exactly as sent.
+            if ( ! $in_admin ) {
                 return $file;
             }
 
@@ -562,7 +575,10 @@ if ( ! class_exists( SupportSVG::class, false ) ) {
          * DOCTYPE is compared by name and content, since an upload keeps
          * the DOCTYPE it accepted. Comments and processing instructions are
          * skipped on both sides: uploads strip them, and harmless ones such
-         * as Adobe XMP xpacket must not fail the check.
+         * as Adobe XMP xpacket must not fail the check. Adjacent text nodes
+         * are merged before comparing, since removing a comment that sat
+         * between indented elements joins its two whitespace text nodes
+         * into one in the saved file.
          *
          * @param \DOMDocument $first First parsed document.
          * @param \DOMDocument $second Second parsed document.
@@ -573,7 +589,7 @@ if ( ! class_exists( SupportSVG::class, false ) ) {
                 return false;
             }
 
-            return $this->isSameSvgNode( $first, $second );
+            return $this->isSameSvgChildren( $first, $second );
         }
 
         /**
@@ -592,31 +608,13 @@ if ( ! class_exists( SupportSVG::class, false ) ) {
         }
 
         /**
-         * Whether two DOM nodes hold the same markup, recursively.
+         * Whether the drawing children of two nodes match, in order.
          *
-         * @param \DOMNode $firstNode First node.
-         * @param \DOMNode $secondNode Second node.
-         * @return bool True if both nodes match.
+         * @param \DOMNode $firstNode First parent node.
+         * @param \DOMNode $secondNode Second parent node.
+         * @return bool True if both child lists match.
          */
-        private function isSameSvgNode( \DOMNode $firstNode, \DOMNode $secondNode ): bool {
-            if ( $firstNode->nodeType !== $secondNode->nodeType ) {
-                return false;
-            }
-
-            if ( $firstNode instanceof \DOMElement && $secondNode instanceof \DOMElement ) {
-                if ( $firstNode->tagName !== $secondNode->tagName || $firstNode->namespaceURI !== $secondNode->namespaceURI ) {
-                    return false;
-                }
-
-                $first_attrs  = $this->svgElementAttributes( $firstNode );
-                $second_attrs = $this->svgElementAttributes( $secondNode );
-                if ( $first_attrs !== $second_attrs ) {
-                    return false;
-                }
-            } elseif ( $firstNode->nodeValue !== $secondNode->nodeValue ) {
-                return false;
-            }
-
+        private function isSameSvgChildren( \DOMNode $firstNode, \DOMNode $secondNode ): bool {
             $first_children  = $this->svgDrawingChildren( $firstNode );
             $second_children = $this->svgDrawingChildren( $secondNode );
             if ( count( $first_children ) !== count( $second_children ) ) {
@@ -633,14 +631,57 @@ if ( ! class_exists( SupportSVG::class, false ) ) {
         }
 
         /**
+         * Whether two drawing children hold the same markup, recursively.
+         *
+         * A text child holds its merged value from svgDrawingChildren(), so
+         * text split by a removed comment compares as one node.
+         *
+         * @param array $firstNode Child descriptor from svgDrawingChildren().
+         * @param array $secondNode Child descriptor from svgDrawingChildren().
+         * @return bool True if both children match.
+         */
+        private function isSameSvgNode( array $firstNode, array $secondNode ): bool {
+            $first_dom  = $firstNode['node'];
+            $second_dom = $secondNode['node'];
+
+            if ( $first_dom->nodeType !== $second_dom->nodeType ) {
+                return false;
+            }
+
+            if ( $first_dom instanceof \DOMElement && $second_dom instanceof \DOMElement ) {
+                if ( $first_dom->tagName !== $second_dom->tagName || $first_dom->namespaceURI !== $second_dom->namespaceURI ) {
+                    return false;
+                }
+
+                $first_attrs  = $this->svgElementAttributes( $first_dom );
+                $second_attrs = $this->svgElementAttributes( $second_dom );
+                if ( $first_attrs !== $second_attrs ) {
+                    return false;
+                }
+            } elseif ( null !== $firstNode['text'] || null !== $secondNode['text'] ) {
+                if ( $firstNode['text'] !== $secondNode['text'] ) {
+                    return false;
+                }
+            } elseif ( $first_dom->nodeValue !== $second_dom->nodeValue ) {
+                return false;
+            }
+
+            return $this->isSameSvgChildren( $first_dom, $second_dom );
+        }
+
+        /**
          * Child nodes that affect the drawing, in document order.
          *
          * Comments and processing instructions are left out. An
          * xml-stylesheet instruction never reaches here, since the caller
-         * has already rejected it.
+         * has already rejected it. Text nodes left next to each other by a
+         * removed comment or instruction are merged into one descriptor.
+         * A CDATA section merges into a plain text node before it, but a
+         * text node after a CDATA section stays separate, because the
+         * saved file parses back the same way.
          *
          * @param \DOMNode $node Parent node.
-         * @return \DOMNode[] Drawing children.
+         * @return array<int,array{node:\DOMNode,text:mixed}> Drawing children.
          */
         private function svgDrawingChildren( \DOMNode $node ): array {
             $children = [];
@@ -648,7 +689,21 @@ if ( ! class_exists( SupportSVG::class, false ) ) {
                 if ( XML_COMMENT_NODE === $child->nodeType || XML_PI_NODE === $child->nodeType ) {
                     continue;
                 }
-                $children[] = $child;
+                if ( XML_TEXT_NODE === $child->nodeType ) {
+                    $index = count( $children ) - 1;
+                    $last  = $index >= 0 ? $children[ $index ] : null;
+                    $merge = null !== $last
+                        && $last['node'] instanceof \DOMText
+                        && ! $last['node'] instanceof \DOMCdataSection
+                        && is_string( $last['text'] );
+                    if ( $merge ) {
+                        $children[ $index ]['text'] .= (string) $child->nodeValue;
+                        continue;
+                    }
+                    $children[] = [ 'node' => $child, 'text' => (string) $child->nodeValue ];
+                    continue;
+                }
+                $children[] = [ 'node' => $child, 'text' => null ];
             }
 
             return $children;

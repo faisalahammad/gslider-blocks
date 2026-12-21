@@ -3,8 +3,8 @@
  * Main plugin bootstrap file for GSlider Blocks.
  *
 	 * Initializes all plugin services including assets, blocks,
-	 * fonts, styles, SVG support (allowed in wp-admin, validated everywhere),
-	 * and text domain loading.
+ * fonts, styles, SVG support (allowed in wp-admin, validated everywhere),
+ * and text domain loading.
  *
  * @package GSlider
  * @since   1.0.0
