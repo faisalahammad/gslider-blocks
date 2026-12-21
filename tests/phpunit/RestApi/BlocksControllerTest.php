@@ -34,11 +34,12 @@ class BlocksControllerTest {
 		$this->test_register_rest_fields_and_schema();
 		$this->test_get_item_permissions_check_password_protected_post();
 		$this->test_get_item_permissions_check_draft_and_non_public_post_types();
+		$this->test_get_item_permissions_check_revision_requires_edit_parent();
 		$this->test_get_item_permissions_check_missing_post();
 		$this->test_get_item_returns_blocks_payload();
 		$this->test_get_gslider_blocks_field_returns_empty_when_missing_or_locked();
 
-		echo "\nAll 9 BlocksController REST API tests passed successfully!\n";
+		echo "\nAll 10 BlocksController REST API tests passed successfully!\n";
 	}
 
 	/**
@@ -236,6 +237,41 @@ class BlocksControllerTest {
 		$can_read[13]    = true;
 		$allowed_internal = $controller->get_item_permissions_check( new WP_REST_Request( [ 'id' => 13 ] ) );
 		$this->assert_true( true === $allowed_internal, 'Non-public post type is allowed when user has read_post' );
+	}
+
+	/**
+	 * Test: Permission check for revisions requires edit_post on the parent.
+	 *
+	 * read_post on a revision maps to the parent in core, so a read-only
+	 * user would otherwise read revisions of a published parent.
+	 *
+	 * @return void
+	 */
+	public function test_get_item_permissions_check_revision_requires_edit_parent(): void {
+		global $wp_mock_posts, $can_read, $current_caps;
+
+		$controller = BlocksController::getInstance();
+
+		$wp_mock_posts[15] = $this->create_mock_post( 15, 'publish', 'post' );
+
+		$revision              = $this->create_mock_post( 16, 'inherit', 'revision' );
+		$revision->post_parent = 15;
+		$wp_mock_posts[16]     = $revision;
+
+		// Read-only user: can_read is set for the revision ID on purpose. The
+		// old code passed here through the read_post meta cap. It must deny.
+		$can_read[16]         = true;
+		$current_caps['read'] = true;
+		unset( $current_caps['edit_post'] );
+		$denied = $controller->get_item_permissions_check( new WP_REST_Request( [ 'id' => 16 ] ) );
+		$this->assert_true( $denied instanceof WP_Error && 'rest_cannot_read_post' === $denied->code, 'Revision of published parent is denied to read-only user' );
+
+		// User who can edit the parent may read the revision.
+		$current_caps['edit_post'] = true;
+		$allowed                   = $controller->get_item_permissions_check( new WP_REST_Request( [ 'id' => 16 ] ) );
+		$this->assert_true( true === $allowed, 'Revision is allowed when user can edit parent' );
+
+		unset( $current_caps['edit_post'], $current_caps['read'], $can_read[16] );
 	}
 
 	/**

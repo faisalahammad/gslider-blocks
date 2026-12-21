@@ -903,6 +903,7 @@ if ( ! class_exists( 'WP_Post' ) ) {
 		public $post_type;
 		public $post_title;
 		public $post_content;
+		public $post_parent = 0;
 	}
 }
 
