@@ -244,6 +244,10 @@ class SvgUploadScannerTest {
 	// Adobe XMP metadata uses processing instructions that do nothing in a browser.
 	const XPACKET = '<svg xmlns="http://www.w3.org/2000/svg"><metadata><?xpacket begin="" id="W5M0MpCehiHzreSzNTczkc9d"?><?xpacket end="w"?></metadata><path d="M0 0h10v10H0z"/></svg>';
 
+	// Passes validation, but an upload would change it while saving.
+	const IMPORT = '<svg xmlns="http://www.w3.org/2000/svg"><style>@import url(https://example.com/a.css); .a{fill:#0a0}</style><rect class="a"/></svg>';
+	const EXTERNAL = '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><filter id="f"><feImage href="https://example.com/x.png"/></filter><rect width="10" height="10"/></svg>';
+
 	/**
 	 * Assert a condition is true.
 	 *
@@ -401,12 +405,14 @@ class SvgUploadScannerTest {
 				4 => 'not xml',
 				5 => self::STYLESHEET,
 				6 => self::XPACKET,
+				7 => self::IMPORT,
+				8 => self::EXTERNAL,
 			]
 		);
 
-		$result = SvgUploadScanner::getInstance()->check_attachments( [ 1, 2, 3, 4, 5, 6 ] );
-		$this->assert_same( 5, $result['checked'], 'check_attachments() counts the files it could read' );
-		$this->assert_same( [ 2, 4, 5 ], $result['unsafe'], 'check_attachments() lists files that fail the upload check, including malformed XML and an xml-stylesheet instruction, but not other processing instructions' );
+		$result = SvgUploadScanner::getInstance()->check_attachments( [ 1, 2, 3, 4, 5, 6, 7, 8 ] );
+		$this->assert_same( 7, $result['checked'], 'check_attachments() counts the files it could read' );
+		$this->assert_same( [ 2, 4, 5, 7, 8 ], $result['unsafe'], 'check_attachments() lists files that fail the upload check, including malformed XML, an xml-stylesheet instruction, CSS @import and external references an upload would strip, but not other processing instructions' );
 		$this->assert_same( [ 3 ], $result['unreadable'], 'check_attachments() lists files it could not read' );
 		$this->assert_same( 0, $wp_filesystem->writes, 'check_attachments() never writes to a file' );
 		$this->assert_same( self::UNSAFE, $wp_filesystem->files['/uploads/file-2.svg'], 'check_attachments() leaves unsafe files unchanged' );
@@ -488,7 +494,7 @@ class SvgUploadScannerTest {
 		unset( $svg_scanner_attachments[3] );
 
 		$html = $this->render();
-		$this->assert_true( false !== strpos( $html, '1 SVG file in your Media Library would be rejected' ), 'render_notice() counts only unsafe files that still exist' );
+		$this->assert_true( false !== strpos( $html, '1 SVG file in your Media Library does not match what the current upload check would save' ), 'render_notice() counts only unsafe files that still exist' );
 		$this->assert_true( false !== strpos( $html, 'post.php?post=2' ) && false !== strpos( $html, 'file-2.svg' ), 'render_notice() links to the unsafe file' );
 		$this->assert_true( false === strpos( $html, 'file-3.svg' ), 'render_notice() drops files deleted after the check' );
 		$this->assert_true( false !== strpos( $html, 'does not change or delete them' ), 'render_notice() says files are not changed' );
@@ -541,7 +547,7 @@ class SvgUploadScannerTest {
 		);
 		SvgUploadScanner::getInstance()->run_check();
 		$html = $this->render();
-		$this->assert_true( false !== strpos( $html, '1 SVG file in your Media Library would be rejected' ) && false !== strpos( $html, 'could not read 1 SVG file ' ), 'render_notice() reports unsafe and unreadable files together' );
+		$this->assert_true( false !== strpos( $html, '1 SVG file in your Media Library does not match what the current upload check would save' ) && false !== strpos( $html, 'could not read 1 SVG file ' ), 'render_notice() reports unsafe and unreadable files together' );
 
 		// Nothing was read and nothing is left to report: no success message for zero files.
 		$this->set_library( [] );
@@ -574,7 +580,7 @@ class SvgUploadScannerTest {
 			]
 		);
 		$scanner->run_check();
-		$this->assert_true( false !== strpos( $this->render(), 'would be rejected' ), 'render_notice() lists the unsafe file before it is dismissed' );
+		$this->assert_true( false !== strpos( $this->render(), 'does not match what the current upload check would save' ), 'render_notice() lists the unsafe file before it is dismissed' );
 
 		$scanner->dismiss();
 		$this->assert_same( '', $this->render(), 'render_notice() shows nothing after the result is dismissed' );
@@ -582,7 +588,7 @@ class SvgUploadScannerTest {
 		$this->assert_same( 0, $wp_filesystem->writes, 'dismiss() never writes to a file' );
 
 		$scanner->run_check();
-		$this->assert_true( false !== strpos( $this->render(), 'would be rejected' ), 'render_notice() lists the file again after a new check' );
+		$this->assert_true( false !== strpos( $this->render(), 'does not match what the current upload check would save' ), 'render_notice() lists the file again after a new check' );
 	}
 
 	/**

@@ -294,8 +294,11 @@ if ( ! class_exists( SupportSVG::class, false ) ) {
         /**
          * Validates SVG uploads and sideloaded SVG files.
          *
-         * The plugin registers this in wp-admin only, where it also allows SVG
-         * uploads. It does not allow SVG uploads by itself.
+         * Registered in every context. It does not allow SVG uploads by
+         * itself: the MIME allowance stays in wp-admin, so outside it this
+         * only checks files another plugin or the theme already allowed.
+         * Sites can turn checking off with the gslider_svg_upload_enabled
+         * filter, which leaves SVG handling to another plugin.
          *
          * @since 1.2.3
          *
@@ -490,7 +493,13 @@ if ( ! class_exists( SupportSVG::class, false ) ) {
          * that is not well-formed XML counts as unsafe. So does markup with an
          * xml-stylesheet processing instruction: an upload is saved without
          * it, but a stored file still has it, and it applies a stylesheet
-         * (XSLT included) when the file is opened.
+         * (XSLT included) when the file is opened. Markup whose drawing an
+         * upload would change while saving (disallowed attributes, external
+         * references, CSS @import rules) also counts as unsafe, so a passing
+         * file draws the same as an upload would save. Comments and other
+         * processing instructions do not count: uploads strip them, and
+         * real exports carry ones (such as Adobe XMP xpacket) that do
+         * nothing in a browser.
          *
          * @since 1.2.3
          *
@@ -522,7 +531,143 @@ if ( ! class_exists( SupportSVG::class, false ) ) {
                 }
             }
 
+            // An upload saves the sanitized form. If sanitizing changes the
+            // drawing, the stored file is not what an upload would save.
+            // Comments and processing instructions other than the rejected
+            // xml-stylesheet above do not count: uploads strip them, and real
+            // exports carry ones (such as Adobe XMP xpacket) that do nothing
+            // in a browser.
+            $sanitized = $this->sanitizeSvgContent( $content );
+            if ( '' === $sanitized ) {
+                return false;
+            }
+
+            $sanitized_doc      = new \DOMDocument();
+            $sanitized_previous = libxml_use_internal_errors( true );
+            $sanitized_loaded   = $sanitized_doc->loadXML( $sanitized, LIBXML_NONET | LIBXML_NOERROR | LIBXML_NOWARNING );
+            libxml_clear_errors();
+            libxml_use_internal_errors( $sanitized_previous );
+
+            if ( ! $sanitized_loaded ) {
+                return false;
+            }
+
+            return $this->isSameSvgDocument( $doc, $sanitized_doc );
+        }
+
+        /**
+         * Whether two parsed SVG documents draw the same.
+         *
+         * Compares elements, attributes, and text in document order. The
+         * DOCTYPE is compared by name and content, since an upload keeps
+         * the DOCTYPE it accepted. Comments and processing instructions are
+         * skipped on both sides: uploads strip them, and harmless ones such
+         * as Adobe XMP xpacket must not fail the check.
+         *
+         * @param \DOMDocument $first First parsed document.
+         * @param \DOMDocument $second Second parsed document.
+         * @return bool True if both documents draw the same.
+         */
+        private function isSameSvgDocument( \DOMDocument $first, \DOMDocument $second ): bool {
+            if ( $this->svgDoctypeKey( $first ) !== $this->svgDoctypeKey( $second ) ) {
+                return false;
+            }
+
+            return $this->isSameSvgNode( $first, $second );
+        }
+
+        /**
+         * A comparison key for a document DOCTYPE.
+         *
+         * @param \DOMDocument $doc Parsed document.
+         * @return string DOCTYPE name and internal subset, or an empty string.
+         */
+        private function svgDoctypeKey( \DOMDocument $doc ): string {
+            $doctype = $doc->doctype;
+            if ( null === $doctype ) {
+                return '';
+            }
+
+            return $doctype->name . "\0" . (string) $doctype->internalSubset;
+        }
+
+        /**
+         * Whether two DOM nodes hold the same markup, recursively.
+         *
+         * @param \DOMNode $firstNode First node.
+         * @param \DOMNode $secondNode Second node.
+         * @return bool True if both nodes match.
+         */
+        private function isSameSvgNode( \DOMNode $firstNode, \DOMNode $secondNode ): bool {
+            if ( $firstNode->nodeType !== $secondNode->nodeType ) {
+                return false;
+            }
+
+            if ( $firstNode instanceof \DOMElement && $secondNode instanceof \DOMElement ) {
+                if ( $firstNode->tagName !== $secondNode->tagName || $firstNode->namespaceURI !== $secondNode->namespaceURI ) {
+                    return false;
+                }
+
+                $first_attrs  = $this->svgElementAttributes( $firstNode );
+                $second_attrs = $this->svgElementAttributes( $secondNode );
+                if ( $first_attrs !== $second_attrs ) {
+                    return false;
+                }
+            } elseif ( $firstNode->nodeValue !== $secondNode->nodeValue ) {
+                return false;
+            }
+
+            $first_children  = $this->svgDrawingChildren( $firstNode );
+            $second_children = $this->svgDrawingChildren( $secondNode );
+            if ( count( $first_children ) !== count( $second_children ) ) {
+                return false;
+            }
+
+            foreach ( $first_children as $index => $first_child ) {
+                if ( ! $this->isSameSvgNode( $first_child, $second_children[ $index ] ) ) {
+                    return false;
+                }
+            }
+
             return true;
+        }
+
+        /**
+         * Child nodes that affect the drawing, in document order.
+         *
+         * Comments and processing instructions are left out. An
+         * xml-stylesheet instruction never reaches here, since the caller
+         * has already rejected it.
+         *
+         * @param \DOMNode $node Parent node.
+         * @return \DOMNode[] Drawing children.
+         */
+        private function svgDrawingChildren( \DOMNode $node ): array {
+            $children = [];
+            foreach ( $node->childNodes as $child ) {
+                if ( XML_COMMENT_NODE === $child->nodeType || XML_PI_NODE === $child->nodeType ) {
+                    continue;
+                }
+                $children[] = $child;
+            }
+
+            return $children;
+        }
+
+        /**
+         * Sorted attribute key for an element, namespaced attributes included.
+         *
+         * @param \DOMElement $element Element to read.
+         * @return array<string,string> Map of attribute key to value.
+         */
+        private function svgElementAttributes( \DOMElement $element ): array {
+            $attributes = [];
+            foreach ( $element->attributes as $attribute ) {
+                $attributes[ (string) $attribute->namespaceURI . "\0" . (string) $attribute->nodeName ] = (string) $attribute->nodeValue;
+            }
+            ksort( $attributes );
+
+            return $attributes;
         }
 
         /**

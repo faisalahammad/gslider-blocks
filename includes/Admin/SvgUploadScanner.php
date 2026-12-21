@@ -352,8 +352,8 @@ if ( ! class_exists( SvgUploadScanner::class, false ) ) {
 						sprintf(
 							/* translators: %d: Number of SVG files checked. */
 							_n(
-								'GSlider Blocks checked %d SVG file. It passes the current upload check.',
-								'GSlider Blocks checked %d SVG files. All of them pass the current upload check.',
+								'GSlider Blocks checked %d SVG file. It passes the current upload check and would be saved unchanged.',
+								'GSlider Blocks checked %d SVG files. All of them pass the current upload check and would be saved unchanged.',
 								$checked,
 								'gslider-blocks'
 							),
@@ -496,8 +496,8 @@ if ( ! class_exists( SvgUploadScanner::class, false ) ) {
 				sprintf(
 					/* translators: %d: Number of SVG files that fail the upload check. */
 					_n(
-						'%d SVG file in your Media Library would be rejected by the current upload check.',
-						'%d SVG files in your Media Library would be rejected by the current upload check.',
+						'%d SVG file in your Media Library does not match what the current upload check would save.',
+						'%d SVG files in your Media Library do not match what the current upload check would save.',
 						$count,
 						'gslider-blocks'
 					),
@@ -505,7 +505,7 @@ if ( ! class_exists( SvgUploadScanner::class, false ) ) {
 				)
 			);
 			echo '</strong></p><p>';
-			echo esc_html__( 'They contain markup the current rules do not allow: script, or elements such as use, image or animate that can load or change content. Open each file, check where it is used, and delete any you do not trust. If you trust them, dismiss this notice. GSlider Blocks does not change or delete them.', 'gslider-blocks' );
+			echo esc_html__( 'They contain markup the current rules do not allow or would change while saving: script, elements such as use, image or animate that can load or change content, external references, or CSS @import rules. Open each file, check where it is used, and delete any you do not trust. If you trust them, dismiss this notice. GSlider Blocks does not change or delete them.', 'gslider-blocks' );
 			echo '</p><ul style="list-style:disc;margin-left:2em;">';
 
 			foreach ( array_slice( $unsafe, 0, self::LIST_LIMIT ) as $attachment_id ) {

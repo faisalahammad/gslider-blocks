@@ -388,6 +388,7 @@ class SupportSVGTest {
 		$this->test_validate_svg_upload_allows_only_known_svg_elements();
 		$this->test_validate_svg_upload_drops_external_references();
 		$this->test_validate_svg_upload_keeps_only_known_attributes();
+		$this->test_is_safe_svg_content_matches_upload_output();
 		$this->test_fix_svg_thumbnail_dimensions();
 		$this->test_sanitize_inline_svg_preserves_clean_icon_markup();
 		$this->test_sanitize_inline_svg_rejects_non_string_and_empty_inputs();
@@ -919,6 +920,25 @@ class SupportSVGTest {
 		$this->assert_true( false !== strpos( $saved, '<a href="https://example.com/" target="_blank" rel="noopener">' ), 'validateSvgUpload() keeps link attributes except ping' );
 		$this->assert_true( false !== strpos( $saved, '<text x="1" y="9" font-family="serif" text-anchor="start" lengthAdjust="spacing">' ), 'validateSvgUpload() keeps text attributes whatever their letter case' );
 		$this->assert_true( false !== strpos( $saved, '<x:note madeup="1" other="2"/>' ), 'validateSvgUpload() does not touch attributes of elements in another namespace' );
+	}
+
+	/**
+	 * Test: isSafeSvgContent() matches what an upload would save.
+	 *
+	 * Files whose drawing an upload would change (stripped attributes,
+	 * external references, CSS @import) are unsafe for the scanner, while
+	 * a clean vector and harmless processing instructions stay safe.
+	 *
+	 * @return void
+	 */
+	public function test_is_safe_svg_content_matches_upload_output(): void {
+		$svg = SupportSVG::getInstance();
+
+		$this->assert_true( $svg->isSafeSvgContent( '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><path d="M0 0h10v10H0z"/></svg>' ), 'isSafeSvgContent() accepts a clean vector unchanged' );
+		$this->assert_true( $svg->isSafeSvgContent( '<svg xmlns="http://www.w3.org/2000/svg"><metadata><?xpacket begin="" id="W5M0MpCehiHzreSzNTczkc9d"?><?xpacket end="w"?></metadata><path d="M0 0h10v10H0z"/></svg>' ), 'isSafeSvgContent() accepts harmless processing instructions' );
+		$this->assert_true( ! $svg->isSafeSvgContent( '<svg xmlns="http://www.w3.org/2000/svg"><style>@import url(https://example.com/a.css); .a{fill:#0a0}</style><rect class="a"/></svg>' ), 'isSafeSvgContent() flags a CSS @import an upload would strip' );
+		$this->assert_true( ! $svg->isSafeSvgContent( '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><filter id="f"><feImage href="https://example.com/x.png"/></filter><rect width="10" height="10"/></svg>' ), 'isSafeSvgContent() flags an external reference an upload would drop' );
+		$this->assert_true( ! $svg->isSafeSvgContent( '<svg xmlns="http://www.w3.org/2000/svg" madeup="1"><rect width="10" height="10"/></svg>' ), 'isSafeSvgContent() flags an unknown attribute an upload would strip' );
 	}
 
 	/**

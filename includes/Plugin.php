@@ -2,8 +2,9 @@
 /**
  * Main plugin bootstrap file for GSlider Blocks.
  *
- * Initializes all plugin services including assets, blocks,
- * fonts, styles, SVG support, and text domain loading.
+	 * Initializes all plugin services including assets, blocks,
+	 * fonts, styles, SVG support (allowed in wp-admin, validated everywhere),
+	 * and text domain loading.
  *
  * @package GSlider
  * @since   1.0.0
@@ -112,11 +113,16 @@ if ( ! class_exists( Plugin::class, false ) ) {
 				$service_class::getInstance()->register();
 			}
 
-			// SVG uploads are allowed, and checked, in wp-admin only. Outside it this
-			// plugin does not allow SVG, so an SVG uploaded there (REST API, front end)
-			// was allowed by another plugin or the theme and is left to it.
+			// This plugin allows SVG uploads in wp-admin only. Outside it (REST
+			// API, front end, sideloads) another plugin or the theme may allow
+			// SVG, so the validation prefilters run in every context while the
+			// MIME allowance stays admin-only. Sites that want another plugin
+			// to own SVG entirely can turn this off with the
+			// gslider_svg_upload_enabled filter.
 			if ( is_admin() ) {
 				SupportSVG::getInstance()->register();
+			} else {
+				SupportSVG::getInstance()->registerUploadValidation();
 			}
 		}
 
