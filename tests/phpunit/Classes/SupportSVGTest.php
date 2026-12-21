@@ -22,7 +22,8 @@
  * 7g. validateSvgUpload() drops external href on non-link elements and @import rules, keeping the rest of the drawing.
  * 7h. validateSvgUpload() keeps only known attributes on SVG elements, and leaves editor namespaces alone.
  * 7i. Outside wp-admin, validateSvgUpload() only refuses prohibited content and leaves the file unchanged.
- * 7k. Outside wp-admin, validateSvgUpload() refuses content that loads or applies something else, including @import after a bad url and external CSS url() targets.
+ * 7k. Outside wp-admin, validateSvgUpload() refuses content that loads or applies something else, including @import after a bad url, @import after <!--url(), any style text removeCssImports() would rewrite, and external CSS url() targets.
+ * 7l. Outside wp-admin, validateSvgUpload() reads the temporary file directly when WP_Filesystem() cannot load.
  * 7j. isSafeSvgContent() accepts clean files with comments between indented elements.
  * 8. fixSvgThumbnail() sets full size dimensions for SVG attachments only.
  *
@@ -393,6 +394,7 @@ class SupportSVGTest {
 		$this->test_validate_svg_upload_keeps_only_known_attributes();
 		$this->test_validate_svg_upload_outside_admin_only_refuses_prohibited_content();
 		$this->test_validate_svg_upload_outside_admin_refuses_external_content();
+		$this->test_validate_svg_upload_outside_admin_reads_file_without_filesystem();
 		$this->test_is_safe_svg_content_matches_upload_output();
 		$this->test_fix_svg_thumbnail_dimensions();
 		$this->test_sanitize_inline_svg_preserves_clean_icon_markup();
@@ -415,6 +417,9 @@ class SupportSVGTest {
 	private function upload_svg( string $content ): array {
 		global $wp_filesystem;
 		$wp_filesystem->files[ self::TMP_NAME ] = $content;
+		// Outside wp-admin validateSvgUpload() reads the real temporary file,
+		// so mirror the in-memory content to disk for that path.
+		file_put_contents( self::TMP_NAME, $content );
 
 		return SupportSVG::getInstance()->validateSvgUpload(
 			[
@@ -991,6 +996,9 @@ class SupportSVGTest {
 			'an xml-stylesheet instruction' => '<?xml version="1.0"?><?xml-stylesheet type="text/xsl" href="https://example.com/x.xsl"?><svg xmlns="http://www.w3.org/2000/svg"><rect width="1" height="1"/></svg>',
 			'a CSS @import rule'           => '<svg xmlns="http://www.w3.org/2000/svg"><style>@import url(https://example.com/a.css); .a{fill:#0a0}</style><rect class="a"/></svg>',
 			'an @import after a bad url'   => '<svg xmlns="http://www.w3.org/2000/svg"><style>@unknown url(a\'b); @import url(https://example.com/a.css); \'</style><rect class="a"/></svg>',
+			'an @import after a CDO url'   => '<svg xmlns="http://www.w3.org/2000/svg"><style><![CDATA[<!--url(a\'b)x{color:red}@import url(https://example.com/a.css);]]></style><rect class="a"/></svg>',
+			'a style comment that mentions @import' => '<svg xmlns="http://www.w3.org/2000/svg"><style>/* do not use @import here */ .a{fill:#0a0}</style><rect class="a"/></svg>',
+			'a quoted @import mention'              => '<svg xmlns="http://www.w3.org/2000/svg"><style>[aria-label="@import"]{fill:#0a0}</style><rect aria-label="@import"/></svg>',
 			'an external url in style'     => '<svg xmlns="http://www.w3.org/2000/svg"><path style="fill:url(https://evil.example/x.svg#a)" d="M0 0h10v10H0z"/></svg>',
 			'an external url in fill'      => '<svg xmlns="http://www.w3.org/2000/svg"><rect width="10" height="10" fill="url(https://evil.example/x.svg#a)"/></svg>',
 			'an external url in mask'      => '<svg xmlns="http://www.w3.org/2000/svg"><rect width="10" height="10" mask="url(https://evil.example/m.svg)"/></svg>',
@@ -1000,8 +1008,6 @@ class SupportSVGTest {
 			'xml:base'                     => '<svg xmlns="http://www.w3.org/2000/svg" xml:base="https://example.com/a.svg"><rect width="1" height="1"/></svg>',
 		];
 		$accepted = [
-			'a style comment that mentions @import' => '<svg xmlns="http://www.w3.org/2000/svg"><style>/* do not use @import here */ .a{fill:#0a0}</style><rect class="a"/></svg>',
-			'a quoted @import mention'              => '<svg xmlns="http://www.w3.org/2000/svg"><style>[aria-label="@import"]{fill:#0a0}</style><rect aria-label="@import"/></svg>',
 			'a same-file reference'                 => '<svg xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g"/></defs><rect width="10" height="10" fill="url(#g)"/></svg>',
 			'an external link'                      => '<svg xmlns="http://www.w3.org/2000/svg"><a href="https://example.com/"><rect width="10" height="10"/></a></svg>',
 		];
@@ -1023,6 +1029,51 @@ class SupportSVGTest {
 
 		$current_caps  = $saved_caps;
 		$is_admin_mock = $saved_admin;
+	}
+
+
+	/**
+	 * Test 7l: Outside wp-admin, a clean file is accepted even when
+	 * WP_Filesystem() cannot load, because the file is read directly.
+	 *
+	 * @return void
+	 */
+	public function test_validate_svg_upload_outside_admin_reads_file_without_filesystem(): void {
+		global $current_caps, $is_admin_mock, $wp_filesystem, $wp_filesystem_fails;
+		$svg      = SupportSVG::getInstance();
+		$property = new ReflectionProperty( SupportSVG::class, 'wpFilesystem' );
+		if ( PHP_VERSION_ID < 80100 ) {
+			$property->setAccessible( true );
+		}
+		$saved_caps  = $current_caps;
+		$saved_admin = $is_admin_mock ?? null;
+		$saved_fs    = $wp_filesystem;
+		$saved_val   = $property->getValue( $svg );
+
+		$current_caps            = [];
+		$is_admin_mock           = false;
+		$wp_filesystem_fails     = true;
+		$wp_filesystem           = null;
+		$property->setValue( $svg, null );
+
+		$clean = '<svg xmlns="http://www.w3.org/2000/svg"><rect width="1" height="1"/></svg>';
+		file_put_contents( self::TMP_NAME, $clean );
+		$file = $svg->validateSvgUpload(
+			[
+				'name'     => 'upload.svg',
+				'type'     => 'image/svg+xml',
+				'tmp_name' => self::TMP_NAME,
+				'error'    => 0,
+			]
+		);
+		$this->assert_same( 0, $file['error'], 'validateSvgUpload() accepts a clean SVG outside wp-admin when WP_Filesystem() cannot load' );
+		$this->assert_same( $clean, file_get_contents( self::TMP_NAME ), 'validateSvgUpload() leaves the file unchanged outside wp-admin when WP_Filesystem() cannot load' );
+
+		$wp_filesystem_fails = false;
+		$wp_filesystem       = $saved_fs;
+		$property->setValue( $svg, $saved_val );
+		$current_caps        = $saved_caps;
+		$is_admin_mock       = $saved_admin;
 	}
 
 	public function test_is_safe_svg_content_matches_upload_output(): void {

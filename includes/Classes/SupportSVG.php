@@ -441,23 +441,33 @@ if ( ! class_exists( SupportSVG::class, false ) ) {
                 return $file;
             }
 
-            if ( null === $this->wpFilesystem ) {
-                $this->initFilesystem();
-            }
+            $tmp_name = isset( $file['tmp_name'] ) ? (string) $file['tmp_name'] : '';
 
-            // WP_Filesystem() can fail, for example without FTP/SSH credentials.
-            if ( ! is_object( $this->wpFilesystem ) ) {
-                $file['error'] = $this->uploadError( __( 'Unable to read SVG file.', 'gslider-blocks' ) );
-                return $file;
-            }
+            // Read file content. Outside wp-admin nothing is written, so the
+            // temporary file is read directly: WP_Filesystem() can fail there
+            // without FTP/SSH details, and that must not refuse a clean file
+            // another plugin allows. In wp-admin the filesystem is loaded for
+            // the read and the sanitized write below.
+            if ( $in_admin ) {
+                if ( null === $this->wpFilesystem ) {
+                    $this->initFilesystem();
+                }
 
-            // Read file content.
-            if ( ! $this->wpFilesystem->exists( $file['tmp_name'] ) ) {
-                $file['error'] = $this->uploadError( __( 'Unable to locate uploaded file.', 'gslider-blocks' ) );
-                return $file;
-            }
+                if ( ! is_object( $this->wpFilesystem ) ) {
+                    $file['error'] = $this->uploadError( __( 'Unable to read SVG file.', 'gslider-blocks' ) );
+                    return $file;
+                }
 
-            $content = $this->wpFilesystem->get_contents( $file['tmp_name'] );
+                if ( ! $this->wpFilesystem->exists( $tmp_name ) ) {
+                    $file['error'] = $this->uploadError( __( 'Unable to locate uploaded file.', 'gslider-blocks' ) );
+                    return $file;
+                }
+
+                $content = $this->wpFilesystem->get_contents( $tmp_name );
+            } else {
+                // phpcs:ignore WordPress.WP.AlternativeFunctions -- Outside wp-admin only reads the PHP upload temporary file; there is no write path to route through WP_Filesystem.
+                $content = '' !== $tmp_name && is_readable( $tmp_name ) ? file_get_contents( $tmp_name ) : false;
+            }
             if ( ! $content ) {
                 $file['error'] = $this->uploadError( __( 'Unable to read SVG file.', 'gslider-blocks' ) );
                 return $file;
@@ -520,7 +530,7 @@ if ( ! class_exists( SupportSVG::class, false ) ) {
          * external CSS url() target in a presentation attribute or style
          * text loads another file as well; same-file url(#id) stays.
          *
-         * @since 1.2.3
+         * @since 1.2.4
          *
          * @param \DOMDocument $doc Parsed SVG document.
          * @return bool True if the file loads or applies external content.
@@ -558,7 +568,11 @@ if ( ! class_exists( SupportSVG::class, false ) ) {
 
                 if ( 'style' === $tag_name ) {
                     $css = (string) $element->textContent;
-                    if ( false !== strpos( $css, '@' ) && $this->hasCssImportRule( $css ) ) {
+                    // Refuse when the sanitizer would rewrite the style text.
+                    // removeCssImports() escapes any remaining "@import"
+                    // keyword, so a change means the text holds a keyword a
+                    // browser may read as a rule. One CSS reader only.
+                    if ( false !== strpos( $css, '@' ) && $this->removeCssImports( $css ) !== $css ) {
                         return true;
                     }
                     if ( false !== stripos( $css, 'url(' ) && $this->hasExternalCssUrl( $css ) ) {
@@ -654,6 +668,8 @@ if ( ! class_exists( SupportSVG::class, false ) ) {
          * @param \DOMDocument $first First parsed document.
          * @param \DOMDocument $second Second parsed document.
          * @return bool True if both documents draw the same.
+         *
+         * @since 1.2.4
          */
         private function isSameSvgDocument( \DOMDocument $first, \DOMDocument $second ): bool {
             if ( $this->svgDoctypeKey( $first ) !== $this->svgDoctypeKey( $second ) ) {
@@ -668,6 +684,8 @@ if ( ! class_exists( SupportSVG::class, false ) ) {
          *
          * @param \DOMDocument $doc Parsed document.
          * @return string DOCTYPE name and internal subset, or an empty string.
+         *
+         * @since 1.2.4
          */
         private function svgDoctypeKey( \DOMDocument $doc ): string {
             $doctype = $doc->doctype;
@@ -684,6 +702,8 @@ if ( ! class_exists( SupportSVG::class, false ) ) {
          * @param \DOMNode $firstNode First parent node.
          * @param \DOMNode $secondNode Second parent node.
          * @return bool True if both child lists match.
+         *
+         * @since 1.2.4
          */
         private function isSameSvgChildren( \DOMNode $firstNode, \DOMNode $secondNode ): bool {
             $first_children  = $this->svgDrawingChildren( $firstNode );
@@ -710,6 +730,8 @@ if ( ! class_exists( SupportSVG::class, false ) ) {
          * @param array $firstNode Child descriptor from svgDrawingChildren().
          * @param array $secondNode Child descriptor from svgDrawingChildren().
          * @return bool True if both children match.
+         *
+         * @since 1.2.4
          */
         private function isSameSvgNode( array $firstNode, array $secondNode ): bool {
             $first_dom  = $firstNode['node'];
@@ -753,6 +775,8 @@ if ( ! class_exists( SupportSVG::class, false ) ) {
          *
          * @param \DOMNode $node Parent node.
          * @return array<int,array{node:\DOMNode,text:mixed}> Drawing children.
+         *
+         * @since 1.2.4
          */
         private function svgDrawingChildren( \DOMNode $node ): array {
             $children = [];
@@ -785,6 +809,8 @@ if ( ! class_exists( SupportSVG::class, false ) ) {
          *
          * @param \DOMElement $element Element to read.
          * @return array<string,string> Map of attribute key to value.
+         *
+         * @since 1.2.4
          */
         private function svgElementAttributes( \DOMElement $element ): array {
             $attributes = [];
@@ -1330,7 +1356,7 @@ if ( ! class_exists( SupportSVG::class, false ) ) {
          * function token. The function name may hold CSS escapes, which are
          * decoded before comparing, as with at-keywords.
          *
-         * @since 1.2.3
+         * @since 1.2.4
          *
          * @param string $css CSS text.
          * @param int    $offset Byte offset to read from.
@@ -1338,9 +1364,12 @@ if ( ! class_exists( SupportSVG::class, false ) ) {
          */
         private function cssUrlTokenLength( string $css, int $offset ): int {
             // The name must start a function token, not continue a longer one.
+            // "<!--" is a token of its own in CSS, so a url() right after it
+            // starts fresh even though "-" is a name character elsewhere.
             if ( $offset > 0 ) {
                 $prev = $css[ $offset - 1 ];
-                if ( ctype_alnum( $prev ) || '_' === $prev || '-' === $prev || '\\' === $prev || ord( $prev ) >= 128 ) {
+                $after_cdo = $offset >= 4 && '<!--' === substr( $css, $offset - 4, 4 );
+                if ( ( ctype_alnum( $prev ) || '_' === $prev || '-' === $prev || '\\' === $prev || ord( $prev ) >= 128 ) && ! $after_cdo ) {
                     return 0;
                 }
             }
@@ -1409,7 +1438,7 @@ if ( ! class_exists( SupportSVG::class, false ) ) {
          * escapes in the target are decoded before comparing, so an escaped
          * spelling cannot hide a reference to another file.
          *
-         * @since 1.2.3
+         * @since 1.2.4
          *
          * @param string $css CSS text.
          * @return bool True if a url() target points outside the file.
@@ -1451,7 +1480,7 @@ if ( ! class_exists( SupportSVG::class, false ) ) {
         /**
          * Whether one url() token points outside the file.
          *
-         * @since 1.2.3
+         * @since 1.2.4
          *
          * @param string $token A full url() token, as written.
          * @return bool True if the target is present and is not a same-file fragment.
@@ -1493,7 +1522,7 @@ if ( ! class_exists( SupportSVG::class, false ) ) {
         /**
          * Decodes CSS escapes in a name or URL target.
          *
-         * @since 1.2.3
+         * @since 1.2.4
          *
          * @param string $value Text as written.
          * @return string Text with escapes decoded.
@@ -1514,53 +1543,6 @@ if ( ! class_exists( SupportSVG::class, false ) ) {
             return is_string( $decoded ) ? $decoded : $value;
         }
 
-        /**
-         * Whether CSS text holds an @import rule outside a comment or string.
-         *
-         * Reads the text the way removeCssImports() does, but only reports
-         * a rule: a comment or quoted value that mentions "@import" is not
-         * a rule, and removing it is not needed to refuse the file.
-         *
-         * @since 1.2.3
-         *
-         * @param string $css CSS text.
-         * @return bool True if an @import rule is present.
-         */
-        private function hasCssImportRule( string $css ): bool {
-            $length = strlen( $css );
-            $offset = 0;
-            while ( $offset < $length ) {
-                $char = $css[ $offset ];
-                $url_token = $this->cssUrlTokenLength( $css, $offset );
-                if ( $url_token > 0 ) {
-                    $offset += $url_token;
-                    continue;
-                }
-                if ( '/' === $char && '*' === ( $css[ $offset + 1 ] ?? '' ) ) {
-                    $end    = strpos( $css, '*/', $offset + 2 );
-                    $offset = false === $end ? $length : $end + 2;
-                    continue;
-                }
-                if ( '"' === $char || "'" === $char ) {
-                    if ( 1 === preg_match( '/\G' . $char . '(?:[^' . $char . '\\\\\n\r\f]|\\\\(?:\r\n|.))*+' . $char . '?/s', $css, $match, 0, $offset ) ) {
-                        $offset += strlen( $match[0] );
-                        continue;
-                    }
-                }
-                if ( '\\' === $char ) {
-                    $offset += min( 2, $length - $offset );
-                    continue;
-                }
-                if ( '@' === $char
-                    && 1 === preg_match( '/\G' . substr( self::CSS_AT_KEYWORD, 1 ), $css, $match, 0, $offset )
-                    && $this->isCssImportKeyword( $match[1] ) ) {
-                    return true;
-                }
-                ++$offset;
-            }
-
-            return false;
-        }
     }
 }
 

@@ -148,8 +148,8 @@ msgstr ""
 
 #. translators: %d: Number of SVG files checked.
 #: includes/Admin/SvgUploadScanner.php:354
-msgid "GSlider Blocks checked %d SVG file. It passes the current upload check."
-msgid_plural "GSlider Blocks checked %d SVG files. All of them pass the current upload check."
+msgid "GSlider Blocks checked %d SVG file. It passes the current upload check and would be saved unchanged."
+msgid_plural "GSlider Blocks checked %d SVG files. All of them pass the current upload check and would be saved unchanged."
 msgstr[0] ""
 msgstr[1] ""
 
@@ -165,13 +165,13 @@ msgstr ""
 
 #. translators: %d: Number of SVG files that fail the upload check.
 #: includes/Admin/SvgUploadScanner.php:498
-msgid "%d SVG file in your Media Library would be rejected by the current upload check."
-msgid_plural "%d SVG files in your Media Library would be rejected by the current upload check."
+msgid "%d SVG file in your Media Library does not match what the current upload check would save."
+msgid_plural "%d SVG files in your Media Library do not match what the current upload check would save."
 msgstr[0] ""
 msgstr[1] ""
 
 #: includes/Admin/SvgUploadScanner.php:508
-msgid "They contain markup the current rules do not allow: script, or elements such as use, image or animate that can load or change content. Open each file, check where it is used, and delete any you do not trust. If you trust them, dismiss this notice. GSlider Blocks does not change or delete them."
+msgid "They contain markup the current rules do not allow or would change while saving: script, elements such as use, image or animate that can load or change content, external references, or CSS @import rules. Open each file, check where it is used, and delete any you do not trust. If you trust them, dismiss this notice. GSlider Blocks does not change or delete them."
 msgstr ""
 
 #. translators: %d: Number of further files not listed.
