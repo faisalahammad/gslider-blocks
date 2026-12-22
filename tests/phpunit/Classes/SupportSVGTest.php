@@ -19,7 +19,7 @@
  * 7e. validateSvgUpload() returns an error instead of a fatal error when the filesystem cannot be loaded.
  * 3b. gslider_svg_upload_enabled turns the plugin's SVG handling off, so another plugin can own it.
  * 7f. validateSvgUpload() accepts only known SVG elements in the SVG namespace.
- * 7g. validateSvgUpload() drops external href on non-link elements, @import rules and elements inside <style>, keeping the rest of the drawing.
+ * 7g. validateSvgUpload() drops external href on non-link elements, @import rules and elements inside <style>, keeping the rest of the drawing, and reads <style> text without the text of child elements.
  * 7h. validateSvgUpload() keeps only known attributes on SVG elements, and leaves editor namespaces alone.
  * 7i. Outside wp-admin, validateSvgUpload() only refuses prohibited content and leaves the file unchanged.
  * 7k. Outside wp-admin, validateSvgUpload() refuses content that loads or applies something else, including @import after a bad url, @import after <!--url(), any style text removeCssImports() would rewrite, a style element with a child element, and external CSS url() targets, also with an escaped url() name.
@@ -913,6 +913,25 @@ class SupportSVGTest {
 		$this->upload_svg( '<svg xmlns="http://www.w3.org/2000/svg"><style>.a{fill:#0a0}<g><title>x</title></g> .b{fill:#00a}</style><rect class="a"/></svg>' );
 		$saved = (string) $wp_filesystem->get_contents( self::TMP_NAME );
 		$this->assert_true( false !== strpos( $saved, '<style>.a{fill:#0a0} .b{fill:#00a}</style>' ), 'validateSvgUpload() removes elements inside <style> and keeps its own text' );
+
+		// The same goes for a prohibited word: the check reads the text a
+		// browser reads, so the word is found before the element is removed.
+		$split = [
+			'data: in a url()'    => '.a{background:url(da<g>zz</g>ta:image/png;base64,iVBORw0KGgo=)}',
+			'data: in a string'   => '.a{font-family:"da<g>zz</g>ta:"}',
+			'javascript:'         => '.a{font-family:"java<g>zz</g>script:"}',
+			'data: in two levels' => '.a{font-family:"da<g>z<g>z</g></g>ta:"}',
+		];
+		foreach ( $split as $label => $css ) {
+			$content = '<svg xmlns="http://www.w3.org/2000/svg"><style>' . $css . '</style><rect class="a"/></svg>';
+			$file    = $this->upload_svg( $content );
+			$this->assert_same( 'GSlider Blocks: SVG contains prohibited elements or attributes.', $file['error'], "validateSvgUpload() refuses {$label} split by a child element in <style>" );
+			$this->assert_true( ! SupportSVG::getInstance()->isSafeSvgContent( $content ), "isSafeSvgContent() flags {$label} split by a child element in <style>" );
+		}
+
+		// A comment or an instruction inside <style> is not part of its text.
+		$file = $this->upload_svg( '<svg xmlns="http://www.w3.org/2000/svg"><style>.a{fill:#0a0}<!-- data: --><?x data: ?></style><rect class="a"/></svg>' );
+		$this->assert_same( 0, $file['error'], 'validateSvgUpload() does not read a comment inside <style> as style text' );
 
 		$styled = '<svg xmlns="http://www.w3.org/2000/svg"><style><![CDATA[@media (min-width:10px){.a{fill:#0a0}} @font-face{font-family:x}]]></style><rect class="a"/></svg>';
 		$this->upload_svg( $styled );

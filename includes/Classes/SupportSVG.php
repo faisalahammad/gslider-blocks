@@ -597,6 +597,29 @@ if ( ! class_exists( SupportSVG::class, false ) ) {
         }
 
         /**
+         * The CSS text a browser reads from a style element.
+         *
+         * A browser builds the stylesheet from the style element's own text
+         * and skips child elements, while textContent joins the text inside
+         * them. Comments and processing instructions are not part of it.
+         *
+         * @since 1.2.4
+         *
+         * @param \DOMElement $style A style element.
+         * @return string The element's own text.
+         */
+        private function styleOwnText( \DOMElement $style ): string {
+            $css = '';
+            foreach ( $style->childNodes as $child ) {
+                if ( $child instanceof \DOMText || $child instanceof \DOMEntityReference ) {
+                    $css .= (string) $child->textContent;
+                }
+            }
+
+            return $css;
+        }
+
+        /**
          * Whether a style element has a child element.
          *
          * @since 1.2.4
@@ -1115,8 +1138,11 @@ if ( ! class_exists( SupportSVG::class, false ) ) {
                 }
 
                 // Check text content of style tags for dynamic styles / import payloads.
+                // The text is the one a browser reads: the style element's own
+                // text, without the text of child elements, so a word split
+                // around a child element ("da<g>x</g>ta:") is still found.
                 if ( 'style' === $tagName ) {
-                    $styleContent = html_entity_decode( $element->nodeValue, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+                    $styleContent = html_entity_decode( $this->styleOwnText( $element ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
                     $styleContent = preg_replace( '/[\s\x00-\x1F\x7F-\x9F]+/', '', $styleContent );
                     $styleContent = strtolower( $styleContent );
                     if ( strpos( $styleContent, 'javascript:' ) !== false ||
