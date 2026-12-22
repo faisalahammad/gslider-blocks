@@ -19,11 +19,12 @@
  * 7e. validateSvgUpload() returns an error instead of a fatal error when the filesystem cannot be loaded.
  * 3b. gslider_svg_upload_enabled turns the plugin's SVG handling off, so another plugin can own it.
  * 7f. validateSvgUpload() accepts only known SVG elements in the SVG namespace.
- * 7g. validateSvgUpload() drops external href on non-link elements and @import rules, keeping the rest of the drawing.
+ * 7g. validateSvgUpload() drops external href on non-link elements, @import rules and elements inside <style>, keeping the rest of the drawing.
  * 7h. validateSvgUpload() keeps only known attributes on SVG elements, and leaves editor namespaces alone.
  * 7i. Outside wp-admin, validateSvgUpload() only refuses prohibited content and leaves the file unchanged.
- * 7k. Outside wp-admin, validateSvgUpload() refuses content that loads or applies something else, including @import after a bad url, @import after <!--url(), any style text removeCssImports() would rewrite, and external CSS url() targets.
+ * 7k. Outside wp-admin, validateSvgUpload() refuses content that loads or applies something else, including @import after a bad url, @import after <!--url(), any style text removeCssImports() would rewrite, a style element with a child element, and external CSS url() targets, also with an escaped url() name.
  * 7l. Outside wp-admin, validateSvgUpload() reads the temporary file directly when WP_Filesystem() cannot load.
+ * 7m. validateSvgUpload() and isSafeSvgContent() read a style text with a long run of CSS escapes in linear time.
  * 7j. isSafeSvgContent() accepts clean files with comments between indented elements.
  * 8. fixSvgThumbnail() sets full size dimensions for SVG attachments only.
  *
@@ -395,6 +396,7 @@ class SupportSVGTest {
 		$this->test_validate_svg_upload_outside_admin_only_refuses_prohibited_content();
 		$this->test_validate_svg_upload_outside_admin_refuses_external_content();
 		$this->test_validate_svg_upload_outside_admin_reads_file_without_filesystem();
+		$this->test_validate_svg_upload_reads_long_escape_runs_quickly();
 		$this->test_is_safe_svg_content_matches_upload_output();
 		$this->test_fix_svg_thumbnail_dimensions();
 		$this->test_sanitize_inline_svg_preserves_clean_icon_markup();
@@ -902,6 +904,16 @@ class SupportSVGTest {
 		$this->assert_true( false === strpos( $saved, 'xml:base' ) && false === strpos( $saved, 'example.com/a.svg' ) && false === strpos( $saved, 'example.com/b.svg' ), 'validateSvgUpload() drops xml:base from every element' );
 		$this->assert_true( false !== strpos( $saved, '<feImage href="#pixel"/>' ) && false !== strpos( $saved, '<a href="page">' ), 'validateSvgUpload() keeps the references that xml:base was set on' );
 
+		// A browser builds the stylesheet from the style element's own text and
+		// skips child elements, so a keyword split around one is still a rule.
+		$this->upload_svg( '<svg xmlns="http://www.w3.org/2000/svg"><style>@imp<g>zz</g>ort "https://example.com/a.css"; .a{fill:#0a0}</style><rect class="a"/></svg>' );
+		$saved = (string) $wp_filesystem->get_contents( self::TMP_NAME );
+		$this->assert_true( false !== strpos( $saved, '<style>  .a{fill:#0a0}</style>' ), 'validateSvgUpload() removes an @import rule whose keyword is split by a child element' );
+
+		$this->upload_svg( '<svg xmlns="http://www.w3.org/2000/svg"><style>.a{fill:#0a0}<g><title>x</title></g> .b{fill:#00a}</style><rect class="a"/></svg>' );
+		$saved = (string) $wp_filesystem->get_contents( self::TMP_NAME );
+		$this->assert_true( false !== strpos( $saved, '<style>.a{fill:#0a0} .b{fill:#00a}</style>' ), 'validateSvgUpload() removes elements inside <style> and keeps its own text' );
+
 		$styled = '<svg xmlns="http://www.w3.org/2000/svg"><style><![CDATA[@media (min-width:10px){.a{fill:#0a0}} @font-face{font-family:x}]]></style><rect class="a"/></svg>';
 		$this->upload_svg( $styled );
 		$saved = (string) $wp_filesystem->get_contents( self::TMP_NAME );
@@ -1004,12 +1016,20 @@ class SupportSVGTest {
 			'an external url in mask'      => '<svg xmlns="http://www.w3.org/2000/svg"><rect width="10" height="10" mask="url(https://evil.example/m.svg)"/></svg>',
 			'an external url in style text' => '<svg xmlns="http://www.w3.org/2000/svg"><style>.a{cursor:url(https://evil.example/c.cur)}</style><rect class="a" width="10" height="10"/></svg>',
 			'an escaped CSS @import rule'  => '<svg xmlns="http://www.w3.org/2000/svg"><style>@\69mport url(https://example.com/a.css); .a{fill:#0a0}</style><rect class="a"/></svg>',
+			'an @import split by a child element' => '<svg xmlns="http://www.w3.org/2000/svg"><style>@imp<g>zz</g>ort "https://example.com/a.css";</style><rect class="a"/></svg>',
+			'a child element inside style' => '<svg xmlns="http://www.w3.org/2000/svg"><style>.a{fill:#0a0}<g/></style><rect class="a"/></svg>',
+			'an escaped url() name in style text' => '<svg xmlns="http://www.w3.org/2000/svg"><style>.a{cursor:u\72l(https://evil.example/c.cur)}</style><rect class="a" width="10" height="10"/></svg>',
+			'an upper case escaped url() name in style text' => '<svg xmlns="http://www.w3.org/2000/svg"><style>.a{cursor:U\52L(https://evil.example/c.cur)}</style><rect class="a" width="10" height="10"/></svg>',
+			'an escaped url() name in fill' => '<svg xmlns="http://www.w3.org/2000/svg"><rect width="10" height="10" fill="\75rl(https://evil.example/x.svg#a)"/></svg>',
+			'an escaped url() name in style' => '<svg xmlns="http://www.w3.org/2000/svg"><path style="fill:ur\6c(https://evil.example/x.svg#a)" d="M0 0h10v10H0z"/></svg>',
 			'an external href'             => '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><filter id="f"><feImage href="https://example.com/x.png"/></filter><rect width="10" height="10"/></svg>',
 			'xml:base'                     => '<svg xmlns="http://www.w3.org/2000/svg" xml:base="https://example.com/a.svg"><rect width="1" height="1"/></svg>',
 		];
 		$accepted = [
 			'a same-file reference'                 => '<svg xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g"/></defs><rect width="10" height="10" fill="url(#g)"/></svg>',
 			'an external link'                      => '<svg xmlns="http://www.w3.org/2000/svg"><a href="https://example.com/"><rect width="10" height="10"/></a></svg>',
+			'a same-file reference with an escaped name' => '<svg xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g"/></defs><rect width="10" height="10" fill="u\72l(#g)"/></svg>',
+			'other CSS functions'                   => '<svg xmlns="http://www.w3.org/2000/svg"><style>.a{fill:rgb(0,170,0);transform:translate(1px,2px)}</style><rect class="a" width="10" height="10" transform="rotate(45)"/></svg>',
 		];
 
 		$saved_caps  = $current_caps;
@@ -1076,6 +1096,39 @@ class SupportSVGTest {
 		$is_admin_mock       = $saved_admin;
 	}
 
+	/**
+	 * Test 7m: A style text with a long run of CSS escapes is read in
+	 * linear time, in wp-admin, outside it and by isSafeSvgContent().
+	 *
+	 * Each escape in the run used to be read as the start of a possible
+	 * url() name up to the end of the run, which took about 25 seconds for
+	 * this file. The limit below is far above the time a linear read needs.
+	 *
+	 * @return void
+	 */
+	public function test_validate_svg_upload_reads_long_escape_runs_quickly(): void {
+		global $current_caps, $is_admin_mock, $wp_filesystem;
+		$content = '<svg xmlns="http://www.w3.org/2000/svg"><style>@x ' . str_repeat( '\\61 ', 20000 ) . '(</style><rect width="1" height="1"/></svg>';
+
+		$saved_caps  = $current_caps;
+		$saved_admin = $is_admin_mock ?? null;
+
+		$started = microtime( true );
+		$file    = $this->upload_svg( $content );
+		$this->assert_same( 0, $file['error'], 'validateSvgUpload() accepts a style text with a long run of escapes in wp-admin' );
+
+		$current_caps  = [];
+		$is_admin_mock = false;
+		$file          = $this->upload_svg( $content );
+		$this->assert_same( 0, $file['error'], 'validateSvgUpload() accepts a style text with a long run of escapes outside wp-admin' );
+		$this->assert_same( $content, $wp_filesystem->get_contents( self::TMP_NAME ), 'validateSvgUpload() leaves a style text with a long run of escapes unchanged outside wp-admin' );
+		$current_caps  = $saved_caps;
+		$is_admin_mock = $saved_admin;
+
+		$this->assert_true( SupportSVG::getInstance()->isSafeSvgContent( $content ), 'isSafeSvgContent() accepts a style text with a long run of escapes' );
+		$this->assert_true( microtime( true ) - $started < 5, 'validateSvgUpload() and isSafeSvgContent() read a long run of CSS escapes in linear time' );
+	}
+
 	public function test_is_safe_svg_content_matches_upload_output(): void {
 		$svg = SupportSVG::getInstance();
 
@@ -1084,6 +1137,7 @@ class SupportSVGTest {
 		$this->assert_true( ! $svg->isSafeSvgContent( '<svg xmlns="http://www.w3.org/2000/svg"><style>@import url(https://example.com/a.css); .a{fill:#0a0}</style><rect class="a"/></svg>' ), 'isSafeSvgContent() flags a CSS @import an upload would strip' );
 		$this->assert_true( ! $svg->isSafeSvgContent( '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><filter id="f"><feImage href="https://example.com/x.png"/></filter><rect width="10" height="10"/></svg>' ), 'isSafeSvgContent() flags an external reference an upload would drop' );
 		$this->assert_true( ! $svg->isSafeSvgContent( '<svg xmlns="http://www.w3.org/2000/svg" madeup="1"><rect width="10" height="10"/></svg>' ), 'isSafeSvgContent() flags an unknown attribute an upload would strip' );
+		$this->assert_true( ! $svg->isSafeSvgContent( '<svg xmlns="http://www.w3.org/2000/svg"><style>@imp<g>zz</g>ort "https://example.com/a.css";</style><rect class="a"/></svg>' ), 'isSafeSvgContent() flags an @import rule whose keyword is split by a child element' );
 
 		// An indented comment splits one whitespace text node into two in the
 		// stored file, while the sanitized copy holds one merged node.

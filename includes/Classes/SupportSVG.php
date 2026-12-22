@@ -528,7 +528,9 @@ if ( ! class_exists( SupportSVG::class, false ) ) {
          * document. A CSS @import rule in a style element loads a
          * stylesheet, including an escaped spelling of the keyword. An
          * external CSS url() target in a presentation attribute or style
-         * text loads another file as well; same-file url(#id) stays.
+         * text loads another file as well; same-file url(#id) stays. A
+         * style element with a child element is refused too: a browser
+         * skips the child, so the text read here would not be its text.
          *
          * @since 1.2.4
          *
@@ -558,15 +560,25 @@ if ( ! class_exists( SupportSVG::class, false ) ) {
                     }
                     // Presentation attributes can hold a CSS url() that loads
                     // another file when the SVG is opened. Same-file
-                    // references such as fill="url(#id)" stay accepted.
+                    // references such as fill="url(#id)" stay accepted. The
+                    // name may be written with CSS escapes ("u\72l("), so
+                    // the quick test looks for "(" and not for "url(".
                     if ( in_array( $name, [ 'style', 'fill', 'stroke', 'mask', 'filter', 'clip-path', 'marker', 'marker-start', 'marker-mid', 'marker-end', 'cursor' ], true )
-                        && false !== stripos( (string) $attribute->value, 'url(' )
+                        && false !== strpos( (string) $attribute->value, '(' )
                         && $this->hasExternalCssUrl( (string) $attribute->value ) ) {
                         return true;
                     }
                 }
 
                 if ( 'style' === $tag_name ) {
+                    // A browser builds the stylesheet from the style element's
+                    // own text and skips child elements, while textContent
+                    // joins the text inside them. With a child element the
+                    // two texts differ, so the text below would not be the
+                    // text a browser reads.
+                    if ( $this->styleHasChildElement( $element ) ) {
+                        return true;
+                    }
                     $css = (string) $element->textContent;
                     // Refuse when the sanitizer would rewrite the style text.
                     // removeCssImports() escapes any remaining "@import"
@@ -575,9 +587,27 @@ if ( ! class_exists( SupportSVG::class, false ) ) {
                     if ( false !== strpos( $css, '@' ) && $this->removeCssImports( $css ) !== $css ) {
                         return true;
                     }
-                    if ( false !== stripos( $css, 'url(' ) && $this->hasExternalCssUrl( $css ) ) {
+                    if ( false !== strpos( $css, '(' ) && $this->hasExternalCssUrl( $css ) ) {
                         return true;
                     }
+                }
+            }
+
+            return false;
+        }
+
+        /**
+         * Whether a style element has a child element.
+         *
+         * @since 1.2.4
+         *
+         * @param \DOMElement $style A style element.
+         * @return bool True if one of its children is an element.
+         */
+        private function styleHasChildElement( \DOMElement $style ): bool {
+            foreach ( $style->childNodes as $child ) {
+                if ( $child instanceof \DOMElement ) {
+                    return true;
                 }
             }
 
@@ -1157,6 +1187,16 @@ if ( ! class_exists( SupportSVG::class, false ) ) {
                 $node->parentNode->removeChild( $node );
             }
 
+            // Remove elements inside <style>. A browser builds the stylesheet
+            // from the style element's own text and skips child elements, so
+            // they draw nothing, but textContent joins the text inside them
+            // and would hide a keyword that is split around one.
+            foreach ( $xpath->query( '//*[translate(local-name(), "STYLE", "style") = "style"]/*' ) as $node ) {
+                if ( $node->parentNode ) {
+                    $node->parentNode->removeChild( $node );
+                }
+            }
+
             // Remove unsafe attributes.
             $elements = $doc->getElementsByTagName( '*' );
             foreach ( $elements as $element ) {
@@ -1373,7 +1413,11 @@ if ( ! class_exists( SupportSVG::class, false ) ) {
                     return 0;
                 }
             }
-            if ( 1 !== preg_match( '/\G((?:[a-zA-Z_-]|\\\\[0-9a-fA-F]{1,6}(?:\r\n|[ \t\n\r\f])?|\\\\[^\n\r\f0-9a-fA-F])++)\(/', $css, $match, 0, $offset ) ) {
+            // "url" is three characters, each written as it is or as an escape.
+            // Reading exactly three keeps the work at one offset small: a
+            // longer name is not "url", and a long run of escapes is not
+            // read and decoded again from every escape in it.
+            if ( 1 !== preg_match( '/\G((?:[a-zA-Z_-]|\\\\[0-9a-fA-F]{1,6}(?:\r\n|[ \t\n\r\f])?|\\\\[^\n\r\f0-9a-fA-F]){3})\(/', $css, $match, 0, $offset ) ) {
                 return 0;
             }
             if ( 'url' !== strtolower( $this->decodeCssEscapes( $match[1] ) ) ) {
