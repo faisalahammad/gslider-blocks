@@ -1,15 +1,15 @@
 === GSlider Blocks ===
 Contributors: noruzzaman
-Tags: slider, carousel, logo carousel, slideshow, gutenberg
+Tags: slider, carousel, post carousel, logo carousel, gutenberg
 Requires at least: 6.3
-Tested up to: 7.1
-Stable tag: 1.2.2
+Tested up to: 7.2
+Stable tag: 1.2.3
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Donate link: https://github.com/noruzzamans/gslider-blocks
 
-Logo Carousel, Image Slider & Testimonial blocks for Gutenberg. 5 transition effects, responsive design & full customization!
+Post Carousel, News Ticker, Logo Carousel, Image Slider & Testimonial blocks for Gutenberg. Responsive, accessible & fully customizable.
 
 == Description ==
 
@@ -75,6 +75,36 @@ Showcase customer testimonials, reviews, and feedback in a beautiful, interactiv
 * Per-slide Background: Individual background color, gradient, and image with overlay and opacity controls
 * Responsive Design: Fully customizable columns and spacing for Desktop, Tablet, and Mobile
 * Transitions: Slide, Fade, Coverflow, Flip, and Creative in slider mode; Slide and Coverflow in carousel mode
+
+**6. Post Carousel Block**
+Show posts, pages or any custom post type in a carousel, grid or ticker, straight from a query.
+
+* 13 presets: Classic Card, Modern Overlay, Editorial Split, Cinematic Hero, Split Hero, Minimal Typographic, Centered Spotlight, Coverflow, Overlay Grid, Newsroom Stage, Marquee Row, Responsive Grid, and Changelog Timeline
+* Query by post type, taxonomy terms, authors, custom fields, order, and offset, or hand-pick posts and show related posts
+* Card details: featured image with fallback, category badges, author, absolute or relative date, reading time, comment count, excerpt, and Read More button
+* Transitions: Slide, Fade, Coverflow, Cube, Cards, and Flip, plus vertical direction, continuous marquee, and a desktop grid that turns into a carousel on phones
+* Thumbnail strip, autoplay progress line, and play/pause button
+* Google carousel structured data (ItemList and BlogPosting JSON-LD)
+* Converts from and to the core Latest Posts block, and from the core Query Loop
+* Right-to-left, reduced-motion, keyboard, and screen reader support
+
+**7. News Ticker Block**
+Show the latest headlines on one line, like a breaking-news bar.
+
+* Step, Marquee, Vertical, and Typewriter styles, with a Slide or Fade change between headlines
+* Label, optional date, previous/next buttons, and a play/pause button
+* Uses the same post query options as the Post Carousel
+
+**8. Product Carousel Block** (needs WooCommerce 9.8 or newer)
+Show WooCommerce products as a carousel of product cards, with every feature free.
+
+* Sources: latest, featured, on sale, best sellers, top rated, related, upsells, cross-sells, category, tag, brand or any product taxonomy, hand-picked, recently viewed, and the products in the cart
+* 10 presets, the theme's own product card, or variations as their own cards
+* Card parts: sale and stock badges, categories, description, rating, price with a sale countdown, SKU and details, quantity, variation choice, add to cart and Buy now, quick view, share, and an image lightbox or product video
+* Adds to the cart without a page reload, also on cached pages
+* Carousel, continuous marquee, or a desktop grid that turns into a carousel on phones; hide on chosen devices
+* Converts from the WooCommerce Product Collection and product grid blocks, and back to Product Collection
+* Keyboard, screen reader, right-to-left and reduced-motion support
 
 == Key Features ==
 
@@ -168,9 +198,6 @@ This plugin bundles and uses the following open-source third-party libraries:
 * **Font Awesome Free SVG Icons** (v6.x)
   - Source: https://fontawesome.com/
   - License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
-* **Appsero Client** (v2.0.7)
-  - Source: https://github.com/Appsero/client
-  - License: MIT License (https://github.com/Appsero/client/blob/develop/composer.json)
 
 == External Services ==
 
@@ -184,16 +211,55 @@ This plugin may connect to or load resources from external third-party services 
      - Terms of Service: https://developers.google.com/fonts/terms
      - Privacy Policy: https://policies.google.com/privacy
 
-2. **Appsero Telemetry & Diagnostics (Opt-in)**
-   - **Service URL:** `https://api.appsero.com`
-   - **Purpose:** Used for plugin diagnostics, crash analytics, and feature usage to help improve the plugin.
-   - **Consent:** Telemetry is strictly opt-in and requires explicit user consent upon activation. Users can decline or deactivate tracking at any time.
-   - **Terms & Privacy:**
-     - Terms & Privacy Policy: https://appsero.com/privacy-policy/
+The plugin does not track usage or send any data about the site.
 
 == Screenshots ==
 
+1. All 8 blocks: Post Carousel, Product Carousel, Testimonial, Base Slider, Flexi Content, Image Slider, Logo Carousel, and News Ticker.
+2. Post Carousel: show posts, pages, or any custom post type, with 13 ready-made presets.
+3. Product Carousel: show WooCommerce products with price, rating, sale badge, and Add to cart.
+4. Base Slider: a full-width hero slide with a title, text, and a button.
+5. Testimonial: customer reviews with star ratings and author photos.
+6. Image Slider with captions, and Logo Carousel.
+7. Card presets of the Post Carousel in the block editor.
+8. Set the number of columns for desktop, tablet, and mobile.
+9. Style settings: the typography of a slide title in the block editor.
+
 == Changelog ==
+
+= 1.2.4 – Unreleased =
+* New Block: Product Carousel shows WooCommerce products in a carousel. Every feature is free.
+* Product Carousel sources: 16 product sources, including best sellers, top rated, related products, upsells, cross-sells, brands, SKUs, recently viewed products, and the products in the cart.
+* Product Carousel filters: categories, tags, attributes, brands, exclusions, product type, price range, stock status, keyword, date, custom field, and author, with any or all matching.
+* Product Carousel cards: Add to cart, Buy now, quantity, variation swatches, quick view, lightbox, a second image on hover, video, badges, a sale countdown, a stock bar, and drag-to-reorder card parts.
+* Product Carousel looks: 10 presets, ready-made colour schemes, 6 shop section patterns, multi-row carousels, adaptive height, and a live editor preview that slides like the page.
+* Product Carousel weight: one 11 KB script and a 7 KB stylesheet (gzip) beside the shared Swiper library. The image lightbox, quick view, recently viewed products, and the cart load only when used.
+* Post Carousel: With the Products post type, hidden products and products shown only in search results no longer appear, as in the shop.
+* Post Carousel: The Cube and Cards effects no longer make the page scroll sideways on phones and with full-width blocks.
+* Post Carousel: The card entrance animation now plays when the cards come into view, and the hover lift or zoom works after it.
+* Post Carousel: The Read More arrow and custom arrow icons now always show on the page, also in blocks saved before the editor had loaded its icons.
+* Base Slider, Flexi Content, Image Slider, Logo Carousel & Testimonial: Blocks with custom arrow icons or a quote icon no longer show "unexpected or invalid content" when a page is opened in another browser.
+
+= 1.2.3 – December 13, 2026 =
+* New Block: Post Carousel shows posts, pages, or custom post types in a carousel, grid, or ticker, with 13 ready-made presets.
+* New Block: News Ticker shows the latest headlines on one line, like a breaking-news bar.
+* Base Slider: Added URL hash navigation so each slide can have its own link.
+* Flexi Content: Added a centered slides option.
+* Image Slider: Added privacy-friendly YouTube and Vimeo video slides that load the video only after a click.
+* Testimonial: Added a review date, a vertical slider orientation, and transforms from the core Quote and Pullquote blocks.
+* Testimonial & Flexi Content: Added Left/Right alignment for vertical slider pagination.
+* Testimonial: Added a screen reader text alternative for the star rating and showed empty text fields on the editor canvas.
+* Logo Carousel: Fixed each logo losing its link and tooltip when the gallery was edited.
+* Slider Fixes: Kept new slides in order with Infinite Loop on, and kept slide edits in sync between the canvas, the settings panel, and undo.
+* Block Fixes: Kept a saved blockId when a post is edited, matched attribute defaults to their declared types, and fixed an editor crash while loading Google Fonts.
+* Style Engine: Fixed a fallback value that dropped the next CSS declaration, and hid captions on devices where Show Caption is off.
+* Editor: Kept responsive control labels as they are written and named the gradient presets.
+* Security: Hardened SVG upload validation to keep only known elements and attributes, drop external references, and reject unsafe DOCTYPE content, and let administrators check SVG files uploaded before this release.
+* Security: The REST API now checks status and read access before expanding synced patterns, limits custom field queries to users who can edit posts, and sanitizes block attributes like slides.
+* Privacy: Removed the Appsero usage-tracking client and its opt-in notice. The plugin no longer sends any usage data, and the weekly tracking event and stored opt-in options are cleared on the next admin visit.
+* Admin Dashboard: Blocks Manager toggles no longer lose each other's changes, show the real failure reason for each block, offer a retry when the dashboard fails to load, and keep JavaScript-only third-party blocks visible when GSlider blocks are disabled.
+* MCP Server: Released @gslider/mcp-server 1.1.0 with support for the new blocks, validation of the whole slide tree, and clearer errors for unknown slide keys.
+* Props: Heartfelt thanks to all community contributors who helped shape this release: @faisalahammad, @harryhawwy69, @rue-eru, @kotlalokeshwari098.
 
 = 1.2.2 – November 9, 2026 =
 * Flexi Content: Added continuous smooth marquee ticker mode with per-device toggle, configurable scroll speed, pause-on-hover behavior, and reduced-motion support.

@@ -20,7 +20,9 @@ import {
 import {
 	buildNavigationStyles,
 	buildPaginationStyles,
-} from './styling/buildNavPaginationStyles';
+} from '@Carousel/styling/buildNavPaginationStyles';
+import { WRAPPER_CLASS } from './classNames';
+import slideLayout from './slideLayout';
 import {
 	buildExcerptStyles,
 	buildTitleStyles,
@@ -31,7 +33,8 @@ import {
 	buildElementVisibilityStyles,
 	buildPostDateStyles,
 	buildReadMoreStyles,
-	buildTaxonomyStyles,
+	buildCategoryStyles,
+	buildTagStyles,
 } from './styling/buildMetaReadmoreStyles';
 
 /**
@@ -47,25 +50,20 @@ const buildResponsiveBreakpoint = ( attributes, device, maxWidth ) => `
         ${ buildGlobalResponsive( attributes, device ) }
         ${ buildCardResponsive( attributes, device ) }
         ${ buildContentWrapperStyles( attributes, device ) }
-        ${ buildNavigationStyles( attributes, device ) }
-        ${ buildPaginationStyles( attributes, device ) }
+        ${ buildNavigationStyles(
+			attributes,
+			device,
+			WRAPPER_CLASS,
+			slideLayout( attributes )
+		) }
+        ${ buildPaginationStyles( attributes, device, WRAPPER_CLASS ) }
         ${ buildTitleStyles( attributes, device ) }
         ${ buildExcerptStyles( attributes, device ) }
         ${ buildBadgeOverlayResponsive( attributes, device ) }
         ${ buildImageWrapperResponsive( attributes, device ) }
         ${ buildElementVisibilityStyles( attributes, device ) }
-        ${ buildTaxonomyStyles(
-			attributes,
-			'postCategory',
-			'gslider-post-carousel-categories',
-			device
-		) }
-        ${ buildTaxonomyStyles(
-			attributes,
-			'postTag',
-			'gslider-post-carousel-tags',
-			device
-		) }
+        ${ buildCategoryStyles( attributes, device ) }
+        ${ buildTagStyles( attributes, device ) }
         ${ buildImageTagResponsive( attributes, device ) }
         ${ buildAuthorImageStyles( attributes, device ) }
         ${ buildAuthorNameStyles( attributes, device ) }
@@ -85,24 +83,19 @@ const generatePostCarouselStyle = ( attributes ) => {
         ${ buildGlobalDesktop( attributes ) }
         ${ buildCardDesktop( attributes ) }
         ${ buildContentWrapperStyles( attributes, 'Desktop' ) }
-        ${ buildNavigationStyles( attributes, 'Desktop' ) }
-        ${ buildPaginationStyles( attributes, 'Desktop' ) }
+        ${ buildNavigationStyles(
+			attributes,
+			'Desktop',
+			WRAPPER_CLASS,
+			slideLayout( attributes )
+		) }
+        ${ buildPaginationStyles( attributes, 'Desktop', WRAPPER_CLASS ) }
         ${ buildTitleStyles( attributes, 'Desktop' ) }
         ${ buildExcerptStyles( attributes, 'Desktop' ) }
         ${ buildImageWrapperDesktop( attributes ) }
         ${ buildElementVisibilityStyles( attributes, 'Desktop' ) }
-        ${ buildTaxonomyStyles(
-			attributes,
-			'postCategory',
-			'gslider-post-carousel-categories',
-			'Desktop'
-		) }
-        ${ buildTaxonomyStyles(
-			attributes,
-			'postTag',
-			'gslider-post-carousel-tags',
-			'Desktop'
-		) }
+        ${ buildCategoryStyles( attributes, 'Desktop' ) }
+        ${ buildTagStyles( attributes, 'Desktop' ) }
         ${ buildImageTagDesktop( attributes ) }
         ${ buildAuthorImageStyles( attributes, 'Desktop' ) }
         ${ buildAuthorNameStyles( attributes, 'Desktop' ) }

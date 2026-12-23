@@ -1,5 +1,5 @@
 import { useBlockProps, useInnerBlocksProps } from '@wordpress/block-editor';
-import renderSVG from '@Components/icon-picker/components/icon-picker/controls/renderIcon';
+import renderSVG from '@Utils/savedIcon';
 import { renderShapeDivider } from '@Constants/shapeDividers';
 
 export default function Save( { attributes } ) {
@@ -14,6 +14,7 @@ export default function Save( { attributes } ) {
 		enableAutoplayProgress,
 		autoplayProgressPosition,
 		infiniteLoop,
+		centeredSlides,
 		allowTouchMove,
 		enableGrabCursor,
 		pauseOnHover,
@@ -240,6 +241,11 @@ export default function Save( { attributes } ) {
 
 		// Common settings
 		loop: anyMarqueeEnabled || infiniteLoop,
+		// Centered mode is serialized only when on, so a slider saved
+		// before it existed keeps byte-identical output
+		...( centeredSlides && {
+			centeredSlides: true,
+		} ),
 		autoplay:
 			autoplay || anyMarqueeEnabled
 				? {

@@ -16,10 +16,13 @@ docs/
 ├── how-to-guides/                     # Practical step-by-step guides for technical tasks
 │   ├── custom-block-patterns.md       # Custom Block Patterns registration & best practices
 │   ├── headless-rest-api.md           # Decoupled Headless REST API & Next.js integration
-│   └── mcp-server-ai-workflows.md     # Local MCP Server & Cursor/Claude integration
+│   ├── mcp-server-ai-workflows.md     # Local MCP Server & Cursor/Claude integration
+│   └── svg-upload-security.md         # SVG upload checks, upload capability & CSP headers
 ├── reference-guides/                  # Exhaustive API specifications & schema references
 │   ├── rest-api-schemas.md            # REST API endpoints & JSON response schemas
 │   ├── block-attributes.md            # Standardized spacing, typography & color schemas
+│   ├── post-carousel.md               # Post Carousel block: files, pipeline, presets, behaviour
+│   ├── product-carousel.md            # Product Carousel block: front-end events (more to come)
 │   └── php-hooks.md                   # WordPress actions & filters reference
 └── getting-started/                   # Onboarding & environment setup guides
     ├── quick-start.md                 # Plugin activation & first slider setup
@@ -47,6 +50,8 @@ Actionable recipes and step-by-step technical guides for solving specific real-w
   Local stdio MCP server setup, TypeScript build, Cursor/Claude/Antigravity integration, registered tools, and design templates.
 - 🎨 **[Custom Block Patterns Guide](how-to-guides/custom-block-patterns.md)**
   Building, customizing, and registering production block pattern collections with local vector SVGs, proper escaping, and zero block invalidations.
+- 🛡️ **[SVG Upload Security](how-to-guides/svg-upload-security.md)**
+  What the SVG upload check rejects and removes, how to restrict SVG uploads to trusted roles or leave them to another plugin, how to check files uploaded before 1.2.3, and nginx/Apache Content Security Policy rules for SVG files.
 
 ---
 
@@ -57,6 +62,10 @@ Exhaustive technical references for APIs, schemas, and extension points.
   Complete OpenAPI/JSON schema definitions, parameter types, authentication checks, and `swiperConfig` specifications for `/wp-json/gslider/v1/blocks/{id}` and `gslider_blocks`.
 - 📐 **[Block Attributes & Schema Conventions](reference-guides/block-attributes.md)**
   Standardized 8-key spacing pattern, 13-key typography pattern, 3-key color pattern, responsive object rules, and block-specific slide structures across all 5 blocks.
+- 📰 **[Post Carousel Block Reference](reference-guides/post-carousel.md)**
+  File map, editor and frontend rendering pipeline, layout modes and presets, carousel and query rules, right-to-left behaviour, and the rules for changing the block.
+- 🛒 **[Product Carousel Block Reference](reference-guides/product-carousel.md)**
+  The WooCommerce product list events the carousel sends for analytics extensions. The full reference follows with the block's documentation.
 - 🪝 **[PHP Actions & Filters Reference](reference-guides/php-hooks.md)**
   Customization hooks for dynamic CSS delivery, custom post type REST exposure, Google Fonts privacy, and block pattern loaders.
 

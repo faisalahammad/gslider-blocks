@@ -12,8 +12,10 @@
 
 namespace GSlider\RestApi;
 
+use GSlider\Query\PostQueryBuilder;
 use GSlider\Interfaces\Registrable;
 use GSlider\Traits\SingletonTrait;
+use GSlider\Utils\Helper;
 
 if ( ! defined( 'ABSPATH' ) ) {
     exit;
@@ -87,8 +89,9 @@ if ( ! class_exists( QueryManager::class, false ) ) {
             $query_params['meta_compare'] = [
                 'description'       => __( 'Comparison operator for meta query.', 'gslider-blocks' ),
                 'type'              => 'string',
-                'enum'              => [ '=', '!=', '>', '>=', '<', '<=', 'LIKE', 'NOT LIKE', 'EXISTS', 'NOT EXISTS' ],
-                'sanitize_callback' => 'sanitize_text_field',
+                'enum'              => Helper::META_COMPARE_OPERATORS,
+                // sanitize_text_field() would turn `<` into `&lt;`.
+                'sanitize_callback' => [ Helper::class, 'sanitize_meta_compare' ],
             ];
 
             return $query_params;
@@ -104,6 +107,11 @@ if ( ! class_exists( QueryManager::class, false ) ) {
          * @return array Modified WP_Query arguments.
          */
         public function apply_custom_query_params( $args, $request ) {
+            // The Post Carousel and News Ticker previews ask for the products the shop lists, as their pages show.
+            if ( is_array( $args ) && $request->get_param( 'gslider_catalog' ) ) {
+                $args = PostQueryBuilder::with_product_visibility( $args );
+            }
+
             $orderby         = $request->get_param( 'orderby' );
             $raw_meta_key    = $request->get_param( 'meta_key' );
             $meta_key        = is_scalar( $raw_meta_key ) ? sanitize_text_field( (string) $raw_meta_key ) : '';
@@ -134,11 +142,7 @@ if ( ! class_exists( QueryManager::class, false ) ) {
                     return $args;
                 }
 
-                $allowed_compares = [ '=', '!=', '>', '>=', '<', '<=', 'LIKE', 'NOT LIKE', 'EXISTS', 'NOT EXISTS' ];
-                $meta_compare     = is_scalar( $meta_compare ) ? strtoupper( sanitize_text_field( (string) $meta_compare ) ) : '';
-                if ( ! in_array( $meta_compare, $allowed_compares, true ) ) {
-                    $meta_compare = '=';
-                }
+                $meta_compare = Helper::sanitize_meta_compare( $meta_compare );
 
                 $meta_query = [
                     'key'     => $meta_key,
@@ -147,6 +151,12 @@ if ( ! class_exists( QueryManager::class, false ) ) {
 
                 if ( null !== $meta_value && is_scalar( $meta_value ) && ! in_array( $meta_compare, [ 'EXISTS', 'NOT EXISTS' ], true ) ) {
                     $meta_query['value'] = sanitize_text_field( (string) $meta_value );
+
+                    // Same comparison type as the front end (Helper::build_meta_query()).
+                    $meta_type = Helper::meta_compare_type( $meta_query['value'], $meta_compare );
+                    if ( '' !== $meta_type ) {
+                        $meta_query['type'] = $meta_type;
+                    }
                 }
 
                 if ( ! isset( $args['meta_query'] ) || ! is_array( $args['meta_query'] ) ) {

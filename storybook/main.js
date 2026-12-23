@@ -49,6 +49,7 @@ const config = {
 			'@Constants': path.resolve( __dirname, '../src/constants/' ),
 			'@Blocks': path.resolve( __dirname, '../src/blocks/' ),
 			'@Store': path.resolve( __dirname, '../src/store/' ),
+			'@Carousel': path.resolve( __dirname, '../src/carousel/' ),
 		};
 
 		// 2. Add rule for SCSS stylesheets

@@ -77,13 +77,6 @@ updates:
       prefix: "chore(deps-php)"
     labels:
       - "focus: php-backend"
-    groups:
-      appsero:
-        patterns:
-          - "appsero/*"
-        update-types:
-          - "minor"
-          - "patch"
     ignore:
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]

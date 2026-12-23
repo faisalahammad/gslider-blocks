@@ -89,6 +89,10 @@ const attributes = {
 		type: 'boolean',
 		default: false,
 	},
+	centeredSlides: {
+		type: 'boolean',
+		default: false,
+	},
 	allowTouchMove: {
 		type: 'boolean',
 		default: true,
@@ -275,6 +279,10 @@ const attributes = {
 	paginationPositionType: {
 		type: 'string',
 		default: 'inside',
+	},
+	verticalPaginationAlignment: {
+		type: 'string',
+		default: 'right',
 	},
 	/** End Show/Hide Elements */
 

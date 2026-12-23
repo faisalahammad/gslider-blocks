@@ -66,6 +66,7 @@ return [
 	],
 	'infiniteLoop' => true,
 	'enableGrabCursor' => false,
+	'centeredSlides' => false,
 	'allowTouchMove' => true,
 	'pauseOnHover' => false,
 	'stopOnLastSlide' => false,
@@ -139,6 +140,7 @@ return [
 		'Mobile' => '14',
 	],
 	'paginationPositionType' => 'inside',
+	'verticalPaginationAlignment' => 'right',
 	'layoutHeightSwitcher' => 'fixed',
 	'layoutHeight' => [
 		'Desktop' => '350',

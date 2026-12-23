@@ -474,10 +474,14 @@ class DashboardTest {
 			}
 		}
 
-		$required_tabs = [ 'overview', 'blocks' ];
-		foreach ( $required_tabs as $tab_id ) {
-			if ( strpos( $dashboard_js_content, $tab_id ) === false ) {
-				fwrite( STDERR, "FAIL: dashboard.js missing tab identifier '$tab_id'\n" );
+		// The words "overview" and "blocks" appear all over the bundle, so look for the tab definitions themselves.
+		if ( strpos( $dashboard_js_content, '["overview","blocks"]' ) === false ) {
+			fwrite( STDERR, "FAIL: dashboard.js does not hold the valid tab list [\"overview\",\"blocks\"]\n" );
+			exit( 1 );
+		}
+		foreach ( [ 'overview' => 'Overview', 'blocks' => 'Blocks' ] as $tab_id => $tab_label ) {
+			if ( 1 !== preg_match( '/\{id:"' . $tab_id . '",label:\([^)]*\)\("' . $tab_label . '","gslider-blocks"\)/', $dashboard_js_content ) ) {
+				fwrite( STDERR, "FAIL: dashboard.js missing the navigation entry for tab '$tab_id'\n" );
 				exit( 1 );
 			}
 		}
@@ -606,17 +610,39 @@ class DashboardTest {
 		$dashboard_js_file    = GSLIDER_DIR_PATH . 'assets/admin/js/dashboard.js';
 		$dashboard_js_content = file_get_contents( $dashboard_js_file );
 
-		$required_nav_strings = [
-			'Overview',
-			'Blocks',
-		];
-		foreach ( $required_nav_strings as $str ) {
-			if ( strpos( $dashboard_js_content, $str ) === false ) {
-				fwrite( STDERR, "FAIL: dashboard.js missing navigation string '$str'\n" );
+		// Exactly two tabs, in this order, in the source and in the compiled bundle.
+		$expected = [ 'overview', 'blocks' ];
+
+		$navigation_source = (string) file_get_contents( GSLIDER_DIR_PATH . 'admin/src/components/Navigation.js' );
+		if ( 1 !== preg_match( '/const getTabs = \(\) => \[(.*?)\n\];/s', $navigation_source, $tabs_source ) ) {
+			fwrite( STDERR, "FAIL: Navigation.js getTabs() tab list not found\n" );
+			exit( 1 );
+		}
+		preg_match_all( "/\\bid: '([a-z-]+)'/", $tabs_source[1], $source_ids );
+		if ( $expected !== $source_ids[1] ) {
+			fwrite( STDERR, 'FAIL: Navigation.js must define exactly the overview and blocks tabs, found: ' . implode( ', ', $source_ids[1] ) . "\n" );
+			exit( 1 );
+		}
+
+		$app_source = (string) file_get_contents( GSLIDER_DIR_PATH . 'admin/src/App.js' );
+		if ( 1 !== preg_match( "/const VALID_TABS = \\[ 'overview', 'blocks' \\];/", $app_source ) ) {
+			fwrite( STDERR, "FAIL: App.js VALID_TABS must be exactly [ 'overview', 'blocks' ]\n" );
+			exit( 1 );
+		}
+
+		preg_match_all( '/\{id:"([a-z-]+)",label:/', $dashboard_js_content, $compiled_ids );
+		if ( $expected !== $compiled_ids[1] ) {
+			fwrite( STDERR, 'FAIL: dashboard.js must build exactly the overview and blocks tabs, found: ' . implode( ', ', $compiled_ids[1] ) . "\n" );
+			exit( 1 );
+		}
+
+		foreach ( [ 'settings', 'tools' ] as $removed ) {
+			if ( in_array( $removed, $source_ids[1], true ) || in_array( $removed, $compiled_ids[1], true ) ) {
+				fwrite( STDERR, "FAIL: the removed '$removed' tab is back in the navigation\n" );
 				exit( 1 );
 			}
 		}
-		echo "OK: Streamlined 2-tab navigation verified (Overview, Blocks)\n";
+		echo "OK: Streamlined 2-tab navigation verified (exactly Overview and Blocks in source and bundle)\n";
 	}
 
 	/**

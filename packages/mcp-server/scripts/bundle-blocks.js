@@ -23,9 +23,17 @@ export const BLOCK_SLUGS = [
 	'image-slider',
 	'logo-carousel',
 	'post-carousel',
+	'news-ticker',
 	'flexi-content',
 	'flexi-content-item',
+	'product-carousel',
 ];
+
+/** Blocks whose presets the generator applies, by the module that lists them. */
+const PRESET_EXPORTS = {
+	'product-carousel':
+		"export { PRODUCT_CAROUSEL_PRESETS as presets } from './preset.js';",
+};
 
 const aliases = {
 	'@Components': path.join( rootDir, 'src/components' ),
@@ -34,6 +42,7 @@ const aliases = {
 	'@Blocks': path.join( rootDir, 'src/blocks' ),
 	'@Controls': path.join( rootDir, 'blocks-config/gslider-controls' ),
 	'@Store': path.join( rootDir, 'src/store' ),
+	'@Carousel': path.join( rootDir, 'src/carousel' ),
 	'@Attributes': path.join( rootDir, 'blocks-config/blocks-attributes' ),
 };
 
@@ -58,6 +67,7 @@ export async function bundleBlock( slug ) {
 			? "export { default as deprecated } from './deprecated.js';"
 			: 'export const deprecated = [];'
 	}
+    ${ PRESET_EXPORTS[ slug ] ?? 'export const presets = [];' }
   `;
 
 	const result = await esbuild.build( {

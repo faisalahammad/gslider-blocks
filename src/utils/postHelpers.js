@@ -1,5 +1,6 @@
 /* eslint-disable no-unused-vars, jsdoc/require-param-type */
 import { __, _n, sprintf } from '@wordpress/i18n';
+import { dateI18n, getSettings } from '@wordpress/date';
 
 /**
  * Safely extract plain text from HTML or decode HTML entities via DOMParser.
@@ -222,6 +223,20 @@ export const getFormattedDate = (
 	}
 	const date = new Date( post.date );
 	return date.toLocaleDateString( locale, options );
+};
+
+/**
+ * Get the post date in the site's date format (Settings → General), which is
+ * what `get_the_date()` prints on the frontend.
+ *
+ * @param {Object} post Post record.
+ * @return {string}    Formatted date string.
+ */
+export const getSiteFormattedDate = ( post ) => {
+	if ( ! post?.date ) {
+		return '';
+	}
+	return dateI18n( getSettings().formats.date, post.date );
 };
 
 /**

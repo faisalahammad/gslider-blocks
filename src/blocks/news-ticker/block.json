@@ -1,0 +1,36 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "gslider-blocks/news-ticker",
+	"version": "1.2.3",
+	"title": "News Ticker",
+	"category": "gslider-blocks",
+	"description": "Show the latest headlines one at a time on a single line, after a label such as Breaking News.",
+	"keywords": [
+		"news",
+		"ticker",
+		"breaking",
+		"headline",
+		"latest posts",
+		"news ticker",
+		"breaking news"
+	],
+	"example": {
+		"attributes": {
+			"preview": true
+		},
+		"viewportWidth": 800
+	},
+	"supports": {
+		"html": false,
+		"anchor": false,
+		"customClassName": false,
+		"align": [ "wide", "full" ]
+	},
+	"textdomain": "gslider-blocks",
+	"editorScript": [ "file:./index.js", "gslider-blocks-swiper-script" ],
+	"editorStyle": [ "file:./index.css", "gslider-blocks-swiper-style" ],
+	"style": [ "file:./style-index.css", "gslider-blocks-swiper-style" ],
+	"viewScript": [ "file:./view.js", "gslider-blocks-swiper-script" ],
+	"render": "file:./render.php"
+}

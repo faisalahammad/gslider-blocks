@@ -8,21 +8,30 @@
   "slideField": "",
   "presets": [
     "classic-card",
+    "cinematic-hero",
     "modern-overlay",
     "editorial-split",
-    "cinematic-hero",
-    "minimal-typo",
-    "spotlight-center",
+    "split-hero",
+    "coverflow",
     "newsroom-stage",
-    "changelog-timeline"
+    "overlay-grid",
+    "spotlight-center",
+    "marquee-row",
+    "minimal-typo",
+    "changelog-timeline",
+    "responsive-grid"
   ],
   "allowedEffects": {
     "carouselEffect": [
       "slide",
-      "coverflow"
+      "coverflow",
+      "fade",
+      "cube",
+      "flip",
+      "cards"
     ]
   },
-  "totalAttributes": 964,
+  "totalAttributes": 978,
   "slideItemSchema": {
     "type": "dynamicQuery",
     "source": "WP_Query",
@@ -40,13 +49,39 @@
     ]
   },
   "allowedValues": {
+    "authorImageBorder": [
+      "none",
+      "solid",
+      "dashed",
+      "dotted",
+      "double",
+      "groove",
+      "outset",
+      "ridge"
+    ],
+    "authorImageBorderColorSwitcher": [
+      "normal",
+      "hover"
+    ],
+    "authorNameColorSwitcher": [
+      "normal",
+      "hover"
+    ],
     "autoplayProgressPosition": [
       "top",
       "bottom"
     ],
+    "carouselDirection": [
+      "horizontal",
+      "vertical"
+    ],
     "carouselEffect": [
       "slide",
-      "coverflow"
+      "coverflow",
+      "fade",
+      "cube",
+      "flip",
+      "cards"
     ],
     "carouselMode": [
       "carousel",
@@ -57,6 +92,30 @@
       "default",
       "relative"
     ],
+    "globalBorder": [
+      "none",
+      "solid",
+      "dashed",
+      "dotted",
+      "double",
+      "groove",
+      "outset",
+      "ridge"
+    ],
+    "globalBorderColorSwitcher": [
+      "normal",
+      "hover"
+    ],
+    "globalBoxShadowValuesSwitcher": [
+      "normal",
+      "hover"
+    ],
+    "gridPageShape": [
+      "1-4",
+      "1-3",
+      "1-2",
+      "2"
+    ],
     "heroContentAlignment": [
       "bottom-left",
       "center",
@@ -65,6 +124,24 @@
     "horizontalMediaPosition": [
       "left",
       "right"
+    ],
+    "imageBorder": [
+      "none",
+      "solid",
+      "dashed",
+      "dotted",
+      "double",
+      "groove",
+      "outset",
+      "ridge"
+    ],
+    "imageBorderColorSwitcher": [
+      "normal",
+      "hover"
+    ],
+    "imageBoxShadowValuesSwitcher": [
+      "normal",
+      "hover"
     ],
     "imageHoverEffect": [
       "none",
@@ -107,6 +184,28 @@
       "dash",
       "none"
     ],
+    "navigationArrowBorder": [
+      "none",
+      "solid",
+      "dashed",
+      "dotted",
+      "double",
+      "groove",
+      "outset",
+      "ridge"
+    ],
+    "navigationArrowBorderColorSwitcher": [
+      "normal",
+      "hover"
+    ],
+    "navigationArrowBoxShadowValuesSwitcher": [
+      "normal",
+      "hover"
+    ],
+    "navigationArrowColorSwitcher": [
+      "normal",
+      "hover"
+    ],
     "navigationArrowDirection": [
       "row",
       "column",
@@ -126,13 +225,49 @@
       "inside",
       "outside"
     ],
+    "navigationArrowVisibility": [
+      "always",
+      "hover"
+    ],
     "newsroomQueuePosition": [
       "right",
       "left"
     ],
+    "paginationActiveDotsBorder": [
+      "none",
+      "solid",
+      "dashed",
+      "dotted",
+      "double",
+      "groove",
+      "outset",
+      "ridge"
+    ],
+    "paginationActiveDotsBorderColorSwitcher": [
+      "normal",
+      "hover"
+    ],
     "paginationDotsSwitcher": [
       "normal",
       "active"
+    ],
+    "paginationFractionColorSwitcher": [
+      "normal",
+      "hover"
+    ],
+    "paginationNormalDotsBorder": [
+      "none",
+      "solid",
+      "dashed",
+      "dotted",
+      "double",
+      "groove",
+      "outset",
+      "ridge"
+    ],
+    "paginationNormalDotsBorderColorSwitcher": [
+      "normal",
+      "hover"
     ],
     "paginationPositionType": [
       "inside",
@@ -145,12 +280,41 @@
     "paginationType": [
       "bullets",
       "fraction",
-      "progressbar"
+      "progressbar",
+      "numbers",
+      "lines",
+      "scrollbar"
+    ],
+    "postCardBorder": [
+      "none",
+      "solid",
+      "dashed",
+      "dotted",
+      "double",
+      "groove",
+      "outset",
+      "ridge"
+    ],
+    "postCardBorderColorSwitcher": [
+      "normal",
+      "hover"
+    ],
+    "postCardBoxShadowValuesSwitcher": [
+      "normal",
+      "hover"
+    ],
+    "postDateColorSwitcher": [
+      "normal",
+      "hover"
     ],
     "postExcerptAlign": [
       "left",
       "center",
       "right"
+    ],
+    "postExcerptColorSwitcher": [
+      "normal",
+      "hover"
     ],
     "postExcerptHtmlTag": [
       "h1",
@@ -178,7 +342,8 @@
       "hero",
       "minimal",
       "newsroom",
-      "timeline"
+      "timeline",
+      "grid"
     ],
     "postTaxonomyDisplay": [
       "category",
@@ -221,6 +386,28 @@
       "center",
       "right"
     ],
+    "readMoreButtonBorder": [
+      "none",
+      "solid",
+      "dashed",
+      "dotted",
+      "double",
+      "groove",
+      "outset",
+      "ridge"
+    ],
+    "readMoreButtonBorderColorSwitcher": [
+      "normal",
+      "hover"
+    ],
+    "readMoreButtonBoxShadowValuesSwitcher": [
+      "normal",
+      "hover"
+    ],
+    "readMoreButtonColorSwitcher": [
+      "normal",
+      "hover"
+    ],
     "readMoreButtonHoverAnimation": [
       "none",
       "grow",
@@ -229,6 +416,28 @@
       "shift-right",
       "shimmer",
       "pulse"
+    ],
+    "readMoreButtonIconBorder": [
+      "none",
+      "solid",
+      "dashed",
+      "dotted",
+      "double",
+      "groove",
+      "outset",
+      "ridge"
+    ],
+    "readMoreButtonIconBorderColorSwitcher": [
+      "normal",
+      "hover"
+    ],
+    "readMoreButtonIconBoxShadowValuesSwitcher": [
+      "normal",
+      "hover"
+    ],
+    "readMoreButtonIconColorSwitcher": [
+      "normal",
+      "hover"
     ],
     "readMoreButtonIconHoverAnimation": [
       "none",
@@ -267,6 +476,10 @@
       "always",
       "hover"
     ],
+    "thumbStripSize": [
+      "small",
+      "fill"
+    ],
     "timelineDatePosition": [
       "above",
       "below"
@@ -299,7 +512,7 @@
       "default": {
         "Desktop": true,
         "Tablet": true,
-        "Mobile": true
+        "Mobile": false
       }
     },
     "showPagination": {
@@ -328,7 +541,7 @@
     },
     "heroHeightMobile": {
       "type": "number",
-      "default": 340
+      "default": 400
     },
     "heroContentAlignment": {
       "type": "string",
@@ -364,7 +577,7 @@
     },
     "overlayGradientScrim": {
       "type": "string",
-      "default": "linear-gradient(to top, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.4) 60%, transparent 100%)"
+      "default": "linear-gradient(to top, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.64) 50%, rgba(0, 0, 0, 0.55) 88%, rgba(0, 0, 0, 0.2) 100%)"
     },
     "overlayScrimHeight": {
       "type": "number",
@@ -389,6 +602,18 @@
     "timelineDatePosition": {
       "type": "string",
       "default": "above"
+    },
+    "gridTileGap": {
+      "type": "object",
+      "default": {
+        "Desktop": 16,
+        "Tablet": 12,
+        "Mobile": 10
+      }
+    },
+    "gridPageShape": {
+      "type": "string",
+      "default": "1-4"
     },
     "layoutHeight": {
       "type": "object",
@@ -597,6 +822,26 @@
         "Mobile": 10
       }
     },
+    "carouselRows": {
+      "type": "object",
+      "default": {
+        "Desktop": 1,
+        "Tablet": 1,
+        "Mobile": 1
+      }
+    },
+    "adaptiveHeight": {
+      "type": "boolean",
+      "default": false
+    },
+    "slidesPerStep": {
+      "type": "object",
+      "default": {
+        "Desktop": 1,
+        "Tablet": 1,
+        "Mobile": 1
+      }
+    },
     "speed": {
       "type": "object",
       "default": {
@@ -616,9 +861,9 @@
     "autoplayDelay": {
       "type": "object",
       "default": {
-        "Desktop": 1000,
-        "Tablet": 1000,
-        "Mobile": 1000
+        "Desktop": 5000,
+        "Tablet": 5000,
+        "Mobile": 5000
       }
     },
     "infiniteLoop": {
@@ -631,7 +876,7 @@
     },
     "pauseOnHover": {
       "type": "boolean",
-      "default": false
+      "default": true
     },
     "stopOnLastSlide": {
       "type": "boolean",
@@ -641,9 +886,29 @@
       "type": "boolean",
       "default": false
     },
+    "centeredSlides": {
+      "type": "boolean",
+      "default": false
+    },
+    "freeMode": {
+      "type": "boolean",
+      "default": false
+    },
     "carouselEffect": {
       "type": "string",
       "default": "slide"
+    },
+    "carouselDirection": {
+      "type": "string",
+      "default": "horizontal"
+    },
+    "carouselVerticalHeight": {
+      "type": "object",
+      "default": {
+        "Desktop": "",
+        "Tablet": "",
+        "Mobile": ""
+      }
     },
     "mousewheelControl": {
       "type": "boolean",
@@ -676,6 +941,18 @@
     "showAutoplayProgress": {
       "type": "boolean",
       "default": false
+    },
+    "showPlayPause": {
+      "type": "boolean",
+      "default": true
+    },
+    "showThumbsNav": {
+      "type": "boolean",
+      "default": false
+    },
+    "thumbStripSize": {
+      "type": "string",
+      "default": "small"
     },
     "autoplayProgressPosition": {
       "type": "string",
@@ -991,6 +1268,10 @@
       "type": "string",
       "default": "outside"
     },
+    "navigationArrowVisibility": {
+      "type": "string",
+      "default": "always"
+    },
     "navigationArrowPosition": {
       "type": "string",
       "default": "center"
@@ -1082,9 +1363,9 @@
     "navigationArrowPositionOutsidePadding": {
       "type": "object",
       "default": {
-        "Desktop": "30",
-        "Tablet": "30",
-        "Mobile": "30"
+        "Desktop": "56",
+        "Tablet": "56",
+        "Mobile": "40"
       }
     },
     "navigationArrowPositionOutsidePaddingUnits": {
@@ -4461,7 +4742,7 @@
     },
     "readMoreButtonText": {
       "type": "string",
-      "default": "Read More"
+      "default": ""
     },
     "readMoreButtonLinkType": {
       "type": "string",
@@ -5622,6 +5903,10 @@
       "default": "include"
     },
     "excludePosts": {
+      "type": "string",
+      "default": ""
+    },
+    "includePosts": {
       "type": "string",
       "default": ""
     },

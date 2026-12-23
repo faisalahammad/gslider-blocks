@@ -1,4 +1,4 @@
-/* eslint-disable no-unused-vars, jsdoc/require-param, jsdoc/check-tag-names */
+/* eslint-disable no-unused-vars, jsdoc/require-param */
 /**
  * Base Slider Block - Style Generation
  * Returns Dynamic Generated CSS
@@ -7,7 +7,7 @@
 /**
  * Generate block styles from attributes
  * @param {Object} attributes - Block attributes
- * @returns {string} CSS string
+ * @return {string} CSS string
  */
 const generateBaseSliderStyle = ( attributes ) => {
 	const {
@@ -656,13 +656,13 @@ const generateBaseSliderStyle = ( attributes ) => {
 		const normalItemGradientColor =
 			item.normalItemGradientColor || item.normalItemClassicColor;
 
-		if ( normalItemBackgroundType === 'gradient' ) {
-			const gradientValue =
-				item.normalItemCustomGradientSwitcher &&
-				item.normalItemCustomGradientInputValue
-					? item.normalItemCustomGradientInputValue
-					: normalItemGradientColor;
+		const gradientValue =
+			item.normalItemCustomGradientSwitcher &&
+			item.normalItemCustomGradientInputValue
+				? item.normalItemCustomGradientInputValue
+				: normalItemGradientColor;
 
+		if ( normalItemBackgroundType === 'gradient' ) {
 			if ( gradientValue ) {
 				const gradientStyle = `.${ blockId } .gslider-content-wrapper.${ item.id } {
                         background: ${ gradientValue };
@@ -748,12 +748,9 @@ const generateBaseSliderStyle = ( attributes ) => {
             @media only screen and (max-width: 1024px) {
                 .${ blockId } .gslider-content-wrapper.${ item.id } {`;
 
-		if (
-			normalItemBackgroundType === 'gradient' &&
-			item.normalItemGradientColor
-		) {
+		if ( normalItemBackgroundType === 'gradient' && gradientValue ) {
 			sliderItemColorStyle += `
-                    background: ${ item.normalItemGradientColor };`;
+                    background: ${ gradientValue };`;
 		} else if (
 			item.normalBackgroundImageUrl.Tablet ||
 			item.normalBackgroundImageUrl.Desktop
@@ -789,12 +786,9 @@ const generateBaseSliderStyle = ( attributes ) => {
             @media only screen and (max-width: 767px) {
                 .${ blockId } .gslider-content-wrapper.${ item.id } {`;
 
-		if (
-			normalItemBackgroundType === 'gradient' &&
-			item.normalItemGradientColor
-		) {
+		if ( normalItemBackgroundType === 'gradient' && gradientValue ) {
 			sliderItemColorStyle += `
-                    background: ${ item.normalItemGradientColor };`;
+                    background: ${ gradientValue };`;
 		} else if (
 			item.normalBackgroundImageUrl.Mobile ||
 			item.normalBackgroundImageUrl.Tablet ||
@@ -842,6 +836,10 @@ const generateBaseSliderStyle = ( attributes ) => {
 		const customGradientEnabled = globalNormalCustomGradientSwitcher;
 
 		const bgImageUrl = globalNormalBackgroundImageUrl?.[ device ];
+		// A smaller screen without an image of its own shows this one.
+		const largerImageUrl =
+			( device === 'Mobile' && globalNormalBackgroundImageUrl?.Tablet ) ||
+			( device !== 'Desktop' && globalNormalBackgroundImageUrl?.Desktop );
 		const bgImagePosition = globalNormalBackgroundImagePosition?.[ device ];
 		const bgAttachment = globalNormalBackgroundImageAttachment?.[ device ];
 		const bgRepeat = globalNormalBackgroundImageRepeat?.[ device ];
@@ -858,7 +856,10 @@ const generateBaseSliderStyle = ( attributes ) => {
 			return {};
 		}
 
-		let styles = bgColor ? { background: bgColor } : {};
+		// The `background` shorthand would remove that image.
+		const colorProperty =
+			! bgImageUrl && largerImageUrl ? 'background-color' : 'background';
+		let styles = bgColor ? { [ colorProperty ]: bgColor } : {};
 
 		if ( bgType !== 'gradient' && bgImageUrl ) {
 			styles = {
@@ -889,6 +890,10 @@ const generateBaseSliderStyle = ( attributes ) => {
 		const customGradientEnabled = globalHoverCustomGradientSwitcher;
 
 		const bgImageUrl = globalHoverBackgroundImageUrl?.[ device ];
+		// A smaller screen without an image of its own shows this one.
+		const largerImageUrl =
+			( device === 'Mobile' && globalHoverBackgroundImageUrl?.Tablet ) ||
+			( device !== 'Desktop' && globalHoverBackgroundImageUrl?.Desktop );
 		const bgImagePosition = globalHoverBackgroundImagePosition?.[ device ];
 		const bgAttachment = globalHoverBackgroundImageAttachment?.[ device ];
 		const bgRepeat = globalHoverBackgroundImageRepeat?.[ device ];
@@ -905,7 +910,10 @@ const generateBaseSliderStyle = ( attributes ) => {
 			return {};
 		}
 
-		let styles = bgColor ? { background: bgColor } : {};
+		// The `background` shorthand would remove that image.
+		const colorProperty =
+			! bgImageUrl && largerImageUrl ? 'background-color' : 'background';
+		let styles = bgColor ? { [ colorProperty ]: bgColor } : {};
 
 		if ( bgType !== 'gradient' && bgImageUrl ) {
 			styles = {
@@ -1022,7 +1030,7 @@ const generateBaseSliderStyle = ( attributes ) => {
             ${
 				layoutHeight.Desktop && layoutHeightSwitcher === 'fixed'
 					? `min-height: ${ layoutHeight.Desktop }${ layoutHeightUnits.Desktop };`
-					: 'auto'
+					: ''
 			}
         }
 
@@ -1035,7 +1043,7 @@ const generateBaseSliderStyle = ( attributes ) => {
             ${
 				layoutHeight.Desktop && layoutHeightSwitcher === 'fixed'
 					? `min-height: ${ layoutHeight.Desktop }${ layoutHeightUnits.Desktop };`
-					: 'auto'
+					: ''
 			}
         }
         
@@ -2148,7 +2156,7 @@ const generateBaseSliderStyle = ( attributes ) => {
                 ${
 					layoutHeight.Tablet && layoutHeightSwitcher === 'fixed'
 						? `min-height: ${ layoutHeight.Tablet }${ layoutHeightUnits.Tablet };`
-						: 'auto'
+						: ''
 				}
             }
 
@@ -2156,7 +2164,7 @@ const generateBaseSliderStyle = ( attributes ) => {
                 ${
 					layoutHeight.Tablet && layoutHeightSwitcher === 'fixed'
 						? `min-height: ${ layoutHeight.Tablet }${ layoutHeightUnits.Tablet };`
-						: 'auto'
+						: ''
 				}
             }
             
@@ -2815,7 +2823,7 @@ const generateBaseSliderStyle = ( attributes ) => {
                 ${
 					layoutHeight.Mobile && layoutHeightSwitcher === 'fixed'
 						? `min-height: ${ layoutHeight.Mobile }${ layoutHeightUnits.Mobile };`
-						: 'auto'
+						: ''
 				}
             }
 
@@ -2823,7 +2831,7 @@ const generateBaseSliderStyle = ( attributes ) => {
                 ${
 					layoutHeight.Mobile && layoutHeightSwitcher === 'fixed'
 						? `min-height: ${ layoutHeight.Mobile }${ layoutHeightUnits.Mobile };`
-						: 'auto'
+						: ''
 				}
             }
             

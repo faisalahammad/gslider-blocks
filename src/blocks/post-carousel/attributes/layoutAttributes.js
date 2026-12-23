@@ -17,12 +17,13 @@ const layoutAttributes = {
 		type: 'string',
 		default: 'outside',
 	},
+	// Phones swipe and use the bullets, so arrows are off there by default.
 	showNavigation: {
 		type: 'object',
 		default: {
 			Desktop: true,
 			Tablet: true,
-			Mobile: true,
+			Mobile: false,
 		},
 	},
 	showPagination: {
@@ -54,7 +55,7 @@ const layoutAttributes = {
 	},
 	heroHeightMobile: {
 		type: 'number',
-		default: 340,
+		default: 400,
 	},
 	heroContentAlignment: {
 		type: 'string',
@@ -91,7 +92,7 @@ const layoutAttributes = {
 	overlayGradientScrim: {
 		type: 'string',
 		default:
-			'linear-gradient(to top, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.4) 60%, transparent 100%)',
+			'linear-gradient(to top, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.64) 50%, rgba(0, 0, 0, 0.55) 88%, rgba(0, 0, 0, 0.2) 100%)',
 	},
 	overlayScrimHeight: {
 		type: 'number',
@@ -116,6 +117,18 @@ const layoutAttributes = {
 	timelineDatePosition: {
 		type: 'string',
 		default: 'above',
+	},
+	gridTileGap: {
+		type: 'object',
+		default: {
+			Desktop: 16,
+			Tablet: 12,
+			Mobile: 10,
+		},
+	},
+	gridPageShape: {
+		type: 'string',
+		default: '1-4',
 	},
 	layoutHeight: {
 		type: 'object',

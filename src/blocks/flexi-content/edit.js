@@ -38,6 +38,7 @@ export default function Edit( {
 		enableAutoplayProgress,
 		autoplayProgressPosition,
 		infiniteLoop,
+		centeredSlides,
 		allowTouchMove,
 		enableGrabCursor,
 		pauseOnHover,
@@ -57,6 +58,7 @@ export default function Edit( {
 		showNavigation,
 		showPagination,
 		paginationPositionType,
+		verticalPaginationAlignment,
 
 		globalID,
 		globalClass,
@@ -102,10 +104,17 @@ export default function Edit( {
 	} );
 
 	/** Start Generate Block Style */
+	const { __unstableMarkNextChangeAsNotPersistent } =
+		useDispatch( blockEditorStore );
 	useEffect( () => {
 		if ( blockId ) {
 			const css = generateFlexiContentStyle( attributes );
-			setAttributes( { blockStyle: css } );
+			// Derived from the other attributes: written as a regular change it adds an
+			// undo level that Undo reverts and this effect writes straight back
+			if ( css !== attributes.blockStyle ) {
+				__unstableMarkNextChangeAsNotPersistent();
+				setAttributes( { blockStyle: css } );
+			}
 		}
 	}, [ attributes, blockId ] );
 	/** End Generate Block Style */
@@ -261,6 +270,11 @@ export default function Edit( {
 					autoHeight: true,
 				} ),
 			loop: anyMarqueeEnabled || infiniteLoop,
+			// Centered mode is on only when asked for, so an existing
+			// slider keeps the settings it was saved with
+			...( centeredSlides && {
+				centeredSlides: true,
+			} ),
 			autoplay: autoplay
 				? {
 						delay: autoplayDelay?.[ deviceType ] || 1000,
@@ -289,6 +303,8 @@ export default function Edit( {
 				? {
 						prevEl: prevRef.current,
 						nextEl: nextRef.current,
+						// Our stylesheet draws the default arrow.
+						addIcons: false,
 				  }
 				: false,
 			pagination: showPagination?.[ deviceType ]
@@ -510,6 +526,7 @@ export default function Edit( {
 		carouselPerColumn,
 		carouselPerColumnGap,
 		infiniteLoop,
+		centeredSlides,
 		autoplay,
 		autoplayDelay,
 		enableAutoplayProgress,
@@ -525,6 +542,7 @@ export default function Edit( {
 		showNavigation,
 		showPagination,
 		paginationPositionType,
+		verticalPaginationAlignment,
 		paginationType,
 		dynamicBullets,
 		navigationArrowPositionType,
@@ -558,6 +576,36 @@ export default function Edit( {
 		}
 	);
 
+	const isInsidePaginationActive =
+		Boolean( showPagination?.[ deviceType ] ) &&
+		paginationPositionType === 'inside';
+	const isOutsidePaginationActive =
+		Boolean( showPagination?.[ deviceType ] ) &&
+		paginationPositionType === 'outside';
+
+	const getPaginationModifierClasses = ( isActive ) => {
+		if ( ! isActive ) {
+			return '';
+		}
+		const dirClass =
+			direction === 'vertical'
+				? 'swiper-pagination-vertical'
+				: 'swiper-pagination-horizontal';
+
+		let typeClass = '';
+		if ( paginationType === 'bullets' ) {
+			typeClass = dynamicBullets
+				? 'swiper-pagination-bullets swiper-pagination-bullets-dynamic'
+				: 'swiper-pagination-bullets';
+		} else if ( paginationType === 'fraction' ) {
+			typeClass = 'swiper-pagination-fraction';
+		} else if ( paginationType === 'progressbar' ) {
+			typeClass = 'swiper-pagination-progressbar';
+		}
+
+		return `${ dirClass } ${ typeClass } swiper-pagination-clickable`.trim();
+	};
+
 	return (
 		<>
 			{ isSelected && (
@@ -587,7 +635,11 @@ export default function Edit( {
 
 			<div { ...blockProps }>
 				<div
-					className="swiper"
+					className={ `swiper ${
+						direction === 'vertical'
+							? 'swiper-vertical'
+							: 'swiper-horizontal'
+					}` }
 					ref={ swiperContainerRef }
 					{ ...( globalID && { id: globalID } ) }
 				>
@@ -701,7 +753,9 @@ export default function Edit( {
 
 					{ /* Pagination inside swiper container */ }
 					<div
-						className="swiper-pagination swiper-pagination-flexi-content"
+						className={ `swiper-pagination swiper-pagination-flexi-content ${ getPaginationModifierClasses(
+							isInsidePaginationActive
+						) }`.trim() }
 						ref={ paginationInsideRef }
 					></div>
 				</div>
@@ -792,7 +846,9 @@ export default function Edit( {
 
 				{ /* Pagination outside swiper container */ }
 				<div
-					className={ `swiper-pagination swiper-pagination-flexi-content swiper-pagination-${ blockId }` }
+					className={ `swiper-pagination swiper-pagination-flexi-content swiper-pagination-${ blockId } ${ getPaginationModifierClasses(
+						isOutsidePaginationActive
+					) }`.trim() }
 					ref={ paginationOutsideRef }
 					aria-label={ __( 'Slider pagination', 'gslider-blocks' ) }
 				></div>

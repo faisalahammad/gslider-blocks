@@ -1,4 +1,7 @@
 /* global Swiper, refreshFsLightbox */
+/* eslint-disable import/no-unresolved */
+import { initEmbedVideos, syncEmbedVideos } from '@Carousel/embedVideo';
+
 document.addEventListener( 'DOMContentLoaded', () => {
 	/**
 	 * Get the current device, using the same breakpoints as the Swiper settings in save.js.
@@ -94,6 +97,9 @@ document.addEventListener( 'DOMContentLoaded', () => {
 		sliderContainer.addEventListener( 'auxclick', openImageLink, true );
 	};
 
+	// Click-to-load video facades: the player loads only after a play click
+	initEmbedVideos( '.gslider-image-slider-wrapper' );
+
 	const initializeSliders = () => {
 		// Select all slider containers
 		const sliders = document.querySelectorAll(
@@ -130,6 +136,9 @@ document.addEventListener( 'DOMContentLoaded', () => {
 							if ( prevEl ) {
 								settings.navigation.prevEl = prevEl;
 							}
+							// Swiper 14 injects its own arrow icon. Our stylesheet
+							// draws the default arrow, sized by the saved CSS.
+							settings.navigation.addIcons = false;
 						}
 
 						// Resolve pagination inside this wrapper: an unscoped selector
@@ -152,6 +161,19 @@ document.addEventListener( 'DOMContentLoaded', () => {
 							}
 						}
 
+						// Slides without videos keep the plain init, only pause players that exist
+						if (
+							sliderContainer.querySelector(
+								'.gslider-embed-video'
+							)
+						) {
+							settings.on = {
+								...settings.on,
+								slideChange: syncEmbedVideos,
+								resize: syncEmbedVideos,
+							};
+						}
+
 						// Initialize Swiper with parsed settings
 						new Swiper( swiperEl, settings );
 
@@ -163,53 +185,9 @@ document.addEventListener( 'DOMContentLoaded', () => {
 				}
 
 				initializeLightboxDevices( sliderContainer );
-
-				// Initialize hover effects for image links
-				initializeImageLinkHoverEffects( sliderContainer );
 			} catch ( error ) {
 				// eslint-disable-next-line no-console
 				console.error( 'Error initializing slider:', error );
-			}
-		} );
-	};
-
-	/**
-	 * Initialize hover effects for image links
-	 *
-	 * @param {HTMLElement} container - Slider wrapper element.
-	 */
-	const initializeImageLinkHoverEffects = ( container ) => {
-		const imageItems = container.querySelectorAll( '.gslider-image-item' );
-
-		imageItems.forEach( ( item ) => {
-			if ( item.dataset.hoverInitialized === 'true' ) {
-				return;
-			}
-			item.dataset.hoverInitialized = 'true';
-
-			const hoverEffect = item.dataset.hoverEffect;
-			const hoverOpacity = parseFloat( item.dataset.hoverOpacity ) || 0.8;
-			const hoverScale = parseFloat( item.dataset.hoverScale ) || 1.05;
-			const hoverLift = parseFloat( item.dataset.hoverLift ) || 10;
-			const hoverLiftUnit = item.dataset.hoverLiftUnit || 'px';
-
-			if ( hoverEffect && hoverEffect !== 'none' ) {
-				item.addEventListener( 'mouseenter', function () {
-					if ( hoverEffect === 'opacity' || hoverEffect === 'both' ) {
-						this.style.opacity = hoverOpacity;
-					}
-					if ( hoverEffect === 'scale' || hoverEffect === 'both' ) {
-						this.style.transform = `scale(${ hoverScale })`;
-					}
-					if ( hoverEffect === 'move-up' ) {
-						this.style.transform = `translateY(-${ hoverLift }${ hoverLiftUnit })`;
-					}
-				} );
-
-				item.addEventListener( 'mouseleave', function () {
-					this.style.opacity = 1;
-					this.style.transform = 'scale(1) translateY(0)';
-				} );
 			}
 		} );
 	};

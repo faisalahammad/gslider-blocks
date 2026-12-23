@@ -10,7 +10,7 @@ export declare const validateBlockToolDefinition: {
             };
             blockSlug: {
                 type: string;
-                enum: readonly ["base", "testimonial", "image-slider", "logo-carousel", "flexi-content", "post-carousel"];
+                enum: readonly ["base", "testimonial", "image-slider", "logo-carousel", "flexi-content", "post-carousel", "news-ticker", "product-carousel"];
                 description: string;
             };
             attributes: {
@@ -23,7 +23,7 @@ export declare const validateBlockToolDefinition: {
 export declare function handleValidateBlock(args: unknown): Promise<{
     isError: boolean;
     content: {
-        type: "text";
+        type: 'text';
         text: string;
     }[];
 }>;

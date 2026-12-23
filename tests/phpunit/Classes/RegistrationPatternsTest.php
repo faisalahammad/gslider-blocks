@@ -54,6 +54,8 @@ class RegistrationPatternsTest {
 		$this->test_register_patterns_registers_category_and_patterns();
 		$this->test_curated_starter_patterns();
 		$this->test_directory_architecture_and_translations();
+		$this->test_woocommerce_pattern_needs_woocommerce();
+		$this->test_shop_section_patterns();
 
 		echo "\nAll GSlider Block Patterns Registration tests passed successfully!\n";
 	}
@@ -178,7 +180,7 @@ class RegistrationPatternsTest {
 			],
 			'gslider-blocks/product-showcase-carousel'    => [
 				'slug'  => 'image-slider',
-				'title' => 'E-commerce Product Showcase Carousel',
+				'title' => 'Image Showcase Carousel',
 				'cat'   => 'gallery',
 			],
 			'gslider-blocks/social-proof-testimonial-cards' => [
@@ -197,6 +199,18 @@ class RegistrationPatternsTest {
 				'cat'   => 'call-to-action',
 			],
 		];
+
+		// The News Ticker is rendered in PHP, so its pattern is a single self-closing block comment.
+		$ticker = $wp_block_patterns['gslider-blocks/breaking-news-ticker'] ?? null;
+		if ( ! is_array( $ticker ) || 'Breaking News Ticker' !== $ticker['title'] || ! in_array( 'gslider-blocks', $ticker['categories'], true ) ) {
+			fwrite( STDERR, "FAIL: Pattern 'gslider-blocks/breaking-news-ticker' was not registered with its title and category\n" );
+			exit( 1 );
+		}
+		if ( 0 !== strpos( $ticker['content'], '<!-- wp:gslider-blocks/news-ticker ' ) || '/-->' !== substr( $ticker['content'], -4 ) ) {
+			fwrite( STDERR, "FAIL: Pattern 'gslider-blocks/breaking-news-ticker' is not one self-closing news-ticker block\n" );
+			exit( 1 );
+		}
+		echo "OK: Breaking News Ticker pattern registers one self-closing news-ticker block\n";
 
 		foreach ( $expected_patterns as $pattern_name => $expected ) {
 			if ( ! isset( $wp_block_patterns[ $pattern_name ] ) ) {
@@ -284,6 +298,109 @@ class RegistrationPatternsTest {
 			}
 		}
 		echo "OK: All " . count( $pattern_files ) . " bundled pattern files have complete entries in get_pattern_translations()\n";
+	}
+
+	/**
+	 * The WooCommerce pattern registers only while WooCommerce runs; a
+	 * pattern that needs an unknown plugin never registers.
+	 *
+	 * @return void
+	 */
+	public function test_woocommerce_pattern_needs_woocommerce(): void {
+		$patterns = RegistrationPatterns::getInstance();
+		$file     = $patterns->get_patterns_dir() . '/woocommerce-best-sellers-carousel.php';
+
+		foreach ( glob( $patterns->get_patterns_dir() . '/woocommerce-*.php' ) as $woo_file ) {
+			if ( null !== $patterns->parse_pattern_file( $woo_file ) ) {
+				fwrite( STDERR, 'FAIL: ' . basename( $woo_file ) . " registered without WooCommerce\n" );
+				exit( 1 );
+			}
+		}
+		echo "OK: The WooCommerce patterns are absent without WooCommerce\n";
+
+		if ( ! class_exists( 'WooCommerce', false ) ) {
+			eval( 'class WooCommerce {}' ); // phpcs:ignore Squiz.PHP.Eval.Discouraged -- Stands in for the WooCommerce class in this test.
+		}
+		$pattern = $patterns->parse_pattern_file( $file );
+		if ( ! is_array( $pattern ) || 'gslider-blocks/woocommerce-best-sellers-carousel' !== $pattern['slug'] || 0 !== strpos( $pattern['content'], '<!-- wp:gslider-blocks/product-carousel ' ) || '/-->' !== substr( $pattern['content'], -4 ) ) {
+			fwrite( STDERR, "FAIL: The WooCommerce pattern is not one self-closing product-carousel block\n" );
+			exit( 1 );
+		}
+		if ( false === strpos( $pattern['content'], '"productSource":"best_selling"' ) ) {
+			fwrite( STDERR, "FAIL: The WooCommerce pattern does not show the best sellers\n" );
+			exit( 1 );
+		}
+		echo "OK: With WooCommerce it registers one product-carousel block of the best sellers\n";
+
+		$tmp = tempnam( sys_get_temp_dir(), 'gslider-pattern' ) . '.php';
+		file_put_contents( $tmp, "<?php\n/**\n * Title: Needs Another\n * Slug: gslider-blocks/needs-another\n * Requires Plugins: some-other-plugin\n */\n?>\n<!-- wp:paragraph --><p>x</p><!-- /wp:paragraph -->" );
+		$other = $patterns->parse_pattern_file( $tmp );
+		unlink( $tmp );
+		if ( null !== $other ) {
+			fwrite( STDERR, "FAIL: A pattern for an unknown plugin registered\n" );
+			exit( 1 );
+		}
+		echo "OK: A pattern for an unknown plugin stays out\n";
+	}
+
+	/**
+	 * The shop section patterns (#1104): each is one product-carousel block
+	 * with its source and preset, translated, with no block ID so the editor
+	 * gives it the preset's look; Related products suits the single product
+	 * template.
+	 *
+	 * @return void
+	 */
+	public function test_shop_section_patterns(): void {
+		$patterns = RegistrationPatterns::getInstance();
+		$expected = array(
+			'woocommerce-new-arrivals-carousel'      => array( 'latest', 'classic-card' ),
+			'woocommerce-on-sale-countdown-carousel' => array( 'on_sale', 'deal-countdown' ),
+			'woocommerce-best-sellers-carousel'      => array( 'best_selling', 'classic-card' ),
+			'woocommerce-featured-product-hero'      => array( 'featured', 'product-hero' ),
+			'woocommerce-related-products-carousel'  => array( 'related', 'classic-card' ),
+			'woocommerce-shop-by-price-carousel'     => array( 'latest', 'classic-card' ),
+		);
+		$files = array_map(
+			static function ( $file ) {
+				return basename( $file, '.php' );
+			},
+			glob( $patterns->get_patterns_dir() . '/woocommerce-*.php' )
+		);
+		sort( $files );
+		$names = array_keys( $expected );
+		sort( $names );
+		if ( $files !== $names ) {
+			fwrite( STDERR, 'FAIL: The WooCommerce patterns are not the six shop sections: ' . implode( ', ', $files ) . "\n" );
+			exit( 1 );
+		}
+
+		foreach ( $expected as $name => $want ) {
+			$pattern = $patterns->parse_pattern_file( $patterns->get_patterns_dir() . '/' . $name . '.php' );
+			$block   = is_array( $pattern ) && preg_match( '/^<!-- wp:gslider-blocks\/product-carousel (\{.*\}) \/-->$/', $pattern['content'], $match ) ? json_decode( $match[1], true ) : null;
+			if ( ! is_array( $block ) ) {
+				fwrite( STDERR, "FAIL: {$name} is not one self-closing product-carousel block\n" );
+				exit( 1 );
+			}
+			if ( $want[0] !== ( $block['productSource'] ?? '' ) || $want[1] !== ( $block['presetStyle'] ?? '' ) ) {
+				fwrite( STDERR, "FAIL: {$name} does not show {$want[0]} with the {$want[1]} preset\n" );
+				exit( 1 );
+			}
+			if ( '' !== $want[1] && isset( $block['blockId'] ) ) {
+				fwrite( STDERR, "FAIL: {$name} has a block ID, so the editor would not give it its preset's look\n" );
+				exit( 1 );
+			}
+			if ( '' === (string) $pattern['description'] || $pattern['title'] === $name ) {
+				fwrite( STDERR, "FAIL: {$name} has no title or description\n" );
+				exit( 1 );
+			}
+			$templates = $pattern['templateTypes'] ?? array();
+			if ( ( 'woocommerce-related-products-carousel' === $name ? array( 'single-product' ) : array() ) !== $templates ) {
+				fwrite( STDERR, "FAIL: {$name} has the wrong template types\n" );
+				exit( 1 );
+			}
+		}
+		echo "OK: The six shop section patterns show their sources and presets\n";
 	}
 }
 

@@ -198,7 +198,7 @@ function getCurrentBreakpoint() {
  * @param {number}        fallback Default if unresolvable.
  * @return {number}
  */
-function resolveResponsive( value, fallback ) {
+export function resolveResponsive( value, fallback ) {
 	if ( value === null || value === undefined ) {
 		return fallback;
 	}

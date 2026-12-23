@@ -136,6 +136,7 @@ set_error_handler(
 );
 
 require_once ABSPATH . 'includes/Utils/Helper.php';
+require_once ABSPATH . 'includes/Carousel/ThumbStripBuilder.php';
 require_once ABSPATH . 'includes/Blocks/PostCarousel/NewsroomBuilder.php';
 
 use GSlider\Blocks\PostCarousel\NewsroomBuilder;
@@ -255,6 +256,7 @@ class NewsroomBuilderTest {
 		$this->assert_true( false !== strpos( $active_item, 'data-slide-index="0"' ), 'render_queue_item() sets data-slide-index attribute' );
 		$this->assert_true( false !== strpos( $active_item, 'role="button" tabindex="0"' ), 'render_queue_item() includes keyboard accessibility attributes' );
 		$this->assert_true( false !== strpos( $active_item, 'src="https://example.org/thumb-88.jpg"' ), 'render_queue_item() renders attachment thumbnail when featured image exists' );
+		$this->assert_true( false !== strpos( $active_item, 'thumb-88.jpg" alt=""' ), 'render_queue_item() gives the thumbnail an empty alt, so the title is read once' );
 		$this->assert_true( false === strpos( $active_item, '<script>alert(1)</script>' ), 'render_queue_item() escapes script tags in headline title' );
 		$this->assert_true( false !== strpos( $active_item, '<h4 class="gslider-queue-title">Breaking &lt;script&gt;alert(1)&lt;/script&gt; News</h4>' ), 'render_queue_item() escapes queue title with esc_html()' );
 		$this->assert_true( false !== strpos( $active_item, '<span class="gslider-queue-meta">2 min read</span>' ), 'render_queue_item() renders reading time when show_reading_time is true' );
@@ -276,6 +278,7 @@ class NewsroomBuilderTest {
 		$this->assert_true( false !== strpos( $fallback_img_item, 'data-slide-index="2"' ), 'render_queue_item() outputs index 2 in data-slide-index' );
 		$this->assert_true( false !== strpos( $fallback_img_item, '<h4 class="gslider-queue-title">(Untitled)</h4>' ), 'render_queue_item() falls back to (Untitled) for blank title' );
 		$this->assert_true( false !== strpos( $fallback_img_item, '<img class="gslider-queue-fallback-img" src="https://example.org/fallback-queue.jpg"' ), 'render_queue_item() renders fallback image when post thumbnail is missing' );
+		$this->assert_true( false !== strpos( $fallback_img_item, 'fallback-queue.jpg" alt=""' ), 'render_queue_item() gives the fallback image an empty alt' );
 		$this->assert_true( false !== strpos( $fallback_img_item, '<span class="gslider-queue-meta">November 12, 2026 &lt;x&gt;</span>' ), 'render_queue_item() falls back to escaped date when show_reading_time is false' );
 
 		// No thumbnail and no fallback URL renders inline SVG placeholder.

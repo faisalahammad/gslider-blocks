@@ -1,5 +1,8 @@
 /* Post Carousel - Default Element & Mode Styles */
 
+@use "../../../carousel/styles/modes";
+@use "../../../carousel/styles/navigation-pagination";
+
 :where(.gslider-post-carousel-wrapper .gslider-post-carousel-title-wrapper) .gslider-post-carousel-title {
 	font-size: 24px;
 	font-weight: 600;
@@ -68,6 +71,12 @@
 
 	&:hover .gslider-readmore-icon-wrap {
 		transform: translateX(4px);
+	}
+
+	/* An arrow that points right in a left-to-right line points left here.
+	   `scale` leaves the hover `transform` of the wrap alone. */
+	[dir="rtl"] & .gslider-readmore-icon-wrap.is-directional svg {
+		scale: -1 1;
 	}
 }
 
@@ -170,9 +179,18 @@
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		justify-content: space-between;
+		justify-content: flex-start;
+		gap: 6px var(--gslider-meta-gap, 22px);
 		border: none;
 		padding: 0;
+
+		/* A separator sits in the gap before its item. When the item starts a
+		   line the separator falls outside the row, where this hides it. */
+		clip-path: inset(-8px -2px);
+
+		> * {
+			position: relative;
+		}
 
 		.gslider-post-author-wrapper {
 			display: flex;
@@ -213,8 +231,18 @@
 		}
 
 		.gslider-meta-sep {
+			position: absolute;
+			top: 0;
+			bottom: 0;
+			inset-inline-start: calc(-1 * var(--gslider-meta-gap, 22px));
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			width: var(--gslider-meta-gap, 22px);
 			color: var(--gslider-meta-sep-color, #94a3b8);
-			margin: 0 6px;
+			font-size: 14px;
+			line-height: 1;
+			pointer-events: none;
 			user-select: none;
 		}
 
@@ -224,7 +252,7 @@
 		}
 
 		.gslider-post-reading-time {
-			font-size: 12px;
+			font-size: 14px;
 			color: var(--gslider-meta-color, #45464d);
 		}
 
@@ -237,7 +265,7 @@
 			display: inline-flex;
 			align-items: center;
 			gap: 4px;
-			font-size: 12px;
+			font-size: 14px;
 			color: var(--gslider-meta-color, #45464d);
 
 			.gslider-post-comments-link {
@@ -262,26 +290,8 @@
 		margin: 24px 0 0 0;
 	}
 
-	/* Swiper Pagination Bullets */
-	.swiper-pagination-bullet {
-		width: 8px;
-		height: 8px;
-		opacity: 1;
-		transition: all 0.3s ease;
-
-		&-active {
-			width: 10px;
-			height: 10px;
-			transform: scale(1.25);
-		}
-	}
-
-	.swiper-button-prev:focus-visible,
-	.swiper-button-next:focus-visible,
-	.swiper-pagination-bullet:focus-visible {
-		outline: 2px solid #007cba;
-		outline-offset: 3px;
-	}
+	/* Navigation arrows and pagination (shared). */
+	@include navigation-pagination.base;
 
 	/* Autoplay Progress Line */
 	.gslider-autoplay-progress {
@@ -313,81 +323,32 @@
 	}
 
 	/* Marquee Ticker Mode */
-	&.is-mode-marquee {
-
-		.swiper > .swiper-wrapper {
-			transition-timing-function: linear !important;
-		}
-
-		.gslider-navigation-wrapper,
-		.gslider-navigation-default-icon-wrapper,
-		.gslider-navigation-custom-icon-wrapper,
-		.swiper-pagination-post-carousel {
-			display: none !important;
-		}
-	}
+	@include modes.marquee(".swiper-pagination-post-carousel");
 
 	/* Desktop-Grid / Mobile-Carousel Mode */
-	&.is-mode-mobile-only {
+	@include modes.mobile-only(".swiper-pagination-post-carousel") {
 
-		@media (min-width: 1025px) {
-
-			.swiper {
-				overflow: visible;
-			}
-
-			.swiper-wrapper {
-				display: grid;
-				grid-template-columns: repeat(var(--gslider-desktop-grid-columns, 3), 1fr);
-				gap: var(--gslider-desktop-grid-gap, 24px);
-				transform: none !important;
-				box-sizing: border-box;
-			}
-
-			.swiper-slide {
-				width: auto !important;
-				height: auto !important;
-				margin: 0 !important;
-			}
-
-			.gslider-navigation-wrapper,
-			.gslider-navigation-default-icon-wrapper,
-			.gslider-navigation-custom-icon-wrapper,
-			.swiper-pagination-post-carousel,
-			.gslider-autoplay-progress {
-				display: none !important;
-			}
-		}
-
-		&.editor-device-desktop {
-
-			.swiper {
-				overflow: visible;
-			}
-
-			.swiper-wrapper {
-				display: grid;
-				grid-template-columns: repeat(var(--gslider-desktop-grid-columns, 3), 1fr);
-				gap: var(--gslider-desktop-grid-gap, 24px);
-				transform: none !important;
-				box-sizing: border-box;
-			}
-
-			.swiper-slide {
-				width: auto !important;
-				height: auto !important;
-				margin: 0 !important;
-			}
-
-			.gslider-navigation-wrapper,
-			.gslider-navigation-default-icon-wrapper,
-			.gslider-navigation-custom-icon-wrapper,
-			.swiper-pagination-post-carousel,
-			.gslider-autoplay-progress {
-				display: none !important;
-			}
+		&.is-layout-horizontal {
+			--gslider-desktop-grid-min-card: 380px;
 		}
 	}
+
+	/* Outside arrows where navigation is off or locked (shared). */
+	@include navigation-pagination.unavailable-arrows;
+}
+
+/*
+ * Keyboard focus ring of the Read More button (WCAG 2.4.7). Blocks saved
+ * before the generated `:focus { outline: none }` reset was removed still
+ * carry it in their stored CSS, so this needs more weight than that rule.
+ */
+.gslider-post-carousel-wrapper .gslider-post-carousel-card .gslider-post-carousel-readmore a.gslider-post-carousel-readmore-btn:focus-visible {
+	outline: 2px solid #007cba;
+	outline-offset: 2px;
+}
+
+.gslider-post-carousel-wrapper:is(.is-layout-overlay, .is-layout-hero, .is-layout-grid) .gslider-post-carousel-card .gslider-post-carousel-readmore a.gslider-post-carousel-readmore-btn:focus-visible {
+	outline-color: #fff;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -26,6 +26,8 @@ const BLOCK_SLUGS = [
 	'logo-carousel',
 	'flexi-content',
 	'post-carousel',
+	'news-ticker',
+	'product-carousel',
 ];
 
 const phpString = ( value ) =>

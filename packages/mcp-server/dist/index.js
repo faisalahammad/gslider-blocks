@@ -9,7 +9,7 @@ import { generateBlockToolDefinition, handleGenerateBlock, } from './tools/gener
 import { validateBlockToolDefinition, handleValidateBlock, } from './tools/validate-block.js';
 import { listTemplates, getTemplateByUri } from './resources/templates.js';
 const SERVER_NAME = 'gslider-mcp-server';
-const SERVER_VERSION = '1.0.0';
+const SERVER_VERSION = '1.1.0';
 /**
  * Main entry point for the GSlider Model Context Protocol (MCP) server.
  *

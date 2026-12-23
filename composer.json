@@ -1,7 +1,7 @@
 {
     "name": "noruzzaman/gslider",
     "description": "A slider block plugin for WordPress",
-    "version": "1.2.2",
+    "version": "1.2.3",
     "type": "wordpress-plugin",
     "license": "GPL-2.0-or-later",
     "autoload": {
@@ -11,8 +11,5 @@
     },
     "scripts": {
         "test": "for test in $(find tests -name '*.php' ! -name 'bootstrap.php' ! -path '*/stubs/*' | sort); do php \"$test\" || exit 1; done"
-    },
-    "require": {
-        "appsero/client": "^2.0.7"
     }
 }

@@ -231,6 +231,8 @@ if ( ! class_exists( RegistrationPatterns::class, false ) ) {
 				'keywords'    => 'Keywords',
 				'description' => 'Description',
 				'inserter'    => 'Inserter',
+				'requires'    => 'Requires Plugins',
+				'templates'   => 'Template Types',
 			];
 
 			$meta = [];
@@ -253,6 +255,14 @@ if ( ! class_exists( RegistrationPatterns::class, false ) ) {
 
 			if ( empty( $meta['title'] ) ) {
 				return null;
+			}
+
+			// A pattern for a plugin's blocks registers only while that plugin runs.
+			$requires = array_filter( array_map( 'trim', explode( ',', strtolower( (string) ( $meta['requires'] ?? '' ) ) ) ) );
+			foreach ( $requires as $plugin ) {
+				if ( ! self::plugin_is_active( $plugin ) ) {
+					return null;
+				}
 			}
 
 			$slug = ! empty( $meta['slug'] )
@@ -289,6 +299,12 @@ if ( ! class_exists( RegistrationPatterns::class, false ) ) {
 				'content'     => $content,
 			];
 
+			// Templates a pattern suits, such as `single-product`: the Site Editor offers it there.
+			$template_types = array_values( array_filter( array_map( 'sanitize_key', array_map( 'trim', explode( ',', (string) ( $meta['templates'] ?? '' ) ) ) ) ) );
+			if ( $template_types ) {
+				$pattern['templateTypes'] = $template_types;
+			}
+
 			if ( isset( $meta['inserter'] ) && '' !== $meta['inserter'] ) {
 				$inserter_val = strtolower( trim( $meta['inserter'] ) );
 				if ( in_array( $inserter_val, [ 'no', 'false', '0' ], true ) ) {
@@ -297,6 +313,23 @@ if ( ! class_exists( RegistrationPatterns::class, false ) ) {
 			}
 
 			return $pattern;
+		}
+
+		/**
+		 * Whether a plugin a pattern needs is running. Only plugins GSlider
+		 * builds blocks for are known; any other name never matches, so the
+		 * pattern stays out.
+		 *
+		 * @since 1.2.4
+		 *
+		 * @param string $plugin Plugin slug from the `Requires Plugins` header.
+		 * @return bool
+		 */
+		private static function plugin_is_active( string $plugin ): bool {
+			if ( 'woocommerce' === $plugin ) {
+				return class_exists( 'WooCommerce', false );
+			}
+			return false;
 		}
 
 		/**
@@ -327,14 +360,80 @@ if ( ! class_exists( RegistrationPatterns::class, false ) ) {
 					],
 				],
 				'gslider-blocks/product-showcase-carousel' => [
-					'title'       => __( 'E-commerce Product Showcase Carousel', 'gslider-blocks' ),
-					'description' => __( 'Responsive 3-column card carousel with space between items and navigation controls.', 'gslider-blocks' ),
+					'title'       => __( 'Image Showcase Carousel', 'gslider-blocks' ),
+					'description' => __( 'Responsive 3-column carousel of images you choose, with space between items and navigation controls. For WooCommerce products, use the WooCommerce patterns.', 'gslider-blocks' ),
 					'keywords'    => [
 						__( 'product', 'gslider-blocks' ),
 						__( 'ecommerce', 'gslider-blocks' ),
 						__( 'shop', 'gslider-blocks' ),
 						__( 'carousel', 'gslider-blocks' ),
 						__( 'slider', 'gslider-blocks' ),
+					],
+				],
+				'gslider-blocks/woocommerce-best-sellers-carousel' => [
+					'title'       => __( 'WooCommerce Best Sellers Carousel', 'gslider-blocks' ),
+					'description' => __( 'Your store\'s best-selling products as a carousel of product cards with prices, ratings and add to cart buttons. Shows only while WooCommerce is active.', 'gslider-blocks' ),
+					'keywords'    => [
+						__( 'woocommerce', 'gslider-blocks' ),
+						__( 'products', 'gslider-blocks' ),
+						__( 'best sellers', 'gslider-blocks' ),
+						__( 'shop', 'gslider-blocks' ),
+						__( 'carousel', 'gslider-blocks' ),
+					],
+				],
+				'gslider-blocks/woocommerce-new-arrivals-carousel' => [
+					'title'       => __( 'WooCommerce New Arrivals Carousel', 'gslider-blocks' ),
+					'description' => __( 'Your newest products as a carousel of product cards with prices, ratings and add to cart buttons. Shows only while WooCommerce is active.', 'gslider-blocks' ),
+					'keywords'    => [
+						__( 'woocommerce', 'gslider-blocks' ),
+						__( 'products', 'gslider-blocks' ),
+						__( 'new arrivals', 'gslider-blocks' ),
+						__( 'latest', 'gslider-blocks' ),
+						__( 'carousel', 'gslider-blocks' ),
+					],
+				],
+				'gslider-blocks/woocommerce-on-sale-countdown-carousel' => [
+					'title'       => __( 'WooCommerce On Sale Now Carousel', 'gslider-blocks' ),
+					'description' => __( 'Products on sale as deal cards: the discount in the badge, a countdown to the end of each sale and a bar of the stock left. Shows only while WooCommerce is active.', 'gslider-blocks' ),
+					'keywords'    => [
+						__( 'woocommerce', 'gslider-blocks' ),
+						__( 'products', 'gslider-blocks' ),
+						__( 'sale', 'gslider-blocks' ),
+						__( 'deals', 'gslider-blocks' ),
+						__( 'countdown', 'gslider-blocks' ),
+					],
+				],
+				'gslider-blocks/woocommerce-featured-product-hero' => [
+					'title'       => __( 'WooCommerce Featured Product Hero', 'gslider-blocks' ),
+					'description' => __( 'Your featured products one at a time: a large image beside the name, price, description and add to cart button, changing with a fade. Shows only while WooCommerce is active.', 'gslider-blocks' ),
+					'keywords'    => [
+						__( 'woocommerce', 'gslider-blocks' ),
+						__( 'products', 'gslider-blocks' ),
+						__( 'featured', 'gslider-blocks' ),
+						__( 'hero', 'gslider-blocks' ),
+						__( 'spotlight', 'gslider-blocks' ),
+					],
+				],
+				'gslider-blocks/woocommerce-related-products-carousel' => [
+					'title'       => __( 'WooCommerce Related Products Carousel', 'gslider-blocks' ),
+					'description' => __( 'Products related to the product of the page, for the single product template. Without a product it shows best sellers. Shows only while WooCommerce is active.', 'gslider-blocks' ),
+					'keywords'    => [
+						__( 'woocommerce', 'gslider-blocks' ),
+						__( 'products', 'gslider-blocks' ),
+						__( 'related', 'gslider-blocks' ),
+						__( 'single product', 'gslider-blocks' ),
+						__( 'carousel', 'gslider-blocks' ),
+					],
+				],
+				'gslider-blocks/woocommerce-shop-by-price-carousel' => [
+					'title'       => __( 'WooCommerce Shop by Price Carousel', 'gslider-blocks' ),
+					'description' => __( 'Products priced at 25 or less in your store currency, cheapest first, for gift guides and budget picks. Change the price range in the Products panel. Shows only while WooCommerce is active.', 'gslider-blocks' ),
+					'keywords'    => [
+						__( 'woocommerce', 'gslider-blocks' ),
+						__( 'products', 'gslider-blocks' ),
+						__( 'price', 'gslider-blocks' ),
+						__( 'budget', 'gslider-blocks' ),
+						__( 'gifts', 'gslider-blocks' ),
 					],
 				],
 				'gslider-blocks/social-proof-testimonial-cards' => [
@@ -368,6 +467,17 @@ if ( ! class_exists( RegistrationPatterns::class, false ) ) {
 						__( 'slider', 'gslider-blocks' ),
 						__( 'cta', 'gslider-blocks' ),
 						__( 'banner', 'gslider-blocks' ),
+					],
+				],
+				'gslider-blocks/breaking-news-ticker' => [
+					'title'       => __( 'Breaking News Ticker', 'gslider-blocks' ),
+					'description' => __( 'Your five latest posts as a breaking-news ticker that fades from one headline to the next, with play and pause.', 'gslider-blocks' ),
+					'keywords'    => [
+						__( 'news', 'gslider-blocks' ),
+						__( 'ticker', 'gslider-blocks' ),
+						__( 'breaking', 'gslider-blocks' ),
+						__( 'headlines', 'gslider-blocks' ),
+						__( 'posts', 'gslider-blocks' ),
 					],
 				],
 			];

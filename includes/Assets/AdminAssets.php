@@ -11,6 +11,7 @@
 
 namespace GSlider\Assets;
 
+use GSlider\Blocks\ProductCarousel\WooCommerceSupport;
 use GSlider\Interfaces\Registrable;
 use GSlider\Traits\SingletonTrait;
 
@@ -74,11 +75,12 @@ class AdminAssets implements Registrable {
      */
     public function enqueue_editor_assets() {
         $localize_array = [
-            'site_url'   => site_url(),
-            'ajax_url'   => admin_url( 'admin-ajax.php' ),
-            'nonce'      => wp_create_nonce( 'gslider_nonce' ),
-            'pluginUrl'  => GSLIDER_PLUGIN_URL,
-            'iconsUrl'   => GSLIDER_PLUGIN_URL . 'assets/icon-library/font-awesome.json',
+            'site_url'    => site_url(),
+            'ajax_url'    => admin_url( 'admin-ajax.php' ),
+            'pluginUrl'   => GSLIDER_PLUGIN_URL,
+            'iconsUrl'    => GSLIDER_PLUGIN_URL . 'assets/icon-library/font-awesome.json',
+            // Read by the Product Carousel to explain what it needs without WooCommerce.
+            'wooCommerce' => WooCommerceSupport::editor_status(),
         ];
 
         // We use a global handle for localization that blocks can access.

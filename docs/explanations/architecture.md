@@ -149,7 +149,9 @@ flowchart TD
 - **In GSlider Blocks:**
   - The Image Slider and Logo Carousel `.swiper` containers declare `role="region"` with an `aria-label`. Base, Testimonial, and Flexi Content do not have a region role yet.
   - Navigation buttons have descriptive `aria-label` tags (`"Previous slide"`, `"Next slide"`), and pagination containers are labelled.
-  - Autoplay is off by default. When it is on, it pauses on hover only if the block's **Pause on Hover** setting (`pauseOnHover`, default off) is enabled. Autoplay does not pause on keyboard focus, and `prefers-reduced-motion` is not handled yet.
+  - Base, Image Slider, Logo Carousel, Testimonial and Flexi Content: autoplay is off by default. When it is on, it pauses on hover only if the block's **Pause on Hover** setting (`pauseOnHover`, default off) is enabled, and it does not pause on keyboard focus. Only Flexi Content turns its marquee off under `prefers-reduced-motion`.
+  - Post Carousel: autoplay is off by default and **Pause on Hover** is on by default. Autoplay and the marquee show a play/pause button that works with the keyboard and on touch screens (WCAG 2.2.2). Under `prefers-reduced-motion` nothing moves and the button is hidden.
+  - News Ticker: plays by default, pauses on hover (on by default) and while a headline has keyboard focus, and has a play/pause button. Under `prefers-reduced-motion` it starts paused and changes headlines without animation.
   - Keyboard arrow navigation is available through the **Keyboard Navigation** setting (`keyboardNavigation`, default off).
 
 ### 9. YAGNI & Chesterton's Fence in WordPress

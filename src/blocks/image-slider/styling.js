@@ -644,6 +644,10 @@ const generateImageSliderStyle = ( attributes ) => {
 		const customGradientEnabled = globalNormalCustomGradientSwitcher;
 
 		const bgImageUrl = globalNormalBackgroundImageUrl?.[ device ];
+		// A smaller screen without an image of its own shows this one.
+		const largerImageUrl =
+			( device === 'Mobile' && globalNormalBackgroundImageUrl?.Tablet ) ||
+			( device !== 'Desktop' && globalNormalBackgroundImageUrl?.Desktop );
 		const bgImagePosition = globalNormalBackgroundImagePosition?.[ device ];
 		const bgAttachment = globalNormalBackgroundImageAttachment?.[ device ];
 		const bgRepeat = globalNormalBackgroundImageRepeat?.[ device ];
@@ -660,7 +664,10 @@ const generateImageSliderStyle = ( attributes ) => {
 			return {};
 		}
 
-		let styles = bgColor ? { background: bgColor } : {};
+		// The `background` shorthand would remove that image.
+		const colorProperty =
+			! bgImageUrl && largerImageUrl ? 'background-color' : 'background';
+		let styles = bgColor ? { [ colorProperty ]: bgColor } : {};
 
 		if ( bgType !== 'gradient' && bgImageUrl ) {
 			styles = {
@@ -691,6 +698,10 @@ const generateImageSliderStyle = ( attributes ) => {
 		const customGradientEnabled = globalHoverCustomGradientSwitcher;
 
 		const bgImageUrl = globalHoverBackgroundImageUrl?.[ device ];
+		// A smaller screen without an image of its own shows this one.
+		const largerImageUrl =
+			( device === 'Mobile' && globalHoverBackgroundImageUrl?.Tablet ) ||
+			( device !== 'Desktop' && globalHoverBackgroundImageUrl?.Desktop );
 		const bgImagePosition = globalHoverBackgroundImagePosition?.[ device ];
 		const bgAttachment = globalHoverBackgroundImageAttachment?.[ device ];
 		const bgRepeat = globalHoverBackgroundImageRepeat?.[ device ];
@@ -707,7 +718,10 @@ const generateImageSliderStyle = ( attributes ) => {
 			return {};
 		}
 
-		let styles = bgColor ? { background: bgColor } : {};
+		// The `background` shorthand would remove that image.
+		const colorProperty =
+			! bgImageUrl && largerImageUrl ? 'background-color' : 'background';
+		let styles = bgColor ? { [ colorProperty ]: bgColor } : {};
 
 		if ( bgType !== 'gradient' && bgImageUrl ) {
 			styles = {
@@ -896,7 +910,7 @@ const generateImageSliderStyle = ( attributes ) => {
             ${
 				layoutHeight.Desktop
 					? `height: ${ layoutHeight.Desktop }${ layoutHeightUnits.Desktop };`
-					: 'auto'
+					: ''
 			}
             ${
 				imagePaddingDesktopCssStyle
@@ -988,7 +1002,8 @@ const generateImageSliderStyle = ( attributes ) => {
 			}
         }
 
-        .${ blockId }.gslider-image-slider-wrapper .gslider-image-slider-caption {           
+        .${ blockId }.gslider-image-slider-wrapper .gslider-image-slider-caption {
+            display: ${ showCaption?.Desktop ? 'block' : 'none' };           
         
             ${
 				imageCaptionFontFamily
@@ -1795,7 +1810,7 @@ const generateImageSliderStyle = ( attributes ) => {
                 ${
 					layoutHeight.Tablet
 						? `height: ${ layoutHeight.Tablet }${ layoutHeightUnits.Tablet };`
-						: 'auto'
+						: ''
 				}
                 ${
 					imagePaddingTabletCssStyle
@@ -1845,6 +1860,7 @@ const generateImageSliderStyle = ( attributes ) => {
             }
 
             .${ blockId }.gslider-image-slider-wrapper .gslider-image-slider-caption {
+            display: ${ showCaption?.Tablet ? 'block' : 'none' };
                 ${
 					imageCaptionFontSize.Tablet &&
 					imageCaptionFontSizeUnits.Tablet
@@ -2323,7 +2339,7 @@ const generateImageSliderStyle = ( attributes ) => {
                 ${
 					layoutHeight.Mobile
 						? `height: ${ layoutHeight.Mobile }${ layoutHeightUnits.Mobile };`
-						: 'auto'
+						: ''
 				}
                 ${
 					imagePaddingMobileCssStyle
@@ -2373,6 +2389,7 @@ const generateImageSliderStyle = ( attributes ) => {
             }
 
             .${ blockId }.gslider-image-slider-wrapper .gslider-image-slider-caption {
+            display: ${ showCaption?.Mobile ? 'block' : 'none' };
                 ${
 					imageCaptionFontSize.Mobile &&
 					imageCaptionFontSizeUnits.Mobile

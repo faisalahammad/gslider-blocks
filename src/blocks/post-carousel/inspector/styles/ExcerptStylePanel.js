@@ -1,19 +1,17 @@
 /* eslint-disable import/no-unresolved */
 import { __ } from '@wordpress/i18n';
 import { PanelBody, ToggleControl } from '@wordpress/components';
-import { HTML_TAGS, TEXT_ALIGN } from '@Constants';
+import { HTML_TAGS, TEXT_ALIGN, NORMAL_HOVER } from '@Constants';
 import HtmlTagControl from '@Components/html-tag-control';
 import Select2Control from '@Components/select2-control';
 import SwitcherControl from '@Components/switcher-control';
 import ResponsiveRangeControl from '@Components/responsive-range-control';
 import InputControls from '@Components/input-control';
 import ResponsiveAlignmentControl from '@Components/responsive-alignment-control';
-import {
-	spacingKeys,
-	BoundTypographyControl,
-	BoundColorSwitcherControl,
-	BoundSpacingControl,
-} from '../sharedControls';
+import { syncAllDevices } from '@Carousel/inspector/deviceIndependent';
+import ResponsiveTypographyControl from '@Components/responsive-typography-control';
+import ColorControl from '@Components/color-control';
+import ResponsiveSpacingControl from '@Components/responsive-spacing-control';
 
 const EXCERPT_SOURCE_OPTIONS = [
 	{ label: __( 'Auto Fallback', 'gslider-blocks' ), value: 'auto' },
@@ -110,7 +108,13 @@ const ExcerptStylePanel = ( {
 						}
 						rangeValue={ postExcerptLimit }
 						onChangeValue={ ( value ) =>
-							setAttributes( { postExcerptLimit: value } )
+							setAttributes( {
+								postExcerptLimit: syncAllDevices(
+									postExcerptLimit,
+									value,
+									deviceType
+								),
+							} )
 						}
 						deviceType={ deviceType }
 						step={ 1 }
@@ -143,11 +147,60 @@ const ExcerptStylePanel = ( {
 				isRangeUnit={ false }
 			/>
 
-			<BoundTypographyControl
-				prefix="postExcerpt"
+			<ResponsiveTypographyControl
+				fontFamily={ attributes.postExcerptFontFamily }
+				onChangeFontFamily={ ( value ) =>
+					setAttributes( { postExcerptFontFamily: value } )
+				}
+				fontSize={ attributes.postExcerptFontSize }
+				onChangeFontSize={ ( value ) =>
+					setAttributes( { postExcerptFontSize: value } )
+				}
+				fontSizeUnits={ attributes.postExcerptFontSizeUnits }
+				onChangeFontSizeUnit={ ( value ) =>
+					setAttributes( { postExcerptFontSizeUnits: value } )
+				}
+				fontWeight={ attributes.postExcerptFontWeight }
+				onChangeFontWeight={ ( value ) =>
+					setAttributes( { postExcerptFontWeight: value } )
+				}
+				fontStyle={ attributes.postExcerptFontStyle }
+				onChangeFontStyle={ ( value ) =>
+					setAttributes( { postExcerptFontStyle: value } )
+				}
+				textTransform={ attributes.postExcerptTextTransform }
+				onChangeTextTransform={ ( value ) =>
+					setAttributes( { postExcerptTextTransform: value } )
+				}
+				textDecoration={ attributes.postExcerptTextDecoration }
+				onChangeTextDecoration={ ( value ) =>
+					setAttributes( { postExcerptTextDecoration: value } )
+				}
+				lineHeight={ attributes.postExcerptLineHeight }
+				onChangeLineHeight={ ( value ) =>
+					setAttributes( { postExcerptLineHeight: value } )
+				}
+				lineHeightUnits={ attributes.postExcerptLineHeightUnits }
+				onChangeLineHeightUnit={ ( value ) =>
+					setAttributes( { postExcerptLineHeightUnits: value } )
+				}
+				letterSpacing={ attributes.postExcerptLetterSpacing }
+				onChangeLetterSpacing={ ( value ) =>
+					setAttributes( { postExcerptLetterSpacing: value } )
+				}
+				letterSpacingUnits={ attributes.postExcerptLetterSpacingUnits }
+				onChangeLetterSpacingUnit={ ( value ) =>
+					setAttributes( { postExcerptLetterSpacingUnits: value } )
+				}
+				wordSpacing={ attributes.postExcerptWordSpacing }
+				onChangeWordSpacing={ ( value ) =>
+					setAttributes( { postExcerptWordSpacing: value } )
+				}
+				wordSpacingUnits={ attributes.postExcerptWordSpacingUnits }
+				onChangeWordSpacingUnit={ ( value ) =>
+					setAttributes( { postExcerptWordSpacingUnits: value } )
+				}
 				deviceType={ deviceType }
-				attributes={ attributes }
-				setAttributes={ setAttributes }
 			/>
 
 			<ResponsiveAlignmentControl
@@ -161,30 +214,111 @@ const ExcerptStylePanel = ( {
 				setAttributes={ setAttributes }
 			/>
 
-			<BoundColorSwitcherControl
-				label={ __( 'Color', 'gslider-blocks' ) }
-				attributes={ attributes }
-				setAttributes={ setAttributes }
-				switcherKey="postExcerptColorSwitcher"
-				normalKey="postExcerptColor"
-				hoverKey="postExcerptColorHover"
-				defaultColor=""
-			/>
+			<>
+				<SwitcherControl
+					label={ __( 'Color', 'gslider-blocks' ) }
+					options={ NORMAL_HOVER }
+					value={ attributes.postExcerptColorSwitcher }
+					onChange={ ( value ) =>
+						setAttributes( { postExcerptColorSwitcher: value } )
+					}
+				/>
+				{ attributes.postExcerptColorSwitcher === 'normal' && (
+					<ColorControl
+						label={ __( 'Normal Color', 'gslider-blocks' ) }
+						color={ attributes.postExcerptColor }
+						onChangeColor={ ( value ) =>
+							setAttributes( { postExcerptColor: value } )
+						}
+						defaultColor=""
+					/>
+				) }
+				{ attributes.postExcerptColorSwitcher === 'hover' && (
+					<ColorControl
+						label={ __( 'Hover Color', 'gslider-blocks' ) }
+						color={ attributes.postExcerptColorHover }
+						onChangeColor={ ( value ) =>
+							setAttributes( { postExcerptColorHover: value } )
+						}
+						defaultColor=""
+					/>
+				) }
+			</>
 
-			<BoundSpacingControl
+			<ResponsiveSpacingControl
 				label={ __( 'Margin', 'gslider-blocks' ) }
 				deviceType={ deviceType }
-				attributes={ attributes }
-				setAttributes={ setAttributes }
-				keys={ spacingKeys( 'postExcerpt', 'Margin', false ) }
+				onChangeDeviceType={ ( value ) =>
+					setAttributes( { deviceType: value } )
+				}
+				units={ attributes.postExcerptMarginUnits }
+				onChangeUnits={ ( value ) =>
+					setAttributes( { postExcerptMarginUnits: value } )
+				}
+				desktopSpacing={ attributes.postExcerptDesktopMargin }
+				onChangeDesktopSpacing={ ( value ) =>
+					setAttributes( { postExcerptDesktopMargin: value } )
+				}
+				desktopSpacingStyle={ ( value ) =>
+					setAttributes( { postExcerptDesktopMarginCssStyle: value } )
+				}
+				tabletSpacing={ attributes.postExcerptTabletMargin }
+				onChangeTabletSpacing={ ( value ) =>
+					setAttributes( { postExcerptTabletMargin: value } )
+				}
+				tabletSpacingStyle={ ( value ) =>
+					setAttributes( { postExcerptTabletMarginCssStyle: value } )
+				}
+				mobileSpacing={ attributes.postExcerptMobileMargin }
+				onChangeMobileSpacing={ ( value ) =>
+					setAttributes( { postExcerptMobileMargin: value } )
+				}
+				mobileSpacingStyle={ ( value ) =>
+					setAttributes( { postExcerptMobileMarginCssStyle: value } )
+				}
+				isLinked={ attributes.postExcerptMarginLink }
+				onChangeLink={ ( value ) =>
+					setAttributes( { postExcerptMarginLink: value } )
+				}
 			/>
 
-			<BoundSpacingControl
+			<ResponsiveSpacingControl
 				label={ __( 'Padding', 'gslider-blocks' ) }
 				deviceType={ deviceType }
-				attributes={ attributes }
-				setAttributes={ setAttributes }
-				keys={ spacingKeys( 'postExcerpt', 'Padding', false ) }
+				onChangeDeviceType={ ( value ) =>
+					setAttributes( { deviceType: value } )
+				}
+				units={ attributes.postExcerptPaddingUnits }
+				onChangeUnits={ ( value ) =>
+					setAttributes( { postExcerptPaddingUnits: value } )
+				}
+				desktopSpacing={ attributes.postExcerptDesktopPadding }
+				onChangeDesktopSpacing={ ( value ) =>
+					setAttributes( { postExcerptDesktopPadding: value } )
+				}
+				desktopSpacingStyle={ ( value ) =>
+					setAttributes( {
+						postExcerptDesktopPaddingCssStyle: value,
+					} )
+				}
+				tabletSpacing={ attributes.postExcerptTabletPadding }
+				onChangeTabletSpacing={ ( value ) =>
+					setAttributes( { postExcerptTabletPadding: value } )
+				}
+				tabletSpacingStyle={ ( value ) =>
+					setAttributes( { postExcerptTabletPaddingCssStyle: value } )
+				}
+				mobileSpacing={ attributes.postExcerptMobilePadding }
+				onChangeMobileSpacing={ ( value ) =>
+					setAttributes( { postExcerptMobilePadding: value } )
+				}
+				mobileSpacingStyle={ ( value ) =>
+					setAttributes( { postExcerptMobilePaddingCssStyle: value } )
+				}
+				isLinked={ attributes.postExcerptPaddingLink }
+				onChangeLink={ ( value ) =>
+					setAttributes( { postExcerptPaddingLink: value } )
+				}
 			/>
 		</PanelBody>
 	);

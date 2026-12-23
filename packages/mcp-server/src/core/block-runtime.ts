@@ -12,6 +12,11 @@ export interface BundledBlock {
 	save: ( props: { attributes: Record< string, unknown > } ) => unknown;
 	styling: ( attributes: Record< string, unknown > ) => string;
 	deprecated: unknown[];
+	/** Presets the block's picker offers: `{ value, attributes: [ { label, value } ] }`. */
+	presets?: Array< {
+		value?: string;
+		attributes?: Array< { label?: string; value?: unknown } >;
+	} >;
 }
 
 interface BlocksApi {
@@ -202,6 +207,41 @@ export function prepareBlock( slug: string ): {
 		registered.add( schema.name );
 	}
 	return { blocks, bundled, schema };
+}
+
+/**
+ * Returns the validation issues of a block and of every block nested in it.
+ *
+ * `validateBlock` checks one block against its own save output, so a tampered
+ * or invalid inner block is only found by walking the tree.
+ *
+ * @param api               Blocks API used to validate each block.
+ * @param api.validateBlock Validates one block against its save output.
+ * @param block             Block to validate, together with its inner blocks.
+ * @param path              Location of the block in the tree, used to prefix each issue.
+ * @return The issues of the block and of all nested blocks.
+ */
+export function validationIssues(
+	api: { validateBlock: ( block: unknown ) => unknown },
+	block: unknown,
+	path = 'block'
+): unknown[] {
+	const current = block as { innerBlocks?: unknown[] };
+	const result = validationOf( api.validateBlock( current ) );
+	const own = result.isValid
+		? []
+		: result.issues.map(
+				( issue ) =>
+					`${ path }: ${
+						typeof issue === 'string'
+							? issue
+							: JSON.stringify( issue )
+					}`
+		  );
+	const nested = ( current.innerBlocks ?? [] ).flatMap( ( child, index ) =>
+		validationIssues( api, child, `${ path }.innerBlocks[${ index }]` )
+	);
+	return [ ...own, ...nested ];
 }
 
 export function validationOf( raw: unknown ): {

@@ -2,36 +2,42 @@ import { __ } from '@wordpress/i18n';
 import { DEFAULT_POST_CAROUSEL_CONTENT_ORDER } from '../content-order';
 
 export const spotlightCenterStyles = {
-	postLayoutMode: 'overlay',
+	postLayoutMode: 'classic',
 	presetStyle: 'spotlight-center',
 	enableSpotlight: true,
 	spotlightScaleSide: 0.92,
 	spotlightOpacitySide: 0.65,
 	heroHeightDesktop: 520,
 	heroHeightTablet: 420,
-	heroHeightMobile: 340,
+	heroHeightMobile: 400,
 	heroContentAlignment: 'bottom-left',
 	newsroomMainWidth: 65,
 	newsroomQueuePosition: 'right',
 	horizontalMediaWidth: 45,
 	horizontalMediaPosition: 'left',
 	overlayGradientScrim:
-		'linear-gradient(to top, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.42) 60%, transparent 100%)',
+		'linear-gradient(to top, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.64) 50%, rgba(0, 0, 0, 0.55) 88%, rgba(0, 0, 0, 0.2) 100%)',
 	overlayScrimHeight: 75,
 	timelineStemColor: '#e2e8f0',
 	timelineStemThickness: 2,
 	timelineDotSize: 16,
 	timelineDotColor: '#007cba',
 	timelineDatePosition: 'above',
+	gridTileGap: {
+		Desktop: 16,
+		Tablet: 12,
+		Mobile: 10,
+	},
+	gridPageShape: '1-4',
 	carouselPerColumn: {
 		Desktop: 1.6,
 		Tablet: 1.3,
-		Mobile: 1.1,
+		Mobile: 1,
 	},
 	carouselPerColumnGap: {
 		Desktop: 24,
 		Tablet: 18,
-		Mobile: 12,
+		Mobile: 16,
 	},
 	carouselEffect: 'slide',
 	speed: {
@@ -40,6 +46,17 @@ export const spotlightCenterStyles = {
 		Mobile: 800,
 	},
 	infiniteLoop: true,
+	carouselMode: 'carousel',
+	marqueeSpeed: 6000,
+	autoplay: false,
+	autoplayDelay: {
+		Desktop: 5000,
+		Tablet: 5000,
+		Mobile: 5000,
+	},
+	pauseOnHover: true,
+	showAutoplayProgress: false,
+	paginationType: 'bullets',
 	equalHeight: true,
 	contentOrder: [ ...DEFAULT_POST_CAROUSEL_CONTENT_ORDER ],
 	enableTaxonomyBadgeOverlay: true,
@@ -49,34 +66,34 @@ export const spotlightCenterStyles = {
 		Mobile: '',
 	},
 	postCardNormalBackgroundType: 'classic',
-	postCardNormalClassicColor: '',
+	postCardNormalClassicColor: '#f8faff',
 	postCardPaddingDesktop: {
-		top: '',
-		right: '',
-		bottom: '',
-		left: '',
+		top: '16',
+		right: '16',
+		bottom: '16',
+		left: '16',
 	},
-	postCardBorder: 'none',
+	postCardBorder: 'solid',
 	postCardBorderDesktop: {
-		top: '',
-		right: '',
-		bottom: '',
-		left: '',
+		top: '1',
+		right: '1',
+		bottom: '1',
+		left: '1',
 	},
-	postCardBorderColor: '',
+	postCardBorderColor: '#dbe4ff',
 	postCardBorderRadiusDesktop: {
-		top: '14',
-		right: '14',
-		bottom: '14',
-		left: '14',
+		top: '20',
+		right: '20',
+		bottom: '20',
+		left: '20',
 	},
 	postCardBoxShadowCssValue: '',
 	postCardBoxShadowHoverCssValue: '',
 	postTitleFontFamily: '',
 	postTitleFontSize: {
-		Desktop: '18',
-		Tablet: '18',
-		Mobile: '18',
+		Desktop: '22',
+		Tablet: '20',
+		Mobile: '20',
 	},
 	postTitleFontWeight: '600',
 	postTitleLineHeight: {
@@ -90,8 +107,8 @@ export const spotlightCenterStyles = {
 		Mobile: 'px',
 	},
 	postTitleNormalBackgroundType: 'classic',
-	postTitleNormalClassicColor: '#ffffff',
-	postTitleHoverClassicColor: '#e2e8f0',
+	postTitleNormalClassicColor: '#1e1b4b',
+	postTitleHoverClassicColor: '#3730a3',
 	postTitleDesktopMargin: {
 		top: '',
 		right: '',
@@ -103,7 +120,7 @@ export const spotlightCenterStyles = {
 		Tablet: '16',
 		Mobile: '16',
 	},
-	postExcerptColor: 'rgba(255, 255, 255, 0.88)',
+	postExcerptColor: '#475569',
 	postExcerptLineHeight: {
 		Desktop: '',
 		Tablet: '',
@@ -120,8 +137,8 @@ export const spotlightCenterStyles = {
 		bottom: '',
 		left: '',
 	},
-	authorNameColor: '#ffffff',
-	postDateColor: 'rgba(255, 255, 255, 0.8)',
+	authorNameColor: '#1e1b4b',
+	postDateColor: '#475569',
 	postCategoryColor: '',
 	postCategoryColorHover: '',
 	postCategoryFontSize: {
@@ -137,14 +154,14 @@ export const spotlightCenterStyles = {
 		Mobile: '',
 	},
 	readMoreButtonWidth: 'full',
-	readMoreButtonColor: '#111c2d',
-	readMoreButtonColorHover: '#FFFFFF',
-	readMoreButtonIconColor: '#111c2d',
-	readMoreButtonIconColorHover: '#FFFFFF',
+	readMoreButtonColor: '#ffffff',
+	readMoreButtonColorHover: '#ffffff',
+	readMoreButtonIconColor: '#ffffff',
+	readMoreButtonIconColorHover: '#ffffff',
 	readMoreButtonNormalBackgroundType: 'classic',
-	readMoreButtonNormalClassicColor: '#d2d2d2c7',
+	readMoreButtonNormalClassicColor: '#4f46e5',
 	readMoreButtonHoverBackgroundType: 'classic',
-	readMoreButtonHoverClassicColor: '#787878b8',
+	readMoreButtonHoverClassicColor: '#3730a3',
 	readMoreButtonTextDecoration: 'none',
 	readMoreButtonDesktopPadding: {
 		top: '',
@@ -153,10 +170,10 @@ export const spotlightCenterStyles = {
 		left: '',
 	},
 	readMoreButtonDesktopBorderRadius: {
-		top: '',
-		right: '',
-		bottom: '',
-		left: '',
+		top: '8',
+		right: '8',
+		bottom: '8',
+		left: '8',
 	},
 	readMoreButtonBoxShadowCssValue: '',
 	readMoreButtonBoxShadowHoverCssValue: '',
@@ -171,40 +188,43 @@ const SpotlightCenterPreview = () => (
 		fill="none"
 		aria-hidden="true"
 	>
-		<g opacity="0.5">
-			<rect x="6" y="18" width="22" height="54" rx="5" fill="#94a3b8" />
-			<rect x="92" y="18" width="22" height="54" rx="5" fill="#94a3b8" />
+		<g opacity="0.55">
+			<rect
+				x="6"
+				y="18"
+				width="22"
+				height="54"
+				rx="5"
+				fill="#f8faff"
+				stroke="#dbe4ff"
+			/>
+			<rect x="9" y="22" width="16" height="16" rx="3" fill="#c7d2fe" />
+			<rect
+				x="92"
+				y="18"
+				width="22"
+				height="54"
+				rx="5"
+				fill="#f8faff"
+				stroke="#dbe4ff"
+			/>
+			<rect x="95" y="22" width="16" height="16" rx="3" fill="#c7d2fe" />
 		</g>
 		<rect
 			x="31"
 			y="8"
 			width="58"
 			height="74"
-			rx="7"
-			fill="#0f172a"
-			stroke="#38bdf8"
+			rx="8"
+			fill="#f8faff"
+			stroke="#4f46e5"
 			strokeWidth="1.5"
 		/>
-		<rect
-			x="37"
-			y="14"
-			width="20"
-			height="6"
-			rx="3"
-			fill="#ffffff"
-			fillOpacity="0.3"
-		/>
-		<rect x="37" y="50" width="44" height="5.5" rx="2.75" fill="#ffffff" />
-		<rect
-			x="37"
-			y="59"
-			width="38"
-			height="3.5"
-			rx="1.75"
-			fill="#cbd5e1"
-			fillOpacity="0.85"
-		/>
-		<rect x="37" y="68" width="26" height="6" rx="3" fill="#38bdf8" />
+		<rect x="36" y="13" width="48" height="28" rx="4" fill="#c7d2fe" />
+		<rect x="40" y="17" width="16" height="5" rx="2.5" fill="#4f46e5" />
+		<rect x="36" y="47" width="44" height="5" rx="2.5" fill="#1e1b4b" />
+		<rect x="36" y="56" width="38" height="3.5" rx="1.75" fill="#94a3b8" />
+		<rect x="36" y="68" width="48" height="7" rx="3.5" fill="#4f46e5" />
 	</svg>
 );
 
@@ -212,7 +232,7 @@ const presetSpotlightCenter = {
 	value: 'spotlight-center',
 	label: __( 'Centered Spotlight', 'gslider-blocks' ),
 	description: __(
-		'Centered focus stage that scales up the active slide with depth shadow while subtly dimming peeking neighbor slides.',
+		'One post in focus at full size with a soft shadow, and the posts on either side shown smaller and dimmed.',
 		'gslider-blocks'
 	),
 	preview: <SpotlightCenterPreview />,
