@@ -406,11 +406,49 @@ test( 'the font control shows the stored font, the color control the right label
 
 	await pick( 'Lato' );
 	await expect.poll( () => attribute( 'blockStyle' ) ).toContain( 'Lato' );
+	// Lato has no 600, the weight a new title has: it stays in the list
+	const weights = page
+		.locator( '.gslider-setting-typography-popup .gslider-select-control' )
+		.filter( { hasText: 'Weight' } )
+		.locator( 'option' );
+	await expect( weights ).toHaveText( [
+		'Default',
+		'600',
+		'100',
+		'300',
+		'400',
+		'700',
+		'900',
+	] );
+
+	// A preset can bring fonts that are not in the list
+	const stack = 'Georgia, "Times New Roman", serif';
+	await page.evaluate( ( postTitleFontFamily ) => {
+		const { dispatch, select } = window.wp.data;
+		dispatch( 'core/block-editor' ).updateBlockAttributes(
+			select( 'core/block-editor' ).getSelectedBlockClientId(),
+			{ postTitleFontFamily }
+		);
+	}, stack );
+	await expect( family ).toContainText( stack );
+	await expect( weights ).toHaveText( [
+		'Default',
+		'100',
+		'200',
+		'300',
+		'400',
+		'500',
+		'600',
+		'700',
+		'800',
+		'900',
+	] );
+	expect( await attribute( 'postTitleFontFamily' ) ).toBe( stack );
 	await pick( 'Default' );
 	expect( await attribute( 'postTitleFontFamily' ) ).toBe( '' );
 	await expect
 		.poll( () => attribute( 'blockStyle' ) )
-		.not.toMatch( /Lato|font-family:\s*Default/ );
+		.not.toMatch( /Lato|Georgia|font-family:\s*Default/ );
 	await settings.locator( '.gslider-setting-typography button' ).click();
 
 	// Everywhere else both tabs name the color alike
