@@ -16,7 +16,7 @@ const BackgroundControl = ( {
 
 	backgroundTypeLabel = __( 'Background Type', 'gslider-blocks' ),
 	normalClassicColorLabel = __( 'Color', 'gslider-blocks' ),
-	hoverClassicColorLabel = __( 'Background Color', 'gslider-blocks' ),
+	hoverClassicColorLabel = __( 'Color', 'gslider-blocks' ),
 
 	normalBackgroundType,
 	setNormalBackgroundType,
