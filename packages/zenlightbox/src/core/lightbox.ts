@@ -248,8 +248,18 @@ export function createCore( options?: ZenLightboxOptions ) {
 
 	function tellSettle() {
 		const before = isSettling;
+		const list = items;
+		const current = session;
 		isSettling = true;
 		emitter.emit( 'settle', { index, item: items[ index ]! } );
+		// A listener gave another list. A module that ran before it still shows
+		// the old one, and replaceItems() gives no second `settle` for it. Not
+		// to the modules of a session that a listener opened meanwhile.
+		// shortcut: a module that gives a list in this call is not followed, a
+		// second round when a module needs that.
+		if ( ! before && items !== list && session === current ) {
+			current?.modules.settle( { index, item: items[ index ]! } );
+		}
 		isSettling = before;
 	}
 

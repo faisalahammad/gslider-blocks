@@ -25,7 +25,7 @@
     "./styles/*.css": "./dist/styles/*.css",
     "./package.json": "./package.json"
   },
-  "sizeBudget": { "dist/zenlightbox.min.js": 29900, "dist/zenlightbox.min.css": 4750 },
+  "sizeBudget": { "dist/zenlightbox.min.js": 30000, "dist/zenlightbox.min.css": 4750 },
   "scripts": {
     "build": "node scripts/build.mjs",
     "typecheck": "tsc --noEmit && tsc --noEmit --project tests",

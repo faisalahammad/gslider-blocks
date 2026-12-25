@@ -139,6 +139,8 @@ export interface ModuleSession {
 				...args: Parameters< ItemRenderer[ 'render' ] >
 		  ) => RenderedItem | null )
 		| undefined;
+	/** Tells the `settle` handlers of the modules alone, with no public event. */
+	settle( detail: ZenLightboxEventMap[ 'settle' ] ): void;
 	/** Takes every module down, the last one first. */
 	stop(): void;
 }
@@ -286,6 +288,8 @@ export function readModules( input: unknown ): readonly ZenLightboxModule[] {
 
 /** What the modules of one open share. */
 interface Shared {
+	/** The `settle` handlers of the modules, to call them without the page. */
+	readonly settled: ReturnType< typeof createEmitter< ZenLightboxEventMap > >;
 	readonly regions: { readonly rank: number; readonly element: Element }[];
 	/** The modules that hold a state. The class goes with the last one. */
 	readonly states: Map< StateName, Set< unknown > >;
@@ -303,7 +307,7 @@ interface Shared {
 function startModule(
 	module: ZenLightboxModule,
 	host: ModuleHost,
-	{ regions, states, providers, renderers }: Shared
+	{ settled, regions, states, providers, renderers }: Shared
 ): () => void {
 	const controller = new AbortController();
 	const { wrapper, dialog } = host.elements;
@@ -379,10 +383,14 @@ function startModule(
 			}
 			// A function of its own: the page or another module may have added
 			// the same handler, and would lose it with this one.
-			const off = host.on( type, ( event ) => handler( event ) );
+			const call: typeof handler = ( event ) => handler( event );
+			const off = host.on( type, call );
+			// Ignored for every name but `settle`.
+			const offAlone = settled.on( type, call );
 			const remove = () => {
 				undo.delete( remove );
 				off();
+				offAlone();
 			};
 			undo.add( remove );
 			return remove;
@@ -538,6 +546,7 @@ export function startModules(
 	host: ModuleHost
 ): ModuleSession {
 	const shared: Shared = {
+		settled: createEmitter( [ 'settle' ], host.lightbox ),
 		regions: [],
 		states: new Map(),
 		providers: new Map(),
@@ -557,6 +566,9 @@ export function startModules(
 		callProvided: ( method, args ) =>
 			shared.providers.get( method )?.( args ) ?? false,
 		getRenderer: ( type ) => shared.renderers.get( type ),
+		settle( detail ) {
+			shared.settled.emit( 'settle', detail );
+		},
 		stop() {
 			// Taken out first: a teardown may call close() or destroy().
 			while ( running.length ) {

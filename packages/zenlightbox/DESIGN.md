@@ -478,7 +478,7 @@ A listener receives one event object. Two events can be cancelled with `preventD
   | `destroy` | false | false | Does nothing |
 
 - `setItems()` works in every listener. In `beforeopen` the new list counts for this open: the index is moved into it, and `open()` returns false when it is empty.
-- `setItems()` while open ends with one `settle`. Called from a `settle` listener it gives another one only when the index changed, so a listener that always gives a list does not call itself for ever.
+- `setItems()` while open ends with one `settle`. Called from a `settle` listener it gives another one only when the index changed, so a listener that always gives a list does not call itself for ever. When it gives none, the modules that ran before the listener would keep the old list. So after that `settle`, their `settle` handlers alone are called once more, with no public event.
 - When `setItems()` gets an empty list while open, the old list stays until the dialog is gone, so `beforeclose` and `close` carry the item that was shown. A `beforeclose` listener that cancels keeps the lightbox open with the old list. `items` is empty in a `close` listener.
 - A move that is on its way when the lightbox closes may still be answered during the fade: `change` can come between `beforeclose` and `close`, and focus then goes by the item shown last.
 - An event that a listener causes reaches its listeners before the outer event goes on to the next one. `destroy()` drops all listeners: those that have not had the outer event do not get it.
@@ -916,7 +916,7 @@ packages/zenlightbox/
   "dependencies": {},
   "peerDependencies": { "swiper": ">=14" },
   "peerDependenciesMeta": { "swiper": { "optional": true } },
-  "sizeBudget": { "dist/zenlightbox.min.js": 29900, "dist/zenlightbox.min.css": 4750 },
+  "sizeBudget": { "dist/zenlightbox.min.js": 30000, "dist/zenlightbox.min.css": 4750 },
   "scripts": {
     "build": "node scripts/build.mjs",
     "typecheck": "tsc --noEmit && tsc --noEmit --project tests",
@@ -989,7 +989,7 @@ All of them are development dependencies. None reaches `dist/`.
 
 | File | Measured on 2026-12-25, gzip | Limit, gzip |
 | :--- | :--- | :--- |
-| `dist/zenlightbox.min.js` | 29,875 bytes | 29,900 bytes |
+| `dist/zenlightbox.min.js` | 29,920 bytes | 30,000 bytes |
 | `dist/zenlightbox.min.css` | 4,641 bytes | 4,750 bytes |
 
 Each limit is the measured size plus about 2 %. The field `sizeBudget` in `package.json` is what counts, and `npm run size` compares the build with it. A pull request that adds a feature and goes over a limit raises it there, changes this table, and gives both values, the measured size and the reason under the heading "Size limit" in its text. The measurement has every module of version 1 in it, with the whole touch zoom (#1579 to #1581).
@@ -1733,7 +1733,7 @@ The icons are drawn for this project.
 | 2026-12-25 | A Vimeo address is read by a list of shapes | Showcase and album addresses give the right video. The shapes are the ones in Vimeo's oEmbed documentation, with `/ondemand/`, and `/showcase/`, today's name of an album, and `/manage/videos/`, the address an author sees in their own account | The first path part that is all digits, which reads the wrong number from showcase and album addresses | Followed, #1587 |
 | 2026-12-25 | The YouTube player gets no scripting parameter | The library exchanges no messages with a frame | A parameter that allows it | Open, #1588 |
 | 2026-12-25 | A player frame gets `sandbox` only for a provider that works under it | Nobody has checked yet whether they do | Always; never | Open, #1588 |
-| 2026-12-25 | The size limits are the measured size plus about 2 %: 29,900 and 4,750 bytes. The second was 4,200 until #1752 and 4,300 until #1754 | The first plan of 15,360 and 3,072 bytes was made before any build existed. The script without a single module has 19,177 bytes, so the plan would cost features | The first plan; a round of savings, which found 126 bytes in the source; a second minifier, which saves 1,312 bytes and is one more tool in the build | Decided, #1604 |
+| 2026-12-25 | The size limits are the measured size plus about 2 %: 30,000 and 4,750 bytes. The first was 29,900 until #1756. The second was 4,200 until #1752 and 4,300 until #1754 | The first plan of 15,360 and 3,072 bytes was made before any build existed. The script without a single module has 19,177 bytes, so the plan would cost features | The first plan; a round of savings, which found 126 bytes in the source; a second minifier, which saves 1,312 bytes and is one more tool in the build | Decided, #1604 |
 | 2026-12-25 | Security reports go to private channels: e-mail and the private reporting form of the repository | A report, its fix and its notice stay in one private place | E-mail only | Open, #1610 |
 | 2026-12-25 | The npm package contains the source maps | They help a developer who debugs | No maps, which makes the package smaller | Open, #1629 |
 | 2026-12-25 | The first publish on npm is version `0.1.0` | One path for every release | A placeholder version before it | Open, #1631 |
