@@ -1,3 +1,5 @@
+@use "../../carousel/styles/embed-video";
+
 .gslider-image-slider-wrapper {
 
 	.swiper:not(.swiper-initialized) {
@@ -18,6 +20,7 @@
 
 	.gslider-image-slider-content-wrapper {
 		box-sizing: border-box;
+		width: 100%;
 		height: clamp(250px, 50vh, 500px);
 		overflow: hidden;
 		position: relative;
@@ -63,6 +66,7 @@
 	// image item with hover effects
 	.gslider-image-item {
 		position: relative;
+		width: 100%;
 
 		img {
 			display: block;
@@ -127,6 +131,15 @@
 		opacity: 1;
 		visibility: visible;
 	}
+
+	// The slide box is capped and clipped, so a video item fills the full slide
+	.gslider-image-item:has(.gslider-embed-video) {
+		width: 100%;
+		height: 100%;
+		transform: none !important;
+	}
+
+	@include embed-video.styles;
 
 	@media (prefers-reduced-motion: reduce) {
 

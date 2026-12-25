@@ -1,0 +1,20 @@
+/* The position in the list, at the start of the toolbar. */
+:where(.zenlightbox) {
+	--zenlightbox-counter-color: var(--zenlightbox-color);
+}
+
+/* As high as a button, so it stands level with the close button when alone. */
+.zenlightbox .zenlightbox-counter {
+	display: flex;
+	flex: none;
+	align-items: center;
+	box-sizing: border-box;
+	min-block-size: var(--zenlightbox-control-size);
+	max-inline-size: 100%;
+	margin: 0;
+	padding-block: 0;
+	padding-inline: 4px;
+	color: var(--zenlightbox-counter-color);
+	font-variant-numeric: tabular-nums;
+	overflow-wrap: anywhere;
+}

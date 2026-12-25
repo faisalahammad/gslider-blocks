@@ -33,6 +33,16 @@ export const ARROW_ICON_ALIGN = [
 	{ label: <Dashicon icon={ 'format-image' } />, value: 'image' },
 ];
 
+export const ICON_TYPE = [
+	{ label: __( 'Icon', 'gslider-blocks' ), value: 'icon' },
+	{ label: __( 'Image', 'gslider-blocks' ), value: 'image' },
+];
+
+export const ICON_POSITION = [
+	{ label: __( 'Left', 'gslider-blocks' ), value: 'left' },
+	{ label: __( 'Right', 'gslider-blocks' ), value: 'right' },
+];
+
 export const ICON_ALIGN = [
 	{ label: <Dashicon icon={ 'remove' } />, value: 'none' },
 	{ label: <Dashicon icon={ 'admin-generic' } />, value: 'icon' },
@@ -184,6 +194,15 @@ export const CAROUSEL_EFFECT_OPTIONS = [
 	{ label: __( 'Coverflow', 'gslider-blocks' ), value: 'coverflow' },
 ];
 
+/** A card carousel also fades, cubes, flips and stacks cards, where it shows one card at a time. */
+export const CARD_CAROUSEL_EFFECT_OPTIONS = [
+	...CAROUSEL_EFFECT_OPTIONS,
+	{ label: __( 'Fade', 'gslider-blocks' ), value: 'fade' },
+	{ label: __( 'Cube', 'gslider-blocks' ), value: 'cube' },
+	{ label: __( 'Flip', 'gslider-blocks' ), value: 'flip' },
+	{ label: __( 'Cards', 'gslider-blocks' ), value: 'cards' },
+];
+
 export const SLIDER_TYPE = [
 	{ label: __( 'Slider', 'gslider-blocks' ), value: 'slider' },
 	{ label: __( 'Carousel', 'gslider-blocks' ), value: 'carousel' },
@@ -206,6 +225,10 @@ export const NAVIGATION_ARROW_POSITION_TYPE = [
 export const PAGINATION_POSITION_TYPE = [
 	{ label: __( 'Inside', 'gslider-blocks' ), value: 'inside' },
 	{ label: __( 'Outside', 'gslider-blocks' ), value: 'outside' },
+];
+export const VERTICAL_PAGINATION_ALIGNMENT = [
+	{ label: __( 'Left', 'gslider-blocks' ), value: 'left' },
+	{ label: __( 'Right', 'gslider-blocks' ), value: 'right' },
 ];
 
 export const NAVIGATION_ARROW_POSITION = [
@@ -278,11 +301,22 @@ export const AUTOPLAY_PROGRESS_POSITION = [
 	{ label: __( 'Bottom', 'gslider-blocks' ), value: 'bottom' },
 ];
 
+export const WIDTH_MODE = [
+	{ label: __( 'Inline', 'gslider-blocks' ), value: 'inline' },
+	{ label: __( 'Full Width', 'gslider-blocks' ), value: 'full' },
+];
+
 export const OBJECT_FIT_OPTIONS = [
 	{ label: __( 'Contain', 'gslider-blocks' ), value: 'contain' },
 	{ label: __( 'Cover', 'gslider-blocks' ), value: 'cover' },
 	{ label: __( 'Fill', 'gslider-blocks' ), value: 'fill' },
 	{ label: __( 'Scale-down', 'gslider-blocks' ), value: 'scale-down' },
+];
+
+export const IMAGE_SLIDER_VIDEO_SOURCE = [
+	{ label: __( 'None', 'gslider-blocks' ), value: 'html5' },
+	{ label: __( 'YouTube', 'gslider-blocks' ), value: 'youtube' },
+	{ label: __( 'Vimeo', 'gslider-blocks' ), value: 'vimeo' },
 ];
 
 export const GOOGLE_FONTS = async () => {

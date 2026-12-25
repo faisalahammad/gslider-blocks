@@ -96,7 +96,7 @@ This document provides exhaustive technical specifications, JSON schema definiti
           },
           "attrs": {
             "type": "object",
-            "description": "Complete block attributes dictionary with default values backfilled."
+            "description": "Complete block attributes dictionary with default values backfilled. Strings are sanitized by key: URLs with esc_url_raw(), rich text slide fields with wp_kses_post(), every other string with sanitize_text_field()."
           }
         }
       }
@@ -137,7 +137,7 @@ For block-based sliders such as `gslider-blocks/flexi-content`, each element in 
 | `blockName` | `string` | Canonical block name of the slide item (e.g. `'gslider-blocks/flexi-content-item'`). |
 | `innerHtml` | `string` | Fully rendered HTML markup of the slide. For backward compatibility, the slide's scoped `<style>` tags are also retained inside `innerHtml`. |
 | `css` | `string` | The slide's own scoped CSS plus its nested blocks' CSS. Headless consumers can apply this CSS directly without having to parse `innerHtml`. |
-| `innerBlocks` | `array` | Nested Gutenberg block nodes contained within this slide. |
+| `innerBlocks` | `array` | Nested Gutenberg block nodes contained within this slide. The `attrs` of every node are sanitized like the block's own `attrs`; `innerHTML` and `innerContent` are the saved markup. |
 
 ---
 

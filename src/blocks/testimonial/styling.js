@@ -1,4 +1,4 @@
-/* eslint-disable no-unused-vars, no-nested-ternary, jsdoc/require-param, jsdoc/check-tag-names */
+/* eslint-disable no-unused-vars, no-nested-ternary, jsdoc/require-param */
 /**
  * Base Slider Block - Style Generation
  * Returns Dynamic Generated CSS
@@ -7,7 +7,7 @@
 /**
  * Generate block styles from attributes
  * @param {Object} attributes - Block attributes
- * @returns {string} CSS string
+ * @return {string} CSS string
  */
 const generateBaseSliderStyle = ( attributes ) => {
 	const {
@@ -40,12 +40,16 @@ const generateBaseSliderStyle = ( attributes ) => {
 		showNavigation,
 		showPagination,
 		paginationPositionType,
+		verticalPaginationAlignment,
 		/** End Show/Hide Elements */
 
 		/** Start Layout & Content Setting */
+		direction,
 		layoutHeightSwitcher,
 		layoutHeight,
 		layoutHeightUnits,
+		verticalHeight,
+		verticalHeightUnits,
 		contentWidth,
 		contentWidthUnits,
 		contentAlignment,
@@ -142,6 +146,25 @@ const generateBaseSliderStyle = ( attributes ) => {
 		authorDesignationMobilePaddingCssStyle,
 		authorDesignationPaddingLink,
 		/** End Author Designation Typography, Color, Margin & Padding */
+
+		/** Start Review Date Typography & Color */
+		reviewDateFontFamily,
+		reviewDateFontSize,
+		reviewDateFontSizeUnits,
+		reviewDateFontWeight,
+		reviewDateFontStyle,
+		reviewDateTextTransform,
+		reviewDateTextDecoration,
+		reviewDateLineHeight,
+		reviewDateLineHeightUnits,
+		reviewDateLetterSpacing,
+		reviewDateLetterSpacingUnits,
+		reviewDateWordSpacing,
+		reviewDateWordSpacingUnits,
+		reviewDateColorSwitcher,
+		reviewDateColor,
+		reviewDateColorHover,
+		/** End Review Date Typography & Color */
 
 		/** Start Testimonial Title Typography, Color, Margin & Padding */
 		testimonialTitleFontFamily,
@@ -670,13 +693,13 @@ const generateBaseSliderStyle = ( attributes ) => {
 		const normalItemGradientColor =
 			item.normalItemGradientColor || item.normalItemClassicColor;
 
-		if ( normalItemBackgroundType === 'gradient' ) {
-			const gradientValue =
-				item.normalItemCustomGradientSwitcher &&
-				item.normalItemCustomGradientInputValue
-					? item.normalItemCustomGradientInputValue
-					: normalItemGradientColor;
+		const gradientValue =
+			item.normalItemCustomGradientSwitcher &&
+			item.normalItemCustomGradientInputValue
+				? item.normalItemCustomGradientInputValue
+				: normalItemGradientColor;
 
+		if ( normalItemBackgroundType === 'gradient' ) {
 			if ( gradientValue ) {
 				const gradientStyle = `.${ blockId } .gslider-content-wrapper.${ item.id } {
                         background: ${ gradientValue };
@@ -762,12 +785,9 @@ const generateBaseSliderStyle = ( attributes ) => {
             @media only screen and (max-width: 1024px) {
                 .${ blockId } .gslider-content-wrapper.${ item.id } {`;
 
-		if (
-			normalItemBackgroundType === 'gradient' &&
-			item.normalItemGradientColor
-		) {
+		if ( normalItemBackgroundType === 'gradient' && gradientValue ) {
 			sliderItemColorStyle += `
-                    background: ${ item.normalItemGradientColor };`;
+                    background: ${ gradientValue };`;
 		} else if (
 			item.normalBackgroundImageUrl.Tablet ||
 			item.normalBackgroundImageUrl.Desktop
@@ -803,12 +823,9 @@ const generateBaseSliderStyle = ( attributes ) => {
             @media only screen and (max-width: 767px) {
                 .${ blockId } .gslider-content-wrapper.${ item.id } {`;
 
-		if (
-			normalItemBackgroundType === 'gradient' &&
-			item.normalItemGradientColor
-		) {
+		if ( normalItemBackgroundType === 'gradient' && gradientValue ) {
 			sliderItemColorStyle += `
-                    background: ${ item.normalItemGradientColor };`;
+                    background: ${ gradientValue };`;
 		} else if (
 			item.normalBackgroundImageUrl.Mobile ||
 			item.normalBackgroundImageUrl.Tablet ||
@@ -856,6 +873,10 @@ const generateBaseSliderStyle = ( attributes ) => {
 		const customGradientEnabled = globalNormalCustomGradientSwitcher;
 
 		const bgImageUrl = globalNormalBackgroundImageUrl?.[ device ];
+		// A smaller screen without an image of its own shows this one.
+		const largerImageUrl =
+			( device === 'Mobile' && globalNormalBackgroundImageUrl?.Tablet ) ||
+			( device !== 'Desktop' && globalNormalBackgroundImageUrl?.Desktop );
 		const bgImagePosition = globalNormalBackgroundImagePosition?.[ device ];
 		const bgAttachment = globalNormalBackgroundImageAttachment?.[ device ];
 		const bgRepeat = globalNormalBackgroundImageRepeat?.[ device ];
@@ -872,7 +893,10 @@ const generateBaseSliderStyle = ( attributes ) => {
 			return {};
 		}
 
-		let styles = bgColor ? { background: bgColor } : {};
+		// The `background` shorthand would remove that image.
+		const colorProperty =
+			! bgImageUrl && largerImageUrl ? 'background-color' : 'background';
+		let styles = bgColor ? { [ colorProperty ]: bgColor } : {};
 
 		if ( bgType !== 'gradient' && bgImageUrl ) {
 			styles = {
@@ -903,6 +927,10 @@ const generateBaseSliderStyle = ( attributes ) => {
 		const customGradientEnabled = globalHoverCustomGradientSwitcher;
 
 		const bgImageUrl = globalHoverBackgroundImageUrl?.[ device ];
+		// A smaller screen without an image of its own shows this one.
+		const largerImageUrl =
+			( device === 'Mobile' && globalHoverBackgroundImageUrl?.Tablet ) ||
+			( device !== 'Desktop' && globalHoverBackgroundImageUrl?.Desktop );
 		const bgImagePosition = globalHoverBackgroundImagePosition?.[ device ];
 		const bgAttachment = globalHoverBackgroundImageAttachment?.[ device ];
 		const bgRepeat = globalHoverBackgroundImageRepeat?.[ device ];
@@ -919,7 +947,10 @@ const generateBaseSliderStyle = ( attributes ) => {
 			return {};
 		}
 
-		let styles = bgColor ? { background: bgColor } : {};
+		// The `background` shorthand would remove that image.
+		const colorProperty =
+			! bgImageUrl && largerImageUrl ? 'background-color' : 'background';
+		let styles = bgColor ? { [ colorProperty ]: bgColor } : {};
 
 		if ( bgType !== 'gradient' && bgImageUrl ) {
 			styles = {
@@ -1036,26 +1067,40 @@ const generateBaseSliderStyle = ( attributes ) => {
             ${
 				layoutHeight.Desktop && layoutHeightSwitcher === 'fixed'
 					? `min-height: ${ layoutHeight.Desktop }${ layoutHeightUnits.Desktop };`
-					: 'auto'
+					: ''
 			}
         }
 
+        ${
+			direction === 'vertical' &&
+			Number( verticalHeight?.Desktop || '500' ) > 0 &&
+			( verticalHeightUnits?.Desktop || 'px' ) !== '%'
+				? `.${ blockId }.gslider-testimonial-wrapper > .swiper {
+            height: ${ verticalHeight?.Desktop || '500' }${
+				verticalHeightUnits?.Desktop || 'px'
+			};
+        }`
+				: ''
+		}
+
         .${ blockId } .swiper-slide{
             ${
-				layoutHeightSwitcher !== 'adapt'
+				layoutHeightSwitcher !== 'adapt' && direction !== 'vertical'
 					? `height: auto !important;`
 					: ''
 			}
             ${
-				layoutHeight.Desktop && layoutHeightSwitcher === 'fixed'
+				layoutHeight.Desktop &&
+				layoutHeightSwitcher === 'fixed' &&
+				direction !== 'vertical'
 					? `min-height: ${ layoutHeight.Desktop }${ layoutHeightUnits.Desktop };`
-					: 'auto'
+					: ''
 			}
         }
         
         .${ blockId }.gslider-testimonial-wrapper .gslider-content-wrapper {
             ${
-				layoutHeightSwitcher !== 'adapt'
+				layoutHeightSwitcher !== 'adapt' || direction === 'vertical'
 					? `height: 100% !important;`
 					: ''
 			}
@@ -1274,6 +1319,72 @@ const generateBaseSliderStyle = ( attributes ) => {
 					: ''
 			}
         }
+
+        /** Start Review Date Style */
+        .${ blockId }.gslider-testimonial-wrapper .gslider-testimonial-review-date-wrapper .gslider-testimonial-review-date {
+            margin: 0;
+            margin-top: 4px;
+            ${
+				reviewDateFontFamily
+					? `font-family: ${ reviewDateFontFamily };`
+					: ''
+			}
+            ${
+				reviewDateFontSize.Desktop
+					? `font-size: ${ reviewDateFontSize.Desktop }${
+							reviewDateFontSizeUnits?.Desktop || 'px'
+					  };`
+					: ''
+			}
+            ${
+				reviewDateLineHeight.Desktop
+					? `line-height: ${ reviewDateLineHeight.Desktop }${
+							reviewDateLineHeightUnits?.Desktop || 'px'
+					  };`
+					: ''
+			}
+            ${
+				reviewDateLetterSpacing.Desktop
+					? `letter-spacing: ${ reviewDateLetterSpacing.Desktop }${
+							reviewDateLetterSpacingUnits?.Desktop || 'px'
+					  };`
+					: ''
+			}
+            ${
+				reviewDateWordSpacing.Desktop
+					? `word-spacing: ${ reviewDateWordSpacing.Desktop }${
+							reviewDateWordSpacingUnits?.Desktop || 'px'
+					  };`
+					: ''
+			}
+            ${
+				reviewDateFontWeight
+					? `font-weight: ${ reviewDateFontWeight };`
+					: ''
+			}
+            ${
+				reviewDateFontStyle
+					? `font-style: ${ reviewDateFontStyle };`
+					: ''
+			}
+            ${
+				reviewDateTextTransform
+					? `text-transform: ${ reviewDateTextTransform };`
+					: ''
+			}
+            ${
+				reviewDateTextDecoration
+					? `text-decoration: ${ reviewDateTextDecoration };`
+					: ''
+			}
+            ${ reviewDateColor ? `color: ${ reviewDateColor };` : '' }
+            transition: color .3s ease-in-out;
+        }
+        .${ blockId }.gslider-testimonial-wrapper:hover .gslider-testimonial-review-date-wrapper .gslider-testimonial-review-date {
+            ${ reviewDateColorHover ? `color: ${ reviewDateColorHover };` : '' }
+        }
+        /** End Review Date Style */
+
 
         /** Start Author Image Style */
         .${ blockId } .gslider-testimonial-author-image-wrapper .gslider-testimonial-author-image {
@@ -1815,7 +1926,16 @@ const generateBaseSliderStyle = ( attributes ) => {
 			}
 
             ${
-				navigationArrowPosition === 'center'
+				navigationArrowPosition === 'center' && direction === 'vertical'
+					? `
+                padding: ${ navigationArrowPositionOutsidePadding.Desktop }${ navigationArrowPositionOutsidePaddingUnits.Desktop } 0;
+
+            `
+					: ''
+			}
+
+            ${
+				navigationArrowPosition === 'center' && direction !== 'vertical'
 					? `
                 padding: 0 ${ navigationArrowPositionOutsidePadding.Desktop }${ navigationArrowPositionOutsidePaddingUnits.Desktop };
 
@@ -2334,7 +2454,7 @@ const generateBaseSliderStyle = ( attributes ) => {
 
         ${
 			paginationPositionType === 'outside'
-				? `   
+				? `
             .${ blockId }.gslider-testimonial-wrapper .swiper-horizontal>.swiper-pagination-bullets,
             .${ blockId }.gslider-testimonial-wrapper .swiper-pagination-bullets.swiper-pagination-horizontal,
             .${ blockId }.gslider-testimonial-wrapper .swiper-pagination-custom,
@@ -2352,7 +2472,71 @@ const generateBaseSliderStyle = ( attributes ) => {
 		}
 
         ${
-			paginationPositionType === 'outside' && showPagination?.Desktop
+			paginationPositionType === 'inside' &&
+			direction === 'vertical' &&
+			verticalPaginationAlignment === 'left'
+				? `
+            .${ blockId }.gslider-testimonial-wrapper .swiper-pagination-bullets.swiper-pagination-vertical,
+            .${ blockId }.gslider-testimonial-wrapper .swiper-pagination-vertical.swiper-pagination-bullets {
+                left: 10px !important;
+                right: auto !important;
+            }
+        `
+				: ''
+		}
+
+        ${
+			paginationPositionType === 'outside' && direction === 'vertical'
+				? `
+            .${ blockId }.gslider-testimonial-wrapper .swiper-pagination-bullets.swiper-pagination-vertical,
+            .${ blockId }.gslider-testimonial-wrapper .swiper-pagination-vertical.swiper-pagination-bullets {
+                top: 50%;
+                bottom: auto !important;
+                z-index: 100 !important;
+                pointer-events: auto !important;
+                ${
+					verticalPaginationAlignment === 'left'
+						? `left: -${
+								paginationOutsideOffset?.Desktop
+									? `${ paginationOutsideOffset.Desktop }${
+											paginationOutsideOffsetUnits?.Desktop ||
+											'px'
+									  }`
+									: '30px'
+						  } !important; right: auto !important;`
+						: `left: auto; right: -${
+								paginationOutsideOffset?.Desktop
+									? `${ paginationOutsideOffset.Desktop }${
+											paginationOutsideOffsetUnits?.Desktop ||
+											'px'
+									  }`
+									: '30px'
+						  } !important;`
+				}
+                transform: translate3d(0, -50%, 0);
+            }
+            .${ blockId } .swiper-pagination-vertical.swiper-pagination-clickable .swiper-pagination-bullet {
+                cursor: pointer;
+                pointer-events: auto;
+                position: relative;
+            }
+            .${ blockId } .swiper-pagination-vertical.swiper-pagination-clickable .swiper-pagination-bullet::after {
+                content: '';
+                position: absolute;
+                top: -6px;
+                bottom: -6px;
+                left: -10px;
+                right: -10px;
+                pointer-events: auto;
+            }
+        `
+				: ''
+		}
+
+        ${
+			paginationPositionType === 'outside' &&
+			showPagination?.Desktop &&
+			( direction !== 'vertical' || paginationType !== 'bullets' )
 				? `
         .${ blockId }.gslider-testimonial-wrapper.has-pagination {
             margin-bottom: ${
@@ -2362,6 +2546,37 @@ const generateBaseSliderStyle = ( attributes ) => {
 					  }`
 					: '30px'
 			};
+        }
+        `
+				: ''
+		}
+
+        ${
+			paginationPositionType === 'outside' &&
+			showPagination?.Desktop &&
+			direction === 'vertical' &&
+			paginationType === 'bullets'
+				? `
+        .${ blockId }.gslider-testimonial-wrapper.has-pagination {
+            ${
+				verticalPaginationAlignment === 'left'
+					? `margin-left: ${
+							paginationOutsideOffset?.Desktop
+								? `${ paginationOutsideOffset.Desktop }${
+										paginationOutsideOffsetUnits?.Desktop ||
+										'px'
+								  }`
+								: '30px'
+					  }; margin-right: 0;`
+					: `margin-right: ${
+							paginationOutsideOffset?.Desktop
+								? `${ paginationOutsideOffset.Desktop }${
+										paginationOutsideOffsetUnits?.Desktop ||
+										'px'
+								  }`
+								: '30px'
+					  };`
+			}
         }
         `
 				: ''
@@ -2388,7 +2603,7 @@ const generateBaseSliderStyle = ( attributes ) => {
 				}  
                 ${
 					globalBorderRadiusTabletCssStyle
-						? `border-radius: ${ globalBorderRadiusTabletCssStyle };`
+						? `border-radius: ${ globalBorderRadiusTabletCssStyle } !important;`
 						: ''
 				}
                 ${
@@ -2405,15 +2620,29 @@ const generateBaseSliderStyle = ( attributes ) => {
                 ${
 					layoutHeight.Tablet && layoutHeightSwitcher === 'fixed'
 						? `min-height: ${ layoutHeight.Tablet }${ layoutHeightUnits.Tablet };`
-						: 'auto'
+						: ''
 				}
             }
 
+            ${
+				direction === 'vertical' &&
+				Number( verticalHeight?.Tablet || '420' ) > 0 &&
+				( verticalHeightUnits?.Tablet || 'px' ) !== '%'
+					? `.${ blockId }.gslider-testimonial-wrapper > .swiper {
+                height: ${ verticalHeight?.Tablet || '420' }${
+					verticalHeightUnits?.Tablet || 'px'
+				};
+            }`
+					: ''
+			}
+
             .${ blockId } .swiper-slide{
                 ${
-					layoutHeight.Tablet && layoutHeightSwitcher === 'fixed'
+					layoutHeight.Tablet &&
+					layoutHeightSwitcher === 'fixed' &&
+					direction !== 'vertical'
 						? `min-height: ${ layoutHeight.Tablet }${ layoutHeightUnits.Tablet };`
-						: 'auto'
+						: ''
 				}
             }
             
@@ -2601,6 +2830,37 @@ const generateBaseSliderStyle = ( attributes ) => {
                 ${
 					authorDesignationTabletPaddingCssStyle
 						? `padding: ${ authorDesignationTabletPaddingCssStyle };`
+						: ''
+				}
+            }
+
+            .${ blockId }.gslider-testimonial-wrapper .gslider-testimonial-review-date-wrapper .gslider-testimonial-review-date {
+                ${
+					reviewDateFontSize.Tablet
+						? `font-size: ${ reviewDateFontSize.Tablet }${
+								reviewDateFontSizeUnits?.Tablet || 'px'
+						  };`
+						: ''
+				}
+                ${
+					reviewDateLineHeight.Tablet
+						? `line-height: ${ reviewDateLineHeight.Tablet }${
+								reviewDateLineHeightUnits?.Tablet || 'px'
+						  };`
+						: ''
+				}
+                ${
+					reviewDateLetterSpacing.Tablet
+						? `letter-spacing: ${ reviewDateLetterSpacing.Tablet }${
+								reviewDateLetterSpacingUnits?.Tablet || 'px'
+						  };`
+						: ''
+				}
+                ${
+					reviewDateWordSpacing.Tablet
+						? `word-spacing: ${ reviewDateWordSpacing.Tablet }${
+								reviewDateWordSpacingUnits?.Tablet || 'px'
+						  };`
 						: ''
 				}
             }
@@ -2878,7 +3138,18 @@ const generateBaseSliderStyle = ( attributes ) => {
 				}
         
                 ${
-					navigationArrowPosition === 'center'
+					navigationArrowPosition === 'center' &&
+					direction === 'vertical'
+						? `
+                    padding: ${ navigationArrowPositionOutsidePadding.Tablet }${ navigationArrowPositionOutsidePaddingUnits.Tablet } 0;
+
+                `
+						: ''
+				}
+
+                ${
+					navigationArrowPosition === 'center' &&
+					direction !== 'vertical'
 						? `
                     padding: 0 ${ navigationArrowPositionOutsidePadding.Tablet }${ navigationArrowPositionOutsidePaddingUnits.Tablet };
 
@@ -3191,7 +3462,56 @@ const generateBaseSliderStyle = ( attributes ) => {
 			}
 
             ${
-				paginationPositionType === 'outside'
+				paginationPositionType === 'outside' && direction === 'vertical'
+					? `
+                .${ blockId }.gslider-testimonial-wrapper .swiper-pagination-bullets.swiper-pagination-vertical,
+                .${ blockId }.gslider-testimonial-wrapper .swiper-pagination-vertical.swiper-pagination-bullets {
+                    top: 50%;
+                    bottom: auto !important;
+                    z-index: 100 !important;
+                    pointer-events: auto !important;
+                    ${
+						verticalPaginationAlignment === 'left'
+							? `left: -${
+									paginationOutsideOffset?.Tablet
+										? `${ paginationOutsideOffset.Tablet }${
+												paginationOutsideOffsetUnits?.Tablet ||
+												'px'
+										  }`
+										: paginationOutsideOffset?.Desktop
+										? `${
+												paginationOutsideOffset.Desktop
+										  }${
+												paginationOutsideOffsetUnits?.Desktop ||
+												'px'
+										  }`
+										: '30px'
+							  } !important; right: auto !important;`
+							: `left: auto; right: -${
+									paginationOutsideOffset?.Tablet
+										? `${ paginationOutsideOffset.Tablet }${
+												paginationOutsideOffsetUnits?.Tablet ||
+												'px'
+										  }`
+										: paginationOutsideOffset?.Desktop
+										? `${
+												paginationOutsideOffset.Desktop
+										  }${
+												paginationOutsideOffsetUnits?.Desktop ||
+												'px'
+										  }`
+										: '30px'
+							  } !important;`
+					}
+                    transform: translate3d(0, -50%, 0);
+                }
+            `
+					: ''
+			}
+
+            ${
+				paginationPositionType === 'outside' &&
+				( direction !== 'vertical' || paginationType !== 'bullets' )
 					? `
                 ${
 					showPagination?.Tablet
@@ -3223,6 +3543,70 @@ const generateBaseSliderStyle = ( attributes ) => {
             `
 					: ''
 			}
+
+            ${
+				paginationPositionType === 'outside' &&
+				direction === 'vertical' &&
+				paginationType === 'bullets'
+					? `
+                ${
+					showPagination?.Tablet
+						? `
+                    .${ blockId }.gslider-testimonial-wrapper.has-pagination {
+                        ${
+							verticalPaginationAlignment === 'left'
+								? `margin-left: ${
+										paginationOutsideOffset?.Tablet
+											? `${
+													paginationOutsideOffset.Tablet
+											  }${
+													paginationOutsideOffsetUnits?.Tablet ||
+													'px'
+											  }`
+											: paginationOutsideOffset?.Desktop
+											? `${
+													paginationOutsideOffset.Desktop
+											  }${
+													paginationOutsideOffsetUnits?.Desktop ||
+													'px'
+											  }`
+											: '30px'
+								  }; margin-right: 0;`
+								: `margin-right: ${
+										paginationOutsideOffset?.Tablet
+											? `${
+													paginationOutsideOffset.Tablet
+											  }${
+													paginationOutsideOffsetUnits?.Tablet ||
+													'px'
+											  }`
+											: paginationOutsideOffset?.Desktop
+											? `${
+													paginationOutsideOffset.Desktop
+											  }${
+													paginationOutsideOffsetUnits?.Desktop ||
+													'px'
+											  }`
+											: '30px'
+								  };`
+						}
+                    }
+                `
+						: showPagination?.Desktop
+						? `
+                    .${ blockId }.gslider-testimonial-wrapper.has-pagination {
+                        ${
+							verticalPaginationAlignment === 'left'
+								? `margin-left: 0;`
+								: `margin-right: 0;`
+						}
+                    }
+                `
+						: ''
+				}
+            `
+					: ''
+			}
         }
         
         @media only screen and (max-width: 767px) {
@@ -3246,7 +3630,7 @@ const generateBaseSliderStyle = ( attributes ) => {
 				}  
                 ${
 					globalBorderRadiusMobileCssStyle
-						? `border-radius: ${ globalBorderRadiusMobileCssStyle };`
+						? `border-radius: ${ globalBorderRadiusMobileCssStyle } !important;`
 						: ''
 				}
                 ${
@@ -3264,15 +3648,29 @@ const generateBaseSliderStyle = ( attributes ) => {
                 ${
 					layoutHeight.Mobile && layoutHeightSwitcher === 'fixed'
 						? `min-height: ${ layoutHeight.Mobile }${ layoutHeightUnits.Mobile };`
-						: 'auto'
+						: ''
 				}
             }
 
+            ${
+				direction === 'vertical' &&
+				Number( verticalHeight?.Mobile || '350' ) > 0 &&
+				( verticalHeightUnits?.Mobile || 'px' ) !== '%'
+					? `.${ blockId }.gslider-testimonial-wrapper > .swiper {
+                height: ${ verticalHeight?.Mobile || '350' }${
+					verticalHeightUnits?.Mobile || 'px'
+				};
+            }`
+					: ''
+			}
+
             .${ blockId } .swiper-slide{
                 ${
-					layoutHeight.Mobile && layoutHeightSwitcher === 'fixed'
+					layoutHeight.Mobile &&
+					layoutHeightSwitcher === 'fixed' &&
+					direction !== 'vertical'
 						? `min-height: ${ layoutHeight.Mobile }${ layoutHeightUnits.Mobile };`
-						: 'auto'
+						: ''
 				}
             }
             
@@ -3460,6 +3858,37 @@ const generateBaseSliderStyle = ( attributes ) => {
                 ${
 					authorDesignationMobilePaddingCssStyle
 						? `padding: ${ authorDesignationMobilePaddingCssStyle };`
+						: ''
+				}
+            }
+
+            .${ blockId }.gslider-testimonial-wrapper .gslider-testimonial-review-date-wrapper .gslider-testimonial-review-date {
+                ${
+					reviewDateFontSize.Mobile
+						? `font-size: ${ reviewDateFontSize.Mobile }${
+								reviewDateFontSizeUnits?.Mobile || 'px'
+						  };`
+						: ''
+				}
+                ${
+					reviewDateLineHeight.Mobile
+						? `line-height: ${ reviewDateLineHeight.Mobile }${
+								reviewDateLineHeightUnits?.Mobile || 'px'
+						  };`
+						: ''
+				}
+                ${
+					reviewDateLetterSpacing.Mobile
+						? `letter-spacing: ${ reviewDateLetterSpacing.Mobile }${
+								reviewDateLetterSpacingUnits?.Mobile || 'px'
+						  };`
+						: ''
+				}
+                ${
+					reviewDateWordSpacing.Mobile
+						? `word-spacing: ${ reviewDateWordSpacing.Mobile }${
+								reviewDateWordSpacingUnits?.Mobile || 'px'
+						  };`
 						: ''
 				}
             }
@@ -3737,7 +4166,18 @@ const generateBaseSliderStyle = ( attributes ) => {
 				}
         
                 ${
-					navigationArrowPosition === 'center'
+					navigationArrowPosition === 'center' &&
+					direction === 'vertical'
+						? `
+                    padding: ${ navigationArrowPositionOutsidePadding.Mobile }${ navigationArrowPositionOutsidePaddingUnits.Mobile } 0;
+
+                `
+						: ''
+				}
+
+                ${
+					navigationArrowPosition === 'center' &&
+					direction !== 'vertical'
 						? `
                     padding: 0 ${ navigationArrowPositionOutsidePadding.Mobile }${ navigationArrowPositionOutsidePaddingUnits.Mobile };
 
@@ -4054,7 +4494,66 @@ const generateBaseSliderStyle = ( attributes ) => {
 			}
 
             ${
-				paginationPositionType === 'outside'
+				paginationPositionType === 'outside' && direction === 'vertical'
+					? `
+                .${ blockId }.gslider-testimonial-wrapper .swiper-pagination-bullets.swiper-pagination-vertical,
+                .${ blockId }.gslider-testimonial-wrapper .swiper-pagination-vertical.swiper-pagination-bullets {
+                    top: 50%;
+                    bottom: auto !important;
+                    z-index: 100 !important;
+                    pointer-events: auto !important;
+                    ${
+						verticalPaginationAlignment === 'left'
+							? `left: -${
+									paginationOutsideOffset?.Mobile
+										? `${ paginationOutsideOffset.Mobile }${
+												paginationOutsideOffsetUnits?.Mobile ||
+												'px'
+										  }`
+										: paginationOutsideOffset?.Tablet
+										? `${ paginationOutsideOffset.Tablet }${
+												paginationOutsideOffsetUnits?.Tablet ||
+												'px'
+										  }`
+										: paginationOutsideOffset?.Desktop
+										? `${
+												paginationOutsideOffset.Desktop
+										  }${
+												paginationOutsideOffsetUnits?.Desktop ||
+												'px'
+										  }`
+										: '30px'
+							  } !important; right: auto !important;`
+							: `left: auto; right: -${
+									paginationOutsideOffset?.Mobile
+										? `${ paginationOutsideOffset.Mobile }${
+												paginationOutsideOffsetUnits?.Mobile ||
+												'px'
+										  }`
+										: paginationOutsideOffset?.Tablet
+										? `${ paginationOutsideOffset.Tablet }${
+												paginationOutsideOffsetUnits?.Tablet ||
+												'px'
+										  }`
+										: paginationOutsideOffset?.Desktop
+										? `${
+												paginationOutsideOffset.Desktop
+										  }${
+												paginationOutsideOffsetUnits?.Desktop ||
+												'px'
+										  }`
+										: '30px'
+							  } !important;`
+					}
+                    transform: translate3d(0, -50%, 0);
+                }
+            `
+					: ''
+			}
+
+            ${
+				paginationPositionType === 'outside' &&
+				( direction !== 'vertical' || paginationType !== 'bullets' )
 					? `
                 ${
 					showPagination?.Mobile
@@ -4084,6 +4583,84 @@ const generateBaseSliderStyle = ( attributes ) => {
 						? `
                     .${ blockId }.gslider-testimonial-wrapper.has-pagination {
                         margin-bottom: 0;
+                    }
+                `
+						: ''
+				}
+            `
+					: ''
+			}
+
+            ${
+				paginationPositionType === 'outside' &&
+				direction === 'vertical' &&
+				paginationType === 'bullets'
+					? `
+                ${
+					showPagination?.Mobile
+						? `
+                    .${ blockId }.gslider-testimonial-wrapper.has-pagination {
+                        ${
+							verticalPaginationAlignment === 'left'
+								? `margin-left: ${
+										paginationOutsideOffset?.Mobile
+											? `${
+													paginationOutsideOffset.Mobile
+											  }${
+													paginationOutsideOffsetUnits?.Mobile ||
+													'px'
+											  }`
+											: paginationOutsideOffset?.Tablet
+											? `${
+													paginationOutsideOffset.Tablet
+											  }${
+													paginationOutsideOffsetUnits?.Tablet ||
+													'px'
+											  }`
+											: paginationOutsideOffset?.Desktop
+											? `${
+													paginationOutsideOffset.Desktop
+											  }${
+													paginationOutsideOffsetUnits?.Desktop ||
+													'px'
+											  }`
+											: '30px'
+								  }; margin-right: 0;`
+								: `margin-right: ${
+										paginationOutsideOffset?.Mobile
+											? `${
+													paginationOutsideOffset.Mobile
+											  }${
+													paginationOutsideOffsetUnits?.Mobile ||
+													'px'
+											  }`
+											: paginationOutsideOffset?.Tablet
+											? `${
+													paginationOutsideOffset.Tablet
+											  }${
+													paginationOutsideOffsetUnits?.Tablet ||
+													'px'
+											  }`
+											: paginationOutsideOffset?.Desktop
+											? `${
+													paginationOutsideOffset.Desktop
+											  }${
+													paginationOutsideOffsetUnits?.Desktop ||
+													'px'
+											  }`
+											: '30px'
+								  };`
+						}
+                    }
+                `
+						: showPagination?.Desktop || showPagination?.Tablet
+						? `
+                    .${ blockId }.gslider-testimonial-wrapper.has-pagination {
+                        ${
+							verticalPaginationAlignment === 'left'
+								? `margin-left: 0;`
+								: `margin-right: 0;`
+						}
                     }
                 `
 						: ''

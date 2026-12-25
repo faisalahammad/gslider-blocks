@@ -1,0 +1,606 @@
+/*
+ * The dialog and its frame. Every selector has two parts, so that a rule of the
+ * page such as `dialog[open]`, `button:hover` or `div:empty` does not win. The
+ * dialog has a third against `.fade:not(.show)`: a site may give it a class. What
+ * could hide the dialog or move it is set here: it blocks the page behind it.
+ */
+dialog.zenlightbox[open] {
+	position: fixed;
+	inset: 0;
+	display: block;
+	box-sizing: border-box;
+	inline-size: 100%;
+	min-inline-size: 0;
+	max-inline-size: none;
+	block-size: 100vh;
+	/* Follows the bars of a phone as they come and go. */
+	block-size: 100dvh;
+	min-block-size: 0;
+	max-block-size: none;
+	margin: 0;
+	padding: 0;
+	overflow: hidden;
+	overscroll-behavior: contain;
+	visibility: visible;
+	border: 0;
+	border-radius: 0;
+	background: transparent;
+	box-shadow: none;
+	color: var(--zenlightbox-color);
+	font-family: var(--zenlightbox-font-family);
+	/* Only here: an `em` in it would count again in an element inside. */
+	font-size: var(--zenlightbox-font-size);
+	line-height: var(--zenlightbox-line-height);
+	/* What the page sets for its own text. Its font weight stays. */
+	font-style: normal;
+	letter-spacing: normal;
+	text-align: start;
+	text-indent: 0;
+	text-shadow: none;
+	text-transform: none;
+	white-space: normal;
+	word-spacing: normal;
+	cursor: auto;
+	outline: none;
+	opacity: 1;
+	pointer-events: auto;
+	transform: none;
+	translate: none;
+	scale: none;
+	rotate: none;
+	filter: none;
+	clip-path: none;
+}
+
+/* It cannot fade with the wrapper, so the library brings its own. */
+.zenlightbox::backdrop {
+	background: transparent;
+}
+
+.zenlightbox .zenlightbox-wrapper {
+	position: relative;
+	z-index: auto;
+	display: grid;
+	/* The stage gets what the others leave. A row without content has no height. */
+	grid-template:
+		"toolbar" auto
+		"stage" minmax(0, 1fr)
+		"caption" auto
+		"thumbnails" auto / minmax(0, 1fr);
+	gap: 0;
+	box-sizing: border-box;
+	inline-size: 100%;
+	max-inline-size: none;
+	block-size: 100%;
+	max-block-size: none;
+	margin: 0;
+	padding: 0;
+	transform: none;
+	/* A touch on it moves neither the page nor its zoom. */
+	touch-action: none;
+}
+
+.zenlightbox .zenlightbox-backdrop {
+	position: absolute;
+	inset: 0;
+	z-index: 0;
+	display: block;
+	max-inline-size: none;
+	max-block-size: none;
+	margin: 0;
+	background: var(--zenlightbox-backdrop-color);
+	opacity: var(--zenlightbox-backdrop-opacity);
+}
+
+/*
+ * The engine writes the style attribute of these three. They take no `gap`, no
+ * `transform` and no margin that would put a slide beside its place.
+ */
+.zenlightbox .zenlightbox-stage {
+	position: relative;
+	z-index: 0;
+	grid-area: stage;
+	display: block;
+	box-sizing: border-box;
+	inline-size: 100%;
+	min-inline-size: 0;
+	max-inline-size: none;
+	block-size: 100%;
+	min-block-size: 0;
+	max-block-size: none;
+	margin: 0;
+	padding: 0;
+	/* Unlike "hidden" it cannot be scrolled, not even by focus. */
+	overflow: clip;
+	touch-action: none;
+}
+
+.zenlightbox .zenlightbox-track {
+	position: relative;
+	z-index: auto;
+	display: flex;
+	flex-flow: row nowrap;
+	gap: 0;
+	align-items: stretch;
+	justify-content: flex-start;
+	box-sizing: border-box;
+	inline-size: 100%;
+	max-inline-size: none;
+	block-size: 100%;
+	max-block-size: none;
+	margin: 0;
+	padding: 0;
+}
+
+.zenlightbox .zenlightbox-slide {
+	position: relative;
+	z-index: auto;
+	/* The item is in the middle, and `cqi` and `cqb` are the space it has. */
+	display: grid;
+	flex: none;
+	grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+	gap: 0;
+	place-items: center;
+	container-type: size;
+	box-sizing: border-box;
+	inline-size: 100%;
+	max-inline-size: none;
+	block-size: 100%;
+	max-block-size: none;
+	margin: 0;
+	padding: var(--zenlightbox-stage-padding);
+}
+
+/*
+ * As large as fits, and never larger than the file. The script sets the ratio
+ * and the width when the item has both sizes: the box is there before the file.
+ * Without them `inline-size` and `aspect-ratio` are not valid, which makes them
+ * `auto`, and the image has the size of its file.
+ */
+.zenlightbox :is(.zenlightbox-media, .zenlightbox-image) {
+	position: relative;
+	display: block;
+	box-sizing: border-box;
+	inline-size: min(
+		var(--zenlightbox-media-width),
+		100cqi,
+		100cqb * var(--zenlightbox-media-ratio)
+	);
+	min-inline-size: 0;
+	max-inline-size: 100cqi;
+	block-size: auto;
+	min-block-size: 0;
+	max-block-size: 100cqb;
+	aspect-ratio: var(--zenlightbox-media-ratio);
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+.zenlightbox .zenlightbox-media {
+	z-index: auto;
+	container-type: normal;
+}
+
+.zenlightbox .zenlightbox-image {
+	object-fit: contain;
+	border-radius: var(--zenlightbox-media-radius);
+	box-shadow: none;
+	opacity: 1;
+	transform: none;
+	translate: none;
+	scale: none;
+	rotate: none;
+	filter: none;
+	/* A mouse drag moves the track and marks nothing. */
+	-webkit-user-select: none;
+	user-select: none;
+}
+
+/* A ring with a gap that turns. It lies over the place of the item. */
+.zenlightbox .zenlightbox-loader {
+	position: absolute;
+	inset: 0;
+	z-index: 1;
+	display: block;
+	box-sizing: border-box;
+	inline-size: var(--zenlightbox-loader-size);
+	min-inline-size: 0;
+	max-inline-size: 100%;
+	block-size: var(--zenlightbox-loader-size);
+	min-block-size: 0;
+	max-block-size: 100%;
+	margin: auto;
+	padding: 0;
+	border: 3px solid var(--zenlightbox-loader-color);
+	border-block-start-color: transparent;
+	border-radius: 50%;
+	background: none;
+	animation: zenlightbox-turn 1s linear infinite;
+}
+
+@keyframes zenlightbox-turn {
+	to {
+		rotate: 1turn;
+	}
+}
+
+.zenlightbox .zenlightbox-error {
+	position: relative;
+	z-index: auto;
+	display: flex;
+	flex-flow: column nowrap;
+	gap: calc(2 * var(--zenlightbox-gap));
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	inline-size: auto;
+	min-inline-size: 0;
+	max-inline-size: 100%;
+	block-size: auto;
+	max-block-size: none;
+	margin: 0;
+	padding: 0;
+	color: var(--zenlightbox-error-color);
+	text-align: center;
+}
+
+.zenlightbox .zenlightbox-error-text {
+	display: block;
+	max-inline-size: 100%;
+	margin: 0;
+	padding: 0;
+	color: inherit;
+	font: inherit;
+	overflow-wrap: anywhere;
+}
+
+/*
+ * Every control. A later one joins the lists and brings its place only. The
+ * size is a minimum: a button with text grows with it. The padding leaves an
+ * icon button at exactly that size.
+ */
+.zenlightbox
+	:is(
+		.zenlightbox-button,
+		.zenlightbox-close,
+		.zenlightbox-arrow,
+		.zenlightbox-pan-button,
+		.zenlightbox-error-retry
+	) {
+	position: relative;
+	inset: auto;
+	z-index: 1;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	inline-size: auto;
+	min-inline-size: max(24px, var(--zenlightbox-control-size));
+	max-inline-size: none;
+	block-size: auto;
+	min-block-size: max(24px, var(--zenlightbox-control-size));
+	max-block-size: none;
+	margin: 0;
+	padding-block: 0;
+	padding-inline: max(
+		0px,
+		(var(--zenlightbox-control-size) - var(--zenlightbox-icon-size)) / 2 -
+			1px
+	);
+	visibility: inherit;
+	/* Forced colours draw it. */
+	border: 1px solid transparent;
+	border-radius: var(--zenlightbox-control-radius);
+	outline: none;
+	background: var(--zenlightbox-control-background);
+	box-shadow: none;
+	color: var(--zenlightbox-control-color);
+	font: inherit;
+	letter-spacing: inherit;
+	text-transform: inherit;
+	opacity: 1;
+	pointer-events: auto;
+	transform: none;
+	translate: none;
+	scale: none;
+	rotate: none;
+	clip-path: none;
+	transition: none;
+	cursor: pointer;
+}
+
+/* A finger leaves no pointer behind: there only the press counts. */
+@media (hover: hover) {
+	.zenlightbox
+		:is(
+			.zenlightbox-button,
+			.zenlightbox-close,
+			.zenlightbox-arrow,
+			.zenlightbox-pan-button,
+			.zenlightbox-error-retry
+		):hover {
+		background: var(--zenlightbox-control-background-hover);
+	}
+}
+
+.zenlightbox
+	:is(
+		.zenlightbox-button,
+		.zenlightbox-close,
+		.zenlightbox-arrow,
+		.zenlightbox-pan-button,
+		.zenlightbox-error-retry
+	):is(:active, :focus-visible) {
+	background: var(--zenlightbox-control-background-hover);
+}
+
+.zenlightbox
+	:is(
+		.zenlightbox-button,
+		.zenlightbox-close,
+		.zenlightbox-arrow,
+		.zenlightbox-pan-button,
+		.zenlightbox-error-retry
+	):disabled {
+	background: var(--zenlightbox-control-background);
+	opacity: 0.5;
+	cursor: default;
+}
+
+/*
+ * The one place with `!important`: themes switch every outline off with it, and
+ * a visitor with a keyboard would not see where they are.
+ */
+.zenlightbox[open]:focus-visible,
+.zenlightbox
+	:is(
+		.zenlightbox-button,
+		.zenlightbox-close,
+		.zenlightbox-arrow,
+		.zenlightbox-pan-button,
+		.zenlightbox-error-retry,
+		.zenlightbox-video
+	):focus-visible {
+	outline: var(--zenlightbox-focus-width) solid var(--zenlightbox-focus-color) !important;
+}
+
+/* Outside the dialog nobody would see it. */
+.zenlightbox[open]:focus-visible {
+	outline-offset: calc(-1 * var(--zenlightbox-focus-width));
+}
+
+/*
+ * Never as far in as the icon, however small the button is. What of the ring
+ * leaves the button gets the dark face behind it: nobody sees white on white.
+ */
+.zenlightbox
+	:is(
+		.zenlightbox-button,
+		.zenlightbox-close,
+		.zenlightbox-arrow,
+		.zenlightbox-pan-button,
+		.zenlightbox-error-retry
+	):focus-visible {
+	outline-offset: max(
+		var(--zenlightbox-focus-offset),
+		(
+				var(--zenlightbox-icon-size) -
+					max(24px, var(--zenlightbox-control-size))
+			) / 2
+	);
+	box-shadow: 0 0 0
+		max(
+			0px,
+			max(
+					var(--zenlightbox-focus-offset),
+					(
+							var(--zenlightbox-icon-size) -
+								max(24px, var(--zenlightbox-control-size))
+						) / 2
+				) + var(--zenlightbox-focus-width) + 2px
+		)
+		var(--zenlightbox-control-background-hover);
+}
+
+.zenlightbox .zenlightbox-close {
+	grid-area: toolbar;
+	justify-self: end;
+	align-self: start;
+	/* Clear of a notch, on whichever side it is. */
+	margin-block-start: max(var(--zenlightbox-edge), env(safe-area-inset-top));
+	margin-inline-end: max(
+		var(--zenlightbox-edge),
+		env(safe-area-inset-left),
+		env(safe-area-inset-right)
+	);
+}
+
+/* Heard and not seen. A screen reader skips what is not displayed. */
+.zenlightbox .zenlightbox-live {
+	position: absolute;
+	inset-block-start: 0;
+	inset-inline-start: 0;
+	inline-size: 1px;
+	block-size: 1px;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+/* In the row of the close button, and never under it: the end margin is its room. */
+.zenlightbox .zenlightbox-toolbar {
+	position: relative;
+	z-index: 1;
+	grid-area: toolbar;
+	justify-self: start;
+	align-self: start;
+	display: flex;
+	flex-flow: row wrap;
+	gap: var(--zenlightbox-gap);
+	align-items: center;
+	justify-content: flex-start;
+	box-sizing: border-box;
+	inline-size: auto;
+	min-inline-size: 0;
+	max-inline-size: none;
+	block-size: auto;
+	max-block-size: none;
+	margin-block-start: max(var(--zenlightbox-edge), env(safe-area-inset-top));
+	margin-block-end: 0;
+	margin-inline-start: max(
+		var(--zenlightbox-edge),
+		env(safe-area-inset-left),
+		env(safe-area-inset-right)
+	);
+	margin-inline-end: calc(
+		max(
+				var(--zenlightbox-edge),
+				env(safe-area-inset-left),
+				env(safe-area-inset-right)
+			) +
+			max(
+				24px,
+				var(--zenlightbox-control-size),
+				var(--zenlightbox-icon-size) + 2px
+			) + var(--zenlightbox-gap)
+	);
+	padding: 0;
+}
+
+.zenlightbox .zenlightbox-toolbar:empty {
+	display: none;
+}
+
+/* Grows with its text and breaks it, so the row stays inside the window. */
+.zenlightbox .zenlightbox-button--text {
+	padding-block: 4px;
+	padding-inline: 14px;
+	/* Half of a wide button would be an ellipse. */
+	border-radius: min(
+		var(--zenlightbox-control-radius),
+		var(--zenlightbox-control-size) / 2
+	);
+	text-align: center;
+	overflow-wrap: anywhere;
+}
+
+/* A button with text. Half its height, or a wide one would be an oval. */
+.zenlightbox .zenlightbox-error-retry {
+	max-inline-size: 100%;
+	padding-block: 8px;
+	padding-inline: 20px;
+	/* Dark on dark, a text alone does not look like a button. */
+	border-color: var(--zenlightbox-error-border-color);
+	border-radius: calc(max(24px, var(--zenlightbox-control-size)) / 2);
+}
+
+.zenlightbox .zenlightbox-arrow {
+	grid-area: stage;
+	align-self: center;
+	margin-inline: max(
+		var(--zenlightbox-edge),
+		env(safe-area-inset-left),
+		env(safe-area-inset-right)
+	);
+}
+
+.zenlightbox .zenlightbox-arrow--previous {
+	justify-self: start;
+}
+
+.zenlightbox .zenlightbox-arrow--next {
+	justify-self: end;
+}
+
+/* Themes give every icon of a button a margin, a line or a size. */
+.zenlightbox .zenlightbox-icon {
+	position: static;
+	display: block;
+	flex: none;
+	inline-size: var(--zenlightbox-icon-size);
+	min-inline-size: 0;
+	max-inline-size: none;
+	block-size: var(--zenlightbox-icon-size);
+	min-block-size: 0;
+	max-block-size: none;
+	margin: 0;
+	fill: currentcolor;
+}
+
+.zenlightbox .zenlightbox-icon path {
+	display: inline;
+	fill: inherit;
+}
+
+.zenlightbox .zenlightbox-icon,
+.zenlightbox .zenlightbox-icon path {
+	stroke: none;
+	opacity: 1;
+	transform: none;
+	translate: none;
+	scale: none;
+	rotate: none;
+}
+
+/*
+ * Never `transition: none` and no duration on the track: the engine sets the
+ * time, and may wait for the end of the transition.
+ */
+@media (prefers-reduced-motion: no-preference) {
+	.zenlightbox .zenlightbox-track {
+		transition-property: transform;
+	}
+
+	/* Nobody watches it come in from top to bottom. */
+	.zenlightbox .zenlightbox-slide:not(.is-loaded) .zenlightbox-image {
+		opacity: 0;
+	}
+
+	.zenlightbox .zenlightbox-image {
+		transition: opacity var(--zenlightbox-duration)
+			var(--zenlightbox-easing);
+	}
+}
+
+/* A transition can turn round when the lightbox closes amid the fade in. */
+@media (prefers-reduced-motion: no-preference) {
+	.zenlightbox .zenlightbox-wrapper {
+		opacity: 0;
+		transition: opacity var(--zenlightbox-duration)
+			var(--zenlightbox-easing);
+	}
+
+	.zenlightbox.is-opening .zenlightbox-wrapper,
+	.zenlightbox.is-open .zenlightbox-wrapper {
+		opacity: 1;
+	}
+}
+
+/*
+ * Only with `scrollLock: 'root'`, and the only rules outside the dialog. The
+ * script sets the property when a scrollbar has to go: the gutter keeps its
+ * place, and in Safari, which gives the gutter away, a padding of that width.
+ * Safari has the bar on the left of a page that runs from right to left. The
+ * second class says that the window takes its overflow from the body: a root that
+ * hides its own would make the body a scroller, and the page would jump.
+ */
+@media screen {
+	html.zenlightbox-scroll-lock:not(.zenlightbox-scroll-lock--body),
+	html.zenlightbox-scroll-lock.zenlightbox-scroll-lock--body > body {
+		overflow: hidden;
+	}
+
+	html.zenlightbox-scroll-lock[style*="--zenlightbox-scrollbar-width"] {
+		scrollbar-gutter: stable;
+	}
+
+	html.zenlightbox-scroll-lock[style*="--zenlightbox-scrollbar-width"]:not(
+			[style*="scrollbar-width: 0px"]
+		) {
+		padding-inline-end: var(--zenlightbox-scrollbar-width);
+	}
+}

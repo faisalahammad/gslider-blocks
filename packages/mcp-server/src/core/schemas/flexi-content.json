@@ -23,7 +23,7 @@
       "carousel"
     ]
   },
-  "totalAttributes": 308,
+  "totalAttributes": 311,
   "slideItemSchema": {
     "type": "childBlock",
     "name": "gslider-blocks/flexi-content-item",
@@ -245,6 +245,10 @@
       "mountains",
       "zigzag",
       "scallops"
+    ],
+    "verticalPaginationAlignment": [
+      "left",
+      "right"
     ]
   },
   "attributes": {
@@ -331,6 +335,14 @@
     "infiniteLoop": {
       "type": "boolean",
       "default": true
+    },
+    "enableGrabCursor": {
+      "type": "boolean",
+      "default": false
+    },
+    "centeredSlides": {
+      "type": "boolean",
+      "default": false
     },
     "allowTouchMove": {
       "type": "boolean",
@@ -519,6 +531,10 @@
     "paginationPositionType": {
       "type": "string",
       "default": "inside"
+    },
+    "verticalPaginationAlignment": {
+      "type": "string",
+      "default": "right"
     },
     "layoutHeightSwitcher": {
       "type": "string",
@@ -729,7 +745,7 @@
     },
     "navigationArrowNormalGradientColor": {
       "type": "string",
-      "default": null
+      "default": ""
     },
     "navigationArrowNormalCustomGradientSwitcher": {
       "type": "boolean",
@@ -749,7 +765,7 @@
     },
     "navigationArrowHoverGradientColor": {
       "type": "string",
-      "default": null
+      "default": ""
     },
     "navigationArrowHoverCustomGradientSwitcher": {
       "type": "boolean",
@@ -1817,7 +1833,7 @@
     },
     "globalNormalGradientColor": {
       "type": "string",
-      "default": null
+      "default": ""
     },
     "globalNormalCustomGradientSwitcher": {
       "type": "boolean",
@@ -1886,7 +1902,7 @@
     },
     "globalHoverGradientColor": {
       "type": "string",
-      "default": null
+      "default": ""
     },
     "globalHoverCustomGradientSwitcher": {
       "type": "boolean",
