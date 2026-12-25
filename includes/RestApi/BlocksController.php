@@ -210,6 +210,18 @@ if ( ! class_exists( BlocksController::class, false ) ) {
 				return $this->cannot_read_post_error();
 			}
 
+			// Revisions are not readable posts. read_post on a revision maps to
+			// the parent post in core, so a read-only account would pass for
+			// revisions of a published parent. Require editing the parent,
+			// matching core's revisions endpoint.
+			if ( 'revision' === $post->post_type ) {
+				if ( ! current_user_can( 'edit_post', (int) $post->post_parent ) ) {
+					return $this->cannot_read_post_error();
+				}
+
+				return true;
+			}
+
 			$post_type = get_post_type_object( $post->post_type );
 
 			// Published posts of public types stay readable without a login.

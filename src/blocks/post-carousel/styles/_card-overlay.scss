@@ -1,0 +1,119 @@
+/*
+ * Post Carousel - Modern Dark Overlay Layout Archetype & Preset.
+ * Also the surface of the Overlay Grid tiles (_card-grid.scss).
+ */
+
+:where(.gslider-post-carousel-wrapper.is-layout-overlay, .gslider-post-carousel-wrapper.is-layout-grid) {
+	--gslider-meta-color: rgba(255, 255, 255, 0.85);
+	--gslider-meta-sep-color: rgba(255, 255, 255, 0.55);
+
+	.gslider-post-carousel-image {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		margin: 0;
+		border-radius: 0;
+		aspect-ratio: auto;
+		z-index: 0;
+
+		img,
+		.gslider-post-carousel-placeholder-svg {
+			width: 100%;
+			height: 100%;
+			object-fit: cover;
+		}
+	}
+
+	.gslider-post-carousel-title {
+		color: #fff;
+		text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+
+		a {
+			color: #fff;
+		}
+	}
+
+	.gslider-post-carousel-categories span,
+	.gslider-post-carousel-tags span {
+		background-color: rgba(15, 23, 42, 0.6);
+		backdrop-filter: blur(8px);
+		-webkit-backdrop-filter: blur(8px);
+		color: #fff;
+		border: 1px solid rgba(255, 255, 255, 0.22);
+
+		a {
+			color: #fff;
+		}
+	}
+
+	.gslider-post-carousel-body {
+		position: relative;
+		z-index: 1;
+		margin-top: auto;
+		min-height: var(--gslider-overlay-scrim-height, 75%);
+		justify-content: flex-end;
+		padding: 24px;
+		background: var(--gslider-overlay-scrim, linear-gradient(to top, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.64) 50%, rgba(0, 0, 0, 0.55) 88%, rgba(0, 0, 0, 0.2) 100%));
+		color: #fff;
+		pointer-events: none;
+
+		.gslider-post-carousel-title a,
+		.gslider-post-carousel-categories a,
+		.gslider-post-carousel-tags a,
+		.gslider-post-carousel-readmore-btn {
+			pointer-events: auto;
+		}
+	}
+
+	/* Badges pinned to the top stack above the scrim, so it does not dim them. */
+	.gslider-post-carousel-image:has(.gslider-badge-position-top-left, .gslider-badge-position-top-right) {
+		z-index: auto;
+	}
+
+	/* Keep the text clear of badges pinned to the top; the card grows instead. */
+	.gslider-post-carousel-card:has(.gslider-badge-position-top-left, .gslider-badge-position-top-right) .gslider-post-carousel-body {
+		padding-top: 64px;
+	}
+
+	.gslider-post-carousel-card {
+		position: relative;
+		overflow: hidden;
+		min-height: 360px;
+		border-radius: 14px;
+
+		/* Keep the text block on the bottom edge of the card. */
+		&.has-equal-height .gslider-post-carousel-body > .gslider-post-carousel-readmore {
+			margin-top: 24px;
+			padding-top: 0;
+		}
+
+		&:where(.is-clickable) {
+
+			.gslider-post-carousel-title-link::after,
+			.gslider-post-carousel-card-link::after {
+				z-index: 2;
+			}
+
+			.gslider-post-carousel-categories a,
+			.gslider-post-carousel-tags a,
+			.gslider-post-carousel-readmore-btn {
+				z-index: 3;
+			}
+		}
+	}
+
+	.gslider-post-carousel-excerpt {
+		color: rgba(255, 255, 255, 0.88);
+		text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+	}
+
+	.gslider-post-author,
+	.gslider-post-date {
+		color: rgba(255, 255, 255, 0.85);
+	}
+}
+
+:where(.gslider-post-carousel-wrapper.is-layout-overlay .gslider-post-carousel-card:hover, .gslider-post-carousel-wrapper.is-layout-grid .gslider-post-carousel-card:hover) .gslider-post-carousel-title-wrapper .gslider-post-carousel-title a {
+	color: #e2e8f0;
+}

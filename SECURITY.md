@@ -6,8 +6,8 @@ We release security updates and patches for the current major/minor release cycl
 
 | Version | Supported          | Security Status |
 | :------ | :----------------- | :-------------- |
-| 1.1.x   | :white_check_mark: | Actively supported (Current Stable) |
-| < 1.1.0 | :x:                | End of Life (Upgrade strongly recommended) |
+| 1.2.x   | :white_check_mark: | Actively supported (Current Stable) |
+| < 1.2.0 | :x:                | End of Life (Upgrade strongly recommended) |
 
 ---
 
@@ -46,5 +46,5 @@ To help us triage and resolve the issue quickly, please include:
 GSlider Blocks follows strict WordPress Core Security Guidelines:
 - **Block Markup:** Frontend slider HTML is the static output of each block's `save.js`, stored in post content and rendered by WordPress. Strings that PHP prints itself are escaped (`esc_html__`, `esc_attr__`, `esc_url`). The REST API sanitizes slide fields (`sanitize_text_field`, `esc_url_raw`, `wp_kses_post`) in `BlockParser`.
 - **SVG Upload Hardening:** SVG uploads are parsed with `LIBXML_NONET` (no external entities) and rejected if they contain dangerous elements (`<script>`, `<foreignObject>`, `<use>`, `<image>`, `<iframe>`, and others), SMIL animation tags (`<animate>`, `<set>`, `<animateTransform>`, `<animateMotion>`), `on*` event attributes, or `javascript:`, `data:`, and `vbscript:` URLs.
-- **Style Sanitization:** Before the per-page stylesheet is written, `StyleGenerator` strips HTML tags from the stored `blockStyle` CSS and removes `javascript:`, `expression(`, and `behavior:` patterns.
-- **Third-Party Service Disclosures:** The codebase contains zero hidden ad-trackers or covert analytics. Telemetry is handled strictly via the official Appsero Client SDK with explicit, opt-in merchant consent adhering to WordPress.org guidelines. Web font requests via Google Fonts (`//fonts.googleapis.com/css`) are enqueued dynamically via protocol-relative URLs with deduplication.
+- **Style Sanitization:** `StyleGenerator` scopes every rule to its block ID, strips HTML tags from the stored `blockStyle` CSS, validates `@media` preludes, and removes `javascript:`, `expression(`, and `behavior:` patterns. Sanitized CSS is printed inline in `<style>` tags, not written to a file.
+- **Third-Party Service Disclosures:** The plugin contains no ad trackers, analytics or usage tracking, and sends no data about the site. Web font requests via Google Fonts (`//fonts.googleapis.com/css`) are enqueued dynamically via protocol-relative URLs with deduplication.

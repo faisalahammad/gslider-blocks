@@ -1,0 +1,43 @@
+@use "../../components/animation-control/animate";
+@use "styles/card-base";
+@use "styles/card-defaults";
+@use "styles/card-classic";
+@use "styles/card-overlay";
+@use "styles/card-horizontal";
+@use "styles/card-hero";
+@use "styles/card-minimal";
+@use "styles/spotlight";
+@use "styles/card-newsroom";
+@use "styles/card-timeline";
+@use "styles/card-grid";
+@use "styles/vertical-cards";
+@use "../../carousel/styles/play-pause";
+@use "../../carousel/styles/thumb-strip" as strip;
+@use "../../carousel/styles/vertical";
+@use "../../carousel/styles/rows";
+
+/* Shared carousel parts, for this block's wrapper. */
+$wrapper: ".gslider-post-carousel-wrapper";
+
+@include play-pause.styles($wrapper);
+@include rows.styles($wrapper);
+
+/*
+ * Swiper lets the 3D effects overflow their container, so a turning cube
+ * face or a stacked card would widen the page, most on a full-width block
+ * on a phone. Clip sideways only: the shadow and the pagination below stay
+ * visible.
+ */
+#{$wrapper}:has(> :is(.swiper-cube, .swiper-flip, .swiper-cards)) {
+	overflow-x: clip;
+}
+
+#{$wrapper}.has-thumb-strip {
+
+	@include strip.thumb-strip;
+}
+
+@include vertical.styles($wrapper) {
+
+	@include vertical-cards.rules;
+}

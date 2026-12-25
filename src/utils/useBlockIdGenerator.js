@@ -1,10 +1,144 @@
+import { store as blockEditorStore } from '@wordpress/block-editor';
+import { useDispatch, useSelect } from '@wordpress/data';
 import { useEffect, useRef } from '@wordpress/element';
+
+let mountSequence = 0;
+const clientMountOrder = new Map();
+
+/**
+ * Resolve the nearest `core/block` synced pattern ancestor for a block client ID.
+ *
+ * @param {Object} editorSelectors Selectors from `core/block-editor`.
+ * @param {string} targetClientId  Block client ID to inspect.
+ * @return {Object|null} Synced pattern wrapper client ID, or null.
+ */
+const getNearestSyncedPattern = ( editorSelectors, targetClientId ) => {
+	if (
+		typeof editorSelectors?.getBlockParents !== 'function' ||
+		typeof editorSelectors?.getBlockName !== 'function'
+	) {
+		return null;
+	}
+
+	const parents = editorSelectors.getBlockParents( targetClientId ) || [];
+	for ( let i = parents.length - 1; i >= 0; i-- ) {
+		const parentId = parents[ i ];
+		if ( editorSelectors.getBlockName( parentId ) === 'core/block' ) {
+			return {
+				clientId: parentId,
+			};
+		}
+	}
+
+	return null;
+};
+
+/**
+ * Determine whether another active block owns `blockId` so this block must regenerate it.
+ *
+ * @param {Object}   editorSelectors Selectors from `core/block-editor`.
+ * @param {string}   clientId        Current block's runtime client ID.
+ * @param {string}   blockId         Current persisted `blockId` attribute.
+ * @param {string}   blockPrefix     Prefix used for generated IDs (e.g. 'gslider').
+ * @param {Function} [getMountOrder] Optional lookup returning numeric mount sequence for a client ID.
+ * @return {boolean} True when `blockId` collides with another block and belongs elsewhere.
+ */
+export const hasCollidingBlockId = (
+	editorSelectors,
+	clientId,
+	blockId,
+	blockPrefix,
+	getMountOrder
+) => {
+	if ( ! blockId || ! clientId || typeof clientId !== 'string' ) {
+		return false;
+	}
+
+	if (
+		! editorSelectors ||
+		typeof editorSelectors.getClientIdsWithDescendants !== 'function' ||
+		typeof editorSelectors.getBlockAttributes !== 'function'
+	) {
+		return false;
+	}
+
+	const ownSyncedPattern = getNearestSyncedPattern(
+		editorSelectors,
+		clientId
+	);
+	const allClientIds = editorSelectors.getClientIdsWithDescendants() || [];
+
+	const matchingClientIds = allClientIds.filter( ( id ) => {
+		if ( editorSelectors.getBlockAttributes( id )?.blockId !== blockId ) {
+			return false;
+		}
+
+		// A block inside a Synced Pattern (core/block) only treats duplicates within
+		// the exact same wrapper as collisions so shared wp_block entities are never dirtied.
+		if ( ownSyncedPattern ) {
+			if ( id === clientId ) {
+				return true;
+			}
+			const candidateSyncedPattern = getNearestSyncedPattern(
+				editorSelectors,
+				id
+			);
+			return (
+				candidateSyncedPattern?.clientId === ownSyncedPattern.clientId
+			);
+		}
+
+		return true;
+	} );
+
+	if (
+		matchingClientIds.length <= 1 ||
+		! matchingClientIds.includes( clientId )
+	) {
+		return false;
+	}
+
+	// Never reassign an ID from a Synced Pattern entity to a standalone block; the standalone copy regenerates.
+	if ( ! ownSyncedPattern ) {
+		const syncedOwnerId = matchingClientIds.find(
+			( id ) => getNearestSyncedPattern( editorSelectors, id ) !== null
+		);
+		if ( syncedOwnerId ) {
+			return syncedOwnerId !== clientId;
+		}
+	}
+
+	// Prefer the block whose clientId created the ID, then blocks mounted earlier (before paste), then document order.
+	const expectedForId = ( id ) => `${ blockPrefix }-${ id.slice( 0, 8 ) }`;
+	let ownerClientId = matchingClientIds.find(
+		( id ) => blockId === expectedForId( id )
+	);
+
+	if ( ! ownerClientId && typeof getMountOrder === 'function' ) {
+		let earliestOrder = Number.POSITIVE_INFINITY;
+		for ( const id of matchingClientIds ) {
+			const order = getMountOrder( id );
+			if ( typeof order === 'number' && order < earliestOrder ) {
+				earliestOrder = order;
+				ownerClientId = id;
+			}
+		}
+	}
+
+	if ( ! ownerClientId ) {
+		ownerClientId = matchingClientIds[ 0 ];
+	}
+
+	return ownerClientId !== clientId;
+};
 
 /**
  * Custom hook to handle duplicate block detection and ID regeneration.
  *
- * When a block is duplicated, it keeps the original blockId. This hook detects
- * when a duplicated block's style changes and generates a new unique blockId.
+ * When a block is duplicated or copy-pasted and collides with an existing block's
+ * `blockId` in the editor, this hook immediately generates a new unique `blockId`
+ * for the duplicate while preserving existing blocks on normal post reloads. It also
+ * falls back to regenerating on style changes when no colliding original remains.
  *
  * @param {Object}   params
  * @param {string}   params.clientId      - Block's unique client ID
@@ -27,6 +161,48 @@ const useBlockIdGenerator = ( {
 	// Track previous attributes to detect style changes
 	const prevAttributesRef = useRef( attributes );
 
+	// A generated ID follows an edit or an insert, it is not an edit of its own.
+	// Written as a regular change it adds an undo level that Undo reverts and
+	// this hook writes straight back, which blocks the history.
+	const { __unstableMarkNextChangeAsNotPersistent } =
+		useDispatch( blockEditorStore );
+
+	// The saved content of the post being edited. A blockId already saved in it
+	// belongs to this document, so it is kept even though the runtime clientId
+	// (and with it expectedIdPrefix) changes on every editor load.
+	const savedContent = useSelect( ( select ) => {
+		const content = select( 'core/editor' )?.getCurrentPost?.()?.content;
+		if ( typeof content === 'string' ) {
+			return content;
+		}
+		return typeof content?.raw === 'string' ? content.raw : '';
+	}, [] );
+
+	// Record mount sequence so a copy pasted before an existing block is still recognized as newer
+	useEffect( () => {
+		if ( ! clientId || typeof clientId !== 'string' ) {
+			return undefined;
+		}
+		if ( ! clientMountOrder.has( clientId ) ) {
+			clientMountOrder.set( clientId, ++mountSequence );
+		}
+		return () => {
+			clientMountOrder.delete( clientId );
+		};
+	}, [ clientId ] );
+
+	const hasDuplicateBlockId = useSelect(
+		( select ) =>
+			hasCollidingBlockId(
+				select( blockEditorStore ),
+				clientId,
+				blockId,
+				blockPrefix,
+				( id ) => clientMountOrder.get( id )
+			),
+		[ blockId, blockPrefix, clientId ]
+	);
+
 	useEffect( () => {
 		if ( clientId && typeof clientId === 'string' ) {
 			const expectedIdPrefix = `${ blockPrefix }-${ clientId.slice(
@@ -34,8 +210,12 @@ const useBlockIdGenerator = ( {
 				8
 			) }`;
 
-			// Case 1: Brand new block with no ID
-			if ( ! blockId ) {
+			// Case 1: Brand new block with no ID, or a duplicate colliding with another block on the canvas
+			if (
+				! blockId ||
+				( hasDuplicateBlockId && blockId !== expectedIdPrefix )
+			) {
+				__unstableMarkNextChangeAsNotPersistent();
 				setAttributes( {
 					blockId: expectedIdPrefix,
 				} );
@@ -43,9 +223,15 @@ const useBlockIdGenerator = ( {
 				return;
 			}
 
-			// Case 2: Duplicated block - blockId doesn't match current clientId
-			// This means the block was copied from another block
-			const isDuplicate = blockId !== expectedIdPrefix;
+			// Case 2: Standalone copied block (original removed or pasted across posts)
+			// Wait until this block's own attributes change while selected before changing its saved ID.
+			// An ID saved in this post is the block's own, not a copy: Case 1 already handles a
+			// second block with the same ID on the canvas.
+			const isSavedInDocument = savedContent.includes(
+				`"blockId":"${ blockId }"`
+			);
+			const isDuplicate =
+				blockId !== expectedIdPrefix && ! isSavedInDocument;
 
 			if ( isDuplicate && isSelected ) {
 				const prevAttrs = prevAttributesRef.current;
@@ -71,6 +257,7 @@ const useBlockIdGenerator = ( {
 				);
 
 				if ( hasStyleChange ) {
+					__unstableMarkNextChangeAsNotPersistent();
 					setAttributes( {
 						blockId: expectedIdPrefix,
 					} );
@@ -88,6 +275,9 @@ const useBlockIdGenerator = ( {
 		attributes,
 		setAttributes,
 		excludeKeys,
+		hasDuplicateBlockId,
+		savedContent,
+		__unstableMarkNextChangeAsNotPersistent,
 	] );
 };
 

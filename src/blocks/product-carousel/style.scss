@@ -1,0 +1,3204 @@
+@use "../../components/animation-control/animate";
+
+/**
+ * Product Carousel - front end and editor.
+ *
+ * The arrows, pagination, pause button, carousel modes, vertical direction
+ * and thumbnail strip come from the shared carousel styles, as in Post
+ * Carousel. Card colours, type and spacing come from styling.js; the rules
+ * here only lay the cards out.
+ */
+
+@use "../../carousel/styles/modes";
+@use "../../carousel/styles/navigation-pagination";
+@use "../../carousel/styles/play-pause";
+@use "../../carousel/styles/thumb-strip" as strip;
+@use "../../carousel/styles/vertical";
+@use "../../carousel/styles/rows";
+@use "../../carousel/styles/embed-video";
+
+$wrapper: ".gslider-product-carousel-wrapper";
+$pagination: ".swiper-pagination-product-carousel";
+
+/* An arrow after the text of a button that is a flex box. */
+@mixin button-arrow {
+
+	&::before {
+		content: "";
+		order: 1;
+		flex: none;
+		width: 18px;
+		height: 18px;
+		background: currentcolor;
+		mask: url(data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27%23000%27%20stroke-width=%271.8%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27M4%2012h16M14%206l6%206-6%206%27/%3E%3C/svg%3E) center / contain no-repeat;
+	}
+}
+
+/* A card taller than its photo's own shape: the photo fills the space. */
+@mixin photo-fills-card {
+
+	.gslider-product-carousel-image {
+		flex: 1 1 200px;
+	}
+
+	.gslider-product-carousel-image-link,
+	.gslider-product-carousel-image img {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		aspect-ratio: auto;
+	}
+}
+
+/*
+ * A caption with the button beside the text: an error goes under both, across
+ * the caption. Its row makes way for its parts, so the button stays in place;
+ * anything else in the row gets a line under them too.
+ */
+@mixin error-under-text {
+
+	.gslider-product-carousel-card > .gslider-product-carousel-body > .gslider-product-carousel-actions:has(> .gslider-product-carousel-cart-message.is-error) {
+		display: contents;
+
+		> * {
+			grid-column: 1 / -1;
+		}
+
+		> .button:first-child {
+			grid-column: 2;
+			grid-row: 1 / span 9;
+			align-self: center;
+		}
+
+		> .gslider-product-carousel-cart-message {
+			margin-top: 10px;
+		}
+	}
+}
+
+/* A card two columns wide: the photo and the text have a column each. */
+@mixin wide-card {
+	--gslider-pc-small-actions: block;
+
+	@include photo-fills-card;
+
+	.gslider-product-carousel-card {
+		flex-direction: row;
+		align-items: stretch;
+	}
+
+	.gslider-product-carousel-image {
+		flex: 0 0 50%;
+		width: auto;
+		min-height: 200px;
+	}
+
+	.gslider-product-carousel-body {
+		flex: 1 1 0;
+		justify-content: center;
+		min-width: 0;
+	}
+
+	.gslider-product-carousel-actions:last-child {
+		margin-top: 0;
+	}
+}
+
+/*
+ * The desktop grid with a large first product: two columns wide and two rows
+ * high, in rows of one height. In a narrow space, such as a content column,
+ * the grid has two columns.
+ *
+ * Any number of products fills the grid where it has two or four columns:
+ * the last cards, and with one card too many the second one, get two columns.
+ */
+@mixin large-first-grid {
+
+	> .swiper {
+		container: gslider-pc-grid / inline-size;
+
+		> .swiper-wrapper {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			grid-auto-rows: 1fr;
+
+			@container gslider-pc-grid (min-width: 800px) {
+				grid-template-columns: repeat(var(--gslider-desktop-grid-columns, 3), minmax(0, 1fr));
+			}
+
+			> .swiper-slide {
+				display: flex;
+
+				&:first-child {
+					grid-area: span 2 / span 2;
+
+					@include photo-fills-card;
+				}
+
+				@container gslider-pc-grid (max-width: 799px) {
+
+					&:last-child:nth-child(even) {
+						grid-column: span 2;
+
+						@include wide-card;
+					}
+				}
+			}
+		}
+	}
+
+	&.is-grid-4 > .swiper > .swiper-wrapper > .swiper-slide {
+
+		@container gslider-pc-grid (min-width: 800px) {
+
+			&:nth-child(2):nth-last-child(4n + 1),
+			&:last-child:nth-child(4n + 2),
+			&:last-child:nth-child(4n + 3),
+			&:last-child:nth-child(4n + 4),
+			&:nth-last-child(2):nth-child(4n + 5),
+			&:nth-last-child(2):nth-child(4n + 2) {
+				grid-column: span 2;
+
+				@include wide-card;
+			}
+
+			/* Two products: the second is as large as the first. */
+			&:nth-child(2):last-child {
+				grid-row: span 2;
+			}
+		}
+	}
+}
+
+@keyframes gslider-product-carousel-spin {
+
+	to {
+		transform: rotate(360deg);
+	}
+}
+
+@include play-pause.styles($wrapper);
+
+#{$wrapper}.has-thumb-strip {
+
+	@include strip.thumb-strip;
+}
+
+@include rows.styles($wrapper);
+
+@include vertical.styles($wrapper) {
+
+	/* The least height of the name and price, so a set height never cuts them. */
+	> .swiper.is-measuring-text .gslider-product-carousel-image {
+		height: var(--gslider-vertical-image-min);
+		overflow: hidden;
+	}
+
+	/*
+	 * A slide shorter than its card (a set height) shrinks the image, not
+	 * the name and price, down to the image's least height.
+	 */
+	> .swiper:not(.is-measuring) .gslider-product-carousel-image {
+		flex: 1 1 0;
+		min-height: var(--gslider-vertical-image-min);
+		overflow: hidden;
+
+		a,
+		img {
+			height: 100%;
+			object-fit: contain;
+		}
+	}
+}
+
+#{$wrapper} {
+	position: relative;
+	box-sizing: border-box;
+
+	.swiper-slide {
+		box-sizing: border-box;
+	}
+
+	.gslider-product-carousel-card {
+		display: flex;
+		flex-direction: column;
+		width: 100%;
+		min-width: 0;
+		margin: 0;
+		box-sizing: border-box;
+	}
+
+	/* Equal card heights (on by default): every card fills its slide. */
+	&.has-equal-height {
+
+		.swiper-wrapper {
+			align-items: stretch;
+		}
+
+		.swiper-slide {
+			height: auto;
+			display: flex;
+		}
+	}
+
+	/* The crossed-out price keeps full opacity for 4.5:1 contrast. */
+	.gslider-product-carousel-price del {
+		opacity: 1;
+	}
+
+	/*
+	 * The price now before the crossed-out one. Only the drawn order changes,
+	 * so screen readers still hear the original price first.
+	 */
+	&.has-sale-price-first .gslider-product-carousel-price .price:has(> del) {
+		display: inline-flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		column-gap: 0.45em;
+
+		> del {
+			order: 1;
+		}
+	}
+
+	.gslider-product-carousel-image {
+		position: relative;
+
+		img {
+
+			/* Some themes give every image of a page a shadow; the canvas has none. */
+			box-shadow: none;
+			display: block;
+			width: 100%;
+			height: auto;
+		}
+	}
+
+	/* The body fills the card, so every button sits on one line across a row. */
+	.gslider-product-carousel-body {
+		display: flex;
+		flex: 1 1 auto;
+		flex-direction: column;
+	}
+
+	/*
+	 * Content beside the image needs room for both. In a card this narrow, such
+	 * as two cards in a theme's content column, it goes below the image. Only
+	 * a device with the content on a side names its slides this way
+	 * (buildContentPositionStyles.js), and those rules are more specific.
+	 */
+	@container gslider-pc-side (max-width: 280px) {
+
+		.gslider-product-carousel-card {
+			flex-direction: column !important;
+		}
+
+		.gslider-product-carousel-image {
+			align-self: auto !important;
+			flex: 0 1 auto !important;
+			width: auto !important;
+		}
+
+		.gslider-product-carousel-body {
+			justify-content: normal !important;
+		}
+
+		.gslider-product-carousel-actions:last-child {
+			margin-top: auto !important;
+		}
+	}
+
+	.gslider-product-carousel-actions {
+		margin-top: auto;
+		padding-top: 12px;
+
+		/*
+		 * As WooCommerce's loop button: an inline button's vertical padding
+		 * would spill below the card, where the carousel clips it.
+		 */
+		.button {
+			display: inline-block;
+
+			/* Some themes underline every link in the block editor. */
+			text-decoration: none;
+		}
+
+		/* A dark ring with a white gap shows on light and dark backgrounds alike. */
+		.button:focus-visible {
+			outline: 2px solid #1e1e1e;
+			outline-offset: 2px;
+			box-shadow: 0 0 0 2px #fff;
+		}
+
+		/*
+		 * Adding to the cart (cart.js sets `loading` on the add to cart and
+		 * Buy now buttons): the label fades and a ring in the text colour
+		 * sits over its centre. Only the text fades, not the focus ring, and
+		 * nothing changes the button's size, so the card does not move. The
+		 * opacity, ring and animation win over WooCommerce's own loading
+		 * rule on classic shop pages, which dims the whole button.
+		 */
+		.button.loading {
+			position: relative;
+			opacity: 1;
+			cursor: progress;
+			text-decoration-color: color-mix(in srgb, currentcolor 35%, transparent);
+			-webkit-text-fill-color: color-mix(in srgb, currentcolor 35%, transparent);
+		}
+
+		.button.loading::after {
+			content: "";
+			position: absolute;
+			inset: 0;
+			box-sizing: border-box;
+			width: 1em;
+			height: 1em;
+			margin: auto;
+			border: 2px solid currentcolor;
+			border-inline-end-color: transparent;
+			border-radius: 50%;
+			animation: none;
+		}
+	}
+
+	/* The ring turns only for people who have not asked for less motion. */
+	@media (prefers-reduced-motion: no-preference) {
+
+		.gslider-product-carousel-actions .button.loading::after {
+			animation: gslider-product-carousel-spin 0.8s linear infinite;
+		}
+	}
+
+	/* The button goes to the bottom only as the last part: moved up by the
+	   card element order, it stays with the parts around it. */
+	.gslider-product-carousel-actions:not(:last-child) {
+		margin-top: 0;
+	}
+
+	/* WooCommerce floats its stars; in a card they follow the text alignment. */
+	.gslider-product-carousel-rating {
+		margin: 4px 0;
+		line-height: 1;
+
+		.star-rating {
+			display: inline-block;
+			float: none;
+			margin: 0;
+			vertical-align: middle;
+		}
+
+		/* Empty stars: a faint version of the card's text colour, whatever
+		   colour the theme gives them, so the filled ones stand out on any
+		   card. */
+		.star-rating::before {
+			color: color-mix(in srgb, currentcolor 25%, transparent);
+		}
+
+		/* WooCommerce draws the stars on every span in the rating. The review
+		   count is one too, and its stars darken the first star. */
+		.star-rating .rating::before {
+			content: none;
+		}
+	}
+
+	.gslider-product-carousel-stock {
+		margin: 6px 0 0;
+
+		// The class twice: a theme's editor styles space every paragraph out.
+		.stock.stock {
+			margin: 0 0 4px;
+		}
+
+		// WooCommerce's backorder note, printed without the stock text.
+		.gslider-product-carousel-backorder.gslider-product-carousel-backorder {
+			margin: 0 0 4px;
+			font-size: 0.875em;
+		}
+	}
+
+	.gslider-product-carousel-stock-bar {
+		height: 6px;
+		overflow: hidden;
+		border-radius: 3px;
+		background-color: #dcdcde;
+	}
+
+	.gslider-product-carousel-stock-bar-fill {
+		display: block;
+		height: 100%;
+		background-color: #b32d2e;
+	}
+
+	.gslider-product-carousel-review-count {
+		margin-inline-start: 6px;
+		font-size: 0.875em;
+		vertical-align: middle;
+	}
+
+	/*
+	 * Sale badge position and shape (wrapper classes from the block settings).
+	 * Positions use logical sides, so they mirror on right-to-left sites.
+	 * The class is doubled so a setting the user picked wins over a preset's
+	 * default badge rule of the same specificity.
+	 */
+	&[class*="has-badge-"] .gslider-product-carousel-image > .onsale {
+		position: absolute;
+		margin: 0;
+	}
+
+	&.has-badge-top-left.has-badge-top-left,
+	&.has-badge-top-right.has-badge-top-right,
+	&.has-badge-bottom-left.has-badge-bottom-left,
+	&.has-badge-bottom-right.has-badge-bottom-right {
+
+		.gslider-product-carousel-image > .onsale {
+			inset: auto;
+		}
+	}
+
+	&.has-badge-top-left.has-badge-top-left .gslider-product-carousel-image > .onsale {
+		top: var(--gslider-pc-image-inset, 8px);
+		inset-inline-start: var(--gslider-pc-image-inset, 8px);
+	}
+
+	&.has-badge-top-right.has-badge-top-right .gslider-product-carousel-image > .onsale {
+		top: var(--gslider-pc-image-inset, 8px);
+		inset-inline-end: var(--gslider-pc-image-inset, 8px);
+	}
+
+	&.has-badge-bottom-left.has-badge-bottom-left .gslider-product-carousel-image > .onsale {
+		bottom: var(--gslider-pc-image-inset, 8px);
+		inset-inline-start: var(--gslider-pc-image-inset, 8px);
+	}
+
+	&.has-badge-bottom-right.has-badge-bottom-right .gslider-product-carousel-image > .onsale {
+		bottom: var(--gslider-pc-image-inset, 8px);
+		inset-inline-end: var(--gslider-pc-image-inset, 8px);
+	}
+
+	&.has-badge-pill.has-badge-pill,
+	&.has-badge-square.has-badge-square,
+	&.has-badge-ribbon.has-badge-ribbon {
+
+		.gslider-product-carousel-image .onsale {
+			min-width: 0;
+			min-height: 0;
+			width: auto;
+			height: auto;
+			line-height: 1.4;
+			padding: 0.25em 0.75em;
+		}
+	}
+
+	&.has-badge-pill.has-badge-pill .gslider-product-carousel-image .onsale {
+		border-radius: 999px;
+	}
+
+	&.has-badge-square.has-badge-square .gslider-product-carousel-image .onsale {
+		border-radius: 0;
+	}
+
+	&.has-badge-circle.has-badge-circle .gslider-product-carousel-image .onsale {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 3.4em;
+		height: 3.4em;
+		min-width: 0;
+		min-height: 0;
+		padding: 0.25em;
+		border-radius: 50%;
+		line-height: 1.1;
+		text-align: center;
+	}
+
+	&.has-badge-ribbon.has-badge-ribbon .gslider-product-carousel-image .onsale {
+		border-radius: 0;
+		padding-inline-end: 1.4em;
+		clip-path: polygon(0 0, 100% 0, calc(100% - 0.7em) 50%, 100% 100%, 0 100%);
+	}
+
+	[dir="rtl"] &.has-badge-ribbon.has-badge-ribbon .gslider-product-carousel-image .onsale {
+		clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 0.7em 50%);
+	}
+
+	/*
+	 * Out-of-stock badge: top start corner unless a position class moves it.
+	 * The colours are the attribute defaults (16:1 contrast), so the badge
+	 * stays readable before the block's own styles are saved.
+	 */
+	.gslider-product-carousel-image > .gslider-product-carousel-out-of-stock {
+		position: absolute;
+		color: #fff;
+		background-color: #1e1e1e;
+		z-index: 1;
+		top: var(--gslider-pc-image-inset, 8px);
+		inset-inline-start: var(--gslider-pc-image-inset, 8px);
+		padding: 0.25em 0.75em;
+		border-radius: 3px;
+		font-size: 0.8125em;
+		font-weight: 600;
+		line-height: 1.4;
+	}
+
+	&.has-stock-badge-top-right .gslider-product-carousel-image > .gslider-product-carousel-out-of-stock {
+		inset-inline: auto var(--gslider-pc-image-inset, 8px);
+	}
+
+	&.has-stock-badge-bottom-left .gslider-product-carousel-image > .gslider-product-carousel-out-of-stock {
+		top: auto;
+		bottom: var(--gslider-pc-image-inset, 8px);
+	}
+
+	&.has-stock-badge-bottom-right .gslider-product-carousel-image > .gslider-product-carousel-out-of-stock {
+		top: auto;
+		bottom: var(--gslider-pc-image-inset, 8px);
+		inset-inline: auto var(--gslider-pc-image-inset, 8px);
+	}
+
+	&.has-dimmed-out-of-stock .outofstock .gslider-product-carousel-image img {
+		opacity: 0.5;
+	}
+
+	/*
+	 * New, Featured, Best seller, Top rated and custom badges stack in their
+	 * corner. The sale or out-of-stock badge in the same corner is the first
+	 * of the stack, so no badge covers another.
+	 */
+	.gslider-product-carousel-image > .gslider-product-carousel-badges {
+		position: absolute;
+		z-index: 1;
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 4px;
+		max-width: calc(100% - 2 * var(--gslider-pc-image-inset, 8px));
+
+		&.is-top-left,
+		&.is-top-right {
+			top: var(--gslider-pc-image-inset, 8px);
+		}
+
+		&.is-bottom-left,
+		&.is-bottom-right {
+			bottom: var(--gslider-pc-image-inset, 8px);
+		}
+
+		&.is-top-left,
+		&.is-bottom-left {
+			inset-inline-start: var(--gslider-pc-image-inset, 8px);
+		}
+
+		&.is-top-right,
+		&.is-bottom-right {
+			inset-inline-end: var(--gslider-pc-image-inset, 8px);
+			align-items: flex-end;
+		}
+	}
+
+	.gslider-product-carousel-badge {
+		padding: 0.25em 0.75em;
+		border-radius: 3px;
+		color: #fff;
+		font-size: 0.8125em;
+		font-weight: 600;
+		line-height: 1.4;
+
+		&.is-new {
+			background-color: #00703c;
+		}
+
+		&.is-featured {
+			background-color: #5b2a86;
+		}
+
+		&.is-best-seller {
+			background-color: #a04000;
+		}
+
+		&.is-top-rated {
+			background-color: #005a9c;
+		}
+
+		&.is-custom {
+			background-color: #1e1e1e;
+		}
+	}
+
+	/* The space above the first part of the body: none on a floating caption. */
+	.gslider-product-carousel-name {
+		margin: var(--gslider-pc-body-start, 12px) 0 4px;
+		overflow-wrap: anywhere;
+
+		/* The whole name stays in the page; the styles show the first lines. */
+		&.is-clamped {
+			display: -webkit-box;
+			overflow: hidden;
+			-webkit-box-orient: vertical;
+			-webkit-line-clamp: 2;
+		}
+	}
+
+	/*
+	 * Second image on hover and keyboard focus. It lies over the main image,
+	 * so nothing moves around it; touch screens keep the main image.
+	 */
+	.gslider-product-carousel-image.has-hover-image {
+
+		.gslider-product-carousel-image-link {
+			position: relative;
+			display: block;
+			overflow: hidden;
+		}
+
+		.gslider-product-carousel-image-link > img {
+			transition: opacity 0.35s ease, transform 0.35s ease;
+		}
+
+		.gslider-product-carousel-hover-image {
+			position: absolute;
+			inset: 0;
+			width: 100%;
+			height: 100%;
+			object-fit: cover;
+			opacity: 0;
+			pointer-events: none;
+		}
+
+		&.is-hover-slide .gslider-product-carousel-hover-image {
+			opacity: 1;
+			transform: translateX(100%);
+		}
+
+		&.is-hover-zoom .gslider-product-carousel-hover-image {
+			transform: scale(1.15);
+		}
+
+		&.is-hover-flip {
+
+			.gslider-product-carousel-image-link {
+				perspective: 900px;
+				overflow: visible;
+			}
+
+			.gslider-product-carousel-image-link > img {
+				backface-visibility: hidden;
+			}
+
+			.gslider-product-carousel-hover-image {
+				opacity: 1;
+				transform: rotateY(-180deg);
+			}
+		}
+	}
+
+	[dir="rtl"] & .has-hover-image.is-hover-slide .gslider-product-carousel-hover-image {
+		transform: translateX(-100%);
+	}
+
+	/* Variation choice: one row of buttons (or a select) per attribute. */
+	.gslider-product-carousel-variations {
+		margin-bottom: 8px;
+
+		&[hidden] {
+			display: none;
+		}
+	}
+
+	.gslider-product-carousel-variation {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 4px;
+		margin-bottom: 6px;
+		font-size: 0.875em;
+	}
+
+	.gslider-product-carousel-variation-label,
+	.gslider-product-carousel-variation label {
+		width: 100%;
+		font-weight: 600;
+	}
+
+	.gslider-product-carousel-swatch {
+		min-width: 32px;
+		min-height: 32px;
+		padding: 2px 8px;
+		border: 1px solid currentcolor;
+		border-radius: 4px;
+		background: none;
+		color: inherit;
+		font: inherit;
+		cursor: pointer;
+
+		&[aria-pressed="true"] {
+			border-width: 2px;
+			font-weight: 700;
+		}
+
+		&:disabled {
+			opacity: 0.4;
+			text-decoration: line-through;
+			cursor: not-allowed;
+		}
+
+		&:focus-visible {
+			outline: 2px solid #1e1e1e;
+			outline-offset: 2px;
+		}
+	}
+
+	/* Quantity before the add to cart button: minus, the number, plus. */
+	.gslider-product-carousel-quantity {
+		display: inline-flex;
+		align-items: stretch;
+		margin-inline-end: 8px;
+		vertical-align: middle;
+		border: 1px solid currentcolor;
+		border-radius: 4px;
+
+		&[hidden] {
+			display: none;
+		}
+
+		button {
+			min-width: 32px;
+			min-height: 32px;
+			padding: 0 6px;
+			border: 0;
+			border-radius: 0;
+			background: none;
+			box-shadow: none; /* Some themes give every button one. */
+			color: inherit;
+			font: inherit;
+			line-height: 1;
+			cursor: pointer;
+		}
+
+		/* With its class, so it wins over a theme's shop styles for number fields. */
+		input.gslider-product-carousel-quantity-input {
+			width: 3.2em;
+			min-height: 32px;
+			padding: 0;
+			border: 0;
+			background: none;
+			color: inherit;
+			font: inherit;
+			text-align: center;
+			appearance: textfield;
+
+			&::-webkit-inner-spin-button,
+			&::-webkit-outer-spin-button {
+				margin: 0;
+				appearance: none;
+			}
+		}
+
+		button:focus-visible,
+		input:focus-visible {
+			outline: 2px solid #1e1e1e;
+			outline-offset: 1px;
+		}
+	}
+
+	/* What a script hides stays hidden: the block's styles, which show a part
+	   on the devices that have it, are weaker. */
+	&.gslider-product-carousel-wrapper .gslider-product-carousel-card [hidden] {
+		display: none;
+	}
+
+	/*
+	 * What the cart module says. "Added to cart" is for screen readers only:
+	 * the tick on the button and the View cart link show it. An error shows.
+	 */
+	.gslider-product-carousel-cart-message {
+		display: block;
+		margin-top: 4px;
+		font-size: 0.8125em;
+
+		&:not(.is-error) {
+			position: absolute;
+			box-sizing: border-box;
+			max-width: 1px;
+			max-height: 1px;
+			overflow: hidden;
+			clip-path: inset(50%);
+			white-space: nowrap;
+		}
+
+		&:empty {
+			display: none;
+		}
+
+		/* A note with a background of its own, so it is as clear on a dark
+		   card as on a white one. */
+		&.is-error {
+			box-sizing: border-box;
+			margin-top: 8px;
+			padding: 8px 10px;
+			border-radius: 8px;
+			background-color: #fdeceb;
+			color: #8f1d1b;
+			font-size: max(12px, 0.8125em);
+			line-height: 1.4;
+			text-align: start;
+			text-wrap: pretty;
+			white-space: normal;
+			overflow-wrap: anywhere;
+		}
+	}
+
+	.gslider-product-carousel-actions .gslider-product-carousel-buy-now {
+		display: inline-block;
+		margin-inline-start: 8px;
+
+		&[hidden] {
+			display: none;
+		}
+	}
+
+	/*
+	 * The View cart link cart.js adds after a product is added: in the colour
+	 * of the card's small text, not of the theme's body link, bold and
+	 * underlined so it reads as a link. Inline, it sits on the button's text
+	 * line (baseline to baseline) without making the row taller; WooCommerce
+	 * makes it an inline block with top padding, which pushed it down and
+	 * grew the card.
+	 */
+	.gslider-product-carousel-actions .added_to_cart {
+		display: inline;
+		margin-inline-start: 8px;
+		padding-top: 0;
+		color: inherit;
+		font-size: 0.875rem;
+		font-weight: 600;
+		line-height: 1.4;
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
+		white-space: nowrap;
+
+		&:focus-visible {
+			outline: 2px solid #1e1e1e;
+			outline-offset: 2px;
+			box-shadow: 0 0 0 2px #fff;
+		}
+	}
+
+	/* Stronger, as some themes take the line off every link in a block. */
+	.gslider-product-carousel-actions > a.added_to_cart.wc-forward {
+		text-decoration: underline;
+	}
+
+	/* Quick view button: a quiet outline button beside the add to cart button. */
+	.gslider-product-carousel-quick-view-button {
+		display: inline-block;
+		margin-inline-start: 8px;
+		padding: 0.5em 1em;
+		border: 1px solid currentcolor;
+		border-radius: 3px;
+		background: transparent;
+		color: inherit;
+		font: inherit;
+		line-height: 1.4;
+		cursor: pointer;
+
+		&:focus-visible {
+			outline: 2px solid #1e1e1e;
+			outline-offset: 2px;
+		}
+	}
+
+	/*
+	 * As an icon the quick view button is a round button in the top corner of
+	 * the image. Like the buttons over the image it shows on hover and
+	 * keyboard focus, and always on touch screens. Its own colours keep it
+	 * readable on any photo.
+	 */
+	.gslider-product-carousel-card .gslider-product-carousel-image > .gslider-product-carousel-quick-view-button.is-icon {
+		position: absolute;
+		top: var(--gslider-pc-image-inset, 8px);
+		inset-inline-end: var(--gslider-pc-image-inset, 8px);
+		z-index: 4;
+		box-sizing: border-box;
+		width: 44px;
+		height: 44px;
+		margin: 0;
+		padding: 12px;
+		border: 0;
+		border-radius: 50%;
+		background: #fff;
+		color: #15171a;
+		line-height: 1;
+		box-shadow: 0 1px 4px rgba(0, 0, 0, 0.16);
+		transition: opacity 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+
+		&:hover,
+		&:focus-visible {
+			background: #15171a;
+			color: #fff;
+		}
+
+		/* The dark ring with a white gap shows on any photo. */
+		&:focus-visible {
+			outline: 2px solid #15171a;
+			outline-offset: 2px;
+			box-shadow: 0 0 0 2px #fff;
+		}
+
+		&[hidden] {
+			display: none;
+		}
+
+		svg {
+			display: block;
+			width: 20px;
+			height: 20px;
+		}
+	}
+
+	@media (hover: hover) {
+
+		.gslider-product-carousel-card:not(:hover, :focus-within) .gslider-product-carousel-image > .gslider-product-carousel-quick-view-button.is-icon {
+			opacity: 0;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+
+		.gslider-product-carousel-card .gslider-product-carousel-image > .gslider-product-carousel-quick-view-button.is-icon {
+			transition: none;
+		}
+	}
+
+	/* Badges in the icon's corner start beside it. */
+	.gslider-product-carousel-image:has(> .gslider-product-carousel-quick-view-button.is-icon) {
+
+		> .gslider-product-carousel-badges.is-top-right {
+			inset-inline-end: calc(var(--gslider-pc-image-inset, 8px) + 52px);
+		}
+	}
+
+	&.has-badge-top-right.has-badge-top-right .gslider-product-carousel-image:has(> .gslider-product-carousel-quick-view-button.is-icon) > .onsale,
+	&.has-stock-badge-top-right .gslider-product-carousel-image:has(> .gslider-product-carousel-quick-view-button.is-icon) > .gslider-product-carousel-out-of-stock {
+		inset-inline-end: calc(var(--gslider-pc-image-inset, 8px) + 52px);
+	}
+
+	/* Hidden until the script shows it, over the per-device display rules. */
+	.gslider-product-carousel-actions .gslider-product-carousel-quick-view-button.gslider-product-carousel-quick-view-button[hidden] {
+		display: none;
+	}
+
+	.gslider-product-carousel-actions > .gslider-product-carousel-quick-view-button:first-child {
+		margin-inline-start: 0;
+	}
+
+	/*
+	 * Quick view dialog. It opens in the top layer, so the carousel's
+	 * clipping and transforms do not reach it, and the page behind it keeps
+	 * its scroll position and size.
+	 */
+	.gslider-product-carousel-quick-view {
+		box-sizing: border-box;
+		width: min(960px, calc(100vw - 32px));
+		max-width: none;
+		max-height: calc(100dvh - 32px);
+		padding: 0;
+		border: 0;
+		border-radius: 8px;
+		background: #fff;
+		color: #1e1e1e;
+		box-shadow: 0 12px 40px rgb(0 0 0 / 25%);
+		overflow: auto;
+		overscroll-behavior: contain;
+
+		&::backdrop {
+			background: rgb(0 0 0 / 55%);
+		}
+	}
+
+	.gslider-product-carousel-quick-view-close {
+		position: sticky;
+		top: 8px;
+		z-index: 2;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 40px;
+		height: 40px;
+		margin-block: 8px -48px;
+		margin-inline: auto 8px;
+		padding: 0;
+		border: 0;
+		border-radius: 50%;
+		background: rgb(255 255 255 / 90%);
+		color: #1e1e1e;
+		font-size: 28px;
+		line-height: 1;
+		cursor: pointer;
+
+		&:hover {
+			background: #f0f0f0;
+		}
+
+		&:focus-visible {
+			outline: 2px solid #1e1e1e;
+			outline-offset: 2px;
+		}
+	}
+
+	.gslider-product-carousel-quick-view-body {
+		padding: 24px;
+
+		&[aria-busy="true"] {
+			min-height: 120px;
+		}
+	}
+
+	.gslider-product-carousel-quick-view-product {
+		display: grid;
+		gap: 24px;
+
+		@media (min-width: 700px) {
+			grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+			align-items: start;
+		}
+	}
+
+	.gslider-product-carousel-quick-view-image {
+		display: block;
+		width: 100%;
+		height: auto;
+		border-radius: 4px;
+	}
+
+	.gslider-product-carousel-quick-view-thumbs {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+		margin-top: 8px;
+	}
+
+	.gslider-product-carousel-quick-view-thumb {
+		width: 64px;
+		padding: 0;
+		border: 2px solid transparent;
+		border-radius: 4px;
+		background: none;
+		cursor: pointer;
+
+		&[aria-pressed="true"] {
+			border-color: currentcolor;
+		}
+
+		&:focus-visible {
+			outline: 2px solid #1e1e1e;
+			outline-offset: 2px;
+		}
+
+		img {
+			display: block;
+			width: 100%;
+			height: auto;
+			border-radius: 2px;
+		}
+	}
+
+	.gslider-product-carousel-quick-view-name {
+		margin-block: 0 8px;
+		margin-inline: 0 48px;
+		font-size: 1.5em;
+		line-height: 1.25;
+	}
+
+	.gslider-product-carousel-quick-view-description {
+		margin: 16px 0;
+
+		> :first-child {
+			margin-top: 0;
+		}
+
+		> :last-child {
+			margin-bottom: 0;
+		}
+	}
+
+	.gslider-product-carousel-quick-view-details .gslider-product-carousel-actions {
+		margin-top: 16px;
+	}
+
+	.gslider-product-carousel-quick-view-link {
+		display: inline-block;
+		margin-top: 16px;
+		color: inherit;
+	}
+
+	/* Share: the share button, then the network links, in one wrapping row. */
+	.gslider-product-carousel-share {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 4px 12px;
+		margin-top: 8px;
+		font-size: 0.875em;
+	}
+
+	.gslider-product-carousel-share-button {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		padding: 4px 0;
+		border: 0;
+		background: none;
+		color: inherit;
+		font: inherit;
+		cursor: pointer;
+
+		&[hidden] {
+			display: none;
+		}
+
+		&:focus-visible {
+			outline: 2px solid #1e1e1e;
+			outline-offset: 2px;
+		}
+	}
+
+	/* Sale countdown under the price: inline text or four boxes. */
+	.gslider-product-carousel-countdown {
+		margin: 4px 0 8px;
+		font-size: 0.875em;
+
+		&[hidden] {
+			display: none;
+		}
+	}
+
+	.gslider-product-carousel-countdown-timer {
+		font-variant-numeric: tabular-nums;
+
+		&[hidden] {
+			display: none;
+		}
+	}
+
+	.gslider-product-carousel-countdown.is-boxed .gslider-product-carousel-countdown-timer {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 4px;
+
+		&[hidden] {
+			display: none;
+		}
+	}
+
+	.gslider-product-carousel-countdown-part {
+		display: inline-flex;
+		flex-direction: column;
+		align-items: center;
+		min-width: 3em;
+		padding: 4px 6px;
+		border-radius: 4px;
+		background-color: rgba(0, 0, 0, 0.06);
+		line-height: 1.2;
+
+		b {
+			font-size: 1.25em;
+		}
+
+		small {
+			font-size: 0.75em;
+		}
+	}
+
+	/* Description under the name; "lines" clamps it with the block styles. */
+	.gslider-product-carousel-description {
+		margin: 0 0 8px;
+		overflow-wrap: anywhere;
+	}
+
+	.gslider-product-carousel-description-text {
+		margin: 0;
+
+		&.is-clamped {
+			display: -webkit-box;
+			overflow: hidden;
+			-webkit-box-orient: vertical;
+			-webkit-line-clamp: 2;
+		}
+	}
+
+	.gslider-product-carousel-read-more {
+		display: inline-block;
+		margin-top: 4px;
+	}
+
+	/* SKU, brand, weight and dimensions: one "Label value" line each. */
+	.gslider-product-carousel-meta {
+		margin: 0 0 8px;
+		font-size: 0.875em;
+		line-height: 1.5;
+
+		dt,
+		dd {
+			display: inline;
+			margin: 0;
+		}
+
+		dt {
+			font-weight: 600;
+		}
+
+		dd {
+			overflow-wrap: anywhere;
+		}
+	}
+
+	.gslider-product-carousel-meta-item {
+		display: block;
+	}
+
+	/* As a table: a line under each row, the value at its end. */
+	.gslider-product-carousel-meta:where(.is-table) {
+
+		/* Never larger than the name in a theme with large body text. */
+		font-size: min(0.875em, 0.875rem);
+	}
+
+	.gslider-product-carousel-meta.is-table {
+		border-top: 1px solid color-mix(in srgb, currentcolor 14%, transparent);
+
+		.gslider-product-carousel-meta-item {
+			border-bottom: 1px solid color-mix(in srgb, currentcolor 14%, transparent);
+
+			/* The show and hide settings make the row a block, so its value floats. */
+			&::after {
+				content: "";
+				display: block;
+				clear: both;
+			}
+		}
+
+		dt,
+		dd {
+			display: inline-block;
+			box-sizing: border-box;
+			padding-block: 6px;
+			vertical-align: top;
+		}
+
+		dt {
+			max-width: 50%;
+			font-weight: 400;
+		}
+
+		dd {
+			float: inline-end;
+			max-width: 65%;
+			font-weight: 500;
+			text-align: end;
+		}
+	}
+
+	/* Category and tag labels above the name. */
+	.gslider-product-carousel-terms {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 0.75em;
+		margin: var(--gslider-pc-body-start, 12px) 0 0;
+		font-size: 0.8125em;
+		line-height: 1.5;
+		overflow-wrap: anywhere;
+
+		+ .gslider-product-carousel-name {
+			margin-top: 4px;
+		}
+	}
+
+	/*
+	 * The compact rating: one star, the average and the review count, as
+	 * small text in the card's colour.
+	 */
+	.gslider-product-carousel-rating:where(.is-compact) {
+		font-size: min(0.875em, 0.875rem);
+		line-height: 1.5;
+
+		.gslider-product-carousel-review-count {
+			margin-inline-start: 4px;
+			font-size: 1em;
+			vertical-align: baseline;
+		}
+	}
+
+	.gslider-product-carousel-rating-star {
+		margin-inline-end: 3px;
+	}
+
+	/*
+	 * The labels and the rating on one line above the name, quieter than the
+	 * name on any background. `:where()` keeps the rules as light as the
+	 * block's generated ones, so the type and colour settings still win.
+	 */
+	.gslider-product-carousel-top-line {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 0 12px;
+		margin: var(--gslider-pc-body-start, 12px) 0 0;
+
+		/* Never larger than the name in a theme with large body text. */
+		font-size: min(0.875em, 0.875rem);
+		line-height: 1.5;
+		color: color-mix(in srgb, currentcolor 75%, transparent);
+
+		+ .gslider-product-carousel-name {
+			margin-top: 4px;
+		}
+	}
+
+	/* The name and the price on one line; a long name wraps beside the price. */
+	.gslider-product-carousel-name-line {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 0 12px;
+		margin: var(--gslider-pc-body-start, 12px) 0 4px;
+
+		> .gslider-product-carousel-name {
+			flex: 1 1 0;
+			min-width: 40%;
+			margin: 0;
+		}
+
+		> .gslider-product-carousel-price {
+			flex: 0 1 auto;
+			margin: 0;
+			text-align: end;
+		}
+	}
+
+	/*
+	 * The price and the buttons on one line at the bottom of the card. A price
+	 * range wraps in its own column, so every button keeps its place.
+	 */
+	.gslider-product-carousel-buy-line {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 8px 12px;
+		margin-top: auto;
+		padding-top: 12px;
+
+		/* Room for the View cart link under the button. A preset takes off
+		   what the card's padding gives. */
+		&:has(.added_to_cart) {
+			margin-bottom: var(--gslider-pc-cart-room, 24px);
+		}
+
+		> .gslider-product-carousel-price {
+			flex: 1 1 0;
+			min-width: min-content;
+			margin: 0;
+
+			.amount {
+				white-space: nowrap;
+			}
+		}
+
+		> .gslider-product-carousel-actions {
+			display: flex;
+			flex: 0 1 auto;
+			flex-wrap: wrap;
+			align-items: center;
+			justify-content: flex-end;
+			gap: 6px 8px;
+			position: relative;
+			margin: 0;
+			padding: 0;
+
+			> * {
+				margin-inline: 0;
+			}
+
+			/* Out of the line, so the price and the button do not move. */
+			> .added_to_cart {
+				position: absolute;
+				top: calc(100% + 4px);
+				inset-inline-end: 0;
+			}
+
+			/* A long button goes under the price before its text breaks. */
+			> .button {
+				white-space: nowrap;
+			}
+
+			/* An error takes a line of its own across the card: its row
+			   makes way for its parts, so the button stays where it is. */
+			&:has(> .gslider-product-carousel-cart-message.is-error) {
+				display: contents;
+
+				> .gslider-product-carousel-cart-message {
+					flex: 0 0 100%;
+					order: 1;
+					margin: 0;
+				}
+
+				> .added_to_cart {
+					position: static;
+					flex: 0 0 100%;
+					order: 2;
+					text-align: end;
+				}
+			}
+		}
+
+		&:not(:last-child) {
+			margin-top: 0;
+		}
+	}
+
+	:where(.gslider-product-carousel-top-line) .gslider-product-carousel-terms {
+		min-width: 0;
+		margin: 0;
+		font-size: 1em;
+	}
+
+	:where(.gslider-product-carousel-top-line) .gslider-product-carousel-rating {
+		flex: none;
+		margin: 0;
+		font-size: 1em;
+	}
+
+	/*
+	 * Room for the bullets and the fraction, so they never cover a card.
+	 * Outside the slider they hang 30px below it, as in Post Carousel; the
+	 * block's generated styles move them by the Outside Offset setting.
+	 * Inside the slider, where they sit 8px above its bottom edge, the cards
+	 * end above them. A progress bar is a thin line at the top and needs no
+	 * room.
+	 */
+	--gslider-product-pagination-room: 30px;
+	--gslider-product-pagination-inside-room: 40px;
+
+	&:has(> .swiper-pagination:is(.swiper-pagination-bullets, .swiper-pagination-fraction):not(.swiper-pagination-disabled, .swiper-pagination-lock)) {
+		margin-bottom: var(--gslider-product-pagination-room);
+	}
+
+	> .swiper-pagination:is(.swiper-pagination-bullets, .swiper-pagination-fraction) {
+		bottom: calc(-1 * var(--gslider-product-pagination-room));
+	}
+
+	> .swiper:has(> .swiper-pagination:is(.swiper-pagination-bullets, .swiper-pagination-fraction):not(.swiper-pagination-disabled, .swiper-pagination-lock)) {
+		padding-bottom: var(--gslider-product-pagination-inside-room);
+	}
+
+	/* Navigation arrows and pagination (shared). */
+	@include navigation-pagination.base;
+
+	/* Marquee and desktop grid / mobile carousel modes (shared). */
+	@include modes.marquee($pagination);
+	@include modes.mobile-only($pagination);
+
+	/* The desktop grid with a large first product. */
+	&.is-mode-mobile-only.has-large-first {
+
+		@media (min-width: 1025px) {
+
+			@include large-first-grid;
+		}
+
+		&.editor-device-desktop {
+
+			@include large-first-grid;
+		}
+	}
+
+	/*
+	 * Fade stacks the slides and shows the active one, as in Post Carousel:
+	 * the others are hidden from the keyboard and assistive technology too.
+	 */
+	.swiper-fade > .swiper-wrapper > .swiper-slide {
+		visibility: hidden;
+		transition-property: opacity, visibility;
+
+		&.swiper-slide-active {
+			visibility: visible;
+		}
+	}
+
+	/* The 3D effects turn or stack whole slides, so the cards need a face. */
+	:is(.swiper-cube, .swiper-flip, .swiper-cards) > .swiper-wrapper > .swiper-slide {
+		background-color: var(--wp--preset--color--base, #fff);
+	}
+
+	/*
+	 * Swiper lets the 3D effects overflow their container, so a turning
+	 * cube face would widen a phone page. Clip sideways only: the shadow
+	 * and the pagination below stay visible.
+	 */
+	&:has(> :is(.swiper-cube, .swiper-flip, .swiper-cards)) {
+		overflow-x: clip;
+	}
+
+	/* Outside arrows where navigation is off or locked (shared). */
+	@include navigation-pagination.unavailable-arrows;
+
+	/*
+	 * Before the carousel script runs, and without JavaScript, the slides
+	 * already take the width Swiper gives them (styling/buildStartStyles.js
+	 * sets the columns, gap and narrowest card per device), so nothing moves
+	 * when the carousel starts. `.swiper` is a size container only until
+	 * then: `--gslider-start-count` is the column count fitColumns.js keeps
+	 * in a container that narrow. The row scrolls sideways, so every product
+	 * can be reached without JavaScript.
+	 */
+	&:not(.is-direction-vertical) > .swiper:not(.swiper-initialized, .gslider-post-thumbs) {
+		container-type: inline-size;
+
+		> .swiper-wrapper {
+			overflow-x: auto;
+			scroll-snap-type: x mandatory;
+			scrollbar-width: none;
+
+			> .swiper-slide {
+				--gslider-start-count: min(var(--gslider-start-columns, 1), max(1, round(down, tan(atan2(100cqw + var(--gslider-start-gap, 0px), var(--gslider-start-min-card, 0px) + var(--gslider-start-gap, 0px))) + 0.00001, 1)));
+				width: calc((100% - (var(--gslider-start-count) - 1) * var(--gslider-start-gap, 0px)) / var(--gslider-start-count));
+				margin-inline-end: var(--gslider-start-gap, 0);
+				scroll-snap-align: start;
+			}
+		}
+	}
+
+	/* The room the pagination will take, kept from the start. */
+	&:has(> .swiper:not(.swiper-initialized)):has(> .swiper-pagination) {
+		margin-bottom: calc(var(--gslider-start-pagination, 0) * var(--gslider-product-pagination-room));
+	}
+
+	> .swiper:not(.swiper-initialized):has(> .swiper-pagination) {
+		padding-bottom: calc(var(--gslider-start-pagination, 0) * var(--gslider-product-pagination-inside-room));
+	}
+
+	/* Without JavaScript the arrows, bullets and pause button cannot work. */
+	@media (scripting: none) {
+
+		> .swiper:not(.swiper-initialized) > .swiper-wrapper {
+			scrollbar-width: auto;
+		}
+
+		.gslider-navigation-default-icon-wrapper,
+		.gslider-navigation-custom-icon-wrapper,
+		.swiper-pagination,
+		.gslider-play-pause {
+			display: none;
+		}
+	}
+
+	.gslider-product-carousel-empty {
+		margin: 0;
+	}
+}
+
+/*
+ * The names and categories are plain text until they are pointed at, whatever
+ * the theme does with links.
+ */
+#{$wrapper}.is-preset-studio,
+#{$wrapper}.is-preset-runway,
+#{$wrapper}.is-preset-lookbook,
+#{$wrapper}.is-preset-big-sale,
+#{$wrapper}.is-preset-spec,
+#{$wrapper}.is-preset-market,
+#{$wrapper}.is-preset-noir,
+#{$wrapper}.is-preset-candy,
+#{$wrapper}.is-preset-launch,
+#{$wrapper}.is-preset-stage,
+#{$wrapper}.is-preset-mosaic,
+#{$wrapper}.is-preset-journal,
+#{$wrapper}.is-preset-ticker {
+
+	.gslider-product-carousel-name-link,
+	.gslider-product-carousel-terms a {
+		text-decoration: none;
+
+		&:hover,
+		&:focus-visible {
+			text-decoration: underline;
+			text-underline-offset: 0.2em;
+		}
+	}
+
+	/* The price now is marked by its place and colour, not by a line. */
+	.gslider-product-carousel-price ins {
+		text-decoration: none;
+	}
+
+	.gslider-product-carousel-price del {
+		font-weight: 400;
+	}
+}
+
+/*
+ * Studio preset: badges and the quick view icon line up with the margin of
+ * the floating button. The space under the text keeps the dots off the price.
+ */
+#{$wrapper}.is-preset-studio {
+	--gslider-pc-image-inset: 12px;
+
+	.gslider-product-carousel-image .gslider-product-carousel-out-of-stock,
+	.gslider-product-carousel-badge {
+		border-radius: 999px;
+	}
+
+	.gslider-product-carousel-body {
+		padding-bottom: 8px;
+	}
+}
+
+/*
+ * Small pale dots; the current one is dark and longer. Like Studio's arrows
+ * below, no stronger than the arrow and pagination settings, which come later
+ * in the page and win.
+ */
+#{$wrapper} {
+
+	:where(.swiper-pagination-horizontal:not(.is-numbers, .is-lines, .swiper-pagination-bullets-dynamic)) .swiper-pagination-bullet {
+		width: 6px;
+		height: 6px;
+		border-radius: 3px;
+		opacity: 0.4;
+		transform: none;
+	}
+
+	:where(.swiper-pagination-horizontal:not(.is-numbers, .is-lines, .swiper-pagination-bullets-dynamic)) .swiper-pagination-bullet-active {
+		width: 22px;
+		opacity: 1;
+	}
+}
+
+/* Studio's arrows. */
+#{$wrapper}:where(.is-preset-studio) {
+
+	&:where(:not(.outside)) {
+		--swiper-navigation-sides-offset: 14px;
+	}
+
+	/* The middle of the photo: three lines of text (88px) stand under it. */
+	&:where(.center:not(.is-direction-vertical, .has-thumb-strip, .is-theme-card)) {
+		--swiper-navigation-top-offset: calc(50% - 44px);
+	}
+
+	.swiper-button-prev,
+	.swiper-button-next {
+		box-shadow: 0 1px 2px rgba(15, 23, 42, 0.1), 0 6px 18px -4px rgba(15, 23, 42, 0.25);
+	}
+}
+
+/*
+ * Runway preset: photos edge to edge, so the text under them keeps a margin
+ * of its own, on the line of the badges and the bar's text.
+ */
+#{$wrapper}.is-preset-runway {
+
+	.gslider-product-carousel-actions > .added_to_cart {
+		padding-top: 8px;
+	}
+
+	.gslider-product-carousel-actions > .gslider-product-carousel-cart-message.is-error {
+		border-radius: 0;
+	}
+
+	--gslider-pc-image-inset: 14px;
+
+	.gslider-product-carousel-body > :not(.gslider-product-carousel-actions) {
+		margin-inline: 14px;
+	}
+
+	.gslider-product-carousel-image .gslider-product-carousel-out-of-stock,
+	.gslider-product-carousel-badge {
+		border-radius: 0;
+	}
+
+	/*
+	 * A photo's edges often fall between two pixels, where a thin line of it
+	 * would show past the bar.
+	 */
+	.gslider-product-carousel-image ~ .gslider-product-carousel-body .gslider-product-carousel-actions {
+		margin: 0 0 -1px;
+		margin-inline-end: -1px;
+	}
+
+	/* The bar: its text at the start, an arrow at the end. */
+	.gslider-product-carousel-actions > .button {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 12px;
+
+		@include button-arrow;
+	}
+}
+
+/*
+ * Runway's arrows, near the middle of the photo: one or two lines of text
+ * (41px or 61px) stand under it.
+ */
+#{$wrapper}:where(.is-preset-runway.center:not(.is-direction-vertical, .has-thumb-strip, .is-theme-card)) {
+	--swiper-navigation-top-offset: calc(50% - 23px);
+}
+
+[dir="rtl"] #{$wrapper}.is-preset-runway .gslider-product-carousel-actions > .button::before,
+[dir="rtl"] #{$wrapper}.is-preset-journal .gslider-product-carousel-actions > .button::before {
+	transform: scaleX(-1);
+}
+
+/*
+ * Big Sale preset: the photo, the discount and the button reach the edges of
+ * the card; everything between them keeps a margin.
+ */
+#{$wrapper}.is-preset-big-sale {
+
+	.gslider-product-carousel-actions > .added_to_cart {
+		padding-bottom: 10px;
+	}
+
+	.gslider-product-carousel-actions > .gslider-product-carousel-cart-message.is-error {
+		flex: 1 1 calc(100% - 20px);
+		margin: 2px 10px 10px;
+	}
+
+	.gslider-product-carousel-body > :not(.gslider-product-carousel-actions) {
+		margin-inline: 16px;
+	}
+
+	/* Flush with the corner of the photo that the position setting picks. */
+	.gslider-product-carousel-image > .onsale {
+		--gslider-pc-image-inset: 0;
+
+		min-width: 0;
+		min-height: 0;
+		max-width: 100%;
+		padding: 0.25em 0.4em;
+		letter-spacing: -0.03em;
+		line-height: 1;
+	}
+
+	.gslider-product-carousel-price {
+		line-height: 1.2;
+
+		del {
+			font-size: 0.6em;
+		}
+	}
+
+	/* Four equal boxes in a row, or two rows of two in a narrow card. */
+	.gslider-product-carousel-countdown {
+		container-type: inline-size;
+		margin-block: 10px 4px;
+	}
+
+	.gslider-product-carousel-countdown.is-boxed .gslider-product-carousel-countdown-timer:not([hidden]) {
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+	}
+
+	.gslider-product-carousel-countdown-part {
+		min-width: 0;
+		padding-inline: 2px;
+
+		/* A long translated word is cut, not printed over the next box. */
+		small {
+			max-width: 100%;
+			overflow: hidden;
+			font-size: 12px;
+			text-overflow: ellipsis;
+		}
+	}
+
+	@container (max-width: 219px) {
+
+		.gslider-product-carousel-countdown.is-boxed .gslider-product-carousel-countdown-timer:not([hidden]) {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+
+	.gslider-product-carousel-stock-bar {
+		border-radius: 999px;
+	}
+
+	/* The button reaches the edge of the card. On a device that hides it
+	   (buildCardStyles), the text keeps a space of its own there. */
+	.gslider-product-carousel-body::after {
+		content: "";
+		display: var(--gslider-pc-no-button, none);
+		flex: none;
+		height: 12px;
+	}
+
+	.gslider-product-carousel-actions {
+		padding-top: 16px;
+	}
+
+	/* The ring stays inside the button, on the edge of the card. */
+	.gslider-product-carousel-actions > .button:focus-visible {
+		outline-color: currentcolor;
+		outline-offset: -5px;
+		box-shadow: none;
+	}
+
+	/*
+	 * The countdown and the stock stand on the button, so the space that a
+	 * shorter card has left is in one place, under the price.
+	 */
+	.gslider-product-carousel-price + :is(.gslider-product-carousel-countdown, .gslider-product-carousel-stock) {
+		margin-top: auto;
+		padding-top: 10px;
+	}
+
+	.gslider-product-carousel-price + .gslider-product-carousel-stock + .gslider-product-carousel-actions,
+	.gslider-product-carousel-price + .gslider-product-carousel-countdown + .gslider-product-carousel-actions,
+	.gslider-product-carousel-price + .gslider-product-carousel-countdown + .gslider-product-carousel-stock + .gslider-product-carousel-actions {
+		margin-top: 0;
+	}
+}
+
+/*
+ * Spec preset: the old price stands under the price now, and only what can be
+ * bought is green.
+ */
+#{$wrapper}.is-preset-spec {
+	--gslider-pc-image-inset: 10px;
+	--gslider-pc-cart-room: 16px;
+
+	/* Two lines of price are no taller than the button beside them. */
+	.gslider-product-carousel-buy-line .gslider-product-carousel-price {
+		line-height: 1.05;
+
+		.price {
+			line-height: 1.05;
+		}
+
+		.price:has(> del) {
+			flex-direction: column;
+		}
+	}
+
+	/* One line for a long SKU, so the tables of a row have the same height. */
+	.gslider-product-carousel-meta-item.is-sku dd {
+		max-width: 75%;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.gslider-product-carousel-price del {
+		font-size: 0.7em;
+	}
+
+	.gslider-product-carousel-stock .stock.out-of-stock {
+		color: #5a616a;
+	}
+
+	/*
+	 * The tables stand at the bottom of the row's cards, so the same detail is
+	 * on the same line whether or not a card has a stock status.
+	 */
+	.gslider-product-carousel-name {
+		margin-bottom: 10px;
+	}
+
+	.gslider-product-carousel-stock {
+		margin-top: -4px;
+
+		.stock {
+			margin-bottom: 10px;
+		}
+	}
+
+	.gslider-product-carousel-meta {
+		margin-block: auto 0;
+
+		+ .gslider-product-carousel-buy-line {
+			margin-top: 0;
+		}
+	}
+}
+
+/*
+ * Noir preset: the photo reaches the edges of the card, and the text under it
+ * keeps a margin of its own. The focus ring shows on the dark card.
+ */
+#{$wrapper}.is-preset-noir {
+	--gslider-pc-image-inset: 16px;
+
+	.gslider-product-carousel-image .gslider-product-carousel-out-of-stock,
+	.gslider-product-carousel-badge {
+		border-radius: 0;
+	}
+
+	/* The progress bar under the photos, not across their top. */
+	&:has(> .swiper-pagination-progressbar:not(.swiper-pagination-disabled, .swiper-pagination-lock)) {
+		margin-bottom: 22px;
+	}
+
+	> .swiper-pagination-progressbar.swiper-pagination-horizontal {
+		top: calc(100% + 20px);
+
+		/* As wide as the photos: without the room beside them for the arrows. */
+		box-sizing: border-box;
+		padding-inline: inherit;
+		background-clip: content-box;
+
+		> .swiper-pagination-progressbar-fill {
+			display: block;
+			position: relative;
+		}
+	}
+
+	.gslider-product-carousel-body {
+		padding: 8px 20px 20px;
+	}
+
+	.gslider-product-carousel-name {
+		line-height: 1.3;
+		letter-spacing: -0.01em;
+	}
+
+	/* A thin line sets the price and the button apart from the name. */
+	.gslider-product-carousel-buy-line {
+		--gslider-pc-cart-room: 12px;
+
+		position: relative;
+		padding-top: 33px;
+
+		&::before {
+			content: "";
+			position: absolute;
+			inset-block-start: 16px;
+			inset-inline: 0;
+			height: 1px;
+			background: #d9c9a340;
+		}
+	}
+
+	.gslider-product-carousel-name-link:focus-visible,
+	.gslider-product-carousel-actions .button:focus-visible,
+	.gslider-product-carousel-actions .added_to_cart:focus-visible {
+		outline: 2px solid #f1ece0;
+		outline-offset: 2px;
+		box-shadow: none;
+	}
+}
+
+/* Weaker than the typography settings of the category, which still win. */
+#{$wrapper}:where(.is-preset-noir) .gslider-product-carousel-terms {
+	font-size: max(11px, 0.6875em);
+	font-weight: 500;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+}
+
+/*
+ * The add to cart button as an icon: a plus where it adds the product, an
+ * arrow where it opens the product. The text stays in the button, without a
+ * size, for screen readers.
+ */
+#{$wrapper}.has-icon-button .gslider-product-carousel-actions > .button:not(.gslider-product-carousel-buy-now) {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	width: 52px;
+	min-width: 0;
+	height: 52px;
+	padding: 0;
+	font-size: 0;
+	letter-spacing: 0;
+
+	&::before {
+		content: "";
+		flex: none;
+		width: 22px;
+		height: 22px;
+		background: currentcolor;
+		mask: url(data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27%23000%27%20stroke-width=%271.8%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27M4%2012h16M14%206l6%206-6%206%27/%3E%3C/svg%3E) center / contain no-repeat;
+	}
+
+	&.product_type_simple.add_to_cart_button::before {
+		mask: url(data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27%23000%27%20stroke-width=%271.8%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27M12%205v14M5%2012h14%27/%3E%3C/svg%3E) center / contain no-repeat;
+	}
+
+	/* In the cart: a tick. */
+	&.product_type_simple.add_to_cart_button.added::before {
+		mask: url(data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27%23000%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27M5%2012.5l4.5%204.5L19%207.5%27/%3E%3C/svg%3E) center / contain no-repeat;
+	}
+
+	/* While it adds: the ring alone. */
+	&.loading {
+		font-size: 22px;
+		-webkit-text-fill-color: transparent;
+		text-indent: -999px;
+		overflow: hidden;
+
+		&::before {
+			display: none;
+		}
+	}
+
+	&.added::after {
+		display: none;
+	}
+}
+
+[dir="rtl"] #{$wrapper}.has-icon-button .gslider-product-carousel-actions > .button:not(.product_type_simple.add_to_cart_button)::before {
+	transform: scaleX(-1);
+}
+
+/*
+ * Lookbook preset: a low caption floats on the photo, with the button beside
+ * the text. The wrapper class twice, so these rules win over the ones of the
+ * content position.
+ */
+#{$wrapper}.is-preset-lookbook.is-preset-lookbook {
+	--gslider-pc-image-inset: 14px;
+
+	.gslider-product-carousel-name {
+		margin: 0 0 2px;
+		letter-spacing: -0.015em;
+		line-height: 1.25;
+	}
+
+	.gslider-product-carousel-price {
+		margin: 0;
+		line-height: 1.4;
+
+		del {
+			font-size: 0.85em;
+		}
+	}
+
+	/* The button beside the text, in the middle of its height. */
+	.gslider-product-carousel-card > .gslider-product-carousel-image + .gslider-product-carousel-body {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		column-gap: 12px;
+		padding: 12px 12px 12px 16px;
+
+		> * {
+			grid-column: 1;
+		}
+
+		> .gslider-product-carousel-actions {
+			grid-column: 2;
+			grid-row: 1 / span 9;
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			align-self: center;
+			gap: 6px;
+			min-height: 0; /* Or the rows beside it grow. */
+			margin: 0;
+			padding: 0;
+
+			> * {
+				margin: 0;
+			}
+		}
+	}
+
+	.gslider-product-carousel-actions > .added_to_cart {
+		padding: 0;
+		font-size: 12px;
+		line-height: 1.3;
+	}
+
+	@include error-under-text;
+
+	&.has-icon-button .gslider-product-carousel-actions > .button:not(.gslider-product-carousel-buy-now) {
+		width: 46px;
+		height: 46px;
+	}
+}
+
+/*
+ * Market preset: the product on a pale square tile. Photos on white blend into
+ * the tile, so no white box shows on it.
+ */
+#{$wrapper}.is-preset-market {
+	--gslider-pc-image-inset: 8px;
+
+	.gslider-product-carousel-image-link {
+		display: block;
+		border-radius: 10px;
+		background-color: #f7f7f5;
+	}
+
+	.gslider-product-carousel-image img {
+		mix-blend-mode: multiply;
+	}
+
+	.gslider-product-carousel-name {
+		margin: 2px 0;
+		line-height: 1.35;
+	}
+
+	/* The number and its unit say what it is; screen readers get the name. */
+	.gslider-product-carousel-meta-item.is-weight dt {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+
+	.gslider-product-carousel-price {
+		padding-top: 10px;
+		letter-spacing: -0.02em;
+		line-height: 1.25;
+
+		del {
+			font-size: 0.7em;
+			letter-spacing: 0;
+		}
+	}
+
+	/* The quantity and the button share a line, or have one each where a
+	   narrow card has no room for both. */
+	.gslider-product-carousel-actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+
+		> .button {
+			flex: 1 0 44px;
+			margin: 0;
+			text-align: center;
+		}
+
+		/* On a line of its own, partly in the card's padding. */
+		> .added_to_cart {
+			flex: 0 0 100%;
+			margin: 0;
+			padding: 0;
+			font-size: 13px;
+			text-align: center;
+		}
+
+		> .gslider-product-carousel-cart-message.is-error {
+			flex: 0 0 100%;
+			order: 1;
+			margin: 0;
+		}
+
+		&:has(> .added_to_cart) {
+			margin-bottom: -4px;
+		}
+	}
+
+	.gslider-product-carousel-quantity {
+		flex: 99 1 92px;
+		margin: 0;
+		border: 0;
+		border-radius: 12px;
+		background: #f1f0ea;
+		color: #1d1c17;
+
+		button {
+			flex: 1 0 30px;
+			min-width: 30px;
+			min-height: 44px;
+			padding: 0;
+			border-radius: 12px;
+			font-size: 18px;
+		}
+
+		input.gslider-product-carousel-quantity-input {
+			flex: 1 1 28px;
+			min-width: 0;
+			width: 28px;
+			min-height: 44px;
+			font-size: 15px;
+			font-weight: 600;
+		}
+	}
+
+	&.has-icon-button .gslider-product-carousel-actions > .button:not(.gslider-product-carousel-buy-now) {
+		flex: 1 0 44px;
+		width: auto;
+		height: 44px;
+
+		/* A basket: a plus would look like the one of the quantity. */
+		&.product_type_simple.add_to_cart_button:not(.added)::before {
+			mask: url(data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27%23000%27%20stroke-width=%271.8%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27M4%2010h16l-1.6%208.4a2%202%200%200%201-2%201.6H7.6a2%202%200%200%201-2-1.6L4%2010zM8%2010l3-6M16%2010l-3-6M10%2013.5v3M14%2013.5v3%27/%3E%3C/svg%3E) center / contain no-repeat;
+		}
+	}
+
+	/* Without a quantity beside it there is room for the button's text: on a
+	   product that has none, and on a device that hides it (the card styles). */
+	.gslider-product-carousel-actions:not(:has(> .gslider-product-carousel-quantity)) {
+		--gslider-pc-lone-text: 14px;
+		--gslider-pc-lone-icon: none;
+	}
+
+	&.has-icon-button .gslider-product-carousel-actions > .button:not(.gslider-product-carousel-buy-now, .loading) {
+		font-size: var(--gslider-pc-lone-text, 0);
+
+		&::before {
+			display: var(--gslider-pc-lone-icon, block);
+		}
+	}
+}
+
+/*
+ * Candy preset: the product stands straight on the card's colour, and the
+ * name stays with the price at the bottom of the card.
+ */
+#{$wrapper}.is-preset-candy {
+	--gslider-pc-image-inset: 10px;
+
+	.gslider-product-carousel-name {
+		line-height: 1.2;
+		letter-spacing: -0.015em;
+	}
+
+	.gslider-product-carousel-buy-line {
+		--gslider-pc-cart-room: 14px;
+
+		padding-top: 4px;
+	}
+
+	.gslider-product-carousel-price del {
+		font-size: 0.8em;
+	}
+
+	@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+
+		/* Room for the lift: the slider cuts what leaves it. */
+		.swiper {
+			margin-top: -8px;
+			padding-top: 8px;
+		}
+
+		.gslider-product-carousel-card {
+			transition: translate 0.35s ease;
+
+			&:hover {
+				translate: 0 -8px;
+			}
+		}
+
+		.gslider-product-carousel-actions > .button {
+			transition: rotate 0.25s ease, background-color 0.25s ease;
+		}
+
+		.gslider-product-carousel-actions > .button.product_type_simple.add_to_cart_button:not(.loading, .added):hover {
+			rotate: 90deg;
+		}
+	}
+}
+
+/*
+ * Launch preset: the photo fills its side of the card, and the text is a
+ * group in the middle of the other side. The class is doubled to win over the
+ * generated content position rules, which leave the photo its own height.
+ */
+#{$wrapper}.is-preset-launch.is-preset-launch {
+	--gslider-pc-image-inset: 20px;
+	--gslider-pc-body-start: 0;
+
+	.gslider-product-carousel-card {
+		overflow: hidden;
+		column-gap: 0;
+	}
+
+	.gslider-product-carousel-card > .gslider-product-carousel-body {
+		padding: 24px 20px 32px;
+	}
+
+	.gslider-product-carousel-rating {
+		margin: 0 0 10px;
+		font-size: 15px;
+	}
+
+	.gslider-product-carousel-name {
+		margin-bottom: 14px;
+		letter-spacing: -0.03em;
+		line-height: 1.05;
+		text-wrap: balance;
+	}
+
+	.gslider-product-carousel-description {
+		max-width: 38em;
+	}
+
+	.gslider-product-carousel-buy-line {
+		flex-wrap: wrap;
+		align-items: baseline;
+		justify-content: flex-start;
+		gap: 12px 24px;
+		padding-top: 18px;
+
+		/* The View cart link uses the card's padding, so nothing moves. */
+		&:last-child {
+			--gslider-pc-cart-room: 0;
+		}
+
+		> .gslider-product-carousel-price {
+			flex: 0 1 auto;
+		}
+
+		> .gslider-product-carousel-actions {
+			justify-content: flex-start;
+		}
+
+		> .gslider-product-carousel-actions > .added_to_cart {
+			inset-inline: 0 auto;
+		}
+
+	}
+
+	.gslider-product-carousel-price del {
+		font-size: 0.7em;
+	}
+
+	/* Beside the photo; the slide has this name only on such a device. */
+	@container gslider-pc-side (min-width: 600px) {
+
+		.gslider-product-carousel-card > .gslider-product-carousel-image {
+			align-self: stretch;
+			flex: 0 0 clamp(50%, 100cqi - 460px, 56%);
+			width: auto;
+		}
+
+		.gslider-product-carousel-image-link,
+		.gslider-product-carousel-image img {
+			display: block;
+			height: 100%;
+		}
+
+		.gslider-product-carousel-card > .gslider-product-carousel-body {
+			padding: 32px clamp(24px, 5cqi, 72px);
+		}
+
+		.gslider-product-carousel-buy-line {
+			margin-top: 0;
+		}
+	}
+
+	/* Too narrow for both: the photo above the text, as on phones. */
+	@container gslider-pc-side (max-width: 599px) {
+
+		.gslider-product-carousel-card {
+			flex-direction: column;
+		}
+
+		.gslider-product-carousel-card > .gslider-product-carousel-image {
+			align-self: auto;
+			flex: 0 1 auto;
+			width: auto;
+		}
+
+		.gslider-product-carousel-card > .gslider-product-carousel-body {
+			justify-content: normal;
+		}
+	}
+}
+
+/*
+ * Stage preset: the products beside the middle one step back to a smaller,
+ * faded photo. Only in a running carousel with centred slides: without one
+ * every product keeps its text.
+ */
+#{$wrapper}.is-preset-stage {
+	--gslider-pc-image-inset: 14px;
+
+	.gslider-product-carousel-name {
+		margin-top: 18px;
+		letter-spacing: -0.02em;
+		line-height: 1.2;
+	}
+
+	/* One product shows its text, so nothing has to line up across a row. */
+	.gslider-product-carousel-actions:last-child {
+		margin-top: 0;
+		padding-block: 16px 10px;
+	}
+
+	/* On a line of its own, so an added product does not move the button. */
+	.gslider-product-carousel-actions .added_to_cart {
+		display: block;
+		width: fit-content;
+		margin: 8px auto 0;
+	}
+
+	&.has-centered-slides > .swiper-initialized > .swiper-wrapper > .swiper-slide {
+
+		.gslider-product-carousel-image,
+		.gslider-product-carousel-body {
+			transition: scale 0.5s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.4s ease, visibility 0.4s;
+		}
+
+		&:not(.swiper-slide-active) {
+
+			.gslider-product-carousel-image {
+				scale: 0.8;
+				opacity: 0.5;
+
+				/* Closer to full size, or the edge of the photo is out of view. */
+				@media (max-width: 767px) {
+					scale: 0.9;
+				}
+			}
+
+			/* Hidden from the keyboard and assistive technology too. */
+			.onsale,
+			[class*="-badge"],
+			.gslider-product-carousel-body {
+				visibility: hidden;
+				opacity: 0;
+			}
+		}
+
+		@media (prefers-reduced-motion: reduce) {
+
+			.gslider-product-carousel-image,
+			.gslider-product-carousel-body {
+				transition: none;
+			}
+		}
+	}
+}
+
+/*
+ * Stage's arrows, in the middle of the photo: the text and the button (156px)
+ * stand under it.
+ */
+#{$wrapper}:where(.is-preset-stage.center:not(.is-direction-vertical, .has-thumb-strip, .is-theme-card)) {
+	--swiper-navigation-top-offset: calc(50% - 78px);
+}
+
+/*
+ * Mosaic preset: in the desktop grid the large first product has its text in
+ * a bar on the photo, and the small cards have no button. In the row on
+ * tablets and phones every card is the same.
+ */
+@mixin mosaic-grid {
+
+	> .swiper > .swiper-wrapper > .swiper-slide {
+
+		.gslider-product-carousel-actions {
+			display: var(--gslider-pc-small-actions, none);
+		}
+
+		&:first-child {
+
+			.gslider-product-carousel-card {
+				position: relative;
+				min-height: 360px;
+			}
+
+			.gslider-product-carousel-image {
+				position: absolute;
+				inset: 0;
+			}
+
+			.gslider-product-carousel-body {
+				position: absolute;
+				inset: auto 12px 12px;
+				display: grid;
+				grid-template-columns: minmax(0, 1fr) auto;
+				align-items: center;
+				gap: 0 14px;
+				width: auto;
+				padding: 14px 14px 14px 18px;
+				border-radius: 14px;
+				background-color: inherit;
+
+				> * {
+					grid-column: 1;
+				}
+			}
+
+			.gslider-product-carousel-name {
+				font-size: 24px;
+				font-weight: 600;
+				letter-spacing: -0.015em;
+			}
+
+			.gslider-product-carousel-actions {
+				display: block;
+				grid-column: 2;
+				grid-row: 1 / span 9;
+				margin: 0;
+				padding: 0;
+				text-align: center;
+				white-space: nowrap;
+				min-height: 0; /* Or the rows beside it grow. */
+			}
+
+			.added_to_cart {
+				display: block;
+				margin: 6px 0 0;
+			}
+
+			@include error-under-text;
+		}
+	}
+}
+
+#{$wrapper}.is-preset-mosaic.is-preset-mosaic {
+	--gslider-pc-image-inset: 14px;
+	--gslider-pc-body-start: 0;
+
+	.gslider-product-carousel-card {
+		overflow: hidden;
+	}
+
+	/* In a row of taller cards the photo grows, not the space under the text. */
+	.gslider-product-carousel-image,
+	.gslider-product-carousel-image-link {
+		display: grid;
+		flex: 1 1 auto;
+	}
+
+	.gslider-product-carousel-image img {
+		height: auto;
+		place-self: stretch;
+	}
+
+	.gslider-product-carousel-body {
+		flex: none;
+		padding: 14px 16px 16px;
+	}
+
+	.gslider-product-carousel-name {
+		line-height: 1.3;
+	}
+
+	&.has-large-first {
+
+		@media (min-width: 1025px) {
+
+			@include mosaic-grid;
+		}
+
+		&.editor-device-desktop {
+
+			@include mosaic-grid;
+		}
+	}
+}
+
+/*
+ * Journal preset: the photo fills its half of the card. The wrapper class
+ * twice, so these rules win over the ones of the content position.
+ */
+#{$wrapper}.is-preset-journal.is-preset-journal {
+
+	/* Under the button, in the card's padding, so the card does not grow. */
+	.gslider-product-carousel-actions:last-child {
+		position: relative;
+
+		> .added_to_cart {
+			position: absolute;
+			top: calc(100% + 5px);
+			inset-inline-start: 0;
+			margin: 0;
+			font-size: 13px;
+		}
+	}
+
+	--gslider-pc-image-inset: 14px;
+
+	.gslider-product-carousel-card {
+		overflow: hidden;
+		column-gap: 0;
+	}
+
+	.gslider-product-carousel-card > .gslider-product-carousel-body {
+		--gslider-pc-body-start: 0;
+
+		flex: 1 1 0;
+		justify-content: normal;
+		padding: 20px 20px 32px;
+	}
+
+	.gslider-product-carousel-name {
+		margin: 6px 0 12px;
+		letter-spacing: -0.02em;
+		line-height: 1.14;
+	}
+
+	/* The price and the link stand at the bottom, on one line across a row. */
+	.gslider-product-carousel-price {
+		margin-top: auto;
+		padding-top: 20px;
+	}
+
+	.gslider-product-carousel-card > .gslider-product-carousel-body > .gslider-product-carousel-actions:last-child {
+		margin-top: 0 !important; /* Over the rule for very narrow cards. */
+		padding-top: 6px;
+
+		/* The taller button there brings its own space. */
+		@media (max-width: 1024px) {
+			padding-top: 0;
+		}
+	}
+
+	.gslider-product-carousel-actions > .button {
+		display: inline-flex;
+		align-items: center;
+		gap: 10px;
+		box-shadow: inset 0 -2px currentcolor;
+
+		@include button-arrow;
+
+		&::before {
+			transition: translate 0.25s ease;
+		}
+
+		&:hover::before {
+			translate: 4px 0;
+		}
+
+		&:focus-visible {
+			outline-offset: 4px;
+		}
+
+		@media (prefers-reduced-motion: reduce) {
+
+			&::before {
+				transition: none;
+			}
+		}
+	}
+
+	/* Beside the photo; the slide has this name only on such a device. */
+	@container gslider-pc-side (min-width: 440px) {
+
+		.gslider-product-carousel-card > .gslider-product-carousel-image {
+			align-self: stretch;
+			flex: 0 0 50%;
+			width: auto;
+		}
+
+		.gslider-product-carousel-image-link,
+		.gslider-product-carousel-image img {
+			display: block;
+			height: 100%;
+		}
+
+		.gslider-product-carousel-card > .gslider-product-carousel-body {
+			padding: clamp(20px, 4.5cqi, 32px);
+			padding-bottom: 32px;
+		}
+	}
+
+	/* Too narrow for both: the photo above the text, as on phones. */
+	@container gslider-pc-side (max-width: 439px) {
+
+		.gslider-product-carousel-card {
+			flex-direction: column;
+		}
+
+		.gslider-product-carousel-card > .gslider-product-carousel-image {
+			align-self: auto;
+			flex: 0 1 auto;
+			width: auto;
+		}
+
+		.gslider-product-carousel-image img {
+			aspect-ratio: 1;
+		}
+	}
+
+	@media (max-width: 767px) {
+
+		.gslider-product-carousel-image img {
+			aspect-ratio: 1;
+		}
+	}
+}
+
+/*
+ * Ticker preset: one slim line between two thin lines, with a line after
+ * every product. The wrapper class twice, so these rules win over the ones of
+ * the content position.
+ */
+#{$wrapper}.is-preset-ticker.is-preset-ticker {
+	--gslider-pc-image-inset: 0;
+
+	> .swiper {
+		border-block: 1px solid currentcolor;
+	}
+
+	/*
+	 * Another container name than the content position gives, so the text
+	 * stays beside the small photo however narrow the product is.
+	 */
+	.swiper-slide {
+		container: gslider-pc-ticker / inline-size;
+		box-sizing: border-box;
+		border-inline-end: 1px solid currentcolor;
+	}
+
+	.gslider-product-carousel-card {
+		column-gap: clamp(10px, 5cqi, 16px);
+
+		&:hover .gslider-product-carousel-name-link {
+			text-decoration: underline;
+			text-decoration-thickness: 1px;
+			text-underline-offset: 0.2em;
+		}
+	}
+
+	.gslider-product-carousel-card > .gslider-product-carousel-image {
+		flex: 0 0 clamp(52px, 26cqi, 84px);
+		width: auto;
+	}
+
+	.gslider-product-carousel-card > .gslider-product-carousel-body {
+		--gslider-pc-body-start: 0;
+
+		flex: 1 1 0;
+	}
+
+	.gslider-product-carousel-name {
+		line-height: 1.3;
+	}
+
+	/* As wide as the photo at most: a longer text wraps. */
+	.gslider-product-carousel-image .onsale,
+	.gslider-product-carousel-image .gslider-product-carousel-out-of-stock {
+		min-width: 0;
+		max-width: 100%;
+		min-height: 0;
+		padding: 3px 5px;
+		border-radius: 0;
+		letter-spacing: -0.02em;
+		line-height: 1.25;
+		white-space: normal;
+	}
+
+	/* On a photo this small a badge would hide the product. */
+	@container gslider-pc-ticker (max-width: 260px) {
+
+		.gslider-product-carousel-image .onsale,
+		.gslider-product-carousel-image .gslider-product-carousel-out-of-stock {
+			display: none;
+		}
+	}
+
+	/* The end of the line, not a disc over the moving names. */
+	.gslider-play-pause {
+		inset-block: 0;
+		inset-inline-end: 0;
+		width: 48px;
+		height: 100%;
+		border-radius: 0;
+		background-color: #15171a;
+
+		&:hover {
+			background-color: #3a3f47;
+		}
+
+		&:focus-visible {
+			outline-offset: -6px;
+			box-shadow: none;
+		}
+	}
+}
+
+/*
+ * A sale or out-of-stock badge in a badge stack flows in the stack, after the
+ * rules that place it alone (WooCommerce's, the presets' and the block's).
+ */
+#{$wrapper} .gslider-product-carousel-image > .gslider-product-carousel-badges > .onsale,
+#{$wrapper} .gslider-product-carousel-image > .gslider-product-carousel-badges > .gslider-product-carousel-out-of-stock {
+	position: static;
+	inset: auto;
+	margin: 0;
+}
+
+/*
+ * The hover image shows while a mouse is over the card, or while the keyboard
+ * focuses a link in it. Touch screens have no hover, so they keep the main
+ * image.
+ */
+@mixin hover-image-shown {
+
+	.gslider-product-carousel-hover-image {
+		opacity: 1;
+		transform: none;
+	}
+
+	&.is-hover-fade .gslider-product-carousel-image-link > img:not(.gslider-product-carousel-hover-image),
+	&.is-hover-zoom .gslider-product-carousel-image-link > img:not(.gslider-product-carousel-hover-image) {
+		opacity: 0;
+	}
+
+	&.is-hover-slide .gslider-product-carousel-image-link > img:not(.gslider-product-carousel-hover-image) {
+		transform: translateX(-100%);
+	}
+
+	&.is-hover-flip .gslider-product-carousel-image-link > img:not(.gslider-product-carousel-hover-image) {
+		transform: rotateY(180deg);
+	}
+}
+
+@media (hover: hover) {
+
+	#{$wrapper} .gslider-product-carousel-card:hover .gslider-product-carousel-image.has-hover-image {
+
+		@include hover-image-shown;
+	}
+}
+
+#{$wrapper} .gslider-product-carousel-card:has(:focus-visible) .gslider-product-carousel-image.has-hover-image {
+
+	@include hover-image-shown;
+}
+
+[dir="rtl"] #{$wrapper} .gslider-product-carousel-card:has(:focus-visible) .has-hover-image.is-hover-slide .gslider-product-carousel-image-link > img:not(.gslider-product-carousel-hover-image) {
+	transform: translateX(100%);
+}
+
+@media (hover: hover) {
+
+	[dir="rtl"] #{$wrapper} .gslider-product-carousel-card:hover .has-hover-image.is-hover-slide .gslider-product-carousel-image-link > img:not(.gslider-product-carousel-hover-image) {
+		transform: translateX(100%);
+	}
+}
+
+/* No movement for people who ask for less: the images swap at once. */
+@media (prefers-reduced-motion: reduce) {
+
+	#{$wrapper} .has-hover-image .gslider-product-carousel-image-link > img {
+		transition: none;
+	}
+}
+
+/*
+ * Image hover effect and colour mode (wrapper classes). The image link moves
+ * inside the image box, which clips it, so nothing around the image moves.
+ * Touch screens have no hover: "until hover" modes keep the colour image.
+ */
+#{$wrapper}[class*="has-image-zoom"] .gslider-product-carousel-image,
+#{$wrapper}.has-image-tint .gslider-product-carousel-image {
+	overflow: hidden;
+}
+
+#{$wrapper}.has-image-grayscale .gslider-product-carousel-image-link {
+	filter: grayscale(1);
+}
+
+#{$wrapper}.has-image-tint .gslider-product-carousel-image::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: 0;
+	background-color: rgba(0, 0, 0, 0.3);
+	pointer-events: none;
+}
+
+@mixin image-effects-on($state) {
+
+	#{$wrapper}.has-image-fade .gslider-product-carousel-card#{$state} .gslider-product-carousel-image-link {
+		opacity: 0.75;
+	}
+
+	#{$wrapper}.has-image-grayscale-hover .gslider-product-carousel-card#{$state} .gslider-product-carousel-image-link {
+		filter: none;
+	}
+
+	#{$wrapper}.has-image-color-hover .gslider-product-carousel-card#{$state} .gslider-product-carousel-image-link {
+		filter: grayscale(1);
+	}
+
+	#{$wrapper}.has-image-tint .gslider-product-carousel-card#{$state} .gslider-product-carousel-image::after {
+		opacity: 0;
+	}
+}
+
+@mixin image-zoom-on($state) {
+
+	#{$wrapper}.has-image-zoom-in .gslider-product-carousel-card#{$state} .gslider-product-carousel-image-link {
+		transform: scale(1.08);
+	}
+
+	#{$wrapper}.has-image-zoom-out .gslider-product-carousel-card#{$state} .gslider-product-carousel-image-link {
+		transform: none;
+	}
+}
+
+@media (hover: hover) {
+
+	#{$wrapper}.has-image-grayscale-hover .gslider-product-carousel-image-link {
+		filter: grayscale(1);
+	}
+
+	@include image-effects-on(":hover");
+}
+
+@include image-effects-on(":has(:focus-visible)");
+
+/* Zoom and transitions only for people who do not ask for less motion. */
+@media (prefers-reduced-motion: no-preference) {
+
+	#{$wrapper}[class*="has-image-"] .gslider-product-carousel-image-link,
+	#{$wrapper}.has-image-tint .gslider-product-carousel-image::after {
+		transition: transform 0.4s ease, opacity 0.4s ease, filter 0.4s ease;
+	}
+
+	@include image-zoom-on(":has(:focus-visible)");
+}
+
+/*
+ * "Zoom out" starts zoomed only where hover can undo it; touch screens keep
+ * the plain image.
+ */
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+
+	#{$wrapper}.has-image-zoom-out .gslider-product-carousel-image-link {
+		transform: scale(1.08);
+	}
+
+	@include image-zoom-on(":hover");
+}
+
+/*
+ * Whole-card link: the product link's area covers the card (the name link,
+ * or the image link when the name is hidden). No element is added, so the
+ * tab order and the link list stay the same. Other links and buttons sit
+ * above it and keep their own action.
+ */
+#{$wrapper}.has-card-link .gslider-product-carousel-card {
+	position: relative;
+	cursor: pointer;
+}
+
+#{$wrapper}.has-card-link .gslider-product-carousel-name-link::after,
+#{$wrapper}.has-card-link .gslider-product-carousel-card:not(:has(.gslider-product-carousel-name-link)) .gslider-product-carousel-image-link::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: 2;
+}
+
+#{$wrapper}.has-card-link .gslider-product-carousel-image-link[data-gslider-lightbox],
+#{$wrapper}.has-card-link .gslider-product-carousel-card a:not(.gslider-product-carousel-name-link):not(.gslider-product-carousel-image-link),
+#{$wrapper}.has-card-link .gslider-product-carousel-card button,
+#{$wrapper}.has-card-link .gslider-product-carousel-card input,
+#{$wrapper}.has-card-link .gslider-product-carousel-card select {
+	position: relative;
+	z-index: 3;
+}
+
+/*
+ * Room for focus rings (WCAG 2.4.11): the slider clips its slides, so the
+ * ring of a link or button at the edge of the first or last card in view
+ * would be cut off. The slider clips 6px further above and below, and
+ * sideways by at most half the card gap, so a neighbouring card never shows.
+ * While a control has keyboard focus, at least 4px show sideways. The hover
+ * animation rule below gives more room and wins when both apply.
+ */
+#{$wrapper}.is-mode-carousel:not(.is-direction-vertical) > .swiper {
+	overflow: visible;
+	clip-path: inset(-6px calc(-1 * var(--gslider-hover-room-x, 0px)));
+}
+
+/*
+ * The clip path only hides what is painted: the slides out of view still
+ * widen the page. The wrapper clips them sideways, a few pixels out for the
+ * focus rings, and keeps the pagination below it visible.
+ */
+#{$wrapper}.is-mode-carousel:not(.is-direction-vertical) {
+	overflow-x: clip;
+	overflow-clip-margin: 4px;
+}
+
+#{$wrapper}.is-mode-carousel:not(.is-direction-vertical) > .swiper:has(:focus-visible) {
+	clip-path: inset(-6px calc(-1 * max(4px, var(--gslider-hover-room-x, 0px))));
+}
+
+/*
+ * Room for a card's hover animation in a sliding carousel: the slider clips
+ * its slides, so a lifted or scaled card would lose its top edge, shadow or
+ * sides. The slider keeps clipping sideways at the edge plus at most half the
+ * card gap (set per device by the block styles), so a neighbouring card never
+ * shows, and gives room above and below.
+ */
+#{$wrapper}.is-mode-carousel:not(.is-direction-vertical)[class*="gslider-card-hover-"] > .swiper,
+#{$wrapper}.is-mode-carousel:not(.is-direction-vertical):has(.gslider-has-tilt) > .swiper {
+	overflow: visible;
+	clip-path: inset(-32px calc(-1 * var(--gslider-hover-room-x, 0px)));
+}
+
+/*
+ * Theme card: WooCommerce's own loop item in each slide. The shop grid's
+ * column widths, floats and margins do not apply inside a slide, and the
+ * item fills the slide so the cards stay equal in height.
+ */
+#{$wrapper}.is-theme-card .gslider-product-carousel-theme-card {
+	display: flex;
+	height: 100%;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+
+	> li.product {
+		float: none;
+		width: 100%;
+		max-width: none;
+		margin: 0;
+		box-sizing: border-box;
+	}
+}
+
+#{$wrapper}.is-theme-card.has-equal-height .swiper-slide {
+	height: auto;
+}
+
+/*
+ * Product video (src/carousel/embedVideo.js): the click-to-load facade lies
+ * over the card image, which is its poster. Until a video plays, only the
+ * play button takes clicks, so the rest of the image still opens the product
+ * or the lightbox; the player then fills the image box, above the whole-card
+ * link.
+ */
+#{$wrapper} {
+
+	@include embed-video.styles;
+
+	.gslider-product-carousel-image .gslider-product-carousel-video {
+		position: absolute;
+		inset: 0;
+		z-index: 3;
+		height: auto;
+		background-color: transparent;
+		pointer-events: none;
+
+		.gslider-embed-video-play,
+		iframe,
+		video {
+			pointer-events: auto;
+		}
+
+		&:has(iframe, video) {
+			background-color: #000;
+			pointer-events: auto;
+		}
+
+		video {
+			position: absolute;
+			inset: 0;
+			width: 100%;
+			height: 100%;
+			background-color: #000;
+		}
+	}
+}
+
+/*
+ * Hide on device: the whole block, at the plugin breakpoints. `display: none`
+ * takes it out of the layout and the accessibility tree, so screen readers
+ * skip it too, and its lazy images do not load.
+ */
+@media (min-width: 1025px) {
+	#{$wrapper}.is-hidden-desktop {
+		display: none;
+	}
+}
+
+@media (min-width: 768px) and (max-width: 1024px) {
+	#{$wrapper}.is-hidden-tablet {
+		display: none;
+	}
+}
+
+@media (max-width: 767px) {
+	#{$wrapper}.is-hidden-mobile {
+		display: none;
+	}
+}
+
+/*
+ * Pagination bullets are at least 24 by 24 CSS pixels to tap (WCAG 2.5.8):
+ * an invisible area around each dot, which keeps its look and colours, and
+ * 24px between the dots' centres, so the areas never overlap.
+ */
+#{$wrapper} {
+	--swiper-pagination-bullet-horizontal-gap: 8px;
+	--swiper-pagination-bullet-vertical-gap: 8px;
+
+	.swiper-pagination-bullet {
+		position: relative;
+
+		&::after {
+			content: "";
+			position: absolute;
+			top: 50%;
+			left: 50%;
+			width: 24px;
+			height: 24px;
+			transform: translate(-50%, -50%);
+		}
+	}
+
+	/* Arrows stay at least 24 by 24 CSS pixels, whatever size is chosen. */
+	.swiper-button-prev,
+	.swiper-button-next {
+		min-width: 24px;
+		min-height: 24px;
+	}
+}
+
+/*
+ * Buttons over the image (buildContentPositionStyles): they show on hover
+ * and keyboard focus. Touch screens have no hover, so they always show
+ * there; with reduced motion they appear without fading or sliding.
+ */
+@media (hover: none) {
+
+	#{$wrapper} .gslider-product-carousel-actions {
+		opacity: 1 !important;
+		transform: none !important;
+		clip-path: none !important;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+	#{$wrapper} .gslider-product-carousel-actions {
+		transition: none !important;
+	}
+}
+
+/*
+ * Rating in place of the price on hover (`swapPriceWithRating`): the card
+ * builder marks the two only when the product has both. The rating waits
+ * until the card is hovered or holds the keyboard focus, then the price
+ * makes way. Either one stays readable by screen readers while it is out of
+ * sight. Touch screens have no hover, so they show both.
+ */
+@media (hover: hover) {
+
+	#{$wrapper} .gslider-product-carousel-card:not(:hover):not(:focus-within) .gslider-product-carousel-rating.is-shown-on-hover,
+	#{$wrapper} .gslider-product-carousel-card:hover .gslider-product-carousel-price.is-hidden-on-hover,
+	#{$wrapper} .gslider-product-carousel-card:focus-within .gslider-product-carousel-price.is-hidden-on-hover {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		margin: -1px;
+		padding: 0;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+}
+
+/* Recently viewed: hidden until the visitor's browser fills it. */
+#{$wrapper}[hidden] {
+	display: none;
+}

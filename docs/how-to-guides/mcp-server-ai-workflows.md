@@ -264,8 +264,8 @@ Fetches complete JSON attribute schema, responsive object keys, defaults, and sl
 Generates paste-ready Gutenberg block markup with valid delimiter comments (`<!-- wp:gslider-blocks/... -->`), auto-generated unique `blockId`, sanitized scoped CSS (`blockStyle`), and normalized attributes.
 - **Parameters**:
   - `blockSlug` (*string*, required): Target block slug.
-  - `slides` (*array*, required): Array of slide content items.
-  - `layout` (*object*, optional): High-level layout configuration (`columns`, `gap`, `speed`, `autoplay`, `effect`, `navigation`, `pagination`).
+  - `slides` (*array*): Array of slide content items. Required for the static blocks; left out for the dynamic `post-carousel` and `news-ticker`, which render posts from their query attributes.
+  - `layout` (*object*, optional): High-level layout configuration (`columns`, `gap`, `speed`, `autoplay`, `effect`, `navigation`, `pagination`). `news-ticker` takes only `effect` (`slide` or `fade`), `speed`, `autoplay`, `autoplayDelay`, `pauseOnHover` and `navigation` (one boolean); its style (`step`, `marquee`, `vertical`, `typewriter`) is the `tickerStyle` attribute.
   - `attributes` (*object*, optional): Raw block attributes overrides.
 - **Returns**:
   ```json

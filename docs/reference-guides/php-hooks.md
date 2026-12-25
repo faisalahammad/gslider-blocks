@@ -20,6 +20,8 @@ This document provides exhaustive reference tables and code recipes for the Word
 | `gslider_blocks_patterns_dir` | `(string $dir)` | Plugin `patterns/` path | `RegistrationPatterns.php` | Customizes filesystem directory from which starter patterns load. |
 | `gslider_blocks_patterns` | `(array $patterns)` | Parsed pattern list | `RegistrationPatterns.php` | Filters the complete loaded pattern templates array. |
 | `gslider_dashboard_blocks_status` | `(array $blocks)` | Active blocks status | `DashboardController.php` | Modifies active/inactive block toggles in the admin dashboard. |
+| `gslider_svg_upload_capability` | `(string $capability)` | `'upload_files'` | `SupportSVG.php` | Capability a user needs to upload SVG files. Return `'unfiltered_html'` to allow only trusted roles. See [SVG Upload Security](../how-to-guides/svg-upload-security.md). |
+| `gslider_svg_upload_enabled` | `(bool $enabled)` | `true` | `SupportSVG.php` | Whether the plugin allows and checks SVG uploads. Return `false` to leave SVG to another plugin. See [SVG Upload Security](../how-to-guides/svg-upload-security.md). |
 
 ---
 

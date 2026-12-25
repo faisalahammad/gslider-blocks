@@ -1,7 +1,14 @@
 import { RichText, useBlockProps } from '@wordpress/block-editor';
-import renderSVG from '@Components/icon-picker/components/icon-picker/controls/renderIcon';
+import renderSVG from '@Utils/savedIcon';
 import { normalizeContentOrder } from './content-order';
 
+/**
+ * Saves the Testimonial Slider block's static markup and Swiper configuration.
+ *
+ * @param {Object} props            Save component props.
+ * @param {Object} props.attributes Current block attributes.
+ * @return {Element} Rendered block save element.
+ */
 export default function Save( { attributes } ) {
 	const {
 		blockId,
@@ -27,6 +34,7 @@ export default function Save( { attributes } ) {
 
 		showAuthorName,
 		showAuthorDesignation,
+		showReviewDate,
 		showTestimonialTitle,
 		showTestimonialText,
 		showAuthorImage,
@@ -42,6 +50,7 @@ export default function Save( { attributes } ) {
 		paginationPositionType,
 		authorNameHtmlTag,
 		authorDesignationHtmlTag,
+		reviewDateHtmlTag,
 		testimonialTitleHtmlTag,
 		testimonialTextHtmlTag,
 		globalID,
@@ -58,11 +67,14 @@ export default function Save( { attributes } ) {
 		navigationArrowsIconRight,
 		navigationArrowsIconRightImageUrl,
 
+		direction,
 		layoutHeightSwitcher,
 		contentOrder,
 	} = attributes;
 
 	const normalizedContentOrder = normalizeContentOrder( contentOrder );
+
+	const trimmedGlobalClass = globalClass?.trim();
 
 	const blockProps = useBlockProps.save( {
 		className: `gslider-testimonial-wrapper ${ blockId } ${ navigationArrowPositionType } ${ navigationArrowPosition } ${
@@ -71,7 +83,8 @@ export default function Save( { attributes } ) {
 			showPagination?.Mobile
 				? 'has-pagination'
 				: ''
-		}`,
+		}${ trimmedGlobalClass ? ` ${ trimmedGlobalClass }` : '' }`,
+		...( globalID ? { id: globalID } : {} ),
 	} );
 
 	const navigationEnabled = {
@@ -141,9 +154,12 @@ export default function Save( { attributes } ) {
 			},
 		},
 
-		...( layoutHeightSwitcher === 'adapt' && {
-			autoHeight: true,
-		} ),
+		...( direction === 'vertical' && { direction: 'vertical' } ),
+		// Vertical slides use the fixed height, autoHeight does not work with it
+		...( layoutHeightSwitcher === 'adapt' &&
+			direction !== 'vertical' && {
+				autoHeight: true,
+			} ),
 
 		loop: infiniteLoop,
 		autoplay: autoplay
@@ -185,7 +201,12 @@ export default function Save( { attributes } ) {
 		...( slideEffect === 'creative' && {
 			creativeEffect: {
 				prev: { shadow: true, translate: [ 0, 0, -400 ] },
-				next: { translate: [ '100%', 0, 0 ] },
+				next: {
+					translate:
+						direction === 'vertical'
+							? [ 0, '100%', 0 ]
+							: [ '100%', 0, 0 ],
+				},
 			},
 		} ),
 	} );
@@ -450,6 +471,17 @@ export default function Save( { attributes } ) {
 													/>
 												</div>
 											) }
+										{ showReviewDate && item.reviewDate && (
+											<div className="gslider-testimonial-review-date-wrapper">
+												<RichText.Content
+													tagName={
+														reviewDateHtmlTag
+													}
+													className="gslider-testimonial-review-date"
+													value={ item.reviewDate }
+												/>
+											</div>
+										) }
 									</div>
 								</div>
 							),
@@ -463,8 +495,7 @@ export default function Save( { attributes } ) {
 								}` }
 							>
 								<div
-									className={ `gslider-content-wrapper ${ item.id } ${ globalClass }` }
-									{ ...( globalID && { id: globalID } ) }
+									className={ `gslider-content-wrapper ${ item.id }` }
 								>
 									<div className="gslider-content-inner-wrapper">
 										{ normalizedContentOrder.map(

@@ -1,0 +1,114 @@
+/*
+ * Vertical direction: the carousel moves up and down.
+ *
+ * @param {string} $wrapper Selector of the block wrapper.
+ * @content The block's rules for its own cards, placed inside the wrapper
+ *          rule after the measuring rules.
+ */
+@mixin styles($wrapper) {
+
+	#{$wrapper}.is-direction-vertical {
+
+		/* The least a stacked image shrinks to: room for the badges on it. */
+		--gslider-vertical-image-min: 64px;
+
+		/*
+		 * A height chosen in the settings. Without one, fitColumns.js sizes the
+		 * container for its tallest card and this declaration is ignored.
+		 */
+		> .swiper:not(.gslider-post-thumbs) {
+			height: var(--gslider-vertical-height);
+		}
+
+		/* No transitions while fitColumns.js measures, so it reads final values. */
+		> .swiper.is-sizing * {
+			transition: none !important;
+		}
+
+		/* Natural card heights, read by fitColumns.js before it sizes the
+		   carousel. */
+		> .swiper.is-measuring > .swiper-wrapper > .swiper-slide {
+			height: auto !important;
+		}
+
+		/* Rules of the block's own cards, given as the mixin's content. */
+		@content;
+
+		/*
+		 * Swiper stacks the bullets of a vertical carousel at its right edge,
+		 * where the outside arrows sit. Keep them in a row under the slides, as
+		 * in a horizontal carousel, so the pagination settings mean the same.
+		 */
+		.swiper-pagination-bullets.swiper-pagination-vertical {
+			top: auto;
+			right: auto;
+			left: 0;
+			bottom: var(--swiper-pagination-bottom, 8px);
+			width: 100%;
+			transform: none;
+
+			.swiper-pagination-bullet {
+				display: inline-block;
+				margin: 0 var(--swiper-pagination-bullet-horizontal-gap, 4px);
+			}
+		}
+
+		/*
+		 * Centred arrows sit above and below the slides, centred across them, so
+		 * a tall carousel never pushes them out of view. Outside arrows use the
+		 * room the wrapper keeps above and below; inside arrows sit at the edges.
+		 */
+		.gslider-navigation-default-icon-wrapper.center,
+		.gslider-navigation-custom-icon-wrapper.center {
+
+			.swiper-button-prev,
+			.swiper-button-next {
+				inset-inline: 0;
+				margin-inline: auto;
+				translate: none;
+			}
+
+			.swiper-button-prev {
+				top: var(--gslider-vertical-arrow-edge, 0);
+				bottom: auto;
+			}
+
+			.swiper-button-next {
+				top: auto;
+				bottom: var(--gslider-vertical-arrow-edge, 0);
+			}
+		}
+
+		&.inside {
+			--gslider-vertical-arrow-edge: var(--swiper-navigation-sides-offset, 10px);
+		}
+
+		/* The arrows point up and down. */
+		.swiper-button-prev::after,
+		.swiper-button-next::after,
+		.swiper-button-prev :is(svg, img),
+		.swiper-button-next :is(svg, img) {
+			rotate: 90deg;
+		}
+
+		/* Up and down do not change on a right-to-left page. */
+		[dir="rtl"] & > .gslider-navigation-default-icon-wrapper {
+
+			.swiper-button-prev::after {
+				content: "prev";
+			}
+
+			.swiper-button-next::after {
+				content: "next";
+			}
+		}
+
+		[dir="rtl"] & > .gslider-navigation-custom-icon-wrapper {
+
+			.swiper-button-prev :is(svg, img),
+			.swiper-button-next :is(svg, img) {
+				transform: none;
+			}
+		}
+	}
+}

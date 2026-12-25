@@ -4,7 +4,7 @@ early_access: false
 
 tone_instructions: |
   Be concise, objective and actionable; no filler praise.
-  Enforce the 12 Golden Architectural Rules in AGENTS.md.
+  Enforce the 13 Golden Architectural Rules in AGENTS.md.
   Check that each PR is atomic, surgical and scoped to its linked issue.
 
 reviews:
@@ -50,6 +50,18 @@ reviews:
         CRITICAL ARCHITECTURAL POLICY (Rule 8): `src/components/` is STRICTLY LOCKED to protect 2,000+ live sites.
         Only plugin author @noruzzamans is authorized to modify or add files in `src/components/`.
         Contributors are welcome to contribute anywhere else, but ANY PR from an external contributor touching `src/components/` must be IMMEDIATELY FLAGGED as a strict policy violation.
+
+    # 2b. Shared Slider Code and Block Independence (Rule 13)
+    - path: "{src/carousel,includes/Carousel}/**"
+      instructions: |
+        - Shared by several blocks (Rule 13): Post Carousel, Product Carousel, News Ticker and Image Slider run on this code. Ask the author to show that the markup and `blockStyle` of every block using the changed file are the same as before, or to name the intended difference.
+        - No block names: flag a block's class, selector, attribute or constant written into this code (for example `gslider-post-carousel-wrapper` or `postLayoutMode`). It must come in as an argument or a prop.
+        - No block imports: flag any import from `src/blocks/` or use of a `GSlider\Blocks\` class.
+
+    - path: "{src/blocks,includes/Blocks}/**"
+      instructions: |
+        - Block Independence (Rule 13): flag an import from another block's folder or use of another block's `GSlider\Blocks\<Other>\` class. Code two blocks need belongs in `src/carousel/`, `includes/Carousel/`, `includes/Query/` or `src/utils/`.
+        - Flag a new entry in `KNOWN_DEBT` of `src/test/codeBoundaries.js`: entries are only removed.
 
     # 3. Block Development, Swiper Engine, and Build Verification
     - path: "src/blocks/**/*.{js,jsx}"
