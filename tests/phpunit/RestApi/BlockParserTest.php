@@ -10,10 +10,121 @@
  * 5. blockStyle CSS is strictly sanitized to prevent arbitrary code injection for REST consumers.
  * 6. Flexi Content slides keep their CSS in REST output (slides[].css and <style> in innerHtml).
  * 7. Flexi Content vertical direction reaches swiperConfig and turns off autoHeight.
+ * 8. Dynamic observers (observer, observeParents, resizeObserver) are passed in swiperConfig.
+ * 9. Flexi Content grabCursor propagates only when enableGrabCursor and allowTouchMove are enabled.
+ * 10. Post Carousel defaults, Swiper config, sticky overflow cap, and queried post slides normalize cleanly.
+ * 11. Post Carousel preserves enclosing host post context across multiple carousels and restores prior post state.
+ * 12. Reusable block (synced pattern) expansion only happens for published, unprotected, or readable wp_block posts.
+ * 13. Testimonial vertical direction reaches swiperConfig and turns off autoHeight.
+ * 14. attrs, the Flexi Content innerBlocks tree and slide ids are sanitized like slides, and ordinary values are unchanged.
  *
  * @package GSlider\Tests\RestApi
  */
 
+if ( ! function_exists( 'get_the_title' ) ) {
+	/**
+	 * Stub for WordPress get_the_title() supporting WP_Post instances and integer IDs.
+	 *
+	 * @param int|WP_Post $post Post ID or post object.
+	 * @return string Post title.
+	 */
+	function get_the_title( $post = 0 ) {
+		if ( is_object( $post ) && isset( $post->post_title ) ) {
+			return (string) $post->post_title;
+		}
+		$post_id = is_int( $post ) ? $post : ( is_numeric( $post ) ? (int) $post : 0 );
+		if ( $post_id > 0 && ! empty( $GLOBALS['gslider_test_bp_render_posts'] ) ) {
+			foreach ( $GLOBALS['gslider_test_bp_render_posts'] as $candidate ) {
+				if ( (int) $candidate->ID === $post_id ) {
+					return (string) $candidate->post_title;
+				}
+			}
+		}
+		return ! empty( $GLOBALS['gslider_test_bp_current_post'] )
+			? (string) $GLOBALS['gslider_test_bp_current_post']->post_title
+			: '';
+	}
+}
+
+if ( ! function_exists( 'parse_blocks' ) ) {
+	/**
+	 * Stub for WordPress parse_blocks() supporting overridden test block fixtures.
+	 *
+	 * @param string $content Raw post content containing serialized blocks.
+	 * @return array Parsed block structure list.
+	 */
+	function parse_blocks( $content ) {
+		if ( isset( $GLOBALS['gslider_test_bp_parsed_blocks'] ) && is_array( $GLOBALS['gslider_test_bp_parsed_blocks'] ) ) {
+			return $GLOBALS['gslider_test_bp_parsed_blocks'];
+		}
+		if ( false !== strpos( (string) $content, 'wp:gslider-blocks/image-slider' ) ) {
+			return [
+				[
+					'blockName'   => 'gslider-blocks/image-slider',
+					'attrs'       => [
+						'blockId'    => 'slider-abc123',
+						'blockStyle' => '.slider-abc123 { border-radius: 8px; }',
+					],
+					'innerBlocks' => [],
+				],
+			];
+		}
+		if ( preg_match( '/<!--\s*wp:block\s+(\{.*?\})\s*\/-->/', (string) $content, $matches ) ) {
+			$attrs   = [];
+			$decoded = json_decode( $matches[1], true );
+			if ( is_array( $decoded ) ) {
+				$attrs = $decoded;
+			}
+			return [
+				[
+					'blockName'   => 'core/block',
+					'attrs'       => $attrs,
+					'innerBlocks' => [],
+				],
+			];
+		}
+		return [];
+	}
+}
+
+if ( ! function_exists( 'esc_url_raw' ) ) {
+	/**
+	 * Stub for WordPress esc_url_raw() that drops URLs with an unsafe scheme.
+	 *
+	 * The bootstrap stub returns its input, which would hide a missing URL sanitizer.
+	 *
+	 * @param string $url Raw URL.
+	 * @return string The URL, or an empty string for a scheme outside http, https, mailto and tel.
+	 */
+	function esc_url_raw( $url ) {
+		$url    = (string) $url;
+		$scheme = [];
+		if ( preg_match( '/^([a-z][a-z0-9+.\-]*):/i', preg_replace( '/[\x00-\x20]+/', '', $url ), $scheme )
+			&& ! in_array( strtolower( $scheme[1] ), [ 'http', 'https', 'mailto', 'tel' ], true ) ) {
+			return '';
+		}
+		return $url;
+	}
+}
+
+if ( ! function_exists( 'wp_kses_post' ) ) {
+	/**
+	 * Stub for WordPress wp_kses_post() that removes scripting and keeps formatting tags.
+	 *
+	 * The bootstrap stub returns its input, which would hide a missing rich text filter.
+	 *
+	 * @param string $text Raw markup.
+	 * @return string Markup without script, style and iframe elements, event handlers and script URLs.
+	 */
+	function wp_kses_post( $text ) {
+		$text = preg_replace( '@<(script|style|iframe)\b[^>]*>.*?</\1\s*>@is', '', (string) $text );
+		$text = preg_replace( '@</?(?:script|style|iframe)\b[^>]*>@i', '', $text );
+		$text = preg_replace( '/\s+on[a-z]+\s*=\s*("[^"]*"|\'[^\']*\'|[^\s>]+)/i', '', $text );
+		return preg_replace( '/\b(href|src)\s*=\s*(["\']?)\s*(?:javascript|vbscript|data)\s*:/i', '$1=$2', $text );
+	}
+}
+
+require_once dirname( __DIR__ ) . '/stubs/wp-kses-escaping.php';
 require_once dirname( __DIR__ ) . '/bootstrap.php';
 
 if ( ! function_exists( 'sanitize_text_field' ) ) {
@@ -26,12 +137,6 @@ if ( ! function_exists( 'sanitize_key' ) ) {
 	function sanitize_key( $key ) {
 		$key = strtolower( (string) $key );
 		return preg_replace( '/[^a-z0-9_\-]/', '', $key );
-	}
-}
-
-if ( ! function_exists( 'wp_kses_post' ) ) {
-	function wp_kses_post( $text ) {
-		return (string) $text;
 	}
 }
 
@@ -54,8 +159,501 @@ set_error_handler(
 	}
 );
 
+require_once ABSPATH . 'includes/Interfaces/Registrable.php';
+require_once ABSPATH . 'includes/Traits/SingletonTrait.php';
+require_once ABSPATH . 'includes/Classes/SupportSVG.php';
 require_once ABSPATH . 'includes/Utils/CssSanitizer.php';
+require_once ABSPATH . 'includes/Utils/Helper.php';
+require_once ABSPATH . 'includes/Classes/StyleGenerator.php';
+require_once ABSPATH . 'includes/Carousel/AttributeSanitizer.php';
+require_once ABSPATH . 'includes/Carousel/SwiperSettingsBuilder.php';
+require_once ABSPATH . 'includes/Carousel/WrapperBuilder.php';
+require_once ABSPATH . 'includes/Carousel/NavigationBuilder.php';
+require_once ABSPATH . 'includes/Blocks/PostCarousel/CardMarkupBuilder.php';
+require_once ABSPATH . 'includes/Query/PostQueryBuilder.php';
+require_once ABSPATH . 'includes/Query/ProductQueryBuilder.php';
+require_once ABSPATH . 'includes/Interfaces/Registrable.php';
+require_once ABSPATH . 'includes/Traits/SingletonTrait.php';
+require_once ABSPATH . 'includes/Query/ProductQueryCache.php';
+// These tests change products between renders without WooCommerce's hooks: no query cache.
+add_filter( 'gslider_product_carousel_query_cache', static function () { return false; } );
+require_once ABSPATH . 'includes/Blocks/ProductCarousel/WooCommerceSupport.php';
+require_once ABSPATH . 'includes/Blocks/NewsTicker/NewsTickerRenderer.php';
+require_once ABSPATH . 'includes/Blocks/PostCarousel/PostCarouselRenderer.php';
 require_once ABSPATH . 'includes/RestApi/BlockParser.php';
+
+$GLOBALS['gslider_test_bp_render_posts']         = [];
+$GLOBALS['gslider_test_bp_current_post']         = null;
+$GLOBALS['gslider_test_bp_thumbnails']           = [];
+$GLOBALS['gslider_test_bp_thumb_urls']           = [];
+$GLOBALS['gslider_test_bp_thumb_alts']           = [];
+$GLOBALS['gslider_test_bp_excerpts']             = [];
+$GLOBALS['gslider_test_bp_categories']           = [];
+$GLOBALS['gslider_test_bp_tags']                 = [];
+$GLOBALS['gslider_test_bp_sticky_extra']         = 0;
+$GLOBALS['gslider_test_bp_queries']              = [];
+$GLOBALS['gslider_test_bp_post_types']           = [];
+$GLOBALS['gslider_test_bp_related_cats']         = [];
+$GLOBALS['gslider_test_bp_related_tags']         = [];
+$GLOBALS['gslider_test_bp_parsed_blocks']        = null;
+$GLOBALS['gslider_test_bp_setup_postdata_calls'] = [];
+
+if ( ! function_exists( 'sanitize_html_class' ) ) {
+	/**
+	 * Stub for WordPress sanitize_html_class().
+	 *
+	 * @param string $classname Raw CSS class token.
+	 * @param string $fallback  Fallback class token when sanitized output is empty.
+	 * @return string Sanitized CSS class name.
+	 */
+	function sanitize_html_class( $classname, $fallback = '' ) {
+		$sanitized = preg_replace( '|%[a-fA-F0-9][a-fA-F0-9]|', '', (string) $classname );
+		$sanitized = preg_replace( '/[^A-Za-z0-9_-]/', '', (string) $sanitized );
+		if ( '' === $sanitized && '' !== $fallback ) {
+			return sanitize_html_class( $fallback );
+		}
+		return (string) $sanitized;
+	}
+}
+
+if ( ! function_exists( 'post_type_exists' ) ) {
+	/**
+	 * Stub for WordPress post_type_exists().
+	 *
+	 * @param string $post_type Post type slug.
+	 * @return bool True when post type is registered in the test harness.
+	 */
+	function post_type_exists( $post_type ) {
+		return in_array( $post_type, [ 'post', 'page', 'portfolio' ], true );
+	}
+}
+
+if ( ! function_exists( 'is_post_type_viewable' ) ) {
+	/**
+	 * Stub for WordPress is_post_type_viewable().
+	 *
+	 * @param string $post_type Post type slug.
+	 * @return bool True when post type is publicly viewable in the test harness.
+	 */
+	function is_post_type_viewable( $post_type ) {
+		return in_array( $post_type, [ 'post', 'page', 'portfolio' ], true );
+	}
+}
+
+if ( ! function_exists( 'get_the_ID' ) ) {
+	/**
+	 * Stub for WordPress get_the_ID().
+	 *
+	 * @return int Active loop post ID, falling back to `$GLOBALS['post']`, or `0`.
+	 */
+	function get_the_ID() {
+		if ( ! empty( $GLOBALS['gslider_test_bp_current_post'] ) && isset( $GLOBALS['gslider_test_bp_current_post']->ID ) ) {
+			return (int) $GLOBALS['gslider_test_bp_current_post']->ID;
+		}
+		if ( isset( $GLOBALS['post'] ) && $GLOBALS['post'] instanceof WP_Post ) {
+			return (int) $GLOBALS['post']->ID;
+		}
+		return 0;
+	}
+}
+
+if ( ! function_exists( 'get_post_type' ) ) {
+	/**
+	 * Stub for WordPress get_post_type().
+	 *
+	 * @param int|WP_Post|null $post Post ID or object.
+	 * @return string|false Resolved post type slug, or `'post'` fallback.
+	 */
+	function get_post_type( $post = null ) {
+		$post_id = $post instanceof WP_Post ? (int) $post->ID : (int) $post;
+		if ( $post_id > 0 && isset( $GLOBALS['gslider_test_bp_post_types'][ $post_id ] ) ) {
+			return (string) $GLOBALS['gslider_test_bp_post_types'][ $post_id ];
+		}
+		return 'post';
+	}
+}
+
+if ( ! function_exists( 'wp_get_post_categories' ) ) {
+	/**
+	 * Stub for WordPress wp_get_post_categories().
+	 *
+	 * @param int   $post_id Post ID.
+	 * @param array $args    Optional term query arguments.
+	 * @return int[] Assigned category term IDs.
+	 */
+	function wp_get_post_categories( $post_id = 0, $args = [] ) {
+		unset( $args );
+		return $GLOBALS['gslider_test_bp_related_cats'][ (int) $post_id ] ?? [];
+	}
+}
+
+if ( ! function_exists( 'wp_get_post_terms' ) ) {
+	/**
+	 * Stub for WordPress wp_get_post_terms().
+	 *
+	 * @param int    $post_id  Post ID.
+	 * @param string $taxonomy Taxonomy slug.
+	 * @param array  $args     Optional term query arguments.
+	 * @return int[] Assigned taxonomy term IDs.
+	 */
+	function wp_get_post_terms( $post_id = 0, $taxonomy = 'post_tag', $args = [] ) {
+		unset( $taxonomy, $args );
+		return $GLOBALS['gslider_test_bp_related_tags'][ (int) $post_id ] ?? [];
+	}
+}
+
+if ( ! function_exists( 'is_wp_error' ) ) {
+	/**
+	 * Stub for WordPress is_wp_error().
+	 *
+	 * @param mixed $thing Candidate value.
+	 * @return bool True when `$thing` is a `WP_Error` instance.
+	 */
+	function is_wp_error( $thing ) {
+		return $thing instanceof WP_Error;
+	}
+}
+
+if ( ! function_exists( 'has_excerpt' ) ) {
+	/**
+	 * Stub for WordPress has_excerpt().
+	 *
+	 * @param int|WP_Post $post Post ID or object.
+	 * @return bool True when explicit excerpt exists in the test map.
+	 */
+	function has_excerpt( $post = 0 ) {
+		return ! empty( $GLOBALS['gslider_test_bp_excerpts'][ (int) $post ] );
+	}
+}
+
+if ( ! function_exists( 'get_the_excerpt' ) ) {
+	/**
+	 * Stub for WordPress get_the_excerpt().
+	 *
+	 * @param int|WP_Post|null $post Optional post ID or object.
+	 * @return string Explicit or fallback post content string.
+	 */
+	function get_the_excerpt( $post = null ) {
+		$id = is_int( $post ) ? $post : get_the_ID();
+		if ( ! empty( $GLOBALS['gslider_test_bp_excerpts'][ $id ] ) ) {
+			return (string) $GLOBALS['gslider_test_bp_excerpts'][ $id ];
+		}
+		return $GLOBALS['gslider_test_bp_current_post'] ? (string) $GLOBALS['gslider_test_bp_current_post']->post_content : '';
+	}
+}
+
+if ( ! function_exists( 'get_the_content' ) ) {
+	/**
+	 * Stub for WordPress get_the_content().
+	 *
+	 * @param string|null      $more_link_text Optional read-more link text.
+	 * @param bool             $strip_teaser   Whether to strip teaser text.
+	 * @param int|WP_Post|null $post           Optional post ID or object.
+	 * @return string Active post content string.
+	 */
+	function get_the_content( $more_link_text = null, $strip_teaser = false, $post = null ) {
+		unset( $more_link_text, $strip_teaser, $post );
+		return $GLOBALS['gslider_test_bp_current_post'] ? (string) $GLOBALS['gslider_test_bp_current_post']->post_content : '';
+	}
+}
+
+if ( ! function_exists( 'strip_shortcodes' ) ) {
+	/**
+	 * Stub for WordPress strip_shortcodes().
+	 *
+	 * @param string $content Raw post content.
+	 * @return string Content with bracketed shortcodes removed.
+	 */
+	function strip_shortcodes( $content ) {
+		return (string) preg_replace( '/\[[^\]]+\]/', '', (string) $content );
+	}
+}
+
+if ( ! function_exists( 'wp_trim_words' ) ) {
+	/**
+	 * Stub for WordPress wp_trim_words().
+	 *
+	 * @param string      $text      Input text.
+	 * @param int         $num_words Maximum word count.
+	 * @param string|null $more      Trailing truncation indicator.
+	 * @return string Trimmed text string.
+	 */
+	function wp_trim_words( $text, $num_words = 55, $more = null ) {
+		if ( null === $more ) {
+			$more = '&hellip;';
+		}
+		$words = preg_split( '/[\n\r\t ]+/', trim( (string) $text ), $num_words + 1, PREG_SPLIT_NO_EMPTY );
+		if ( count( $words ) > $num_words ) {
+			array_pop( $words );
+			return implode( ' ', $words ) . $more;
+		}
+		return implode( ' ', $words );
+	}
+}
+
+if ( ! function_exists( 'get_permalink' ) ) {
+	/**
+	 * Stub for WordPress get_permalink().
+	 *
+	 * @param int|WP_Post $post Post ID or object.
+	 * @return string Canonical mock permalink URL.
+	 */
+	function get_permalink( $post = 0 ) {
+		$id = $post ? (int) $post : get_the_ID();
+		return 'https://example.org/post-' . $id . '/';
+	}
+}
+
+if ( ! function_exists( 'get_the_date' ) ) {
+	/**
+	 * Stub for WordPress get_the_date().
+	 *
+	 * @param string           $format Optional date format.
+	 * @param int|WP_Post|null $post   Optional post ID or object.
+	 * @return string Formatted date label.
+	 */
+	function get_the_date( $format = '', $post = null ) {
+		unset( $format, $post );
+		return 'November 10, 2026';
+	}
+}
+
+if ( ! function_exists( 'has_post_thumbnail' ) ) {
+	/**
+	 * Stub for WordPress has_post_thumbnail().
+	 *
+	 * @param int|WP_Post|null $post Optional post ID or object.
+	 * @return bool True when a featured thumbnail ID exists for the post.
+	 */
+	function has_post_thumbnail( $post = null ) {
+		$id = is_int( $post ) ? $post : get_the_ID();
+		return ! empty( $GLOBALS['gslider_test_bp_thumbnails'][ $id ] );
+	}
+}
+
+if ( ! function_exists( 'get_post_thumbnail_id' ) ) {
+	/**
+	 * Stub for WordPress get_post_thumbnail_id().
+	 *
+	 * @param int|WP_Post|null $post Optional post ID or object.
+	 * @return int Attachment ID or `0`.
+	 */
+	function get_post_thumbnail_id( $post = null ) {
+		$id = is_int( $post ) ? $post : get_the_ID();
+		return (int) ( $GLOBALS['gslider_test_bp_thumbnails'][ $id ] ?? 0 );
+	}
+}
+
+if ( ! function_exists( 'get_the_post_thumbnail_url' ) ) {
+	/**
+	 * Stub for WordPress get_the_post_thumbnail_url().
+	 *
+	 * @param int|WP_Post|null $post Optional post ID or object.
+	 * @param string           $size Requested image size slug.
+	 * @return string Thumbnail URL or empty string.
+	 */
+	function get_the_post_thumbnail_url( $post = null, $size = 'post-thumbnail' ) {
+		unset( $size );
+		$id = is_int( $post ) ? $post : get_the_ID();
+		return $GLOBALS['gslider_test_bp_thumb_urls'][ $id ] ?? '';
+	}
+}
+
+if ( ! function_exists( 'get_post_meta' ) ) {
+	/**
+	 * Stub for WordPress get_post_meta().
+	 *
+	 * @param int    $post_id Attachment or post ID.
+	 * @param string $key     Meta key.
+	 * @param bool   $single  Whether to return a single value.
+	 * @return string Mock attachment alt text.
+	 */
+	function get_post_meta( $post_id, $key = '', $single = false ) {
+		unset( $key, $single );
+		return $GLOBALS['gslider_test_bp_thumb_alts'][ $post_id ] ?? '';
+	}
+}
+
+if ( ! function_exists( 'get_the_author_meta' ) ) {
+	/**
+	 * Stub for WordPress get_the_author_meta().
+	 *
+	 * @param string $field Requested author field.
+	 * @return int Mock author ID.
+	 */
+	function get_the_author_meta( $field = '' ) {
+		unset( $field );
+		return 14;
+	}
+}
+
+if ( ! function_exists( 'get_the_author' ) ) {
+	/**
+	 * Stub for WordPress get_the_author().
+	 *
+	 * @return string Mock author display name.
+	 */
+	function get_the_author() {
+		return 'Alex Writer';
+	}
+}
+
+if ( ! function_exists( 'get_avatar_url' ) ) {
+	/**
+	 * Stub for WordPress get_avatar_url().
+	 *
+	 * @param mixed      $id_or_email Author ID, email, or user object.
+	 * @param array|null $args        Optional avatar options.
+	 * @return string Mock avatar URL.
+	 */
+	function get_avatar_url( $id_or_email, $args = null ) {
+		unset( $args );
+		return 'https://example.org/avatar-' . intval( $id_or_email ) . '.png';
+	}
+}
+
+if ( ! function_exists( 'get_the_category' ) ) {
+	/**
+	 * Stub for WordPress get_the_category().
+	 *
+	 * @param int|false $id Post ID.
+	 * @return array Category term objects.
+	 */
+	function get_the_category( $id = false ) {
+		return $GLOBALS['gslider_test_bp_categories'][ $id ] ?? [];
+	}
+}
+
+if ( ! function_exists( 'get_category_link' ) ) {
+	/**
+	 * Stub for WordPress get_category_link().
+	 *
+	 * @param int $term_id Category term ID.
+	 * @return string Mock category archive URL.
+	 */
+	function get_category_link( $term_id ) {
+		return 'https://example.org/category/' . intval( $term_id ) . '/';
+	}
+}
+
+if ( ! function_exists( 'get_the_tags' ) ) {
+	/**
+	 * Stub for WordPress get_the_tags().
+	 *
+	 * @param int $post_id Post ID.
+	 * @return array Tag term objects.
+	 */
+	function get_the_tags( $post_id = 0 ) {
+		return $GLOBALS['gslider_test_bp_tags'][ $post_id ] ?? [];
+	}
+}
+
+if ( ! function_exists( 'get_tag_link' ) ) {
+	/**
+	 * Stub for WordPress get_tag_link().
+	 *
+	 * @param int $term_id Tag term ID.
+	 * @return string Mock tag archive URL.
+	 */
+	function get_tag_link( $term_id ) {
+		return 'https://example.org/tag/' . intval( $term_id ) . '/';
+	}
+}
+
+if ( ! function_exists( 'setup_postdata' ) ) {
+	/**
+	 * Stub for WordPress setup_postdata().
+	 *
+	 * @param WP_Post|object|int $post Post object or ID to register as active template data.
+	 * @return bool True when postdata was populated.
+	 */
+	function setup_postdata( $post ) {
+		if ( $post instanceof WP_Post ) {
+			$GLOBALS['gslider_test_bp_current_post']         = $post;
+			$GLOBALS['gslider_test_bp_setup_postdata_calls'][] = (int) $post->ID;
+			return true;
+		}
+		return false;
+	}
+}
+
+if ( ! function_exists( 'wp_reset_postdata' ) ) {
+	/**
+	 * Stub for WordPress wp_reset_postdata() simulating REST context without main query post.
+	 *
+	 * @return void
+	 */
+	function wp_reset_postdata() {
+		$GLOBALS['gslider_test_bp_current_post'] = null;
+		$GLOBALS['post']                         = null;
+	}
+}
+
+if ( ! class_exists( 'WP_Query' ) ) {
+	/**
+	 * Lightweight WP_Query stub for testing BlockParser Post Carousel queries.
+	 *
+	 * @package GSlider\Tests\RestApi
+	 */
+	class WP_Query {
+
+		/**
+		 * Queried post objects.
+		 *
+		 * @var WP_Post[]
+		 */
+		public $posts = [];
+
+		/**
+		 * Total post count in the simulated result set.
+		 *
+		 * @var int
+		 */
+		public $post_count = 0;
+
+		/**
+		 * Zero-based index of the active loop item.
+		 *
+		 * @var int
+		 */
+		public $current_post = -1;
+
+		/**
+		 * Initializes the mock query and records received WP_Query arguments.
+		 *
+		 * @param array $args WP_Query arguments compiled by PostCarouselRenderer.
+		 */
+		public function __construct( $args = [] ) {
+			$GLOBALS['gslider_test_bp_queries'][] = $args;
+			$pool                                 = $GLOBALS['gslider_test_bp_render_posts'];
+			$limit                                = isset( $args['posts_per_page'] ) ? intval( $args['posts_per_page'] ) : 6;
+			$extra                                = intval( $GLOBALS['gslider_test_bp_sticky_extra'] );
+			$this->posts                          = array_slice( $pool, 0, $limit + $extra );
+			$this->post_count                     = count( $this->posts );
+		}
+
+		/**
+		 * Checks whether additional queried posts remain in the loop.
+		 *
+		 * @return bool True when more posts remain.
+		 */
+		public function have_posts(): bool {
+			return ( $this->current_post + 1 ) < $this->post_count;
+		}
+
+		/**
+		 * Advances the loop pointer and populates the active loop and global post state.
+		 *
+		 * @return void
+		 */
+		public function the_post(): void {
+			++$this->current_post;
+			$post                                    = $this->posts[ $this->current_post ];
+			$GLOBALS['gslider_test_bp_current_post'] = $post;
+			$GLOBALS['post']                         = $post;
+		}
+	}
+}
 
 use GSlider\RestApi\BlockParser;
 use GSlider\Utils\CssSanitizer;
@@ -111,6 +709,15 @@ class BlockParserTest {
 		$this->test_css_sanitization();
 		$this->test_flexi_slide_css_in_rest_output();
 		$this->test_flexi_vertical_direction();
+		$this->test_testimonial_vertical_direction();
+		$this->test_swiper_dynamic_observers();
+		$this->test_flexi_grab_cursor();
+		$this->test_flexi_grab_cursor();
+		$this->test_post_carousel_normalization();
+		$this->test_post_carousel_host_post_context_and_restoration();
+		$this->test_product_carousel_without_woocommerce();
+		$this->test_reusable_block_expansion_gating();
+		$this->test_attrs_sanitization();
 
 		fwrite( STDOUT, "\nAll BlockParser tests passed successfully!\n" );
 	}
@@ -190,12 +797,27 @@ class BlockParserTest {
 	 */
 	public function test_attribute_defaults_matching_schemas(): void {
 		$schemas_dir = GSLIDER_DIR_PATH . 'packages/mcp-server/src/core/schemas';
-		foreach ( [ 'base', 'testimonial', 'image-slider', 'logo-carousel', 'flexi-content' ] as $slug ) {
+		$slugs       = [ 'base', 'testimonial', 'image-slider', 'logo-carousel', 'flexi-content', 'post-carousel', 'news-ticker', 'product-carousel' ];
+
+		// Every generated defaults file is checked, so a new block cannot be left out of this test.
+		$generated = array_map(
+			static function ( string $file ): string {
+				return basename( $file, '.php' );
+			},
+			(array) glob( GSLIDER_DIR_PATH . 'includes/RestApi/defaults/*.php' )
+		);
+		sort( $generated );
+		$listed = $slugs;
+		sort( $listed );
+		$this->assert_true( $listed === $generated, 'the drift check covers every block with generated defaults (' . implode( ', ', $generated ) . ')' );
+
+		$base_expected = [];
+		foreach ( $slugs as $slug ) {
 			$schema_file = "{$schemas_dir}/{$slug}.json";
-			if ( ! file_exists( $schema_file ) ) {
-				continue;
-			}
-			$schema   = json_decode( file_get_contents( $schema_file ), true );
+			// A renamed or deleted schema must fail here, not skip the drift check for that block.
+			$this->assert_true( file_exists( $schema_file ), "{$slug} MCP schema exists at packages/mcp-server/src/core/schemas/{$slug}.json" );
+			$schema = json_decode( (string) file_get_contents( $schema_file ), true );
+			$this->assert_true( is_array( $schema ) && isset( $schema['attributes'] ) && is_array( $schema['attributes'] ), "{$slug} MCP schema is valid JSON with attributes" );
 			$expected = [];
 			foreach ( $schema['attributes'] as $name => $definition ) {
 				if ( array_key_exists( 'default', $definition ) ) {
@@ -207,10 +829,17 @@ class BlockParserTest {
 
 			$filled = $this->normalize( [], "gslider-blocks/{$slug}" );
 			$this->assert_true( $expected === $filled['attrs'], "an untouched {$slug} block returns every default in attrs" );
+
+			if ( 'base' === $slug ) {
+				$base_expected = $expected;
+			}
 		}
 
 		$base_defaults = BlockParser::attribute_defaults( 'gslider-blocks/base' );
-		$this->assert_true( true === $base_defaults['showTitle'] || false === $base_defaults['showTitle'], 'base defaults include showTitle' );
+		$this->assert_true(
+			array_key_exists( 'showTitle', $base_expected ) && array_key_exists( 'showTitle', $base_defaults ) && $base_expected['showTitle'] === $base_defaults['showTitle'],
+			'base showTitle default matches the schema default'
+		);
 	}
 
 	/**
@@ -268,11 +897,26 @@ class BlockParserTest {
 						'link'        => 'https://example.com',
 						'tooltipText' => 'Tip',
 					],
+					[
+						'id'               => 7,
+						'url'              => 'https://example.com/photo-video-poster.jpg',
+						'videoSource'      => 'youtube',
+						'videoExternalUrl' => 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+						'videoExternalId'  => 'dQw4w9WgXcQ',
+					],
+					[
+						'id'          => 8,
+						'url'         => 'https://example.com/photo-bad.mp4',
+						'videoSource' => 'badsource',
+					],
 				],
 			],
 			'gslider-blocks/image-slider'
 		);
-		$this->assert_true( 1 === $image['totalSlides'] && 'https://example.com/photo.jpg' === $image['slides'][0]['url'], 'image slides stay url items' );
+		$this->assert_true( 3 === $image['totalSlides'] && 'https://example.com/photo.jpg' === $image['slides'][0]['url'], 'image slides stay url items' );
+		$this->assert_true( 'html5' === $image['slides'][0]['videoSource'] && '' === $image['slides'][0]['videoExternalId'], 'old slides without video keys normalize to html5' );
+		$this->assert_true( 'youtube' === $image['slides'][1]['videoSource'] && 'dQw4w9WgXcQ' === $image['slides'][1]['videoExternalId'], 'external video slide keys reach decoupled consumers' );
+		$this->assert_true( 'html5' === $image['slides'][2]['videoSource'], 'an unknown video source normalizes to html5' );
 
 		$logo = $this->normalize(
 			[
@@ -296,12 +940,19 @@ class BlockParserTest {
 						'authorName'      => 'Ada',
 						'testimonialText' => 'Great',
 						'ratingNumber'    => 5,
+						'reviewDate'      => 'March 2026',
+					],
+					[
+						'id'         => 't-2',
+						'authorName' => 'Bob',
 					],
 				],
 			],
 			'gslider-blocks/testimonial'
 		);
 		$this->assert_true( 'Ada' === $testimonial['slides'][0]['authorName'] && ! isset( $testimonial['slides'][0]['subTitle'] ), 'testimonial slides keep testimonial fields' );
+		$this->assert_true( '' === $testimonial['slides'][1]['reviewDate'], 'testimonial slide without a date returns an empty date' );
+		$this->assert_true( 'March 2026' === $testimonial['slides'][0]['reviewDate'], 'testimonial review date reaches headless slides' );
 
 		$flexi = BlockParser::normalize_block(
 			[
@@ -352,11 +1003,30 @@ class BlockParserTest {
 		$styled = $this->normalize(
 			[
 				'blockId'    => 'gslider-base',
-				'blockStyle' => '.x{color:red}@import url(https://evil.example/a.css);</style><script>alert(1)</script>',
+				'blockStyle' => '.gslider-base{color:red}@import url(https://evil.example/a.css);</style><script>alert(1)</script>',
 			],
 			'gslider-blocks/base'
 		);
-		$this->assert_true( '.x{color:red}' === $styled['css'] && $styled['css'] === $styled['attrs']['blockStyle'], 'REST css and attrs.blockStyle are sanitized' );
+		$this->assert_true( false !== strpos( $styled['css'], 'color:red' ) && $styled['css'] === $styled['attrs']['blockStyle'], 'REST css and attrs.blockStyle are sanitized' );
+		$this->assert_true( false === strpos( strtolower( $styled['css'] ), '@import' ), 'REST css still strips @import' );
+
+		$unscoped = $this->normalize(
+			[
+				'blockId'    => 'gslider-base',
+				'blockStyle' => '.x{color:red}',
+			],
+			'gslider-blocks/base'
+		);
+		$this->assert_true( '' === $unscoped['css'] && '' === $unscoped['attrs']['blockStyle'], 'REST css drops selectors that do not start at the block root' );
+
+		$empty_id = $this->normalize(
+			[
+				'blockId'    => '',
+				'blockStyle' => 'body { color: red; }',
+			],
+			'gslider-blocks/base'
+		);
+		$this->assert_true( '' === $empty_id['css'], 'REST css is empty when blockId is invalid' );
 	}
 
 	/**
@@ -383,15 +1053,15 @@ class BlockParserTest {
 					[
 						'blockName'   => 'gslider-blocks/flexi-content-item',
 						'attrs'       => [
-							'blockId'    => 'slide-a',
-							'blockStyle' => '.slide-a{color:#abcdef}',
+							'blockId'    => 'gslider-flexi-item-a',
+							'blockStyle' => '.gslider-flexi-item-a{color:#abcdef}',
 						],
 						'innerBlocks' => [
 							[
 								'blockName'   => 'gslider-blocks/flexi-content-item',
 								'attrs'       => [
-									'blockId'    => 'slide-a-inner',
-									'blockStyle' => '.slide-a-inner{margin:1px}',
+									'blockId'    => 'gslider-flexi-item-b',
+									'blockStyle' => '.gslider-flexi-item-b{margin:1px}',
 								],
 								'innerBlocks' => [],
 							],
@@ -404,8 +1074,8 @@ class BlockParserTest {
 		$is_rest_mock = false;
 
 		$slide = $flexi['slides'][0];
-		$this->assert_true( false !== strpos( $slide['css'], '.slide-a{color:#abcdef}' ) && false !== strpos( $slide['css'], '.slide-a-inner{margin:1px}' ), 'flexi slides[].css carries own and nested CSS' );
-		$this->assert_true( false !== strpos( $slide['innerHtml'], '<style id="gslider-style-slide-a">' ), 'flexi innerHtml keeps its <style> during REST requests' );
+		$this->assert_true( false !== strpos( $slide['css'], '.gslider-flexi-item-a{color:#abcdef}' ) && false !== strpos( $slide['css'], '.gslider-flexi-item-b{margin:1px}' ), 'flexi slides[].css carries own and nested CSS' );
+		$this->assert_true( false !== strpos( $slide['innerHtml'], '<style id="gslider-style-gslider-flexi-item-a">' ), 'flexi innerHtml keeps its <style> during REST requests' );
 	}
 
 	/**
@@ -427,6 +1097,913 @@ class BlockParserTest {
 		);
 		$this->assert_true( 'vertical' === $vertical['swiperConfig']['direction'], 'vertical flexi config sets direction' );
 		$this->assert_true( ! isset( $vertical['swiperConfig']['autoHeight'] ), 'vertical flexi config skips autoHeight' );
+		$this->assert_true( 'right' === $vertical['attrs']['verticalPaginationAlignment'], 'vertical flexi defaults verticalPaginationAlignment to right' );
+	}
+
+	/**
+	 * Test 13: Testimonial Vertical Direction.
+	 *
+	 * @return void
+	 */
+	public function test_testimonial_vertical_direction(): void {
+		$horizontal = $this->normalize( [ 'layoutHeightSwitcher' => 'adapt' ], 'gslider-blocks/testimonial' );
+		$this->assert_true( ! isset( $horizontal['swiperConfig']['direction'] ), 'default testimonial config has no direction key' );
+		$this->assert_true( true === $horizontal['swiperConfig']['autoHeight'], 'horizontal adapt height keeps autoHeight' );
+
+		$vertical = $this->normalize(
+			[
+				'direction'            => 'vertical',
+				'layoutHeightSwitcher' => 'adapt',
+			],
+			'gslider-blocks/testimonial'
+		);
+		$this->assert_true( 'vertical' === $vertical['swiperConfig']['direction'], 'vertical testimonial config sets direction' );
+		$this->assert_true( ! isset( $vertical['swiperConfig']['autoHeight'] ), 'vertical testimonial config skips autoHeight' );
+		$this->assert_true( 'right' === $vertical['attrs']['verticalPaginationAlignment'], 'vertical testimonial defaults verticalPaginationAlignment to right' );
+	}
+
+	/**
+	 * Test 8: Swiper Dynamic Observers for Tabs and Modals.
+	 *
+	 * Verifies that observer, observeParents, and resizeObserver are enabled
+	 * in swiperConfig so sliders recalculate when unhidden in tabs/modals.
+	 *
+	 * @return void
+	 */
+	public function test_swiper_dynamic_observers(): void {
+		$flexi = $this->normalize( [], 'gslider-blocks/flexi-content' );
+		$this->assert_true( true === ( $flexi['swiperConfig']['observer'] ?? false ), 'flexi swiperConfig enables observer' );
+		$this->assert_true( true === ( $flexi['swiperConfig']['observeParents'] ?? false ), 'flexi swiperConfig enables observeParents' );
+		$this->assert_true( true === ( $flexi['swiperConfig']['resizeObserver'] ?? false ), 'flexi swiperConfig enables resizeObserver' );
+
+		$base = $this->normalize( [], 'gslider-blocks/base' );
+		$this->assert_true( ! isset( $base['swiperConfig']['observer'] ), 'base swiperConfig does not include observer' );
+		$this->assert_true( ! isset( $base['swiperConfig']['observeParents'] ), 'base swiperConfig does not include observeParents' );
+		$this->assert_true( ! isset( $base['swiperConfig']['resizeObserver'] ), 'base swiperConfig does not include resizeObserver' );
+	}
+
+	/**
+	 * Test 9: Flexi Content grabCursor gating and breakpoint propagation.
+	 *
+	 * Verifies that grabCursor is emitted only when both enableGrabCursor
+	 * and allowTouchMove are enabled, and stays set across all breakpoints.
+	 *
+	 * @return void
+	 */
+	public function test_flexi_grab_cursor(): void {
+		$default = $this->normalize( [], 'gslider-blocks/flexi-content' );
+		$this->assert_true( ! array_key_exists( 'grabCursor', $default['swiperConfig'] ), 'default flexi config omits grabCursor' );
+		foreach ( [ 0, 768, 1025 ] as $breakpoint ) {
+			$this->assert_true(
+				! array_key_exists( 'grabCursor', $default['swiperConfig']['breakpoints'][ $breakpoint ] ),
+				"default flexi breakpoint {$breakpoint} omits grabCursor"
+			);
+		}
+
+		$enabled = $this->normalize(
+			[
+				'enableGrabCursor' => true,
+				'allowTouchMove'   => true,
+			],
+			'gslider-blocks/flexi-content'
+		);
+		$this->assert_true( true === ( $enabled['swiperConfig']['grabCursor'] ?? null ), 'flexi config enables top-level grabCursor when allowTouchMove is true' );
+		foreach ( [ 0, 768, 1025 ] as $breakpoint ) {
+			$this->assert_true(
+				true === ( $enabled['swiperConfig']['breakpoints'][ $breakpoint ]['grabCursor'] ?? null ),
+				"flexi breakpoint {$breakpoint} keeps grabCursor enabled"
+			);
+		}
+
+		$touch_disabled = $this->normalize(
+			[
+				'enableGrabCursor' => true,
+				'allowTouchMove'   => false,
+			],
+			'gslider-blocks/flexi-content'
+		);
+		$this->assert_true( false === $touch_disabled['swiperConfig']['allowTouchMove'], 'allowTouchMove stays false in swiperConfig' );
+		$this->assert_true( ! array_key_exists( 'grabCursor', $touch_disabled['swiperConfig'] ), 'flexi config omits grabCursor when allowTouchMove is false' );
+		foreach ( [ 0, 768, 1025 ] as $breakpoint ) {
+			$this->assert_true(
+				! array_key_exists( 'grabCursor', $touch_disabled['swiperConfig']['breakpoints'][ $breakpoint ] ),
+				"flexi breakpoint {$breakpoint} omits grabCursor when allowTouchMove is false"
+			);
+		}
+	}
+	/**
+	 * Product Carousel without WooCommerce: no slides, and stored attributes merged with the defaults.
+	 *
+	 * @return void
+	 */
+	public function test_product_carousel_without_woocommerce(): void {
+		$output = $this->normalize( [ 'productSource' => 'on_sale' ], 'gslider-blocks/product-carousel' );
+		$this->assert_true( 'product-carousel' === $output['sliderType'], 'product-carousel sliderType matches block slug' );
+		$this->assert_true( [] === $output['slides'] && 0 === $output['totalSlides'], 'product-carousel has no slides without WooCommerce' );
+		$this->assert_true( 'on_sale' === $output['attrs']['productSource'] && false === $output['attrs']['hideOutOfStock'], 'product-carousel keeps its stored attributes and fills missing ones with defaults' );
+		$this->assert_true( [] === BlockParser::normalize_product_carousel( [] ), 'normalize_product_carousel() returns nothing without WooCommerce' );
+	}
+
+
+	/**
+	 * Test 10: Post Carousel defaults, Swiper configuration, sticky slice cap, and post slides.
+	 *
+	 * @return void
+	 */
+	public function test_post_carousel_normalization(): void {
+		$untouched = $this->normalize( [], 'gslider-blocks/post-carousel' );
+		$this->assert_true( 'gslider-blocks/post-carousel' === $untouched['blockName'], 'post-carousel blockName stays gslider-blocks/post-carousel' );
+		$this->assert_true( 'post-carousel' === $untouched['sliderType'], 'post-carousel sliderType matches block slug' );
+		$this->assert_true( [] === $untouched['slides'] && 0 === $untouched['totalSlides'], 'empty post query returns empty slides array' );
+		$this->assert_true(
+			[
+				'Desktop' => 6,
+				'Tablet'  => 6,
+				'Mobile'  => 6,
+			] === $untouched['attrs']['postsPerPage'],
+			'post-carousel postsPerPage defaults to responsive 6'
+		);
+		$this->assert_true( 'slide' === $untouched['swiperConfig']['effect'], 'post-carousel default carouselEffect resolves to slide' );
+
+		$one_column = [ 'Desktop' => 1, 'Tablet' => 1, 'Mobile' => 1 ];
+		$fade       = $this->normalize(
+			[
+				'carouselEffect'    => 'fade',
+				'carouselPerColumn' => $one_column,
+			],
+			'gslider-blocks/post-carousel'
+		);
+		$this->assert_true( 'fade' === $fade['swiperConfig']['effect'] && [ 'crossFade' => true ] === ( $fade['swiperConfig']['fadeEffect'] ?? null ), 'post-carousel fade with one column reaches swiperConfig with cross-fade' );
+		$this->assert_true( 1.0 === $fade['swiperConfig']['breakpoints'][1025]['slidesPerView'], 'post-carousel fade shows one slide per view' );
+
+		$fade_multi = $this->normalize( [ 'carouselEffect' => 'fade' ], 'gslider-blocks/post-carousel' );
+		$this->assert_true( 'slide' === $fade_multi['swiperConfig']['effect'] && ! array_key_exists( 'fadeEffect', $fade_multi['swiperConfig'] ), 'post-carousel fade with three columns falls back to slide in swiperConfig' );
+		$this->assert_true( 'fade' === $fade_multi['attrs']['carouselEffect'], 'post-carousel attrs keep the stored effect' );
+
+		$grid = $this->normalize(
+			[
+				'postLayoutMode'    => 'grid',
+				'enableSpotlight'   => true,
+				'carouselPerColumn' => [ 'Desktop' => 3, 'Tablet' => 2, 'Mobile' => 1 ],
+			],
+			'gslider-blocks/post-carousel'
+		);
+		$this->assert_true(
+			1.0 === $grid['swiperConfig']['breakpoints'][1025]['slidesPerView'] && 1.0 === $grid['swiperConfig']['breakpoints'][768]['slidesPerView'] && ! isset( $grid['swiperConfig']['centeredSlides'] ),
+			'post-carousel Overlay Grid reports one page per view and no spotlight in swiperConfig'
+		);
+
+		$unknown_effect = $this->normalize(
+			[
+				'carouselEffect'    => 'creative',
+				'carouselPerColumn' => $one_column,
+			],
+			'gslider-blocks/post-carousel'
+		);
+		$this->assert_true( 'slide' === $unknown_effect['swiperConfig']['effect'], 'post-carousel unknown effect falls back to slide in swiperConfig' );
+
+		$vertical = $this->normalize( [ 'carouselDirection' => 'vertical' ], 'gslider-blocks/post-carousel' );
+		$this->assert_true( 'vertical' === ( $vertical['swiperConfig']['direction'] ?? null ), 'post-carousel vertical direction reaches swiperConfig' );
+		$vertical_spotlight = $this->normalize(
+			[
+				'carouselDirection' => 'vertical',
+				'enableSpotlight'   => true,
+			],
+			'gslider-blocks/post-carousel'
+		);
+		$this->assert_true( ! array_key_exists( 'direction', $vertical_spotlight['swiperConfig'] ), 'post-carousel vertical with the spotlight stays horizontal in swiperConfig' );
+		$this->assert_true( ! array_key_exists( 'direction', $untouched['swiperConfig'] ), 'post-carousel default swiperConfig has no direction' );
+		$this->assert_true( true === $untouched['swiperConfig']['loop'], 'post-carousel default infiniteLoop is true' );
+		$this->assert_true( 1.0 === $untouched['swiperConfig']['breakpoints'][0]['slidesPerView'], 'post-carousel mobile slidesPerView defaults to 1.0' );
+		$this->assert_true( 2.0 === $untouched['swiperConfig']['breakpoints'][768]['slidesPerView'], 'post-carousel tablet slidesPerView defaults to 2.0' );
+		$this->assert_true( 3.0 === $untouched['swiperConfig']['breakpoints'][1025]['slidesPerView'], 'post-carousel desktop slidesPerView defaults to 3.0' );
+		$this->assert_true( 10 === $untouched['swiperConfig']['breakpoints'][1025]['spaceBetween'], 'post-carousel desktop spaceBetween defaults to 10' );
+		$this->assert_true( true === ( $untouched['attrs']['enableSchemaMarkup'] ?? null ), 'post-carousel enableSchemaMarkup defaults to true' );
+
+		$override_config = $this->normalize(
+			[
+				'blockId'           => 'gslider-post-carousel-abc',
+				'carouselEffect'    => 'coverflow',
+				'carouselPerColumn' => [ 'Desktop' => 4 ],
+				'autoplay'          => true,
+				'enableCardTilt'    => true,
+				'infiniteLoop'      => false,
+			],
+			'gslider-blocks/post-carousel'
+		);
+		$this->assert_true( 'coverflow' === $override_config['swiperConfig']['effect'], 'stored carouselEffect override reaches swiperConfig' );
+		$this->assert_true( false === $override_config['swiperConfig']['loop'], 'stored infiniteLoop false reaches swiperConfig' );
+		$this->assert_true( 4.0 === $override_config['swiperConfig']['breakpoints'][1025]['slidesPerView'], 'stored desktop columns override reaches swiperConfig' );
+		$this->assert_true( 1.0 === $override_config['swiperConfig']['breakpoints'][0]['slidesPerView'], 'missing mobile breakpoint still backfills default' );
+		$this->assert_true( true === $override_config['swiperConfig']['autoplay']['pauseOnMouseEnter'], 'enableCardTilt enables pauseOnMouseEnter for post-carousel autoplay' );
+		$this->assert_true( ! array_key_exists( 'centeredSlides', $override_config['swiperConfig'] ), 'post-carousel omits centeredSlides unless enableSpotlight is true' );
+
+		$spotlight_config = $this->normalize(
+			[
+				'blockId'           => 'gslider-post-carousel-spotlight',
+				'enableSpotlight'   => true,
+				'carouselPerColumn' => [
+					'Desktop' => 1.6,
+					'Tablet'  => 1.3,
+					'Mobile'  => 1.1,
+				],
+			],
+			'gslider-blocks/post-carousel'
+		);
+		$this->assert_true( true === ( $spotlight_config['swiperConfig']['centeredSlides'] ?? null ), 'enableSpotlight adds centeredSlides=true to post-carousel REST swiperConfig' );
+		$this->assert_true( 1.6 === $spotlight_config['swiperConfig']['breakpoints'][1025]['slidesPerView'], 'spotlight desktop fractional slidesPerView reaches REST swiperConfig' );
+		$this->assert_true( 1.3 === $spotlight_config['swiperConfig']['breakpoints'][768]['slidesPerView'], 'spotlight tablet fractional slidesPerView reaches REST swiperConfig' );
+		$this->assert_true( 1.1 === $spotlight_config['swiperConfig']['breakpoints'][0]['slidesPerView'], 'spotlight mobile fractional slidesPerView reaches REST swiperConfig' );
+
+		$post_one               = new WP_Post();
+		$post_one->ID           = 301;
+		$post_one->post_title   = 'Editorial Launch <script>alert(1)</script>';
+		$post_one->post_content = 'Full body content that should be ignored when an explicit excerpt exists.';
+
+		$post_two               = new WP_Post();
+		$post_two->ID           = 302;
+		$post_two->post_title   = 'Secondary Feature';
+		$post_two->post_content = '[gallery] Clean content for automatic excerpt generation across twenty words or fewer.';
+
+		$post_extra               = new WP_Post();
+		$post_extra->ID           = 303;
+		$post_extra->post_title   = 'Sticky Overflow Post';
+		$post_extra->post_content = 'Should be truncated by postsPerPage slice cap.';
+
+		$GLOBALS['gslider_test_bp_render_posts'] = [ $post_one, $post_two, $post_extra ];
+		$GLOBALS['gslider_test_bp_excerpts']     = [ 301 => 'Explicit summary line' ];
+		$GLOBALS['gslider_test_bp_thumbnails']   = [ 301 => 901 ];
+		$GLOBALS['gslider_test_bp_thumb_urls']   = [ 301 => 'https://example.org/uploads/hero-301.jpg' ];
+		$GLOBALS['gslider_test_bp_thumb_alts']   = [ 901 => 'Hero Cover Image' ];
+		$GLOBALS['gslider_test_bp_categories']   = [
+			301 => [ (object) [ 'term_id' => 12, 'name' => 'Releases', 'slug' => 'releases' ] ],
+		];
+		$GLOBALS['gslider_test_bp_tags']         = [
+			301 => [ (object) [ 'term_id' => 24, 'name' => 'Gutenberg', 'slug' => 'gutenberg' ] ],
+		];
+		$GLOBALS['gslider_test_bp_sticky_extra'] = 1;
+
+		update_option( 'show_avatars', '1' );
+		$queried = $this->normalize(
+			[
+				'blockId'      => 'gslider-post-carousel-live',
+				'postsPerPage' => 2,
+				'blockStyle'   => '.gslider-post-carousel-live{color:#111}@import url(https://evil.example/a.css);',
+			],
+			'gslider-blocks/post-carousel'
+		);
+
+		$this->assert_true( 2 === $queried['totalSlides'] && 2 === count( $queried['slides'] ), 'post-carousel enforces postsPerPage cap over sticky overflow' );
+		$this->assert_true( 301 === $queried['slides'][0]['id'], 'first slide carries queried post ID' );
+		$this->assert_true( 'Editorial Launch' === $queried['slides'][0]['title'], 'first slide title is sanitized' );
+		$this->assert_true( 'Explicit summary line' === $queried['slides'][0]['excerpt'], 'first slide preserves explicit excerpt' );
+		$this->assert_true( 'https://example.org/post-301/' === $queried['slides'][0]['link'], 'first slide includes permalink' );
+		$this->assert_true( 'November 10, 2026' === $queried['slides'][0]['date'], 'first slide includes formatted date' );
+		$this->assert_true(
+			[
+				'id'  => 901,
+				'url' => 'https://example.org/uploads/hero-301.jpg',
+				'alt' => 'Hero Cover Image',
+			] === $queried['slides'][0]['featuredImage'],
+			'first slide includes structured featuredImage metadata'
+		);
+		$this->assert_true(
+			[
+				'id'     => 14,
+				'name'   => 'Alex Writer',
+				'avatar' => 'https://example.org/avatar-14.png',
+			] === $queried['slides'][0]['author'],
+			'first slide includes author details'
+		);
+
+		update_option( 'show_avatars', '0' );
+		$no_avatars = $this->normalize( [ 'postsPerPage' => 2 ], 'gslider-blocks/post-carousel' );
+		delete_option( 'show_avatars' );
+		$this->assert_true(
+			[
+				'id'     => 14,
+				'name'   => 'Alex Writer',
+				'avatar' => '',
+			] === $no_avatars['slides'][0]['author'],
+			'site setting "Show Avatars" off leaves the avatar address empty'
+		);
+		$this->assert_true(
+			[
+				[
+					'id'   => 12,
+					'name' => 'Releases',
+					'slug' => 'releases',
+					'link' => 'https://example.org/category/12/',
+				],
+			] === $queried['slides'][0]['categories'],
+			'first slide includes normalized categories'
+		);
+		$this->assert_true(
+			[
+				[
+					'id'   => 24,
+					'name' => 'Gutenberg',
+					'slug' => 'gutenberg',
+					'link' => 'https://example.org/tag/24/',
+				],
+			] === $queried['slides'][0]['tags'],
+			'first slide includes normalized tags'
+		);
+		$this->assert_true( null === $queried['slides'][1]['featuredImage'], 'slide without featured thumbnail sets featuredImage to null' );
+		$this->assert_true( 'Clean content for automatic excerpt generation across twenty words or fewer.' === $queried['slides'][1]['excerpt'], 'auto excerpt strips shortcodes cleanly' );
+		$this->assert_true( false !== strpos( $queried['css'], '.gslider-post-carousel-live{color:#111}' ) && false === strpos( strtolower( $queried['css'] ), '@import' ), 'post-carousel REST css is scoped and sanitized' );
+		$this->assert_true( null === $GLOBALS['gslider_test_bp_current_post'], 'wp_reset_postdata() resets post global after query' );
+
+		// News Ticker: the same shared query, headlines only, and the ticker's own Swiper settings.
+		$ticker = $this->normalize(
+			[
+				'blockId'      => 'gslider-news-ticker-live',
+				'postsPerPage' => [ 'Desktop' => 2 ],
+				'tickerEffect' => 'fade',
+			],
+			'gslider-blocks/news-ticker'
+		);
+		$this->assert_true( 'news-ticker' === $ticker['sliderType'] && 2 === $ticker['totalSlides'], 'news-ticker reports its type and enforces the posts count over sticky overflow' );
+		$this->assert_true(
+			[
+				'id'    => 301,
+				'title' => 'Editorial Launch',
+				'link'  => 'https://example.org/post-301/',
+				'date'  => 'November 10, 2026',
+			] === $ticker['slides'][0],
+			'news-ticker slides carry the sanitized title, link and date'
+		);
+		$this->assert_true( 'fade' === $ticker['swiperConfig']['effect'] && [ 'crossFade' => true ] === ( $ticker['swiperConfig']['fadeEffect'] ?? null ), 'news-ticker swiperConfig comes from the ticker settings' );
+		$this->assert_true( 4000 === ( $ticker['swiperConfig']['autoplay']['delay'] ?? null ) && true === $ticker['swiperConfig']['loop'], 'news-ticker swiperConfig autoplays and loops by default' );
+
+		$GLOBALS['gslider_test_bp_render_posts'] = [];
+		$GLOBALS['gslider_test_bp_sticky_extra'] = 0;
+
+		$empty_ticker = $this->normalize( [], 'gslider-blocks/news-ticker' );
+		$this->assert_true( 0 === $empty_ticker['totalSlides'] && false === $empty_ticker['swiperConfig']['autoplay'], 'news-ticker without posts has no slides and does not autoplay' );
+	}
+
+	/**
+	 * Test 11: Host post propagation and global post/postdata restoration across REST Post Carousel queries.
+	 *
+	 * @return void
+	 */
+	public function test_post_carousel_host_post_context_and_restoration(): void {
+		$host_post               = new WP_Post();
+		$host_post->ID           = 501;
+		$host_post->post_type    = 'portfolio';
+		$host_post->post_title   = 'Host Portfolio Article';
+		$host_post->post_content = '<!-- wp:gslider-blocks/post-carousel /-->';
+
+		$slide_post               = new WP_Post();
+		$slide_post->ID           = 601;
+		$slide_post->post_title   = 'Related Slide Post';
+		$slide_post->post_content = 'Related excerpt copy.';
+
+		$outer_post               = new WP_Post();
+		$outer_post->ID           = 777;
+		$outer_post->post_type    = 'post';
+		$outer_post->post_title   = 'Outer Post State';
+		$outer_post->post_content = '';
+
+		$GLOBALS['gslider_test_bp_render_posts']         = [ $slide_post ];
+		$GLOBALS['gslider_test_bp_post_types']           = [ 501 => 'portfolio' ];
+		$GLOBALS['gslider_test_bp_related_cats']         = [ 501 => [ 12 ] ];
+		$GLOBALS['gslider_test_bp_related_tags']         = [ 501 => [ 24 ] ];
+		$GLOBALS['gslider_test_bp_queries']              = [];
+		$GLOBALS['gslider_test_bp_setup_postdata_calls'] = [];
+		$GLOBALS['gslider_test_bp_parsed_blocks']        = [
+			[
+				'blockName'   => 'gslider-blocks/post-carousel',
+				'attrs'       => [
+					'blockId'              => 'gslider-related-rest',
+					'useRelatedPostsQuery' => true,
+					'relatedPostsTaxonomy' => 'both',
+				],
+				'innerBlocks' => [],
+			],
+			[
+				'blockName'   => 'gslider-blocks/post-carousel',
+				'attrs'       => [
+					'blockId'            => 'gslider-exclude-rest',
+					'excludeCurrentPost' => true,
+					'excludePosts'       => '401',
+				],
+				'innerBlocks' => [],
+			],
+		];
+
+		$GLOBALS['post']                         = null;
+		$GLOBALS['gslider_test_bp_current_post'] = null;
+
+		$parsed = BlockParser::parse_post_blocks( $host_post );
+
+		$this->assert_true( 2 === count( $parsed ), 'parse_post_blocks() normalizes both consecutive Post Carousel blocks' );
+		$this->assert_true( 2 === count( $GLOBALS['gslider_test_bp_queries'] ), 'two WP_Query instances executed for two carousels' );
+		$this->assert_true(
+			'portfolio' === ( $GLOBALS['gslider_test_bp_queries'][0]['post_type'] ?? '' ),
+			'related posts REST query resolves host post type even when global $post starts null'
+		);
+		$this->assert_true(
+			'OR' === ( $GLOBALS['gslider_test_bp_queries'][0]['tax_query']['relation'] ?? '' ),
+			'related posts REST query includes host post categories and tags'
+		);
+		$this->assert_true(
+			in_array( 501, $GLOBALS['gslider_test_bp_queries'][0]['post__not_in'] ?? [], true ),
+			'related posts REST query excludes host post ID'
+		);
+		$this->assert_true(
+			in_array( 501, $GLOBALS['gslider_test_bp_queries'][1]['post__not_in'] ?? [], true )
+				&& in_array( 401, $GLOBALS['gslider_test_bp_queries'][1]['post__not_in'] ?? [], true ),
+			'second carousel preserves host post context after first carousel loop and excludes host ID'
+		);
+		$this->assert_true(
+			null === $GLOBALS['post'] && null === $GLOBALS['gslider_test_bp_current_post'],
+			'parse_post_blocks() restores absent global post state after returning'
+		);
+
+		// Numeric host post ID inside an existing outer global post context.
+		$GLOBALS['wp_mock_posts'][501]                   = $host_post;
+		$GLOBALS['gslider_test_bp_queries']              = [];
+		$GLOBALS['gslider_test_bp_setup_postdata_calls'] = [];
+		$GLOBALS['post']                                 = $outer_post;
+		$GLOBALS['gslider_test_bp_current_post']         = $outer_post;
+
+		BlockParser::parse_post_blocks( 501 );
+
+		$this->assert_true(
+			in_array( 501, $GLOBALS['gslider_test_bp_queries'][1]['post__not_in'] ?? [], true )
+				&& ! in_array( 777, $GLOBALS['gslider_test_bp_queries'][1]['post__not_in'] ?? [], true ),
+			'numeric post ID overrides outer global $post for host-scoped queries'
+		);
+		$this->assert_true(
+			$outer_post === $GLOBALS['post'] && $outer_post === $GLOBALS['gslider_test_bp_current_post'],
+			'prior outer global $post and postdata are restored rather than wiped by wp_reset_postdata()'
+		);
+		$this->assert_true(
+			777 === (int) end( $GLOBALS['gslider_test_bp_setup_postdata_calls'] ),
+			'setup_postdata() restores template globals for the prior outer post'
+		);
+
+		// Direct normalize_block() call with empty query results still preserves prior global post.
+		$GLOBALS['gslider_test_bp_render_posts'] = [];
+		$GLOBALS['gslider_test_bp_queries']      = [];
+		$empty_carousel                          = BlockParser::normalize_block(
+			[
+				'blockName' => 'gslider-blocks/post-carousel',
+				'attrs'     => [
+					'excludeCurrentPost' => true,
+				],
+			],
+			501
+		);
+
+		$this->assert_true( [] === $empty_carousel['slides'], 'direct normalize_block() returns empty slides when query matches no posts' );
+		$this->assert_true(
+			in_array( 501, $GLOBALS['gslider_test_bp_queries'][0]['post__not_in'] ?? [], true ),
+			'direct normalize_block() carries explicit host post ID into excludeCurrentPost query'
+		);
+		$this->assert_true(
+			$outer_post === $GLOBALS['post'] && $outer_post === $GLOBALS['gslider_test_bp_current_post'],
+			'empty query early-return still restores prior outer global $post and postdata'
+		);
+
+		$GLOBALS['gslider_test_bp_parsed_blocks']        = null;
+		$GLOBALS['gslider_test_bp_render_posts']         = [];
+		$GLOBALS['gslider_test_bp_queries']              = [];
+		$GLOBALS['gslider_test_bp_post_types']           = [];
+		$GLOBALS['gslider_test_bp_related_cats']         = [];
+		$GLOBALS['gslider_test_bp_related_tags']         = [];
+		$GLOBALS['gslider_test_bp_setup_postdata_calls'] = [];
+		unset( $GLOBALS['wp_mock_posts'][501] );
+		$GLOBALS['post']                         = null;
+		$GLOBALS['gslider_test_bp_current_post'] = null;
+	}
+
+	/**
+	 * Test 12: Reusable block (synced pattern) expansion is gated by status, password, and capability.
+	 *
+	 * @return void
+	 */
+	public function test_reusable_block_expansion_gating(): void {
+		global $wp_mock_posts, $can_read, $password_clear;
+
+		$slider_content = '<!-- wp:gslider-blocks/image-slider {"blockId":"slider-ref"} /-->';
+
+		// Published pattern: expanded for everyone (keeps the previous behavior).
+		$wp_mock_posts[30] = $this->create_mock_post( 30, 'publish', 'wp_block', '', $slider_content );
+		$can_read          = [];
+		$password_clear    = [];
+		$published         = BlockParser::parse_post_blocks( '<!-- wp:block {"ref":30} /-->' );
+		$this->assert_true( 1 === count( $published ), 'Published pattern is expanded anonymously' );
+
+		// Draft pattern: hidden from anonymous users.
+		$wp_mock_posts[31] = $this->create_mock_post( 31, 'draft', 'wp_block', '', $slider_content );
+		$can_read          = [];
+		$draft_anonymous   = BlockParser::parse_post_blocks( '<!-- wp:block {"ref":31} /-->' );
+		$this->assert_true( [] === $draft_anonymous, 'Draft pattern is skipped when logged out' );
+
+		// Private pattern: hidden from anonymous users.
+		$wp_mock_posts[32] = $this->create_mock_post( 32, 'private', 'wp_block', '', $slider_content );
+		$can_read          = [];
+		$private_anonymous = BlockParser::parse_post_blocks( '<!-- wp:block {"ref":32} /-->' );
+		$this->assert_true( [] === $private_anonymous, 'Private pattern is skipped when logged out' );
+
+		// Password-protected pattern: hidden even when published.
+		$wp_mock_posts[33] = $this->create_mock_post( 33, 'publish', 'wp_block', 'secret', $slider_content );
+		$can_read          = [];
+		$password_clear    = [];
+		$password_protected = BlockParser::parse_post_blocks( '<!-- wp:block {"ref":33} /-->' );
+		$this->assert_true( [] === $password_protected, 'Password-protected pattern is skipped when locked' );
+
+		// Draft pattern with read_post cap: expanded for users who can read it.
+		$can_read         = [ 31 => true ];
+		$draft_editor     = BlockParser::parse_post_blocks( '<!-- wp:block {"ref":31} /-->' );
+		$this->assert_true( 1 === count( $draft_editor ), 'Draft pattern is expanded for a user who can read it' );
+
+		// Private pattern with read_post cap: expanded for users who can read it.
+		$can_read           = [ 32 => true ];
+		$private_editor     = BlockParser::parse_post_blocks( '<!-- wp:block {"ref":32} /-->' );
+		$this->assert_true( 1 === count( $private_editor ), 'Private pattern is expanded for a user who can read it' );
+
+		// Non-wp_block posts referenced by core/block are never expanded.
+		$wp_mock_posts[34] = $this->create_mock_post( 34, 'publish', 'post', '', $slider_content );
+		$can_read          = [];
+		$wrong_type        = BlockParser::parse_post_blocks( '<!-- wp:block {"ref":34} /-->' );
+		$this->assert_true( [] === $wrong_type, 'Non-wp_block post is skipped' );
+
+		// Self-referencing pattern terminates via the ref-cycle guard.
+		$wp_mock_posts[35] = $this->create_mock_post( 35, 'publish', 'wp_block', '', '<!-- wp:block {"ref":35} /-->' );
+		$can_read          = [];
+		$cycle             = BlockParser::parse_post_blocks( '<!-- wp:block {"ref":35} /-->' );
+		$this->assert_true( [] === $cycle, 'Self-referencing pattern terminates without infinite loop' );
+
+		$can_read       = [];
+		$password_clear = [];
+	}
+
+	/**
+	 * Test 14: attrs, the Flexi Content innerBlocks tree and slide ids are sanitized like slides.
+	 *
+	 * Covers issue #316: a `javascript:` link was stripped from `slides` but returned raw in `attrs`.
+	 *
+	 * @return void
+	 */
+	public function test_attrs_sanitization(): void {
+		$js  = 'javascript:alert(1)';
+		$xss = '<script>alert(1)</script>';
+
+		// Image Slider: hostile first image, ordinary second image and ordinary styling values.
+		$gradient = 'linear-gradient(135deg,rgb(6,147,227) 0%,rgb(155,81,224) 100%)';
+		$image    = $this->normalize(
+			[
+				'images'                              => [
+					[
+						'id'               => 7,
+						'url'              => $js,
+						'alt'              => 'Alt' . $xss,
+						'caption'          => '<b onclick="alert(1)">Cap</b>',
+						'link'             => $js,
+						'tooltipText'      => 'Tip' . $xss,
+						'videoSource'      => 'youtube',
+						'videoExternalUrl' => 'data:text/html,' . $xss,
+						'videoExternalId'  => 'abc' . $xss,
+					],
+					[
+						'id'          => 8,
+						'url'         => 'https://example.com/photo.jpg?x=1&y=2',
+						'alt'         => 'Tom & Jerry',
+						'caption'     => 'Caption',
+						'link'        => '/services#top',
+						'tooltipText' => 'Tip',
+					],
+				],
+				'imageCaptionColor'                   => '#ff0000',
+				'imageCaptionFontFamily'              => '"Helvetica Neue", sans-serif',
+				'imageBoxShadowCssValue'              => '0px 4px 10px 0px rgba(0,0,0,.5)',
+				'imageNormalCustomGradientInputValue' => $gradient,
+				'imageOverlayColor'                   => 'var(--wp--preset--color--primary)',
+				'carouselEffect'                      => 'fade' . $xss,
+				'speed'                               => [
+					'Desktop' => 650,
+					'Tablet'  => 0,
+					'Mobile'  => 300,
+				],
+				'carouselPerColumn'                   => [
+					'Desktop' => 2.5,
+					'Tablet'  => 2,
+					'Mobile'  => 1,
+				],
+				'infiniteLoop'                        => false,
+				'customNull'                          => null,
+				'customSrc'                           => 42,
+				'customLinks'                         => [ $js, [ 'href' => $js ] ],
+				'customURL'                           => $js,
+				$xss                                  => 'hostile key',
+			],
+			'gslider-blocks/image-slider'
+		);
+		$images   = $image['attrs']['images'];
+		$this->assert_true( '' === $images[0]['link'] && '' === $image['slides'][0]['link'], 'image-slider: a javascript: link is removed from attrs and slides' );
+		$this->assert_true( '' === $images[0]['url'] && '' === $images[0]['videoExternalUrl'], 'image-slider: javascript: and data: URLs are removed from attrs' );
+		$this->assert_true( 'Alt' === $images[0]['alt'] && 'Cap' === $images[0]['caption'] && 'Tip' === $images[0]['tooltipText'] && 'abc' === $images[0]['videoExternalId'], 'image-slider: plain text in attrs has its tags stripped' );
+		$this->assert_true( ! $this->has_scripting( $image['attrs'] ) && ! $this->has_scripting( $image['slides'] ), 'image-slider: no scripting is left in attrs or slides' );
+		$this->assert_true(
+			[
+				'id'          => 8,
+				'url'         => 'https://example.com/photo.jpg?x=1&y=2',
+				'alt'         => 'Tom & Jerry',
+				'caption'     => 'Caption',
+				'link'        => '/services#top',
+				'tooltipText' => 'Tip',
+			] === $images[1],
+			'image-slider: an ordinary image comes back unchanged in attrs'
+		);
+		$this->assert_true(
+			'#ff0000' === $image['attrs']['imageCaptionColor']
+			&& '"Helvetica Neue", sans-serif' === $image['attrs']['imageCaptionFontFamily']
+			&& '0px 4px 10px 0px rgba(0,0,0,.5)' === $image['attrs']['imageBoxShadowCssValue']
+			&& $gradient === $image['attrs']['imageNormalCustomGradientInputValue']
+			&& 'var(--wp--preset--color--primary)' === $image['attrs']['imageOverlayColor'],
+			'image-slider: colors, font names, shadows and gradients come back unchanged'
+		);
+		$this->assert_true(
+			650 === $image['attrs']['speed']['Desktop'] && 0 === $image['attrs']['speed']['Tablet']
+			&& 2.5 === $image['attrs']['carouselPerColumn']['Desktop']
+			&& false === $image['attrs']['infiniteLoop']
+			&& array_key_exists( 'customNull', $image['attrs'] ) && null === $image['attrs']['customNull']
+			&& 42 === $image['attrs']['customSrc'],
+			'image-slider: numbers, booleans and null keep their value and type'
+		);
+		$this->assert_true( [ '', [ 'href' => '' ] ] === $image['attrs']['customLinks'] && '' === $image['attrs']['customURL'], 'image-slider: list items use the URL rule of the key that holds them, in any letter case' );
+		$this->assert_true( ! array_key_exists( $xss, $image['attrs'] ), 'image-slider: an attribute whose key carries markup is dropped' );
+		$this->assert_true( 'fade' === $image['swiperConfig']['effect'] && 650 === $image['swiperConfig']['breakpoints'][1025]['speed'], 'image-slider: swiperConfig is built from the sanitized attributes' );
+
+		// Logo Carousel: item URLs and a per-device URL map.
+		$logo = $this->normalize(
+			[
+				'logos'                        => [
+					[
+						'id'          => 1,
+						'url'         => " JaVaScRiPt:alert(1)",
+						'alt'         => 'Logo',
+						'caption'     => 'Caption',
+						'link'        => "java\tscript:alert(1)",
+						'tooltipText' => $xss,
+					],
+				],
+				'logoNormalBackgroundImageUrl' => [
+					'Desktop' => $js,
+					'Tablet'  => 'https://example.com/bg.png',
+					'Mobile'  => '',
+				],
+				'logoLinkRel'                  => 'noopener noreferrer',
+			],
+			'gslider-blocks/logo-carousel'
+		);
+		$this->assert_true( '' === $logo['attrs']['logos'][0]['link'] && '' === $logo['attrs']['logos'][0]['url'] && '' === $logo['slides'][0]['link'], 'logo-carousel: a javascript: link is removed from attrs and slides' );
+		$this->assert_true(
+			[
+				'Desktop' => '',
+				'Tablet'  => 'https://example.com/bg.png',
+				'Mobile'  => '',
+			] === $logo['attrs']['logoNormalBackgroundImageUrl'],
+			'logo-carousel: per-device URLs are sanitized one by one'
+		);
+		$this->assert_true( 'Logo' === $logo['attrs']['logos'][0]['alt'] && 'noopener noreferrer' === $logo['attrs']['logoLinkRel'], 'logo-carousel: ordinary values come back unchanged' );
+		$this->assert_true( ! $this->has_scripting( $logo['attrs'] ) && ! $this->has_scripting( $logo['slides'] ), 'logo-carousel: no scripting is left in attrs or slides' );
+
+		// Testimonial: rich text keeps its formatting, loses its scripting, and matches slides.
+		$testimonial = $this->normalize(
+			[
+				'sliderItems' => [
+					[
+						'id'                => 'item-1' . $xss,
+						'testimonialTitle'  => 'Great <em>work</em>' . $xss,
+						'testimonialText'   => '<strong>Solid</strong>' . $xss . '<a href="' . $js . '" onclick="alert(1)">link</a>',
+						'authorName'        => 'Jane <img src="x" onerror="alert(1)">',
+						'authorDesignation' => 'CEO &amp; Founder',
+						'reviewDate'        => 'March 2026',
+						'authorImage'       => [
+							'url' => $js,
+							'id'  => 5,
+							'alt' => 'Jane' . $xss,
+						],
+						'ratingNumber'      => 4.5,
+					],
+				],
+			],
+			'gslider-blocks/testimonial'
+		);
+		$item        = $testimonial['attrs']['sliderItems'][0];
+		$slide       = $testimonial['slides'][0];
+		$this->assert_true( '' === $item['authorImage']['url'] && '' === $slide['authorImageUrl'], 'testimonial: a javascript: author image URL is removed from attrs and slides' );
+		$this->assert_true( false !== strpos( $item['testimonialText'], '<strong>Solid</strong>' ) && 'Great <em>work</em>' === $item['testimonialTitle'], 'testimonial: rich text in attrs keeps its formatting' );
+		$this->assert_true(
+			$slide['testimonialText'] === $item['testimonialText'] && $slide['testimonialTitle'] === $item['testimonialTitle']
+			&& $slide['authorName'] === $item['authorName'] && $slide['authorImageAlt'] === $item['authorImage']['alt'],
+			'testimonial: attrs and slides hold the same sanitized values'
+		);
+		$this->assert_true( 'item-1' === $item['id'] && 'item-1' === $slide['id'], 'testimonial: a slide id carrying markup is sanitized in attrs and slides' );
+		$this->assert_true( 'CEO &amp; Founder' === $item['authorDesignation'] && 'March 2026' === $item['reviewDate'] && 4.5 === $item['ratingNumber'] && 5 === $item['authorImage']['id'], 'testimonial: ordinary values come back unchanged' );
+		$this->assert_true( ! $this->has_scripting( $testimonial['attrs'] ) && ! $this->has_scripting( $testimonial['slides'] ), 'testimonial: no scripting is left in attrs or slides' );
+
+		// Base: button links and rich text.
+		$base      = $this->normalize(
+			[
+				'sliderItems' => [
+					[
+						'id'                       => 'item-1',
+						'subTitle'                 => 'Sub',
+						'title'                    => 'Title' . $xss,
+						'description'              => 'Desc <mark class="has-inline-color">mark</mark>',
+						'primaryButtonText'        => 'Go',
+						'primaryButtonLink'        => $js,
+						'primaryButtonTargetLink'  => false,
+						'secondaryButtonSwitcher'  => true,
+						'secondaryButtonText'      => 'More',
+						'secondaryButtonLink'      => 'vbscript:msgbox(1)',
+						'normalItemClassicColor'   => '#EDEDED',
+						'normalBackgroundImageUrl' => [
+							'Desktop' => $js,
+							'Tablet'  => '',
+							'Mobile'  => '',
+						],
+					],
+					[
+						'id'                => 'item-2',
+						'title'             => 'Second',
+						'primaryButtonLink' => 'https://example.com/pricing',
+					],
+				],
+			],
+			'gslider-blocks/base'
+		);
+		$base_item = $base['attrs']['sliderItems'][0];
+		$this->assert_true( '' === $base_item['primaryButtonLink'] && '' === $base_item['secondaryButtonLink'] && '' === $base['slides'][0]['primaryButtonLink'], 'base: javascript: and vbscript: button links are removed from attrs and slides' );
+		$this->assert_true( '' === $base_item['normalBackgroundImageUrl']['Desktop'], 'base: a javascript: slide background URL is removed from attrs' );
+		$this->assert_true( 'Title' === $base_item['title'] && $base['slides'][0]['title'] === $base_item['title'] && $base['slides'][0]['description'] === $base_item['description'], 'base: attrs and slides hold the same sanitized rich text' );
+		$this->assert_true(
+			'Desc <mark class="has-inline-color">mark</mark>' === $base_item['description'] && '#EDEDED' === $base_item['normalItemClassicColor']
+			&& false === $base_item['primaryButtonTargetLink'] && true === $base_item['secondaryButtonSwitcher']
+			&& 'https://example.com/pricing' === $base['attrs']['sliderItems'][1]['primaryButtonLink'],
+			'base: ordinary values come back unchanged'
+		);
+		$this->assert_true( ! $this->has_scripting( $base['attrs'] ) && ! $this->has_scripting( $base['slides'] ), 'base: no scripting is left in attrs or slides' );
+
+		// Post Carousel: links, inline SVG icons, custom CSS and the meta_query operator.
+		$custom_css = ".a > .b {\n  width: 50%;\n  background: url(\"https://example.com/a%20b.png\");\n}";
+		$carousel   = $this->normalize(
+			[
+				'readMoreButtonLink'           => $js,
+				'fallbackThumbnailUrl'         => $js,
+				'readMoreButtonIconHtml'       => '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" onload="alert(1)">' . $xss . '<path d="M0 0h10v10z"></path></svg>',
+				'navigationArrowsIconLeftHtml' => '<img src="x" onerror="alert(1)">',
+				'readMoreButtonText'           => 'Read more' . $xss,
+				'metaCompare'                  => '<=',
+				'globalCustomCSS'              => $custom_css . "\n@import url(https://evil.example/a.css);</style>" . $xss,
+				'postTitleLimitSuffix'         => '...',
+			],
+			'gslider-blocks/post-carousel'
+		);
+		$this->assert_true( '' === $carousel['attrs']['readMoreButtonLink'] && '' === $carousel['attrs']['fallbackThumbnailUrl'], 'post-carousel: javascript: URLs are removed from attrs' );
+		$this->assert_true(
+			false !== strpos( $carousel['attrs']['readMoreButtonIconHtml'], 'M0 0h10v10z' ) && 0 === strpos( $carousel['attrs']['readMoreButtonIconHtml'], '<svg' )
+			&& '' === $carousel['attrs']['navigationArrowsIconLeftHtml'],
+			'post-carousel: an inline SVG icon keeps its shapes and markup that is not SVG is dropped'
+		);
+		$this->assert_true( $custom_css === $carousel['attrs']['globalCustomCSS'], 'post-carousel: custom CSS keeps its line breaks and percent-encoding and loses @import and tags' );
+		$this->assert_true( '<=' === $carousel['attrs']['metaCompare'] && '...' === $carousel['attrs']['postTitleLimitSuffix'] && 'Read more' === $carousel['attrs']['readMoreButtonText'], 'post-carousel: a comparison operator and ordinary text come back unchanged' );
+		$this->assert_true( ! $this->has_scripting( $carousel['attrs'] ), 'post-carousel: no scripting is left in attrs' );
+
+		// Flexi Content: its own attrs and the attrs of every block in slides[].innerBlocks.
+		$saved_html = '<p class="lead">Saved <strong>markup</strong></p>';
+		$flexi      = BlockParser::normalize_block(
+			[
+				'blockName'   => 'gslider-blocks/flexi-content',
+				'attrs'       => [
+					'blockId' => 'gslider-flexi-content-99998888',
+					'href'    => $js,
+				],
+				'innerBlocks' => [
+					[
+						'blockName'   => 'gslider-blocks/flexi-content-item',
+						'attrs'       => [ 'blockId' => 'gslider-flexi-content-item-11112222' ],
+						'innerBlocks' => [
+							[
+								'blockName'    => 'core/paragraph',
+								'attrs'        => [
+									'className' => 'lead',
+									'style'     => [ 'color' => [ 'gradient' => $gradient ] ],
+									'note'      => $xss,
+								],
+								'innerBlocks'  => [],
+								'innerHTML'    => $saved_html,
+								'innerContent' => [ $saved_html ],
+							],
+							[
+								'blockName'   => 'gslider-blocks/image-slider',
+								'attrs'       => [
+									'blockId'    => 'gslider-image-slider-ffff6666',
+									'blockStyle' => 'body{display:none}' . $xss,
+									'images'     => [
+										[
+											'id'   => 1,
+											'url'  => 'https://example.com/nested.jpg',
+											'link' => $js,
+										],
+									],
+								],
+								'innerBlocks' => [
+									[
+										'blockName'   => 'core/embed',
+										'attrs'       => [
+											'url'        => $js,
+											'responsive' => true,
+										],
+										'innerBlocks' => [],
+									],
+								],
+							],
+						],
+					],
+				],
+			]
+		);
+		$tree       = $flexi['slides'][0]['innerBlocks'];
+		$this->assert_true( '' === $flexi['attrs']['href'], 'flexi-content: a javascript: URL is removed from attrs' );
+		$this->assert_true( '' === $tree[1]['attrs']['images'][0]['link'] && 'https://example.com/nested.jpg' === $tree[1]['attrs']['images'][0]['url'], 'flexi-content: a javascript: link is removed from a nested block in slides[].innerBlocks' );
+		$this->assert_true( '' === $tree[1]['attrs']['blockStyle'], 'flexi-content: unscoped blockStyle of a nested block is dropped' );
+		$this->assert_true( '' === $tree[1]['innerBlocks'][0]['attrs']['url'] && true === $tree[1]['innerBlocks'][0]['attrs']['responsive'], 'flexi-content: attrs are sanitized at every depth of the tree' );
+		$this->assert_true( '' === $tree[0]['attrs']['note'] && 'lead' === $tree[0]['attrs']['className'] && $gradient === $tree[0]['attrs']['style']['color']['gradient'], 'flexi-content: core block attrs keep ordinary values and lose markup' );
+		$this->assert_true( $saved_html === $tree[0]['innerHTML'] && [ $saved_html ] === $tree[0]['innerContent'] && 'core/paragraph' === $tree[0]['blockName'], 'flexi-content: saved block markup in the tree is left as stored' );
+		$this->assert_true( ! $this->has_scripting( $flexi['attrs'] ) && ! $this->has_scripting( $tree ), 'flexi-content: no scripting is left in attrs or slides[].innerBlocks' );
+
+		// Defaults: sanitizing must not change a single default value or the Swiper config built from them.
+		$block_names = [ 'base', 'testimonial', 'image-slider', 'logo-carousel', 'flexi-content', 'post-carousel' ];
+		foreach ( $block_names as $slug ) {
+			$name     = 'gslider-blocks/' . $slug;
+			$defaults = BlockParser::attribute_defaults( $name );
+			$this->assert_true( ! empty( $defaults ) && $defaults === BlockParser::sanitize_attrs( $defaults ), $slug . ': every default attribute comes back unchanged' );
+			$this->assert_true( BlockParser::extract_swiper_config( $defaults, $name ) === $this->normalize( [], $name )['swiperConfig'], $slug . ': default swiperConfig is unchanged' );
+		}
+
+		// parse_post_blocks(), the path both REST endpoints use.
+		$GLOBALS['gslider_test_bp_parsed_blocks'] = [
+			[
+				'blockName'   => 'core/group',
+				'attrs'       => [],
+				'innerBlocks' => [
+					[
+						'blockName'   => 'gslider-blocks/image-slider',
+						'attrs'       => [
+							'images' => [
+								[
+									'id'   => 1,
+									'url'  => 'https://example.com/a.jpg',
+									'link' => $js,
+								],
+							],
+						],
+						'innerBlocks' => [],
+					],
+				],
+			],
+		];
+		$parsed                                   = BlockParser::parse_post_blocks( '<!-- wp:group -->' );
+		unset( $GLOBALS['gslider_test_bp_parsed_blocks'] );
+		$this->assert_true( 1 === count( $parsed ) && '' === $parsed[0]['attrs']['images'][0]['link'] && 'https://example.com/a.jpg' === $parsed[0]['attrs']['images'][0]['url'], 'parse_post_blocks() returns sanitized attrs for a nested slider' );
+	}
+
+	/**
+	 * Checks whether a REST value still carries scripting.
+	 *
+	 * @param mixed $value Value from a normalized block.
+	 * @return bool True when a script URL, a script element or an event handler is present.
+	 */
+	private function has_scripting( $value ): bool {
+		return 1 === preg_match( '/javascript:|vbscript:|data:text|<script|onclick|onerror|onload|@import/i', (string) json_encode( $value ) );
+	}
+
+	/**
+	 * Creates a mock WP_Post for parsing tests.
+	 *
+	 * @param int    $id       Post ID.
+	 * @param string $status   Post status.
+	 * @param string $type     Post type.
+	 * @param string $password Post password.
+	 * @param string $content  Post content.
+	 * @return WP_Post
+	 */
+	private function create_mock_post( int $id, string $status, string $type, string $password = '', string $content = '' ): WP_Post {
+		$post                = new WP_Post();
+		$post->ID            = $id;
+		$post->post_status   = $status;
+		$post->post_type     = $type;
+		$post->post_password = $password;
+		$post->post_title    = 'Slider post ' . $id;
+		$post->post_content  = $content;
+		return $post;
 	}
 }
 

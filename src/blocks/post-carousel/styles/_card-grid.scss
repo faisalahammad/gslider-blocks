@@ -1,0 +1,226 @@
+/*
+ * Post Carousel - Overlay Grid layout.
+ *
+ * Each slide is a page of posts in the chosen shape (`is-grid-shape-*`): one
+ * large tile with four (the base rules below), three or two small ones, or two
+ * large tiles, laid out with CSS grid. The tiles reuse the overlay card surface
+ * (_card-overlay.scss). The arrangement follows the width of the slide, not
+ * the viewport, so a block in the content column stacks like a phone.
+ * `has-{n}-posts` lays out a last page with fewer posts without empty cells.
+ */
+
+.gslider-post-carousel-wrapper.is-layout-grid {
+	--gslider-grid-gap: var(--gslider-grid-gap-desktop, 16px);
+
+	.gslider-post-grid-page {
+		container-type: inline-size;
+		height: auto;
+	}
+
+	.gslider-post-grid {
+		display: grid;
+		gap: var(--gslider-grid-gap);
+		grid-template-columns: 2fr 1fr 1fr;
+		grid-template-rows: repeat(2, minmax(0, 1fr));
+		aspect-ratio: 16 / 7;
+		min-height: 380px;
+	}
+
+	.gslider-post-grid-item {
+		display: flex;
+		min-width: 0;
+		min-height: 0;
+
+		&:first-child {
+			grid-row: span 2;
+		}
+	}
+
+	.has-1-posts .gslider-post-grid {
+		grid-template-columns: 1fr;
+		grid-template-rows: minmax(0, 1fr);
+	}
+
+	.has-2-posts .gslider-post-grid {
+		grid-template-columns: 2fr 1fr;
+		grid-template-rows: minmax(0, 1fr);
+
+		.gslider-post-grid-item:first-child {
+			grid-row: auto;
+		}
+	}
+
+	.has-3-posts .gslider-post-grid {
+		grid-template-columns: 2fr 1fr;
+	}
+
+	.has-4-posts .gslider-post-grid .gslider-post-grid-item:nth-child(2) {
+		grid-column: span 2;
+	}
+
+	.gslider-post-carousel-content-wrapper {
+		display: flex;
+		width: 100%;
+		height: 100%;
+	}
+
+	.gslider-post-carousel-card {
+		width: 100%;
+		height: 100%;
+		min-height: 0;
+	}
+
+	/* Small tiles: title, categories and date only, on a smaller scale. */
+	&:not(.is-grid-shape-2) .gslider-post-grid-item:not(:first-child) {
+
+		.gslider-post-carousel-body {
+			padding: 16px;
+			gap: 6px;
+		}
+
+		.gslider-post-carousel-card:has(.gslider-badge-position-top-left, .gslider-badge-position-top-right) .gslider-post-carousel-body {
+			padding-top: 48px;
+		}
+
+		/*
+		 * One badge on one line, so the badges never wrap onto the title:
+		 * the first category (or the first tag when there is no category),
+		 * shortened with an ellipsis when it is too long for the tile.
+		 */
+		.gslider-taxonomy-badge-overlay {
+			right: 16px;
+		}
+
+		.gslider-post-carousel-categories,
+		.gslider-post-carousel-tags {
+			flex-wrap: nowrap;
+			min-width: 0;
+			max-width: 100%;
+		}
+
+		.gslider-category-item,
+		.gslider-tag-item {
+			min-width: 0;
+			max-width: 100%;
+
+			a {
+				display: block;
+				overflow: hidden;
+				text-overflow: ellipsis;
+				white-space: nowrap;
+			}
+		}
+
+		.gslider-post-carousel-categories + .gslider-post-carousel-tags,
+		.gslider-category-item:not(:first-child),
+		.gslider-tag-item:not(:first-child) {
+			display: none;
+		}
+
+		.gslider-post-carousel-title,
+		.gslider-post-carousel-title .gslider-post-title-text,
+		.gslider-post-carousel-title a {
+			font-size: 17px;
+			line-height: 1.3;
+		}
+
+		.gslider-post-carousel-title .gslider-post-title-text {
+			display: -webkit-box;
+			-webkit-box-orient: vertical;
+			-webkit-line-clamp: 3;
+			overflow: hidden;
+		}
+
+		/* Whole meta parts are hidden, so they leave no column gap behind. */
+		.gslider-post-carousel-excerpt-wrapper,
+		.gslider-post-carousel-excerpt,
+		.gslider-post-carousel-readmore,
+		.gslider-post-author-wrapper,
+		.gslider-post-reading-time-wrapper,
+		.gslider-post-comments-wrapper,
+		.gslider-post-carousel-meta .gslider-meta-sep {
+			display: none;
+		}
+	}
+
+	/*
+	 * Narrow slides (phones, the content column): the large tile on top,
+	 * the small tiles two by two below it.
+	 */
+	@container (max-width: 680px) {
+
+		.gslider-post-grid,
+		.has-1-posts .gslider-post-grid,
+		.has-2-posts .gslider-post-grid,
+		.has-3-posts .gslider-post-grid {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			grid-template-rows: none;
+			grid-auto-rows: minmax(170px, auto);
+			aspect-ratio: auto;
+			min-height: 0;
+		}
+
+		.gslider-post-grid-item:first-child,
+		.has-2-posts .gslider-post-grid .gslider-post-grid-item:first-child {
+			grid-column: 1 / -1;
+			grid-row: auto;
+			min-height: 300px;
+		}
+
+		.has-4-posts .gslider-post-grid .gslider-post-grid-item:nth-child(2) {
+			grid-column: auto;
+		}
+
+		/* A small tile left alone on its row takes the whole row. */
+		.has-2-posts .gslider-post-grid .gslider-post-grid-item:nth-child(2),
+		.has-4-posts .gslider-post-grid .gslider-post-grid-item:nth-child(4) {
+			grid-column: 1 / -1;
+		}
+
+		&:not(.is-grid-shape-2) .gslider-post-grid-item:not(:first-child) {
+
+			.gslider-post-carousel-title,
+			.gslider-post-carousel-title .gslider-post-title-text,
+			.gslider-post-carousel-title a {
+				font-size: 15px;
+			}
+		}
+
+		/* Two large tiles stack, each as tall as a large tile. */
+		&.is-grid-shape-2 .has-2-posts .gslider-post-grid .gslider-post-grid-item:nth-child(2) {
+			min-height: 300px;
+		}
+	}
+
+	/* Wide slides: the shapes other than one large and four small. */
+	@container (min-width: 681px) {
+
+		/* One large tile and three small ones stacked beside it. */
+		&.is-grid-shape-1-3 .has-4-posts .gslider-post-grid {
+			grid-template-columns: 2fr 1fr;
+			grid-template-rows: repeat(3, minmax(0, 1fr));
+			aspect-ratio: 2 / 1;
+
+			.gslider-post-grid-item:first-child {
+				grid-row: span 3;
+			}
+
+			.gslider-post-grid-item:nth-child(2) {
+				grid-column: auto;
+			}
+		}
+
+		/* Two large tiles of equal width. */
+		&.is-grid-shape-2 .has-2-posts .gslider-post-grid {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+
+	@media (max-width: 1024px) {
+		--gslider-grid-gap: var(--gslider-grid-gap-tablet, 12px);
+	}
+
+	@media (max-width: 767px) {
+		--gslider-grid-gap: var(--gslider-grid-gap-mobile, 10px);
+	}
+}

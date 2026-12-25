@@ -30,6 +30,7 @@ import {
 	NAVIGATION_ARROW_DIRECTION,
 	LAYOUT_HEIGHT_SWITCHER,
 	PAGINATION_POSITION_TYPE,
+	VERTICAL_PAGINATION_ALIGNMENT,
 	AUTOPLAY_PROGRESS_POSITION,
 	SHAPE_DIVIDER_OPTIONS,
 	FONT_WEIGHT,
@@ -75,7 +76,9 @@ const Inspector = ( { attributes, setAttributes } ) => {
 		autoplayProgressColor,
 		autoplayProgressHeight,
 		infiniteLoop,
+		centeredSlides,
 		allowTouchMove,
+		enableGrabCursor,
 		pauseOnHover,
 		stopOnLastSlide,
 		reverseDirection,
@@ -118,6 +121,7 @@ const Inspector = ( { attributes, setAttributes } ) => {
 		cursorFollowerSize,
 		cursorFollowerInnerSize,
 		paginationPositionType,
+		verticalPaginationAlignment,
 		/** End Show/Hide Elements */
 
 		/** Start Layout & Content Setting */
@@ -503,9 +507,30 @@ const Inspector = ( { attributes, setAttributes } ) => {
 	}, [] );
 
 	/** Format Spacing */
+	const formatSpacingSide = ( value, unit ) =>
+		value === '' || value === undefined || value === null
+			? '0'
+			: `${ value }${ unit }`;
+
 	const spacingFormat = ( spacing, units ) => {
-		return spacing.top || spacing.right || spacing.bottom || spacing.left
-			? `${ spacing.top }${ units } ${ spacing.right }${ units } ${ spacing.bottom }${ units } ${ spacing.left }${ units }`
+		const hasValue = ( v ) => v !== '' && v !== undefined && v !== null;
+		const hasAny =
+			hasValue( spacing?.top ) ||
+			hasValue( spacing?.right ) ||
+			hasValue( spacing?.bottom ) ||
+			hasValue( spacing?.left );
+
+		return hasAny
+			? `${ formatSpacingSide(
+					spacing.top,
+					units
+			  ) } ${ formatSpacingSide(
+					spacing.right,
+					units
+			  ) } ${ formatSpacingSide(
+					spacing.bottom,
+					units
+			  ) } ${ formatSpacingSide( spacing.left, units ) }`
 			: '';
 	};
 
@@ -822,10 +847,39 @@ const Inspector = ( { attributes, setAttributes } ) => {
 						} ) }
 				/>
 				<ToggleControl
+					label={ __( 'Centered Slides', 'gslider-blocks' ) }
+					help={ __(
+						'Centers the active slide with peeking adjacent slides.',
+						'gslider-blocks'
+					) }
+					checked={ centeredSlides }
+					onChange={ ( value ) =>
+						setAttributes( { centeredSlides: value } )
+					}
+				/>
+				<ToggleControl
 					label={ __( 'Touch Swipe Control', 'gslider-blocks' ) }
 					checked={ allowTouchMove }
 					onChange={ ( value ) =>
 						setAttributes( { allowTouchMove: value } )
+					}
+				/>
+				<ToggleControl
+					label={ __( 'Grab Cursor', 'gslider-blocks' ) }
+					help={
+						allowTouchMove
+							? __(
+									'Displays a grab hand cursor on desktop to indicate the slider is draggable.',
+									'gslider-blocks'
+							  )
+							: __(
+									'Enable Touch Swipe Control to use the grab cursor.',
+									'gslider-blocks'
+							  )
+					}
+					checked={ enableGrabCursor }
+					onChange={ ( value ) =>
+						setAttributes( { enableGrabCursor: value } )
 					}
 				/>
 				<ToggleControl
@@ -1713,6 +1767,23 @@ const Inspector = ( { attributes, setAttributes } ) => {
 							setAttributes( { paginationPositionType: value } )
 						}
 					/>
+
+					{ direction === 'vertical' &&
+						paginationType === 'bullets' && (
+							<SwitcherControl
+								label={ __(
+									'Vertical Pagination Alignment',
+									'gslider-blocks'
+								) }
+								options={ VERTICAL_PAGINATION_ALIGNMENT }
+								value={ verticalPaginationAlignment }
+								onChange={ ( value ) =>
+									setAttributes( {
+										verticalPaginationAlignment: value,
+									} )
+								}
+							/>
+						) }
 
 					<SelectControls
 						label={ __( 'Type', 'gslider-blocks' ) }
@@ -3879,6 +3950,8 @@ const Inspector = ( { attributes, setAttributes } ) => {
 							globalNormalBackgroundImageUrl: value,
 						} )
 					}
+					setNormalBackgroundImageAlt={ () => {} }
+					setNormalBackgroundImageID={ () => {} }
 					normalBackgroundImagePosition={
 						globalNormalBackgroundImagePosition
 					}
@@ -3945,6 +4018,8 @@ const Inspector = ( { attributes, setAttributes } ) => {
 							globalHoverBackgroundImageUrl: value,
 						} )
 					}
+					setHoverBackgroundImageAlt={ () => {} }
+					setHoverBackgroundImageID={ () => {} }
 					hoverBackgroundImagePosition={
 						globalHoverBackgroundImagePosition
 					}

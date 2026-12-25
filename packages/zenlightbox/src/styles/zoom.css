@@ -1,0 +1,17 @@
+/*
+ * The script sets the three properties while an image is zoomed. Without them
+ * `transform` is not valid, which makes it `none`: a fitted image gets no layer
+ * of its own.
+ */
+.zenlightbox .zenlightbox-media {
+	transform: translate(var(--zenlightbox-zoom-x), var(--zenlightbox-zoom-y))
+		scale(var(--zenlightbox-zoom-scale));
+	transform-origin: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.zenlightbox .zenlightbox-media {
+		transition: transform var(--zenlightbox-duration)
+			var(--zenlightbox-easing);
+	}
+}

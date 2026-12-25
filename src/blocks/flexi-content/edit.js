@@ -1,5 +1,6 @@
 /* eslint-disable no-unused-vars, react-hooks/exhaustive-deps */
 import { __ } from '@wordpress/i18n';
+import { createBlock } from '@wordpress/blocks';
 import {
 	useBlockProps,
 	BlockControls,
@@ -7,7 +8,7 @@ import {
 	store as blockEditorStore,
 } from '@wordpress/block-editor';
 import { ToolbarGroup, ToolbarButton } from '@wordpress/components';
-import { useSelect } from '@wordpress/data';
+import { useSelect, useDispatch } from '@wordpress/data';
 import { useEffect, useRef } from '@wordpress/element';
 import renderSVG from '@Components/icon-picker/components/icon-picker/controls/renderIcon';
 import SwitchToBlockSettings from '@Utils/switchToBlockSettings';
@@ -37,7 +38,9 @@ export default function Edit( {
 		enableAutoplayProgress,
 		autoplayProgressPosition,
 		infiniteLoop,
+		centeredSlides,
 		allowTouchMove,
+		enableGrabCursor,
 		pauseOnHover,
 		stopOnLastSlide,
 		reverseDirection,
@@ -58,6 +61,7 @@ export default function Edit( {
 		showNavigation,
 		showPagination,
 		paginationPositionType,
+		verticalPaginationAlignment,
 
 		globalID,
 		globalClass,
@@ -103,13 +107,22 @@ export default function Edit( {
 	} );
 
 	/** Start Generate Block Style */
+	const { __unstableMarkNextChangeAsNotPersistent } =
+		useDispatch( blockEditorStore );
 	useEffect( () => {
 		if ( blockId ) {
 			const css = generateFlexiContentStyle( attributes );
-			setAttributes( { blockStyle: css } );
+			// Derived from the other attributes: written as a regular change it adds an
+			// undo level that Undo reverts and this effect writes straight back
+			if ( css !== attributes.blockStyle ) {
+				__unstableMarkNextChangeAsNotPersistent();
+				setAttributes( { blockStyle: css } );
+			}
 		}
 	}, [ attributes, blockId ] );
 	/** End Generate Block Style */
+
+	const trimmedGlobalClass = globalClass?.trim();
 
 	// Block props for container
 	const blockProps = useBlockProps( {
@@ -119,7 +132,9 @@ export default function Edit( {
 			showPagination?.Mobile
 				? 'has-pagination'
 				: ''
-		}${ marqueeEnabled ? ' gslider-marquee-mode' : '' }`,
+		}${ marqueeEnabled ? ' gslider-marquee-mode' : '' }${
+			trimmedGlobalClass ? ` ${ trimmedGlobalClass }` : ''
+		}`,
 	} );
 
 	// Local state management for swiper instance is replaced by useRef
@@ -137,11 +152,57 @@ export default function Edit( {
 	const paginationInsideRef = useRef( null );
 	const paginationOutsideRef = useRef( null );
 
-	// Slide count, so Swiper is rebuilt when a slide is added, duplicated or removed.
-	const slideCount = useSelect(
-		( select ) => select( blockEditorStore ).getBlockCount( clientId ),
-		[ clientId ]
-	);
+	const { insertBlock, duplicateBlocks } = useDispatch( blockEditorStore );
+
+	// Slide list + selection, so Swiper rebuilds and Duplicate targets the visible child.
+	const { slideCount, innerBlockClientIds, selectedInnerClientId } =
+		useSelect(
+			( select ) => {
+				const {
+					getBlockCount,
+					getBlockOrder,
+					getSelectedBlockClientId,
+				} = select( blockEditorStore );
+				const order = getBlockOrder( clientId );
+				const selected = getSelectedBlockClientId();
+
+				return {
+					slideCount: getBlockCount( clientId ),
+					innerBlockClientIds: order,
+					selectedInnerClientId: order.includes( selected )
+						? selected
+						: null,
+				};
+			},
+			[ clientId ]
+		);
+
+	const handleAddSlide = () => {
+		insertBlock(
+			createBlock( 'gslider-blocks/flexi-content-item' ),
+			innerBlockClientIds.length,
+			clientId
+		);
+	};
+
+	const handleDuplicateSlide = () => {
+		let targetId = selectedInnerClientId;
+
+		if ( ! targetId && innerBlockClientIds.length ) {
+			const swiper = swiperInstanceRef.current;
+			const index =
+				swiper && ! swiper.destroyed
+					? swiper.realIndex
+					: innerBlockClientIds.length - 1;
+			targetId =
+				innerBlockClientIds[ index ] ||
+				innerBlockClientIds[ innerBlockClientIds.length - 1 ];
+		}
+
+		if ( targetId ) {
+			duplicateBlocks( [ targetId ] );
+		}
+	};
 
 	/**
 	 * Vanilla JS Swiper initialization
@@ -187,6 +248,8 @@ export default function Edit( {
 			? 0
 			: marqueeSpeed?.[ deviceType ] || 5000;
 
+		const isGrabCursor = Boolean( enableGrabCursor && allowTouchMove );
+
 		// Build Swiper settings
 		const swiperSettings = {
 			// Marquee needs the slide effect, other effects can not move in a line
@@ -196,16 +259,19 @@ export default function Edit( {
 					0: {
 						slidesPerView: carouselPerColumn?.[ deviceType ] || 1,
 						spaceBetween: carouselPerColumnGap?.[ deviceType ] || 0,
+						...( isGrabCursor && { grabCursor: true } ),
 					},
 					768: {
 						slidesPerView: carouselPerColumn?.[ deviceType ] || 2,
 						spaceBetween:
 							carouselPerColumnGap?.[ deviceType ] ?? 20,
+						...( isGrabCursor && { grabCursor: true } ),
 					},
 					1025: {
 						slidesPerView: carouselPerColumn?.[ deviceType ] || 2,
 						spaceBetween:
 							carouselPerColumnGap?.[ deviceType ] ?? 20,
+						...( isGrabCursor && { grabCursor: true } ),
 					},
 				},
 			} ),
@@ -217,6 +283,11 @@ export default function Edit( {
 				} ),
 			loop: isCardsEffect ? false : anyMarqueeEnabled || infiniteLoop,
 			...( isCardsEffect && { rewind: infiniteLoop } ),
+			// Centered mode is on only when asked for, so an existing
+			// slider keeps the settings it was saved with
+			...( centeredSlides && {
+				centeredSlides: true,
+			} ),
 			autoplay: autoplay
 				? {
 						delay: autoplayDelay?.[ deviceType ] || 1000,
@@ -230,6 +301,9 @@ export default function Edit( {
 				? marqueeTransition
 				: speed?.[ deviceType ] || 800,
 			allowTouchMove,
+			...( isGrabCursor && {
+				grabCursor: true,
+			} ),
 			mousewheel: mousewheelControl,
 			keyboard: keyboardNavigation
 				? {
@@ -242,6 +316,8 @@ export default function Edit( {
 				? {
 						prevEl: prevRef.current,
 						nextEl: nextRef.current,
+						// Our stylesheet draws the default arrow.
+						addIcons: false,
 				  }
 				: false,
 			pagination: showPagination?.[ deviceType ]
@@ -258,6 +334,9 @@ export default function Edit( {
 						clickable: true,
 				  }
 				: false,
+			observer: true,
+			observeParents: true,
+			resizeObserver: true,
 			...( slideEffect === 'creative' && {
 				creativeEffect: {
 					prev: { shadow: true, translate: [ 0, 0, -400 ] },
@@ -475,6 +554,7 @@ export default function Edit( {
 		carouselPerColumn,
 		carouselPerColumnGap,
 		infiniteLoop,
+		centeredSlides,
 		autoplay,
 		autoplayDelay,
 		enableAutoplayProgress,
@@ -484,11 +564,13 @@ export default function Edit( {
 		direction,
 		speed,
 		allowTouchMove,
+		enableGrabCursor,
 		mousewheelControl,
 		keyboardNavigation,
 		showNavigation,
 		showPagination,
 		paginationPositionType,
+		verticalPaginationAlignment,
 		paginationType,
 		dynamicBullets,
 		navigationArrowPositionType,
@@ -522,6 +604,36 @@ export default function Edit( {
 		}
 	);
 
+	const isInsidePaginationActive =
+		Boolean( showPagination?.[ deviceType ] ) &&
+		paginationPositionType === 'inside';
+	const isOutsidePaginationActive =
+		Boolean( showPagination?.[ deviceType ] ) &&
+		paginationPositionType === 'outside';
+
+	const getPaginationModifierClasses = ( isActive ) => {
+		if ( ! isActive ) {
+			return '';
+		}
+		const dirClass =
+			direction === 'vertical'
+				? 'swiper-pagination-vertical'
+				: 'swiper-pagination-horizontal';
+
+		let typeClass = '';
+		if ( paginationType === 'bullets' ) {
+			typeClass = dynamicBullets
+				? 'swiper-pagination-bullets swiper-pagination-bullets-dynamic'
+				: 'swiper-pagination-bullets';
+		} else if ( paginationType === 'fraction' ) {
+			typeClass = 'swiper-pagination-fraction';
+		} else if ( paginationType === 'progressbar' ) {
+			typeClass = 'swiper-pagination-progressbar';
+		}
+
+		return `${ dirClass } ${ typeClass } swiper-pagination-clickable`.trim();
+	};
+
 	return (
 		<>
 			{ isSelected && (
@@ -531,9 +643,31 @@ export default function Edit( {
 				/>
 			) }
 
+			<BlockControls>
+				<ToolbarGroup>
+					<ToolbarButton
+						icon="plus"
+						label={ __( 'Add New Slide', 'gslider-blocks' ) }
+						onClick={ handleAddSlide }
+					/>
+					<ToolbarButton
+						icon="admin-page"
+						label={ __(
+							'Duplicate Current Slide',
+							'gslider-blocks'
+						) }
+						onClick={ handleDuplicateSlide }
+					/>
+				</ToolbarGroup>
+			</BlockControls>
+
 			<div { ...blockProps }>
 				<div
-					className={ `swiper ${ globalClass }` }
+					className={ `swiper ${
+						direction === 'vertical'
+							? 'swiper-vertical'
+							: 'swiper-horizontal'
+					}` }
 					ref={ swiperContainerRef }
 					{ ...( globalID && { id: globalID } ) }
 				>
@@ -567,14 +701,20 @@ export default function Edit( {
 										className="swiper-button-prev"
 										role="button"
 										tabIndex={ 0 }
-										aria-label="Previous slide"
+										aria-label={ __(
+											'Previous slide',
+											'gslider-blocks'
+										) }
 									></div>
 									<div
 										ref={ nextRef }
 										className="swiper-button-next"
 										role="button"
 										tabIndex={ 0 }
-										aria-label="Next slide"
+										aria-label={ __(
+											'Next slide',
+											'gslider-blocks'
+										) }
 									></div>
 								</div>
 							</>
@@ -591,7 +731,10 @@ export default function Edit( {
 									ref={ prevRef }
 									role="button"
 									tabIndex={ 0 }
-									aria-label="Previous slide"
+									aria-label={ __(
+										'Previous slide',
+										'gslider-blocks'
+									) }
 								>
 									{ navigationArrowsIconLeftAlign ===
 										'image' &&
@@ -613,7 +756,10 @@ export default function Edit( {
 									ref={ nextRef }
 									role="button"
 									tabIndex={ 0 }
-									aria-label="Next slide"
+									aria-label={ __(
+										'Next slide',
+										'gslider-blocks'
+									) }
 								>
 									{ navigationArrowsIconRightAlign ===
 										'image' &&
@@ -635,7 +781,9 @@ export default function Edit( {
 
 					{ /* Pagination inside swiper container */ }
 					<div
-						className="swiper-pagination swiper-pagination-flexi-content"
+						className={ `swiper-pagination swiper-pagination-flexi-content ${ getPaginationModifierClasses(
+							isInsidePaginationActive
+						) }`.trim() }
 						ref={ paginationInsideRef }
 					></div>
 				</div>
@@ -652,14 +800,20 @@ export default function Edit( {
 									className="swiper-button-prev"
 									role="button"
 									tabIndex={ 0 }
-									aria-label="Previous slide"
+									aria-label={ __(
+										'Previous slide',
+										'gslider-blocks'
+									) }
 								></div>
 								<div
 									ref={ nextRef }
 									className="swiper-button-next"
 									role="button"
 									tabIndex={ 0 }
-									aria-label="Next slide"
+									aria-label={ __(
+										'Next slide',
+										'gslider-blocks'
+									) }
 								></div>
 							</div>
 						</>
@@ -676,7 +830,10 @@ export default function Edit( {
 								ref={ prevRef }
 								role="button"
 								tabIndex={ 0 }
-								aria-label="Previous slide"
+								aria-label={ __(
+									'Previous slide',
+									'gslider-blocks'
+								) }
 							>
 								{ navigationArrowsIconLeftAlign === 'image' &&
 								navigationArrowsIconLeftImageUrl ? (
@@ -693,7 +850,10 @@ export default function Edit( {
 								ref={ nextRef }
 								role="button"
 								tabIndex={ 0 }
-								aria-label="Next slide"
+								aria-label={ __(
+									'Next slide',
+									'gslider-blocks'
+								) }
 							>
 								{ navigationArrowsIconRightAlign === 'image' &&
 								navigationArrowsIconRightImageUrl ? (
@@ -714,9 +874,11 @@ export default function Edit( {
 
 				{ /* Pagination outside swiper container */ }
 				<div
-					className={ `swiper-pagination swiper-pagination-flexi-content swiper-pagination-${ blockId }` }
+					className={ `swiper-pagination swiper-pagination-flexi-content swiper-pagination-${ blockId } ${ getPaginationModifierClasses(
+						isOutsidePaginationActive
+					) }`.trim() }
 					ref={ paginationOutsideRef }
-					aria-label="Slider pagination"
+					aria-label={ __( 'Slider pagination', 'gslider-blocks' ) }
 				></div>
 			</div>
 			<style>{ blockStyle }</style>

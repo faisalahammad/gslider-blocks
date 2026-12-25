@@ -1,5 +1,5 @@
 import { useBlockProps, useInnerBlocksProps } from '@wordpress/block-editor';
-import renderSVG from '@Components/icon-picker/components/icon-picker/controls/renderIcon';
+import renderSVG from '@Utils/savedIcon';
 import { renderShapeDivider } from '@Constants/shapeDividers';
 
 export default function Save( { attributes } ) {
@@ -14,7 +14,9 @@ export default function Save( { attributes } ) {
 		enableAutoplayProgress,
 		autoplayProgressPosition,
 		infiniteLoop,
+		centeredSlides,
 		allowTouchMove,
+		enableGrabCursor,
 		pauseOnHover,
 		stopOnLastSlide,
 		reverseDirection,
@@ -97,6 +99,8 @@ export default function Save( { attributes } ) {
 		} )
 		.join( ' ' );
 
+	const trimmedGlobalClass = globalClass?.trim();
+
 	const blockProps = useBlockProps.save( {
 		className: `gslider-flexi-content-wrapper ${ blockId } ${ navigationArrowPositionType } ${ navigationArrowPosition } ${
 			showPagination?.Desktop ||
@@ -104,7 +108,10 @@ export default function Save( { attributes } ) {
 			showPagination?.Mobile
 				? 'has-pagination'
 				: ''
-		}${ marqueeClasses ? ` ${ marqueeClasses }` : '' }`,
+		}${ marqueeClasses ? ` ${ marqueeClasses }` : '' }${
+			trimmedGlobalClass ? ` ${ trimmedGlobalClass }` : ''
+		}`,
+		...( globalID ? { id: globalID } : {} ),
 	} );
 
 	const innerBlocksProps = useInnerBlocksProps.save( {
@@ -178,6 +185,8 @@ export default function Save( { attributes } ) {
 		.filter( ( device ) => enableCursorFollower?.[ device ] === true )
 		.join( ' ' );
 
+	const isGrabCursor = Boolean( enableGrabCursor && allowTouchMove );
+
 	// Cards options are set per breakpoint, so each device can use its own values
 	const hasCardsEffect = sliderType === 'slider' && slideEffect === 'cards';
 	// Shadows are hidden per device in styling.js, Swiper only needs to create them
@@ -211,6 +220,7 @@ export default function Save( { attributes } ) {
 				autoplay: getBreakpointAutoplay( 'Mobile' ),
 				navigation: { enabled: navigationEnabled.Mobile },
 				pagination: { enabled: paginationEnabled.Mobile },
+				...( isGrabCursor && { grabCursor: true } ),
 				...getCardsEffect( 'Mobile' ),
 			},
 			768: {
@@ -224,6 +234,7 @@ export default function Save( { attributes } ) {
 				autoplay: getBreakpointAutoplay( 'Tablet' ),
 				navigation: { enabled: navigationEnabled.Tablet },
 				pagination: { enabled: paginationEnabled.Tablet },
+				...( isGrabCursor && { grabCursor: true } ),
 				...getCardsEffect( 'Tablet' ),
 			},
 			1025: {
@@ -237,6 +248,7 @@ export default function Save( { attributes } ) {
 				autoplay: getBreakpointAutoplay( 'Desktop' ),
 				navigation: { enabled: navigationEnabled.Desktop },
 				pagination: { enabled: paginationEnabled.Desktop },
+				...( isGrabCursor && { grabCursor: true } ),
 				...getCardsEffect( 'Desktop' ),
 			},
 		},
@@ -251,6 +263,11 @@ export default function Save( { attributes } ) {
 		// Common settings
 		loop: hasCardsEffect ? false : anyMarqueeEnabled || infiniteLoop,
 		...( hasCardsEffect && { rewind: infiniteLoop } ),
+		// Centered mode is serialized only when on, so a slider saved
+		// before it existed keeps byte-identical output
+		...( centeredSlides && {
+			centeredSlides: true,
+		} ),
 		autoplay:
 			autoplay || anyMarqueeEnabled
 				? {
@@ -263,6 +280,9 @@ export default function Save( { attributes } ) {
 				  }
 				: false,
 		allowTouchMove,
+		...( isGrabCursor && {
+			grabCursor: true,
+		} ),
 		mousewheel: mousewheelControl,
 
 		keyboard: keyboardNavigation
@@ -313,10 +333,7 @@ export default function Save( { attributes } ) {
 				'data-cursor-follower': cursorFollowerDevices,
 			} ) }
 		>
-			<div
-				className={ `swiper ${ globalClass }` }
-				{ ...( globalID && { id: globalID } ) }
-			>
+			<div className="swiper">
 				<div { ...innerBlocksProps } />
 
 				{ cursorFollowerDevices && (

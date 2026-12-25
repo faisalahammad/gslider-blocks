@@ -1,0 +1,365 @@
+import type {
+	EngineEventMap,
+	EngineFactory,
+	EngineMountOptions,
+	StageEngine,
+} from './engine.js';
+
+/** The members of a Swiper that the engine uses. */
+export interface SwiperInstance {
+	readonly realIndex: number;
+	readonly animating: boolean;
+	allowTouchMove: boolean;
+	slideTo( index: number, speed?: number, runCallbacks?: boolean ): unknown;
+	slideToLoop( index: number, speed?: number ): unknown;
+	slideNext( speed?: number ): unknown;
+	slidePrev( speed?: number ): unknown;
+	// The names and the handlers of its events are its own.
+	on( type: never, handler: never ): unknown;
+	update(): void;
+	recalcSlides(): void;
+	updateSlides(): void;
+	destroy( deleteInstance?: boolean, cleanStyles?: boolean ): unknown;
+}
+
+/** The constructor of Swiper 14 or later. */
+export type SwiperConstructor = new (
+	element: HTMLElement,
+	options: never
+) => SwiperInstance;
+
+/** Its handlers get the Swiper and, for a press, the event of the browser. */
+type Listen = (
+	type: string,
+	handler: ( swiper: SwiperInstance, event?: PointerEvent ) => void
+) => void;
+
+const PREFIX = 'zenlightbox-engine-';
+
+/** What never changes. Each name was read in Swiper 14.5.0. */
+const PARAMETERS = {
+	slidesPerView: 1,
+	// It listens on the document, and the dialog has its own keys.
+	keyboard: { enabled: false },
+	// Its live region would repeat what the library says.
+	a11y: { enabled: false },
+	wrapperClass: 'zenlightbox-track',
+	slideClass: 'zenlightbox-slide',
+	noSwipingClass: 'zenlightbox-no-drag',
+	// Private to the engine, so that a stylesheet for the sliders of the page
+	// finds none of its own classes in the dialog.
+	containerModifierClass: PREFIX,
+	slideActiveClass: `${ PREFIX }active`,
+	slidePrevClass: `${ PREFIX }prev`,
+	slideNextClass: `${ PREFIX }next`,
+	slideVisibleClass: `${ PREFIX }visible`,
+	slideFullyVisibleClass: `${ PREFIX }fully-visible`,
+	slideBlankClass: `${ PREFIX }blank`,
+	runCallbacksOnInit: false,
+	// Or a press on the next button is lost while a move runs.
+	loopPreventsSliding: false,
+	simulateTouch: true,
+};
+
+function findConstructor( given: SwiperConstructor | undefined ) {
+	const found: unknown = given ?? Reflect.get( globalThis, 'Swiper' );
+	if ( typeof found !== 'function' ) {
+		throw new Error( 'Swiper is missing.' );
+	}
+	return found as new (
+		element: HTMLElement,
+		options: Record< string, unknown >
+	) => SwiperInstance;
+}
+
+/**
+ * Moves the items with Swiper: swipe, mouse drag and loop. The page hands its
+ * constructor over; without one `globalThis.Swiper` is read when the lightbox
+ * opens. Nothing opens when there is none.
+ */
+export function swiperEngine( config?: {
+	Swiper?: SwiperConstructor;
+} ): EngineFactory {
+	return () => createEngine( () => findConstructor( config?.Swiper ) );
+}
+
+function createEngine(
+	find: () => ReturnType< typeof findConstructor >
+): StageEngine {
+	const handlers: {
+		[ K in keyof EngineEventMap ]: Set<
+			( detail: EngineEventMap[ K ] ) => void
+		>;
+	} = {
+		change: new Set(),
+		settle: new Set(),
+		tap: new Set(),
+		dragstart: new Set(),
+		dragend: new Set(),
+	};
+	const controller = new AbortController();
+	const { signal } = controller;
+	let queue: ( () => void )[] = [];
+	let Swiper: ReturnType< typeof findConstructor >;
+	let stage: HTMLElement;
+	let options: EngineMountOptions;
+	let swiper: SwiperInstance | null = null;
+	/** The index reported last. */
+	let index = 0;
+	/** Calls of a method that wait for their `realIndexChange`. */
+	let pending = 0;
+	let isCalling = false;
+	let isDragging = false;
+	let canDrag = true;
+	/** A press that is one so far. The click after it says how it ended. */
+	let press: string | null = null;
+	let frame = 0;
+
+	/**
+	 * Tells the handlers when no code of Swiper runs any more: one of them may
+	 * destroy it, and it cannot bear that in the middle of its own event. That
+	 * is still the same task.
+	 */
+	function report< K extends keyof EngineEventMap >(
+		type: K,
+		detail: EngineEventMap[ K ]
+	) {
+		queue.push( () => {
+			for ( const handler of [ ...handlers[ type ] ] ) {
+				handler( detail );
+			}
+		} );
+		if ( ! isCalling ) {
+			queueMicrotask( flush );
+		}
+	}
+
+	function flush() {
+		for ( let next = queue.shift(); next; next = queue.shift() ) {
+			next();
+		}
+	}
+
+	function setDragging( isActive: boolean ) {
+		if ( isDragging !== isActive ) {
+			isDragging = isActive;
+			report( isActive ? 'dragstart' : 'dragend', {} );
+		}
+	}
+
+	/**
+	 * Swiper waits for the `transitionend` of the track. It never comes when a
+	 * rule of the page forbids transitions, or when a second move goes back to
+	 * the place where the first began.
+	 */
+	function endWithoutTransition( current: SwiperInstance ) {
+		cancelAnimationFrame( frame );
+		frame = requestAnimationFrame( () => {
+			const { track } = options;
+			if (
+				current === swiper &&
+				current.animating &&
+				! track.getAnimations().length
+			) {
+				track.dispatchEvent( new Event( 'transitionend' ) );
+			}
+		} );
+	}
+
+	function create() {
+		index = options.index;
+		pending = 0;
+		press = null;
+		const current = new Swiper( stage, {
+			...PARAMETERS,
+			initialSlide: index,
+			loop: options.loop,
+			speed: options.duration,
+			allowTouchMove: canDrag,
+		} );
+		for ( const name of [ 'slideTo', 'on', 'destroy' ] as const ) {
+			if ( typeof current?.[ name ] !== 'function' ) {
+				throw new Error( 'This Swiper is of another kind.' );
+			}
+		}
+		swiper = current;
+		const listen = current.on.bind( current ) as unknown as Listen;
+		listen( 'realIndexChange', ( { realIndex } ) => {
+			const byUser = ! pending;
+			pending = Math.max( 0, pending - 1 );
+			if ( realIndex !== index ) {
+				const previousIndex = index;
+				index = realIndex;
+				report( 'change', { index, previousIndex, byUser } );
+			}
+		} );
+		listen( 'transitionStart', endWithoutTransition );
+		listen( 'slideChangeTransitionEnd', () =>
+			report( 'settle', { index } )
+		);
+		const startDrag = () => {
+			if ( ! isDragging ) {
+				// A call that Swiper refused must not claim the change of a drag.
+				pending = 0;
+				setDragging( true );
+			}
+		};
+		listen( 'sliderFirstMove', startDrag );
+		// The first move is not told when the press was on a button with focus.
+		listen( 'sliderMove', startDrag );
+		listen( 'touchEnd', () => setDragging( false ) );
+		listen( 'touchStart', () => ( press = null ) );
+		listen( 'tap', ( _, event ) => ( press = event?.pointerType ?? '' ) );
+	}
+
+	/**
+	 * With loop Swiper puts the slides in another order as it goes round, and
+	 * moves by that order: to the left for a later item. When the target lies on
+	 * the wrong side, the slides go back to the order of the items first. The
+	 * current one is not touched, because a player in it would load again.
+	 */
+	function turnToOrder( current: SwiperInstance, next: number ) {
+		const { track, slides } = options;
+		const { realIndex } = current;
+		const from = slides[ realIndex ];
+		const to = slides[ next ];
+		if ( ! from || ! to || from === to ) {
+			return;
+		}
+		// Both are children of the track, so this is the whole answer.
+		const isAfter =
+			from.compareDocumentPosition( to ) ===
+			Node.DOCUMENT_POSITION_FOLLOWING;
+		if ( isAfter === next > realIndex ) {
+			return;
+		}
+		// The order is the one of the items, begun in another place.
+		const order = [ ...track.children ];
+		const start = order.indexOf( slides[ 0 ]! );
+		if ( order.indexOf( from ) < start ) {
+			track.prepend( ...order.slice( start ) );
+		} else {
+			track.append( ...order.slice( 0, start ) );
+		}
+		current.recalcSlides();
+		current.updateSlides();
+		current.slideTo( realIndex, 0, false );
+		// Or the move would begin where the slide was before.
+		void track.clientLeft;
+	}
+
+	/** Takes the Swiper away, and what it still had to say. */
+	function remove() {
+		const current = swiper;
+		swiper = null;
+		queue = [];
+		isDragging = false;
+		cancelAnimationFrame( frame );
+		current?.destroy( true, true );
+	}
+
+	function move(
+		run: ( current: SwiperInstance, speed?: number ) => unknown,
+		{ animate = true }: { animate?: boolean } = {}
+	) {
+		if ( ! swiper ) {
+			return;
+		}
+		const before = pending;
+		pending++;
+		isCalling = true;
+		try {
+			if ( run( swiper, animate ? undefined : 0 ) === false ) {
+				pending = before;
+			}
+		} finally {
+			isCalling = false;
+		}
+		flush();
+	}
+
+	return {
+		mount( element, given ) {
+			Swiper = find();
+			stage = element;
+			options = given;
+			create();
+			stage.addEventListener(
+				'click',
+				( { target, clientX: x, clientY: y, detail, ctrlKey } ) => {
+					if ( press !== null && detail < 2 && ! ctrlKey ) {
+						report( 'tap', { target, x, y, pointerType: press } );
+					}
+					press = null;
+				},
+				{ capture: true, signal }
+			);
+			// Swiper leaves it alone outside Safari, and would go on following
+			// the pointer. A finger also sends an event that it does follow.
+			stage.addEventListener(
+				'pointercancel',
+				( event ) => {
+					const { onTouchEnd } = ( swiper ?? {} ) as {
+						onTouchEnd?: unknown;
+					};
+					if ( isDragging && typeof onTouchEnd === 'function' ) {
+						onTouchEnd( new PointerEvent( 'pointerup', event ) );
+					}
+				},
+				{ signal }
+			);
+		},
+		destroy() {
+			controller.abort();
+			remove();
+		},
+		goTo( next, how ) {
+			move( ( current, speed ) => {
+				if ( ! options.loop ) {
+					return current.slideTo( next, speed );
+				}
+				turnToOrder( current, next );
+				return current.slideToLoop( next, speed );
+			}, how );
+		},
+		next( how ) {
+			move( ( current, speed ) => current.slideNext( speed ), how );
+		},
+		prev( how ) {
+			move( ( current, speed ) => current.slidePrev( speed ), how );
+		},
+		get index() {
+			return index;
+		},
+		get count() {
+			return options?.slides.length ?? 0;
+		},
+		setDragEnabled( enabled ) {
+			canDrag = enabled;
+			if ( swiper ) {
+				swiper.allowTouchMove = enabled;
+			}
+		},
+		on( type, handler ) {
+			handlers[ type ].add( handler );
+			return () => void handlers[ type ].delete( handler );
+		},
+		update( given = {} ) {
+			if ( ! given.slides && given.index === undefined ) {
+				swiper?.update();
+				return;
+			}
+			options = { ...options, index, ...given };
+			remove();
+			// In loop mode Swiper has put the old ones back.
+			options.track.replaceChildren( ...options.slides );
+			create();
+		},
+		capabilities: Object.freeze( {
+			loop: true,
+			rtl: true,
+			mouseDrag: true,
+			touchZoom: false,
+		} ),
+	};
+}

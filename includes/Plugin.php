@@ -3,7 +3,8 @@
  * Main plugin bootstrap file for GSlider Blocks.
  *
  * Initializes all plugin services including assets, blocks,
- * fonts, styles, SVG support, and text domain loading.
+ * fonts, styles, SVG support (allowed in wp-admin, validated everywhere),
+ * and text domain loading.
  *
  * @package GSlider
  * @since   1.0.0
@@ -23,8 +24,17 @@ use GSlider\Classes\FontLoader;
 use GSlider\Classes\SupportSVG;
 use GSlider\Utils\Utils;
 use GSlider\RestApi\BlocksController;
+use GSlider\RestApi\QueryManager;
 use GSlider\Admin\Dashboard;
 use GSlider\Admin\DashboardController;
+use GSlider\Admin\SvgUploadScanner;
+use GSlider\Blocks\Testimonial\RatingLabel;
+use GSlider\Blocks\ProductCarousel\ProductQuickView;
+use GSlider\Blocks\ProductCarousel\RecentlyViewed;
+use GSlider\Query\ProductQueryCache;
+use GSlider\Blocks\ProductCarousel\ProductCardsRoute;
+use GSlider\Blocks\ProductCarousel\ProductSliderPreview;
+use GSlider\Blocks\ProductCarousel\ProductRestQuery;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -61,8 +71,17 @@ if ( ! class_exists( Plugin::class, false ) ) {
 			FontLoader::class,
 			Utils::class,
 			BlocksController::class,
+			QueryManager::class,
 			Dashboard::class,
 			DashboardController::class,
+			SvgUploadScanner::class,
+			RatingLabel::class,
+			ProductQuickView::class,
+			RecentlyViewed::class,
+			ProductQueryCache::class,
+			ProductCardsRoute::class,
+			ProductSliderPreview::class,
+			ProductRestQuery::class,
 		];
 
 		/**
@@ -94,9 +113,16 @@ if ( ! class_exists( Plugin::class, false ) ) {
 				$service_class::getInstance()->register();
 			}
 
-			// SVG Support (admin only).
+			// This plugin allows SVG uploads in wp-admin only. Outside it (REST
+			// API, front end, sideloads) another plugin or the theme may allow
+			// SVG, so the validation prefilters run in every context while the
+			// MIME allowance stays admin-only. Sites that want another plugin
+			// to own SVG entirely can turn this off with the
+			// gslider_svg_upload_enabled filter.
 			if ( is_admin() ) {
 				SupportSVG::getInstance()->register();
+			} else {
+				SupportSVG::getInstance()->registerUploadValidation();
 			}
 		}
 
@@ -105,4 +131,3 @@ if ( ! class_exists( Plugin::class, false ) ) {
 }
 
 Plugin::getInstance();
-
