@@ -23,6 +23,10 @@ const attributes = {
 				link: { type: 'string' },
 				caption: { type: 'string' },
 				tooltipText: { type: 'string' },
+				/** Old slides have no video keys, which means the same as 'html5' */
+				videoSource: { type: 'string' },
+				videoExternalUrl: { type: 'string' },
+				videoExternalId: { type: 'string' },
 			},
 		},
 	},
@@ -148,8 +152,12 @@ const attributes = {
 		default: false,
 	},
 	enableLightbox: {
-		type: 'boolean',
-		default: false,
+		type: 'object',
+		default: {
+			Desktop: false,
+			Tablet: false,
+			Mobile: false,
+		},
 	},
 	showTooltip: {
 		type: 'boolean',
@@ -320,7 +328,7 @@ const attributes = {
 	},
 	imageNormalGradientColor: {
 		type: 'string',
-		default: null,
+		default: '',
 	},
 	imageNormalCustomGradientSwitcher: {
 		type: 'boolean',
@@ -341,7 +349,7 @@ const attributes = {
 	},
 	imageHoverGradientColor: {
 		type: 'string',
-		default: null,
+		default: '',
 	},
 	imageHoverCustomGradientSwitcher: {
 		type: 'boolean',
@@ -605,7 +613,7 @@ const attributes = {
 	},
 	imageCaptionNormalGradientColor: {
 		type: 'string',
-		default: null,
+		default: '',
 	},
 	imageCaptionNormalCustomGradientSwitcher: {
 		type: 'boolean',
@@ -625,7 +633,7 @@ const attributes = {
 	},
 	imageCaptionHoverGradientColor: {
 		type: 'string',
-		default: null,
+		default: '',
 	},
 	imageCaptionHoverCustomGradientSwitcher: {
 		type: 'boolean',
@@ -1210,7 +1218,7 @@ const attributes = {
 	},
 	navigationArrowNormalGradientColor: {
 		type: 'string',
-		default: null,
+		default: '',
 	},
 	navigationArrowNormalCustomGradientSwitcher: {
 		type: 'boolean',
@@ -1230,7 +1238,7 @@ const attributes = {
 	},
 	navigationArrowHoverGradientColor: {
 		type: 'string',
-		default: null,
+		default: '',
 	},
 	navigationArrowHoverCustomGradientSwitcher: {
 		type: 'boolean',
@@ -2254,7 +2262,7 @@ const attributes = {
 	},
 	globalNormalGradientColor: {
 		type: 'string',
-		default: null,
+		default: '',
 	},
 	globalNormalCustomGradientSwitcher: {
 		type: 'boolean',
@@ -2315,7 +2323,7 @@ const attributes = {
 	},
 	globalHoverGradientColor: {
 		type: 'string',
-		default: null,
+		default: '',
 	},
 	globalHoverCustomGradientSwitcher: {
 		type: 'boolean',

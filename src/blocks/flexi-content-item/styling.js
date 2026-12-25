@@ -1,4 +1,4 @@
-/* eslint-disable jsdoc/require-param, jsdoc/check-tag-names */
+/* eslint-disable jsdoc/require-param */
 /**
  * Flexi Content Item Block - Style Generation
  * Returns Dynamic Generated CSS
@@ -7,7 +7,7 @@
 /**
  * Generate block styles from attributes
  * @param {Object} attributes - Block attributes
- * @returns {string} CSS string
+ * @return {string} CSS string
  */
 const generateFlexiContentItemStyle = ( attributes ) => {
 	const {
@@ -36,6 +36,14 @@ const generateFlexiContentItemStyle = ( attributes ) => {
 		sliderItemHoverBackgroundImageRepeat,
 		sliderItemHoverBackgroundImageSize,
 		/** End slider Item Background */
+
+		sliderItemOverlaySwitcher,
+		sliderItemOverlayType,
+		sliderItemOverlayClassicColor,
+		sliderItemOverlayGradientColor,
+		sliderItemOverlayCustomGradientSwitcher,
+		sliderItemOverlayCustomGradientInputValue,
+		sliderItemOverlayOpacity,
 	} = attributes;
 
 	/**
@@ -49,6 +57,12 @@ const generateFlexiContentItemStyle = ( attributes ) => {
 		const customGradientEnabled = sliderItemNormalCustomGradientSwitcher;
 
 		const bgImageUrl = sliderItemNormalBackgroundImageUrl?.[ device ];
+		// A smaller screen without an image of its own shows this one.
+		const largerImageUrl =
+			( device === 'Mobile' &&
+				sliderItemNormalBackgroundImageUrl?.Tablet ) ||
+			( device !== 'Desktop' &&
+				sliderItemNormalBackgroundImageUrl?.Desktop );
 		const bgImagePosition =
 			sliderItemNormalBackgroundImagePosition?.[ device ];
 		const bgAttachment =
@@ -67,7 +81,10 @@ const generateFlexiContentItemStyle = ( attributes ) => {
 			return {};
 		}
 
-		let styles = bgColor ? { background: bgColor } : {};
+		// The `background` shorthand would remove that image.
+		const colorProperty =
+			! bgImageUrl && largerImageUrl ? 'background-color' : 'background';
+		let styles = bgColor ? { [ colorProperty ]: bgColor } : {};
 
 		if ( bgType !== 'gradient' && bgImageUrl ) {
 			styles = {
@@ -98,6 +115,12 @@ const generateFlexiContentItemStyle = ( attributes ) => {
 		const customGradientEnabled = sliderItemHoverCustomGradientSwitcher;
 
 		const bgImageUrl = sliderItemHoverBackgroundImageUrl?.[ device ];
+		// A smaller screen without an image of its own shows this one.
+		const largerImageUrl =
+			( device === 'Mobile' &&
+				sliderItemHoverBackgroundImageUrl?.Tablet ) ||
+			( device !== 'Desktop' &&
+				sliderItemHoverBackgroundImageUrl?.Desktop );
 		const bgImagePosition =
 			sliderItemHoverBackgroundImagePosition?.[ device ];
 		const bgAttachment =
@@ -116,7 +139,10 @@ const generateFlexiContentItemStyle = ( attributes ) => {
 			return {};
 		}
 
-		let styles = bgColor ? { background: bgColor } : {};
+		// The `background` shorthand would remove that image.
+		const colorProperty =
+			! bgImageUrl && largerImageUrl ? 'background-color' : 'background';
+		let styles = bgColor ? { [ colorProperty ]: bgColor } : {};
 
 		if ( bgType !== 'gradient' && bgImageUrl ) {
 			styles = {
@@ -207,9 +233,44 @@ const generateFlexiContentItemStyle = ( attributes ) => {
             }
         }
     `;
+	/**
+	 * Background overlay: a ::before layer between the slide background and
+	 * its content, built the same way as the Image Slider item overlay.
+	 */
+	let sliderItemOverlayCSS = '';
+	if ( sliderItemOverlaySwitcher ) {
+		const overlayColor =
+			sliderItemOverlayType === 'gradient'
+				? sliderItemOverlayGradientColor
+				: sliderItemOverlayClassicColor;
+		const overlayBackground =
+			sliderItemOverlayType === 'gradient' &&
+			sliderItemOverlayCustomGradientSwitcher &&
+			sliderItemOverlayCustomGradientInputValue
+				? sliderItemOverlayCustomGradientInputValue
+				: overlayColor;
+
+		sliderItemOverlayCSS = `
+        .${ blockId }.flexi-content-item::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: ${ overlayBackground || 'transparent' };
+            opacity: ${ sliderItemOverlayOpacity ?? 0.5 };
+            z-index: 1;
+            pointer-events: none;
+        }
+        .${ blockId }.flexi-content-item > * {
+            position: relative;
+            z-index: 2;
+        }`;
+	}
+
 	/** End All Block Style */
 
-	return `${ flexiContentItemCSS }`.replace( /\s+/g, ' ' ).trim();
+	return `${ flexiContentItemCSS }${ sliderItemOverlayCSS }`
+		.replace( /\s+/g, ' ' )
+		.trim();
 };
 
 export default generateFlexiContentItemStyle;

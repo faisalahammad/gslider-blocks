@@ -55,6 +55,22 @@ jobs:
             });
             const pr = pulls.find(p => p.head.sha === trustedSha);
             if (!pr) {
+              // A pull request merged or closed while its build was running
+              // has no preview to update.
+              const { data: closedPulls } = await github.rest.pulls.list({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                state: 'closed',
+                sort: 'updated',
+                direction: 'desc',
+                per_page: 100,
+              });
+              const closedPr = closedPulls.find(p => p.head.sha === trustedSha);
+              if (closedPr) {
+                core.notice(`Pull request #${closedPr.number} was closed before its Playground preview could be published. Skipping.`);
+                core.setOutput('skip', 'true');
+                return;
+              }
               throw new Error(`Could not resolve an open pull request for head SHA ${trustedSha}`);
             }
 
@@ -77,6 +93,7 @@ jobs:
 
       - name: Expose built artifact
         id: expose
+        if: steps.pr-metadata.outputs.skip != 'true'
         uses: WordPress/action-wp-playground-pr-preview/.github/actions/expose-artifact-on-public-url@1b15093d61b5e98cdfeb31466f34ade495762cd7 # v4.0.0
         with:
           artifact-name: ${{ steps.pr-metadata.outputs.artifact-name }}
@@ -87,6 +104,7 @@ jobs:
           artifacts-to-keep: '2'
 
       - name: Update Playground preview in PR meta
+        if: steps.pr-metadata.outputs.skip != 'true'
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           PR_NUMBER: ${{ steps.pr-metadata.outputs.pr-number }}

@@ -34,11 +34,12 @@ class BlocksControllerTest {
 		$this->test_register_rest_fields_and_schema();
 		$this->test_get_item_permissions_check_password_protected_post();
 		$this->test_get_item_permissions_check_draft_and_non_public_post_types();
+		$this->test_get_item_permissions_check_revision_requires_edit_parent();
 		$this->test_get_item_permissions_check_missing_post();
 		$this->test_get_item_returns_blocks_payload();
 		$this->test_get_gslider_blocks_field_returns_empty_when_missing_or_locked();
 
-		echo "\nAll 9 BlocksController REST API tests passed successfully!\n";
+		echo "\nAll 10 BlocksController REST API tests passed successfully!\n";
 	}
 
 	/**
@@ -239,6 +240,41 @@ class BlocksControllerTest {
 	}
 
 	/**
+	 * Test: Permission check for revisions requires edit_post on the parent.
+	 *
+	 * read_post on a revision maps to the parent in core, so a read-only
+	 * user would otherwise read revisions of a published parent.
+	 *
+	 * @return void
+	 */
+	public function test_get_item_permissions_check_revision_requires_edit_parent(): void {
+		global $wp_mock_posts, $can_read, $current_caps;
+
+		$controller = BlocksController::getInstance();
+
+		$wp_mock_posts[15] = $this->create_mock_post( 15, 'publish', 'post' );
+
+		$revision              = $this->create_mock_post( 16, 'inherit', 'revision' );
+		$revision->post_parent = 15;
+		$wp_mock_posts[16]     = $revision;
+
+		// Read-only user: can_read is set for the revision ID on purpose. The
+		// old code passed here through the read_post meta cap. It must deny.
+		$can_read[16]         = true;
+		$current_caps['read'] = true;
+		unset( $current_caps['edit_post'] );
+		$denied = $controller->get_item_permissions_check( new WP_REST_Request( [ 'id' => 16 ] ) );
+		$this->assert_true( $denied instanceof WP_Error && 'rest_cannot_read_post' === $denied->code, 'Revision of published parent is denied to read-only user' );
+
+		// User who can edit the parent may read the revision.
+		$current_caps['edit_post'] = true;
+		$allowed                   = $controller->get_item_permissions_check( new WP_REST_Request( [ 'id' => 16 ] ) );
+		$this->assert_true( true === $allowed, 'Revision is allowed when user can edit parent' );
+
+		unset( $current_caps['edit_post'], $current_caps['read'], $can_read[16] );
+	}
+
+	/**
 	 * Test 7: Permission check on non-existent post returns 404 WP_Error.
 	 *
 	 * @return void
@@ -268,6 +304,12 @@ class BlocksControllerTest {
 		$data = $response->get_data();
 		$this->assert_true( 14 === $data['post_id'], 'Response post_id matches request' );
 		$this->assert_true( isset( $data['blocks'] ) && is_array( $data['blocks'] ), 'Response contains blocks array' );
+
+		// The parse_blocks() stub returns one Image Slider with blockId "slider-abc123"; an empty or wrong payload must fail.
+		$this->assert_true( 1 === count( $data['blocks'] ), 'Response contains exactly the one slider in the post' );
+		$this->assert_true( 1 === ( $data['total_sliders'] ?? null ), 'Response total_sliders counts the one slider' );
+		$this->assert_true( 'gslider-blocks/image-slider' === ( $data['blocks'][0]['blockName'] ?? null ), 'Response block is the Image Slider' );
+		$this->assert_true( 'slider-abc123' === ( $data['blocks'][0]['blockId'] ?? null ), 'Response block carries the parsed blockId' );
 	}
 
 	/**
@@ -276,13 +318,31 @@ class BlocksControllerTest {
 	 * @return void
 	 */
 	public function test_get_gslider_blocks_field_returns_empty_when_missing_or_locked(): void {
+		global $wp_mock_posts, $password_clear;
 		$controller = BlocksController::getInstance();
+		$slider     = '<!-- wp:gslider-blocks/image-slider {"blockId":"slider-15"} /-->';
 
 		$empty_id = $controller->get_gslider_blocks_field( [ 'id' => 0 ] );
 		$this->assert_true( [] === $empty_id, 'Missing or zero post ID returns empty array' );
 
 		$missing_post = $controller->get_gslider_blocks_field( [ 'id' => 99 ] );
 		$this->assert_true( [] === $missing_post, 'Non-existent post returns empty array' );
+
+		// A public post returns its blocks, so the empty results above and below are not the only possible answer.
+		$wp_mock_posts[15] = $this->create_mock_post( 15, 'publish', 'post', '', $slider );
+		$public            = $controller->get_gslider_blocks_field( [ 'id' => 15 ] );
+		$this->assert_true( 1 === count( $public ) && 'slider-abc123' === ( $public[0]['blockId'] ?? null ), 'A public post returns its parsed slider' );
+
+		// A password-protected post whose password was not entered is locked.
+		$wp_mock_posts[16] = $this->create_mock_post( 16, 'publish', 'post', 'secret', $slider );
+		unset( $password_clear[16] );
+		$this->assert_true( [] === $controller->get_gslider_blocks_field( [ 'id' => 16 ] ), 'A password-protected post returns an empty array until its password is entered' );
+
+		// Once the visitor entered the password, the same post returns its blocks.
+		$password_clear[16] = true;
+		$unlocked           = $controller->get_gslider_blocks_field( [ 'id' => 16 ] );
+		$this->assert_true( 1 === count( $unlocked ), 'A password-protected post returns its blocks after the password is entered' );
+		unset( $password_clear[16], $wp_mock_posts[15], $wp_mock_posts[16] );
 	}
 }
 
