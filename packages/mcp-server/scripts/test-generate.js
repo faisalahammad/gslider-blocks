@@ -1,4 +1,5 @@
-/* eslint-disable no-console, no-nested-ternary */
+/* eslint-disable no-console */
+import { readFileSync } from 'fs';
 import { isDeepStrictEqual } from 'util';
 import { handleGenerateBlock } from '../dist/tools/generate-block.js';
 import { handleValidateBlock } from '../dist/tools/validate-block.js';
@@ -23,20 +24,29 @@ function slideFor( slug ) {
 		return { title: 'Hello', description: 'World' };
 	}
 	if ( slug === 'testimonial' ) {
-		return { testimonialText: 'Great', authorName: 'Ada', rating: 5 };
+		return {
+			testimonialText: 'Great',
+			authorName: 'Ada',
+			reviewDate: 'March 2026',
+			rating: 5,
+		};
 	}
 	return { url: 'https://example.com/slide.jpg', alt: 'Slide' };
 }
 
-function effectIn( markup ) {
-	const match = markup.match( /data-swiper-settings="([^"]*)"/ );
+function swiperSettingsIn( markup ) {
+	const match = markup.match( /data-swiper-settings="([^"]*)"[\s>]/ );
 	if ( ! match ) {
 		fail( 'markup has no data-swiper-settings attribute' );
 	}
 	const decoded = match[ 1 ]
 		.replace( /&quot;/g, '"' )
 		.replace( /&amp;/g, '&' );
-	return JSON.parse( decoded ).effect;
+	return JSON.parse( decoded );
+}
+
+function effectIn( markup ) {
+	return swiperSettingsIn( markup ).effect;
 }
 
 async function generate( input ) {
@@ -164,12 +174,12 @@ for ( const slug of [ 'image-slider', 'logo-carousel' ] ) {
 console.log( 'ok generated image and logo slides have no attachment ids' );
 
 for ( const template of listTemplates() ) {
-	const field =
-		template.blockSlug === 'image-slider'
-			? 'images'
-			: template.blockSlug === 'logo-carousel'
-			? 'logos'
-			: null;
+	let field = null;
+	if ( template.blockSlug === 'image-slider' ) {
+		field = 'images';
+	} else if ( template.blockSlug === 'logo-carousel' ) {
+		field = 'logos';
+	}
 	if ( ! field ) {
 		continue;
 	}
@@ -189,6 +199,330 @@ console.log(
 if ( new Set( blockIds ).size !== blockIds.length ) {
 	fail( 'generated block ids are not unique' );
 }
+
+// Testimonial vertical direction: the saved Swiper settings must keep the
+// horizontal default free of a direction key, and vertical mode must set
+// direction while dropping autoHeight (issue #648 backward compatibility).
+const testimonialHorizontal = await generate( {
+	blockSlug: 'testimonial',
+	slides: [ slideFor( 'testimonial' ) ],
+} );
+if ( 'direction' in swiperSettingsIn( testimonialHorizontal.markup ) ) {
+	fail( 'testimonial default markup must not include a direction key' );
+}
+const testimonialVertical = await generate( {
+	blockSlug: 'testimonial',
+	slides: [ slideFor( 'testimonial' ) ],
+	attributes: { direction: 'vertical' },
+} );
+const verticalSettings = swiperSettingsIn( testimonialVertical.markup );
+if ( verticalSettings.direction !== 'vertical' ) {
+	fail( 'testimonial vertical markup must set direction to vertical' );
+}
+if ( 'autoHeight' in verticalSettings ) {
+	fail( 'testimonial vertical markup must not include autoHeight' );
+}
+console.log( 'ok testimonial swiper settings direction handling' );
+
+// The generated payload also carries the block comment, whose attribute JSON
+// repeats the slide text and the class names, so these checks must run on the
+// saved HTML only.
+function savedHtml( markup ) {
+	const end = markup.indexOf( '-->' );
+	return ( end === -1 ? markup : markup.slice( end + 3 ) ).replace(
+		/\\"/g,
+		'"'
+	);
+}
+
+// The review date is off by default (issue #117): a slide date renders
+// nothing until showReviewDate is on.
+if (
+	savedHtml( testimonialHorizontal.markup ).includes(
+		'gslider-testimonial-review-date'
+	)
+) {
+	fail( 'testimonial saved HTML must omit the review date by default' );
+}
+const showDate = { showReviewDate: true };
+const withDate = await generate( {
+	blockSlug: 'testimonial',
+	slides: [ slideFor( 'testimonial' ) ],
+	attributes: showDate,
+} );
+if (
+	! /class="gslider-testimonial-review-date">March 2026</.test(
+		savedHtml( withDate.markup )
+	)
+) {
+	fail( 'testimonial saved HTML must render the slide review date' );
+}
+const noDate = await generate( {
+	blockSlug: 'testimonial',
+	slides: [ { ...slideFor( 'testimonial' ), reviewDate: '' } ],
+	attributes: showDate,
+} );
+if (
+	savedHtml( noDate.markup ).includes( 'gslider-testimonial-review-date' )
+) {
+	fail( 'testimonial saved HTML must omit an empty review date' );
+}
+// The review date is plain text, so markup characters are stored encoded
+// and render as text, matching the editor.
+const markupDate = await generate( {
+	blockSlug: 'testimonial',
+	slides: [
+		{ ...slideFor( 'testimonial' ), reviewDate: '<em>March</em> & co' },
+	],
+	attributes: showDate,
+} );
+if (
+	! savedHtml( markupDate.markup ).includes(
+		'class="gslider-testimonial-review-date">&lt;em&gt;March&lt;/em&gt; &amp; co<'
+	)
+) {
+	fail( 'testimonial review date must be stored HTML-encoded as plain text' );
+}
+console.log( 'ok testimonial review date rendering' );
+
+// Testimonial vertical styling must use the dedicated verticalHeight
+// defaults and never fall back to the horizontal layoutHeight attributes.
+const testimonialBlock = loadBundledBlock( 'testimonial' );
+const testimonialDefaults = attributeDefaults( testimonialBlock.attributes );
+const verticalStyle = testimonialBlock.styling( {
+	...testimonialDefaults,
+	direction: 'vertical',
+	layoutHeight: { Desktop: '', Tablet: '', Mobile: '' },
+	layoutHeightUnits: { Desktop: 'px', Tablet: 'px', Mobile: 'px' },
+} );
+const verticalHeights = [
+	...verticalStyle.matchAll(
+		/gslider-testimonial-wrapper > \.swiper \{\s*height: ([^;]+);/g
+	),
+].map( ( match ) => match[ 1 ].trim() );
+if ( ! isDeepStrictEqual( verticalHeights, [ '500px', '420px', '350px' ] ) ) {
+	fail(
+		`testimonial vertical heights ${ JSON.stringify(
+			verticalHeights
+		) } do not use the dedicated verticalHeight defaults`
+	);
+}
+console.log( 'ok testimonial vertical height independence' );
+
+// Vertical sliders using outside pagination must place the bullets outside
+// the slider. Swiper tags the pagination element with swiper-pagination-vertical
+// when the direction is vertical, so the outside offset has to be applied on
+// the vertical axis. Horizontal sliders must keep the horizontal rule only.
+const horizontalPaginationStyle = testimonialBlock.styling( {
+	...testimonialDefaults,
+	paginationPositionType: 'outside',
+} );
+if ( horizontalPaginationStyle.includes( 'swiper-pagination-vertical' ) ) {
+	fail(
+		'testimonial horizontal pagination must not use vertical pagination rules'
+	);
+}
+if (
+	! horizontalPaginationStyle.includes(
+		'.gslider-testimonial-wrapper.has-pagination { margin-bottom:'
+	)
+) {
+	fail(
+		'testimonial horizontal outside pagination must keep the bottom margin'
+	);
+}
+if (
+	horizontalPaginationStyle.includes(
+		'.gslider-testimonial-wrapper.has-pagination { margin-right:'
+	)
+) {
+	fail(
+		'testimonial horizontal outside pagination must not use the right margin'
+	);
+}
+
+const verticalPaginationStyle = testimonialBlock.styling( {
+	...testimonialDefaults,
+	direction: 'vertical',
+	paginationPositionType: 'outside',
+} );
+if (
+	! verticalPaginationStyle.includes(
+		'.swiper-pagination-bullets.swiper-pagination-vertical'
+	)
+) {
+	fail(
+		'testimonial vertical outside pagination must target the vertical pagination class'
+	);
+}
+if (
+	! verticalPaginationStyle.includes(
+		'.gslider-testimonial-wrapper.has-pagination { margin-right:'
+	)
+) {
+	fail(
+		'testimonial vertical outside pagination must reserve space on the right'
+	);
+}
+if (
+	verticalPaginationStyle.includes(
+		'.gslider-testimonial-wrapper.has-pagination { margin-bottom:'
+	)
+) {
+	fail(
+		'testimonial vertical outside pagination must not use the bottom margin'
+	);
+}
+// The generic pagination rule can emit a bottom offset. Vertical bullets are
+// centered with top: 50%, so every breakpoint must reset bottom or the element
+// stretches between both edges.
+const verticalBulletBottomResets = [
+	...verticalPaginationStyle.matchAll(
+		/\.swiper-pagination-vertical\.swiper-pagination-bullets \{ top: 50%; bottom: auto !important;/g
+	),
+];
+if ( verticalBulletBottomResets.length !== 3 ) {
+	fail(
+		`testimonial vertical outside bullets must reset bottom at all 3 breakpoints, found ${ verticalBulletBottomResets.length }`
+	);
+}
+console.log( 'ok testimonial vertical outside pagination positioning' );
+
+// Fraction pagination stays bottom positioned in vertical mode, so only
+// bullets may switch the outside space reservation to the right margin.
+const verticalFractionStyle = testimonialBlock.styling( {
+	...testimonialDefaults,
+	direction: 'vertical',
+	paginationType: 'fraction',
+	paginationPositionType: 'outside',
+} );
+if (
+	! verticalFractionStyle.includes(
+		'.gslider-testimonial-wrapper.has-pagination { margin-bottom:'
+	)
+) {
+	fail(
+		'testimonial vertical fraction outside pagination must keep the bottom margin'
+	);
+}
+if (
+	verticalFractionStyle.includes(
+		'.gslider-testimonial-wrapper.has-pagination { margin-right:'
+	)
+) {
+	fail(
+		'testimonial vertical fraction outside pagination must not reserve right margin'
+	);
+}
+console.log( 'ok testimonial vertical fraction outside pagination margin' );
+
+// Testimonial vertical pagination left alignment (issue #776)
+const testimonialLeftInsideStyle = testimonialBlock.styling( {
+	...testimonialDefaults,
+	direction: 'vertical',
+	verticalPaginationAlignment: 'left',
+	paginationPositionType: 'inside',
+} );
+if (
+	! testimonialLeftInsideStyle.includes(
+		'left: 10px !important; right: auto !important;'
+	)
+) {
+	fail( 'testimonial vertical left inside pagination must set left: 10px' );
+}
+
+const testimonialRightOutsideStyle = testimonialBlock.styling( {
+	...testimonialDefaults,
+	direction: 'vertical',
+	verticalPaginationAlignment: 'right',
+	paginationPositionType: 'outside',
+} );
+if (
+	! testimonialRightOutsideStyle.includes( 'right: -30px !important;' ) ||
+	! testimonialRightOutsideStyle.includes(
+		'.gslider-testimonial-wrapper.has-pagination { margin-right: 30px;'
+	)
+) {
+	fail(
+		'testimonial vertical right outside pagination must set right offset and margin-right'
+	);
+}
+console.log( 'ok testimonial vertical right pagination alignment' );
+
+const testimonialLeftOutsideStyle = testimonialBlock.styling( {
+	...testimonialDefaults,
+	direction: 'vertical',
+	verticalPaginationAlignment: 'left',
+	paginationPositionType: 'outside',
+} );
+if (
+	! testimonialLeftOutsideStyle.includes(
+		'left: -30px !important; right: auto !important;'
+	) ||
+	! testimonialLeftOutsideStyle.includes(
+		'.gslider-testimonial-wrapper.has-pagination { margin-left: 30px; margin-right: 0;'
+	)
+) {
+	fail(
+		'testimonial vertical left outside pagination must set left offset and margin-left'
+	);
+}
+console.log( 'ok testimonial vertical left pagination alignment' );
+
+// Flexi-content vertical pagination left alignment (issue #776)
+const flexiBlock = loadBundledBlock( 'flexi-content' );
+const flexiDefaults = attributeDefaults( flexiBlock.attributes );
+const flexiLeftInsideStyle = flexiBlock.styling( {
+	...flexiDefaults,
+	direction: 'vertical',
+	verticalPaginationAlignment: 'left',
+	paginationPositionType: 'inside',
+} );
+if (
+	! flexiLeftInsideStyle.includes(
+		'left: 10px !important; right: auto !important;'
+	)
+) {
+	fail( 'flexi vertical left inside pagination must set left: 10px' );
+}
+
+const flexiRightOutsideStyle = flexiBlock.styling( {
+	...flexiDefaults,
+	direction: 'vertical',
+	verticalPaginationAlignment: 'right',
+	paginationPositionType: 'outside',
+} );
+if (
+	! flexiRightOutsideStyle.includes( 'right: -30px !important;' ) ||
+	! flexiRightOutsideStyle.includes(
+		'.gslider-flexi-content-wrapper.has-pagination { margin-right: 30px;'
+	)
+) {
+	fail(
+		'flexi vertical right outside pagination must set right offset and margin-right'
+	);
+}
+console.log( 'ok flexi-content vertical right pagination alignment' );
+
+const flexiLeftOutsideStyle = flexiBlock.styling( {
+	...flexiDefaults,
+	direction: 'vertical',
+	verticalPaginationAlignment: 'left',
+	paginationPositionType: 'outside',
+} );
+if (
+	! flexiLeftOutsideStyle.includes(
+		'left: -30px !important; right: auto !important;'
+	) ||
+	! flexiLeftOutsideStyle.includes(
+		'.gslider-flexi-content-wrapper.has-pagination { margin-left: 30px; margin-right: 0;'
+	)
+) {
+	fail(
+		'flexi vertical left outside pagination must set left offset and margin-left'
+	);
+}
+console.log( 'ok flexi-content vertical left pagination alignment' );
 
 for ( const slug of slugs ) {
 	await rejects(
@@ -340,6 +674,910 @@ if ( ! flexi.validation.isValid ) {
 	fail( 'flexi validation' );
 }
 console.log( 'ok flexi-content' );
+
+// Post Carousel (dynamic SSR block with save() => null and WP_Query attributes).
+await rejects(
+	{
+		blockSlug: 'post-carousel',
+		slides: [ { title: 'Static slide not allowed' } ],
+	},
+	'WP_Query'
+);
+await rejects(
+	{
+		blockSlug: 'post-carousel',
+		layout: { mode: 'slider' },
+	},
+	'no slider mode'
+);
+await rejects(
+	{
+		blockSlug: 'post-carousel',
+		layout: { effect: 'creative' },
+	},
+	'creative'
+);
+await rejects(
+	{
+		blockSlug: 'base',
+	},
+	'slides'
+);
+
+// Fade is a Post Carousel effect. The block runs it where one post shows per view.
+const postCarouselFade = await generate( {
+	blockSlug: 'post-carousel',
+	layout: { effect: 'fade', columns: 1 },
+} );
+if ( postCarouselFade.attributes.carouselEffect !== 'fade' ) {
+	fail( 'post-carousel fade effect' );
+}
+if ( ! postCarouselFade.validation.isValid ) {
+	fail( 'post-carousel fade validation' );
+}
+
+const postCarousel = await generate( {
+	blockSlug: 'post-carousel',
+	layout: {
+		columns: { Desktop: 3, Tablet: 2, Mobile: 1 },
+		gap: 20,
+		effect: 'coverflow',
+		autoplay: true,
+		navigation: true,
+		pagination: true,
+	},
+	attributes: {
+		postType: 'post',
+		postsPerPage: { Desktop: 6, Tablet: 6, Mobile: 6 },
+		postTaxonomyDisplay: 'both',
+	},
+} );
+if (
+	! postCarousel.markup.startsWith( '<!-- wp:gslider-blocks/post-carousel ' )
+) {
+	fail( `post-carousel comment mismatch: ${ postCarousel.markup }` );
+}
+if ( ! postCarousel.markup.endsWith( '/-->' ) ) {
+	fail(
+		`dynamic post-carousel save() => null should serialize as self-closing block delimiter: ${ postCarousel.markup }`
+	);
+}
+if ( ! /^gslider-post-carousel-[a-f0-9]{8}$/.test( postCarousel.blockId ) ) {
+	fail( `post-carousel blockId ${ postCarousel.blockId }` );
+}
+if (
+	! postCarousel.validation.isValid ||
+	postCarousel.validation.issues.length !== 0
+) {
+	fail( 'post-carousel validation failed' );
+}
+const postCarouselBundled = loadBundledBlock( 'post-carousel' );
+const postCarouselDefaults = attributeDefaults(
+	postCarouselBundled.attributes
+);
+if (
+	postCarousel.attributes.blockStyle !==
+	postCarouselBundled.styling( {
+		...postCarouselDefaults,
+		...postCarousel.attributes,
+	} )
+) {
+	fail( 'post-carousel blockStyle does not match styling()' );
+}
+const postValid = await handleValidateBlock( { markup: postCarousel.markup } );
+const postValidReport = JSON.parse( postValid.content[ 0 ].text );
+if (
+	postValid.isError ||
+	! postValidReport.isValid ||
+	postValidReport.warnings.length !== 0
+) {
+	fail(
+		`post-carousel markup did not validate cleanly: ${ postValid.content[ 0 ].text }`
+	);
+}
+const postBadEffect = await handleValidateBlock( {
+	blockSlug: 'post-carousel',
+	attributes: {
+		blockId: 'gslider-post-carousel-abcd1234',
+		carouselEffect: 'creative',
+	},
+} );
+if ( ! postBadEffect.content[ 0 ].text.includes( 'creative' ) ) {
+	fail(
+		`post-carousel validate did not report the unknown effect: ${ postBadEffect.content[ 0 ].text }`
+	);
+}
+
+// Product Carousel (dynamic SSR block with presets and product sources).
+await rejects(
+	{
+		blockSlug: 'product-carousel',
+		slides: [ { title: 'Static slide not allowed' } ],
+	},
+	'queries products'
+);
+await rejects(
+	{ blockSlug: 'product-carousel', layout: { mode: 'slider' } },
+	'no slider mode'
+);
+await rejects(
+	{ blockSlug: 'product-carousel', preset: 'neon' },
+	'Unknown preset "neon" for product-carousel. Presets: studio, runway, lookbook, big-sale'
+);
+await rejects(
+	{ blockSlug: 'product-carousel', source: 'everything' },
+	'source must be one of: latest, featured, on_sale'
+);
+await rejects(
+	{ blockSlug: 'product-carousel', attributes: { productSourceX: 'latest' } },
+	'Unknown attribute "productSourceX" for product-carousel.'
+);
+await rejects(
+	{ blockSlug: 'product-carousel', attributes: { productSource: 'all' } },
+	'Attribute "productSource" must be one of'
+);
+await rejects(
+	{ blockSlug: 'base', slides: [ slideFor( 'base' ) ], preset: 'noir' },
+	'preset applies to product-carousel only'
+);
+await rejects(
+	{ blockSlug: 'post-carousel', source: 'on_sale' },
+	'source applies to product-carousel only'
+);
+
+const productCarousel = await generate( {
+	blockSlug: 'product-carousel',
+	preset: 'noir',
+	source: 'on_sale',
+	layout: {
+		columns: { Desktop: 4, Tablet: 2, Mobile: 1 },
+		autoplay: true,
+		pagination: { Mobile: true },
+	},
+	attributes: {
+		productsPerPage: { Desktop: 8, Tablet: 8, Mobile: 8 },
+	},
+} );
+if (
+	! productCarousel.markup.startsWith(
+		'<!-- wp:gslider-blocks/product-carousel '
+	) ||
+	! productCarousel.markup.endsWith( '/-->' )
+) {
+	fail( `product-carousel markup: ${ productCarousel.markup }` );
+}
+if (
+	! /^gslider-product-carousel-[a-f0-9]{8}$/.test( productCarousel.blockId )
+) {
+	fail( `product-carousel blockId ${ productCarousel.blockId }` );
+}
+if (
+	productCarousel.attributes.presetStyle !== 'noir' ||
+	productCarousel.attributes.productSource !== 'on_sale' ||
+	productCarousel.attributes.autoplay !== true ||
+	productCarousel.attributes.carouselPerColumn?.Desktop !== 4
+) {
+	fail(
+		`product-carousel preset, source or layout missing: ${ JSON.stringify(
+			productCarousel.attributes
+		) }`
+	);
+}
+const productBundled = loadBundledBlock( 'product-carousel' );
+const productDefaults = attributeDefaults( productBundled.attributes );
+if (
+	productCarousel.attributes.blockStyle !==
+	productBundled.styling( {
+		...productDefaults,
+		...productCarousel.attributes,
+	} )
+) {
+	fail( 'product-carousel blockStyle does not match styling()' );
+}
+const productValid = await handleValidateBlock( {
+	markup: productCarousel.markup,
+} );
+const productValidReport = JSON.parse( productValid.content[ 0 ].text );
+if (
+	productValid.isError ||
+	! productValidReport.isValid ||
+	productValidReport.warnings.length !== 0
+) {
+	fail(
+		`product-carousel markup did not validate cleanly: ${ productValid.content[ 0 ].text }`
+	);
+}
+const productBadKey = await handleValidateBlock( {
+	blockSlug: 'product-carousel',
+	attributes: {
+		blockId: 'gslider-product-carousel-abcd1234',
+		productSorce: 'latest',
+	},
+} );
+if (
+	! JSON.parse( productBadKey.content[ 0 ].text ).errors.includes(
+		'Unknown attribute "productSorce".'
+	)
+) {
+	fail(
+		`product-carousel validate did not name the unknown key: ${ productBadKey.content[ 0 ].text }`
+	);
+}
+
+// Without a preset the block gets the default one, as a new block in the editor.
+const productPlain = await generate( { blockSlug: 'product-carousel' } );
+const productDefaultPreset = productBundled.presets.find(
+	( item ) => item.isDefault
+);
+for ( const { label, value } of productDefaultPreset.attributes ) {
+	if (
+		JSON.stringify(
+			{ ...productDefaults, ...productPlain.attributes }[ label ]
+		) !== JSON.stringify( value )
+	) {
+		fail( `product-carousel without a preset misses ${ label }` );
+	}
+}
+
+// Every preset generates and validates; a preset's spacing reaches the styles.
+for ( const preset of productBundled.presets.map( ( item ) => item.value ) ) {
+	const result = await generate( { blockSlug: 'product-carousel', preset } );
+	// Values equal to the defaults are left out of the comment, as the editor does.
+	const saved = { ...productDefaults, ...result.attributes };
+	if ( saved.presetStyle !== preset || ! result.validation.isValid ) {
+		fail( `product-carousel preset ${ preset }` );
+	}
+	const presetItem = productBundled.presets.find(
+		( item ) => item.value === preset
+	);
+	for ( const { label, value } of presetItem.attributes ) {
+		if (
+			value &&
+			typeof value === 'object' &&
+			'top' in value &&
+			/(Desktop|Tablet|Mobile)/.test( label ) &&
+			typeof saved[ `${ label }CssStyle` ] !== 'string'
+		) {
+			fail(
+				`product-carousel preset ${ preset } did not set ${ label }CssStyle`
+			);
+		}
+	}
+}
+console.log( 'ok product-carousel presets' );
+console.log( 'ok product-carousel' );
+
+// News Ticker (dynamic SSR block: one line of headlines, its own layout fields).
+await rejects(
+	{
+		blockSlug: 'news-ticker',
+		slides: [ { title: 'Static slide not allowed' } ],
+	},
+	'WP_Query'
+);
+await rejects(
+	{ blockSlug: 'news-ticker', layout: { columns: 2 } },
+	'does not apply to news-ticker'
+);
+await rejects(
+	{
+		blockSlug: 'news-ticker',
+		layout: { navigation: { Desktop: true, Mobile: false } },
+	},
+	'true or false'
+);
+await rejects(
+	{ blockSlug: 'news-ticker', layout: { effect: 'cube' } },
+	'cube'
+);
+await rejects(
+	{ blockSlug: 'news-ticker', attributes: { tickerStyle: 'scroll' } },
+	'tickerStyle'
+);
+
+const ticker = await generate( {
+	blockSlug: 'news-ticker',
+	layout: {
+		effect: 'fade',
+		autoplayDelay: 5000,
+		navigation: false,
+	},
+	attributes: { tickerStyle: 'typewriter' },
+} );
+if ( ! ticker.markup.startsWith( '<!-- wp:gslider-blocks/news-ticker ' ) ) {
+	fail( `news-ticker comment mismatch: ${ ticker.markup }` );
+}
+if ( ! ticker.markup.endsWith( '/-->' ) ) {
+	fail(
+		`dynamic news-ticker save() => null should serialize as self-closing block delimiter: ${ ticker.markup }`
+	);
+}
+if ( ! /^gslider-news-ticker-[a-f0-9]{8}$/.test( ticker.blockId ) ) {
+	fail( `news-ticker blockId ${ ticker.blockId }` );
+}
+if (
+	ticker.attributes.tickerEffect !== 'fade' ||
+	ticker.attributes.showNavigation !== false ||
+	ticker.attributes.tickerStyle !== 'typewriter' ||
+	ticker.attributes.autoplayDelay?.Desktop !== 5000
+) {
+	fail( `news-ticker attributes ${ JSON.stringify( ticker.attributes ) }` );
+}
+const tickerBundled = loadBundledBlock( 'news-ticker' );
+if (
+	ticker.attributes.blockStyle !==
+	tickerBundled.styling( {
+		...attributeDefaults( tickerBundled.attributes ),
+		...ticker.attributes,
+	} )
+) {
+	fail( 'news-ticker blockStyle does not match styling()' );
+}
+const tickerValid = await handleValidateBlock( { markup: ticker.markup } );
+const tickerValidReport = JSON.parse( tickerValid.content[ 0 ].text );
+if (
+	tickerValid.isError ||
+	! tickerValidReport.isValid ||
+	tickerValidReport.warnings.length !== 0
+) {
+	fail(
+		`news-ticker markup did not validate cleanly: ${ tickerValid.content[ 0 ].text }`
+	);
+}
+console.log( 'ok news-ticker' );
+
+const postTemplates = listTemplates().filter(
+	( tpl ) => tpl.blockSlug === 'post-carousel'
+);
+if ( postTemplates.length < 2 ) {
+	fail(
+		`expected at least 2 post-carousel templates, found ${ postTemplates.length }`
+	);
+}
+for ( const tpl of postTemplates ) {
+	const tplValid = await handleValidateBlock( {
+		blockSlug: 'post-carousel',
+		attributes: {
+			...tpl.data,
+			blockId: 'gslider-post-carousel-1234abcd',
+		},
+	} );
+	const tplReport = JSON.parse( tplValid.content[ 0 ].text );
+	if ( ! tplReport.isValid || tplReport.errors.length !== 0 ) {
+		fail(
+			`post-carousel template ${ tpl.uri } failed attribute validation: ${ tplValid.content[ 0 ].text }`
+		);
+	}
+}
+console.log( 'ok post-carousel' );
+
+// A block comment without JSON means every attribute is at its default, and a
+// later block's JSON belongs to that block
+for ( const slug of slugs ) {
+	const bare = await handleValidateBlock( {
+		markup: `<!-- wp:gslider-blocks/${ slug } /-->`,
+	} );
+	const bareReport = JSON.parse( bare.content[ 0 ].text );
+	if (
+		bare.content[ 0 ].text.includes( 'attribute JSON' ) ||
+		bareReport.errors.some( ( item ) => item.includes( 'attribute JSON' ) )
+	) {
+		fail(
+			`default-only ${ slug } markup was not read as a block with no attributes: ${ bare.content[ 0 ].text }`
+		);
+	}
+}
+console.log( 'ok a comment with no JSON reads as defaults' );
+
+const nextBlock = await handleValidateBlock( {
+	markup: '<!-- wp:gslider-blocks/base /-->\n<!-- wp:paragraph {"x":1} --><p>x</p><!-- /wp:paragraph -->',
+} );
+const nextBlockText = nextBlock.content[ 0 ].text;
+if ( nextBlockText.includes( 'Unknown attribute "x"' ) ) {
+	fail(
+		`a following block's attributes were read as the slider's: ${ nextBlockText }`
+	);
+}
+console.log( 'ok a following block keeps its own attributes' );
+
+const malformed = await handleValidateBlock( {
+	markup: '<!-- wp:gslider-blocks/base {"blockId": /-->',
+} );
+const malformedText = malformed.content[ 0 ].text;
+if (
+	! malformed.isError ||
+	! malformedText.includes( 'malformed attribute JSON' ) ||
+	malformedText.includes( ' at ' )
+) {
+	fail( `malformed JSON was not reported as itself: ${ malformedText }` );
+}
+console.log( 'ok malformed JSON is named as itself' );
+
+// The slide array is built from `slides`; a raw override would skip the item
+// checks the generator makes
+for ( const [ slug, field ] of [
+	[ 'base', 'sliderItems' ],
+	[ 'testimonial', 'sliderItems' ],
+	[ 'image-slider', 'images' ],
+	[ 'logo-carousel', 'logos' ],
+] ) {
+	const rejected = await handleGenerateBlock( {
+		blockSlug: slug,
+		slides: [ slideFor( slug ) ],
+		attributes: { [ field ]: [] },
+	} );
+	if (
+		! rejected.isError ||
+		! rejected.content[ 0 ].text.includes( 'pass slides instead' )
+	) {
+		fail(
+			`${ slug } accepted an override of ${ field }: ${ rejected.content[ 0 ].text }`
+		);
+	}
+}
+console.log( 'ok a raw slide-array override is refused' );
+
+const itemKeyReport = JSON.parse(
+	(
+		await handleValidateBlock( {
+			blockSlug: 'image-slider',
+			attributes: {
+				blockId: 'gslider-image-slider-abcd1234',
+				images: [ { url: 'https://example.com/a.jpg', bogus: 1 } ],
+			},
+		} )
+	).content[ 0 ].text
+);
+if (
+	! itemKeyReport.errors.some( ( item ) =>
+		item.includes( 'has unknown key "bogus"' )
+	)
+) {
+	fail(
+		`an unknown key inside a slide item was not reported: ${ JSON.stringify(
+			itemKeyReport.errors
+		) }`
+	);
+}
+console.log( 'ok an unknown key inside a slide item is reported' );
+
+// flexi-content validation walks the slide tree, not only the outer block
+const flexiGenerated = await handleGenerateBlock( {
+	blockSlug: 'flexi-content',
+	slides: [ { blocks: [ { type: 'paragraph', text: 'Hello' } ] } ],
+} );
+const flexiMarkup = JSON.parse( flexiGenerated.content[ 0 ].text ).markup;
+
+const cleanFlexi = JSON.parse(
+	( await handleValidateBlock( { markup: flexiMarkup } ) ).content[ 0 ].text
+);
+if ( ! cleanFlexi.isValid || cleanFlexi.errors.length !== 0 ) {
+	fail(
+		`generated flexi-content markup did not validate: ${ JSON.stringify(
+			cleanFlexi.errors
+		) }`
+	);
+}
+console.log( 'ok generated flexi-content validates' );
+
+const badItemId = flexiMarkup.replace(
+	/gslider-flexi-content-item-[a-z0-9]{8}/,
+	'gslider-flexi-content-item-bad'
+);
+const badItemReport = JSON.parse(
+	( await handleValidateBlock( { markup: badItemId } ) ).content[ 0 ].text
+);
+if (
+	badItemReport.isValid ||
+	! badItemReport.errors.some(
+		( item ) =>
+			item.startsWith( 'block.innerBlocks[0]:' ) &&
+			item.includes( 'blockId' )
+	)
+) {
+	fail(
+		`an invalid slide blockId was not reported with its path: ${ JSON.stringify(
+			badItemReport.errors
+		) }`
+	);
+}
+console.log( 'ok an invalid slide blockId is reported with its path' );
+
+const openEnd = flexiMarkup.indexOf( '-->' ) + 3;
+const strayChild =
+	flexiMarkup.slice( 0, openEnd ) +
+	'<!-- wp:paragraph --><p>x</p><!-- /wp:paragraph -->' +
+	flexiMarkup.slice( openEnd );
+const strayReport = JSON.parse(
+	( await handleValidateBlock( { markup: strayChild } ) ).content[ 0 ].text
+);
+if (
+	strayReport.isValid ||
+	! strayReport.errors.some( ( item ) =>
+		item.includes( 'only gslider-blocks/flexi-content-item may be a slide' )
+	)
+) {
+	fail(
+		`a non-slide child of flexi-content was accepted: ${ JSON.stringify(
+			strayReport.errors
+		) }`
+	);
+}
+console.log( 'ok a non-slide child of flexi-content is refused' );
+
+// Values that would escape their declaration, or carry a script scheme, are
+// refused by generate and reported by validate
+const scriptUrl = await handleGenerateBlock( {
+	blockSlug: 'base',
+	slides: [
+		{
+			title: 'A',
+			description: 'B',
+			buttonUrl: 'javascript:alert(1)',
+		},
+	],
+} );
+if (
+	! scriptUrl.isError ||
+	! scriptUrl.content[ 0 ].text.includes( 'http(s)' )
+) {
+	fail(
+		`a script-scheme slide URL was accepted: ${ scriptUrl.content[ 0 ].text }`
+	);
+}
+console.log( 'ok a script-scheme URL is refused' );
+
+const cssPayload = await handleGenerateBlock( {
+	blockSlug: 'base',
+	slides: [ { title: 'A', description: 'B' } ],
+	attributes: {
+		contentAlignment: { Desktop: 'left;} body{display:none' },
+	},
+} );
+if ( ! cssPayload.isError ) {
+	fail( 'an out-of-scope per-device value was accepted' );
+}
+console.log( 'ok an out-of-scope per-device value is refused' );
+
+const colorPayload = await handleGenerateBlock( {
+	blockSlug: 'base',
+	slides: [ { title: 'A', description: 'B' } ],
+	attributes: { titleColor: 'red;} body{display:none' },
+} );
+if ( ! colorPayload.isError ) {
+	fail( 'an out-of-scope colour was accepted' );
+}
+console.log( 'ok an out-of-scope colour is refused' );
+
+const leakedStyle = await handleValidateBlock( {
+	blockSlug: 'base',
+	attributes: {
+		blockId: 'gslider-abcd1234',
+		blockStyle: '.gslider-abcd1234{color:red} body{display:none}',
+	},
+} );
+const leakedReport = JSON.parse( leakedStyle.content[ 0 ].text );
+if (
+	! leakedReport.errors.some( ( item ) =>
+		item.includes( 'outside .gslider-abcd1234' )
+	)
+) {
+	fail(
+		`an out-of-scope blockStyle was accepted: ${ JSON.stringify(
+			leakedReport.errors
+		) }`
+	);
+}
+console.log( 'ok an out-of-scope blockStyle is reported' );
+
+// Every field that takes a URL or HTML, in each block, refuses what could run
+// a script, and validate reports the same in finished markup
+const SCRIPT_URLS = [
+	'javascript:alert(1)',
+	' JavaScript:alert(1)',
+	'java\tscript:alert(1)',
+	'javascript&#58;alert(1)',
+	'data:text/html,x',
+];
+const urlSlides = ( url ) => [
+	[ 'base', { buttonText: 'x', buttonUrl: url } ],
+	[ 'base', { secondaryButtonText: 'x', secondaryButtonUrl: url } ],
+	[ 'base', { backgroundImageUrl: url } ],
+	[ 'testimonial', { testimonialText: 'x', authorImageUrl: url } ],
+	[ 'image-slider', { url } ],
+	[ 'image-slider', { url: 'https://example.com/a.jpg', link: url } ],
+	[ 'logo-carousel', { url: 'https://example.com/a.jpg', link: url } ],
+	[ 'flexi-content', { blocks: [ { type: 'button', text: 'x', url } ] } ],
+	[ 'flexi-content', { blocks: [ { type: 'image', url } ] } ],
+];
+for ( const url of SCRIPT_URLS ) {
+	for ( const [ blockSlug, slide ] of urlSlides( url ) ) {
+		await rejects( { blockSlug, slides: [ slide ] }, 'relative URL' );
+	}
+}
+for ( const [ html, expected ] of [
+	[ '<a href="javascript:alert(1)">x</a>', 'href of <a>' ],
+	[ '<img src="x" onerror="alert(1)">', 'onerror' ],
+	[ '<style>body{display:none}</style>', '<style>' ],
+	[
+		'<svg><a><set attributeName="href" to="javascript:alert(1)"></set></a></svg>',
+		'<set>',
+	],
+] ) {
+	await rejects(
+		{ blockSlug: 'base', slides: [ { title: html } ] },
+		expected
+	);
+	await rejects(
+		{
+			blockSlug: 'flexi-content',
+			slides: [ { blocks: [ { type: 'paragraph', text: html } ] } ],
+		},
+		expected
+	);
+}
+console.log( 'ok script URLs and HTML are refused in every field' );
+
+const SAFE = 'https://example.com/safe';
+const reportOf = async ( input ) =>
+	( await handleValidateBlock( input ) ).content[ 0 ].text;
+for ( const [ blockSlug, slide ] of urlSlides( SAFE ) ) {
+	const { markup } = await generate( { blockSlug, slides: [ slide ] } );
+	if ( ! JSON.parse( await reportOf( { markup } ) ).isValid ) {
+		fail( `validate refused a safe URL in ${ blockSlug }` );
+	}
+	const report = await reportOf( {
+		markup: markup.replaceAll( SAFE, 'javascript:alert(1)' ),
+	} );
+	if ( ! report.includes( 'relative URL' ) ) {
+		fail( `validate missed a script URL in ${ blockSlug }: ${ report }` );
+	}
+}
+const styled = await generate( { blockSlug: 'base', slides: [ {} ] } );
+const styledReport = await reportOf( {
+	markup: styled.markup.replace(
+		'"blockStyle":"',
+		'"blockStyle":"body{display:none}'
+	),
+} );
+if ( ! styledReport.includes( 'blockStyle holds a rule outside' ) ) {
+	fail( `validate missed page-wide CSS in markup: ${ styledReport }` );
+}
+console.log( 'ok validate reports the same faults in markup' );
+
+const scope = '.gslider-abcd1234';
+for ( const blockStyle of [
+	`body:not(${ scope }){display:none}`,
+	`body:has(${ scope }){display:none}`,
+	`body/*${ scope }*/{display:none}`,
+	`${ scope }x{display:none}`,
+	`${ scope } ~ *{display:none}`,
+	`${ scope }{color:red}} body{display:none}`,
+	`${ scope }{color:red}/* body{display:none}`,
+	`@media screen{${ scope }{color:red}} body{display:none}`,
+	'@import url(https://example.com/a.css);',
+	'@supports (color:red){body{display:none}}',
+	`${ scope }{color:red`,
+	`@media screen{${ scope }{color:red}`,
+	`${ scope }{content:"/*"} body{display:none} ${ scope }{content:"*/"}`,
+	`${ scope }{color:\\"} body{display:none} ${ scope }{color:\\"}`,
+	`${ scope }{src:url(a')} body{display:none} ${ scope }{src:url('b)}`,
+	`${ scope }{content:"</style><script>alert(1)</script>"}`,
+] ) {
+	const report = await reportOf( {
+		blockSlug: 'base',
+		attributes: { blockId: 'gslider-abcd1234', blockStyle },
+	} );
+	if ( ! report.includes( 'blockStyle holds a rule outside' ) ) {
+		fail( `an out-of-scope blockStyle was accepted: ${ blockStyle }` );
+	}
+}
+console.log( 'ok a selector that only mentions the block is out of scope' );
+
+// CSS that never closes what it opens is read once, not once per opener
+const started = performance.now();
+for ( const opener of [ '/*a', '"a\\', 'url(a' ] ) {
+	await reportOf( {
+		blockSlug: 'base',
+		attributes: {
+			blockId: 'gslider-abcd1234',
+			blockStyle: opener.repeat( 100000 ),
+		},
+	} );
+}
+if ( performance.now() - started > 5000 ) {
+	fail( 'unclosed CSS takes too long to check' );
+}
+console.log( 'ok unclosed CSS is checked in linear time' );
+
+const slideAttributes = (
+	await generate( {
+		blockSlug: 'base',
+		slides: [ { title: 'A' } ],
+	} )
+).attributes;
+for ( const [ field, expected ] of [
+	[ { normalBackgroundImageSize: { Watch: 'cover' } }, 'Watch' ],
+	[ { normalBackgroundImagePosition: { Desktop: 'x' } }, 'be a object' ],
+	[ { normalBackgroundImagePosition: { Desktop: { x: 1 } } }, 'Desktop.y' ],
+	[ { normalBackgroundImagePosition: { Desktop: { x: 0, y: 1 } } }, '' ],
+] ) {
+	const [ slide ] = slideAttributes.sliderItems;
+	const report = await reportOf( {
+		blockSlug: 'base',
+		attributes: {
+			...slideAttributes,
+			sliderItems: [ { ...slide, ...field } ],
+		},
+	} );
+	if (
+		expected
+			? ! report.includes( expected )
+			: ! JSON.parse( report ).isValid
+	) {
+		fail(
+			`per-device slide value ${ JSON.stringify( field ) }: ${ report }`
+		);
+	}
+}
+console.log( 'ok per-device values inside a slide are checked' );
+
+for ( const [ attributes, expected ] of [
+	[ { contentAlignment: { Desktop: 'left', Watch: 'left' } }, 'Watch' ],
+	[ { carouselPerColumn: { Desktop: 'three' } }, 'must be a number' ],
+	[ { titleColor: 'not-a-colour' }, 'must be a CSS colour' ],
+	[ { titleFontFamily: 'Arial;position:fixed' }, 'terminator' ],
+	[ { contentPaddingDesktopCssStyle: '1px;position:fixed' }, 'terminator' ],
+] ) {
+	await rejects(
+		{ blockSlug: 'base', slides: [ { title: 'A' } ], attributes },
+		expected
+	);
+}
+console.log( 'ok values that leave their declaration are refused' );
+
+// The same fields still take every ordinary value
+for ( const buttonUrl of [
+	'https://example.com/a?b=1#c',
+	'mailto:a@example.com',
+	'tel:+123',
+	'#top',
+	'/about',
+	'about/team.html',
+	'?page=2',
+	'//example.com/a',
+] ) {
+	await generate( {
+		blockSlug: 'base',
+		slides: [ { buttonText: 'x', buttonUrl } ],
+	} );
+}
+for ( const titleColor of [
+	'#fff',
+	'#11223344',
+	'red',
+	'rgba(0, 0, 0, .5)',
+	'hsl(120deg 50% 50% / 40%)',
+	'var(--wp--preset--color--primary, #000)',
+	'color-mix(in srgb, red 20%, blue)',
+] ) {
+	await generate( {
+		blockSlug: 'base',
+		slides: [ { title: 'A' } ],
+		attributes: { titleColor },
+	} );
+}
+await generate( {
+	blockSlug: 'base',
+	slides: [
+		{
+			title: 'Salt &amp; pepper; {fresh}',
+			description: '<a href="/menu?a=1;b=2"><strong>Menu</strong></a>',
+			backgroundImageUrl: 'https://example.com/a.jpg?w=1&h=2',
+		},
+	],
+	attributes: {
+		titleFontFamily: 'Georgia, "Times New Roman", serif',
+		carouselPerColumn: { Desktop: '3', Tablet: 2, Mobile: 1 },
+		globalNormalBackgroundType: 'gradient',
+		globalNormalGradientColor:
+			'linear-gradient(135deg, #fff 0%, rgba(0, 0, 0, .5) 100%)',
+	},
+} );
+console.log( 'ok ordinary URLs, colours, gradients and text are accepted' );
+
+// Icons are drawn from the editor's library, and markup that has them is valid
+const drawings = JSON.parse(
+	readFileSync(
+		new URL(
+			'../../../assets/icon-library/font-awesome.json',
+			import.meta.url
+		),
+		'utf8'
+	)
+);
+const drawingOf = ( name ) => drawings[ name ].svg.solid.path;
+const customArrows = {
+	navigationArrowsIconSwitcher: true,
+	navigationArrowsIconLeft: 'chevron-left',
+};
+for ( const slug of [ ...slugs, 'flexi-content' ] ) {
+	const attributes = { ...customArrows };
+	const expectedIcons = [ 'chevron-left', 'arrow-right' ];
+	if ( slug === 'testimonial' ) {
+		attributes.showQuoteIcon = true;
+		expectedIcons.push( 'quote-left' );
+	}
+	const slide =
+		slug === 'flexi-content'
+			? { blocks: [ { type: 'paragraph', text: 'A' } ] }
+			: slideFor( slug );
+	const { markup } = await generate( {
+		blockSlug: slug,
+		slides: [ slide, slide ],
+		attributes,
+	} );
+	for ( const icon of expectedIcons ) {
+		if ( ! markup.includes( `<path d="${ drawingOf( icon ) }"` ) ) {
+			fail( `${ slug }: ${ icon } is not in the markup` );
+		}
+	}
+	const report = await handleValidateBlock( { markup } );
+	if ( report.isError ) {
+		fail(
+			`${ slug } with icons is refused: ${ report.content[ 0 ].text }`
+		);
+	}
+}
+for ( const slug of [ 'post-carousel', 'product-carousel' ] ) {
+	const { attributes } = await generate( {
+		blockSlug: slug,
+		attributes: customArrows,
+	} );
+	if (
+		! attributes.navigationArrowsIconLeftHtml?.includes(
+			drawingOf( 'chevron-left' )
+		)
+	) {
+		fail( `${ slug }: the markup of the picked arrow is not stored` );
+	}
+}
+// Stored as the editor writes it, the icons it draws itself included, and
+// never in place of markup the caller passed
+const own = '<svg viewBox="0 0 1 1"><path d="M0 0h1v1z"></path></svg>';
+const { attributes: storedIcons } = await generate( {
+	blockSlug: 'post-carousel',
+	attributes: {
+		navigationArrowsIconLeft: 'align-justify',
+		navigationArrowsIconRight: 'chevron-right',
+		readMoreButtonIcon: 'chevron-left',
+		readMoreButtonIconHtml: own,
+	},
+} );
+for ( const [ key, expected ] of Object.entries( {
+	navigationArrowsIconLeftHtml:
+		'<svg width="18" height="12" viewBox="0 0 18 12" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M0 0H18V2H0V0ZM0 5.00001H18V7.00001H0V5.00001ZM0 10H18V12H0V10Z"></path></svg>',
+	navigationArrowsIconRightHtml: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512" aria-hidden="true" focusable="false"><path d="${ drawingOf(
+		'chevron-right'
+	) }"></path></svg>`,
+	readMoreButtonIconHtml: own,
+} ) ) {
+	if ( storedIcons[ key ] !== expected ) {
+		fail( `${ key }: ${ storedIcons[ key ] }` );
+	}
+}
+await rejects(
+	{
+		blockSlug: 'base',
+		slides: [ { title: 'A' } ],
+		attributes: {
+			...customArrows,
+			navigationArrowsIconLeft: 'no-such-icon',
+		},
+	},
+	'is not in the icon library'
+);
+console.log( 'ok custom arrows and the quote icon are drawn and valid' );
 
 if ( failed ) {
 	process.exit( 1 );

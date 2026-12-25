@@ -1,4 +1,4 @@
-/* eslint-disable no-unused-vars, jsdoc/require-param, jsdoc/check-tag-names */
+/* eslint-disable no-unused-vars, jsdoc/require-param */
 /**
  * Logo carousel Slider Block - Style Generation
  * Returns Dynamic Generated CSS
@@ -63,7 +63,7 @@ const getHasPaginationCss = (
 /**
  * Generate block styles from attributes
  * @param {Object} attributes - Block attributes
- * @returns {string} CSS string
+ * @return {string} CSS string
  */
 const generateLogoCarouselStyle = ( attributes ) => {
 	const {
@@ -653,6 +653,10 @@ const generateLogoCarouselStyle = ( attributes ) => {
 		const customGradientEnabled = logoNormalCustomGradientSwitcher;
 
 		const bgImageUrl = logoNormalBackgroundImageUrl?.[ device ];
+		// A smaller screen without an image of its own shows this one.
+		const largerImageUrl =
+			( device === 'Mobile' && logoNormalBackgroundImageUrl?.Tablet ) ||
+			( device !== 'Desktop' && logoNormalBackgroundImageUrl?.Desktop );
 		const bgImagePosition = logoNormalBackgroundImagePosition?.[ device ];
 		const bgAttachment = logoNormalBackgroundImageAttachment?.[ device ];
 		const bgRepeat = logoNormalBackgroundImageRepeat?.[ device ];
@@ -669,7 +673,10 @@ const generateLogoCarouselStyle = ( attributes ) => {
 			return {};
 		}
 
-		let styles = bgColor ? { background: bgColor } : {};
+		// The `background` shorthand would remove that image.
+		const colorProperty =
+			! bgImageUrl && largerImageUrl ? 'background-color' : 'background';
+		let styles = bgColor ? { [ colorProperty ]: bgColor } : {};
 
 		if ( bgType !== 'gradient' && bgImageUrl ) {
 			styles = {
@@ -700,6 +707,10 @@ const generateLogoCarouselStyle = ( attributes ) => {
 		const customGradientEnabled = logoHoverCustomGradientSwitcher;
 
 		const bgImageUrl = logoHoverBackgroundImageUrl?.[ device ];
+		// A smaller screen without an image of its own shows this one.
+		const largerImageUrl =
+			( device === 'Mobile' && logoHoverBackgroundImageUrl?.Tablet ) ||
+			( device !== 'Desktop' && logoHoverBackgroundImageUrl?.Desktop );
 		const bgImagePosition = logoHoverBackgroundImagePosition?.[ device ];
 		const bgAttachment = logoHoverBackgroundImageAttachment?.[ device ];
 		const bgRepeat = logoHoverBackgroundImageRepeat?.[ device ];
@@ -716,7 +727,10 @@ const generateLogoCarouselStyle = ( attributes ) => {
 			return {};
 		}
 
-		let styles = bgColor ? { background: bgColor } : {};
+		// The `background` shorthand would remove that image.
+		const colorProperty =
+			! bgImageUrl && largerImageUrl ? 'background-color' : 'background';
+		let styles = bgColor ? { [ colorProperty ]: bgColor } : {};
 
 		if ( bgType !== 'gradient' && bgImageUrl ) {
 			styles = {
@@ -778,6 +792,10 @@ const generateLogoCarouselStyle = ( attributes ) => {
 		const customGradientEnabled = globalNormalCustomGradientSwitcher;
 
 		const bgImageUrl = globalNormalBackgroundImageUrl?.[ device ];
+		// A smaller screen without an image of its own shows this one.
+		const largerImageUrl =
+			( device === 'Mobile' && globalNormalBackgroundImageUrl?.Tablet ) ||
+			( device !== 'Desktop' && globalNormalBackgroundImageUrl?.Desktop );
 		const bgImagePosition = globalNormalBackgroundImagePosition?.[ device ];
 		const bgAttachment = globalNormalBackgroundImageAttachment?.[ device ];
 		const bgRepeat = globalNormalBackgroundImageRepeat?.[ device ];
@@ -794,7 +812,10 @@ const generateLogoCarouselStyle = ( attributes ) => {
 			return {};
 		}
 
-		let styles = bgColor ? { background: bgColor } : {};
+		// The `background` shorthand would remove that image.
+		const colorProperty =
+			! bgImageUrl && largerImageUrl ? 'background-color' : 'background';
+		let styles = bgColor ? { [ colorProperty ]: bgColor } : {};
 
 		if ( bgType !== 'gradient' && bgImageUrl ) {
 			styles = {
@@ -825,6 +846,10 @@ const generateLogoCarouselStyle = ( attributes ) => {
 		const customGradientEnabled = globalHoverCustomGradientSwitcher;
 
 		const bgImageUrl = globalHoverBackgroundImageUrl?.[ device ];
+		// A smaller screen without an image of its own shows this one.
+		const largerImageUrl =
+			( device === 'Mobile' && globalHoverBackgroundImageUrl?.Tablet ) ||
+			( device !== 'Desktop' && globalHoverBackgroundImageUrl?.Desktop );
 		const bgImagePosition = globalHoverBackgroundImagePosition?.[ device ];
 		const bgAttachment = globalHoverBackgroundImageAttachment?.[ device ];
 		const bgRepeat = globalHoverBackgroundImageRepeat?.[ device ];
@@ -841,7 +866,10 @@ const generateLogoCarouselStyle = ( attributes ) => {
 			return {};
 		}
 
-		let styles = bgColor ? { background: bgColor } : {};
+		// The `background` shorthand would remove that image.
+		const colorProperty =
+			! bgImageUrl && largerImageUrl ? 'background-color' : 'background';
+		let styles = bgColor ? { [ colorProperty ]: bgColor } : {};
 
 		if ( bgType !== 'gradient' && bgImageUrl ) {
 			styles = {
@@ -964,7 +992,7 @@ const generateLogoCarouselStyle = ( attributes ) => {
             ${
 				layoutHeight.Desktop
 					? `height: ${ layoutHeight.Desktop }${ layoutHeightUnits.Desktop };`
-					: 'auto'
+					: ''
 			}
             ${
 				logoPaddingDesktopCssStyle
@@ -1037,7 +1065,8 @@ const generateLogoCarouselStyle = ( attributes ) => {
 			}ms;
         }
 
-        .${ blockId }.gslider-logo-carousel-wrapper .gslider-logo-carousel-caption {           
+        .${ blockId }.gslider-logo-carousel-wrapper .gslider-logo-carousel-caption {
+            display: ${ showCaption?.Desktop ? 'block' : 'none' };           
         
             ${
 				logoCaptionFontFamily
@@ -1827,7 +1856,7 @@ const generateLogoCarouselStyle = ( attributes ) => {
 				}  
                 ${
 					globalBorderRadiusTabletCssStyle
-						? `border-radius: ${ globalBorderRadiusTabletCssStyle };`
+						? `border-radius: ${ globalBorderRadiusTabletCssStyle } !important;`
 						: ''
 				}
                 ${
@@ -1844,7 +1873,7 @@ const generateLogoCarouselStyle = ( attributes ) => {
                 ${
 					layoutHeight.Tablet
 						? `height: ${ layoutHeight.Tablet }${ layoutHeightUnits.Tablet };`
-						: 'auto'
+						: ''
 				}
                 ${
 					logoPaddingTabletCssStyle
@@ -1859,7 +1888,7 @@ const generateLogoCarouselStyle = ( attributes ) => {
 				}  
                 ${
 					logoBorderRadiusTabletCssStyle
-						? `border-radius: ${ logoBorderRadiusTabletCssStyle };`
+						? `border-radius: ${ logoBorderRadiusTabletCssStyle } !important;`
 						: ''
 				}
                 display: flex;
@@ -1899,6 +1928,7 @@ const generateLogoCarouselStyle = ( attributes ) => {
             }
 
             .${ blockId }.gslider-logo-carousel-wrapper .gslider-logo-carousel-caption {
+            display: ${ showCaption?.Tablet ? 'block' : 'none' };
                 ${
 					logoCaptionFontSize.Tablet &&
 					logoCaptionFontSizeUnits.Tablet
@@ -2360,7 +2390,7 @@ const generateLogoCarouselStyle = ( attributes ) => {
 				}  
                 ${
 					globalBorderRadiusMobileCssStyle
-						? `border-radius: ${ globalBorderRadiusMobileCssStyle };`
+						? `border-radius: ${ globalBorderRadiusMobileCssStyle } !important;`
 						: ''
 				}
                 ${
@@ -2377,7 +2407,7 @@ const generateLogoCarouselStyle = ( attributes ) => {
                 ${
 					layoutHeight.Mobile
 						? `height: ${ layoutHeight.Mobile }${ layoutHeightUnits.Mobile };`
-						: 'auto'
+						: ''
 				}
                 ${
 					logoPaddingMobileCssStyle
@@ -2392,7 +2422,7 @@ const generateLogoCarouselStyle = ( attributes ) => {
 				}  
                 ${
 					logoBorderRadiusMobileCssStyle
-						? `border-radius: ${ logoBorderRadiusMobileCssStyle };`
+						? `border-radius: ${ logoBorderRadiusMobileCssStyle } !important;`
 						: ''
 				}
                 display: flex;
@@ -2432,6 +2462,7 @@ const generateLogoCarouselStyle = ( attributes ) => {
             }
 
             .${ blockId }.gslider-logo-carousel-wrapper .gslider-logo-carousel-caption {
+            display: ${ showCaption?.Mobile ? 'block' : 'none' };
                 ${
 					logoCaptionFontSize.Mobile &&
 					logoCaptionFontSizeUnits.Mobile

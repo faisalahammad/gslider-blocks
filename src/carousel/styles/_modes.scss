@@ -1,0 +1,100 @@
+/*
+ * Carousel modes shared by the carousel blocks: the continuous marquee and
+ * the grid on desktops that becomes a carousel on smaller screens.
+ * Include each mixin inside the rule of the block wrapper: `&` is the
+ * wrapper. `$pagination` is the class of the block's pagination element.
+ */
+
+/* Continuous marquee: linear movement, no arrows or pagination. */
+@mixin marquee($pagination) {
+
+	&.is-mode-marquee {
+
+		.swiper > .swiper-wrapper {
+			transition-timing-function: linear !important;
+		}
+
+		.gslider-navigation-wrapper,
+		.gslider-navigation-default-icon-wrapper,
+		.gslider-navigation-custom-icon-wrapper,
+		#{$pagination} {
+			display: none !important;
+		}
+	}
+}
+
+/*
+ * Desktop grid / mobile carousel. Rules the block needs for its own card
+ * layouts (such as a wider minimum card) go in the mixin's content.
+ */
+@mixin mobile-only($pagination) {
+
+	&.is-mode-mobile-only {
+
+		/* At most the configured columns, fewer when a card would get narrower
+		   than the minimum (the same limits fitColumns.js uses for Swiper). */
+		--gslider-desktop-grid-min-card: 200px;
+		--gslider-desktop-grid-even-card: calc((100% - (var(--gslider-desktop-grid-columns, 3) - 1) * var(--gslider-desktop-grid-gap, 24px)) / var(--gslider-desktop-grid-columns, 3));
+		--gslider-desktop-grid-template: repeat(auto-fill, minmax(max(min(var(--gslider-desktop-grid-min-card), 100%), var(--gslider-desktop-grid-even-card)), 1fr));
+
+		@content;
+
+		@media (min-width: 1025px) {
+
+			.swiper {
+				overflow: visible;
+			}
+
+			.swiper-wrapper {
+				display: grid;
+				grid-template-columns: var(--gslider-desktop-grid-template);
+				gap: var(--gslider-desktop-grid-gap, 24px);
+				transform: none !important;
+				box-sizing: border-box;
+			}
+
+			.swiper-slide {
+				width: auto !important;
+				height: auto !important;
+				margin: 0 !important;
+			}
+
+			.gslider-navigation-wrapper,
+			.gslider-navigation-default-icon-wrapper,
+			.gslider-navigation-custom-icon-wrapper,
+			#{$pagination},
+			.gslider-autoplay-progress {
+				display: none !important;
+			}
+		}
+
+		&.editor-device-desktop {
+
+			.swiper {
+				overflow: visible;
+			}
+
+			.swiper-wrapper {
+				display: grid;
+				grid-template-columns: var(--gslider-desktop-grid-template);
+				gap: var(--gslider-desktop-grid-gap, 24px);
+				transform: none !important;
+				box-sizing: border-box;
+			}
+
+			.swiper-slide {
+				width: auto !important;
+				height: auto !important;
+				margin: 0 !important;
+			}
+
+			.gslider-navigation-wrapper,
+			.gslider-navigation-default-icon-wrapper,
+			.gslider-navigation-custom-icon-wrapper,
+			#{$pagination},
+			.gslider-autoplay-progress {
+				display: none !important;
+			}
+		}
+	}
+}

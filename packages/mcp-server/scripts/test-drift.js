@@ -15,8 +15,22 @@ const BLOCK_SLUGS = [
 	'logo-carousel',
 	'flexi-content',
 	'flexi-content-item',
+	'post-carousel',
+	'news-ticker',
+	'product-carousel',
 	'base',
 ];
+
+const aliases = {
+	'@Components': path.join( rootDir, 'src/components' ),
+	'@Utils': path.join( rootDir, 'src/utils' ),
+	'@Constants': path.join( rootDir, 'src/constants' ),
+	'@Blocks': path.join( rootDir, 'src/blocks' ),
+	'@Controls': path.join( rootDir, 'blocks-config/gslider-controls' ),
+	'@Store': path.join( rootDir, 'src/store' ),
+	'@Carousel': path.join( rootDir, 'src/carousel' ),
+	'@Attributes': path.join( rootDir, 'blocks-config/blocks-attributes' ),
+};
 
 async function extractBlockAttributes( slug ) {
 	const attrPath = path.resolve(
@@ -32,6 +46,7 @@ async function extractBlockAttributes( slug ) {
 		format: 'cjs',
 		platform: 'node',
 		loader: { '.js': 'jsx' },
+		alias: aliases,
 		external: [ '@wordpress/*' ],
 	} );
 
@@ -46,6 +61,87 @@ async function extractBlockAttributes( slug ) {
 	} );
 
 	return mod.exports.default || mod.exports;
+}
+
+/**
+ * Loads a block's `presetStyles` map (slug -> attribute overrides), or null
+ * when the block has no presets.
+ *
+ * @param {string} slug Block slug.
+ * @return {Promise<Object|null>} The map, or null.
+ */
+async function extractPresetStyles( slug ) {
+	const presetPath = path.resolve( rootDir, 'src/blocks', slug, 'preset.js' );
+	if ( ! fs.existsSync( presetPath ) ) {
+		return null;
+	}
+	const result = await esbuild.build( {
+		entryPoints: [ presetPath ],
+		bundle: true,
+		write: false,
+		format: 'cjs',
+		platform: 'node',
+		loader: { '.js': 'jsx' },
+		alias: aliases,
+		external: [ '@wordpress/*' ],
+	} );
+	const mod = { exports: {} };
+	const fn = new Function(
+		'React',
+		'module',
+		'exports',
+		'require',
+		result.outputFiles[ 0 ].text
+	);
+	fn( { createElement: () => null }, mod, mod.exports, () => ( {
+		__: ( s ) => ( typeof s === 'string' ? s : '' ),
+		Dashicon: () => null,
+	} ) );
+	return mod.exports.presetStyles || null;
+}
+
+/**
+ * Presets must share one key set, so applying one preset after another
+ * leaves nothing of the first behind, and every key must be an attribute.
+ *
+ * @param {string} slug         Block slug.
+ * @param {Object} presetStyles Map of preset slug to attribute overrides.
+ * @param {Object} liveAttrs    Block attributes from attributes.js.
+ * @return {string[]} Problems found.
+ */
+export function presetKeyProblems( slug, presetStyles, liveAttrs ) {
+	const entries = Object.entries( presetStyles || {} );
+	if ( entries.length === 0 ) {
+		return [];
+	}
+	const problems = [];
+	const [ firstSlug, firstStyles ] = entries[ 0 ];
+	const expected = new Set( Object.keys( firstStyles ) );
+	for ( const [ presetSlug, styles ] of entries ) {
+		const keys = new Set( Object.keys( styles ) );
+		for ( const key of keys ) {
+			if ( ! expected.has( key ) ) {
+				problems.push(
+					`"${ slug }" preset "${ presetSlug }" sets "${ key }", which "${ firstSlug }" does not`
+				);
+			}
+			if (
+				! Object.prototype.hasOwnProperty.call( liveAttrs || {}, key )
+			) {
+				problems.push(
+					`"${ slug }" preset "${ presetSlug }" sets "${ key }", which is not an attribute`
+				);
+			}
+		}
+		for ( const key of expected ) {
+			if ( ! keys.has( key ) ) {
+				problems.push(
+					`"${ slug }" preset "${ presetSlug }" lacks "${ key }", which "${ firstSlug }" sets`
+				);
+			}
+		}
+	}
+	return problems;
 }
 
 export function isEmptySlideItemSchema( schema ) {
@@ -79,6 +175,23 @@ export function slideSchemaProblems( slug, block ) {
 		if ( block?.slideField ) {
 			problems.push(
 				`"${ slug }" is a child block and has no slide field`
+			);
+		}
+		return problems;
+	}
+	if (
+		slug === 'post-carousel' ||
+		slug === 'news-ticker' ||
+		slug === 'product-carousel'
+	) {
+		if ( block?.slideItemSchema?.type !== 'dynamicQuery' ) {
+			problems.push(
+				`"${ slug }" slideItemSchema must have type "dynamicQuery"`
+			);
+		}
+		if ( block?.slideField ) {
+			problems.push(
+				`"${ slug }" is a dynamic block and has no static slide field`
 			);
 		}
 		return problems;
@@ -189,12 +302,17 @@ export function allowedValuesProblems( slug, block ) {
 			);
 			continue;
 		}
-		const defaults =
+		// An array attribute holds a list of allowed values: each item must be allowed.
+		let defaults = [ attr.default ];
+		if ( attr.type === 'array' && Array.isArray( attr.default ) ) {
+			defaults = attr.default;
+		} else if (
 			attr.type === 'object' &&
 			attr.default &&
 			typeof attr.default === 'object'
-				? Object.values( attr.default )
-				: [ attr.default ];
+		) {
+			defaults = Object.values( attr.default );
+		}
 		for ( const value of defaults ) {
 			if ( value !== undefined && ! isAllowed( values, value ) ) {
 				problems.push(
@@ -224,6 +342,128 @@ export function allowedValuesProblems( slug, block ) {
 	return problems;
 }
 
+/**
+ * Checks a default or sample value against its declared attribute type.
+ *
+ * Covers `string`, `number`, `integer`, `boolean`, `object`, and `array`.
+ * Anything else (no type, null unions) is accepted, because no single JS
+ * shape can be required for it.
+ *
+ * @param {*}      value Default or sample value to check.
+ * @param {Object} def   Attribute (or property) definition object.
+ * @return {boolean} True when the value matches the declared type.
+ */
+function valueMatchesAttributeType( value, def ) {
+	switch ( def.type ) {
+		case 'string':
+			return typeof value === 'string';
+		case 'number':
+			return Number.isFinite( value );
+		case 'integer':
+			return Number.isInteger( value );
+		case 'boolean':
+			return typeof value === 'boolean';
+		case 'object':
+			return (
+				value !== null &&
+				typeof value === 'object' &&
+				! Array.isArray( value )
+			);
+		case 'array':
+			return Array.isArray( value );
+		default:
+			return true;
+	}
+}
+
+/**
+ * Finds attribute defaults whose JS type does not match their declared type.
+ *
+ * Walks top-level attribute definitions, nested array `items.properties`
+ * definitions, and the sample entries inside array defaults. Sourced
+ * attributes are skipped; null-union and unknown types are accepted without
+ * a shape assertion.
+ *
+ * @param {string} slug  Block slug, such as "testimonial".
+ * @param {Object} block Cached block module with an `attributes` map.
+ * @return {string[]} One message per type mismatch found.
+ */
+export function defaultTypeProblems( slug, block ) {
+	const problems = [];
+
+	/**
+	 * Type-checks a single default against its declared attribute type.
+	 *
+	 * @param {string} name Attribute name, dotted for nested properties.
+	 * @param {Object} def  Attribute (or property) definition object.
+	 */
+	const checkDefault = ( name, def ) => {
+		if ( ! def || typeof def !== 'object' || Array.isArray( def ) ) {
+			return;
+		}
+		if ( def.source !== undefined ) {
+			// Sourced attributes read their value from the HTML, not the comment.
+			return;
+		}
+		if ( ! ( 'default' in def ) || def.default === undefined ) {
+			return;
+		}
+		if ( ! valueMatchesAttributeType( def.default, def ) ) {
+			problems.push(
+				`Attribute "${ name }" in "${ slug }" declares type "${
+					def.type
+				}" but its default is ${ JSON.stringify( def.default ) }`
+			);
+		}
+	};
+
+	for ( const [ name, def ] of Object.entries( block.attributes || {} ) ) {
+		checkDefault( name, def );
+		if ( def?.type === 'array' && def.items?.properties ) {
+			for ( const [ propName, propDef ] of Object.entries(
+				def.items.properties
+			) ) {
+				checkDefault( `${ name }.${ propName }`, propDef );
+			}
+		}
+	}
+
+	// Sample items stitched into the array default must be type-correct too.
+	for ( const [ name, def ] of Object.entries( block.attributes || {} ) ) {
+		if ( def?.type !== 'array' || ! Array.isArray( def.default ) ) {
+			continue;
+		}
+		const properties = def.items?.properties || {};
+		for ( const [ itemIndex, item ] of def.default.entries() ) {
+			if ( ! item || typeof item !== 'object' || Array.isArray( item ) ) {
+				continue;
+			}
+			for ( const [ propName, value ] of Object.entries( item ) ) {
+				const propDef = properties[ propName ];
+				if ( ! propDef ) {
+					continue;
+				}
+				if ( ! valueMatchesAttributeType( value, propDef ) ) {
+					problems.push(
+						`Attribute "${ name }.default[${ itemIndex }].${ propName }" in "${ slug }" declares type "${
+							propDef.type
+						}" but its sample value is ${ JSON.stringify( value ) }`
+					);
+				}
+			}
+		}
+	}
+
+	return problems;
+}
+
+/**
+ * Runs the full schema drift check across all supported blocks.
+ *
+ * For each block slug, validates the generated schema in `src/core/schemas`
+ * (slide schema, allowed values, default types) and compares its attributes
+ * against the live block source. Exits non-zero when any problem is found.
+ */
 async function runDriftCheck() {
 	const schemasDir = path.resolve( __dirname, '../src/core/schemas' );
 	let hasDrift = false;
@@ -249,6 +489,11 @@ async function runDriftCheck() {
 			hasDrift = true;
 		}
 
+		for ( const problem of defaultTypeProblems( slug, cachedBlock ) ) {
+			console.error( `FAIL: ${ problem }.` );
+			hasDrift = true;
+		}
+
 		const liveAttrs = await extractBlockAttributes( slug );
 
 		for ( const problem of attributeDriftProblems(
@@ -257,6 +502,15 @@ async function runDriftCheck() {
 			cachedBlock.attributes
 		) ) {
 			console.error( `FAIL: ${ problem }` );
+			hasDrift = true;
+		}
+
+		for ( const problem of presetKeyProblems(
+			slug,
+			await extractPresetStyles( slug ),
+			liveAttrs
+		) ) {
+			console.error( `FAIL: ${ problem }.` );
 			hasDrift = true;
 		}
 	}

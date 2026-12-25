@@ -1,0 +1,37 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "gslider-blocks/product-carousel",
+	"version": "1.2.4",
+	"title": "Product Carousel",
+	"category": "gslider-blocks",
+	"description": "Show WooCommerce products in a carousel: the latest, featured, on sale, from a category or tag, or picked by hand.",
+	"keywords": [
+		"product",
+		"products",
+		"woocommerce",
+		"shop",
+		"carousel",
+		"slider",
+		"product carousel"
+	],
+	"example": {
+		"attributes": {
+			"preview": true
+		},
+		"viewportWidth": 800
+	},
+	"supports": {
+		"html": false,
+		"anchor": false,
+		"customClassName": false,
+		"align": [ "wide", "full" ]
+	},
+	"usesContext": [ "postId", "postType" ],
+	"textdomain": "gslider-blocks",
+	"editorScript": [ "file:./index.js", "gslider-blocks-swiper-script" ],
+	"editorStyle": [ "file:./index.css", "gslider-blocks-swiper-style" ],
+	"style": [ "file:./style-index.css", "gslider-blocks-swiper-style" ],
+	"viewScript": [ "file:./view.js", "gslider-blocks-swiper-script" ],
+	"render": "file:./render.php"
+}

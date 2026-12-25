@@ -78,6 +78,31 @@ npm run admin:build
 
 ---
 
+## 3a. Generated Files, Translations and Combined Checks
+
+Three sets of files are generated from block source and are tracked in git. After a change to block attributes, presets or `styling.js`, regenerate them **in this order** and commit the result:
+
+```bash
+npm run mcp:build          # packages/mcp-server/dist and src/core/schemas
+npm run defaults:generate  # includes/RestApi/defaults (reads the schemas above)
+npm run mcp:test           # fails on any drift between source and schemas
+composer test              # includes "defaults match the MCP schema"
+```
+
+`defaults:generate` reads the schemas `mcp:build` writes. Run before it, it compiles the old schemas and the PHP test fails.
+
+When a user-facing string is added or changed, regenerate the template:
+
+```bash
+npm run makepot
+```
+
+Before merging several open pull requests, merge all of their branches on a detached copy of `main` and run every check there (`npm run lint:js`, `npm run lint:css`, `npm run build`, the four commands above). Branches that pass alone can still conflict in generated files or in one import line; resolve that on the branch that merges last, by rebasing it once the others are in.
+
+Visual changes are verified with the [`gslider-block-audit`](../gslider-block-audit/SKILL.md) skill before they are merged.
+
+---
+
 ## 4. Distributable ZIP Generation
 
 Generate the clean distributable zip file using the custom archiver script:

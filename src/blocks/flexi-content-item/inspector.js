@@ -1,7 +1,7 @@
 /* eslint-disable no-unused-vars, jsdoc/require-param, jsdoc/check-line-alignment, jsdoc/check-alignment, react-hooks/exhaustive-deps, import/no-unresolved */
 import { __ } from '@wordpress/i18n';
 import { useEffect, memo } from '@wordpress/element';
-import { PanelBody } from '@wordpress/components';
+import { PanelBody, ToggleControl, RangeControl } from '@wordpress/components';
 import InspectorControl from '@Components/inspector-controls';
 import BackgroundControl from '@Components/background-control';
 import SwitcherControl from '@Components/switcher-control';
@@ -61,6 +61,13 @@ const Inspector = ( { attributes, setAttributes } ) => {
 		sliderItemHoverBackgroundImageRepeat,
 		sliderItemHoverBackgroundImageSize,
 		/** End slider Item Background */
+		sliderItemOverlaySwitcher,
+		sliderItemOverlayType,
+		sliderItemOverlayClassicColor,
+		sliderItemOverlayGradientColor,
+		sliderItemOverlayCustomGradientSwitcher,
+		sliderItemOverlayCustomGradientInputValue,
+		sliderItemOverlayOpacity,
 
 		/** Start Embed Video */
 		embedVideoType,
@@ -168,6 +175,8 @@ const Inspector = ( { attributes, setAttributes } ) => {
 							sliderItemNormalBackgroundImageUrl: value,
 						} )
 					}
+					setNormalBackgroundImageAlt={ () => {} }
+					setNormalBackgroundImageID={ () => {} }
 					normalBackgroundImagePosition={
 						sliderItemNormalBackgroundImagePosition
 					}
@@ -238,6 +247,8 @@ const Inspector = ( { attributes, setAttributes } ) => {
 							sliderItemHoverBackgroundImageUrl: value,
 						} )
 					}
+					setHoverBackgroundImageAlt={ () => {} }
+					setHoverBackgroundImageID={ () => {} }
 					hoverBackgroundImagePosition={
 						sliderItemHoverBackgroundImagePosition
 					}
@@ -272,6 +283,73 @@ const Inspector = ( { attributes, setAttributes } ) => {
 					}
 					setAttributes={ setAttributes }
 				/>
+				<ToggleControl
+					label={ __( 'Enable Overlay', 'gslider-blocks' ) }
+					checked={ sliderItemOverlaySwitcher }
+					onChange={ ( value ) =>
+						setAttributes( { sliderItemOverlaySwitcher: value } )
+					}
+				/>
+				{ sliderItemOverlaySwitcher && (
+					<>
+						<BackgroundControl
+							deviceType={ deviceType }
+							normalBackgroundType={ sliderItemOverlayType }
+							setNormalBackgroundType={ ( value ) =>
+								setAttributes( {
+									sliderItemOverlayType: value,
+								} )
+							}
+							normalClassicColor={ sliderItemOverlayClassicColor }
+							setNormalClassicColor={ ( value ) =>
+								setAttributes( {
+									sliderItemOverlayClassicColor: value,
+								} )
+							}
+							normalGradientColor={
+								sliderItemOverlayGradientColor
+							}
+							setNormalGradientColor={ ( value ) =>
+								setAttributes( {
+									sliderItemOverlayGradientColor: value,
+								} )
+							}
+							normalCustomGradientSwitcher={
+								sliderItemOverlayCustomGradientSwitcher
+							}
+							setNormalCustomGradientSwitcher={ ( value ) =>
+								setAttributes( {
+									sliderItemOverlayCustomGradientSwitcher:
+										value,
+								} )
+							}
+							normalCustomGradientInputValue={
+								sliderItemOverlayCustomGradientInputValue
+							}
+							setNormalCustomGradientInputValue={ ( value ) =>
+								setAttributes( {
+									sliderItemOverlayCustomGradientInputValue:
+										value,
+								} )
+							}
+							setAttributes={ setAttributes }
+							isBackgroundImage={ false }
+							isHover={ false }
+						/>
+						<RangeControl
+							label={ __( 'Opacity', 'gslider-blocks' ) }
+							value={ sliderItemOverlayOpacity }
+							onChange={ ( value ) =>
+								setAttributes( {
+									sliderItemOverlayOpacity: value,
+								} )
+							}
+							min={ 0 }
+							max={ 1 }
+							step={ 0.1 }
+						/>
+					</>
+				) }
 			</PanelBody>
 		</>
 	);
