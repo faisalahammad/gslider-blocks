@@ -80,7 +80,7 @@ class FrontendAssets implements Registrable {
     /**
      * Registers and enqueues frontend styles and scripts.
      *
-     * Registers the Swiper CSS bundle, makes sure the vendor scripts are
+     * Registers the Swiper CSS bundle and the arrow styles on top of it, makes sure the vendor scripts are
      * registered, and enqueues fsLightbox in the admin editor only.
      *
      * @since 1.0.0
@@ -88,10 +88,19 @@ class FrontendAssets implements Registrable {
      * @return void
      */
     public function enqueue_assets() {
+        // Swiper's own stylesheet, as Swiper ships it.
         wp_register_style(
-            'gslider-blocks-swiper-style',
+            'gslider-blocks-swiper-library-style',
             GSLIDER_PLUGIN_URL . 'assets/css/swiper-bundle.min.css',
             [],
+            GSLIDER_VERSION
+        );
+
+        // The handle every slider block names: GSlider's arrows, after Swiper.
+        wp_register_style(
+            'gslider-blocks-swiper-style',
+            GSLIDER_PLUGIN_URL . 'assets/css/swiper-arrows.css',
+            [ 'gslider-blocks-swiper-library-style' ],
             GSLIDER_VERSION
         );
 

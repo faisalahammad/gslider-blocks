@@ -7,6 +7,7 @@ import {
 	MediaPlaceholder,
 	MediaUpload,
 	MediaUploadCheck,
+	store as blockEditorStore,
 } from '@wordpress/block-editor';
 import {
 	ToolbarGroup,
@@ -15,6 +16,7 @@ import {
 	Button,
 	TextControl,
 } from '@wordpress/components';
+import { useDispatch } from '@wordpress/data';
 import { useState, useEffect, useRef } from '@wordpress/element';
 import renderSVG from '@Components/icon-picker/components/icon-picker/controls/renderIcon';
 import SwitchToBlockSettings from '@Utils/switchToBlockSettings';
@@ -164,10 +166,17 @@ export default function Edit( {
 	} );
 
 	/** Start Generate Block Style */
+	const { __unstableMarkNextChangeAsNotPersistent } =
+		useDispatch( blockEditorStore );
 	useEffect( () => {
 		if ( blockId ) {
 			const css = generateImageSliderStyle( attributes );
-			setAttributes( { blockStyle: css } );
+			// Derived from the other attributes: written as a regular change it adds an
+			// undo level that Undo reverts and this effect writes straight back
+			if ( css !== attributes.blockStyle ) {
+				__unstableMarkNextChangeAsNotPersistent();
+				setAttributes( { blockStyle: css } );
+			}
 		}
 	}, [ attributes, blockId ] );
 	/** End Generate Block Style */
@@ -325,6 +334,8 @@ export default function Edit( {
 				? {
 						prevEl: prevRef.current,
 						nextEl: nextRef.current,
+						// Our stylesheet draws the default arrow.
+						addIcons: false,
 				  }
 				: false,
 			pagination: showPagination?.[ deviceType ]
@@ -639,7 +650,11 @@ export default function Edit( {
 					>
 						<div className="swiper-wrapper">
 							{ images.map( ( item, index ) => (
-								<div className="swiper-slide" key={ item.id }>
+								<div
+									className="swiper-slide"
+									key={ item.id }
+									data-swiper-slide-index={ index }
+								>
 									<div
 										className="gslider-image-slider-content-wrapper"
 										ref={ panelRef }

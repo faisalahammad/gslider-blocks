@@ -3,10 +3,15 @@ import { BLOCK_ID_PREFIX, type SupportedBlockSlug } from '../core/registry.js';
 import {
 	attributeDefaults,
 	prepareBlock,
-	validationOf,
+	validationIssues,
 } from '../core/block-runtime.js';
 import { blockNameFromMarkup, commentAttributes } from '../core/markup.js';
-import { validationIssues } from '../core/block-runtime.js';
+import {
+	attributeValueFaults,
+	htmlFaults,
+	styleScopeFaults,
+	typeMatches,
+} from '../core/attribute-checks.js';
 import { GENERATABLE_SLUGS, type GeneratableSlug } from './generate-block.js';
 
 const validateInputZod = z
@@ -50,29 +55,6 @@ interface Report {
 	validationLog?: unknown[];
 }
 
-function typeMatches( type: string, value: unknown ): boolean {
-	if ( type === 'array' ) {
-		return Array.isArray( value );
-	}
-	if ( type === 'object' ) {
-		return (
-			value !== null &&
-			typeof value === 'object' &&
-			! Array.isArray( value )
-		);
-	}
-	if ( type === 'boolean' ) {
-		return typeof value === 'boolean';
-	}
-	if ( type === 'string' ) {
-		return typeof value === 'string';
-	}
-	if ( type === 'number' ) {
-		return typeof value === 'number' && Number.isFinite( value );
-	}
-	return true;
-}
-
 function checkAttributes(
 	slug: string,
 	raw: Record< string, unknown >
@@ -82,7 +64,8 @@ function checkAttributes(
 	const carouselOnly =
 		slug === 'image-slider' ||
 		slug === 'logo-carousel' ||
-		slug === 'post-carousel';
+		slug === 'post-carousel' ||
+		slug === 'product-carousel';
 
 	for ( const [ key, value ] of Object.entries( raw ) ) {
 		const definition = schema.attributes[ key ];
@@ -130,7 +113,11 @@ function checkAttributes(
 		}
 	}
 
-	for ( const effectKey of [ 'slideEffect', 'carouselEffect' ] as const ) {
+	for ( const effectKey of [
+		'slideEffect',
+		'carouselEffect',
+		'tickerEffect',
+	] as const ) {
 		const value = raw[ effectKey ];
 		if ( typeof value !== 'string' ) {
 			continue;
@@ -166,18 +153,39 @@ function checkAttributes(
 	) {
 		errors.push( `blockId must be ${ prefix }- followed by 8 characters.` );
 	}
+
+	const { bundled } = prepareBlock( slug );
+	const defaults = attributeDefaults( bundled.attributes );
+	errors.push(
+		...attributeValueFaults( schema, raw, ( attributes ) =>
+			bundled.styling( { ...defaults, ...attributes } )
+		)
+	);
+	if ( typeof raw.blockStyle === 'string' && typeof blockId === 'string' ) {
+		errors.push( ...styleScopeFaults( raw.blockStyle, blockId ) );
+	}
 	return errors;
 }
 
 function styleWarning(
 	slug: GeneratableSlug,
-	raw: Record< string, unknown >
+	raw: Record< string, unknown >,
+	errors: string[]
 ): string | null {
 	const { bundled } = prepareBlock( slug );
-	const recomputed = bundled.styling( {
-		...attributeDefaults( bundled.attributes ),
-		...raw,
-	} );
+	let recomputed: string;
+	try {
+		recomputed = bundled.styling( {
+			...attributeDefaults( bundled.attributes ),
+			...raw,
+		} );
+	} catch ( error ) {
+		// A faulty value can stop the styling; its own error says more
+		if ( errors.length > 0 ) {
+			return null;
+		}
+		throw error;
+	}
 	if ( raw.blockStyle !== recomputed ) {
 		return 'blockStyle differs from what the editor would write, so opening the block rewrites it.';
 	}
@@ -302,7 +310,12 @@ function validate( input: z.infer< typeof validateInputZod > ): Report {
 		if ( blockSlug === 'flexi-content' ) {
 			errors.push( ...innerBlockErrors( parsed ) );
 		}
-		const warning = styleWarning( blockSlug, raw );
+		errors.push(
+			...htmlFaults( input.markup ).map(
+				( fault ) => `Markup: ${ fault }.`
+			)
+		);
+		const warning = styleWarning( blockSlug, raw, errors );
 		return {
 			isValid: errors.length === 0,
 			errors,
@@ -315,7 +328,7 @@ function validate( input: z.infer< typeof validateInputZod > ): Report {
 		throw new Error( 'Pass markup, or blockSlug with attributes.' );
 	}
 	const errors = checkAttributes( input.blockSlug, input.attributes );
-	const warning = styleWarning( input.blockSlug, input.attributes );
+	const warning = styleWarning( input.blockSlug, input.attributes, errors );
 	return {
 		isValid: errors.length === 0,
 		errors,

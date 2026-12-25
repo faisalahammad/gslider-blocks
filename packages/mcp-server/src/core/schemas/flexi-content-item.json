@@ -7,7 +7,7 @@
   "slideField": "",
   "presets": [],
   "allowedEffects": {},
-  "totalAttributes": 28,
+  "totalAttributes": 35,
   "slideItemSchema": {
     "type": "childBlock",
     "name": "gslider-blocks/flexi-content-item",
@@ -166,6 +166,34 @@
         "Tablet": "cover",
         "Mobile": "cover"
       }
+    },
+    "sliderItemOverlaySwitcher": {
+      "type": "boolean",
+      "default": false
+    },
+    "sliderItemOverlayType": {
+      "type": "string",
+      "default": "classic"
+    },
+    "sliderItemOverlayClassicColor": {
+      "type": "string",
+      "default": "#000000"
+    },
+    "sliderItemOverlayGradientColor": {
+      "type": "string",
+      "default": ""
+    },
+    "sliderItemOverlayCustomGradientSwitcher": {
+      "type": "boolean",
+      "default": false
+    },
+    "sliderItemOverlayCustomGradientInputValue": {
+      "type": "string",
+      "default": ""
+    },
+    "sliderItemOverlayOpacity": {
+      "type": "number",
+      "default": 0.5
     },
     "backgroundVideoUrl": {
       "type": "string",

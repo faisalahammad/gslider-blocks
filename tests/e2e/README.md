@@ -1,0 +1,50 @@
+# Browser tests
+
+These tests open every slider in a real browser and use it as a visitor does: arrows, pagination dots, swipes, a phone screen, a resize. They also add every block in the editor and check that saved sliders and the bundled patterns are still valid.
+
+## Run them
+
+```bash
+npm ci
+npm --prefix packages/mcp-server ci --ignore-scripts
+npm run build
+npm run mcp:build
+npx playwright install chromium
+npm run test:e2e
+```
+
+The tests start their own WordPress with [WordPress Playground](https://wordpress.github.io/wordpress-playground/). It runs in memory, needs no Docker and no database, and is gone afterwards. Your own site is not touched.
+
+One slider only:
+
+```bash
+npm run test:e2e -- -g news-ticker
+```
+
+| Variable | Meaning | Default |
+| :--- | :--- | :--- |
+| `E2E_BROWSERS` | `chromium`, `firefox`, `webkit`, separated by commas | `chromium` |
+| `E2E_CHANNEL` | `chrome` uses the Chrome of your computer instead of a download | |
+| `E2E_WP` | WordPress version | the one in `.wp-env.json` |
+| `E2E_PORT` | Port of the test site | `9400` |
+
+To keep the site running between runs, start it in another terminal with `node tests/e2e/site/server.mjs`. Changes in `build/`, `includes/` and `patterns/` show at once. Changes in `site/` need a restart.
+
+## On GitHub
+
+`.github/workflows/browser-tests.yml` runs them in Chrome on each pull request that changes a file a slider depends on. Four machines share the work, and they use the Chrome that GitHub installs, so there is nothing to download. A failed run keeps screenshots and traces for five days under "Artifacts". Before a release, start the workflow by hand from the Actions tab to run Firefox and WebKit as well.
+
+## Files
+
+- `site/pages.mjs`: the pages, one per slider. The markup comes from the block generator in `packages/mcp-server`.
+- `site/content/`: saved post content, one file per page, for what the block generator cannot write. Each file was saved in the editor, never written by hand.
+- `site/seed.php`: posts, products and the page of each bundled pattern.
+- `site/server.mjs`, `site/blueprint.json`, `site/wait.js`: the test site.
+- `slider.js`: what a visitor can do with a slider and what they see.
+- `specs/`: the tests.
+
+## Add a slider
+
+Add a page to `PAGES` in `site/pages.mjs` and a line to `SLIDERS` in `specs/sliders.spec.js`. The arrow, dot, swipe and phone tests then run for it. A new pattern in `patterns/` is tested without any change.
+
+Check what can be seen, not what Swiper reports: a slider can be on the right slide by its own count and still show an empty slot.

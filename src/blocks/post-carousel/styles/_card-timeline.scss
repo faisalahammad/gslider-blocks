@@ -4,12 +4,14 @@
 
 :where(.gslider-post-carousel-wrapper.is-layout-timeline) {
 
-	.swiper-wrapper {
-		padding-top: 40px;
-	}
-
 	.gslider-post-carousel-content-wrapper {
 		overflow: visible;
+	}
+
+	// Grid mode shows the track unclipped, so cut the rail at the track edges.
+	// The repeated layout class outranks the grid rules in _card-defaults.scss.
+	&.is-mode-mobile-only.is-layout-timeline .swiper {
+		overflow-x: clip;
 	}
 
 	.gslider-post-carousel-card.is-timeline-card {
@@ -24,10 +26,11 @@
 		margin-bottom: 24px;
 		width: 100%;
 
-		// Continuous horizontal stem line spanning across adjacent slides
+		// Continuous horizontal stem line spanning across adjacent slides,
+		// centred on the dot (the dot is the first row unless the date is above).
 		.gslider-timeline-stem {
 			position: absolute;
-			top: 50%;
+			top: calc(var(--gslider-timeline-dot-size, 16px) / 2);
 			left: -50%;
 			right: -50%;
 			height: var(--gslider-timeline-stem-thickness, 2px);
@@ -60,7 +63,7 @@
 			margin-top: 10px;
 			font-size: 0.8125rem;
 			font-weight: 600;
-			color: #64748b;
+			color: #475569;
 			background: #f1f5f9;
 			padding: 2px 10px;
 			border-radius: 9999px;
@@ -71,6 +74,12 @@
 
 		&.date-position-above {
 			flex-direction: column-reverse;
+
+			.gslider-timeline-stem {
+				top: auto;
+				bottom: calc(var(--gslider-timeline-dot-size, 16px) / 2);
+				transform: translateY(50%);
+			}
 
 			.gslider-timeline-date {
 				margin-top: 0;

@@ -50,6 +50,10 @@ export const queryAttributes = {
         type: "string",
         default: "",
     },
+    includePosts: {
+        type: "string",
+        default: "",
+    },
     offset: {
         type: "object",
         default: {

@@ -9,29 +9,35 @@ export const editorialSplitStyles = {
 	spotlightOpacitySide: 0.65,
 	heroHeightDesktop: 520,
 	heroHeightTablet: 420,
-	heroHeightMobile: 340,
+	heroHeightMobile: 400,
 	heroContentAlignment: 'bottom-left',
 	newsroomMainWidth: 65,
 	newsroomQueuePosition: 'right',
 	horizontalMediaWidth: 45,
-	horizontalMediaPosition: 'left',
+	horizontalMediaPosition: 'right',
 	overlayGradientScrim:
-		'linear-gradient(to top, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.4) 60%, transparent 100%)',
+		'linear-gradient(to top, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.64) 50%, rgba(0, 0, 0, 0.55) 88%, rgba(0, 0, 0, 0.2) 100%)',
 	overlayScrimHeight: 75,
 	timelineStemColor: '#e2e8f0',
 	timelineStemThickness: 2,
 	timelineDotSize: 16,
 	timelineDotColor: '#007cba',
 	timelineDatePosition: 'above',
+	gridTileGap: {
+		Desktop: 16,
+		Tablet: 12,
+		Mobile: 10,
+	},
+	gridPageShape: '1-4',
 	carouselPerColumn: {
-		Desktop: 3,
-		Tablet: 2,
-		Mobile: 1,
+		Desktop: 2,
+		Tablet: 1,
+		Mobile: 1.2,
 	},
 	carouselPerColumnGap: {
-		Desktop: 10,
-		Tablet: 10,
-		Mobile: 10,
+		Desktop: 24,
+		Tablet: 20,
+		Mobile: 16,
 	},
 	carouselEffect: 'slide',
 	speed: {
@@ -40,16 +46,27 @@ export const editorialSplitStyles = {
 		Mobile: 800,
 	},
 	infiniteLoop: true,
+	carouselMode: 'carousel',
+	marqueeSpeed: 6000,
+	autoplay: false,
+	autoplayDelay: {
+		Desktop: 5000,
+		Tablet: 5000,
+		Mobile: 5000,
+	},
+	pauseOnHover: true,
+	showAutoplayProgress: false,
+	paginationType: 'bullets',
 	equalHeight: true,
 	contentOrder: [ ...DEFAULT_POST_CAROUSEL_CONTENT_ORDER ],
 	enableTaxonomyBadgeOverlay: false,
 	imageHeight: {
-		Desktop: '200',
+		Desktop: '',
 		Tablet: '',
 		Mobile: '',
 	},
 	postCardNormalBackgroundType: 'classic',
-	postCardNormalClassicColor: '',
+	postCardNormalClassicColor: '#fffbf7',
 	postCardPaddingDesktop: {
 		top: '',
 		right: '',
@@ -63,7 +80,7 @@ export const editorialSplitStyles = {
 		bottom: '1',
 		left: '1',
 	},
-	postCardBorderColor: '#e2e8f0',
+	postCardBorderColor: '#eaded3',
 	postCardBorderRadiusDesktop: {
 		top: '12',
 		right: '12',
@@ -90,8 +107,8 @@ export const editorialSplitStyles = {
 		Mobile: 'px',
 	},
 	postTitleNormalBackgroundType: 'classic',
-	postTitleNormalClassicColor: '#111c2d',
-	postTitleHoverClassicColor: '#000000',
+	postTitleNormalClassicColor: '#1c1917',
+	postTitleHoverClassicColor: '#9f1239',
 	postTitleDesktopMargin: {
 		top: '',
 		right: '',
@@ -103,7 +120,7 @@ export const editorialSplitStyles = {
 		Tablet: '16',
 		Mobile: '16',
 	},
-	postExcerptColor: '#45464d',
+	postExcerptColor: '#57534e',
 	postExcerptLineHeight: {
 		Desktop: '',
 		Tablet: '',
@@ -120,31 +137,31 @@ export const editorialSplitStyles = {
 		bottom: '',
 		left: '',
 	},
-	authorNameColor: '#111c2d',
-	postDateColor: '#45464d',
-	postCategoryColor: '',
-	postCategoryColorHover: '',
+	authorNameColor: '#1c1917',
+	postDateColor: '#57534e',
+	postCategoryColor: '#9f1239',
+	postCategoryColorHover: '#881337',
 	postCategoryFontSize: {
 		Desktop: '13',
 		Tablet: '13',
 		Mobile: '13',
 	},
-	postCategoryFontWeight: '',
-	postCategoryTextTransform: '',
+	postCategoryFontWeight: '600',
+	postCategoryTextTransform: 'uppercase',
 	postCategoryLetterSpacing: {
 		Desktop: '',
 		Tablet: '',
 		Mobile: '',
 	},
-	readMoreButtonWidth: 'full',
-	readMoreButtonColor: '#111c2d',
-	readMoreButtonColorHover: '#FFFFFF',
-	readMoreButtonIconColor: '#111c2d',
-	readMoreButtonIconColorHover: '#FFFFFF',
+	readMoreButtonWidth: 'inline',
+	readMoreButtonColor: '#ffffff',
+	readMoreButtonColorHover: '#ffffff',
+	readMoreButtonIconColor: '#ffffff',
+	readMoreButtonIconColorHover: '#ffffff',
 	readMoreButtonNormalBackgroundType: 'classic',
-	readMoreButtonNormalClassicColor: '#d2d2d2c7',
+	readMoreButtonNormalClassicColor: '#9f1239',
 	readMoreButtonHoverBackgroundType: 'classic',
-	readMoreButtonHoverClassicColor: '#787878b8',
+	readMoreButtonHoverClassicColor: '#881337',
 	readMoreButtonTextDecoration: 'none',
 	readMoreButtonDesktopPadding: {
 		top: '',
@@ -153,10 +170,10 @@ export const editorialSplitStyles = {
 		left: '',
 	},
 	readMoreButtonDesktopBorderRadius: {
-		top: '',
-		right: '',
-		bottom: '',
-		left: '',
+		top: '8',
+		right: '8',
+		bottom: '8',
+		left: '8',
 	},
 	readMoreButtonBoxShadowCssValue: '',
 	readMoreButtonBoxShadowHoverCssValue: '',
@@ -177,16 +194,16 @@ const EditorialSplitPreview = () => (
 			width="104"
 			height="66"
 			rx="6"
-			fill="#ffffff"
-			stroke="#cbd5e1"
+			fill="#fffbf7"
+			stroke="#eaded3"
 			strokeWidth="1.5"
 		/>
-		<rect x="14" y="18" width="40" height="54" rx="4" fill="#dbeafe" />
-		<rect x="60" y="20" width="20" height="5" rx="2.5" fill="#007cba" />
-		<rect x="60" y="30" width="44" height="6" rx="3" fill="#334155" />
-		<rect x="60" y="40" width="46" height="4" rx="2" fill="#94a3b8" />
-		<rect x="60" y="48" width="38" height="4" rx="2" fill="#94a3b8" />
-		<rect x="60" y="60" width="28" height="6" rx="3" fill="#007cba" />
+		<rect x="66" y="18" width="40" height="54" rx="4" fill="#fde2e7" />
+		<rect x="14" y="20" width="24" height="4" rx="2" fill="#9f1239" />
+		<rect x="14" y="30" width="44" height="6" rx="3" fill="#1c1917" />
+		<rect x="14" y="40" width="46" height="4" rx="2" fill="#a8a29e" />
+		<rect x="14" y="48" width="38" height="4" rx="2" fill="#a8a29e" />
+		<rect x="14" y="60" width="28" height="6" rx="3" fill="#9f1239" />
 	</svg>
 );
 

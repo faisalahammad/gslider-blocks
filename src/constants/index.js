@@ -194,6 +194,15 @@ export const CAROUSEL_EFFECT_OPTIONS = [
 	{ label: __( 'Coverflow', 'gslider-blocks' ), value: 'coverflow' },
 ];
 
+/** A card carousel also fades, cubes, flips and stacks cards, where it shows one card at a time. */
+export const CARD_CAROUSEL_EFFECT_OPTIONS = [
+	...CAROUSEL_EFFECT_OPTIONS,
+	{ label: __( 'Fade', 'gslider-blocks' ), value: 'fade' },
+	{ label: __( 'Cube', 'gslider-blocks' ), value: 'cube' },
+	{ label: __( 'Flip', 'gslider-blocks' ), value: 'flip' },
+	{ label: __( 'Cards', 'gslider-blocks' ), value: 'cards' },
+];
+
 export const SLIDER_TYPE = [
 	{ label: __( 'Slider', 'gslider-blocks' ), value: 'slider' },
 	{ label: __( 'Carousel', 'gslider-blocks' ), value: 'carousel' },

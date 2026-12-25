@@ -120,6 +120,16 @@ export default generateBlockStyle;
    - When hover colors or transforms are added, provide smooth CSS transitions (e.g., `transition: all 0.3s ease;`).
 6. **Backend Cache Busting**:
    - `StyleGenerator.php` uses `filemtime()` as the asset version to ensure browsers always receive fresh styles when content is updated.
+7. **Generated CSS Is Stored Content**:
+   - `blockStyle` is saved with the post and regenerated only when the block is edited again. A fix in `styling.js` reaches a block that already exists only after its page is opened and saved.
+   - A fix that has to reach every existing block belongs in the block's static stylesheet (`style.scss` and its partials), which ships with the plugin.
+8. **Generated Rules Outrank the Stylesheet**:
+   - Generated selectors start with `.${blockId}` and often carry `!important`, so the static stylesheet cannot take back what they set.
+   - Never generate a reset the stylesheet needs to own. A generated `:focus { outline: none; }` removed the keyboard focus ring of the Read More button on every Post Carousel, and a `:focus-visible` rule in the stylesheet could not restore it until the generator stopped emitting the reset (#878).
+9. **Fallbacks Must Agree**:
+   - The same default is often repeated in the attribute schema, in the generator (`value || fallback`), in the PHP render context and in a `var( --name, fallback )` in SCSS. When one changes, change all of them; a preset that corrects a value does not correct its fallbacks (#880).
+10. **Size by Container, Not Only by Viewport**:
+   - The `Desktop` / `Tablet` / `Mobile` breakpoints describe the viewport. A block in a content column, a Columns block or a sidebar is far narrower than the viewport, so a fixed column count or a fixed card width that fits at wide alignment breaks there. Use container queries, `minmax()` with a minimum track width, or a column cap (#886, #890), and check every visual change in the content column.
 
 ---
 

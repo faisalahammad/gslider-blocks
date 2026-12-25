@@ -72,14 +72,15 @@ import { normalizeContentOrder } from './content-order';
 /**
  * Testimonial Slider inspector settings panel.
  *
- * @param {Object}   props                     Component props.
- * @param {Object}   props.attributes          Current block attributes.
- * @param {Function} props.setAttributes       Attribute setter callback.
- * @param {Function} props.handleAddItem       Adds a new testimonial slide.
- * @param {Function} props.handleChangeItem    Updates a testimonial slide.
- * @param {Function} props.handleDuplicateItem Duplicates a testimonial slide.
- * @param {Function} props.handleDragEnd       Persists slide reordering.
- * @param {Function} props.handleDeleteItem    Removes a testimonial slide.
+ * @param {Object}   props                        Component props.
+ * @param {Object}   props.attributes             Current block attributes.
+ * @param {Function} props.setAttributes          Attribute setter callback.
+ * @param {Function} props.handleAddItem          Adds a new testimonial slide.
+ * @param {Function} props.handleChangeItem       Updates a testimonial slide.
+ * @param {Function} props.handleDuplicateItem    Duplicates a testimonial slide.
+ * @param {Function} props.handleDragEnd          Persists slide reordering.
+ * @param {Function} props.handleDeleteItem       Removes a testimonial slide.
+ * @param {Function} props.handleReviewDateChange Updates a slide review date.
  * @return {Element} Rendered inspector panel.
  */
 const Inspector = ( {
@@ -87,6 +88,7 @@ const Inspector = ( {
 	setAttributes,
 	handleAddItem,
 	handleChangeItem,
+	handleReviewDateChange,
 	handleDuplicateItem,
 	handleDragEnd,
 	handleDeleteItem,
@@ -119,6 +121,7 @@ const Inspector = ( {
 		/** Start Show/Hide Elements */
 		showAuthorName,
 		showAuthorDesignation,
+		showReviewDate,
 		showTestimonialTitle,
 		showTestimonialText,
 		showAuthorImage,
@@ -145,6 +148,7 @@ const Inspector = ( {
 		contentHorizontalAlignment,
 		authorNameHtmlTag,
 		authorDesignationHtmlTag,
+		reviewDateHtmlTag,
 		testimonialTitleHtmlTag,
 		testimonialTextHtmlTag,
 		/** End Layout & Content Setting */
@@ -235,6 +239,25 @@ const Inspector = ( {
 		authorDesignationMobilePaddingCssStyle,
 		authorDesignationPaddingLink,
 		/** End Author Designation Typography, Color, Margin & Padding */
+
+		/** Start Review Date Typography & Color */
+		reviewDateFontFamily,
+		reviewDateFontSize,
+		reviewDateFontSizeUnits,
+		reviewDateFontWeight,
+		reviewDateFontStyle,
+		reviewDateTextTransform,
+		reviewDateTextDecoration,
+		reviewDateLineHeight,
+		reviewDateLineHeightUnits,
+		reviewDateLetterSpacing,
+		reviewDateLetterSpacingUnits,
+		reviewDateWordSpacing,
+		reviewDateWordSpacingUnits,
+		reviewDateColorSwitcher,
+		reviewDateColor,
+		reviewDateColorHover,
+		/** End Review Date Typography & Color */
 
 		/** Start Author Image Style */
 		authorImageSize,
@@ -1020,9 +1043,47 @@ const Inspector = ( {
 	] );
 	/** end if have default padding then set the css style */
 
+	/**
+	 * The default content padding and title margin, for a new block only. A
+	 * block that already has its style keeps the look it was published with.
+	 */
+	useEffect( () => {
+		if ( blockStyle ) {
+			return;
+		}
+		setAttributes( {
+			contentPaddingDesktopCssStyle: spacingFormat(
+				contentPaddingDesktop,
+				contentPaddingUnits.Desktop
+			),
+			contentPaddingTabletCssStyle: spacingFormat(
+				contentPaddingTablet,
+				contentPaddingUnits.Tablet
+			),
+			contentPaddingMobileCssStyle: spacingFormat(
+				contentPaddingMobile,
+				contentPaddingUnits.Mobile
+			),
+
+			testimonialTitleDesktopMarginCssStyle: spacingFormat(
+				testimonialTitleDesktopMargin,
+				testimonialTitleMarginUnits.Desktop
+			),
+			testimonialTitleTabletMarginCssStyle: spacingFormat(
+				testimonialTitleTabletMargin,
+				testimonialTitleMarginUnits.Tablet
+			),
+			testimonialTitleMobileMarginCssStyle: spacingFormat(
+				testimonialTitleMobileMargin,
+				testimonialTitleMarginUnits.Mobile
+			),
+		} );
+	}, [] );
+
 	/** Load Google Font */
 	LoadGoogleFont( authorNameFontFamily );
 	LoadGoogleFont( authorDesignationFontFamily );
+	LoadGoogleFont( reviewDateFontFamily );
 	LoadGoogleFont( testimonialTextFontFamily );
 	LoadGoogleFont( testimonialTitleFontFamily );
 	LoadGoogleFont( ratingNumberFontFamily );
@@ -1097,6 +1158,13 @@ const Inspector = ( {
 					}
 				/>
 				<ToggleControl
+					label={ __( 'Show Review Date', 'gslider-blocks' ) }
+					checked={ showReviewDate }
+					onChange={ ( value ) =>
+						setAttributes( { showReviewDate: value } )
+					}
+				/>
+				<ToggleControl
 					label={ __( 'Show Author Image', 'gslider-blocks' ) }
 					checked={ showAuthorImage }
 					onChange={ ( value ) =>
@@ -1157,6 +1225,9 @@ const Inspector = ( {
 										id={ item.id }
 										item={ item }
 										handleChangeItem={ handleChangeItem }
+										handleReviewDateChange={
+											handleReviewDateChange
+										}
 										handleDeleteItem={ handleDeleteItem }
 										handleDuplicateItem={
 											handleDuplicateItem
@@ -1373,6 +1444,15 @@ const Inspector = ( {
 					value={ authorDesignationHtmlTag }
 					onChange={ ( value ) =>
 						setAttributes( { authorDesignationHtmlTag: value } )
+					}
+				/>
+
+				<HtmlTagControl
+					label={ __( 'Review Date Tag', 'gslider-blocks' ) }
+					options={ HTML_TAGS }
+					value={ reviewDateHtmlTag }
+					onChange={ ( value ) =>
+						setAttributes( { reviewDateHtmlTag: value } )
 					}
 				/>
 			</PanelBody>
@@ -3029,6 +3109,132 @@ const Inspector = ( {
 							} )
 						}
 					/>
+				</PanelBody>
+			) }
+
+			{ showReviewDate && (
+				<PanelBody
+					title={ __( 'Review Date', 'gslider-blocks' ) }
+					opened={ openPanels.styles === 'reviewDate' }
+					onToggle={ () => togglePanel( 'styles', 'reviewDate' ) }
+				>
+					<ResponsiveTypographyControl
+						fontFamily={ reviewDateFontFamily }
+						onChangeFontFamily={ ( value ) =>
+							setAttributes( {
+								reviewDateFontFamily: value,
+							} )
+						}
+						fontSize={ reviewDateFontSize }
+						onChangeFontSize={ ( value ) =>
+							setAttributes( {
+								reviewDateFontSize: value,
+							} )
+						}
+						fontSizeUnits={ reviewDateFontSizeUnits }
+						onChangeFontSizeUnit={ ( value ) =>
+							setAttributes( {
+								reviewDateFontSizeUnits: value,
+							} )
+						}
+						fontWeight={ reviewDateFontWeight }
+						onChangeFontWeight={ ( value ) =>
+							setAttributes( {
+								reviewDateFontWeight: value,
+							} )
+						}
+						fontStyle={ reviewDateFontStyle }
+						onChangeFontStyle={ ( value ) =>
+							setAttributes( {
+								reviewDateFontStyle: value,
+							} )
+						}
+						textTransform={ reviewDateTextTransform }
+						onChangeTextTransform={ ( value ) =>
+							setAttributes( {
+								reviewDateTextTransform: value,
+							} )
+						}
+						textDecoration={ reviewDateTextDecoration }
+						onChangeTextDecoration={ ( value ) =>
+							setAttributes( {
+								reviewDateTextDecoration: value,
+							} )
+						}
+						lineHeight={ reviewDateLineHeight }
+						onChangeLineHeight={ ( value ) =>
+							setAttributes( {
+								reviewDateLineHeight: value,
+							} )
+						}
+						lineHeightUnits={ reviewDateLineHeightUnits }
+						onChangeLineHeightUnit={ ( value ) =>
+							setAttributes( {
+								reviewDateLineHeightUnits: value,
+							} )
+						}
+						letterSpacing={ reviewDateLetterSpacing }
+						onChangeLetterSpacing={ ( value ) =>
+							setAttributes( {
+								reviewDateLetterSpacing: value,
+							} )
+						}
+						letterSpacingUnits={ reviewDateLetterSpacingUnits }
+						onChangeLetterSpacingUnit={ ( value ) =>
+							setAttributes( {
+								reviewDateLetterSpacingUnits: value,
+							} )
+						}
+						wordSpacing={ reviewDateWordSpacing }
+						onChangeWordSpacing={ ( value ) =>
+							setAttributes( {
+								reviewDateWordSpacing: value,
+							} )
+						}
+						wordSpacingUnits={ reviewDateWordSpacingUnits }
+						onChangeWordSpacingUnit={ ( value ) =>
+							setAttributes( {
+								reviewDateWordSpacingUnits: value,
+							} )
+						}
+						deviceType={ deviceType }
+					/>
+					<SwitcherControl
+						label={ __( 'Color', 'gslider-blocks' ) }
+						options={ NORMAL_HOVER }
+						value={ reviewDateColorSwitcher }
+						onChange={ ( value ) =>
+							setAttributes( {
+								reviewDateColorSwitcher: value,
+							} )
+						}
+					/>
+
+					{ reviewDateColorSwitcher === 'normal' && (
+						<ColorControl
+							label={ __( 'Normal Color', 'gslider-blocks' ) }
+							color={ reviewDateColor }
+							onChangeColor={ ( value ) =>
+								setAttributes( {
+									reviewDateColor: value,
+								} )
+							}
+							defaultColor=""
+						/>
+					) }
+
+					{ reviewDateColorSwitcher === 'hover' && (
+						<ColorControl
+							label={ __( 'Hover Color', 'gslider-blocks' ) }
+							color={ reviewDateColorHover }
+							onChangeColor={ ( value ) =>
+								setAttributes( {
+									reviewDateColorHover: value,
+								} )
+							}
+							defaultColor=""
+						/>
+					) }
 				</PanelBody>
 			) }
 
@@ -6071,6 +6277,8 @@ const Inspector = ( {
 							globalNormalBackgroundImageUrl: value,
 						} )
 					}
+					setNormalBackgroundImageAlt={ () => {} }
+					setNormalBackgroundImageID={ () => {} }
 					normalBackgroundImagePosition={
 						globalNormalBackgroundImagePosition
 					}
@@ -6137,6 +6345,8 @@ const Inspector = ( {
 							globalHoverBackgroundImageUrl: value,
 						} )
 					}
+					setHoverBackgroundImageAlt={ () => {} }
+					setHoverBackgroundImageID={ () => {} }
 					hoverBackgroundImagePosition={
 						globalHoverBackgroundImagePosition
 					}

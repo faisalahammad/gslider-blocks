@@ -8,7 +8,8 @@
       "@Utils/*": ["src/utils/*"],
       "@Constants/*": ["src/constants/*"],
       "@Store/*": ["src/store/*"],
-      "@Blocks/*": ["src/blocks/*"]
+      "@Blocks/*": ["src/blocks/*"],
+      "@Carousel/*": ["src/carousel/*"]
     }
   },
   "include": ["src/**/*", "storybook/**/*", "blocks-config/**/*"]

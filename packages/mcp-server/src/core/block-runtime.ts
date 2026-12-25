@@ -12,6 +12,12 @@ export interface BundledBlock {
 	save: ( props: { attributes: Record< string, unknown > } ) => unknown;
 	styling: ( attributes: Record< string, unknown > ) => string;
 	deprecated: unknown[];
+	/** Presets the block's picker offers: `{ value, attributes: [ { label, value } ] }`. */
+	presets?: Array< {
+		isDefault?: boolean;
+		value?: string;
+		attributes?: Array< { label?: string; value?: unknown } >;
+	} >;
 }
 
 interface BlocksApi {
@@ -31,6 +37,45 @@ interface BlocksApi {
 		innerBlocks?: unknown[];
 	} >;
 	validateBlock: ( block: unknown ) => unknown;
+}
+
+interface IconShape {
+	width: number;
+	height: number;
+	path: string;
+}
+
+/**
+ * The editor's icon library, as `bundle-icons.js` writes it. It is read the
+ * first time a block prints an icon.
+ */
+export function iconLibrary(): Record< string, { svg: { solid: IconShape } } > {
+	return require( './icons.json' ) as Record<
+		string,
+		{ svg: { solid: IconShape } }
+	>;
+}
+
+/**
+ * The markup a dynamic block stores for an icon, as the editor writes it
+ * (src/utils/generateSvgIcon.js).
+ * @param name Name of an icon in the library.
+ */
+export function storedIconMarkup( name: string ): string {
+	ensureDom();
+	const { renderSavedIcon, cloneElement, renderToString } =
+		require( './saved-icon.cjs' ) as {
+			renderSavedIcon: ( icon: string ) => unknown;
+			cloneElement: ( element: unknown, props: object ) => unknown;
+			renderToString: ( element: unknown ) => string;
+		};
+	return renderToString(
+		cloneElement( renderSavedIcon( name ), {
+			xmlns: 'http://www.w3.org/2000/svg',
+			'aria-hidden': 'true',
+			focusable: 'false',
+		} )
+	);
 }
 
 let domReady = false;
@@ -93,6 +138,13 @@ export function ensureDom(): void {
 		setItem: ( key: string, value: string ) =>
 			store.set( key, String( value ) ),
 		removeItem: ( key: string ) => store.delete( key ),
+	};
+	// Where save() looks for the icon library (src/utils/savedIcon.js)
+	( target.window as Record< string, unknown > ).gsliderSavedIcons = {
+		get library() {
+			return iconLibrary();
+		},
+		hasRequested: true,
 	};
 	target.__ = ( text: unknown ) => text;
 	domReady = true;
@@ -209,17 +261,20 @@ export function prepareBlock( slug: string ): {
  *
  * `validateBlock` checks one block against its own save output, so a tampered
  * or invalid inner block is only found by walking the tree.
- * @param blocksApi
- * @param block
- * @param path
+ *
+ * @param api               Blocks API used to validate each block.
+ * @param api.validateBlock Validates one block against its save output.
+ * @param block             Block to validate, together with its inner blocks.
+ * @param path              Location of the block in the tree, used to prefix each issue.
+ * @return The issues of the block and of all nested blocks.
  */
 export function validationIssues(
-	blocksApi: { validateBlock: ( block: unknown ) => unknown },
+	api: { validateBlock: ( block: unknown ) => unknown },
 	block: unknown,
 	path = 'block'
 ): unknown[] {
 	const current = block as { innerBlocks?: unknown[] };
-	const result = validationOf( blocksApi.validateBlock( current ) );
+	const result = validationOf( api.validateBlock( current ) );
 	const own = result.isValid
 		? []
 		: result.issues.map(
@@ -231,7 +286,7 @@ export function validationIssues(
 					}`
 		  );
 	const nested = ( current.innerBlocks ?? [] ).flatMap( ( child, index ) =>
-		validationIssues( blocksApi, child, `${ path }.innerBlocks[${ index }]` )
+		validationIssues( api, child, `${ path }.innerBlocks[${ index }]` )
 	);
 	return [ ...own, ...nested ];
 }

@@ -251,6 +251,8 @@ if ( ! class_exists( DashboardController::class, false ) ) {
 							'gslider-blocks/image-slider',
 							'gslider-blocks/logo-carousel',
 							'gslider-blocks/post-carousel',
+							'gslider-blocks/news-ticker',
+							'gslider-blocks/product-carousel',
 							'gslider-blocks/testimonial',
 						];
 					}
@@ -304,11 +306,12 @@ if ( ! class_exists( DashboardController::class, false ) ) {
 		 * options-row lock in WP_Upgrader::create_lock(), but scoped to this
 		 * toggle so a stuck upgrade lock can never block the dashboard.
 		 *
-		 * When no database is reachable, or when the storage driver reports
-		 * that it does not support advisory locks (GET_LOCK returns NULL),
-		 * this falls back to a per-request flag. That flag only serializes
-		 * calls inside the current PHP process; it gives no cross-request
-		 * protection, so concurrent requests on such hosts can still race.
+		 * When no database is reachable, or when the storage driver does not
+		 * support advisory locks (GET_LOCK returns NULL, or a placeholder such
+		 * as '1=1' on SQLite), this falls back to a per-request flag. That
+		 * flag only serializes calls inside the current PHP process; it gives
+		 * no cross-request protection, so concurrent requests on such hosts
+		 * can still race.
 		 *
 		 * @since 1.2.3
 		 *
@@ -336,14 +339,17 @@ if ( ! class_exists( DashboardController::class, false ) ) {
 					$wpdb->prepare( 'SELECT GET_LOCK(%s, %d)', $lock_name, $timeout )
 				);
 
-				// NULL means the driver does not support advisory locks; degrade
-				// to the per-request guard, which only serializes within this
-				// request (no cross-request guarantee on such hosts).
+				// MySQL answers '1' (acquired), '0' (held elsewhere) or NULL
+				// (error). Any answer but '1' and '0' means the driver has no
+				// advisory locks: the SQLite integration returns the string
+				// '1=1'. Degrade to the per-request guard then, which only
+				// serializes within this request (no cross-request guarantee
+				// on such hosts).
 				if ( '1' === (string) $lock_result ) {
 					return 'db';
 				}
 
-				if ( null === $lock_result && ! $this->toggle_lock_fallback_held ) {
+				if ( '0' !== (string) $lock_result && ! $this->toggle_lock_fallback_held ) {
 					$this->toggle_lock_fallback_held = true;
 					return 'request';
 				}
@@ -402,7 +408,7 @@ if ( ! class_exists( DashboardController::class, false ) ) {
 		 *
 		 * Queries published posts and pages containing GSlider block markup and
 		 * counts each individual slider block instance (image-slider, testimonial,
-		 * logo-carousel, flexi-content, post-carousel, base) while excluding child slide items.
+		 * logo-carousel, flexi-content, post-carousel, news-ticker, product-carousel, base) while excluding child slide items.
 		 *
 		 * To avoid expensive table scans on high-traffic sites, the count is
 		 * cached in a transient and flushed automatically on save_post and deleted_post.
@@ -446,7 +452,7 @@ if ( ! class_exists( DashboardController::class, false ) ) {
 					// Count every top-level GSlider slider block instance (excluding child items).
 					$matches = null;
 					$matched = preg_match_all(
-						'/<!--\s+wp:gslider-blocks\/(image-slider|testimonial|logo-carousel|flexi-content|post-carousel|base)(?![-\w])/i',
+						'/<!--\s+wp:gslider-blocks\/(image-slider|testimonial|logo-carousel|flexi-content|post-carousel|news-ticker|product-carousel|base)(?![-\w])/i',
 						$content,
 						$matches
 					);
@@ -531,6 +537,16 @@ if ( ! class_exists( DashboardController::class, false ) ) {
 					'slug'    => 'post-carousel',
 					'name'    => __( 'Post Carousel', 'gslider-blocks' ),
 					'enabled' => $this->is_block_enabled( 'post-carousel', $disabled_blocks ),
+				],
+				[
+					'slug'    => 'news-ticker',
+					'name'    => __( 'News Ticker', 'gslider-blocks' ),
+					'enabled' => $this->is_block_enabled( 'news-ticker', $disabled_blocks ),
+				],
+				[
+					'slug'    => 'product-carousel',
+					'name'    => __( 'Product Carousel', 'gslider-blocks' ),
+					'enabled' => $this->is_block_enabled( 'product-carousel', $disabled_blocks ),
 				],
 				[
 					'slug'    => 'testimonial',

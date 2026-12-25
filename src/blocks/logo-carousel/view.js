@@ -36,6 +36,9 @@ document.addEventListener( 'DOMContentLoaded', () => {
 							if ( prevEl ) {
 								settings.navigation.prevEl = prevEl;
 							}
+							// Swiper 14 injects its own arrow icon. Our stylesheet
+							// draws the default arrow, sized by the saved CSS.
+							settings.navigation.addIcons = false;
 						}
 
 						// Resolve pagination inside this wrapper: an unscoped selector
@@ -62,53 +65,9 @@ document.addEventListener( 'DOMContentLoaded', () => {
 						new Swiper( swiperEl, settings );
 					}
 				}
-
-				// Initialize hover effects for logo links
-				initializeLogoLinkHoverEffects( sliderContainer );
 			} catch ( error ) {
 				// eslint-disable-next-line no-console
 				console.error( 'Error initializing slider:', error );
-			}
-		} );
-	};
-
-	/**
-	 * Initialize hover effects for logo links
-	 *
-	 * @param {HTMLElement} container - Carousel wrapper element.
-	 */
-	const initializeLogoLinkHoverEffects = ( container ) => {
-		const logoItems = container.querySelectorAll( '.gslider-logo-item' );
-
-		logoItems.forEach( ( item ) => {
-			if ( item.dataset.hoverInitialized === 'true' ) {
-				return;
-			}
-			item.dataset.hoverInitialized = 'true';
-
-			const hoverEffect = item.dataset.hoverEffect;
-			const hoverOpacity = parseFloat( item.dataset.hoverOpacity ) || 0.8;
-			const hoverScale = parseFloat( item.dataset.hoverScale ) || 1.05;
-			const hoverLift = parseFloat( item.dataset.hoverLift ) || 10;
-			const hoverLiftUnit = item.dataset.hoverLiftUnit || 'px';
-
-			if ( hoverEffect && hoverEffect !== 'none' ) {
-				item.addEventListener( 'mouseenter', function () {
-					if ( hoverEffect === 'opacity' || hoverEffect === 'both' ) {
-						this.style.opacity = hoverOpacity;
-					}
-					if ( hoverEffect === 'scale' || hoverEffect === 'both' ) {
-						this.style.transform = `scale(${ hoverScale })`;
-					}
-					if ( hoverEffect === 'move-up' ) {
-						this.style.transform = `translateY(-${ hoverLift }${ hoverLiftUnit })`;
-					}
-				} );
-
-				item.addEventListener( 'mouseleave', function () {
-					this.style.opacity = 1;
-					this.style.transform = 'scale(1) translateY(0)';
-				} );
 			}
 		} );
 	};

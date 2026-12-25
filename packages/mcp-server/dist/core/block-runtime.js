@@ -4,6 +4,27 @@ import fs from 'fs';
 import { fileURLToPath } from 'url';
 import { getBlockSchema } from './registry.js';
 const require = createRequire(import.meta.url);
+/**
+ * The editor's icon library, as `bundle-icons.js` writes it. It is read the
+ * first time a block prints an icon.
+ */
+export function iconLibrary() {
+    return require('./icons.json');
+}
+/**
+ * The markup a dynamic block stores for an icon, as the editor writes it
+ * (src/utils/generateSvgIcon.js).
+ * @param name Name of an icon in the library.
+ */
+export function storedIconMarkup(name) {
+    ensureDom();
+    const { renderSavedIcon, cloneElement, renderToString } = require('./saved-icon.cjs');
+    return renderToString(cloneElement(renderSavedIcon(name), {
+        xmlns: 'http://www.w3.org/2000/svg',
+        'aria-hidden': 'true',
+        focusable: 'false',
+    }));
+}
 let domReady = false;
 /**
  * @wordpress/block-editor reads `window` as soon as it loads. The block
@@ -53,6 +74,13 @@ export function ensureDom() {
         getItem: (key) => store.get(key) ?? null,
         setItem: (key, value) => store.set(key, String(value)),
         removeItem: (key) => store.delete(key),
+    };
+    // Where save() looks for the icon library (src/utils/savedIcon.js)
+    target.window.gsliderSavedIcons = {
+        get library() {
+            return iconLibrary();
+        },
+        hasRequested: true,
     };
     target.__ = (text) => text;
     domReady = true;
@@ -149,19 +177,22 @@ export function prepareBlock(slug) {
  *
  * `validateBlock` checks one block against its own save output, so a tampered
  * or invalid inner block is only found by walking the tree.
- * @param blocksApi
- * @param block
- * @param path
+ *
+ * @param api               Blocks API used to validate each block.
+ * @param api.validateBlock Validates one block against its save output.
+ * @param block             Block to validate, together with its inner blocks.
+ * @param path              Location of the block in the tree, used to prefix each issue.
+ * @return The issues of the block and of all nested blocks.
  */
-export function validationIssues(blocksApi, block, path = 'block') {
+export function validationIssues(api, block, path = 'block') {
     const current = block;
-    const result = validationOf(blocksApi.validateBlock(current));
+    const result = validationOf(api.validateBlock(current));
     const own = result.isValid
         ? []
         : result.issues.map((issue) => `${path}: ${typeof issue === 'string'
             ? issue
             : JSON.stringify(issue)}`);
-    const nested = (current.innerBlocks ?? []).flatMap((child, index) => validationIssues(blocksApi, child, `${path}.innerBlocks[${index}]`));
+    const nested = (current.innerBlocks ?? []).flatMap((child, index) => validationIssues(api, child, `${path}.innerBlocks[${index}]`));
     return [...own, ...nested];
 }
 export function validationOf(raw) {

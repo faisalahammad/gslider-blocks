@@ -2,10 +2,11 @@
 import { __, _n, sprintf } from '@wordpress/i18n';
 import {
 	getFeaturedImageUrl,
-	getFormattedDate,
+	getSiteFormattedDate,
 	decodeHtmlEntities,
 	calculateReadingTime,
 } from '@Utils/postHelpers';
+import ThumbnailStrip from '@Carousel/ThumbnailStrip';
 
 /**
  * Calculates estimated reading time for a post in minutes.
@@ -16,7 +17,7 @@ import {
 const getReadingTime = ( post ) => {
 	const rawContent = post?.content?.rendered || '';
 	if ( ! rawContent ) {
-		return getFormattedDate( post ) || '';
+		return getSiteFormattedDate( post ) || '';
 	}
 
 	const minutes = calculateReadingTime( rawContent );
@@ -40,6 +41,7 @@ const getReadingTime = ( post ) => {
  * @param {Function} props.onSelectIndex   Click callback to navigate the main slider.
  * @param {number}   props.activeIndex     Active slide index.
  * @param {boolean}  props.showReadingTime Whether reading time is enabled.
+ * @param {string}   props.variant         `newsroom` (headline list) or `thumbs` (thumbnail strip under a one-post carousel).
  * @return {JSX.Element} Rendered aside element.
  */
 export default function NewsroomQueue( {
@@ -48,92 +50,39 @@ export default function NewsroomQueue( {
 	onSelectIndex,
 	activeIndex = 0,
 	showReadingTime = true,
+	variant = 'newsroom',
 } ) {
 	if ( ! posts || posts.length === 0 ) {
 		return null;
 	}
 
-	return (
-		<aside
-			className="gslider-newsroom-queue swiper"
-			ref={ queueRef }
-			aria-label={ __( 'Story Playlist', 'gslider-blocks' ) }
-		>
-			<div className="swiper-wrapper">
-				{ posts.map( ( post, index ) => {
-					const title =
-						decodeHtmlEntities( post?.title?.rendered ) ||
-						__( '(Untitled)', 'gslider-blocks' );
-					const thumbUrl = getFeaturedImageUrl( post );
-					const meta = showReadingTime
-						? getReadingTime( post )
-						: getFormattedDate( post ) || '';
-					const isActive = activeIndex === index;
+	const items = posts.map( ( post ) => ( {
+		key: `queue-${ post.id }`,
+		image: getFeaturedImageUrl( post ),
+		label:
+			decodeHtmlEntities( post?.title?.rendered ) ||
+			__( '(Untitled)', 'gslider-blocks' ),
+		meta: showReadingTime
+			? getReadingTime( post )
+			: getSiteFormattedDate( post ) || '',
+	} ) );
 
-					return (
-						<div
-							key={ `queue-${ post.id }` }
-							className={ `swiper-slide gslider-newsroom-queue-item${
-								isActive ? ' swiper-slide-thumb-active' : ''
-							}` }
-							role="button"
-							tabIndex={ 0 }
-							onClick={ () => onSelectIndex?.( index ) }
-							onKeyDown={ ( e ) => {
-								if ( e.key === 'Enter' || e.key === ' ' ) {
-									e.preventDefault();
-									onSelectIndex?.( index );
-								}
-							} }
-						>
-							<div
-								className="gslider-queue-active-indicator"
-								aria-hidden="true"
-							/>
-							<div className="gslider-queue-thumb">
-								{ thumbUrl ? (
-									<img
-										src={ thumbUrl }
-										alt={ title }
-										loading="lazy"
-									/>
-								) : (
-									<svg
-										className="gslider-queue-placeholder-svg"
-										viewBox="0 0 64 48"
-										width="64"
-										height="48"
-										aria-hidden="true"
-										focusable="false"
-									>
-										<rect
-											width="64"
-											height="48"
-											fill="#e2e8f0"
-										/>
-										<circle
-											cx="32"
-											cy="24"
-											r="8"
-											fill="#94a3b8"
-										/>
-									</svg>
-								) }
-							</div>
-							<div className="gslider-queue-content">
-								<h4 className="gslider-queue-title">
-									{ title }
-								</h4>
-								{ meta && (
-									<span className="gslider-queue-meta">
-										{ meta }
-									</span>
-								) }
-							</div>
-						</div>
-					);
-				} ) }
-			</div>
-		</aside>
+	return (
+		<ThumbnailStrip
+			items={ items }
+			className={
+				variant === 'thumbs'
+					? 'gslider-post-thumbs swiper'
+					: 'gslider-newsroom-queue swiper'
+			}
+			label={
+				variant === 'thumbs'
+					? __( 'Post thumbnails', 'gslider-blocks' )
+					: __( 'Story Playlist', 'gslider-blocks' )
+			}
+			stripRef={ queueRef }
+			activeIndex={ activeIndex }
+			onSelectIndex={ onSelectIndex }
+		/>
 	);
 }

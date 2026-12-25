@@ -11,6 +11,7 @@
 
 namespace GSlider\Blocks\PostCarousel;
 
+use GSlider\Carousel\AnimationContext;
 use GSlider\Utils\Helper;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -52,11 +53,13 @@ if ( ! class_exists( CardMarkupBuilder::class, false ) ) {
          *
          * @since 1.2.3
          *
-         * @param int   $post_id Current post ID inside the WP_Query loop.
-         * @param array $context Compiled block rendering context.
+         * @param int    $post_id     Current post ID inside the WP_Query loop.
+         * @param array  $context     Compiled block rendering context.
+         * @param string $slide_class Class of the outer element: `swiper-slide`, or
+         *                            `gslider-post-grid-item` for a tile of an Overlay Grid page.
          * @return string Rendered slide card HTML.
          */
-        public static function render_card( int $post_id, array $context ): string {
+        public static function render_card( int $post_id, array $context, string $slide_class = 'swiper-slide' ): string {
             $taxonomy_markup = self::build_taxonomy_markup( $post_id, $context );
             $excerpt         = self::build_excerpt( $post_id, $context );
 
@@ -67,11 +70,9 @@ if ( ! class_exists( CardMarkupBuilder::class, false ) ) {
             if ( ! empty( $context['enable_card_clickable_link'] ) ) {
                 $article_class .= ' is-clickable';
             }
-            if ( ! empty( $context['has_entrance_animation'] ) ) {
-                $article_class .= ' animated ' . esc_attr( (string) $context['card_entrance_animation'] ) . ' gslider-has-entrance-anim';
-            }
-            if ( ! empty( $context['enable_tilt'] ) ) {
-                $article_class .= ' gslider-has-tilt';
+            // The entrance animation is only named; view.js starts it when the card enters the viewport.
+            foreach ( AnimationContext::card_classes( $context ) as $animation_class ) {
+                $article_class .= ' ' . esc_attr( $animation_class );
             }
 
             $thumbnail_html             = self::render_thumbnail( $post_id, $taxonomy_markup, $context );
@@ -169,7 +170,7 @@ if ( ! class_exists( CardMarkupBuilder::class, false ) ) {
                 $elements_html = self::render_timeline_node( $post_id, $context ) . $elements_html;
             }
 
-            return '<div class="swiper-slide">' . "\n"
+            return '<div class="' . esc_attr( $slide_class ) . '">' . "\n"
                 . '    <div class="gslider-post-carousel-content-wrapper">' . "\n"
                 . '        <article class="' . esc_attr( $article_class ) . '">' . "\n"
                 . $elements_html
@@ -328,10 +329,13 @@ if ( ! class_exists( CardMarkupBuilder::class, false ) ) {
                 'alt'     => get_the_title( $post_id ),
             );
 
+            // The title already links to the post, so the image link is a pointer-only duplicate.
+            $title_is_link = ! empty( $context['all_title_enabled'] ) && ! empty( $context['enable_post_title_link'] );
+
             ob_start();
             ?>
             <div class="gslider-post-carousel-image">
-                <a class="gslider-post-thumb-link" href="<?php the_permalink(); ?>" aria-label="<?php the_title_attribute(); ?>">
+                <a class="gslider-post-thumb-link" href="<?php the_permalink(); ?>"<?php if ( $title_is_link ) : ?> tabindex="-1" aria-hidden="true"<?php else : ?> aria-label="<?php the_title_attribute(); ?>"<?php endif; ?>>
                     <?php if ( $has_post_thumb ) : ?>
                         <?php the_post_thumbnail( 'medium_large', $img_attributes ); ?>
                     <?php elseif ( '' !== $fallback_attachment ) : ?>
@@ -384,8 +388,12 @@ if ( ! class_exists( CardMarkupBuilder::class, false ) ) {
 
                 if ( 'words' === $limit_type ) {
                     $rendered_title = wp_trim_words( $raw_title, $limit_val, $limit_suffix );
-                } elseif ( mb_strlen( $raw_title ) > $limit_val ) {
-                    $rendered_title = mb_substr( $raw_title, 0, $limit_val ) . $limit_suffix;
+                } else {
+                    // get_the_title() is texturized, so count and cut real characters instead of entity markup.
+                    $plain_title = html_entity_decode( $raw_title, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+                    if ( mb_strlen( $plain_title ) > $limit_val ) {
+                        $rendered_title = mb_substr( $plain_title, 0, $limit_val ) . $limit_suffix;
+                    }
                 }
             }
 
@@ -459,6 +467,12 @@ if ( ! class_exists( CardMarkupBuilder::class, false ) ) {
             $show_reading_time = ! empty( $context['show_reading_time'] );
             $show_comment      = ! empty( $context['show_comment_count'] );
 
+            // The timeline rail already shows the post date. The default format
+            // would repeat the same text here; the relative one adds to it.
+            if ( 'timeline' === ( $context['post_layout_mode'] ?? 'classic' ) && 'relative' !== ( $context['date_format'] ?? 'default' ) ) {
+                $show_date = false;
+            }
+
             if ( ! $show_author && ! $show_date && ! $show_reading_time && ! $show_comment ) {
                 return '';
             }
@@ -478,7 +492,7 @@ if ( ! class_exists( CardMarkupBuilder::class, false ) ) {
                             $avatar_markup = '<div class="gslider-post-author-avatar-wrapper"><svg class="gslider-post-author-avatar-placeholder" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>';
                         }
                     }
-                    $meta_parts[] = '<div class="gslider-post-author-wrapper">' . $avatar_markup . '<div class="gslider-post-author">' . esc_html( $author_name ) . '</div></div>';
+                    $meta_parts['gslider-post-author-wrapper'] = $avatar_markup . '<div class="gslider-post-author">' . esc_html( $author_name ) . '</div>';
                 }
             }
 
@@ -496,7 +510,7 @@ if ( ! class_exists( CardMarkupBuilder::class, false ) ) {
                     $formatted = (string) get_the_date( '', $post_id );
                 }
                 $iso_date     = (string) get_the_date( 'c', $post_id );
-                $meta_parts[] = '<div class="gslider-post-date-wrapper"><time class="gslider-post-date" datetime="' . esc_attr( $iso_date ) . '">' . esc_html( $formatted ) . '</time></div>';
+                $meta_parts['gslider-post-date-wrapper'] = '<time class="gslider-post-date" datetime="' . esc_attr( $iso_date ) . '">' . esc_html( $formatted ) . '</time>';
             }
 
             if ( $show_reading_time ) {
@@ -507,7 +521,7 @@ if ( ! class_exists( CardMarkupBuilder::class, false ) ) {
                     _n( '%d min read', '%d min read', $minutes, 'gslider-blocks' ),
                     $minutes
                 );
-                $meta_parts[] = '<div class="gslider-post-reading-time-wrapper"><span class="gslider-post-reading-time">' . esc_html( $reading_str ) . '</span></div>';
+                $meta_parts['gslider-post-reading-time-wrapper'] = '<span class="gslider-post-reading-time">' . esc_html( $reading_str ) . '</span>';
             }
 
             if ( $show_comment ) {
@@ -519,7 +533,7 @@ if ( ! class_exists( CardMarkupBuilder::class, false ) ) {
                 );
                 $comments_link = get_comments_link( $post_id );
                 $icon_svg      = '<svg class="gslider-meta-icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>';
-                $meta_parts[]  = '<div class="gslider-post-comments-wrapper"><span class="gslider-post-comments">' . $icon_svg . '<a class="gslider-post-comments-link" href="' . esc_url( $comments_link ) . '">' . esc_html( $comments_text ) . '</a></span></div>';
+                $meta_parts['gslider-post-comments-wrapper'] = '<span class="gslider-post-comments">' . $icon_svg . '<a class="gslider-post-comments-link" href="' . esc_url( $comments_link ) . '">' . esc_html( $comments_text ) . '</a></span>';
             }
 
             if ( empty( $meta_parts ) ) {
@@ -537,7 +551,14 @@ if ( ! class_exists( CardMarkupBuilder::class, false ) ) {
             $sep_char = isset( $sep_map[ $meta_sep ] ) ? $sep_map[ $meta_sep ] : '•';
             $sep_html = '' !== $sep_char ? '<span class="gslider-meta-sep" aria-hidden="true">' . esc_html( $sep_char ) . '</span>' : '';
 
-            return '<div class="gslider-post-carousel-meta">' . implode( $sep_html, $meta_parts ) . '</div>';
+            // Each separator lives inside the part that follows it, so it is hidden
+            // with that part and cannot be left alone at the end of a line.
+            $meta_html = '';
+            foreach ( $meta_parts as $part_class => $part_html ) {
+                $meta_html .= '<div class="' . esc_attr( $part_class ) . '">' . ( '' !== $meta_html ? $sep_html : '' ) . $part_html . '</div>';
+            }
+
+            return '<div class="gslider-post-carousel-meta">' . $meta_html . '</div>';
         }
 
         /**
@@ -574,7 +595,7 @@ if ( ! class_exists( CardMarkupBuilder::class, false ) ) {
 
             $icon_markup = '';
             if ( $has_read_more_svg_icon ) {
-                $icon_markup = '<span class="gslider-readmore-icon-wrap">' . $svg_icon_html . '</span>';
+                $icon_markup = '<span class="gslider-readmore-icon-wrap' . ( ! empty( $context['read_more_icon_is_directional'] ) ? ' is-directional' : '' ) . '">' . $svg_icon_html . '</span>';
             } elseif ( $has_read_more_image_icon ) {
                 $icon_markup = '<span class="gslider-readmore-icon-wrap"><img src="' . esc_url( $img_url ) . '" alt="' . esc_attr( $img_alt ) . '" /></span>';
             }
@@ -637,9 +658,9 @@ if ( ! class_exists( CardMarkupBuilder::class, false ) ) {
             $date_formatted = (string) get_the_date( '', $post_id );
             $date_pos       = isset( $context['timeline_date_position'] ) && 'below' === $context['timeline_date_position'] ? 'date-position-below' : 'date-position-above';
 
-            return '            <div class="gslider-timeline-node ' . esc_attr( $date_pos ) . '" aria-hidden="true">' . "\n"
-                . '                <div class="gslider-timeline-stem"></div>' . "\n"
-                . '                <div class="gslider-timeline-dot">' . "\n"
+            return '            <div class="gslider-timeline-node ' . esc_attr( $date_pos ) . '">' . "\n"
+                . '                <div class="gslider-timeline-stem" aria-hidden="true"></div>' . "\n"
+                . '                <div class="gslider-timeline-dot" aria-hidden="true">' . "\n"
                 . '                    <div class="gslider-timeline-dot-inner"></div>' . "\n"
                 . '                </div>' . "\n"
                 . '                <time class="gslider-timeline-date" datetime="' . esc_attr( $date_raw ) . '">' . esc_html( $date_formatted ) . '</time>' . "\n"

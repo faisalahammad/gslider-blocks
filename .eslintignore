@@ -7,6 +7,8 @@ storybook/
 storybook-static/
 *.min.js
 packages/*/dist/
+# Has its own lint rules
+packages/zenlightbox/
 # Protected Core is locked (Rule #8); ignored due to semantic code lint debt (a11y, unused vars, BaseControl IDs)
 src/components/
 

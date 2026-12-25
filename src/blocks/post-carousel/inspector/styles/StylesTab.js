@@ -8,8 +8,8 @@ import AuthorImageStylePanel from './AuthorImageStylePanel';
 import AuthorNameStylePanel from './AuthorNameStylePanel';
 import PostDateStylePanel from './PostDateStylePanel';
 import ReadMoreStylePanel from './ReadMoreStylePanel';
-import NavStylePanel from './NavStylePanel';
-import PaginationStylePanel from './PaginationStylePanel';
+import NavStylePanel from '@Carousel/inspector/NavStylePanel';
+import PaginationStylePanel from '@Carousel/inspector/PaginationStylePanel';
 
 /**
  * Renders the Styles inspector tab with all modular card, typography, and carousel chrome panels.
