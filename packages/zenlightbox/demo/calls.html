@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+		<title>ZenLightbox: three ways to call it</title>
+		<link rel="stylesheet" href="/dist/zenlightbox.min.css">
+		<link rel="stylesheet" href="/demo/assets/demo.css">
+		<script src="/vendor/swiper/swiper-bundle.min.js" defer></script>
+		<script src="/dist/zenlightbox.min.js" defer></script>
+		<script src="/demo/assets/calls.js" defer></script>
+	</head>
+	<body>
+		<main>
+			<h1>ZenLightbox: three ways to call it</h1>
+
+			<h2>1. Links in the page</h2>
+			<p>For a page that already has links to its images. Each link names its file, so a click opens that file when there is no script. One call for each container is all the code.</p>
+			<!-- #region links -->
+			<p id="gallery" data-zenlightbox>
+				<a href="/tests/fixtures/grid-1.png"><img src="/tests/fixtures/grid-1-small.png" alt="Grid 1" width="160" height="120"></a>
+				<a href="/tests/fixtures/grid-2.png"><img src="/tests/fixtures/grid-2-small.png" alt="Grid 2" width="160" height="120"></a>
+				<a href="/tests/fixtures/grid-3.png"><img src="/tests/fixtures/grid-3-small.png" alt="Grid 3" width="160" height="120"></a>
+			</p>
+
+			<ul id="groups">
+				<li><a href="/tests/fixtures/grid-1.png" data-zenlightbox="trip" data-zenlightbox-caption="The first day">Day 1</a></li>
+				<li><a href="/tests/fixtures/grid-2.png" data-zenlightbox="trip" data-zenlightbox-caption="The second day">Day 2</a></li>
+				<li><a href="/tests/fixtures/grid-3.png" data-zenlightbox="trip" data-zenlightbox-caption="The way home">Day 3</a></li>
+				<li><a href="/tests/fixtures/tall.png" data-zenlightbox="detail">The tower</a></li>
+				<li><a href="/tests/fixtures/wide.png" data-zenlightbox="detail">The view</a></li>
+			</ul>
+			<!-- #endregion -->
+
+			<h2>2. Links that change</h2>
+			<p>For a page whose links are added, copied or moved by a script, such as a slider or a filter. It is the same call, once. The links are read again at each click.</p>
+			<!-- #region runtime -->
+			<p id="changing" data-zenlightbox>
+				<a href="/tests/fixtures/grid-1.png">Image 1</a>
+				<a href="/tests/fixtures/grid-2.png">Image 2</a>
+			</p>
+			<!-- #endregion -->
+			<p>
+				<button type="button" id="add">Add an image</button>
+				<button type="button" id="copy">Copy the first image</button>
+				<button type="button" id="reverse">Reverse the order</button>
+			</p>
+			<p>When the links have attributes of your own, say which ones count and how an item is made from one.</p>
+			<!-- #region custom -->
+			<ul id="products">
+				<li><a href="/tests/fixtures/grid-3-small.png" data-full="/tests/fixtures/grid-3.png" data-title="Seen from the front">Chair</a></li>
+				<li><a href="/tests/fixtures/grid-4-small.png" data-full="/tests/fixtures/grid-4.png" data-title="Seen from above">Table</a></li>
+			</ul>
+			<!-- #endregion -->
+
+			<h2>3. A list in code</h2>
+			<p>For items that are not links on the page, such as the answer of a server. Your code decides what opens the lightbox, and at which item.</p>
+			<!-- #region code -->
+			<button type="button" id="open">Open the third image</button>
+			<!-- #endregion -->
+		</main>
+	</body>
+</html>

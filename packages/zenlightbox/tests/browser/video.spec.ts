@@ -79,7 +79,14 @@ async function start( page: Page, index = 0 ) {
 
 test.beforeEach( ( { page } ) => page.goto( '/demo/index.html' ) );
 
-test( 'waits for the visitor, with its captions', async ( { page } ) => {
+test( 'waits for the visitor, with its captions', async ( {
+	page,
+	browserName,
+} ) => {
+	test.skip(
+		browserName === 'webkit',
+		'this build plays no video as Safari does'
+	);
 	await open( page );
 	await expect( videoOf( page ) ).toBeVisible();
 	await expect
@@ -113,8 +120,24 @@ test( 'a click plays it and does not close', async ( { page } ) => {
 test( 'only the current one plays', async ( { page } ) => {
 	await open( page );
 	await start( page );
-	await call( page, 'goTo', 1 );
-	expect( await isPaused( page ) ).toBe( true );
+	// It stops with `change`, which may come after goTo() has returned.
+	expect(
+		await videoOf( page ).evaluate(
+			( video ) =>
+				new Promise< boolean >( ( resolve ) => {
+					const { lightbox } = window as unknown as {
+						lightbox: {
+							on( name: 'change', listener: () => void ): void;
+							goTo( index: number ): boolean;
+						};
+					};
+					lightbox.on( 'change', () =>
+						resolve( ( video as HTMLVideoElement ).paused )
+					);
+					lightbox.goTo( 1 );
+				} )
+		)
+	).toBe( true );
 	await expect( page.locator( '.is-video-playing' ) ).toHaveCount( 0 );
 	await expect( videoOf( page, 1 ) ).toBeInViewport( { ratio: 1 } );
 	await start( page, 1 );
@@ -150,7 +173,11 @@ test( 'stops and lets its file go at close', async ( { page } ) => {
 	expect( ( await log( page ) ).at( -1 ) ).toBe( 'video 0 false' );
 } );
 
-test( 'keeps its keys, and Escape closes', async ( { page } ) => {
+test( 'keeps its keys, and Escape closes', async ( { page, browserName } ) => {
+	test.skip(
+		browserName === 'webkit',
+		'this build plays no video as Safari does'
+	);
 	await open( page );
 	await expect( videoOf( page ) ).toBeVisible();
 	await page.keyboard.press( 'Tab' );
@@ -167,7 +194,14 @@ test( 'keeps its keys, and Escape closes', async ( { page } ) => {
 	await expect( page.locator( 'dialog' ) ).toHaveCount( 0 );
 } );
 
-test( 'with a poster the file is not asked for', async ( { page } ) => {
+test( 'with a poster the file is not asked for', async ( {
+	page,
+	browserName,
+} ) => {
+	test.skip(
+		browserName === 'webkit',
+		'this build plays no video as Safari does'
+	);
 	const files: string[] = [];
 	page.on( 'request', ( request ) => files.push( request.url() ) );
 	await open( page, { poster: IMAGE } );

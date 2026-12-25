@@ -297,10 +297,10 @@ describe( 'the api', () => {
 			{
 				a: {
 					setup: ( { registerType }: ModuleApi ) =>
-						registerType( 'element', { render } ),
+						registerType( 'vimeo', { render } ),
 				},
 			},
-			{ items: [ { type: 'element' }, ...list( 'b' ) ] }
+			{ items: [ { type: 'vimeo', videoId: '1' }, ...list( 'b' ) ] }
 		);
 		const loads: number[] = [];
 		lightbox.on(
@@ -327,7 +327,7 @@ describe( 'the api', () => {
 			{
 				a: {
 					setup: ( { registerType }: ModuleApi ) =>
-						registerType( 'element', {
+						registerType( 'vimeo', {
 							render: () => ( {
 								element: document.createElement( 'video' ),
 								ready: Promise.reject( answers.shift() ),
@@ -338,7 +338,7 @@ describe( 'the api', () => {
 						} ),
 				},
 			},
-			{ items: [ { type: 'element' }, ...list( 'b' ) ] }
+			{ items: [ { type: 'vimeo', videoId: '1' }, ...list( 'b' ) ] }
 		);
 		lightbox.on(
 			'error',

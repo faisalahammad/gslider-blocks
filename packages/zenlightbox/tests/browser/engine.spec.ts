@@ -88,18 +88,53 @@ const index = ( page: Page ) =>
 /**
  * Drags with the mouse, with the middle of the way in the middle of the stage: a
  * pointer outside the window is not reported alike. `hold` waits before the
- * button is let go.
+ * button is let go. One that has to turn the page moves the track by more than
+ * half of the stage: a shorter one does it only within 300 ms, and a runner may be
+ * slower. The slider does not count the first step, so the steps are small.
  */
 async function drag( page: Page, dx: number, { dy = 0, hold = 0 } = {} ) {
 	const x = 640 - dx / 2;
 	await page.mouse.move( x, 450 );
 	await page.mouse.down();
-	for ( let step = 1; step <= 5; step++ ) {
-		await page.mouse.move( x + ( dx * step ) / 5, 450 + ( dy * step ) / 5 );
+	for ( let step = 0.1; step < 1.05; step += 0.1 ) {
+		await page.mouse.move( x + dx * step, 450 + dy * step );
 	}
 	await page.waitForTimeout( hold );
 	await page.mouse.up();
 }
+
+/**
+ * A finger that goes along `places`. The page sends the events itself: all at
+ * once, or one in each frame.
+ */
+const swipe = ( page: Page, places: number[], isPaced = false ) =>
+	page.evaluate(
+		async ( [ along, waits ] ) => {
+			const slide = document.querySelector( '.zenlightbox-slide' )!;
+			const send = ( type: string, clientX: number ) =>
+				slide.dispatchEvent(
+					new PointerEvent( type, {
+						pointerId: 7,
+						pointerType: 'touch',
+						isPrimary: true,
+						bubbles: true,
+						cancelable: true,
+						composed: true,
+						clientX,
+						clientY: 450,
+					} )
+				);
+			send( 'pointerdown', along[ 0 ]! );
+			for ( const x of along.slice( 1 ) ) {
+				// What waits for the end of a listener runs in between.
+				await ( waits && new Promise( requestAnimationFrame ) );
+				send( 'pointermove', x );
+			}
+			await null;
+			send( 'pointerup', along.at( -1 )! );
+		},
+		[ places, isPaced ] as const
+	);
 
 /** The current slide fills the stage, and no other one lies over it. */
 const isInPlace = ( page: Page ) =>
@@ -177,7 +212,7 @@ test( 'a short drag that is held goes back', async ( { page } ) => {
 
 test( 'a flick over a short distance moves', async ( { page } ) => {
 	await open( page );
-	await drag( page, -100 );
+	await swipe( page, [ 690, 670, 650, 630, 610, 590 ] );
 	expect( await until( page, /settle/ ) ).toEqual( dragTo( 1 ) );
 } );
 
@@ -208,29 +243,7 @@ test( 'on a page from right to left a drag goes the other way', async ( {
 
 test( 'a finger swipes', async ( { page } ) => {
 	await open( page );
-	await page.evaluate( async () => {
-		const stage = document.querySelector( '.zenlightbox-slide' )!;
-		const send = ( type: string, clientX: number ) =>
-			stage.dispatchEvent(
-				new PointerEvent( type, {
-					pointerId: 7,
-					pointerType: 'touch',
-					isPrimary: true,
-					bubbles: true,
-					cancelable: true,
-					composed: true,
-					clientX,
-					clientY: 450,
-				} )
-			);
-		const frame = () => new Promise( requestAnimationFrame );
-		send( 'pointerdown', 900 );
-		for ( let x = 850; x >= 200; x -= 130 ) {
-			await frame();
-			send( 'pointermove', x );
-		}
-		send( 'pointerup', 200 );
-	} );
+	await swipe( page, [ 900, 850, 720, 590, 460, 330, 200 ], true );
 	const log = await until( page, /settle/ );
 	expect( log.filter( ( line ) => line[ 0 ] !== '(' ) ).toEqual( [
 		'dragstart',
@@ -283,6 +296,95 @@ test( 'a drag from an element with zenlightbox-no-drag moves nothing', async ( {
 	await drag( page, -800 );
 	await wait( page );
 	expect( await read( page ) ).toEqual( [] );
+} );
+
+for ( const loop of [ false, true ] ) {
+	test( `setDragEnabled( false ) cancels a drag that has begun, loop ${ loop }`, async ( {
+		page,
+	} ) => {
+		await open( page, { at: 1, loop } );
+		await page.evaluate( async () => {
+			const { engine } = window as unknown as Lab;
+			const slide = document.querySelector( '.is-current' )!;
+			const send = ( type: string, clientX: number ) =>
+				slide.dispatchEvent(
+					new PointerEvent( type, {
+						pointerId: 7,
+						pointerType: 'touch',
+						isPrimary: true,
+						bubbles: true,
+						cancelable: true,
+						composed: true,
+						clientX,
+						clientY: 450,
+					} )
+				);
+			send( 'pointerdown', 680 );
+			for ( const x of [ 670, 660, 650, 640 ] ) {
+				send( 'pointermove', x );
+			}
+			await null;
+			engine.setDragEnabled( false );
+			// The finger goes on, and comes up within 300 ms.
+			send( 'pointermove', 600 );
+			send( 'pointerup', 600 );
+		} );
+		await wait( page );
+		expect( await read( page ) ).toEqual( [ ...DRAG, '(dragend)' ] );
+		expect( await index( page ) ).toBe( 1 );
+		expect( await isInPlace( page ) ).toEqual( [ [ '1', true, 0 ] ] );
+		await expect( page.locator( 'dialog' ) ).not.toHaveClass(
+			/\bis-dragging\b/
+		);
+		// The next drag is one again.
+		await page.evaluate( () =>
+			( window as unknown as Lab ).engine.setDragEnabled( true )
+		);
+		await drag( page, -800, { hold: 350 } );
+		expect( await until( page, /settle/ ) ).toEqual( dragTo( 2 ) );
+	} );
+}
+
+test( 'a drag that is allowed amid a press begins there', async ( {
+	page,
+} ) => {
+	await open( page );
+	const places = await page.evaluate( async () => {
+		const { engine } = window as unknown as Lab;
+		const slide = document.querySelector( '.is-current' )!;
+		const send = ( type: string, clientX: number ) =>
+			slide.dispatchEvent(
+				new PointerEvent( type, {
+					pointerId: 7,
+					pointerType: 'touch',
+					isPrimary: true,
+					bubbles: true,
+					cancelable: true,
+					composed: true,
+					clientX,
+					clientY: 450,
+				} )
+			);
+		const x = () => Math.round( slide.getBoundingClientRect().x );
+		engine.setDragEnabled( false );
+		send( 'pointerdown', 1000 );
+		send( 'pointermove', 995 );
+		send( 'pointermove', 990 );
+		const seen = [ x() ];
+		engine.setDragEnabled( true );
+		for ( let to = 980; to >= 290; to -= 10 ) {
+			send( 'pointermove', to );
+			await new Promise( requestAnimationFrame );
+		}
+		seen.push( x() );
+		send( 'pointerup', 290 );
+		return seen;
+	} );
+	expect( places[ 0 ] ).toBe( 0 );
+	// 700 pixels, less the first step, which the slider does not count.
+	expect( places[ 1 ] ).toBe( -690 );
+	const log = await until( page, /settle/ );
+	expect( log ).toContain( 'change 1 drag' );
 } );
 
 test( 'setDragEnabled( false ) stops the drag, also for a new list', async ( {
@@ -387,9 +489,9 @@ for ( const loop of [ false, true ] ) {
 		} ) => {
 			await open( page, { loop } );
 			expect( await traces( page ) ).toEqual( [] );
-			await page.mouse.move( 640, 450 );
+			await page.mouse.move( 1040, 450 );
 			await page.mouse.down();
-			await page.mouse.move( 300, 450, { steps: 3 } );
+			await page.mouse.move( 140, 450, { steps: 10 } );
 			expect( await traces( page ) ).toEqual( [] );
 			await page.mouse.up();
 			await until( page, /settle/ );
@@ -619,16 +721,17 @@ test( 'a press is a tap, and a drag is none', async ( { page } ) => {
 		button.textContent = 'Inside';
 		button.setAttribute(
 			'style',
-			'position: absolute; inset: 200px 200px 200px 500px; width: auto'
+			'position: absolute; inset: 200px 100px 200px 1060px; width: auto'
 		);
 		document.querySelector( '.zenlightbox-slide' )!.append( button );
 	} );
-	await page.mouse.click( 1000, 450 );
-	expect( await read( page ) ).toEqual( [ 'tap BUTTON 1000 450 mouse' ] );
-	await page.mouse.click( 1000, 450, { button: 'right' } );
+	await page.mouse.click( 1100, 450 );
+	expect( await read( page ) ).toEqual( [ 'tap BUTTON 1100 450 mouse' ] );
+	await page.mouse.click( 1100, 450, { button: 'right' } );
 	// From the button, which may have focus now, and off it: the slider follows
-	// the pointer only once it has left a button with focus.
-	await drag( page, -800 );
+	// the pointer only once it has left a button with focus. What is left has to
+	// be more than half the stage, or a drag that takes its time goes back.
+	await drag( page, -1000, { hold: 400 } );
 	expect( await until( page, /settle/ ) ).toEqual( dragTo( 1 ) );
 	// The slide itself.
 	await page.mouse.click( 100, 700 );
@@ -638,6 +741,50 @@ test( 'a press is a tap, and a drag is none', async ( { page } ) => {
 		'close',
 	] );
 } );
+
+test( 'a click beside the image closes while a move runs', async ( {
+	page,
+} ) => {
+	for ( const delay of [ 0, 100, 200 ] ) {
+		// To the last item: no slide lies behind the one that leaves.
+		await open( page, { count: 4, at: 2, loop: true, duration: 300 } );
+		await page.getByRole( 'button', { name: 'Next', exact: true } ).click();
+		await page.waitForTimeout( delay );
+		await page.mouse.click( 30, 700 );
+		await expect( page.locator( 'dialog' ) ).toHaveCount( 0 );
+	}
+} );
+
+for ( const loop of [ false, true ] ) {
+	test( `a move right after a new size of the stage stays, loop ${ loop }`, async ( {
+		page,
+	} ) => {
+		await open( page, { loop } );
+		// The frame after the size is told, behind what the slider does in it.
+		await page.locator( '.zenlightbox-stage' ).evaluate(
+			( stage: HTMLElement ) =>
+				new Promise< void >( ( done ) => {
+					const { clientWidth } = stage;
+					new ResizeObserver( () => {
+						if ( stage.clientWidth !== clientWidth ) {
+							requestAnimationFrame( () => {
+								const { engine } = window as unknown as Lab;
+								engine.next();
+								done();
+							} );
+						}
+					} ).observe( stage );
+					stage.style.inlineSize = '1000px';
+				} )
+		);
+		expect( await until( page, /settle/ ) ).toEqual( [
+			'change 1 api',
+			'settle 1',
+		] );
+		expect( await index( page ) ).toBe( 1 );
+		expect( await isInPlace( page ) ).toEqual( [ [ '1', true, 0 ] ] );
+	} );
+}
 
 test( 'a drag that the browser cancels ends', async ( { page } ) => {
 	await open( page );
@@ -653,9 +800,9 @@ test( 'a drag that the browser cancels ends', async ( { page } ) => {
 			{ capture: true }
 		)
 	);
-	await page.mouse.move( 640, 450 );
+	await page.mouse.move( 1040, 450 );
 	await page.mouse.down();
-	await page.mouse.move( 100, 450, { steps: 4 } );
+	await page.mouse.move( 140, 450, { steps: 10 } );
 	await expect( page.locator( '.is-dragging' ) ).toHaveCount( 1 );
 	await stageOf.evaluate( ( stage ) => {
 		const { pointerId } = window as unknown as { pointerId: number };

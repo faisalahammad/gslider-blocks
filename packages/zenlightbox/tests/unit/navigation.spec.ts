@@ -271,6 +271,30 @@ describe( 'the keys', () => {
 		lightbox.destroy();
 	} );
 
+	it( 'follow the direction of each open', () => {
+		document.body.innerHTML =
+			'<a id="a" dir="rtl"></a><a id="b" dir="ltr"></a>';
+		const { lightbox, log } = create( { loop: false } );
+		for ( const id of [ 'a', 'b' ] ) {
+			lightbox.open( 1, { opener: document.getElementById( id ) } );
+			for ( const key of [ 'ArrowLeft', 'ArrowRight', 'End', 'Home' ] ) {
+				press( key );
+			}
+			lightbox.close();
+		}
+		expect( log ).toEqual( [
+			'1>2 key',
+			'2>1 key',
+			'1>2 key',
+			'2>0 key',
+			'1>0 key',
+			'0>1 key',
+			'1>2 key',
+			'2>0 key',
+		] );
+		lightbox.destroy();
+	} );
+
 	it( 'keep their cause until a slow engine answers', async () => {
 		const { lightbox, log } = create( {}, { async: true } );
 		lightbox.open();

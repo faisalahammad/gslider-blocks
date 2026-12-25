@@ -32,6 +32,28 @@ const FILES = new Map( [
 	],
 ] );
 
+/**
+ * More response headers for single pages: path and headers.
+ *
+ * @type {Record<string, Record<string, string>>}
+ */
+const PAGE_HEADERS = {
+	'demo/csp.html': {
+		'Content-Security-Policy': [
+			"default-src 'none'",
+			"script-src 'self'",
+			"style-src 'self'",
+			"img-src 'self'",
+			"media-src 'self'",
+			'frame-src https://www.youtube-nocookie.com https://player.vimeo.com',
+			"connect-src 'none'",
+			"base-uri 'none'",
+			"require-trusted-types-for 'script'",
+			"trusted-types 'none'",
+		].join( '; ' ),
+	},
+};
+
 /** @type {Record<string, string>} */
 const TYPES = {
 	'.html': 'text/html; charset=utf-8',
@@ -143,6 +165,7 @@ export function createDemoServer( root = ROOT ) {
 					206,
 					{
 						'Content-Type': type,
+						...PAGE_HEADERS[ file ],
 						'Content-Range': `bytes ${ start }-${ end }/${ body.length }`,
 					},
 					body.subarray( start, end + 1 )
@@ -151,7 +174,11 @@ export function createDemoServer( root = ROOT ) {
 			}
 			answer(
 				200,
-				{ 'Content-Type': type, 'Accept-Ranges': 'bytes' },
+				{
+					'Content-Type': type,
+					'Accept-Ranges': 'bytes',
+					...PAGE_HEADERS[ file ],
+				},
 				body
 			);
 		}
@@ -206,7 +233,7 @@ function run() {
 		} )
 		.listen( port, host, () => {
 			const name = host.includes( ':' ) ? `[${ host }]` : host;
-			for ( const page of [ 'index', 'module' ] ) {
+			for ( const page of [ 'index', 'module', 'csp' ] ) {
 				console.log( `http://${ name }:${ port }/demo/${ page }.html` );
 			}
 		} );

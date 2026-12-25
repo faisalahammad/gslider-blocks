@@ -245,6 +245,37 @@ for ( const [ name, content ] of Object.entries( THEMES ) ) {
 				} )
 			).toEqual( [ 24, true, start ] );
 		}
+		// The buttons that move a zoomed image: one arrow, turned.
+		await expect( page.locator( '.is-current.is-loaded' ) ).toHaveCount(
+			1
+		);
+		await page.evaluate( () =>
+			(
+				window as unknown as {
+					lightbox: { zoomTo: ( ratio: number ) => boolean };
+				}
+			 ).lightbox.zoomTo( 1.4 )
+		);
+		for ( const [ side, x, y, turn ] of [
+			[ 'up', 64, 792, [ 1, 0 ] ],
+			[ 'left', 16, 840, [ 0, -1 ] ],
+			[ 'down', 64, 840, [ -1, 0 ] ],
+			[ 'right', 112, 840, [ 0, 1 ] ],
+		] as const ) {
+			const pan = page.locator( `.zenlightbox-pan-button--${ side }` );
+			expect( await pan.boundingBox() ).toEqual( {
+				x,
+				y,
+				width: 44,
+				height: 44,
+			} );
+			expect(
+				await pan.locator( 'svg' ).evaluate( ( node ) => {
+					const { a, b } = ( node as SVGSVGElement ).getScreenCTM()!;
+					return [ Math.round( a ) + 0, Math.round( b ) + 0 ];
+				} )
+			).toEqual( turn );
+		}
 		await button.click();
 		await expect( page.locator( 'dialog' ) ).toHaveCount( 0 );
 		expect( await events( page ) ).toEqual( [ 'open', 'button', 'close' ] );

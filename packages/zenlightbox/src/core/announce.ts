@@ -1,5 +1,6 @@
-import { ANNOUNCE_DELAY, MAX_CAPTION_LENGTH } from './constants.js';
+import { ANNOUNCE_DELAY, MAX_ALT_LENGTH } from './constants.js';
 import { setText } from './dom.js';
+import { captionText } from './items.js';
 import { isLabelText } from './labels.js';
 import type { ModuleApi } from './module.js';
 import type { ChangeCause, ZenLightboxItem } from './types.js';
@@ -23,6 +24,23 @@ export function positionLabel(
 		default:
 			return label( 'videoPosition', values );
 	}
+}
+
+/**
+ * The position with the caption of the item, or else its `alt`, such as
+ * "Image 3 of 12: Harbour at dusk".
+ */
+export function itemLabel(
+	label: FormatLabel,
+	item: Item,
+	index: number,
+	total: number
+) {
+	const position = positionLabel( label, item, index, total );
+	const text =
+		captionText( item ) ||
+		( isLabelText( item.alt, MAX_ALT_LENGTH ) && item.alt );
+	return text ? label( 'positionWithText', { position, text } ) : position;
 }
 
 export interface AnnouncerOptions {
@@ -67,14 +85,14 @@ export function createAnnouncer( {
 		if ( ! item ) {
 			return;
 		}
-		const position = positionLabel( label, item, index, items.length );
-		const text = isError
-			? label( 'error' )
-			: [ item.caption, item.alt ].find( ( given ) =>
-					isLabelText( given, MAX_CAPTION_LENGTH )
-			  );
+		const { length } = items;
 		announce(
-			text ? label( 'positionWithText', { position, text } ) : position
+			isError
+				? label( 'positionWithText', {
+						position: positionLabel( label, item, index, length ),
+						text: label( 'error' ),
+				  } )
+				: itemLabel( label, item, index, length )
 		);
 	}
 

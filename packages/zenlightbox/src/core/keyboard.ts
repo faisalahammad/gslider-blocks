@@ -20,20 +20,28 @@ const ACTIONS = new Map< string, KeyAction >( [
 const OWN_KEYS =
 	'input, textarea, select, [contenteditable], video, audio, .zenlightbox-no-drag';
 
-/** What a key does on a page that runs from left to right. */
-export const keyToAction = ( key: string ) => ACTIONS.get( key );
+/** From right to left the next item is on the other side of the screen. */
+const MIRRORED = new Map( [
+	[ 'ArrowLeft', 'ArrowRight' ],
+	[ 'ArrowRight', 'ArrowLeft' ],
+] );
 
-/** Whether a key is meant for something else than the lightbox. */
-function isTaken( event: KeyboardEvent ) {
-	// Shift marks text.
-	const { altKey, ctrlKey, metaKey, shiftKey, currentTarget } = event;
+/** What a key does in a dialog of this direction. */
+export const keyToAction = ( key: string, direction: 'ltr' | 'rtl' ) =>
+	ACTIONS.get( ( direction === 'rtl' && MIRRORED.get( key ) ) || key );
+
+/**
+ * Whether a key is meant for something else than the lightbox. Shift is left to
+ * the caller: with an arrow it marks text, and many keyboards need it for `+`.
+ */
+export function isTaken( event: KeyboardEvent ) {
+	const { altKey, ctrlKey, metaKey, currentTarget } = event;
 	const path = event.composedPath();
 	return (
 		event.defaultPrevented ||
 		altKey ||
 		ctrlKey ||
 		metaKey ||
-		shiftKey ||
 		path
 			.slice( 0, path.indexOf( currentTarget! ) )
 			.some(
@@ -47,10 +55,18 @@ function isTaken( event: KeyboardEvent ) {
  * nothing goes on to the guard, or it would scroll the page.
  */
 export const createMoveHandler =
-	( act: ( action: KeyAction ) => boolean ): KeyHandler =>
+	(
+		act: ( action: KeyAction ) => boolean,
+		direction: 'ltr' | 'rtl'
+	): KeyHandler =>
 	( event ) => {
-		const action = keyToAction( event.key );
-		if ( ! action || isTaken( event ) || ! act( action ) ) {
+		const action = keyToAction( event.key, direction );
+		if (
+			! action ||
+			event.shiftKey ||
+			isTaken( event ) ||
+			! act( action )
+		) {
 			return false;
 		}
 		event.preventDefault();

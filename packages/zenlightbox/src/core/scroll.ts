@@ -122,11 +122,21 @@ export function guardWheel( event: WheelEvent ) {
 	}
 }
 
+/** Whether Shift and the key change the marked text of the dialog. */
+function marksText( { key, shiftKey, currentTarget }: KeyboardEvent ) {
+	const selection = shiftKey && key !== ' ' ? getSelection() : null;
+	return (
+		selection?.type === 'Range' &&
+		( currentTarget as Node ).contains( selection.focusNode )
+	);
+}
+
 /** For `keydown` on the dialog. */
 export function guardKeys( event: KeyboardEvent ) {
 	const { key, shiftKey } = event;
 	if (
 		isScrollKey( event ) &&
+		! marksText( event ) &&
 		! takesKey( event.composedPath()[ 0 ], key ) &&
 		! canScroll(
 			event,

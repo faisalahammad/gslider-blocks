@@ -78,8 +78,7 @@ var block_default = {
   ],
   viewScript: [
     "file:./view.js",
-    "gslider-blocks-swiper-script",
-    "gslider-blocks-fslightbox-script"
+    "gslider-blocks-swiper-script"
   ]
 };
 

@@ -5,6 +5,7 @@ import { createLightbox } from '../../src/index.js';
 import type { ZenLightboxOptions } from '../../src/index.js';
 import { dialogs, useDialog } from './helpers/dialog.js';
 import { createFakeEngine } from './helpers/fakeEngine.js';
+import { createProbe } from './helpers/probeModule.js';
 
 useDialog();
 afterEach( () => {
@@ -110,6 +111,29 @@ describe( 'the hooks of a change', () => {
 			move();
 			await settled;
 			expect( seen ).toEqual( expected );
+			expect( hooks() ).toEqual( [] );
+		}
+		lightbox.destroy();
+	} );
+
+	it( 'follow a module, also round the ends', async () => {
+		const { module, apis } = createProbe( 'probe' );
+		const { lightbox, next } = create( {
+			modules: [ module ],
+			probe: true,
+		} as ZenLightboxOptions );
+		lightbox.open();
+		for ( const [ target, expected ] of [
+			[ 'prev', [ 'is-leaving 0', 'is-entering 3', 'is-backward' ] ],
+			[ 'next', [ 'is-leaving 3', 'is-entering 0', 'is-forward' ] ],
+			[ 'next', [ 'is-leaving 0', 'is-entering 1', 'is-forward' ] ],
+		] as const ) {
+			const changed = next( 'change' );
+			const settled = next( 'settle' );
+			expect( apis[ 0 ]!.navigate( target, 'slideshow' ) ).toBe( true );
+			await changed;
+			expect( hooks() ).toEqual( expected );
+			await settled;
 			expect( hooks() ).toEqual( [] );
 		}
 		lightbox.destroy();

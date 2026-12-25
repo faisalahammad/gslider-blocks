@@ -174,6 +174,8 @@ To build and compile the production assets from source:
 1. Install dependencies: `npm install` and `composer install`
 2. Compile production assets: `npm run build`
 
+`assets/js/zenlightbox.min.js` and `assets/css/zenlightbox.min.css` are built from the folder `packages/zenlightbox` with `npm run zenlightbox:sync`, after `npm --prefix packages/zenlightbox ci`.
+
 == Contributing & Community ==
 
 GSlider Blocks is 100% open-source software! We warmly welcome community contributions, bug reports, and feedback:
@@ -200,6 +202,9 @@ This plugin bundles and uses the following open-source third-party libraries:
   - Source: https://swiperjs.com/
   - Repository: https://github.com/nolimits4web/swiper
   - License: MIT License (https://github.com/nolimits4web/swiper/blob/master/LICENSE)
+* **ZenLightbox** (v0.1.0), this plugin's own lightbox library
+  - Source: `packages/zenlightbox` in the plugin's repository (https://github.com/noruzzamans/gslider-blocks/tree/main/packages/zenlightbox)
+  - License: MIT License (https://github.com/noruzzamans/gslider-blocks/blob/main/packages/zenlightbox/LICENSE)
 * **fslightbox** (v3.7.4, free/basic version)
   - Source: https://fslightbox.com/ (npm: https://www.npmjs.com/package/fslightbox)
   - License: MIT License (https://github.com/banthagroup/fslightbox/blob/master/LICENSE)
@@ -274,6 +279,7 @@ The plugin does not track usage or send any data about the site.
 * Documentation: Listed the video hosts and the author picture service under External Services.
 * Fix: The Post Carousel no longer loads author pictures when avatars are turned off under Settings > Discussion.
 * Fix: The block switches on the GSlider dashboard work on sites that use SQLite, such as WordPress Playground.
+* Image Slider: The lightbox script now loads only on pages where a slider has the lightbox on.
 
 = 1.2.4 – December 24, 2026 =
 * New Block: Product Carousel shows the products of your WooCommerce store in a carousel. Every feature is free.

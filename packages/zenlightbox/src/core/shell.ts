@@ -3,6 +3,7 @@ import { createElement, readTokens, setAttr } from './dom.js';
 import { focusedElement, moveFocus } from './focus.js';
 import { drawIcon, type Icons } from './icons.js';
 import { formatLabel } from './labels.js';
+import { prefersReducedMotion } from './preferences.js';
 import type { Label } from './types.js';
 
 export interface ShellOptions {
@@ -128,11 +129,14 @@ function endingAnimations( element: Element ) {
 
 /**
  * Calls `done` when the animations inside an element are over, after
- * CLOSE_TIMEOUT at the latest and at once when there is none. Returns what
- * stops the wait.
+ * CLOSE_TIMEOUT at the latest and at once when there is none, or when the
+ * visitor asked for less motion. Returns what stops the wait.
  */
 export function afterAnimations( element: Element, done: () => void ) {
-	const animations = endingAnimations( element );
+	// A theme may have put one on a class of the dialog all the same.
+	const animations = prefersReducedMotion()
+		? []
+		: endingAnimations( element );
 	if ( ! animations.length ) {
 		done();
 		return () => {};

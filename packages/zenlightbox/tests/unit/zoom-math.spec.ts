@@ -5,9 +5,11 @@ import {
 	atEdge,
 	clampOffset,
 	filePixelWidth,
+	glideStep,
 	itemMaxRatio,
 	panBounds,
 	toggleRatio,
+	wheelRatio,
 	zoomAround,
 	type Direction,
 } from '../../src/zoom/math.js';
@@ -328,4 +330,63 @@ describe( 'filePixelWidth', () => {
 		expect( image( `${ B } 2x`, '' ) ).toBe( 500 );
 		expect( image( '', '', 0 ) ).toBe( 0 );
 	} );
+} );
+
+describe( 'wheelRatio', () => {
+	it( 'goes in when the wheel goes up, in each unit', () => {
+		for ( const [ deltaY, mode, pinch, expected ] of [
+			[ -100, 0, false, Math.exp( 0.2 ) ],
+			[ 100, 0, false, Math.exp( -0.2 ) ],
+			[ -3, 1, false, Math.exp( 0.096 ) ],
+			[ -1, 2, false, Math.exp( 1.6 ) ],
+			[ -10, 0, true, Math.exp( 0.1 ) ],
+			[ -1, 1, true, Math.exp( 0.16 ) ],
+			[ 0, 0, false, 1 ],
+		] as const ) {
+			expect( wheelRatio( 2, deltaY, mode, pinch, 800 ) ).toBeCloseTo(
+				2 * expected,
+				10
+			);
+		}
+	} );
+
+	it( 'changes nothing for a number that is wrong', () => {
+		expect( wheelRatio( 2, NaN, 0, false, 800 ) ).toBe( 2 );
+		expect( wheelRatio( 2, 1, 2, false, NaN ) ).toBe( 2 );
+		expect( wheelRatio( 2, -100, 9, false, 800 ) ).toBeCloseTo(
+			2 * Math.exp( 0.2 )
+		);
+	} );
+
+	it( 'passes a limit, and the zoom stops there', () => {
+		for ( const [ deltaY, expected ] of [
+			[ -99999, 4 ],
+			[ 99999, 1 ],
+		] as const ) {
+			const ratio = Math.min(
+				4,
+				Math.max( 1, wheelRatio( 2, deltaY, 0, true, 800 ) )
+			);
+			expect( ratio ).toBe( expected );
+		}
+	} );
+} );
+
+it( 'slows a glide down to rest', () => {
+	let speed = 2;
+	let steps = 0;
+	while ( speed ) {
+		const next = glideStep( speed, 0.95 );
+		expect( next ).toBeLessThan( speed );
+		speed = next;
+		expect( ++steps ).toBeLessThan( 200 );
+	}
+	expect( glideStep( -2, 0.95 ) ).toBe( -1.9 );
+	for ( const [ velocity, friction ] of [
+		[ NaN, 0.95 ],
+		[ 1, NaN ],
+		[ Infinity, 0.95 ],
+	] as const ) {
+		expect( glideStep( velocity, friction ) ).toBe( 0 );
+	}
 } );

@@ -35,6 +35,11 @@ export interface RenderedItem {
 	activate?(): void;
 	/** It is no longer the current one. */
 	deactivate?(): void;
+	/**
+	 * A new list is about to replace the slides. A frame would load again in
+	 * another one, without a press of the visitor.
+	 */
+	beforeMove?(): void;
 	destroy(): void;
 }
 
@@ -57,6 +62,19 @@ async function decode( image: HTMLImageElement ) {
 	}
 }
 
+/** The stylesheet works out the box from it, also before the file came. */
+export function setMediaSize(
+	{ style }: HTMLElement,
+	width: number,
+	height: number
+) {
+	style.setProperty(
+		'--zenlightbox-media-ratio',
+		`${ width } / ${ height }`
+	);
+	style.setProperty( '--zenlightbox-media-width', `${ width }px` );
+}
+
 /** Puts an image into its holder and asks for the file. */
 export function renderImage(
 	item: Readonly< ImageItem >,
@@ -69,16 +87,6 @@ export function renderImage(
 	const controller = new AbortController();
 	const { signal } = controller;
 
-	/** The stylesheet works out the box from it, also before the file came. */
-	function fit( fileWidth: number, fileHeight: number ) {
-		const { style } = element;
-		style.setProperty(
-			'--zenlightbox-media-ratio',
-			`${ fileWidth } / ${ fileHeight }`
-		);
-		style.setProperty( '--zenlightbox-media-width', `${ fileWidth }px` );
-	}
-
 	// The browser chooses the file once all of them are there: `src` is last.
 	setAttr( image, 'alt', alt );
 	setAttr( image, 'decoding', 'async' );
@@ -86,7 +94,7 @@ export function renderImage(
 	if ( width && height ) {
 		setAttr( image, 'width', width );
 		setAttr( image, 'height', height );
-		fit( width, height );
+		setMediaSize( element, width, height );
 	}
 	setAttr( image, 'sizes', sizes ?? false );
 	setAttr( image, 'srcset', srcset ?? false );
@@ -104,7 +112,7 @@ export function renderImage(
 				const { naturalWidth, naturalHeight } = image;
 				// An SVG file may have a shape and no size, and nobody saw it.
 				if ( naturalWidth && naturalHeight && ! element.offsetWidth ) {
-					fit( naturalWidth, naturalHeight );
+					setMediaSize( element, naturalWidth, naturalHeight );
 				}
 				void decode( image ).then(
 					() => ! signal.aborted && resolve(),
@@ -198,6 +206,7 @@ const FIELDS = [
 	'height',
 	'videoId',
 	'videoHash',
+	'start',
 	'poster',
 	'sources',
 	'tracks',
@@ -209,7 +218,7 @@ const isSame = ( a: Item, b: Item ) =>
 		( key ) =>
 			JSON.stringify( Reflect.get( a, key ) ) ===
 			JSON.stringify( Reflect.get( b, key ) )
-	);
+	) && Reflect.get( a, 'element' ) === Reflect.get( b, 'element' );
 
 /** Neither of these tells a screen reader by itself: they are no live region. */
 function buildLoader( name: string ) {
@@ -435,6 +444,15 @@ export function createMedia( {
 
 		/** The move is over. */
 		settle: () => drop(),
+
+		/** Another list comes. The items are still in their slides. */
+		beforeReplace() {
+			for ( const { state, rendered } of shown.values() ) {
+				if ( state !== 'failed' ) {
+					rendered?.beforeMove?.();
+				}
+			}
+		},
 
 		/**
 		 * Shows another list, whose holders are there. An item that is in both

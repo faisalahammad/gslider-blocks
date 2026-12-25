@@ -114,7 +114,7 @@ describe( 'the live region', () => {
 			{ type: 'video', src: '/a.mp4' },
 			{ type: 'youtube', videoId: 'aqz-KE-bpKQ' },
 			{ type: 'vimeo', videoId: '76979871' },
-			{ type: 'element' },
+			{ type: 'element', element: document.createElement( 'p' ) },
 			{ src: '/b.jpg' },
 		] );
 		const texts = [ 1, 2, 3, 4, 5 ].flatMap( ( index ) => {
@@ -138,15 +138,21 @@ describe( 'the live region', () => {
 			{ src: '/b.jpg', alt: 'Alt', caption: 'Caption' },
 			{ src: '/c.jpg', alt: 'Alt', caption: ' \u200b' },
 			{ src: '/d.jpg', alt: '', caption: '' },
+			{
+				src: '/e.jpg',
+				alt: 'Alt',
+				caption: document.createElement( 'p' ),
+			},
 		] );
-		const texts = [ 1, 2, 3 ].flatMap( ( index ) => {
+		const texts = [ 1, 2, 3, 4 ].flatMap( ( index ) => {
 			lightbox.goTo( index );
 			return wait();
 		} );
 		expect( texts ).toEqual( [
-			'Image 2 of 4: Caption',
-			'Image 3 of 4: Alt',
-			'Image 4 of 4',
+			'Image 2 of 5: Caption',
+			'Image 3 of 5: Alt',
+			'Image 4 of 5',
+			'Image 5 of 5: Alt',
 		] );
 		lightbox.destroy();
 	} );

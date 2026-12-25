@@ -172,7 +172,8 @@ describe( 'the error state', () => {
 		[ { type: 'video', src: '' }, 'invalid' ],
 		[ { type: 'youtube', src: 'https://example.com/' }, 'invalid' ],
 		[ { type: 'other', src: 'a.jpg' }, 'invalid' ],
-		[ { type: 'element' }, 'unsupported' ],
+		[ { type: 'element' }, 'invalid' ],
+		[ { type: 'vimeo', videoId: '1' }, 'unsupported' ],
 		[ { src: 'a.mp4' }, 'unsupported' ],
 	] )( 'has no button for %j, which is %s', async ( item, reason ) => {
 		const { lightbox, log } = create( {
@@ -190,7 +191,7 @@ describe( 'the error state', () => {
 
 	it( 'is told after the `change` that leads to it', async () => {
 		const { lightbox, log } = create( {
-			items: [ ...list( 'a' ), { type: 'element' } ],
+			items: [ ...list( 'a' ), { type: 'vimeo', videoId: '1' } ],
 		} );
 		lightbox.open();
 		lightbox.goTo( 1 );
@@ -219,7 +220,7 @@ describe( 'the error state', () => {
 	it( 'stays when a listener gives the same list each time', async () => {
 		for ( const items of [
 			list( 'a' ),
-			[ { type: 'element' as const } ],
+			[ { type: 'vimeo' as const, videoId: '1' } ],
 		] ) {
 			const { lightbox, log } = create( { items } );
 			lightbox.on( 'error', () => lightbox.setItems( items ) );

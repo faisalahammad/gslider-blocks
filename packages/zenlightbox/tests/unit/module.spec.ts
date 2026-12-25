@@ -737,16 +737,22 @@ describe( 'a renderer', () => {
 		const { core } = openOne( ( api ) =>
 			api.registerType(
 				'video',
-				render( { activate: fail, deactivate: fail, destroy } )
+				render( {
+					activate: fail,
+					deactivate: fail,
+					beforeMove: fail,
+					destroy,
+				} )
 			)
 		);
 		const shown = core.session!.getRenderer( 'video' )!( item, holder )!;
 		shown.activate!();
 		shown.deactivate!();
+		shown.beforeMove!();
 		shown.destroy();
 		shown.destroy();
 		expect( destroy ).toHaveBeenCalledOnce();
-		said( errors, ...Array( 3 ).fill( 'the module "a" failed.' ) );
+		said( errors, ...Array( 4 ).fill( 'the module "a" failed.' ) );
 		core.close();
 	} );
 

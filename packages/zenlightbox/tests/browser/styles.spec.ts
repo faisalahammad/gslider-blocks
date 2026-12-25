@@ -137,7 +137,10 @@ test( 'each custom property reaches its element', async ( { page } ) => {
 	await has( '.zenlightbox-wrapper', {
 		transition: 'opacity 0.09s linear',
 	} );
-	await has( '.zenlightbox-icon', { width: '20px', height: '20px' } );
+	await has( '.zenlightbox-close .zenlightbox-icon', {
+		width: '20px',
+		height: '20px',
+	} );
 	await has( '.zenlightbox-close', {
 		'background-color': 'rgb(3, 3, 3)',
 		color: 'rgb(2, 2, 2)',
@@ -152,7 +155,10 @@ test( 'each custom property reaches its element', async ( { page } ) => {
 	await page.keyboard.press( 'Tab' );
 	await has( '.zenlightbox-close', {
 		'background-color': 'rgb(4, 4, 4)',
-		outline: '3px solid rgb(5, 5, 5)',
+		// Each engine writes the three in an order of its own.
+		'outline-width': '3px',
+		'outline-style': 'solid',
+		'outline-color': 'rgb(5, 5, 5)',
 		'outline-offset': '6px',
 		'box-shadow': 'rgb(4, 4, 4) 0px 0px 0px 11px',
 	} );
@@ -356,13 +362,22 @@ test.describe( 'the focus ring', () => {
 		);
 	} );
 
-	test( 'is around the dialog only for the keyboard', async ( { page } ) => {
+	test( 'is around the dialog only for the keyboard', async ( {
+		page,
+		browserName,
+	} ) => {
 		const opener = page.locator( '#open' );
 		await opener.click();
 		await expect( page.locator( 'dialog' ) ).toBeFocused();
 		expect( await ring( page, 'dialog' ) ).toBe( 'none' );
 		await page.keyboard.press( 'Escape' );
 		await expect( opener ).toBeFocused();
+		if ( browserName === 'firefox' ) {
+			// An opener that was clicked has no ring there when focus is back.
+			await page.keyboard.press( 'Tab' );
+			await page.keyboard.press( 'Shift+Tab' );
+			await expect( opener ).toBeFocused();
+		}
 		await page.keyboard.press( 'Enter' );
 		await expect( page.locator( 'dialog' ) ).toBeFocused();
 		expect( await ring( page, 'dialog' ) ).toBe(

@@ -1,6 +1,7 @@
 /* global Swiper, refreshFsLightbox */
 /* eslint-disable import/no-unresolved */
 import { initEmbedVideos, syncEmbedVideos } from '@Carousel/embedVideo';
+import { bindImageLightbox } from './lightbox';
 
 document.addEventListener( 'DOMContentLoaded', () => {
 	/**
@@ -185,6 +186,7 @@ document.addEventListener( 'DOMContentLoaded', () => {
 				}
 
 				initializeLightboxDevices( sliderContainer );
+				bindImageLightbox( sliderContainer, getCurrentDevice );
 			} catch ( error ) {
 				// eslint-disable-next-line no-console
 				console.error( 'Error initializing slider:', error );

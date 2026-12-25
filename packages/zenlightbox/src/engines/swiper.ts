@@ -8,10 +8,15 @@ import type {
 /** The members of a Swiper that the engine uses. */
 export interface SwiperInstance {
 	readonly realIndex: number;
+	readonly activeIndex: number;
 	readonly animating: boolean;
 	allowTouchMove: boolean;
 	slideTo( index: number, speed?: number, runCallbacks?: boolean ): unknown;
-	slideToLoop( index: number, speed?: number ): unknown;
+	slideToLoop(
+		index: number,
+		speed?: number,
+		runCallbacks?: boolean
+	): unknown;
 	slideNext( speed?: number ): unknown;
 	slidePrev( speed?: number ): unknown;
 	// The names and the handlers of its events are its own.
@@ -28,11 +33,19 @@ export type SwiperConstructor = new (
 	options: never
 ) => SwiperInstance;
 
-/** Its handlers get the Swiper and, for a press, the event of the browser. */
+/**
+ * Its handlers get the Swiper and, for a press, the event of the browser. Swiper 5
+ * leaves the Swiper out, so nothing here counts on a place in the list.
+ */
 type Listen = (
 	type: string,
-	handler: ( swiper: SwiperInstance, event?: PointerEvent ) => void
+	handler: ( ...args: ( SwiperInstance | PointerEvent )[] ) => void
 ) => void;
+
+/** A press that moves less than this, in CSS pixels, is still a press. */
+const TAP_TOLERANCE = 5;
+
+const NO_DRAG = 'zenlightbox-no-drag';
 
 const PREFIX = 'zenlightbox-engine-';
 
@@ -45,7 +58,10 @@ const PARAMETERS = {
 	a11y: { enabled: false },
 	wrapperClass: 'zenlightbox-track',
 	slideClass: 'zenlightbox-slide',
-	noSwipingClass: 'zenlightbox-no-drag',
+	noSwipingClass: NO_DRAG,
+	// While a move runs the track may leave a part of the stage free. A press there
+	// counts too.
+	touchEventsTarget: 'container',
 	// Private to the engine, so that a stylesheet for the sliders of the page
 	// finds none of its own classes in the dialog.
 	containerModifierClass: PREFIX,
@@ -59,6 +75,9 @@ const PARAMETERS = {
 	// Or a press on the next button is lost while a move runs.
 	loopPreventsSliding: false,
 	simulateTouch: true,
+	// The stage tells its size to update(). With loop Swiper would go back to the
+	// item of that time a frame later, also when the visitor has moved on.
+	updateOnWindowResize: false,
 };
 
 function findConstructor( given: SwiperConstructor | undefined ) {
@@ -110,10 +129,20 @@ function createEngine(
 	let pending = 0;
 	let isCalling = false;
 	let isDragging = false;
+	/** Whether a `change` waits for its `settle`. */
+	let isMoving = false;
 	let canDrag = true;
 	/** A press that is one so far. The click after it says how it ended. */
 	let press: string | null = null;
+	/** Where a press began while the track follows no drag. */
+	let start: PointerEvent | null = null;
+	/** The kind of pointer that went down last. */
+	let pointer = '';
 	let frame = 0;
+
+	const isNear = ( x: number, y: number ) =>
+		!! start &&
+		Math.hypot( x - start.clientX, y - start.clientY ) < TAP_TOLERANCE;
 
 	/**
 	 * Tells the handlers when no code of Swiper runs any more: one of them may
@@ -166,9 +195,40 @@ function createEngine(
 		} );
 	}
 
+	/**
+	 * Swiper has no call for this. Without the two marks it takes the pointer for
+	 * one that is up, whether it follows it by pointer or by touch events, and it
+	 * forgets the way so far: a release would turn the page. The next press sets
+	 * them again.
+	 */
+	function cancelDrag( current: SwiperInstance ) {
+		const { touchEventsData } = current as { touchEventsData?: object };
+		if ( touchEventsData ) {
+			Object.assign( touchEventsData, {
+				isTouched: false,
+				isMoved: false,
+			} );
+		}
+		current.slideTo( current.activeIndex );
+		setDragging( false );
+	}
+
+	/**
+	 * Before version 9 loop goes round over copies of the slides, made before the
+	 * items were in them. Swiper stays on an empty one until the next move.
+	 */
+	function leaveCopy( current: SwiperInstance ) {
+		const { slides } = current as { slides?: ArrayLike< HTMLElement > };
+		const active = slides?.[ current.activeIndex ];
+		if ( active && ! options.slides.includes( active ) ) {
+			current.slideToLoop( current.realIndex, 0, false );
+		}
+	}
+
 	function create() {
 		index = options.index;
 		pending = 0;
+		isMoving = false;
 		press = null;
 		const current = new Swiper( stage, {
 			...PARAMETERS,
@@ -184,19 +244,27 @@ function createEngine(
 		}
 		swiper = current;
 		const listen = current.on.bind( current ) as unknown as Listen;
-		listen( 'realIndexChange', ( { realIndex } ) => {
+		listen( 'realIndexChange', () => {
+			const { realIndex } = current;
 			const byUser = ! pending;
 			pending = Math.max( 0, pending - 1 );
 			if ( realIndex !== index ) {
 				const previousIndex = index;
 				index = realIndex;
+				isMoving = true;
 				report( 'change', { index, previousIndex, byUser } );
 			}
 		} );
-		listen( 'transitionStart', endWithoutTransition );
-		listen( 'slideChangeTransitionEnd', () =>
-			report( 'settle', { index } )
-		);
+		listen( 'transitionStart', () => endWithoutTransition( current ) );
+		// Not `slideChangeTransitionEnd`: Swiper leaves it out when an update() came
+		// on the way, as when the next caption has another height.
+		listen( 'transitionEnd', () => {
+			leaveCopy( current );
+			if ( isMoving ) {
+				isMoving = false;
+				report( 'settle', { index } );
+			}
+		} );
 		const startDrag = () => {
 			if ( ! isDragging ) {
 				// A call that Swiper refused must not claim the change of a drag.
@@ -209,7 +277,13 @@ function createEngine(
 		listen( 'sliderMove', startDrag );
 		listen( 'touchEnd', () => setDragging( false ) );
 		listen( 'touchStart', () => ( press = null ) );
-		listen( 'tap', ( _, event ) => ( press = event?.pointerType ?? '' ) );
+		listen( 'tap', ( ...args ) => {
+			const event = args.find( ( arg ) => arg !== current ) as
+				| PointerEvent
+				| undefined;
+			// Before version 9 it can be a touch or a mouse event, which has none.
+			press = event?.pointerType || pointer;
+		} );
 	}
 
 	/**
@@ -266,7 +340,12 @@ function createEngine(
 			return;
 		}
 		const before = pending;
+		const wasMoving = isMoving;
 		pending++;
+		// With loop Swiper first puts the slides in order, and that has an end too.
+		// It is none of the move that this one breaks off.
+		isMoving = false;
+		const from = index;
 		isCalling = true;
 		try {
 			if ( run( swiper, animate ? undefined : 0 ) === false ) {
@@ -274,6 +353,9 @@ function createEngine(
 			}
 		} finally {
 			isCalling = false;
+			if ( index === from ) {
+				isMoving = wasMoving;
+			}
 		}
 		flush();
 	}
@@ -287,10 +369,40 @@ function createEngine(
 			stage.addEventListener(
 				'click',
 				( { target, clientX: x, clientY: y, detail, ctrlKey } ) => {
-					if ( press !== null && detail < 2 && ! ctrlKey ) {
-						report( 'tap', { target, x, y, pointerType: press } );
+					const pointerType =
+						press ?? ( isNear( x, y ) ? start!.pointerType : null );
+					if ( pointerType !== null && detail < 2 && ! ctrlKey ) {
+						report( 'tap', { target, x, y, pointerType } );
 					}
 					press = null;
+					start = null;
+				},
+				{ capture: true, signal }
+			);
+			// Without drag Swiper takes the smallest move of the mouse for the
+			// end of a press, and nobody holds a mouse that still.
+			stage.addEventListener(
+				'pointerdown',
+				( event ) => {
+					const { target, isPrimary, button } = event;
+					pointer = event.pointerType;
+					start =
+						! canDrag &&
+						isPrimary &&
+						button === 0 &&
+						! ( target as Element ).closest( `.${ NO_DRAG }` )
+							? event
+							: null;
+				},
+				{ capture: true, signal }
+			);
+			// One that went away and came back has moved the zoomed image.
+			stage.addEventListener(
+				'pointermove',
+				( { clientX, clientY } ) => {
+					if ( ! isNear( clientX, clientY ) ) {
+						start = null;
+					}
 				},
 				{ capture: true, signal }
 			);
@@ -338,6 +450,9 @@ function createEngine(
 			canDrag = enabled;
 			if ( swiper ) {
 				swiper.allowTouchMove = enabled;
+				if ( isDragging && ! enabled ) {
+					cancelDrag( swiper );
+				}
 			}
 		},
 		on( type, handler ) {

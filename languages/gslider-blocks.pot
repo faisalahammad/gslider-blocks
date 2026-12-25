@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-24T09:56:00+00:00\n"
+"POT-Creation-Date: 2026-12-25T09:58:27+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.11.0\n"
 "X-Domain: gslider-blocks\n"
@@ -63,69 +63,69 @@ msgstr ""
 msgid "Unknown block slug."
 msgstr ""
 
-#: includes/Admin/DashboardController.php:359
+#: includes/Admin/DashboardController.php:363
 msgid "Another block status update is in progress. Please try again in a moment."
 msgstr ""
 
-#: includes/Admin/DashboardController.php:514
+#: includes/Admin/DashboardController.php:518
 msgid "Base"
 msgstr ""
 
-#: includes/Admin/DashboardController.php:519
+#: includes/Admin/DashboardController.php:523
 msgid "Flexi Content"
 msgstr ""
 
-#: includes/Admin/DashboardController.php:524
+#: includes/Admin/DashboardController.php:528
 #: admin/src/tabs/BlocksTab.js:57
 #: src/blocks/image-slider/edit.js:648
 msgid "Image Slider"
 msgstr ""
 
-#: includes/Admin/DashboardController.php:529
+#: includes/Admin/DashboardController.php:533
 #: admin/src/tabs/BlocksTab.js:66
 #: src/blocks/logo-carousel/edit.js:458
 msgid "Logo Carousel"
 msgstr ""
 
-#: includes/Admin/DashboardController.php:534
+#: includes/Admin/DashboardController.php:538
 #: includes/Blocks/PostCarousel/PostCarouselRenderer.php:191
 #: admin/src/tabs/BlocksTab.js:75
 #: src/blocks/post-carousel/edit.js:685
 msgid "Post Carousel"
 msgstr ""
 
-#: includes/Admin/DashboardController.php:539
+#: includes/Admin/DashboardController.php:543
 #: admin/src/tabs/BlocksTab.js:84
 msgid "News Ticker"
 msgstr ""
 
-#: includes/Admin/DashboardController.php:544
+#: includes/Admin/DashboardController.php:548
 #: admin/src/tabs/BlocksTab.js:93
 #: src/blocks/product-carousel/edit.js:316
 msgid "Product Carousel"
 msgstr ""
 
-#: includes/Admin/DashboardController.php:549
+#: includes/Admin/DashboardController.php:553
 msgid "Testimonial"
 msgstr ""
 
-#: includes/Admin/DashboardController.php:608
+#: includes/Admin/DashboardController.php:612
 msgid "Response status."
 msgstr ""
 
-#: includes/Admin/DashboardController.php:614
+#: includes/Admin/DashboardController.php:618
 msgid "Plugin version."
 msgstr ""
 
-#: includes/Admin/DashboardController.php:619
+#: includes/Admin/DashboardController.php:623
 msgid "Total number of published sliders across posts and pages."
 msgstr ""
 
-#: includes/Admin/DashboardController.php:624
+#: includes/Admin/DashboardController.php:628
 msgid "List of available blocks with active status."
 msgstr ""
 
-#: includes/Admin/DashboardController.php:646
+#: includes/Admin/DashboardController.php:650
 msgid "Server and WordPress environment metrics."
 msgstr ""
 
@@ -232,7 +232,7 @@ msgstr ""
 #. translators: %d: number of categories not shown.
 #: includes/Blocks/PostCarousel/CardMarkupBuilder.php:213
 #: includes/Blocks/ProductCarousel/ProductCardBuilder.php:1059
-#: src/blocks/post-carousel/components/PostCard.js:168
+#: src/blocks/post-carousel/components/PostCard.js:171
 #: src/blocks/product-carousel/components/ProductCard.js:391
 msgid "%d more category"
 msgid_plural "%d more categories"
@@ -243,7 +243,7 @@ msgstr[1] ""
 #. translators: %d: number of tags not shown.
 #: includes/Blocks/PostCarousel/CardMarkupBuilder.php:231
 #: includes/Blocks/ProductCarousel/ProductCardBuilder.php:1061
-#: src/blocks/post-carousel/components/PostCard.js:197
+#: src/blocks/post-carousel/components/PostCard.js:200
 #: src/blocks/product-carousel/components/ProductCard.js:407
 msgid "%d more tag"
 msgid_plural "%d more tags"
@@ -274,7 +274,7 @@ msgstr[1] ""
 
 #: includes/Blocks/PostCarousel/NewsroomBuilder.php:65
 #: src/blocks/post-carousel/components/NewsroomQueue.js:64
-#: src/blocks/post-carousel/components/PostCard.js:104
+#: src/blocks/post-carousel/components/PostCard.js:105
 msgid "(Untitled)"
 msgstr ""
 
@@ -343,6 +343,7 @@ msgid "Quick view"
 msgstr ""
 
 #: includes/Blocks/ProductCarousel/ProductCardBuilder.php:492
+#: includes/Carousel/LightboxLabels.php:48
 msgid "Close"
 msgstr ""
 
@@ -640,6 +641,155 @@ msgstr ""
 #. translators: 1: Rating, for example 4.5. 2: Highest possible rating.
 #: includes/Blocks/Testimonial/RatingLabel.php:338
 msgid "Rated %1$s out of %2$s"
+msgstr ""
+
+#: includes/Carousel/LightboxLabels.php:47
+msgid "Media viewer"
+msgstr ""
+
+#: includes/Carousel/LightboxLabels.php:49
+msgid "Previous"
+msgstr ""
+
+#: includes/Carousel/LightboxLabels.php:50
+msgid "Next"
+msgstr ""
+
+#: includes/Carousel/LightboxLabels.php:51
+msgid "Loading"
+msgstr ""
+
+#: includes/Carousel/LightboxLabels.php:52
+msgid "This item could not be loaded."
+msgstr ""
+
+#: includes/Carousel/LightboxLabels.php:53
+#: admin/src/tabs/BlocksTab.js:662
+#: admin/src/tabs/OverviewTab.js:141
+msgid "Try again"
+msgstr ""
+
+#: includes/Carousel/LightboxLabels.php:54
+msgid "Viewer controls"
+msgstr ""
+
+#: includes/Carousel/LightboxLabels.php:55
+msgid "Play video"
+msgstr ""
+
+#. translators: {text}: title of the video. Keep {text} unchanged.
+#: includes/Carousel/LightboxLabels.php:57
+msgid "Play video: {text}"
+msgstr ""
+
+#. translators: {provider}: name of the video site, such as YouTube. Keep {provider} unchanged.
+#: includes/Carousel/LightboxLabels.php:59
+msgid "{provider} video player"
+msgstr ""
+
+#. translators: {provider}: name of the video site, such as YouTube. Keep {provider} unchanged.
+#: includes/Carousel/LightboxLabels.php:61
+msgid "Playing this video loads content from {provider}."
+msgstr ""
+
+#. translators: {current}: number of the item shown. {total}: number of items. Keep {current} and {total} unchanged.
+#: includes/Carousel/LightboxLabels.php:63
+msgid "{current} of {total}"
+msgstr ""
+
+#. translators: {current}: number of the image shown. {total}: number of items. Keep {current} and {total} unchanged.
+#: includes/Carousel/LightboxLabels.php:65
+msgid "Image {current} of {total}"
+msgstr ""
+
+#. translators: {current}: number of the video shown. {total}: number of items. Keep {current} and {total} unchanged.
+#: includes/Carousel/LightboxLabels.php:67
+msgid "Video {current} of {total}"
+msgstr ""
+
+#. translators: {current}: number of the item shown. {total}: number of items. Keep {current} and {total} unchanged.
+#: includes/Carousel/LightboxLabels.php:69
+msgid "Item {current} of {total}"
+msgstr ""
+
+#. translators: {position}: a text such as "Image 2 of 5". {text}: description of the image. Keep {position} and {text} unchanged.
+#: includes/Carousel/LightboxLabels.php:71
+msgid "{position}: {text}"
+msgstr ""
+
+#: includes/Carousel/LightboxLabels.php:72
+#: src/blocks/image-slider/inspector.js:2031
+#: src/blocks/logo-carousel/inspector.js:2096
+msgid "Caption"
+msgstr ""
+
+#: includes/Carousel/LightboxLabels.php:73
+msgid "Thumbnails"
+msgstr ""
+
+#: includes/Carousel/LightboxLabels.php:74
+msgid "Zoom in"
+msgstr ""
+
+#: includes/Carousel/LightboxLabels.php:75
+msgid "Zoom out"
+msgstr ""
+
+#: includes/Carousel/LightboxLabels.php:76
+msgid "Reset zoom"
+msgstr ""
+
+#. translators: {percent}: size of the image as a number, such as 150. Keep {percent} unchanged.
+#: includes/Carousel/LightboxLabels.php:78
+msgid "Zoom {percent}%"
+msgstr ""
+
+#: includes/Carousel/LightboxLabels.php:79
+msgid "Move image up"
+msgstr ""
+
+#: includes/Carousel/LightboxLabels.php:80
+msgid "Move image down"
+msgstr ""
+
+#: includes/Carousel/LightboxLabels.php:81
+msgid "Move image left"
+msgstr ""
+
+#: includes/Carousel/LightboxLabels.php:82
+msgid "Move image right"
+msgstr ""
+
+#: includes/Carousel/LightboxLabels.php:83
+msgid "Play slideshow"
+msgstr ""
+
+#: includes/Carousel/LightboxLabels.php:84
+msgid "Pause slideshow"
+msgstr ""
+
+#: includes/Carousel/LightboxLabels.php:85
+msgid "Slideshow started"
+msgstr ""
+
+#: includes/Carousel/LightboxLabels.php:86
+msgid "Slideshow paused"
+msgstr ""
+
+#: includes/Carousel/LightboxLabels.php:87
+msgid "Show thumbnails"
+msgstr ""
+
+#: includes/Carousel/LightboxLabels.php:88
+msgid "Hide thumbnails"
+msgstr ""
+
+#: includes/Carousel/LightboxLabels.php:89
+msgid "Enter fullscreen"
+msgstr ""
+
+#: includes/Carousel/LightboxLabels.php:90
+msgid "Exit fullscreen"
 msgstr ""
 
 #: includes/Carousel/NavigationBuilder.php:51
@@ -1190,11 +1340,6 @@ msgstr ""
 
 #: admin/src/tabs/BlocksTab.js:648
 msgid "Fetching the current block status from the server."
-msgstr ""
-
-#: admin/src/tabs/BlocksTab.js:662
-#: admin/src/tabs/OverviewTab.js:141
-msgid "Try again"
 msgstr ""
 
 #: admin/src/tabs/BlocksTab.js:676
@@ -3298,11 +3443,6 @@ msgstr ""
 #: src/blocks/logo-carousel/inspector.js:1729
 #: src/blocks/post-carousel/inspector/general/PerformanceSeoPanel.js:29
 msgid "Delay loading of images until they are in the viewport."
-msgstr ""
-
-#: src/blocks/image-slider/inspector.js:2031
-#: src/blocks/logo-carousel/inspector.js:2096
-msgid "Caption"
 msgstr ""
 
 #: src/blocks/image-slider/inspector.js:2414
@@ -7908,40 +8048,40 @@ msgstr ""
 msgid "Error fetching icon data:"
 msgstr ""
 
-#: src/utils/postHelpers.js:315
+#: src/utils/postHelpers.js:327
 msgid "just now"
 msgstr ""
 
 #. translators: %d: Number of minutes
-#: src/utils/postHelpers.js:321
+#: src/utils/postHelpers.js:333
 msgid "%d min ago"
 msgid_plural "%d mins ago"
 msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: Number of hours
-#: src/utils/postHelpers.js:329
+#: src/utils/postHelpers.js:341
 msgid "%d hour ago"
 msgid_plural "%d hours ago"
 msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: Number of days
-#: src/utils/postHelpers.js:337
+#: src/utils/postHelpers.js:349
 msgid "%d day ago"
 msgid_plural "%d days ago"
 msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: Number of months
-#: src/utils/postHelpers.js:345
+#: src/utils/postHelpers.js:357
 msgid "%d month ago"
 msgid_plural "%d months ago"
 msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: Number of years
-#: src/utils/postHelpers.js:357
+#: src/utils/postHelpers.js:369
 msgid "%d year ago"
 msgid_plural "%d years ago"
 msgstr[0] ""

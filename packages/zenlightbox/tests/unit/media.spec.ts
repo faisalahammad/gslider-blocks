@@ -354,7 +354,11 @@ describe( 'the items of a lightbox', () => {
 
 	it( 'passes over an item of another type', () => {
 		const { lightbox } = create( {
-			items: [ ...list( 'a' ), { type: 'element' }, ...list( 'c' ) ],
+			items: [
+				...list( 'a' ),
+				{ type: 'vimeo', videoId: '1' },
+				...list( 'c' ),
+			],
 		} );
 		lightbox.open( 1 );
 		expect( state() ).toBe( 'a? - c?' );

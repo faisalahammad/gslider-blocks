@@ -110,7 +110,11 @@ export interface StageEngine {
 	prev( options?: { animate?: boolean } ): void;
 	readonly index: number;
 	readonly count: number;
-	/** False stops the track from following the pointer. */
+	/**
+	 * False stops the track from following the pointer. A drag that has begun is
+	 * cancelled: the track goes back to the current item, with `dragend` and no
+	 * `change`, and the same press moves nothing more.
+	 */
 	setDragEnabled( enabled: boolean ): void;
 	/** Returns what removes the handler. */
 	on< K extends keyof EngineEventMap >(

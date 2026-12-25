@@ -23,6 +23,8 @@ const IMAGES = /** @type {const} */ ( [
 	[ 'grid-4', 4, 3, 180, 400, 80 ],
 	[ 'wide', 8, 2, 240, 300, 60 ],
 	[ 'tall', 2, 8, 300, 300, 60 ],
+	// As large as the photo of a camera.
+	[ 'large', 12, 8, 30, 500, 40 ],
 ] );
 
 /** Five rows of three points per sign. */
@@ -124,6 +126,17 @@ function draw( image, columns, rows, hue, cell ) {
 				}
 			} );
 		} );
+	}
+	if ( cell >= 500 ) {
+		// Filter 2 keeps only the difference to the line above, which is mostly
+		// none. From the last line up, or the line above would be changed already.
+		for ( let y = height - 1; y > 0; y-- ) {
+			const start = y * ( width + 1 );
+			pixels[ start ] = 2;
+			for ( let at = start + 1; at <= start + width; at++ ) {
+				pixels[ at ] -= pixels[ at - width - 1 ];
+			}
+		}
 	}
 	const header = Buffer.alloc( 13 );
 	header.writeUInt32BE( width, 0 );

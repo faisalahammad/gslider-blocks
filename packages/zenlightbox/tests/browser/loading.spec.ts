@@ -146,9 +146,10 @@ for ( const way of [ 'drag', 'api' ] as const ) {
 		if ( way === 'drag' ) {
 			// A press on the message closes nothing, and a drag from it moves.
 			await current( page, 'error-text' ).click();
-			await page.mouse.move( text.x + 20, text.y + 5 );
+			// Over more than half of the stage, so a slow one moves too.
+			await page.mouse.move( text.x + text.width - 5, text.y + 5 );
 			await page.mouse.down();
-			await page.mouse.move( text.x - 400, text.y + 5, { steps: 5 } );
+			await page.mouse.move( 5, text.y + 5, { steps: 20 } );
 			await page.mouse.up();
 		} else {
 			await page.evaluate( () =>

@@ -1,3 +1,4 @@
+import { documentRoot } from './dom.js';
 import {
 	MAX_CAPTION_LENGTH,
 	MAX_LABEL_LENGTH,
@@ -20,11 +21,33 @@ export const DEFAULT_LABELS: Readonly<
 	error: 'This item could not be loaded.',
 	retry: 'Try again',
 	toolbar: 'Viewer controls',
+	playVideo: 'Play video',
+	playVideoNamed: 'Play video: {text}',
+	embedPlayer: '{provider} video player',
+	embedNotice: 'Playing this video loads content from {provider}.',
 	counter: '{current} of {total}',
 	imagePosition: 'Image {current} of {total}',
 	videoPosition: 'Video {current} of {total}',
 	itemPosition: 'Item {current} of {total}',
 	positionWithText: '{position}: {text}',
+	caption: 'Caption',
+	thumbnails: 'Thumbnails',
+	zoomIn: 'Zoom in',
+	zoomOut: 'Zoom out',
+	zoomReset: 'Reset zoom',
+	zoomLevel: 'Zoom {percent}%',
+	panUp: 'Move image up',
+	panDown: 'Move image down',
+	panLeft: 'Move image left',
+	panRight: 'Move image right',
+	playSlideshow: 'Play slideshow',
+	pauseSlideshow: 'Pause slideshow',
+	slideshowStarted: 'Slideshow started',
+	slideshowPaused: 'Slideshow paused',
+	showThumbnails: 'Show thumbnails',
+	hideThumbnails: 'Hide thumbnails',
+	enterFullscreen: 'Enter fullscreen',
+	exitFullscreen: 'Exit fullscreen',
 };
 
 /** A character that can be seen or spoken. A zero-width space is none. */
@@ -179,7 +202,7 @@ export function readLanguage(
 			const root: Node = element.getRootNode();
 			element = root instanceof ShadowRoot ? root.host : null;
 		}
-		return asLanguage( document.documentElement?.getAttribute( 'lang' ) );
+		return asLanguage( documentRoot().getAttribute( 'lang' ) );
 	} catch {
 		// A form field may hide a method of its form.
 		return '';
@@ -198,7 +221,7 @@ export function readDirection(
 		return option;
 	}
 	try {
-		const element = opener?.isConnected ? opener : document.documentElement;
+		const element = opener?.isConnected ? opener : documentRoot();
 		return getComputedStyle( element ).direction === 'rtl' ? 'rtl' : 'ltr';
 	} catch {
 		// No root element, or no style for it.

@@ -58,7 +58,7 @@ it( 'knows four keys', () => {
 			' ',
 			'arrowright',
 			'constructor',
-		].map( ( key ) => keyToAction( key ) )
+		].map( ( key ) => keyToAction( key, 'ltr' ) )
 	).toEqual( [
 		'prev',
 		'next',
@@ -68,6 +68,17 @@ it( 'knows four keys', () => {
 		undefined,
 		undefined,
 		undefined,
+		undefined,
+	] );
+} );
+
+it( 'swaps the two arrows from right to left, and nothing else', () => {
+	const keys = [ 'ArrowLeft', 'ArrowRight', 'Home', 'End', 'ArrowUp' ];
+	expect( keys.map( ( key ) => keyToAction( key, 'rtl' ) ) ).toEqual( [
+		'next',
+		'prev',
+		'first',
+		'last',
 		undefined,
 	] );
 } );
@@ -111,7 +122,7 @@ it( 'stops a scroll that nobody took', () => {
 
 it( 'cancels a key that moves, and gives the others to the guard', () => {
 	const act = vi.fn( () => true );
-	keyboard.add( createMoveHandler( act ) );
+	keyboard.add( createMoveHandler( act, 'ltr' ) );
 	expect( press( 'End' ).defaultPrevented ).toBe( true );
 	expect( press( 'ArrowRight' ).defaultPrevented ).toBe( true );
 	expect( press( 'a' ).defaultPrevented ).toBe( false );
@@ -125,7 +136,7 @@ it( 'cancels a key that moves, and gives the others to the guard', () => {
 
 it( 'leaves a key alone that is meant for something else', () => {
 	const act = vi.fn( () => true );
-	keyboard.add( createMoveHandler( act ) );
+	keyboard.add( createMoveHandler( act, 'ltr' ) );
 	for ( const name of [ 'ctrlKey', 'metaKey', 'altKey', 'shiftKey' ] ) {
 		press( 'ArrowRight', { [ name ]: true } );
 		press( 'Home', { [ name ]: true } );
@@ -156,7 +167,7 @@ it( 'leaves a key alone that is meant for something else', () => {
 
 it( 'finds a field inside a shadow tree, and none around the dialog', () => {
 	const act = vi.fn( () => true );
-	keyboard.add( createMoveHandler( act ) );
+	keyboard.add( createMoveHandler( act, 'ltr' ) );
 	const root = add( '<div></div>' ).attachShadow( { mode: 'open' } );
 	root.innerHTML = '<input>';
 	press( 'ArrowRight', {}, root.firstElementChild! );

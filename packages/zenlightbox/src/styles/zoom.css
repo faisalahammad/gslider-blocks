@@ -15,3 +15,91 @@
 			var(--zenlightbox-easing);
 	}
 }
+
+/* The image is under the hand. */
+.zenlightbox.is-zooming .zenlightbox-media {
+	transition: none;
+}
+
+/*
+ * At the lower start corner, clear of the arrow in the middle of that side. The
+ * group is as wide as three buttons: where it is empty a press goes through.
+ */
+.zenlightbox .zenlightbox-pan {
+	display: none;
+}
+
+.zenlightbox.is-zoomed .zenlightbox-pan {
+	position: relative;
+	z-index: 1;
+	display: grid;
+	grid-area: stage;
+	grid-template: auto auto / auto auto auto;
+	gap: 4px;
+	place-items: stretch;
+	place-content: start;
+	align-self: end;
+	justify-self: start;
+	box-sizing: border-box;
+	inline-size: auto;
+	min-inline-size: 0;
+	max-inline-size: none;
+	block-size: auto;
+	min-block-size: 0;
+	max-block-size: none;
+	margin-block: 0 max(var(--zenlightbox-edge), env(safe-area-inset-bottom));
+	margin-inline: max(
+		var(--zenlightbox-edge),
+		env(safe-area-inset-left),
+		env(safe-area-inset-right)
+	);
+	padding: 0;
+	/* Left is left on every page. */
+	direction: ltr;
+	pointer-events: none;
+}
+
+/*
+ * In a low window the arrow comes down to the group, so the group goes beside
+ * it. On both sides: its own start is always the left one.
+ */
+@media (max-height: 479.98px) {
+	.zenlightbox.is-zoomed .zenlightbox-pan {
+		margin-inline: calc(
+			max(
+					var(--zenlightbox-edge),
+					env(safe-area-inset-left),
+					env(safe-area-inset-right)
+				) + max(24px, var(--zenlightbox-control-size)) +
+				var(--zenlightbox-gap)
+		);
+	}
+}
+
+.zenlightbox .zenlightbox-pan-button--up {
+	grid-area: 1 / 2;
+}
+
+.zenlightbox .zenlightbox-pan-button--down {
+	grid-area: 2 / 2;
+}
+
+.zenlightbox .zenlightbox-pan-button--left {
+	grid-area: 2 / 1;
+}
+
+.zenlightbox .zenlightbox-pan-button--right {
+	grid-area: 2 / 3;
+}
+
+.zenlightbox .zenlightbox-pan-button--right .zenlightbox-icon {
+	rotate: 90deg;
+}
+
+.zenlightbox .zenlightbox-pan-button--down .zenlightbox-icon {
+	rotate: 180deg;
+}
+
+.zenlightbox .zenlightbox-pan-button--left .zenlightbox-icon {
+	rotate: 270deg;
+}

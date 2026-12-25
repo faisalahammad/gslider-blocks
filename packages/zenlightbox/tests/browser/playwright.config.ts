@@ -38,6 +38,26 @@ export default defineConfig( {
 				viewport: { width: 1280, height: 900 },
 			},
 		},
+		// Every spec, as in Chromium. A pull request runs the journey only, see
+		// README.md beside this file. Needs `npx playwright install firefox
+		// webkit` once.
+		{
+			name: 'firefox',
+			use: {
+				...devices[ 'Desktop Firefox' ],
+				viewport: { width: 1280, height: 900 },
+			},
+		},
+		{
+			name: 'webkit',
+			use: {
+				...devices[ 'Desktop Safari' ],
+				// As the other two: with 2 an image has half as many pixels to zoom
+				// into. The journey takes the 2 of the device again.
+				deviceScaleFactor: 1,
+				viewport: { width: 1280, height: 900 },
+			},
+		},
 	],
 	webServer: {
 		command: 'node scripts/serve.mjs',

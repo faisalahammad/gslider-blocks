@@ -530,3 +530,18 @@ describe( 'the lock of the root', () => {
 		Reflect.deleteProperty( document, 'documentElement' );
 	} );
 } );
+
+it( 'leaves the keys that change the marked text to the browser', () => {
+	const text = add( '<p>Some text</p>' );
+	const range = document.createRange();
+	range.selectNodeContents( text );
+	const selection = getSelection()!;
+	selection.addRange( range );
+	expect( press( layer, 'ArrowRight', { shiftKey: true } ) ).toBe( false );
+	expect( press( layer, 'ArrowRight' ) ).toBe( true );
+	expect( press( layer, ' ', { shiftKey: true } ) ).toBe( true );
+	selection.collapseToStart();
+	expect( press( layer, 'ArrowRight', { shiftKey: true } ) ).toBe( true );
+	selection.removeAllRanges();
+	expect( press( layer, 'ArrowRight', { shiftKey: true } ) ).toBe( true );
+} );

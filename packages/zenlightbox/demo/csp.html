@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<title>ZenLightbox: strict policy</title>
+		<!-- First, or what comes before it could break the policy unheard. -->
+		<script src="/demo/assets/csp.js"></script>
+		<link rel="stylesheet" href="/dist/zenlightbox.min.css">
+		<link rel="stylesheet" href="/demo/assets/demo.css">
+		<script src="/vendor/swiper/swiper-bundle.min.js" defer></script>
+		<script src="/dist/zenlightbox.min.js" defer></script>
+	</head>
+	<body>
+		<main>
+			<h1>ZenLightbox: strict policy</h1>
+			<p>The server sends this page with a content security policy that allows no inline code, no inline style and no markup from a string.</p>
+			<p>Trusted Types: <output id="demo-trusted-types"></output></p>
+			<p>Modules: <output id="demo-modules"></output></p>
+			<p>Functions: <output id="demo-functions"></output></p>
+			<h2>One gallery</h2>
+			<p>
+				<button type="button" data-demo-open="0">Image</button>
+				<button type="button" data-demo-open="1">Caption element</button>
+				<button type="button" data-demo-open="2">Broken image</button>
+				<button type="button" data-demo-open="3">Video</button>
+				<button type="button" data-demo-open="4">YouTube</button>
+				<button type="button" data-demo-open="5">Vimeo</button>
+				<button type="button" data-demo-open="6">Element</button>
+			</p>
+			<p>While it is open: F7 plays the video, F8 gives a list of two images, F9 destroys the lightbox.</p>
+			<h2>The same from links</h2>
+			<p id="demo-links" data-zenlightbox>
+				<a href="/tests/fixtures/grid-1.png?link" data-zenlightbox-caption="From a link"><img src="/tests/fixtures/grid-1-small.png" alt="Grid 1" width="160" height="120"></a>
+				<a href="/tests/fixtures/grid-2.png?link"><img src="/tests/fixtures/grid-2-small.png" alt="Grid 2" width="160" height="120"></a>
+			</p>
+			<h2>Violations</h2>
+			<ul id="demo-violations"></ul>
+			<h2>Each of these breaks one rule on purpose</h2>
+			<p>
+				<button type="button" id="demo-canary-image">Image from another origin</button>
+				<button type="button" id="demo-canary-style">Style attribute</button>
+				<button type="button" id="demo-canary-markup">Markup from a string</button>
+				<button type="button" id="demo-canary-policy">Trusted Types policy</button>
+			</p>
+			<p id="demo-canary">What they try to change.</p>
+			<h2>Events</h2>
+			<ul id="demo-log"></ul>
+		</main>
+	</body>
+</html>

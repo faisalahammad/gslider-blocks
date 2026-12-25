@@ -23,15 +23,35 @@
 			<p><button type="button" id="open-theme">Open with larger buttons</button></p>
 			<p><button type="button" id="open-rise">Open with a motion of its own</button></p>
 			<p><button type="button" id="open-toolbar">Open with buttons of the page</button></p>
+			<p><button type="button" id="open-captions">Open with captions</button></p>
+			<p><button type="button" id="open-thumbnails">Open with thumbnails</button></p>
+			<p><button type="button" id="open-thumbnails-hidden">Open with the thumbnails hidden</button></p>
+			<p><button type="button" id="open-many">Open 300 images with thumbnails</button></p>
+			<p><button type="button" id="open-zoom">Open with all zoom buttons</button></p>
+			<p><button type="button" id="open-no-double-tap">Open without zoom by a double tap</button></p>
+			<p><button type="button" id="open-no-shortcuts">Open without the keys of the zoom</button></p>
+			<p><button type="button" id="open-slideshow">Open with a slideshow</button></p>
+			<p><button type="button" id="open-idle">Open with controls that fade</button></p>
 			<div id="fallback" tabindex="-1">
 				<p><button type="button" id="open-removed">Open and remove this button</button></p>
 			</div>
 			<p><button type="button" id="open-video">Open a video with captions</button></p>
-			<p><a id="image-link" href="/tests/fixtures/grid-1.png">Open from a link</a></p>
+			<p><button type="button" id="open-players">Open a YouTube and a Vimeo video</button></p>
+			<p><button type="button" id="open-element">Open a card between two images</button></p>
+			<p id="links" data-zenlightbox><a id="image-link" href="/tests/fixtures/grid-1.png">Open from a link</a></p>
+			<p id="gallery" data-zenlightbox>
+				<a href="/tests/fixtures/grid-1.png?gallery">Image 1</a>
+				<a href="/tests/fixtures/grid-2.png?gallery">Image 2</a>
+				<a href="/tests/fixtures/grid-3.png?gallery">Image 3</a>
+				<a href="/tests/fixtures/grid-4.png?gallery">Image 4</a>
+			</p>
+			<p><button type="button" id="close">Close that gallery from code</button></p>
 			<p><button type="button" id="count">Clicked 0 times</button></p>
 			<p><a href="/demo/module.html">The same with ES modules</a></p>
+			<p><a href="/demo/hostile.html">A hostile page</a></p>
+			<p><a href="/demo/hostile-engine.html">A page without an engine</a></p>
 			<!-- Addresses of their own: a file in the cache would change what a test sees. -->
-			<div class="demo-slider" id="slider">
+			<div class="demo-slider" id="slider" data-zenlightbox>
 				<div class="swiper-wrapper">
 					<a class="swiper-slide" href="/tests/fixtures/grid-1.png"><img src="/tests/fixtures/grid-1.png?slider" alt="Grid 1"></a>
 					<a class="swiper-slide" href="/tests/fixtures/grid-2.png"><img src="/tests/fixtures/grid-2.png?slider" alt="Grid 2"></a>

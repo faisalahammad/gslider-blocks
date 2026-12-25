@@ -8,17 +8,21 @@ import type {} from '../../src/global.js';
 import { expect, test } from './helpers/base.js';
 
 /** Opens a lightbox of three images at the first one. */
-const open = ( page: Page, dir: 'ltr' | 'rtl' = 'ltr' ) =>
-	page.evaluate( ( direction ) => {
-		const lightbox = window.ZenLightbox.createLightbox( {
-			items: [ 1, 2, 3 ].map( ( number ) => ( {
-				src: `/tests/fixtures/grid-${ number }.png`,
-			} ) ),
-			dir: direction,
-		} );
-		Object.assign( window, { lightbox } );
-		return lightbox.open();
-	}, dir );
+const open = ( page: Page, dir: 'ltr' | 'rtl' = 'ltr', zoom = true ) =>
+	page.evaluate(
+		( [ direction, hasZoom ] ) => {
+			const lightbox = window.ZenLightbox.createLightbox( {
+				items: [ 1, 2, 3 ].map( ( number ) => ( {
+					src: `/tests/fixtures/grid-${ number }.png`,
+				} ) ),
+				dir: direction,
+				zoom: hasZoom,
+			} );
+			Object.assign( window, { lightbox } );
+			return lightbox.open();
+		},
+		[ dir, zoom ] as const
+	);
 
 /** Moves and waits for the end. Gives the events as "name index". */
 const goTo = ( page: Page, index: number ) =>
@@ -162,7 +166,8 @@ test( 'keeps its place with the styles of a theme', async ( { page } ) => {
 test( 'a press beside the item closes, one on it does not', async ( {
 	page,
 } ) => {
-	await open( page );
+	// A press would zoom, and the image grows over the place beside it.
+	await open( page, 'ltr', false );
 	await slide( page, 0 ).locator( 'img' ).click();
 	await expect( page.getByRole( 'dialog' ) ).toBeVisible();
 	await page.mouse.click( 30, 700 );

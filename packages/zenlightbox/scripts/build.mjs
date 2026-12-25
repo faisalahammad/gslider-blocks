@@ -42,9 +42,12 @@ const STYLESHEET = 'src/styles/index.css';
 const STYLES = {
 	tokens: 'src/styles/tokens.css',
 	core: 'src/styles/core.css',
+	caption: 'src/styles/caption.css',
 	counter: 'src/styles/counter.css',
 	zoom: 'src/styles/zoom.css',
 	video: 'src/styles/video.css',
+	thumbnails: 'src/styles/thumbnails.css',
+	slideshow: 'src/styles/slideshow.css',
 };
 
 /** @type {import('esbuild').BuildOptions} */

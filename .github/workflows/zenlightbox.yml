@@ -1,12 +1,17 @@
 name: ZenLightbox
 
 on:
-  # Only when the package changes, this file, or the Node version it runs on
+  # Only when the package changes, its copies in assets/ or the script that
+  # writes them, this file, or the Node version it runs on
   push:
     branches:
       - main
     paths:
       - 'packages/zenlightbox/**'
+      - 'assets/js/zenlightbox.min.js'
+      - 'assets/css/zenlightbox.min.css'
+      - 'scripts/sync-zenlightbox.mjs'
+      - 'readme.txt'
       - '.github/workflows/zenlightbox.yml'
       - '.nvmrc'
   pull_request:
@@ -14,9 +19,19 @@ on:
       - main
     paths:
       - 'packages/zenlightbox/**'
+      - 'assets/js/zenlightbox.min.js'
+      - 'assets/css/zenlightbox.min.css'
+      - 'scripts/sync-zenlightbox.mjs'
+      - 'readme.txt'
       - '.github/workflows/zenlightbox.yml'
       - '.nvmrc'
   workflow_dispatch:
+    inputs:
+      random_runs:
+        description: 'Values per rule of the random-input tests, such as 20000 (one to three minutes)'
+        required: false
+        default: ''
+        type: string
 
 # Least privilege: the jobs read the repository and run the package's scripts
 permissions:
@@ -27,7 +42,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Neither job is a required status check: a run that the path filter skips
+  # No job here is a required status check: a run that the path filter skips
   # never answers, and would block every pull request that leaves the package
   # alone.
   checks:
@@ -58,6 +73,9 @@ jobs:
 
       - name: Run Unit Tests
         run: npm --prefix packages/zenlightbox run test
+        env:
+          # Empty in every other run. The spec takes a whole number only
+          ZENLIGHTBOX_RANDOM_RUNS: ${{ inputs.random_runs }}
 
       - name: Build Package
         run: npm --prefix packages/zenlightbox run build
@@ -65,10 +83,57 @@ jobs:
       - name: Search the Build for Forbidden Code
         run: npm --prefix packages/zenlightbox run check:build
 
+      - name: Check Built File Sizes
+        run: npm --prefix packages/zenlightbox run size
+
+      # A raised limit is allowed, with its reason in the pull request
+      - name: Point Out Raised Size Limits
+        if: github.event_name == 'pull_request'
+        run: |
+          git fetch --quiet --depth=1 origin "$GITHUB_BASE_REF"
+          git show FETCH_HEAD:packages/zenlightbox/package.json > "$RUNNER_TEMP/base.json"
+          jq --raw-output --slurpfile base "$RUNNER_TEMP/base.json" '
+            .sizeBudget as $now
+            | $base[0].sizeBudget // {}
+            | to_entries[]
+            | select($now[.key] == null or $now[.key] > .value)
+            | "::warning::The size limit of \(.key) went from \(.value) to \($now[.key] // "none"). The pull request needs the heading \"Size limit\" with both values, the measured size and the reason."
+          ' packages/zenlightbox/package.json
+
+      - name: Verify the Copies the Plugin Ships
+        run: |
+          if ! node scripts/sync-zenlightbox.mjs --check; then
+            echo "::error::The plugin does not ship this build of ZenLightbox; the lines above say why. For the copies, run \"npm run zenlightbox:sync\" and commit assets/js/zenlightbox.min.js and assets/css/zenlightbox.min.css."
+            exit 1
+          fi
+
   browser:
-    name: Browser Tests
+    name: Browser Tests (${{ matrix.name }})
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    # The whole suite in Firefox takes about ten minutes, when started by hand
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        # Chromium has every test, so two jobs share them. Firefox and WebKit
+        # have the journey only, and every test when started by hand.
+        include:
+          - name: chromium 1/2
+            id: chromium-1
+            project: chromium
+            options: --shard=1/2
+          - name: chromium 2/2
+            id: chromium-2
+            project: chromium
+            options: --shard=2/2
+          - name: firefox
+            id: firefox
+            project: firefox
+            options: ${{ github.event_name != 'workflow_dispatch' && 'journey' || '' }}
+          - name: webkit
+            id: webkit
+            project: webkit
+            options: ${{ github.event_name != 'workflow_dispatch' && 'journey' || '' }}
     steps:
       - name: Checkout Repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -88,17 +153,23 @@ jobs:
       - name: Build Package
         run: npm --prefix packages/zenlightbox run build
 
-      # The runner's own Chrome, so nothing is downloaded
+      # Chromium is the runner's own Chrome, so nothing is downloaded for it
+      - name: Install Browser
+        if: matrix.project != 'chromium'
+        working-directory: packages/zenlightbox
+        run: npx --no-install playwright install --with-deps ${{ matrix.project }}
+
       - name: Run Browser Tests
-        run: npm --prefix packages/zenlightbox run test:browser
+        run: npm --prefix packages/zenlightbox run test:browser -- --project=${{ matrix.project }} ${{ matrix.options }}
         env:
           ZENLIGHTBOX_CHANNEL: chrome
 
-      - name: Upload Screenshots and Traces of Failed Tests
-        if: failure()
+      # Started by hand, also the green run: the journey takes screenshots
+      - name: Upload Screenshots and Traces
+        if: failure() || github.event_name == 'workflow_dispatch'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: zenlightbox-browser-tests
+          name: zenlightbox-browser-tests-${{ matrix.id }}
           path: |
             packages/zenlightbox/tests/browser/artifacts/report
             packages/zenlightbox/tests/browser/artifacts/results

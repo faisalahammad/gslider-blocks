@@ -30,7 +30,7 @@ export interface FunctionSpec< F > {
  * keys of its own, an "array" is an array only: `read` checks what is in it,
  * never throws, and gives the default for `undefined`. That is a new object
  * each time, so two lightboxes share none. A "label" is a text or a function, an
- * "icon" an `<svg>` element or a function.
+ * "icon" an `<svg>` element or a function, a "content" a text or an element.
  */
 type KeySpec =
 	| { readonly type: 'boolean'; readonly default?: boolean }
@@ -54,6 +54,7 @@ type KeySpec =
 	| { readonly type: 'element'; readonly default?: null }
 	| { readonly type: 'label'; readonly default: string }
 	| { readonly type: 'icon'; readonly default?: Icon }
+	| { readonly type: 'content'; readonly default?: string | HTMLElement }
 	| FunctionSpec< ( ...args: never[] ) => unknown >
 	| { readonly type: 'object'; readonly read: ( value: unknown ) => unknown }
 	| { readonly type: 'array'; readonly read: ( value: unknown ) => unknown };
@@ -74,6 +75,8 @@ type Value< S > = S extends { type: 'boolean' }
 	? Label
 	: S extends { type: 'icon' }
 	? Icon
+	: S extends { type: 'content' }
+	? string | HTMLElement
 	: S extends { read: ( value: unknown ) => infer V }
 	? V
 	: S extends FunctionSpec< infer F >
@@ -118,6 +121,7 @@ export const CORE_OPTIONS = {
 	className: { type: 'string', max: MAX_CLASS_NAME_LENGTH, default: '' },
 	toolbar: { type: 'array', read: readToolbar },
 	icons: { type: 'object', read: readIcons },
+	shortcuts: { type: 'boolean', default: true },
 	closeOnBackdrop: { type: 'boolean', default: true },
 	scrollLock: {
 		type: 'enum',
@@ -154,14 +158,18 @@ function isRecord( value: unknown ): value is Record< string, unknown > {
 	}
 }
 
+/** A key that a declaration has itself: a page may have changed Object.prototype. */
+const own = < T extends object, K extends keyof T >( spec: T, key: K ) =>
+	Object.hasOwn( spec, key ) ? spec[ key ] : undefined;
+
 function isAllowed( spec: KeySpec, value: unknown ) {
 	switch ( spec.type ) {
 		case 'number':
 			return (
 				Number.isFinite( value ) &&
-				( value as number ) >= ( spec.min ?? -Infinity ) &&
-				( value as number ) <= ( spec.max ?? Infinity ) &&
-				! ( spec.whole && ( value as number ) % 1 )
+				( value as number ) >= ( own( spec, 'min' ) ?? -Infinity ) &&
+				( value as number ) <= ( own( spec, 'max' ) ?? Infinity ) &&
+				! ( own( spec, 'whole' ) && ( value as number ) % 1 )
 			);
 		case 'string':
 			return typeof value === 'string' && value.length <= spec.max;
@@ -178,6 +186,8 @@ function isAllowed( spec: KeySpec, value: unknown ) {
 			return (
 				typeof value === 'function' || value instanceof SVGSVGElement
 			);
+		case 'content':
+			return typeof value === 'string' || value instanceof HTMLElement;
 		case 'array':
 			return Array.isArray( value );
 		default:
@@ -223,6 +233,23 @@ export function readKeys< const T extends KeyTable >(
 	return Object.freeze( result );
 }
 
+/** One warning that names the options that were dropped, if there are any. */
+export function reportIgnored( dropped: readonly string[] ) {
+	if ( dropped.length ) {
+		// A name comes from outside: JSON.stringify() escapes a line break.
+		report(
+			'warn',
+			'these options were ignored:',
+			dropped
+				.slice( 0, MAX_NAMES )
+				.map( ( key ) =>
+					JSON.stringify( key.slice( 0, MAX_NAME_LENGTH ) )
+				)
+				.join( ', ' )
+		);
+	}
+}
+
 /**
  * Reads the options of a lightbox. The keys of a module are known when it is in
  * `modules`. One warning names what was dropped.
@@ -254,18 +281,6 @@ export function readOptions(
 	} catch {
 		// A proxy that does not tell its keys.
 	}
-	if ( dropped.length ) {
-		// A name comes from outside: JSON.stringify() escapes a line break.
-		report(
-			'warn',
-			'these options were ignored:',
-			dropped
-				.slice( 0, MAX_NAMES )
-				.map( ( key ) =>
-					JSON.stringify( key.slice( 0, MAX_NAME_LENGTH ) )
-				)
-				.join( ', ' )
-		);
-	}
+	reportIgnored( dropped );
 	return result as unknown as ResolvedOptions;
 }

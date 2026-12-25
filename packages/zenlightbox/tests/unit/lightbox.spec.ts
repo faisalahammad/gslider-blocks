@@ -18,6 +18,7 @@ import {
 	useDialog,
 } from './helpers/dialog.js';
 import { createFakeEngine } from './helpers/fakeEngine.js';
+import { mockMedia } from './helpers/media.js';
 
 useDialog();
 
@@ -547,7 +548,8 @@ describe( 'close', () => {
 		lightbox.open();
 		expect( stop ).not.toHaveBeenCalled();
 		lightbox.destroy();
-		expect( stop ).toHaveBeenCalledTimes( 1 );
+		// The one for the dialog, and the one for its focus.
+		expect( stop ).toHaveBeenCalledTimes( 2 );
 		stop.mockRestore();
 	} );
 
@@ -620,6 +622,24 @@ describe( 'the fades', () => {
 		await settle();
 		expect( log.at( -1 ) ).toBe( 'close' );
 		expect( dialogs() ).toEqual( [] );
+	} );
+
+	it( 'are not waited for with less motion', () => {
+		const { lightbox, log } = create();
+		const { reducedMotion } = mockMedia();
+		runAnimations( fakeAnimation().animation );
+		reducedMotion( true );
+		lightbox.open();
+		const { dialog } = parts();
+		expect( dialog.className ).toBe( 'zenlightbox is-open' );
+		lightbox.close();
+		expect( log.at( -1 ) ).toBe( 'close' );
+		// The answer of the moment counts.
+		reducedMotion( false );
+		lightbox.open();
+		expect( parts().dialog.className ).toBe( 'zenlightbox is-opening' );
+		lightbox.destroy();
+		vi.unstubAllGlobals();
 	} );
 
 	it( 'are left when the lightbox closes in the middle', async () => {
@@ -1388,7 +1408,7 @@ it( 'ends every listener with the dialog', () => {
 	const { lightbox } = create();
 	for ( let count = 0; count < 3; count++ ) {
 		lightbox.open();
-		expect( signals ).toHaveLength( 16 * ( count + 1 ) );
+		expect( signals ).toHaveLength( 17 * ( count + 1 ) );
 		lightbox.close();
 		expect( signals.every( ( { aborted } ) => aborted ) ).toBe( true );
 	}

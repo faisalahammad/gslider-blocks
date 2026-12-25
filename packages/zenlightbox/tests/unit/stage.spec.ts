@@ -17,6 +17,7 @@ import {
 	useDialog,
 } from './helpers/dialog.js';
 import { createFakeEngine } from './helpers/fakeEngine.js';
+import { mockMedia } from './helpers/media.js';
 
 useDialog();
 
@@ -88,7 +89,7 @@ const later = () => new Promise( ( done ) => setTimeout( done, 5 ) );
 describe( 'the tree', () => {
 	it( 'has one slide for each item', () => {
 		const lightbox = createLightbox( {
-			items: [ 1, 2, 3 ].map( () => ( { type: 'element' } ) ),
+			items: [ 1, 2, 3 ].map( () => ( { type: 'vimeo', videoId: '1' } ) ),
 			engine: createFakeEngine().factory,
 		} );
 		lightbox.open( 1 );
@@ -100,17 +101,17 @@ describe( 'the tree', () => {
 		expect( stage.nextElementSibling!.className ).toBe(
 			'zenlightbox-close'
 		);
-		// Nothing shows an item of this type yet. Its error state is in
-		// loading.spec.ts.
+		// Without modules nothing shows an item of this type. Its error state is
+		// in loading.spec.ts.
 		for ( const slide of slides() ) {
 			slide.replaceChildren();
 			slide.classList.remove( 'is-error' );
 		}
 		expect( stage.outerHTML ).toBe(
 			'<div class="zenlightbox-stage"><div class="zenlightbox-track">' +
-				'<div class="zenlightbox-slide" data-zenlightbox-index="0" role="group" aria-label="Item 1 of 3" inert="" aria-hidden="true"></div>' +
-				'<div class="zenlightbox-slide is-current" data-zenlightbox-index="1" role="group" aria-label="Item 2 of 3"></div>' +
-				'<div class="zenlightbox-slide" data-zenlightbox-index="2" role="group" aria-label="Item 3 of 3" inert="" aria-hidden="true"></div>' +
+				'<div class="zenlightbox-slide" data-zenlightbox-index="0" role="group" aria-label="Video 1 of 3" inert="" aria-hidden="true"></div>' +
+				'<div class="zenlightbox-slide is-current" data-zenlightbox-index="1" role="group" aria-label="Video 2 of 3"></div>' +
+				'<div class="zenlightbox-slide" data-zenlightbox-index="2" role="group" aria-label="Video 3 of 3" inert="" aria-hidden="true"></div>' +
 				'</div></div>'
 		);
 		lightbox.destroy();
@@ -142,6 +143,26 @@ describe( 'the tree', () => {
 			],
 		] );
 		expect( log ).toEqual( [ 'beforeopen 2 c', 'open 2 c' ] );
+		lightbox.destroy();
+	} );
+
+	it( 'asks for no animation once the visitor wants less motion', () => {
+		const { reducedMotion } = mockMedia();
+		const { lightbox, engine } = create();
+		lightbox.open();
+		lightbox.next();
+		reducedMotion( true );
+		lightbox.next();
+		lightbox.goTo( 0, { animate: true } );
+		expect(
+			engine.calls
+				.filter( ( [ name ] ) => name === 'next' || name === 'goTo' )
+				.map( ( call ) => call.at( -1 ) )
+		).toEqual( [
+			{ animate: true },
+			{ animate: false },
+			{ animate: false },
+		] );
 		lightbox.destroy();
 	} );
 
@@ -216,7 +237,8 @@ describe( 'an engine that cannot start', () => {
 			'mount',
 			'destroy',
 		] );
-		expect( disconnect ).toHaveBeenCalledTimes( 5 );
+		// Two for each: of the dialog, and of its focus.
+		expect( disconnect ).toHaveBeenCalledTimes( 10 );
 		disconnect.mockRestore();
 		logged.mockReset();
 	} );

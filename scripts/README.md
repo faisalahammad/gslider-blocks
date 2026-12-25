@@ -39,3 +39,15 @@ Build previews with:
 `GSLIDER_AUDIT_FRAME_URL` is a published page that holds one block of that
 type. `GSLIDER_AUDIT_WP_ROOT` and `GSLIDER_AUDIT_WP` override the WordPress
 root and the WP-CLI command.
+
+## sync-zenlightbox.mjs
+
+Copies the two built files of `packages/zenlightbox` that the plugin ships to
+`assets/js/` and `assets/css/`. Never edit a copy by hand. To make both again:
+
+    npm --prefix packages/zenlightbox ci
+    npm run zenlightbox:sync
+
+With `--check` the script writes nothing and exits 1 when a copy is not the
+built file, or when `readme.txt` names another version of the library. CI does
+that on every change of the package or of a copy.

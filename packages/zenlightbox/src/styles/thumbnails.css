@@ -1,0 +1,203 @@
+:where(.zenlightbox) {
+	--zenlightbox-thumbnail-size: 64px;
+	--zenlightbox-thumbnail-gap: 8px;
+	--zenlightbox-thumbnail-radius: 4px;
+	--zenlightbox-thumbnail-opacity: 0.6;
+	--zenlightbox-thumbnail-outline-color: #fff;
+}
+
+@property --zenlightbox-thumbnail-size {
+	syntax: "<length>";
+	inherits: true;
+	initial-value: 64px;
+}
+
+@property --zenlightbox-thumbnail-gap {
+	syntax: "<length>";
+	inherits: true;
+	initial-value: 8px;
+}
+
+@property --zenlightbox-thumbnail-outline-color {
+	syntax: "<color>";
+	inherits: true;
+	initial-value: #fff;
+}
+
+/* The script takes the offset of a button from it: it has to be positioned. */
+.zenlightbox .zenlightbox-thumbnails {
+	position: relative;
+	z-index: 1;
+	grid-area: thumbnails;
+	display: flex;
+	flex-flow: row nowrap;
+	gap: var(--zenlightbox-thumbnail-gap);
+	align-items: center;
+	justify-content: flex-start;
+	box-sizing: border-box;
+	inline-size: 100%;
+	min-inline-size: 0;
+	max-inline-size: none;
+	block-size: auto;
+	max-block-size: none;
+	margin: 0;
+	/* Room for the ring, which the scroller would cut off. */
+	padding-block: max(8px, var(--zenlightbox-gap))
+		max(8px, var(--zenlightbox-edge), env(safe-area-inset-bottom));
+	padding-inline: max(
+		8px,
+		var(--zenlightbox-edge),
+		env(safe-area-inset-left),
+		env(safe-area-inset-right)
+	);
+	overflow: auto hidden;
+	overscroll-behavior: contain;
+	scrollbar-color: var(--zenlightbox-color) transparent;
+	scrollbar-width: thin;
+	touch-action: pan-x;
+	transform: none;
+}
+
+/* Out of the Tab order too, and the lazy images in it are not loaded. */
+.zenlightbox:not(.has-thumbnails) .zenlightbox-thumbnails {
+	display: none;
+}
+
+/* After the rule for every control in core.css. */
+.zenlightbox .zenlightbox-thumbnail {
+	flex: none;
+	inline-size: max(24px, var(--zenlightbox-thumbnail-size));
+	min-inline-size: 0;
+	block-size: max(24px, var(--zenlightbox-thumbnail-size));
+	min-block-size: 0;
+	padding: 0;
+	border-radius: var(--zenlightbox-thumbnail-radius);
+}
+
+@media (max-width: 480px) {
+	.zenlightbox .zenlightbox-thumbnail {
+		inline-size: max(24px, min(var(--zenlightbox-thumbnail-size), 48px));
+		block-size: max(24px, min(var(--zenlightbox-thumbnail-size), 48px));
+	}
+}
+
+/* In the middle while they all fit. "center" would cut off the first ones. */
+.zenlightbox .zenlightbox-thumbnail:first-child {
+	margin-inline-start: auto;
+}
+
+.zenlightbox .zenlightbox-thumbnail:last-child {
+	margin-inline-end: auto;
+}
+
+/* No image. The grey can be seen on a dark and on a light background. */
+.zenlightbox .zenlightbox-thumbnail:empty {
+	background: #808080;
+}
+
+.zenlightbox .zenlightbox-thumbnail-image {
+	position: static;
+	display: block;
+	box-sizing: border-box;
+	inline-size: 100%;
+	min-inline-size: 0;
+	max-inline-size: none;
+	block-size: 100%;
+	min-block-size: 0;
+	max-block-size: none;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: inherit;
+	box-shadow: none;
+	object-fit: cover;
+	opacity: var(--zenlightbox-thumbnail-opacity);
+	transform: none;
+	translate: none;
+	scale: none;
+	rotate: none;
+	filter: none;
+	/* The browser would drag a ghost of it. */
+	pointer-events: none;
+}
+
+/*
+ * A play mark: a triangle on a dark disc, which can be seen on any picture. The
+ * name of the button says that it is a video.
+ */
+.zenlightbox .zenlightbox-thumbnail.is-video::before,
+.zenlightbox .zenlightbox-thumbnail.is-video::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	display: block;
+	box-sizing: border-box;
+	margin: auto;
+	padding: 0;
+	border: 0;
+	opacity: 1;
+	transform: none;
+	pointer-events: none;
+}
+
+.zenlightbox .zenlightbox-thumbnail.is-video::before {
+	inline-size: 50%;
+	block-size: 50%;
+	border-radius: 50%;
+	background: var(--zenlightbox-control-background-hover);
+}
+
+.zenlightbox .zenlightbox-thumbnail.is-video::after {
+	inline-size: 24%;
+	block-size: 24%;
+	background: var(--zenlightbox-control-color);
+	/* Its centre of mass is in the middle. It points right in every language. */
+	clip-path: polygon(17% 0, 100% 50%, 17% 100%);
+}
+
+.zenlightbox
+	:is(.is-current, .zenlightbox-thumbnail:focus-visible)
+	.zenlightbox-thumbnail-image {
+	opacity: 1;
+}
+
+@media (hover: hover) {
+	.zenlightbox .zenlightbox-thumbnail:hover .zenlightbox-thumbnail-image {
+		opacity: 1;
+	}
+}
+
+.zenlightbox .zenlightbox-thumbnail.is-current {
+	box-shadow: 0 0 0 2px var(--zenlightbox-thumbnail-outline-color);
+}
+
+/* Its face is a picture, so the ring stands outside, on a dark band. */
+.zenlightbox .zenlightbox-thumbnail:focus-visible {
+	outline-offset: 3px;
+	box-shadow: 0 0 0 calc(var(--zenlightbox-focus-width) + 5px)
+		var(--zenlightbox-control-background-hover);
+}
+
+.zenlightbox .zenlightbox-thumbnail.is-current:focus-visible {
+	box-shadow:
+		0 0 0 2px var(--zenlightbox-thumbnail-outline-color),
+		0 0 0 calc(var(--zenlightbox-focus-width) + 5px)
+			var(--zenlightbox-control-background-hover);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.zenlightbox .zenlightbox-thumbnails {
+		scroll-behavior: smooth;
+	}
+}
+
+/* The play mark is made of backgrounds, which would all get one colour. */
+@media (forced-colors: active) {
+	.zenlightbox .zenlightbox-thumbnail.is-video::before {
+		background: ButtonFace;
+	}
+
+	.zenlightbox .zenlightbox-thumbnail.is-video::after {
+		background: ButtonText;
+	}
+}

@@ -7,10 +7,13 @@
  * - sends a request to another origin.
  *
  * A test that causes one of the last three on purpose names the address with
- * expectFailures(). An error that a script throws or logs is never excused.
+ * expectFailures(). An error that a script throws or logs is excused only one by
+ * one, with expectErrors(), and then has to come.
  */
 import { expect, test as base } from '@playwright/test';
 import type { BrowserContext, Request, TestInfo } from '@playwright/test';
+
+const ABORTED = /^net::ERR_ABORTED$|^NS_BINDING_ABORTED$|cancelled/;
 
 const expected = new WeakMap< TestInfo, Set< string > >();
 
@@ -46,6 +49,22 @@ export function expectFailures( ...addresses: string[] ): void {
 		names.add( text === url.origin ? url.origin : url.href );
 	}
 	expected.set( info, names );
+}
+
+const expectedErrors = new WeakMap< TestInfo, string[] >();
+
+/**
+ * Names the errors that the running test causes on purpose, by a part of their
+ * text. A thrown one starts with "Page error:", a logged one with "Console
+ * error:". Each part excuses one error, the first that holds it, and the test
+ * fails when none does.
+ */
+export function expectErrors( ...parts: string[] ): void {
+	const info = base.info();
+	expectedErrors.set( info, [
+		...( expectedErrors.get( info ) ?? [] ),
+		...parts,
+	] );
 }
 
 const originOf = ( info: TestInfo ) =>
@@ -112,8 +131,9 @@ function watch( context: BrowserContext, info: TestInfo ) {
 		open.delete( request );
 		const reason = request.failure()?.errorText ?? '';
 		// The browser stops a load that nobody waits for any more, such as
-		// that of an image that was taken out of the page.
-		if ( reason !== 'net::ERR_ABORTED' ) {
+		// that of an image that was taken out of the page. Each engine has words
+		// of its own for it.
+		if ( ! ABORTED.test( reason ) ) {
 			report( request.url(), `No response, ${ reason }:` );
 		}
 	} );
@@ -139,6 +159,14 @@ export const test = base.extend( {
 		const { errors, settle } = watch( context, info );
 		await use( context );
 		await settle();
+		for ( const part of expectedErrors.get( info ) ?? [] ) {
+			const at = errors.findIndex( ( error ) => error.includes( part ) );
+			if ( at < 0 ) {
+				errors.push( `Did not come: ${ part }` );
+			} else {
+				errors.splice( at, 1 );
+			}
+		}
 		expect( errors, 'errors on the page' ).toEqual( [] );
 	},
 } );

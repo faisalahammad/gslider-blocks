@@ -21,7 +21,7 @@ const VENDORED = {
 		sliderMovesBehind: true,
 		// A drag that moves the slider. One straight down counts as a click.
 		opensAfterDrag: false,
-		scriptWhenOff: true,
+		scriptWhenOff: false,
 	},
 };
 

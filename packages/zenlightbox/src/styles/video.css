@@ -1,4 +1,4 @@
-/* Video files. The controls in them are those of the browser. */
+/* Video files, with the controls of the browser, and the players of two hosts. */
 :where(.zenlightbox) {
 	--zenlightbox-video-max-width: 1280px;
 }
@@ -10,10 +10,11 @@
 }
 
 /*
- * 16 by 9, or the sizes of the item, which the script sets. On a wide stage the
- * arrows get their place at both sides.
+ * 16 by 9, or the sizes of the item, which the script sets. The arrows
+ * get their place at both sides: always beside a player, and beside a video
+ * file on a wide stage.
  */
-.zenlightbox .zenlightbox-video {
+.zenlightbox :is(.zenlightbox-video, .zenlightbox-embed) {
 	position: relative;
 	display: block;
 	box-sizing: border-box;
@@ -77,4 +78,116 @@
 /* Beside it: the controls of the browser are inside. */
 .zenlightbox .zenlightbox-video:focus-visible {
 	outline-offset: 2px;
+}
+
+/*
+ * The size is the smallest that a player is made for, also on a small screen.
+ * The notice stands below the button, so neither covers the other.
+ */
+.zenlightbox .zenlightbox-embed {
+	display: flex;
+	flex-flow: column nowrap;
+	gap: calc(2 * var(--zenlightbox-gap));
+	align-items: center;
+	justify-content: center;
+	min-inline-size: 200px;
+	min-block-size: 200px;
+}
+
+/* A narrow player grows with a large notice, until the frame takes its place. */
+@container (inline-size < 568px) {
+	.zenlightbox .zenlightbox-slide:not(.is-video-playing) .zenlightbox-embed {
+		aspect-ratio: auto;
+	}
+}
+
+/*
+ * Before the press it scrolls when the two do not fit. The button in it takes
+ * the focus, and the arrow keys scroll from there. Not around the frame, whose
+ * ring stands outside.
+ */
+.zenlightbox .zenlightbox-slide:not(.is-video-playing) .zenlightbox-embed {
+	justify-content: safe center;
+	overflow: hidden auto;
+	overscroll-behavior: contain;
+	/* A finger scrolls it up and down, and sideways it still turns the page. */
+	touch-action: pan-y;
+	scrollbar-color: var(--zenlightbox-color) transparent;
+	scrollbar-width: thin;
+}
+
+/* Behind the other two, which come later in the tree. */
+.zenlightbox :is(.zenlightbox-embed-poster, .zenlightbox-embed-frame) {
+	position: absolute;
+	inset: 0;
+	z-index: 0;
+	display: block;
+	box-sizing: border-box;
+	inline-size: 100%;
+	min-inline-size: 0;
+	max-inline-size: none;
+	block-size: 100%;
+	min-block-size: 0;
+	max-block-size: none;
+	aspect-ratio: auto;
+	margin: 0;
+	padding: 0;
+	visibility: inherit;
+	border: 0;
+	border-radius: inherit;
+	background: none;
+	box-shadow: none;
+	object-fit: cover;
+	opacity: 1;
+	transform: none;
+	translate: none;
+	scale: none;
+	rotate: none;
+	filter: none;
+	clip-path: none;
+}
+
+.zenlightbox .zenlightbox-embed-poster {
+	/* A drag that starts here moves the track and marks nothing. */
+	-webkit-user-select: none;
+	user-select: none;
+}
+
+/* Beside it: the page of the player covers everything inside. */
+.zenlightbox .zenlightbox-embed-frame:focus-visible {
+	outline-offset: 2px;
+}
+
+/* Light on dark also over a white poster. */
+.zenlightbox .zenlightbox-embed-play {
+	flex: none;
+	inline-size: 64px;
+	min-inline-size: max(44px, var(--zenlightbox-control-size));
+	block-size: 64px;
+	min-block-size: max(44px, var(--zenlightbox-control-size));
+	border-color: var(--zenlightbox-control-color);
+	background: rgb(0 0 0 / 0.8);
+}
+
+.zenlightbox .zenlightbox-embed-notice {
+	position: relative;
+	z-index: 1;
+	display: block;
+	box-sizing: border-box;
+	max-inline-size: 100%;
+	margin: 0;
+	padding-block: 4px;
+	padding-inline: 12px;
+	background: rgb(0 0 0 / 0.8);
+	color: #fff;
+	font: inherit;
+	text-align: center;
+	overflow-wrap: anywhere;
+}
+
+/* It lies on a picture, and the browser keeps a background as thin as it was. */
+@media (forced-colors: active) {
+	.zenlightbox .zenlightbox-embed-notice {
+		background: Canvas;
+	}
 }

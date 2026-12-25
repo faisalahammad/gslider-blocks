@@ -23,7 +23,10 @@ const VIEWPORTS = [
 /** Opens a lightbox and waits for the image, or gives the box before it. */
 const open = (
 	page: Page,
-	options: { items: Omit< ImageItem, 'opener' >[]; preload?: number },
+	options: {
+		items: Omit< ImageItem, 'opener' | 'caption' >[];
+		preload?: number;
+	},
 	index = 0,
 	isWaiting = true
 ) =>
@@ -295,7 +298,7 @@ test( 'a mouse drag that starts on the image changes the item', async ( {
 	const middle = y + height / 2;
 	await page.mouse.move( from, middle );
 	await page.mouse.down();
-	await page.mouse.move( from - width * 0.8, middle, { steps: 5 } );
+	await page.mouse.move( from - width * 0.8, middle, { steps: 10 } );
 	await page.mouse.up();
 	await expect( image( page ) ).toHaveAttribute( 'src', /grid-2\.png$/ );
 } );

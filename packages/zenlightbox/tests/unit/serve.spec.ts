@@ -116,6 +116,7 @@ describe( 'the server', () => {
 		folder = join( base, 'package' );
 		const files = {
 			'demo/index.html': '<p>Demo</p>',
+			'demo/csp.html': 'Strict',
 			'demo/folder.html/a.js': 'a',
 			'demo/empty.js': '',
 			'package.json': 'SECRET',
@@ -150,6 +151,14 @@ describe( 'the server', () => {
 		);
 		expect( answer ).toContain( 'Cache-Control: no-store\r\n' );
 		expect( answer ).toMatch( /\r\n\r\n<p>Demo<\/p>$/ );
+	} );
+
+	it( 'sends a policy with the strict page, and with no other', async () => {
+		const name = 'Content-Security-Policy: ';
+		expect( await request( '/demo/csp.html?a' ) ).toContain(
+			`${ name }default-src 'none'; script-src 'self'; `
+		);
+		expect( await request( '/demo/index.html' ) ).not.toContain( name );
 	} );
 
 	it( 'sends an empty file', async () => {

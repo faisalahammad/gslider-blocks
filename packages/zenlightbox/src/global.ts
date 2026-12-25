@@ -1,9 +1,11 @@
 import {
+	bindGallery as bind,
 	createLightbox as create,
 	createSvg,
 	isSupported,
 	parseVideoUrl,
 	version,
+	type BindOptions,
 	type ZenLightboxOptions,
 } from './index.js';
 import { swiperEngine } from './engines/swiper.js';
@@ -14,7 +16,7 @@ import { allModules } from './modules/index.js';
  * themselves stays, whatever its value. Nothing is read here: a getter runs
  * once, in createLightbox().
  */
-function withDefaults( options: unknown ): ZenLightboxOptions {
+function withDefaults( options: unknown ): ZenLightboxOptions & BindOptions {
 	const defaults = { engine: swiperEngine(), modules: allModules };
 	try {
 		return typeof options === 'object' && ! Array.isArray( options )
@@ -31,6 +33,8 @@ function withDefaults( options: unknown ): ZenLightboxOptions {
 
 const library = Object.freeze( {
 	allModules,
+	bindGallery: ( root: HTMLElement, options?: BindOptions ) =>
+		bind( root, withDefaults( options ) ),
 	createLightbox: ( options?: ZenLightboxOptions ) =>
 		create( withDefaults( options ) ),
 	createSvg,

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<title>ZenLightbox: a hostile page</title>
+		<link rel="stylesheet" href="/dist/zenlightbox.min.css">
+		<link rel="stylesheet" href="/demo/assets/demo.css">
+		<script src="/demo/assets/hostile-setup.js" defer></script>
+		<script src="/vendor/swiper/swiper-bundle.min.js" defer></script>
+		<script src="/dist/zenlightbox.min.js" defer></script>
+		<script src="/demo/assets/hostile-other.js" defer></script>
+		<script src="/demo/assets/hostile.js" defer></script>
+		<!-- The same file a second time, as two plugins of a page would load it. -->
+		<script src="/dist/zenlightbox.min.js" defer></script>
+	</head>
+	<body>
+		<main>
+			<h1>ZenLightbox: a hostile page</h1>
+			<p><a href="/demo/index.html">Back</a></p>
+			<h2>Shadowed globals</h2>
+			<p id="globals" data-zenlightbox>
+				<a href="../tests/fixtures/grid-1.png?globals">Grid 1</a>
+				<a href="../tests/fixtures/grid-2.png?globals">Grid 2</a>
+				<a href="../tests/fixtures/grid-3.png?globals">Grid 3</a>
+			</p>
+			<h2>Clashing names</h2>
+			<form>
+				<input type="hidden" name="closest">
+				<p id="inside" data-zenlightbox>
+					<a href="../tests/fixtures/grid-1.png?inside">Grid 1</a>
+					<a href="../tests/fixtures/grid-2.png?inside">Grid 2</a>
+					<a href="../tests/fixtures/grid-3.png?inside">Grid 3</a>
+				</p>
+			</form>
+			<form id="root" data-zenlightbox>
+				<input type="hidden" name="id">
+				<input type="hidden" name="href">
+				<input type="hidden" name="dataset">
+				<input type="hidden" name="children">
+				<input type="hidden" name="attributes">
+				<input type="hidden" name="contains">
+				<input type="hidden" name="closest">
+				<input type="hidden" name="matches">
+				<input type="hidden" name="hasAttribute">
+				<input type="hidden" name="getAttribute">
+				<input type="hidden" name="querySelectorAll">
+				<input type="hidden" name="addEventListener">
+				<a href="../tests/fixtures/grid-1.png?root">Grid 1</a>
+				<a href="../tests/fixtures/grid-2.png?root">Grid 2</a>
+				<a href="../tests/fixtures/grid-3.png?root">Grid 3</a>
+			</form>
+			<div hidden>
+				<img name="body" id="body" alt="">
+				<form name="head" id="head"></form>
+				<img name="documentElement" id="documentElement" alt="">
+				<embed name="baseURI" id="baseURI" width="1" height="1">
+				<form name="activeElement" id="activeElement"></form>
+				<iframe name="currentScript" id="currentScript" title="" width="1" height="1"></iframe>
+				<form name="createElementNS" id="createElementNS"></form>
+				<img name="querySelector" id="querySelector" alt="">
+				<embed name="getElementById" id="getElementById" width="1" height="1">
+				<iframe name="ZenLightbox" id="ZenLightbox" title="" width="1" height="1"></iframe>
+				<img name="elementFromPoint" id="elementFromPoint" alt="">
+				<form name="hasFocus" id="hasFocus"></form>
+				<form name="hidden" id="hidden"></form>
+				<img name="visibilityState" id="visibilityState" alt="">
+				<img name="fullscreenElement" id="fullscreenElement" alt="">
+				<form name="fullscreenEnabled" id="fullscreenEnabled"></form>
+				<img name="exitFullscreen" id="exitFullscreen" alt="">
+			</div>
+			<h2>A second lightbox</h2>
+			<p id="other-a" data-zenlightbox>
+				<a href="../tests/fixtures/grid-1.png?other-a">Grid 1</a>
+			</p>
+			<p id="other-b" data-zenlightbox>
+				<a href="../tests/fixtures/grid-1.png?other-b">Grid 1</a>
+			</p>
+			<p id="other-c" data-zenlightbox>
+				<a href="../tests/fixtures/grid-1.png?other-c">Grid 1</a>
+			</p>
+			<h2>Two instances</h2>
+			<p id="first">
+				<a href="../tests/fixtures/grid-1.png?shared" data-zenlightbox="one">Grid 1</a>
+				<a href="../tests/fixtures/grid-1.png?shared" data-zenlightbox="one">Grid 1 again</a>
+				<a href="../tests/fixtures/grid-2.png?shared" data-zenlightbox="one">Grid 2</a>
+				<a href="../tests/fixtures/grid-1.png?shared" data-zenlightbox="two">Grid 1 of another group</a>
+			</p>
+			<p id="second" data-zenlightbox>
+				<a href="../tests/fixtures/grid-1.png?shared">Grid 1</a>
+				<a href="../tests/fixtures/grid-3.png?shared">Grid 3</a>
+			</p>
+			<dialog id="page-dialog">
+				<p id="nested" data-zenlightbox>
+					<a href="../tests/fixtures/grid-1.png?nested">Grid 1</a>
+				</p>
+			</dialog>
+			<h2>Names that stop the engine</h2>
+			<p>
+				<button type="button" data-add="addEventListener">Add an element named addEventListener</button>
+				<button type="button" data-add="createElement">Add an element named createElement</button>
+			</p>
+		</main>
+	</body>
+</html>

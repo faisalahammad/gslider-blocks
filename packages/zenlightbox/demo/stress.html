@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<title>ZenLightbox: difficult galleries</title>
+		<link rel="stylesheet" href="/dist/zenlightbox.min.css">
+		<link rel="stylesheet" href="/demo/assets/demo.css">
+		<script src="/vendor/swiper/swiper-bundle.min.js" defer></script>
+		<script src="/dist/zenlightbox.min.js" defer></script>
+		<script src="/demo/assets/stress.js" defer></script>
+	</head>
+	<body>
+		<main>
+			<h1>ZenLightbox: difficult galleries</h1>
+			<section aria-labelledby="sources-title">
+				<h2 id="sources-title">Sources</h2>
+				<p>The browser tests answer the addresses of these galleries. Without them the files are missing, and each gallery shows its error state.</p>
+				<div id="sources"></div>
+			</section>
+			<section aria-labelledby="links-title">
+				<h2 id="links-title">Changing links</h2>
+				<p>Each button changes the page one second after the press. Press it, open an image of its row at once, and close the lightbox after the change. The list below says what happened.</p>
+				<div id="links"></div>
+			</section>
+			<section aria-labelledby="size-title">
+				<h2 id="size-title">Size</h2>
+				<p>Long lists, a long caption and an image as large as the photo of a camera.</p>
+				<div id="size"></div>
+				<details>
+					<summary>1,000 links</summary>
+					<p id="many-links" data-zenlightbox></p>
+				</details>
+			</section>
+			<section aria-labelledby="memory-title">
+				<h2 id="memory-title">Memory</h2>
+				<p>Opens a gallery, moves three times and closes it, as often as the button says.</p>
+				<div id="memory"></div>
+			</section>
+			<h2>Events</h2>
+			<ol class="demo-log"></ol>
+		</main>
+	</body>
+</html>

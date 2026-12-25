@@ -18,6 +18,8 @@ main {
 h1 {
 	font-size: 1.75rem;
 	line-height: 1.2;
+	/* Or large text makes a narrow page scroll sideways. */
+	overflow-wrap: anywhere;
 }
 
 a {
@@ -91,4 +93,18 @@ a {
 #marker {
 	padding: 0.5rem;
 	background: #e8f0fe;
+}
+
+.demo-card {
+	max-inline-size: 30rem;
+	padding: 2rem;
+	background: #fff;
+	color: #1b1b1b;
+}
+
+/* The strict page. */
+.demo-element {
+	padding: 2rem;
+	background: #fff;
+	color: #1d1d1f;
 }

@@ -194,9 +194,10 @@ test.describe( 'a slider behind the dialog', () => {
 		await open( page, { closeOnBackdrop: false } );
 		await next( page ).click();
 		await settles( page, 1, 'button' );
-		await page.mouse.move( 800, 300 );
+		// Over more than half of the stage, so a slow one turns the page too.
+		await page.mouse.move( 1040, 300 );
 		await page.mouse.down();
-		await page.mouse.move( 300, 300, { steps: 4 } );
+		await page.mouse.move( 140, 300, { steps: 10 } );
 		await page.mouse.up();
 		await settles( page, 2, 'drag' );
 		const isInside = () =>

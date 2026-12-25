@@ -135,13 +135,12 @@ dialog.zenlightbox[open] {
 .zenlightbox .zenlightbox-slide {
 	position: relative;
 	z-index: auto;
-	/* The item is in the middle, and `cqi` and `cqb` are the space it has. */
+	/* The item is in the middle. With one, `cqi` and `cqb` are its space. */
 	display: grid;
 	flex: none;
 	grid-template: minmax(0, 1fr) / minmax(0, 1fr);
 	gap: 0;
 	place-items: center;
-	container-type: size;
 	box-sizing: border-box;
 	inline-size: 100%;
 	max-inline-size: none;
@@ -149,6 +148,14 @@ dialog.zenlightbox[open] {
 	max-block-size: none;
 	margin: 0;
 	padding: var(--zenlightbox-stage-padding);
+}
+
+/*
+ * Not the empty ones: WebKit goes through all containers for each of them, and
+ * a list of 1,000 items took seconds to open.
+ */
+.zenlightbox .zenlightbox-slide:not(:empty) {
+	container-type: size;
 }
 
 /*
@@ -197,6 +204,29 @@ dialog.zenlightbox[open] {
 	user-select: none;
 }
 
+/* As large as the element of the page, and it scrolls when that is taller. */
+.zenlightbox .zenlightbox-element {
+	position: relative;
+	display: block;
+	box-sizing: border-box;
+	inline-size: auto;
+	min-inline-size: 0;
+	max-inline-size: 100cqi;
+	block-size: auto;
+	min-block-size: 0;
+	max-block-size: 100cqb;
+	margin: 0;
+	padding: 0;
+	overflow: auto;
+	overscroll-behavior: contain;
+	touch-action: pan-y;
+	border: 0;
+	background: none;
+	/* Text in it can be marked and copied. */
+	-webkit-user-select: text;
+	user-select: text;
+}
+
 /* A ring with a gap that turns. It lies over the place of the item. */
 .zenlightbox .zenlightbox-loader {
 	position: absolute;
@@ -216,7 +246,13 @@ dialog.zenlightbox[open] {
 	border-block-start-color: transparent;
 	border-radius: 50%;
 	background: none;
-	animation: zenlightbox-turn 1s linear infinite;
+}
+
+/* Without the motion it still says that something is on its way. */
+@media (prefers-reduced-motion: no-preference) {
+	.zenlightbox .zenlightbox-loader {
+		animation: zenlightbox-turn 1s linear infinite;
+	}
 }
 
 @keyframes zenlightbox-turn {
@@ -232,17 +268,44 @@ dialog.zenlightbox[open] {
 	flex-flow: column nowrap;
 	gap: calc(2 * var(--zenlightbox-gap));
 	align-items: center;
-	justify-content: center;
+	justify-content: safe center;
 	box-sizing: border-box;
 	inline-size: auto;
 	min-inline-size: 0;
-	max-inline-size: 100%;
+	/* The arrows have their place at both sides. */
+	max-inline-size: calc(
+		100cqi - 2 *
+			max(
+				0px,
+				max(24px, var(--zenlightbox-control-size)) +
+					max(
+						var(--zenlightbox-edge),
+						env(safe-area-inset-left),
+						env(safe-area-inset-right)
+					) - var(--zenlightbox-stage-padding)
+			)
+	);
 	block-size: auto;
-	max-block-size: none;
+	max-block-size: 100cqb;
 	margin: 0;
 	padding: 0;
+	/* For a message that does not fit. The arrow keys scroll from the button. */
+	overflow: hidden auto;
+	overscroll-behavior: contain;
+	touch-action: pan-y;
 	color: var(--zenlightbox-error-color);
 	text-align: center;
+}
+
+/*
+ * In a low window the button stands beside the message, or it would lie under
+ * the row of thumbnails.
+ */
+@media (max-height: 479.98px) {
+	.zenlightbox .zenlightbox-error {
+		flex-flow: row nowrap;
+		align-items: safe center;
+	}
 }
 
 .zenlightbox .zenlightbox-error-text {
@@ -266,7 +329,9 @@ dialog.zenlightbox[open] {
 		.zenlightbox-close,
 		.zenlightbox-arrow,
 		.zenlightbox-pan-button,
-		.zenlightbox-error-retry
+		.zenlightbox-error-retry,
+		.zenlightbox-embed-play,
+		.zenlightbox-thumbnail
 	) {
 	position: relative;
 	inset: auto;
@@ -318,7 +383,8 @@ dialog.zenlightbox[open] {
 			.zenlightbox-close,
 			.zenlightbox-arrow,
 			.zenlightbox-pan-button,
-			.zenlightbox-error-retry
+			.zenlightbox-error-retry,
+			.zenlightbox-embed-play
 		):hover {
 		background: var(--zenlightbox-control-background-hover);
 	}
@@ -330,7 +396,8 @@ dialog.zenlightbox[open] {
 		.zenlightbox-close,
 		.zenlightbox-arrow,
 		.zenlightbox-pan-button,
-		.zenlightbox-error-retry
+		.zenlightbox-error-retry,
+		.zenlightbox-embed-play
 	):is(:active, :focus-visible) {
 	background: var(--zenlightbox-control-background-hover);
 }
@@ -341,7 +408,8 @@ dialog.zenlightbox[open] {
 		.zenlightbox-close,
 		.zenlightbox-arrow,
 		.zenlightbox-pan-button,
-		.zenlightbox-error-retry
+		.zenlightbox-error-retry,
+		.zenlightbox-embed-play
 	):disabled {
 	background: var(--zenlightbox-control-background);
 	opacity: 0.5;
@@ -360,7 +428,12 @@ dialog.zenlightbox[open] {
 		.zenlightbox-arrow,
 		.zenlightbox-pan-button,
 		.zenlightbox-error-retry,
-		.zenlightbox-video
+		.zenlightbox-embed-play,
+		.zenlightbox-embed-frame,
+		.zenlightbox-caption,
+		.zenlightbox-video,
+		.zenlightbox-element,
+		.zenlightbox-thumbnail
 	):focus-visible {
 	outline: var(--zenlightbox-focus-width) solid var(--zenlightbox-focus-color) !important;
 }
@@ -380,7 +453,8 @@ dialog.zenlightbox[open] {
 		.zenlightbox-close,
 		.zenlightbox-arrow,
 		.zenlightbox-pan-button,
-		.zenlightbox-error-retry
+		.zenlightbox-error-retry,
+		.zenlightbox-embed-play
 	):focus-visible {
 	outline-offset: max(
 		var(--zenlightbox-focus-offset),
@@ -490,6 +564,11 @@ dialog.zenlightbox[open] {
 
 /* A button with text. Half its height, or a wide one would be an oval. */
 .zenlightbox .zenlightbox-error-retry {
+	flex: none;
+	/* In sight also while a long message scrolls under it. */
+	position: sticky;
+	inset-block-end: 0;
+	background: rgb(0 0 0 / 0.8);
 	max-inline-size: 100%;
 	padding-block: 8px;
 	padding-inline: 20px;
@@ -546,6 +625,29 @@ dialog.zenlightbox[open] {
 	rotate: none;
 }
 
+/* The sides are logical already. Only the drawings have to turn round. */
+.zenlightbox[dir="rtl"] .zenlightbox-arrow .zenlightbox-icon {
+	transform: scaleX(-1);
+}
+
+/*
+ * What fades or zooms below. When the visitor asks for less motion meanwhile,
+ * the rules in the media queries are gone, and a transition that runs would go
+ * on to its end: the browser stops it only for a property that is not listed.
+ */
+.zenlightbox
+	:is(
+		.zenlightbox-wrapper,
+		.zenlightbox-media,
+		.zenlightbox-image,
+		.zenlightbox-toolbar,
+		.zenlightbox-arrow,
+		.zenlightbox-thumbnails,
+		.zenlightbox-pan
+	) {
+	transition: none;
+}
+
 /*
  * Never `transition: none` and no duration on the track: the engine sets the
  * time, and may wait for the end of the transition.
@@ -563,6 +665,36 @@ dialog.zenlightbox[open] {
 	.zenlightbox .zenlightbox-image {
 		transition: opacity var(--zenlightbox-duration)
 			var(--zenlightbox-easing);
+	}
+}
+
+/*
+ * Only the opacity: a faded control can still be reached and pressed. The media
+ * queries are a second guard beside the one of the script.
+ */
+@media (prefers-reduced-motion: no-preference) {
+	@media (forced-colors: none) {
+		.zenlightbox
+			:is(
+				.zenlightbox-toolbar,
+				.zenlightbox-arrow,
+				.zenlightbox-thumbnails,
+				.zenlightbox-pan
+			) {
+			transition: opacity var(--zenlightbox-duration)
+				var(--zenlightbox-easing);
+		}
+
+		/* `[open]` outweighs the half opacity of a disabled arrow. */
+		.zenlightbox.is-idle[open]
+			:is(
+				.zenlightbox-toolbar,
+				.zenlightbox-arrow,
+				.zenlightbox-thumbnails,
+				.zenlightbox-pan
+			) {
+			opacity: var(--zenlightbox-idle-opacity);
+		}
 	}
 }
 
@@ -602,5 +734,52 @@ dialog.zenlightbox[open] {
 			[style*="scrollbar-width: 0px"]
 		) {
 		padding-inline-end: var(--zenlightbox-scrollbar-width);
+	}
+}
+
+/*
+ * Forced colours. The browser takes every shadow away, and keeps how much of a
+ * background can be seen through. The three attributes together weigh more than
+ * the states above, find each control of the library, also one of a module, and
+ * none inside an element of the page. A bar, a dashed line and a thick border
+ * say the state without a colour.
+ */
+@media (forced-colors: active) {
+	.zenlightbox button[class*="zenlightbox-"][type="button"] {
+		border-color: ButtonText;
+		background: ButtonFace;
+		color: ButtonText;
+	}
+
+	.zenlightbox button[class*="zenlightbox-"][type="button"]:disabled {
+		border-style: dashed;
+		border-color: GrayText;
+		color: GrayText;
+		opacity: 1;
+	}
+
+	.zenlightbox button[class*="zenlightbox-"][aria-pressed="true"]::after {
+		content: "";
+		position: absolute;
+		inset-block-end: 4px;
+		inset-inline: 25%;
+		block-size: 3px;
+		background: ButtonText;
+	}
+
+	/* Only on one with a size of its own: any other would grow. */
+	.zenlightbox button[class*="zenlightbox-"][aria-current="true"] {
+		border-width: 4px;
+	}
+
+	.zenlightbox[open]:focus-visible,
+	dialog.zenlightbox [class*="zenlightbox-"]:focus-visible {
+		outline-color: Highlight !important;
+	}
+
+	/* The gap would be drawn too. */
+	.zenlightbox .zenlightbox-loader {
+		border-color: CanvasText;
+		border-block-start-color: Canvas;
 	}
 }

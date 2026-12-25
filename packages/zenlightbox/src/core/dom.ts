@@ -45,6 +45,7 @@ const ATTRIBUTES = [
 	'preload',
 	'referrerpolicy',
 	'role',
+	'sandbox',
 	'sizes',
 	'srclang',
 	'srcset',

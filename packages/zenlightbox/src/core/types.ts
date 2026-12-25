@@ -46,6 +46,10 @@ export interface ZenLightboxEventMap {
 		item: Readonly< ZenLightboxItem >;
 		playing: boolean;
 	};
+	/** The slideshow began to play, or stopped. */
+	slideshow: { playing: boolean };
+	/** The lightbox fills the screen, or no longer does. */
+	fullscreen: { active: boolean };
 	/** Can be cancelled. The browser may close the dialog all the same. */
 	beforeclose: {
 		index: number;
@@ -160,7 +164,16 @@ export interface ZenLightboxOptions {
 	 * order, when the option with its name is true.
 	 */
 	modules?: readonly ZenLightboxModule[];
-	/** Zoom of images. True by default. This and the next two: module `zoom`. */
+	/** The visible position, such as "3 of 12". True by default. */
+	counter?: boolean;
+	/** The caption under the item. True by default. */
+	caption?: boolean;
+	/**
+	 * The fullscreen button. True by default; it is absent where the browser has
+	 * no fullscreen for elements.
+	 */
+	fullscreen?: boolean;
+	/** Zoom of images. True by default. This and the next four: module `zoom`. */
 	zoom?: boolean;
 	/** What one step adds to the ratio or takes away, 0.1 to 2. 0.5 by default. */
 	zoomStep?: number;
@@ -169,6 +182,45 @@ export interface ZenLightboxOptions {
 	 * file has no more detail.
 	 */
 	zoomMax?: number;
+	/**
+	 * A click of a mouse or a pen on the image zooms to that place, and back.
+	 * True by default.
+	 */
+	zoomClick?: boolean;
+	/**
+	 * The wheel of a mouse zooms. True by default. A pinch on a trackpad zooms
+	 * without it too.
+	 */
+	zoomWheel?: boolean;
+	/**
+	 * Two quick taps of a finger on the image zoom to that place, and back.
+	 * True by default.
+	 */
+	zoomDoubleTap?: boolean;
+	/** Items with a video file. True by default. */
+	video?: boolean;
+	/** YouTube and Vimeo items. True by default. */
+	embed?: boolean;
+	/** Shows a row of small images. Off by default. */
+	thumbnails?: boolean;
+	/**
+	 * Whether that row is shown at open. True by default. In a window lower than
+	 * 480 pixels it starts hidden all the same.
+	 */
+	thumbnailsOpen?: boolean;
+	/** A button that shows one item after the other. False by default. */
+	slideshow?: boolean;
+	/** How long each item stays in ms, 1000 to 60000. 4000 by default. */
+	slideshowInterval?: number;
+	/**
+	 * Plays from the start. False by default. Not for a visitor who asked for
+	 * less motion.
+	 */
+	slideshowAutoStart?: boolean;
+	/** Fades the controls when nothing happens. Off by default. */
+	idle?: boolean;
+	/** The time until then in ms, 1000 to 60000. 3000 by default. */
+	idleDelay?: number;
 	/** Length of a move in ms, 0 to 2000. 300 by default. */
 	slideDuration?: number;
 	/**
@@ -205,6 +257,11 @@ export interface ZenLightboxOptions {
 	toolbar?: readonly ( string | ToolbarButton )[];
 	/** Other drawings for the icons of the library, by name. */
 	icons?: Partial< Record< IconName, Icon > >;
+	/**
+	 * The keys `+`, `=`, `-` and `0`. True by default. The arrows, Home, End,
+	 * Escape and Tab always work.
+	 */
+	shortcuts?: boolean;
 	/** A click on the dark background closes. True by default. */
 	closeOnBackdrop?: boolean;
 	/**
@@ -257,6 +314,14 @@ export interface ZenLightboxLabels {
 	retry: Label;
 	/** Name of the row of buttons. */
 	toolbar: Label;
+	/** Play button of a YouTube or Vimeo item without an `alt`. */
+	playVideo: Label;
+	/** The same with the `alt` of the item as `text`. */
+	playVideoNamed: Label;
+	/** Name of the player frame. `provider` is YouTube or Vimeo. */
+	embedPlayer: Label;
+	/** The line under the play button. */
+	embedNotice: Label;
 	/** The visible position. This one and the next three get `current` and `total`. */
 	counter: Label;
 	/** Name of the slide of an image, and what is said on arrival. */
@@ -267,6 +332,33 @@ export interface ZenLightboxLabels {
 	itemPosition: Label;
 	/** Joins a `position` and the `text` of the item, or the text `error`. */
 	positionWithText: Label;
+	/** Name of the caption while it is longer than its box. */
+	caption: Label;
+	/** Name of the thumbnail row. */
+	thumbnails: Label;
+	/** Names of the zoom buttons. */
+	zoomIn: Label;
+	zoomOut: Label;
+	zoomReset: Label;
+	/** What is said after a zoom. Gets `percent`. */
+	zoomLevel: Label;
+	/** Names of the buttons that move a zoomed image. */
+	panUp: Label;
+	panDown: Label;
+	panLeft: Label;
+	panRight: Label;
+	/** The button of the slideshow. It has the second name while that plays. */
+	playSlideshow: Label;
+	pauseSlideshow: Label;
+	/** What is said when it starts, and when it stops. */
+	slideshowStarted: Label;
+	slideshowPaused: Label;
+	/** Names of the button for the row, while it is hidden and while it is shown. */
+	showThumbnails: Label;
+	hideThumbnails: Label;
+	/** The button for fullscreen. It has the second name while that is on. */
+	enterFullscreen: Label;
+	exitFullscreen: Label;
 }
 
 /**
@@ -282,8 +374,11 @@ interface ItemBase {
 	type?: ItemType;
 	/** Text alternative. Cut to 1,000 characters. */
 	alt?: string;
-	/** Always shown as text. Cut to 5,000 characters. */
-	caption?: string;
+	/**
+	 * A text, always shown as such and cut to 5,000 characters. Or an element
+	 * that a script built: it is shown as it is, and taken out again.
+	 */
+	caption?: string | HTMLElement;
 	/** Address of a small image for the thumbnail row. */
 	thumb?: string;
 	/** Pixels of the largest file, 1 to 100000. */
@@ -360,9 +455,11 @@ export interface VimeoItem extends ItemBase {
 	poster?: string;
 }
 
-/** #1589 completes and exports it. */
-interface ElementItem extends ItemBase {
-	type: 'element';
+/** Something else that a script of the page built. */
+export interface ElementItem extends ItemBase {
+	type?: 'element';
+	/** Shown as it is. The same element twice makes the second item invalid. */
+	element: HTMLElement;
 }
 
 export type ZenLightboxItem =

@@ -1,0 +1,4 @@
+/* One item has nothing to play. */
+.zenlightbox.is-single .zenlightbox-button--slideshow {
+	display: none;
+}

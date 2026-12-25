@@ -25,6 +25,7 @@
 		"mcp:start": "npm --prefix packages/mcp-server run start",
 		"mcp:test": "npm --prefix packages/mcp-server run test",
 		"zenlightbox:build": "npm --prefix packages/zenlightbox run build",
+		"zenlightbox:sync": "npm run zenlightbox:build && node scripts/sync-zenlightbox.mjs",
 		"zenlightbox:test": "npm --prefix packages/zenlightbox run test",
 		"test": "npm run test:php",
 		"test:php": "composer test",

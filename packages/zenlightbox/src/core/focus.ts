@@ -2,6 +2,7 @@
  * Focus: into the dialog at open and back to the page at close. No other file
  * of the package calls `focus()`.
  */
+import { setAttr } from './dom.js';
 
 /** Whether the browser can open the dialog. False, too, where there is no DOM. */
 export function isSupported(): boolean {
@@ -42,6 +43,40 @@ export function hasFocusRing( opener: Element | null ): boolean | undefined {
 	}
 }
 
+/** Whether an element has focus that came from the keyboard. */
+export function hasKeyboardFocus( element: Element ): boolean {
+	try {
+		return element.matches( ':focus-visible' );
+	} catch {
+		return false;
+	}
+}
+
+/** A window that the visitor leaves gives focus back later: nothing took it. */
+const release = ( { currentTarget, relatedTarget }: FocusEvent ) => {
+	if ( relatedTarget ) {
+		setAttr( currentTarget as Element, 'tabindex', false );
+	}
+};
+
+/**
+ * While the child of the dialog fills the screen, Firefox gives the dialog no
+ * focus, and no key would reach it. So the child takes it.
+ */
+function focusChild( dialog: Element ): boolean {
+	const child = dialog.firstElementChild as HTMLElement | null;
+	if ( ! child?.matches( ':fullscreen' ) ) {
+		return false;
+	}
+	setAttr( child, 'tabindex', -1 );
+	child.addEventListener( 'blur', release );
+	const isFocused = moveFocus( child );
+	if ( ! isFocused ) {
+		setAttr( child, 'tabindex', false );
+	}
+	return isFocused;
+}
+
 /**
  * Focuses an element without scrolling. Returns whether it took focus: one that
  * is hidden, disabled, inert or gone does not. `focusVisible` says whether the
@@ -62,10 +97,13 @@ export function moveFocus( element: Element, focusVisible?: boolean ): boolean {
 		}
 		HTMLElement.prototype.focus.call( element, options );
 		// The body is the active element also when nothing has focus.
-		return (
+		const isFocused =
 			! ( element instanceof HTMLBodyElement ) &&
 			activeElement( Node.prototype.getRootNode.call( element ) ) ===
-				element
+				element;
+		return (
+			isFocused ||
+			( element instanceof HTMLDialogElement && focusChild( element ) )
 		);
 	} catch {
 		// Its document is gone, or it is no HTML element.
@@ -101,22 +139,37 @@ export function returnFocus(
  * the visitor leaves.
  */
 export function holdFocus( dialog: HTMLElement, signal: AbortSignal ) {
-	dialog.addEventListener(
-		'focusout',
-		( { relatedTarget } ) => {
-			if ( relatedTarget ) {
-				return;
+	const check = () =>
+		setTimeout( () => {
+			if (
+				! signal.aborted &&
+				Document.prototype.hasFocus.call( document ) &&
+				! focusedElement()
+			) {
+				moveFocus( dialog );
 			}
-			setTimeout( () => {
-				if (
-					! signal.aborted &&
-					Document.prototype.hasFocus.call( document ) &&
-					! focusedElement()
-				) {
-					moveFocus( dialog );
-				}
-			} );
+		} );
+	// Firefox and Safari send no event when the element with focus is taken
+	// away. Only its own parents are watched, and only while it has focus.
+	const observer = new MutationObserver( check );
+	dialog.addEventListener(
+		'focusin',
+		( event ) => {
+			const path = event.composedPath() as Node[];
+			observer.disconnect();
+			for ( const parent of path.slice(
+				1,
+				path.indexOf( dialog ) + 1
+			) ) {
+				observer.observe( parent, { childList: true } );
+			}
 		},
 		{ signal }
 	);
+	dialog.addEventListener(
+		'focusout',
+		( { relatedTarget } ) => void ( relatedTarget || check() ),
+		{ signal }
+	);
+	signal.addEventListener( 'abort', () => observer.disconnect() );
 }

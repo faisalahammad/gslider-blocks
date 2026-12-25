@@ -148,6 +148,7 @@ const asynchronous = new WeakSet< object >();
 
 const STATE_CLASSES = {
 	zoomed: 'is-zoomed',
+	zooming: 'is-zooming',
 	idle: 'is-idle',
 	playing: 'is-playing',
 	fullscreen: 'is-fullscreen',
@@ -344,6 +345,7 @@ function startModule(
 			ready: Promise.resolve( ready ),
 			activate: () => attempt( () => item.activate?.() ),
 			deactivate: () => attempt( () => item.deactivate?.() ),
+			beforeMove: () => attempt( () => item.beforeMove?.() ),
 			destroy() {
 				if ( rendered.delete( guarded ) ) {
 					attempt( () => item.destroy() );
