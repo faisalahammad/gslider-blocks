@@ -276,9 +276,12 @@ export const initEmbedVideos = (
 		// Focus reaches the iframe after the blur event
 		setTimeout( () => {
 			const { activeElement } = document;
+			// The scope is a block wrapper or the video box itself
 			if (
 				activeElement?.tagName === 'IFRAME' &&
-				activeElement.closest( `${ scope } .gslider-embed-video` )
+				activeElement
+					.closest( '.gslider-embed-video' )
+					?.matches( `${ scope }, ${ scope } .gslider-embed-video` )
 			) {
 				stopAutoplay( activeElement );
 			}

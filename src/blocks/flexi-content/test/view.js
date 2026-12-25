@@ -207,4 +207,38 @@ describe( 'Flexi Content videos', () => {
 		expect( button.hidden ).toBe( false );
 		expect( swiper.autoplay.running ).toBe( true );
 	} );
+
+	it( 'stops autoplay again when a kept player is replayed', () => {
+		const [ swiper ] = render( slider( [ EMBED, '' ] ) );
+		document.querySelector( '.gslider-embed-video-play' ).click();
+		const iframe = document.querySelector( 'iframe' );
+		iframe.dataset.ready = 'true';
+		swiper.goTo( 1 );
+		swiper.goTo( 0 );
+		expect( swiper.autoplay.running ).toBe( true );
+
+		// A click on the player controls only moves focus into the iframe
+		iframe.blur();
+		iframe.focus();
+		window.dispatchEvent( new Event( 'blur' ) );
+		jest.advanceTimersByTime( 0 );
+		expect( swiper.autoplay.running ).toBe( false );
+	} );
+
+	it( 'freezes a moving marquee when its video starts', () => {
+		window.innerWidth = 1200;
+		const [ swiper ] = render(
+			slider( [ UPLOAD, '' ], {}, 'gslider-marquee-desktop' )
+		);
+		const video = document.querySelector( 'video' );
+		// The end of the running transition, the current position is 0
+		swiper.translate = -100;
+
+		play( video );
+		expect( swiper.translate ).toBe( 0 );
+
+		pause( video );
+		expect( swiper.translate ).toBe( -100 );
+		expect( swiper.autoplay.start ).toHaveBeenCalledTimes( 1 );
+	} );
 } );

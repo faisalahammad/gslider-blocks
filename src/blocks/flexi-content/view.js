@@ -12,8 +12,8 @@ document.addEventListener( 'DOMContentLoaded', () => {
 	// Sliders stopped by a video. Not a data attribute, Swiper snaps to a slide when an attribute of its element changes
 	const videoHolds = new WeakSet();
 
-	// How the marquee of a slider starts again after a video, set in initializeMarquee
-	const marqueeReleases = new WeakMap();
+	// How the marquee of a slider stops and starts around a video, set in initializeMarquee
+	const marquees = new WeakMap();
 
 	/**
 	 * Check if a slide is in view. Centered mode also shows slides before the active one.
@@ -146,9 +146,9 @@ document.addEventListener( 'DOMContentLoaded', () => {
 		if ( ! swiper.params.autoplay ) {
 			return;
 		}
-		const releaseMarquee = marqueeReleases.get( swiper );
-		if ( releaseMarquee ) {
-			releaseMarquee();
+		const marquee = marquees.get( swiper );
+		if ( marquee ) {
+			marquee.release();
 		} else {
 			swiper.autoplay.start();
 		}
@@ -182,9 +182,12 @@ document.addEventListener( 'DOMContentLoaded', () => {
 			swiperElement;
 			swiperElement = swiperElement.parentElement.closest( '.swiper' )
 		) {
-			if ( swiperElement.swiper?.autoplay?.running ) {
-				swiperElement.swiper.autoplay.stop();
-				videoHolds.add( swiperElement.swiper );
+			const { swiper } = swiperElement;
+			if ( marquees.get( swiper )?.freeze() ) {
+				videoHolds.add( swiper );
+			} else if ( swiper?.autoplay?.running ) {
+				swiper.autoplay.stop();
+				videoHolds.add( swiper );
 			}
 		}
 	};
@@ -369,17 +372,14 @@ document.addEventListener( 'DOMContentLoaded', () => {
 			}
 		} );
 
-		sliderContainer.addEventListener( 'pointerenter', ( event ) => {
-			if (
-				event.pointerType !== 'mouse' ||
-				! ( swiper.autoplay.running || onResumeEnd ) ||
-				! hasMarqueeClass(
-					sliderContainer,
-					getCurrentDevice(),
-					'marquee-pause'
-				)
-			) {
-				return;
+		/**
+		 * Stop a moving marquee where it is, autoplay.stop() alone lets the slide finish.
+		 *
+		 * @return {boolean} True when the marquee was moving.
+		 */
+		const freeze = () => {
+			if ( ! ( swiper.autoplay.running || onResumeEnd ) ) {
+				return false;
 			}
 
 			// A pending resume already moves to the slide end, so read it first
@@ -401,6 +401,20 @@ document.addEventListener( 'DOMContentLoaded', () => {
 					Math.min( 1, Math.abs( target - current ) / step ) *
 					swiper.params.speed,
 			};
+			return true;
+		};
+
+		sliderContainer.addEventListener( 'pointerenter', ( event ) => {
+			if (
+				event.pointerType === 'mouse' &&
+				hasMarqueeClass(
+					sliderContainer,
+					getCurrentDevice(),
+					'marquee-pause'
+				)
+			) {
+				freeze();
+			}
 		} );
 
 		// Navigation while paused moves to a new slide, so resume from there and not the old target
@@ -447,7 +461,7 @@ document.addEventListener( 'DOMContentLoaded', () => {
 		};
 		sliderContainer.addEventListener( 'pointerleave', resumeMarquee );
 
-		marqueeReleases.set( swiper, () => {
+		const release = () => {
 			// The mouse is still over the slider, so pointerleave starts it
 			if (
 				hasMarqueeClass(
@@ -467,6 +481,14 @@ document.addEventListener( 'DOMContentLoaded', () => {
 			} else {
 				startAutoplay();
 			}
+		};
+
+		marquees.set( swiper, {
+			// Without marquee on this device the slider stops like any other
+			freeze: () =>
+				hasMarqueeClass( sliderContainer, getCurrentDevice() ) &&
+				freeze(),
+			release,
 		} );
 	};
 
