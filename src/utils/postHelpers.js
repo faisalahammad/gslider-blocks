@@ -177,6 +177,18 @@ export const getAuthorName = ( post ) => {
 };
 
 /**
+ * Whether the site shows avatars at all (Settings > Discussion). With the
+ * setting off, the REST API leaves `avatar_urls` out of the author.
+ *
+ * @param {Object} post Embedded post record from WP REST API.
+ * @return {boolean} False when the site has avatars turned off.
+ */
+export const areAvatarsEnabled = ( post ) => {
+	const author = post?._embedded?.author?.[ 0 ];
+	return ! author || !! author.avatar_urls;
+};
+
+/**
  * Get author avatar URL from embedded post REST API data.
  * WordPress REST API provides avatar_urls with sizes: 24, 48, 96.
  *

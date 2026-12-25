@@ -46,13 +46,13 @@ The audit does not cover:
 - **The editor.** Inserting a block, Undo, the device preview and the inspector need a manual pass (section 7).
 - **Text over photos.** Contrast is computed only against a flat background. For text on an image or gradient the script reports `n/a`; judge it from a screenshot and the scrim values.
 - **Other browsers, RTL, touch and screen readers.** Say so in the report instead of implying they were checked.
-- **Static blocks as previews.** `preview.js` renders dynamic blocks only (today: Post Carousel). For a static block, audit a real page that holds it (section 6).
+- **Static blocks as previews.** `preview.js` renders dynamic blocks only (today: Post Carousel and Product Carousel). For a static block, audit a real page that holds it (section 6).
 
 ---
 
 ## 3. Setup
 
-Requirements: a local WordPress site with the plugin active, WP-CLI, and one **published page that holds one block of the type under audit** (the frame page: its theme chrome is reused, its block is replaced).
+Requirements: a local WordPress site with the plugin active, WP-CLI, and one **published page that holds one block of the type under audit** (the frame page: its theme chrome is reused, its block is replaced, and the block's stylesheet, linked or printed inline by WordPress, is swapped for the source tree's).
 
 ```bash
 export GSLIDER_AUDIT_FRAME_URL='http://<site>/?page_id=<id>'   # required
@@ -106,7 +106,7 @@ gsliderAudit.measure( 'post-carousel' );
 await gsliderAudit.scan( { pages: [ 'base-classic-card', 'base-classic-card-narrow' ] } );
 ```
 
-`scan()` loads each page in a hidden iframe at each width and returns the column count, the first card's width, and a list of flags: page overflow, overlaps, content outside its card, contrast below 4.5:1, separators left alone at a row edge. An empty list means the script found nothing, not that the page is right.
+`scan()` loads each page in a hidden iframe at each width and returns the column count, the first card's width, and a list of flags: page overflow, overlaps, content outside its card, contrast below 4.5:1, separators left alone at a row edge. An empty list means the script found nothing, not that the page is right. Cards in slides turned in 3D (the side slides of coverflow, cube or flip) carry `turned: true`, and the overlap and outside-card flags skip them, because the boxes of a turned slide are its projection; check those slides by eye.
 
 Rules for measuring:
 
@@ -164,7 +164,7 @@ Judge the block as a designer would on a production site.
 A finding is a claim until it is reproduced. Before opening an issue:
 
 1. Reproduce it on a preview built from current `main`, and record the measured values and the viewport.
-2. Check that the measurement itself is right. Known false alarms: a slide outside the visible track reported as overlapping an arrow; a computed colour read during a frozen transition; an element that is covered geometrically but stacked on top (test with `document.elementsFromPoint`).
+2. Check that the measurement itself is right. Known false alarms: a slide outside the visible track reported as overlapping an arrow (the track's clipping, by `overflow` or an `inset()` clip-path, decides which slides are in view); a computed colour read during a frozen transition; an element that is covered geometrically but stacked on top (test with `document.elementsFromPoint`).
 3. Reports from another agent or an earlier audit are leads, not findings. Re-measure them; some will already be fixed or were never real.
 4. If it cannot be reproduced, do not open an issue. Say in the report what was checked.
 

@@ -216,6 +216,11 @@ const PresetSelector = ( {
 	const defaultValue = resolveDefaultPresetValue();
 	const showReset = selectedPreset && selectedPreset !== defaultValue;
 
+	// The tooltip names the preset; the chosen preset's description shows below the grid.
+	const selectedDescription = presets.find(
+		( p ) => p?.value === selectedPreset
+	)?.description;
+
 	// Build wrapper class with column variant
 	const controlClass = [
 		'gslider-preset-selector-control',
@@ -265,6 +270,7 @@ const PresetSelector = ( {
 			<div className="gslider-preset-selector-grid">
 				{ presets.map( ( preset ) => {
 					const isActive = selectedPreset === preset.value;
+					const isDefault = preset.value === defaultValue;
 					// Only lock if preset is marked Pro AND Pro is not active
 					const isLocked = preset.isPro === true && ! isProActive;
 
@@ -277,15 +283,22 @@ const PresetSelector = ( {
 						.join( ' ' );
 
 					return (
-						<Tooltip
-							key={ preset.value }
-							text={ preset.description || preset.label }
-						>
+						<Tooltip key={ preset.value } text={ preset.label }>
 							<div className={ wrapperClass }>
 								{ /* Pro Badge — outside button, on wrapper */ }
 								{ isLocked && (
 									<span className="gslider-preset-pro-badge">
 										{ __( 'Pro', 'gslider-blocks' ) }
+									</span>
+								) }
+
+								{ /* Default Badge — top-left, opposite the active badge */ }
+								{ isDefault && ! isLocked && (
+									<span
+										className="gslider-preset-default-badge"
+										aria-hidden="true"
+									>
+										{ __( 'Default', 'gslider-blocks' ) }
 									</span>
 								) }
 
@@ -325,12 +338,26 @@ const PresetSelector = ( {
 									<span className="gslider-preset-selector-label">
 										{ preset.label }
 									</span>
+									{ isDefault && ! isLocked && (
+										<span className="screen-reader-text">
+											{ __( '(default)', 'gslider-blocks' ) }
+										</span>
+									) }
 								</Button>
 							</div>
 						</Tooltip>
 					);
 				} ) }
 			</div>
+
+			{ selectedDescription && (
+				<p
+					className="gslider-preset-selector-description"
+					aria-live="polite"
+				>
+					{ selectedDescription }
+				</p>
+			) }
 		</BaseControl>
 	);
 };

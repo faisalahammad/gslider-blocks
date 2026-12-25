@@ -1,0 +1,343 @@
+/* News Ticker - a label and one headline at a time on a single line. */
+
+.gslider-news-ticker-wrapper {
+	--gslider-news-ticker-accent: #d63638;
+	--gslider-news-ticker-height: 48px;
+
+	position: relative;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: stretch;
+	container: gslider-news-ticker / inline-size;
+	min-height: var(--gslider-news-ticker-height);
+	overflow: hidden;
+	box-sizing: border-box;
+	border-radius: 6px;
+	background-color: #fff;
+	box-shadow: inset 0 0 0 1px #dcdcde;
+	color: #1e1e1e;
+	font-size: 16px;
+	line-height: 1.4;
+
+	.gslider-news-ticker-label {
+		display: flex;
+		flex: 0 0 auto;
+		align-items: center;
+		padding: 0 16px;
+		background-color: var(--gslider-news-ticker-accent);
+		color: #fff;
+		font-size: 14px;
+		font-weight: 700;
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+		white-space: nowrap;
+	}
+
+	/* The headline area takes the room the label and buttons leave. */
+	.gslider-news-ticker-track {
+		flex: 1 1 auto;
+		min-width: 0;
+		margin: 0;
+		container-type: inline-size;
+	}
+
+	.gslider-news-ticker-item {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		box-sizing: border-box;
+		min-height: var(--gslider-news-ticker-height);
+		padding: 0 16px;
+		overflow: hidden;
+		white-space: nowrap;
+	}
+
+	.gslider-news-ticker-link {
+		min-width: 0;
+		overflow: hidden;
+		color: inherit;
+		text-decoration: none;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+
+		&:hover {
+			color: var(--gslider-news-ticker-accent);
+			text-decoration: underline;
+		}
+
+		&:focus-visible {
+			outline: 2px solid currentcolor;
+			outline-offset: -2px;
+		}
+	}
+
+	.gslider-news-ticker-date {
+		flex: 0 0 auto;
+		color: #646970;
+		font-size: 0.8125em;
+	}
+
+	/*
+	 * A narrow headline area keeps its room for the headline and drops the
+	 * date. In a content column the label and buttons leave about 450px, so
+	 * the date would otherwise cut titles to a few words.
+	 */
+	@container (max-width: 479px) {
+
+		.gslider-news-ticker-date {
+			display: none;
+		}
+	}
+
+	/* With fade, only the headline in view shows; the others are hidden. */
+	.swiper-fade .gslider-news-ticker-item {
+		visibility: hidden;
+		transition-property: opacity, visibility;
+
+		&.swiper-slide-active {
+			visibility: visible;
+		}
+	}
+
+	.gslider-news-ticker-controls {
+		display: flex;
+		flex: 0 0 auto;
+		align-items: center;
+		gap: 2px;
+		padding: 0 6px;
+		border-inline-start: 1px solid #dcdcde;
+	}
+
+	.gslider-news-ticker-button {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 32px;
+		height: 32px;
+		margin: 0;
+		padding: 0;
+		border: 0;
+		border-radius: 50%;
+		background: transparent;
+		color: #1e1e1e;
+		cursor: pointer;
+		transition: background-color 0.2s ease, color 0.2s ease;
+
+		svg {
+			width: 20px;
+			height: 20px;
+			fill: currentcolor;
+		}
+
+		&:hover {
+			background-color: rgba(0, 0, 0, 0.06);
+		}
+
+		&:focus-visible {
+			outline: 2px solid #007cba;
+			outline-offset: 1px;
+		}
+
+		&.swiper-button-disabled {
+			opacity: 0.35;
+			cursor: default;
+		}
+	}
+
+	/* The chevron points back; the next button turns it round. */
+	.gslider-news-ticker-next svg {
+		transform: scaleX(-1);
+	}
+
+	.gslider-news-ticker-toggle .is-play,
+	&.is-paused .gslider-news-ticker-toggle .is-pause {
+		display: none;
+	}
+
+	&.is-paused .gslider-news-ticker-toggle .is-play {
+		display: block;
+	}
+
+	/*
+	 * A narrow ticker puts the headline on a row of its own under the label
+	 * and the buttons, so the headline keeps room to be read.
+	 */
+	@container gslider-news-ticker (max-width: 480px) {
+
+		.gslider-news-ticker-track {
+			flex-basis: 100%;
+			order: 3;
+			border-top: 1px solid #dcdcde;
+		}
+
+		.gslider-news-ticker-controls {
+			margin-inline-start: auto;
+		}
+
+		.gslider-news-ticker-label,
+		.gslider-news-ticker-controls {
+			min-height: 40px;
+		}
+	}
+
+	@media (max-width: 600px) {
+
+		.gslider-news-ticker-label,
+		.gslider-news-ticker-item {
+			padding: 0 10px;
+		}
+
+		.gslider-news-ticker-label {
+			font-size: 12px;
+		}
+
+		.gslider-news-ticker-item {
+			gap: 8px;
+		}
+
+		.gslider-news-ticker-controls {
+			padding: 0 2px;
+		}
+	}
+}
+
+/* On a right-to-left page "previous" points right and "next" points left. */
+[dir="rtl"] .gslider-news-ticker-wrapper {
+
+	.gslider-news-ticker-prev svg {
+		transform: scaleX(-1);
+	}
+
+	.gslider-news-ticker-next svg {
+		transform: none;
+	}
+}
+
+/*
+ * Marquee: the headlines run as one continuous line. ticker.js adds a copy of
+ * the headlines and sets the duration; moving by half the line loops it.
+ */
+.gslider-news-ticker-wrapper.is-style-marquee {
+
+	.gslider-news-ticker-track .swiper-wrapper {
+		width: max-content;
+		animation: gslider-news-ticker-marquee var(--gslider-news-ticker-duration, 30s) linear infinite;
+	}
+
+	[dir="rtl"] & .gslider-news-ticker-track .swiper-wrapper {
+		animation-name: gslider-news-ticker-marquee-rtl;
+	}
+
+	/* Keyboard focus, the play/pause button and hover (when on) stop the line. */
+	.gslider-news-ticker-track:focus-within .swiper-wrapper,
+	&.is-paused .gslider-news-ticker-track .swiper-wrapper,
+	&.is-hover-pause .gslider-news-ticker-track:hover .swiper-wrapper {
+		animation-play-state: paused;
+	}
+
+	.gslider-news-ticker-item {
+		width: auto;
+		padding: 0 24px;
+
+		/* A dot between headlines. */
+		&::before {
+			content: "";
+			flex: 0 0 auto;
+			width: 6px;
+			height: 6px;
+			margin-inline-end: 12px;
+			border-radius: 50%;
+			background-color: var(--gslider-news-ticker-accent);
+		}
+	}
+
+	.gslider-news-ticker-link {
+		overflow: visible;
+		text-overflow: clip;
+	}
+}
+
+@keyframes gslider-news-ticker-marquee {
+
+	to {
+		transform: translateX(-50%);
+	}
+}
+
+@keyframes gslider-news-ticker-marquee-rtl {
+
+	to {
+		transform: translateX(50%);
+	}
+}
+
+/* Vertical: headlines roll up; the buttons point up and down. */
+.gslider-news-ticker-wrapper.is-style-vertical {
+
+	.gslider-news-ticker-track {
+		height: var(--gslider-news-ticker-height);
+	}
+
+	.gslider-news-ticker-prev svg {
+		transform: rotate(90deg);
+	}
+
+	.gslider-news-ticker-next svg {
+		transform: rotate(-90deg);
+	}
+}
+
+/*
+ * Typewriter: one headline at a time, typed into a span hidden from
+ * assistive technology; the full title stays as the name of the link.
+ */
+.gslider-news-ticker-wrapper.is-style-typewriter {
+
+	.gslider-news-ticker-item {
+		display: none;
+	}
+
+	&:not(.is-typewriter-ready) .gslider-news-ticker-item:first-child,
+	.gslider-news-ticker-item.is-active {
+		display: flex;
+	}
+
+	&.is-typewriter-ready .gslider-news-ticker-full {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+
+	/* The caret blinks while the ticker runs. */
+	&.is-typewriter-ready .gslider-news-ticker-typed::after {
+		content: "";
+		display: inline-block;
+		width: 2px;
+		height: 1em;
+		margin-inline-start: 2px;
+		vertical-align: -0.15em;
+		background-color: currentcolor;
+		animation: gslider-news-ticker-caret 1s steps(2, start) infinite;
+	}
+
+	&.is-paused .gslider-news-ticker-typed::after {
+		animation: none;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+
+		&.is-typewriter-ready .gslider-news-ticker-typed::after {
+			animation: none;
+		}
+	}
+}
+
+@keyframes gslider-news-ticker-caret {
+
+	to {
+		visibility: hidden;
+	}
+}

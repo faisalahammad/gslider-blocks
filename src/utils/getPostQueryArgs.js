@@ -13,7 +13,47 @@ const ALLOWED_ORDER_BY = [
 	'menu_order',
 	'meta_value',
 	'meta_value_num',
+	'post__in',
 ];
+
+/** Most posts a block can hand-pick, the same cap as the posts count. */
+const MAX_PICKED_POSTS = 30;
+
+/**
+ * Read a list of post IDs from the `includePosts` attribute.
+ *
+ * Mirrors PostCarouselRenderer::parse_post_ids(): positive integers in their
+ * first-seen order, without duplicates, at most MAX_PICKED_POSTS.
+ *
+ * @param {string|Array} raw Attribute value: comma-separated IDs or an array.
+ * @return {number[]} Post IDs.
+ */
+export const parsePostIds = ( raw ) => {
+	let values = [];
+	if ( typeof raw === 'string' ) {
+		values = raw.split( ',' );
+	} else if ( Array.isArray( raw ) ) {
+		values = raw;
+	}
+
+	const ids = [];
+	for ( const value of values ) {
+		if (
+			( typeof value !== 'string' && typeof value !== 'number' ) ||
+			! /^\s*\d+\s*$/.test( String( value ) )
+		) {
+			continue;
+		}
+		const id = parseInt( value, 10 );
+		if ( id > 0 && ! ids.includes( id ) ) {
+			ids.push( id );
+		}
+		if ( ids.length >= MAX_PICKED_POSTS ) {
+			break;
+		}
+	}
+	return ids;
+};
 
 const ALLOWED_META_COMPARE = [
 	'=',
@@ -58,6 +98,7 @@ export const getPostQueryArgs = (
 		authors = [],
 		authorFilterType = 'include',
 		excludePosts = '',
+		includePosts = '',
 		offset = 0,
 		orderBy = 'date',
 		order = 'desc',
@@ -73,6 +114,62 @@ export const getPostQueryArgs = (
 		useRelatedPostsQuery = false,
 		relatedPostsTaxonomy = 'category',
 	} = attributes;
+
+	// Hand-picked posts replace the filters, except in related posts mode.
+	const pickedIds = useRelatedPostsQuery ? [] : parsePostIds( includePosts );
+	const isPicked = pickedIds.length > 0;
+
+	// Initial base query
+	let safeOrderBy = ALLOWED_ORDER_BY.includes( orderBy ) ? orderBy : 'date';
+	if ( safeOrderBy === 'name' ) {
+		safeOrderBy = 'slug';
+	} else if ( safeOrderBy === 'ID' ) {
+		safeOrderBy = 'id';
+	}
+	if (
+		[ 'meta_value', 'meta_value_num' ].includes( safeOrderBy ) &&
+		( ! metaKey || useRelatedPostsQuery || isPicked )
+	) {
+		safeOrderBy = 'date';
+	}
+	// Selected order needs picked posts. The REST API calls it `include`.
+	if ( safeOrderBy === 'post__in' ) {
+		safeOrderBy = isPicked ? 'include' : 'date';
+	}
+	// The REST posts endpoint rejects relevance ordering without a search
+	// term, while WP_Query silently falls back to date on the frontend.
+	if (
+		safeOrderBy === 'relevance' &&
+		( useRelatedPostsQuery ||
+			isPicked ||
+			typeof searchQuery !== 'string' ||
+			searchQuery.trim() === '' )
+	) {
+		safeOrderBy = 'date';
+	}
+	const normalizedOrder =
+		typeof order === 'string' ? order.toLowerCase() : '';
+	const safeOrder = [ 'asc', 'desc' ].includes( normalizedOrder )
+		? normalizedOrder
+		: 'desc';
+
+	// Hand-picked posts: exactly those, with none of the filters below.
+	// Matches PostCarouselRenderer::build_picked_query_args().
+	if ( isPicked ) {
+		const shownIds =
+			excludeCurrentPost && currentPostId
+				? pickedIds.filter( ( id ) => id !== Number( currentPostId ) )
+				: pickedIds;
+
+		return {
+			per_page: Math.max( 1, shownIds.length ),
+			status: 'publish',
+			orderby: safeOrderBy,
+			order: safeOrder,
+			// [ 0 ] matches nothing, where an empty list would match every post.
+			include: shownIds.length > 0 ? shownIds : [ 0 ],
+		};
+	}
 
 	// Resolve responsive posts count and offset
 	const rawPostsPerPage =
@@ -92,35 +189,6 @@ export const getPostQueryArgs = (
 		typeof offset === 'object'
 			? parseInt( offset?.[ deviceType ] ) || 0
 			: parseInt( offset ) || 0;
-
-	// Initial base query
-	let safeOrderBy = ALLOWED_ORDER_BY.includes( orderBy ) ? orderBy : 'date';
-	if ( safeOrderBy === 'name' ) {
-		safeOrderBy = 'slug';
-	} else if ( safeOrderBy === 'ID' ) {
-		safeOrderBy = 'id';
-	}
-	if (
-		[ 'meta_value', 'meta_value_num' ].includes( safeOrderBy ) &&
-		( ! metaKey || useRelatedPostsQuery )
-	) {
-		safeOrderBy = 'date';
-	}
-	// The REST posts endpoint rejects relevance ordering without a search
-	// term, while WP_Query silently falls back to date on the frontend.
-	if (
-		safeOrderBy === 'relevance' &&
-		( useRelatedPostsQuery ||
-			typeof searchQuery !== 'string' ||
-			searchQuery.trim() === '' )
-	) {
-		safeOrderBy = 'date';
-	}
-	const normalizedOrder =
-		typeof order === 'string' ? order.toLowerCase() : '';
-	const safeOrder = [ 'asc', 'desc' ].includes( normalizedOrder )
-		? normalizedOrder
-		: 'desc';
 
 	const queryArgs = {
 		per_page: Math.min( 30, Math.max( 1, activePostsPerPage ) ),

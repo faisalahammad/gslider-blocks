@@ -28,9 +28,13 @@
 		}
 	}
 
+	/*
+	 * The badges sit on the photo, above the scrim, so a light photo is their
+	 * background. A dark pill keeps white text above 4.5:1 even on white.
+	 */
 	.gslider-post-carousel-categories span,
 	.gslider-post-carousel-tags span {
-		background-color: rgba(255, 255, 255, 0.18);
+		background-color: rgba(15, 23, 42, 0.6);
 		backdrop-filter: blur(8px);
 		-webkit-backdrop-filter: blur(8px);
 		color: #fff;

@@ -28,6 +28,22 @@ export const ORDER_BY_OPTIONS = [
 	},
 ];
 
+/**
+ * Order By value that keeps hand-picked posts in the order they were picked.
+ * Offered only while posts are picked; without them it falls back to date.
+ */
+export const PICKED_ORDER_OPTION = {
+	value: 'post__in',
+	label: __( 'Selected Order', 'gslider-blocks' ),
+};
+
+/** Order By values that do not apply to hand-picked posts (no search, no meta query). */
+export const PICKED_UNSUPPORTED_ORDER_BY = [
+	'relevance',
+	'meta_value',
+	'meta_value_num',
+];
+
 export const SORT_ORDER_OPTIONS = [
 	{ value: 'desc', label: __( 'DESC', 'gslider-blocks' ) },
 	{ value: 'asc', label: __( 'ASC', 'gslider-blocks' ) },

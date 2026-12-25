@@ -1,4 +1,4 @@
-import { __ } from '@wordpress/i18n';
+import { __, _n, sprintf } from '@wordpress/i18n';
 import {
     useMemo,
     useCallback,
@@ -13,6 +13,7 @@ import {
 } from '@wordpress/components';
 import { useSelect } from '@wordpress/data';
 import apiFetch from '@wordpress/api-fetch';
+import { decodeEntities } from '@wordpress/html-entities';
 import Select from 'react-select';
 import SwitcherControl from '@Components/switcher-control';
 import ResponsiveRangeControl from '@Components/responsive-range-control';
@@ -24,7 +25,10 @@ import {
     DATE_RANGE_OPTIONS,
     META_COMPARE_OPTIONS,
     INCLUDE_EXCLUDE_OPTIONS,
+    PICKED_ORDER_OPTION,
+    PICKED_UNSUPPORTED_ORDER_BY,
 } from '@Constants/query-constants';
+import { parsePostIds } from '@Utils/getPostQueryArgs';
 
 import './editor.scss';
 
@@ -60,6 +64,25 @@ const getTaxonomyRestBase = (tax) => {
  *   import QuerySettingsPanel from '@Components/query-settings-panel';
  *   <QuerySettingsPanel attributes={attributes} setAttributes={setAttributes} />
  */
+/** Most posts a block can hand-pick, the same cap as the posts count. */
+const MAX_PICKED_POSTS = 30;
+
+/**
+ * Plain-text title of a post returned by the REST API, for a select label.
+ *
+ * @param {Object} post Post with `id` and `title` (`{ rendered }` or a string).
+ * @return {string} Title, or a placeholder naming the post ID.
+ */
+const getPostLabel = (post) => {
+    const rawTitle =
+        post && post.title && typeof post.title === 'object'
+            ? post.title.rendered
+            : post && post.title;
+    const text = decodeEntities(String(rawTitle || '').replace(/<[^>]*>/g, '')).trim();
+    /* translators: %d: post ID */
+    return text || sprintf(__('(no title) #%d', 'gslider-blocks'), post.id);
+};
+
 const QuerySettingsPanel = ({
     attributes,
     setAttributes,
@@ -70,6 +93,7 @@ const QuerySettingsPanel = ({
     showExcludePosts = true,
     showExcludeCurrentPost = true,
     showOffset = true,
+    showIncludePosts = true,
     maxPosts = 100,
     panelTitle = __('Query', 'gslider-blocks'),
     initialOpen = false,
@@ -88,6 +112,7 @@ const QuerySettingsPanel = ({
         authors,
         authorFilterType,
         excludePosts,
+        includePosts = '',
         offset,
         orderBy,
         order,
@@ -109,12 +134,15 @@ const QuerySettingsPanel = ({
     const searchRequestSeqRef = useRef({});
     const hydratedTermKeysRef = useRef(new Set());
     const hydratedAuthorIdsRef = useRef(new Set());
+    const hydratedPostIdsRef = useRef(new Set());
 
     const [isMetaEnabled, setIsMetaEnabled] = useState(!!metaKey);
     const [extraTermsByTax, setExtraTermsByTax] = useState({});
     const [searchTermsByTax, setSearchTermsByTax] = useState({});
     const [extraAuthors, setExtraAuthors] = useState({});
     const [searchAuthors, setSearchAuthors] = useState(null);
+    const [pickedPostTitles, setPickedPostTitles] = useState({});
+    const [searchPosts, setSearchPosts] = useState(null);
     const [loadingSearches, setLoadingSearches] = useState({});
 
     useEffect(() => {
@@ -220,6 +248,91 @@ const QuerySettingsPanel = ({
         },
         [postType]
     );
+
+    /**
+     * Hand-picked posts. They replace the filters, except in related posts mode.
+     */
+    const canPickPosts = showIncludePosts && !useRelatedPostsQuery;
+    const pickedPostIds = useMemo(() => parsePostIds(includePosts), [includePosts]);
+    const hasPickedPosts = canPickPosts && pickedPostIds.length > 0;
+
+    /**
+     * REST route of the selected post type, for searching and labelling posts.
+     */
+    const postTypeRestPath = useMemo(() => {
+        const type = (postTypes || []).find((item) => item.slug === postType);
+        const fallbackBase = { post: 'posts', page: 'pages' }[postType] || postType;
+        const restBase = (type && type.rest_base) || fallbackBase;
+        const restNamespace = (type && type.rest_namespace) || 'wp/v2';
+        return `/${restNamespace}/${restBase}`;
+    }, [postTypes, postType]);
+
+    /**
+     * The latest published posts, offered before anything is typed.
+     */
+    const recentPosts = useSelect(
+        (select) => {
+            if (!canPickPosts) {
+                return [];
+            }
+            return (
+                select('core').getEntityRecords('postType', postType, {
+                    per_page: 20,
+                    status: 'publish',
+                    orderby: 'date',
+                    order: 'desc',
+                    _fields: 'id,title',
+                    context: 'view',
+                }) || []
+            );
+        },
+        [canPickPosts, postType]
+    );
+
+    /**
+     * Load the titles of picked posts that are not among the latest posts.
+     */
+    useEffect(() => {
+        if (!canPickPosts || !pickedPostIds.length) {
+            return;
+        }
+
+        const knownIds = new Set(recentPosts.map((post) => post.id));
+        const missingIds = pickedPostIds.filter(
+            (id) =>
+                !knownIds.has(id) &&
+                !pickedPostTitles[id] &&
+                !hydratedPostIdsRef.current.has(id)
+        );
+        if (!missingIds.length) {
+            return;
+        }
+
+        missingIds.forEach((id) => hydratedPostIdsRef.current.add(id));
+
+        apiFetch({
+            path: `${postTypeRestPath}?include=${missingIds.join(
+                ','
+            )}&per_page=${missingIds.length}&status=publish&_fields=id,title`,
+        })
+            .then((fetchedPosts) => {
+                if (!isMountedRef.current || !Array.isArray(fetchedPosts) || !fetchedPosts.length) {
+                    return;
+                }
+                setPickedPostTitles((prev) => {
+                    const next = { ...prev };
+                    fetchedPosts.forEach((post) => {
+                        if (post && post.id !== undefined) {
+                            next[post.id] = getPostLabel(post);
+                        }
+                    });
+                    return next;
+                });
+            })
+            .catch(() => {
+                missingIds.forEach((id) => hydratedPostIdsRef.current.delete(id));
+            });
+    }, [canPickPosts, pickedPostIds, recentPosts, pickedPostTitles, postTypeRestPath]);
 
     /**
      * Hydrate any selected taxonomy term IDs that fall outside the initial 100-term page.
@@ -453,16 +566,20 @@ const QuerySettingsPanel = ({
                     }
                 });
                 setSearchTermsByTax({});
+                setSearchPosts(null);
                 setAttributes({
                     postType: option.value,
                     categories: [],
                     tags: [],
                     taxonomyQuery: {},
                     taxonomyFilterTypes: {},
+                    // Picked posts belong to the previous post type.
+                    includePosts: '',
+                    ...(orderBy === 'post__in' ? { orderBy: 'date' } : {}),
                 });
             }
         },
-        [setAttributes]
+        [setAttributes, orderBy]
     );
 
     /**
@@ -1007,11 +1124,193 @@ const QuerySettingsPanel = ({
     );
 
     /**
+     * Options of the hand-picked posts dropdown: search results first, then the latest posts.
+     */
+    const postOptions = useMemo(() => {
+        const optionsMap = new Map();
+        const searchItems =
+            searchPosts && Array.isArray(searchPosts.items) ? searchPosts.items : [];
+
+        searchItems.concat(recentPosts).forEach((post) => {
+            if (post && post.id !== undefined && !optionsMap.has(post.id)) {
+                optionsMap.set(post.id, { value: post.id, label: getPostLabel(post) });
+            }
+        });
+
+        return Array.from(optionsMap.values());
+    }, [searchPosts, recentPosts]);
+
+    /**
+     * Picked posts as option objects, in the order they were picked.
+     */
+    const selectedPostOptions = useMemo(() => {
+        const labels = {};
+        postOptions.forEach((option) => {
+            labels[option.value] = option.label;
+        });
+        return pickedPostIds.map((id) => ({
+            value: id,
+            label:
+                pickedPostTitles[id] ||
+                labels[id] ||
+                /* translators: %d: post ID */
+                sprintf(__('Post #%d', 'gslider-blocks'), id),
+        }));
+    }, [pickedPostIds, pickedPostTitles, postOptions]);
+
+    /**
+     * Debounced search of published posts of the selected post type.
+     */
+    const handlePostInputChange = useCallback(
+        (inputValue, actionMeta) => {
+            const action = actionMeta && actionMeta.action;
+            const key = 'posts';
+
+            if (searchTimersRef.current[key]) {
+                clearTimeout(searchTimersRef.current[key]);
+                delete searchTimersRef.current[key];
+            }
+
+            const trimmed = (inputValue || '').trim();
+            if (action === 'menu-close' || (action === 'input-change' && !trimmed)) {
+                searchRequestSeqRef.current[key] = (searchRequestSeqRef.current[key] || 0) + 1;
+                setSearchPosts(null);
+                setLoadingSearches((prev) => (prev[key] ? { ...prev, [key]: false } : prev));
+                return;
+            }
+
+            if (action !== 'input-change') {
+                return;
+            }
+
+            const nextSeq = (searchRequestSeqRef.current[key] || 0) + 1;
+            searchRequestSeqRef.current[key] = nextSeq;
+
+            searchTimersRef.current[key] = setTimeout(() => {
+                delete searchTimersRef.current[key];
+                if (!isMountedRef.current) {
+                    return;
+                }
+
+                setLoadingSearches((prev) => ({ ...prev, [key]: true }));
+
+                apiFetch({
+                    path: `${postTypeRestPath}?search=${encodeURIComponent(
+                        trimmed
+                    )}&per_page=20&status=publish&_fields=id,title`,
+                })
+                    .then((fetchedPosts) => {
+                        if (
+                            !isMountedRef.current ||
+                            searchRequestSeqRef.current[key] !== nextSeq
+                        ) {
+                            return;
+                        }
+                        setSearchPosts({
+                            query: trimmed,
+                            items: Array.isArray(fetchedPosts)
+                                ? fetchedPosts.filter((post) => post && post.id !== undefined)
+                                : [],
+                        });
+                    })
+                    .catch(() => {
+                        // Ignore REST search failures gracefully.
+                    })
+                    .finally(() => {
+                        if (
+                            isMountedRef.current &&
+                            searchRequestSeqRef.current[key] === nextSeq
+                        ) {
+                            setLoadingSearches((prev) => ({ ...prev, [key]: false }));
+                        }
+                    });
+            }, 250);
+        },
+        [postTypeRestPath]
+    );
+
+    /**
+     * Keep remote post search results visible even when the title does not contain the typed text.
+     */
+    const filterPostOption = useCallback(
+        (option, rawInput) => {
+            const trimmed = (rawInput || '').trim().toLowerCase();
+            if (!trimmed) {
+                return true;
+            }
+            if (String(option.label || '').toLowerCase().includes(trimmed)) {
+                return true;
+            }
+            return !!(
+                searchPosts &&
+                searchPosts.query.toLowerCase() === trimmed &&
+                searchPosts.items.some((item) => Number(item.id) === Number(option.value))
+            );
+        },
+        [searchPosts]
+    );
+
+    /**
+     * Save the picked post IDs. Picking the first post switches a date or
+     * search/meta based order to the order of picking; removing the last one
+     * switches that order back to date.
+     */
+    const handlePickedPostsChange = useCallback(
+        (selectedOptions) => {
+            const options = selectedOptions || [];
+            const ids = parsePostIds(options.map((option) => option.value));
+
+            setPickedPostTitles((prev) => {
+                const next = { ...prev };
+                options.forEach((option) => {
+                    next[option.value] = option.label;
+                });
+                return next;
+            });
+
+            const updates = { includePosts: ids.join(',') };
+            const hadPicks = pickedPostIds.length > 0;
+            if (
+                ids.length &&
+                !hadPicks &&
+                (!orderBy || orderBy === 'date' || PICKED_UNSUPPORTED_ORDER_BY.includes(orderBy))
+            ) {
+                updates.orderBy = PICKED_ORDER_OPTION.value;
+            } else if (!ids.length && orderBy === PICKED_ORDER_OPTION.value) {
+                updates.orderBy = 'date';
+            }
+            setAttributes(updates);
+        },
+        [pickedPostIds, orderBy, setAttributes]
+    );
+
+    /**
+     * Order By choices: picked posts add "Selected Order" and drop the orders
+     * that need a search term or a custom field, which picked posts ignore.
+     */
+    const orderByOptions = useMemo(
+        () =>
+            hasPickedPosts
+                ? [
+                      PICKED_ORDER_OPTION,
+                      ...ORDER_BY_OPTIONS.filter(
+                          (opt) => !PICKED_UNSUPPORTED_ORDER_BY.includes(opt.value)
+                      ),
+                  ]
+                : ORDER_BY_OPTIONS,
+        [hasPickedPosts]
+    );
+
+    /**
      * Get the active orderby option object (e.g. date, title, ID) to select it in the dropdown.
+     * A value the current list does not offer is shown as Date, which the query falls back to.
      */
     const selectedOrderBy = useMemo(
-        () => ORDER_BY_OPTIONS.find((opt) => opt.value === orderBy) || ORDER_BY_OPTIONS[0],
-        [orderBy]
+        () =>
+            orderByOptions.find((opt) => opt.value === orderBy) ||
+            orderByOptions.find((opt) => opt.value === 'date') ||
+            orderByOptions[0],
+        [orderBy, orderByOptions]
     );
 
     /**
@@ -1135,8 +1434,52 @@ const QuerySettingsPanel = ({
                     </BaseControl>
                 )}
 
-                {/* Dynamic Taxonomies (Category, Tag, Custom Taxonomies) (Hide if related query active) */}
-                {!useRelatedPostsQuery && taxonomies && taxonomies.map((taxonomy) => {
+                {/* Hand-picked Posts (Hide if related query active) */}
+                {canPickPosts && (
+                    <BaseControl
+                        id="gslider-query-picked-posts"
+                        label={__('Hand-picked Posts', 'gslider-blocks')}
+                        className="gslider-query-picked-posts"
+                        help={
+                            hasPickedPosts
+                                ? sprintf(
+                                      /* translators: %d: number of picked posts */
+                                      _n(
+                                          'Shows %d picked post. Category, tag, author, date, custom field, keyword, offset and sticky post filters are not used.',
+                                          'Shows %d picked posts. Category, tag, author, date, custom field, keyword, offset and sticky post filters are not used.',
+                                          pickedPostIds.length,
+                                          'gslider-blocks'
+                                      ),
+                                      pickedPostIds.length
+                                  )
+                                : sprintf(
+                                      /* translators: %d: most posts that can be picked */
+                                      __('Pick up to %d posts to show exactly those. Leave empty to show posts by the filters below.', 'gslider-blocks'),
+                                      MAX_PICKED_POSTS
+                                  )
+                        }
+                    >
+                        <Select
+                            inputId="gslider-query-picked-posts"
+                            options={postOptions}
+                            value={selectedPostOptions}
+                            onChange={handlePickedPostsChange}
+                            onInputChange={handlePostInputChange}
+                            filterOption={filterPostOption}
+                            isOptionDisabled={() => pickedPostIds.length >= MAX_PICKED_POSTS}
+                            isLoading={!!loadingSearches.posts}
+                            isMulti
+                            isClearable
+                            placeholder={__('Search posts…', 'gslider-blocks')}
+                            noOptionsMessage={() => __('No posts found', 'gslider-blocks')}
+                            className="gslider-query-select2-control"
+                            classNamePrefix="gslider-select2"
+                        />
+                    </BaseControl>
+                )}
+
+                {/* Dynamic Taxonomies (Category, Tag, Custom Taxonomies) (Hide if related query active or posts are picked) */}
+                {!useRelatedPostsQuery && !hasPickedPosts && taxonomies && taxonomies.map((taxonomy) => {
                     const { options, selectedOptions, filterType } = getTaxonomyData(taxonomy.slug);
 
                     return (
@@ -1178,8 +1521,8 @@ const QuerySettingsPanel = ({
                     );
                 })}
 
-                {/* Authors (Hide if related query active) */}
-                {!useRelatedPostsQuery && (
+                {/* Authors (Hide if related query active or posts are picked) */}
+                {!useRelatedPostsQuery && !hasPickedPosts && (
                     <div className="gslider-query-taxonomy-section">
                         <SwitcherControl
                             label={__('Author', 'gslider-blocks')}
@@ -1221,7 +1564,7 @@ const QuerySettingsPanel = ({
                     className="gslider-query-order-by"
                 >
                     <Select
-                        options={ORDER_BY_OPTIONS}
+                        options={orderByOptions}
                         value={selectedOrderBy}
                         onChange={(option) =>
                             setAttributes({ orderBy: option.value })
@@ -1231,37 +1574,41 @@ const QuerySettingsPanel = ({
                     />
                 </BaseControl>
 
-                {/* Sort Order */}
-                <BaseControl
-                    label={__('Sort Order', 'gslider-blocks')}
-                    className="gslider-query-sort-order"
-                >
-                    <Select
-                        options={SORT_ORDER_OPTIONS}
-                        value={selectedSortOrder}
-                        onChange={(option) =>
-                            setAttributes({ order: option.value })
-                        }
-                        className="gslider-query-select2-control"
-                        classNamePrefix="gslider-select2"
+                {/* Sort Order (Hide when picked posts keep the order of picking) */}
+                {!(hasPickedPosts && orderBy === PICKED_ORDER_OPTION.value) && (
+                    <BaseControl
+                        label={__('Sort Order', 'gslider-blocks')}
+                        className="gslider-query-sort-order"
+                    >
+                        <Select
+                            options={SORT_ORDER_OPTIONS}
+                            value={selectedSortOrder}
+                            onChange={(option) =>
+                                setAttributes({ order: option.value })
+                            }
+                            className="gslider-query-select2-control"
+                            classNamePrefix="gslider-select2"
+                        />
+                    </BaseControl>
+                )}
+
+                {/* Posts Per Page (Hide when posts are picked: every picked post is shown) */}
+                {!hasPickedPosts && (
+                    <ResponsiveRangeControl
+                        label={panelTitle === __('Query Settings', 'gslider-blocks') ? __('Posts Count', 'gslider-blocks') : __('Post Per Page', 'gslider-blocks')}
+                        rangeValue={postsPerPage}
+                        onChangeValue={(value) => setAttributes({ postsPerPage: value })}
+                        deviceType={deviceType}
+                        min={1}
+                        max={maxPosts}
+                        step={1}
+                        resetFallbackValue="6"
+                        isRangeUnit={false}
                     />
-                </BaseControl>
+                )}
 
-                {/* Posts Per Page */}
-                <ResponsiveRangeControl
-                    label={panelTitle === __('Query Settings', 'gslider-blocks') ? __('Posts Count', 'gslider-blocks') : __('Post Per Page', 'gslider-blocks')}
-                    rangeValue={postsPerPage}
-                    onChangeValue={(value) => setAttributes({ postsPerPage: value })}
-                    deviceType={deviceType}
-                    min={1}
-                    max={maxPosts}
-                    step={1}
-                    resetFallbackValue="6"
-                    isRangeUnit={false}
-                />
-
-                {/* Offset */}
-                {showOffset && (
+                {/* Offset (Hide when posts are picked) */}
+                {showOffset && !hasPickedPosts && (
                     <ResponsiveRangeControl
                         label={__('Offset', 'gslider-blocks')}
                         rangeValue={offset}
@@ -1275,8 +1622,8 @@ const QuerySettingsPanel = ({
                     />
                 )}
 
-                {/* Sticky Posts (Hide if related query active) */}
-                {!useRelatedPostsQuery && showStickyPosts && (
+                {/* Sticky Posts (Hide if related query active or posts are picked) */}
+                {!useRelatedPostsQuery && !hasPickedPosts && showStickyPosts && (
                     <BaseControl
                         label={__('Sticky Posts', 'gslider-blocks')}
                         className="gslider-query-sticky-posts"
@@ -1293,8 +1640,8 @@ const QuerySettingsPanel = ({
                     </BaseControl>
                 )}
 
-                {/* Date Range (Hide if related query active) */}
-                {!useRelatedPostsQuery && showDateRange && (
+                {/* Date Range (Hide if related query active or posts are picked) */}
+                {!useRelatedPostsQuery && !hasPickedPosts && showDateRange && (
                     <BaseControl
                         label={__('Date Range', 'gslider-blocks')}
                         className="gslider-query-date-range"
@@ -1311,8 +1658,8 @@ const QuerySettingsPanel = ({
                     </BaseControl>
                 )}
 
-                {/* Meta Query (Hide if related query active) */}
-                {!useRelatedPostsQuery && showMetaQuery && (
+                {/* Meta Query (Hide if related query active or posts are picked) */}
+                {!useRelatedPostsQuery && !hasPickedPosts && showMetaQuery && (
                     <>
                         <ToggleControl
                             label={__('Filter by Custom Field (Meta)', 'gslider-blocks')}
@@ -1372,8 +1719,8 @@ const QuerySettingsPanel = ({
                     </>
                 )}
 
-                {/* Search Keyword (Hide if related query active) */}
-                {!useRelatedPostsQuery && showSearchQuery && (
+                {/* Search Keyword (Hide if related query active or posts are picked) */}
+                {!useRelatedPostsQuery && !hasPickedPosts && showSearchQuery && (
                     <InputControls
                         label={__('Search Keyword', 'gslider-blocks')}
                         value={searchQuery || ''}
@@ -1384,8 +1731,8 @@ const QuerySettingsPanel = ({
                     />
                 )}
 
-                {/* Exclude Post IDs (Hide if related query active) */}
-                {!useRelatedPostsQuery && showExcludePosts && (
+                {/* Exclude Post IDs (Hide if related query active or posts are picked) */}
+                {!useRelatedPostsQuery && !hasPickedPosts && showExcludePosts && (
                     <InputControls
                         label={__('Exclude Post IDs', 'gslider-blocks')}
                         value={excludePosts || ''}

@@ -11,6 +11,7 @@
 
 namespace GSlider\Blocks\PostCarousel;
 
+use GSlider\Carousel\AnimationContext;
 use GSlider\Utils\Helper;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -52,11 +53,13 @@ if ( ! class_exists( CardMarkupBuilder::class, false ) ) {
          *
          * @since 1.2.3
          *
-         * @param int   $post_id Current post ID inside the WP_Query loop.
-         * @param array $context Compiled block rendering context.
+         * @param int    $post_id     Current post ID inside the WP_Query loop.
+         * @param array  $context     Compiled block rendering context.
+         * @param string $slide_class Class of the outer element: `swiper-slide`, or
+         *                            `gslider-post-grid-item` for a tile of an Overlay Grid page.
          * @return string Rendered slide card HTML.
          */
-        public static function render_card( int $post_id, array $context ): string {
+        public static function render_card( int $post_id, array $context, string $slide_class = 'swiper-slide' ): string {
             $taxonomy_markup = self::build_taxonomy_markup( $post_id, $context );
             $excerpt         = self::build_excerpt( $post_id, $context );
 
@@ -67,11 +70,9 @@ if ( ! class_exists( CardMarkupBuilder::class, false ) ) {
             if ( ! empty( $context['enable_card_clickable_link'] ) ) {
                 $article_class .= ' is-clickable';
             }
-            if ( ! empty( $context['has_entrance_animation'] ) ) {
-                $article_class .= ' animated ' . esc_attr( (string) $context['card_entrance_animation'] ) . ' gslider-has-entrance-anim';
-            }
-            if ( ! empty( $context['enable_tilt'] ) ) {
-                $article_class .= ' gslider-has-tilt';
+            // The entrance animation is only named; view.js starts it when the card enters the viewport.
+            foreach ( AnimationContext::card_classes( $context ) as $animation_class ) {
+                $article_class .= ' ' . esc_attr( $animation_class );
             }
 
             $thumbnail_html             = self::render_thumbnail( $post_id, $taxonomy_markup, $context );
@@ -169,7 +170,7 @@ if ( ! class_exists( CardMarkupBuilder::class, false ) ) {
                 $elements_html = self::render_timeline_node( $post_id, $context ) . $elements_html;
             }
 
-            return '<div class="swiper-slide">' . "\n"
+            return '<div class="' . esc_attr( $slide_class ) . '">' . "\n"
                 . '    <div class="gslider-post-carousel-content-wrapper">' . "\n"
                 . '        <article class="' . esc_attr( $article_class ) . '">' . "\n"
                 . $elements_html

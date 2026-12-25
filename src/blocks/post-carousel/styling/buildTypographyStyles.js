@@ -4,9 +4,134 @@
 
 import {
 	buildTitleColorStyles,
-	buildTypographyCss,
 	toTextAlign,
-} from './styleHelpers';
+} from '@Carousel/styling/styleHelpers';
+
+/**
+ * Get post title typography styles
+ *
+ * @param {Object} attributes Block attributes.
+ * @param {string} device     `Desktop`, `Tablet` or `Mobile`.
+ * @return {string} Declarations.
+ */
+const getPostTitleTypographyStyles = ( attributes, device ) => {
+	const isDesktop = device === 'Desktop';
+
+	return `
+		${
+			isDesktop && attributes.postTitleFontFamily
+				? `font-family: ${ attributes.postTitleFontFamily };`
+				: ''
+		}
+		${
+			attributes.postTitleFontSize?.[ device ] &&
+			attributes.postTitleFontSizeUnits?.[ device ]
+				? `font-size: ${ attributes.postTitleFontSize[ device ] }${ attributes.postTitleFontSizeUnits[ device ] };`
+				: ''
+		}
+		${
+			isDesktop && attributes.postTitleFontWeight
+				? `font-weight: ${ attributes.postTitleFontWeight };`
+				: ''
+		}
+		${
+			isDesktop && attributes.postTitleFontStyle
+				? `font-style: ${ attributes.postTitleFontStyle };`
+				: ''
+		}
+		${
+			isDesktop && attributes.postTitleTextTransform
+				? `text-transform: ${ attributes.postTitleTextTransform };`
+				: ''
+		}
+		${
+			isDesktop && attributes.postTitleTextDecoration
+				? `text-decoration: ${ attributes.postTitleTextDecoration };`
+				: ''
+		}
+		${
+			attributes.postTitleLineHeight?.[ device ] &&
+			attributes.postTitleLineHeightUnits?.[ device ]
+				? `line-height: ${ attributes.postTitleLineHeight[ device ] }${ attributes.postTitleLineHeightUnits[ device ] };`
+				: ''
+		}
+		${
+			attributes.postTitleLetterSpacing?.[ device ] &&
+			attributes.postTitleLetterSpacingUnits?.[ device ]
+				? `letter-spacing: ${ attributes.postTitleLetterSpacing[ device ] }${ attributes.postTitleLetterSpacingUnits[ device ] };`
+				: ''
+		}
+		${
+			attributes.postTitleWordSpacing?.[ device ] &&
+			attributes.postTitleWordSpacingUnits?.[ device ]
+				? `word-spacing: ${ attributes.postTitleWordSpacing[ device ] }${ attributes.postTitleWordSpacingUnits[ device ] };`
+				: ''
+		}
+	`;
+};
+
+/**
+ * Get post excerpt typography styles
+ *
+ * @param {Object} attributes Block attributes.
+ * @param {string} device     `Desktop`, `Tablet` or `Mobile`.
+ * @return {string} Declarations.
+ */
+const getPostExcerptTypographyStyles = ( attributes, device ) => {
+	const isDesktop = device === 'Desktop';
+
+	return `
+		${
+			isDesktop && attributes.postExcerptFontFamily
+				? `font-family: ${ attributes.postExcerptFontFamily };`
+				: ''
+		}
+		${
+			attributes.postExcerptFontSize?.[ device ] &&
+			attributes.postExcerptFontSizeUnits?.[ device ]
+				? `font-size: ${ attributes.postExcerptFontSize[ device ] }${ attributes.postExcerptFontSizeUnits[ device ] };`
+				: ''
+		}
+		${
+			isDesktop && attributes.postExcerptFontWeight
+				? `font-weight: ${ attributes.postExcerptFontWeight };`
+				: ''
+		}
+		${
+			isDesktop && attributes.postExcerptFontStyle
+				? `font-style: ${ attributes.postExcerptFontStyle };`
+				: ''
+		}
+		${
+			isDesktop && attributes.postExcerptTextTransform
+				? `text-transform: ${ attributes.postExcerptTextTransform };`
+				: ''
+		}
+		${
+			isDesktop && attributes.postExcerptTextDecoration
+				? `text-decoration: ${ attributes.postExcerptTextDecoration };`
+				: ''
+		}
+		${
+			attributes.postExcerptLineHeight?.[ device ] &&
+			attributes.postExcerptLineHeightUnits?.[ device ]
+				? `line-height: ${ attributes.postExcerptLineHeight[ device ] }${ attributes.postExcerptLineHeightUnits[ device ] };`
+				: ''
+		}
+		${
+			attributes.postExcerptLetterSpacing?.[ device ] &&
+			attributes.postExcerptLetterSpacingUnits?.[ device ]
+				? `letter-spacing: ${ attributes.postExcerptLetterSpacing[ device ] }${ attributes.postExcerptLetterSpacingUnits[ device ] };`
+				: ''
+		}
+		${
+			attributes.postExcerptWordSpacing?.[ device ] &&
+			attributes.postExcerptWordSpacingUnits?.[ device ]
+				? `word-spacing: ${ attributes.postExcerptWordSpacing[ device ] }${ attributes.postExcerptWordSpacingUnits[ device ] };`
+				: ''
+		}
+	`;
+};
 
 /**
  * Resolve the inline-end margin of the Post Title divider from alignment.
@@ -190,8 +315,16 @@ const buildTitleDivider = ( attributes, device ) => {
  */
 export const buildTitleStyles = ( attributes, device ) => {
 	const { blockId, postTitleAlign } = attributes;
-	const margin = attributes[ `postTitle${ device }MarginCssStyle` ];
-	const padding = attributes[ `postTitle${ device }PaddingCssStyle` ];
+	const margin = {
+		Desktop: attributes.postTitleDesktopMarginCssStyle,
+		Tablet: attributes.postTitleTabletMarginCssStyle,
+		Mobile: attributes.postTitleMobileMarginCssStyle,
+	}[ device ];
+	const padding = {
+		Desktop: attributes.postTitleDesktopPaddingCssStyle,
+		Tablet: attributes.postTitleTabletPaddingCssStyle,
+		Mobile: attributes.postTitleMobilePaddingCssStyle,
+	}[ device ];
 	const isDesktop = device === 'Desktop';
 	const normalColor = isDesktop
 		? buildTitleColorStyles( attributes, 'Normal' )
@@ -209,7 +342,7 @@ export const buildTitleStyles = ( attributes, device ) => {
 					  ) };`
 					: ''
 			}
-            ${ buildTypographyCss( attributes, 'postTitle', device ) }
+            ${ getPostTitleTypographyStyles( attributes, device ) }
             ${ normalColor }
             ${ margin ? `margin: ${ margin };` : '' }
             ${ padding ? `padding: ${ padding };` : '' }
@@ -253,8 +386,16 @@ export const buildExcerptStyles = ( attributes, device ) => {
 	} = attributes;
 
 	const isDesktop = device === 'Desktop';
-	const margin = attributes[ `postExcerpt${ device }MarginCssStyle` ];
-	const padding = attributes[ `postExcerpt${ device }PaddingCssStyle` ];
+	const margin = {
+		Desktop: attributes.postExcerptDesktopMarginCssStyle,
+		Tablet: attributes.postExcerptTabletMarginCssStyle,
+		Mobile: attributes.postExcerptMobileMarginCssStyle,
+	}[ device ];
+	const padding = {
+		Desktop: attributes.postExcerptDesktopPaddingCssStyle,
+		Tablet: attributes.postExcerptTabletPaddingCssStyle,
+		Mobile: attributes.postExcerptMobilePaddingCssStyle,
+	}[ device ];
 	const lineClamp = postExcerptLineClamp?.[ device ]
 		? `
             display: -webkit-box;
@@ -273,7 +414,7 @@ export const buildExcerptStyles = ( attributes, device ) => {
 					  ) };`
 					: ''
 			}
-            ${ buildTypographyCss( attributes, 'postExcerpt', device ) }
+            ${ getPostExcerptTypographyStyles( attributes, device ) }
             ${
 				isDesktop && postExcerptColor
 					? `color: ${ postExcerptColor };`

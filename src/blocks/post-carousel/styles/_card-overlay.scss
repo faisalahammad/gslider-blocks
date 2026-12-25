@@ -1,6 +1,9 @@
-/* Post Carousel - Modern Dark Overlay Layout Archetype & Preset */
+/*
+ * Post Carousel - Modern Dark Overlay Layout Archetype & Preset.
+ * Also the surface of the Overlay Grid tiles (_card-grid.scss).
+ */
 
-:where(.gslider-post-carousel-wrapper.is-layout-overlay) {
+:where(.gslider-post-carousel-wrapper.is-layout-overlay, .gslider-post-carousel-wrapper.is-layout-grid) {
 	--gslider-meta-color: rgba(255, 255, 255, 0.85);
 	--gslider-meta-sep-color: rgba(255, 255, 255, 0.55);
 
@@ -111,6 +114,6 @@
 	}
 }
 
-:where(.gslider-post-carousel-wrapper.is-layout-overlay .gslider-post-carousel-card:hover) .gslider-post-carousel-title-wrapper .gslider-post-carousel-title a {
+:where(.gslider-post-carousel-wrapper.is-layout-overlay .gslider-post-carousel-card:hover, .gslider-post-carousel-wrapper.is-layout-grid .gslider-post-carousel-card:hover) .gslider-post-carousel-title-wrapper .gslider-post-carousel-title a {
 	color: #e2e8f0;
 }

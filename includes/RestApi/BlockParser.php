@@ -11,9 +11,16 @@
 
 namespace GSlider\RestApi;
 
+use GSlider\Blocks\NewsTicker\NewsTickerRenderer;
 use GSlider\Blocks\PostCarousel\CardMarkupBuilder;
 use GSlider\Blocks\PostCarousel\PostCarouselRenderer;
+use GSlider\Blocks\ProductCarousel\WooCommerceSupport;
+use GSlider\Carousel\CarouselEffect;
 use GSlider\Classes\StyleGenerator;
+use GSlider\Classes\SupportSVG;
+use GSlider\Query\PostQueryBuilder;
+use GSlider\Query\ProductQueryBuilder;
+use GSlider\Utils\CssSanitizer;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -64,6 +71,31 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 			'enableCardTilt',
 			'cardHoverAnimation',
 			'enableSpotlight',
+			'centeredSlides',
+			'freeMode',
+		];
+
+		/**
+		 * Slide item attributes that hold RichText markup.
+		 *
+		 * sanitize_attrs() filters these with wp_kses_post(), the same rule
+		 * normalize_base() and normalize_testimonial() apply to `slides`.
+		 *
+		 * @since 1.2.3
+		 *
+		 * @var string[]
+		 */
+		private const RICH_TEXT_ATTRIBUTES = [
+			'subTitle',
+			'title',
+			'description',
+			'primaryButtonText',
+			'secondaryButtonText',
+			'authorName',
+			'authorDesignation',
+			'reviewDate',
+			'testimonialTitle',
+			'testimonialText',
 		];
 
 		/**
@@ -286,17 +318,24 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 					$slides = self::normalize_post_carousel( $attrs, $host_post_id );
 					break;
 
+				case 'gslider-blocks/news-ticker':
+					$slides = self::normalize_news_ticker( $attrs, $host_post_id );
+					break;
+
+				case 'gslider-blocks/product-carousel':
+					$slides = self::normalize_product_carousel( $attrs, $host_post_id );
+					break;
+
 				default:
 					$slides = [];
 					break;
 			}
 
-			$swiper_config = self::extract_swiper_config( $attrs, $block_name );
-			$css           = self::extract_block_styles( $attrs );
-
-			if ( array_key_exists( 'blockStyle', $attrs ) ) {
-				$attrs['blockStyle'] = $css;
-			}
+			$attrs         = self::sanitize_attrs( $attrs );
+			$swiper_config = 'gslider-blocks/news-ticker' === $block_name && class_exists( NewsTickerRenderer::class )
+				? NewsTickerRenderer::build_settings( $attrs, count( $slides ) )
+				: self::extract_swiper_config( $attrs, $block_name );
+			$css           = $attrs['blockStyle'] ?? '';
 
 			$data = [
 				'blockId'      => $block_id,
@@ -318,6 +357,126 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 			 * @param array $block Raw Gutenberg block structure.
 			 */
 			return apply_filters( 'gslider_normalized_block_data', $data, $block );
+		}
+
+		/**
+		 * Sanitizes a block's attributes for REST output.
+		 *
+		 * Block comment attributes are author input that core does not
+		 * URL-sanitize, so every string is filtered by the rule its key calls
+		 * for. Numbers, booleans and null keep their value and type. An entry
+		 * whose key contains `<` is dropped, as no attribute name does.
+		 * `blockStyle` is replaced with the scoped CSS from extract_block_styles().
+		 *
+		 * @since 1.2.3
+		 *
+		 * @param array $attrs Block attributes, with or without defaults filled in.
+		 * @return array Sanitized attributes.
+		 */
+		public static function sanitize_attrs( array $attrs ): array {
+			$clean = [];
+
+			foreach ( $attrs as $key => $value ) {
+				if ( 'blockStyle' === $key ) {
+					$clean[ $key ] = self::extract_block_styles( $attrs );
+					continue;
+				}
+
+				if ( false === strpos( (string) $key, '<' ) ) {
+					$clean[ $key ] = self::sanitize_attr_value( (string) $key, $value );
+				}
+			}
+
+			return $clean;
+		}
+
+		/**
+		 * Sanitizes one attribute value, walking into nested arrays.
+		 *
+		 * The rule is picked from the attribute key. List items and per-device
+		 * values (Desktop, Tablet, Mobile) use the key of the array that holds
+		 * them. Nested entries whose key contains `<` are dropped.
+		 *
+		 * @since 1.2.3
+		 *
+		 * @param string $key   Attribute key that decides the rule.
+		 * @param mixed  $value Attribute value.
+		 * @return mixed Sanitized value.
+		 */
+		private static function sanitize_attr_value( string $key, $value ) {
+			if ( is_array( $value ) ) {
+				$clean = [];
+
+				foreach ( $value as $child_key => $child ) {
+					if ( false !== strpos( (string) $child_key, '<' ) ) {
+						continue;
+					}
+
+					$inherits            = is_int( $child_key ) || in_array( $child_key, [ 'Desktop', 'Tablet', 'Mobile' ], true );
+					$clean[ $child_key ] = self::sanitize_attr_value( $inherits ? $key : (string) $child_key, $child );
+				}
+
+				return $clean;
+			}
+
+			if ( ! is_string( $value ) || '' === $value ) {
+				return $value;
+			}
+
+			if ( preg_match( '/(?:url|link|href|src)s?$/i', $key ) ) {
+				return esc_url_raw( $value );
+			}
+
+			// Inline SVG icon markup, filtered the way PostCarouselRenderer prints it.
+			if ( preg_match( '/Icon(?:Left|Right)?Html$/', $key ) ) {
+				return SupportSVG::sanitize_inline_svg( $value );
+			}
+
+			if ( in_array( $key, self::RICH_TEXT_ATTRIBUTES, true ) ) {
+				return wp_kses_post( $value );
+			}
+
+			// sanitize_text_field() would collapse the line breaks and drop percent-encoded octets.
+			if ( 'globalCustomCSS' === $key ) {
+				return CssSanitizer::sanitize( $value );
+			}
+
+			// A bare comparison operator (Post Carousel metaCompare) cannot open a tag.
+			if ( '<' === $value || '<=' === $value ) {
+				return $value;
+			}
+
+			return sanitize_text_field( $value );
+		}
+
+		/**
+		 * Sanitizes the attributes of every block in a parsed block tree.
+		 *
+		 * The saved markup (innerHTML, innerContent) is left as stored. It is
+		 * post content with the trust of core's `content.rendered`, and the
+		 * same markup is returned rendered in `innerHtml`.
+		 *
+		 * @since 1.2.3
+		 *
+		 * @param array $blocks Parsed blocks from parse_blocks().
+		 * @return array Blocks with sanitized attributes.
+		 */
+		private static function sanitize_inner_blocks( array $blocks ): array {
+			foreach ( $blocks as $index => $block ) {
+				if ( ! is_array( $block ) ) {
+					continue;
+				}
+
+				if ( isset( $block['attrs'] ) && is_array( $block['attrs'] ) ) {
+					$blocks[ $index ]['attrs'] = self::sanitize_attrs( $block['attrs'] );
+				}
+
+				if ( isset( $block['innerBlocks'] ) && is_array( $block['innerBlocks'] ) ) {
+					$blocks[ $index ]['innerBlocks'] = self::sanitize_inner_blocks( $block['innerBlocks'] );
+				}
+			}
+
+			return $blocks;
 		}
 
 		/**
@@ -417,6 +576,16 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 		public static function extract_swiper_config( array $attrs, string $block_name = '' ): array {
 			$attrs = self::merge_swiper_defaults( $block_name, $attrs );
 
+			// A Post Carousel Overlay Grid slide is a page of up to five posts, as on the front end.
+			if ( 'gslider-blocks/post-carousel' === $block_name && 'grid' === ( $attrs['postLayoutMode'] ?? '' ) ) {
+				$attrs['carouselPerColumn'] = [
+					'Desktop' => 1,
+					'Tablet'  => 1,
+					'Mobile'  => 1,
+				];
+				$attrs['enableSpotlight']   = false;
+			}
+
 			$uses_slider_type = in_array(
 				$block_name,
 				[ 'gslider-blocks/base', 'gslider-blocks/testimonial', 'gslider-blocks/flexi-content' ],
@@ -431,6 +600,13 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 			} else {
 				$slider_type = 'carousel';
 				$effect      = $carousel_effect;
+			}
+
+			// Post and Product Carousel keep fade, cube, flip and cards only where they show one item per view, as on the front end.
+			$is_post_carousel  = 'gslider-blocks/post-carousel' === $block_name && class_exists( PostCarouselRenderer::class );
+			$is_query_carousel = $is_post_carousel || ( 'gslider-blocks/product-carousel' === $block_name && class_exists( CarouselEffect::class ) );
+			if ( $is_query_carousel ) {
+				$effect = $is_post_carousel ? PostCarouselRenderer::resolve_carousel_effect( $attrs ) : CarouselEffect::resolve_effect( $attrs );
 			}
 
 			$per_column     = is_array( $attrs['carouselPerColumn'] ?? null ) ? $attrs['carouselPerColumn'] : [];
@@ -536,7 +712,20 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 				$config['autoplay'] = false;
 			}
 
-			$is_vertical = 'vertical' === ( $attrs['direction'] ?? 'horizontal' );
+			// Post Carousel slides vertically only where the front end does, and keeps its bullets in a row there.
+			if ( $is_query_carousel ) {
+				$is_vertical = 'vertical' === ( $is_post_carousel ? PostCarouselRenderer::resolve_carousel_direction( $attrs ) : CarouselEffect::resolve_direction( $attrs ) );
+			} else {
+				$is_vertical = 'vertical' === ( $attrs['direction'] ?? 'horizontal' );
+			}
+			if ( $is_query_carousel && $is_vertical ) {
+				$config['pagination']['dynamicBullets']      = false;
+				$config['pagination']['progressbarOpposite'] = true;
+			}
+
+			if ( $is_query_carousel && 'fade' === $effect ) {
+				$config['fadeEffect'] = [ 'crossFade' => true ];
+			}
 
 			if ( $uses_slider_type && 'creative' === $slide_effect ) {
 				$config['creativeEffect'] = [
@@ -573,8 +762,15 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 				$config['centeredSlides'] = true;
 			}
 
-			if ( 'gslider-blocks/flexi-content' === $block_name && ! empty( $attrs['centeredSlides'] ) ) {
+			if ( in_array( $block_name, [ 'gslider-blocks/flexi-content', 'gslider-blocks/post-carousel', 'gslider-blocks/product-carousel' ], true ) && ! empty( $attrs['centeredSlides'] ) ) {
 				$config['centeredSlides'] = true;
+			}
+
+			if ( $is_query_carousel && ! empty( $attrs['freeMode'] ) ) {
+				$config['freeMode'] = [
+					'enabled'  => true,
+					'momentum' => true,
+				];
 			}
 
 			return $config;
@@ -666,7 +862,7 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 					: 'html5';
 
 				$slides[] = [
-					'id'               => $item['id'] ?? ( $index + 1 ),
+					'id'               => self::sanitize_attr_value( 'id', $item['id'] ?? ( $index + 1 ) ),
 					'url'              => esc_url_raw( $item['url'] ?? '' ),
 					'alt'              => sanitize_text_field( $item['alt'] ?? '' ),
 					'caption'          => sanitize_text_field( $item['caption'] ?? '' ),
@@ -699,7 +895,7 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 				}
 
 				$slides[] = [
-					'id'          => $item['id'] ?? ( $index + 1 ),
+					'id'          => self::sanitize_attr_value( 'id', $item['id'] ?? ( $index + 1 ) ),
 					'url'         => esc_url_raw( $item['url'] ?? '' ),
 					'alt'         => sanitize_text_field( $item['alt'] ?? '' ),
 					'caption'     => sanitize_text_field( $item['caption'] ?? '' ),
@@ -738,9 +934,10 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 				$rating = isset( $item['ratingNumber'] ) ? (float) $item['ratingNumber'] : 5.0;
 
 				$slides[] = [
-					'id'                => $item['id'] ?? ( $index + 1 ),
+					'id'                => self::sanitize_attr_value( 'id', $item['id'] ?? ( $index + 1 ) ),
 					'authorName'        => wp_kses_post( $item['authorName'] ?? '' ),
 					'authorDesignation' => wp_kses_post( $item['authorDesignation'] ?? '' ),
+					'reviewDate'        => wp_kses_post( $item['reviewDate'] ?? '' ),
 					'authorImageUrl'    => $author_image_url,
 					'authorImageAlt'    => $author_image_alt,
 					'testimonialTitle'  => wp_kses_post( $item['testimonialTitle'] ?? '' ),
@@ -770,7 +967,7 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 				}
 
 				$slides[] = [
-					'id'                        => $item['id'] ?? ( $index + 1 ),
+					'id'                        => self::sanitize_attr_value( 'id', $item['id'] ?? ( $index + 1 ) ),
 					'subTitle'                  => wp_kses_post( (string) ( $item['subTitle'] ?? '' ) ),
 					'title'                     => wp_kses_post( (string) ( $item['title'] ?? '' ) ),
 					'description'               => wp_kses_post( (string) ( $item['description'] ?? '' ) ),
@@ -836,7 +1033,7 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 					$inner_blocks = [];
 				} else {
 					$render_block = $inner_block;
-					$render_block['innerBlocks'] = self::redact_hidden_flexi_items( $inner_block['innerBlocks'] ?? [] );
+					$render_block['innerBlocks'] = self::redact_hidden_flexi_items( isset( $inner_block['innerBlocks'] ) && is_array( $inner_block['innerBlocks'] ) ? $inner_block['innerBlocks'] : [] );
 					// Render through StyleGenerator so the slide keeps its scoped <style> tags in REST output.
 					$inner_html = class_exists( StyleGenerator::class )
 						? StyleGenerator::render_block_with_styles( $render_block )
@@ -851,7 +1048,7 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 					'isSlideHidden' => $is_hidden,
 					'innerHtml'     => $inner_html,
 					'css'           => $slide_css,
-					'innerBlocks'   => $inner_blocks,
+					'innerBlocks'   => self::sanitize_inner_blocks( $inner_blocks ),
 				];
 			}
 
@@ -895,8 +1092,8 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 					}
 				}
 
-				$query_options = PostCarouselRenderer::parse_query_options( $attrs );
-				$query_args    = PostCarouselRenderer::build_query_args( $query_options, $host_post_id );
+				$query_options = PostQueryBuilder::parse_query_options( $attrs );
+				$query_args    = PostQueryBuilder::build_query_args( $query_options, $host_post_id );
 				$context       = PostCarouselRenderer::build_render_context( $attrs );
 				$posts_query   = new \WP_Query( $query_args );
 
@@ -974,7 +1171,8 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 
 					$author_id   = function_exists( 'get_the_author_meta' ) ? (int) get_the_author_meta( 'ID' ) : 0;
 					$author_name = function_exists( 'get_the_author' ) ? sanitize_text_field( (string) get_the_author() ) : '';
-					$avatar_raw  = ( $author_id > 0 && function_exists( 'get_avatar_url' ) ) ? get_avatar_url( $author_id, [ 'size' => 96 ] ) : '';
+					// get_avatar_url() ignores the site's "Show Avatars" setting.
+					$avatar_raw  = ( $author_id > 0 && function_exists( 'get_avatar_url' ) && get_option( 'show_avatars' ) ) ? get_avatar_url( $author_id, [ 'size' => 96 ] ) : '';
 					$author      = [
 						'id'     => $author_id,
 						'name'   => $author_name,
@@ -1005,6 +1203,86 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 			} finally {
 				self::restore_post_context( $previous_post );
 			}
+		}
+
+		/**
+		 * Normalizes the headlines of a News Ticker block.
+		 *
+		 * Runs the same shared query as the front end and returns each post's
+		 * ID, title, link and date.
+		 *
+		 * @since 1.2.3
+		 *
+		 * @param array $attrs        Block attributes merged with defaults.
+		 * @param int   $host_post_id ID of the post holding the block, for related posts and "exclude current".
+		 * @return array List of headline objects.
+		 */
+		public static function normalize_news_ticker( array $attrs, int $host_post_id = 0 ): array {
+			if ( ! class_exists( '\WP_Query' ) || ! class_exists( PostQueryBuilder::class ) ) {
+				return [];
+			}
+
+			$query_options = PostQueryBuilder::parse_query_options( $attrs );
+			$posts_query   = new \WP_Query( PostQueryBuilder::build_query_args( $query_options, $host_post_id ) );
+			$posts         = is_array( $posts_query->posts ) ? array_slice( $posts_query->posts, 0, (int) $query_options['posts_per_page'] ) : [];
+
+			$slides = [];
+			foreach ( $posts as $post ) {
+				$post_id = (int) ( is_object( $post ) ? $post->ID : $post );
+				if ( $post_id <= 0 ) {
+					continue;
+				}
+				$slides[] = [
+					'id'    => $post_id,
+					'title' => function_exists( 'get_the_title' ) ? sanitize_text_field( (string) get_the_title( $post_id ) ) : '',
+					'link'  => function_exists( 'get_permalink' ) ? esc_url_raw( (string) get_permalink( $post_id ) ) : '',
+					'date'  => function_exists( 'get_the_date' ) ? sanitize_text_field( (string) get_the_date( '', $post_id ) ) : '',
+				];
+			}
+
+			return $slides;
+		}
+
+		/**
+		 * Normalizes the products of a Product Carousel block.
+		 *
+		 * Runs the same product query as the front end. Without a supported
+		 * WooCommerce there are no products, as on the page. Each product
+		 * gives its ID, name, link, WooCommerce's price HTML, sale state and
+		 * image URL.
+		 *
+		 * @since 1.2.4
+		 *
+		 * @param array $attrs        Block attributes merged with defaults.
+		 * @param int   $host_post_id ID of the post holding the block; a product is the one the related source relates to.
+		 * @return array List of product objects.
+		 */
+		public static function normalize_product_carousel( array $attrs, int $host_post_id = 0 ): array {
+			if ( ! WooCommerceSupport::is_supported() || ! class_exists( '\WP_Query' ) ) {
+				return [];
+			}
+
+			$query_options = ProductQueryBuilder::resolve_product_source( ProductQueryBuilder::parse_query_options( $attrs ), $host_post_id );
+			$posts         = ProductQueryBuilder::product_ids( $query_options );
+
+			$slides = [];
+			foreach ( $posts as $post ) {
+				$product = wc_get_product( is_object( $post ) ? $post->ID : $post );
+				if ( ! $product ) {
+					continue;
+				}
+				$image_id = (int) $product->get_image_id();
+				$slides[] = [
+					'id'        => (int) $product->get_id(),
+					'title'     => sanitize_text_field( wp_strip_all_tags( (string) $product->get_name() ) ),
+					'link'      => esc_url_raw( (string) $product->get_permalink() ),
+					'priceHtml' => wp_kses_post( (string) $product->get_price_html() ),
+					'onSale'    => (bool) $product->is_on_sale(),
+					'image'     => $image_id && function_exists( 'wp_get_attachment_image_url' ) ? esc_url_raw( (string) wp_get_attachment_image_url( $image_id, 'woocommerce_thumbnail' ) ) : '',
+				];
+			}
+
+			return $slides;
 		}
 
 		/**

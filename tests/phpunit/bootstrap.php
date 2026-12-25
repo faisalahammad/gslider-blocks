@@ -488,6 +488,7 @@ if ( ! class_exists( 'MockWPDB' ) ) {
 	class MockWPDB {
 		public $posts      = 'wp_posts';
 		public $options    = 'wp_options';
+		public $wc_product_meta_lookup = 'wp_wc_product_meta_lookup';
 		public $last_query = '';
 		public $return_col = [];
 		public $query_log  = [];
@@ -902,6 +903,7 @@ if ( ! class_exists( 'WP_Post' ) ) {
 		public $post_type;
 		public $post_title;
 		public $post_content;
+		public $post_parent = 0;
 	}
 }
 
@@ -1051,7 +1053,7 @@ if ( ! function_exists( 'get_comments_link' ) ) {
 
 if ( ! function_exists( 'number_format_i18n' ) ) {
 	function number_format_i18n( $number, $decimals = 0 ) {
-		return (string) $number;
+		return $decimals > 0 ? number_format( (float) $number, (int) $decimals ) : (string) $number;
 	}
 }
 

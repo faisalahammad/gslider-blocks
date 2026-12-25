@@ -583,6 +583,8 @@ class CardMarkupBuilderTest {
 		$this->assert_true( false !== strpos( $timeline_html, 'is-timeline-card' ), 'render_card() adds is-timeline-card in timeline mode' );
 		$this->assert_true( false !== strpos( $timeline_html, 'class="gslider-timeline-node date-position-below"' ), 'render_card() renders timeline milestone header below position' );
 		$this->assert_true( false !== strpos( $timeline_html, 'has-equal-height' ) && false !== strpos( $timeline_html, 'gslider-has-tilt' ), 'render_card() appends equal-height and tilt classes' );
+		$this->assert_true( false !== strpos( $timeline_html, 'gslider-has-entrance-anim gslider-entrance-fadeInUp gslider-has-tilt' ), 'render_card() names the entrance animation for the front-end script' );
+		$this->assert_true( false === strpos( $timeline_html, ' animated ' ) && false === strpos( $timeline_html, ' fadeInUp ' ), 'render_card() does not start the entrance animation from the markup' );
 		$this->assert_true( false === strpos( $timeline_html, 'gslider-post-carousel-card-link' ), 'render_card() omits standalone card-link when title already links across all devices' );
 		$this->assert_true(
 			strpos( $timeline_html, 'gslider-post-carousel-image' ) < strpos( $timeline_html, 'gslider-post-carousel-body' ),

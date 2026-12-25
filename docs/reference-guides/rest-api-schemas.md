@@ -96,7 +96,7 @@ This document provides exhaustive technical specifications, JSON schema definiti
           },
           "attrs": {
             "type": "object",
-            "description": "Complete block attributes dictionary with default values backfilled."
+            "description": "Complete block attributes dictionary with default values backfilled. Strings are sanitized by key: URLs with esc_url_raw(), rich text slide fields with wp_kses_post(), every other string with sanitize_text_field()."
           }
         }
       }
@@ -138,7 +138,7 @@ For block-based sliders such as `gslider-blocks/flexi-content`, each element in 
 | `isSlideHidden` | `boolean` | Whether the slide is drafted as hidden through the item's "Hide Slide (Draft)" toggle. When `true`, the slide stays in this array with empty content fields so stored slide order and IDs remain stable without exposing draft content. |
 | `innerHtml` | `string` | Fully rendered HTML markup of the slide. Empty for a hidden slide. For backward compatibility, visible slides also retain their scoped `<style>` tags inside `innerHtml`. |
 | `css` | `string` | The slide's own scoped CSS plus its nested blocks' CSS. Empty for a hidden slide. Headless consumers can apply this CSS directly without having to parse `innerHtml`. |
-| `innerBlocks` | `array` | Nested Gutenberg block nodes contained within the slide. Empty for a hidden slide. |
+| `innerBlocks` | `array` | Nested Gutenberg block nodes contained within this slide. Empty for a hidden slide. The `attrs` of every node are sanitized like the block's own `attrs`; `innerHTML` and `innerContent` are the saved markup. |
 
 ---
 

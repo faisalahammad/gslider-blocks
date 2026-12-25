@@ -167,6 +167,17 @@ const useBlockIdGenerator = ( {
 	const { __unstableMarkNextChangeAsNotPersistent } =
 		useDispatch( blockEditorStore );
 
+	// The saved content of the post being edited. A blockId already saved in it
+	// belongs to this document, so it is kept even though the runtime clientId
+	// (and with it expectedIdPrefix) changes on every editor load.
+	const savedContent = useSelect( ( select ) => {
+		const content = select( 'core/editor' )?.getCurrentPost?.()?.content;
+		if ( typeof content === 'string' ) {
+			return content;
+		}
+		return typeof content?.raw === 'string' ? content.raw : '';
+	}, [] );
+
 	// Record mount sequence so a copy pasted before an existing block is still recognized as newer
 	useEffect( () => {
 		if ( ! clientId || typeof clientId !== 'string' ) {
@@ -213,8 +224,14 @@ const useBlockIdGenerator = ( {
 			}
 
 			// Case 2: Standalone copied block (original removed or pasted across posts)
-			// Wait until this block's own attributes change while selected before changing its saved ID
-			const isDuplicate = blockId !== expectedIdPrefix;
+			// Wait until this block's own attributes change while selected before changing its saved ID.
+			// An ID saved in this post is the block's own, not a copy: Case 1 already handles a
+			// second block with the same ID on the canvas.
+			const isSavedInDocument = savedContent.includes(
+				`"blockId":"${ blockId }"`
+			);
+			const isDuplicate =
+				blockId !== expectedIdPrefix && ! isSavedInDocument;
 
 			if ( isDuplicate && isSelected ) {
 				const prevAttrs = prevAttributesRef.current;
@@ -259,6 +276,7 @@ const useBlockIdGenerator = ( {
 		setAttributes,
 		excludeKeys,
 		hasDuplicateBlockId,
+		savedContent,
 		__unstableMarkNextChangeAsNotPersistent,
 	] );
 };

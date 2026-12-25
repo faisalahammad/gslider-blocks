@@ -26,10 +26,16 @@ export const modernOverlayStyles = {
 	timelineDotSize: 16,
 	timelineDotColor: '#007cba',
 	timelineDatePosition: 'above',
+	gridTileGap: {
+		Desktop: 16,
+		Tablet: 12,
+		Mobile: 10,
+	},
+	gridPageShape: '1-4',
 	carouselPerColumn: {
 		Desktop: 3,
 		Tablet: 2,
-		Mobile: 1,
+		Mobile: 1.2,
 	},
 	carouselPerColumnGap: {
 		Desktop: 24,
@@ -43,6 +49,17 @@ export const modernOverlayStyles = {
 		Mobile: 800,
 	},
 	infiniteLoop: true,
+	carouselMode: 'carousel',
+	marqueeSpeed: 6000,
+	autoplay: false,
+	autoplayDelay: {
+		Desktop: 5000,
+		Tablet: 5000,
+		Mobile: 5000,
+	},
+	pauseOnHover: true,
+	showAutoplayProgress: false,
+	paginationType: 'bullets',
 	imageHeight: {
 		Desktop: '',
 		Tablet: '',

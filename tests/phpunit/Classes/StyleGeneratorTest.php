@@ -55,6 +55,7 @@ class StyleGeneratorTest {
 		$this->test_css_scope_anchor_and_block_id_validation();
 		$this->test_invalid_block_id_skips_style_output();
 		$this->test_sanitize_css_emits_desktop_before_media_queries();
+		$this->test_media_prelude_validation();
 		$this->test_dynamic_css_deduplication();
 		$this->test_feed_exclusion();
 		$this->test_rest_request_exclusion();
@@ -427,6 +428,50 @@ class StyleGeneratorTest {
 		}
 
 		echo "OK: sanitize_css() preserves Desktop -> Tablet -> Mobile CSS cascade order\n";
+	}
+
+	/**
+	 * Verify @media preludes the editor emits survive sanitize_css(), and a
+	 * prelude with trailing selector text after a media type is dropped.
+	 *
+	 * @return void
+	 */
+	public function test_media_prelude_validation(): void {
+		$generator = StyleGenerator::getInstance();
+		$block_id  = 'gslider-abc';
+		$root      = '.' . $block_id;
+
+		$hover = $generator->sanitize_css(
+			"@media (prefers-reduced-motion: no-preference) and (hover: hover) { {$root}:hover { transform: scale(1.02); } }",
+			$block_id
+		);
+		if ( false === strpos( $hover, 'hover:hover' ) || false === strpos( $hover, 'transform:scale(1.02)' ) ) {
+			fwrite( STDERR, "FAIL: Card hover @media block was dropped: $hover\n" );
+			exit( 1 );
+		}
+		echo "OK: (prefers-reduced-motion: no-preference) and (hover: hover) block is kept\n";
+
+		foreach ( array( '(pointer: fine)', '(pointer: coarse)', '(hover: none)' ) as $prelude ) {
+			$kept = $generator->sanitize_css(
+				"@media {$prelude} { {$root} { color: #111111; } }",
+				$block_id
+			);
+			if ( false === strpos( $kept, 'color:#111111' ) ) {
+				fwrite( STDERR, "FAIL: @media {$prelude} block was dropped: $kept\n" );
+				exit( 1 );
+			}
+		}
+		echo "OK: (pointer: *) and (hover: none) blocks are kept\n";
+
+		$poisoned = $generator->sanitize_css(
+			"@media screen } body { background: red; } {$root} { color: #111111; } @media screen { {$root} { padding: 4px; } }",
+			$block_id
+		);
+		if ( false !== strpos( $poisoned, 'background:red' ) || false !== strpos( $poisoned, 'body{' ) ) {
+			fwrite( STDERR, "FAIL: Poisoned @media prelude leaked into output: $poisoned\n" );
+			exit( 1 );
+		}
+		echo "OK: @media prelude with trailing text after a media type is dropped\n";
 	}
 
 	/**
