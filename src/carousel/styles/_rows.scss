@@ -1,0 +1,21 @@
+/*
+ * Rows: Swiper's grid divides the container height between the rows, and
+ * fitColumns.js (fitRowsHeight) sets that height from the tallest card.
+ *
+ * @param {string} $wrapper Selector of the block wrapper.
+ */
+@mixin styles($wrapper) {
+
+	#{$wrapper} > .swiper-grid {
+
+		/* No transitions while fitColumns.js measures, so it reads final values. */
+		&.is-sizing * {
+			transition: none !important;
+		}
+
+		/* Natural card heights, read before the rows are sized. */
+		&.is-measuring > .swiper-wrapper > .swiper-slide {
+			height: auto !important;
+		}
+	}
+}

@@ -1,0 +1,94 @@
+/* The look of the demo pages. Nothing here is needed by the library. */
+body {
+	margin: 0;
+	background: #fff;
+	color: #1d1d1f;
+	font:
+		1rem/1.5 system-ui,
+		sans-serif;
+}
+
+main {
+	box-sizing: border-box;
+	max-width: 60rem;
+	margin: 0 auto;
+	padding: 1.5rem;
+}
+
+h1 {
+	font-size: 1.75rem;
+	line-height: 1.2;
+}
+
+a {
+	color: #0b57d0;
+}
+
+#header {
+	position: fixed;
+	inset: 0 0 auto;
+	padding: 0.5rem 1.5rem;
+	background: #1d1d1f;
+	color: #fff;
+}
+
+#header ~ main {
+	min-height: 250vh;
+	padding-top: 4rem;
+}
+
+.demo-theme {
+	--zenlightbox-control-size: 56px;
+}
+
+/* A motion of the page: the item comes up, or down on the way back. */
+@media (prefers-reduced-motion: no-preference) {
+	.demo-rise .zenlightbox-slide.is-entering .zenlightbox-media {
+		animation: demo-rise 0.3s both;
+	}
+
+	.demo-rise.is-backward .zenlightbox-slide.is-entering .zenlightbox-media {
+		animation-name: demo-sink;
+	}
+}
+
+@keyframes demo-rise {
+	from {
+		opacity: 0;
+		transform: translateY(2rem);
+	}
+}
+
+@keyframes demo-sink {
+	from {
+		opacity: 0;
+		transform: translateY(-2rem);
+	}
+}
+
+/* A slider of the page that listens for the arrow keys on the document. */
+.demo-slider {
+	overflow: hidden;
+	max-width: 20rem;
+}
+
+.demo-slider .swiper-wrapper {
+	display: flex;
+}
+
+.demo-slider .swiper-slide {
+	flex: none;
+	width: 100%;
+}
+
+.demo-slider img {
+	display: block;
+	width: 100%;
+	height: 12rem;
+	object-fit: cover;
+}
+
+#marker {
+	padding: 0.5rem;
+	background: #e8f0fe;
+}

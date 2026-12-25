@@ -24,6 +24,8 @@
       - any-glob-to-any-file:
           - 'src/blocks/*/view.js'
           - 'src/blocks/*/edit.js'
+          - 'src/carousel/**/*'
+          - 'includes/Carousel/**/*'
           - 'assets/vendors/swiper/**/*'
 
 'focus: headless':
@@ -36,6 +38,11 @@
   - changed-files:
       - any-glob-to-any-file:
           - 'packages/mcp-server/**/*'
+
+'focus: zenlightbox':
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'packages/zenlightbox/**/*'
 
 'focus: ci-cd':
   - changed-files:

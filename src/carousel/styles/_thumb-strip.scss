@@ -1,0 +1,108 @@
+/*
+ * Carousel thumbnail strip, shared by the carousel blocks.
+ *
+ * Include it inside the block's wrapper with the strip on, for example
+ * `.gslider-post-carousel-wrapper.has-thumb-strip { @include thumb-strip; }`.
+ * The markup comes from GSlider\Carousel\ThumbStripBuilder (PHP) and
+ * ThumbnailStrip.js (editor).
+ */
+
+@mixin thumb-strip {
+	--gslider-thumb-width: 96px;
+	--gslider-thumb-height: 64px;
+	--gslider-thumb-gap: 12px;
+
+	.gslider-post-thumbs {
+		margin-top: var(--gslider-thumb-gap);
+		overflow: hidden;
+
+		/* .swiper-slide outranks the generated per-block slide rule. */
+		.gslider-newsroom-queue-item.swiper-slide {
+			position: relative;
+			flex-shrink: 0;
+			width: var(--gslider-thumb-width);
+			height: var(--gslider-thumb-height);
+			padding: 0;
+			border-radius: 8px;
+			overflow: hidden;
+			cursor: pointer;
+			opacity: 0.6;
+			transition: opacity 0.2s ease;
+
+			&:hover,
+			&.swiper-slide-thumb-active {
+				opacity: 1;
+			}
+
+			/* A ring inside the thumbnail: the strip clips anything outside it. */
+			&.swiper-slide-thumb-active::after,
+			&:focus-visible::after {
+				content: "";
+				position: absolute;
+				inset: 0;
+				border: 3px solid #007cba;
+				border-radius: inherit;
+				pointer-events: none;
+			}
+
+			&:focus-visible {
+				outline: none;
+			}
+		}
+
+		.gslider-queue-thumb,
+		.gslider-queue-thumb img,
+		.gslider-queue-thumb svg {
+			display: block;
+			width: 100%;
+			height: 100%;
+			object-fit: cover;
+		}
+
+		.gslider-queue-active-indicator {
+			display: none;
+		}
+
+		/* The title stays as the thumbnail's accessible name. */
+		.gslider-queue-content {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			overflow: hidden;
+			clip-path: inset(50%);
+			white-space: nowrap;
+		}
+	}
+
+	/* Centred arrows outside stay level with the slider, not the strip. */
+	&.outside.center {
+		--gslider-thumb-strip: calc(var(--gslider-thumb-height) + var(--gslider-thumb-gap));
+		--swiper-navigation-top-offset: calc(50% - var(--gslider-thumb-strip) / 2);
+	}
+
+	@media (max-width: 767px) {
+		--gslider-thumb-width: 72px;
+		--gslider-thumb-height: 48px;
+	}
+
+	/*
+	 * Fill width: equal thumbnails across the strip, four on desktops, three
+	 * on tablets and two on phones, with the 10px gap Swiper puts between
+	 * them. The height stays fixed so outside arrows stay level.
+	 */
+	&.is-thumbs-fill {
+		--gslider-thumb-columns: 4;
+		--gslider-thumb-width: calc((100% - (var(--gslider-thumb-columns) - 1) * 10px) / var(--gslider-thumb-columns));
+		--gslider-thumb-height: 96px;
+
+		@media (max-width: 1024px) {
+			--gslider-thumb-columns: 3;
+			--gslider-thumb-height: 80px;
+		}
+
+		@media (max-width: 767px) {
+			--gslider-thumb-columns: 2;
+			--gslider-thumb-height: 64px;
+		}
+	}
+}

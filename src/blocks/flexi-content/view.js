@@ -579,6 +579,9 @@ document.addEventListener( 'DOMContentLoaded', () => {
 						if ( prevEl ) {
 							settings.navigation.prevEl = prevEl;
 						}
+						// Swiper 14 injects its own arrow icon. Our stylesheet
+						// draws the default arrow, sized by the saved CSS.
+						settings.navigation.addIcons = false;
 					}
 
 					if ( settings.parallax?.enabled ) {
@@ -610,6 +613,10 @@ document.addEventListener( 'DOMContentLoaded', () => {
 							}
 						);
 					}
+
+					settings.observer = true;
+					settings.observeParents = true;
+					settings.resizeObserver = true;
 
 					// Initialize Swiper with parsed settings
 					const swiper = new Swiper( swiperElement, settings );

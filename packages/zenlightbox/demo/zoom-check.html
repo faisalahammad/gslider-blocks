@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<title>ZenLightbox: touch zoom check</title>
+		<link rel="stylesheet" id="engine-styles" href="/vendor/swiper/swiper-bundle.min.css">
+		<link rel="stylesheet" href="/demo/assets/zoom-check.css">
+		<script src="/vendor/swiper/swiper-bundle.min.js" defer></script>
+		<script src="/demo/assets/zoom-check.js" defer></script>
+	</head>
+	<body>
+		<p class="bar">Set-up on: <strong id="bar-setup"></strong><span id="bar-check"></span></p>
+		<main>
+			<h1>Touch zoom check</h1>
+			<p>Try each check with your fingers, then say how it went. There are two set-ups, with the same eight checks in both.</p>
+			<p id="storage-note"></p>
+			<p class="alert" id="reload-note" hidden></p>
+
+			<section>
+				<h2>1. This device</h2>
+				<label>Device <input id="device" autocomplete="off" placeholder="iPhone 15"></label>
+				<label>System and version <input id="system" autocomplete="off" placeholder="iOS 27.2"></label>
+				<label>Browser and version <input id="browser" autocomplete="off"></label>
+				<label>Your name <input id="tester" autocomplete="off"></label>
+				<p class="small">Look the system version up in the phone's settings: a browser may report an old one.</p>
+			</section>
+
+			<section>
+				<h2>2. Set-up</h2>
+				<div class="setups">
+					<button type="button" data-setup="adapter" aria-pressed="false"><strong>Adapter</strong><span>the way ZenLightbox would use the engine</span><span data-progress="adapter"></span></button>
+					<button type="button" data-setup="stock" aria-pressed="false"><strong>Stock</strong><span>the engine with its own styles</span><span data-progress="stock"></span></button>
+				</div>
+				<p class="small">Start with Adapter: it decides the route.</p>
+			</section>
+
+			<section id="check">
+				<h2 id="check-title" tabindex="-1"></h2>
+				<p class="tag">Set-up: <strong id="check-setup"></strong></p>
+				<h3>What to do</h3>
+				<ol id="check-do"></ol>
+				<h3>What should happen</h3>
+				<p id="check-expect"></p>
+				<button type="button" class="primary" id="open">Open the pictures</button>
+				<p class="small" id="measured"></p>
+				<div id="answers"></div>
+				<label>Remark, if any <textarea id="remark" rows="2"></textarea></label>
+				<div class="pair">
+					<button type="button" id="back">Back</button>
+					<button type="button" class="primary" id="next"></button>
+				</div>
+				<h3>All checks</h3>
+				<div class="jumps" id="jumps"></div>
+				<p class="small">G1 to G8 are for a phone or tablet. G9 to G11 are for a computer with a mouse, in the Adapter set-up only.</p>
+			</section>
+
+			<section>
+				<h2 id="result-title" tabindex="-1">4. Result</h2>
+				<p id="missing"></p>
+				<textarea id="result" rows="14" readonly aria-label="Result as text"></textarea>
+				<button type="button" class="primary" id="copy">Copy the result</button>
+				<p role="status" id="copied"></p>
+				<p>Nothing is sent anywhere. Copy the text and paste it into the pull request or a message to yourself.</p>
+				<button type="button" id="clear">Delete all answers</button>
+			</section>
+		</main>
+
+		<dialog id="viewer" class="viewer" aria-label="Pictures">
+			<div id="stage-holder"></div>
+			<p class="info"><strong id="info-setup"></strong> <span id="info-check"></span><br><span id="info-size"></span><br>Scale <output id="info-scale"></output>, zoomed in <output id="info-count"></output> times<br>Page behind: <output id="info-page"></output></p>
+			<button type="button" class="close" id="close">Close</button>
+			<div class="desk" id="desk" hidden>
+				<button type="button" data-zoom="2">Zoom 2</button>
+				<button type="button" data-zoom="3">Zoom 3</button>
+				<button type="button" data-zoom="2">Zoom 2 again</button>
+				<button type="button" data-move="-100 0">Left 100</button>
+				<button type="button" data-move="100 0">Right 100</button>
+				<button type="button" data-move="0 -100">Up 100</button>
+				<button type="button" data-move="0 100">Down 100</button>
+			</div>
+		</dialog>
+	</body>
+</html>

@@ -6,6 +6,7 @@ import {
 	useMemo,
 	memo,
 	useCallback,
+	useRef,
 } from '@wordpress/element';
 import { DndContext, closestCenter } from '@dnd-kit/core';
 import { SortableContext } from '@dnd-kit/sortable';
@@ -30,6 +31,7 @@ import {
 	SLIDER_EFFECT_OPTIONS,
 	CAROUSEL_EFFECT_OPTIONS,
 	SLIDER_TYPE,
+	SLIDER_DIRECTION,
 	PAGINATION_TYPE,
 	NORMAL_ACTIVE,
 	NAVIGATION_ARROW_POSITION_TYPE,
@@ -37,6 +39,7 @@ import {
 	NAVIGATION_ARROW_DIRECTION,
 	LAYOUT_HEIGHT_SWITCHER,
 	PAGINATION_POSITION_TYPE,
+	VERTICAL_PAGINATION_ALIGNMENT,
 	ICON_IMAGE_ALIGN,
 } from '@Constants';
 
@@ -66,11 +69,26 @@ import PresetSelector from '@Components/preset-selector';
 import { TESTIMONIAL_PRESETS } from './preset';
 import { normalizeContentOrder } from './content-order';
 
+/**
+ * Testimonial Slider inspector settings panel.
+ *
+ * @param {Object}   props                        Component props.
+ * @param {Object}   props.attributes             Current block attributes.
+ * @param {Function} props.setAttributes          Attribute setter callback.
+ * @param {Function} props.handleAddItem          Adds a new testimonial slide.
+ * @param {Function} props.handleChangeItem       Updates a testimonial slide.
+ * @param {Function} props.handleDuplicateItem    Duplicates a testimonial slide.
+ * @param {Function} props.handleDragEnd          Persists slide reordering.
+ * @param {Function} props.handleDeleteItem       Removes a testimonial slide.
+ * @param {Function} props.handleReviewDateChange Updates a slide review date.
+ * @return {Element} Rendered inspector panel.
+ */
 const Inspector = ( {
 	attributes,
 	setAttributes,
 	handleAddItem,
 	handleChangeItem,
+	handleReviewDateChange,
 	handleDuplicateItem,
 	handleDragEnd,
 	handleDeleteItem,
@@ -103,6 +121,7 @@ const Inspector = ( {
 		/** Start Show/Hide Elements */
 		showAuthorName,
 		showAuthorDesignation,
+		showReviewDate,
 		showTestimonialTitle,
 		showTestimonialText,
 		showAuthorImage,
@@ -111,13 +130,17 @@ const Inspector = ( {
 		showNavigation,
 		showPagination,
 		paginationPositionType,
+		verticalPaginationAlignment,
 		/** End Show/Hide Elements */
 
 		/** Start Layout & Content Setting */
+		direction,
 		contentOrder,
 		layoutHeightSwitcher,
 		layoutHeight,
 		layoutHeightUnits,
+		verticalHeight,
+		verticalHeightUnits,
 		contentWidth,
 		contentWidthUnits,
 		contentAlignment,
@@ -125,6 +148,7 @@ const Inspector = ( {
 		contentHorizontalAlignment,
 		authorNameHtmlTag,
 		authorDesignationHtmlTag,
+		reviewDateHtmlTag,
 		testimonialTitleHtmlTag,
 		testimonialTextHtmlTag,
 		/** End Layout & Content Setting */
@@ -215,6 +239,25 @@ const Inspector = ( {
 		authorDesignationMobilePaddingCssStyle,
 		authorDesignationPaddingLink,
 		/** End Author Designation Typography, Color, Margin & Padding */
+
+		/** Start Review Date Typography & Color */
+		reviewDateFontFamily,
+		reviewDateFontSize,
+		reviewDateFontSizeUnits,
+		reviewDateFontWeight,
+		reviewDateFontStyle,
+		reviewDateTextTransform,
+		reviewDateTextDecoration,
+		reviewDateLineHeight,
+		reviewDateLineHeightUnits,
+		reviewDateLetterSpacing,
+		reviewDateLetterSpacingUnits,
+		reviewDateWordSpacing,
+		reviewDateWordSpacingUnits,
+		reviewDateColorSwitcher,
+		reviewDateColor,
+		reviewDateColorHover,
+		/** End Review Date Typography & Color */
 
 		/** Start Author Image Style */
 		authorImageSize,
@@ -813,10 +856,61 @@ const Inspector = ( {
 		} ) );
 	}, [] );
 
+	/**
+	 * Percentage height cannot resolve against the slider wrapper, so the
+	 * vertical height control rejects the % unit. The shared unit control
+	 * always writes the clamped value after the unit, so the pending flag
+	 * keeps the stored height untouched when % is picked.
+	 */
+	const skipVerticalHeightUpdateRef = useRef( false );
+
+	const handleVerticalHeightUnitChange = useCallback(
+		( value ) => {
+			if ( value?.[ deviceType ] === '%' ) {
+				skipVerticalHeightUpdateRef.current = true;
+				return;
+			}
+			setAttributes( { verticalHeightUnits: value } );
+		},
+		[ deviceType, setAttributes ]
+	);
+
+	const handleVerticalHeightValueChange = useCallback(
+		( value ) => {
+			if ( skipVerticalHeightUpdateRef.current ) {
+				skipVerticalHeightUpdateRef.current = false;
+				return;
+			}
+			setAttributes( { verticalHeight: value } );
+		},
+		[ setAttributes ]
+	);
+
 	/** Format Spacing */
+	const formatSpacingSide = ( value, unit ) =>
+		value === '' || value === undefined || value === null
+			? '0'
+			: `${ value }${ unit }`;
+
 	const spacingFormat = ( spacing, units ) => {
-		return spacing.top || spacing.right || spacing.bottom || spacing.left
-			? `${ spacing.top }${ units } ${ spacing.right }${ units } ${ spacing.bottom }${ units } ${ spacing.left }${ units }`
+		const hasValue = ( v ) => v !== '' && v !== undefined && v !== null;
+		const hasAny =
+			hasValue( spacing?.top ) ||
+			hasValue( spacing?.right ) ||
+			hasValue( spacing?.bottom ) ||
+			hasValue( spacing?.left );
+
+		return hasAny
+			? `${ formatSpacingSide(
+					spacing.top,
+					units
+			  ) } ${ formatSpacingSide(
+					spacing.right,
+					units
+			  ) } ${ formatSpacingSide(
+					spacing.bottom,
+					units
+			  ) } ${ formatSpacingSide( spacing.left, units ) }`
 			: '';
 	};
 
@@ -949,24 +1043,50 @@ const Inspector = ( {
 	] );
 	/** end if have default padding then set the css style */
 
+	/**
+	 * The default content padding and title margin, for a new block only. A
+	 * block that already has its style keeps the look it was published with.
+	 */
+	useEffect( () => {
+		if ( blockStyle ) {
+			return;
+		}
+		setAttributes( {
+			contentPaddingDesktopCssStyle: spacingFormat(
+				contentPaddingDesktop,
+				contentPaddingUnits.Desktop
+			),
+			contentPaddingTabletCssStyle: spacingFormat(
+				contentPaddingTablet,
+				contentPaddingUnits.Tablet
+			),
+			contentPaddingMobileCssStyle: spacingFormat(
+				contentPaddingMobile,
+				contentPaddingUnits.Mobile
+			),
+
+			testimonialTitleDesktopMarginCssStyle: spacingFormat(
+				testimonialTitleDesktopMargin,
+				testimonialTitleMarginUnits.Desktop
+			),
+			testimonialTitleTabletMarginCssStyle: spacingFormat(
+				testimonialTitleTabletMargin,
+				testimonialTitleMarginUnits.Tablet
+			),
+			testimonialTitleMobileMarginCssStyle: spacingFormat(
+				testimonialTitleMobileMargin,
+				testimonialTitleMarginUnits.Mobile
+			),
+		} );
+	}, [] );
+
 	/** Load Google Font */
-	if ( authorNameFontFamily !== 'Default' ) {
-		LoadGoogleFont( authorNameFontFamily );
-	}
-
-	if ( authorDesignationFontFamily !== 'Default' ) {
-		LoadGoogleFont( authorDesignationFontFamily );
-	}
-
-	if ( testimonialTextFontFamily !== 'Default' ) {
-		LoadGoogleFont( testimonialTextFontFamily );
-	}
-	if ( testimonialTitleFontFamily !== 'Default' ) {
-		LoadGoogleFont( testimonialTitleFontFamily );
-	}
-	if ( ratingNumberFontFamily !== 'Default' ) {
-		LoadGoogleFont( ratingNumberFontFamily );
-	}
+	LoadGoogleFont( authorNameFontFamily );
+	LoadGoogleFont( authorDesignationFontFamily );
+	LoadGoogleFont( reviewDateFontFamily );
+	LoadGoogleFont( testimonialTextFontFamily );
+	LoadGoogleFont( testimonialTitleFontFamily );
+	LoadGoogleFont( ratingNumberFontFamily );
 	/** End Load Google Font */
 
 	/** Quote Icon Handler */
@@ -1038,6 +1158,13 @@ const Inspector = ( {
 					}
 				/>
 				<ToggleControl
+					label={ __( 'Show Review Date', 'gslider-blocks' ) }
+					checked={ showReviewDate }
+					onChange={ ( value ) =>
+						setAttributes( { showReviewDate: value } )
+					}
+				/>
+				<ToggleControl
 					label={ __( 'Show Author Image', 'gslider-blocks' ) }
 					checked={ showAuthorImage }
 					onChange={ ( value ) =>
@@ -1098,6 +1225,9 @@ const Inspector = ( {
 										id={ item.id }
 										item={ item }
 										handleChangeItem={ handleChangeItem }
+										handleReviewDateChange={
+											handleReviewDateChange
+										}
 										handleDeleteItem={ handleDeleteItem }
 										handleDuplicateItem={
 											handleDuplicateItem
@@ -1131,44 +1261,94 @@ const Inspector = ( {
 				}
 			>
 				<SwitcherControl
-					label={ __( 'Layout Height Switcher', 'gslider-blocks' ) }
-					options={ LAYOUT_HEIGHT_SWITCHER }
-					value={ layoutHeightSwitcher }
+					label={ __( 'Slider Direction', 'gslider-blocks' ) }
+					options={ SLIDER_DIRECTION }
+					value={ direction }
 					onChange={ ( value ) =>
-						setAttributes( { layoutHeightSwitcher: value } )
+						setAttributes( { direction: value } )
 					}
 				/>
 
-				{ layoutHeightSwitcher === 'fixed' && (
-					<ResponsiveRangeControl
-						label={ __( 'Minimum Height', 'gslider-blocks' ) }
-						rangeValue={ layoutHeight }
-						onChangeValue={ ( value ) =>
-							setAttributes( { layoutHeight: value } )
-						}
-						onUnitChange={ ( value ) =>
-							setAttributes( { layoutHeightUnits: value } )
-						}
-						deviceType={ deviceType }
-						units={ layoutHeightUnits }
-						resetFallbackValue={ {
-							px:
-								{
-									Desktop: '420',
-									Tablet: '340',
-									Mobile: '260',
-								}[ deviceType ] || '260',
-							'%': '50',
-							vh: '50',
-							vw: '50',
-							em: '20',
-							rem: '20',
-						} }
-					/>
-				) }
+				{ direction === 'vertical' ? (
+					<>
+						<ResponsiveRangeControl
+							label={ __( 'Slider Height', 'gslider-blocks' ) }
+							rangeValue={ verticalHeight }
+							onChangeValue={ handleVerticalHeightValueChange }
+							onUnitChange={ handleVerticalHeightUnitChange }
+							deviceType={ deviceType }
+							units={ verticalHeightUnits }
+							resetFallbackValue={ {
+								px: '500',
+								vh: '60',
+								em: '25',
+								rem: '25',
+							} }
+						/>
 
-				{ layoutHeightSwitcher === 'adapt' && (
-					<p>Slides adapt their height to the inside content.</p>
+						<p>
+							{ __(
+								'Vertical sliders always use this fixed height. Use px, vh, vw, em or rem. A percent height is not supported.',
+								'gslider-blocks'
+							) }
+						</p>
+					</>
+				) : (
+					<>
+						<SwitcherControl
+							label={ __(
+								'Layout Height Switcher',
+								'gslider-blocks'
+							) }
+							options={ LAYOUT_HEIGHT_SWITCHER }
+							value={ layoutHeightSwitcher }
+							onChange={ ( value ) =>
+								setAttributes( { layoutHeightSwitcher: value } )
+							}
+						/>
+
+						{ layoutHeightSwitcher === 'fixed' && (
+							<ResponsiveRangeControl
+								label={ __(
+									'Minimum Height',
+									'gslider-blocks'
+								) }
+								rangeValue={ layoutHeight }
+								onChangeValue={ ( value ) =>
+									setAttributes( { layoutHeight: value } )
+								}
+								onUnitChange={ ( value ) =>
+									setAttributes( {
+										layoutHeightUnits: value,
+									} )
+								}
+								deviceType={ deviceType }
+								units={ layoutHeightUnits }
+								resetFallbackValue={ {
+									px:
+										{
+											Desktop: '420',
+											Tablet: '340',
+											Mobile: '260',
+										}[ deviceType ] || '260',
+									'%': '50',
+									vh: '50',
+									vw: '50',
+									em: '20',
+									rem: '20',
+								} }
+							/>
+						) }
+
+						{ layoutHeightSwitcher === 'adapt' && (
+							<p>
+								{ __(
+									'Slides adapt their height to the inside content.',
+									'gslider-blocks'
+								) }
+							</p>
+						) }
+					</>
 				) }
 
 				<ResponsiveRangeControl
@@ -1194,7 +1374,8 @@ const Inspector = ( {
 					} }
 				/>
 
-				{ layoutHeightSwitcher !== 'adapt' && (
+				{ ( layoutHeightSwitcher !== 'adapt' ||
+					direction === 'vertical' ) && (
 					<ResponsiveAlignmentControl
 						label={ __( 'Vertical Alignment', 'gslider-blocks' ) }
 						options={ VERTICAL_ALIGN }
@@ -1263,6 +1444,15 @@ const Inspector = ( {
 					value={ authorDesignationHtmlTag }
 					onChange={ ( value ) =>
 						setAttributes( { authorDesignationHtmlTag: value } )
+					}
+				/>
+
+				<HtmlTagControl
+					label={ __( 'Review Date Tag', 'gslider-blocks' ) }
+					options={ HTML_TAGS }
+					value={ reviewDateHtmlTag }
+					onChange={ ( value ) =>
+						setAttributes( { reviewDateHtmlTag: value } )
 					}
 				/>
 			</PanelBody>
@@ -2110,6 +2300,23 @@ const Inspector = ( {
 						}
 					/>
 
+					{ direction === 'vertical' &&
+						paginationType === 'bullets' && (
+							<SwitcherControl
+								label={ __(
+									'Vertical Pagination Alignment',
+									'gslider-blocks'
+								) }
+								options={ VERTICAL_PAGINATION_ALIGNMENT }
+								value={ verticalPaginationAlignment }
+								onChange={ ( value ) =>
+									setAttributes( {
+										verticalPaginationAlignment: value,
+									} )
+								}
+							/>
+						) }
+
 					<SelectControls
 						label={ __( 'Type', 'gslider-blocks' ) }
 						options={ PAGINATION_TYPE }
@@ -2902,6 +3109,132 @@ const Inspector = ( {
 							} )
 						}
 					/>
+				</PanelBody>
+			) }
+
+			{ showReviewDate && (
+				<PanelBody
+					title={ __( 'Review Date', 'gslider-blocks' ) }
+					opened={ openPanels.styles === 'reviewDate' }
+					onToggle={ () => togglePanel( 'styles', 'reviewDate' ) }
+				>
+					<ResponsiveTypographyControl
+						fontFamily={ reviewDateFontFamily }
+						onChangeFontFamily={ ( value ) =>
+							setAttributes( {
+								reviewDateFontFamily: value,
+							} )
+						}
+						fontSize={ reviewDateFontSize }
+						onChangeFontSize={ ( value ) =>
+							setAttributes( {
+								reviewDateFontSize: value,
+							} )
+						}
+						fontSizeUnits={ reviewDateFontSizeUnits }
+						onChangeFontSizeUnit={ ( value ) =>
+							setAttributes( {
+								reviewDateFontSizeUnits: value,
+							} )
+						}
+						fontWeight={ reviewDateFontWeight }
+						onChangeFontWeight={ ( value ) =>
+							setAttributes( {
+								reviewDateFontWeight: value,
+							} )
+						}
+						fontStyle={ reviewDateFontStyle }
+						onChangeFontStyle={ ( value ) =>
+							setAttributes( {
+								reviewDateFontStyle: value,
+							} )
+						}
+						textTransform={ reviewDateTextTransform }
+						onChangeTextTransform={ ( value ) =>
+							setAttributes( {
+								reviewDateTextTransform: value,
+							} )
+						}
+						textDecoration={ reviewDateTextDecoration }
+						onChangeTextDecoration={ ( value ) =>
+							setAttributes( {
+								reviewDateTextDecoration: value,
+							} )
+						}
+						lineHeight={ reviewDateLineHeight }
+						onChangeLineHeight={ ( value ) =>
+							setAttributes( {
+								reviewDateLineHeight: value,
+							} )
+						}
+						lineHeightUnits={ reviewDateLineHeightUnits }
+						onChangeLineHeightUnit={ ( value ) =>
+							setAttributes( {
+								reviewDateLineHeightUnits: value,
+							} )
+						}
+						letterSpacing={ reviewDateLetterSpacing }
+						onChangeLetterSpacing={ ( value ) =>
+							setAttributes( {
+								reviewDateLetterSpacing: value,
+							} )
+						}
+						letterSpacingUnits={ reviewDateLetterSpacingUnits }
+						onChangeLetterSpacingUnit={ ( value ) =>
+							setAttributes( {
+								reviewDateLetterSpacingUnits: value,
+							} )
+						}
+						wordSpacing={ reviewDateWordSpacing }
+						onChangeWordSpacing={ ( value ) =>
+							setAttributes( {
+								reviewDateWordSpacing: value,
+							} )
+						}
+						wordSpacingUnits={ reviewDateWordSpacingUnits }
+						onChangeWordSpacingUnit={ ( value ) =>
+							setAttributes( {
+								reviewDateWordSpacingUnits: value,
+							} )
+						}
+						deviceType={ deviceType }
+					/>
+					<SwitcherControl
+						label={ __( 'Color', 'gslider-blocks' ) }
+						options={ NORMAL_HOVER }
+						value={ reviewDateColorSwitcher }
+						onChange={ ( value ) =>
+							setAttributes( {
+								reviewDateColorSwitcher: value,
+							} )
+						}
+					/>
+
+					{ reviewDateColorSwitcher === 'normal' && (
+						<ColorControl
+							label={ __( 'Normal Color', 'gslider-blocks' ) }
+							color={ reviewDateColor }
+							onChangeColor={ ( value ) =>
+								setAttributes( {
+									reviewDateColor: value,
+								} )
+							}
+							defaultColor=""
+						/>
+					) }
+
+					{ reviewDateColorSwitcher === 'hover' && (
+						<ColorControl
+							label={ __( 'Hover Color', 'gslider-blocks' ) }
+							color={ reviewDateColorHover }
+							onChangeColor={ ( value ) =>
+								setAttributes( {
+									reviewDateColorHover: value,
+								} )
+							}
+							defaultColor=""
+						/>
+					) }
 				</PanelBody>
 			) }
 
@@ -5944,6 +6277,8 @@ const Inspector = ( {
 							globalNormalBackgroundImageUrl: value,
 						} )
 					}
+					setNormalBackgroundImageAlt={ () => {} }
+					setNormalBackgroundImageID={ () => {} }
 					normalBackgroundImagePosition={
 						globalNormalBackgroundImagePosition
 					}
@@ -6010,6 +6345,8 @@ const Inspector = ( {
 							globalHoverBackgroundImageUrl: value,
 						} )
 					}
+					setHoverBackgroundImageAlt={ () => {} }
+					setHoverBackgroundImageID={ () => {} }
 					hoverBackgroundImagePosition={
 						globalHoverBackgroundImagePosition
 					}

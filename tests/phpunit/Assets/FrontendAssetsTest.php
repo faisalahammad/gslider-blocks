@@ -141,6 +141,18 @@ class FrontendAssetsTest {
 		}
 		echo "OK: Swiper stylesheet registered successfully\n";
 
+		// GSlider's arrow styles load after Swiper's own, untouched stylesheet.
+		if ( empty( $wp_styles['gslider-blocks-swiper-library-style'] ) || ! in_array( 'gslider-blocks-swiper-library-style', $wp_styles['gslider-blocks-swiper-style']['deps'] ?? [], true ) ) {
+			fwrite( STDERR, "FAIL: the arrow styles do not depend on Swiper's stylesheet\n" );
+			exit( 1 );
+		}
+		$vendored = (string) file_get_contents( ABSPATH . 'assets/css/swiper-bundle.min.css' );
+		if ( '' === $vendored || false !== strpos( $vendored, 'gslider' ) ) {
+			fwrite( STDERR, "FAIL: swiper-bundle.min.css is missing or holds GSlider rules; put them in swiper-arrows.css\n" );
+			exit( 1 );
+		}
+		echo "OK: GSlider's arrow styles are separate and load after Swiper's\n";
+
 		// Swiper Script.
 		if ( empty( $wp_scripts['gslider-blocks-swiper-script'] ) ) {
 			fwrite( STDERR, "FAIL: gslider-blocks-swiper-script is not registered\n" );

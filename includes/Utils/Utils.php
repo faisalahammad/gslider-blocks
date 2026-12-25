@@ -1,9 +1,8 @@
 <?php
 /**
- * Utility functions for GSlider Blocks.
+ * Utility services for GSlider Blocks.
  *
- * Handles plugin tracking and analytics integration
- * via the Appsero client.
+ * Removes what the retired usage-tracking client left on a site.
  *
  * @package GSlider\Utils
  * @since   1.0.0
@@ -23,14 +22,35 @@ if ( ! class_exists( Utils::class, false ) ) {
     /**
      * Provides utility services for the GSlider plugin.
      *
-     * Currently handles Appsero analytics tracking
-     * for plugin usage insights.
+     * Versions up to 1.2.2 bundled the Appsero client, which stored its
+     * opt-in choice in options and scheduled a weekly event to send usage
+     * data. The client is gone, so the event would keep firing with nothing
+     * attached; this class clears the event and the options once.
      *
      * @since 1.0.0
      */
     class Utils implements Registrable {
 
         use SingletonTrait;
+
+        /**
+         * Weekly event the tracking client scheduled.
+         *
+         * @since 1.2.3
+         */
+        public const LEGACY_TRACKING_EVENT = 'gslider-blocks_tracker_send_event';
+
+        /**
+         * Options the tracking client stored.
+         *
+         * @since 1.2.3
+         */
+        public const LEGACY_TRACKING_OPTIONS = array(
+            'gslider-blocks_allow_tracking',
+            'gslider-blocks_tracking_notice',
+            'gslider-blocks_tracking_last_send',
+            'gslider-blocks_tracking_skipped',
+        );
 
         /**
          * Registers utility hooks and services.
@@ -40,30 +60,30 @@ if ( ! class_exists( Utils::class, false ) ) {
          * @return void
          */
         public function register(): void {
-            $this->gslider_init_tracker_gslider_blocks();
+            add_action( 'admin_init', array( $this, 'remove_legacy_tracking' ) );
         }
 
         /**
-         * Initializes the Appsero plugin tracker.
+         * Clears the event and the options of the retired tracking client.
          *
-         * Sets up the Appsero client for usage tracking
-         * and active insights collection.
+         * Runs on admin requests and does nothing once the event and the
+         * opt-in option are gone.
          *
-         * @since 1.0.0
+         * @since 1.2.3
          *
          * @return void
          */
-        public function gslider_init_tracker_gslider_blocks() {
+        public function remove_legacy_tracking(): void {
+            $has_event  = false !== wp_next_scheduled( self::LEGACY_TRACKING_EVENT );
+            $has_option = false !== get_option( self::LEGACY_TRACKING_OPTIONS[0], false );
+            if ( ! $has_event && ! $has_option ) {
+                return;
+            }
 
-            $client = new \Appsero\Client(
-                '3b9e5a5d-b238-4acf-b1e2-3c1faee503bb',
-                'GSlider Blocks',
-                GSLIDER_DIR_PATH . 'gslider-blocks.php'
-            );
-
-            // Active insights.
-            $client->insights()->init();
+            wp_clear_scheduled_hook( self::LEGACY_TRACKING_EVENT );
+            foreach ( self::LEGACY_TRACKING_OPTIONS as $option ) {
+                delete_option( $option );
+            }
         }
     }
 }
-

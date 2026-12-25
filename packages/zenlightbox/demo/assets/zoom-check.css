@@ -1,0 +1,326 @@
+/* The look of the touch zoom check. Nothing here is needed by the library. */
+* {
+	box-sizing: border-box;
+}
+
+body {
+	margin: 0;
+	background: #fff;
+	color: #1d1d1f;
+	font:
+		1.0625rem/1.5 system-ui,
+		sans-serif;
+	overflow-wrap: anywhere;
+}
+
+main {
+	max-width: 42rem;
+	margin: 0 auto;
+	padding: 1rem;
+	/* Long enough to scroll on every screen: G8 looks at the page behind. */
+	min-height: 200vh;
+}
+
+h1,
+h2,
+h3 {
+	margin: 0 0 0.5rem;
+	line-height: 1.25;
+}
+
+h2 {
+	scroll-margin-top: 4rem;
+}
+
+h2:focus {
+	outline: none;
+}
+
+h3 {
+	margin-top: 1rem;
+	font-size: 1.0625rem;
+}
+
+section {
+	margin-top: 1.5rem;
+	padding-top: 1.5rem;
+	border-top: 1px solid #c7c7cc;
+}
+
+[hidden] {
+	display: none !important;
+}
+
+/* Both set-ups have a colour of their own, next to the name. */
+[data-active="adapter"] {
+	--setup: #6b21a8;
+}
+
+[data-active="stock"] {
+	--setup: #0b57d0;
+}
+
+.bar {
+	position: sticky;
+	top: 0;
+	z-index: 1;
+	margin: 0;
+	padding: 0.5rem 1rem;
+	background: var(--setup);
+	color: #fff;
+}
+
+.tag {
+	margin: 0;
+	color: var(--setup);
+}
+
+.small {
+	font-size: 0.9375rem;
+	color: #48484a;
+}
+
+.alert {
+	padding: 0.75rem;
+	border: 2px solid #b3261e;
+	border-radius: 0.5rem;
+}
+
+button,
+input,
+textarea {
+	width: 100%;
+	min-height: 48px;
+	padding: 0.625rem 0.75rem;
+	border: 1px solid #6e6e73;
+	border-radius: 0.5rem;
+	background: #fff;
+	color: inherit;
+	/* Under 16 pixels an iPhone zooms the page into a field. */
+	font: inherit;
+}
+
+button {
+	touch-action: manipulation;
+	cursor: pointer;
+}
+
+.primary {
+	border-color: var(--setup);
+	background: var(--setup);
+	color: #fff;
+	font-weight: 600;
+}
+
+label {
+	display: block;
+	margin-bottom: 0.75rem;
+}
+
+.setups,
+.pair {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 0.75rem;
+}
+
+.setups button span,
+.setups button strong {
+	display: block;
+}
+
+.setups button span {
+	font-size: 0.9375rem;
+}
+
+.setups [aria-pressed="true"] {
+	border-color: var(--setup);
+	background: var(--setup);
+	color: #fff;
+}
+
+fieldset {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 0.5rem;
+	margin: 1rem 0;
+	padding: 0;
+	border: 0;
+}
+
+legend {
+	padding: 0 0 0.25rem;
+	font-weight: 600;
+}
+
+.answer {
+	position: relative;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 56px;
+	margin: 0;
+	padding: 0.25rem;
+	border: 1px solid #6e6e73;
+	border-radius: 0.5rem;
+	text-align: center;
+	line-height: 1.2;
+	cursor: pointer;
+}
+
+.answer input {
+	position: absolute;
+	inset: 0;
+	min-height: 0;
+	height: 100%;
+	margin: 0;
+	opacity: 0;
+	cursor: pointer;
+}
+
+.answer:has(input:checked) {
+	border-color: var(--setup);
+	background: var(--setup);
+	color: #fff;
+	font-weight: 600;
+}
+
+:focus-visible,
+.answer:has(input:focus-visible) {
+	outline: 3px solid #ff9500;
+	outline-offset: 2px;
+}
+
+.count {
+	grid-column: 1 / -1;
+	margin: 0;
+}
+
+.jumps {
+	display: grid;
+	grid-template-columns: repeat(4, 1fr);
+	gap: 0.5rem;
+}
+
+.jumps [aria-current="true"] {
+	border: 3px solid var(--setup);
+	font-weight: 600;
+}
+
+#result {
+	font:
+		1rem/1.4 ui-monospace,
+		monospace;
+}
+
+/* The dialog, the same for both set-ups. */
+.viewer {
+	position: fixed;
+	inset: 0;
+	width: 100%;
+	max-width: none;
+	height: 100%;
+	max-height: none;
+	margin: 0;
+	padding: 0;
+	overflow: hidden;
+	border: 0;
+	background: #1d1d1f;
+	color: #fff;
+	overscroll-behavior: contain;
+}
+
+#stage-holder {
+	position: absolute;
+	inset: 0;
+}
+
+.info {
+	position: absolute;
+	inset: 0 auto auto 0;
+	z-index: 2;
+	max-width: calc(100% - 6.5rem);
+	margin: 0;
+	padding: 0.375rem 0.5rem;
+	background: rgb(0 0 0 / 0.7);
+	font-size: 0.8125rem;
+	line-height: 1.35;
+	pointer-events: none;
+}
+
+.close {
+	position: absolute;
+	inset: 0.5rem 0.5rem auto auto;
+	z-index: 2;
+	width: 5rem;
+	background: #fff;
+	color: #1d1d1f;
+}
+
+.desk {
+	position: absolute;
+	inset: auto 0 0.5rem;
+	z-index: 2;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	justify-content: center;
+	pointer-events: none;
+}
+
+.desk button {
+	width: auto;
+	color: #1d1d1f;
+	pointer-events: auto;
+}
+
+/* Beside the picture on a phone held sideways, not on top of it. */
+@media (orientation: landscape) and (max-height: 500px) {
+	.info {
+		max-width: 8rem;
+	}
+}
+
+/* Stock: the styles of the engine do the rest. */
+.viewer .swiper {
+	height: 100%;
+}
+
+/* Adapter: all the layout, without the stylesheet of the engine. */
+.zenlightbox-stage {
+	position: relative;
+	height: 100%;
+	overflow: hidden;
+	touch-action: none;
+	user-select: none;
+	-webkit-user-select: none;
+	-webkit-touch-callout: none;
+}
+
+.zenlightbox-track {
+	display: flex;
+	height: 100%;
+	transition-property: transform;
+}
+
+.zenlightbox-slide {
+	flex: none;
+	width: 100%;
+	height: 100%;
+	overflow: hidden;
+}
+
+.zenlightbox-media {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 100%;
+	height: 100%;
+}
+
+.zenlightbox-image {
+	display: block;
+	max-width: 100%;
+	max-height: 100%;
+	object-fit: contain;
+}

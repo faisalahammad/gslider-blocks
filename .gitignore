@@ -44,3 +44,5 @@ build/
 # Storybook build output
 storybook-static/
 
+# Browser tests
+/tests/e2e/artifacts/

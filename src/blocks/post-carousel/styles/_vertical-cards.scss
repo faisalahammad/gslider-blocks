@@ -1,0 +1,38 @@
+/*
+ * Post Carousel cards in a vertical carousel: the content of the shared
+ * vertical mixin (src/carousel/styles/_vertical.scss). `&` is the wrapper.
+ */
+@mixin rules {
+
+	/* The least height of the text alone, so a set height never cuts it. */
+	> .swiper.is-measuring-text .gslider-post-carousel-card {
+		min-height: 0;
+	}
+
+	&:not(.is-layout-horizontal, .is-layout-overlay, .is-layout-hero) > .swiper.is-measuring-text .gslider-post-carousel-image {
+		height: var(--gslider-vertical-image-min);
+		aspect-ratio: auto;
+	}
+
+	/*
+	 * A slide shorter than its card (a fixed height) shrinks the image, not
+	 * the text: the card drops its minimum height and a stacked image takes
+	 * whatever room the text leaves, down to its own minimum.
+	 */
+	> .swiper:not(.is-measuring) {
+
+		.gslider-post-carousel-card {
+			min-height: 0;
+		}
+
+		.gslider-post-carousel-card.has-equal-height .gslider-post-carousel-body {
+			flex: 0 0 auto;
+		}
+	}
+
+	&:not(.is-layout-horizontal, .is-layout-overlay, .is-layout-hero) > .swiper:not(.is-measuring) .gslider-post-carousel-image {
+		flex: 1 1 0;
+		min-height: var(--gslider-vertical-image-min);
+		aspect-ratio: auto;
+	}
+}
