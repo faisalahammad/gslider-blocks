@@ -5,7 +5,7 @@ import { normalizeContentOrder } from './content-order';
 import useInspectorEffects from './inspector/useInspectorEffects';
 import GeneralTab from './inspector/general/GeneralTab';
 import StylesTab from './inspector/styles/StylesTab';
-import AdvancedTab from './inspector/advanced/AdvancedTab';
+import AdvancedTab from '@Carousel/inspector/AdvancedTab';
 import './editor.scss';
 
 const DEFAULT_OPEN_PANELS = {

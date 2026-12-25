@@ -3,20 +3,75 @@
  */
 
 import {
-	buildBackgroundStyles,
 	buildBadgeOverlayPositionStyles,
 	buildPostCardBackgroundStyles,
-} from './styleHelpers';
+} from '@Carousel/styling/styleHelpers';
+
+/**
+ * Get image background normal styles
+ *
+ * @param {Object} attributes Block attributes.
+ * @return {string} Declaration or an empty string.
+ */
+const getImageBackgroundNormalStyles = ( attributes ) => {
+	const bgType = attributes.imageNormalBackgroundType;
+	const bgColor = attributes.imageNormalClassicColor;
+	const bgGradient = attributes.imageNormalGradientColor;
+	const customGradient = attributes.imageNormalCustomGradientInputValue;
+	const customGradientEnabled = attributes.imageNormalCustomGradientSwitcher;
+
+	if ( bgType === 'gradient' ) {
+		if ( customGradientEnabled && customGradient ) {
+			return `background: ${ customGradient };`;
+		} else if ( bgGradient ) {
+			return `background: ${ bgGradient };`;
+		} else if ( bgColor ) {
+			return `background: ${ bgColor };`;
+		}
+		return '';
+	}
+
+	return bgColor ? `background: ${ bgColor };` : '';
+};
+
+/**
+ * Get image background hover styles
+ *
+ * @param {Object} attributes Block attributes.
+ * @return {string} Declaration or an empty string.
+ */
+const getImageBackgroundHoverStyles = ( attributes ) => {
+	const bgType = attributes.imageHoverBackgroundType;
+	const bgColor = attributes.imageHoverClassicColor;
+	const bgGradient = attributes.imageHoverGradientColor;
+	const customGradient = attributes.imageHoverCustomGradientInputValue;
+	const customGradientEnabled = attributes.imageHoverCustomGradientSwitcher;
+
+	if ( bgType === 'gradient' ) {
+		if ( customGradientEnabled && customGradient ) {
+			return `background: ${ customGradient };`;
+		} else if ( bgGradient ) {
+			return `background: ${ bgGradient };`;
+		} else if ( bgColor ) {
+			return `background: ${ bgColor };`;
+		}
+		return '';
+	}
+
+	return bgColor ? `background: ${ bgColor };` : '';
+};
 
 /**
  * Check whether the active layout renders the featured image as a full-bleed
  * background (`position: absolute; inset: 0`) inside the card.
  *
  * @param {string} postLayoutMode Active post layout archetype slug.
- * @return {boolean} True for `overlay` and `hero` layouts.
+ * @return {boolean} True for `overlay`, `hero` and `grid` layouts.
  */
 const isFullBleedImageLayout = ( postLayoutMode ) =>
-	postLayoutMode === 'overlay' || postLayoutMode === 'hero';
+	postLayoutMode === 'overlay' ||
+	postLayoutMode === 'hero' ||
+	postLayoutMode === 'grid';
 
 /**
  * Build image wrapper positioning rules for image hover pseudo-element effects
@@ -117,6 +172,36 @@ const buildCardHoverPreset = ( attributes ) => {
 };
 
 /**
+ * Keeps the autoplay progress line clear of the cards' rounded corners. The
+ * line spans the carousel from edge to edge, so on a rounded card it would
+ * run straight over the curve; it starts and ends one corner radius in,
+ * using the two corners of the edge it sits on.
+ *
+ * @param {string} blockId Block ID class.
+ * @param {string} radius  Card border radius, "top-left top-right bottom-right bottom-left".
+ * @return {string} CSS rules, or an empty string without a four-value radius.
+ */
+const buildProgressInset = ( blockId, radius ) => {
+	const corners = String( radius || '' )
+		.trim()
+		.split( /\s+/ );
+	if ( corners.length !== 4 ) {
+		return '';
+	}
+	const [ topLeft, topRight, bottomRight, bottomLeft ] = corners;
+	return `
+        .${ blockId } .gslider-autoplay-progress.position-top {
+            left: ${ topLeft };
+            right: ${ topRight };
+        }
+        .${ blockId } .gslider-autoplay-progress.position-bottom {
+            left: ${ bottomLeft };
+            right: ${ bottomRight };
+        }
+	`;
+};
+
+/**
  * Build Desktop Post Card CSS rules.
  *
  * @param {Object} attributes Block attributes.
@@ -140,6 +225,7 @@ export const buildCardDesktop = ( attributes ) => {
 		timelineStemThickness = 2,
 		timelineDotSize = 16,
 		timelineDotColor = '#007cba',
+		gridTileGap,
 		postCardMarginDesktopCssStyle,
 		postCardPaddingDesktopCssStyle,
 		postCardBorder,
@@ -160,6 +246,20 @@ export const buildCardDesktop = ( attributes ) => {
 
 	const isEqualHeight = equalHeight ?? true;
 	const isHorizontalLayout = postLayoutMode === 'horizontal';
+	/**
+	 * Overlay Grid tile gap of one device, clamped to 0–48px.
+	 *
+	 * @param {string} device   Desktop, Tablet or Mobile.
+	 * @param {number} fallback Gap when none is stored.
+	 * @return {number} Gap in pixels.
+	 */
+	const gridGap = ( device, fallback ) => {
+		const value = parseInt( gridTileGap?.[ device ], 10 );
+		return Math.min(
+			48,
+			Math.max( 0, Number.isNaN( value ) ? fallback : value )
+		);
+	};
 	const safeMediaWidth = Math.min(
 		60,
 		Math.max( 30, parseInt( horizontalMediaWidth, 10 ) || 45 )
@@ -237,6 +337,7 @@ export const buildCardDesktop = ( attributes ) => {
 	const duration = cardHoverAnimationDuration?.Desktop || 300;
 
 	return `
+        ${ buildProgressInset( blockId, postCardBorderRadiusDesktopCssStyle ) }
         .${ blockId }.gslider-post-carousel-wrapper {
             --gslider-hero-height-desktop: ${ safeHeroHeightDesktop }px;
             --gslider-hero-height-tablet: ${ safeHeroHeightTablet }px;
@@ -248,6 +349,9 @@ export const buildCardDesktop = ( attributes ) => {
             --gslider-timeline-stem-thickness: ${ safeStemThickness }px;
             --gslider-timeline-dot-size: ${ safeDotSize }px;
             --gslider-timeline-dot-color: ${ safeDotColor };
+            --gslider-grid-gap-desktop: ${ gridGap( 'Desktop', 16 ) }px;
+            --gslider-grid-gap-tablet: ${ gridGap( 'Tablet', 12 ) }px;
+            --gslider-grid-gap-mobile: ${ gridGap( 'Mobile', 10 ) }px;
         }
 
         .${ blockId } .gslider-post-carousel-card {
@@ -340,11 +444,26 @@ export const buildCardResponsive = ( attributes, device ) => {
 		cardHoverAnimationDuration,
 	} = attributes;
 
-	const margin = attributes[ `postCardMargin${ device }CssStyle` ];
-	const padding = attributes[ `postCardPadding${ device }CssStyle` ];
-	const borderWidth = attributes[ `postCardBorder${ device }CssStyle` ];
-	const borderRadius =
-		attributes[ `postCardBorderRadius${ device }CssStyle` ];
+	const margin = {
+		Desktop: attributes.postCardMarginDesktopCssStyle,
+		Tablet: attributes.postCardMarginTabletCssStyle,
+		Mobile: attributes.postCardMarginMobileCssStyle,
+	}[ device ];
+	const padding = {
+		Desktop: attributes.postCardPaddingDesktopCssStyle,
+		Tablet: attributes.postCardPaddingTabletCssStyle,
+		Mobile: attributes.postCardPaddingMobileCssStyle,
+	}[ device ];
+	const borderWidth = {
+		Desktop: attributes.postCardBorderDesktopCssStyle,
+		Tablet: attributes.postCardBorderTabletCssStyle,
+		Mobile: attributes.postCardBorderMobileCssStyle,
+	}[ device ];
+	const borderRadius = {
+		Desktop: attributes.postCardBorderRadiusDesktopCssStyle,
+		Tablet: attributes.postCardBorderRadiusTabletCssStyle,
+		Mobile: attributes.postCardBorderRadiusMobileCssStyle,
+	}[ device ];
 	const duration = cardHoverAnimationDuration?.[ device ] || 300;
 
 	return `
@@ -363,6 +482,7 @@ export const buildCardResponsive = ( attributes, device ) => {
             --card-hover-glow-size: ${ cardHoverGlowSize?.[ device ] ?? 15 }px;
             transition: transform ${ duration }ms ease-out, box-shadow ${ duration }ms ease-out, border-color ${ duration }ms ease-out;
         }
+        ${ buildProgressInset( blockId, borderRadius ) }
 	`;
 };
 
@@ -396,12 +516,8 @@ export const buildImageWrapperDesktop = ( attributes ) => {
 		imageBoxShadowHoverCssValue,
 	} = attributes;
 
-	const imageBgNormal = buildBackgroundStyles(
-		attributes,
-		'image',
-		'Normal'
-	);
-	const imageBgHover = buildBackgroundStyles( attributes, 'image', 'Hover' );
+	const imageBgNormal = getImageBackgroundNormalStyles( attributes );
+	const imageBgHover = getImageBackgroundHoverStyles( attributes );
 	const isBadgeHover = taxonomyBadgeOverlayVisibility === 'hover';
 	const badgeHoverTransformValue = (
 		taxonomyBadgeOverlayPosition || 'top-left'
@@ -555,10 +671,26 @@ export const buildBadgeOverlayResponsive = ( attributes, device ) => {
 export const buildImageWrapperResponsive = ( attributes, device ) => {
 	const { blockId, showFeaturedImage, imageHeight, imageHeightUnits } =
 		attributes;
-	const margin = attributes[ `imageMargin${ device }CssStyle` ];
-	const padding = attributes[ `imagePadding${ device }CssStyle` ];
-	const borderWidth = attributes[ `imageBorder${ device }CssStyle` ];
-	const borderRadius = attributes[ `imageBorderRadius${ device }CssStyle` ];
+	const margin = {
+		Desktop: attributes.imageMarginDesktopCssStyle,
+		Tablet: attributes.imageMarginTabletCssStyle,
+		Mobile: attributes.imageMarginMobileCssStyle,
+	}[ device ];
+	const padding = {
+		Desktop: attributes.imagePaddingDesktopCssStyle,
+		Tablet: attributes.imagePaddingTabletCssStyle,
+		Mobile: attributes.imagePaddingMobileCssStyle,
+	}[ device ];
+	const borderWidth = {
+		Desktop: attributes.imageBorderDesktopCssStyle,
+		Tablet: attributes.imageBorderTabletCssStyle,
+		Mobile: attributes.imageBorderMobileCssStyle,
+	}[ device ];
+	const borderRadius = {
+		Desktop: attributes.imageBorderRadiusDesktopCssStyle,
+		Tablet: attributes.imageBorderRadiusTabletCssStyle,
+		Mobile: attributes.imageBorderRadiusMobileCssStyle,
+	}[ device ];
 
 	return `
         .${ blockId } .gslider-post-carousel-image {

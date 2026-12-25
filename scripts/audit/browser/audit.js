@@ -39,8 +39,27 @@
 			next: '.swiper-button-next',
 			bullet: '.swiper-pagination-bullet',
 			// Text inside these sits on a photo, so its contrast cannot be computed.
-			photoSurface: '.is-layout-overlay, .is-layout-hero',
+			photoSurface:
+				'.is-layout-overlay, .is-layout-hero, .is-layout-grid',
 			body: '.gslider-post-carousel-body',
+		},
+		'product-carousel': {
+			wrapper: '.gslider-product-carousel-wrapper',
+			track: '.swiper',
+			slide: ':scope > .swiper-wrapper > .swiper-slide',
+			card: '.gslider-product-carousel-card',
+			image: '.gslider-product-carousel-image',
+			title: '.gslider-product-carousel-name',
+			titleText: '.gslider-product-carousel-name-link',
+			excerpt: '.gslider-product-carousel-description',
+			meta: '.gslider-product-carousel-price',
+			metaText: '.gslider-product-carousel-price',
+			button: '.gslider-product-carousel-actions .button',
+			badge: '.gslider-product-carousel-badges',
+			prev: '.swiper-button-prev',
+			next: '.swiper-button-next',
+			bullet: '.swiper-pagination-bullet',
+			body: '.gslider-product-carousel-body',
 		},
 	};
 
@@ -83,6 +102,32 @@
 			? Math.max( 0, Math.min( a.r, b.r ) - Math.max( a.x, b.x ) ) *
 			  Math.max( 0, Math.min( a.b, b.b ) - Math.max( a.y, b.y ) )
 			: 0;
+
+	/**
+	 * Whether a slide is turned in 3D, as the side slides of a coverflow,
+	 * cube or flip carousel are. A bounding box is the box of the projected
+	 * element, so boxes inside a turned slide overlap where the flat card
+	 * has room; the overlap checks skip such slides.
+	 *
+	 * @param {HTMLElement} slide Slide element.
+	 * @return {boolean} True when the slide is rotated out of the page plane.
+	 */
+	const isTurned = ( slide ) => {
+		const { transform } = styleOf( slide );
+		if ( ! transform || transform === 'none' ) {
+			return false;
+		}
+		const matrix = new slide.ownerDocument.defaultView.DOMMatrix(
+			transform
+		);
+		return (
+			Math.abs( matrix.m13 ) +
+				Math.abs( matrix.m23 ) +
+				Math.abs( matrix.m31 ) +
+				Math.abs( matrix.m32 ) >
+			0.001
+		);
+	};
 
 	const clip = ( a, b ) =>
 		a && b
@@ -246,7 +291,11 @@
 
 		const track = wrapper.querySelector( profile.track ) || wrapper;
 		const trackBox = rect( track );
-		const isTrackClipped = styleOf( track ).overflowX !== 'visible';
+		// A track clips its slides with overflow, or with an inset clip-path
+		// that leaves room for card shadows (Product Carousel).
+		const isTrackClipped =
+			styleOf( track ).overflowX !== 'visible' ||
+			styleOf( track ).clipPath.startsWith( 'inset(' );
 		const slides = [ ...track.querySelectorAll( profile.slide ) ].filter(
 			( slide ) => {
 				const box = slide.getBoundingClientRect();
@@ -287,6 +336,7 @@
 
 			return {
 				title: title?.textContent.trim().slice( 0, 28 ),
+				turned: isTurned( slide ),
 				card,
 				image: isVisible( image ) ? rect( image ) : null,
 				titleFont: title ? styleOf( title ).fontSize : null,
@@ -368,17 +418,16 @@
 			found.push( 'page-overflow-x' );
 		}
 		result.cards.forEach( ( card, index ) => {
-			[
-				'badgeOverTitle',
-				'titleOverExcerpt',
-				'metaOverButton',
-				'arrowOverCard',
-			].forEach( ( key ) => {
+			// Inside a turned slide the boxes overlap where the flat card has room.
+			const insideChecks = card.turned
+				? []
+				: [ 'badgeOverTitle', 'titleOverExcerpt', 'metaOverButton' ];
+			[ ...insideChecks, 'arrowOverCard' ].forEach( ( key ) => {
 				if ( card[ key ] ) {
 					found.push( `card${ index }:${ key }` );
 				}
 			} );
-			if ( card.outsideCard.length ) {
+			if ( card.outsideCard.length && ! card.turned ) {
 				found.push(
 					`card${ index }:outside(${ card.outsideCard.join( ',' ) })`
 				);

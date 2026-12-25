@@ -1,5 +1,5 @@
 import { useBlockProps } from '@wordpress/block-editor';
-import renderSVG from '@Components/icon-picker/components/icon-picker/controls/renderIcon';
+import renderSVG from '@Utils/savedIcon';
 
 // Same strict ID shapes view.js accepts, a tampered ID renders the plain image instead of a dead facade
 const VIDEO_ID_PATTERNS = {

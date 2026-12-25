@@ -23,6 +23,12 @@ export const newsroomStageStyles = {
 	timelineDotSize: 16,
 	timelineDotColor: '#007cba',
 	timelineDatePosition: 'above',
+	gridTileGap: {
+		Desktop: 16,
+		Tablet: 12,
+		Mobile: 10,
+	},
+	gridPageShape: '1-4',
 	carouselPerColumn: {
 		Desktop: 1,
 		Tablet: 1,
@@ -33,13 +39,24 @@ export const newsroomStageStyles = {
 		Tablet: 0,
 		Mobile: 0,
 	},
-	carouselEffect: 'slide',
+	carouselEffect: 'fade',
 	speed: {
 		Desktop: 600,
 		Tablet: 600,
 		Mobile: 600,
 	},
 	infiniteLoop: true,
+	carouselMode: 'carousel',
+	marqueeSpeed: 6000,
+	autoplay: false,
+	autoplayDelay: {
+		Desktop: 5000,
+		Tablet: 5000,
+		Mobile: 5000,
+	},
+	pauseOnHover: true,
+	showAutoplayProgress: false,
+	paginationType: 'bullets',
 	equalHeight: true,
 	contentOrder: [ ...DEFAULT_POST_CAROUSEL_CONTENT_ORDER ],
 	enableTaxonomyBadgeOverlay: true,
@@ -136,7 +153,7 @@ export const newsroomStageStyles = {
 		Tablet: '',
 		Mobile: '',
 	},
-	readMoreButtonWidth: 'auto',
+	readMoreButtonWidth: 'inline',
 	readMoreButtonColor: '#ffffff',
 	readMoreButtonColorHover: '#ffffff',
 	readMoreButtonIconColor: '#ffffff',
@@ -166,11 +183,10 @@ export const newsroomStageStyles = {
 const NewsroomStagePreview = () => (
 	<svg
 		viewBox="0 0 120 90"
-		width="100%"
-		height="100%"
-		className="gslider-preset-preview-svg"
+		width="120"
+		height="90"
+		fill="none"
 		aria-hidden="true"
-		focusable="false"
 	>
 		{ /* Featured Story Main Card (Left) */ }
 		<rect
@@ -302,7 +318,7 @@ const presetNewsroomStage = {
 	value: 'newsroom-stage',
 	label: __( 'Newsroom Stage', 'gslider-blocks' ),
 	description: __(
-		'Interactive media newsroom stage coordinating a primary featured slider with a synchronized vertical headline playlist via Swiper Thumbs.',
+		'A large lead story beside a list of headlines. Click a headline to show its story.',
 		'gslider-blocks'
 	),
 	preview: <NewsroomStagePreview />,

@@ -1,5 +1,5 @@
 import { RichText, useBlockProps } from '@wordpress/block-editor';
-import renderSVG from '@Components/icon-picker/components/icon-picker/controls/renderIcon';
+import renderSVG from '@Utils/savedIcon';
 import { normalizeContentOrder } from './content-order';
 
 /**
@@ -34,6 +34,7 @@ export default function Save( { attributes } ) {
 
 		showAuthorName,
 		showAuthorDesignation,
+		showReviewDate,
 		showTestimonialTitle,
 		showTestimonialText,
 		showAuthorImage,
@@ -61,6 +62,7 @@ export default function Save( { attributes } ) {
 		cursorFollowerRightText,
 		authorNameHtmlTag,
 		authorDesignationHtmlTag,
+		reviewDateHtmlTag,
 		testimonialTitleHtmlTag,
 		testimonialTextHtmlTag,
 		globalID,
@@ -492,6 +494,17 @@ export default function Save( { attributes } ) {
 													/>
 												</div>
 											) }
+										{ showReviewDate && item.reviewDate && (
+											<div className="gslider-testimonial-review-date-wrapper">
+												<RichText.Content
+													tagName={
+														reviewDateHtmlTag
+													}
+													className="gslider-testimonial-review-date"
+													value={ item.reviewDate }
+												/>
+											</div>
+										) }
 									</div>
 								</div>
 							),

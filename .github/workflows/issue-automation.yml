@@ -136,6 +136,9 @@ jobs:
               if (scope.includes('mcp')) {
                 labelsToAdd.add('focus: mcp');
               }
+              if (scope.includes('zenlightbox')) {
+                labelsToAdd.add('focus: zenlightbox');
+              }
               if (scope.includes('headless') || scope.includes('rest') || scope.includes('api')) {
                 labelsToAdd.add('focus: headless');
               }

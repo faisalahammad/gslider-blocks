@@ -22,6 +22,7 @@ __export(base_entry_exports, {
   attributes: () => attributes_default,
   deprecated: () => deprecated_default,
   meta: () => block_default,
+  presets: () => presets,
   save: () => Save,
   styling: () => styling_default
 });
@@ -32,7 +33,7 @@ var block_default = {
   $schema: "https://schemas.wp.org/trunk/block.json",
   apiVersion: 3,
   name: "gslider-blocks/base",
-  version: "1.2.2",
+  version: "1.2.4",
   title: "Base",
   category: "gslider-blocks",
   description: "Display fixed content in a sliding or carousel layout.",
@@ -3482,8 +3483,90 @@ var attributes_default = attributes;
 // ../../src/blocks/base/save.js
 var import_block_editor = require("@wordpress/block-editor");
 
-// ../../src/components/icon-picker/components/icon-picker/controls/renderIcon.js
+// ../../src/utils/iconLibrary.js
 var import_i18n = require("@wordpress/i18n");
+var STORAGE_KEY = "iconData";
+var VERSION_KEY = "iconDataVersion";
+var getPageState = () => {
+  window.gsliderSavedIcons = window.gsliderSavedIcons || {
+    library: null,
+    hasRequested: false,
+    request: null,
+    hasFailed: false
+  };
+  return window.gsliderSavedIcons;
+};
+var getIconsUrl = () => {
+  const { iconsUrl, pluginUrl = "/wp-content/plugins/gslider-blocks/" } = window.GSliderBlocksData || {};
+  return iconsUrl || `${pluginUrl}assets/icon-library/font-awesome.json`;
+};
+var getVersion = () => window.GSliderBlocksData?.iconsVersion || "";
+var readStorage = () => {
+  try {
+    const stored = JSON.parse(window.localStorage.getItem(STORAGE_KEY));
+    return stored && typeof stored === "object" ? {
+      library: stored,
+      version: window.localStorage.getItem(VERSION_KEY) || ""
+    } : null;
+  } catch (error) {
+    return null;
+  }
+};
+var getLoadedLibrary = () => {
+  const state = getPageState();
+  if (!state.library && !state.hasFailed) {
+    const stored = readStorage();
+    if (stored?.version === getVersion()) {
+      state.library = stored.library;
+    }
+  }
+  return state.library;
+};
+var keepLibrary = (library) => {
+  const state = getPageState();
+  state.library = library;
+  state.hasFailed = false;
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(library));
+    window.localStorage.setItem(VERSION_KEY, getVersion());
+  } catch (error) {
+  }
+  return library;
+};
+var fallBackToOlderLibrary = () => {
+  const state = getPageState();
+  state.hasFailed = true;
+  state.library = readStorage()?.library || null;
+  return state.library;
+};
+var fetchLibrary = () => {
+  const loaded = getLoadedLibrary();
+  if (loaded) {
+    return Promise.resolve(loaded);
+  }
+  const state = getPageState();
+  if (!state.request) {
+    state.request = window.fetch(getIconsUrl()).then((response) => {
+      if (!response.ok) {
+        throw new Error("Network response was not ok");
+      }
+      return response.json();
+    }).then(keepLibrary).catch((error) => {
+      console.error(
+        (0, import_i18n.__)("Error fetching icon data:", "gslider-blocks"),
+        error
+      );
+      return fallBackToOlderLibrary();
+    }).finally(() => {
+      state.request = null;
+    });
+  }
+  return state.request;
+};
+
+// ../../src/components/icon-picker/components/fetchSvgicons.js
+var fetchSvgIcons = () => fetchLibrary();
+var fetchSvgicons_default = fetchSvgIcons;
 
 // ../../src/components/icon-picker/components/icon-picker/controls/parseIcon.js
 function parseSVG(svg) {
@@ -3496,117 +3579,70 @@ function parseSVG(svg) {
 }
 var parseIcon_default = parseSVG;
 
-// ../../src/components/icon-picker/components/icon-picker/controls/renderIcon.js
+// ../../src/utils/savedIcon.js
 var import_jsx_runtime = require("react/jsx-runtime");
-var getIconsUrl = () => {
-  if (typeof window !== "undefined" && window.GSliderBlocksData) {
-    if (window.GSliderBlocksData.iconsUrl) {
-      return window.GSliderBlocksData.iconsUrl;
-    }
-    if (window.GSliderBlocksData.pluginUrl) {
-      return window.GSliderBlocksData.pluginUrl + "assets/icon-library/font-awesome.json";
-    }
+var ALIGN_SHAPES = {
+  "align-center": {
+    fillRule: "evenodd",
+    clipRule: "evenodd",
+    d: "M4 2H14V0H4V2ZM0 7H18V5H0V7ZM4 12H14V10H4V12Z"
+  },
+  "align-left": {
+    fillRule: "evenodd",
+    clipRule: "evenodd",
+    d: "M10 2H0V0H10V2ZM18 7H0V5H18V7ZM10 12H0V10H10V12Z"
+  },
+  "align-right": {
+    fillRule: "evenodd",
+    clipRule: "evenodd",
+    d: "M8 2H18V0H8V2ZM0 7H18V5H0V7ZM8 12H18V10H8V12Z"
+  },
+  "align-justify": {
+    d: "M0 0H18V2H0V0ZM0 5.00001H18V7.00001H0V5.00001ZM0 10H18V12H0V10Z"
   }
-  return "/wp-content/plugins/gslider-blocks/assets/icon-library/font-awesome.json";
 };
-var getDataFromLocalStorage = () => {
-  let data = localStorage.getItem("iconData");
-  data = data ? JSON.parse(data) : null;
-  return data;
-};
-var fetchFromJson = async () => {
+var printsIcons = true;
+var requestLibrary = () => {
+  const state = getPageState();
+  const url = window.GSliderBlocksData?.iconsUrl;
+  if (state.hasRequested || !url) {
+    return null;
+  }
+  state.hasRequested = true;
+  let loaded = null;
   try {
-    const iconsUrl = getIconsUrl();
-    const response = await fetch(iconsUrl);
-    if (!response.ok) {
-      throw new Error("Network response was not ok");
+    const request = new window.XMLHttpRequest();
+    request.open("GET", url, false);
+    request.send();
+    if (request.status === 200) {
+      loaded = JSON.parse(request.responseText);
     }
-    const data = await response.json();
-    localStorage.setItem("iconData", JSON.stringify(data));
-    return data;
   } catch (error) {
-    console.error(
-      (0, import_i18n.__)("Error fetching icon data:", "gslider-blocks"),
-      error
-    );
-    return null;
+    loaded = null;
   }
+  if (!loaded) {
+    fetchSvgicons_default();
+    return fallBackToOlderLibrary();
+  }
+  return keepLibrary(loaded);
 };
-function generateSvg(svgArgData) {
-  const svgData = svgArgData.svg.solid;
-  const width = svgData.width;
-  const height = svgData.height;
-  const viewBox = svgData.viewBox;
-  const elements = svgData.elements;
-  let svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="${viewBox}">
-`;
-  elements.forEach((element) => {
-    const type = element.type;
-    const attributes2 = element.attributes;
-    svg += `<${type}`;
-    for (const attr in attributes2) {
-      if (attributes2.hasOwnProperty(attr)) {
-        svg += ` ${attr}="${attributes2[attr]}"`;
-      }
-    }
-    svg += " />\n";
-  });
-  svg += "</svg>";
-  return svg;
-}
-function renderSVG(svg, setAttributes = false, extraProps = {}) {
-  svg = parseIcon_default(svg);
-  let data = getDataFromLocalStorage();
-  if (!data) {
-    fetchFromJson().then((fetchedData) => {
-      data = fetchedData;
-    });
-  }
-  const svgIcon = data;
-  if (!svgIcon) {
-    return;
-  }
-  let fontAwesome;
-  fontAwesome = svgIcon[svg];
-  if (!fontAwesome) {
+var getLibrary = () => {
+  if (typeof window === "undefined") {
     return null;
   }
-  const fontAwesomeSvg = fontAwesome.svg?.brands ? fontAwesome.svg.brands : fontAwesome.svg.solid;
-  const viewBox = `0 0 ${fontAwesomeSvg.width} ${fontAwesomeSvg.height}`;
-  const path = fontAwesomeSvg.path;
-  let align = null;
-  if (fontAwesome.hasOwnProperty("custom_icons") && fontAwesome.custom_icons) {
-    return generateSvg(fontAwesome);
+  return getLoadedLibrary() || requestLibrary();
+};
+var renderSavedIcon = (icon) => {
+  if (!printsIcons) {
+    return null;
   }
-  switch (svg) {
-    case "align-center":
-      align = {
-        fillRule: "evenodd",
-        clipRule: "evenodd",
-        d: "M4 2H14V0H4V2ZM0 7H18V5H0V7ZM4 12H14V10H4V12Z"
-      };
-      break;
-    case "align-left":
-      align = {
-        fillRule: "evenodd",
-        clipRule: "evenodd",
-        d: "M10 2H0V0H10V2ZM18 7H0V5H18V7ZM10 12H0V10H10V12Z"
-      };
-      break;
-    case "align-right":
-      align = {
-        fillRule: "evenodd",
-        clipRule: "evenodd",
-        d: "M8 2H18V0H8V2ZM0 7H18V5H0V7ZM8 12H18V10H8V12Z"
-      };
-      break;
-    case "align-justify":
-      align = {
-        d: "M0 0H18V2H0V0ZM0 5.00001H18V7.00001H0V5.00001ZM0 10H18V12H0V10Z"
-      };
-      break;
+  const name = typeof icon === "string" ? parseIcon_default(icon) : "";
+  const svg = name && getLibrary()?.[name]?.svg;
+  const shape = svg?.brands || svg?.solid;
+  if (!shape?.path) {
+    return null;
   }
-  if (align) {
+  if (ALIGN_SHAPES[name]) {
     return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
       "svg",
       {
@@ -3614,31 +3650,35 @@ function renderSVG(svg, setAttributes = false, extraProps = {}) {
         height: "12",
         viewBox: "0 0 18 12",
         xmlns: "http://www.w3.org/2000/svg",
-        children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { ...align })
+        children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { ...ALIGN_SHAPES[name] })
       }
     );
   }
-  return !setAttributes || "not_set" === setAttributes ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+  return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
     "svg",
     {
       xmlns: "https://www.w3.org/2000/svg",
-      viewBox,
-      ...extraProps,
-      children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: path })
-    }
-  ) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
-    "svg",
-    {
-      width: "20",
-      height: "20",
-      xmlns: "https://www.w3.org/2000/svg",
-      viewBox,
-      ...extraProps,
-      children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: path })
+      viewBox: `0 0 ${shape.width} ${shape.height}`,
+      children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: shape.path })
     }
   );
-}
-var renderIcon_default = renderSVG;
+};
+var saveWithoutIcons = (save) => (props) => {
+  printsIcons = false;
+  try {
+    return save(props);
+  } finally {
+    printsIcons = true;
+  }
+};
+var withIconlessVersions = (deprecated, current) => [
+  ...deprecated,
+  ...[current, ...deprecated].map((version) => ({
+    ...version,
+    save: saveWithoutIcons(version.save)
+  }))
+];
+var savedIcon_default = renderSavedIcon;
 
 // ../../src/blocks/base/save.js
 var import_jsx_runtime2 = require("react/jsx-runtime");
@@ -3942,7 +3982,7 @@ function Save({ attributes: attributes2 }) {
                     src: navigationArrowsIconLeftImageUrl,
                     alt: navigationArrowsIconLeftImageAlt
                   }
-                ) : renderIcon_default(navigationArrowsIconLeft)
+                ) : savedIcon_default(navigationArrowsIconLeft)
               }
             ),
             /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
@@ -3958,7 +3998,7 @@ function Save({ attributes: attributes2 }) {
                     src: navigationArrowsIconRightImageUrl,
                     alt: navigationArrowsIconRightImageAlt
                   }
-                ) : renderIcon_default(navigationArrowsIconRight)
+                ) : savedIcon_default(navigationArrowsIconRight)
               }
             )
           ]
@@ -4016,7 +4056,7 @@ function Save({ attributes: attributes2 }) {
                   src: navigationArrowsIconLeftImageUrl,
                   alt: navigationArrowsIconLeftImageAlt
                 }
-              ) : renderIcon_default(navigationArrowsIconLeft)
+              ) : savedIcon_default(navigationArrowsIconLeft)
             }
           ),
           /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
@@ -4032,7 +4072,7 @@ function Save({ attributes: attributes2 }) {
                   src: navigationArrowsIconRightImageUrl,
                   alt: navigationArrowsIconRightImageAlt
                 }
-              ) : renderIcon_default(navigationArrowsIconRight)
+              ) : savedIcon_default(navigationArrowsIconRight)
             }
           )
         ]
@@ -4626,8 +4666,8 @@ var generateBaseSliderStyle = (attributes2) => {
   sliderItems.forEach((item) => {
     const normalItemBackgroundType = item.normalItemBackgroundType;
     const normalItemGradientColor = item.normalItemGradientColor || item.normalItemClassicColor;
+    const gradientValue = item.normalItemCustomGradientSwitcher && item.normalItemCustomGradientInputValue ? item.normalItemCustomGradientInputValue : normalItemGradientColor;
     if (normalItemBackgroundType === "gradient") {
-      const gradientValue = item.normalItemCustomGradientSwitcher && item.normalItemCustomGradientInputValue ? item.normalItemCustomGradientInputValue : normalItemGradientColor;
       if (gradientValue) {
         const gradientStyle = `.${blockId} .gslider-content-wrapper.${item.id} {
                         background: ${gradientValue};
@@ -4691,9 +4731,9 @@ var generateBaseSliderStyle = (attributes2) => {
     sliderItemColorStyle += `
             @media only screen and (max-width: 1024px) {
                 .${blockId} .gslider-content-wrapper.${item.id} {`;
-    if (normalItemBackgroundType === "gradient" && item.normalItemGradientColor) {
+    if (normalItemBackgroundType === "gradient" && gradientValue) {
       sliderItemColorStyle += `
-                    background: ${item.normalItemGradientColor};`;
+                    background: ${gradientValue};`;
     } else if (item.normalBackgroundImageUrl.Tablet || item.normalBackgroundImageUrl.Desktop) {
       sliderItemColorStyle += `
                     background-image: url(${item.normalBackgroundImageUrl.Tablet || item.normalBackgroundImageUrl.Desktop});`;
@@ -4714,9 +4754,9 @@ var generateBaseSliderStyle = (attributes2) => {
     sliderItemColorStyle += `
             @media only screen and (max-width: 767px) {
                 .${blockId} .gslider-content-wrapper.${item.id} {`;
-    if (normalItemBackgroundType === "gradient" && item.normalItemGradientColor) {
+    if (normalItemBackgroundType === "gradient" && gradientValue) {
       sliderItemColorStyle += `
-                    background: ${item.normalItemGradientColor};`;
+                    background: ${gradientValue};`;
     } else if (item.normalBackgroundImageUrl.Mobile || item.normalBackgroundImageUrl.Tablet || item.normalBackgroundImageUrl.Desktop) {
       sliderItemColorStyle += `
                     background-image: url(${item.normalBackgroundImageUrl.Mobile || item.normalBackgroundImageUrl.Tablet || item.normalBackgroundImageUrl.Desktop});`;
@@ -4742,6 +4782,7 @@ var generateBaseSliderStyle = (attributes2) => {
     const customGradient = globalNormalCustomGradientInputValue;
     const customGradientEnabled = globalNormalCustomGradientSwitcher;
     const bgImageUrl = globalNormalBackgroundImageUrl?.[device];
+    const largerImageUrl = device === "Mobile" && globalNormalBackgroundImageUrl?.Tablet || device !== "Desktop" && globalNormalBackgroundImageUrl?.Desktop;
     const bgImagePosition = globalNormalBackgroundImagePosition?.[device];
     const bgAttachment = globalNormalBackgroundImageAttachment?.[device];
     const bgRepeat = globalNormalBackgroundImageRepeat?.[device];
@@ -4756,7 +4797,8 @@ var generateBaseSliderStyle = (attributes2) => {
       }
       return {};
     }
-    let styles = bgColor ? { background: bgColor } : {};
+    const colorProperty = !bgImageUrl && largerImageUrl ? "background-color" : "background";
+    let styles = bgColor ? { [colorProperty]: bgColor } : {};
     if (bgType !== "gradient" && bgImageUrl) {
       styles = {
         ...styles,
@@ -4776,6 +4818,7 @@ var generateBaseSliderStyle = (attributes2) => {
     const customGradient = globalHoverCustomGradientInputValue;
     const customGradientEnabled = globalHoverCustomGradientSwitcher;
     const bgImageUrl = globalHoverBackgroundImageUrl?.[device];
+    const largerImageUrl = device === "Mobile" && globalHoverBackgroundImageUrl?.Tablet || device !== "Desktop" && globalHoverBackgroundImageUrl?.Desktop;
     const bgImagePosition = globalHoverBackgroundImagePosition?.[device];
     const bgAttachment = globalHoverBackgroundImageAttachment?.[device];
     const bgRepeat = globalHoverBackgroundImageRepeat?.[device];
@@ -4790,7 +4833,8 @@ var generateBaseSliderStyle = (attributes2) => {
       }
       return {};
     }
-    let styles = bgColor ? { background: bgColor } : {};
+    const colorProperty = !bgImageUrl && largerImageUrl ? "background-color" : "background";
+    let styles = bgColor ? { [colorProperty]: bgColor } : {};
     if (bgType !== "gradient" && bgImageUrl) {
       styles = {
         ...styles,
@@ -5970,8 +6014,8 @@ var v1_0_7 = {
           {
             className: `gslider-navigation-custom-icon-wrapper ${navigationArrowPositionType} ${navigationArrowPosition}`,
             children: [
-              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "swiper-button-prev", children: renderIcon_default(navigationArrowsIconLeft) }),
-              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "swiper-button-next", children: renderIcon_default(navigationArrowsIconRight) })
+              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "swiper-button-prev", children: savedIcon_default(navigationArrowsIconLeft) }),
+              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "swiper-button-next", children: savedIcon_default(navigationArrowsIconRight) })
             ]
           }
         ),
@@ -6026,8 +6070,8 @@ var v1_0_7 = {
         {
           className: `gslider-navigation-custom-icon-wrapper ${navigationArrowPositionType} ${navigationArrowPosition}`,
           children: [
-            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "swiper-button-prev", children: renderIcon_default(navigationArrowsIconLeft) }),
-            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "swiper-button-next", children: renderIcon_default(navigationArrowsIconRight) })
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "swiper-button-prev", children: savedIcon_default(navigationArrowsIconLeft) }),
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "swiper-button-next", children: savedIcon_default(navigationArrowsIconRight) })
           ]
         }
       ),
@@ -6326,8 +6370,8 @@ var v1_0_8 = {
           {
             className: `gslider-navigation-custom-icon-wrapper ${navigationArrowPositionType} ${navigationArrowPosition}`,
             children: [
-              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "swiper-button-prev", children: renderIcon_default(navigationArrowsIconLeft) }),
-              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "swiper-button-next", children: renderIcon_default(navigationArrowsIconRight) })
+              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "swiper-button-prev", children: savedIcon_default(navigationArrowsIconLeft) }),
+              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "swiper-button-next", children: savedIcon_default(navigationArrowsIconRight) })
             ]
           }
         ),
@@ -6382,8 +6426,8 @@ var v1_0_8 = {
         {
           className: `gslider-navigation-custom-icon-wrapper ${navigationArrowPositionType} ${navigationArrowPosition}`,
           children: [
-            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "swiper-button-prev", children: renderIcon_default(navigationArrowsIconLeft) }),
-            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "swiper-button-next", children: renderIcon_default(navigationArrowsIconRight) })
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "swiper-button-prev", children: savedIcon_default(navigationArrowsIconLeft) }),
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "swiper-button-next", children: savedIcon_default(navigationArrowsIconRight) })
           ]
         }
       ),
@@ -6682,8 +6726,8 @@ var v1_0_9 = {
           {
             className: `gslider-navigation-custom-icon-wrapper ${navigationArrowPositionType} ${navigationArrowPosition}`,
             children: [
-              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "swiper-button-prev", children: renderIcon_default(navigationArrowsIconLeft) }),
-              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "swiper-button-next", children: renderIcon_default(navigationArrowsIconRight) })
+              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "swiper-button-prev", children: savedIcon_default(navigationArrowsIconLeft) }),
+              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "swiper-button-next", children: savedIcon_default(navigationArrowsIconRight) })
             ]
           }
         ),
@@ -6738,8 +6782,8 @@ var v1_0_9 = {
         {
           className: `gslider-navigation-custom-icon-wrapper ${navigationArrowPositionType} ${navigationArrowPosition}`,
           children: [
-            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "swiper-button-prev", children: renderIcon_default(navigationArrowsIconLeft) }),
-            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "swiper-button-next", children: renderIcon_default(navigationArrowsIconRight) })
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "swiper-button-prev", children: savedIcon_default(navigationArrowsIconLeft) }),
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "swiper-button-next", children: savedIcon_default(navigationArrowsIconRight) })
           ]
         }
       ),
@@ -7049,7 +7093,7 @@ var v1_0_10 = {
                   role: "button",
                   tabIndex: 0,
                   "aria-label": "Previous slide",
-                  children: renderIcon_default(navigationArrowsIconLeft)
+                  children: savedIcon_default(navigationArrowsIconLeft)
                 }
               ),
               /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
@@ -7059,7 +7103,7 @@ var v1_0_10 = {
                   role: "button",
                   tabIndex: 0,
                   "aria-label": "Next slide",
-                  children: renderIcon_default(navigationArrowsIconRight)
+                  children: savedIcon_default(navigationArrowsIconRight)
                 }
               )
             ]
@@ -7145,7 +7189,7 @@ var v1_0_10 = {
                 role: "button",
                 tabIndex: 0,
                 "aria-label": "Previous slide",
-                children: renderIcon_default(navigationArrowsIconLeft)
+                children: savedIcon_default(navigationArrowsIconLeft)
               }
             ),
             /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
@@ -7155,7 +7199,7 @@ var v1_0_10 = {
                 role: "button",
                 tabIndex: 0,
                 "aria-label": "Next slide",
-                children: renderIcon_default(navigationArrowsIconRight)
+                children: savedIcon_default(navigationArrowsIconRight)
               }
             )
           ]
@@ -7485,7 +7529,7 @@ var v1_1_1 = {
                   role: "button",
                   tabIndex: 0,
                   "aria-label": "Previous slide",
-                  children: renderIcon_default(navigationArrowsIconLeft)
+                  children: savedIcon_default(navigationArrowsIconLeft)
                 }
               ),
               /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
@@ -7495,7 +7539,7 @@ var v1_1_1 = {
                   role: "button",
                   tabIndex: 0,
                   "aria-label": "Next slide",
-                  children: renderIcon_default(navigationArrowsIconRight)
+                  children: savedIcon_default(navigationArrowsIconRight)
                 }
               )
             ]
@@ -7581,7 +7625,7 @@ var v1_1_1 = {
                 role: "button",
                 tabIndex: 0,
                 "aria-label": "Previous slide",
-                children: renderIcon_default(navigationArrowsIconLeft)
+                children: savedIcon_default(navigationArrowsIconLeft)
               }
             ),
             /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
@@ -7591,7 +7635,7 @@ var v1_1_1 = {
                 role: "button",
                 tabIndex: 0,
                 "aria-label": "Next slide",
-                children: renderIcon_default(navigationArrowsIconRight)
+                children: savedIcon_default(navigationArrowsIconRight)
               }
             )
           ]
@@ -7927,7 +7971,7 @@ var v1_1_2 = {
                   role: "button",
                   tabIndex: 0,
                   "aria-label": "Previous slide",
-                  children: renderIcon_default(navigationArrowsIconLeft)
+                  children: savedIcon_default(navigationArrowsIconLeft)
                 }
               ),
               /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
@@ -7937,7 +7981,7 @@ var v1_1_2 = {
                   role: "button",
                   tabIndex: 0,
                   "aria-label": "Next slide",
-                  children: renderIcon_default(navigationArrowsIconRight)
+                  children: savedIcon_default(navigationArrowsIconRight)
                 }
               )
             ]
@@ -8023,7 +8067,7 @@ var v1_1_2 = {
                 role: "button",
                 tabIndex: 0,
                 "aria-label": "Previous slide",
-                children: renderIcon_default(navigationArrowsIconLeft)
+                children: savedIcon_default(navigationArrowsIconLeft)
               }
             ),
             /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
@@ -8033,7 +8077,7 @@ var v1_1_2 = {
                 role: "button",
                 tabIndex: 0,
                 "aria-label": "Next slide",
-                children: renderIcon_default(navigationArrowsIconRight)
+                children: savedIcon_default(navigationArrowsIconRight)
               }
             )
           ]
@@ -8369,7 +8413,7 @@ var v1_1_5 = {
                   role: "button",
                   tabIndex: 0,
                   "aria-label": "Previous slide",
-                  children: renderIcon_default(navigationArrowsIconLeft)
+                  children: savedIcon_default(navigationArrowsIconLeft)
                 }
               ),
               /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
@@ -8379,7 +8423,7 @@ var v1_1_5 = {
                   role: "button",
                   tabIndex: 0,
                   "aria-label": "Next slide",
-                  children: renderIcon_default(navigationArrowsIconRight)
+                  children: savedIcon_default(navigationArrowsIconRight)
                 }
               )
             ]
@@ -8465,7 +8509,7 @@ var v1_1_5 = {
                 role: "button",
                 tabIndex: 0,
                 "aria-label": "Previous slide",
-                children: renderIcon_default(navigationArrowsIconLeft)
+                children: savedIcon_default(navigationArrowsIconLeft)
               }
             ),
             /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
@@ -8475,7 +8519,7 @@ var v1_1_5 = {
                 role: "button",
                 tabIndex: 0,
                 "aria-label": "Next slide",
-                children: renderIcon_default(navigationArrowsIconRight)
+                children: savedIcon_default(navigationArrowsIconRight)
               }
             )
           ]
@@ -8812,7 +8856,7 @@ var v1_1_6 = {
                   role: "button",
                   tabIndex: 0,
                   "aria-label": "Previous slide",
-                  children: renderIcon_default(navigationArrowsIconLeft)
+                  children: savedIcon_default(navigationArrowsIconLeft)
                 }
               ),
               /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
@@ -8822,7 +8866,7 @@ var v1_1_6 = {
                   role: "button",
                   tabIndex: 0,
                   "aria-label": "Next slide",
-                  children: renderIcon_default(navigationArrowsIconRight)
+                  children: savedIcon_default(navigationArrowsIconRight)
                 }
               )
             ]
@@ -8914,7 +8958,7 @@ var v1_1_6 = {
                 role: "button",
                 tabIndex: 0,
                 "aria-label": "Previous slide",
-                children: renderIcon_default(navigationArrowsIconLeft)
+                children: savedIcon_default(navigationArrowsIconLeft)
               }
             ),
             /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
@@ -8924,7 +8968,7 @@ var v1_1_6 = {
                 role: "button",
                 tabIndex: 0,
                 "aria-label": "Next slide",
-                children: renderIcon_default(navigationArrowsIconRight)
+                children: savedIcon_default(navigationArrowsIconRight)
               }
             )
           ]
@@ -9268,7 +9312,7 @@ var v1_1_7 = {
                   role: "button",
                   tabIndex: 0,
                   "aria-label": "Previous slide",
-                  children: renderIcon_default(navigationArrowsIconLeft)
+                  children: savedIcon_default(navigationArrowsIconLeft)
                 }
               ),
               /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
@@ -9278,7 +9322,7 @@ var v1_1_7 = {
                   role: "button",
                   tabIndex: 0,
                   "aria-label": "Next slide",
-                  children: renderIcon_default(navigationArrowsIconRight)
+                  children: savedIcon_default(navigationArrowsIconRight)
                 }
               )
             ]
@@ -9370,7 +9414,7 @@ var v1_1_7 = {
                 role: "button",
                 tabIndex: 0,
                 "aria-label": "Previous slide",
-                children: renderIcon_default(navigationArrowsIconLeft)
+                children: savedIcon_default(navigationArrowsIconLeft)
               }
             ),
             /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
@@ -9380,7 +9424,7 @@ var v1_1_7 = {
                 role: "button",
                 tabIndex: 0,
                 "aria-label": "Next slide",
-                children: renderIcon_default(navigationArrowsIconRight)
+                children: savedIcon_default(navigationArrowsIconRight)
               }
             )
           ]
@@ -9724,7 +9768,7 @@ var v1_2_0 = {
                   role: "button",
                   tabIndex: 0,
                   "aria-label": "Previous slide",
-                  children: renderIcon_default(navigationArrowsIconLeft)
+                  children: savedIcon_default(navigationArrowsIconLeft)
                 }
               ),
               /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
@@ -9734,7 +9778,7 @@ var v1_2_0 = {
                   role: "button",
                   tabIndex: 0,
                   "aria-label": "Next slide",
-                  children: renderIcon_default(navigationArrowsIconRight)
+                  children: savedIcon_default(navigationArrowsIconRight)
                 }
               )
             ]
@@ -9826,7 +9870,7 @@ var v1_2_0 = {
                 role: "button",
                 tabIndex: 0,
                 "aria-label": "Previous slide",
-                children: renderIcon_default(navigationArrowsIconLeft)
+                children: savedIcon_default(navigationArrowsIconLeft)
               }
             ),
             /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
@@ -9836,7 +9880,7 @@ var v1_2_0 = {
                 role: "button",
                 tabIndex: 0,
                 "aria-label": "Next slide",
-                children: renderIcon_default(navigationArrowsIconRight)
+                children: savedIcon_default(navigationArrowsIconRight)
               }
             )
           ]
@@ -10191,7 +10235,7 @@ var v1_2_1 = {
                       src: navigationArrowsIconLeftImageUrl,
                       alt: navigationArrowsIconLeftImageAlt
                     }
-                  ) : renderIcon_default(navigationArrowsIconLeft)
+                  ) : savedIcon_default(navigationArrowsIconLeft)
                 }
               ),
               /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
@@ -10207,7 +10251,7 @@ var v1_2_1 = {
                       src: navigationArrowsIconRightImageUrl,
                       alt: navigationArrowsIconRightImageAlt
                     }
-                  ) : renderIcon_default(navigationArrowsIconRight)
+                  ) : savedIcon_default(navigationArrowsIconRight)
                 }
               )
             ]
@@ -10265,7 +10309,7 @@ var v1_2_1 = {
                     src: navigationArrowsIconLeftImageUrl,
                     alt: navigationArrowsIconLeftImageAlt
                   }
-                ) : renderIcon_default(navigationArrowsIconLeft)
+                ) : savedIcon_default(navigationArrowsIconLeft)
               }
             ),
             /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
@@ -10281,7 +10325,7 @@ var v1_2_1 = {
                     src: navigationArrowsIconRightImageUrl,
                     alt: navigationArrowsIconRightImageAlt
                   }
-                ) : renderIcon_default(navigationArrowsIconRight)
+                ) : savedIcon_default(navigationArrowsIconRight)
               }
             )
           ]
@@ -10597,7 +10641,7 @@ var v1_2_1_globalid = {
                       src: navigationArrowsIconLeftImageUrl,
                       alt: navigationArrowsIconLeftImageAlt
                     }
-                  ) : renderIcon_default(navigationArrowsIconLeft)
+                  ) : savedIcon_default(navigationArrowsIconLeft)
                 }
               ),
               /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
@@ -10613,7 +10657,7 @@ var v1_2_1_globalid = {
                       src: navigationArrowsIconRightImageUrl,
                       alt: navigationArrowsIconRightImageAlt
                     }
-                  ) : renderIcon_default(navigationArrowsIconRight)
+                  ) : savedIcon_default(navigationArrowsIconRight)
                 }
               )
             ]
@@ -10671,7 +10715,7 @@ var v1_2_1_globalid = {
                     src: navigationArrowsIconLeftImageUrl,
                     alt: navigationArrowsIconLeftImageAlt
                   }
-                ) : renderIcon_default(navigationArrowsIconLeft)
+                ) : savedIcon_default(navigationArrowsIconLeft)
               }
             ),
             /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
@@ -10687,7 +10731,7 @@ var v1_2_1_globalid = {
                     src: navigationArrowsIconRightImageUrl,
                     alt: navigationArrowsIconRightImageAlt
                   }
-                ) : renderIcon_default(navigationArrowsIconRight)
+                ) : savedIcon_default(navigationArrowsIconRight)
               }
             )
           ]
@@ -10703,7 +10747,7 @@ var v1_2_1_globalid = {
     ] });
   }
 };
-var deprecated_default = [
+var versions = [
   v1_2_1_globalid,
   v1_2_1,
   v1_2_0,
@@ -10717,11 +10761,21 @@ var deprecated_default = [
   v1_1_2,
   v1_1_5
 ];
+var deprecated_default = withIconlessVersions(versions, {
+  apiVersion: block_default.apiVersion,
+  supports: block_default.supports,
+  attributes: attributes_default,
+  save: Save
+});
+
+// ../../src/blocks/base/base-entry.js
+var presets = [];
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {
   attributes,
   deprecated,
   meta,
+  presets,
   save,
   styling
 });

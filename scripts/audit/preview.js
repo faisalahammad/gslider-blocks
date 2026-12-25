@@ -113,6 +113,7 @@ const loadBlock = ( sourceRoot, block, tmpDir ) => {
 			'@Components': path.join( sourceRoot, 'src/components' ),
 			'@Utils': path.join( sourceRoot, 'src/utils' ),
 			'@Constants': path.join( sourceRoot, 'src/constants' ),
+			'@Carousel': path.join( sourceRoot, 'src/carousel' ),
 		},
 		nodePaths: [ path.join( repoRoot, 'node_modules' ) ],
 		logLevel: 'error',
@@ -263,9 +264,23 @@ const compose = ( {
 			return `href="${ cssHref }"`;
 		}
 	);
+	// WordPress prints a small block stylesheet inline instead of linking it
+	// (wp_maybe_inline_styles), so look for that when there is no link.
+	if ( swapped === 0 ) {
+		page = page.replace(
+			new RegExp(
+				`<style id=(["'])gslider-blocks-${ block }-style-inline-css\\1[^>]*>[\\s\\S]*?</style>`,
+				'g'
+			),
+			() => {
+				swapped++;
+				return `<link rel="stylesheet" href="${ cssHref }" />`;
+			}
+		);
+	}
 	if ( swapped !== 1 ) {
 		fail(
-			`expected one ${ block } stylesheet link in the frame page, found ${ swapped }.`
+			`expected one ${ block } stylesheet (a link or an inline style) in the frame page, found ${ swapped }.`
 		);
 	}
 

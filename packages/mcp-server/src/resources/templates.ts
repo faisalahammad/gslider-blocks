@@ -125,9 +125,10 @@ export const SLIDER_TEMPLATES: SliderTemplate[] = [
 
 	{
 		uri: 'gslider://templates/product-carousel',
-		name: 'E-commerce Product Showcase Carousel',
+		name: 'Image Showcase Carousel',
+		// The URI keeps its old name for clients that use it; this is an Image Slider, not the Product Carousel block.
 		description:
-			'Responsive 3-column card carousel with space between items and navigation controls.',
+			'Image Slider: a responsive 3-column carousel of chosen images, with space between items and navigation controls. Not the Product Carousel block.',
 		mimeType: 'application/json',
 		blockSlug: 'image-slider',
 		blockName: 'gslider-blocks/image-slider',

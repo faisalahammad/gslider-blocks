@@ -172,6 +172,25 @@
 			z-index: 1;
 		}
 
+		// Default Badge — top-left, so it never meets the active badge
+		.gslider-preset-default-badge {
+			position: absolute;
+			top: 4px;
+			left: 4px;
+			font-size: 9px;
+			font-weight: $font_weight_600;
+			text-transform: $text_transform_uppercase;
+			letter-spacing: 0.4px;
+			color: $text_grey_color;
+			background: $white_color;
+			border: 1px solid $border_ddd_color;
+			padding: 1px 4px;
+			border-radius: 2px;
+			line-height: normal;
+			pointer-events: none;
+			z-index: 1;
+		}
+
 		// Pro Badge — positioned on the wrapper div, not the button
 		.gslider-preset-pro-badge {
 			position: absolute;
@@ -188,6 +207,14 @@
 			line-height: normal;
 			z-index: 1;
 		}
+	}
+
+	// Description of the chosen preset, below the grid
+	.gslider-preset-selector-description {
+		margin: 8px 0 0;
+		font-size: $font_size_12;
+		line-height: $line_height_5;
+		color: $text_grey_color;
 	}
 
 	// Column variants

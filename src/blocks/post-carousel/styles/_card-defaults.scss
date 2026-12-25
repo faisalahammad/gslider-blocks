@@ -1,5 +1,8 @@
 /* Post Carousel - Default Element & Mode Styles */
 
+@use "../../../carousel/styles/modes";
+@use "../../../carousel/styles/navigation-pagination";
+
 :where(.gslider-post-carousel-wrapper .gslider-post-carousel-title-wrapper) .gslider-post-carousel-title {
 	font-size: 24px;
 	font-weight: 600;
@@ -287,99 +290,8 @@
 		margin: 24px 0 0 0;
 	}
 
-	/* Swiper Pagination Bullets */
-	.swiper-pagination-bullet {
-		width: 8px;
-		height: 8px;
-		opacity: 1;
-		transition: all 0.3s ease;
-
-		&-active {
-			width: 10px;
-			height: 10px;
-			transform: scale(1.25);
-		}
-	}
-
-	.swiper-button-prev:focus-visible,
-	.swiper-button-next:focus-visible,
-	.swiper-pagination-bullet:focus-visible {
-		outline: 2px solid #007cba;
-		outline-offset: 3px;
-	}
-
-	/* Centered outside arrows sit in the gutter the wrapper reserves for them. */
-	&:where(.outside.center) {
-		--swiper-navigation-sides-offset: 0;
-	}
-
-	/*
-	 * Arrows rendered outside `.swiper` are not reached by Swiper's own
-	 * right-to-left rules (`.swiper-rtl …`). Place them by line direction:
-	 * previous at the start, next at the end.
-	 */
-	> .gslider-navigation-default-icon-wrapper,
-	> .gslider-navigation-custom-icon-wrapper {
-
-		/* One logical shorthand per arrow: it sets both sides, so the result
-		   does not depend on the order the minifier leaves declarations in. */
-		.swiper-button-prev {
-			inset-inline: var(--swiper-navigation-sides-offset, 10px) auto;
-		}
-
-		.swiper-button-next {
-			inset-inline: auto var(--swiper-navigation-sides-offset, 10px);
-		}
-	}
-
-	/*
-	 * A centred arrow hangs on its `top` by its own middle. Swiper's negative
-	 * margin does that only for its default arrow height.
-	 */
-	.gslider-navigation-default-icon-wrapper.center,
-	.gslider-navigation-custom-icon-wrapper.center {
-
-		.swiper-button-prev,
-		.swiper-button-next {
-			margin-top: 0;
-			translate: 0 -50%;
-		}
-	}
-
-	/* On a right-to-left page "previous" sits at the right and points right. */
-	[dir="rtl"] & > .gslider-navigation-default-icon-wrapper {
-
-		.swiper-button-prev::after {
-			content: "next";
-		}
-
-		.swiper-button-next::after {
-			content: "prev";
-		}
-	}
-
-	[dir="rtl"] & > .gslider-navigation-custom-icon-wrapper {
-
-		.swiper-button-prev :is(svg, img),
-		.swiper-button-next :is(svg, img) {
-			transform: scaleX(-1);
-		}
-	}
-
-	/* A 24px hit area per bullet on touch screens, without changing its size. */
-	@media (pointer: coarse) {
-		--swiper-pagination-bullet-horizontal-gap: 8px;
-
-		.swiper-pagination-bullet {
-			position: relative;
-
-			&::after {
-				content: "";
-				position: absolute;
-				inset: -8px;
-			}
-		}
-	}
+	/* Navigation arrows and pagination (shared). */
+	@include navigation-pagination.base;
 
 	/* Autoplay Progress Line */
 	.gslider-autoplay-progress {
@@ -411,108 +323,18 @@
 	}
 
 	/* Marquee Ticker Mode */
-	&.is-mode-marquee {
-
-		.swiper > .swiper-wrapper {
-			transition-timing-function: linear !important;
-		}
-
-		.gslider-navigation-wrapper,
-		.gslider-navigation-default-icon-wrapper,
-		.gslider-navigation-custom-icon-wrapper,
-		.swiper-pagination-post-carousel {
-			display: none !important;
-		}
-	}
+	@include modes.marquee(".swiper-pagination-post-carousel");
 
 	/* Desktop-Grid / Mobile-Carousel Mode */
-	&.is-mode-mobile-only {
-
-		/* At most the configured columns, fewer when a card would get narrower
-		   than the minimum (the same limits fitColumns.js uses for Swiper). */
-		--gslider-desktop-grid-min-card: 200px;
-		--gslider-desktop-grid-even-card: calc((100% - (var(--gslider-desktop-grid-columns, 3) - 1) * var(--gslider-desktop-grid-gap, 24px)) / var(--gslider-desktop-grid-columns, 3));
-		--gslider-desktop-grid-template: repeat(auto-fill, minmax(max(min(var(--gslider-desktop-grid-min-card), 100%), var(--gslider-desktop-grid-even-card)), 1fr));
+	@include modes.mobile-only(".swiper-pagination-post-carousel") {
 
 		&.is-layout-horizontal {
 			--gslider-desktop-grid-min-card: 380px;
 		}
-
-		@media (min-width: 1025px) {
-
-			.swiper {
-				overflow: visible;
-			}
-
-			.swiper-wrapper {
-				display: grid;
-				grid-template-columns: var(--gslider-desktop-grid-template);
-				gap: var(--gslider-desktop-grid-gap, 24px);
-				transform: none !important;
-				box-sizing: border-box;
-			}
-
-			.swiper-slide {
-				width: auto !important;
-				height: auto !important;
-				margin: 0 !important;
-			}
-
-			.gslider-navigation-wrapper,
-			.gslider-navigation-default-icon-wrapper,
-			.gslider-navigation-custom-icon-wrapper,
-			.swiper-pagination-post-carousel,
-			.gslider-autoplay-progress {
-				display: none !important;
-			}
-		}
-
-		&.editor-device-desktop {
-
-			.swiper {
-				overflow: visible;
-			}
-
-			.swiper-wrapper {
-				display: grid;
-				grid-template-columns: var(--gslider-desktop-grid-template);
-				gap: var(--gslider-desktop-grid-gap, 24px);
-				transform: none !important;
-				box-sizing: border-box;
-			}
-
-			.swiper-slide {
-				width: auto !important;
-				height: auto !important;
-				margin: 0 !important;
-			}
-
-			.gslider-navigation-wrapper,
-			.gslider-navigation-default-icon-wrapper,
-			.gslider-navigation-custom-icon-wrapper,
-			.swiper-pagination-post-carousel,
-			.gslider-autoplay-progress {
-				display: none !important;
-			}
-		}
 	}
 
-	/*
-	 * Outside arrows are siblings of .swiper, so Swiper's own
-	 * "navigation disabled" rule cannot reach them on a breakpoint where
-	 * navigation is off.
-	 */
-	&:has(> .swiper.swiper-navigation-disabled) > .gslider-navigation-default-icon-wrapper,
-	&:has(> .swiper.swiper-navigation-disabled) > .gslider-navigation-custom-icon-wrapper {
-		display: none;
-	}
-
-	/* Swiper locks the arrows when every slide is already in view. Its own
-	   rule for that class loses to the arrow styles of this block. */
-	.swiper-button-prev.swiper-button-lock,
-	.swiper-button-next.swiper-button-lock {
-		display: none !important;
-	}
+	/* Outside arrows where navigation is off or locked (shared). */
+	@include navigation-pagination.unavailable-arrows;
 }
 
 /*
@@ -525,7 +347,7 @@
 	outline-offset: 2px;
 }
 
-.gslider-post-carousel-wrapper:is(.is-layout-overlay, .is-layout-hero) .gslider-post-carousel-card .gslider-post-carousel-readmore a.gslider-post-carousel-readmore-btn:focus-visible {
+.gslider-post-carousel-wrapper:is(.is-layout-overlay, .is-layout-hero, .is-layout-grid) .gslider-post-carousel-card .gslider-post-carousel-readmore a.gslider-post-carousel-readmore-btn:focus-visible {
 	outline-color: #fff;
 }
 

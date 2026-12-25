@@ -6,11 +6,13 @@
 
 	span {
 
+		/* Labels keep the casing they are written in, as other controls do, so
+		   "Number of Columns" and "Column Gap (px)" are not changed. */
 		&.gslider-setting-label-text {
 			color: $label_color;
 			font-size: $font_size_13;
 			line-height: $line_height_3;
-			text-transform: $text_transform_capitalize;
+			text-transform: $text_transform_none;
 			font-weight: $font_weight_400;
 			margin-right: 8px;
 		}

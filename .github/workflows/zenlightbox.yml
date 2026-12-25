@@ -1,0 +1,105 @@
+name: ZenLightbox
+
+on:
+  # Only when the package changes, this file, or the Node version it runs on
+  push:
+    branches:
+      - main
+    paths:
+      - 'packages/zenlightbox/**'
+      - '.github/workflows/zenlightbox.yml'
+      - '.nvmrc'
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'packages/zenlightbox/**'
+      - '.github/workflows/zenlightbox.yml'
+      - '.nvmrc'
+  workflow_dispatch:
+
+# Least privilege: the jobs read the repository and run the package's scripts
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Neither job is a required status check: a run that the path filter skips
+  # never answers, and would block every pull request that leaves the package
+  # alone.
+  checks:
+    name: Type Check, Unit Tests & Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js (.nvmrc)
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'npm'
+          cache-dependency-path: packages/zenlightbox/package-lock.json
+
+      - name: Install Package Dependencies
+        run: npm --prefix packages/zenlightbox ci
+
+      - name: Check Types
+        run: npm --prefix packages/zenlightbox run typecheck
+
+      - name: Lint
+        run: npm --prefix packages/zenlightbox run lint
+
+      - name: Run Unit Tests
+        run: npm --prefix packages/zenlightbox run test
+
+      - name: Build Package
+        run: npm --prefix packages/zenlightbox run build
+
+      - name: Search the Build for Forbidden Code
+        run: npm --prefix packages/zenlightbox run check:build
+
+  browser:
+    name: Browser Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js (.nvmrc)
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'npm'
+          cache-dependency-path: packages/zenlightbox/package-lock.json
+
+      - name: Install Package Dependencies
+        run: npm --prefix packages/zenlightbox ci
+
+      - name: Build Package
+        run: npm --prefix packages/zenlightbox run build
+
+      # The runner's own Chrome, so nothing is downloaded
+      - name: Run Browser Tests
+        run: npm --prefix packages/zenlightbox run test:browser
+        env:
+          ZENLIGHTBOX_CHANNEL: chrome
+
+      - name: Upload Screenshots and Traces of Failed Tests
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: zenlightbox-browser-tests
+          path: |
+            packages/zenlightbox/tests/browser/artifacts/report
+            packages/zenlightbox/tests/browser/artifacts/results
+          retention-days: 5

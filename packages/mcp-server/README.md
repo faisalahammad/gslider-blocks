@@ -6,7 +6,7 @@
 [![MCP Compliant](https://img.shields.io/badge/MCP-1.6.1-purple.svg?style=flat-square)](https://modelcontextprotocol.io)
 [![WordPress](https://img.shields.io/badge/WordPress-6.0+-blue.svg?style=flat-square&logo=wordpress)](https://wordpress.org/plugins/gslider-blocks/)
 
-> Official Model Context Protocol (MCP) server for **GSlider Blocks** — lets AI assistants (Claude, OpenAI, Cursor, Antigravity, Copilot, Windsurf, etc.) list the GSlider blocks, read each block's attribute schema and defaults, and load starter templates, locally with **$0 cloud cost**. `gslider_generate_block` can write base, testimonial, image-slider, and logo-carousel markup. `gslider_get_block_schema` also describes the `flexi-content-item` child block.
+> Official Model Context Protocol (MCP) server for **GSlider Blocks** — lets AI assistants (Claude, OpenAI, Cursor, Antigravity, Copilot, Windsurf, etc.) list the GSlider blocks, read each block's attribute schema and defaults, and load starter templates, locally with **$0 cloud cost**. `gslider_generate_block` can write base, testimonial, image-slider, logo-carousel, flexi-content, post-carousel, news-ticker, and product-carousel markup. `gslider_get_block_schema` also describes the `flexi-content-item` child block.
 
 ---
 
@@ -220,15 +220,31 @@ All tools follow a uniform `gslider_<verb>_<noun>` namespace pattern for clean s
 | `gslider_ping` | Health-check tool verifying server connection. Returns the MCP server's own version (`1.0.0`), not the plugin version. | ✅ Available |
 | `gslider_list_blocks` | Lists all registered slider blocks and supported features. | ✅ Available |
 | `gslider_get_block_schema` | Returns JSON schema, attribute defaults, and slide structure for a block. | ✅ Available |
-| `gslider_generate_block` | Generates paste-ready block markup for base, testimonial, image-slider, and logo-carousel, using each block's own save and styling. | ✅ Available |
+| `gslider_generate_block` | Generates paste-ready block markup for base, testimonial, image-slider, logo-carousel, flexi-content, post-carousel, news-ticker, and product-carousel, using each block's own save and styling. | ✅ Available |
 | `gslider_validate_block` | Checks markup or attributes: unknown keys, types, effects, blockId, and validateBlock. | ✅ Available |
 
 > [!NOTE]
 > For backwards compatibility, legacy aliases (`list_gslider_blocks`, `get_block_schema`) remain supported as fallback handlers.
 
-`gslider_generate_block` takes `blockSlug`, at least one slide, an optional `layout` (columns, gap, speed, autoplay, effect, navigation, pagination), and optional raw `attributes` that win over `layout` (the slide array itself is not one of them — pass `slides`). It returns the block comment, the generated `blockId`, and the stored attributes. Default attributes are left out of the comment. Custom arrow icons and the quote icon are rejected, because those need the editor's icon set.
+`gslider_generate_block` takes `blockSlug`, at least one slide, an optional `layout` (columns, gap, speed, autoplay, effect, navigation, pagination), and optional raw `attributes` that win over `layout` (the slide array itself is not one of them — pass `slides`). It returns the block comment, the generated `blockId`, and the stored attributes. Default attributes are left out of the comment. Custom arrows are turned on with `navigationArrowsIconSwitcher: true` and picked with `navigationArrowsIconLeft` and `navigationArrowsIconRight`; the quote icon with `showQuoteIcon: true` and `quoteIcon`. Icons are names of the editor's icon library, such as `chevron-left`; an unknown name is rejected.
 
 `gslider_validate_block` takes either `markup` or `blockSlug` plus `attributes`. `blockStyle` that the editor would rewrite is reported as a warning.
+
+Both tools refuse values that could harm the page the block is pasted into: URLs with a scheme other than `http`, `https`, `mailto` or `tel`, scripts and event handlers in text, colours that are not CSS colours, and CSS that reaches outside the block.
+
+The dynamic `post-carousel`, `news-ticker` and `product-carousel` take no slides; they render posts or products from their query attributes. A News Ticker's `layout` takes only `effect`, `speed`, `autoplay`, `autoplayDelay`, `pauseOnHover` and `navigation` (one boolean); other layout fields are rejected.
+
+`product-carousel` also takes:
+- **`preset`:** one of its card presets (`studio`, `runway`, `lookbook`, `big-sale`, `spec`, `market`, `noir`, `candy`, `launch`, `stage`, `mosaic`, `journal`, `ticker`). It is applied as the editor's preset picker applies it, with the preset's spacing written as the `*CssStyle` values the styles read.
+- **`source`:** the product source (`latest`, `featured`, `on_sale`, `best_selling`, `top_rated`, `related`, `upsells`, `cross_sells`, `category`, `tag`, `picked`).
+
+Raw `attributes` win over both.
+
+Errors are rejected with a message that names what was wrong:
+- an unknown preset (the message lists the presets);
+- an unknown source;
+- `preset` or `source` given for another block;
+- an unknown attribute key, which is named.
 
 `gslider_generate_block` also accepts `flexi-content`. Each slide is a `blocks` array of `paragraph`, `heading`, `image`, or `button`. Those become `gslider-blocks/flexi-content-item` child blocks. A lone `flexi-content-item` is rejected.
 

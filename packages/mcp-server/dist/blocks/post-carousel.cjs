@@ -22,6 +22,7 @@ __export(post_carousel_entry_exports, {
   attributes: () => attributes_default,
   deprecated: () => deprecated_default,
   meta: () => block_default,
+  presets: () => presets,
   save: () => save,
   styling: () => styling_default
 });
@@ -32,7 +33,7 @@ var block_default = {
   $schema: "https://schemas.wp.org/trunk/block.json",
   apiVersion: 3,
   name: "gslider-blocks/post-carousel",
-  version: "1.1.6",
+  version: "1.2.4",
   title: "Post Carousel",
   category: "gslider-blocks",
   description: "Display blog posts in a beautiful carousel slider.",
@@ -106,6 +107,10 @@ var queryAttributes = {
     default: "include"
   },
   excludePosts: {
+    type: "string",
+    default: ""
+  },
+  includePosts: {
     type: "string",
     default: ""
   },
@@ -421,6 +426,18 @@ var layoutAttributes = {
     type: "string",
     default: "above"
   },
+  gridTileGap: {
+    type: "object",
+    default: {
+      Desktop: 16,
+      Tablet: 12,
+      Mobile: 10
+    }
+  },
+  gridPageShape: {
+    type: "string",
+    default: "1-4"
+  },
   layoutHeight: {
     type: "object",
     default: {
@@ -623,7 +640,7 @@ var layoutAttributes = {
 };
 var layoutAttributes_default = layoutAttributes;
 
-// ../../src/blocks/post-carousel/attributes/carouselAttributes.js
+// ../../src/carousel/attributes/carouselAttributes.js
 var carouselAttributes = {
   /** Start Carousel Settings */
   carouselPerColumn: {
@@ -640,6 +657,29 @@ var carouselAttributes = {
       Desktop: 10,
       Tablet: 10,
       Mobile: 10
+    }
+  },
+  /* Rows per device, 1 to 3, filled column by column (Swiper's grid). */
+  carouselRows: {
+    type: "object",
+    default: {
+      Desktop: 1,
+      Tablet: 1,
+      Mobile: 1
+    }
+  },
+  /* The carousel follows the height of the slides in view (Swiper's autoHeight). */
+  adaptiveHeight: {
+    type: "boolean",
+    default: false
+  },
+  /* Slides one arrow press moves per device; 0 moves a full page. */
+  slidesPerStep: {
+    type: "object",
+    default: {
+      Desktop: 1,
+      Tablet: 1,
+      Mobile: 1
     }
   },
   speed: {
@@ -661,9 +701,9 @@ var carouselAttributes = {
   autoplayDelay: {
     type: "object",
     default: {
-      Desktop: 1e3,
-      Tablet: 1e3,
-      Mobile: 1e3
+      Desktop: 5e3,
+      Tablet: 5e3,
+      Mobile: 5e3
     }
   },
   infiniteLoop: {
@@ -676,7 +716,7 @@ var carouselAttributes = {
   },
   pauseOnHover: {
     type: "boolean",
-    default: false
+    default: true
   },
   stopOnLastSlide: {
     type: "boolean",
@@ -686,9 +726,31 @@ var carouselAttributes = {
     type: "boolean",
     default: false
   },
+  /** Keep the active slide in the middle of the view. */
+  centeredSlides: {
+    type: "boolean",
+    default: false
+  },
+  /** Scroll freely instead of snapping to a slide. */
+  freeMode: {
+    type: "boolean",
+    default: false
+  },
   carouselEffect: {
     type: "string",
     default: "slide"
+  },
+  carouselDirection: {
+    type: "string",
+    default: "horizontal"
+  },
+  carouselVerticalHeight: {
+    type: "object",
+    default: {
+      Desktop: "",
+      Tablet: "",
+      Mobile: ""
+    }
   },
   mousewheelControl: {
     type: "boolean",
@@ -721,6 +783,18 @@ var carouselAttributes = {
   showAutoplayProgress: {
     type: "boolean",
     default: false
+  },
+  showPlayPause: {
+    type: "boolean",
+    default: true
+  },
+  showThumbsNav: {
+    type: "boolean",
+    default: false
+  },
+  thumbStripSize: {
+    type: "string",
+    default: "small"
   },
   autoplayProgressPosition: {
     type: "string",
@@ -1053,6 +1127,11 @@ var carouselAttributes = {
   navigationArrowPositionType: {
     type: "string",
     default: "outside"
+  },
+  /** `always`, or `hover`: the arrows show on hover and keyboard focus. */
+  navigationArrowVisibility: {
+    type: "string",
+    default: "always"
   },
   navigationArrowPosition: {
     type: "string",
@@ -5437,7 +5516,7 @@ var elementAttributes = {
 };
 var elementAttributes_default = elementAttributes;
 
-// ../../src/blocks/post-carousel/attributes/globalAttributes.js
+// ../../src/carousel/attributes/globalAttributes.js
 var globalAttributes = {
   /** Start Global Margin */
   globalMarginUnits: {
@@ -5854,46 +5933,253 @@ function save() {
   return null;
 }
 
-// ../../src/blocks/post-carousel/styling/styleHelpers.js
-var styleObjectToString = (styleObj) => Object.entries(styleObj).map(([key, value]) => `${key}: ${value};`).join(" ");
-var buildBackgroundStyles = (attributes2, prefix, state = "Normal", { device = "Desktop", withImage = false } = {}) => {
-  const bgType = attributes2[`${prefix}${state}BackgroundType`];
-  const bgColor = attributes2[`${prefix}${state}ClassicColor`];
-  const bgGradient = attributes2[`${prefix}${state}GradientColor`];
-  const customGradient = attributes2[`${prefix}${state}CustomGradientInputValue`];
-  const customGradientEnabled = attributes2[`${prefix}${state}CustomGradientSwitcher`];
+// ../../src/carousel/carouselEffect.js
+var EFFECTS = ["slide", "coverflow", "fade", "cube", "flip", "cards"];
+var SINGLE_POST_EFFECTS = ["fade", "cube", "flip", "cards"];
+var DEFAULT_COLUMNS = { Desktop: 3, Tablet: 2, Mobile: 1 };
+var showsOnePost = (perColumn) => Object.keys(DEFAULT_COLUMNS).every(
+  (device) => parseInt(
+    perColumn?.[device] ?? DEFAULT_COLUMNS[device],
+    10
+  ) === 1
+);
+var canFade = (attributes2 = {}, layout = {}) => {
+  const { carouselMode, enableSpotlight, carouselPerColumn } = attributes2;
+  if (layout.paged) {
+    return true;
+  }
+  if (["marquee", "mobile-only"].includes(carouselMode) || enableSpotlight) {
+    return false;
+  }
+  return Boolean(layout.stage) || showsOnePost(carouselPerColumn);
+};
+var resolveCarouselEffect = (attributes2 = {}, layout = {}) => {
+  const effect = EFFECTS.includes(attributes2.carouselEffect) ? attributes2.carouselEffect : "slide";
+  return SINGLE_POST_EFFECTS.includes(effect) && !canFade(attributes2, layout) ? "slide" : effect;
+};
+var HORIZONTAL_ONLY_EFFECTS = ["coverflow", "cube", "flip", "cards"];
+var resolveCarouselDirection = (attributes2 = {}, layout = {}) => {
+  const { carouselDirection, carouselMode, enableSpotlight } = attributes2;
+  if (carouselDirection !== "vertical" || (carouselMode || "carousel") !== "carousel" || enableSpotlight || layout.paged || layout.stage || HORIZONTAL_ONLY_EFFECTS.includes(
+    resolveCarouselEffect(attributes2, layout)
+  )) {
+    return "horizontal";
+  }
+  return "vertical";
+};
+
+// ../../src/carousel/styling/verticalHeight.js
+var verticalHeightProperty = (attributes2, device, layout = {}) => {
+  const height = parseInt(
+    attributes2.carouselVerticalHeight?.[device],
+    10
+  );
+  return resolveCarouselDirection(attributes2, layout) === "vertical" && height > 0 ? `--gslider-vertical-height: ${height}px;` : "";
+};
+var verticalHeight_default = verticalHeightProperty;
+
+// ../../src/blocks/post-carousel/slideLayout.js
+var slideLayout = (attributes2 = {}) => ({
+  paged: attributes2.postLayoutMode === "grid",
+  stage: attributes2.postLayoutMode === "newsroom"
+});
+var slideLayout_default = slideLayout;
+
+// ../../src/blocks/post-carousel/styling/buildGlobalStyles.js
+var getGlobalBackgroundNormalStyles = (attributes2, device) => {
+  const bgType = attributes2.globalNormalBackgroundType;
+  const bgColor = attributes2.globalNormalClassicColor;
+  const bgGradient = attributes2.globalNormalGradientColor;
+  const customGradient = attributes2.globalNormalCustomGradientInputValue;
+  const customGradientEnabled = attributes2.globalNormalCustomGradientSwitcher;
+  const bgImageUrl = attributes2.globalNormalBackgroundImageUrl?.[device];
+  const largerImageUrl = device === "Mobile" && attributes2.globalNormalBackgroundImageUrl?.Tablet || device !== "Desktop" && attributes2.globalNormalBackgroundImageUrl?.Desktop;
+  const bgImagePosition = attributes2.globalNormalBackgroundImagePosition?.[device];
+  const bgAttachment = attributes2.globalNormalBackgroundImageAttachment?.[device];
+  const bgRepeat = attributes2.globalNormalBackgroundImageRepeat?.[device];
+  const bgSize = attributes2.globalNormalBackgroundImageSize?.[device];
   if (bgType === "gradient") {
     if (customGradientEnabled && customGradient) {
-      return styleObjectToString({ background: customGradient });
-    }
-    if (bgGradient) {
-      return styleObjectToString({ background: bgGradient });
-    }
-    if (bgColor) {
-      return styleObjectToString({ background: bgColor });
+      return `background: ${customGradient};`;
+    } else if (bgGradient) {
+      return `background: ${bgGradient};`;
+    } else if (bgColor) {
+      return `background: ${bgColor};`;
     }
     return "";
   }
-  let styles = bgColor ? { background: bgColor } : {};
-  if (withImage) {
-    const bgImageUrl = attributes2[`${prefix}${state}BackgroundImageUrl`]?.[device];
-    const bgImagePosition = attributes2[`${prefix}${state}BackgroundImagePosition`]?.[device];
-    const bgAttachment = attributes2[`${prefix}${state}BackgroundImageAttachment`]?.[device];
-    const bgRepeat = attributes2[`${prefix}${state}BackgroundImageRepeat`]?.[device];
-    const bgSize = attributes2[`${prefix}${state}BackgroundImageSize`]?.[device];
-    if (bgImageUrl) {
-      styles = {
-        ...styles,
-        "background-image": `url(${bgImageUrl})`,
-        "background-position": bgImagePosition ? `${bgImagePosition.x * 100}% ${bgImagePosition.y * 100}%` : "50% 50%",
-        "background-attachment": bgAttachment || void 0,
-        "background-repeat": bgRepeat || void 0,
-        "background-size": bgSize || void 0
-      };
-    }
+  const colorProperty = !bgImageUrl && largerImageUrl ? "background-color" : "background";
+  let styles = bgColor ? { [colorProperty]: bgColor } : {};
+  if (bgImageUrl) {
+    styles = {
+      ...styles,
+      "background-image": `url(${bgImageUrl})`,
+      "background-position": bgImagePosition ? `${bgImagePosition.x * 100}% ${bgImagePosition.y * 100}%` : "50% 50%",
+      "background-attachment": bgAttachment || void 0,
+      "background-repeat": bgRepeat || void 0,
+      "background-size": bgSize || void 0
+    };
   }
-  return styleObjectToString(styles);
+  return Object.entries(styles).map(([key, value]) => `${key}: ${value};`).join(" ");
 };
+var getGlobalBackgroundHoverStyles = (attributes2, device) => {
+  const bgType = attributes2.globalHoverBackgroundType;
+  const bgColor = attributes2.globalHoverClassicColor;
+  const bgGradient = attributes2.globalHoverGradientColor;
+  const customGradient = attributes2.globalHoverCustomGradientInputValue;
+  const customGradientEnabled = attributes2.globalHoverCustomGradientSwitcher;
+  const bgImageUrl = attributes2.globalHoverBackgroundImageUrl?.[device];
+  const largerImageUrl = device === "Mobile" && attributes2.globalHoverBackgroundImageUrl?.Tablet || device !== "Desktop" && attributes2.globalHoverBackgroundImageUrl?.Desktop;
+  const bgImagePosition = attributes2.globalHoverBackgroundImagePosition?.[device];
+  const bgAttachment = attributes2.globalHoverBackgroundImageAttachment?.[device];
+  const bgRepeat = attributes2.globalHoverBackgroundImageRepeat?.[device];
+  const bgSize = attributes2.globalHoverBackgroundImageSize?.[device];
+  if (bgType === "gradient") {
+    if (customGradientEnabled && customGradient) {
+      return `background: ${customGradient};`;
+    } else if (bgGradient) {
+      return `background: ${bgGradient};`;
+    } else if (bgColor) {
+      return `background: ${bgColor};`;
+    }
+    return "";
+  }
+  const colorProperty = !bgImageUrl && largerImageUrl ? "background-color" : "background";
+  let styles = bgColor ? { [colorProperty]: bgColor } : {};
+  if (bgImageUrl) {
+    styles = {
+      ...styles,
+      "background-image": `url(${bgImageUrl})`,
+      "background-position": bgImagePosition ? `${bgImagePosition.x * 100}% ${bgImagePosition.y * 100}%` : "50% 50%",
+      "background-attachment": bgAttachment || void 0,
+      "background-repeat": bgRepeat || void 0,
+      "background-size": bgSize || void 0
+    };
+  }
+  return Object.entries(styles).map(([key, value]) => `${key}: ${value};`).join(" ");
+};
+var buildGlobalDesktop = (attributes2) => {
+  const {
+    blockId,
+    globalMarginDesktopCssStyle,
+    globalPaddingDesktopCssStyle,
+    globalBorder,
+    globalBorderDesktopCssStyle,
+    globalBorderRadiusDesktopCssStyle,
+    globalBorderColor,
+    globalBorderHoverColor,
+    globalBoxShadowCssValue,
+    globalBoxShadowHoverCssValue,
+    globalZIndex
+  } = attributes2;
+  const bgNormal = getGlobalBackgroundNormalStyles(attributes2, "Desktop");
+  const bgHover = getGlobalBackgroundHoverStyles(attributes2, "Desktop");
+  const isEqualHeight = attributes2.equalHeight ?? true;
+  return `
+        .${blockId}.gslider-post-carousel-wrapper {
+            --gslider-autoplay-progress-color: ${attributes2.autoplayProgressColor || "#007cba"};
+            --gslider-autoplay-progress-height: ${attributes2.autoplayProgressHeight || 4}px;
+            --gslider-desktop-grid-columns: ${attributes2.desktopGridColumns ?? 3};
+            --gslider-desktop-grid-gap: ${attributes2.desktopGridGap ?? 24}px;
+            ${verticalHeight_default(
+    attributes2,
+    "Desktop",
+    slideLayout_default(attributes2)
+  )}
+            ${bgNormal}
+            ${globalMarginDesktopCssStyle ? `margin: ${globalMarginDesktopCssStyle};` : ""}
+            ${globalPaddingDesktopCssStyle ? `padding: ${globalPaddingDesktopCssStyle};` : ""}
+            ${globalBorder ? `border: ${globalBorder};` : ""}
+            ${globalBorderDesktopCssStyle ? `border-width: ${globalBorderDesktopCssStyle};` : ""}
+            ${globalBorderRadiusDesktopCssStyle ? `border-radius: ${globalBorderRadiusDesktopCssStyle} !important;` : ""}
+            ${globalBorderColor ? `border-color: ${globalBorderColor};` : ""}
+            ${globalBoxShadowCssValue ? `box-shadow: ${globalBoxShadowCssValue} !important;` : ""}
+            ${globalZIndex.Desktop ? `z-index: ${globalZIndex.Desktop};` : ""}
+            box-sizing: border-box;
+            position: relative;
+            transition: all .3s ease-in-out;
+        }
+        .${blockId}.gslider-post-carousel-wrapper:hover {
+            ${bgHover}
+            ${globalBorderHoverColor ? `border-color: ${globalBorderHoverColor};` : ""}
+            ${globalBoxShadowHoverCssValue ? `box-shadow: ${globalBoxShadowHoverCssValue} !important;` : ""}
+        }
+
+        .${blockId} .swiper-slide {
+            display: flex;
+            align-items: ${isEqualHeight ? "stretch" : "center"};
+            justify-content: center;
+            ${isEqualHeight ? "height: auto;" : ""}
+        }
+	`;
+};
+var buildGlobalResponsive = (attributes2, device) => {
+  const { blockId, globalZIndex } = attributes2;
+  const margin = {
+    Desktop: attributes2.globalMarginDesktopCssStyle,
+    Tablet: attributes2.globalMarginTabletCssStyle,
+    Mobile: attributes2.globalMarginMobileCssStyle
+  }[device];
+  const padding = {
+    Desktop: attributes2.globalPaddingDesktopCssStyle,
+    Tablet: attributes2.globalPaddingTabletCssStyle,
+    Mobile: attributes2.globalPaddingMobileCssStyle
+  }[device];
+  const borderWidth = {
+    Desktop: attributes2.globalBorderDesktopCssStyle,
+    Tablet: attributes2.globalBorderTabletCssStyle,
+    Mobile: attributes2.globalBorderMobileCssStyle
+  }[device];
+  const borderRadius = {
+    Desktop: attributes2.globalBorderRadiusDesktopCssStyle,
+    Tablet: attributes2.globalBorderRadiusTabletCssStyle,
+    Mobile: attributes2.globalBorderRadiusMobileCssStyle
+  }[device];
+  const bgNormal = getGlobalBackgroundNormalStyles(attributes2, device);
+  const bgHover = getGlobalBackgroundHoverStyles(attributes2, device);
+  return `
+        .${blockId}.gslider-post-carousel-wrapper {
+            ${bgNormal}
+            ${verticalHeight_default(
+    attributes2,
+    device,
+    slideLayout_default(attributes2)
+  )}
+            ${margin ? `margin: ${margin};` : ""}
+            ${padding ? `padding: ${padding};` : ""}
+            ${borderWidth ? `border-width: ${borderWidth};` : ""}
+            ${borderRadius ? `border-radius: ${borderRadius};` : ""}
+            ${globalZIndex[device] ? `z-index: ${globalZIndex[device]};` : ""}
+        }
+        .${blockId}.gslider-post-carousel-wrapper:hover {
+            ${bgHover}
+        }
+	`;
+};
+var buildContentWrapperStyles = (attributes2, device) => {
+  const {
+    blockId,
+    layoutHeight,
+    layoutHeightUnits,
+    verticalAlign,
+    equalHeight
+  } = attributes2;
+  const isEqualHeight = equalHeight ?? true;
+  const hasLayoutHeight = Boolean(layoutHeight?.[device]);
+  return `
+        .${blockId}.gslider-post-carousel-wrapper .gslider-post-carousel-content-wrapper {
+            ${hasLayoutHeight ? `height: ${layoutHeight[device]}${layoutHeightUnits[device]};` : ""}
+            display: flex;
+            align-items: ${isEqualHeight ? "stretch" : "center"};
+            justify-content: ${isEqualHeight ? "flex-start" : verticalAlign?.[device] || "center"};
+            ${isEqualHeight ? "width: 100%;" : ""}
+            ${isEqualHeight && !hasLayoutHeight ? "height: 100%;" : ""}
+            ${device === "Desktop" ? "transition: all .3s ease-in-out;" : ""}
+        }
+	`;
+};
+
+// ../../src/carousel/styling/styleHelpers.js
 var buildPostCardBackgroundStyles = (attributes2, state = "Normal") => {
   const bgType = attributes2[`postCard${state}BackgroundType`];
   const bgColor = attributes2[`postCard${state}ClassicColor`];
@@ -6068,116 +6354,44 @@ var buildNavArrowBorderRadius = (attributes2, device) => {
   return "border-radius: 50px 50px 50px 50px;";
 };
 
-// ../../src/blocks/post-carousel/styling/buildGlobalStyles.js
-var buildGlobalDesktop = (attributes2) => {
-  const {
-    blockId,
-    globalMarginDesktopCssStyle,
-    globalPaddingDesktopCssStyle,
-    globalBorder,
-    globalBorderDesktopCssStyle,
-    globalBorderRadiusDesktopCssStyle,
-    globalBorderColor,
-    globalBorderHoverColor,
-    globalBoxShadowCssValue,
-    globalBoxShadowHoverCssValue,
-    globalZIndex
-  } = attributes2;
-  const bgNormal = buildBackgroundStyles(attributes2, "global", "Normal", {
-    device: "Desktop",
-    withImage: true
-  });
-  const bgHover = buildBackgroundStyles(attributes2, "global", "Hover", {
-    device: "Desktop",
-    withImage: true
-  });
-  const isEqualHeight = attributes2.equalHeight ?? true;
-  return `
-        .${blockId}.gslider-post-carousel-wrapper {
-            --gslider-autoplay-progress-color: ${attributes2.autoplayProgressColor || "#007cba"};
-            --gslider-autoplay-progress-height: ${attributes2.autoplayProgressHeight || 4}px;
-            --gslider-desktop-grid-columns: ${attributes2.desktopGridColumns ?? 3};
-            --gslider-desktop-grid-gap: ${attributes2.desktopGridGap ?? 24}px;
-            ${bgNormal}
-            ${globalMarginDesktopCssStyle ? `margin: ${globalMarginDesktopCssStyle};` : ""}
-            ${globalPaddingDesktopCssStyle ? `padding: ${globalPaddingDesktopCssStyle};` : ""}
-            ${globalBorder ? `border: ${globalBorder};` : ""}
-            ${globalBorderDesktopCssStyle ? `border-width: ${globalBorderDesktopCssStyle};` : ""}
-            ${globalBorderRadiusDesktopCssStyle ? `border-radius: ${globalBorderRadiusDesktopCssStyle} !important;` : ""}
-            ${globalBorderColor ? `border-color: ${globalBorderColor};` : ""}
-            ${globalBoxShadowCssValue ? `box-shadow: ${globalBoxShadowCssValue} !important;` : ""}
-            ${globalZIndex.Desktop ? `z-index: ${globalZIndex.Desktop};` : ""}
-            box-sizing: border-box;
-            position: relative;
-            transition: all .3s ease-in-out;
-        }
-        .${blockId}.gslider-post-carousel-wrapper:hover {
-            ${bgHover}
-            ${globalBorderHoverColor ? `border-color: ${globalBorderHoverColor};` : ""}
-            ${globalBoxShadowHoverCssValue ? `box-shadow: ${globalBoxShadowHoverCssValue} !important;` : ""}
-        }
-
-        .${blockId} .swiper-slide {
-            display: flex;
-            align-items: ${isEqualHeight ? "stretch" : "center"};
-            justify-content: center;
-            ${isEqualHeight ? "height: auto;" : ""}
-        }
-	`;
-};
-var buildGlobalResponsive = (attributes2, device) => {
-  const { blockId, globalZIndex } = attributes2;
-  const margin = attributes2[`globalMargin${device}CssStyle`];
-  const padding = attributes2[`globalPadding${device}CssStyle`];
-  const borderWidth = attributes2[`globalBorder${device}CssStyle`];
-  const borderRadius = attributes2[`globalBorderRadius${device}CssStyle`];
-  const bgNormal = buildBackgroundStyles(attributes2, "global", "Normal", {
-    device,
-    withImage: true
-  });
-  const bgHover = buildBackgroundStyles(attributes2, "global", "Hover", {
-    device,
-    withImage: true
-  });
-  return `
-        .${blockId}.gslider-post-carousel-wrapper {
-            ${bgNormal}
-            ${margin ? `margin: ${margin};` : ""}
-            ${padding ? `padding: ${padding};` : ""}
-            ${borderWidth ? `border-width: ${borderWidth};` : ""}
-            ${borderRadius ? `border-radius: ${borderRadius};` : ""}
-            ${globalZIndex[device] ? `z-index: ${globalZIndex[device]};` : ""}
-        }
-        .${blockId}.gslider-post-carousel-wrapper:hover {
-            ${bgHover}
-        }
-	`;
-};
-var buildContentWrapperStyles = (attributes2, device) => {
-  const {
-    blockId,
-    layoutHeight,
-    layoutHeightUnits,
-    verticalAlign,
-    equalHeight
-  } = attributes2;
-  const isEqualHeight = equalHeight ?? true;
-  const hasLayoutHeight = Boolean(layoutHeight?.[device]);
-  return `
-        .${blockId}.gslider-post-carousel-wrapper .gslider-post-carousel-content-wrapper {
-            ${hasLayoutHeight ? `height: ${layoutHeight[device]}${layoutHeightUnits[device]};` : ""}
-            display: flex;
-            align-items: ${isEqualHeight ? "stretch" : "center"};
-            justify-content: ${isEqualHeight ? "flex-start" : verticalAlign?.[device] || "center"};
-            ${isEqualHeight ? "width: 100%;" : ""}
-            ${isEqualHeight && !hasLayoutHeight ? "height: 100%;" : ""}
-            ${device === "Desktop" ? "transition: all .3s ease-in-out;" : ""}
-        }
-	`;
-};
-
 // ../../src/blocks/post-carousel/styling/buildCardMediaStyles.js
-var isFullBleedImageLayout = (postLayoutMode) => postLayoutMode === "overlay" || postLayoutMode === "hero";
+var getImageBackgroundNormalStyles = (attributes2) => {
+  const bgType = attributes2.imageNormalBackgroundType;
+  const bgColor = attributes2.imageNormalClassicColor;
+  const bgGradient = attributes2.imageNormalGradientColor;
+  const customGradient = attributes2.imageNormalCustomGradientInputValue;
+  const customGradientEnabled = attributes2.imageNormalCustomGradientSwitcher;
+  if (bgType === "gradient") {
+    if (customGradientEnabled && customGradient) {
+      return `background: ${customGradient};`;
+    } else if (bgGradient) {
+      return `background: ${bgGradient};`;
+    } else if (bgColor) {
+      return `background: ${bgColor};`;
+    }
+    return "";
+  }
+  return bgColor ? `background: ${bgColor};` : "";
+};
+var getImageBackgroundHoverStyles = (attributes2) => {
+  const bgType = attributes2.imageHoverBackgroundType;
+  const bgColor = attributes2.imageHoverClassicColor;
+  const bgGradient = attributes2.imageHoverGradientColor;
+  const customGradient = attributes2.imageHoverCustomGradientInputValue;
+  const customGradientEnabled = attributes2.imageHoverCustomGradientSwitcher;
+  if (bgType === "gradient") {
+    if (customGradientEnabled && customGradient) {
+      return `background: ${customGradient};`;
+    } else if (bgGradient) {
+      return `background: ${bgGradient};`;
+    } else if (bgColor) {
+      return `background: ${bgColor};`;
+    }
+    return "";
+  }
+  return bgColor ? `background: ${bgColor};` : "";
+};
+var isFullBleedImageLayout = (postLayoutMode) => postLayoutMode === "overlay" || postLayoutMode === "hero" || postLayoutMode === "grid";
 var getHoverEffectImageWrapperRule = (blockId, postLayoutMode, withOverflowHidden) => {
   const declarations = [];
   if (!isFullBleedImageLayout(postLayoutMode)) {
@@ -6249,6 +6463,23 @@ var buildCardHoverPreset = (attributes2) => {
       return "";
   }
 };
+var buildProgressInset = (blockId, radius) => {
+  const corners = String(radius || "").trim().split(/\s+/);
+  if (corners.length !== 4) {
+    return "";
+  }
+  const [topLeft, topRight, bottomRight, bottomLeft] = corners;
+  return `
+        .${blockId} .gslider-autoplay-progress.position-top {
+            left: ${topLeft};
+            right: ${topRight};
+        }
+        .${blockId} .gslider-autoplay-progress.position-bottom {
+            left: ${bottomLeft};
+            right: ${bottomRight};
+        }
+	`;
+};
 var buildCardDesktop = (attributes2) => {
   const {
     blockId,
@@ -6267,6 +6498,7 @@ var buildCardDesktop = (attributes2) => {
     timelineStemThickness = 2,
     timelineDotSize = 16,
     timelineDotColor = "#007cba",
+    gridTileGap,
     postCardMarginDesktopCssStyle,
     postCardPaddingDesktopCssStyle,
     postCardBorder,
@@ -6286,6 +6518,13 @@ var buildCardDesktop = (attributes2) => {
   } = attributes2;
   const isEqualHeight = equalHeight ?? true;
   const isHorizontalLayout = postLayoutMode === "horizontal";
+  const gridGap = (device, fallback) => {
+    const value = parseInt(gridTileGap?.[device], 10);
+    return Math.min(
+      48,
+      Math.max(0, Number.isNaN(value) ? fallback : value)
+    );
+  };
   const safeMediaWidth = Math.min(
     60,
     Math.max(30, parseInt(horizontalMediaWidth, 10) || 45)
@@ -6357,6 +6596,7 @@ var buildCardDesktop = (attributes2) => {
   const hoverBg = buildPostCardBackgroundStyles(attributes2, "Hover");
   const duration = cardHoverAnimationDuration?.Desktop || 300;
   return `
+        ${buildProgressInset(blockId, postCardBorderRadiusDesktopCssStyle)}
         .${blockId}.gslider-post-carousel-wrapper {
             --gslider-hero-height-desktop: ${safeHeroHeightDesktop}px;
             --gslider-hero-height-tablet: ${safeHeroHeightTablet}px;
@@ -6368,6 +6608,9 @@ var buildCardDesktop = (attributes2) => {
             --gslider-timeline-stem-thickness: ${safeStemThickness}px;
             --gslider-timeline-dot-size: ${safeDotSize}px;
             --gslider-timeline-dot-color: ${safeDotColor};
+            --gslider-grid-gap-desktop: ${gridGap("Desktop", 16)}px;
+            --gslider-grid-gap-tablet: ${gridGap("Tablet", 12)}px;
+            --gslider-grid-gap-mobile: ${gridGap("Mobile", 10)}px;
         }
 
         .${blockId} .gslider-post-carousel-card {
@@ -6415,10 +6658,26 @@ var buildCardResponsive = (attributes2, device) => {
     cardHoverGlowSize,
     cardHoverAnimationDuration
   } = attributes2;
-  const margin = attributes2[`postCardMargin${device}CssStyle`];
-  const padding = attributes2[`postCardPadding${device}CssStyle`];
-  const borderWidth = attributes2[`postCardBorder${device}CssStyle`];
-  const borderRadius = attributes2[`postCardBorderRadius${device}CssStyle`];
+  const margin = {
+    Desktop: attributes2.postCardMarginDesktopCssStyle,
+    Tablet: attributes2.postCardMarginTabletCssStyle,
+    Mobile: attributes2.postCardMarginMobileCssStyle
+  }[device];
+  const padding = {
+    Desktop: attributes2.postCardPaddingDesktopCssStyle,
+    Tablet: attributes2.postCardPaddingTabletCssStyle,
+    Mobile: attributes2.postCardPaddingMobileCssStyle
+  }[device];
+  const borderWidth = {
+    Desktop: attributes2.postCardBorderDesktopCssStyle,
+    Tablet: attributes2.postCardBorderTabletCssStyle,
+    Mobile: attributes2.postCardBorderMobileCssStyle
+  }[device];
+  const borderRadius = {
+    Desktop: attributes2.postCardBorderRadiusDesktopCssStyle,
+    Tablet: attributes2.postCardBorderRadiusTabletCssStyle,
+    Mobile: attributes2.postCardBorderRadiusMobileCssStyle
+  }[device];
   const duration = cardHoverAnimationDuration?.[device] || 300;
   return `
         .${blockId} .gslider-post-carousel-card {
@@ -6432,6 +6691,7 @@ var buildCardResponsive = (attributes2, device) => {
             --card-hover-glow-size: ${cardHoverGlowSize?.[device] ?? 15}px;
             transition: transform ${duration}ms ease-out, box-shadow ${duration}ms ease-out, border-color ${duration}ms ease-out;
         }
+        ${buildProgressInset(blockId, borderRadius)}
 	`;
 };
 var buildImageWrapperDesktop = (attributes2) => {
@@ -6457,12 +6717,8 @@ var buildImageWrapperDesktop = (attributes2) => {
     imageBorderHoverColor,
     imageBoxShadowHoverCssValue
   } = attributes2;
-  const imageBgNormal = buildBackgroundStyles(
-    attributes2,
-    "image",
-    "Normal"
-  );
-  const imageBgHover = buildBackgroundStyles(attributes2, "image", "Hover");
+  const imageBgNormal = getImageBackgroundNormalStyles(attributes2);
+  const imageBgHover = getImageBackgroundHoverStyles(attributes2);
   const isBadgeHover = taxonomyBadgeOverlayVisibility === "hover";
   const badgeHoverTransformValue = (taxonomyBadgeOverlayPosition || "top-left").startsWith("bottom") ? "translateY(5px)" : "translateY(-5px)";
   const transitionMs = imageTransitionDuration?.Desktop || 300;
@@ -6539,10 +6795,26 @@ var buildBadgeOverlayResponsive = (attributes2, device) => {
 };
 var buildImageWrapperResponsive = (attributes2, device) => {
   const { blockId, showFeaturedImage, imageHeight, imageHeightUnits } = attributes2;
-  const margin = attributes2[`imageMargin${device}CssStyle`];
-  const padding = attributes2[`imagePadding${device}CssStyle`];
-  const borderWidth = attributes2[`imageBorder${device}CssStyle`];
-  const borderRadius = attributes2[`imageBorderRadius${device}CssStyle`];
+  const margin = {
+    Desktop: attributes2.imageMarginDesktopCssStyle,
+    Tablet: attributes2.imageMarginTabletCssStyle,
+    Mobile: attributes2.imageMarginMobileCssStyle
+  }[device];
+  const padding = {
+    Desktop: attributes2.imagePaddingDesktopCssStyle,
+    Tablet: attributes2.imagePaddingTabletCssStyle,
+    Mobile: attributes2.imagePaddingMobileCssStyle
+  }[device];
+  const borderWidth = {
+    Desktop: attributes2.imageBorderDesktopCssStyle,
+    Tablet: attributes2.imageBorderTabletCssStyle,
+    Mobile: attributes2.imageBorderMobileCssStyle
+  }[device];
+  const borderRadius = {
+    Desktop: attributes2.imageBorderRadiusDesktopCssStyle,
+    Tablet: attributes2.imageBorderRadiusTabletCssStyle,
+    Mobile: attributes2.imageBorderRadiusMobileCssStyle
+  }[device];
   return `
         .${blockId} .gslider-post-carousel-image {
             display: ${showFeaturedImage?.[device] ? "block" : "none"};
@@ -6701,7 +6973,7 @@ var buildImageTagResponsive = (attributes2, device) => {
 	`;
 };
 
-// ../../src/blocks/post-carousel/styling/buildNavPaginationStyles.js
+// ../../src/carousel/styling/buildNavPaginationStyles.js
 var DEVICES = ["Desktop", "Tablet", "Mobile"];
 var DEVICE_MEDIA = {
   Desktop: "(min-width: 1025px)",
@@ -6714,7 +6986,7 @@ var scopeToDevice = (device, rule) => `
         ${rule}
     }
 `;
-var buildOutsideWrapperPaddingRule = (attributes2, device) => {
+var buildOutsideWrapperPaddingRule = (attributes2, device, wrapperClass, layout) => {
   const {
     blockId,
     navigationArrowPosition,
@@ -6728,20 +7000,25 @@ var buildOutsideWrapperPaddingRule = (attributes2, device) => {
   } else if (navigationArrowPosition === "bottom-left" || navigationArrowPosition === "bottom-center" || navigationArrowPosition === "bottom-right") {
     paddingRule = `padding: 0 0 ${offsetVal};`;
   } else if (navigationArrowPosition === "center") {
-    paddingRule = `padding: 0 ${offsetVal};`;
+    paddingRule = resolveCarouselDirection(attributes2, layout) === "vertical" ? `padding: ${offsetVal} 0;` : `padding: 0 ${offsetVal};`;
   }
   return `
-        .${blockId}.gslider-post-carousel-wrapper.outside {
+        .${blockId}.${wrapperClass}.outside {
             ${paddingRule}
         }
 	`;
 };
-var buildOutsideWrapperPadding = (attributes2) => DEVICES.filter(
+var buildOutsideWrapperPadding = (attributes2, wrapperClass, layout) => DEVICES.filter(
   (device) => rendersControl(attributes2, attributes2.showNavigation, device)
 ).map(
   (device) => scopeToDevice(
     device,
-    buildOutsideWrapperPaddingRule(attributes2, device)
+    buildOutsideWrapperPaddingRule(
+      attributes2,
+      device,
+      wrapperClass,
+      layout
+    )
   )
 ).join("");
 var buildNavigationOffsets = (attributes2, device) => {
@@ -6778,7 +7055,7 @@ var buildNavigationOffsets = (attributes2, device) => {
       return "";
   }
 };
-var buildNavigationStyles = (attributes2, device) => {
+var buildNavigationStyles = (attributes2, device, wrapperClass, layout = {}) => {
   const {
     blockId,
     navigationArrowPositionType,
@@ -6856,7 +7133,7 @@ var buildNavigationStyles = (attributes2, device) => {
     "Hover"
   );
   return `
-        ${buildOutsideWrapperPadding(attributes2)}
+        ${buildOutsideWrapperPadding(attributes2, wrapperClass, layout)}
 
         ${wrapperSelector} {
             z-index: 100 !important;
@@ -6968,7 +7245,7 @@ var buildPaginationPositionRule = (attributes2, device) => {
   }
   return paginationDotsPosition[device] ? `bottom: ${paginationDotsPosition[device]}${paginationDotsPositionUnits[device]} !important;` : "";
 };
-var buildPaginationStyles = (attributes2, device) => {
+var buildPaginationStyles = (attributes2, device, wrapperClass) => {
   const {
     blockId,
     paginationPositionType,
@@ -7003,10 +7280,11 @@ var buildPaginationStyles = (attributes2, device) => {
   const activeBorderRadius = attributes2[`paginationActiveDots${device}BorderRadiusCssStyle`];
   const outsideOffset = paginationOutsideOffset[device] ? `${paginationOutsideOffset[device]}${paginationOutsideOffsetUnits[device]}` : "30px";
   const outsideBulletsRule = `
-        .${blockId}.gslider-post-carousel-wrapper .swiper-horizontal>.swiper-pagination-bullets,
-        .${blockId}.gslider-post-carousel-wrapper .swiper-pagination-bullets.swiper-pagination-horizontal,
-        .${blockId}.gslider-post-carousel-wrapper .swiper-pagination-custom,
-        .${blockId}.gslider-post-carousel-wrapper .swiper-pagination-fraction {
+        .${blockId}.${wrapperClass} .swiper-horizontal>.swiper-pagination-bullets,
+        .${blockId}.${wrapperClass} .swiper-pagination-bullets.swiper-pagination-horizontal,
+        .${blockId}.${wrapperClass}.is-direction-vertical .swiper-pagination-bullets.swiper-pagination-vertical,
+        .${blockId}.${wrapperClass} .swiper-pagination-custom,
+        .${blockId}.${wrapperClass} .swiper-pagination-fraction {
             bottom: -${outsideOffset} !important;
         }
 	`;
@@ -7019,7 +7297,7 @@ var buildPaginationStyles = (attributes2, device) => {
   ).map(
     (target) => scopeToDevice(
       target,
-      `.${blockId}.gslider-post-carousel-wrapper.has-pagination {
+      `.${blockId}.${wrapperClass}.has-pagination {
                                 margin-bottom: ${paginationOutsideOffset[target] ? `${paginationOutsideOffset[target]}${paginationOutsideOffsetUnits[target]}` : "30px"};
                             }`
     )
@@ -7112,10 +7390,79 @@ var buildPaginationStyles = (attributes2, device) => {
         ${paginationPositionType === "outside" ? outsideBulletsRule : ""}
 
         ${hasPaginationRule}
+
+        ${buildPaginationStyleColors(attributes2)}
 	`;
 };
+var buildPaginationStyleColors = (attributes2) => {
+  const {
+    blockId,
+    paginationType,
+    paginationNormalDotsBgColor,
+    paginationActiveDotsBgColor
+  } = attributes2;
+  const normal = paginationNormalDotsBgColor || "#333333";
+  if (paginationType === "numbers") {
+    return `
+        .${blockId} .swiper-pagination.is-numbers .swiper-pagination-bullet {
+            background-color: transparent;
+            color: ${normal};
+            box-shadow: inset 0 0 0 1px ${normal};
+        }
+
+        .${blockId} .swiper-pagination.is-numbers .swiper-pagination-bullet-active {
+            background-color: ${paginationActiveDotsBgColor || "#1e1e1e"};
+            color: #ffffff;
+            box-shadow: none;
+        }
+		`;
+  }
+  if (paginationType === "scrollbar") {
+    return `
+        .${blockId} .gslider-carousel-scrollbar {
+            background-color: color-mix(in srgb, ${normal} 20%, transparent);
+        }
+
+        .${blockId} .gslider-carousel-scrollbar .swiper-scrollbar-drag {
+            background-color: ${paginationActiveDotsBgColor || normal};
+        }
+		`;
+  }
+  return "";
+};
+
+// ../../src/blocks/post-carousel/classNames.js
+var WRAPPER_CLASS = "gslider-post-carousel-wrapper";
 
 // ../../src/blocks/post-carousel/styling/buildTypographyStyles.js
+var getPostTitleTypographyStyles = (attributes2, device) => {
+  const isDesktop = device === "Desktop";
+  return `
+		${isDesktop && attributes2.postTitleFontFamily ? `font-family: ${attributes2.postTitleFontFamily};` : ""}
+		${attributes2.postTitleFontSize?.[device] && attributes2.postTitleFontSizeUnits?.[device] ? `font-size: ${attributes2.postTitleFontSize[device]}${attributes2.postTitleFontSizeUnits[device]};` : ""}
+		${isDesktop && attributes2.postTitleFontWeight ? `font-weight: ${attributes2.postTitleFontWeight};` : ""}
+		${isDesktop && attributes2.postTitleFontStyle ? `font-style: ${attributes2.postTitleFontStyle};` : ""}
+		${isDesktop && attributes2.postTitleTextTransform ? `text-transform: ${attributes2.postTitleTextTransform};` : ""}
+		${isDesktop && attributes2.postTitleTextDecoration ? `text-decoration: ${attributes2.postTitleTextDecoration};` : ""}
+		${attributes2.postTitleLineHeight?.[device] && attributes2.postTitleLineHeightUnits?.[device] ? `line-height: ${attributes2.postTitleLineHeight[device]}${attributes2.postTitleLineHeightUnits[device]};` : ""}
+		${attributes2.postTitleLetterSpacing?.[device] && attributes2.postTitleLetterSpacingUnits?.[device] ? `letter-spacing: ${attributes2.postTitleLetterSpacing[device]}${attributes2.postTitleLetterSpacingUnits[device]};` : ""}
+		${attributes2.postTitleWordSpacing?.[device] && attributes2.postTitleWordSpacingUnits?.[device] ? `word-spacing: ${attributes2.postTitleWordSpacing[device]}${attributes2.postTitleWordSpacingUnits[device]};` : ""}
+	`;
+};
+var getPostExcerptTypographyStyles = (attributes2, device) => {
+  const isDesktop = device === "Desktop";
+  return `
+		${isDesktop && attributes2.postExcerptFontFamily ? `font-family: ${attributes2.postExcerptFontFamily};` : ""}
+		${attributes2.postExcerptFontSize?.[device] && attributes2.postExcerptFontSizeUnits?.[device] ? `font-size: ${attributes2.postExcerptFontSize[device]}${attributes2.postExcerptFontSizeUnits[device]};` : ""}
+		${isDesktop && attributes2.postExcerptFontWeight ? `font-weight: ${attributes2.postExcerptFontWeight};` : ""}
+		${isDesktop && attributes2.postExcerptFontStyle ? `font-style: ${attributes2.postExcerptFontStyle};` : ""}
+		${isDesktop && attributes2.postExcerptTextTransform ? `text-transform: ${attributes2.postExcerptTextTransform};` : ""}
+		${isDesktop && attributes2.postExcerptTextDecoration ? `text-decoration: ${attributes2.postExcerptTextDecoration};` : ""}
+		${attributes2.postExcerptLineHeight?.[device] && attributes2.postExcerptLineHeightUnits?.[device] ? `line-height: ${attributes2.postExcerptLineHeight[device]}${attributes2.postExcerptLineHeightUnits[device]};` : ""}
+		${attributes2.postExcerptLetterSpacing?.[device] && attributes2.postExcerptLetterSpacingUnits?.[device] ? `letter-spacing: ${attributes2.postExcerptLetterSpacing[device]}${attributes2.postExcerptLetterSpacingUnits[device]};` : ""}
+		${attributes2.postExcerptWordSpacing?.[device] && attributes2.postExcerptWordSpacingUnits?.[device] ? `word-spacing: ${attributes2.postExcerptWordSpacing[device]}${attributes2.postExcerptWordSpacingUnits[device]};` : ""}
+	`;
+};
 var getDividerMarginRight = (align) => {
   if (align === "center") {
     return "auto";
@@ -7235,8 +7582,16 @@ var buildTitleDivider = (attributes2, device) => {
 };
 var buildTitleStyles = (attributes2, device) => {
   const { blockId, postTitleAlign } = attributes2;
-  const margin = attributes2[`postTitle${device}MarginCssStyle`];
-  const padding = attributes2[`postTitle${device}PaddingCssStyle`];
+  const margin = {
+    Desktop: attributes2.postTitleDesktopMarginCssStyle,
+    Tablet: attributes2.postTitleTabletMarginCssStyle,
+    Mobile: attributes2.postTitleMobileMarginCssStyle
+  }[device];
+  const padding = {
+    Desktop: attributes2.postTitleDesktopPaddingCssStyle,
+    Tablet: attributes2.postTitleTabletPaddingCssStyle,
+    Mobile: attributes2.postTitleMobilePaddingCssStyle
+  }[device];
   const isDesktop = device === "Desktop";
   const normalColor = isDesktop ? buildTitleColorStyles(attributes2, "Normal") : "";
   const hoverColor = isDesktop ? buildTitleColorStyles(attributes2, "Hover") : "";
@@ -7245,7 +7600,7 @@ var buildTitleStyles = (attributes2, device) => {
             ${postTitleAlign?.[device] ? `text-align: ${toTextAlign(
     postTitleAlign[device]
   )};` : ""}
-            ${buildTypographyCss(attributes2, "postTitle", device)}
+            ${getPostTitleTypographyStyles(attributes2, device)}
             ${normalColor}
             ${margin ? `margin: ${margin};` : ""}
             ${padding ? `padding: ${padding};` : ""}
@@ -7276,8 +7631,16 @@ var buildExcerptStyles = (attributes2, device) => {
     postExcerptLineClamp
   } = attributes2;
   const isDesktop = device === "Desktop";
-  const margin = attributes2[`postExcerpt${device}MarginCssStyle`];
-  const padding = attributes2[`postExcerpt${device}PaddingCssStyle`];
+  const margin = {
+    Desktop: attributes2.postExcerptDesktopMarginCssStyle,
+    Tablet: attributes2.postExcerptTabletMarginCssStyle,
+    Mobile: attributes2.postExcerptMobileMarginCssStyle
+  }[device];
+  const padding = {
+    Desktop: attributes2.postExcerptDesktopPaddingCssStyle,
+    Tablet: attributes2.postExcerptTabletPaddingCssStyle,
+    Mobile: attributes2.postExcerptMobilePaddingCssStyle
+  }[device];
   const lineClamp = postExcerptLineClamp?.[device] ? `
             display: -webkit-box;
             -webkit-box-orient: vertical;
@@ -7289,7 +7652,7 @@ var buildExcerptStyles = (attributes2, device) => {
             ${postExcerptAlign?.[device] ? `text-align: ${toTextAlign(
     postExcerptAlign[device]
   )};` : ""}
-            ${buildTypographyCss(attributes2, "postExcerpt", device)}
+            ${getPostExcerptTypographyStyles(attributes2, device)}
             ${isDesktop && postExcerptColor ? `color: ${postExcerptColor};` : ""}
             ${margin ? `margin: ${margin};` : ""}
             ${padding ? `padding: ${padding};` : ""}
@@ -7306,6 +7669,216 @@ var buildExcerptStyles = (attributes2, device) => {
 };
 
 // ../../src/blocks/post-carousel/styling/buildMetaReadmoreStyles.js
+var getPostCategoryTypographyStyles = (attributes2, device) => {
+  const isDesktop = device === "Desktop";
+  return `
+		${isDesktop && attributes2.postCategoryFontFamily ? `font-family: ${attributes2.postCategoryFontFamily};` : ""}
+		${attributes2.postCategoryFontSize?.[device] && attributes2.postCategoryFontSizeUnits?.[device] ? `font-size: ${attributes2.postCategoryFontSize[device]}${attributes2.postCategoryFontSizeUnits[device]};` : ""}
+		${isDesktop && attributes2.postCategoryFontWeight ? `font-weight: ${attributes2.postCategoryFontWeight};` : ""}
+		${isDesktop && attributes2.postCategoryFontStyle ? `font-style: ${attributes2.postCategoryFontStyle};` : ""}
+		${isDesktop && attributes2.postCategoryTextTransform ? `text-transform: ${attributes2.postCategoryTextTransform};` : ""}
+		${isDesktop && attributes2.postCategoryTextDecoration ? `text-decoration: ${attributes2.postCategoryTextDecoration};` : ""}
+		${attributes2.postCategoryLineHeight?.[device] && attributes2.postCategoryLineHeightUnits?.[device] ? `line-height: ${attributes2.postCategoryLineHeight[device]}${attributes2.postCategoryLineHeightUnits[device]};` : ""}
+		${attributes2.postCategoryLetterSpacing?.[device] && attributes2.postCategoryLetterSpacingUnits?.[device] ? `letter-spacing: ${attributes2.postCategoryLetterSpacing[device]}${attributes2.postCategoryLetterSpacingUnits[device]};` : ""}
+		${attributes2.postCategoryWordSpacing?.[device] && attributes2.postCategoryWordSpacingUnits?.[device] ? `word-spacing: ${attributes2.postCategoryWordSpacing[device]}${attributes2.postCategoryWordSpacingUnits[device]};` : ""}
+	`;
+};
+var getPostCategoryBackgroundNormalStyles = (attributes2) => {
+  const bgType = attributes2.postCategoryNormalBackgroundType;
+  const bgColor = attributes2.postCategoryNormalClassicColor;
+  const bgGradient = attributes2.postCategoryNormalGradientColor;
+  const customGradient = attributes2.postCategoryNormalCustomGradientInputValue;
+  const customGradientEnabled = attributes2.postCategoryNormalCustomGradientSwitcher;
+  if (bgType === "gradient") {
+    if (customGradientEnabled && customGradient) {
+      return `background: ${customGradient};`;
+    } else if (bgGradient) {
+      return `background: ${bgGradient};`;
+    } else if (bgColor) {
+      return `background: ${bgColor};`;
+    }
+    return "";
+  }
+  return bgColor ? `background: ${bgColor};` : "";
+};
+var getPostCategoryBackgroundHoverStyles = (attributes2) => {
+  const bgType = attributes2.postCategoryHoverBackgroundType;
+  const bgColor = attributes2.postCategoryHoverClassicColor;
+  const bgGradient = attributes2.postCategoryHoverGradientColor;
+  const customGradient = attributes2.postCategoryHoverCustomGradientInputValue;
+  const customGradientEnabled = attributes2.postCategoryHoverCustomGradientSwitcher;
+  if (bgType === "gradient") {
+    if (customGradientEnabled && customGradient) {
+      return `background: ${customGradient};`;
+    } else if (bgGradient) {
+      return `background: ${bgGradient};`;
+    } else if (bgColor) {
+      return `background: ${bgColor};`;
+    }
+    return "";
+  }
+  return bgColor ? `background: ${bgColor};` : "";
+};
+var getPostTagTypographyStyles = (attributes2, device) => {
+  const isDesktop = device === "Desktop";
+  return `
+		${isDesktop && attributes2.postTagFontFamily ? `font-family: ${attributes2.postTagFontFamily};` : ""}
+		${attributes2.postTagFontSize?.[device] && attributes2.postTagFontSizeUnits?.[device] ? `font-size: ${attributes2.postTagFontSize[device]}${attributes2.postTagFontSizeUnits[device]};` : ""}
+		${isDesktop && attributes2.postTagFontWeight ? `font-weight: ${attributes2.postTagFontWeight};` : ""}
+		${isDesktop && attributes2.postTagFontStyle ? `font-style: ${attributes2.postTagFontStyle};` : ""}
+		${isDesktop && attributes2.postTagTextTransform ? `text-transform: ${attributes2.postTagTextTransform};` : ""}
+		${isDesktop && attributes2.postTagTextDecoration ? `text-decoration: ${attributes2.postTagTextDecoration};` : ""}
+		${attributes2.postTagLineHeight?.[device] && attributes2.postTagLineHeightUnits?.[device] ? `line-height: ${attributes2.postTagLineHeight[device]}${attributes2.postTagLineHeightUnits[device]};` : ""}
+		${attributes2.postTagLetterSpacing?.[device] && attributes2.postTagLetterSpacingUnits?.[device] ? `letter-spacing: ${attributes2.postTagLetterSpacing[device]}${attributes2.postTagLetterSpacingUnits[device]};` : ""}
+		${attributes2.postTagWordSpacing?.[device] && attributes2.postTagWordSpacingUnits?.[device] ? `word-spacing: ${attributes2.postTagWordSpacing[device]}${attributes2.postTagWordSpacingUnits[device]};` : ""}
+	`;
+};
+var getPostTagBackgroundNormalStyles = (attributes2) => {
+  const bgType = attributes2.postTagNormalBackgroundType;
+  const bgColor = attributes2.postTagNormalClassicColor;
+  const bgGradient = attributes2.postTagNormalGradientColor;
+  const customGradient = attributes2.postTagNormalCustomGradientInputValue;
+  const customGradientEnabled = attributes2.postTagNormalCustomGradientSwitcher;
+  if (bgType === "gradient") {
+    if (customGradientEnabled && customGradient) {
+      return `background: ${customGradient};`;
+    } else if (bgGradient) {
+      return `background: ${bgGradient};`;
+    } else if (bgColor) {
+      return `background: ${bgColor};`;
+    }
+    return "";
+  }
+  return bgColor ? `background: ${bgColor};` : "";
+};
+var getPostTagBackgroundHoverStyles = (attributes2) => {
+  const bgType = attributes2.postTagHoverBackgroundType;
+  const bgColor = attributes2.postTagHoverClassicColor;
+  const bgGradient = attributes2.postTagHoverGradientColor;
+  const customGradient = attributes2.postTagHoverCustomGradientInputValue;
+  const customGradientEnabled = attributes2.postTagHoverCustomGradientSwitcher;
+  if (bgType === "gradient") {
+    if (customGradientEnabled && customGradient) {
+      return `background: ${customGradient};`;
+    } else if (bgGradient) {
+      return `background: ${bgGradient};`;
+    } else if (bgColor) {
+      return `background: ${bgColor};`;
+    }
+    return "";
+  }
+  return bgColor ? `background: ${bgColor};` : "";
+};
+var getAuthorNameTypographyStyles = (attributes2, device) => {
+  const isDesktop = device === "Desktop";
+  return `
+		${isDesktop && attributes2.authorNameFontFamily ? `font-family: ${attributes2.authorNameFontFamily};` : ""}
+		${attributes2.authorNameFontSize?.[device] && attributes2.authorNameFontSizeUnits?.[device] ? `font-size: ${attributes2.authorNameFontSize[device]}${attributes2.authorNameFontSizeUnits[device]};` : ""}
+		${isDesktop && attributes2.authorNameFontWeight ? `font-weight: ${attributes2.authorNameFontWeight};` : ""}
+		${isDesktop && attributes2.authorNameFontStyle ? `font-style: ${attributes2.authorNameFontStyle};` : ""}
+		${isDesktop && attributes2.authorNameTextTransform ? `text-transform: ${attributes2.authorNameTextTransform};` : ""}
+		${isDesktop && attributes2.authorNameTextDecoration ? `text-decoration: ${attributes2.authorNameTextDecoration};` : ""}
+		${attributes2.authorNameLineHeight?.[device] && attributes2.authorNameLineHeightUnits?.[device] ? `line-height: ${attributes2.authorNameLineHeight[device]}${attributes2.authorNameLineHeightUnits[device]};` : ""}
+		${attributes2.authorNameLetterSpacing?.[device] && attributes2.authorNameLetterSpacingUnits?.[device] ? `letter-spacing: ${attributes2.authorNameLetterSpacing[device]}${attributes2.authorNameLetterSpacingUnits[device]};` : ""}
+		${attributes2.authorNameWordSpacing?.[device] && attributes2.authorNameWordSpacingUnits?.[device] ? `word-spacing: ${attributes2.authorNameWordSpacing[device]}${attributes2.authorNameWordSpacingUnits[device]};` : ""}
+	`;
+};
+var getPostDateTypographyStyles = (attributes2, device) => {
+  const isDesktop = device === "Desktop";
+  return `
+		${isDesktop && attributes2.postDateFontFamily ? `font-family: ${attributes2.postDateFontFamily};` : ""}
+		${attributes2.postDateFontSize?.[device] && attributes2.postDateFontSizeUnits?.[device] ? `font-size: ${attributes2.postDateFontSize[device]}${attributes2.postDateFontSizeUnits[device]};` : ""}
+		${isDesktop && attributes2.postDateFontWeight ? `font-weight: ${attributes2.postDateFontWeight};` : ""}
+		${isDesktop && attributes2.postDateFontStyle ? `font-style: ${attributes2.postDateFontStyle};` : ""}
+		${isDesktop && attributes2.postDateTextTransform ? `text-transform: ${attributes2.postDateTextTransform};` : ""}
+		${isDesktop && attributes2.postDateTextDecoration ? `text-decoration: ${attributes2.postDateTextDecoration};` : ""}
+		${attributes2.postDateLineHeight?.[device] && attributes2.postDateLineHeightUnits?.[device] ? `line-height: ${attributes2.postDateLineHeight[device]}${attributes2.postDateLineHeightUnits[device]};` : ""}
+		${attributes2.postDateLetterSpacing?.[device] && attributes2.postDateLetterSpacingUnits?.[device] ? `letter-spacing: ${attributes2.postDateLetterSpacing[device]}${attributes2.postDateLetterSpacingUnits[device]};` : ""}
+		${attributes2.postDateWordSpacing?.[device] && attributes2.postDateWordSpacingUnits?.[device] ? `word-spacing: ${attributes2.postDateWordSpacing[device]}${attributes2.postDateWordSpacingUnits[device]};` : ""}
+	`;
+};
+var getReadMoreButtonTypographyStyles = (attributes2, device, textDecorationImportant = false) => {
+  const isDesktop = device === "Desktop";
+  return `
+		${isDesktop && attributes2.readMoreButtonFontFamily ? `font-family: ${attributes2.readMoreButtonFontFamily};` : ""}
+		${attributes2.readMoreButtonFontSize?.[device] && attributes2.readMoreButtonFontSizeUnits?.[device] ? `font-size: ${attributes2.readMoreButtonFontSize[device]}${attributes2.readMoreButtonFontSizeUnits[device]};` : ""}
+		${isDesktop && attributes2.readMoreButtonFontWeight ? `font-weight: ${attributes2.readMoreButtonFontWeight};` : ""}
+		${isDesktop && attributes2.readMoreButtonFontStyle ? `font-style: ${attributes2.readMoreButtonFontStyle};` : ""}
+		${isDesktop && attributes2.readMoreButtonTextTransform ? `text-transform: ${attributes2.readMoreButtonTextTransform};` : ""}
+		${isDesktop && attributes2.readMoreButtonTextDecoration ? `text-decoration: ${attributes2.readMoreButtonTextDecoration}${textDecorationImportant ? " !important" : ""};` : ""}
+		${attributes2.readMoreButtonLineHeight?.[device] && attributes2.readMoreButtonLineHeightUnits?.[device] ? `line-height: ${attributes2.readMoreButtonLineHeight[device]}${attributes2.readMoreButtonLineHeightUnits[device]};` : ""}
+		${attributes2.readMoreButtonLetterSpacing?.[device] && attributes2.readMoreButtonLetterSpacingUnits?.[device] ? `letter-spacing: ${attributes2.readMoreButtonLetterSpacing[device]}${attributes2.readMoreButtonLetterSpacingUnits[device]};` : ""}
+		${attributes2.readMoreButtonWordSpacing?.[device] && attributes2.readMoreButtonWordSpacingUnits?.[device] ? `word-spacing: ${attributes2.readMoreButtonWordSpacing[device]}${attributes2.readMoreButtonWordSpacingUnits[device]};` : ""}
+	`;
+};
+var getReadMoreButtonBackgroundNormalStyles = (attributes2) => {
+  const bgType = attributes2.readMoreButtonNormalBackgroundType;
+  const bgColor = attributes2.readMoreButtonNormalClassicColor;
+  const bgGradient = attributes2.readMoreButtonNormalGradientColor;
+  const customGradient = attributes2.readMoreButtonNormalCustomGradientInputValue;
+  const customGradientEnabled = attributes2.readMoreButtonNormalCustomGradientSwitcher;
+  if (bgType === "gradient") {
+    let resolved = bgColor;
+    if (customGradientEnabled && customGradient) {
+      resolved = customGradient;
+    } else if (bgGradient) {
+      resolved = bgGradient;
+    }
+    return `background: ${resolved};`;
+  }
+  return bgColor ? `background: ${bgColor};` : "";
+};
+var getReadMoreButtonBackgroundHoverStyles = (attributes2) => {
+  const bgType = attributes2.readMoreButtonHoverBackgroundType;
+  const bgColor = attributes2.readMoreButtonHoverClassicColor;
+  const bgGradient = attributes2.readMoreButtonHoverGradientColor;
+  const customGradient = attributes2.readMoreButtonHoverCustomGradientInputValue;
+  const customGradientEnabled = attributes2.readMoreButtonHoverCustomGradientSwitcher;
+  if (bgType === "gradient") {
+    let resolved = bgColor;
+    if (customGradientEnabled && customGradient) {
+      resolved = customGradient;
+    } else if (bgGradient) {
+      resolved = bgGradient;
+    }
+    return `background: ${resolved};`;
+  }
+  return bgColor ? `background: ${bgColor};` : "";
+};
+var getReadMoreButtonIconBackgroundNormalStyles = (attributes2) => {
+  const bgType = attributes2.readMoreButtonIconNormalBackgroundType;
+  const bgColor = attributes2.readMoreButtonIconNormalClassicColor;
+  const bgGradient = attributes2.readMoreButtonIconNormalGradientColor;
+  const customGradient = attributes2.readMoreButtonIconNormalCustomGradientInputValue;
+  const customGradientEnabled = attributes2.readMoreButtonIconNormalCustomGradientSwitcher;
+  if (bgType === "gradient") {
+    let resolved = bgColor;
+    if (customGradientEnabled && customGradient) {
+      resolved = customGradient;
+    } else if (bgGradient) {
+      resolved = bgGradient;
+    }
+    return `background: ${resolved};`;
+  }
+  return bgColor ? `background: ${bgColor};` : "";
+};
+var getReadMoreButtonIconBackgroundHoverStyles = (attributes2) => {
+  const bgType = attributes2.readMoreButtonIconHoverBackgroundType;
+  const bgColor = attributes2.readMoreButtonIconHoverClassicColor;
+  const bgGradient = attributes2.readMoreButtonIconHoverGradientColor;
+  const customGradient = attributes2.readMoreButtonIconHoverCustomGradientInputValue;
+  const customGradientEnabled = attributes2.readMoreButtonIconHoverCustomGradientSwitcher;
+  if (bgType === "gradient") {
+    let resolved = bgColor;
+    if (customGradientEnabled && customGradient) {
+      resolved = customGradient;
+    } else if (bgGradient) {
+      resolved = bgGradient;
+    }
+    return `background: ${resolved};`;
+  }
+  return bgColor ? `background: ${bgColor};` : "";
+};
 var buildElementVisibilityStyles = (attributes2, device) => {
   const {
     blockId,
@@ -7342,58 +7915,109 @@ var buildElementVisibilityStyles = (attributes2, device) => {
         }
 	`;
 };
-var buildTaxonomyStyles = (attributes2, prefix, className, device) => {
+var buildLabelAlignment = (attributes2, prefix, device) => {
+  const get = (name) => attributes2[`${prefix}${name}`];
+  const widths = ["Desktop", "Tablet", "Mobile"];
+  const hasOwnMargin = widths.slice(0, widths.indexOf(device) + 1).some((each) => get(`${each}MarginCssStyle`));
+  if (!["horizontal", "timeline"].includes(attributes2.postLayoutMode) || hasOwnMargin || get("NormalBackgroundType") === "gradient" || get("NormalClassicColor") || get("Border") && get("Border") !== "none" || get("BoxShadowCssValue")) {
+    return "";
+  }
+  const [, right, , left] = (get(`Item${device}PaddingCssStyle`) || "").split(" ");
+  return left && right ? `margin-left: calc(-1 * ${left}); margin-right: calc(-1 * ${right});` : "";
+};
+var buildCardFooterStyles = (attributes2, device) => {
+  const {
+    blockId,
+    postLayoutMode,
+    carouselMode,
+    carouselPerColumn,
+    desktopGridColumns
+  } = attributes2;
+  const columnsOn = (each) => carouselMode === "mobile-only" && each === "Desktop" ? desktopGridColumns ?? 3 : carouselPerColumn?.[each];
+  const isSingle = (each) => each !== "Mobile" && Number(columnsOn(each)) === 1;
+  if (postLayoutMode !== "horizontal" || !(isSingle("Desktop") || isSingle("Tablet"))) {
+    return "";
+  }
+  return `
+        .${blockId} {
+            --gslider-post-footer-space: ${isSingle(device) ? "0" : "auto"};
+        }
+	`;
+};
+var buildCategoryStyles = (attributes2, device) => {
   const { blockId, showTaxonomy } = attributes2;
   const isDesktop = device === "Desktop";
-  const align = attributes2[`${prefix}Align`]?.[device];
-  const gap = attributes2[`${prefix}Gap`]?.[device];
-  const gapUnit = attributes2[`${prefix}GapUnits`]?.[device];
-  const margin = attributes2[`${prefix}${device}MarginCssStyle`];
-  const padding = attributes2[`${prefix}${device}PaddingCssStyle`];
-  const itemPadding = attributes2[`${prefix}Item${device}PaddingCssStyle`];
-  const borderWidth = attributes2[`${prefix}Border${device}CssStyle`];
-  const borderRadius = attributes2[`${prefix}BorderRadius${device}CssStyle`];
+  const align = attributes2.postCategoryAlign?.[device];
+  const gap = attributes2.postCategoryGap?.[device];
+  const gapUnit = attributes2.postCategoryGapUnits?.[device];
+  const margin = {
+    Desktop: attributes2.postCategoryDesktopMarginCssStyle,
+    Tablet: attributes2.postCategoryTabletMarginCssStyle,
+    Mobile: attributes2.postCategoryMobileMarginCssStyle
+  }[device];
+  const padding = {
+    Desktop: attributes2.postCategoryDesktopPaddingCssStyle,
+    Tablet: attributes2.postCategoryTabletPaddingCssStyle,
+    Mobile: attributes2.postCategoryMobilePaddingCssStyle
+  }[device];
+  const itemPadding = {
+    Desktop: attributes2.postCategoryItemDesktopPaddingCssStyle,
+    Tablet: attributes2.postCategoryItemTabletPaddingCssStyle,
+    Mobile: attributes2.postCategoryItemMobilePaddingCssStyle
+  }[device];
+  const borderWidth = {
+    Desktop: attributes2.postCategoryBorderDesktopCssStyle,
+    Tablet: attributes2.postCategoryBorderTabletCssStyle,
+    Mobile: attributes2.postCategoryBorderMobileCssStyle
+  }[device];
+  const borderRadius = {
+    Desktop: attributes2.postCategoryBorderRadiusDesktopCssStyle,
+    Tablet: attributes2.postCategoryBorderRadiusTabletCssStyle,
+    Mobile: attributes2.postCategoryBorderRadiusMobileCssStyle
+  }[device];
   if (!isDesktop) {
     return `
-            .${blockId} .${className} {
+            .${blockId} .gslider-post-carousel-categories {
                 display: ${showTaxonomy?.[device] ? "flex" : "none"};
                 ${buildFlexJustify(align)}
                 ${gap ? `gap: ${gap}${gapUnit};` : ""}
                 ${margin ? `margin: ${margin};` : ""}
+                ${buildLabelAlignment(attributes2, "postCategory", device)}
                 ${padding ? `padding: ${padding};` : ""}
             }
 
-            .${blockId} .${className} span {
-                ${buildTypographyCss(attributes2, prefix, device)}
+            .${blockId} .gslider-post-carousel-categories span {
+                ${getPostCategoryTypographyStyles(attributes2, device)}
                 ${itemPadding ? `padding: ${itemPadding};` : ""}
                 ${borderWidth ? `border-width: ${borderWidth};` : ""}
                 ${borderRadius ? `border-radius: ${borderRadius} !important;` : ""}
             }
 		`;
   }
-  const bgNormal = buildBackgroundStyles(attributes2, prefix, "Normal");
-  const bgHover = buildBackgroundStyles(attributes2, prefix, "Hover");
-  const color = attributes2[`${prefix}Color`];
-  const colorHover = attributes2[`${prefix}ColorHover`];
-  const border = attributes2[`${prefix}Border`];
-  const borderColor = attributes2[`${prefix}BorderColor`];
-  const borderHoverColor = attributes2[`${prefix}BorderHoverColor`];
-  const boxShadow = attributes2[`${prefix}BoxShadowCssValue`];
-  const boxShadowHover = attributes2[`${prefix}BoxShadowHoverCssValue`];
+  const bgNormal = getPostCategoryBackgroundNormalStyles(attributes2);
+  const bgHover = getPostCategoryBackgroundHoverStyles(attributes2);
+  const color = attributes2.postCategoryColor;
+  const colorHover = attributes2.postCategoryColorHover;
+  const border = attributes2.postCategoryBorder;
+  const borderColor = attributes2.postCategoryBorderColor;
+  const borderHoverColor = attributes2.postCategoryBorderHoverColor;
+  const boxShadow = attributes2.postCategoryBoxShadowCssValue;
+  const boxShadowHover = attributes2.postCategoryBoxShadowHoverCssValue;
   return `
-        .${blockId} .${className} {
+        .${blockId} .gslider-post-carousel-categories {
             display: ${showTaxonomy?.Desktop ? "flex" : "none"};
             flex-wrap: wrap;
             ${buildFlexJustify(align)}
             ${gap ? `gap: ${gap}${gapUnit};` : ""}
             ${margin ? `margin: ${margin};` : ""}
+            ${buildLabelAlignment(attributes2, "postCategory", device)}
             ${padding ? `padding: ${padding};` : ""}
         }
 
-        .${blockId} .${className} span {
+        .${blockId} .gslider-post-carousel-categories span {
             ${bgNormal}
             ${color ? `color: ${color};` : ""}
-            ${buildTypographyCss(attributes2, prefix, "Desktop")}
+            ${getPostCategoryTypographyStyles(attributes2, "Desktop")}
             ${itemPadding ? `padding: ${itemPadding};` : ""}
             ${border ? `border: ${border};` : ""}
             ${borderWidth ? `border-width: ${borderWidth};` : ""}
@@ -7405,20 +8029,123 @@ var buildTaxonomyStyles = (attributes2, prefix, className, device) => {
             transition: all .3s ease-in-out;
         }
 
-        .${blockId} .${className} span:hover {
+        .${blockId} .gslider-post-carousel-categories span:hover {
             ${bgHover}
             ${colorHover ? `color: ${colorHover};` : ""}
             ${borderHoverColor ? `border-color: ${borderHoverColor};` : ""}
             ${boxShadowHover ? `box-shadow: ${boxShadowHover} !important;` : ""}
         }
 
-        .${blockId} .${className} span a {
+        .${blockId} .gslider-post-carousel-categories span a {
             ${color ? `color: ${color};` : ""}
             transition: all .3s ease-in-out;
             text-decoration: none;
         }
 
-        .${blockId} .${className} span:hover a {
+        .${blockId} .gslider-post-carousel-categories span:hover a {
+            ${colorHover ? `color: ${colorHover};` : ""}
+        }
+	`;
+};
+var buildTagStyles = (attributes2, device) => {
+  const { blockId, showTaxonomy } = attributes2;
+  const isDesktop = device === "Desktop";
+  const align = attributes2.postTagAlign?.[device];
+  const gap = attributes2.postTagGap?.[device];
+  const gapUnit = attributes2.postTagGapUnits?.[device];
+  const margin = {
+    Desktop: attributes2.postTagDesktopMarginCssStyle,
+    Tablet: attributes2.postTagTabletMarginCssStyle,
+    Mobile: attributes2.postTagMobileMarginCssStyle
+  }[device];
+  const padding = {
+    Desktop: attributes2.postTagDesktopPaddingCssStyle,
+    Tablet: attributes2.postTagTabletPaddingCssStyle,
+    Mobile: attributes2.postTagMobilePaddingCssStyle
+  }[device];
+  const itemPadding = {
+    Desktop: attributes2.postTagItemDesktopPaddingCssStyle,
+    Tablet: attributes2.postTagItemTabletPaddingCssStyle,
+    Mobile: attributes2.postTagItemMobilePaddingCssStyle
+  }[device];
+  const borderWidth = {
+    Desktop: attributes2.postTagBorderDesktopCssStyle,
+    Tablet: attributes2.postTagBorderTabletCssStyle,
+    Mobile: attributes2.postTagBorderMobileCssStyle
+  }[device];
+  const borderRadius = {
+    Desktop: attributes2.postTagBorderRadiusDesktopCssStyle,
+    Tablet: attributes2.postTagBorderRadiusTabletCssStyle,
+    Mobile: attributes2.postTagBorderRadiusMobileCssStyle
+  }[device];
+  if (!isDesktop) {
+    return `
+            .${blockId} .gslider-post-carousel-tags {
+                display: ${showTaxonomy?.[device] ? "flex" : "none"};
+                ${buildFlexJustify(align)}
+                ${gap ? `gap: ${gap}${gapUnit};` : ""}
+                ${margin ? `margin: ${margin};` : ""}
+                ${buildLabelAlignment(attributes2, "postTag", device)}
+                ${padding ? `padding: ${padding};` : ""}
+            }
+
+            .${blockId} .gslider-post-carousel-tags span {
+                ${getPostTagTypographyStyles(attributes2, device)}
+                ${itemPadding ? `padding: ${itemPadding};` : ""}
+                ${borderWidth ? `border-width: ${borderWidth};` : ""}
+                ${borderRadius ? `border-radius: ${borderRadius} !important;` : ""}
+            }
+		`;
+  }
+  const bgNormal = getPostTagBackgroundNormalStyles(attributes2);
+  const bgHover = getPostTagBackgroundHoverStyles(attributes2);
+  const color = attributes2.postTagColor;
+  const colorHover = attributes2.postTagColorHover;
+  const border = attributes2.postTagBorder;
+  const borderColor = attributes2.postTagBorderColor;
+  const borderHoverColor = attributes2.postTagBorderHoverColor;
+  const boxShadow = attributes2.postTagBoxShadowCssValue;
+  const boxShadowHover = attributes2.postTagBoxShadowHoverCssValue;
+  return `
+        .${blockId} .gslider-post-carousel-tags {
+            display: ${showTaxonomy?.Desktop ? "flex" : "none"};
+            flex-wrap: wrap;
+            ${buildFlexJustify(align)}
+            ${gap ? `gap: ${gap}${gapUnit};` : ""}
+            ${margin ? `margin: ${margin};` : ""}
+            ${buildLabelAlignment(attributes2, "postTag", device)}
+            ${padding ? `padding: ${padding};` : ""}
+        }
+
+        .${blockId} .gslider-post-carousel-tags span {
+            ${bgNormal}
+            ${color ? `color: ${color};` : ""}
+            ${getPostTagTypographyStyles(attributes2, "Desktop")}
+            ${itemPadding ? `padding: ${itemPadding};` : ""}
+            ${border ? `border: ${border};` : ""}
+            ${borderWidth ? `border-width: ${borderWidth};` : ""}
+            ${borderRadius ? `border-radius: ${borderRadius} !important;` : ""}
+            ${borderColor ? `border-color: ${borderColor};` : ""}
+            ${boxShadow ? `box-shadow: ${boxShadow} !important;` : ""}
+            display: inline-flex;
+            align-items: center;
+            transition: all .3s ease-in-out;
+        }
+
+        .${blockId} .gslider-post-carousel-tags span:hover {
+            ${bgHover}
+            ${colorHover ? `color: ${colorHover};` : ""}
+            ${borderHoverColor ? `border-color: ${borderHoverColor};` : ""}
+            ${boxShadowHover ? `box-shadow: ${boxShadowHover} !important;` : ""}
+        }
+
+        .${blockId} .gslider-post-carousel-tags span a {
+            ${color ? `color: ${color};` : ""}
+            transition: all .3s ease-in-out;
+            text-decoration: none;
+        }
+
+        .${blockId} .gslider-post-carousel-tags span:hover a {
             ${colorHover ? `color: ${colorHover};` : ""}
         }
 	`;
@@ -7435,10 +8162,26 @@ var buildAuthorImageStyles = (attributes2, device) => {
   const isDesktop = device === "Desktop";
   const size = authorImageSize?.[device];
   const sizeUnit = authorImageSizeUnits?.[device] || "px";
-  const borderWidth = attributes2[`authorImage${device}BorderWidthCssStyle`];
-  const borderRadius = attributes2[`authorImage${device}BorderRadiusCssStyle`];
-  const margin = attributes2[`authorImage${device}MarginCssStyle`];
-  const padding = attributes2[`authorImage${device}PaddingCssStyle`];
+  const borderWidth = {
+    Desktop: attributes2.authorImageDesktopBorderWidthCssStyle,
+    Tablet: attributes2.authorImageTabletBorderWidthCssStyle,
+    Mobile: attributes2.authorImageMobileBorderWidthCssStyle
+  }[device];
+  const borderRadius = {
+    Desktop: attributes2.authorImageDesktopBorderRadiusCssStyle,
+    Tablet: attributes2.authorImageTabletBorderRadiusCssStyle,
+    Mobile: attributes2.authorImageMobileBorderRadiusCssStyle
+  }[device];
+  const margin = {
+    Desktop: attributes2.authorImageDesktopMarginCssStyle,
+    Tablet: attributes2.authorImageTabletMarginCssStyle,
+    Mobile: attributes2.authorImageMobileMarginCssStyle
+  }[device];
+  const padding = {
+    Desktop: attributes2.authorImageDesktopPaddingCssStyle,
+    Tablet: attributes2.authorImageTabletPaddingCssStyle,
+    Mobile: attributes2.authorImageMobilePaddingCssStyle
+  }[device];
   if (!isDesktop) {
     return `
             .${blockId} .gslider-post-carousel-meta .gslider-post-author-wrapper .gslider-post-author-avatar-wrapper {
@@ -7478,11 +8221,19 @@ var buildAuthorImageStyles = (attributes2, device) => {
 var buildAuthorNameStyles = (attributes2, device) => {
   const { blockId, authorNameColor, authorNameColorHover } = attributes2;
   const isDesktop = device === "Desktop";
-  const margin = attributes2[`authorName${device}MarginCssStyle`];
-  const padding = attributes2[`authorName${device}PaddingCssStyle`];
+  const margin = {
+    Desktop: attributes2.authorNameDesktopMarginCssStyle,
+    Tablet: attributes2.authorNameTabletMarginCssStyle,
+    Mobile: attributes2.authorNameMobileMarginCssStyle
+  }[device];
+  const padding = {
+    Desktop: attributes2.authorNameDesktopPaddingCssStyle,
+    Tablet: attributes2.authorNameTabletPaddingCssStyle,
+    Mobile: attributes2.authorNameMobilePaddingCssStyle
+  }[device];
   return `
         .${blockId} .gslider-post-carousel-meta .gslider-post-author-wrapper .gslider-post-author {
-            ${buildTypographyCss(attributes2, "authorName", device)}
+            ${getAuthorNameTypographyStyles(attributes2, device)}
             ${isDesktop && authorNameColor ? `color: ${authorNameColor};` : ""}
             ${margin ? `margin: ${margin};` : ""}
             ${padding ? `padding: ${padding};` : ""}
@@ -7498,8 +8249,16 @@ var buildAuthorNameStyles = (attributes2, device) => {
 var buildPostDateStyles = (attributes2, device) => {
   const { blockId, postDateColor, postDateColorHover } = attributes2;
   const isDesktop = device === "Desktop";
-  const margin = attributes2[`postDate${device}MarginCssStyle`];
-  const padding = attributes2[`postDate${device}PaddingCssStyle`];
+  const margin = {
+    Desktop: attributes2.postDateDesktopMarginCssStyle,
+    Tablet: attributes2.postDateTabletMarginCssStyle,
+    Mobile: attributes2.postDateMobileMarginCssStyle
+  }[device];
+  const padding = {
+    Desktop: attributes2.postDateDesktopPaddingCssStyle,
+    Tablet: attributes2.postDateTabletPaddingCssStyle,
+    Mobile: attributes2.postDateMobilePaddingCssStyle
+  }[device];
   return `
         .${blockId} .gslider-post-carousel-meta .gslider-post-date-wrapper {
             ${margin ? `margin: ${margin};` : ""}
@@ -7507,7 +8266,7 @@ var buildPostDateStyles = (attributes2, device) => {
             ${isDesktop ? "transition: all 0.3s ease-in-out;" : ""}
         }
         .${blockId} .gslider-post-carousel-meta .gslider-post-date-wrapper .gslider-post-date {
-            ${buildTypographyCss(attributes2, "postDate", device)}
+            ${getPostDateTypographyStyles(attributes2, device)}
             ${isDesktop && postDateColor ? `color: ${postDateColor};` : ""}
             ${isDesktop ? "transition: all 0.3s ease-in-out;" : ""}
         }
@@ -7566,12 +8325,36 @@ var buildReadMoreStyles = (attributes2, device) => {
     readMoreButtonIconColorHover
   } = attributes2;
   const isDesktop = device === "Desktop";
-  const btnMargin = attributes2[`readMoreButton${device}MarginCssStyle`];
-  const btnBorderWidth = attributes2[`readMoreButton${device}BorderCssStyle`];
-  const btnBorderRadius = attributes2[`readMoreButton${device}BorderRadiusCssStyle`];
-  const btnPadding = attributes2[`readMoreButton${device}PaddingCssStyle`];
-  const iconBorderWidth = attributes2[`readMoreButtonIcon${device}BorderCssStyle`];
-  const iconBorderRadius = attributes2[`readMoreButtonIcon${device}BorderRadiusCssStyle`];
+  const btnMargin = {
+    Desktop: attributes2.readMoreButtonDesktopMarginCssStyle,
+    Tablet: attributes2.readMoreButtonTabletMarginCssStyle,
+    Mobile: attributes2.readMoreButtonMobileMarginCssStyle
+  }[device];
+  const btnBorderWidth = {
+    Desktop: attributes2.readMoreButtonDesktopBorderCssStyle,
+    Tablet: attributes2.readMoreButtonTabletBorderCssStyle,
+    Mobile: attributes2.readMoreButtonMobileBorderCssStyle
+  }[device];
+  const btnBorderRadius = {
+    Desktop: attributes2.readMoreButtonDesktopBorderRadiusCssStyle,
+    Tablet: attributes2.readMoreButtonTabletBorderRadiusCssStyle,
+    Mobile: attributes2.readMoreButtonMobileBorderRadiusCssStyle
+  }[device];
+  const btnPadding = {
+    Desktop: attributes2.readMoreButtonDesktopPaddingCssStyle,
+    Tablet: attributes2.readMoreButtonTabletPaddingCssStyle,
+    Mobile: attributes2.readMoreButtonMobilePaddingCssStyle
+  }[device];
+  const iconBorderWidth = {
+    Desktop: attributes2.readMoreButtonIconDesktopBorderCssStyle,
+    Tablet: attributes2.readMoreButtonIconTabletBorderCssStyle,
+    Mobile: attributes2.readMoreButtonIconMobileBorderCssStyle
+  }[device];
+  const iconBorderRadius = {
+    Desktop: attributes2.readMoreButtonIconDesktopBorderRadiusCssStyle,
+    Tablet: attributes2.readMoreButtonIconTabletBorderRadiusCssStyle,
+    Mobile: attributes2.readMoreButtonIconMobileBorderRadiusCssStyle
+  }[device];
   const iconGap = readMoreButtonIconGap?.[device] ? `gap: ${readMoreButtonIconGap[device]}${readMoreButtonIconGapUnits[device]};` : "";
   const iconWidth = readMoreButtonIconWidth[device] ? `width: ${readMoreButtonIconWidth[device]}${readMoreButtonIconWidthUnits[device]};` : "";
   const iconHeight = readMoreButtonIconHeight[device] ? `height: ${readMoreButtonIconHeight[device]}${readMoreButtonIconHeightUnits[device]};` : "";
@@ -7593,7 +8376,7 @@ var buildReadMoreStyles = (attributes2, device) => {
             }
 
             .${blockId} .gslider-post-carousel-readmore a.gslider-post-carousel-readmore-btn {
-                ${buildTypographyCss(attributes2, "readMoreButton", device)}
+                ${getReadMoreButtonTypographyStyles(attributes2, device)}
                 ${btnBorderWidth ? `border-width: ${btnBorderWidth};` : ""}
                 ${btnBorderRadius ? `border-radius: ${btnBorderRadius};` : ""}
                 ${btnPadding ? `padding: ${btnPadding};` : ""}
@@ -7623,26 +8406,10 @@ var buildReadMoreStyles = (attributes2, device) => {
             }
 		`;
   }
-  const btnBgNormal = buildGradientOrClassicBackground(
-    attributes2,
-    "readMoreButton",
-    "Normal"
-  );
-  const btnBgHover = buildGradientOrClassicBackground(
-    attributes2,
-    "readMoreButton",
-    "Hover"
-  );
-  const iconBgNormal = buildGradientOrClassicBackground(
-    attributes2,
-    "readMoreButtonIcon",
-    "Normal"
-  );
-  const iconBgHover = buildGradientOrClassicBackground(
-    attributes2,
-    "readMoreButtonIcon",
-    "Hover"
-  );
+  const btnBgNormal = getReadMoreButtonBackgroundNormalStyles(attributes2);
+  const btnBgHover = getReadMoreButtonBackgroundHoverStyles(attributes2);
+  const iconBgNormal = getReadMoreButtonIconBackgroundNormalStyles(attributes2);
+  const iconBgHover = getReadMoreButtonIconBackgroundHoverStyles(attributes2);
   return `
         .${blockId} .gslider-post-carousel-readmore {
             display: ${showReadMoreButton?.Desktop ? "block" : "none"};
@@ -7653,9 +8420,8 @@ var buildReadMoreStyles = (attributes2, device) => {
         }
 
         .${blockId} .gslider-post-carousel-readmore a.gslider-post-carousel-readmore-btn {
-            ${buildTypographyCss(
+            ${getReadMoreButtonTypographyStyles(
     attributes2,
-    "readMoreButton",
     "Desktop",
     true
   )}
@@ -7751,25 +8517,21 @@ var buildResponsiveBreakpoint = (attributes2, device, maxWidth) => `
         ${buildGlobalResponsive(attributes2, device)}
         ${buildCardResponsive(attributes2, device)}
         ${buildContentWrapperStyles(attributes2, device)}
-        ${buildNavigationStyles(attributes2, device)}
-        ${buildPaginationStyles(attributes2, device)}
+        ${buildNavigationStyles(
+  attributes2,
+  device,
+  WRAPPER_CLASS,
+  slideLayout_default(attributes2)
+)}
+        ${buildPaginationStyles(attributes2, device, WRAPPER_CLASS)}
         ${buildTitleStyles(attributes2, device)}
         ${buildExcerptStyles(attributes2, device)}
         ${buildBadgeOverlayResponsive(attributes2, device)}
         ${buildImageWrapperResponsive(attributes2, device)}
         ${buildElementVisibilityStyles(attributes2, device)}
-        ${buildTaxonomyStyles(
-  attributes2,
-  "postCategory",
-  "gslider-post-carousel-categories",
-  device
-)}
-        ${buildTaxonomyStyles(
-  attributes2,
-  "postTag",
-  "gslider-post-carousel-tags",
-  device
-)}
+        ${buildCardFooterStyles(attributes2, device)}
+        ${buildCategoryStyles(attributes2, device)}
+        ${buildTagStyles(attributes2, device)}
         ${buildImageTagResponsive(attributes2, device)}
         ${buildAuthorImageStyles(attributes2, device)}
         ${buildAuthorNameStyles(attributes2, device)}
@@ -7782,24 +8544,20 @@ var generatePostCarouselStyle = (attributes2) => {
         ${buildGlobalDesktop(attributes2)}
         ${buildCardDesktop(attributes2)}
         ${buildContentWrapperStyles(attributes2, "Desktop")}
-        ${buildNavigationStyles(attributes2, "Desktop")}
-        ${buildPaginationStyles(attributes2, "Desktop")}
+        ${buildNavigationStyles(
+    attributes2,
+    "Desktop",
+    WRAPPER_CLASS,
+    slideLayout_default(attributes2)
+  )}
+        ${buildPaginationStyles(attributes2, "Desktop", WRAPPER_CLASS)}
         ${buildTitleStyles(attributes2, "Desktop")}
         ${buildExcerptStyles(attributes2, "Desktop")}
         ${buildImageWrapperDesktop(attributes2)}
         ${buildElementVisibilityStyles(attributes2, "Desktop")}
-        ${buildTaxonomyStyles(
-    attributes2,
-    "postCategory",
-    "gslider-post-carousel-categories",
-    "Desktop"
-  )}
-        ${buildTaxonomyStyles(
-    attributes2,
-    "postTag",
-    "gslider-post-carousel-tags",
-    "Desktop"
-  )}
+        ${buildCardFooterStyles(attributes2, "Desktop")}
+        ${buildCategoryStyles(attributes2, "Desktop")}
+        ${buildTagStyles(attributes2, "Desktop")}
         ${buildImageTagDesktop(attributes2)}
         ${buildAuthorImageStyles(attributes2, "Desktop")}
         ${buildAuthorNameStyles(attributes2, "Desktop")}
@@ -7815,11 +8573,15 @@ var styling_default = generatePostCarouselStyle;
 // ../../src/blocks/post-carousel/deprecated.js
 var deprecated = [];
 var deprecated_default = deprecated;
+
+// ../../src/blocks/post-carousel/post-carousel-entry.js
+var presets = [];
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {
   attributes,
   deprecated,
   meta,
+  presets,
   save,
   styling
 });

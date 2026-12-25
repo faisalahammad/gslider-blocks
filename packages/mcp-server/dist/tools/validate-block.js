@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { BLOCK_ID_PREFIX } from '../core/registry.js';
 import { attributeDefaults, prepareBlock, validationIssues, } from '../core/block-runtime.js';
 import { blockNameFromMarkup, commentAttributes } from '../core/markup.js';
+import { attributeValueFaults, htmlFaults, styleScopeFaults, typeMatches, } from '../core/attribute-checks.js';
 import { GENERATABLE_SLUGS } from './generate-block.js';
 const validateInputZod = z
     .object({
@@ -32,32 +33,13 @@ export const validateBlockToolDefinition = {
         },
     },
 };
-function typeMatches(type, value) {
-    if (type === 'array') {
-        return Array.isArray(value);
-    }
-    if (type === 'object') {
-        return (value !== null &&
-            typeof value === 'object' &&
-            !Array.isArray(value));
-    }
-    if (type === 'boolean') {
-        return typeof value === 'boolean';
-    }
-    if (type === 'string') {
-        return typeof value === 'string';
-    }
-    if (type === 'number') {
-        return typeof value === 'number' && Number.isFinite(value);
-    }
-    return true;
-}
 function checkAttributes(slug, raw) {
     const schema = prepareBlock(slug).schema;
     const errors = [];
     const carouselOnly = slug === 'image-slider' ||
         slug === 'logo-carousel' ||
-        slug === 'post-carousel';
+        slug === 'post-carousel' ||
+        slug === 'product-carousel';
     for (const [key, value] of Object.entries(raw)) {
         const definition = schema.attributes[key];
         if (!definition) {
@@ -90,7 +72,11 @@ function checkAttributes(slug, raw) {
             errors.push(`Attribute "${key}" must be one of: ${allowed.join(', ')}.`);
         }
     }
-    for (const effectKey of ['slideEffect', 'carouselEffect']) {
+    for (const effectKey of [
+        'slideEffect',
+        'carouselEffect',
+        'tickerEffect',
+    ]) {
         const value = raw[effectKey];
         if (typeof value !== 'string') {
             continue;
@@ -115,14 +101,30 @@ function checkAttributes(slug, raw) {
         !new RegExp(`^${prefix}-[a-z0-9]{8}$`).test(blockId)) {
         errors.push(`blockId must be ${prefix}- followed by 8 characters.`);
     }
+    const { bundled } = prepareBlock(slug);
+    const defaults = attributeDefaults(bundled.attributes);
+    errors.push(...attributeValueFaults(schema, raw, (attributes) => bundled.styling({ ...defaults, ...attributes })));
+    if (typeof raw.blockStyle === 'string' && typeof blockId === 'string') {
+        errors.push(...styleScopeFaults(raw.blockStyle, blockId));
+    }
     return errors;
 }
-function styleWarning(slug, raw) {
+function styleWarning(slug, raw, errors) {
     const { bundled } = prepareBlock(slug);
-    const recomputed = bundled.styling({
-        ...attributeDefaults(bundled.attributes),
-        ...raw,
-    });
+    let recomputed;
+    try {
+        recomputed = bundled.styling({
+            ...attributeDefaults(bundled.attributes),
+            ...raw,
+        });
+    }
+    catch (error) {
+        // A faulty value can stop the styling; its own error says more
+        if (errors.length > 0) {
+            return null;
+        }
+        throw error;
+    }
     if (raw.blockStyle !== recomputed) {
         return 'blockStyle differs from what the editor would write, so opening the block rewrites it.';
     }
@@ -212,7 +214,8 @@ function validate(input) {
         if (blockSlug === 'flexi-content') {
             errors.push(...innerBlockErrors(parsed));
         }
-        const warning = styleWarning(blockSlug, raw);
+        errors.push(...htmlFaults(input.markup).map((fault) => `Markup: ${fault}.`));
+        const warning = styleWarning(blockSlug, raw, errors);
         return {
             isValid: errors.length === 0,
             errors,
@@ -224,7 +227,7 @@ function validate(input) {
         throw new Error('Pass markup, or blockSlug with attributes.');
     }
     const errors = checkAttributes(input.blockSlug, input.attributes);
-    const warning = styleWarning(input.blockSlug, input.attributes);
+    const warning = styleWarning(input.blockSlug, input.attributes, errors);
     return {
         isValid: errors.length === 0,
         errors,
