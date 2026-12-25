@@ -215,9 +215,15 @@ const scopes = new Set();
  * Each wrapper selector is set up once; the listeners are delegated, so
  * sliders added later work too.
  *
- * @param {string} scope Selector of the block wrapper, such as `.gslider-image-slider-wrapper`.
+ * @param {string}   scope                  Selector of the block wrapper, such as `.gslider-image-slider-wrapper`.
+ * @param {Object}   [options]              Options for blocks that hold autoplay in their own way.
+ * @param {Function} [options.stopAutoplay] Stops autoplay, gets an element inside the video box.
+ * @param {Function} [options.syncVideos]   Runs after a failed player is removed, gets the Swiper instance.
  */
-export const initEmbedVideos = ( scope ) => {
+export const initEmbedVideos = (
+	scope,
+	{ stopAutoplay = stopEmbedAutoplay, syncVideos = syncEmbedVideos } = {}
+) => {
 	if ( scopes.has( scope ) ) {
 		return;
 	}
@@ -274,7 +280,7 @@ export const initEmbedVideos = ( scope ) => {
 				activeElement?.tagName === 'IFRAME' &&
 				activeElement.closest( `${ scope } .gslider-embed-video` )
 			) {
-				stopEmbedAutoplay( activeElement );
+				stopAutoplay( activeElement );
 			}
 		} );
 	} );
@@ -304,7 +310,7 @@ export const initEmbedVideos = ( scope ) => {
 			video.controls = true;
 			video.autoplay = true;
 			video.playsInline = true;
-			stopEmbedAutoplay( button );
+			stopAutoplay( button );
 			button.hidden = true;
 			if ( filePoster ) {
 				filePoster.hidden = true;
@@ -346,7 +352,7 @@ export const initEmbedVideos = ( scope ) => {
 						iframe.remove();
 						// Autoplay stopped for this video, so restart the slider now that it is gone
 						if ( swiper ) {
-							syncEmbedVideos( swiper );
+							syncVideos( swiper );
 						}
 					}
 				}, 8000 )
@@ -368,7 +374,7 @@ export const initEmbedVideos = ( scope ) => {
 			// A slow load should not eat the time the player gets to answer
 			armWakeTimeout();
 		} );
-		stopEmbedAutoplay( button );
+		stopAutoplay( button );
 		// Keep the button and poster hidden, they come back when loading is cancelled
 		button.hidden = true;
 		if ( poster ) {

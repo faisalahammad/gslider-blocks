@@ -1,32 +1,58 @@
 /* global Swiper, requestAnimationFrame, refreshFsLightbox, DOMMatrix */
+import { EMBED_VIDEOS, initEmbedVideos } from '@Carousel/embedVideo';
+
 document.addEventListener( 'DOMContentLoaded', () => {
 	const IMAGE_URL_PATTERN = /\.(avif|bmp|gif|jpe?g|png|svg|webp)(\?.*)?$/i;
 	// Counter keeps gallery names unique when sliders are added later
 	let lightboxCount = 0;
 
-	// Privacy friendly players, the ID pattern blocks unsafe values in the iframe src
-	const EMBED_VIDEOS = {
-		youtube: {
-			idPattern: /^[\w-]{11}$/,
-			getSrc: ( id ) =>
-				`https://www.youtube-nocookie.com/embed/${ id }?enablejsapi=1&autoplay=1&rel=0`,
-			title: 'YouTube video player',
-			origin: 'https://www.youtube-nocookie.com',
-			pauseMessage: { event: 'command', func: 'pauseVideo', args: '' },
-		},
-		vimeo: {
-			// Unlisted videos keep their privacy hash as "id/hash"
-			idPattern: /^\d+(\/[\da-f]+)?$/,
-			getSrc: ( id ) => {
-				const [ videoId, hash ] = id.split( '/' );
-				return `https://player.vimeo.com/video/${ videoId }?${
-					hash ? `h=${ hash }&` : ''
-				}dnt=1&autoplay=1`;
-			},
-			title: 'Vimeo video player',
-			origin: 'https://player.vimeo.com',
-			pauseMessage: { method: 'pause' },
-		},
+	// Only the video of a Flexi slide, a nested Image Slider or Product Carousel runs its own players
+	const SLIDE_VIDEO_SELECTOR = '.flexi-content-item > .gslider-embed-video';
+
+	// Sliders stopped by a video. Not a data attribute, Swiper snaps to a slide when an attribute of its element changes
+	const videoHolds = new WeakSet();
+
+	// How the marquee of a slider starts again after a video, set in initializeMarquee
+	const marqueeReleases = new WeakMap();
+
+	/**
+	 * Check if a slide is in view. Centered mode also shows slides before the active one.
+	 *
+	 * @param {Object} swiper - Swiper instance of the slider.
+	 * @param {number} index  - Index of the slide.
+	 * @return {boolean} True when the slide is in view.
+	 */
+	const isSlideVisible = ( swiper, index ) => {
+		const visibleCount = swiper.slidesPerViewDynamic();
+		const distance = index - swiper.activeIndex;
+		return swiper.params.centeredSlides
+			? Math.abs( distance ) < ( visibleCount + 1 ) / 2
+			: distance >= 0 && distance < visibleCount;
+	};
+
+	/**
+	 * Check if a video is in view in its own slider and in every slider around it, up to the given one.
+	 *
+	 * @param {HTMLElement} video  - Video or iframe element.
+	 * @param {Object}      swiper - Swiper instance where the check ends.
+	 * @return {boolean} True when the video is in view.
+	 */
+	const isVideoVisible = ( video, swiper ) => {
+		let slide = video.closest( '.swiper-slide' );
+		while ( slide ) {
+			const slider = slide.closest( '.swiper' )?.swiper;
+			if (
+				slider &&
+				! isSlideVisible( slider, slider.slides.indexOf( slide ) )
+			) {
+				return false;
+			}
+			if ( slider === swiper ) {
+				return true;
+			}
+			slide = slide.parentElement.closest( '.swiper-slide' );
+		}
+		return true;
 	};
 
 	/**
@@ -37,26 +63,22 @@ document.addEventListener( 'DOMContentLoaded', () => {
 	 * @return {boolean} True when a started video is still in view.
 	 */
 	const pauseEmbedVideos = ( swiper ) => {
-		const visibleCount = swiper.slidesPerViewDynamic();
 		let hasVisibleVideo = false;
 
 		swiper.slides.forEach( ( slide, index ) => {
 			// Carousel mode shows more than one slide, keep those playing
-			if (
-				index >= swiper.activeIndex &&
-				index < swiper.activeIndex + visibleCount
-			) {
+			if ( isSlideVisible( swiper, index ) ) {
 				// Uploaded videos count only while playing, their element is always there
-				if (
-					slide.querySelector( '.gslider-embed-video iframe' ) ||
+				hasVisibleVideo =
+					hasVisibleVideo ||
 					[
 						...slide.querySelectorAll(
-							'.gslider-embed-video video'
+							`${ SLIDE_VIDEO_SELECTOR } iframe, .gslider-embed-video video`
 						),
-					].some( ( video ) => ! video.paused )
-				) {
-					hasVisibleVideo = true;
-				}
+					].some(
+						( video ) =>
+							! video.paused && isVideoVisible( video, swiper )
+					);
 				return;
 			}
 
@@ -67,9 +89,15 @@ document.addEventListener( 'DOMContentLoaded', () => {
 			slide
 				.querySelectorAll( '.gslider-embed-video iframe' )
 				.forEach( ( iframe ) => {
-					// Player can not get commands before load, so cancel it and show the play button again
-					if ( ! iframe.dataset.loaded ) {
-						iframe.previousElementSibling.hidden = false;
+					// Player can not get commands before it answers, so cancel it and show the play button again
+					if ( ! iframe.dataset.ready ) {
+						iframe.parentElement
+							.querySelectorAll(
+								'.gslider-embed-video-play, .gslider-embed-video-poster'
+							)
+							.forEach( ( element ) => {
+								element.hidden = false;
+							} );
 						iframe.remove();
 						return;
 					}
@@ -94,7 +122,7 @@ document.addEventListener( 'DOMContentLoaded', () => {
 	const syncEmbedVideos = ( swiper ) => {
 		const hasVisibleVideo = pauseEmbedVideos( swiper );
 
-		if ( ! swiper.el.dataset.embedAutoplayStopped || hasVisibleVideo ) {
+		if ( ! videoHolds.has( swiper ) || hasVisibleVideo ) {
 			return;
 		}
 
@@ -113,8 +141,34 @@ document.addEventListener( 'DOMContentLoaded', () => {
 			return;
 		}
 
-		delete swiper.el.dataset.embedAutoplayStopped;
-		swiper.autoplay.start();
+		videoHolds.delete( swiper );
+		// Autoplay is false on breakpoints where it is turned off
+		if ( ! swiper.params.autoplay ) {
+			return;
+		}
+		const releaseMarquee = marqueeReleases.get( swiper );
+		if ( releaseMarquee ) {
+			releaseMarquee();
+		} else {
+			swiper.autoplay.start();
+		}
+	};
+
+	/**
+	 * Sync the videos of this slider and any parent slider, a video in a nested slider stops them all.
+	 *
+	 * @param {Object} swiper - Swiper instance of the inner slider.
+	 */
+	const syncSliderVideos = ( swiper ) => {
+		for (
+			let swiperElement = swiper.el;
+			swiperElement;
+			swiperElement = swiperElement.parentElement.closest( '.swiper' )
+		) {
+			if ( swiperElement.swiper ) {
+				syncEmbedVideos( swiperElement.swiper );
+			}
+		}
 	};
 
 	/**
@@ -130,7 +184,7 @@ document.addEventListener( 'DOMContentLoaded', () => {
 		) {
 			if ( swiperElement.swiper?.autoplay?.running ) {
 				swiperElement.swiper.autoplay.stop();
-				swiperElement.dataset.embedAutoplayStopped = 'true';
+				videoHolds.add( swiperElement.swiper );
 			}
 		}
 	};
@@ -157,49 +211,18 @@ document.addEventListener( 'DOMContentLoaded', () => {
 				return;
 			}
 
-			for (
-				let swiperElement = event.target.closest( '.swiper' );
-				swiperElement;
-				swiperElement = swiperElement.parentElement.closest( '.swiper' )
-			) {
-				if ( swiperElement.swiper ) {
-					syncEmbedVideos( swiperElement.swiper );
-				}
+			const swiper = event.target.closest( '.swiper' )?.swiper;
+			if ( swiper ) {
+				syncSliderVideos( swiper );
 			}
 		},
 		true
 	);
 
-	// Delegated, so it also works for sliders added later
-	document.addEventListener( 'click', ( event ) => {
-		const button = event.target.closest(
-			'.gslider-flexi-content-wrapper .gslider-embed-video-play'
-		);
-		// Swiper prevents the click that ends a drag
-		if ( ! button || event.defaultPrevented ) {
-			return;
-		}
-
-		const { embedType, embedId } = button.parentElement.dataset;
-		const embed = EMBED_VIDEOS[ embedType ];
-		if ( ! embed || ! embed.idPattern.test( embedId ) ) {
-			return;
-		}
-
-		const iframe = document.createElement( 'iframe' );
-		iframe.src = embed.getSrc( embedId );
-		iframe.title = embed.title;
-		iframe.allow =
-			'autoplay; encrypted-media; fullscreen; picture-in-picture';
-		iframe.allowFullscreen = true;
-		iframe.addEventListener( 'load', () => {
-			iframe.dataset.loaded = 'true';
-		} );
-		stopSliderAutoplay( button );
-		// Keep the button hidden, it comes back when loading is cancelled
-		button.hidden = true;
-		button.after( iframe );
-		iframe.focus();
+	// The scope is the video box itself, so nested blocks keep their players and focus alone does not stop autoplay
+	initEmbedVideos( SLIDE_VIDEO_SELECTOR, {
+		stopAutoplay: stopSliderAutoplay,
+		syncVideos: syncSliderVideos,
 	} );
 
 	/**
@@ -295,9 +318,21 @@ document.addEventListener( 'DOMContentLoaded', () => {
 			swiper.setTranslate( current );
 		};
 
+		// A video in view keeps the marquee stopped, syncEmbedVideos releases it later
+		const holdForVideo = () => {
+			const hasVisibleVideo = pauseEmbedVideos( swiper );
+			if ( hasVisibleVideo ) {
+				videoHolds.add( swiper );
+			}
+			return hasVisibleVideo;
+		};
+
 		// Autoplay is false on breakpoints without marquee or autoplay
 		const startAutoplay = () => {
-			if ( ! swiper.destroyed && swiper.params.autoplay ) {
+			if ( swiper.destroyed || ! swiper.params.autoplay ) {
+				return;
+			}
+			if ( ! holdForVideo() ) {
 				swiper.autoplay.start();
 			}
 		};
@@ -330,7 +365,7 @@ document.addEventListener( 'DOMContentLoaded', () => {
 				}
 				frozen = null;
 			} else if ( ! swiper.autoplay.running && ! frozen ) {
-				swiper.autoplay.start();
+				startAutoplay();
 			}
 		} );
 
@@ -375,8 +410,8 @@ document.addEventListener( 'DOMContentLoaded', () => {
 			}
 		} );
 
-		sliderContainer.addEventListener( 'pointerleave', () => {
-			if ( ! frozen ) {
+		const resumeMarquee = () => {
+			if ( ! frozen || holdForVideo() ) {
 				return;
 			}
 
@@ -408,6 +443,29 @@ document.addEventListener( 'DOMContentLoaded', () => {
 			if ( remaining >= 1 ) {
 				swiper.setTransition( remaining );
 				swiper.setTranslate( target );
+			}
+		};
+		sliderContainer.addEventListener( 'pointerleave', resumeMarquee );
+
+		marqueeReleases.set( swiper, () => {
+			// The mouse is still over the slider, so pointerleave starts it
+			if (
+				hasMarqueeClass(
+					sliderContainer,
+					getCurrentDevice(),
+					'marquee-pause'
+				) &&
+				sliderContainer.matches( ':hover' ) &&
+				window.matchMedia( '(hover: hover)' ).matches
+			) {
+				frozen = frozen || {
+					target: swiper.translate * getSign(),
+					remaining: 0,
+				};
+			} else if ( frozen ) {
+				resumeMarquee();
+			} else {
+				startAutoplay();
 			}
 		} );
 	};
@@ -714,9 +772,9 @@ document.addEventListener( 'DOMContentLoaded', () => {
 
 					settings.on = {
 						...settings.on,
-						slideChange: syncEmbedVideos,
+						slideChange: syncSliderVideos,
 						// A responsive change can hide a slide without a slide change
-						breakpoint: syncEmbedVideos,
+						breakpoint: syncSliderVideos,
 					};
 
 					const hasMarquee = Object.values( BREAKPOINT_DEVICES ).some(
