@@ -23,7 +23,7 @@ const attributes = {
 	},
 	sliderItemNormalGradientColor: {
 		type: 'string',
-		default: null,
+		default: '',
 	},
 	sliderItemNormalCustomGradientSwitcher: {
 		type: 'boolean',
@@ -84,7 +84,7 @@ const attributes = {
 	},
 	sliderItemHoverGradientColor: {
 		type: 'string',
-		default: null,
+		default: '',
 	},
 	sliderItemHoverCustomGradientSwitcher: {
 		type: 'boolean',
@@ -133,6 +133,34 @@ const attributes = {
 			Tablet: 'cover',
 			Mobile: 'cover',
 		},
+	},
+	sliderItemOverlaySwitcher: {
+		type: 'boolean',
+		default: false,
+	},
+	sliderItemOverlayType: {
+		type: 'string',
+		default: 'classic',
+	},
+	sliderItemOverlayClassicColor: {
+		type: 'string',
+		default: '#000000',
+	},
+	sliderItemOverlayGradientColor: {
+		type: 'string',
+		default: '',
+	},
+	sliderItemOverlayCustomGradientSwitcher: {
+		type: 'boolean',
+		default: false,
+	},
+	sliderItemOverlayCustomGradientInputValue: {
+		type: 'string',
+		default: '',
+	},
+	sliderItemOverlayOpacity: {
+		type: 'number',
+		default: 0.5,
 	},
 	/** End slider Item Background */
 

@@ -15,8 +15,22 @@ const BLOCK_SLUGS = [
 	'logo-carousel',
 	'flexi-content',
 	'flexi-content-item',
+	'post-carousel',
+	'news-ticker',
+	'product-carousel',
 	'base',
 ];
+
+const aliases = {
+	'@Components': path.join( rootDir, 'src/components' ),
+	'@Utils': path.join( rootDir, 'src/utils' ),
+	'@Constants': path.join( rootDir, 'src/constants' ),
+	'@Blocks': path.join( rootDir, 'src/blocks' ),
+	'@Controls': path.join( rootDir, 'blocks-config/gslider-controls' ),
+	'@Store': path.join( rootDir, 'src/store' ),
+	'@Carousel': path.join( rootDir, 'src/carousel' ),
+	'@Attributes': path.join( rootDir, 'blocks-config/blocks-attributes' ),
+};
 
 async function extractBlockAttributes( slug ) {
 	const attrPath = path.resolve(
@@ -38,6 +52,7 @@ async function extractBlockAttributes( slug ) {
 		format: 'cjs',
 		platform: 'node',
 		loader: { '.js': 'jsx' },
+		alias: aliases,
 		external: [ '@wordpress/*' ],
 	} );
 
@@ -194,12 +209,140 @@ function findEnclosingTag( source, index ) {
 	return null;
 }
 
-function resolveOptions( expression, constants ) {
-	const expr = expression.trim();
-	if ( /^[A-Z][A-Z0-9_]*$/.test( expr ) ) {
-		return Array.isArray( constants[ expr ] )
-			? optionValues( constants[ expr ] )
+function extractLocalOptionArrays( source ) {
+	const map = {};
+	const declRe =
+		/(?:^|\n)\s*(?:export\s+)?const\s+([A-Z][A-Z0-9_]*)\s*=\s*\[/g;
+	let m;
+	while ( ( m = declRe.exec( source ) ) ) {
+		const name = m[ 1 ];
+		const openBracket = m.index + m[ 0 ].length - 1;
+		let depth = 0;
+		let endIndex = source.length;
+		for ( let i = openBracket; i < source.length;  ) {
+			const skipped = skipNonCode( source, i );
+			if ( skipped !== -1 ) {
+				i = skipped;
+				continue;
+			}
+			if ( source[ i ] === '[' ) {
+				depth++;
+			} else if ( source[ i ] === ']' && --depth === 0 ) {
+				endIndex = i + 1;
+				break;
+			}
+			i++;
+		}
+		const values = [
+			...source
+				.slice( openBracket, endIndex )
+				.matchAll( /\bvalue:\s*(['"])(.*?)\1/g ),
+		].map( ( v ) => v[ 2 ] );
+		if ( values.length ) {
+			map[ name ] = values;
+		}
+	}
+	return map;
+}
+
+function collectInspectorFiles( slug ) {
+	const blockDir = path.resolve( rootDir, 'src/blocks', slug );
+	const files = [];
+	const mainInspector = path.join( blockDir, 'inspector.js' );
+	if ( fs.existsSync( mainInspector ) ) {
+		files.push( { rel: 'inspector.js', abs: mainInspector } );
+	}
+	const inspectorDir = path.join( blockDir, 'inspector' );
+	if (
+		fs.existsSync( inspectorDir ) &&
+		fs.statSync( inspectorDir ).isDirectory()
+	) {
+		const walk = ( dir ) => {
+			for ( const entry of fs
+				.readdirSync( dir, { withFileTypes: true } )
+				.sort( ( a, b ) => a.name.localeCompare( b.name ) ) ) {
+				const full = path.join( dir, entry.name );
+				if ( entry.isDirectory() ) {
+					walk( full );
+				} else if ( entry.isFile() && entry.name.endsWith( '.js' ) ) {
+					files.push( {
+						rel: path.relative( blockDir, full ),
+						abs: full,
+					} );
+				}
+			}
+		};
+		walk( inspectorDir );
+	}
+	return [ ...files, ...collectSharedInspectorFiles( files ) ];
+}
+
+/**
+ * Shared carousel modules (`src/carousel/`) that a block's inspector files
+ * import, directly or through other shared modules, so the options of a
+ * shared panel count for every block that shows it.
+ *
+ * @param {Array<{rel: string, abs: string}>} blockFiles The block's own inspector files.
+ * @return {Array<{rel: string, abs: string}>} Shared files, sorted by path.
+ */
+function collectSharedInspectorFiles( blockFiles ) {
+	const sharedDir = aliases[ '@Carousel' ];
+	const resolveShared = ( specifier, fromFile ) => {
+		let target;
+		if ( specifier.startsWith( '@Carousel/' ) ) {
+			target = path.join( sharedDir, specifier.slice( 10 ) );
+		} else if ( specifier.startsWith( '.' ) ) {
+			target = path.resolve( path.dirname( fromFile ), specifier );
+		} else {
+			return null;
+		}
+		if ( ! target.endsWith( '.js' ) ) {
+			target += '.js';
+		}
+		return target.startsWith( sharedDir + path.sep ) &&
+			fs.existsSync( target )
+			? target
 			: null;
+	};
+
+	const found = new Set();
+	const queue = blockFiles.map( ( file ) => file.abs );
+	while ( queue.length ) {
+		const file = queue.shift();
+		const source = fs.readFileSync( file, 'utf8' );
+		for ( const [ , specifier ] of source.matchAll(
+			/\bfrom\s+['"]([^'"]+)['"]/g
+		) ) {
+			const target = resolveShared( specifier, file );
+			if ( target && ! found.has( target ) ) {
+				found.add( target );
+				queue.push( target );
+			}
+		}
+	}
+
+	return [ ...found ].sort().map( ( abs ) => ( {
+		rel: path.relative( rootDir, abs ),
+		abs,
+	} ) );
+}
+
+function resolveOptions( expression, constants, localOptions = {} ) {
+	let expr = expression.trim();
+	// A control that hides some options at run time, `LIST.filter( … )`, still
+	// writes only values of LIST: the schema lists them all.
+	const filtered = expr.match( /^([A-Z][A-Z0-9_]*)\.filter\(/ );
+	if ( filtered ) {
+		expr = filtered[ 1 ];
+	}
+	if ( /^[A-Z][A-Z0-9_]*$/.test( expr ) ) {
+		if ( Array.isArray( constants[ expr ] ) ) {
+			return optionValues( constants[ expr ] );
+		}
+		if ( Array.isArray( localOptions[ expr ] ) ) {
+			return localOptions[ expr ];
+		}
+		return null;
 	}
 	if ( expr.startsWith( '[' ) && expr.endsWith( ']' ) ) {
 		const values = [ ...expr.matchAll( /\bvalue:\s*(['"])(.*?)\1/g ) ].map(
@@ -211,8 +354,9 @@ function resolveOptions( expression, constants ) {
 }
 
 /**
- * Reads every `options={...}` control in the block's inspector.js and maps the
- * attribute it writes through setAttributes to the option values it offers.
+ * Reads every `options={...}` control in the block's inspector.js (and split inspector/ modules,
+ * and the shared carousel modules they import)
+ * and maps the attribute it writes through setAttributes to the option values it offers.
  *
  * @param {string} slug      - Block directory slug.
  * @param {Object} rawAttrs  - Raw parsed block attributes map.
@@ -220,58 +364,66 @@ function resolveOptions( expression, constants ) {
  * @return {Object} Allowed values map keyed by attribute name.
  */
 function extractAllowedValues( slug, rawAttrs, constants ) {
-	const inspectorPath = path.resolve(
-		rootDir,
-		'src/blocks',
-		slug,
-		'inspector.js'
-	);
-	if ( ! fs.existsSync( inspectorPath ) ) {
+	const files = collectInspectorFiles( slug );
+	if ( files.length === 0 ) {
 		return {};
 	}
-	const source = fs.readFileSync( inspectorPath, 'utf8' );
 
 	const allowed = {};
 	const unresolved = [];
 	const re = /\boptions=\{/g;
-	let m;
-	while ( ( m = re.exec( source ) ) ) {
-		const line = source.slice( 0, m.index ).split( '\n' ).length;
-		const openIndex = m.index + m[ 0 ].length - 1;
-		const values = resolveOptions(
-			source.slice(
-				openIndex + 1,
-				findClosingBrace( source, openIndex ) - 1
-			),
-			constants
-		);
-		// Only string enums go in allowedValues, the attribute type already covers boolean switchers.
-		if ( values && values.some( ( v ) => typeof v !== 'string' ) ) {
-			continue;
-		}
-		const tag = findEnclosingTag( source, m.index );
-		const keys = new Set(
-			[ ...( tag || '' ).matchAll( /setAttributes\(\s*\{\s*(\w+)\s*:/g ) ]
-				.map( ( k ) => k[ 1 ] )
-				.filter( ( k ) =>
-					Object.prototype.hasOwnProperty.call( rawAttrs, k )
-				)
-		);
 
-		if ( ! values || keys.size !== 1 ) {
-			unresolved.push( `inspector.js:${ line }` );
-			continue;
-		}
-
-		const [ key ] = keys;
-		if ( allowed[ key ] && ! isDeepStrictEqual( allowed[ key ], values ) ) {
-			throw new Error(
-				`"${ slug }" attribute "${ key }" has different option lists in inspector.js: ${ JSON.stringify(
-					allowed[ key ]
-				) } and ${ JSON.stringify( values ) } (line ${ line })`
+	for ( const { rel, abs } of files ) {
+		const source = fs.readFileSync( abs, 'utf8' );
+		const localOptions = extractLocalOptionArrays( source );
+		let m;
+		re.lastIndex = 0;
+		while ( ( m = re.exec( source ) ) ) {
+			const line = source.slice( 0, m.index ).split( '\n' ).length;
+			const openIndex = m.index + m[ 0 ].length - 1;
+			const values = resolveOptions(
+				source.slice(
+					openIndex + 1,
+					findClosingBrace( source, openIndex ) - 1
+				),
+				constants,
+				localOptions
 			);
+			// Only string enums go in allowedValues, the attribute type already covers boolean switchers.
+			if ( values && values.some( ( v ) => typeof v !== 'string' ) ) {
+				continue;
+			}
+			const tag = findEnclosingTag( source, m.index );
+			const keys = new Set(
+				[
+					...( tag || '' ).matchAll(
+						/setAttributes\(\s*\{\s*(\w+)\s*:/g
+					),
+				]
+					.map( ( k ) => k[ 1 ] )
+					.filter( ( k ) =>
+						Object.prototype.hasOwnProperty.call( rawAttrs, k )
+					)
+			);
+
+			if ( ! values || keys.size !== 1 ) {
+				unresolved.push( `${ rel }:${ line }` );
+				continue;
+			}
+
+			const [ key ] = keys;
+			if (
+				allowed[ key ] &&
+				! isDeepStrictEqual( allowed[ key ], values )
+			) {
+				throw new Error(
+					`"${ slug }" attribute "${ key }" has different option lists in ${ rel }: ${ JSON.stringify(
+						allowed[ key ]
+					) } and ${ JSON.stringify( values ) } (line ${ line })`
+				);
+			}
+			allowed[ key ] = values;
 		}
-		allowed[ key ] = values;
 	}
 
 	if ( unresolved.length ) {
@@ -289,7 +441,7 @@ function extractAllowedValues( slug, rawAttrs, constants ) {
 	);
 }
 
-async function resolveSlideSchema( slug, rawAttrs, slideFields ) {
+async function resolveSlideSchema( slug, rawAttrs, slideFields, blockJson ) {
 	if ( slug === 'flexi-content-item' ) {
 		return {
 			slideField: '',
@@ -297,6 +449,59 @@ async function resolveSlideSchema( slug, rawAttrs, slideFields ) {
 				type: 'childBlock',
 				name: 'gslider-blocks/flexi-content-item',
 				parent: [ 'gslider-blocks/flexi-content' ],
+			},
+		};
+	}
+
+	if ( slug === 'product-carousel' ) {
+		return {
+			slideField: '',
+			slideItemSchema: {
+				type: 'dynamicQuery',
+				source: 'WooCommerce products',
+				render: blockJson.render || 'file:./render.php',
+				postFields: [
+					'id',
+					'title',
+					'link',
+					'priceHtml',
+					'onSale',
+					'image',
+				],
+			},
+		};
+	}
+
+	if ( slug === 'news-ticker' ) {
+		return {
+			slideField: '',
+			slideItemSchema: {
+				type: 'dynamicQuery',
+				source: 'WP_Query',
+				render: blockJson.render || 'file:./render.php',
+				postFields: [ 'id', 'title', 'link', 'date' ],
+			},
+		};
+	}
+
+	if ( slug === 'post-carousel' ) {
+		return {
+			slideField: '',
+			slideItemSchema: {
+				type: 'dynamicQuery',
+				source: 'WP_Query',
+				render: blockJson.render || 'file:./render.php',
+				postFields: [
+					'id',
+					'title',
+					'excerpt',
+					'link',
+					'date',
+					'featuredImage',
+					'author',
+					'categories',
+					'tags',
+				],
 			},
 		};
 	}
@@ -341,6 +546,9 @@ async function generate() {
 		carouselEffects: optionValues(
 			constantsModule.CAROUSEL_EFFECT_OPTIONS
 		),
+		cardCarouselEffects: optionValues(
+			constantsModule.CARD_CAROUSEL_EFFECT_OPTIONS
+		),
 		sliderTypes: optionValues( constantsModule.SLIDER_TYPE ),
 	};
 
@@ -364,8 +572,13 @@ async function generate() {
 
 		const hasSliderType = slug in rawAttrs && 'sliderType' in rawAttrs;
 		const allowedEffects = {};
-		if ( slug !== 'flexi-content-item' ) {
-			allowedEffects.carouselEffect = constants.carouselEffects;
+		if ( slug === 'news-ticker' ) {
+			allowedEffects.tickerEffect = [ 'slide', 'fade' ];
+		} else if ( slug !== 'flexi-content-item' ) {
+			allowedEffects.carouselEffect =
+				slug === 'post-carousel' || slug === 'product-carousel'
+					? constants.cardCarouselEffects
+					: constants.carouselEffects;
 		}
 		if (
 			slug !== 'flexi-content-item' &&
@@ -381,7 +594,8 @@ async function generate() {
 		const { slideField, slideItemSchema } = await resolveSlideSchema(
 			slug,
 			rawAttrs,
-			slideFields
+			slideFields,
+			blockJson
 		);
 
 		const blockData = {
@@ -390,6 +604,7 @@ async function generate() {
 			title: blockJson.title || slug,
 			description: blockJson.description || '',
 			category: blockJson.category || 'gslider-blocks',
+			...( blockJson.render ? { isDynamic: true } : {} ),
 			slideField,
 			presets,
 			allowedEffects,

@@ -10,8 +10,12 @@ import { Button, Modal, Tooltip } from '@wordpress/components';
 export default function IconPicker( props ) {
 	const { value, setIconHandler } = props;
 	const [ showIconPicker, setIconPickerModal ] = useState( false );
-	const closeModal = () => setIconPickerModal( false );
 	const [ insertIcon, setInsertIcon ] = useState( value );
+	const closeModal = () => {
+		// An icon that was picked but not inserted is dropped.
+		setInsertIcon( value );
+		setIconPickerModal( false );
+	};
 	const [ filteredDefaultIcons, setFilteredDefaultIcons ] =
 		useState( defaultSvgIcon );
 	const [ selectedCat, setSelectedCat ] = useState( 'all-icons' );
@@ -76,6 +80,18 @@ export default function IconPicker( props ) {
 		setIconHandler( insertIcon );
 		setIconPickerModal( false );
 	};
+
+	// Remove the icon. The wrapper opens the library on a click, so stop it there.
+	const removeIcon = ( event ) => {
+		event.stopPropagation();
+		setInsertIcon( '' );
+		setIconHandler( '' );
+	};
+
+	// Follow the block when its icon changes elsewhere, for example on undo.
+	useEffect( () => {
+		setInsertIcon( value );
+	}, [ value ] );
 
 	// Filter icon list
 	const filterIconList = ( cat ) => {
@@ -266,10 +282,7 @@ export default function IconPicker( props ) {
 						{ __( 'Change icon', 'gslider-blocks' ) }
 					</div>
 					{ insertIcon !== '' && (
-						<div
-							onClick={ () => setInsertIcon( '' ) }
-							className={ 'remove' }
-						>
+						<div onClick={ removeIcon } className={ 'remove' }>
 							<svg
 								xmlns="https://www.w3.org/2000/svg"
 								viewBox="0 0 320 512"

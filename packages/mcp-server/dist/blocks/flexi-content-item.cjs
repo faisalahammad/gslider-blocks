@@ -22,6 +22,7 @@ __export(flexi_content_item_entry_exports, {
   attributes: () => attributes_default,
   deprecated: () => deprecated,
   meta: () => block_default,
+  presets: () => presets,
   save: () => Save,
   styling: () => styling_default
 });
@@ -32,7 +33,7 @@ var block_default = {
   $schema: "https://schemas.wp.org/trunk/block.json",
   apiVersion: 3,
   name: "gslider-blocks/flexi-content-item",
-  version: "1.2.1",
+  version: "1.2.4",
   title: "Flexi Content Item",
   category: "gslider-blocks",
   description: "Display any content seamlessly in slide or carousel modes.",
@@ -85,7 +86,7 @@ var attributes = {
   },
   sliderItemNormalGradientColor: {
     type: "string",
-    default: null
+    default: ""
   },
   sliderItemNormalCustomGradientSwitcher: {
     type: "boolean",
@@ -145,7 +146,7 @@ var attributes = {
   },
   sliderItemHoverGradientColor: {
     type: "string",
-    default: null
+    default: ""
   },
   sliderItemHoverCustomGradientSwitcher: {
     type: "boolean",
@@ -194,6 +195,34 @@ var attributes = {
       Tablet: "cover",
       Mobile: "cover"
     }
+  },
+  sliderItemOverlaySwitcher: {
+    type: "boolean",
+    default: false
+  },
+  sliderItemOverlayType: {
+    type: "string",
+    default: "classic"
+  },
+  sliderItemOverlayClassicColor: {
+    type: "string",
+    default: "#000000"
+  },
+  sliderItemOverlayGradientColor: {
+    type: "string",
+    default: ""
+  },
+  sliderItemOverlayCustomGradientSwitcher: {
+    type: "boolean",
+    default: false
+  },
+  sliderItemOverlayCustomGradientInputValue: {
+    type: "string",
+    default: ""
+  },
+  sliderItemOverlayOpacity: {
+    type: "number",
+    default: 0.5
   },
   /** End slider Item Background */
   /** Start slider Item Background Video */
@@ -260,8 +289,15 @@ var generateFlexiContentItemStyle = (attributes2) => {
     sliderItemHoverBackgroundImagePosition,
     sliderItemHoverBackgroundImageAttachment,
     sliderItemHoverBackgroundImageRepeat,
-    sliderItemHoverBackgroundImageSize
+    sliderItemHoverBackgroundImageSize,
     /** End slider Item Background */
+    sliderItemOverlaySwitcher,
+    sliderItemOverlayType,
+    sliderItemOverlayClassicColor,
+    sliderItemOverlayGradientColor,
+    sliderItemOverlayCustomGradientSwitcher,
+    sliderItemOverlayCustomGradientInputValue,
+    sliderItemOverlayOpacity
   } = attributes2;
   const getSliderItemBackgroundNormalStyles = (device) => {
     const bgType = sliderItemNormalBackgroundType;
@@ -270,6 +306,7 @@ var generateFlexiContentItemStyle = (attributes2) => {
     const customGradient = sliderItemNormalCustomGradientInputValue;
     const customGradientEnabled = sliderItemNormalCustomGradientSwitcher;
     const bgImageUrl = sliderItemNormalBackgroundImageUrl?.[device];
+    const largerImageUrl = device === "Mobile" && sliderItemNormalBackgroundImageUrl?.Tablet || device !== "Desktop" && sliderItemNormalBackgroundImageUrl?.Desktop;
     const bgImagePosition = sliderItemNormalBackgroundImagePosition?.[device];
     const bgAttachment = sliderItemNormalBackgroundImageAttachment?.[device];
     const bgRepeat = sliderItemNormalBackgroundImageRepeat?.[device];
@@ -284,7 +321,8 @@ var generateFlexiContentItemStyle = (attributes2) => {
       }
       return {};
     }
-    let styles = bgColor ? { background: bgColor } : {};
+    const colorProperty = !bgImageUrl && largerImageUrl ? "background-color" : "background";
+    let styles = bgColor ? { [colorProperty]: bgColor } : {};
     if (bgType !== "gradient" && bgImageUrl) {
       styles = {
         ...styles,
@@ -304,6 +342,7 @@ var generateFlexiContentItemStyle = (attributes2) => {
     const customGradient = sliderItemHoverCustomGradientInputValue;
     const customGradientEnabled = sliderItemHoverCustomGradientSwitcher;
     const bgImageUrl = sliderItemHoverBackgroundImageUrl?.[device];
+    const largerImageUrl = device === "Mobile" && sliderItemHoverBackgroundImageUrl?.Tablet || device !== "Desktop" && sliderItemHoverBackgroundImageUrl?.Desktop;
     const bgImagePosition = sliderItemHoverBackgroundImagePosition?.[device];
     const bgAttachment = sliderItemHoverBackgroundImageAttachment?.[device];
     const bgRepeat = sliderItemHoverBackgroundImageRepeat?.[device];
@@ -318,7 +357,8 @@ var generateFlexiContentItemStyle = (attributes2) => {
       }
       return {};
     }
-    let styles = bgColor ? { background: bgColor } : {};
+    const colorProperty = !bgImageUrl && largerImageUrl ? "background-color" : "background";
+    let styles = bgColor ? { [colorProperty]: bgColor } : {};
     if (bgType !== "gradient" && bgImageUrl) {
       styles = {
         ...styles,
@@ -383,17 +423,38 @@ var generateFlexiContentItemStyle = (attributes2) => {
             }
         }
     `;
-  return `${flexiContentItemCSS}`.replace(/\s+/g, " ").trim();
+  let sliderItemOverlayCSS = "";
+  if (sliderItemOverlaySwitcher) {
+    const overlayColor = sliderItemOverlayType === "gradient" ? sliderItemOverlayGradientColor : sliderItemOverlayClassicColor;
+    const overlayBackground = sliderItemOverlayType === "gradient" && sliderItemOverlayCustomGradientSwitcher && sliderItemOverlayCustomGradientInputValue ? sliderItemOverlayCustomGradientInputValue : overlayColor;
+    sliderItemOverlayCSS = `
+        .${blockId}.flexi-content-item::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: ${overlayBackground || "transparent"};
+            opacity: ${sliderItemOverlayOpacity ?? 0.5};
+            z-index: 1;
+            pointer-events: none;
+        }
+        .${blockId}.flexi-content-item > * {
+            position: relative;
+            z-index: 2;
+        }`;
+  }
+  return `${flexiContentItemCSS}${sliderItemOverlayCSS}`.replace(/\s+/g, " ").trim();
 };
 var styling_default = generateFlexiContentItemStyle;
 
 // ../../src/blocks/flexi-content-item/flexi-content-item-entry.js
 var deprecated = [];
+var presets = [];
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {
   attributes,
   deprecated,
   meta,
+  presets,
   save,
   styling
 });

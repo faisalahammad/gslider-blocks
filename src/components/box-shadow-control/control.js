@@ -11,7 +11,7 @@ import {
 	ColorPalette,
 } from '@wordpress/components';
 
-function Control( { label, type, onChangeHandler, value } ) {
+function Control( { label, type, onChangeHandler, value, min = -350 } ) {
 	const resetColor = () => {
 		onChangeHandler( '' );
 	};
@@ -100,8 +100,8 @@ function Control( { label, type, onChangeHandler, value } ) {
 					label={ label }
 					value={ value }
 					onChange={ onChangeHandler }
-					min={ label === 'Spread' || label === 'Blur' ? 0 : -350 }
-					max={ label === 'Spread' || label === 'Blur' ? 350 : 350 }
+					min={ min }
+					max={ 350 }
 				/>
 			) }
 		</div>
