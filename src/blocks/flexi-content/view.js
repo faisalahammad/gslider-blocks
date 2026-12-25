@@ -74,6 +74,9 @@ document.addEventListener( 'DOMContentLoaded', () => {
 						return;
 					}
 
+					// Focus left in the player would hide its next play click from the blur listener
+					iframe.blur();
+
 					const embed =
 						EMBED_VIDEOS[ iframe.parentElement.dataset.embedType ];
 					iframe.contentWindow?.postMessage(
@@ -169,6 +172,18 @@ document.addEventListener( 'DOMContentLoaded', () => {
 		},
 		true
 	);
+
+	// Clicks inside a loaded player are not visible here, but they move the focus into its iframe
+	window.addEventListener( 'blur', () => {
+		const { activeElement } = document;
+		if (
+			activeElement?.matches(
+				'.gslider-flexi-content-wrapper .gslider-embed-video iframe'
+			)
+		) {
+			stopSliderAutoplay( activeElement );
+		}
+	} );
 
 	// Delegated, so it also works for sliders added later
 	document.addEventListener( 'click', ( event ) => {
