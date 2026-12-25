@@ -1,10 +1,12 @@
-/* eslint-disable no-unused-vars, react-hooks/exhaustive-deps, object-shorthand, jsdoc/require-param, no-nested-ternary */
+/* eslint-disable no-unused-vars, react-hooks/exhaustive-deps, object-shorthand, jsdoc/require-param */
 import { __ } from '@wordpress/i18n';
 import {
 	RichText,
 	useBlockProps,
 	BlockControls,
+	store as blockEditorStore,
 } from '@wordpress/block-editor';
+import { useDispatch, useSelect } from '@wordpress/data';
 import { ToolbarGroup, ToolbarButton } from '@wordpress/components';
 import { useState, useEffect, useRef } from '@wordpress/element';
 import renderSVG from '@Components/icon-picker/components/icon-picker/controls/renderIcon';
@@ -14,10 +16,21 @@ import Inspector from './inspector';
 import useBlockIdGenerator from '@Utils/useBlockIdGenerator';
 import generateBaseSliderStyle from './styling';
 import { normalizeContentOrder } from './content-order';
+import { encodeReviewDate } from './review-date';
 
 // Swiper is loaded globally via FrontendAssets.php (swiper-bundle.min.js)
 // We use vanilla JS Swiper in useEffect instead of swiper/react
 
+/**
+ * Testimonial Slider Gutenberg editor component.
+ *
+ * @param {Object}   props               Block editor component props.
+ * @param {Object}   props.attributes    Current block attributes.
+ * @param {Function} props.setAttributes Attribute setter callback.
+ * @param {string}   props.clientId      Unique block client ID.
+ * @param {boolean}  props.isSelected    Whether the block is selected in the editor.
+ * @return {Element} Rendered block editor element.
+ */
 export default function Edit( {
 	attributes,
 	setAttributes,
@@ -49,6 +62,7 @@ export default function Edit( {
 
 		showAuthorName,
 		showAuthorDesignation,
+		showReviewDate,
 		showTestimonialTitle,
 		showTestimonialText,
 		showAuthorImage,
@@ -63,8 +77,10 @@ export default function Edit( {
 		showNavigation,
 		showPagination,
 		paginationPositionType,
+		verticalPaginationAlignment,
 		authorNameHtmlTag,
 		authorDesignationHtmlTag,
+		reviewDateHtmlTag,
 		testimonialTitleHtmlTag,
 		testimonialTextHtmlTag,
 		globalID,
@@ -81,6 +97,7 @@ export default function Edit( {
 		navigationArrowsIconRight,
 		navigationArrowsIconRightImageUrl,
 
+		direction,
 		layoutHeightSwitcher,
 		contentOrder,
 		authorPlaceholderUrl,
@@ -99,13 +116,23 @@ export default function Edit( {
 	} );
 
 	/** Start Generate Block Style */
+	const { __unstableMarkNextChangeAsNotPersistent } =
+		useDispatch( blockEditorStore );
+	const { getBlockAttributes } = useSelect( blockEditorStore );
 	useEffect( () => {
 		if ( blockId ) {
 			const css = generateBaseSliderStyle( attributes );
-			setAttributes( { blockStyle: css } );
+			// Derived from the other attributes: written as a regular change it adds an
+			// undo level that Undo reverts and this effect writes straight back
+			if ( css !== attributes.blockStyle ) {
+				__unstableMarkNextChangeAsNotPersistent();
+				setAttributes( { blockStyle: css } );
+			}
 		}
 	}, [ attributes, blockId ] );
 	/** End Generate Block Style */
+
+	const trimmedGlobalClass = globalClass?.trim();
 
 	// Block props for container
 	const blockProps = useBlockProps( {
@@ -115,11 +142,12 @@ export default function Edit( {
 			showPagination?.Mobile
 				? 'has-pagination'
 				: ''
-		}`,
+		}${ trimmedGlobalClass ? ` ${ trimmedGlobalClass }` : '' }`,
 	} );
 
-	const [ sliderItemList, setSliderItemList ] = useState( sliderItems );
 	const [ selectedSlideIndex, setSelectedSlideIndex ] = useState( 0 );
+	// Rebuild Swiper only when slides are added, removed or reordered, not on text edits
+	const slideIdsKey = sliderItems.map( ( item ) => item.id ).join( '|' );
 
 	// Refs for vanilla JS Swiper
 	const swiperContainerRef = useRef( null );
@@ -161,8 +189,8 @@ export default function Edit( {
 
 		const placeholderToUse = authorPlaceholderUrl || calculatedPlaceholder;
 
-		if ( sliderItemList.some( ( item ) => ! item.authorImage?.url ) ) {
-			const updatedItems = sliderItemList.map( ( item ) => {
+		if ( sliderItems.some( ( item ) => ! item.authorImage?.url ) ) {
+			const updatedItems = sliderItems.map( ( item ) => {
 				const updatedItem = { ...item };
 
 				if ( placeholderToUse && ! item.authorImage?.url ) {
@@ -175,7 +203,6 @@ export default function Edit( {
 
 				return updatedItem;
 			} );
-			setSliderItemList( updatedItems );
 			setAttributes( { sliderItems: updatedItems } );
 		}
 	}, [] );
@@ -189,7 +216,7 @@ export default function Edit( {
 		if (
 			! window.Swiper ||
 			! swiperContainerRef.current ||
-			sliderItemList.length === 0
+			! slideIdsKey
 		) {
 			return;
 		}
@@ -229,9 +256,12 @@ export default function Edit( {
 					},
 				},
 			} ),
-			...( layoutHeightSwitcher === 'adapt' && {
-				autoHeight: true,
-			} ),
+			...( direction === 'vertical' && { direction: 'vertical' } ),
+			// Vertical slides use the fixed height, autoHeight does not work with it
+			...( layoutHeightSwitcher === 'adapt' &&
+				direction !== 'vertical' && {
+					autoHeight: true,
+				} ),
 			loop: infiniteLoop,
 			autoplay: autoplay
 				? {
@@ -256,6 +286,8 @@ export default function Edit( {
 				? {
 						prevEl: prevRef.current,
 						nextEl: nextRef.current,
+						// Our stylesheet draws the default arrow.
+						addIcons: false,
 				  }
 				: false,
 			pagination: showPagination?.[ deviceType ]
@@ -275,7 +307,12 @@ export default function Edit( {
 			...( slideEffect === 'creative' && {
 				creativeEffect: {
 					prev: { shadow: true, translate: [ 0, 0, -400 ] },
-					next: { translate: [ '100%', 0, 0 ] },
+					next: {
+						translate:
+							direction === 'vertical'
+								? [ 0, '100%', 0 ]
+								: [ '100%', 0, 0 ],
+					},
 				},
 			} ),
 			on: {
@@ -302,7 +339,7 @@ export default function Edit( {
 		blockId,
 		deviceType,
 		sliderType,
-		sliderItemList,
+		slideIdsKey,
 		carouselEffect,
 		slideEffect,
 		carouselPerColumn,
@@ -320,6 +357,7 @@ export default function Edit( {
 		showNavigation,
 		showPagination,
 		paginationPositionType,
+		verticalPaginationAlignment,
 		paginationType,
 		dynamicBullets,
 		navigationArrowPositionType,
@@ -327,6 +365,7 @@ export default function Edit( {
 		navigationArrowsIconSwitcher,
 		navigationArrowsIconLeft,
 		navigationArrowsIconRight,
+		direction,
 		layoutHeightSwitcher,
 	] );
 
@@ -344,6 +383,7 @@ export default function Edit( {
 				'This is the best testimonial plugin I have ever used. Highly recommended for any WordPress site!',
 			authorName: 'Alex Hunter',
 			authorDesignation: 'Software Engineer, Google',
+			reviewDate: 'March 2026',
 			authorImage: {
 				url: authorImagePlaceholder,
 				id: '',
@@ -364,7 +404,7 @@ export default function Edit( {
 
 			normalItemBackgroundType: 'classic',
 			normalItemClassicColor: '#EDEDED',
-			normalItemGradientColor: null,
+			normalItemGradientColor: '',
 			normalItemCustomGradientSwitcher: false,
 			normalItemCustomGradientInputValue: '',
 
@@ -407,13 +447,12 @@ export default function Edit( {
 			itemBackgroundOverlaySwitcher: false,
 			itemBackgroundOverlayType: 'classic',
 			itemBackgroundOverlayClassicColor: '#000',
-			itemBackgroundOverlayGradientColor: null,
+			itemBackgroundOverlayGradientColor: '',
 			itemBackgroundOverlayCustomGradientSwitcher: false,
 			itemBackgroundOverlayCustomGradientInputValue: '',
 			itemBackgroundOverlayOpacity: 0.5,
 		};
 		setAttributes( { sliderItems: [ ...sliderItems, newItem ] } );
-		setSliderItemList( [ ...sliderItemList, newItem ] );
 	};
 
 	/**
@@ -424,7 +463,10 @@ export default function Edit( {
 		// Get current device type ("Desktop", "Tablet", or "Mobile")
 		const currentDevice = deviceType;
 
-		const updateMatchingItem = ( item ) => {
+		// Read the stored slides, so ImageControl url/alt/id calls in one tick do not drop each other.
+		const currentItems =
+			getBlockAttributes( clientId )?.sliderItems ?? sliderItems;
+		const updatedItems = currentItems.map( ( item ) => {
 			if ( item.id === id ) {
 				// Handle normal background image updates for the current device only
 				if ( key === 'normalBackgroundImageID' ) {
@@ -508,12 +550,9 @@ export default function Edit( {
 				return { ...item, [ key ]: value };
 			}
 			return item;
-		};
+		} );
 
-		// Functional update, so ImageControl url/alt/id calls in one tick do not drop each other.
-		setSliderItemList( ( prevItems ) =>
-			prevItems.map( updateMatchingItem )
-		);
+		setAttributes( { sliderItems: updatedItems } );
 	};
 
 	/**
@@ -529,7 +568,6 @@ export default function Edit( {
 					.substr( 2, 5 ) }`,
 			};
 			setAttributes( { sliderItems: [ ...sliderItems, newItem ] } );
-			setSliderItemList( [ ...sliderItemList, newItem ] );
 		}
 	};
 
@@ -548,7 +586,6 @@ export default function Edit( {
 			);
 			const updatedItems = arrayMove( sliderItems, oldIndex, newIndex );
 			setAttributes( { sliderItems: updatedItems } );
-			setSliderItemList( updatedItems );
 		}
 	};
 
@@ -557,19 +594,9 @@ export default function Edit( {
 	 * Updates both state and block attributes
 	 */
 	const handleDeleteItem = ( id ) => {
-		const updatedItems = sliderItemList.filter(
-			( item ) => item.id !== id
-		);
+		const updatedItems = sliderItems.filter( ( item ) => item.id !== id );
 		setAttributes( { sliderItems: updatedItems } );
-		setSliderItemList( updatedItems );
 	};
-
-	/**
-	 * Keep sliderItems attribute in sync with local state
-	 */
-	useEffect( () => {
-		setAttributes( { sliderItems: sliderItemList } );
-	}, [ sliderItemList, setAttributes ] );
 
 	/**
 	 * Updates a specific field of a slide at the given index
@@ -579,6 +606,19 @@ export default function Edit( {
 		const newItems = sliderItems.map( ( item, i ) => {
 			if ( i === index ) {
 				return { ...item, [ field ]: value };
+			}
+			return item;
+		} );
+		setAttributes( { sliderItems: newItems } );
+	};
+
+	/**
+	 * Updates a review date by slide ID
+	 */
+	const updateReviewDate = ( id, value ) => {
+		const newItems = sliderItems.map( ( item ) => {
+			if ( item.id === id ) {
+				return { ...item, reviewDate: value };
 			}
 			return item;
 		} );
@@ -618,6 +658,36 @@ export default function Edit( {
 		);
 	};
 
+	const isInsidePaginationActive =
+		Boolean( showPagination?.[ deviceType ] ) &&
+		paginationPositionType === 'inside';
+	const isOutsidePaginationActive =
+		Boolean( showPagination?.[ deviceType ] ) &&
+		paginationPositionType === 'outside';
+
+	const getPaginationModifierClasses = ( isActive ) => {
+		if ( ! isActive ) {
+			return '';
+		}
+		const dirClass =
+			direction === 'vertical'
+				? 'swiper-pagination-vertical'
+				: 'swiper-pagination-horizontal';
+
+		let typeClass = '';
+		if ( paginationType === 'bullets' ) {
+			typeClass = dynamicBullets
+				? 'swiper-pagination-bullets swiper-pagination-bullets-dynamic'
+				: 'swiper-pagination-bullets';
+		} else if ( paginationType === 'fraction' ) {
+			typeClass = 'swiper-pagination-fraction';
+		} else if ( paginationType === 'progressbar' ) {
+			typeClass = 'swiper-pagination-progressbar';
+		}
+
+		return `${ dirClass } ${ typeClass } swiper-pagination-clickable`.trim();
+	};
+
 	return (
 		<>
 			<Inspector
@@ -625,6 +695,7 @@ export default function Edit( {
 				setAttributes={ setAttributes }
 				handleAddItem={ handleAddItem }
 				handleChangeItem={ handleChangeItem }
+				handleReviewDateChange={ updateReviewDate }
 				handleDuplicateItem={ handleDuplicateItem }
 				handleDragEnd={ handleDragEnd }
 				handleDeleteItem={ handleDeleteItem }
@@ -633,14 +704,26 @@ export default function Edit( {
 			{ renderSliderToolbarControls() }
 
 			<div { ...blockProps }>
-				<div className="swiper" ref={ swiperContainerRef }>
+				<div
+					className={ `swiper ${
+						direction === 'vertical'
+							? 'swiper-vertical'
+							: 'swiper-horizontal'
+					}` }
+					ref={ swiperContainerRef }
+					{ ...( globalID && { id: globalID } ) }
+				>
 					<div className="swiper-wrapper">
-						{ sliderItemList.map( ( item, index ) => {
+						{ sliderItems.map( ( item, index ) => {
+							const reviewDate = item.reviewDate ?? '';
 							return (
-								<div className="swiper-slide" key={ item.id }>
+								<div
+									className="swiper-slide"
+									key={ item.id }
+									data-swiper-slide-index={ index }
+								>
 									<div
-										className={ `gslider-content-wrapper ${ item.id } ${ globalClass }` }
-										{ ...( globalID && { id: globalID } ) }
+										className={ `gslider-content-wrapper ${ item.id }` }
 										ref={ panelRef }
 									>
 										<div className="gslider-content-inner-wrapper">
@@ -680,54 +763,52 @@ export default function Edit( {
 															key="content"
 															className="gslider-testimonial-content-group"
 														>
-															{ showTestimonialTitle &&
-																item.testimonialTitle && (
-																	<div className="gslider-testimonial-title-wrapper">
-																		<RichText
-																			tagName={
-																				testimonialTitleHtmlTag
-																			}
-																			className="gslider-testimonial-title"
-																			value={
-																				item.testimonialTitle
-																			}
-																			onChange={ (
+															{ showTestimonialTitle && (
+																<div className="gslider-testimonial-title-wrapper">
+																	<RichText
+																		tagName={
+																			testimonialTitleHtmlTag
+																		}
+																		className="gslider-testimonial-title"
+																		value={
+																			item.testimonialTitle
+																		}
+																		onChange={ (
+																			value
+																		) =>
+																			updateItem(
+																				index,
+																				'testimonialTitle',
 																				value
-																			) =>
-																				updateItem(
-																					index,
-																					'testimonialTitle',
-																					value
-																				)
-																			}
-																			placeholder="Enter title"
-																		/>
-																	</div>
-																) }
-															{ showTestimonialText &&
-																item.testimonialText && (
-																	<div className="gslider-testimonial-text-wrapper">
-																		<RichText
-																			tagName={
-																				testimonialTextHtmlTag
-																			}
-																			className="gslider-testimonial-text"
-																			value={
-																				item.testimonialText
-																			}
-																			onChange={ (
+																			)
+																		}
+																		placeholder="Enter title"
+																	/>
+																</div>
+															) }
+															{ showTestimonialText && (
+																<div className="gslider-testimonial-text-wrapper">
+																	<RichText
+																		tagName={
+																			testimonialTextHtmlTag
+																		}
+																		className="gslider-testimonial-text"
+																		value={
+																			item.testimonialText
+																		}
+																		onChange={ (
+																			value
+																		) =>
+																			updateItem(
+																				index,
+																				'testimonialText',
 																				value
-																			) =>
-																				updateItem(
-																					index,
-																					'testimonialText',
-																					value
-																				)
-																			}
-																			placeholder="Enter description"
-																		/>
-																	</div>
-																) }
+																			)
+																		}
+																		placeholder="Enter description"
+																	/>
+																</div>
+															) }
 														</div>
 													),
 
@@ -980,54 +1061,83 @@ export default function Edit( {
 																	</div>
 																) }
 															<div className="gslider-author-meta">
-																{ showAuthorName &&
-																	item.authorName && (
-																		<div className="gslider-testimonial-author-name-wrapper">
-																			<RichText
-																				tagName={
-																					authorNameHtmlTag
-																				}
-																				className="gslider-testimonial-author-name"
-																				value={
-																					item.authorName
-																				}
-																				onChange={ (
+																{ showAuthorName && (
+																	<div className="gslider-testimonial-author-name-wrapper">
+																		<RichText
+																			tagName={
+																				authorNameHtmlTag
+																			}
+																			className="gslider-testimonial-author-name"
+																			value={
+																				item.authorName
+																			}
+																			onChange={ (
+																				value
+																			) =>
+																				updateItem(
+																					index,
+																					'authorName',
 																					value
-																				) =>
-																					updateItem(
-																						index,
-																						'authorName',
+																				)
+																			}
+																			placeholder="Enter author name"
+																		/>
+																	</div>
+																) }
+																{ showAuthorDesignation && (
+																	<div className="gslider-testimonial-author-designation-wrapper">
+																		<RichText
+																			tagName={
+																				authorDesignationHtmlTag
+																			}
+																			className="gslider-testimonial-author-designation"
+																			value={
+																				item.authorDesignation
+																			}
+																			onChange={ (
+																				value
+																			) =>
+																				updateItem(
+																					index,
+																					'authorDesignation',
+																					value
+																				)
+																			}
+																			placeholder="Enter author designation"
+																		/>
+																	</div>
+																) }
+																{ showReviewDate && (
+																	<div className="gslider-testimonial-review-date-wrapper">
+																		<RichText
+																			tagName={
+																				reviewDateHtmlTag
+																			}
+																			className="gslider-testimonial-review-date"
+																			value={
+																				reviewDate
+																			}
+																			__unstableDisableFormats
+																			disableLineBreaks={
+																				true
+																			}
+																			onChange={ (
+																				value
+																			) =>
+																				updateReviewDate(
+																					item.id,
+																					encodeReviewDate(
 																						value
 																					)
-																				}
-																				placeholder="Enter author name"
-																			/>
-																		</div>
-																	) }
-																{ showAuthorDesignation &&
-																	item.authorDesignation && (
-																		<div className="gslider-testimonial-author-designation-wrapper">
-																			<RichText
-																				tagName={
-																					authorDesignationHtmlTag
-																				}
-																				className="gslider-testimonial-author-designation"
-																				value={
-																					item.authorDesignation
-																				}
-																				onChange={ (
-																					value
-																				) =>
-																					updateItem(
-																						index,
-																						'authorDesignation',
-																						value
-																					)
-																				}
-																				placeholder="Enter author designation"
-																			/>
-																		</div>
-																	) }
+																				)
+																			}
+																			placeholder={ __(
+																				'Enter review date',
+																				'gslider-blocks'
+																			) }
+																		/>
+																	</div>
+																) }
 															</div>
 															{ isCompanyLogoVisible &&
 																( item
@@ -1083,13 +1193,19 @@ export default function Edit( {
 										type="button"
 										ref={ prevRef }
 										className="swiper-button-prev"
-										aria-label="Previous slide"
+										aria-label={ __(
+											'Previous slide',
+											'gslider-blocks'
+										) }
 									></button>
 									<button
 										type="button"
 										ref={ nextRef }
 										className="swiper-button-next"
-										aria-label="Next slide"
+										aria-label={ __(
+											'Next slide',
+											'gslider-blocks'
+										) }
 									></button>
 								</div>
 							</>
@@ -1105,7 +1221,10 @@ export default function Edit( {
 									type="button"
 									className="swiper-button-prev"
 									ref={ prevRef }
-									aria-label="Previous slide"
+									aria-label={ __(
+										'Previous slide',
+										'gslider-blocks'
+									) }
 								>
 									{ navigationArrowsIconLeftAlign ===
 										'image' &&
@@ -1129,7 +1248,10 @@ export default function Edit( {
 									type="button"
 									className="swiper-button-next"
 									ref={ nextRef }
-									aria-label="Next slide"
+									aria-label={ __(
+										'Next slide',
+										'gslider-blocks'
+									) }
 								>
 									{ navigationArrowsIconRightAlign ===
 										'image' &&
@@ -1154,7 +1276,9 @@ export default function Edit( {
 
 					{ /* Pagination inside swiper container */ }
 					<div
-						className="swiper-pagination swiper-pagination-testimonial-slider"
+						className={ `swiper-pagination swiper-pagination-testimonial-slider ${ getPaginationModifierClasses(
+							isInsidePaginationActive
+						) }`.trim() }
 						ref={ paginationInsideRef }
 					></div>
 				</div>
@@ -1170,13 +1294,19 @@ export default function Edit( {
 									type="button"
 									ref={ prevRef }
 									className="swiper-button-prev"
-									aria-label="Previous slide"
+									aria-label={ __(
+										'Previous slide',
+										'gslider-blocks'
+									) }
 								></button>
 								<button
 									type="button"
 									ref={ nextRef }
 									className="swiper-button-next"
-									aria-label="Next slide"
+									aria-label={ __(
+										'Next slide',
+										'gslider-blocks'
+									) }
 								></button>
 							</div>
 						</>
@@ -1192,7 +1322,10 @@ export default function Edit( {
 								type="button"
 								className="swiper-button-prev"
 								ref={ prevRef }
-								aria-label="Previous slide"
+								aria-label={ __(
+									'Previous slide',
+									'gslider-blocks'
+								) }
 							>
 								{ navigationArrowsIconLeftAlign === 'image' &&
 								navigationArrowsIconLeftImageUrl ? (
@@ -1213,7 +1346,10 @@ export default function Edit( {
 								type="button"
 								className="swiper-button-next"
 								ref={ nextRef }
-								aria-label="Next slide"
+								aria-label={ __(
+									'Next slide',
+									'gslider-blocks'
+								) }
 							>
 								{ navigationArrowsIconRightAlign === 'image' &&
 								navigationArrowsIconRightImageUrl ? (
@@ -1237,9 +1373,11 @@ export default function Edit( {
 
 				{ /* Pagination outside swiper container */ }
 				<div
-					className={ `swiper-pagination swiper-pagination-testimonial-slider swiper-pagination-${ blockId }` }
+					className={ `swiper-pagination swiper-pagination-testimonial-slider swiper-pagination-${ blockId } ${ getPaginationModifierClasses(
+						isOutsidePaginationActive
+					) }`.trim() }
 					ref={ paginationOutsideRef }
-					aria-label="Slider pagination"
+					aria-label={ __( 'Slider pagination', 'gslider-blocks' ) }
 				></div>
 			</div>
 			<style>{ blockStyle }</style>

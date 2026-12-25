@@ -1,0 +1,14 @@
+/* News Ticker - editor only. */
+
+.gslider-news-ticker-wrapper .gslider-news-ticker-loading {
+	display: flex;
+	flex: 1 1 auto;
+	align-items: center;
+	justify-content: center;
+	min-height: var(--gslider-news-ticker-height, 48px);
+}
+
+/* The empty state takes the whole block, not a column of the ticker row. */
+.gslider-news-ticker-wrapper .gslider-empty-posts-state {
+	flex: 1 1 auto;
+}

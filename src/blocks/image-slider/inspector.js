@@ -630,9 +630,30 @@ const Inspector = ( { attributes, setAttributes } ) => {
 	}, [] );
 
 	/** Format Spacing */
+	const formatSpacingSide = ( value, unit ) =>
+		value === '' || value === undefined || value === null
+			? '0'
+			: `${ value }${ unit }`;
+
 	const spacingFormat = ( spacing, units ) => {
-		return spacing.top || spacing.right || spacing.bottom || spacing.left
-			? `${ spacing.top }${ units } ${ spacing.right }${ units } ${ spacing.bottom }${ units } ${ spacing.left }${ units }`
+		const hasValue = ( v ) => v !== '' && v !== undefined && v !== null;
+		const hasAny =
+			hasValue( spacing?.top ) ||
+			hasValue( spacing?.right ) ||
+			hasValue( spacing?.bottom ) ||
+			hasValue( spacing?.left );
+
+		return hasAny
+			? `${ formatSpacingSide(
+					spacing.top,
+					units
+			  ) } ${ formatSpacingSide(
+					spacing.right,
+					units
+			  ) } ${ formatSpacingSide(
+					spacing.bottom,
+					units
+			  ) } ${ formatSpacingSide( spacing.left, units ) }`
 			: '';
 	};
 
@@ -688,12 +709,8 @@ const Inspector = ( { attributes, setAttributes } ) => {
 	/** End Navigation Custom Arrows */
 
 	/** Start Load Google Font */
-	if ( imageCaptionFontFamily !== 'Default' ) {
-		LoadGoogleFont( imageCaptionFontFamily );
-	}
-	if ( imageTooltipFontFamily !== 'Default' ) {
-		LoadGoogleFont( imageTooltipFontFamily );
-	}
+	LoadGoogleFont( imageCaptionFontFamily );
+	LoadGoogleFont( imageTooltipFontFamily );
 	/** End Load Google Font */
 
 	/**
@@ -746,16 +763,14 @@ const Inspector = ( { attributes, setAttributes } ) => {
 						setAttributes( { enableimageLinks: value } )
 					}
 				/>
-				<ToggleControl
+				<ResponsiveToggleControl
 					label={ __( 'Enable Lightbox', 'gslider-blocks' ) }
-					help={ __(
-						'Open images in a lightbox on click',
-						'gslider-blocks'
-					) }
-					checked={ enableLightbox }
-					onChange={ ( value ) =>
+					toggleValue={ enableLightbox }
+					setToggleValue={ ( value ) =>
 						setAttributes( { enableLightbox: value } )
 					}
+					deviceType={ deviceType }
+					setAttributes={ setAttributes }
 				/>
 				<ToggleControl
 					label={ __( 'Enable Tooltip', 'gslider-blocks' ) }
@@ -4267,6 +4282,8 @@ const Inspector = ( { attributes, setAttributes } ) => {
 							globalNormalBackgroundImageUrl: value,
 						} )
 					}
+					setNormalBackgroundImageAlt={ () => {} }
+					setNormalBackgroundImageID={ () => {} }
 					normalBackgroundImagePosition={
 						globalNormalBackgroundImagePosition
 					}
@@ -4333,6 +4350,8 @@ const Inspector = ( { attributes, setAttributes } ) => {
 							globalHoverBackgroundImageUrl: value,
 						} )
 					}
+					setHoverBackgroundImageAlt={ () => {} }
+					setHoverBackgroundImageID={ () => {} }
 					hoverBackgroundImagePosition={
 						globalHoverBackgroundImagePosition
 					}

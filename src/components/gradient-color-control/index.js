@@ -1,4 +1,4 @@
-import { __ } from '@wordpress/i18n';
+import { __, sprintf } from '@wordpress/i18n';
 import {
 	BaseControl,
 	ToggleControl,
@@ -44,7 +44,7 @@ const GradientColorControl = ( {
 			) : (
 				<BaseControl className="global-gradient-picker-wrapper">
 					<GradientPicker
-						value={ globalGradientColor }
+						value={ globalGradientColor || null }
 						onChange={ setGlobalGradientColor }
 						className="global-gradient-picker"
 						gradients={ [
@@ -452,7 +452,16 @@ const GradientColorControl = ( {
 								gradient:
 									'radial-gradient(50% 100% at left -10% top 80%, #DB0072, transparent), radial-gradient(50% 100% at left 25% top 60%, #FFE53E, transparent), radial-gradient(50% 100% at left 55% top 40%, #00FFE4, transparent), radial-gradient(50% 100% at left 90% top 20%, #D150FF, transparent)',
 							},
-						] }
+						].map( ( preset, index ) => ( {
+							...preset,
+							// The picker keys each swatch by slug and names it by name.
+							name: sprintf(
+								/* translators: %d: number of the gradient preset in the list. */
+								__( 'Preset %d', 'gslider-blocks' ),
+								index + 1
+							),
+							slug: `gslider-gradient-${ index + 1 }`,
+						} ) ) }
 					/>
 				</BaseControl>
 			) }

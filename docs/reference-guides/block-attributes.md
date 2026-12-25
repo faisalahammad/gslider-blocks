@@ -151,16 +151,17 @@ Items stored in `logos` array attribute:
 
 ### 4. Testimonial Carousel (`gslider-blocks/testimonial`)
 Items stored in `sliderItems` array attribute:
-- `id` (*string*): Slide ID.
-- `testimonialTitle` (*string*): Review title.
+- `id` (*string*): Slide ID, for example `item-1`.
+- `testimonialTitle` (*string*): Review headline.
 - `testimonialText` (*string*): Review quote text.
 - `authorName` (*string*): Reviewer's full name.
 - `authorDesignation` (*string*): Designation or company.
-- `authorImage` (*object*): Author photo `{ url, id, alt }`.
-- `companyLogo` (*object*): Optional company logo `{ url, id, alt }`. Shown when `showCompanyLogo` is on for the device.
-- `ratingIconAlign` (*string*): `"icon"`, `"image"`, or `"none"`.
-- `ratingNumber` (*number*): Star rating (`0` to `5`, supports half stars).
-- `ratingImage` (*object*): Custom rating image `{ url, id, alt }`.
+- `reviewDate` (*string*): Optional review date, shown as entered (for example `March 2026`). Hidden when blank or when the `showReviewDate` toggle is off (off by default).
+- `authorImage` (*object*): Author photo as `{ url, id, alt }`.
+- `companyLogo` (*object*): Optional company logo as `{ url, id, alt }`. Shown when `showCompanyLogo` is on for the device.
+- `ratingIconAlign` (*string*): Rating display, `"none"`, `"icon"` or `"image"`.
+- `ratingNumber` (*number*): Star rating from `0` to `5`, supports fractional values such as `4.5`.
+- `ratingImage` (*object*): Custom rating image as `{ url, id, alt }`, used when `ratingIconAlign` is `"image"`.
 
 ### 5. Flexi Content (`gslider-blocks/flexi-content`)
 Dynamic slide container:

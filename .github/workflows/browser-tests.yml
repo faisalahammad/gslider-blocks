@@ -1,0 +1,105 @@
+name: Browser Tests
+
+on:
+  # Only when a file changes that can affect a slider.
+  # packages/zenlightbox is not in the list: it has its own run, zenlightbox.yml.
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'src/**'
+      - 'includes/**'
+      - 'patterns/**'
+      - 'assets/**'
+      - 'vendor/**'
+      - 'gslider-blocks.php'
+      - 'packages/mcp-server/dist/**'
+      - 'packages/mcp-server/package.json'
+      - 'packages/mcp-server/package-lock.json'
+      - 'tests/e2e/**'
+      - 'webpack.config.js'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.wp-env.json'
+      - '.github/workflows/browser-tests.yml'
+  # By hand, before a release: every browser
+  workflow_dispatch:
+    inputs:
+      browsers:
+        description: 'Browsers, separated by commas'
+        required: true
+        default: 'chromium,firefox,webkit'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  E2E_BROWSERS: ${{ inputs.browsers || 'chromium' }}
+  # Pull requests use the Chrome that GitHub's machines come with
+  E2E_CHANNEL: ${{ github.event_name == 'pull_request' && 'chrome' || '' }}
+
+jobs:
+  sliders:
+    name: Browser Tests (${{ matrix.part }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # Four machines share the tests, each with about the same amount of work.
+    # The editor keeps a machine busy by itself: two of its tests at once take
+    # longer than one after the other. The slider parts take every other file,
+    # so a new file runs too.
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - part: editor-1
+            tests: "'/editor[.]spec[.]js$' --shard=1/2 --workers=1"
+          - part: editor-2
+            tests: "'/editor[.]spec[.]js$' --shard=2/2 --workers=1"
+          - part: sliders-1
+            tests: "'^(?!.*/editor[.]spec[.]js$)' --shard=1/2"
+          - part: sliders-2
+            tests: "'^(?!.*/editor[.]spec[.]js$)' --shard=2/2"
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js (.nvmrc)
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'npm'
+
+      - name: Install Plugin Dependencies
+        run: npm ci
+
+      # The block generator of the MCP server writes the test pages, from a
+      # copy of each block that has to be built from this pull request.
+      - name: Install MCP Server Dependencies
+        run: npm --prefix packages/mcp-server ci --ignore-scripts
+
+      - name: Build Blocks
+        run: npm run build
+
+      - name: Build MCP Server
+        run: npm run mcp:build
+
+      - name: Install Browsers
+        if: github.event_name != 'pull_request'
+        run: npx playwright install --with-deps ${E2E_BROWSERS//,/ }
+
+      - name: Run Browser Tests
+        run: npm run test:e2e -- ${{ matrix.tests }}
+
+      - name: Upload Screenshots and Traces of Failed Tests
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: browser-tests-${{ matrix.part }}
+          path: |
+            tests/e2e/artifacts/report
+            tests/e2e/artifacts/results
+          retention-days: 5

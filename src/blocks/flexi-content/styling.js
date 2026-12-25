@@ -41,6 +41,100 @@ const getResponsiveOutsideOffset = ( offsetObj, unitObj, devices ) => {
 	return '30px';
 };
 
+const getVerticalPaginationWrapperMarginCss = (
+	blockId,
+	device,
+	showPagination,
+	verticalPaginationAlignment,
+	paginationOutsideOffset,
+	paginationOutsideOffsetUnits
+) => {
+	const isLeft = verticalPaginationAlignment === 'left';
+	const marginProp = isLeft ? 'margin-left' : 'margin-right';
+	const oppositeMargin = isLeft ? ' margin-right: 0;' : '';
+
+	if ( device === 'Tablet' ) {
+		if ( showPagination?.Tablet ) {
+			const offset = getResponsiveOutsideOffset(
+				paginationOutsideOffset,
+				paginationOutsideOffsetUnits,
+				[ 'Tablet', 'Desktop' ]
+			);
+			return `.${ blockId }.gslider-flexi-content-wrapper.has-pagination { ${ marginProp }: ${ offset };${ oppositeMargin } }`;
+		}
+		if ( showPagination?.Desktop ) {
+			return `.${ blockId }.gslider-flexi-content-wrapper.has-pagination { ${ marginProp }: 0; }`;
+		}
+		return '';
+	}
+
+	if ( device === 'Mobile' ) {
+		if ( showPagination?.Mobile ) {
+			const offset = getResponsiveOutsideOffset(
+				paginationOutsideOffset,
+				paginationOutsideOffsetUnits,
+				[ 'Mobile', 'Tablet', 'Desktop' ]
+			);
+			return `.${ blockId }.gslider-flexi-content-wrapper.has-pagination { ${ marginProp }: ${ offset };${ oppositeMargin } }`;
+		}
+		if ( showPagination?.Desktop || showPagination?.Tablet ) {
+			return `.${ blockId }.gslider-flexi-content-wrapper.has-pagination { ${ marginProp }: 0; }`;
+		}
+		return '';
+	}
+
+	return '';
+};
+
+const getShapeDividerCss = ( blockId, position, divider, device ) => {
+	const { enable, color, height, heightUnits, opacity, flip, invert } =
+		divider;
+	const selector = `.${ blockId } > .swiper > .gslider-shape-divider-${ position }`;
+
+	// No markup is saved when every device is off, so skip the CSS too.
+	if ( ! enable?.Desktop && ! enable?.Tablet && ! enable?.Mobile ) {
+		return '';
+	}
+
+	if ( ! enable?.[ device ] ) {
+		return `${ selector } { display: none; }`;
+	}
+
+	const scaleX = flip?.[ device ] ? -1 : 1;
+	const isInverted = !! invert?.[ device ];
+	// Bottom divider is the top shape flipped vertically only, so Flip means the same on both edges.
+	const scaleY = ( isInverted ? -1 : 1 ) * ( position === 'bottom' ? -1 : 1 );
+	const opacityValue = opacity?.[ device ];
+
+	return `
+		${ selector } {
+			display: block;
+			transform: scale(${ scaleX }, ${ scaleY });
+			${
+				height?.[ device ]
+					? `height: ${ height[ device ] }${
+							heightUnits?.[ device ] || 'px'
+					  };`
+					: ''
+			}
+			${
+				opacityValue !== undefined && opacityValue !== ''
+					? `opacity: ${ opacityValue };`
+					: ''
+			}
+		}
+		${ selector } path {
+			fill: ${ color || '#ffffff' };
+		}
+		${ selector } .gslider-shape-divider-fill {
+			display: ${ isInverted ? 'none' : 'inline' };
+		}
+		${ selector } .gslider-shape-divider-fill-invert {
+			display: ${ isInverted ? 'inline' : 'none' };
+		}
+	`;
+};
+
 const getHasPaginationCss = (
 	blockId,
 	showPagination,
@@ -60,6 +154,74 @@ const getHasPaginationCss = (
 	return '';
 };
 
+const getCursorFollowerSizeCss = ( blockId, enabled, size, innerSize ) => {
+	if ( ! enabled ) {
+		return '';
+	}
+	let css = '';
+	if ( size ) {
+		css += `.${ blockId }.gslider-flexi-content-wrapper > .swiper > .gslider-cursor-follower { width: ${ size }px; height: ${ size }px; }`;
+	}
+	if ( innerSize ) {
+		css += `
+        .${ blockId }.gslider-flexi-content-wrapper > .swiper > .gslider-cursor-follower .gslider-cursor-icon svg { width: ${ innerSize }px; height: ${ innerSize }px; }
+        .${ blockId }.gslider-flexi-content-wrapper > .swiper > .gslider-cursor-follower .gslider-cursor-image { width: ${ innerSize }px; height: ${ innerSize }px; }
+        .${ blockId }.gslider-flexi-content-wrapper > .swiper > .gslider-cursor-follower .gslider-cursor-text { font-size: ${ innerSize }px; }
+        `;
+	}
+	return css;
+};
+
+/**
+ * Autoplay progress bar color, height and per device visibility.
+ */
+const getAutoplayProgressCss = ( blockId, enabled, color, height ) => {
+	const deviceRule = ( device ) => `
+        .${ blockId } > .swiper > .gslider-autoplay-progress {
+            ${
+				enabled?.[ device ]
+					? `display: block; height: ${ height?.[ device ] ?? 3 }px;`
+					: 'display: none;'
+			}
+        }
+    `;
+
+	return `
+        .${ blockId } > .swiper > .gslider-autoplay-progress {
+            position: absolute;
+            left: 0;
+            z-index: 10;
+            width: 100%;
+            pointer-events: none;
+        }
+        .${ blockId } > .swiper > .gslider-autoplay-progress.top {
+            top: 0;
+        }
+        .${ blockId } > .swiper > .gslider-autoplay-progress.bottom {
+            bottom: 0;
+        }
+        .${ blockId } > .swiper > .gslider-autoplay-progress > .gslider-autoplay-progress-fill {
+            width: 100%;
+            height: 100%;
+            transform: scaleX(0);
+            transform-origin: left;
+            ${ color ? `background-color: ${ color };` : '' }
+        }
+        ${ deviceRule( 'Desktop' ) }
+        @media only screen and (max-width: 1024px) {
+            ${ deviceRule( 'Tablet' ) }
+        }
+        @media only screen and (max-width: 767px) {
+            ${ deviceRule( 'Mobile' ) }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .${ blockId } > .swiper > .gslider-autoplay-progress {
+                display: none;
+            }
+        }
+    `;
+};
+
 /**
  * Generate block styles from attributes
  * @param {Object} attributes - Block attributes
@@ -76,6 +238,9 @@ const generateFlexiContentStyle = ( attributes ) => {
 		speed,
 		autoplay,
 		autoplayDelay,
+		enableAutoplayProgress,
+		autoplayProgressColor,
+		autoplayProgressHeight,
 		infiniteLoop,
 		allowTouchMove,
 		pauseOnHover,
@@ -92,12 +257,16 @@ const generateFlexiContentStyle = ( attributes ) => {
 		showNavigation,
 		showPagination,
 		paginationPositionType,
+		verticalPaginationAlignment,
 		/** End Show/Hide Elements */
 
 		/** Start Layout & Content Setting */
 		layoutHeightSwitcher,
 		layoutHeight,
 		layoutHeightUnits,
+		verticalHeight,
+		verticalHeightUnits,
+		direction,
 		contentWidth,
 		contentWidthUnits,
 		contentAlignment,
@@ -427,7 +596,55 @@ const generateFlexiContentStyle = ( attributes ) => {
 		globalBoxShadowHoverValues,
 		globalBoxShadowHoverCssValue,
 		/** End Global Box Shadow */
+
+		enableCursorFollower,
+		cursorFollowerBg,
+		cursorFollowerColor,
+		cursorFollowerSize,
+		cursorFollowerInnerSize,
+		cursorFollowerFontWeight,
+		cursorFollowerTextTransform,
+		/** Start Shape Dividers */
+		enableTopDivider,
+		topDividerColor,
+		topDividerHeight,
+		topDividerHeightUnits,
+		topDividerOpacity,
+		topDividerFlip,
+		topDividerInvert,
+		enableBottomDivider,
+		bottomDividerColor,
+		bottomDividerHeight,
+		bottomDividerHeightUnits,
+		bottomDividerOpacity,
+		bottomDividerFlip,
+		bottomDividerInvert,
+		/** End Shape Dividers */
 	} = attributes;
+
+	const topDivider = {
+		enable: enableTopDivider,
+		color: topDividerColor,
+		height: topDividerHeight,
+		heightUnits: topDividerHeightUnits,
+		opacity: topDividerOpacity,
+		flip: topDividerFlip,
+		invert: topDividerInvert,
+	};
+	const bottomDivider = {
+		enable: enableBottomDivider,
+		color: bottomDividerColor,
+		height: bottomDividerHeight,
+		heightUnits: bottomDividerHeightUnits,
+		opacity: bottomDividerOpacity,
+		flip: bottomDividerFlip,
+		invert: bottomDividerInvert,
+	};
+
+	// Skip the follower rules on blocks that do not use it
+	const hasCursorFollower = Object.values( enableCursorFollower || {} ).some(
+		Boolean
+	);
 
 	/**
 	 * Get global background normal styles
@@ -440,6 +657,10 @@ const generateFlexiContentStyle = ( attributes ) => {
 		const customGradientEnabled = globalNormalCustomGradientSwitcher;
 
 		const bgImageUrl = globalNormalBackgroundImageUrl?.[ device ];
+		// A smaller screen without an image of its own shows this one.
+		const largerImageUrl =
+			( device === 'Mobile' && globalNormalBackgroundImageUrl?.Tablet ) ||
+			( device !== 'Desktop' && globalNormalBackgroundImageUrl?.Desktop );
 		const bgImagePosition = globalNormalBackgroundImagePosition?.[ device ];
 		const bgAttachment = globalNormalBackgroundImageAttachment?.[ device ];
 		const bgRepeat = globalNormalBackgroundImageRepeat?.[ device ];
@@ -456,7 +677,10 @@ const generateFlexiContentStyle = ( attributes ) => {
 			return {};
 		}
 
-		let styles = bgColor ? { background: bgColor } : {};
+		// The `background` shorthand would remove that image.
+		const colorProperty =
+			! bgImageUrl && largerImageUrl ? 'background-color' : 'background';
+		let styles = bgColor ? { [ colorProperty ]: bgColor } : {};
 
 		if ( bgType !== 'gradient' && bgImageUrl ) {
 			styles = {
@@ -487,6 +711,10 @@ const generateFlexiContentStyle = ( attributes ) => {
 		const customGradientEnabled = globalHoverCustomGradientSwitcher;
 
 		const bgImageUrl = globalHoverBackgroundImageUrl?.[ device ];
+		// A smaller screen without an image of its own shows this one.
+		const largerImageUrl =
+			( device === 'Mobile' && globalHoverBackgroundImageUrl?.Tablet ) ||
+			( device !== 'Desktop' && globalHoverBackgroundImageUrl?.Desktop );
 		const bgImagePosition = globalHoverBackgroundImagePosition?.[ device ];
 		const bgAttachment = globalHoverBackgroundImageAttachment?.[ device ];
 		const bgRepeat = globalHoverBackgroundImageRepeat?.[ device ];
@@ -503,7 +731,10 @@ const generateFlexiContentStyle = ( attributes ) => {
 			return {};
 		}
 
-		let styles = bgColor ? { background: bgColor } : {};
+		// The `background` shorthand would remove that image.
+		const colorProperty =
+			! bgImageUrl && largerImageUrl ? 'background-color' : 'background';
+		let styles = bgColor ? { [ colorProperty ]: bgColor } : {};
 
 		if ( bgType !== 'gradient' && bgImageUrl ) {
 			styles = {
@@ -620,26 +851,43 @@ const generateFlexiContentStyle = ( attributes ) => {
             ${
 				layoutHeight.Desktop && layoutHeightSwitcher === 'fixed'
 					? `min-height: ${ layoutHeight.Desktop }${ layoutHeightUnits.Desktop };`
-					: 'auto'
+					: ''
 			}
         }
 
+        ${
+			direction === 'vertical' &&
+			Number( verticalHeight?.Desktop || layoutHeight.Desktop ) > 0 &&
+			( verticalHeightUnits?.Desktop || layoutHeightUnits.Desktop ) !==
+				'%'
+				? `.${ blockId }.gslider-flexi-content-wrapper > .swiper {
+            height: ${ verticalHeight?.Desktop || layoutHeight.Desktop }${
+				verticalHeightUnits?.Desktop ||
+				layoutHeightUnits.Desktop ||
+				'px'
+			};
+        }`
+				: ''
+		}
+
         .${ blockId } .swiper-slide{
             ${
-				layoutHeightSwitcher !== 'adapt'
+				layoutHeightSwitcher !== 'adapt' && direction !== 'vertical'
 					? `height: auto !important;`
 					: ''
 			}
             ${
-				layoutHeight.Desktop && layoutHeightSwitcher === 'fixed'
+				layoutHeight.Desktop &&
+				layoutHeightSwitcher === 'fixed' &&
+				direction !== 'vertical'
 					? `min-height: ${ layoutHeight.Desktop }${ layoutHeightUnits.Desktop };`
-					: 'auto'
+					: ''
 			}
         }
         
         .${ blockId }.gslider-flexi-content-wrapper .gslider-content-wrapper {
             ${
-				layoutHeightSwitcher !== 'adapt'
+				layoutHeightSwitcher !== 'adapt' || direction === 'vertical'
 					? `height: 100% !important;`
 					: ''
 			}
@@ -1225,7 +1473,71 @@ const generateFlexiContentStyle = ( attributes ) => {
 		}
 
         ${
-			paginationPositionType === 'outside' && showPagination?.Desktop
+			paginationPositionType === 'inside' &&
+			direction === 'vertical' &&
+			verticalPaginationAlignment === 'left'
+				? `
+            .${ blockId }.gslider-flexi-content-wrapper .swiper-pagination-bullets.swiper-pagination-vertical,
+            .${ blockId }.gslider-flexi-content-wrapper .swiper-pagination-vertical.swiper-pagination-bullets {
+                left: 10px !important;
+                right: auto !important;
+            }
+        `
+				: ''
+		}
+
+        ${
+			paginationPositionType === 'outside' && direction === 'vertical'
+				? `
+            .${ blockId }.gslider-flexi-content-wrapper .swiper-pagination-bullets.swiper-pagination-vertical,
+            .${ blockId }.gslider-flexi-content-wrapper .swiper-pagination-vertical.swiper-pagination-bullets {
+                top: 50%;
+                bottom: auto !important;
+                z-index: 100 !important;
+                pointer-events: auto !important;
+                ${
+					verticalPaginationAlignment === 'left'
+						? `left: -${
+								paginationOutsideOffset?.Desktop
+									? `${ paginationOutsideOffset.Desktop }${
+											paginationOutsideOffsetUnits?.Desktop ||
+											'px'
+									  }`
+									: '30px'
+						  } !important; right: auto !important;`
+						: `left: auto; right: -${
+								paginationOutsideOffset?.Desktop
+									? `${ paginationOutsideOffset.Desktop }${
+											paginationOutsideOffsetUnits?.Desktop ||
+											'px'
+									  }`
+									: '30px'
+						  } !important;`
+				}
+                transform: translate3d(0, -50%, 0);
+            }
+            .${ blockId } .swiper-pagination-vertical.swiper-pagination-clickable .swiper-pagination-bullet {
+                cursor: pointer;
+                pointer-events: auto;
+                position: relative;
+            }
+            .${ blockId } .swiper-pagination-vertical.swiper-pagination-clickable .swiper-pagination-bullet::after {
+                content: '';
+                position: absolute;
+                top: -6px;
+                bottom: -6px;
+                left: -10px;
+                right: -10px;
+                pointer-events: auto;
+            }
+        `
+				: ''
+		}
+
+        ${
+			paginationPositionType === 'outside' &&
+			showPagination?.Desktop &&
+			( direction !== 'vertical' || paginationType !== 'bullets' )
 				? `
         .${ blockId }.gslider-flexi-content-wrapper.has-pagination {
             margin-bottom: ${
@@ -1240,8 +1552,76 @@ const generateFlexiContentStyle = ( attributes ) => {
 				: ''
 		}
 
+        ${
+			paginationPositionType === 'outside' &&
+			showPagination?.Desktop &&
+			direction === 'vertical' &&
+			paginationType === 'bullets'
+				? `
+        .${ blockId }.gslider-flexi-content-wrapper.has-pagination {
+            ${
+				verticalPaginationAlignment === 'left'
+					? `margin-left: ${
+							paginationOutsideOffset?.Desktop
+								? `${ paginationOutsideOffset.Desktop }${
+										paginationOutsideOffsetUnits?.Desktop ||
+										'px'
+								  }`
+								: '30px'
+					  }; margin-right: 0;`
+					: `margin-right: ${
+							paginationOutsideOffset?.Desktop
+								? `${ paginationOutsideOffset.Desktop }${
+										paginationOutsideOffsetUnits?.Desktop ||
+										'px'
+								  }`
+								: '30px'
+					  };`
+			}
+        }
+        `
+				: ''
+		}
+
+
+        ${
+			hasCursorFollower
+				? `.${ blockId }.gslider-flexi-content-wrapper > .swiper > .gslider-cursor-follower {
+            ${ cursorFollowerBg ? `background: ${ cursorFollowerBg };` : '' }
+            ${ cursorFollowerColor ? `color: ${ cursorFollowerColor };` : '' }
+        }
+        .${ blockId }.gslider-flexi-content-wrapper > .swiper > .gslider-cursor-follower .gslider-cursor-text {
+            ${
+				cursorFollowerFontWeight
+					? `font-weight: ${ cursorFollowerFontWeight };`
+					: ''
+			}
+            ${
+				cursorFollowerTextTransform &&
+				cursorFollowerTextTransform !== 'inherit'
+					? `text-transform: ${ cursorFollowerTextTransform };`
+					: ''
+			}
+        }`
+				: ''
+		}
+        ${ getCursorFollowerSizeCss(
+			blockId,
+			hasCursorFollower,
+			cursorFollowerSize?.Desktop,
+			cursorFollowerInnerSize?.Desktop
+		) }
+        ${ getShapeDividerCss( blockId, 'top', topDivider, 'Desktop' ) }
+        ${ getShapeDividerCss( blockId, 'bottom', bottomDivider, 'Desktop' ) }
 
         @media only screen and (max-width: 1024px) {
+
+            ${ getCursorFollowerSizeCss(
+				blockId,
+				hasCursorFollower,
+				cursorFollowerSize?.Tablet,
+				cursorFollowerInnerSize?.Tablet
+			) }
 
             .${ blockId }.gslider-flexi-content-wrapper {
                 ${ globalTabletBackgroundNormalStyles }
@@ -1262,7 +1642,7 @@ const generateFlexiContentStyle = ( attributes ) => {
 				}  
                 ${
 					globalBorderRadiusTabletCssStyle
-						? `border-radius: ${ globalBorderRadiusTabletCssStyle };`
+						? `border-radius: ${ globalBorderRadiusTabletCssStyle } !important;`
 						: ''
 				}
                 ${
@@ -1280,26 +1660,43 @@ const generateFlexiContentStyle = ( attributes ) => {
                 ${
 					layoutHeight.Tablet && layoutHeightSwitcher === 'fixed'
 						? `min-height: ${ layoutHeight.Tablet }${ layoutHeightUnits.Tablet };`
-						: 'auto'
+						: ''
 				}
             }
 
+            ${
+				direction === 'vertical' &&
+				Number( verticalHeight?.Tablet || layoutHeight.Tablet ) > 0 &&
+				( verticalHeightUnits?.Tablet || layoutHeightUnits.Tablet ) !==
+					'%'
+					? `.${ blockId }.gslider-flexi-content-wrapper > .swiper {
+                height: ${ verticalHeight?.Tablet || layoutHeight.Tablet }${
+					verticalHeightUnits?.Tablet ||
+					layoutHeightUnits.Tablet ||
+					'px'
+				};
+            }`
+					: ''
+			}
+
             .${ blockId } .swiper-slide{
                 ${
-					layoutHeightSwitcher !== 'adapt'
+					layoutHeightSwitcher !== 'adapt' && direction !== 'vertical'
 						? `height: auto !important;`
 						: ''
 				}
                 ${
-					layoutHeight.Tablet && layoutHeightSwitcher === 'fixed'
+					layoutHeight.Tablet &&
+					layoutHeightSwitcher === 'fixed' &&
+					direction !== 'vertical'
 						? `min-height: ${ layoutHeight.Tablet }${ layoutHeightUnits.Tablet };`
-						: 'auto'
+						: ''
 				}
             }
             
             .${ blockId }.gslider-flexi-content-wrapper .gslider-content-wrapper {
                 ${
-					layoutHeightSwitcher !== 'adapt'
+					layoutHeightSwitcher !== 'adapt' || direction === 'vertical'
 						? `height: 100% !important;`
 						: ''
 				}
@@ -1671,7 +2068,36 @@ const generateFlexiContentStyle = ( attributes ) => {
 			}
 
             ${
-				paginationPositionType === 'outside'
+				paginationPositionType === 'outside' && direction === 'vertical'
+					? `
+                .${ blockId }.gslider-flexi-content-wrapper .swiper-pagination-bullets.swiper-pagination-vertical,
+                .${ blockId }.gslider-flexi-content-wrapper .swiper-pagination-vertical.swiper-pagination-bullets {
+                    top: 50%;
+                    bottom: auto !important;
+                    z-index: 100 !important;
+                    pointer-events: auto !important;
+                    ${
+						verticalPaginationAlignment === 'left'
+							? `left: -${ getResponsiveOutsideOffset(
+									paginationOutsideOffset,
+									paginationOutsideOffsetUnits,
+									[ 'Tablet', 'Desktop' ]
+							  ) } !important; right: auto !important;`
+							: `left: auto; right: -${ getResponsiveOutsideOffset(
+									paginationOutsideOffset,
+									paginationOutsideOffsetUnits,
+									[ 'Tablet', 'Desktop' ]
+							  ) } !important;`
+					}
+                    transform: translate3d(0, -50%, 0);
+                }
+            `
+					: ''
+			}
+
+            ${
+				paginationPositionType === 'outside' &&
+				( direction !== 'vertical' || paginationType !== 'bullets' )
 					? `
                 ${ getHasPaginationCss(
 					blockId,
@@ -1687,9 +2113,38 @@ const generateFlexiContentStyle = ( attributes ) => {
             `
 					: ''
 			}
+
+            ${
+				paginationPositionType === 'outside' &&
+				direction === 'vertical' &&
+				paginationType === 'bullets'
+					? getVerticalPaginationWrapperMarginCss(
+							blockId,
+							'Tablet',
+							showPagination,
+							verticalPaginationAlignment,
+							paginationOutsideOffset,
+							paginationOutsideOffsetUnits
+					  )
+					: ''
+			}
+            ${ getShapeDividerCss( blockId, 'top', topDivider, 'Tablet' ) }
+            ${ getShapeDividerCss(
+				blockId,
+				'bottom',
+				bottomDivider,
+				'Tablet'
+			) }
         }
         
         @media only screen and (max-width: 767px) {
+
+            ${ getCursorFollowerSizeCss(
+				blockId,
+				hasCursorFollower,
+				cursorFollowerSize?.Mobile,
+				cursorFollowerInnerSize?.Mobile
+			) }
 
             .${ blockId }.gslider-flexi-content-wrapper {
                 ${ globalMobileBackgroundNormalStyles }
@@ -1710,7 +2165,7 @@ const generateFlexiContentStyle = ( attributes ) => {
 				}  
                 ${
 					globalBorderRadiusMobileCssStyle
-						? `border-radius: ${ globalBorderRadiusMobileCssStyle };`
+						? `border-radius: ${ globalBorderRadiusMobileCssStyle } !important;`
 						: ''
 				}
                 ${
@@ -1728,26 +2183,43 @@ const generateFlexiContentStyle = ( attributes ) => {
                 ${
 					layoutHeight.Mobile && layoutHeightSwitcher === 'fixed'
 						? `min-height: ${ layoutHeight.Mobile }${ layoutHeightUnits.Mobile };`
-						: 'auto'
+						: ''
 				}
             }
 
+            ${
+				direction === 'vertical' &&
+				Number( verticalHeight?.Mobile || layoutHeight.Mobile ) > 0 &&
+				( verticalHeightUnits?.Mobile || layoutHeightUnits.Mobile ) !==
+					'%'
+					? `.${ blockId }.gslider-flexi-content-wrapper > .swiper {
+                height: ${ verticalHeight?.Mobile || layoutHeight.Mobile }${
+					verticalHeightUnits?.Mobile ||
+					layoutHeightUnits.Mobile ||
+					'px'
+				};
+            }`
+					: ''
+			}
+
             .${ blockId } .swiper-slide{
                 ${
-					layoutHeightSwitcher !== 'adapt'
+					layoutHeightSwitcher !== 'adapt' && direction !== 'vertical'
 						? `height: auto !important;`
 						: ''
 				}
                 ${
-					layoutHeight.Mobile && layoutHeightSwitcher === 'fixed'
+					layoutHeight.Mobile &&
+					layoutHeightSwitcher === 'fixed' &&
+					direction !== 'vertical'
 						? `min-height: ${ layoutHeight.Mobile }${ layoutHeightUnits.Mobile };`
-						: 'auto'
+						: ''
 				}
             }
             
             .${ blockId }.gslider-flexi-content-wrapper .gslider-content-wrapper {
                 ${
-					layoutHeightSwitcher !== 'adapt'
+					layoutHeightSwitcher !== 'adapt' || direction === 'vertical'
 						? `height: 100% !important;`
 						: ''
 				}
@@ -2119,7 +2591,36 @@ const generateFlexiContentStyle = ( attributes ) => {
 			}
 
             ${
-				paginationPositionType === 'outside'
+				paginationPositionType === 'outside' && direction === 'vertical'
+					? `
+                .${ blockId }.gslider-flexi-content-wrapper .swiper-pagination-bullets.swiper-pagination-vertical,
+                .${ blockId }.gslider-flexi-content-wrapper .swiper-pagination-vertical.swiper-pagination-bullets {
+                    top: 50%;
+                    bottom: auto !important;
+                    z-index: 100 !important;
+                    pointer-events: auto !important;
+                    ${
+						verticalPaginationAlignment === 'left'
+							? `left: -${ getResponsiveOutsideOffset(
+									paginationOutsideOffset,
+									paginationOutsideOffsetUnits,
+									[ 'Mobile', 'Tablet', 'Desktop' ]
+							  ) } !important; right: auto !important;`
+							: `left: auto; right: -${ getResponsiveOutsideOffset(
+									paginationOutsideOffset,
+									paginationOutsideOffsetUnits,
+									[ 'Mobile', 'Tablet', 'Desktop' ]
+							  ) } !important;`
+					}
+                    transform: translate3d(0, -50%, 0);
+                }
+            `
+					: ''
+			}
+
+            ${
+				paginationPositionType === 'outside' &&
+				( direction !== 'vertical' || paginationType !== 'bullets' )
 					? `
                 ${ getHasPaginationCss(
 					blockId,
@@ -2135,11 +2636,48 @@ const generateFlexiContentStyle = ( attributes ) => {
             `
 					: ''
 			}
+
+            ${
+				paginationPositionType === 'outside' &&
+				direction === 'vertical' &&
+				paginationType === 'bullets'
+					? getVerticalPaginationWrapperMarginCss(
+							blockId,
+							'Mobile',
+							showPagination,
+							verticalPaginationAlignment,
+							paginationOutsideOffset,
+							paginationOutsideOffsetUnits
+					  )
+					: ''
+			}
+            ${ getShapeDividerCss( blockId, 'top', topDivider, 'Mobile' ) }
+            ${ getShapeDividerCss(
+				blockId,
+				'bottom',
+				bottomDivider,
+				'Mobile'
+			) }
         }
     `;
 	/** End All Block Style */
 
-	return `${ flexiContentCSS }`.replace( /\s+/g, ' ' ).trim();
+	const autoplayProgressCSS =
+		autoplay &&
+		( enableAutoplayProgress?.Desktop ||
+			enableAutoplayProgress?.Tablet ||
+			enableAutoplayProgress?.Mobile )
+			? getAutoplayProgressCss(
+					blockId,
+					enableAutoplayProgress,
+					autoplayProgressColor,
+					autoplayProgressHeight
+			  )
+			: '';
+
+	return `${ flexiContentCSS }${ autoplayProgressCSS }`
+		.replace( /\s+/g, ' ' )
+		.trim();
 };
 
 export default generateFlexiContentStyle;

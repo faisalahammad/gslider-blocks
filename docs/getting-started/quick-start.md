@@ -51,12 +51,13 @@ Type `/gslider` or `/slider` directly inside an empty editor paragraph, and sele
 ### 3. Starter Block Patterns (Fastest)
 1. Click the **`+` (Block Inserter)** button in the top toolbar.
 2. Select the **Patterns** tab and choose **GSlider Blocks**.
-3. Select from 5 pre-built production templates:
+3. Select from the pre-built production templates:
    - *Full-Width Hero Slider*
-   - *Product Showcase Carousel*
+   - *Image Showcase Carousel*
    - *Social Proof Testimonial Cards*
    - *Partner Brand Logo Carousel*
    - *Content Hero Slider*
+   - with WooCommerce active, six shop sections built on the Product Carousel: *New Arrivals*, *On Sale Now*, *Best Sellers*, *Featured Product Hero*, *Related Products* and *Shop by Price*
 
 ---
 

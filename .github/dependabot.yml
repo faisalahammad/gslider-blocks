@@ -47,7 +47,33 @@ updates:
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
 
-  # 3. GitHub Actions CI workflows
+  # 3. ZenLightbox package dependencies
+  - package-ecosystem: "npm"
+    directory: "/packages/zenlightbox"
+    schedule:
+      interval: "monthly"
+      timezone: "Asia/Dhaka"
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: "chore(deps-zenlightbox)"
+    labels:
+      - "focus: zenlightbox"
+    groups:
+      all-minor-patch:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "esbuild"
+        update-types: ["version-update:semver-minor"]
+      # A test tool here: it moves only with the plugin's vendored file
+      - dependency-name: "swiper"
+
+  # 4. GitHub Actions CI workflows
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
@@ -66,7 +92,7 @@ updates:
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
 
-  # 4. PHP Composer dependencies
+  # 5. PHP Composer dependencies
   - package-ecosystem: "composer"
     directory: "/"
     schedule:
@@ -77,13 +103,6 @@ updates:
       prefix: "chore(deps-php)"
     labels:
       - "focus: php-backend"
-    groups:
-      appsero:
-        patterns:
-          - "appsero/*"
-        update-types:
-          - "minor"
-          - "patch"
     ignore:
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]

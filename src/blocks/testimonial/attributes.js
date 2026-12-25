@@ -31,6 +31,7 @@ const attributes = {
 					'This is the best testimonial plugin I have ever used. Highly recommended for any WordPress site!',
 				authorName: 'Alex Hunter',
 				authorDesignation: 'Software Engineer, Google',
+				reviewDate: 'March 2026',
 				authorImage: {
 					url: '',
 					id: '',
@@ -51,7 +52,7 @@ const attributes = {
 
 				normalItemBackgroundType: 'classic',
 				normalItemClassicColor: '#EDEDED',
-				normalItemGradientColor: null,
+				normalItemGradientColor: '',
 				normalItemCustomGradientSwitcher: false,
 				normalItemCustomGradientInputValue: '',
 
@@ -94,7 +95,7 @@ const attributes = {
 				itemBackgroundOverlaySwitcher: false,
 				itemBackgroundOverlayType: 'classic',
 				itemBackgroundOverlayClassicColor: '#000',
-				itemBackgroundOverlayGradientColor: null,
+				itemBackgroundOverlayGradientColor: '',
 				itemBackgroundOverlayCustomGradientSwitcher: false,
 				itemBackgroundOverlayCustomGradientInputValue: '',
 				itemBackgroundOverlayOpacity: 0.5,
@@ -106,6 +107,7 @@ const attributes = {
 					"I've tried many solutions, but this one stands out. It's intuitive, powerful, and exactly what I needed.",
 				authorName: 'Jane Smith',
 				authorDesignation: 'UX Designer, Google',
+				reviewDate: 'February 2026',
 				authorImage: {
 					url: '',
 					id: '',
@@ -126,7 +128,7 @@ const attributes = {
 
 				normalItemBackgroundType: 'classic',
 				normalItemClassicColor: '#EDEDED',
-				normalItemGradientColor: null,
+				normalItemGradientColor: '',
 				normalItemCustomGradientSwitcher: false,
 				normalItemCustomGradientInputValue: '',
 
@@ -169,7 +171,7 @@ const attributes = {
 				itemBackgroundOverlaySwitcher: false,
 				itemBackgroundOverlayType: 'classic',
 				itemBackgroundOverlayClassicColor: '#000',
-				itemBackgroundOverlayGradientColor: null,
+				itemBackgroundOverlayGradientColor: '',
 				itemBackgroundOverlayCustomGradientSwitcher: false,
 				itemBackgroundOverlayCustomGradientInputValue: '',
 				itemBackgroundOverlayOpacity: 0.5,
@@ -181,6 +183,7 @@ const attributes = {
 					'Fantastic results! The implementation was smooth and the performance is top-notch. Truly impressed with the quality.',
 				authorName: 'Michael Brown',
 				authorDesignation: 'Senior Software Engineer, Google',
+				reviewDate: 'January 2026',
 				authorImage: {
 					url: '',
 					id: '',
@@ -201,7 +204,7 @@ const attributes = {
 
 				normalItemBackgroundType: 'classic',
 				normalItemClassicColor: '#EDEDED',
-				normalItemGradientColor: null,
+				normalItemGradientColor: '',
 				normalItemCustomGradientSwitcher: false,
 				normalItemCustomGradientInputValue: '',
 
@@ -244,7 +247,7 @@ const attributes = {
 				itemBackgroundOverlaySwitcher: false,
 				itemBackgroundOverlayType: 'classic',
 				itemBackgroundOverlayClassicColor: '#000',
-				itemBackgroundOverlayGradientColor: null,
+				itemBackgroundOverlayGradientColor: '',
 				itemBackgroundOverlayCustomGradientSwitcher: false,
 				itemBackgroundOverlayCustomGradientInputValue: '',
 				itemBackgroundOverlayOpacity: 0.5,
@@ -273,6 +276,10 @@ const attributes = {
 				authorDesignation: {
 					type: 'string',
 					default: 'Software Engineer, Google',
+				},
+				reviewDate: {
+					type: 'string',
+					default: 'March 2026',
 				},
 				authorImage: {
 					type: 'object',
@@ -317,7 +324,7 @@ const attributes = {
 				},
 				normalItemGradientColor: {
 					type: 'string',
-					default: null,
+					default: '',
 				},
 				normalItemCustomGradientSwitcher: {
 					type: 'boolean',
@@ -399,7 +406,7 @@ const attributes = {
 				},
 				itemBackgroundOverlayGradientColor: {
 					type: 'string',
-					default: null,
+					default: '',
 				},
 				itemBackgroundOverlayCustomGradientSwitcher: {
 					type: 'boolean',
@@ -421,6 +428,10 @@ const attributes = {
 	sliderType: {
 		type: 'string',
 		default: 'slider',
+	},
+	direction: {
+		type: 'string',
+		default: 'horizontal',
 	},
 	carouselPerColumn: {
 		type: 'object',
@@ -513,6 +524,10 @@ const attributes = {
 		type: 'boolean',
 		default: true,
 	},
+	showReviewDate: {
+		type: 'boolean',
+		default: false,
+	},
 	showTestimonialTitle: {
 		type: 'boolean',
 		default: true,
@@ -561,6 +576,10 @@ const attributes = {
 		type: 'string',
 		default: 'outside',
 	},
+	verticalPaginationAlignment: {
+		type: 'string',
+		default: 'right',
+	},
 	/** End Show/Hide Elements */
 
 	/** Layout & Content Setting */
@@ -581,6 +600,22 @@ const attributes = {
 		},
 	},
 	layoutHeightUnits: {
+		type: 'object',
+		default: {
+			Desktop: 'px',
+			Tablet: 'px',
+			Mobile: 'px',
+		},
+	},
+	verticalHeight: {
+		type: 'object',
+		default: {
+			Desktop: '500',
+			Tablet: '420',
+			Mobile: '350',
+		},
+	},
+	verticalHeightUnits: {
 		type: 'object',
 		default: {
 			Desktop: 'px',
@@ -643,6 +678,10 @@ const attributes = {
 	authorDesignationHtmlTag: {
 		type: 'string',
 		default: 'h5',
+	},
+	reviewDateHtmlTag: {
+		type: 'string',
+		default: 'p',
 	},
 	/** End Layout & Content Setting */
 
@@ -1125,6 +1164,112 @@ const attributes = {
 	/** End Author Designation Padding */
 
 	/** End Author Designation */
+
+	/** Start Review Date */
+
+	/** Start Review Date Typography */
+	reviewDateFontFamily: {
+		type: 'string',
+		default: '',
+	},
+	reviewDateFontSize: {
+		type: 'object',
+		default: {
+			Desktop: '14',
+			Tablet: '14',
+			Mobile: '14',
+		},
+	},
+	reviewDateFontSizeUnits: {
+		type: 'object',
+		default: {
+			Desktop: 'px',
+			Tablet: 'px',
+			Mobile: 'px',
+		},
+	},
+	reviewDateFontWeight: {
+		type: 'string',
+		default: '',
+	},
+	reviewDateFontStyle: {
+		type: 'string',
+		default: '',
+	},
+	reviewDateTextTransform: {
+		type: 'string',
+		default: '',
+	},
+	reviewDateTextDecoration: {
+		type: 'string',
+		default: '',
+	},
+	reviewDateLineHeight: {
+		type: 'object',
+		default: {
+			Desktop: '',
+			Tablet: '',
+			Mobile: '',
+		},
+	},
+	reviewDateLineHeightUnits: {
+		type: 'object',
+		default: {
+			Desktop: 'px',
+			Tablet: 'px',
+			Mobile: 'px',
+		},
+	},
+	reviewDateLetterSpacing: {
+		type: 'object',
+		default: {
+			Desktop: '',
+			Tablet: '',
+			Mobile: '',
+		},
+	},
+	reviewDateLetterSpacingUnits: {
+		type: 'object',
+		default: {
+			Desktop: 'px',
+			Tablet: 'px',
+			Mobile: 'px',
+		},
+	},
+	reviewDateWordSpacing: {
+		type: 'object',
+		default: {
+			Desktop: '',
+			Tablet: '',
+			Mobile: '',
+		},
+	},
+	reviewDateWordSpacingUnits: {
+		type: 'object',
+		default: {
+			Desktop: 'px',
+			Tablet: 'px',
+			Mobile: 'px',
+		},
+	},
+	/** End Review Date Typography */
+
+	/** Start Review Date Color */
+	reviewDateColorSwitcher: {
+		type: 'string',
+		default: 'normal',
+	},
+	reviewDateColor: {
+		type: 'string',
+		default: '',
+	},
+	reviewDateColorHover: {
+		type: 'string',
+		default: '',
+	},
+	/** End Review Date Color */
+
+	/** End Review Date */
 
 	/** Start Author Image Style */
 
@@ -2385,7 +2530,7 @@ const attributes = {
 	},
 	quoteImageID: {
 		type: 'number',
-		default: '',
+		default: 0,
 	},
 	/** End Quote Icon Settings */
 
@@ -2930,7 +3075,7 @@ const attributes = {
 	},
 	navigationArrowNormalGradientColor: {
 		type: 'string',
-		default: null,
+		default: '',
 	},
 	navigationArrowNormalCustomGradientSwitcher: {
 		type: 'boolean',
@@ -2950,7 +3095,7 @@ const attributes = {
 	},
 	navigationArrowHoverGradientColor: {
 		type: 'string',
-		default: null,
+		default: '',
 	},
 	navigationArrowHoverCustomGradientSwitcher: {
 		type: 'boolean',
@@ -3974,7 +4119,7 @@ const attributes = {
 	},
 	globalNormalGradientColor: {
 		type: 'string',
-		default: null,
+		default: '',
 	},
 	globalNormalCustomGradientSwitcher: {
 		type: 'boolean',
@@ -4035,7 +4180,7 @@ const attributes = {
 	},
 	globalHoverGradientColor: {
 		type: 'string',
-		default: null,
+		default: '',
 	},
 	globalHoverCustomGradientSwitcher: {
 		type: 'boolean',

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+		<title>ZenLightbox: classic script</title>
+		<link rel="stylesheet" href="/dist/zenlightbox.min.css">
+		<link rel="stylesheet" href="/demo/assets/demo.css">
+		<script src="/vendor/swiper/swiper-bundle.min.js" defer></script>
+		<script src="/dist/zenlightbox.min.js" defer></script>
+		<script src="/demo/assets/index.js" defer></script>
+	</head>
+	<body>
+		<header id="header">ZenLightbox</header>
+		<main>
+			<h1>ZenLightbox: classic script</h1>
+			<p>Version <output id="version"></output></p>
+			<p><button type="button" id="open">Open the lightbox</button></p>
+			<div lang="ar" dir="rtl">
+				<p><button type="button" id="open-rtl">افتح المعرض</button></p>
+			</div>
+			<p><button type="button" id="open-root">Open with the root lock</button></p>
+			<p><button type="button" id="open-theme">Open with larger buttons</button></p>
+			<p><button type="button" id="open-rise">Open with a motion of its own</button></p>
+			<p><button type="button" id="open-toolbar">Open with buttons of the page</button></p>
+			<div id="fallback" tabindex="-1">
+				<p><button type="button" id="open-removed">Open and remove this button</button></p>
+			</div>
+			<p><button type="button" id="open-video">Open a video with captions</button></p>
+			<p><a id="image-link" href="/tests/fixtures/grid-1.png">Open from a link</a></p>
+			<p><button type="button" id="count">Clicked 0 times</button></p>
+			<p><a href="/demo/module.html">The same with ES modules</a></p>
+			<!-- Addresses of their own: a file in the cache would change what a test sees. -->
+			<div class="demo-slider" id="slider">
+				<div class="swiper-wrapper">
+					<a class="swiper-slide" href="/tests/fixtures/grid-1.png"><img src="/tests/fixtures/grid-1.png?slider" alt="Grid 1"></a>
+					<a class="swiper-slide" href="/tests/fixtures/grid-2.png"><img src="/tests/fixtures/grid-2.png?slider" alt="Grid 2"></a>
+					<a class="swiper-slide" href="/tests/fixtures/grid-3.png"><img src="/tests/fixtures/grid-3.png?slider" alt="Grid 3"></a>
+					<a class="swiper-slide" href="/tests/fixtures/grid-4.png"><img src="/tests/fixtures/grid-4.png?slider" alt="Grid 4"></a>
+				</div>
+			</div>
+			<p id="marker">The page goes on below, so it can scroll.</p>
+		</main>
+	</body>
+</html>
