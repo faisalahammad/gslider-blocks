@@ -52,6 +52,7 @@ class DashboardControllerTest {
 		$this->test_toggle_block_lock_unavailable_rejects_without_writing();
 		$this->test_toggle_block_reads_fresh_option_after_stale_cache();
 		$this->test_toggle_block_unsupported_driver_fallback_is_guarded();
+		$this->test_toggle_block_sqlite_placeholder_answer_uses_fallback();
 		$this->test_toggle_block_rejects_unknown_slug();
 		$this->test_toggle_all_runs_inside_lock_pair();
 		$this->test_rest_schema_definition();
@@ -230,21 +231,21 @@ class DashboardControllerTest {
 		$controller    = DashboardController::getInstance();
 		$wp_transients = [];
 
-		// Mock 2 posts: Post 1 has 2 image sliders and 1 child item; Post 2 has 1 testimonial, 1 base slider, and 1 post carousel.
-		// Total actual slider instances = 5 (excluding child items).
+		// Mock 2 posts: Post 1 has 2 image sliders and 1 child item; Post 2 has 1 testimonial, 1 base slider, 1 post carousel, 1 news ticker and 1 product carousel.
+		// Total actual slider instances = 7 (excluding child items).
 		$wpdb->return_col = [
 			'<!-- wp:gslider-blocks/image-slider {"blockId":"img-1"} /--> <p>Hello</p> <!-- wp:gslider-blocks/flexi-content-item /--> <!-- wp:gslider-blocks/image-slider {"blockId":"img-2"} /-->',
-			'<!-- wp:gslider-blocks/testimonial {"blockId":"testi-1"} /--> <!-- wp:gslider-blocks/base {"blockId":"base-1"} /--> <!-- wp:gslider-blocks/post-carousel {"blockId":"post-1"} /-->',
+			'<!-- wp:gslider-blocks/testimonial {"blockId":"testi-1"} /--> <!-- wp:gslider-blocks/base {"blockId":"base-1"} /--> <!-- wp:gslider-blocks/post-carousel {"blockId":"post-1"} /--> <!-- wp:gslider-blocks/news-ticker {"blockId":"ticker-1"} /--> <!-- wp:gslider-blocks/product-carousel {"blockId":"products-1"} /-->',
 		];
 
 		// Fetch count when transient is empty (triggers DB query).
 		$count = $controller->get_sliders_count();
 
-		if ( 5 !== $count ) {
-			fwrite( STDERR, "FAIL: get_sliders_count expected 5, got {$count}\n" );
+		if ( 7 !== $count ) {
+			fwrite( STDERR, "FAIL: get_sliders_count expected 7, got {$count}\n" );
 			exit( 1 );
 		}
-		echo "OK: get_sliders_count accurately counts total published slider blocks (5 instances across 2 posts)\n";
+		echo "OK: get_sliders_count accurately counts total published slider blocks (7 instances across 2 posts)\n";
 
 		if ( false === strpos( $wpdb->last_query, "post_status = 'publish'" ) ) {
 			fwrite( STDERR, "FAIL: Query does not filter by publish status\n" );
@@ -270,7 +271,7 @@ class DashboardControllerTest {
 		}
 		echo "OK: Slider count is cached in gslider_slider_count_cache transient\n";
 
-		if ( 5 !== $wp_transients['gslider_slider_count_cache'] ) {
+		if ( 7 !== $wp_transients['gslider_slider_count_cache'] ) {
 			fwrite( STDERR, "FAIL: Transient does not hold correct count value\n" );
 			exit( 1 );
 		}
@@ -280,7 +281,7 @@ class DashboardControllerTest {
 		$wpdb->return_col = [ '<!-- wp:gslider-blocks/base /-->' ];
 		$cached_count     = $controller->get_sliders_count();
 
-		if ( 5 !== $cached_count ) {
+		if ( 7 !== $cached_count ) {
 			fwrite( STDERR, "FAIL: get_sliders_count did not return cached transient value\n" );
 			exit( 1 );
 		}
@@ -316,7 +317,7 @@ class DashboardControllerTest {
 		$controller     = DashboardController::getInstance();
 		$wp_options     = [];
 		$blocks         = $controller->get_blocks_status();
-		$expected_slugs = [ 'base', 'flexi-content', 'image-slider', 'logo-carousel', 'post-carousel', 'testimonial' ];
+		$expected_slugs = [ 'base', 'flexi-content', 'image-slider', 'logo-carousel', 'post-carousel', 'news-ticker', 'product-carousel', 'testimonial' ];
 		$actual_slugs   = array_column( $blocks, 'slug' );
 
 		if ( $expected_slugs !== $actual_slugs ) {
@@ -426,7 +427,7 @@ class DashboardControllerTest {
 		}
 		echo "OK: Response sliders_count matches cached value\n";
 
-		if ( ! is_array( $data['blocks'] ) || 6 !== count( $data['blocks'] ) ) {
+		if ( ! is_array( $data['blocks'] ) || 8 !== count( $data['blocks'] ) ) {
 			fwrite( STDERR, "FAIL: Response blocks array mismatch\n" );
 			exit( 1 );
 		}
@@ -530,10 +531,12 @@ class DashboardControllerTest {
 			'gslider-blocks/image-slider',
 			'gslider-blocks/logo-carousel',
 			'gslider-blocks/post-carousel',
+			'gslider-blocks/news-ticker',
+			'gslider-blocks/product-carousel',
 			'gslider-blocks/testimonial',
 		];
 		if ( $expected_all_disabled !== $data_all_off['disabled_blocks'] ) {
-			fwrite( STDERR, "FAIL: toggle 'all' off expected exact 7 disabled slugs, got: " . json_encode( $data_all_off['disabled_blocks'] ) . "\n" );
+			fwrite( STDERR, "FAIL: toggle 'all' off expected exact 9 disabled slugs, got: " . json_encode( $data_all_off['disabled_blocks'] ) . "\n" );
 			exit( 1 );
 		}
 		if ( $expected_all_disabled !== get_option( 'gslider_disabled_blocks' ) ) {
@@ -819,6 +822,49 @@ class DashboardControllerTest {
 	}
 
 	/**
+	 * Test 8f-2: SQLite answers GET_LOCK with the string '1=1', which is not
+	 * a refused lock, so single and 'all' toggles must be saved.
+	 *
+	 * @return void
+	 */
+	public function test_toggle_block_sqlite_placeholder_answer_uses_fallback(): void {
+		global $current_caps, $wp_options, $gslider_mock_lock_available;
+		$controller = DashboardController::getInstance();
+
+		$current_caps['manage_options']        = true;
+		$wp_options['gslider_disabled_blocks'] = [];
+		$gslider_mock_lock_available           = '1=1';
+
+		// Each step runs after the previous one, so a guard flag that is not
+		// released would turn the next step into a 409.
+		$steps = [
+			[ 'base', false, 1 ],
+			[ 'base', true, 0 ],
+			[ 'all', false, 9 ],
+			[ 'all', true, 0 ],
+		];
+		foreach ( $steps as list( $slug, $enabled, $expected_count ) ) {
+			$request = new WP_REST_Request( 'POST', '/gslider/v1/dashboard/toggle-block' );
+			$request->set_param( 'slug', $slug );
+			$request->set_param( 'enabled', $enabled );
+
+			$response = $controller->toggle_block( $request );
+			if ( ! ( $response instanceof WP_REST_Response ) ) {
+				fwrite( STDERR, "FAIL: SQLite toggle of '{$slug}' did not succeed, got: " . ( is_wp_error( $response ) ? $response->get_error_code() : get_class( $response ) ) . "\n" );
+				exit( 1 );
+			}
+			if ( $expected_count !== count( $wp_options['gslider_disabled_blocks'] ) ) {
+				fwrite( STDERR, "FAIL: SQLite toggle of '{$slug}' expected {$expected_count} disabled blocks, got: " . json_encode( $wp_options['gslider_disabled_blocks'] ) . "\n" );
+				exit( 1 );
+			}
+		}
+		echo "OK: SQLite placeholder answer to GET_LOCK lets single and 'all' toggles through\n";
+
+		$gslider_mock_lock_available           = null;
+		$wp_options['gslider_disabled_blocks'] = [];
+	}
+
+	/**
 	 * Test 8g: Invalid slug is rejected before the lock (#329 acceptance).
 	 *
 	 * @return void
@@ -903,10 +949,12 @@ class DashboardControllerTest {
 			'gslider-blocks/image-slider',
 			'gslider-blocks/logo-carousel',
 			'gslider-blocks/post-carousel',
+			'gslider-blocks/news-ticker',
+			'gslider-blocks/product-carousel',
 			'gslider-blocks/testimonial',
 		];
 		if ( $expected !== $data['disabled_blocks'] ) {
-			fwrite( STDERR, "FAIL: toggle 'all' under lock expected 7 slugs, got: " . json_encode( $data['disabled_blocks'] ) . "\n" );
+			fwrite( STDERR, "FAIL: toggle 'all' under lock expected 9 slugs, got: " . json_encode( $data['disabled_blocks'] ) . "\n" );
 			exit( 1 );
 		}
 

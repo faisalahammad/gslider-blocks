@@ -632,8 +632,9 @@ if ( ! class_exists( StyleGenerator::class, false ) ) {
                     $media_header = trim( substr( $media_full, 0, $open_pos ) );
                     $media_inner  = trim( substr( $media_full, $open_pos + 1, -1 ) );
 
+                    $media_header = $this->sanitize_media_prelude( $media_header );
                     $sanitized_inner = $this->filter_rules_by_scope( $media_inner, $block_id );
-                    if ( ! empty( $sanitized_inner ) ) {
+                    if ( '' !== $media_header && ! empty( $sanitized_inner ) ) {
                         $media_output .= $media_header . ' { ' . $sanitized_inner . " }\n";
                     }
                     $css = str_replace( $media_full, '', $css );
@@ -653,6 +654,55 @@ if ( ! class_exists( StyleGenerator::class, false ) ) {
             }
 
             return $this->minify_css( $output );
+        }
+
+        /**
+         * Validates an @media prelude before it is emitted.
+         *
+         * Only the preludes the editor emits are accepted: optional
+         * `only`/`not` plus a media type, joined `and` conditions with px
+         * width/height features, orientation, reduced-motion, hover, and
+         * pointer features. The
+         * validated prelude is rebuilt from the matched parts, so stray
+         * braces or selector text in the header never reach the output.
+         * Anything else returns an empty string and the block is dropped.
+         *
+         * @since 1.2.4
+         *
+         * @param string $header Raw prelude before the opening brace.
+         * @return string Validated prelude, or an empty string when invalid.
+         */
+        private function sanitize_media_prelude( string $header ): string {
+            $header = trim( $header );
+            if ( 1 !== preg_match( '/^@media\\b(.*)$/is', $header, $m ) ) {
+                return '';
+            }
+
+            $rest = trim( $m[1] );
+            if ( '' === $rest ) {
+                return '';
+            }
+
+            $condition = '(?:\\(\\s*(?:min|max)?-?(?:width|height)\\s*:\\s*\\d+(?:\\.\\d+)?px\\s*\\)'
+                . '|\\(\\s*orientation\\s*:\\s*(?:portrait|landscape)\\s*\\)'
+                . '|\\(\\s*prefers-reduced-motion\\s*:\\s*(?:reduce|no-preference)\\s*\\)'
+                . '|\\(\\s*hover\\s*:\\s*(?:hover|none)\\s*\\)'
+                . '|\\(\\s*pointer\\s*:\\s*(?:fine|coarse|none)\\s*\\))';
+            $query     = '(?:(?:only|not)\\s+)?(?:screen|print|all)(?:\\s+and\\s+' . $condition . ')*'
+                . '|' . $condition . '(?:\\s+and\\s+' . $condition . ')*';
+            $pattern   = '/^(?:' . $query . ')(?:\\s*,\\s*(?:' . $query . '))*$/i';
+
+            if ( 1 !== preg_match( $pattern, $rest ) ) {
+                return '';
+            }
+
+            $rest = (string) preg_replace( '/\\s+/', ' ', $rest );
+            $rest = (string) preg_replace( '/\\s*,\\s*/', ',', $rest );
+            $rest = (string) preg_replace( '/\\(\\s+/', '(', $rest );
+            $rest = (string) preg_replace( '/\\s+\\)/', ')', $rest );
+            $rest = (string) preg_replace( '/\\s*:\\s*/', ': ', $rest );
+
+            return '@media ' . $rest;
         }
 
         /**

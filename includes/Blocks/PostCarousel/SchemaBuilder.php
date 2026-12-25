@@ -11,6 +11,8 @@
 
 namespace GSlider\Blocks\PostCarousel;
 
+use GSlider\Utils\Helper;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -224,19 +226,8 @@ if ( ! class_exists( SchemaBuilder::class, false ) ) {
 		 * @param string $url Raw URL candidate.
 		 * @return string Sanitized absolute HTTP(S) URL or empty string.
 		 */
-		private static function sanitize_schema_url( string $url ): string {
-			$trimmed = trim( $url );
-			if ( '' === $trimmed ) {
-				return '';
-			}
-
-			$clean  = esc_url_raw( $trimmed, array( 'http', 'https' ) );
-			$scheme = wp_parse_url( $clean, PHP_URL_SCHEME );
-			if ( ! is_string( $scheme ) || ! in_array( strtolower( $scheme ), array( 'http', 'https' ), true ) ) {
-				return '';
-			}
-
-			return $clean;
+		public static function sanitize_schema_url( string $url ): string {
+			return Helper::sanitize_http_url( $url );
 		}
 
 		/**

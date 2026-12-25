@@ -4,7 +4,8 @@
  *
  * Sorts .all-contributorsrc contributors by GitHub contribution count descending,
  * ensuring the repository maintainer (@noruzzamans) remains at index 0,
- * and filtering out bot/AI accounts (e.g. dependabot, github-actions, claude).
+ * filtering out bot/AI accounts (e.g. dependabot, github-actions, claude),
+ * and linking every contributor to their GitHub profile.
  *
  * @since 1.2.2
  */
@@ -138,6 +139,7 @@ async function main() {
 		( c ) => ( {
 			...c,
 			name: truncateName( c.name ),
+			profile: `https://github.com/${ c.login }`,
 		} )
 	);
 

@@ -11,6 +11,7 @@ import metadata from './block.json';
 import attributes from './attributes.js';
 import icon from './icon';
 import transforms from './transforms';
+import deprecated from './deprecated';
 
 registerBlockType( metadata.name, {
 	attributes,
@@ -18,4 +19,5 @@ registerBlockType( metadata.name, {
 	save,
 	icon,
 	transforms,
+	deprecated,
 } );

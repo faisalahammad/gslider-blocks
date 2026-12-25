@@ -1,8 +1,9 @@
 /* eslint-disable import/no-unresolved */
 import { useEffect } from '@wordpress/element';
 import LoadGoogleFont from '@Utils/loadGoogleFont';
-import generateSvgIcon from '@Utils/generateSvgIcon';
 import { useDeviceType } from '@Utils/displayType';
+import useDerivedAttributes from '@Carousel/inspector/useDerivedAttributes';
+import useIconMarkup from '@Carousel/inspector/useIconMarkup';
 
 /**
  * Formats responsive spacing object and unit into a CSS shorthand string.
@@ -19,6 +20,12 @@ const spacingFormat = ( spacing, units ) => {
 		? `${ spacing.top }${ units } ${ spacing.right }${ units } ${ spacing.bottom }${ units } ${ spacing.left }${ units }`
 		: '';
 };
+
+const ICON_KEYS = [
+	'readMoreButtonIcon',
+	'navigationArrowsIconLeft',
+	'navigationArrowsIconRight',
+];
 
 const SPACING_SYNC_SPECS = [
 	{
@@ -190,16 +197,17 @@ const useInspectorEffects = ( attributes, setAttributes ) => {
 		postDateFontFamily,
 		readMoreButtonFontFamily,
 		paginationFractionFontFamily,
-		readMoreButtonIcon,
-		navigationArrowsIconLeft,
-		navigationArrowsIconRight,
 	} = attributes;
 
 	const currentDeviceType = useDeviceType();
+	const setDerivedAttributes = useDerivedAttributes(
+		attributes,
+		setAttributes
+	);
 
 	useEffect( () => {
-		setAttributes( { deviceType: currentDeviceType } );
-	}, [ currentDeviceType, setAttributes ] );
+		setDerivedAttributes( { deviceType: currentDeviceType } );
+	}, [ currentDeviceType, setDerivedAttributes ] );
 
 	LoadGoogleFont( postTitleFontFamily );
 	LoadGoogleFont( postExcerptFontFamily );
@@ -225,31 +233,11 @@ const useInspectorEffects = ( attributes, setAttributes ) => {
 	);
 
 	useEffect( () => {
-		setAttributes( buildSyncedSpacingAttributes( attributes ) );
+		setDerivedAttributes( buildSyncedSpacingAttributes( attributes ) );
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, spacingDeps );
 
-	useEffect( () => {
-		setAttributes( {
-			readMoreButtonIconHtml: generateSvgIcon( readMoreButtonIcon ),
-		} );
-	}, [ readMoreButtonIcon, setAttributes ] );
-
-	useEffect( () => {
-		setAttributes( {
-			navigationArrowsIconLeftHtml: generateSvgIcon(
-				navigationArrowsIconLeft
-			),
-		} );
-	}, [ navigationArrowsIconLeft, setAttributes ] );
-
-	useEffect( () => {
-		setAttributes( {
-			navigationArrowsIconRightHtml: generateSvgIcon(
-				navigationArrowsIconRight
-			),
-		} );
-	}, [ navigationArrowsIconRight, setAttributes ] );
+	useIconMarkup( attributes, setAttributes, ICON_KEYS );
 };
 
 export default useInspectorEffects;

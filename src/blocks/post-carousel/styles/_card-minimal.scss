@@ -1,6 +1,7 @@
 /* Post Carousel - Minimal Typographic Layout Archetype & Preset */
 
 :where(.gslider-post-carousel-wrapper.is-layout-minimal) {
+	--gslider-meta-color: #64748b;
 
 	.gslider-post-carousel-image {
 		border-radius: 4px;
@@ -11,6 +12,10 @@
 	.gslider-post-carousel-categories,
 	.gslider-post-carousel-tags {
 		margin: 0 0 10px 0;
+
+		/* The labels keep the 8px inline chip padding; pull the row back
+		   so the text lines up with the headline. */
+		margin-inline-start: -8px;
 
 		span {
 			background: transparent;
@@ -59,7 +64,7 @@
 		a.gslider-post-carousel-readmore-btn {
 			display: inline-flex;
 			width: auto;
-			padding: 0;
+			padding: 0 0 4px;
 			background: transparent;
 			border: none;
 			border-radius: 0;
@@ -93,4 +98,11 @@
 
 :where(.gslider-post-carousel-wrapper.is-layout-minimal .gslider-post-carousel-card:hover) .gslider-post-carousel-title-wrapper .gslider-post-carousel-title a {
 	color: #007cba;
+}
+
+/* The generated button rule removes the outline on :focus, so this needs
+   more weight than it to keep keyboard focus visible. */
+.gslider-post-carousel-wrapper.is-layout-minimal .gslider-post-carousel-readmore a.gslider-post-carousel-readmore-btn:focus-visible {
+	outline: 2px solid #007cba;
+	outline-offset: 2px;
 }

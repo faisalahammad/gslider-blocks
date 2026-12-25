@@ -3886,6 +3886,8 @@ const Inspector = ( { attributes, setAttributes } ) => {
 							globalNormalBackgroundImageUrl: value,
 						} )
 					}
+					setNormalBackgroundImageAlt={ () => {} }
+					setNormalBackgroundImageID={ () => {} }
 					normalBackgroundImagePosition={
 						globalNormalBackgroundImagePosition
 					}
@@ -3952,6 +3954,8 @@ const Inspector = ( { attributes, setAttributes } ) => {
 							globalHoverBackgroundImageUrl: value,
 						} )
 					}
+					setHoverBackgroundImageAlt={ () => {} }
+					setHoverBackgroundImageID={ () => {} }
 					hoverBackgroundImagePosition={
 						globalHoverBackgroundImagePosition
 					}

@@ -158,6 +158,60 @@ if ( ! class_exists( Helper::class, false ) ) {
         }
 
         /**
+         * Meta query comparison operators the blocks accept.
+         *
+         * @since 1.2.3
+         *
+         * @var string[]
+         */
+        public const META_COMPARE_OPERATORS = array( '=', '!=', '>', '>=', '<', '<=', 'LIKE', 'NOT LIKE', 'EXISTS', 'NOT EXISTS' );
+
+        /**
+         * Returns a meta query comparison operator from the allowlist.
+         *
+         * The raw value is checked against the allowlist, which is the
+         * validation. sanitize_text_field() must not run first: it encodes `<`
+         * as `&lt;`, which turned `<` and `<=` into `=`.
+         *
+         * @since 1.2.3
+         *
+         * @param mixed $operator Raw operator.
+         * @return string An allowed operator in upper case, or `=`.
+         */
+        public static function sanitize_meta_compare( $operator ): string {
+            if ( ! is_string( $operator ) ) {
+                return '=';
+            }
+
+            $operator = strtoupper( trim( $operator ) );
+
+            return in_array( $operator, self::META_COMPARE_OPERATORS, true ) ? $operator : '=';
+        }
+
+        /**
+         * Meta query type for comparing a custom field with a value.
+         *
+         * Without a type WordPress compares the field as text, so `"5" > "10"`.
+         * When a range operator meets a plain number, the field is compared as a
+         * DECIMAL instead. NUMERIC is not used: WordPress casts it to SIGNED,
+         * which drops decimals. Numbers that do not fit DECIMAL(20,6), text such
+         * as ISO dates, and the other operators keep the default text comparison.
+         *
+         * @since 1.2.3
+         *
+         * @param string $meta_value   Sanitized value the field is compared with.
+         * @param string $meta_compare Sanitized comparison operator.
+         * @return string `DECIMAL(20,6)`, or an empty string for the default.
+         */
+        public static function meta_compare_type( string $meta_value, string $meta_compare ): string {
+            if ( ! in_array( $meta_compare, array( '<', '<=', '>', '>=' ), true ) ) {
+                return '';
+            }
+
+            return 1 === preg_match( '/^-?\d{1,14}(?:\.\d{1,6})?$/', $meta_value ) ? 'DECIMAL(20,6)' : '';
+        }
+
+        /**
          * Compiles a single custom field metadata comparison array.
          *
          * @since 1.2.0
@@ -173,11 +227,7 @@ if ( ! class_exists( Helper::class, false ) ) {
                 return array();
             }
 
-            $allowed_compares = array( '=', '!=', '>', '>=', '<', '<=', 'LIKE', 'NOT LIKE', 'EXISTS', 'NOT EXISTS' );
-            $meta_compare     = strtoupper( sanitize_text_field( $meta_compare ) );
-            if ( ! in_array( $meta_compare, $allowed_compares, true ) ) {
-                $meta_compare = '=';
-            }
+            $meta_compare = self::sanitize_meta_compare( $meta_compare );
 
             $meta_query = array(
                 'key'     => $meta_key,
@@ -186,6 +236,11 @@ if ( ! class_exists( Helper::class, false ) ) {
 
             if ( '' !== $meta_value && ! in_array( $meta_compare, array( 'EXISTS', 'NOT EXISTS' ), true ) ) {
                 $meta_query['value'] = sanitize_text_field( $meta_value );
+
+                $meta_type = self::meta_compare_type( $meta_query['value'], $meta_compare );
+                if ( '' !== $meta_type ) {
+                    $meta_query['type'] = $meta_type;
+                }
             }
 
             return array( $meta_query );
@@ -215,6 +270,29 @@ if ( ! class_exists( Helper::class, false ) ) {
             }
 
             return array_unique( $excluded_ids );
+        }
+
+        /**
+         * Keeps a URL only when it is a web address.
+         *
+         * @since 1.2.4
+         *
+         * @param string $url Raw URL.
+         * @return string The escaped URL, or an empty string when it is empty or not `http` or `https`.
+         */
+        public static function sanitize_http_url( string $url ): string {
+            $trimmed = trim( $url );
+            if ( '' === $trimmed ) {
+                return '';
+            }
+
+            $clean  = esc_url_raw( $trimmed, array( 'http', 'https' ) );
+            $scheme = wp_parse_url( $clean, PHP_URL_SCHEME );
+            if ( ! is_string( $scheme ) || ! in_array( strtolower( $scheme ), array( 'http', 'https' ), true ) ) {
+                return '';
+            }
+
+            return $clean;
         }
 
         /**

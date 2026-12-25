@@ -1,0 +1,80 @@
+/* Video files. The controls in them are those of the browser. */
+:where(.zenlightbox) {
+	--zenlightbox-video-max-width: 1280px;
+}
+
+@property --zenlightbox-video-max-width {
+	syntax: "<length>";
+	inherits: true;
+	initial-value: 1280px;
+}
+
+/*
+ * 16 by 9, or the sizes of the item, which the script sets. On a wide stage the
+ * arrows get their place at both sides.
+ */
+.zenlightbox .zenlightbox-video {
+	position: relative;
+	display: block;
+	box-sizing: border-box;
+	inline-size: min(
+		var(--zenlightbox-media-width, 100cqi),
+		var(--zenlightbox-video-max-width),
+		100cqi - 2 *
+			max(
+				0px,
+				max(24px, var(--zenlightbox-control-size)) +
+					max(
+						var(--zenlightbox-edge),
+						env(safe-area-inset-left),
+						env(safe-area-inset-right)
+					) - var(--zenlightbox-stage-padding)
+			),
+		100cqb * var(--zenlightbox-media-ratio, 16 / 9)
+	);
+	min-inline-size: 0;
+	max-inline-size: 100cqi;
+	block-size: auto;
+	min-block-size: 0;
+	max-block-size: 100cqb;
+	aspect-ratio: var(--zenlightbox-media-ratio, 16 / 9);
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: var(--zenlightbox-media-radius);
+	background: #000;
+	box-shadow: none;
+	object-fit: contain;
+	opacity: 1;
+	transform: none;
+	translate: none;
+	scale: none;
+	rotate: none;
+	filter: none;
+}
+
+/*
+ * A stage below 600 pixels, which has 16 of padding at both sides. The arrows
+ * lie over the middle of the sides there, and the controls of the browser at
+ * the lower edge stay free.
+ */
+@container (inline-size < 568px) {
+	.zenlightbox .zenlightbox-video {
+		inline-size: min(
+			var(--zenlightbox-media-width, 100cqi),
+			var(--zenlightbox-video-max-width),
+			100cqi,
+			100cqb * var(--zenlightbox-media-ratio, 16 / 9)
+		);
+	}
+}
+
+/* Not in the Tab order either, as long as nobody can see it. */
+.zenlightbox .is-loading .zenlightbox-video {
+	visibility: hidden;
+}
+
+/* Beside it: the controls of the browser are inside. */
+.zenlightbox .zenlightbox-video:focus-visible {
+	outline-offset: 2px;
+}

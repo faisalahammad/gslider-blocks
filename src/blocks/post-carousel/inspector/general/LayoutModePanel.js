@@ -1,6 +1,6 @@
 /* eslint-disable import/no-unresolved */
 import { __ } from '@wordpress/i18n';
-import { useEffect, useState } from '@wordpress/element';
+import { useEffect, useRef, useState } from '@wordpress/element';
 import { PanelBody, ToggleControl } from '@wordpress/components';
 import PresetSelector from '@Components/preset-selector';
 import SelectControls from '@Components/select-controls';
@@ -8,12 +8,16 @@ import SwitcherControl from '@Components/switcher-control';
 import GradientColorControl from '@Components/gradient-color-control';
 import ColorControl from '@Components/color-control';
 import InputControls from '@Components/input-control';
+import ResponsiveRangeControl from '@Components/responsive-range-control';
 import { POST_CAROUSEL_PRESETS } from '../../preset';
+import buildPresetUpdates from '@Carousel/inspector/buildPresetUpdates';
+import { gridPostCountUpdates } from '../../gridPages';
+import useDerivedAttributes from '@Carousel/inspector/useDerivedAttributes';
 
 const LAYOUT_MODE_OPTIONS = [
 	{ label: __( 'Classic', 'gslider-blocks' ), value: 'classic' },
 	{ label: __( 'Overlay', 'gslider-blocks' ), value: 'overlay' },
-	{ label: __( 'Horizontal', 'gslider-blocks' ), value: 'horizontal' },
+	{ label: __( 'Editorial Split', 'gslider-blocks' ), value: 'horizontal' },
 	{ label: __( 'Cinematic Hero', 'gslider-blocks' ), value: 'hero' },
 	{
 		label: __( 'Minimal Typographic', 'gslider-blocks' ),
@@ -24,9 +28,50 @@ const LAYOUT_MODE_OPTIONS = [
 		value: 'newsroom',
 	},
 	{
-		label: __( 'Timeline Rail', 'gslider-blocks' ),
+		label: __( 'Changelog Timeline', 'gslider-blocks' ),
 		value: 'timeline',
 	},
+	{
+		label: __( 'Overlay Grid', 'gslider-blocks' ),
+		value: 'grid',
+	},
+];
+
+/**
+ * Layouts whose text sits on the photo under a dark scrim. Every other
+ * layout puts it on the card surface.
+ */
+const PHOTO_SURFACE_LAYOUTS = [ 'overlay', 'hero', 'grid' ];
+
+/**
+ * The preset designed for each layout, applied when a layout change moves
+ * the text between the card surface and the photo.
+ */
+const LAYOUT_PRESETS = {
+	classic: 'classic-card',
+	overlay: 'modern-overlay',
+	horizontal: 'editorial-split',
+	hero: 'cinematic-hero',
+	minimal: 'minimal-typo',
+	newsroom: 'newsroom-stage',
+	timeline: 'changelog-timeline',
+	grid: 'overlay-grid',
+};
+
+const GRID_PAGE_SHAPE_OPTIONS = [
+	{
+		label: __( 'One large, four small', 'gslider-blocks' ),
+		value: '1-4',
+	},
+	{
+		label: __( 'One large, three small', 'gslider-blocks' ),
+		value: '1-3',
+	},
+	{
+		label: __( 'One large, two small', 'gslider-blocks' ),
+		value: '1-2',
+	},
+	{ label: __( 'Two large', 'gslider-blocks' ), value: '2' },
 ];
 
 const TIMELINE_DATE_POSITION_OPTIONS = [
@@ -51,7 +96,7 @@ const MEDIA_POSITION_OPTIONS = [
 ];
 
 const DEFAULT_OVERLAY_SCRIM =
-	'linear-gradient(to top, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.4) 60%, transparent 100%)';
+	'linear-gradient(to top, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.64) 50%, rgba(0, 0, 0, 0.55) 88%, rgba(0, 0, 0, 0.2) 100%)';
 
 /**
  * Clamp numeric integer input within inclusive bounds.
@@ -95,15 +140,27 @@ const clampFloat = ( raw, min, max, fallback ) => {
  * @param {Function} props.setAttributes Block attribute setter callback.
  * @param {boolean}  props.isOpen        Whether panel is expanded.
  * @param {Function} props.onToggle      Panel toggle callback.
+ * @param {string}   props.deviceType    Active responsive viewport.
  * @return {Element} Layout & Presets inspector panel.
  */
-const LayoutModePanel = ( { attributes, setAttributes, isOpen, onToggle } ) => {
+const LayoutModePanel = ( {
+	attributes,
+	setAttributes,
+	isOpen,
+	onToggle,
+	deviceType = 'Desktop',
+} ) => {
+	const setDerivedAttributes = useDerivedAttributes(
+		attributes,
+		setAttributes
+	);
+	const pendingPreset = useRef( null );
 	const {
 		presetStyle = 'classic-card',
 		postLayoutMode = 'classic',
 		heroHeightDesktop = 520,
 		heroHeightTablet = 420,
-		heroHeightMobile = 340,
+		heroHeightMobile = 400,
 		heroContentAlignment = 'bottom-left',
 		enableSpotlight = false,
 		spotlightScaleSide = 0.92,
@@ -119,6 +176,8 @@ const LayoutModePanel = ( { attributes, setAttributes, isOpen, onToggle } ) => {
 		timelineDotSize = 16,
 		timelineDotColor = '#007cba',
 		timelineDatePosition = 'above',
+		gridTileGap,
+		gridPageShape,
 	} = attributes;
 
 	const [ isCustomScrim, setIsCustomScrim ] = useState( false );
@@ -317,31 +376,96 @@ const LayoutModePanel = ( { attributes, setAttributes, isOpen, onToggle } ) => {
 		}
 	};
 
+	/**
+	 * PresetSelector reports the chosen preset first and its attribute
+	 * overrides second. Hold the slug so both land in one change, which makes
+	 * a preset a single undo step.
+	 *
+	 * @param {string} value Selected preset slug.
+	 */
+	const handlePresetChange = ( value ) => {
+		pendingPreset.current = value;
+	};
+
+	/**
+	 * Store what PresetSelector writes: the preset overrides as one edit, and
+	 * its synced `*CssStyle` strings as derived values outside the history.
+	 *
+	 * @param {Object} updates Attribute updates emitted by PresetSelector.
+	 */
+	const applyPresetAttributes = ( updates ) => {
+		const keys = Object.keys( updates );
+		if ( keys.every( ( key ) => key.endsWith( 'CssStyle' ) ) ) {
+			setDerivedAttributes( updates );
+			return;
+		}
+		const preset = pendingPreset.current;
+		pendingPreset.current = null;
+		const gridCount =
+			updates.postLayoutMode === 'grid'
+				? gridPostCountUpdates( attributes )
+				: {};
+		setAttributes(
+			preset
+				? { ...updates, ...gridCount, presetStyle: preset }
+				: { ...updates, ...gridCount }
+		);
+	};
+
+	/**
+	 * Colours are designed per surface, so a layout change that moves the
+	 * text between the card surface and the photo also needs the preset
+	 * designed for the chosen layout.
+	 *
+	 * @param {string} value Selected layout mode.
+	 * @return {Object} The preset's attribute updates, or none when the surface stays.
+	 */
+	const getSurfacePresetUpdates = ( value ) => {
+		const changesSurface =
+			PHOTO_SURFACE_LAYOUTS.includes( value ) !==
+			PHOTO_SURFACE_LAYOUTS.includes( postLayoutMode );
+		return (
+			( changesSurface &&
+				buildPresetUpdates(
+					LAYOUT_PRESETS[ value ],
+					attributes,
+					POST_CAROUSEL_PRESETS
+				) ) ||
+			{}
+		);
+	};
+
 	return (
 		<PanelBody
-			title={ __( 'Layout & Presets', 'gslider-blocks' ) }
+			title={ __( 'Presets & Layout', 'gslider-blocks' ) }
 			opened={ isOpen }
 			onToggle={ onToggle }
 		>
-			<PresetSelector
-				label={ __( 'Card Preset', 'gslider-blocks' ) }
-				presets={ POST_CAROUSEL_PRESETS }
-				value={ presetStyle }
-				onChange={ ( value ) =>
-					setAttributes( { presetStyle: value } )
-				}
-				setAttributes={ setAttributes }
-				currentAttributes={ attributes }
-				columns={ 3 }
-				defaultPresetValue="classic-card"
-			/>
+			<div className="gslider-post-carousel-preset-picker">
+				<PresetSelector
+					label={ __( 'Card Preset', 'gslider-blocks' ) }
+					presets={ POST_CAROUSEL_PRESETS }
+					value={ presetStyle }
+					onChange={ handlePresetChange }
+					setAttributes={ applyPresetAttributes }
+					currentAttributes={ attributes }
+					columns={ 2 }
+					defaultPresetValue="classic-card"
+				/>
+			</div>
 
 			<SelectControls
-				label={ __( 'Layout Archetype', 'gslider-blocks' ) }
+				label={ __( 'Card Layout', 'gslider-blocks' ) }
 				options={ LAYOUT_MODE_OPTIONS }
 				value={ postLayoutMode }
 				onChange={ ( value ) =>
-					setAttributes( { postLayoutMode: value } )
+					setAttributes( {
+						postLayoutMode: value,
+						...getSurfacePresetUpdates( value ),
+						...( value === 'grid'
+							? gridPostCountUpdates( attributes )
+							: {} ),
+					} )
 				}
 			/>
 
@@ -427,7 +551,7 @@ const LayoutModePanel = ( { attributes, setAttributes, isOpen, onToggle } ) => {
 								heroMobileDraft,
 								setHeroMobileDraft,
 								'heroHeightMobile',
-								340,
+								400,
 								heroHeightMobile
 							)
 						}
@@ -454,7 +578,45 @@ const LayoutModePanel = ( { attributes, setAttributes, isOpen, onToggle } ) => {
 				</>
 			) }
 
-			{ postLayoutMode === 'overlay' && (
+			{ postLayoutMode === 'grid' && (
+				<>
+					<SelectControls
+						label={ __( 'Page Shape', 'gslider-blocks' ) }
+						options={ GRID_PAGE_SHAPE_OPTIONS }
+						value={ gridPageShape || '1-4' }
+						onChange={ ( value ) =>
+							setAttributes( {
+								gridPageShape: value,
+								...gridPostCountUpdates( {
+									...attributes,
+									gridPageShape: value,
+								} ),
+							} )
+						}
+					/>
+					<p className="components-base-control__help">
+						{ __(
+							'Each slide is a page of posts in this shape. Narrow containers stack the large tile above the others.',
+							'gslider-blocks'
+						) }
+					</p>
+					<ResponsiveRangeControl
+						min={ 0 }
+						max={ 48 }
+						label={ __( 'Tile Gap (px)', 'gslider-blocks' ) }
+						rangeValue={ gridTileGap }
+						onChangeValue={ ( value ) =>
+							setAttributes( { gridTileGap: value } )
+						}
+						deviceType={ deviceType }
+						step={ 1 }
+						resetFallbackValue={ '16' }
+						isRangeUnit={ false }
+					/>
+				</>
+			) }
+
+			{ ( postLayoutMode === 'overlay' || postLayoutMode === 'grid' ) && (
 				<>
 					<GradientColorControl
 						label={ __(
@@ -698,11 +860,12 @@ const LayoutModePanel = ( { attributes, setAttributes, isOpen, onToggle } ) => {
 
 			{ ( ( postLayoutMode !== 'hero' &&
 				postLayoutMode !== 'newsroom' &&
-				postLayoutMode !== 'timeline' ) ||
-				enableSpotlight ) && (
+				postLayoutMode !== 'timeline' &&
+				postLayoutMode !== 'grid' ) ||
+				( enableSpotlight && postLayoutMode !== 'grid' ) ) && (
 				<ToggleControl
 					__nextHasNoMarginBottom
-					label={ __( 'Spotlight Focus Stage', 'gslider-blocks' ) }
+					label={ __( 'Highlight Center Slide', 'gslider-blocks' ) }
 					help={ __(
 						'Emphasize the centered slide while scaling and dimming neighbor slides.',
 						'gslider-blocks'

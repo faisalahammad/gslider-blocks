@@ -1897,6 +1897,8 @@ const Inspector = ( { attributes, setAttributes, clientId } ) => {
 					setNormalBackgroundImageUrl={ ( value ) =>
 						setAttributes( { logoNormalBackgroundImageUrl: value } )
 					}
+					setNormalBackgroundImageAlt={ () => {} }
+					setNormalBackgroundImageID={ () => {} }
 					normalBackgroundImagePosition={
 						logoNormalBackgroundImagePosition
 					}
@@ -1959,6 +1961,8 @@ const Inspector = ( { attributes, setAttributes, clientId } ) => {
 					setHoverBackgroundImageUrl={ ( value ) =>
 						setAttributes( { logoHoverBackgroundImageUrl: value } )
 					}
+					setHoverBackgroundImageAlt={ () => {} }
+					setHoverBackgroundImageID={ () => {} }
 					hoverBackgroundImagePosition={
 						logoHoverBackgroundImagePosition
 					}
@@ -4373,6 +4377,8 @@ const Inspector = ( { attributes, setAttributes, clientId } ) => {
 							globalNormalBackgroundImageUrl: value,
 						} )
 					}
+					setNormalBackgroundImageAlt={ () => {} }
+					setNormalBackgroundImageID={ () => {} }
 					normalBackgroundImagePosition={
 						globalNormalBackgroundImagePosition
 					}
@@ -4439,6 +4445,8 @@ const Inspector = ( { attributes, setAttributes, clientId } ) => {
 							globalHoverBackgroundImageUrl: value,
 						} )
 					}
+					setHoverBackgroundImageAlt={ () => {} }
+					setHoverBackgroundImageID={ () => {} }
 					hoverBackgroundImagePosition={
 						globalHoverBackgroundImagePosition
 					}

@@ -1,0 +1,239 @@
+/*
+ * Base rules of the navigation arrows and the pagination of a carousel.
+ * Include both mixins inside the rule of the block wrapper: `&` is the wrapper.
+ */
+
+/* Bullets, focus rings, arrow placement and right-to-left arrows. */
+@mixin base {
+
+	/* Swiper Pagination Bullets */
+	.swiper-pagination-bullet {
+		width: 8px;
+		height: 8px;
+		opacity: 1;
+		transition: all 0.3s ease;
+
+		&-active {
+			width: 10px;
+			height: 10px;
+			transform: scale(1.25);
+		}
+	}
+
+	/*
+	 * Dynamic bullets: Swiper scales the bullets beside the current ones down
+	 * and clips the row to the bullets' height. The row clips sideways only,
+	 * so a bullet's hit area and focus ring are not cut (`overflow-x: clip`
+	 * and `overflow-clip-margin` would still cut both in Chrome), and the
+	 * hit area is divided by the bullet's scale so it stays 24px on screen.
+	 * Layout containment keeps the bullets laid out past the row's edge out
+	 * of the page's scrollable area, which `clip-path` does not.
+	 */
+	@supports (clip-path: inset(-12px 0)) and (contain: layout) {
+
+		.swiper-pagination-horizontal.swiper-pagination-bullets-dynamic {
+			overflow: visible;
+			clip-path: inset(-12px 0);
+			contain: layout;
+		}
+	}
+
+	.swiper-pagination-bullets-dynamic .swiper-pagination-bullet {
+		--gslider-bullet-scale: 0.33;
+
+		&::after {
+			width: calc(24px / var(--gslider-bullet-scale));
+			height: calc(24px / var(--gslider-bullet-scale));
+		}
+	}
+
+	.swiper-pagination-bullets-dynamic :is(.swiper-pagination-bullet-active, .swiper-pagination-bullet-active-main) {
+		--gslider-bullet-scale: 1;
+	}
+
+	.swiper-pagination-bullets-dynamic :is(.swiper-pagination-bullet-active-prev, .swiper-pagination-bullet-active-next) {
+		--gslider-bullet-scale: 0.66;
+	}
+
+	.swiper-pagination-bullets-dynamic :is(.swiper-pagination-bullet-active-prev-prev, .swiper-pagination-bullet-active-next-next) {
+		--gslider-bullet-scale: 0.33;
+	}
+
+	.swiper-button-prev:focus-visible,
+	.swiper-button-next:focus-visible,
+	.swiper-pagination-bullet:focus-visible {
+		outline: 2px solid #007cba;
+		outline-offset: 3px;
+	}
+
+	/* Centered outside arrows sit in the gutter the wrapper reserves for them. */
+	&:where(.outside.center) {
+		--swiper-navigation-sides-offset: 0;
+	}
+
+	/*
+	 * Arrows rendered outside `.swiper` are not reached by Swiper's own
+	 * right-to-left rules (`.swiper-rtl …`). Place them by line direction:
+	 * previous at the start, next at the end.
+	 */
+	> .gslider-navigation-default-icon-wrapper,
+	> .gslider-navigation-custom-icon-wrapper {
+
+		/* One logical shorthand per arrow: it sets both sides, so the result
+		   does not depend on the order the minifier leaves declarations in. */
+		.swiper-button-prev {
+			inset-inline: var(--swiper-navigation-sides-offset, 10px) auto;
+		}
+
+		.swiper-button-next {
+			inset-inline: auto var(--swiper-navigation-sides-offset, 10px);
+		}
+	}
+
+	/*
+	 * A centred arrow hangs on its `top` by its own middle. Swiper's negative
+	 * margin does that only for its default arrow height.
+	 */
+	.gslider-navigation-default-icon-wrapper.center,
+	.gslider-navigation-custom-icon-wrapper.center {
+
+		.swiper-button-prev,
+		.swiper-button-next {
+			margin-top: 0;
+			translate: 0 -50%;
+		}
+	}
+
+	/* On a right-to-left page "previous" sits at the right and points right. */
+	[dir="rtl"] & > .gslider-navigation-default-icon-wrapper {
+
+		.swiper-button-prev::after {
+			content: "next";
+		}
+
+		.swiper-button-next::after {
+			content: "prev";
+		}
+	}
+
+	[dir="rtl"] & > .gslider-navigation-custom-icon-wrapper {
+
+		.swiper-button-prev :is(svg, img),
+		.swiper-button-next :is(svg, img) {
+			transform: scaleX(-1);
+		}
+	}
+
+	/* Numbered bullets (paginationStyles.js): numbers in 24px circles. */
+	.swiper-pagination.is-numbers .swiper-pagination-bullet {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 24px;
+		height: 24px;
+		font-size: 12px;
+		font-weight: 600;
+		line-height: 1;
+		transform: none;
+	}
+
+	/* Lines: short strokes, the current one longer. */
+	.swiper-pagination.is-lines .swiper-pagination-bullet {
+		width: 24px;
+		height: 4px;
+		border-radius: 2px;
+		transform: none;
+	}
+
+	.swiper-pagination.is-lines .swiper-pagination-bullet-active {
+		width: 36px;
+	}
+
+	/* Scrollbar: a slider the arrow keys move (paginationStyles.js). */
+	.gslider-carousel-scrollbar {
+		--swiper-scrollbar-size: 6px;
+		height: 6px;
+		border-radius: 3px;
+		cursor: pointer;
+		touch-action: none;
+
+		&:focus-visible {
+			outline: 2px solid #007cba;
+			outline-offset: 3px;
+		}
+
+		.swiper-scrollbar-drag {
+			border-radius: 3px;
+			cursor: grab;
+		}
+
+		/* Below the slides: over Swiper's absolute placement of its scrollbar. */
+		&.is-outside,
+		&.is-outside.swiper-scrollbar-horizontal {
+			position: relative;
+			inset: auto;
+			width: 100%;
+			margin-top: 16px;
+		}
+	}
+
+	/*
+	 * A hit area per bullet on touch screens, without changing its size: 8px
+	 * around the bullet, and at least 24px (a line is only 4px high).
+	 */
+	@media (pointer: coarse) {
+		--swiper-pagination-bullet-horizontal-gap: 8px;
+
+		.swiper-pagination-bullet {
+			position: relative;
+
+			&::after {
+				content: "";
+				position: absolute;
+				top: 50%;
+				left: 50%;
+				width: calc(100% + 16px);
+				height: calc(100% + 16px);
+				min-width: 24px;
+				min-height: 24px;
+				transform: translate(-50%, -50%);
+			}
+		}
+	}
+}
+
+/* Outside arrows on a breakpoint where navigation is off, and locked arrows. */
+@mixin unavailable-arrows {
+
+	/*
+	 * Arrows on hover (`has-arrows-on-hover`): hidden until the pointer is over
+	 * the carousel or a control in it has focus. They stay in the tab order,
+	 * so focusing one shows it. Screens without hover keep them visible. The
+	 * arrows' own transition (the block style's `transition: all`) fades them.
+	 */
+	@media (hover: hover) {
+
+		&.has-arrows-on-hover:not(:hover):not(:focus-within) .swiper-button-prev,
+		&.has-arrows-on-hover:not(:hover):not(:focus-within) .swiper-button-next {
+			opacity: 0;
+		}
+	}
+
+
+	/*
+	 * Outside arrows are siblings of .swiper, so Swiper's own
+	 * "navigation disabled" rule cannot reach them on a breakpoint where
+	 * navigation is off.
+	 */
+	&:has(> .swiper.swiper-navigation-disabled) > .gslider-navigation-default-icon-wrapper,
+	&:has(> .swiper.swiper-navigation-disabled) > .gslider-navigation-custom-icon-wrapper {
+		display: none;
+	}
+
+	/* Swiper locks the arrows when every slide is already in view. Its own
+	   rule for that class loses to the arrow styles of this block. */
+	.swiper-button-prev.swiper-button-lock,
+	.swiper-button-next.swiper-button-lock {
+		display: none !important;
+	}
+}

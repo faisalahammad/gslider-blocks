@@ -14,6 +14,9 @@
  * 9. Wave 4 Core Layout Presets (`classic-card`, `modern-overlay`, `editorial-split`), layout mode classes, horizontal media position/no-image classes, and context clamping/sanitization.
  * 10. Wave 5a Layout Presets (`cinematic-hero`, `minimal-typo`, `spotlight-center`), spotlight Swiper settings, and scale/opacity bounds clamping.
  * 11. Wave 5b Newsroom Stage preset (`newsroom-stage`), synchronized headline queue playlist, and width/position clamping.
+ * 12. The fade effect is kept only where one post shows at a time, and an unknown effect falls back to slide.
+ * 13. The carousel queries and shows every hand-picked post (`includePosts`); the query itself is covered by PostQueryBuilderTest.
+ * 14. The Overlay Grid layout groups posts into pages of five, lays out short last pages, shows one page per view and keeps one schema item per post.
  *
  * @package GSlider\Tests\Blocks
  */
@@ -848,14 +851,20 @@ require_once ABSPATH . 'includes/Interfaces/Registrable.php';
 require_once ABSPATH . 'includes/Traits/SingletonTrait.php';
 require_once ABSPATH . 'includes/Classes/SupportSVG.php';
 require_once ABSPATH . 'includes/Utils/Helper.php';
-require_once ABSPATH . 'includes/Blocks/PostCarousel/NavigationBuilder.php';
+require_once ABSPATH . 'includes/Query/PostQueryBuilder.php';
+require_once ABSPATH . 'includes/Carousel/AttributeSanitizer.php';
+require_once ABSPATH . 'includes/Carousel/IconMarkup.php';
+require_once ABSPATH . 'includes/Carousel/SwiperSettingsBuilder.php';
+require_once ABSPATH . 'includes/Carousel/WrapperBuilder.php';
+require_once ABSPATH . 'includes/Carousel/NavigationBuilder.php';
 require_once ABSPATH . 'includes/Blocks/PostCarousel/CardMarkupBuilder.php';
+require_once ABSPATH . 'includes/Carousel/ThumbStripBuilder.php';
 require_once ABSPATH . 'includes/Blocks/PostCarousel/NewsroomBuilder.php';
 require_once ABSPATH . 'includes/Blocks/PostCarousel/SchemaBuilder.php';
 require_once ABSPATH . 'includes/Blocks/PostCarousel/PostCarouselRenderer.php';
 
 use GSlider\Blocks\PostCarousel\CardMarkupBuilder;
-use GSlider\Blocks\PostCarousel\NavigationBuilder;
+use GSlider\Carousel\NavigationBuilder;
 use GSlider\Blocks\PostCarousel\NewsroomBuilder;
 use GSlider\Blocks\PostCarousel\PostCarouselRenderer;
 use GSlider\Blocks\PostCarousel\SchemaBuilder;
@@ -905,7 +914,8 @@ class PostCarouselRendererTest {
 	 */
 	private function reset_state(): void {
 		global $wp_options;
-		$wp_options = array();
+		// WordPress installs with avatars on.
+		$wp_options = array( 'show_avatars' => '1' );
 
 		$p1               = new WP_Post();
 		$p1->ID           = 101;
@@ -976,6 +986,18 @@ class PostCarouselRendererTest {
 		$this->test_wave6_editorial_meta_reading_time_relative_dates_comments_separators_and_badge_cap();
 		$this->test_wave7_marquee_autoplay_progress_and_mobile_only_grid();
 		$this->test_wave8_google_carousel_seo_schema();
+		$this->test_fade_effect_resolution_and_swiper_settings();
+		$this->test_hand_picked_posts_render();
+		$this->test_overlay_grid_layout();
+		$this->test_autoplay_defaults();
+		$this->test_fractional_slides_per_view();
+		$this->test_play_pause_button();
+		$this->test_single_post_3d_effects();
+		$this->test_overlay_grid_page_shapes();
+		$this->test_thumb_strip();
+		$this->test_vertical_direction();
+		$this->test_icons_without_saved_markup();
+		$this->test_slides_per_step();
 
 		echo "\nAll PostCarouselRenderer unit tests passed successfully!\n";
 	}
@@ -1022,6 +1044,7 @@ class PostCarouselRendererTest {
 		$this->assert_same( 1, $args_low['posts_per_page'], 'Negative postsPerPage clamps to minimum 1' );
 		$this->assert_true( ! isset( $args_low['offset'] ), 'Negative/zero offset omits offset query parameter' );
 		$this->assert_same( array( 11, 12, 88, 99 ), $args_low['post__not_in'], 'Sticky exclude merges sticky_posts with excludePosts' );
+		$this->assert_same( true, $args_low['ignore_sticky_posts'] ?? null, 'Standard query ignores sticky ordering so stickies cannot bypass filters' );
 
 		// Upper bound clamp + sticky 'only' empty fallback -> post__in=[0] + sticky overflow slice cap.
 		$this->reset_state();
@@ -1131,6 +1154,7 @@ class PostCarouselRendererTest {
 		$this->assert_same( 'date', $rel_args['orderby'], 'Related posts mode forces meta_value orderby fallback to date' );
 		$this->assert_same( 'OR', $rel_args['tax_query']['relation'], 'Combined category + post_tag uses OR relation' );
 		$this->assert_same( array( 500, 12 ), array_values( $rel_args['post__not_in'] ), 'Related query excludes current post and deduplicates excludePosts' );
+		$this->assert_same( true, $rel_args['ignore_sticky_posts'] ?? null, 'Related query ignores sticky ordering' );
 
 		// When current post has zero categories and tags, sets post__in => [0] so unrelated posts never leak.
 		$GLOBALS['gslider_test_related_cats'] = array();
@@ -1177,6 +1201,11 @@ class PostCarouselRendererTest {
 		);
 
 		$this->assert_true( false === stripos( $html_inside, 'javascript:' ), 'javascript: URI in Read More custom link is stripped by esc_url()' );
+		$this->assert_true( false === strpos( $html_inside, 'has-arrows-on-hover' ), 'Arrows stay always visible by default' );
+		$this->reset_state();
+		$hover = PostCarouselRenderer::render( array( 'blockId' => 'gslider-arrows-hover', 'navigationArrowVisibility' => 'hover' ) );
+		$this->assert_true( false !== strpos( $hover, 'has-arrows-on-hover' ), 'Arrows on hover are a wrapper class' );
+		$this->reset_state();
 		$this->assert_true( false === stripos( $html_inside, '<script' ), 'Script tags in custom arrow SVG are stripped cleanly' );
 		$this->assert_true( false === stripos( $html_inside, 'onclick' ), 'onclick handler in custom arrow SVG is stripped cleanly' );
 		$this->assert_true( false === stripos( $html_inside, 'onload' ), 'onload handler in Read More SVG is stripped cleanly' );
@@ -1251,6 +1280,15 @@ class PostCarouselRendererTest {
 		$this->assert_true( false !== strpos( $html, 'First Caro...' ), 'Character title limit trims cleanly with multibyte safe substring' );
 		$this->assert_true( false !== strpos( $html, 'gslider-post-author-avatar-placeholder' ), 'Missing avatar URL renders inline SVG avatar placeholder' );
 		$this->assert_true( strpos( $html, 'gslider-post-carousel-title-wrapper' ) < strpos( $html, 'gslider-post-carousel-image' ), 'Custom contentOrder puts title before thumbnail' );
+
+		// "Show Avatars" is off for the site: the author's name stays, without a picture or placeholder.
+		$this->reset_state();
+		$GLOBALS['wp_options']['show_avatars'] = '0';
+
+		$html = PostCarouselRenderer::render( array( 'blockId' => 'gslider-avatars-off' ) );
+
+		$this->assert_true( false === strpos( $html, 'gslider-post-author-avatar' ) && false === strpos( $html, 'example.org/avatar-' ), 'Site setting "Show Avatars" off leaves out the picture and its placeholder' );
+		$this->assert_true( false !== strpos( $html, '<div class="gslider-post-author-wrapper"><div class="gslider-post-author">Jane Author</div>' ), 'Site setting "Show Avatars" off keeps the author name' );
 	}
 
 	/**
@@ -1463,6 +1501,13 @@ class PostCarouselRendererTest {
 		);
 		$this->assert_same( 100, $overlay_ctx_high['overlay_scrim_height'], 'overlayScrimHeight clamps to maximum 100' );
 
+		$this->assert_same( 'Read More', PostCarouselRenderer::build_render_context( array() )['read_more_button_text'], 'Missing readMoreButtonText resolves to the default Read More label' );
+		$this->assert_same( 'Read More', PostCarouselRenderer::build_render_context( array( 'readMoreButtonText' => '' ) )['read_more_button_text'], 'Empty readMoreButtonText resolves to the default Read More label' );
+		$this->assert_same( 'Continue', PostCarouselRenderer::build_render_context( array( 'readMoreButtonText' => 'Continue' ) )['read_more_button_text'], 'Custom readMoreButtonText is preserved' );
+
+		$default_nav = PostCarouselRenderer::build_render_context( array() )['navigation_enabled_data'];
+		$this->assert_same( array( 'Mobile' => false, 'Tablet' => true, 'Desktop' => true ), $default_nav, 'Navigation defaults to off on Mobile and on for Tablet and Desktop' );
+
 		// 3. Editorial Horizontal Split preset classes, media-position-left/right, width clamping, and has-no-image fallback.
 		$horizontal_left_html = PostCarouselRenderer::render(
 			array(
@@ -1563,6 +1608,10 @@ class PostCarouselRendererTest {
 			)
 		);
 		$this->assert_same( 200, $hero_ctx_bounds_low['hero_height_desktop'], 'heroHeightDesktop clamps to minimum 200' );
+		$this->assert_true( $hero_ctx_bounds_low['read_more_icon_is_directional'], 'The default arrow-right Read More icon is directional' );
+		$this->assert_true( PostCarouselRenderer::build_render_context( array( 'readMoreButtonIcon' => 'chevron-left' ) )['read_more_icon_is_directional'], 'An icon named for the left side is directional' );
+		$this->assert_true( ! PostCarouselRenderer::build_render_context( array( 'readMoreButtonIcon' => 'star' ) )['read_more_icon_is_directional'], 'An icon without a side in its name is not directional' );
+		$this->assert_true( ! PostCarouselRenderer::build_render_context( array( 'readMoreButtonIcon' => 'copyright' ) )['read_more_icon_is_directional'], 'A name that only contains "right" is not directional' );
 		$this->assert_same( 200, $hero_ctx_bounds_low['hero_height_tablet'], 'heroHeightTablet clamps to minimum 200' );
 		$this->assert_same( 200, $hero_ctx_bounds_low['hero_height_mobile'], 'heroHeightMobile clamps to minimum 200' );
 
@@ -1744,8 +1793,8 @@ class PostCarouselRendererTest {
 
 		// 3. Timeline node DOM elements
 		$this->assert_true( false !== strpos( $timeline_html, 'class="gslider-timeline-node date-position-above"' ), 'Timeline node contains date-position-above by default' );
-		$this->assert_true( false !== strpos( $timeline_html, '<div class="gslider-timeline-stem"></div>' ), 'Timeline node renders connector stem' );
-		$this->assert_true( false !== strpos( $timeline_html, '<div class="gslider-timeline-dot">' ), 'Timeline node renders milestone dot' );
+		$this->assert_true( false !== strpos( $timeline_html, '<div class="gslider-timeline-stem" aria-hidden="true"></div>' ), 'Timeline node renders connector stem' );
+		$this->assert_true( false !== strpos( $timeline_html, '<div class="gslider-timeline-dot" aria-hidden="true">' ), 'Timeline node renders milestone dot' );
 		$this->assert_true( false !== strpos( $timeline_html, '<div class="gslider-timeline-dot-inner"></div>' ), 'Timeline dot contains inner element' );
 		$this->assert_true( false !== strpos( $timeline_html, '<time class="gslider-timeline-date" datetime="2026-11-10">' ), 'Timeline node renders date element with ISO datetime' );
 
@@ -1928,6 +1977,9 @@ class PostCarouselRendererTest {
 		$this->assert_same( false, $marquee_settings['allowTouchMove'], 'Marquee disables touch move' );
 		$this->assert_same( false, $marquee_settings['breakpoints'][1025]['navigation']['enabled'], 'Marquee disables breakpoint navigation' );
 		$this->assert_same( false, $marquee_settings['breakpoints'][1025]['pagination']['enabled'], 'Marquee disables breakpoint pagination' );
+		$this->assert_same( 10, $marquee_settings['breakpoints'][1025]['spaceBetween'], 'Marquee Desktop gap falls back to the attribute default of 10' );
+		$this->assert_same( 10, $marquee_settings['breakpoints'][768]['spaceBetween'], 'Marquee Tablet gap falls back to the attribute default of 10' );
+		$this->assert_same( 10, $marquee_settings['breakpoints'][0]['spaceBetween'], 'Marquee Mobile gap falls back to the attribute default of 10' );
 
 		// 2. Desktop-Grid / Mobile-Carousel mode Swiper settings & HTML output
 		$mobile_only_attrs = array(
@@ -2065,6 +2117,762 @@ class PostCarouselRendererTest {
 		$GLOBALS['is_admin_mock'] = true;
 		$GLOBALS['is_rest_mock']  = false;
 		$GLOBALS['is_feed_mock']  = false;
+	}
+
+	/**
+	 * Test 16: The fade effect is kept only where one post shows at a time, and unknown effects fall back to slide.
+	 *
+	 * @return void
+	 */
+	public function test_fade_effect_resolution_and_swiper_settings(): void {
+		$this->reset_state();
+
+		$one_column = array(
+			'Desktop' => 1,
+			'Tablet'  => 1,
+			'Mobile'  => 1,
+		);
+		$fade       = array(
+			'carouselEffect'    => 'fade',
+			'carouselPerColumn' => $one_column,
+		);
+
+		// 1. resolve_carousel_effect() decides the effect for the front end and the REST API.
+		$this->assert_same( 'fade', PostCarouselRenderer::resolve_carousel_effect( $fade ), 'Fade is kept with one column on every device' );
+		$this->assert_same(
+			'fade',
+			PostCarouselRenderer::resolve_carousel_effect(
+				array(
+					'carouselEffect'    => 'fade',
+					'carouselPerColumn' => array(
+						'Desktop' => '1',
+						'Tablet'  => '1',
+						'Mobile'  => '1',
+					),
+				)
+			),
+			'Fade is kept when the column counts are stored as strings'
+		);
+		$this->assert_same( 'slide', PostCarouselRenderer::resolve_carousel_effect( array( 'carouselEffect' => 'fade' ) ), 'Fade falls back to slide with the default 3 / 2 / 1 columns' );
+		$this->assert_same(
+			'slide',
+			PostCarouselRenderer::resolve_carousel_effect(
+				array(
+					'carouselEffect'    => 'fade',
+					'carouselPerColumn' => array(
+						'Desktop' => 1,
+						'Tablet'  => 2,
+						'Mobile'  => 1,
+					),
+				)
+			),
+			'Fade falls back to slide when one device shows two columns'
+		);
+		$this->assert_same(
+			'slide',
+			PostCarouselRenderer::resolve_carousel_effect(
+				array(
+					'carouselEffect'    => 'fade',
+					'carouselPerColumn' => array( 'Desktop' => 1 ),
+				)
+			),
+			'A missing device uses its default column count'
+		);
+		$this->assert_same( 'slide', PostCarouselRenderer::resolve_carousel_effect( $fade + array( 'carouselMode' => 'marquee' ) ), 'Fade falls back to slide in marquee mode' );
+		$this->assert_same( 'slide', PostCarouselRenderer::resolve_carousel_effect( $fade + array( 'carouselMode' => 'mobile-only' ) ), 'Fade falls back to slide in the desktop grid mode' );
+		$this->assert_same( 'slide', PostCarouselRenderer::resolve_carousel_effect( $fade + array( 'enableSpotlight' => true ) ), 'Fade falls back to slide with spotlight on' );
+		$this->assert_same(
+			'fade',
+			PostCarouselRenderer::resolve_carousel_effect(
+				array(
+					'carouselEffect' => 'fade',
+					'postLayoutMode' => 'newsroom',
+				)
+			),
+			'Fade is kept in the newsroom layout, which always shows one post'
+		);
+		$this->assert_same( 'coverflow', PostCarouselRenderer::resolve_carousel_effect( array( 'carouselEffect' => 'coverflow' ) ), 'Coverflow is kept with any column count' );
+		$this->assert_same( 'slide', PostCarouselRenderer::resolve_carousel_effect( array() ), 'A missing effect resolves to slide' );
+
+		$unknown_effects = array( 'creative', 'CUBE', 'FADE', '<script>alert(1)</script>', '', null, 7, array( 'fade' ) );
+		foreach ( $unknown_effects as $unknown ) {
+			$this->assert_same(
+				'slide',
+				PostCarouselRenderer::resolve_carousel_effect(
+					array(
+						'carouselEffect'    => $unknown,
+						'carouselPerColumn' => $one_column,
+					)
+				),
+				'Unknown effect ' . wp_json_encode( $unknown ) . ' resolves to slide'
+			);
+		}
+
+		// 2. Rendered Swiper settings.
+		$read_settings = static function ( string $html ): array {
+			preg_match( '/data-swiper-settings="([^"]+)"/', $html, $match );
+			$settings = json_decode( html_entity_decode( $match[1] ?? '', ENT_QUOTES, 'UTF-8' ), true );
+			return is_array( $settings ) ? $settings : array();
+		};
+
+		$fade_settings = $read_settings( PostCarouselRenderer::render( $fade + array( 'blockId' => 'gslider-test-fade' ) ) );
+		$this->assert_same( 'fade', $fade_settings['effect'] ?? null, 'One-column fade render sets the fade effect' );
+		$this->assert_same( array( 'crossFade' => true ), $fade_settings['fadeEffect'] ?? null, 'Fade render cross-fades, so the outgoing slide does not show through' );
+		$this->assert_same( 1, $fade_settings['breakpoints'][1025]['slidesPerView'] ?? null, 'Fade render shows one slide per view on desktop' );
+
+		$multi_settings = $read_settings(
+			PostCarouselRenderer::render(
+				array(
+					'blockId'        => 'gslider-test-fade-multi',
+					'carouselEffect' => 'fade',
+				)
+			)
+		);
+		$this->assert_same( 'slide', $multi_settings['effect'] ?? null, 'Fade with three columns renders with the slide effect' );
+		$this->assert_true( ! array_key_exists( 'fadeEffect', $multi_settings ), 'A sliding render carries no fadeEffect settings' );
+
+		$coverflow_settings = $read_settings(
+			PostCarouselRenderer::render(
+				array(
+					'blockId'        => 'gslider-test-coverflow',
+					'carouselEffect' => 'coverflow',
+				)
+			)
+		);
+		$this->assert_same( 'coverflow', $coverflow_settings['effect'] ?? null, 'Coverflow render keeps the coverflow effect' );
+
+		$unknown_settings = $read_settings(
+			PostCarouselRenderer::render(
+				array(
+					'blockId'        => 'gslider-test-unknown-effect',
+					'carouselEffect' => 'cube"><script>alert(1)</script>',
+				)
+			)
+		);
+		$this->assert_same( 'slide', $unknown_settings['effect'] ?? null, 'An unknown stored effect renders with the slide effect' );
+
+		$newsroom_settings = $read_settings(
+			PostCarouselRenderer::render(
+				array(
+					'blockId'        => 'gslider-test-fade-newsroom',
+					'postLayoutMode' => 'newsroom',
+					'carouselEffect' => 'fade',
+				)
+			)
+		);
+		$this->assert_same( 'fade', $newsroom_settings['effect'] ?? null, 'Newsroom render keeps the fade effect for its featured slider' );
+	}
+
+	/**
+	 * Test 17: The carousel shows every hand-picked post (the query is tested in PostQueryBuilderTest).
+	 *
+	 * @return void
+	 */
+	public function test_hand_picked_posts_render(): void {
+		// The rendered carousel shows every picked post even when the posts count is lower.
+		$this->reset_state();
+		$posts = array();
+		foreach ( array( 301, 302, 303, 304 ) as $id ) {
+			$post               = new WP_Post();
+			$post->ID           = $id;
+			$post->post_title   = 'Picked ' . $id;
+			$post->post_content = 'Body ' . $id;
+			$posts[]            = $post;
+		}
+		$GLOBALS['gslider_test_render_posts'] = $posts;
+		$html                                 = PostCarouselRenderer::render(
+			array(
+				'blockId'      => 'gslider-test-picked',
+				'postsPerPage' => array( 'Desktop' => 2 ),
+				'includePosts' => '301,302,303,304',
+				'orderBy'      => 'post__in',
+			)
+		);
+		$this->assert_same( array( 301, 302, 303, 304 ), $GLOBALS['gslider_test_last_query_args']['post__in'] ?? null, 'Render queries the picked posts' );
+		$this->assert_same( 4, substr_count( $html, 'class="swiper-slide"' ), 'Render shows all four picked posts although the posts count is 2' );
+	}
+
+	/**
+	 * Test 19: Overlay Grid pages, their size classes, one page per view, and the settings the layout ignores.
+	 *
+	 * @return void
+	 */
+	public function test_overlay_grid_layout(): void {
+		$read_settings = static function ( string $html ): array {
+			preg_match( '/data-swiper-settings="([^"]+)"/', $html, $match );
+			$settings = json_decode( html_entity_decode( $match[1] ?? '', ENT_QUOTES, 'UTF-8' ), true );
+			return is_array( $settings ) ? $settings : array();
+		};
+		$seed = function ( int $count ): void {
+			$this->reset_state();
+			$posts = array();
+			for ( $i = 1; $i <= $count; $i++ ) {
+				$post               = new WP_Post();
+				$post->ID           = 400 + $i;
+				$post->post_title   = 'Grid post ' . $i;
+				$post->post_content = 'Body ' . $i;
+				$posts[]            = $post;
+			}
+			$GLOBALS['gslider_test_render_posts'] = $posts;
+		};
+
+		// Twelve posts: pages of 5, 5 and 2, every post rendered once.
+		$seed( 12 );
+		$html = PostCarouselRenderer::render(
+			array(
+				'blockId'        => 'gslider-test-grid',
+				'postLayoutMode' => 'grid',
+				'postsPerPage'   => array( 'Desktop' => 12 ),
+			)
+		);
+		$this->assert_true( false !== strpos( $html, 'is-layout-grid' ), 'Grid render carries the is-layout-grid wrapper class' );
+		$this->assert_same( 3, substr_count( $html, 'class="swiper-slide gslider-post-grid-page' ), 'Twelve posts make three grid pages' );
+		$this->assert_same( 2, substr_count( $html, 'has-5-posts' ), 'The first two pages hold five posts' );
+		$this->assert_same( 1, substr_count( $html, 'has-2-posts' ), 'The last page holds the remaining two posts' );
+		$this->assert_same( 12, substr_count( $html, 'class="gslider-post-grid-item"' ), 'Every post is one grid tile' );
+		$this->assert_same( 12, substr_count( $html, '<article class="gslider-post-carousel-card' ), 'Every post is rendered once' );
+		$this->assert_same( 0, substr_count( $html, '<div class="swiper-slide">' ), 'No card is rendered as a slide of its own' );
+
+		$settings = $read_settings( $html );
+		foreach ( array( 0, 768, 1025 ) as $breakpoint ) {
+			$this->assert_same( 1, $settings['breakpoints'][ $breakpoint ]['slidesPerView'] ?? null, "Grid shows one page per view at the {$breakpoint}px breakpoint" );
+		}
+
+		// Short last pages, one to four posts.
+		foreach ( array( 1, 2, 3, 4 ) as $count ) {
+			$seed( $count );
+			$short = PostCarouselRenderer::render(
+				array(
+					'blockId'        => 'gslider-test-grid-' . $count,
+					'postLayoutMode' => 'grid',
+				)
+			);
+			$this->assert_same( 1, substr_count( $short, "has-{$count}-posts" ), "{$count} post(s) make one page marked has-{$count}-posts" );
+		}
+
+		// Settings the layout ignores: marquee, desktop grid mode, spotlight and columns.
+		$seed( 6 );
+		$ignored = $read_settings(
+			PostCarouselRenderer::render(
+				array(
+					'blockId'           => 'gslider-test-grid-ignored',
+					'postLayoutMode'    => 'grid',
+					'carouselMode'      => 'marquee',
+					'enableSpotlight'   => true,
+					'carouselPerColumn' => array(
+						'Desktop' => 3,
+						'Tablet'  => 2,
+						'Mobile'  => 2,
+					),
+				)
+			)
+		);
+		$this->assert_true( empty( $ignored['freeMode'] ), 'Marquee mode does not apply to the grid' );
+		$this->assert_true( ! isset( $ignored['centeredSlides'] ), 'Spotlight does not apply to the grid' );
+		$this->assert_same( 1, $ignored['breakpoints'][1025]['slidesPerView'] ?? null, 'Columns do not apply to the grid' );
+		$seed( 6 );
+		$mobile_only = PostCarouselRenderer::render(
+			array(
+				'blockId'        => 'gslider-test-grid-mobile-only',
+				'postLayoutMode' => 'grid',
+				'carouselMode'   => 'mobile-only',
+			)
+		);
+		$this->assert_true( false !== strpos( $mobile_only, 'is-mode-carousel' ) && false === strpos( $mobile_only, 'is-mode-mobile-only' ), 'The desktop grid mode does not apply to the grid' );
+
+		// Fade runs for the grid, whatever the columns say.
+		$this->assert_same( 'fade', PostCarouselRenderer::resolve_carousel_effect( array( 'postLayoutMode' => 'grid', 'carouselEffect' => 'fade', 'carouselMode' => 'marquee' ) ), 'Fade is kept for the grid, which shows one page at a time' );
+		$this->assert_same( 'coverflow', PostCarouselRenderer::resolve_carousel_effect( array( 'postLayoutMode' => 'grid', 'carouselEffect' => 'coverflow' ) ), 'Other effects are kept for the grid' );
+
+		// JSON-LD keeps one item per post.
+		$seed( 7 );
+		$GLOBALS['is_admin_mock'] = false;
+		$GLOBALS['is_rest_mock']  = false;
+		$GLOBALS['is_feed_mock']  = false;
+		$schema_html              = PostCarouselRenderer::render(
+			array(
+				'blockId'        => 'gslider-test-grid-schema',
+				'postLayoutMode' => 'grid',
+				'postsPerPage'   => array( 'Desktop' => 7 ),
+			)
+		);
+		preg_match( '/<script type="application\/ld\+json">([^<]+)<\/script>/', $schema_html, $schema_match );
+		$schema = json_decode( $schema_match[1] ?? '', true );
+		$this->assert_same( 7, count( $schema['itemListElement'] ?? array() ), 'Schema lists every post, not every page' );
+		$GLOBALS['is_admin_mock'] = true;
+
+		// An unknown layout still falls back to classic.
+		$seed( 2 );
+		$fallback = PostCarouselRenderer::render(
+			array(
+				'blockId'        => 'gslider-test-grid-unknown',
+				'postLayoutMode' => 'grids',
+			)
+		);
+		$this->assert_true( false !== strpos( $fallback, 'is-layout-classic' ) && false === strpos( $fallback, 'gslider-post-grid' ), 'An unknown layout renders the classic layout' );
+	}
+
+	/**
+	 * Autoplay waits five seconds per slide and pauses on hover unless the block turns that off.
+	 *
+	 * @return void
+	 */
+	public function test_autoplay_defaults(): void {
+		$this->reset_state();
+		$read_settings = static function ( string $html ): array {
+			preg_match( '/data-swiper-settings="([^"]+)"/', $html, $match );
+			$settings = json_decode( html_entity_decode( $match[1] ?? '', ENT_QUOTES, 'UTF-8' ), true );
+			return is_array( $settings ) ? $settings : array();
+		};
+
+		// Gutenberg leaves default values out of the block comment, so only autoplay is set here.
+		$defaults = $read_settings( PostCarouselRenderer::render( array( 'autoplay' => true ) ) );
+		foreach ( $defaults['breakpoints'] ?? array() as $width => $breakpoint ) {
+			$this->assert_same( 5000, $breakpoint['autoplay']['delay'] ?? null, "Autoplay waits 5000 ms by default from {$width}px" );
+		}
+		$this->assert_same( 3, count( $defaults['breakpoints'] ?? array() ), 'Phone, tablet and desktop breakpoints are present' );
+		$this->assert_same( true, $defaults['autoplay']['pauseOnMouseEnter'] ?? null, 'Autoplay pauses on hover by default' );
+
+		$custom = $read_settings(
+			PostCarouselRenderer::render(
+				array(
+					'autoplay'      => true,
+					'autoplayDelay' => array(
+						'Desktop' => 3000,
+						'Tablet'  => 4000,
+						'Mobile'  => 2500,
+					),
+					'pauseOnHover'  => false,
+				)
+			)
+		);
+		$this->assert_same( 3000, $custom['breakpoints'][1025]['autoplay']['delay'] ?? null, 'A saved desktop delay is kept' );
+		$this->assert_same( 2500, $custom['breakpoints'][0]['autoplay']['delay'] ?? null, 'A saved phone delay is kept' );
+		$this->assert_same( false, $custom['autoplay']['pauseOnMouseEnter'] ?? null, 'pauseOnHover false turns pausing on hover off' );
+
+		$off = $read_settings( PostCarouselRenderer::render( array() ) );
+		$this->assert_same( false, $off['autoplay'] ?? null, 'Autoplay stays off by default' );
+	}
+
+	/**
+	 * A decimal column count (part of the next card shows) reaches Swiper; whole numbers stay integers.
+	 *
+	 * @return void
+	 */
+	public function test_fractional_slides_per_view(): void {
+		$this->reset_state();
+		$read_settings = static function ( string $html ): array {
+			preg_match( '/data-swiper-settings="([^"]+)"/', $html, $match );
+			$settings = json_decode( html_entity_decode( $match[1] ?? '', ENT_QUOTES, 'UTF-8' ), true );
+			return is_array( $settings ) ? $settings : array();
+		};
+		$per_view = static function ( array $settings ): array {
+			return array_map(
+				static function ( $breakpoint ) {
+					return $breakpoint['slidesPerView'] ?? null;
+				},
+				$settings['breakpoints'] ?? array()
+			);
+		};
+
+		$peek = $per_view(
+			$read_settings(
+				PostCarouselRenderer::render(
+					array(
+						'carouselPerColumn' => array(
+							'Desktop' => 3,
+							'Tablet'  => '2',
+							'Mobile'  => 1.2,
+						),
+					)
+				)
+			)
+		);
+		$this->assert_same( 1.2, $peek[0] ?? null, 'A phone count of 1.2 reaches Swiper as 1.2' );
+		$this->assert_same( 2, $peek[768] ?? null, 'A whole tablet count stays an integer, also from a string' );
+		$this->assert_same( 3, $peek[1025] ?? null, 'A whole desktop count stays an integer' );
+
+		$odd = $per_view(
+			$read_settings(
+				PostCarouselRenderer::render(
+					array(
+						'carouselPerColumn' => array(
+							'Desktop' => 2.456,
+							'Tablet'  => '',
+							'Mobile'  => 0,
+						),
+					)
+				)
+			)
+		);
+		$this->assert_same( 2.46, $odd[1025] ?? null, 'A decimal is kept to two places' );
+		$this->assert_same( 2, $odd[768] ?? null, 'An empty value falls back to the tablet default' );
+		$this->assert_same( 1, $odd[0] ?? null, 'A count below one becomes one' );
+
+		$spotlight = $per_view(
+			$read_settings(
+				PostCarouselRenderer::render(
+					array(
+						'enableSpotlight'   => true,
+						'carouselPerColumn' => array(
+							'Desktop' => 2,
+							'Tablet'  => 1.3,
+							'Mobile'  => 1,
+						),
+					)
+				)
+			)
+		);
+		$this->assert_same( 2.0, (float) ( $spotlight[1025] ?? 0 ), 'The spotlight keeps a whole desktop count' );
+		$this->assert_same( 1.3, $spotlight[768] ?? null, 'The spotlight keeps its decimal' );
+	}
+
+	/**
+	 * A carousel that moves on its own gets a play/pause button, first in its region.
+	 *
+	 * @return void
+	 */
+	public function test_play_pause_button(): void {
+		$this->reset_state();
+		$button = '<button type="button" class="gslider-play-pause" aria-label="Pause carousel" data-label-pause="Pause carousel" data-label-play="Play carousel">';
+
+		$autoplay = PostCarouselRenderer::render( array( 'autoplay' => true ) );
+		$this->assert_true( false !== strpos( $autoplay, $button ), 'Autoplay renders the play/pause button by default' );
+		$this->assert_true( strpos( $autoplay, $button ) < strpos( $autoplay, 'class="swiper-wrapper"' ), 'The button comes before the slides, so keyboard users reach it first' );
+		$this->assert_true( false !== strpos( $autoplay, 'gslider-play-pause-icon is-pause' ) && false !== strpos( $autoplay, 'gslider-play-pause-icon is-play' ), 'The button carries a pause and a play icon' );
+
+		$marquee = PostCarouselRenderer::render( array( 'carouselMode' => 'marquee' ) );
+		$this->assert_true( false !== strpos( $marquee, $button ), 'Marquee mode renders the button, although it hides arrows and pagination' );
+
+		$still = PostCarouselRenderer::render( array() );
+		$this->assert_true( false === strpos( $still, 'gslider-play-pause' ), 'A carousel that does not move on its own has no button' );
+
+		$off = PostCarouselRenderer::render(
+			array(
+				'autoplay'      => true,
+				'showPlayPause' => false,
+			)
+		);
+		$this->assert_true( false === strpos( $off, 'gslider-play-pause' ), 'showPlayPause false removes the button' );
+
+		$newsroom = PostCarouselRenderer::render(
+			array(
+				'autoplay'       => true,
+				'postLayoutMode' => 'newsroom',
+			)
+		);
+		$this->assert_true( 1 === substr_count( $newsroom, 'class="gslider-play-pause"' ), 'The newsroom stage renders one button, in its main carousel' );
+	}
+
+	/**
+	 * Cube, flip and cards follow the fade's rule: one post per view, else slide.
+	 *
+	 * @return void
+	 */
+	public function test_single_post_3d_effects(): void {
+		$this->reset_state();
+		$one = array(
+			'Desktop' => 1,
+			'Tablet'  => 1,
+			'Mobile'  => 1,
+		);
+		foreach ( array( 'cube', 'flip', 'cards' ) as $effect ) {
+			$this->assert_same( $effect, PostCarouselRenderer::resolve_carousel_effect( array( 'carouselEffect' => $effect, 'carouselPerColumn' => $one ) ), "{$effect} is kept with one column on every device" );
+			$this->assert_same( 'slide', PostCarouselRenderer::resolve_carousel_effect( array( 'carouselEffect' => $effect ) ), "{$effect} falls back to slide with the default 3 / 2 / 1 columns" );
+			$this->assert_same( 'slide', PostCarouselRenderer::resolve_carousel_effect( array( 'carouselEffect' => $effect, 'carouselPerColumn' => $one, 'enableSpotlight' => true ) ), "{$effect} falls back to slide with the spotlight" );
+			$this->assert_same( 'slide', PostCarouselRenderer::resolve_carousel_effect( array( 'carouselEffect' => $effect, 'carouselPerColumn' => $one, 'carouselMode' => 'marquee' ) ), "{$effect} falls back to slide in marquee mode" );
+			$this->assert_same( $effect, PostCarouselRenderer::resolve_carousel_effect( array( 'carouselEffect' => $effect, 'postLayoutMode' => 'newsroom' ) ), "{$effect} is kept on the newsroom stage" );
+			$this->assert_same( $effect, PostCarouselRenderer::resolve_carousel_effect( array( 'carouselEffect' => $effect, 'postLayoutMode' => 'grid' ) ), "{$effect} is kept on Overlay Grid pages" );
+		}
+		$this->assert_same( 'coverflow', PostCarouselRenderer::resolve_carousel_effect( array( 'carouselEffect' => 'coverflow' ) ), 'Coverflow is not limited to one post per view' );
+		$this->assert_same( 'slide', PostCarouselRenderer::resolve_carousel_effect( array( 'carouselEffect' => 'creative' ) ), 'An unknown effect falls back to slide' );
+
+		$html = PostCarouselRenderer::render(
+			array(
+				'carouselEffect'    => 'cube',
+				'carouselPerColumn' => $one,
+			)
+		);
+		preg_match( '/data-swiper-settings="([^"]+)"/', $html, $match );
+		$settings = json_decode( html_entity_decode( $match[1] ?? '', ENT_QUOTES, 'UTF-8' ), true );
+		$this->assert_same( 'cube', $settings['effect'] ?? null, 'The front end runs the cube effect' );
+		$this->assert_true( ! isset( $settings['fadeEffect'] ), 'Only the fade gets fadeEffect settings' );
+	}
+
+	/**
+	 * Overlay Grid page shapes set how many posts a page holds and add a shape class.
+	 *
+	 * @return void
+	 */
+	public function test_overlay_grid_page_shapes(): void {
+		$seed = function ( int $count ): void {
+			$this->reset_state();
+			$posts = array();
+			for ( $i = 1; $i <= $count; $i++ ) {
+				$post               = new WP_Post();
+				$post->ID           = 600 + $i;
+				$post->post_title   = 'Shape post ' . $i;
+				$post->post_content = 'Body ' . $i;
+				$posts[]            = $post;
+			}
+			$GLOBALS['gslider_test_render_posts'] = $posts;
+		};
+		$pages = static function ( string $html ): array {
+			preg_match_all( '/gslider-post-grid-page has-(\d+)-posts/', $html, $matches );
+			return array_map( 'intval', $matches[1] );
+		};
+		$expected = array(
+			'1-4' => array( 5, 5 ),
+			'1-3' => array( 4, 4, 2 ),
+			'1-2' => array( 3, 3, 3, 1 ),
+			'2'   => array( 2, 2, 2, 2, 2 ),
+		);
+		foreach ( $expected as $shape => $sizes ) {
+			$seed( 10 );
+			$html = PostCarouselRenderer::render(
+				array(
+					'postLayoutMode' => 'grid',
+					'gridPageShape'  => (string) $shape,
+					'postsPerPage'   => array(
+						'Desktop' => 10,
+						'Tablet'  => 10,
+						'Mobile'  => 10,
+					),
+				)
+			);
+			$this->assert_same( $sizes, $pages( $html ), "Shape {$shape} groups ten posts into pages of " . implode( ', ', $sizes ) );
+			$this->assert_true( false !== strpos( $html, 'is-grid-shape-' . $shape ), "Shape {$shape} adds is-grid-shape-{$shape} to the wrapper" );
+		}
+
+		$seed( 10 );
+		$fallback = PostCarouselRenderer::render(
+			array(
+				'postLayoutMode' => 'grid',
+				'gridPageShape'  => '1-9"><script>',
+				'postsPerPage'   => array( 'Desktop' => 10 ),
+			)
+		);
+		$this->assert_same( array( 5, 5 ), $pages( $fallback ), 'An unknown shape falls back to one large and four small' );
+		$this->assert_true( false !== strpos( $fallback, 'is-grid-shape-1-4' ) && false === strpos( $fallback, '<script>' ), 'An unknown shape uses the 1-4 class and is not printed' );
+
+		$seed( 4 );
+		$card = PostCarouselRenderer::render( array( 'gridPageShape' => '2' ) );
+		$this->assert_true( false === strpos( $card, 'is-grid-shape-' ), 'Card layouts get no grid shape class' );
+	}
+
+	/**
+	 * The thumbnail strip renders under a one-post carousel only.
+	 *
+	 * @return void
+	 */
+	public function test_thumb_strip(): void {
+		$seed = function ( int $count ): void {
+			$this->reset_state();
+			$posts = array();
+			for ( $i = 1; $i <= $count; $i++ ) {
+				$post               = new WP_Post();
+				$post->ID           = 700 + $i;
+				$post->post_title   = 'Strip post ' . $i;
+				$post->post_content = 'Body ' . $i;
+				$posts[]            = $post;
+			}
+			$GLOBALS['gslider_test_render_posts'] = $posts;
+		};
+		$one = array(
+			'Desktop' => 1,
+			'Tablet'  => 1,
+			'Mobile'  => 1,
+		);
+
+		$seed( 4 );
+		$html = PostCarouselRenderer::render(
+			array(
+				'showThumbsNav'     => true,
+				'postLayoutMode'    => 'hero',
+				'carouselPerColumn' => $one,
+			)
+		);
+		$this->assert_true( false !== strpos( $html, 'has-thumb-strip' ), 'A one-post carousel with the strip on gets has-thumb-strip' );
+		$this->assert_true( false !== strpos( $html, '<aside class="gslider-post-thumbs swiper" aria-label="Post thumbnails">' ), 'The strip is an aside named Post thumbnails' );
+		$this->assert_same( 4, substr_count( $html, 'gslider-newsroom-queue-item' ), 'The strip has one item per post' );
+		$this->assert_true( strpos( $html, 'class="swiper-wrapper"' ) < strpos( $html, 'gslider-post-thumbs' ), 'The strip comes after the carousel' );
+		$this->assert_true( false !== strpos( $html, 'data-slide-index="3"' ), 'Each item carries its slide index' );
+
+		$shown = array(
+			'three columns' => array( 'showThumbsNav' => true ),
+			'spotlight'     => array( 'showThumbsNav' => true, 'enableSpotlight' => true ),
+		);
+		foreach ( $shown as $label => $attributes ) {
+			$seed( 4 );
+			$html = PostCarouselRenderer::render( $attributes );
+			$this->assert_true( false !== strpos( $html, 'gslider-post-thumbs' ) && false !== strpos( $html, 'has-thumb-strip' ), "Strip under a standard carousel: {$label}" );
+		}
+
+		$cases = array(
+			'strip off'          => array( 'carouselPerColumn' => $one ),
+			'marquee'            => array( 'showThumbsNav' => true, 'carouselPerColumn' => $one, 'carouselMode' => 'marquee' ),
+			'desktop grid'       => array( 'showThumbsNav' => true, 'carouselMode' => 'mobile-only' ),
+			'newsroom stage'     => array( 'showThumbsNav' => true, 'postLayoutMode' => 'newsroom' ),
+			'overlay grid pages' => array( 'showThumbsNav' => true, 'postLayoutMode' => 'grid' ),
+		);
+		foreach ( $cases as $label => $attributes ) {
+			$seed( 4 );
+			$html = PostCarouselRenderer::render( $attributes );
+			$this->assert_true( false === strpos( $html, 'gslider-post-thumbs' ) && false === strpos( $html, 'has-thumb-strip' ), "No strip: {$label}" );
+		}
+
+		$seed( 4 );
+		$html = PostCarouselRenderer::render( array( 'showThumbsNav' => true ) );
+		$this->assert_true( false === strpos( $html, 'is-thumbs-fill' ), 'The strip has small thumbnails by default' );
+		$seed( 4 );
+		$html = PostCarouselRenderer::render( array( 'showThumbsNav' => true, 'thumbStripSize' => 'fill' ) );
+		$this->assert_true( false !== strpos( $html, 'has-thumb-strip is-thumbs-fill' ), 'Fill Width adds is-thumbs-fill' );
+		$seed( 4 );
+		$html = PostCarouselRenderer::render( array( 'showThumbsNav' => true, 'thumbStripSize' => 'huge"><script>' ) );
+		$this->assert_true( false === strpos( $html, 'is-thumbs-fill' ) && false === strpos( $html, '<script>' ), 'An unknown size is small and never printed' );
+		$seed( 4 );
+		$html = PostCarouselRenderer::render( array( 'thumbStripSize' => 'fill' ) );
+		$this->assert_true( false === strpos( $html, 'is-thumbs-fill' ), 'Fill Width without the strip adds nothing' );
+
+		$this->assert_true( PostCarouselRenderer::shows_one_post_per_view( array( 'carouselPerColumn' => $one ) ), 'One column everywhere shows one post per view' );
+		$this->assert_true( ! PostCarouselRenderer::shows_one_post_per_view( array() ), 'The default 3 / 2 / 1 columns show more than one post' );
+	}
+
+	/**
+	 * A vertical carousel slides up and down where its settings allow it.
+	 *
+	 * @return void
+	 */
+	public function test_vertical_direction(): void {
+		$this->reset_state();
+		$vertical = array( 'carouselDirection' => 'vertical' );
+
+		$this->assert_same( 'horizontal', PostCarouselRenderer::resolve_carousel_direction( array() ), 'A missing direction is horizontal' );
+		$this->assert_same( 'horizontal', PostCarouselRenderer::resolve_carousel_direction( array( 'carouselDirection' => 'diagonal' ) ), 'An unknown direction is horizontal' );
+		$this->assert_same( 'vertical', PostCarouselRenderer::resolve_carousel_direction( $vertical ), 'Vertical is kept for a standard card carousel' );
+		$this->assert_same( 'vertical', PostCarouselRenderer::resolve_carousel_direction( $vertical + array( 'carouselEffect' => 'fade', 'carouselPerColumn' => array( 'Desktop' => 1, 'Tablet' => 1, 'Mobile' => 1 ) ) ), 'Vertical is kept with the fade' );
+
+		$cases = array(
+			'marquee'        => array( 'carouselMode' => 'marquee' ),
+			'mobile-only'    => array( 'carouselMode' => 'mobile-only' ),
+			'spotlight'      => array( 'enableSpotlight' => true ),
+			'newsroom stage' => array( 'postLayoutMode' => 'newsroom' ),
+			'overlay grid'   => array( 'postLayoutMode' => 'grid' ),
+			'coverflow'      => array( 'carouselEffect' => 'coverflow' ),
+			'cube'           => array( 'carouselEffect' => 'cube', 'carouselPerColumn' => array( 'Desktop' => 1, 'Tablet' => 1, 'Mobile' => 1 ) ),
+		);
+		foreach ( $cases as $label => $attributes ) {
+			$this->assert_same( 'horizontal', PostCarouselRenderer::resolve_carousel_direction( $vertical + $attributes ), "Horizontal with {$label}" );
+		}
+
+		$read_settings = static function ( string $html ): array {
+			preg_match( '/data-swiper-settings="([^"]+)"/', $html, $match );
+			return (array) json_decode( html_entity_decode( $match[1] ?? '', ENT_QUOTES, 'UTF-8' ), true );
+		};
+
+		$html     = PostCarouselRenderer::render( $vertical );
+		$settings = $read_settings( $html );
+		$this->assert_same( 'vertical', $settings['direction'] ?? null, 'The front end slides vertically' );
+		$this->assert_true( false !== strpos( $html, 'is-direction-vertical' ), 'A vertical carousel gets is-direction-vertical' );
+
+		$this->reset_state();
+		$settings = $read_settings( PostCarouselRenderer::render( $vertical + array( 'dynamicBullets' => true ) ) );
+		$this->assert_true( false === ( $settings['pagination']['dynamicBullets'] ?? null ), 'A vertical carousel keeps its bullets in a row' );
+		$this->assert_true( true === ( $settings['pagination']['progressbarOpposite'] ?? null ), 'A vertical carousel keeps a horizontal progress bar' );
+		$this->reset_state();
+		$settings = $read_settings( PostCarouselRenderer::render( array( 'dynamicBullets' => true ) ) );
+		$this->assert_true( true === ( $settings['pagination']['dynamicBullets'] ?? null ), 'A horizontal carousel keeps dynamic bullets' );
+
+		// A long carousel gets dynamic bullets even with the setting off.
+		$seed_posts = static function ( int $total ): void {
+			$posts = array();
+			for ( $i = 0; $i < $total; $i++ ) {
+				$post               = new WP_Post();
+				$post->ID           = 600 + $i;
+				$post->post_author  = 7;
+				$post->post_title   = 'Long carousel post ' . $i;
+				$post->post_content = 'Body text of a post in a long carousel.';
+				$posts[]            = $post;
+			}
+			$GLOBALS['gslider_test_render_posts'] = $posts;
+		};
+		$per_page = static function ( int $count ): array {
+			return array( 'postsPerPage' => array( 'Desktop' => $count, 'Tablet' => $count, 'Mobile' => $count ) );
+		};
+		$this->reset_state();
+		$seed_posts( 8 );
+		$settings = $read_settings( PostCarouselRenderer::render( $per_page( 8 ) ) );
+		$this->assert_true( false === ( $settings['pagination']['dynamicBullets'] ?? null ), 'Eight slides keep one bullet each' );
+		$this->reset_state();
+		$seed_posts( 9 );
+		$settings = $read_settings( PostCarouselRenderer::render( $per_page( 9 ) ) );
+		$this->assert_true( true === ( $settings['pagination']['dynamicBullets'] ?? null ), 'Nine slides switch to dynamic bullets' );
+		$this->reset_state();
+		$seed_posts( 9 );
+		$settings = $read_settings( PostCarouselRenderer::render( $vertical + $per_page( 9 ) ) );
+		$this->assert_true( false === ( $settings['pagination']['dynamicBullets'] ?? null ), 'A long vertical carousel keeps its bullets in a row' );
+		$this->reset_state();
+		$seed_posts( 10 );
+		$settings = $read_settings( PostCarouselRenderer::render( array( 'postLayoutMode' => 'grid' ) + $per_page( 10 ) ) );
+		$this->assert_true( false === ( $settings['pagination']['dynamicBullets'] ?? null ), 'An Overlay Grid counts its pages, not its posts' );
+
+		$this->reset_state();
+		$html     = PostCarouselRenderer::render( array() );
+		$settings = $read_settings( $html );
+		$this->assert_true( ! isset( $settings['direction'] ), 'A horizontal carousel sets no direction' );
+		$this->assert_true( ! isset( $settings['pagination']['progressbarOpposite'] ), 'A horizontal carousel leaves the progress bar alone' );
+		$this->assert_true( false === strpos( $html, 'is-direction-vertical' ), 'A horizontal carousel has no direction class' );
+
+		$this->reset_state();
+		$html = PostCarouselRenderer::render( $vertical + array( 'enableSpotlight' => true ) );
+		$this->assert_true( ! isset( $read_settings( $html )['direction'] ) && false === strpos( $html, 'is-direction-vertical' ), 'A spotlight carousel stays horizontal' );
+	}
+
+	/**
+	 * Icons: a block saved without icon markup shows its default icons, and
+	 * saved markup is printed as before.
+	 *
+	 * @return void
+	 */
+	public function test_icons_without_saved_markup(): void {
+		$wrap = 'class="gslider-readmore-icon-wrap';
+		$this->reset_state();
+		$html = PostCarouselRenderer::render( array( 'readMoreButtonIconHtml' => '' ) );
+		$this->assert_true( false !== strpos( $html, $wrap . ' is-directional"><svg' ) && false !== strpos( $html, 'M438.6 278.6' ), 'A Read More icon without saved markup shows the default arrow' );
+		$this->reset_state();
+		$this->assert_true( false === strpos( PostCarouselRenderer::render( array( 'readMoreButtonIconSwitcher' => false ) ), $wrap ), 'A Read More icon that is turned off stays off' );
+		$this->reset_state();
+		$saved = PostCarouselRenderer::render( array( 'readMoreButtonIconHtml' => '<svg viewBox="0 0 16 16"><path d="M1 8h14"></path></svg>' ) );
+		$this->assert_true( false !== strpos( $saved, 'M1 8h14' ) && false === strpos( $saved, 'M438.6 278.6' ), 'Saved Read More markup wins over the default icon' );
+
+		$arrows = PostCarouselRenderer::build_render_context( array( 'navigationArrowsIconSwitcher' => true ) )['navigation'];
+		$this->assert_true( false !== strpos( $arrows['left']['html'], 'M447.1 256C' ) && false !== strpos( $arrows['right']['html'], 'M438.6 278.6' ), 'Custom arrows without saved markup use the default icons' );
+	}
+
+	/**
+	 * Slides per step: a Post Carousel at the default renders exactly as
+	 * before (no slidesPerGroup anywhere), and a step reaches Swiper.
+	 *
+	 * @return void
+	 */
+	public function test_slides_per_step(): void {
+		$this->reset_state();
+		$html = PostCarouselRenderer::render( array() );
+		$this->assert_true( false === strpos( $html, 'slidesPerGroup' ), 'A Post Carousel at the default prints no step' );
+		$this->reset_state();
+		$this->assert_same( $html, PostCarouselRenderer::render( array( 'slidesPerStep' => array( 'Desktop' => 1, 'Tablet' => 1, 'Mobile' => 1 ) ) ), 'A step of one on every device renders the same block' );
+
+		$this->reset_state();
+		preg_match( '/data-swiper-settings="([^"]+)"/', PostCarouselRenderer::render( array( 'slidesPerStep' => array( 'Desktop' => 0, 'Tablet' => 2, 'Mobile' => 1 ) ) ), $match );
+		$settings = json_decode( html_entity_decode( $match[1] ?? '', ENT_QUOTES, 'UTF-8' ), true );
+		$this->assert_same( array( 1, 2, 3 ), array( $settings['breakpoints'][0]['slidesPerGroup'] ?? null, $settings['breakpoints'][768]['slidesPerGroup'] ?? null, $settings['breakpoints'][1025]['slidesPerGroup'] ?? null ), 'A full page on desktops moves the three columns; tablets move two' );
+
+		$this->assert_true( false === strpos( $html, 'gslider-carousel-scrollbar' ) && false === strpos( $html, 'is-numbers' ) && false === strpos( $html, 'renderNumbers' ), 'A Post Carousel at the default has no pagination style' );
+		$this->assert_true( false === strpos( $html, 'autoHeight' ), 'A Post Carousel at the default keeps one height' );
+		$this->assert_true( false === strpos( $html, '&quot;grid&quot;' ) && false === strpos( $html, '"grid"' ), 'A Post Carousel at the default has one row' );
+		$this->reset_state();
+		$scrollbar = PostCarouselRenderer::render( array( 'paginationType' => 'scrollbar' ) );
+		$this->assert_true( false !== strpos( $scrollbar, 'swiper-scrollbar gslider-carousel-scrollbar' ) && false === strpos( $scrollbar, 'class="swiper-pagination ' ), 'The scrollbar replaces the pagination element' );
 	}
 }
 

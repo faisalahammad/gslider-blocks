@@ -8,12 +8,10 @@ import InputControls from '@Components/input-control';
 import ColorControl from '@Components/color-control';
 import ResponsiveAlignmentControl from '@Components/responsive-alignment-control';
 import Select2Control from '@Components/select2-control';
-import {
-	spacingKeys,
-	BoundTypographyControl,
-	BoundBackgroundControl,
-	BoundSpacingControl,
-} from '../sharedControls';
+import { syncAllDevices } from '@Carousel/inspector/deviceIndependent';
+import ResponsiveTypographyControl from '@Components/responsive-typography-control';
+import BackgroundControl from '@Components/background-control';
+import ResponsiveSpacingControl from '@Components/responsive-spacing-control';
 
 const LIMIT_TYPE_OPTIONS = [
 	{ label: __( 'Words', 'gslider-blocks' ), value: 'words' },
@@ -107,7 +105,13 @@ const TitleStylePanel = ( {
 						}
 						rangeValue={ postTitleLimit }
 						onChangeValue={ ( value ) =>
-							setAttributes( { postTitleLimit: value } )
+							setAttributes( {
+								postTitleLimit: syncAllDevices(
+									postTitleLimit,
+									value,
+									deviceType
+								),
+							} )
 						}
 						deviceType={ deviceType }
 						step={ 1 }
@@ -249,11 +253,60 @@ const TitleStylePanel = ( {
 				</>
 			) }
 
-			<BoundTypographyControl
-				prefix="postTitle"
+			<ResponsiveTypographyControl
+				fontFamily={ attributes.postTitleFontFamily }
+				onChangeFontFamily={ ( value ) =>
+					setAttributes( { postTitleFontFamily: value } )
+				}
+				fontSize={ attributes.postTitleFontSize }
+				onChangeFontSize={ ( value ) =>
+					setAttributes( { postTitleFontSize: value } )
+				}
+				fontSizeUnits={ attributes.postTitleFontSizeUnits }
+				onChangeFontSizeUnit={ ( value ) =>
+					setAttributes( { postTitleFontSizeUnits: value } )
+				}
+				fontWeight={ attributes.postTitleFontWeight }
+				onChangeFontWeight={ ( value ) =>
+					setAttributes( { postTitleFontWeight: value } )
+				}
+				fontStyle={ attributes.postTitleFontStyle }
+				onChangeFontStyle={ ( value ) =>
+					setAttributes( { postTitleFontStyle: value } )
+				}
+				textTransform={ attributes.postTitleTextTransform }
+				onChangeTextTransform={ ( value ) =>
+					setAttributes( { postTitleTextTransform: value } )
+				}
+				textDecoration={ attributes.postTitleTextDecoration }
+				onChangeTextDecoration={ ( value ) =>
+					setAttributes( { postTitleTextDecoration: value } )
+				}
+				lineHeight={ attributes.postTitleLineHeight }
+				onChangeLineHeight={ ( value ) =>
+					setAttributes( { postTitleLineHeight: value } )
+				}
+				lineHeightUnits={ attributes.postTitleLineHeightUnits }
+				onChangeLineHeightUnit={ ( value ) =>
+					setAttributes( { postTitleLineHeightUnits: value } )
+				}
+				letterSpacing={ attributes.postTitleLetterSpacing }
+				onChangeLetterSpacing={ ( value ) =>
+					setAttributes( { postTitleLetterSpacing: value } )
+				}
+				letterSpacingUnits={ attributes.postTitleLetterSpacingUnits }
+				onChangeLetterSpacingUnit={ ( value ) =>
+					setAttributes( { postTitleLetterSpacingUnits: value } )
+				}
+				wordSpacing={ attributes.postTitleWordSpacing }
+				onChangeWordSpacing={ ( value ) =>
+					setAttributes( { postTitleWordSpacing: value } )
+				}
+				wordSpacingUnits={ attributes.postTitleWordSpacingUnits }
+				onChangeWordSpacingUnit={ ( value ) =>
+					setAttributes( { postTitleWordSpacingUnits: value } )
+				}
 				deviceType={ deviceType }
-				attributes={ attributes }
-				setAttributes={ setAttributes }
 			/>
 
 			<ResponsiveAlignmentControl
@@ -267,31 +320,146 @@ const TitleStylePanel = ( {
 				setAttributes={ setAttributes }
 			/>
 
-			<BoundBackgroundControl
+			<BackgroundControl
 				label={ __( 'Title Color', 'gslider-blocks' ) }
-				prefix="postTitle"
-				attributes={ attributes }
-				setAttributes={ setAttributes }
 				deviceType={ deviceType }
+				setAttributes={ setAttributes }
 				backgroundTypeLabel={ __( 'Color Type', 'gslider-blocks' ) }
 				normalClassicColorLabel={ __( 'Color', 'gslider-blocks' ) }
 				hoverClassicColorLabel={ __( 'Hover Color', 'gslider-blocks' ) }
+				normalBackgroundType={
+					attributes.postTitleNormalBackgroundType
+				}
+				setNormalBackgroundType={ ( value ) =>
+					setAttributes( { postTitleNormalBackgroundType: value } )
+				}
+				normalClassicColor={ attributes.postTitleNormalClassicColor }
+				setNormalClassicColor={ ( value ) =>
+					setAttributes( { postTitleNormalClassicColor: value } )
+				}
+				normalGradientColor={ attributes.postTitleNormalGradientColor }
+				setNormalGradientColor={ ( value ) =>
+					setAttributes( { postTitleNormalGradientColor: value } )
+				}
+				normalCustomGradientSwitcher={
+					attributes.postTitleNormalCustomGradientSwitcher
+				}
+				setNormalCustomGradientSwitcher={ ( value ) =>
+					setAttributes( {
+						postTitleNormalCustomGradientSwitcher: value,
+					} )
+				}
+				normalCustomGradientInputValue={
+					attributes.postTitleNormalCustomGradientInputValue
+				}
+				setNormalCustomGradientInputValue={ ( value ) =>
+					setAttributes( {
+						postTitleNormalCustomGradientInputValue: value,
+					} )
+				}
+				hoverBackgroundType={ attributes.postTitleHoverBackgroundType }
+				setHoverBackgroundType={ ( value ) =>
+					setAttributes( { postTitleHoverBackgroundType: value } )
+				}
+				hoverClassicColor={ attributes.postTitleHoverClassicColor }
+				setHoverClassicColor={ ( value ) =>
+					setAttributes( { postTitleHoverClassicColor: value } )
+				}
+				hoverGradientColor={ attributes.postTitleHoverGradientColor }
+				setHoverGradientColor={ ( value ) =>
+					setAttributes( { postTitleHoverGradientColor: value } )
+				}
+				hoverCustomGradientSwitcher={
+					attributes.postTitleHoverCustomGradientSwitcher
+				}
+				setHoverCustomGradientSwitcher={ ( value ) =>
+					setAttributes( {
+						postTitleHoverCustomGradientSwitcher: value,
+					} )
+				}
+				hoverCustomGradientInputValue={
+					attributes.postTitleHoverCustomGradientInputValue
+				}
+				setHoverCustomGradientInputValue={ ( value ) =>
+					setAttributes( {
+						postTitleHoverCustomGradientInputValue: value,
+					} )
+				}
+				isBackgroundImage={ false }
 			/>
 
-			<BoundSpacingControl
+			<ResponsiveSpacingControl
 				label={ __( 'Margin', 'gslider-blocks' ) }
 				deviceType={ deviceType }
-				attributes={ attributes }
-				setAttributes={ setAttributes }
-				keys={ spacingKeys( 'postTitle', 'Margin', false ) }
+				onChangeDeviceType={ ( value ) =>
+					setAttributes( { deviceType: value } )
+				}
+				units={ attributes.postTitleMarginUnits }
+				onChangeUnits={ ( value ) =>
+					setAttributes( { postTitleMarginUnits: value } )
+				}
+				desktopSpacing={ attributes.postTitleDesktopMargin }
+				onChangeDesktopSpacing={ ( value ) =>
+					setAttributes( { postTitleDesktopMargin: value } )
+				}
+				desktopSpacingStyle={ ( value ) =>
+					setAttributes( { postTitleDesktopMarginCssStyle: value } )
+				}
+				tabletSpacing={ attributes.postTitleTabletMargin }
+				onChangeTabletSpacing={ ( value ) =>
+					setAttributes( { postTitleTabletMargin: value } )
+				}
+				tabletSpacingStyle={ ( value ) =>
+					setAttributes( { postTitleTabletMarginCssStyle: value } )
+				}
+				mobileSpacing={ attributes.postTitleMobileMargin }
+				onChangeMobileSpacing={ ( value ) =>
+					setAttributes( { postTitleMobileMargin: value } )
+				}
+				mobileSpacingStyle={ ( value ) =>
+					setAttributes( { postTitleMobileMarginCssStyle: value } )
+				}
+				isLinked={ attributes.postTitleMarginLink }
+				onChangeLink={ ( value ) =>
+					setAttributes( { postTitleMarginLink: value } )
+				}
 			/>
 
-			<BoundSpacingControl
+			<ResponsiveSpacingControl
 				label={ __( 'Padding', 'gslider-blocks' ) }
 				deviceType={ deviceType }
-				attributes={ attributes }
-				setAttributes={ setAttributes }
-				keys={ spacingKeys( 'postTitle', 'Padding', false ) }
+				onChangeDeviceType={ ( value ) =>
+					setAttributes( { deviceType: value } )
+				}
+				units={ attributes.postTitlePaddingUnits }
+				onChangeUnits={ ( value ) =>
+					setAttributes( { postTitlePaddingUnits: value } )
+				}
+				desktopSpacing={ attributes.postTitleDesktopPadding }
+				onChangeDesktopSpacing={ ( value ) =>
+					setAttributes( { postTitleDesktopPadding: value } )
+				}
+				desktopSpacingStyle={ ( value ) =>
+					setAttributes( { postTitleDesktopPaddingCssStyle: value } )
+				}
+				tabletSpacing={ attributes.postTitleTabletPadding }
+				onChangeTabletSpacing={ ( value ) =>
+					setAttributes( { postTitleTabletPadding: value } )
+				}
+				tabletSpacingStyle={ ( value ) =>
+					setAttributes( { postTitleTabletPaddingCssStyle: value } )
+				}
+				mobileSpacing={ attributes.postTitleMobilePadding }
+				onChangeMobileSpacing={ ( value ) =>
+					setAttributes( { postTitleMobilePadding: value } )
+				}
+				mobileSpacingStyle={ ( value ) =>
+					setAttributes( { postTitleMobilePaddingCssStyle: value } )
+				}
+				isLinked={ attributes.postTitlePaddingLink }
+				onChangeLink={ ( value ) =>
+					setAttributes( { postTitlePaddingLink: value } )
+				}
 			/>
 
 			<ToggleControl

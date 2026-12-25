@@ -1,10 +1,10 @@
 <?php
 /**
- * Title: E-commerce Product Showcase Carousel
+ * Title: Image Showcase Carousel
  * Slug: gslider-blocks/product-showcase-carousel
  * Categories: gslider-blocks, gallery
  * Keywords: product, ecommerce, shop, carousel, slider
- * Description: Responsive 3-column card carousel with space between items and navigation controls.
+ * Description: Responsive 3-column carousel of images you choose, with space between items and navigation controls. For WooCommerce products, use the WooCommerce patterns.
  *
  * @package GSlider_Blocks
  */

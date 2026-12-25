@@ -1,7 +1,9 @@
 /* eslint-disable no-unused-vars, camelcase, object-shorthand, react/jsx-no-target-blank, no-shadow */
 import { RichText, useBlockProps } from '@wordpress/block-editor';
-import renderSVG from '@Components/icon-picker/components/icon-picker/controls/renderIcon';
+import renderSVG, { withIconlessVersions } from '@Utils/savedIcon';
 import attributes from './attributes';
+import metadata from './block.json';
+import currentSave from './save';
 
 const v1_0_7 = {
 	attributes,
@@ -6065,7 +6067,7 @@ const v1_2_1_globalid = {
 	},
 };
 
-export default [
+const versions = [
 	v1_2_1_globalid,
 	v1_2_1,
 	v1_2_0,
@@ -6079,3 +6081,10 @@ export default [
 	v1_1_2,
 	v1_1_5,
 ];
+
+export default withIconlessVersions( versions, {
+	apiVersion: metadata.apiVersion,
+	supports: metadata.supports,
+	attributes,
+	save: currentSave,
+} );

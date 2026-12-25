@@ -1,5 +1,5 @@
 import { useBlockProps } from '@wordpress/block-editor';
-import renderSVG from '@Components/icon-picker/components/icon-picker/controls/renderIcon';
+import renderSVG from '@Utils/savedIcon';
 import {
 	isDualRowLayout,
 	splitLogosIntoRows,

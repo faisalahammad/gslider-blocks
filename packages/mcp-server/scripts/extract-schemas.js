@@ -16,6 +16,8 @@ const BLOCK_SLUGS = [
 	'flexi-content',
 	'flexi-content-item',
 	'post-carousel',
+	'news-ticker',
+	'product-carousel',
 	'base',
 ];
 
@@ -26,6 +28,7 @@ const aliases = {
 	'@Blocks': path.join( rootDir, 'src/blocks' ),
 	'@Controls': path.join( rootDir, 'blocks-config/gslider-controls' ),
 	'@Store': path.join( rootDir, 'src/store' ),
+	'@Carousel': path.join( rootDir, 'src/carousel' ),
 	'@Attributes': path.join( rootDir, 'blocks-config/blocks-attributes' ),
 };
 
@@ -271,11 +274,67 @@ function collectInspectorFiles( slug ) {
 		};
 		walk( inspectorDir );
 	}
-	return files;
+	return [ ...files, ...collectSharedInspectorFiles( files ) ];
+}
+
+/**
+ * Shared carousel modules (`src/carousel/`) that a block's inspector files
+ * import, directly or through other shared modules, so the options of a
+ * shared panel count for every block that shows it.
+ *
+ * @param {Array<{rel: string, abs: string}>} blockFiles The block's own inspector files.
+ * @return {Array<{rel: string, abs: string}>} Shared files, sorted by path.
+ */
+function collectSharedInspectorFiles( blockFiles ) {
+	const sharedDir = aliases[ '@Carousel' ];
+	const resolveShared = ( specifier, fromFile ) => {
+		let target;
+		if ( specifier.startsWith( '@Carousel/' ) ) {
+			target = path.join( sharedDir, specifier.slice( 10 ) );
+		} else if ( specifier.startsWith( '.' ) ) {
+			target = path.resolve( path.dirname( fromFile ), specifier );
+		} else {
+			return null;
+		}
+		if ( ! target.endsWith( '.js' ) ) {
+			target += '.js';
+		}
+		return target.startsWith( sharedDir + path.sep ) &&
+			fs.existsSync( target )
+			? target
+			: null;
+	};
+
+	const found = new Set();
+	const queue = blockFiles.map( ( file ) => file.abs );
+	while ( queue.length ) {
+		const file = queue.shift();
+		const source = fs.readFileSync( file, 'utf8' );
+		for ( const [ , specifier ] of source.matchAll(
+			/\bfrom\s+['"]([^'"]+)['"]/g
+		) ) {
+			const target = resolveShared( specifier, file );
+			if ( target && ! found.has( target ) ) {
+				found.add( target );
+				queue.push( target );
+			}
+		}
+	}
+
+	return [ ...found ].sort().map( ( abs ) => ( {
+		rel: path.relative( rootDir, abs ),
+		abs,
+	} ) );
 }
 
 function resolveOptions( expression, constants, localOptions = {} ) {
-	const expr = expression.trim();
+	let expr = expression.trim();
+	// A control that hides some options at run time, `LIST.filter( … )`, still
+	// writes only values of LIST: the schema lists them all.
+	const filtered = expr.match( /^([A-Z][A-Z0-9_]*)\.filter\(/ );
+	if ( filtered ) {
+		expr = filtered[ 1 ];
+	}
 	if ( /^[A-Z][A-Z0-9_]*$/.test( expr ) ) {
 		if ( Array.isArray( constants[ expr ] ) ) {
 			return optionValues( constants[ expr ] );
@@ -295,7 +354,8 @@ function resolveOptions( expression, constants, localOptions = {} ) {
 }
 
 /**
- * Reads every `options={...}` control in the block's inspector.js (and split inspector/ modules)
+ * Reads every `options={...}` control in the block's inspector.js (and split inspector/ modules,
+ * and the shared carousel modules they import)
  * and maps the attribute it writes through setAttributes to the option values it offers.
  *
  * @param {string} slug      - Block directory slug.
@@ -389,6 +449,37 @@ async function resolveSlideSchema( slug, rawAttrs, slideFields, blockJson ) {
 		};
 	}
 
+	if ( slug === 'product-carousel' ) {
+		return {
+			slideField: '',
+			slideItemSchema: {
+				type: 'dynamicQuery',
+				source: 'WooCommerce products',
+				render: blockJson.render || 'file:./render.php',
+				postFields: [
+					'id',
+					'title',
+					'link',
+					'priceHtml',
+					'onSale',
+					'image',
+				],
+			},
+		};
+	}
+
+	if ( slug === 'news-ticker' ) {
+		return {
+			slideField: '',
+			slideItemSchema: {
+				type: 'dynamicQuery',
+				source: 'WP_Query',
+				render: blockJson.render || 'file:./render.php',
+				postFields: [ 'id', 'title', 'link', 'date' ],
+			},
+		};
+	}
+
 	if ( slug === 'post-carousel' ) {
 		return {
 			slideField: '',
@@ -451,6 +542,9 @@ async function generate() {
 		carouselEffects: optionValues(
 			constantsModule.CAROUSEL_EFFECT_OPTIONS
 		),
+		cardCarouselEffects: optionValues(
+			constantsModule.CARD_CAROUSEL_EFFECT_OPTIONS
+		),
 		sliderTypes: optionValues( constantsModule.SLIDER_TYPE ),
 	};
 
@@ -474,8 +568,13 @@ async function generate() {
 
 		const hasSliderType = slug in rawAttrs && 'sliderType' in rawAttrs;
 		const allowedEffects = {};
-		if ( slug !== 'flexi-content-item' ) {
-			allowedEffects.carouselEffect = constants.carouselEffects;
+		if ( slug === 'news-ticker' ) {
+			allowedEffects.tickerEffect = [ 'slide', 'fade' ];
+		} else if ( slug !== 'flexi-content-item' ) {
+			allowedEffects.carouselEffect =
+				slug === 'post-carousel' || slug === 'product-carousel'
+					? constants.cardCarouselEffects
+					: constants.carouselEffects;
 		}
 		if (
 			slug !== 'flexi-content-item' &&
