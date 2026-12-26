@@ -61,6 +61,7 @@ import { hasPlayPause } from './playPause';
 import showsProgressLine from './progressLine';
 import { withSlideEffect } from './slideEffect';
 import { hasSlowZoom } from './slowZoom';
+import { parallaxLayers, previewsParallax } from './parallax';
 import generateImageSliderStyle from './styling';
 import { progressHeightOf } from './styling/buildProgressLineStyles';
 import { thumbnailProperties } from './styling/buildThumbnailStyles';
@@ -184,6 +185,9 @@ export default function Edit( {
 		imageLinkHoverLiftUnits,
 		enableLazyLoad,
 		enableLightbox,
+		enableParallax,
+		parallaxImageRatio,
+		parallaxCaptionSpeed,
 
 		showThumbnails,
 		thumbnailGap,
@@ -228,6 +232,8 @@ export default function Edit( {
 	} = usePausedPreview( swiperInstanceRef, showsButton );
 
 	const shownImages = visibleSlides( images );
+	const parallax = previewsParallax( attributes );
+	const layers = parallaxLayers( attributes, parallax );
 	// As save.tsx counts them.
 	const hasThumbnailStrip =
 		showThumbnails?.[ deviceType ] === true && shownImages.length > 1;
@@ -434,7 +440,9 @@ export default function Edit( {
 			cardsEffect: { slideShadows: cardsSlideShadows },
 			creativeEffect: creativeTransition( creativeTransitionStyle ),
 			// Tells the slow zoom which slides are in view, as on the page.
-			watchSlidesProgress: hasSlowZoom( { kenBurnsEffect } ),
+			// Parallax needs it for the place of each slide.
+			watchSlidesProgress: parallax || hasSlowZoom( { kenBurnsEffect } ),
+			parallax: { enabled: parallax },
 		};
 
 		// Rewind where a loop has too few slides, as on the page.
@@ -482,6 +490,17 @@ export default function Edit( {
 			unbindProgress?.();
 			if ( swiperInstanceRef.current ) {
 				const { slides } = swiperInstanceRef.current;
+				// Swiper leaves its last position on the parallax layers.
+				slides.forEach( ( slide ) =>
+					slide
+						.querySelectorAll< HTMLElement >(
+							'[data-swiper-parallax]'
+						)
+						.forEach( ( layer ) => {
+							layer.style.transform = '';
+							layer.style.transitionDuration = '';
+						} )
+				);
 				swiperInstanceRef.current.destroy( true, true );
 				swiperInstanceRef.current = null;
 				// Swiper leaves the shadows of these effects in the slides,
@@ -505,6 +524,9 @@ export default function Edit( {
 		cardsSlideShadows,
 		creativeTransitionStyle,
 		kenBurnsEffect,
+		enableParallax,
+		parallaxImageRatio,
+		parallaxCaptionSpeed,
 		carouselPerColumn,
 		carouselPerColumnGap,
 		slidesPerStep,
@@ -828,6 +850,7 @@ export default function Edit( {
 					data-fslightbox={ blockId }
 					data-caption={ item.caption }
 					className="gslider-image-link"
+					data-swiper-parallax={ layers.image }
 					onClick={ ( e ) => e.preventDefault() }
 				>
 					<img
@@ -841,6 +864,7 @@ export default function Edit( {
 
 		return (
 			<img
+				data-swiper-parallax={ layers.image }
 				src={ item.url }
 				alt={ altOf( item, 'image', isLinked( item ) ) }
 				loading={ enableLazyLoad ? 'lazy' : undefined }
@@ -1022,6 +1046,9 @@ export default function Edit( {
 											<div
 												className="gslider-image-slider-caption"
 												aria-live="polite"
+												data-swiper-parallax={
+													layers.caption
+												}
 											>
 												{ item.caption }
 											</div>

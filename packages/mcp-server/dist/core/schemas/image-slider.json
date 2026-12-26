@@ -17,7 +17,7 @@
       "creative"
     ]
   },
-  "totalAttributes": 433,
+  "totalAttributes": 436,
   "slideItemSchema": {
     "type": "object",
     "properties": {
@@ -512,6 +512,18 @@
         "Tablet": 1.15,
         "Mobile": 1.15
       }
+    },
+    "enableParallax": {
+      "type": "boolean",
+      "default": false
+    },
+    "parallaxImageRatio": {
+      "type": "string",
+      "default": "20%"
+    },
+    "parallaxCaptionSpeed": {
+      "type": "string",
+      "default": "-300"
     },
     "mousewheelControl": {
       "type": "boolean",

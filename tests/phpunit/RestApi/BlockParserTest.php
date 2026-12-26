@@ -705,6 +705,30 @@ class BlockParserTest {
 	}
 
 	/**
+	 * Parallax reaches the Swiper settings as the markup has it.
+	 *
+	 * @return void
+	 */
+	private function test_image_slider_parallax(): void {
+		$swiper = static function ( array $attrs ): array {
+			return BlockParser::extract_swiper_config( $attrs, 'gslider-blocks/image-slider' );
+		};
+
+		$this->assert_true( ! isset( $swiper( [] )['parallax'] ), 'parallax is off by default' );
+		$this->assert_true( ! isset( $swiper( [ 'enableParallax' => true, 'carouselEffect' => 'fade' ] )['parallax'] ), 'no parallax with another effect' );
+
+		$config = $swiper(
+			[
+				'enableParallax'    => true,
+				'carouselPerColumn' => [ 'Desktop' => 3, 'Tablet' => 1, 'Mobile' => 1 ],
+			]
+		);
+		$this->assert_true( [ 'enabled' => true ] === $config['parallax'], 'parallax is on' );
+		$this->assert_true( false === $config['breakpoints'][1025]['parallax']['enabled'], 'no parallax beside other slides' );
+		$this->assert_true( true === $config['breakpoints'][768]['parallax']['enabled'], 'parallax where one slide shows' );
+	}
+
+	/**
 	 * Runs all unit test assertions for BlockParser.
 	 *
 	 * @return void
@@ -725,6 +749,7 @@ class BlockParserTest {
 		$this->test_flexi_grab_cursor();
 		$this->test_image_slider_missing_devices();
 		$this->test_image_slider_hidden_slides();
+		$this->test_image_slider_parallax();
 		$this->test_post_carousel_normalization();
 		$this->test_post_carousel_host_post_context_and_restoration();
 		$this->test_product_carousel_without_woocommerce();

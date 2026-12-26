@@ -6,6 +6,7 @@ import PlayPauseButton from '@Carousel/PlayPauseButton';
 import { slidesPerGroup, stepsOf } from '@Carousel/slidesPerStep';
 import renderSVG from '@Utils/savedIcon';
 import captionClasses from './captionClasses';
+import { hasParallax, parallaxLayers } from './parallax';
 import { showsPlayPause } from './playPause';
 import showsProgressLine from './progressLine';
 import { effectToSave } from './slideEffect';
@@ -187,6 +188,18 @@ export default function Save( { attributes }: SaveProps ) {
 		),
 	};
 
+	const parallaxOn = {
+		Mobile: hasParallax( attributes, perView.Mobile ),
+		Tablet: hasParallax( attributes, perView.Tablet ),
+		Desktop: hasParallax( attributes, perView.Desktop ),
+	};
+	const anyParallax =
+		parallaxOn.Mobile || parallaxOn.Tablet || parallaxOn.Desktop;
+	// Written only when on, so markup of existing blocks stays the same.
+	const parallaxAt = ( device: Device ) =>
+		anyParallax && { parallax: { enabled: parallaxOn[ device ] } };
+	const layers = parallaxLayers( attributes, anyParallax );
+
 	// Configure Swiper settings for frontend rendering
 	const swiperSettings = JSON.stringify( {
 		effect,
@@ -205,6 +218,7 @@ export default function Save( { attributes }: SaveProps ) {
 				navigation: { enabled: navigationEnabled.Mobile },
 				pagination: { enabled: paginationEnabled.Mobile },
 				...stepOf( 'Mobile', perView.Mobile ),
+				...parallaxAt( 'Mobile' ),
 			},
 			768: {
 				slidesPerView: perView.Tablet,
@@ -218,6 +232,7 @@ export default function Save( { attributes }: SaveProps ) {
 				navigation: { enabled: navigationEnabled.Tablet },
 				pagination: { enabled: paginationEnabled.Tablet },
 				...stepOf( 'Tablet', perView.Tablet ),
+				...parallaxAt( 'Tablet' ),
 			},
 			1025: {
 				slidesPerView: perView.Desktop,
@@ -231,6 +246,7 @@ export default function Save( { attributes }: SaveProps ) {
 				navigation: { enabled: navigationEnabled.Desktop },
 				pagination: { enabled: paginationEnabled.Desktop },
 				...stepOf( 'Desktop', perView.Desktop ),
+				...parallaxAt( 'Desktop' ),
 			},
 		},
 
@@ -280,6 +296,8 @@ export default function Save( { attributes }: SaveProps ) {
 		...( effect === 'cards' && {
 			cardsEffect: { slideShadows: cardsSlideShadows },
 		} ),
+		// On at init, the breakpoints turn it off per device.
+		...( anyParallax && { parallax: { enabled: true } } ),
 	} );
 
 	/**
@@ -343,6 +361,7 @@ export default function Save( { attributes }: SaveProps ) {
 					data-fslightbox={ blockId }
 					data-caption={ item.caption }
 					className="gslider-image-link"
+					data-swiper-parallax={ layers.image }
 					{ ...( linkOnLightboxOff &&
 						item.link && {
 							'data-image-link': item.link,
@@ -367,6 +386,7 @@ export default function Save( { attributes }: SaveProps ) {
 						target={ imageLinkTarget }
 						rel={ imageLinkRel }
 						className="gslider-image-link"
+						data-swiper-parallax={ layers.image }
 					>
 						<img
 							src={ item.url }
@@ -376,6 +396,7 @@ export default function Save( { attributes }: SaveProps ) {
 					</a>
 				) : (
 					<img
+						data-swiper-parallax={ layers.image }
 						src={ item.url }
 						alt={ altOf( item, 'image', false ) }
 						loading={ enableLazyLoad ? 'lazy' : undefined }
@@ -428,6 +449,7 @@ export default function Save( { attributes }: SaveProps ) {
 									<div
 										className="gslider-image-slider-caption"
 										aria-live="polite"
+										data-swiper-parallax={ layers.caption }
 									>
 										{ item.caption }
 									</div>

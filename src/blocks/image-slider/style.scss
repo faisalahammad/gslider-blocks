@@ -161,6 +161,11 @@
 		transform: none !important;
 	}
 
+	// Swiper moves these layers and sets only the duration of the transition.
+	[data-swiper-parallax] {
+		transition-property: transform, scale, opacity, filter, color, background-color, border-color !important;
+	}
+
 	@include embed-video.styles;
 	@include embed-video-file.styles;
 
@@ -185,6 +190,11 @@
 			&:hover > img,
 			&:hover > .gslider-image-link {
 				transform: scale(var(--hover-scale, 1.05));
+			}
+
+			// Parallax holds `transform`, `scale` adds to it.
+			&:hover > [data-swiper-parallax] {
+				scale: var(--hover-scale, 1.05);
 			}
 		}
 	}

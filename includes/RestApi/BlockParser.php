@@ -77,6 +77,7 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 			'centeredSlides',
 			'rewind',
 			'freeMode',
+			'enableParallax',
 		];
 
 		/**
@@ -837,6 +838,20 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 			// As in the markup: only without the loop.
 			if ( 'gslider-blocks/image-slider' === $block_name && ! empty( $attrs['rewind'] ) && ! $config['loop'] ) {
 				$config['rewind'] = true;
+			}
+
+			// As in the markup: the Slide effect, on a device that shows one slide.
+			if ( 'gslider-blocks/image-slider' === $block_name && ! empty( $attrs['enableParallax'] ) && 'slide' === $carousel_effect ) {
+				$parallax = [];
+				foreach ( $breakpoints as $width => $breakpoint ) {
+					$parallax[ $width ] = 1.0 === (float) $breakpoint['slidesPerView'];
+				}
+				if ( in_array( true, $parallax, true ) ) {
+					foreach ( $parallax as $width => $enabled ) {
+						$config['breakpoints'][ $width ]['parallax'] = [ 'enabled' => $enabled ];
+					}
+					$config['parallax'] = [ 'enabled' => true ];
+				}
 			}
 
 			if ( $is_single_slide && 'cards' === $effect ) {

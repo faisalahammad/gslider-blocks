@@ -233,6 +233,19 @@ var settingsAttributes = {
       Mobile: 1.15
     }
   },
+  /** Image and caption move at their own speeds between two slides. */
+  enableParallax: {
+    type: "boolean",
+    default: false
+  },
+  parallaxImageRatio: {
+    type: "string",
+    default: "20%"
+  },
+  parallaxCaptionSpeed: {
+    type: "string",
+    default: "-300"
+  },
   mousewheelControl: {
     type: "boolean",
     default: false
@@ -3083,6 +3096,23 @@ var showsPlayPause = ({
   showPlayPause
 }) => autoplay === true && showPlayPause === true;
 
+// ../../src/blocks/image-slider/slowZoom.ts
+var hasSlowZoom = ({
+  kenBurnsEffect
+}) => kenBurnsEffect === "in" || kenBurnsEffect === "out";
+var canZoomOn = (carouselPerColumn, device, carouselAutoWidth) => carouselAutoWidth?.[device] !== true && (Number(carouselPerColumn?.[device]) || (device === "Mobile" ? 1 : 2)) < 2;
+
+// ../../src/blocks/image-slider/parallax.ts
+var hasParallax = ({
+  enableParallax,
+  carouselEffect
+}, perView) => !!enableParallax && carouselEffect === "slide" && Number(perView) === 1;
+var parallaxLayers = (attributes2, enabled) => ({
+  // The slow zoom animates the same `transform`.
+  image: enabled && !hasSlowZoom(attributes2) ? attributes2.parallaxImageRatio || "20%" : void 0,
+  caption: enabled ? attributes2.parallaxCaptionSpeed || "-300" : void 0
+});
+
 // ../../src/blocks/image-slider/progressLine.ts
 var showsProgressLine = ({
   autoplay,
@@ -3094,12 +3124,6 @@ var progressLine_default = showsProgressLine;
 var SINGLE_SLIDE_EFFECTS = ["fade", "flip", "cube", "cards", "creative"];
 var isSingleSlideEffect = (effect) => SINGLE_SLIDE_EFFECTS.includes(effect);
 var effectToSave = (effect, hasNaturalWidth) => hasNaturalWidth && isSingleSlideEffect(effect) ? "slide" : effect;
-
-// ../../src/blocks/image-slider/slowZoom.ts
-var hasSlowZoom = ({
-  kenBurnsEffect
-}) => kenBurnsEffect === "in" || kenBurnsEffect === "out";
-var canZoomOn = (carouselPerColumn, device, carouselAutoWidth) => carouselAutoWidth?.[device] !== true && (Number(carouselPerColumn?.[device]) || (device === "Mobile" ? 1 : 2)) < 2;
 
 // ../../src/blocks/image-slider/thumbnailStrip.tsx
 var import_jsx_runtime3 = require("react/jsx-runtime");
@@ -3280,6 +3304,14 @@ function Save({ attributes: attributes2 }) {
       carouselPerColumn?.Desktop || 2
     )
   };
+  const parallaxOn = {
+    Mobile: hasParallax(attributes2, perView.Mobile),
+    Tablet: hasParallax(attributes2, perView.Tablet),
+    Desktop: hasParallax(attributes2, perView.Desktop)
+  };
+  const anyParallax = parallaxOn.Mobile || parallaxOn.Tablet || parallaxOn.Desktop;
+  const parallaxAt = (device) => anyParallax && { parallax: { enabled: parallaxOn[device] } };
+  const layers = parallaxLayers(attributes2, anyParallax);
   const swiperSettings = JSON.stringify({
     effect,
     // Responsive breakpoints for Desktop, Tablet, and Mobile
@@ -3293,7 +3325,8 @@ function Save({ attributes: attributes2 }) {
         } : false,
         navigation: { enabled: navigationEnabled.Mobile },
         pagination: { enabled: paginationEnabled.Mobile },
-        ...stepOf("Mobile", perView.Mobile)
+        ...stepOf("Mobile", perView.Mobile),
+        ...parallaxAt("Mobile")
       },
       768: {
         slidesPerView: perView.Tablet,
@@ -3304,7 +3337,8 @@ function Save({ attributes: attributes2 }) {
         } : false,
         navigation: { enabled: navigationEnabled.Tablet },
         pagination: { enabled: paginationEnabled.Tablet },
-        ...stepOf("Tablet", perView.Tablet)
+        ...stepOf("Tablet", perView.Tablet),
+        ...parallaxAt("Tablet")
       },
       1025: {
         slidesPerView: perView.Desktop,
@@ -3315,7 +3349,8 @@ function Save({ attributes: attributes2 }) {
         } : false,
         navigation: { enabled: navigationEnabled.Desktop },
         pagination: { enabled: paginationEnabled.Desktop },
-        ...stepOf("Desktop", perView.Desktop)
+        ...stepOf("Desktop", perView.Desktop),
+        ...parallaxAt("Desktop")
       }
     },
     // Common settings
@@ -3352,7 +3387,9 @@ function Save({ attributes: attributes2 }) {
     ...rewind && !infiniteLoop && { rewind: true },
     ...effect === "cards" && {
       cardsEffect: { slideShadows: cardsSlideShadows }
-    }
+    },
+    // On at init, the breakpoints turn it off per device.
+    ...anyParallax && { parallax: { enabled: true } }
   });
   const altOf = (item, kind, linked) => resolveAlt({
     alt: item.alt,
@@ -3398,6 +3435,7 @@ function Save({ attributes: attributes2 }) {
           "data-fslightbox": blockId,
           "data-caption": item.caption,
           className: "gslider-image-link",
+          "data-swiper-parallax": layers.image,
           ...linkOnLightboxOff && item.link && {
             "data-image-link": item.link,
             "data-image-link-target": imageLinkTarget,
@@ -3421,6 +3459,7 @@ function Save({ attributes: attributes2 }) {
         target: imageLinkTarget,
         rel: imageLinkRel,
         className: "gslider-image-link",
+        "data-swiper-parallax": layers.image,
         children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
           "img",
           {
@@ -3433,6 +3472,7 @@ function Save({ attributes: attributes2 }) {
     ) : /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
       "img",
       {
+        "data-swiper-parallax": layers.image,
         src: item.url,
         alt: altOf(item, "image", false),
         loading: enableLazyLoad ? "lazy" : void 0
@@ -3476,6 +3516,7 @@ function Save({ attributes: attributes2 }) {
                   {
                     className: "gslider-image-slider-caption",
                     "aria-live": "polite",
+                    "data-swiper-parallax": layers.caption,
                     children: item.caption
                   }
                 ) : null
