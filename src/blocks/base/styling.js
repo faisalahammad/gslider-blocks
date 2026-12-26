@@ -3517,7 +3517,9 @@ const generateBaseSliderStyle = ( attributes ) => {
 					}`;
 				}
 				const rule = `.${ blockId }.gslider-base-wrapper > .swiper-pagination-vertical { right: -${ offset }; }`;
-				verticalCSS += query ? ` ${ query } { ${ rule } }` : ` ${ rule }`;
+				verticalCSS += query
+					? ` ${ query } { ${ rule } }`
+					: ` ${ rule }`;
 			} );
 		}
 	}

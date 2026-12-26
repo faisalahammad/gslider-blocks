@@ -5807,8 +5807,15 @@ var generateBaseSliderStyle = (attributes2) => {
       }
     });
     if (paginationPositionType === "outside" && paginationType === "bullets") {
-      const offset = paginationOutsideOffset?.Desktop ? `${paginationOutsideOffset.Desktop}${paginationOutsideOffsetUnits?.Desktop || "px"}` : "30px";
-      verticalCSS += ` .${blockId}.gslider-base-wrapper { position: relative; } .${blockId}.gslider-base-wrapper.has-pagination { margin-bottom: 0; } .${blockId}.gslider-base-wrapper > .swiper-pagination-vertical { right: -${offset}; }`;
+      verticalCSS += ` .${blockId}.gslider-base-wrapper { position: relative; } .${blockId}.gslider-base-wrapper.has-pagination { margin-bottom: 0; }`;
+      let offset = "30px";
+      devices.forEach(([device, query]) => {
+        if (paginationOutsideOffset?.[device]) {
+          offset = `${paginationOutsideOffset[device]}${paginationOutsideOffsetUnits?.[device] || "px"}`;
+        }
+        const rule = `.${blockId}.gslider-base-wrapper > .swiper-pagination-vertical { right: -${offset}; }`;
+        verticalCSS += query ? ` ${query} { ${rule} }` : ` ${rule}`;
+      });
     }
   }
   return `${baseSliderCSS} ${sliderItemColorStyle} ${verticalCSS}`.replace(/\s+/g, " ").trim();
