@@ -33,7 +33,7 @@ if ( ! class_exists( SlideEffect::class, false ) ) {
 		 *
 		 * @var string[]
 		 */
-		private const SINGLE_SLIDE_EFFECTS = [ 'fade', 'flip', 'cube', 'cards' ];
+		private const SINGLE_SLIDE_EFFECTS = [ 'fade', 'flip', 'cube', 'cards', 'creative' ];
 
 		/**
 		 * Resolves the effect the slider runs with.
@@ -55,12 +55,7 @@ if ( ! class_exists( SlideEffect::class, false ) ) {
 					return 'slide';
 				}
 			}
-			return CarouselEffect::resolve_effect(
-				[
-					'carouselEffect'    => $effect,
-					'carouselPerColumn' => $columns,
-				]
-			);
+			return CarouselEffect::shows_one_per_view( [ 'carouselPerColumn' => $columns ] ) ? $effect : 'slide';
 		}
 
 		/**

@@ -1,0 +1,73 @@
+/*
+ * Slides of natural width (src/carousel/autoWidth.ts): the image has the height
+ * of its box and the width that belongs to it, and the slide is as wide as the
+ * image. The box needs a height, and what is between box and image has to pass
+ * it on.
+ * The slide rule is written twice, so that it also wins over pre-init.styles
+ * before Swiper starts. That one keeps the gap, so print --gslider-gap.
+ * Include the mixin at the top level of the stylesheet, before the styles of
+ * another slider in the same wrapper, such as a thumbnail strip.
+ *
+ * @param {string} $wrapper Selector of the block wrapper.
+ * @param {string} $box     Selector of the element that holds the image.
+ * @param {string} $media   Selector of the image.
+ */
+@mixin -natural-width($box, $media) {
+
+	.swiper-slide,
+	.swiper:not(.swiper-initialized) .swiper-slide {
+		width: auto;
+		max-width: 100%;
+	}
+
+	#{$box} {
+		width: auto;
+		max-width: 100%;
+	}
+
+	// An image that is wider than the slider is cut, not squeezed.
+	#{$media} {
+		width: auto;
+		height: 100%;
+		max-width: 100%;
+		object-fit: cover;
+	}
+
+	// The shape until the image is loaded.
+	#{$media}:not([width]) {
+		aspect-ratio: auto 3 / 2;
+	}
+}
+
+@mixin styles($wrapper, $box, $media) {
+
+	@media (min-width: 1025px) {
+
+		#{$wrapper}.is-auto-width-desktop {
+
+			@include -natural-width($box, $media);
+		}
+	}
+
+	@media (min-width: 768px) and (max-width: 1024.98px) {
+
+		#{$wrapper}.is-auto-width-tablet {
+
+			@include -natural-width($box, $media);
+		}
+	}
+
+	@media (max-width: 767.98px) {
+
+		#{$wrapper}.is-auto-width-mobile {
+
+			@include -natural-width($box, $media);
+		}
+	}
+
+	// The editor preview follows the chosen device, not the window.
+	#{$wrapper}.is-auto-width {
+
+		@include -natural-width($box, $media);
+	}
+}

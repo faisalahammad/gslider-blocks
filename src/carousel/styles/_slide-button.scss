@@ -1,0 +1,46 @@
+@use "focus-ring" as *;
+
+/*
+ * Base look of a link that is drawn as a button in a slide. Its font comes from
+ * the text around it.
+ *
+ * $button: Selector of the link.
+ */
+@mixin styles($button) {
+
+	#{$button} {
+		display: inline-block;
+		box-sizing: border-box;
+		max-width: 100%;
+		min-height: 24px;
+		padding: 8px 16px;
+		border-radius: 4px;
+		background-color: #fff;
+		text-decoration: none;
+		overflow-wrap: anywhere;
+		cursor: pointer;
+		transition: background-color 0.2s ease;
+
+		// Themes give links a color for each of these.
+		&,
+		&:visited,
+		&:hover,
+		&:focus,
+		&:active {
+			color: #1e1e1e;
+		}
+
+		&:hover {
+			background-color: #e6e6e6;
+		}
+
+		&:focus-visible {
+
+			@include focus-ring;
+		}
+
+		@media (prefers-reduced-motion: reduce) {
+			transition: none;
+		}
+	}
+}

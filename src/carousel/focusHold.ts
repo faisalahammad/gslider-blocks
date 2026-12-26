@@ -26,7 +26,7 @@ export const FOCUSABLE =
 const SAVED_TABINDEX = 'data-gslider-tabindex';
 
 /** Effects that stack the slides, so only the active slide is in view. */
-const STACKED_EFFECTS = [ 'fade', 'cube', 'flip', 'cards' ];
+const STACKED_EFFECTS = [ 'fade', 'cube', 'flip', 'cards', 'creative' ];
 
 /**
  * Whether a slide is in view: at least half of it inside the carousel.

@@ -1,11 +1,14 @@
 /* eslint-disable import/no-unresolved */
 import { __ } from '@wordpress/i18n';
 import { PanelBody } from '@wordpress/components';
-import { VERTICAL_ALIGN } from '@Constants';
+import { SLIDER_DIRECTION, VERTICAL_ALIGN } from '@Constants';
 import ResponsiveRangeControl from '@Components/responsive-range-control';
 import ResponsiveAlignmentControl from '@Components/responsive-alignment-control';
+import SwitcherControl from '@Components/switcher-control';
 import CaptionPositionControls from './CaptionPositionControls';
+import { isMarquee, withMarquee } from '../../marquee';
 import { imageFitDeclarations, ratioDeclarations } from '../../styling/helpers';
+import { isVertical, withVertical } from '../../vertical';
 import type { PanelProps } from '../../types';
 
 const IMAGE_ASPECT_RATIO_OPTIONS = [
@@ -81,7 +84,7 @@ const IMAGE_POSITION_OPTIONS = [
 ];
 
 /**
- * General tab: the panel that sets the ratio or the height of the slides, and
+ * General tab: the panel that sets the direction, the ratio or the height of the slides, and
  * how the image is placed in them.
  *
  * @param props               Component properties.
@@ -98,6 +101,10 @@ const LayoutContentPanel = ( {
 	togglePanel,
 }: PanelProps ) => {
 	const {
+		carouselAutoWidth,
+		carouselDirection,
+		carouselVerticalHeight,
+		carouselVerticalHeightUnits,
 		deviceType,
 		imageAspectRatio,
 		imageFit,
@@ -105,7 +112,9 @@ const LayoutContentPanel = ( {
 		verticalAlign,
 		layoutHeight,
 		layoutHeightUnits,
-	} = attributes;
+	} = withMarquee( withVertical( attributes ) );
+	const vertical = isVertical( attributes );
+	const isNaturalWidth = carouselAutoWidth?.[ deviceType ] === true;
 	const hasRatio = !! ratioDeclarations( attributes, deviceType );
 	const hasFit = !! imageFitDeclarations( attributes, deviceType );
 
@@ -117,19 +126,81 @@ const LayoutContentPanel = ( {
 				togglePanel( 'general', 'layout-content-setting' )
 			}
 		>
-			<ResponsiveAlignmentControl
-				label={ __( 'Aspect Ratio', 'gslider-blocks' ) }
-				options={ IMAGE_ASPECT_RATIO_OPTIONS }
-				alignmentValue={ imageAspectRatio }
-				setAlignmentValue={ ( value ) =>
-					setAttributes( { imageAspectRatio: value } )
-				}
-				deviceType={ deviceType }
-				setAttributes={ setAttributes }
-				className="gslider-image-slider-ratio"
-			/>
+			{ ! isMarquee( attributes ) && (
+				<>
+					<SwitcherControl
+						label={ __( 'Slide Direction', 'gslider-blocks' ) }
+						options={ SLIDER_DIRECTION }
+						value={ carouselDirection || 'horizontal' }
+						onChange={ ( value ) =>
+							setAttributes( { carouselDirection: value } )
+						}
+					/>
+					{ carouselDirection === 'vertical' && (
+						<p className="components-base-control__help">
+							{ vertical
+								? __(
+										'On a touch screen a swipe on the slider moves the slides, not the page. With Infinite Loop on, visitors scroll the page beside the slider.',
+										'gslider-blocks'
+								  )
+								: __(
+										'The slider stays horizontal with the chosen Effect Type. Choose Slide or Fade under Carousel Effect.',
+										'gslider-blocks'
+								  ) }
+						</p>
+					) }
+				</>
+			) }
 
-			{ ! hasRatio && (
+			{ vertical && (
+				<>
+					<ResponsiveRangeControl
+						label={ __( 'Slider Height', 'gslider-blocks' ) }
+						rangeValue={ carouselVerticalHeight }
+						onChangeValue={ ( value ) =>
+							setAttributes( { carouselVerticalHeight: value } )
+						}
+						onUnitChange={ ( value ) =>
+							setAttributes( {
+								carouselVerticalHeightUnits: value,
+							} )
+						}
+						deviceType={ deviceType }
+						units={ carouselVerticalHeightUnits }
+						resetFallbackValue=""
+					/>
+					<p className="components-base-control__help">
+						{ __(
+							'The height of the whole slider, for example in px or vh. The slides in view share it. Leave it empty to keep the height of a horizontal slide.',
+							'gslider-blocks'
+						) }
+					</p>
+				</>
+			) }
+
+			{ isNaturalWidth && (
+				<p className="components-base-control__help">
+					{ __(
+						'With Natural Image Width the height decides the size of each image. Aspect Ratio, Image Fit and the alignment are not used.',
+						'gslider-blocks'
+					) }
+				</p>
+			) }
+			{ ! isNaturalWidth && ! vertical && (
+				<ResponsiveAlignmentControl
+					label={ __( 'Aspect Ratio', 'gslider-blocks' ) }
+					options={ IMAGE_ASPECT_RATIO_OPTIONS }
+					alignmentValue={ imageAspectRatio }
+					setAlignmentValue={ ( value ) =>
+						setAttributes( { imageAspectRatio: value } )
+					}
+					deviceType={ deviceType }
+					setAttributes={ setAttributes }
+					className="gslider-image-slider-ratio"
+				/>
+			) }
+
+			{ ! hasRatio && ! vertical && (
 				<ResponsiveRangeControl
 					label={ __( 'Height', 'gslider-blocks' ) }
 					rangeValue={ layoutHeight }
@@ -152,41 +223,48 @@ const LayoutContentPanel = ( {
 				/>
 			) }
 
-			<ResponsiveAlignmentControl
-				label={ __( 'Image Fit', 'gslider-blocks' ) }
-				options={ IMAGE_FIT_OPTIONS }
-				alignmentValue={ imageFit }
-				setAlignmentValue={ ( value ) =>
-					setAttributes( { imageFit: value } )
-				}
-				deviceType={ deviceType }
-				setAttributes={ setAttributes }
-			/>
+			{ ! isNaturalWidth && (
+				<>
+					<ResponsiveAlignmentControl
+						label={ __( 'Image Fit', 'gslider-blocks' ) }
+						options={ IMAGE_FIT_OPTIONS }
+						alignmentValue={ imageFit }
+						setAlignmentValue={ ( value ) =>
+							setAttributes( { imageFit: value } )
+						}
+						deviceType={ deviceType }
+						setAttributes={ setAttributes }
+					/>
 
-			{ hasFit ? (
-				<ResponsiveAlignmentControl
-					label={ __( 'Image Position', 'gslider-blocks' ) }
-					options={ IMAGE_POSITION_OPTIONS }
-					alignmentValue={ imagePosition }
-					setAlignmentValue={ ( value ) =>
-						setAttributes( { imagePosition: value } )
-					}
-					deviceType={ deviceType }
-					setAttributes={ setAttributes }
-					className="gslider-image-slider-position"
-				/>
-			) : (
-				<ResponsiveAlignmentControl
-					label={ __( 'Vertical Alignment', 'gslider-blocks' ) }
-					options={ VERTICAL_ALIGN }
-					alignmentValue={ verticalAlign }
-					setAlignmentValue={ ( value ) =>
-						setAttributes( { verticalAlign: value } )
-					}
-					deviceType={ deviceType }
-					setAttributes={ setAttributes }
-					className="gslider-vertical-alignment"
-				/>
+					{ hasFit ? (
+						<ResponsiveAlignmentControl
+							label={ __( 'Image Position', 'gslider-blocks' ) }
+							options={ IMAGE_POSITION_OPTIONS }
+							alignmentValue={ imagePosition }
+							setAlignmentValue={ ( value ) =>
+								setAttributes( { imagePosition: value } )
+							}
+							deviceType={ deviceType }
+							setAttributes={ setAttributes }
+							className="gslider-image-slider-position"
+						/>
+					) : (
+						<ResponsiveAlignmentControl
+							label={ __(
+								'Vertical Alignment',
+								'gslider-blocks'
+							) }
+							options={ VERTICAL_ALIGN }
+							alignmentValue={ verticalAlign }
+							setAlignmentValue={ ( value ) =>
+								setAttributes( { verticalAlign: value } )
+							}
+							deviceType={ deviceType }
+							setAttributes={ setAttributes }
+							className="gslider-vertical-alignment"
+						/>
+					) }
+				</>
 			) }
 
 			<CaptionPositionControls

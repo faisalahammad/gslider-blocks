@@ -1,0 +1,21 @@
+/*
+ * The player of a video file in the click-to-load facade (_embed-video.scss):
+ * it fills the box, and the whole picture shows.
+ * Include the mixin inside the rule of the block wrapper.
+ */
+@mixin styles {
+
+	.gslider-embed-video video {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: contain;
+		background-color: #000;
+
+		// The box clips a ring outside the player.
+		&:focus-visible {
+			outline-offset: -3px;
+		}
+	}
+}

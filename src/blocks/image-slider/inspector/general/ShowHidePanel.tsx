@@ -1,6 +1,7 @@
 import { __ } from '@wordpress/i18n';
 import { PanelBody, ToggleControl } from '@wordpress/components';
 import ResponsiveToggleControl from '@Components/responsive-toggle-control';
+import { isMarquee } from '../../marquee';
 import type { PanelProps } from '../../types';
 
 /**
@@ -25,8 +26,10 @@ const ShowHidePanel = ( {
 		showNavigation,
 		showPagination,
 		enableimageLinks,
+		enableSlideButtons,
 		enableLightbox,
 		showTooltip,
+		showThumbnails,
 	} = attributes;
 
 	return (
@@ -73,6 +76,17 @@ const ShowHidePanel = ( {
 					setAttributes( { enableimageLinks: value } )
 				}
 			/>
+			<ToggleControl
+				label={ __( 'Enable Slide Buttons', 'gslider-blocks' ) }
+				help={ __(
+					'Give each slide a button with its own text and link. It is shown with the caption.',
+					'gslider-blocks'
+				) }
+				checked={ enableSlideButtons }
+				onChange={ ( value ) =>
+					setAttributes( { enableSlideButtons: value } )
+				}
+			/>
 			<ResponsiveToggleControl
 				label={ __( 'Enable Lightbox', 'gslider-blocks' ) }
 				toggleValue={ enableLightbox }
@@ -93,6 +107,17 @@ const ShowHidePanel = ( {
 					setAttributes( { showTooltip: value } )
 				}
 			/>
+			{ ! isMarquee( attributes ) && (
+				<ResponsiveToggleControl
+					label={ __( 'Show Thumbnails', 'gslider-blocks' ) }
+					toggleValue={ showThumbnails }
+					setToggleValue={ ( value ) =>
+						setAttributes( { showThumbnails: value } )
+					}
+					deviceType={ deviceType }
+					setAttributes={ setAttributes }
+				/>
+			) }
 		</PanelBody>
 	);
 };

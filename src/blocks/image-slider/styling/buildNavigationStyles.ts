@@ -4,6 +4,18 @@
 
 import { resolveGradient } from './helpers';
 import type { ImageSliderAttributes } from '../types';
+import { isVertical } from '../vertical';
+
+/**
+ * The room of centred arrows outside the slider: beside it, or above and below
+ * it when it is vertical.
+ *
+ * @param attributes Block attributes.
+ * @param size       Width of the room on each side.
+ * @return Value of the CSS property `padding`.
+ */
+const centerPadding = ( attributes: ImageSliderAttributes, size: string ) =>
+	isVertical( attributes ) ? `${ size } 0` : `0 ${ size }`;
 
 /**
  * The rules of the arrows.
@@ -81,7 +93,10 @@ export const buildNavigationDesktop = ( attributes: ImageSliderAttributes ) => {
             ${
 				navigationArrowPosition === 'center'
 					? `
-                padding: 0 ${ navigationArrowPositionOutsidePadding.Desktop }${ navigationArrowPositionOutsidePaddingUnits.Desktop };
+                padding: ${ centerPadding(
+					attributes,
+					`${ navigationArrowPositionOutsidePadding.Desktop }${ navigationArrowPositionOutsidePaddingUnits.Desktop }`
+				) };
 
             `
 					: ''
@@ -437,7 +452,10 @@ export const buildNavigationTablet = ( attributes: ImageSliderAttributes ) => {
                 ${
 					navigationArrowPosition === 'center'
 						? `
-                    padding: 0 ${ navigationArrowPositionOutsidePadding.Tablet }${ navigationArrowPositionOutsidePaddingUnits.Tablet };
+                    padding: ${ centerPadding(
+						attributes,
+						`${ navigationArrowPositionOutsidePadding.Tablet }${ navigationArrowPositionOutsidePaddingUnits.Tablet }`
+					) };
 
                 `
 						: ''
@@ -685,7 +703,10 @@ export const buildNavigationMobile = ( attributes: ImageSliderAttributes ) => {
                 ${
 					navigationArrowPosition === 'center'
 						? `
-                    padding: 0 ${ navigationArrowPositionOutsidePadding.Mobile }${ navigationArrowPositionOutsidePaddingUnits.Mobile };
+                    padding: ${ centerPadding(
+						attributes,
+						`${ navigationArrowPositionOutsidePadding.Mobile }${ navigationArrowPositionOutsidePaddingUnits.Mobile }`
+					) };
 
                 `
 						: ''

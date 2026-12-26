@@ -5,11 +5,13 @@ import {
 	collectItems,
 	getLightboxDevices,
 } from '@Carousel/lightbox';
+import { columnOf } from '@Carousel/gridColumns';
 import { pauseAllEmbedVideos } from '@Carousel/embedVideo';
-import getMotionControl from '@Carousel/motionControl';
 import type { Device, SwiperElement } from '@Carousel/types';
 import { onReducedMotionChange } from '@Utils/animation-utils';
 import { syncVideoHold } from './autoplayHolds';
+import { holdLoopingVideos } from './loopingVideos';
+import { motionOf } from './runMarquee';
 
 const LINK = `a[${ LEGACY_GROUP_ATTRIBUTE }]`;
 
@@ -40,9 +42,13 @@ const WIDE_WINDOW = '(min-width: 768px)';
  * @return True when the caption can be seen in the slide.
  */
 const showCaption = ( link: Element ) => {
-	const caption = link
+	const box = link
 		.closest( '.swiper-slide' )
 		?.querySelector( '.gslider-image-slider-caption' );
+	// The box of a button also shows without its text.
+	const caption = box?.classList.contains( 'has-button' )
+		? box.querySelector( '.gslider-image-slider-caption-text' )
+		: box;
 	return (
 		!! caption &&
 		link.ownerDocument.defaultView!.getComputedStyle( caption ).display !==
@@ -79,7 +85,7 @@ export const bindImageLightbox = (
 		if ( swiper?.params.loop ) {
 			swiper.slideToLoop( slide, 0 );
 		} else {
-			swiper?.slideTo( slide, 0 );
+			swiper?.slideTo( columnOf( swiper, slide ), 0 );
 		}
 	};
 	// The slide the slider is to stand on. It can be seen behind the lightbox,
@@ -103,7 +109,7 @@ export const bindImageLightbox = (
 
 	// The caller holds a slider that moves. One that reduced motion kept still
 	// when the lightbox opened must not start behind it either.
-	const motion = getMotionControl( swiperEl, false );
+	const motion = motionOf( swiperEl );
 	let isOpen = false;
 	onReducedMotionChange( ( reduceMotion ) => {
 		if ( ! reduceMotion && isOpen && motion.hasMotion() ) {
@@ -133,6 +139,7 @@ export const bindImageLightbox = (
 		motion,
 		onOpen: ( { slide } ) => {
 			isOpen = true;
+			holdLoopingVideos( sliderContainer, true );
 			current = slide;
 			stopFocusMove();
 			// Nobody can see or stop a video behind the lightbox. The caller
@@ -169,6 +176,7 @@ export const bindImageLightbox = (
 			}
 			allowFocusMove();
 			isOpen = false;
+			holdLoopingVideos( sliderContainer, false );
 			motion.release( 'behind-lightbox' );
 		},
 	} );

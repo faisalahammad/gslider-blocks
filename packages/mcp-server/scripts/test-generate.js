@@ -173,6 +173,24 @@ for ( const slug of [ 'image-slider', 'logo-carousel' ] ) {
 }
 console.log( 'ok generated image and logo slides have no attachment ids' );
 
+{
+	const videoFileUrl = 'https://example.com/film.mp4';
+	const slide = { ...slideFor( 'image-slider' ), videoSource: 'file' };
+	const { attributes, markup } = await generate( {
+		blockSlug: 'image-slider',
+		slides: [ { ...slide, videoFileUrl, videoFileId: 12 } ],
+	} );
+	const { videoSource, videoFileId } = attributes.images[ 0 ];
+	if (
+		videoSource !== 'file' ||
+		videoFileId !== 12 ||
+		! markup.includes( `data-embed-id="${ videoFileUrl }"` )
+	) {
+		fail( 'image-slider lost the video file of a slide' );
+	}
+	console.log( 'ok image-slider video file' );
+}
+
 for ( const template of listTemplates() ) {
 	let field = null;
 	if ( template.blockSlug === 'image-slider' ) {
@@ -545,7 +563,7 @@ await rejects(
 	},
 	'fade'
 );
-for ( const effect of [ 'fade', 'flip', 'cube', 'cards' ] ) {
+for ( const effect of [ 'fade', 'flip', 'cube', 'cards', 'creative' ] ) {
 	await check(
 		'image-slider',
 		{ layout: { effect, columns: 1 } },
@@ -585,6 +603,36 @@ if (
 	);
 }
 console.log( 'ok validate generated markup' );
+
+// Only an image slider that gets its autoplay here gets the play/pause button.
+for ( const [ slug, input, expected ] of [
+	[ 'image-slider', { layout: { autoplay: true } }, true ],
+	[ 'image-slider', { layout: { autoplay: false } }, undefined ],
+	[ 'image-slider', {}, undefined ],
+	[
+		'image-slider',
+		{ layout: { autoplay: true }, attributes: { showPlayPause: false } },
+		false,
+	],
+	[ 'logo-carousel', { layout: { autoplay: true } }, undefined ],
+] ) {
+	const { attributes, markup } = await generate( {
+		blockSlug: slug,
+		slides: [ slideFor( slug ) ],
+		...input,
+	} );
+	if (
+		attributes.showPlayPause !== expected ||
+		markup.includes( 'class="gslider-play-pause' ) !== !! expected
+	) {
+		fail(
+			`${ slug }: wrong play/pause button for ${ JSON.stringify(
+				input
+			) }`
+		);
+	}
+}
+console.log( 'ok play/pause button with autoplay' );
 
 const badEffect = await handleValidateBlock( {
 	blockSlug: 'image-slider',

@@ -1,5 +1,10 @@
 import { activeBreakpoint } from '@Carousel/fitColumns';
-import { loadFirst, shuffleSlides } from '@Carousel/shuffleSlides';
+import { rowsInView } from '@Carousel/gridColumns';
+import {
+	applySlideOrder,
+	loadFirst,
+	shuffleSlides,
+} from '@Carousel/shuffleSlides';
 import type { SwiperOptions } from 'swiper/types';
 
 const SLIDE = '.swiper-slide';
@@ -34,12 +39,20 @@ const randomizeOrder = (
 	) {
 		return;
 	}
-	shuffleSlides( track, { itemSelector: SLIDE } );
-	const { slidesPerView } = activeBreakpoint(
-		settings.breakpoints,
-		window.innerWidth
+	const order = shuffleSlides( track, { itemSelector: SLIDE } );
+	const thumbnails = sliderContainer.querySelector(
+		':scope > .gslider-post-thumbs > .swiper-wrapper'
 	);
-	loadFirst( track, Math.ceil( Number( slidesPerView ) || 1 ), SLIDE );
+	if ( thumbnails ) {
+		applySlideOrder( thumbnails, order, SLIDE );
+	}
+	const params = activeBreakpoint( settings.breakpoints, window.innerWidth );
+	loadFirst(
+		track,
+		Math.ceil( Number( params.slidesPerView ) || 1 ) *
+			rowsInView( { params } ),
+		SLIDE
+	);
 };
 
 export default randomizeOrder;

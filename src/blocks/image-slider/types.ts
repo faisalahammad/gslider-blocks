@@ -9,8 +9,11 @@ export type Styles = Record< string, string | undefined >;
 
 /** One slide. */
 export interface SliderImage {
-	/** The attachment, or a made up number for a duplicate. */
-	id: number;
+	/**
+	 * The attachment, or a made up number for a duplicate. Slides written by
+	 * hand or by a script can have none.
+	 */
+	id?: number;
 	url: string;
 	alt: string;
 	/** Saved with an empty alt, unless the image is a link. */
@@ -22,10 +25,27 @@ export interface SliderImage {
 	caption?: string;
 	link?: string;
 	tooltipText?: string;
-	/** `html5` for a slide without a video. Slides of older versions have none. */
+	/** Its own link, without `#`. A slide without one has no such key. */
+	slideHash?: string;
+	/**
+	 * `youtube`, `vimeo`, `file`, or `html5` for a slide without a video. Slides
+	 * of older versions have none.
+	 */
 	videoSource?: string;
 	videoExternalUrl?: string;
 	videoExternalId?: string;
+	/** The video file. Only a slide with the source `file` has the two. */
+	videoFileUrl?: string;
+	videoFileId?: number;
+	/** `background` for a muted loop. A video a click starts has no such key. */
+	videoPlayback?: string;
+	/** The button in the caption box. It needs both. See slideButton.ts. */
+	buttonText?: string;
+	buttonLink?: string;
+	/** Opens in a new tab. */
+	buttonTargetLink?: boolean;
+	buttonNofollow?: boolean;
+	buttonSponsored?: boolean;
 }
 
 /** What the controls save where the default does not tell it. */

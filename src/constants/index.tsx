@@ -321,12 +321,14 @@ export const IMAGE_SLIDER_EFFECT_OPTIONS = [
 	{ label: __( 'Flip', 'gslider-blocks' ), value: 'flip' },
 	{ label: __( 'Cube', 'gslider-blocks' ), value: 'cube' },
 	{ label: __( 'Cards', 'gslider-blocks' ), value: 'cards' },
+	{ label: __( 'Creative', 'gslider-blocks' ), value: 'creative' },
 ];
 
 export const IMAGE_SLIDER_VIDEO_SOURCE = [
 	{ label: __( 'None', 'gslider-blocks' ), value: 'html5' },
 	{ label: __( 'YouTube', 'gslider-blocks' ), value: 'youtube' },
 	{ label: __( 'Vimeo', 'gslider-blocks' ), value: 'vimeo' },
+	{ label: __( 'Video file', 'gslider-blocks' ), value: 'file' },
 ];
 
 export const GOOGLE_FONTS = async () => {

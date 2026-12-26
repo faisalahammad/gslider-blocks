@@ -1,12 +1,16 @@
 import { __, sprintf } from '@wordpress/i18n';
-import { Button, Popover } from '@wordpress/components';
+import { Button, Notice, Popover } from '@wordpress/components';
 import { useState } from '@wordpress/element';
 import InputControls from '@Components/input-control';
 import SwitcherControl from '@Components/switcher-control';
-import type { ReactNode } from 'react';
+import { cleanSlideHash } from '@Carousel/slideHash';
+import Field from './Field';
 import type { SliderImage } from '../types';
 
-type SlideText = Pick< SliderImage, 'alt' | 'altDecorative' | 'caption' >;
+type SlideText = Pick<
+	SliderImage,
+	'alt' | 'altDecorative' | 'caption' | 'slideHash'
+>;
 
 interface SlideTextPopoverProps {
 	item: SliderImage;
@@ -14,6 +18,10 @@ interface SlideTextPopoverProps {
 	anchor: HTMLElement;
 	/** The image is a link or opens the lightbox, so it needs a name. */
 	isLinked: boolean;
+	/** Slides have a link of their own. */
+	hasAnchor: boolean;
+	/** The anchors of the other slides. */
+	otherAnchors: string[];
 	onSave: ( text: SlideText ) => void;
 	/** Escape and Cancel. */
 	onClose: () => void;
@@ -22,28 +30,15 @@ interface SlideTextPopoverProps {
 }
 
 /**
- * A named group. The controls print their label beside the field, where a
- * screen reader does not connect the two.
- *
- * @param props
- * @param props.name     What the control sets.
- * @param props.children The control.
- * @return The group.
- */
-const Field = ( { name, children }: { name: string; children: ReactNode } ) => (
-	<div role="group" aria-label={ name } className="gslider-slide-text-field">
-		{ children }
-	</div>
-);
-
-/**
- * Edits the caption and the alternative text of one slide. What is typed waits
+ * Edits the caption, the alternative text and the anchor of one slide. What is typed waits
  * here until it is saved, so typing does not start the slider again.
  *
  * @param props
  * @param props.item           The slide.
  * @param props.anchor         The button that opened it, which it stands below.
  * @param props.isLinked       Whether its image is a link on some device.
+ * @param props.hasAnchor      Whether slides have a link of their own.
+ * @param props.otherAnchors   The anchors of the other slides.
  * @param props.onSave         Gets the texts.
  * @param props.onClose        Closes the popover, on Escape or Cancel.
  * @param props.onFocusOutside Closes it when the focus is elsewhere.
@@ -53,6 +48,8 @@ export default function SlideTextPopover( {
 	item,
 	anchor,
 	isLinked,
+	hasAnchor,
+	otherAnchors,
 	onSave,
 	onClose,
 	onFocusOutside,
@@ -60,6 +57,9 @@ export default function SlideTextPopover( {
 	const [ caption, setCaption ] = useState( item.caption || '' );
 	const [ alt, setAlt ] = useState( item.alt || '' );
 	const [ isDecorative, setIsDecorative ] = useState( !! item.altDecorative );
+
+	const [ typedHash, setTypedHash ] = useState( item.slideHash || '' );
+	const slideHash = cleanSlideHash( typedHash );
 
 	const informative = __( 'Informative', 'gslider-blocks' );
 	const decorative = __( 'Decorative', 'gslider-blocks' );
@@ -128,6 +128,44 @@ export default function SlideTextPopover( {
 						/>
 					</Field>
 				) }
+				{ hasAnchor && (
+					<Field name={ __( 'Slide Anchor', 'gslider-blocks' ) }>
+						<InputControls
+							label={ __( 'Slide Anchor', 'gslider-blocks' ) }
+							value={ typedHash }
+							onChangeValue={ ( value ) =>
+								setTypedHash( value ?? '' )
+							}
+							helpText={
+								slideHash
+									? sprintf(
+											/* translators: %s: The end of a link, such as "#my-photo". */
+											__(
+												'The link to this slide ends with %s',
+												'gslider-blocks'
+											),
+											`#${ slideHash }`
+									  )
+									: __(
+											'Gives the slide its own link. Use letters a to z, digits and hyphens, such as my-photo.',
+											'gslider-blocks'
+									  )
+							}
+						/>
+						{ !! slideHash &&
+							otherAnchors.includes( slideHash ) && (
+								<Notice
+									status="warning"
+									isDismissible={ false }
+								>
+									{ __(
+										'Another slide has this anchor. A link opens the first of the two.',
+										'gslider-blocks'
+									) }
+								</Notice>
+							) }
+					</Field>
+				) }
 				<div className="gslider-image-link-popover-buttons-wrapper">
 					<Button
 						variant="primary"
@@ -136,6 +174,7 @@ export default function SlideTextPopover( {
 								caption: caption.trim(),
 								alt: alt.trim(),
 								altDecorative: isDecorative,
+								slideHash,
 							} )
 						}
 						className="gslider-image-link-save-button"

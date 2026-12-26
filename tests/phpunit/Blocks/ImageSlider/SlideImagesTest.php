@@ -8,6 +8,7 @@
 require_once dirname( __DIR__, 2 ) . '/bootstrap.php';
 
 use GSlider\Blocks\ImageSlider\SlideImages;
+use GSlider\Classes\StyleGenerator;
 
 /**
  * Stops the test run when two values differ.
@@ -162,11 +163,119 @@ $with_effect = static function ( string $effect, string $tablet ) use ( $service
 	);
 	return $sizes_of( $service->add_file_sizes( $html, array( 'attrs' => array( 'images' => array( array( 'id' => 11, 'url' => $old_url ) ) ) ) ) );
 };
-foreach ( array( 'fade', 'flip', 'cube', 'cards' ) as $effect ) {
+foreach ( array( 'fade', 'flip', 'cube', 'cards', 'creative' ) as $effect ) {
 	gslider_slide_images_same( "{$effect}: a slide is as wide as the slider", array( '100vw' ), $with_effect( $effect, '1' ) );
 	gslider_slide_images_same( "{$effect}: it slides with one and a half columns on tablets", array( '(min-width: 1025px) 100vw, (min-width: 768px) calc((100vw - 10px) / 1.5), 100vw' ), $with_effect( $effect, '1.5' ) );
 	gslider_slide_images_same( "{$effect}: it slides with two columns on tablets", array( '(min-width: 1025px) 100vw, (min-width: 768px) calc((100vw - 20px) / 2), 100vw' ), $with_effect( $effect, '2' ) );
 }
+
+// Slides of natural width: as wide as a 16:9 photo at the height of the slider.
+$with_auto = static function ( array $columns, array $attributes ) use ( $service, $old, $old_url, $sizes_of ): string {
+	$html = str_replace(
+		array( 'slidesPerView&quot;:1,', 'slidesPerView&quot;:2,', 'slidesPerView&quot;:3,' ),
+		array( "slidesPerView&quot;:{$columns[2]},", "slidesPerView&quot;:{$columns[1]},", "slidesPerView&quot;:{$columns[0]}," ),
+		$old
+	);
+	return $sizes_of( $service->add_file_sizes( $html, array( 'attrs' => $attributes + array( 'images' => array( array( 'id' => 11, 'url' => $old_url ) ) ) ) ) )[0];
+};
+$auto   = '&quot;auto&quot;';
+$height = array( 'layoutHeight' => array( 'Desktop' => 400, 'Tablet' => '', 'Mobile' => '250.5' ) );
+$covers = array( 'imageFit' => array( 'Desktop' => 'cover' ), 'imageAspectRatio' => array( 'Desktop' => '1/1' ) );
+foreach ( array(
+	'On all devices'                      => array( array( $auto, $auto, $auto ), $height, '(min-width: 768px) 712px, 446px' ),
+	'On large screens only'               => array( array( $auto, 2, 1 ), $height, '(min-width: 1025px) 712px, (min-width: 768px) calc((100vw - 20px) / 2), 100vw' ),
+	'With the height of the block'        => array( array( $auto, 2, 1 ), array(), '(min-width: 1025px) 100vw, (min-width: 768px) calc((100vw - 20px) / 2), 100vw' ),
+	'With a height in another unit'       => array( array( $auto, $auto, 1 ), $height + array( 'layoutHeightUnits' => array( 'Desktop' => 'vh' ) ), '100vw' ),
+	'The box is not covered'              => array( array( $auto, $auto, $auto ), $covers, '100vw' ),
+	'The box of another device is'        => array( array( $auto, 1, 1 ), $covers + $height, '(min-width: 1025px) 712px, calc(100vw * 1.78)' ),
+	'Without it the height does not count' => array( array( 3, 2, 1 ), $height, '(min-width: 1025px) calc((100vw - 40px) / 3), (min-width: 768px) calc((100vw - 20px) / 2), 100vw' ),
+) as $case => list( $columns, $attributes, $sizes ) ) {
+	gslider_slide_images_same( "Natural width: {$case}", $sizes, $with_auto( $columns, $attributes ) );
+}
+// Slides one above the other have the full width, and share the height of the slider.
+$with_vertical = static function ( array $attributes ) use ( $service, $old, $old_url, $sizes_of ): string {
+	$html = str_replace( 'data-swiper-settings="{', 'data-swiper-settings="{&quot;direction&quot;:&quot;vertical&quot;,', $old );
+	return $sizes_of( $service->add_file_sizes( $html, array( 'attrs' => $attributes + array( 'images' => array( array( 'id' => 11, 'url' => $old_url ) ) ) ) ) )[0];
+};
+$shared        = array( 'carouselVerticalHeight' => array( 'Desktop' => 1500, 'Tablet' => '', 'Mobile' => 90 ), 'carouselVerticalHeightUnits' => array( 'Desktop' => 'px', 'Tablet' => 'px', 'Mobile' => 'vh' ) );
+foreach ( array(
+	'The full width'                 => array( $height, '100vw' ),
+	'A covered part of the height'   => array( $covers + $shared, '(min-width: 1025px) max(100vw, calc(500px * 1.6)), (min-width: 768px) max(100vw, calc(750px * 1.6)), max(100vw, calc(90vh * 1.6))' ),
+	'Without one, the slide\'s own'  => array( $covers + $height, '(min-width: 768px) max(100vw, calc(400px * 1.6)), max(100vw, calc(250.5px * 1.6))' ),
+) as $case => list( $attributes, $sizes ) ) {
+	gslider_slide_images_same( "Vertical: {$case}", $sizes, $with_vertical( $attributes ) );
+}
+$attachment_metadata_mock[31] = array( 'width' => 2400, 'height' => 800, 'file' => '2026/01/wide.jpg', 'sizes' => array() );
+$with_wide = array( 'images' => array( array( 'id' => 11, 'url' => $old_url ), array( 'id' => 31, 'url' => '' ), array( 'id' => 9999 ), 'no slide' ) );
+gslider_slide_images_same( 'Natural width: a wider image counts', '(min-width: 768px) 1200px, 752px', $with_auto( array( $auto, $auto, $auto ), $with_wide + $height ) );
+$attachment_metadata_mock[32] = array( 'width' => 1600, 'height' => 1000, 'file' => '2026/01/crop.jpg', 'sizes' => array( 'medium_large' => array( 'file' => 'crop-1200x400.jpg', 'width' => 1200, 'height' => 400 ) ) );
+$with_crop = array( 'images' => array( array( 'id' => 11, 'url' => $old_url ), array( 'id' => 32, 'url' => '' ) ) ) + $height;
+gslider_slide_images_same( 'Natural width: the crop of the chosen size counts', '(min-width: 768px) 1200px, 752px', $with_auto( array( $auto, $auto, $auto ), $with_crop + array( 'imageSize' => 'medium_large' ) ) );
+gslider_slide_images_same( 'Natural width: a size the image does not have changes nothing', '(min-width: 768px) 712px, 446px', $with_auto( array( $auto, $auto, $auto ), $with_crop + array( 'imageSize' => 'medium' ) ) );
+
+// The strip of thumbnails.
+list( $html, $block ) = gslider_slide_images_saved( 'thumbnails-mobile' );
+$count = count( $block['attrs']['images'] );
+$parts = static function ( string $markup ): array {
+	return explode( '<div class="gslider-post-thumbs ', $markup );
+};
+$strip_sizes = static function ( array $attributes ) use ( $service, $html, $block, $sizes_of, $parts ): array {
+	$block['attrs'] = $attributes + $block['attrs'];
+	return array_values( array_unique( $sizes_of( $parts( $service->add_file_sizes( $html, $block ) )[1] ) ) );
+};
+$default_sizes = '(min-width: 1025px) calc((100vw - 50px) / 6), (min-width: 768px) calc((100vw - 40px) / 5), calc((100vw - 24px) / 4)';
+
+$result = $service->add_file_sizes( $html, $block );
+gslider_slide_images_same( 'The block comment has none of the numbers of the strip', array(), array_intersect_key( $block['attrs'], array( 'thumbnailsPerView' => 1, 'thumbnailGap' => 1 ) ) );
+gslider_slide_images_same( 'Every thumbnail gets the sizes of the defaults', array_fill( 0, $count, $default_sizes ), $sizes_of( $parts( $result )[1] ) );
+gslider_slide_images_same( 'and its files', $count, substr_count( $parts( $result )[1], 'large-' ) );
+gslider_slide_images_same( 'The slides keep the sizes of a slide', array_fill( 0, $count, '100vw' ), $sizes_of( $parts( $result )[0] ) );
+gslider_slide_images_same( 'Nothing else changes with a strip', $html, preg_replace( '/ (srcset|sizes)="[^"]*"/', '', $result ) );
+
+foreach ( array(
+	'Other numbers'                          => array(
+		array( 'thumbnailsPerView' => array( 'Desktop' => 8, 'Tablet' => '6', 'Mobile' => 3.5 ), 'thumbnailGap' => array( 'Desktop' => 0, 'Tablet' => 5, 'Mobile' => '4' ) ),
+		'(min-width: 1025px) calc(100vw / 8), (min-width: 768px) calc((100vw - 25px) / 6), calc((100vw - 10px) / 3.5)',
+	),
+	'A device that is left out or has no number' => array(
+		array( 'thumbnailsPerView' => array( 'Desktop' => 8, 'Tablet' => '' ), 'thumbnailGap' => array( 'Desktop' => 'x', 'Mobile' => -3 ) ),
+		'(min-width: 1025px) calc((100vw - 70px) / 8), (min-width: 768px) calc((100vw - 40px) / 5), calc((100vw - 24px) / 4)',
+	),
+	'Values that are no lists'               => array( array( 'thumbnailsPerView' => 3, 'thumbnailGap' => null ), $default_sizes ),
+) as $case => list( $attributes, $sizes ) ) {
+	gslider_slide_images_same( "Thumbnails: {$case}", array( $sizes ), $strip_sizes( $attributes ) );
+}
+
+$sized  = array( 'attrs' => array( 'imageSize' => 'large' ) + $block['attrs'] ) + $block;
+$result = $service->add_file_sizes( $html, $sized );
+gslider_slide_images_same( 'With an image size the slides get its file', $count, preg_match_all( '#<img[^>]* src="[^"]*/large-#', $parts( $result )[0] ) );
+gslider_slide_images_same( 'and the thumbnails stay as without it', $parts( $service->add_file_sizes( $html, $block ) )[1], $parts( $result )[1] );
+
+$external = $block;
+$external['attrs']['images'][0]['id'] = 9999;
+$result   = $parts( $service->add_file_sizes( $html, $external ) );
+gslider_slide_images_same( 'A thumbnail without an attachment stays as saved', true, false !== strpos( $result[1], '<img src="http://example.org/wp-content/uploads/2026/01/one.jpg" alt="" loading="lazy"/>' ) );
+gslider_slide_images_same( 'and the others get their files', $count - 1, substr_count( $result[1], ' srcset="' ) );
+
+// As WordPress renders the block: the styles and the width and height come first.
+StyleGenerator::reset_styles();
+$rendered = StyleGenerator::getInstance()->collect_and_render_dynamic_styles( $html, $block );
+$result   = $parts( $service->add_file_sizes( $rendered, $block ) );
+foreach ( array( 'width="1600"', 'height="1000"', 'srcset="', 'sizes="', 'loading="lazy"' ) as $attribute ) {
+	gslider_slide_images_same( "A thumbnail on the page has {$attribute}", $count, substr_count( $result[1], " {$attribute}" ) );
+}
+gslider_slide_images_same( 'The first slide is loaded first, and no thumbnail', array( 1, 0 ), array( substr_count( $result[0], 'fetchpriority="high"' ), substr_count( $result[1], 'fetchpriority' ) ) );
+
+$GLOBALS['sizes_filter_runs'] = 0;
+$count_runs = static function ( $sizes ) {
+	++$GLOBALS['sizes_filter_runs'];
+	return $sizes;
+};
+add_filter( 'gslider_responsive_images_sizes', $count_runs );
+list( $plain_html, $plain_block ) = gslider_slide_images_saved( 'columns' );
+$service->add_file_sizes( $plain_html, $plain_block );
+gslider_slide_images_same( 'A slider without a strip is handled once', 1, $GLOBALS['sizes_filter_runs'] );
+remove_all_filters( 'gslider_responsive_images_sizes' );
 
 add_filter( 'gslider_responsive_images', '__return_false' );
 gslider_slide_images_same( 'The filter switches it off', $html, $service->add_file_sizes( $html, $block ) );

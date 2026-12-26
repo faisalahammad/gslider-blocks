@@ -2,6 +2,7 @@ import settingsAttributes from './attributes/settingsAttributes';
 import imageAttributes from './attributes/imageAttributes';
 import captionAttributes from './attributes/captionAttributes';
 import tooltipAttributes from './attributes/tooltipAttributes';
+import buttonAttributes from './attributes/buttonAttributes';
 import navigationAttributes from './attributes/navigationAttributes';
 import paginationAttributes from './attributes/paginationAttributes';
 import globalAttributes from './attributes/globalAttributes';
@@ -38,10 +39,23 @@ const attributes = {
 				link: { type: 'string' },
 				caption: { type: 'string' },
 				tooltipText: { type: 'string' },
+				/** The slide opens with this hash in the address. Only when set */
+				slideHash: { type: 'string' },
 				/** Old slides have no video keys, which means the same as 'html5' */
 				videoSource: { type: 'string' },
 				videoExternalUrl: { type: 'string' },
 				videoExternalId: { type: 'string' },
+				/** Only with the source 'file' */
+				videoFileUrl: { type: 'string' },
+				videoFileId: { type: 'number' },
+				/** 'background' for a muted loop. Only when set */
+				videoPlayback: { type: 'string' },
+				/** The button in the caption box. Only when set */
+				buttonText: { type: 'string' },
+				buttonLink: { type: 'string' },
+				buttonTargetLink: { type: 'boolean' },
+				buttonNofollow: { type: 'boolean' },
+				buttonSponsored: { type: 'boolean' },
 			},
 		},
 	},
@@ -50,6 +64,7 @@ const attributes = {
 	...imageAttributes,
 	...captionAttributes,
 	...tooltipAttributes,
+	...buttonAttributes,
 	...navigationAttributes,
 	...paginationAttributes,
 	...globalAttributes,

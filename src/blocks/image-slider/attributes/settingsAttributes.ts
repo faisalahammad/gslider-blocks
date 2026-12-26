@@ -8,6 +8,24 @@ const settingsAttributes = {
 			Mobile: 1,
 		},
 	},
+	/** Rows that slide together, 1 to 3. Read it with `slideRows()`. */
+	carouselRows: {
+		type: 'object',
+		default: {
+			Desktop: 1,
+			Tablet: 1,
+			Mobile: 1,
+		},
+	},
+	/** Slides as wide as their image at the height of the slider. */
+	carouselAutoWidth: {
+		type: 'object',
+		default: {
+			Desktop: false,
+			Tablet: false,
+			Mobile: false,
+		},
+	},
 	carouselPerColumnGap: {
 		type: 'object',
 		default: {
@@ -52,12 +70,46 @@ const settingsAttributes = {
 		type: 'boolean',
 		default: false,
 	},
+	/** Devices on which the looping videos play. The others show the image. */
+	enableBackgroundVideo: {
+		type: 'object',
+		default: {
+			Desktop: true,
+			Tablet: true,
+			Mobile: true,
+		},
+	},
+	/** Whether visitors who asked their browser to save data get the image. */
+	backgroundVideoSaveData: {
+		type: 'boolean',
+		default: true,
+	},
 	autoplayDelay: {
 		type: 'object',
 		default: {
 			Desktop: 1000,
 			Tablet: 1000,
 			Mobile: 1000,
+		},
+	},
+	showAutoplayProgress: {
+		type: 'boolean',
+		default: false,
+	},
+	autoplayProgressPosition: {
+		type: 'string',
+		default: 'bottom',
+	},
+	autoplayProgressColor: {
+		type: 'string',
+		default: '#007cba',
+	},
+	autoplayProgressHeight: {
+		type: 'object',
+		default: {
+			Desktop: 3,
+			Tablet: 3,
+			Mobile: 3,
 		},
 	},
 	infiniteLoop: {
@@ -80,6 +132,10 @@ const settingsAttributes = {
 		type: 'boolean',
 		default: true,
 	},
+	freeMode: {
+		type: 'boolean',
+		default: false,
+	},
 	pauseOnHover: {
 		type: 'boolean',
 		default: false,
@@ -92,14 +148,58 @@ const settingsAttributes = {
 		type: 'boolean',
 		default: false,
 	},
+	/** `carousel`, or `marquee` for one row that never stops. */
+	carouselMode: {
+		type: 'string',
+		default: 'carousel',
+	},
+	/** Milliseconds for one slide to pass in a marquee. */
+	marqueeSpeed: {
+		type: 'object',
+		default: {
+			Desktop: 6000,
+			Tablet: 6000,
+			Mobile: 6000,
+		},
+	},
+	marqueePauseOnHover: {
+		type: 'boolean',
+		default: true,
+	},
 	carouselEffect: {
 		type: 'string',
 		default: 'slide',
+	},
+	/** Read it with `isVertical()`: not every effect can run up and down. */
+	carouselDirection: {
+		type: 'string',
+		default: 'horizontal',
+	},
+	/** Height of the whole slider while it is vertical. */
+	carouselVerticalHeight: {
+		type: 'object',
+		default: {
+			Desktop: '',
+			Tablet: '',
+			Mobile: '',
+		},
+	},
+	carouselVerticalHeightUnits: {
+		type: 'object',
+		default: {
+			Desktop: 'px',
+			Tablet: 'px',
+			Mobile: 'px',
+		},
 	},
 	/** Darkens the cards behind the top one. Only the effect `cards` reads it. */
 	cardsSlideShadows: {
 		type: 'boolean',
 		default: true,
+	},
+	creativeTransitionStyle: {
+		type: 'string',
+		default: 'push',
 	},
 	/** Slow zoom on the active slide: `none`, `in` or `out`. */
 	kenBurnsEffect: {
@@ -120,6 +220,10 @@ const settingsAttributes = {
 		default: false,
 	},
 	keyboardNavigation: {
+		type: 'boolean',
+		default: false,
+	},
+	enableHashNavigation: {
 		type: 'boolean',
 		default: false,
 	},

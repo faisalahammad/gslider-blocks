@@ -11,7 +11,7 @@ import { renderToString } from '@wordpress/element';
  * Internal dependencies
  */
 import initPlayPause from '../playPause';
-import { namePlayPause } from '../playPauseNames';
+import { createPlayPause, namePlayPause } from '../playPauseNames';
 import PlayPauseButton from '../PlayPauseButton';
 
 const LABELS = { pause: 'Pausar', play: 'Reproducir' };
@@ -25,6 +25,12 @@ const namesOf = ( button ) =>
 	[ 'aria-label', 'data-label-pause', 'data-label-play' ].map( ( name ) =>
 		button.getAttribute( name )
 	);
+
+describe( 'createPlayPause', () => {
+	it( 'makes the button that is saved', () => {
+		expect( createPlayPause().outerHTML ).toBe( savedButton().outerHTML );
+	} );
+} );
 
 describe( 'namePlayPause', () => {
 	it( 'makes a saved button the same as the preview', () => {

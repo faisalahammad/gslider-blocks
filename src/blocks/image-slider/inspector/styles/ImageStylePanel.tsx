@@ -9,6 +9,7 @@ import ResponsiveRangeControl from '@Components/responsive-range-control';
 import BoxShadowSettingsControl from '@Components/box-shadow-control';
 import BackgroundControl from '@Components/background-control';
 import SelectControls from '@Components/select-controls';
+import ResponsiveToggleControl from '@Components/responsive-toggle-control';
 import type { PanelProps } from '../../types';
 
 /**
@@ -63,6 +64,8 @@ const ImageStylePanel = ( {
 		imageBoxShadowValuesSwitcher,
 		imageBoxShadowValues,
 		imageBoxShadowHoverValues,
+		showImageOverlay,
+		imageOverlayColor,
 	} = attributes;
 
 	return (
@@ -340,6 +343,26 @@ const ImageStylePanel = ( {
 							imageBoxShadowHoverCssValue: value,
 						} )
 					}
+				/>
+			) }
+
+			<ResponsiveToggleControl
+				label={ __( 'Image Overlay', 'gslider-blocks' ) }
+				toggleValue={ showImageOverlay }
+				setToggleValue={ ( value ) =>
+					setAttributes( { showImageOverlay: value } )
+				}
+				deviceType={ deviceType }
+				setAttributes={ setAttributes }
+			/>
+			{ showImageOverlay?.[ deviceType ] && (
+				<ColorControl
+					label={ __( 'Overlay Color', 'gslider-blocks' ) }
+					color={ imageOverlayColor }
+					onChangeColor={ ( value ) =>
+						setAttributes( { imageOverlayColor: value } )
+					}
+					defaultColor="#00000066"
 				/>
 			) }
 		</PanelBody>

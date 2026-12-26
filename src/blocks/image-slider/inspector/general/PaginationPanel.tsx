@@ -4,6 +4,7 @@ import { PanelBody, ToggleControl } from '@wordpress/components';
 import { PAGINATION_TYPE, PAGINATION_POSITION_TYPE } from '@Constants';
 import SwitcherControl from '@Components/switcher-control';
 import SelectControls from '@Components/select-controls';
+import { isVertical } from '../../vertical';
 import type { PanelProps } from '../../types';
 
 /**
@@ -49,7 +50,7 @@ const PaginationPanel = ( {
 				}
 			/>
 
-			{ paginationType === 'bullets' && (
+			{ paginationType === 'bullets' && ! isVertical( attributes ) && (
 				<ToggleControl
 					label={ __( 'Dynamic Bullets', 'gslider-blocks' ) }
 					checked={ dynamicBullets }

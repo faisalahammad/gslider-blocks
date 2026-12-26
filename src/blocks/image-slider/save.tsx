@@ -1,12 +1,30 @@
 import { useBlockProps } from '@wordpress/block-editor';
+import { autoWidthClasses, autoWidthOf, perViewFor } from '@Carousel/autoWidth';
 import { resolveAlt } from '@Carousel/imageAlt';
+import { marqueeSpeedOf } from '@Carousel/marquee';
+import { gridFor } from '@Carousel/rows';
+import { cleanSlideHash } from '@Carousel/slideHash';
 import PlayPauseButton from '@Carousel/PlayPauseButton';
 import { slidesPerGroup, stepsOf } from '@Carousel/slidesPerStep';
 import renderSVG from '@Utils/savedIcon';
 import captionClasses from './captionClasses';
+import { hasImageOverlay } from './imageOverlay';
+import { isMarquee, withMarquee } from './marquee';
 import { showsPlayPause } from './playPause';
+import { FREE_DRAG, usesFreeDrag } from './freeDrag';
+import showsProgressLine from './progressLine';
+import { slideRows, withRows } from './rows';
+import { effectToSave } from './slideEffect';
 import { hasSlowZoom } from './slowZoom';
+import slideButton from './slideButton';
+import slideKey from './slideKey';
 import renderThumbnailStrip from './thumbnailStrip';
+import {
+	hasBackgroundVideo,
+	isBackgroundVideo,
+	isFileVideo,
+} from './videoFile';
+import { isVertical, withVertical } from './vertical';
 import visibleSlides from './visibleSlides';
 import type { Device, SaveProps, SliderImage } from './types';
 
@@ -22,15 +40,26 @@ const isExternalVideo = ( item: SliderImage ) =>
 	!! item.videoExternalId &&
 	VIDEO_ID_PATTERNS[ item.videoSource ].test( item.videoExternalId );
 
-export default function Save( { attributes }: SaveProps ) {
+// A video that waits for a click. A looping one is saved as an image with the
+// video over it.
+const isVideo = ( item: SliderImage ) =>
+	isExternalVideo( item ) ||
+	( isFileVideo( item ) && ! isBackgroundVideo( item ) );
+
+export default function Save( { attributes: chosen }: SaveProps ) {
+	const vertical = isVertical( chosen );
+	const attributes = withRows( withVertical( withMarquee( chosen ) ) );
+	const rows = slideRows( attributes );
 	const {
 		blockId,
+		carouselAutoWidth,
 		carouselPerColumn,
 		carouselPerColumnGap,
 		slidesPerStep,
 		speed,
 		autoplay,
 		autoplayDelay,
+		autoplayProgressPosition,
 		infiniteLoop,
 		rewind,
 		centeredSlides,
@@ -40,8 +69,10 @@ export default function Save( { attributes }: SaveProps ) {
 		reverseDirection,
 		carouselEffect,
 		cardsSlideShadows,
+		creativeTransitionStyle,
 		mousewheelControl,
 		keyboardNavigation,
+		enableHashNavigation,
 		paginationType,
 		dynamicBullets,
 
@@ -69,6 +100,8 @@ export default function Save( { attributes }: SaveProps ) {
 
 		enableimageLinks,
 		enableLightbox,
+		enableBackgroundVideo,
+		backgroundVideoSaveData,
 		showTooltip,
 		imageLinkTarget,
 		imageLinkRel,
@@ -82,13 +115,19 @@ export default function Save( { attributes }: SaveProps ) {
 	// Not without slides: the server gives no other slider the early image then.
 	const isShuffled = enableRandomOrder && hasSlides;
 
+	const marqueeSpeed =
+		isMarquee( attributes ) && marqueeSpeedOf( attributes.marqueeSpeed );
+
 	const trimmedGlobalClass = globalClass?.trim();
+
+	const autoWidth = autoWidthOf( carouselAutoWidth );
+	const effect = effectToSave( carouselEffect, !! autoWidth );
 
 	// The same slides in the same order as below.
 	const thumbnailStrip = renderThumbnailStrip(
 		attributes,
 		shownImages,
-		isExternalVideo
+		isVideo
 	);
 
 	const blockProps = useBlockProps.save( {
@@ -102,7 +141,13 @@ export default function Save( { attributes }: SaveProps ) {
 			trimmedGlobalClass ? ` ${ trimmedGlobalClass }` : ''
 		}${ captionClasses( attributes ) }${
 			thumbnailStrip ? ' has-thumb-strip' : ''
-		}${ hasSlowZoom( attributes ) ? ' has-ken-burns' : '' }`,
+		}${
+			hasSlowZoom( attributes ) ? ' has-ken-burns' : ''
+		}${ autoWidthClasses( autoWidth ) }${
+			isMarquee( attributes ) ? ' is-mode-marquee' : ''
+		}${ vertical ? ' is-direction-vertical' : '' }${
+			hasImageOverlay( attributes ) ? ' has-image-overlay' : ''
+		}${ rows ? ' has-rows' : '' }`,
 		...( globalID ? { id: globalID } : {} ),
 	} );
 
@@ -141,6 +186,12 @@ export default function Save( { attributes }: SaveProps ) {
 		.filter( ( device ) => enableLightbox?.[ device as Device ] === true )
 		.join( ' ' );
 
+	// Printed only with a looping video, and only when it is not the default.
+	const hasLoopingVideo = hasBackgroundVideo( images );
+	const videoDevices = [ 'Desktop', 'Tablet', 'Mobile' ].filter(
+		( device ) => enableBackgroundVideo?.[ device as Device ] !== false
+	);
+
 	// Save custom links only when some devices have the lightbox off, so view.js can open them there
 	const linkOnLightboxOff =
 		enableimageLinks &&
@@ -152,14 +203,32 @@ export default function Save( { attributes }: SaveProps ) {
 	const stepOf = ( device: Device, columns: string | number ) =>
 		steps && { slidesPerGroup: slidesPerGroup( steps[ device ], columns ) };
 
+	const perView = {
+		Mobile: perViewFor(
+			autoWidth,
+			'Mobile',
+			carouselPerColumn?.Mobile || 1
+		),
+		Tablet: perViewFor(
+			autoWidth,
+			'Tablet',
+			carouselPerColumn?.Tablet || 2
+		),
+		Desktop: perViewFor(
+			autoWidth,
+			'Desktop',
+			carouselPerColumn?.Desktop || 2
+		),
+	};
+
 	// Configure Swiper settings for frontend rendering
 	const swiperSettings = JSON.stringify( {
-		effect: carouselEffect,
+		effect,
 
 		// Responsive breakpoints for Desktop, Tablet, and Mobile
 		breakpoints: {
 			0: {
-				slidesPerView: carouselPerColumn?.Mobile || 1,
+				slidesPerView: perView.Mobile,
 				spaceBetween: carouselPerColumnGap?.Mobile || 0,
 				speed: speed?.Mobile || 800,
 				autoplay: autoplay
@@ -169,10 +238,11 @@ export default function Save( { attributes }: SaveProps ) {
 					: false,
 				navigation: { enabled: navigationEnabled.Mobile },
 				pagination: { enabled: paginationEnabled.Mobile },
-				...stepOf( 'Mobile', carouselPerColumn?.Mobile || 1 ),
+				...stepOf( 'Mobile', perView.Mobile ),
+				...gridFor( rows, 'Mobile' ),
 			},
 			768: {
-				slidesPerView: carouselPerColumn?.Tablet || 2,
+				slidesPerView: perView.Tablet,
 				spaceBetween: carouselPerColumnGap?.Tablet ?? 20,
 				speed: speed?.Tablet || 800,
 				autoplay: autoplay
@@ -182,10 +252,11 @@ export default function Save( { attributes }: SaveProps ) {
 					: false,
 				navigation: { enabled: navigationEnabled.Tablet },
 				pagination: { enabled: paginationEnabled.Tablet },
-				...stepOf( 'Tablet', carouselPerColumn?.Tablet || 2 ),
+				...stepOf( 'Tablet', perView.Tablet ),
+				...gridFor( rows, 'Tablet' ),
 			},
 			1025: {
-				slidesPerView: carouselPerColumn?.Desktop || 2,
+				slidesPerView: perView.Desktop,
 				spaceBetween: carouselPerColumnGap?.Desktop ?? 20,
 				speed: speed?.Desktop || 800,
 				autoplay: autoplay
@@ -195,7 +266,8 @@ export default function Save( { attributes }: SaveProps ) {
 					: false,
 				navigation: { enabled: navigationEnabled.Desktop },
 				pagination: { enabled: paginationEnabled.Desktop },
-				...stepOf( 'Desktop', carouselPerColumn?.Desktop || 2 ),
+				...stepOf( 'Desktop', perView.Desktop ),
+				...gridFor( rows, 'Desktop' ),
 			},
 		},
 
@@ -210,7 +282,11 @@ export default function Save( { attributes }: SaveProps ) {
 			  }
 			: false,
 		allowTouchMove,
-		mousewheel: mousewheelControl,
+		// The page scrolls on at the first and the last slide.
+		mousewheel:
+			vertical && mousewheelControl
+				? { releaseOnEdges: true }
+				: mousewheelControl,
 
 		keyboard: keyboardNavigation
 			? {
@@ -236,14 +312,21 @@ export default function Save( { attributes }: SaveProps ) {
 			dynamicBullets:
 				paginationType === 'bullets' ? dynamicBullets : false,
 			clickable: true,
+			// Of the bar's two places the one along the top.
+			...( vertical && { progressbarOpposite: true } ),
 		},
 
 		// Last and only when set, so markup of existing blocks stays the same.
 		...( centeredSlides && { centeredSlides: true } ),
 		// Swiper takes one of the two.
 		...( rewind && ! infiniteLoop && { rewind: true } ),
-		...( carouselEffect === 'cards' && {
+		...( effect === 'cards' && {
 			cardsEffect: { slideShadows: cardsSlideShadows },
+		} ),
+		...( usesFreeDrag( attributes ) && FREE_DRAG ),
+		...( vertical && {
+			direction: 'vertical',
+			touchReleaseOnEdges: true,
 		} ),
 	} );
 
@@ -268,20 +351,46 @@ export default function Save( { attributes }: SaveProps ) {
 		} );
 
 	/**
-	 * Render the saved media of one slide: the embed facade, the lightbox
-	 * link, or the plain image the block writes.
+	 * Render the saved media of one slide: the looping video, the embed facade,
+	 * the lightbox link, or the plain image the block writes.
 	 * @param item The slide's own item.
 	 * @return The element saved for it.
 	 */
 	const renderItemMedia = ( item: SliderImage ) => {
-		if ( isExternalVideo( item ) ) {
+		if ( isBackgroundVideo( item ) ) {
+			return (
+				<div className="gslider-autoplay-video-box">
+					<img
+						src={ item.url }
+						alt={ altOf( item, 'image', false ) }
+						loading={ enableLazyLoad ? 'lazy' : undefined }
+					/>
+					{ /* view.js plays it */ }
+					<video
+						className="gslider-autoplay-video"
+						src={ item.videoFileUrl }
+						muted
+						loop
+						playsInline
+						preload="none"
+						aria-hidden="true"
+					/>
+				</div>
+			);
+		}
+
+		if ( isVideo( item ) ) {
 			return (
 				<div
 					className="gslider-embed-video"
 					data-embed-type={ item.videoSource }
-					data-embed-id={ item.videoExternalId }
+					data-embed-id={
+						item.videoSource === 'file'
+							? item.videoFileUrl
+							: item.videoExternalId
+					}
 				>
-					{ /* Facade only, view.js loads the player iframe on play click */ }
+					{ /* Facade only, view.js loads the player on play click */ }
 					<img
 						className="gslider-embed-video-poster"
 						src={ item.url }
@@ -346,6 +455,41 @@ export default function Save( { attributes }: SaveProps ) {
 		);
 	};
 
+	/**
+	 * Render the caption box of one slide. One with a button is not `aria-live`:
+	 * a screen reader would read the link out with every slide.
+	 * @param item The slide's own item.
+	 * @return The box, or null for a slide without a caption and a button.
+	 */
+	const renderCaption = ( item: SliderImage ) => {
+		const caption = anyCaptionEnabled && item.caption;
+		const button = slideButton( attributes, item );
+		if ( button ) {
+			return (
+				<div className="gslider-image-slider-caption has-button">
+					{ caption && (
+						<span className="gslider-image-slider-caption-text">
+							{ caption }
+						</span>
+					) }
+					<div className="gslider-image-slider-button-wrap">
+						<a
+							className="gslider-image-slider-button"
+							{ ...button.link }
+						>
+							{ button.text }
+						</a>
+					</div>
+				</div>
+			);
+		}
+		return caption ? (
+			<div className="gslider-image-slider-caption" aria-live="polite">
+				{ caption }
+			</div>
+		) : null;
+	};
+
 	return (
 		<div
 			{ ...blockProps }
@@ -353,15 +497,37 @@ export default function Save( { attributes }: SaveProps ) {
 			{ ...( lightboxDevices && {
 				'data-slide-lightbox': lightboxDevices,
 			} ) }
+			{ ...( hasLoopingVideo &&
+				videoDevices.length < 3 && {
+					'data-autoplay-video-devices': videoDevices.join( ' ' ),
+				} ) }
+			{ ...( hasLoopingVideo &&
+				backgroundVideoSaveData === false && {
+					'data-autoplay-video-save-data': 'ignore',
+				} ) }
+			{ ...( effect === 'creative' && {
+				'data-transition-style': creativeTransitionStyle,
+			} ) }
 			{ ...( isShuffled && { 'data-random-order': 'true' } ) }
+			{ ...( marqueeSpeed && {
+				'data-marquee-speed': `${ marqueeSpeed.Desktop } ${ marqueeSpeed.Tablet } ${ marqueeSpeed.Mobile }`,
+			} ) }
 		>
 			<div className="swiper" role="region" aria-label="Image Slider">
 				{ hasSlides && showsPlayPause( attributes ) && (
 					<PlayPauseButton />
 				) }
 				<div className="swiper-wrapper">
-					{ shownImages.map( ( item ) => (
-						<div key={ item.id } className={ `swiper-slide` }>
+					{ shownImages.map( ( item, index ) => (
+						<div
+							key={ slideKey( item, index ) }
+							className={ `swiper-slide` }
+							data-hash={
+								( enableHashNavigation &&
+									cleanSlideHash( item.slideHash ) ) ||
+								undefined
+							}
+						>
 							<div className="gslider-image-slider-content-wrapper">
 								<div
 									className="gslider-image-item"
@@ -374,14 +540,7 @@ export default function Save( { attributes }: SaveProps ) {
 										</div>
 									) }
 								</div>
-								{ anyCaptionEnabled && item.caption ? (
-									<div
-										className="gslider-image-slider-caption"
-										aria-live="polite"
-									>
-										{ item.caption }
-									</div>
-								) : null }
+								{ renderCaption( item ) }
 							</div>
 						</div>
 					) ) }
@@ -463,6 +622,15 @@ export default function Save( { attributes }: SaveProps ) {
 							></div>
 						</>
 					) }
+
+				{ hasSlides && showsProgressLine( attributes ) && (
+					<div
+						className={ `gslider-autoplay-progress position-${ autoplayProgressPosition }` }
+						aria-hidden="true"
+					>
+						<span className="gslider-autoplay-progress-fill"></span>
+					</div>
+				) }
 			</div>
 
 			{ anyNavigationEnabled &&

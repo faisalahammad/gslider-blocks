@@ -54,6 +54,7 @@ require_once ABSPATH . 'includes/Carousel/WrapperAttribute.php';
 require_once ABSPATH . 'includes/Carousel/RuntimeLabels.php';
 require_once ABSPATH . 'includes/Carousel/IconMarkup.php';
 require_once ABSPATH . 'includes/Blocks/ImageSlider/ArrowIcons.php';
+require_once ABSPATH . 'includes/Blocks/ImageSlider/RuntimePlayPause.php';
 require_once ABSPATH . 'includes/Blocks/ImageSlider/SliderLabels.php';
 
 use GSlider\Blocks\ImageSlider\ArrowIcons;

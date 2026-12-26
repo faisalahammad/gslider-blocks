@@ -1,3 +1,4 @@
+import { rowsInView } from '@Carousel/gridColumns';
 import type { A11yOptions, Swiper } from 'swiper/types';
 
 /**
@@ -19,7 +20,7 @@ const nameBullets = ( swiper: Swiper ) => {
 		( swiper.pagination?.bullets ?? [] ).forEach( ( bullet, index ) => {
 			// Without a loop the last step is shorter when the slides do not
 			// divide evenly.
-			const slide =
+			const column =
 				params.loop || step < 2
 					? index * step
 					: slidesGrid.findIndex(
@@ -27,7 +28,10 @@ const nameBullets = ( swiper: Swiper ) => {
 					  );
 			bullet.setAttribute(
 				'aria-label',
-				message.replace( /\{\{index\}\}/, String( slide + 1 ) )
+				message.replace(
+					/\{\{index\}\}/,
+					String( column * rowsInView( swiper ) + 1 )
+				)
 			);
 		} );
 	};

@@ -1,22 +1,31 @@
 /* global Swiper, refreshFsLightbox */
 /* eslint-disable import/no-unresolved */
 import keepArrowsAboveCaptions from '@Carousel/arrowsAboveCaptions';
+import { keepLoopFilled } from '@Carousel/autoWidth';
+import { creativeTransition } from '@Carousel/creativeTransitions';
 import { initEmbedVideos, stopEmbedAutoplay } from '@Carousel/embedVideo';
 import { fitLoop, keepSwipeInOrder } from '@Carousel/fitColumns';
 import initFocusHold from '@Carousel/focusHold';
 import { keepFocusedSlideInView } from '@Carousel/focusScroll';
+import initHoverHold from '@Carousel/hoverHold';
 import bindKenBurns from '@Carousel/kenBurns';
 import hasKeyboardControls from '@Carousel/keyboardControls';
+import { rowsInView } from '@Carousel/gridColumns';
 import { applyA11yLabels, readLabels } from '@Carousel/labels';
-import getMotionControl from '@Carousel/motionControl';
+import { LEGACY_FLAG_ATTRIBUTE } from '@Carousel/lightbox';
+import bindAutoplayProgress from '@Carousel/autoplayProgress';
 import initPlayPause from '@Carousel/playPause';
-import { namePlayPause } from '@Carousel/playPauseNames';
+import { createPlayPause, namePlayPause } from '@Carousel/playPauseNames';
+import { keepRowsHeight } from '@Carousel/rowsHeight';
+import { bindSlideHash, revealHashedSlide } from '@Carousel/slideHash';
 import initSlideVisibility from '@Carousel/slideVisibility';
 import type { Device, SwiperElement } from '@Carousel/types';
+import { initVideoPlayback, pauseVideosIn } from '@Carousel/videoPlayback';
 import initVisibilityHold from '@Carousel/visibilityHold';
 import {
 	applyReducedMotionSwiperSettings,
 	onReducedMotionChange,
+	prefersReducedMotion,
 	registerReducedMotionSwiper,
 	type SwiperConstructor,
 } from '@Utils/animation-utils';
@@ -29,10 +38,13 @@ import initAllSlides from './allSlides';
 import {
 	guardAutoplay,
 	initVideoHolds,
+	keepAutoplayAfterDrag,
+	pauseVideosOnPlay,
 	syncVideoHold,
 	syncVideos,
 } from './autoplayHolds';
 import nameBullets from './bulletNames';
+import goToDotAfterDrag from './dotsAfterDrag';
 import {
 	announceFocus,
 	endLostFocus,
@@ -40,10 +52,20 @@ import {
 	watchFocus,
 } from './keyboard';
 import { bindImageLightbox } from './lightbox';
+import { hasLoopingVideo, initLoopingVideos } from './loopingVideos';
 import keepLoopOrder from './loopOrder';
+import { fitNaturalWidth, keepNaturalWidthFitted } from './naturalWidth';
 import randomizeOrder from './randomOrder';
 import rewindByKeyboard from './rewindKeys';
+import {
+	checkMarquee,
+	isMarqueeSlider,
+	motionOf,
+	stopMarqueeForReducedMotion,
+	withRunningMarquee,
+} from './runMarquee';
 import { withSlideEffect } from './slideEffect';
+import getThumbnails from './thumbnails';
 
 // Without arrows and bullets the links in the slides are the only way for the
 // keyboard to get to the other images.
@@ -154,11 +176,24 @@ document.addEventListener( 'DOMContentLoaded', () => {
 		// Capture on the wrapper runs before the fsLightbox onclick on the link
 		sliderContainer.addEventListener( 'click', openImageLink, true );
 		sliderContainer.addEventListener( 'auxclick', openImageLink, true );
+
+		// The previous lightbox does not tell when it opens. The new one pauses
+		// the videos itself. A click stopped above does not get here.
+		if ( sliderContainer.hasAttribute( LEGACY_FLAG_ATTRIBUTE ) ) {
+			sliderContainer.addEventListener( 'click', ( event ) => {
+				if (
+					( event.target as Element ).closest( '[data-fslightbox]' )
+				) {
+					pauseVideosIn( sliderContainer );
+				}
+			} );
+		}
 	};
 
 	// Click-to-load video facades: the player loads only after a play click
 	initEmbedVideos( '.gslider-image-slider-wrapper' );
 	initVideoHolds( '.gslider-image-slider-wrapper' );
+	initVideoPlayback( '.gslider-image-slider-wrapper' );
 
 	/**
 	 * Start the slider of a wrapper. It is created again from its saved
@@ -173,10 +208,16 @@ document.addEventListener( 'DOMContentLoaded', () => {
 		swiperEl: SwiperElement,
 		saved: SwiperOptions & { pagination?: PaginationOptions }
 	) {
-		const settings: typeof saved = withSlideEffect( saved );
+		let settings: typeof saved = withSlideEffect( saved );
 		const sliderContainer = swiperEl.closest< HTMLElement >(
 			'.gslider-image-slider-wrapper'
 		)!;
+
+		if ( settings.effect === 'creative' ) {
+			settings.creativeEffect = creativeTransition(
+				sliderContainer.dataset.transitionStyle
+			);
+		}
 
 		if ( settings.navigation && typeof settings.navigation === 'object' ) {
 			const nextEl = sliderContainer.querySelector< HTMLElement >(
@@ -230,10 +271,33 @@ document.addEventListener( 'DOMContentLoaded', () => {
 			settings,
 			countSlides( swiperEl )
 		);
+		fitNaturalWidth( swiperEl, settings );
+		if (
+			Object.values( settings.breakpoints ?? {} ).some(
+				( { loop, slidesPerView } ) => loop && slidesPerView === 'auto'
+			)
+		) {
+			settings.on = { ...settings.on, beforeLoopFix: keepLoopFilled };
+		}
+
+		// A running marquee sets a free mode of its own.
+		const isFreeDrag = !! settings.freeMode;
+		// It goes on looping where fitLoop() rewinds: checkMarquee() counted.
+		settings = withRunningMarquee( settings, sliderContainer );
 
 		// Swiper moves to a slide that gets the focus, unless it knows that the
 		// slide is in view next to the active one.
 		settings.watchSlidesProgress = true;
+
+		if ( isFreeDrag && typeof settings.freeMode === 'object' ) {
+			// A bounce shows a gap in a loop, and its end would undo a press on a
+			// dot or an arrow.
+			settings.freeMode.momentumBounce = false;
+			if ( prefersReducedMotion() ) {
+				// The row stops where the finger lifts.
+				settings.freeMode.momentum = false;
+			}
+		}
 
 		applyA11yLabels( settings, readLabels( sliderContainer ) );
 		applyReducedMotionSwiperSettings( settings );
@@ -242,14 +306,46 @@ document.addEventListener( 'DOMContentLoaded', () => {
 		syncVideoHold( swiperEl );
 		// There is no Swiper at this moment, so this is true only when something
 		// holds the slider, such as the open lightbox.
-		const isHeld = getMotionControl( swiperEl, false ).hasMotion();
+		const isHeld = motionOf( swiperEl ).hasMotion();
+		// A slider that is created again keeps its strip of thumbnails.
+		const thumbnails = getThumbnails( sliderContainer, Swiper );
+		if ( thumbnails ) {
+			settings.thumbs = { swiper: thumbnails.swiper };
+		}
+		if ( settings.direction === 'vertical' ) {
+			// The stylesheet of Swiper keeps a finger on the slider from
+			// scrolling the page, until the first touch is over, or for good
+			// when the slides cannot be swiped. Swiper stops the page itself
+			// while a slide moves.
+			swiperEl.style.touchAction = 'auto';
+		}
 		const swiper = new Swiper( swiperEl, settings );
+		thumbnails?.attach( swiper );
+		if (
+			Object.values( settings.breakpoints ?? {} ).some(
+				( params ) => rowsInView( { params } ) > 1
+			)
+		) {
+			keepRowsHeight( swiperEl, swiper );
+		}
 		keepSwipeInOrder( swiper );
+		// Before keepLoopOrder(), which reads what this one writes.
+		keepNaturalWidthFitted( swiper );
 		keepLoopOrder( swiper );
 		rewindByKeyboard( swiper, sliderContainer );
 		nameBullets( swiper );
 		if ( sliderContainer.classList.contains( 'has-ken-burns' ) ) {
 			bindKenBurns( swiper );
+		}
+		const progressFill = swiperEl.querySelector< HTMLElement >(
+			'.gslider-autoplay-progress-fill'
+		);
+		if ( progressFill ) {
+			bindAutoplayProgress( swiper, progressFill );
+		}
+
+		if ( swiperEl.querySelector( '[data-hash]' ) ) {
+			bindSlideHash( swiper );
 		}
 
 		if ( isHeld ) {
@@ -264,6 +360,10 @@ document.addEventListener( 'DOMContentLoaded', () => {
 			syncVideoHold( swiperEl );
 		}
 		guardAutoplay( swiper );
+		if ( isFreeDrag ) {
+			keepAutoplayAfterDrag( swiper );
+			goToDotAfterDrag( swiper );
+		}
 		swiper.on( 'transitionEnd', () => endLostFocus( sliderContainer ) );
 		return swiper;
 	} as unknown as SwiperConstructor;
@@ -300,11 +400,23 @@ document.addEventListener( 'DOMContentLoaded', () => {
 								caption.removeAttribute( 'aria-live' )
 							);
 
+						// Before anything asks whether it is a marquee.
+						checkMarquee(
+							sliderContainer,
+							settings,
+							countSlides( swiperEl )
+						);
 						registerReducedMotionSwiper(
 							sliderContainer,
 							ImageSwiper
 						);
+						stopMarqueeForReducedMotion(
+							sliderContainer,
+							swiperEl,
+							ImageSwiper
+						);
 						const swiper = new ImageSwiper( swiperEl, settings );
+						revealHashedSlide( swiper, sliderContainer );
 						if (
 							sliderContainer.classList.contains(
 								'is-caption-below'
@@ -324,22 +436,44 @@ document.addEventListener( 'DOMContentLoaded', () => {
 						initSlideVisibility( swiper, sliderContainer, {
 							reachAll,
 						} );
-						initVisibilityHold( sliderContainer, swiperEl );
+						initVisibilityHold( sliderContainer, swiperEl, {
+							isMarquee: isMarqueeSlider( sliderContainer ),
+						} );
+						initHoverHold( sliderContainer );
 						watchFocus( sliderContainer );
 						letTabThrough( sliderContainer, swiperEl, reachAll );
 						initAllSlides( swiperEl, reachAll );
 						keepFocusedSlideInView( swiperEl );
 
-						const playPause = swiperEl.querySelector< HTMLElement >(
+						let playPause = swiperEl.querySelector< HTMLElement >(
 							'.gslider-play-pause'
 						);
+						if (
+							! playPause &&
+							sliderContainer.dataset.playPause === 'auto'
+						) {
+							// Saved without the choice (RuntimePlayPause.php).
+							playPause = createPlayPause();
+							swiperEl.prepend( playPause );
+						}
 						if ( playPause ) {
 							namePlayPause(
 								playPause,
 								readLabels( sliderContainer )
 							);
-							initPlayPause( sliderContainer );
+							pauseVideosOnPlay( sliderContainer, swiperEl );
+							initPlayPause( sliderContainer, {
+								// A looping video goes on when autoplay ends,
+								// so the button still has to pause it.
+								showsEnd: ! hasLoopingVideo( sliderContainer ),
+							} );
 						}
+						// After registerReducedMotionSwiper() too.
+						initLoopingVideos(
+							sliderContainer,
+							swiperEl,
+							getCurrentDevice
+						);
 
 						// Refresh fsLightbox to detect new slides
 						if ( typeof refreshFsLightbox === 'function' ) {
@@ -364,7 +498,7 @@ document.addEventListener( 'DOMContentLoaded', () => {
 	onReducedMotionChange( ( reduceMotion ) => {
 		document
 			.querySelectorAll< SwiperElement >(
-				'.gslider-image-slider-wrapper .swiper'
+				'.gslider-image-slider-wrapper .swiper:not(.gslider-post-thumbs)'
 			)
 			.forEach( ( { swiper } ) => {
 				if ( ! swiper || swiper.destroyed ) {
@@ -375,6 +509,9 @@ document.addEventListener( 'DOMContentLoaded', () => {
 					// lightbox and a video that left the view start the
 					// autoplay again unless this is false.
 					( swiper.params as SwiperOptions ).autoplay = false;
+					if ( typeof swiper.params.freeMode === 'object' ) {
+						swiper.params.freeMode.momentum = false;
+					}
 					return;
 				}
 				if ( swiper.el.dataset.embedAutoplayStopped ) {

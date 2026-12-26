@@ -114,6 +114,193 @@ describe( 'Image Slider save', () => {
 		}
 	);
 
+	it.each( [
+		undefined,
+		'',
+		28,
+		'/uploads/film.mp4',
+		'javascript:alert(1)//film.mp4',
+		'https://example.com/film.avi',
+		'https://example.com/film.mp4" onclick="x',
+	] )( 'prints the plain image for the video file %p', ( videoFileUrl ) => {
+		expect(
+			wrapperWith( { videoSource: 'file', videoFileUrl } ).outerHTML
+		).toBe( wrapperWith( {} ).outerHTML );
+	} );
+
+	describe( 'with buttons', () => {
+		const button = { buttonText: ' Shop now ', buttonLink: ' /shop ' };
+		const boxOf = ( image, settings ) =>
+			wrapperWith( image, {
+				enableSlideButtons: true,
+				showCaption: ALL_DEVICES,
+				...settings,
+			} ).querySelector( '.gslider-image-slider-caption' );
+
+		it( 'prints a plain link beside the caption', () => {
+			const box = boxOf( { ...button, caption: 'Caption' } );
+			expect( box.outerHTML ).toBe(
+				'<div class="gslider-image-slider-caption has-button">' +
+					'<span class="gslider-image-slider-caption-text">Caption</span>' +
+					'<div class="gslider-image-slider-button-wrap">' +
+					'<a class="gslider-image-slider-button" href="/shop">Shop now</a>' +
+					'</div></div>'
+			);
+		} );
+
+		it.each( [
+			[ 'without a caption', button, {} ],
+			[
+				'with captions off',
+				{ ...button, caption: 'Caption' },
+				{ showCaption: {} },
+			],
+		] )( 'prints the box %s, with no text in it', ( name, ...args ) => {
+			const box = boxOf( ...args );
+			expect( box.textContent ).toBe( 'Shop now' );
+			expect( box.querySelector( 'span' ) ).toBeNull();
+		} );
+
+		it.each( [
+			[ 'the switch off', button, { enableSlideButtons: false } ],
+			[ 'no link', { buttonText: 'Shop' }, {} ],
+			[ 'no text', { buttonLink: '/shop' }, {} ],
+			[ 'spaces as text', { ...button, buttonText: ' ' }, {} ],
+			[ 'a number as text', { ...button, buttonText: 5 }, {} ],
+		] )( 'changes nothing with %s', ( name, image, settings ) => {
+			expect( boxOf( image, settings ) ).toBeNull();
+			const box = boxOf( { ...image, caption: 'Caption' }, settings );
+			expect( box.outerHTML ).toBe(
+				'<div class="gslider-image-slider-caption" aria-live="polite">Caption</div>'
+			);
+		} );
+
+		it( 'puts no link into a link', () => {
+			const wrapper = wrapperWith(
+				{ ...button, link: '/page' },
+				{ enableSlideButtons: true, enableimageLinks: true }
+			);
+			expect( wrapper.querySelectorAll( 'a' ) ).toHaveLength( 2 );
+			expect( wrapper.querySelector( 'a a' ) ).toBeNull();
+		} );
+	} );
+
+	describe( 'with a looping video', () => {
+		const loop = {
+			videoSource: 'file',
+			videoFileUrl: 'https://example.com/loop.mp4',
+			videoPlayback: 'background',
+		};
+		const off = { autoplay: false, showPlayPause: false };
+
+		it( 'prints the video over the image, and the button', () => {
+			const wrapper = wrapperWith( { ...loop, alt: 'Loop' }, off );
+			const box = wrapper.querySelector( '.gslider-autoplay-video-box' );
+			expect( box.innerHTML ).toBe(
+				'<img src="https://example.com/1.jpg" alt="Loop">' +
+					'<video class="gslider-autoplay-video" src="https://example.com/loop.mp4" muted="" loop="" playsinline="" preload="none" aria-hidden="true"></video>'
+			);
+			expect(
+				wrapper.querySelector( '.gslider-play-pause' )
+			).not.toBeNull();
+			expect(
+				wrapper.querySelector( '.gslider-embed-video' )
+			).toBeNull();
+		} );
+
+		describe( 'where it plays', () => {
+			const DEVICES = 'data-autoplay-video-devices';
+			const SAVE_DATA = 'data-autoplay-video-save-data';
+			const printed = ( settings, image = loop ) => {
+				const wrapper = wrapperWith( image, settings );
+				return [ DEVICES, SAVE_DATA ].map( ( name ) =>
+					wrapper.getAttribute( name )
+				);
+			};
+
+			it.each( [
+				[ 'by default', {}, [ null, null ] ],
+				[
+					'on all devices',
+					{ enableBackgroundVideo: ALL_DEVICES },
+					[ null, null ],
+				],
+				[
+					'not on phones',
+					{
+						enableBackgroundVideo: {
+							...ALL_DEVICES,
+							Mobile: false,
+						},
+					},
+					[ 'Desktop Tablet', null ],
+				],
+				[
+					'nowhere',
+					{
+						enableBackgroundVideo: {
+							Desktop: false,
+							Tablet: false,
+							Mobile: false,
+						},
+					},
+					[ '', null ],
+				],
+				[
+					'also with data saver on',
+					{ backgroundVideoSaveData: false },
+					[ null, 'ignore' ],
+				],
+			] )( '%s', ( name, settings, expected ) => {
+				expect( printed( settings ) ).toEqual( expected );
+				// Without such a video the settings leave no trace.
+				[ {}, { ...loop, hidden: true } ].forEach( ( image ) =>
+					expect( printed( settings, image ) ).toEqual( [
+						null,
+						null,
+					] )
+				);
+			} );
+		} );
+
+		it( 'is no link and does not open the lightbox', () => {
+			const wrapper = wrapperWith(
+				{ ...loop, link: 'https://example.com/page' },
+				{ enableimageLinks: true, enableLightbox: ALL_DEVICES }
+			);
+			expect( wrapper.querySelector( 'a' ) ).toBeNull();
+		} );
+
+		it.each( [
+			[ 'an image', { videoSource: 'html5' } ],
+			[ 'no source', { videoSource: undefined } ],
+			[
+				'YouTube',
+				{ videoSource: 'youtube', videoExternalId: 'dQw4w9WgXcQ' },
+			],
+			[ 'Vimeo', { videoSource: 'vimeo', videoExternalId: '76979871' } ],
+			[ 'a relative address', { videoFileUrl: '/loop.mp4' } ],
+			[ 'another type', { videoFileUrl: 'https://example.com/a.txt' } ],
+		] )( 'is not saved for %s', ( name, change ) => {
+			const slide = { ...loop, ...change };
+			const { videoPlayback, ...without } = slide;
+			expect( videoPlayback ).toBe( 'background' );
+			const html = wrapperWith( slide, off ).outerHTML;
+			expect( html ).toBe( wrapperWith( without, off ).outerHTML );
+			expect( html ).not.toContain( 'gslider-play-pause' );
+		} );
+	} );
+
+	it.each( [ undefined, 'html5', 'youtube', 'vimeo' ] )(
+		'does not print a left over video file with the source %p',
+		( videoSource ) => {
+			const file = { videoFileUrl: 'https://example.com/film.mp4' };
+			expect( wrapperWith( { videoSource, ...file } ).outerHTML ).toBe(
+				wrapperWith( { videoSource } ).outerHTML
+			);
+		}
+	);
+
 	it.each( [ undefined, 'none', '', 'zoom', true ] )(
 		'prints the same markup and style with %s as slow zoom',
 		( kenBurnsEffect ) => {
@@ -166,6 +353,21 @@ describe( 'Image Slider save', () => {
 		);
 		expect( markup( { ...one, hidden: true } ) ).toBe( markup() );
 		expect( markup() ).toContain( '<div class="swiper-wrapper"></div>' );
+	} );
+
+	it( 'prints an anchor only with the switch, and no other setting', () => {
+		const image = { slideHash: 'my-photo' };
+		const on = wrapperWith( image, { enableHashNavigation: true } );
+		const off = wrapperWith( image, {} );
+		expect( off.outerHTML ).toBe( wrapperWith( {}, {} ).outerHTML );
+		expect( on.dataset.swiperSettings ).toBe( off.dataset.swiperSettings );
+		expect( on.outerHTML.replace( ' data-hash="my-photo"', '' ) ).toBe(
+			off.outerHTML
+		);
+		expect(
+			wrapperWith( { slideHash: '#!' }, { enableHashNavigation: true } )
+				.outerHTML
+		).toBe( off.outerHTML );
 	} );
 
 	it( 'has a random order only with a slide to show', () => {

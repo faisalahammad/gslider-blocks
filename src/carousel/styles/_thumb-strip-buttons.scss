@@ -1,0 +1,114 @@
+@use "focus-ring" as *;
+
+/*
+ * A thumbnail strip made of real buttons, saved by a static block. Include it
+ * right after `thumb-strip`, inside the same rule of the block's wrapper.
+ *
+ * The block sets these on its wrapper, for each device:
+ * --gslider-thumb-columns   How many thumbnails fit across the strip.
+ * --gslider-thumb-space     Space between them, the same as Swiper gets.
+ * --gslider-thumb-height    Height of a thumbnail.
+ * --gslider-thumb-radius    Its corners.
+ * --gslider-thumb-opacity   Opacity of a thumbnail that is not active.
+ * --gslider-thumb-ring      Colour of the ring around the active one.
+ * --gslider-thumbs-display  `none` on a device without the strip.
+ *
+ * They are properties because the order of the two stylesheets on a page is
+ * not fixed, and StyleGenerator drops a generated selector with `:not()`.
+ */
+@mixin thumb-strip-buttons {
+
+	.gslider-post-thumbs.swiper {
+		// At least 24px, as WCAG 2.5.8 asks for. The strip scrolls then.
+		--gslider-thumb-width: max(24px, calc((100% - (var(--gslider-thumb-columns, 6) - 1) * var(--gslider-thumb-space, 10px)) / var(--gslider-thumb-columns, 6)));
+		display: var(--gslider-thumbs-display, grid);
+		// The thumbnails never make the slider wider.
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.gslider-post-thumbs .gslider-newsroom-queue-item.swiper-slide {
+		box-sizing: border-box;
+		min-width: 0;
+		min-height: 24px;
+		margin-block: 0;
+		border: 0;
+		border-radius: var(--gslider-thumb-radius, 8px);
+		background: none;
+		box-shadow: none;
+		appearance: none;
+		opacity: var(--gslider-thumb-opacity, 0.6);
+
+		&:hover,
+		&:focus-visible,
+		&.swiper-slide-thumb-active {
+			opacity: 1;
+		}
+
+		&.swiper-slide-thumb-active::after {
+			border-color: var(--gslider-thumb-ring, #007cba);
+		}
+
+		// The strip clips what is outside a thumbnail.
+		&:focus-visible::after {
+
+			@include focus-ring($inset: true);
+		}
+
+		&:focus-visible:not(.swiper-slide-thumb-active)::after {
+			border-width: 0;
+		}
+
+		// A play mark, white on a dark disc, so it shows on every image.
+		&.is-video::before,
+		&.is-video .gslider-queue-thumb::after {
+			content: "";
+			position: absolute;
+			inset: 0;
+			z-index: 1;
+			margin: auto;
+			pointer-events: none;
+			// Forced colours would make a box of the triangle.
+			forced-color-adjust: none;
+		}
+
+		&.is-video .gslider-queue-thumb::after {
+			width: min(28px, 70%);
+			aspect-ratio: 1;
+			border-radius: 50%;
+			background: rgba(0, 0, 0, 0.6);
+		}
+
+		&.is-video::before {
+			z-index: 2;
+			width: 0;
+			height: 0;
+			border-style: solid;
+			border-width: 6px 0 6px 10px;
+			border-color: transparent transparent transparent #fff;
+			transform: translateX(1px);
+		}
+	}
+
+	// The place each thumbnail has once Swiper has started.
+	.gslider-post-thumbs:not(.swiper-initialized) {
+
+		.swiper-wrapper {
+			justify-content: safe center;
+		}
+
+		.gslider-newsroom-queue-item.swiper-slide {
+			margin-inline-end: var(--gslider-thumb-space, 10px);
+
+			&:last-child {
+				margin-inline-end: 0;
+			}
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+
+		.gslider-post-thumbs .gslider-newsroom-queue-item.swiper-slide {
+			transition: none;
+		}
+	}
+}
