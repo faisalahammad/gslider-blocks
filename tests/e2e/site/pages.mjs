@@ -630,6 +630,25 @@ const PAGES = {
 			BUTTONS,
 		],
 	],
+	// A link, a video a click starts and a looping one. Not on tablets.
+	'image-overlay': [
+		[
+			'image-slider',
+			{
+				...ONE_COLUMN,
+				infiniteLoop: false,
+				enableimageLinks: true,
+				imageLinkTarget: '_self',
+				enableSlideButtons: true,
+				showImageOverlay: { Desktop: true, Tablet: false, Mobile: true },
+				imageOverlayColor: '#ff000080',
+			},
+			[ BUTTONS[ 0 ], LOOPS[ 3 ], LOOPS[ 0 ] ].map( ( slide ) => ( {
+				...slide,
+				link: '/ready/?image=1',
+			} ) ),
+		],
+	],
 	'image-thumbnails': [
 		[ 'image-slider', { showThumbnails: allDevices( true ) } ],
 	],

@@ -69,6 +69,7 @@ import captionClasses from './captionClasses';
 import { FREE_DRAG, usesFreeDrag } from './freeDrag';
 import keepMarqueeMoving from './keepMarqueeMoving';
 import { fillsMarquee, isMarquee, withMarquee } from './marquee';
+import { hasImageOverlay, imageOverlayProperties } from './imageOverlay';
 import { hasPlayPause } from './playPause';
 import showsProgressLine from './progressLine';
 import { effectToSave, withSlideEffect } from './slideEffect';
@@ -298,13 +299,17 @@ export default function Edit( {
 			isNaturalWidth ? ' is-auto-width' : ''
 		}${ vertical ? ' is-direction-vertical' : '' }${
 			isPaused ? ' is-paused' : ''
-		}${ runsMarquee ? ' is-mode-marquee' : '' }`,
+		}${ runsMarquee ? ' is-mode-marquee' : '' }${
+			hasImageOverlay( attributes ) ? ' has-image-overlay' : ''
+		}`,
 		// The canvas can be narrower than the previewed device, where the media
-		// queries would hide the strip or take the sizes of another device.
+		// queries would hide the strip or take the sizes or the overlay of
+		// another device.
 		style: {
 			...( hasThumbnailStrip &&
 				thumbnailProperties( attributes, deviceType ) ),
 			...( vertical && previewSize( attributes, deviceType ) ),
+			...imageOverlayProperties( attributes, deviceType ),
 		},
 	} );
 

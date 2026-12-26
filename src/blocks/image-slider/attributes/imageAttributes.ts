@@ -381,6 +381,20 @@ const imageAttributes = {
 		default: '',
 	},
 	/** End image Border */
+
+	/** A color over the images */
+	showImageOverlay: {
+		type: 'object',
+		default: {
+			Desktop: false,
+			Tablet: false,
+			Mobile: false,
+		},
+	},
+	imageOverlayColor: {
+		type: 'string',
+		default: '#00000066',
+	},
 };
 
 export default imageAttributes;

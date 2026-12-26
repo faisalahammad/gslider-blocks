@@ -537,6 +537,37 @@ test.describe( 'image-video-background', () => {
 	} );
 } );
 
+for ( const width of [ 1280, 820, 390 ] ) {
+	test( `a color lies over the images, not over a player, at ${ width }px`, async ( {
+		page,
+	} ) => {
+		await page.setViewportSize( { width, height: 844 } );
+		const slider = await open( page, 'image-overlay', 'image-slider' );
+		const colors = await slider.track
+			.locator( '.gslider-image-item' )
+			.evaluateAll( ( items ) =>
+				items.map( ( item ) => {
+					const { content, backgroundColor } =
+						window.getComputedStyle( item, '::after' );
+					return content === 'none' ? 'none' : backgroundColor;
+				} )
+			);
+		const color =
+			width === 820 ? 'rgba(0, 0, 0, 0)' : 'rgba(255, 0, 0, 0.5)';
+		expect( colors ).toEqual( [ color, 'none', color ] );
+
+		// The button of the slide is on top, and the link below gets the press.
+		await slider.track
+			.getByRole( 'link', { name: 'Button 1' } )
+			.click( { trial: true } );
+		await slider.track
+			.locator( '.gslider-image-slider-content-wrapper' )
+			.first()
+			.click();
+		await expect( page ).toHaveURL( /\/ready\/\?image=1$/ );
+	} );
+}
+
 test.describe( 'the button of a slide', () => {
 	const openButtons = async ( page, name = 'image-slide-button' ) => {
 		const slider = await open( page, name, 'image-slider' );

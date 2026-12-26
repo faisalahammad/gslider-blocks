@@ -17,7 +17,7 @@
       "creative"
     ]
   },
-  "totalAttributes": 443,
+  "totalAttributes": 445,
   "slideItemSchema": {
     "type": "object",
     "properties": {
@@ -1019,6 +1019,18 @@
     "imageBoxShadowHoverCssValue": {
       "type": "string",
       "default": ""
+    },
+    "showImageOverlay": {
+      "type": "object",
+      "default": {
+        "Desktop": false,
+        "Tablet": false,
+        "Mobile": false
+      }
+    },
+    "imageOverlayColor": {
+      "type": "string",
+      "default": "#00000066"
     },
     "imageCaptionPosition": {
       "type": "string",

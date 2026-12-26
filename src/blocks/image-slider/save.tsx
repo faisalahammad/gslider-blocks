@@ -7,6 +7,7 @@ import PlayPauseButton from '@Carousel/PlayPauseButton';
 import { slidesPerGroup, stepsOf } from '@Carousel/slidesPerStep';
 import renderSVG from '@Utils/savedIcon';
 import captionClasses from './captionClasses';
+import { hasImageOverlay } from './imageOverlay';
 import { isMarquee, withMarquee } from './marquee';
 import { showsPlayPause } from './playPause';
 import { FREE_DRAG, usesFreeDrag } from './freeDrag';
@@ -141,7 +142,9 @@ export default function Save( { attributes: chosen }: SaveProps ) {
 			hasSlowZoom( attributes ) ? ' has-ken-burns' : ''
 		}${ autoWidthClasses( autoWidth ) }${
 			isMarquee( attributes ) ? ' is-mode-marquee' : ''
-		}${ vertical ? ' is-direction-vertical' : '' }`,
+		}${ vertical ? ' is-direction-vertical' : '' }${
+			hasImageOverlay( attributes ) ? ' has-image-overlay' : ''
+		}`,
 		...( globalID ? { id: globalID } : {} ),
 	} );
 

@@ -721,8 +721,21 @@ var imageAttributes = {
   imageBoxShadowHoverCssValue: {
     type: "string",
     default: ""
-  }
+  },
   /** End image Border */
+  /** A color over the images */
+  showImageOverlay: {
+    type: "object",
+    default: {
+      Desktop: false,
+      Tablet: false,
+      Mobile: false
+    }
+  },
+  imageOverlayColor: {
+    type: "string",
+    default: "#00000066"
+  }
 };
 var imageAttributes_default = imageAttributes;
 
@@ -3162,6 +3175,23 @@ var captionClasses = (attributes2) => {
 };
 var captionClasses_default = captionClasses;
 
+// ../../src/carousel/styling/cssColor.ts
+var HEX = /^#(?:[\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$/i;
+var COLOR_FUNCTION = /^(?:rgb|hsl)a?\([\da-z\s.,%/+-]+\)$/i;
+var CUSTOM_PROPERTY = /^var\(\s*--[\w-]+\s*\)$/;
+var safeColor = (value) => {
+  const color = typeof value === "string" ? value.trim() : "";
+  return [HEX, COLOR_FUNCTION, CUSTOM_PROPERTY].some(
+    (form) => form.test(color)
+  ) ? color : "";
+};
+
+// ../../src/blocks/image-slider/imageOverlay.ts
+var DEVICES3 = ["Desktop", "Tablet", "Mobile"];
+var isOn = ({ showImageOverlay }, device) => showImageOverlay?.[device] === true;
+var hasImageOverlay = (attributes2) => DEVICES3.some((device) => isOn(attributes2, device));
+var imageOverlayColorOn = (attributes2, device) => isOn(attributes2, device) && safeColor(attributes2.imageOverlayColor) || "transparent";
+
 // ../../src/blocks/image-slider/marquee.ts
 var NO_DEVICE = { Desktop: false, Tablet: false, Mobile: false };
 var isMarquee = ({
@@ -3452,7 +3482,7 @@ function Save({ attributes: chosen }) {
     isVideo
   );
   const blockProps = import_block_editor.useBlockProps.save({
-    className: `gslider-image-slider-wrapper ${blockId} ${navigationArrowPositionType} ${navigationArrowPosition} ${showPagination?.Desktop || showPagination?.Tablet || showPagination?.Mobile ? "has-pagination" : ""}${trimmedGlobalClass ? ` ${trimmedGlobalClass}` : ""}${captionClasses_default(attributes2)}${thumbnailStrip ? " has-thumb-strip" : ""}${hasSlowZoom(attributes2) ? " has-ken-burns" : ""}${autoWidthClasses(autoWidth)}${isMarquee(attributes2) ? " is-mode-marquee" : ""}${vertical ? " is-direction-vertical" : ""}`,
+    className: `gslider-image-slider-wrapper ${blockId} ${navigationArrowPositionType} ${navigationArrowPosition} ${showPagination?.Desktop || showPagination?.Tablet || showPagination?.Mobile ? "has-pagination" : ""}${trimmedGlobalClass ? ` ${trimmedGlobalClass}` : ""}${captionClasses_default(attributes2)}${thumbnailStrip ? " has-thumb-strip" : ""}${hasSlowZoom(attributes2) ? " has-ken-burns" : ""}${autoWidthClasses(autoWidth)}${isMarquee(attributes2) ? " is-mode-marquee" : ""}${vertical ? " is-direction-vertical" : ""}${hasImageOverlay(attributes2) ? " has-image-overlay" : ""}`,
     ...globalID ? { id: globalID } : {}
   });
   const captionEnabled = {
@@ -4172,6 +4202,10 @@ var getGlobalBackgroundHoverStyles = (attributes2, device) => {
   return styles;
 };
 var globalBackgroundStyleObjectToString = (styleObj) => Object.entries(styleObj).map(([key, value]) => `${key}: ${value};`).join(" ");
+var overlayDeclaration = (attributes2, device) => hasImageOverlay(attributes2) ? `--gslider-image-overlay: ${imageOverlayColorOn(
+  attributes2,
+  device
+)};` : "";
 var buildGlobalDesktop = (attributes2) => {
   const {
     blockId,
@@ -4197,7 +4231,7 @@ var buildGlobalDesktop = (attributes2) => {
             ${globalDesktopBackgroundNormalStyles}${preInitDeclarations(
     attributes2,
     "Desktop"
-  )}
+  )}${overlayDeclaration(attributes2, "Desktop")}
             ${globalMarginDesktopCssStyle ? `margin: ${globalMarginDesktopCssStyle};` : ""} 
             ${globalPaddingDesktopCssStyle ? `padding: ${globalPaddingDesktopCssStyle};` : ""}
             ${globalBorder ? `border: ${globalBorder};` : ""}
@@ -4243,7 +4277,7 @@ var buildGlobalTablet = (attributes2) => {
                 ${globalTabletBackgroundNormalStyles}${preInitDeclarations(
     attributes2,
     "Tablet"
-  )}
+  )}${overlayDeclaration(attributes2, "Tablet")}
                 ${globalMarginTabletCssStyle ? `margin: ${globalMarginTabletCssStyle};` : ""} 
                 ${globalPaddingTabletCssStyle ? `padding: ${globalPaddingTabletCssStyle};` : ""}
                 ${globalBorderTabletCssStyle ? `border-width: ${globalBorderTabletCssStyle};` : ""}  
@@ -4275,7 +4309,7 @@ var buildGlobalMobile = (attributes2) => {
                 ${globalMobileBackgroundNormalStyles}${preInitDeclarations(
     attributes2,
     "Mobile"
-  )}
+  )}${overlayDeclaration(attributes2, "Mobile")}
                 ${globalMarginMobileCssStyle ? `margin: ${globalMarginMobileCssStyle};` : ""} 
                 ${globalPaddingMobileCssStyle ? `padding: ${globalPaddingMobileCssStyle};` : ""}
                 ${globalBorderMobileCssStyle ? `border-width: ${globalBorderMobileCssStyle};` : ""}  

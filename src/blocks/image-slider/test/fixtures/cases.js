@@ -641,6 +641,17 @@ export const savedCases = [
 	} ),
 	slider( 'caption-position-unknown', { imageCaptionPosition: 'middle' } ),
 
+	// The color alone prints nothing.
+	slider( 'image-overlay-off', { imageOverlayColor: '#123456' } ),
+	slider( 'image-overlay-desktop', {
+		showImageOverlay: onDevices( 'Desktop' ),
+		images: [ SLIDE.linked, SLIDE.youtube, SLIDE.videoBackground ],
+	} ),
+	slider( 'image-overlay-not-a-color', {
+		showImageOverlay: onDevices( ...DEVICES ),
+		imageOverlayColor: 'red; } body { display: none',
+	} ),
+
 	slider( 'slide-buttons', {
 		enableSlideButtons: true,
 		showCaption: onDevices( ...DEVICES ),

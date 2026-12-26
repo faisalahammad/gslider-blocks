@@ -6,6 +6,7 @@
 @use "../../carousel/styles/embed-video-file";
 @use "../../carousel/styles/focus-ring" as *;
 @use "../../carousel/styles/hit-area";
+@use "../../carousel/styles/image-overlay";
 @use "../../carousel/styles/ken-burns";
 @use "../../carousel/styles/modes";
 @use "../../carousel/styles/play-pause";
@@ -173,6 +174,9 @@
 	@include autoplay-video.styles;
 	@include embed-video.styles;
 	@include embed-video-file.styles;
+
+	// Not over a video that waits for a click: it has controls of its own.
+	@include image-overlay.styles(".gslider-image-item:not(:has(.gslider-embed-video))");
 
 	// A caption over the image would cover the controls of the player.
 	&:not(.is-caption-below) .swiper-slide.has-video-player .gslider-image-slider-caption {

@@ -308,6 +308,12 @@ return [
 	'imageBoxShadowCssValue' => '',
 	'imageBoxShadowHoverValues' => [],
 	'imageBoxShadowHoverCssValue' => '',
+	'showImageOverlay' => [
+		'Desktop' => false,
+		'Tablet' => false,
+		'Mobile' => false,
+	],
+	'imageOverlayColor' => '#00000066',
 	'imageCaptionPosition' => '',
 	'imageCaptionGradient' => false,
 	'imageCaptionFontFamily' => '',
