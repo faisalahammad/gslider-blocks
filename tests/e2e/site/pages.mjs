@@ -607,6 +607,22 @@ const PAGES = {
 			} ) ),
 		],
 	],
+	'image-slide-button-styled': [
+		[
+			'image-slider',
+			{
+				carouselPerColumn: allDevices( 1 ),
+				enableSlideButtons: true,
+				imageButtonFontSize: { Desktop: '22', Tablet: '18', Mobile: '' },
+				imageButtonFontWeight: '700',
+				imageButtonColor: '#ffffff',
+				imageButtonBgColor: '#0a4b78',
+				imageButtonColorHover: '#000000',
+				imageButtonBgColorHover: '#ffd700',
+			},
+			BUTTONS,
+		],
+	],
 	'image-slide-button-effects': [
 		'fade',
 		'cube',

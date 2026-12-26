@@ -349,6 +349,7 @@ The plugin does not track usage or send any data about the site.
 * Image Slider: New switch Enable Slide Buttons under Show / Hide Elements. Each slide can get a button with its own text and link, which stands in the caption. Set it with the new Edit Button in the toolbar of the slide.
 * Image Slider: New setting Carousel Mode under Carousel Settings. Continuous Marquee moves the images as one row that never stops, at a speed you set for each device. The row waits under the pointer, while a visitor uses the keyboard in it, and with its play/pause button. Visitors who ask for less motion get the standard slider with its arrows and dots.
 * Image Slider: New switch Image Overlay in the image panel of the Styles tab, for each device. A color you choose, with its transparency, lies over the images and under the captions. Clicks go through it, and a video that waits for a click has none.
+* Image Slider: New panel Slide Button in the Style tab with the typography of the slide buttons, and their text and background color, also for hover and keyboard focus.
 * Developers: The REST API reports the columns and gaps an Image Slider shows when its stored setting leaves out a device.
 * Developers: The filter `gslider_legacy_lightbox` brings back the previous lightbox for now. It will be removed in a later release.
 

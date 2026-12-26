@@ -723,6 +723,15 @@ export const savedCases = [
 		imageCaptionPosition: 'below',
 		images: [ { ...SLIDE.caption, ...BUTTON_OPTIONS }, SLIDE.button ],
 	} ),
+	slider( 'slide-buttons-styled', {
+		...Object.fromEntries(
+			Object.entries( sentinel ).filter( ( [ name ] ) =>
+				name.startsWith( 'imageButton' )
+			)
+		),
+		enableSlideButtons: true,
+		images: [ SLIDE.button ],
+	} ),
 	slider( 'slide-buttons-with-links-and-videos', {
 		enableSlideButtons: true,
 		enableimageLinks: true,

@@ -1378,6 +1378,119 @@ var tooltipAttributes = {
 };
 var tooltipAttributes_default = tooltipAttributes;
 
+// ../../src/blocks/image-slider/attributes/buttonAttributes.ts
+var buttonAttributes = {
+  /** Start Slide Button Typography */
+  imageButtonFontFamily: {
+    type: "string",
+    default: ""
+  },
+  imageButtonFontSize: {
+    type: "object",
+    default: {
+      Desktop: "",
+      Tablet: "",
+      Mobile: ""
+    }
+  },
+  imageButtonFontSizeUnits: {
+    type: "object",
+    default: {
+      Desktop: "px",
+      Tablet: "px",
+      Mobile: "px"
+    }
+  },
+  imageButtonFontWeight: {
+    type: "string",
+    default: ""
+  },
+  imageButtonFontStyle: {
+    type: "string",
+    default: ""
+  },
+  imageButtonTextTransform: {
+    type: "string",
+    default: ""
+  },
+  imageButtonTextDecoration: {
+    type: "string",
+    default: ""
+  },
+  imageButtonLineHeight: {
+    type: "object",
+    default: {
+      Desktop: "",
+      Tablet: "",
+      Mobile: ""
+    }
+  },
+  imageButtonLineHeightUnits: {
+    type: "object",
+    default: {
+      Desktop: "px",
+      Tablet: "px",
+      Mobile: "px"
+    }
+  },
+  imageButtonLetterSpacing: {
+    type: "object",
+    default: {
+      Desktop: "",
+      Tablet: "",
+      Mobile: ""
+    }
+  },
+  imageButtonLetterSpacingUnits: {
+    type: "object",
+    default: {
+      Desktop: "px",
+      Tablet: "px",
+      Mobile: "px"
+    }
+  },
+  imageButtonWordSpacing: {
+    type: "object",
+    default: {
+      Desktop: "",
+      Tablet: "",
+      Mobile: ""
+    }
+  },
+  imageButtonWordSpacingUnits: {
+    type: "object",
+    default: {
+      Desktop: "px",
+      Tablet: "px",
+      Mobile: "px"
+    }
+  },
+  /** End Slide Button Typography */
+  /** Start Slide Button Color */
+  imageButtonColorSwitcher: {
+    type: "string",
+    default: "normal"
+  },
+  imageButtonColor: {
+    type: "string",
+    default: ""
+  },
+  imageButtonColorHover: {
+    type: "string",
+    default: ""
+  },
+  imageButtonBgColor: {
+    type: "string",
+    default: ""
+  },
+  imageButtonBgColorHover: {
+    type: "string",
+    default: ""
+  }
+  /** End Slide Button Color */
+};
+var buttonAttributes_default = buttonAttributes;
+
 // ../../src/blocks/image-slider/attributes/navigationAttributes.ts
 var navigationAttributes = {
   /** Start Navigation Custom Arrows */
@@ -2875,6 +2988,7 @@ var attributes = {
   ...imageAttributes_default,
   ...captionAttributes_default,
   ...tooltipAttributes_default,
+  ...buttonAttributes_default,
   ...navigationAttributes_default,
   ...paginationAttributes_default,
   ...globalAttributes_default,
@@ -4764,6 +4878,115 @@ var buildCaptionMobile = (attributes2) => {
 	`;
 };
 
+// ../../src/blocks/image-slider/styling/buildButtonStyles.ts
+var rule = (selector, declarations) => declarations.trim() ? `${selector} { ${declarations} }` : "";
+var buttonOf = (blockId) => `.${blockId}.gslider-image-slider-wrapper .gslider-image-slider-button`;
+var buildButtonDesktop = (attributes2) => {
+  const {
+    blockId,
+    enableSlideButtons,
+    imageButtonFontFamily,
+    imageButtonFontWeight,
+    imageButtonFontStyle,
+    imageButtonTextTransform,
+    imageButtonTextDecoration,
+    imageButtonColor,
+    imageButtonBgColor,
+    imageButtonColorHover,
+    imageButtonBgColorHover,
+    imageButtonFontSize,
+    imageButtonFontSizeUnits,
+    imageButtonLineHeight,
+    imageButtonLineHeightUnits,
+    imageButtonLetterSpacing,
+    imageButtonLetterSpacingUnits,
+    imageButtonWordSpacing,
+    imageButtonWordSpacingUnits
+  } = attributes2;
+  if (!enableSlideButtons) {
+    return "";
+  }
+  const button = buttonOf(blockId);
+  const look = rule(
+    button,
+    `
+		${imageButtonFontFamily ? `font-family: ${imageButtonFontFamily};` : ""}
+		${imageButtonFontWeight ? `font-weight: ${imageButtonFontWeight};` : ""}
+		${imageButtonFontStyle ? `font-style: ${imageButtonFontStyle};` : ""}
+		${imageButtonTextTransform ? `text-transform: ${imageButtonTextTransform};` : ""}
+		${imageButtonTextDecoration ? `text-decoration: ${imageButtonTextDecoration};` : ""}
+		${imageButtonColor ? `color: ${imageButtonColor};` : ""}
+		${imageButtonBgColor ? `background-color: ${imageButtonBgColor};` : ""}
+		${imageButtonFontSize.Desktop && imageButtonFontSizeUnits.Desktop ? `font-size: ${imageButtonFontSize.Desktop}${imageButtonFontSizeUnits.Desktop};` : ""}
+		${imageButtonLineHeight.Desktop && imageButtonLineHeightUnits.Desktop ? `line-height: ${imageButtonLineHeight.Desktop}${imageButtonLineHeightUnits.Desktop};` : ""}
+		${imageButtonLetterSpacing.Desktop && imageButtonLetterSpacingUnits.Desktop ? `letter-spacing: ${imageButtonLetterSpacing.Desktop}${imageButtonLetterSpacingUnits.Desktop};` : ""}
+		${imageButtonWordSpacing.Desktop && imageButtonWordSpacingUnits.Desktop ? `word-spacing: ${imageButtonWordSpacing.Desktop}${imageButtonWordSpacingUnits.Desktop};` : ""}
+		`
+  );
+  const hover = rule(
+    `${button}:hover, ${button}:focus-visible`,
+    `
+		${imageButtonColorHover ? `color: ${imageButtonColorHover};` : ""}
+		${imageButtonBgColorHover ? `background-color: ${imageButtonBgColorHover};` : ""}
+		`
+  );
+  return `${look} ${hover}`;
+};
+var buildButtonTablet = (attributes2) => {
+  const {
+    blockId,
+    enableSlideButtons,
+    imageButtonFontSize,
+    imageButtonFontSizeUnits,
+    imageButtonLineHeight,
+    imageButtonLineHeightUnits,
+    imageButtonLetterSpacing,
+    imageButtonLetterSpacingUnits,
+    imageButtonWordSpacing,
+    imageButtonWordSpacingUnits
+  } = attributes2;
+  if (!enableSlideButtons) {
+    return "";
+  }
+  const button = buttonOf(blockId);
+  return rule(
+    button,
+    `
+		${imageButtonFontSize.Tablet && imageButtonFontSizeUnits.Tablet ? `font-size: ${imageButtonFontSize.Tablet}${imageButtonFontSizeUnits.Tablet};` : ""}
+		${imageButtonLineHeight.Tablet && imageButtonLineHeightUnits.Tablet ? `line-height: ${imageButtonLineHeight.Tablet}${imageButtonLineHeightUnits.Tablet};` : ""}
+		${imageButtonLetterSpacing.Tablet && imageButtonLetterSpacingUnits.Tablet ? `letter-spacing: ${imageButtonLetterSpacing.Tablet}${imageButtonLetterSpacingUnits.Tablet};` : ""}
+		${imageButtonWordSpacing.Tablet && imageButtonWordSpacingUnits.Tablet ? `word-spacing: ${imageButtonWordSpacing.Tablet}${imageButtonWordSpacingUnits.Tablet};` : ""}
+		`
+  );
+};
+var buildButtonMobile = (attributes2) => {
+  const {
+    blockId,
+    enableSlideButtons,
+    imageButtonFontSize,
+    imageButtonFontSizeUnits,
+    imageButtonLineHeight,
+    imageButtonLineHeightUnits,
+    imageButtonLetterSpacing,
+    imageButtonLetterSpacingUnits,
+    imageButtonWordSpacing,
+    imageButtonWordSpacingUnits
+  } = attributes2;
+  if (!enableSlideButtons) {
+    return "";
+  }
+  const button = buttonOf(blockId);
+  return rule(
+    button,
+    `
+		${imageButtonFontSize.Mobile && imageButtonFontSizeUnits.Mobile ? `font-size: ${imageButtonFontSize.Mobile}${imageButtonFontSizeUnits.Mobile};` : ""}
+		${imageButtonLineHeight.Mobile && imageButtonLineHeightUnits.Mobile ? `line-height: ${imageButtonLineHeight.Mobile}${imageButtonLineHeightUnits.Mobile};` : ""}
+		${imageButtonLetterSpacing.Mobile && imageButtonLetterSpacingUnits.Mobile ? `letter-spacing: ${imageButtonLetterSpacing.Mobile}${imageButtonLetterSpacingUnits.Mobile};` : ""}
+		${imageButtonWordSpacing.Mobile && imageButtonWordSpacingUnits.Mobile ? `word-spacing: ${imageButtonWordSpacing.Mobile}${imageButtonWordSpacingUnits.Mobile};` : ""}
+		`
+  );
+};
+
 // ../../src/blocks/image-slider/styling/buildTooltipStyles.ts
 var buildTooltipDesktop = (attributes2) => {
   const {
@@ -5318,12 +5541,12 @@ var getResponsiveOutsideOffset = (offsetObj, unitObj, devices) => {
   return "30px";
 };
 var getHasPaginationCss = (blockId, showPagination, device, fallbackDevices, offset) => {
-  const rule = (marginBottom) => `.${blockId}.gslider-image-slider-wrapper.has-pagination { margin-bottom: ${marginBottom}; }`;
+  const rule2 = (marginBottom) => `.${blockId}.gslider-image-slider-wrapper.has-pagination { margin-bottom: ${marginBottom}; }`;
   if (showPagination?.[device]) {
-    return rule(offset);
+    return rule2(offset);
   }
   if (fallbackDevices.some((d) => showPagination?.[d])) {
-    return rule("0");
+    return rule2("0");
   }
   return "";
 };
@@ -5837,6 +6060,8 @@ var generateImageSliderStyle = (chosen) => {
 
         ${buildSlideButtonStyles_default(attributes2, "Desktop")}
 
+        ${buildButtonDesktop(attributes2)}
+
         ${buildTooltipDesktop(attributes2)}
 
         ${buildNavigationDesktop(attributes2)}
@@ -5863,6 +6088,8 @@ var generateImageSliderStyle = (chosen) => {
 
 
             ${buildSlideButtonStyles_default(attributes2, "Tablet")}
+
+            ${buildButtonTablet(attributes2)}
 
             ${buildTooltipTablet(attributes2)}
 
@@ -5891,6 +6118,8 @@ var generateImageSliderStyle = (chosen) => {
 
 
             ${buildSlideButtonStyles_default(attributes2, "Mobile")}
+
+            ${buildButtonMobile(attributes2)}
 
             ${buildTooltipMobile(attributes2)}
 

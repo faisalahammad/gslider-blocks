@@ -20,6 +20,11 @@ import {
 	buildCaptionMobile,
 } from './styling/buildCaptionStyles';
 import {
+	buildButtonDesktop,
+	buildButtonTablet,
+	buildButtonMobile,
+} from './styling/buildButtonStyles';
+import {
 	buildTooltipDesktop,
 	buildTooltipTablet,
 	buildTooltipMobile,
@@ -64,6 +69,8 @@ const generateImageSliderStyle = ( chosen: ImageSliderAttributes ) => {
 
         ${ buildSlideButton( attributes, 'Desktop' ) }
 
+        ${ buildButtonDesktop( attributes ) }
+
         ${ buildTooltipDesktop( attributes ) }
 
         ${ buildNavigationDesktop( attributes ) }
@@ -90,6 +97,8 @@ const generateImageSliderStyle = ( chosen: ImageSliderAttributes ) => {
 
 
             ${ buildSlideButton( attributes, 'Tablet' ) }
+
+            ${ buildButtonTablet( attributes ) }
 
             ${ buildTooltipTablet( attributes ) }
 
@@ -118,6 +127,8 @@ const generateImageSliderStyle = ( chosen: ImageSliderAttributes ) => {
 
 
             ${ buildSlideButton( attributes, 'Mobile' ) }
+
+            ${ buildButtonMobile( attributes ) }
 
             ${ buildTooltipMobile( attributes ) }
 

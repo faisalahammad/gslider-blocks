@@ -2,6 +2,7 @@ import settingsAttributes from './attributes/settingsAttributes';
 import imageAttributes from './attributes/imageAttributes';
 import captionAttributes from './attributes/captionAttributes';
 import tooltipAttributes from './attributes/tooltipAttributes';
+import buttonAttributes from './attributes/buttonAttributes';
 import navigationAttributes from './attributes/navigationAttributes';
 import paginationAttributes from './attributes/paginationAttributes';
 import globalAttributes from './attributes/globalAttributes';
@@ -63,6 +64,7 @@ const attributes = {
 	...imageAttributes,
 	...captionAttributes,
 	...tooltipAttributes,
+	...buttonAttributes,
 	...navigationAttributes,
 	...paginationAttributes,
 	...globalAttributes,
