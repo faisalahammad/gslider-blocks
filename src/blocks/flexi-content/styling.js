@@ -1,8 +1,11 @@
 /* eslint-disable no-unused-vars, jsdoc/require-param */
+
 /**
  * Flexi Content Slider Block - Style Generation
  * Returns Dynamic Generated CSS
  */
+
+import getShapeDividerCss from '@Carousel/styling/shapeDividers';
 
 const resolveGradient = ( customEnabled, customValue, gradient, classic ) => {
 	if ( customEnabled && customValue ) {
@@ -84,55 +87,6 @@ const getVerticalPaginationWrapperMarginCss = (
 	}
 
 	return '';
-};
-
-const getShapeDividerCss = ( blockId, position, divider, device ) => {
-	const { enable, color, height, heightUnits, opacity, flip, invert } =
-		divider;
-	const selector = `.${ blockId } > .swiper > .gslider-shape-divider-${ position }`;
-
-	// No markup is saved when every device is off, so skip the CSS too.
-	if ( ! enable?.Desktop && ! enable?.Tablet && ! enable?.Mobile ) {
-		return '';
-	}
-
-	if ( ! enable?.[ device ] ) {
-		return `${ selector } { display: none; }`;
-	}
-
-	const scaleX = flip?.[ device ] ? -1 : 1;
-	const isInverted = !! invert?.[ device ];
-	// Bottom divider is the top shape flipped vertically only, so Flip means the same on both edges.
-	const scaleY = ( isInverted ? -1 : 1 ) * ( position === 'bottom' ? -1 : 1 );
-	const opacityValue = opacity?.[ device ];
-
-	return `
-		${ selector } {
-			display: block;
-			transform: scale(${ scaleX }, ${ scaleY });
-			${
-				height?.[ device ]
-					? `height: ${ height[ device ] }${
-							heightUnits?.[ device ] || 'px'
-					  };`
-					: ''
-			}
-			${
-				opacityValue !== undefined && opacityValue !== ''
-					? `opacity: ${ opacityValue };`
-					: ''
-			}
-		}
-		${ selector } path {
-			fill: ${ color || '#ffffff' };
-		}
-		${ selector } .gslider-shape-divider-fill {
-			display: ${ isInverted ? 'none' : 'inline' };
-		}
-		${ selector } .gslider-shape-divider-fill-invert {
-			display: ${ isInverted ? 'inline' : 'none' };
-		}
-	`;
 };
 
 const getHasPaginationCss = (
@@ -1611,8 +1565,18 @@ const generateFlexiContentStyle = ( attributes ) => {
 			cursorFollowerSize?.Desktop,
 			cursorFollowerInnerSize?.Desktop
 		) }
-        ${ getShapeDividerCss( blockId, 'top', topDivider, 'Desktop' ) }
-        ${ getShapeDividerCss( blockId, 'bottom', bottomDivider, 'Desktop' ) }
+        ${ getShapeDividerCss(
+			`.${ blockId } > .swiper >`,
+			'top',
+			topDivider,
+			'Desktop'
+		) }
+        ${ getShapeDividerCss(
+			`.${ blockId } > .swiper >`,
+			'bottom',
+			bottomDivider,
+			'Desktop'
+		) }
 
         @media only screen and (max-width: 1024px) {
 
@@ -2128,9 +2092,14 @@ const generateFlexiContentStyle = ( attributes ) => {
 					  )
 					: ''
 			}
-            ${ getShapeDividerCss( blockId, 'top', topDivider, 'Tablet' ) }
             ${ getShapeDividerCss(
-				blockId,
+				`.${ blockId } > .swiper >`,
+				'top',
+				topDivider,
+				'Tablet'
+			) }
+            ${ getShapeDividerCss(
+				`.${ blockId } > .swiper >`,
 				'bottom',
 				bottomDivider,
 				'Tablet'
@@ -2651,9 +2620,14 @@ const generateFlexiContentStyle = ( attributes ) => {
 					  )
 					: ''
 			}
-            ${ getShapeDividerCss( blockId, 'top', topDivider, 'Mobile' ) }
             ${ getShapeDividerCss(
-				blockId,
+				`.${ blockId } > .swiper >`,
+				'top',
+				topDivider,
+				'Mobile'
+			) }
+            ${ getShapeDividerCss(
+				`.${ blockId } > .swiper >`,
 				'bottom',
 				bottomDivider,
 				'Mobile'

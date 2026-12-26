@@ -18,6 +18,8 @@ import useBlockIdGenerator from '@Utils/useBlockIdGenerator';
 import generateBaseSliderStyle from './styling';
 import VideoBackground from '@Carousel/VideoBackgroundMarkup';
 import { getVideoBackgroundUrl } from './videoItem';
+import { shapeDividers } from '@Carousel/shapeDividerMarkup';
+import { renderShapeDivider } from '@Constants/shapeDividers';
 
 // Swiper is loaded globally via FrontendAssets.php (swiper-bundle.min.js)
 // We use vanilla JS Swiper in useEffect instead of swiper/react
@@ -661,6 +663,12 @@ export default function Edit( {
 										url={ getVideoBackgroundUrl( item ) }
 										poster={ item.videoPosterUrl }
 									/>
+									{ shapeDividers(
+										attributes,
+										'behind',
+										deviceType,
+										renderShapeDivider
+									) }
 									<div className="gslider-content-inner-wrapper">
 										<div className="gslider-list-item">
 											<div className="gslider-list-content">
@@ -988,6 +996,13 @@ export default function Edit( {
 								</div>
 							</div>
 						) }
+
+					{ shapeDividers(
+						attributes,
+						'front',
+						deviceType,
+						renderShapeDivider
+					) }
 
 					{ /* Pagination inside swiper container */ }
 					<div

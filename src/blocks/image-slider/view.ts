@@ -13,6 +13,7 @@ import bindKenBurns from '@Carousel/kenBurns';
 import hasKeyboardControls from '@Carousel/keyboardControls';
 import { applyA11yLabels, readLabels } from '@Carousel/labels';
 import { LEGACY_FLAG_ATTRIBUTE } from '@Carousel/lightbox';
+import { fillShapeDividers } from '@Carousel/shapeDividerPaths';
 import bindAutoplayProgress from '@Carousel/autoplayProgress';
 import initPlayPause from '@Carousel/playPause';
 import { createPlayPause, namePlayPause } from '@Carousel/playPauseNames';
@@ -367,6 +368,7 @@ document.addEventListener( 'DOMContentLoaded', () => {
 		);
 
 		sliders.forEach( ( sliderContainer ) => {
+			fillShapeDividers( sliderContainer );
 			try {
 				const swiperEl =
 					sliderContainer.querySelector< SwiperElement >( '.swiper' );

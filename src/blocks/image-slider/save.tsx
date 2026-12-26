@@ -3,6 +3,7 @@ import { autoWidthClasses, autoWidthOf, perViewFor } from '@Carousel/autoWidth';
 import { resolveAlt } from '@Carousel/imageAlt';
 import { marqueeSpeedOf } from '@Carousel/marquee';
 import { cleanSlideHash } from '@Carousel/slideHash';
+import { shapeDividers } from '@Carousel/shapeDividerMarkup';
 import PlayPauseButton from '@Carousel/PlayPauseButton';
 import { slidesPerGroup, stepsOf } from '@Carousel/slidesPerStep';
 import renderSVG from '@Utils/savedIcon';
@@ -537,6 +538,7 @@ export default function Save( { attributes: chosen }: SaveProps ) {
 									data-hover-effect={ imageLinkHoverEffect }
 								>
 									{ renderItemMedia( item ) }
+									{ shapeDividers( attributes, 'behind' ) }
 									{ showTooltip && item.tooltipText && (
 										<div className="gslider-image-tooltip">
 											{ item.tooltipText }
@@ -615,6 +617,8 @@ export default function Save( { attributes: chosen }: SaveProps ) {
 							</div>
 						</div>
 					) }
+
+				{ shapeDividers( attributes, 'front' ) }
 
 				{ anyPaginationEnabled &&
 					paginationPositionType === 'inside' && (

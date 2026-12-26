@@ -4,6 +4,8 @@
  * Returns Dynamic Generated CSS
  */
 
+import { getShapeDividersCss } from '@Carousel/styling/shapeDividers';
+import { getVideoBackgroundUrl } from './videoItem';
 import buildCursorFollowerStyles from '@Carousel/styling/buildCursorFollowerStyles';
 
 /**
@@ -54,6 +56,50 @@ const getAutoplayProgressCss = ( blockId, enabled, color, height ) => {
             }
         }
     `;
+};
+
+/**
+ * A top divider in front of the slides would cover the pause button of a
+ * background video, so the button moves below the divider.
+ */
+const getVideoToggleCss = ( attributes ) => {
+	const {
+		blockId,
+		sliderItems,
+		enableTopDivider,
+		topDividerLayer,
+		topDividerHeight,
+		topDividerHeightUnits,
+	} = attributes;
+
+	if (
+		topDividerLayer === 'behind' ||
+		! Object.values( enableTopDivider || {} ).some( Boolean ) ||
+		! sliderItems?.some( getVideoBackgroundUrl )
+	) {
+		return '';
+	}
+
+	// As the divider itself: 50px, and an empty height is that of a larger device.
+	let height = '50px';
+	return [
+		[ 'Desktop', '' ],
+		[ 'Tablet', '@media only screen and (max-width: 1024px)' ],
+		[ 'Mobile', '@media only screen and (max-width: 767px)' ],
+	]
+		.map( ( [ device, query ] ) => {
+			if ( topDividerHeight?.[ device ] ) {
+				height = `${ topDividerHeight[ device ] }${
+					topDividerHeightUnits?.[ device ] || 'px'
+				}`;
+			}
+			const top = enableTopDivider[ device ]
+				? `calc(${ height } + 1rem)`
+				: '1rem';
+			const rule = `.${ blockId }.gslider-base-wrapper .gslider-content-wrapper.gslider-has-video > .gslider-video-toggle { top: ${ top }; }`;
+			return query ? ` ${ query } { ${ rule } }` : ` ${ rule }`;
+		} )
+		.join( '' );
 };
 
 /**
@@ -2185,6 +2231,11 @@ const generateBaseSliderStyle = ( attributes ) => {
 				: ''
 		}
 
+        ${ getShapeDividersCss(
+			`.${ blockId } > .swiper`,
+			attributes,
+			'Desktop'
+		) }
         @media only screen and (max-width: 1024px) {
 
             .${ blockId }.gslider-base-wrapper {
@@ -2853,6 +2904,11 @@ const generateBaseSliderStyle = ( attributes ) => {
             `
 					: ''
 			}
+            ${ getShapeDividersCss(
+				`.${ blockId } > .swiper`,
+				attributes,
+				'Tablet'
+			) }
         }
         
         @media only screen and (max-width: 767px) {
@@ -3534,6 +3590,11 @@ const generateBaseSliderStyle = ( attributes ) => {
             `
 					: ''
 			}
+            ${ getShapeDividersCss(
+				`.${ blockId } > .swiper`,
+				attributes,
+				'Mobile'
+			) }
         }
     `;
 	/** End All Block Style */
@@ -3595,7 +3656,11 @@ const generateBaseSliderStyle = ( attributes ) => {
 		.replace( /\s+/g, ' ' )
 		.trim();
 
-	return css + buildCursorFollowerStyles( attributes );
+	return (
+		css +
+		getVideoToggleCss( attributes ) +
+		buildCursorFollowerStyles( attributes )
+	);
 };
 
 export default generateBaseSliderStyle;

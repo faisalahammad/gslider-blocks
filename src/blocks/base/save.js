@@ -1,4 +1,5 @@
 import { RichText, useBlockProps } from '@wordpress/block-editor';
+import { shapeDividers } from '@Carousel/shapeDividerMarkup';
 import renderSVG from '@Utils/savedIcon';
 import renderCursorFollower, {
 	cursorFollowerDevices,
@@ -289,6 +290,7 @@ export default function Save( { attributes } ) {
 									muted={ item.videoMuted !== false }
 									hasToggle
 								/>
+								{ shapeDividers( attributes, 'behind' ) }
 								<div className="gslider-content-inner-wrapper">
 									<div className="gslider-list-item">
 										<div className="gslider-list-content">
@@ -512,6 +514,8 @@ export default function Save( { attributes } ) {
 							</div>
 						</div>
 					) }
+
+				{ shapeDividers( attributes, 'front' ) }
 
 				{ anyPaginationEnabled &&
 					paginationPositionType === 'inside' && (

@@ -79,6 +79,8 @@ import previewSize from './previewSize';
 import { hasSlowZoom } from './slowZoom';
 import generateImageSliderStyle from './styling';
 import { progressHeightOf } from './styling/buildProgressLineStyles';
+import { shapeDividers } from '@Carousel/shapeDividerMarkup';
+import { renderShapeDivider } from '@Constants/shapeDividers';
 import { thumbnailProperties } from './styling/buildThumbnailStyles';
 import { thumbnailGapOf } from './thumbnailStrip';
 import { isVertical, withVertical } from './vertical';
@@ -1224,6 +1226,12 @@ export default function Edit( {
 											} }
 										>
 											{ renderItemMedia( item ) }
+											{ shapeDividers(
+												attributes,
+												'behind',
+												deviceType,
+												renderShapeDivider
+											) }
 											{ showTooltip &&
 												item.tooltipText && (
 													<div className="gslider-image-tooltip">
@@ -1790,6 +1798,13 @@ export default function Edit( {
 									</div>
 								</div>
 							) }
+
+						{ shapeDividers(
+							attributes,
+							'front',
+							deviceType,
+							renderShapeDivider
+						) }
 
 						{ /* Pagination inside swiper container */ }
 						{ paginationPositionType === 'inside' && (

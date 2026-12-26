@@ -38,6 +38,7 @@ import buildMarquee from './styling/buildMarqueeStyles';
 import buildProgressLine from './styling/buildProgressLineStyles';
 import buildSlideButton from './styling/buildSlideButtonStyles';
 import buildSlowZoom from './styling/buildSlowZoomStyles';
+import { getShapeDividersCss } from '@Carousel/styling/shapeDividers';
 import buildThumbnails from './styling/buildThumbnailStyles';
 import buildCursorFollowerStyles from '@Carousel/styling/buildCursorFollowerStyles';
 import { withMarquee } from './marquee';
@@ -75,6 +76,11 @@ const generateImageSliderStyle = ( chosen: ImageSliderAttributes ) => {
         ${ buildThumbnails( attributes, 'Desktop' ) }
 
         ${ buildProgressLine( attributes, 'Desktop' ) }
+        ${ getShapeDividersCss(
+			`.${ attributes.blockId } > .swiper`,
+			attributes,
+			'Desktop'
+		) }
 
         ${ buildMarquee( attributes, 'Desktop' ) }
 
@@ -104,6 +110,11 @@ const generateImageSliderStyle = ( chosen: ImageSliderAttributes ) => {
             ${ buildProgressLine( attributes, 'Tablet' ) }
 
             ${ buildMarquee( attributes, 'Tablet' ) }
+            ${ getShapeDividersCss(
+				`.${ attributes.blockId } > .swiper`,
+				attributes,
+				'Tablet'
+			) }
         }
         
         @media only screen and (max-width: 767px) {
@@ -132,6 +143,11 @@ const generateImageSliderStyle = ( chosen: ImageSliderAttributes ) => {
             ${ buildProgressLine( attributes, 'Mobile' ) }
 
             ${ buildMarquee( attributes, 'Mobile' ) }
+            ${ getShapeDividersCss(
+				`.${ attributes.blockId } > .swiper`,
+				attributes,
+				'Mobile'
+			) }
         }
     `;
 	/** End All Block Style */

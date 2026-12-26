@@ -1,4 +1,5 @@
 @use "../../carousel/styles/cursor-follower";
+@use "../../carousel/styles/shape-dividers";
 
 .gslider-base-wrapper {
 
@@ -169,5 +170,26 @@
 
 	> .swiper.swiper-initialized {
 		overflow: hidden;
+	}
+
+	@include shape-dividers.styles;
+
+	// Used when a device has no height set.
+	.gslider-shape-divider {
+		height: 50px;
+	}
+
+	// A divider behind the content is inside each slide. With no z-index, the
+	// content that follows it stays on top.
+	.gslider-content-wrapper:has(> .gslider-shape-divider) {
+		position: relative;
+
+		> .gslider-shape-divider {
+			z-index: auto;
+		}
+
+		> .gslider-content-inner-wrapper {
+			position: relative;
+		}
 	}
 }

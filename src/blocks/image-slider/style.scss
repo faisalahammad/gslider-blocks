@@ -18,6 +18,7 @@
 @use "../../carousel/styles/thumb-strip" as *;
 @use "../../carousel/styles/thumb-strip-buttons" as *;
 @use "../../carousel/styles/vertical";
+@use "../../carousel/styles/shape-dividers";
 @include shuffle.wait(".gslider-image-slider-wrapper[data-random-order]");
 
 /*
@@ -32,6 +33,19 @@
 }
 
 .gslider-image-slider-wrapper {
+
+	@include shape-dividers.styles;
+
+	// Used when a device has no height set.
+	.gslider-shape-divider {
+		height: 50px;
+	}
+
+	// A divider behind the caption is inside the image. With no z-index, the
+	// caption that follows it stays on top.
+	.gslider-image-item > .gslider-shape-divider {
+		z-index: auto;
+	}
 
 	.swiper:not(.swiper-initialized) {
 		overflow: hidden;

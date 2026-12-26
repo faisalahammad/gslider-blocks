@@ -7,6 +7,7 @@ import paginationAttributes from './attributes/paginationAttributes';
 import globalAttributes from './attributes/globalAttributes';
 import thumbnailAttributes from './attributes/thumbnailAttributes';
 import cursorFollowerAttributes from '@Carousel/attributes/cursorFollowerAttributes';
+import shapeDividerAttributes from './attributes/shapeDividerAttributes';
 
 const attributes = {
 	blockId: {
@@ -69,6 +70,7 @@ const attributes = {
 	...globalAttributes,
 	...thumbnailAttributes,
 	...cursorFollowerAttributes,
+	...shapeDividerAttributes,
 };
 
 export default attributes;

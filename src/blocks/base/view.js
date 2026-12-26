@@ -3,6 +3,7 @@
 import initCursorFollower from '@Carousel/cursorFollower';
 import initVideoBackgrounds from '@Carousel/videoBackground';
 import initParallax from '@Carousel/parallax';
+import { fillShapeDividers } from '@Carousel/shapeDividerPaths';
 
 document.addEventListener( 'DOMContentLoaded', () => {
 	const initializeSliders = () => {
@@ -11,6 +12,8 @@ document.addEventListener( 'DOMContentLoaded', () => {
 
 		sliders.forEach( ( sliderContainer ) => {
 			try {
+				fillShapeDividers( sliderContainer );
+
 				const swiperEl = sliderContainer.querySelector( '.swiper' );
 				if (
 					! swiperEl ||

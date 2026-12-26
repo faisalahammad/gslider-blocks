@@ -2171,6 +2171,23 @@ var savedIcon_default = renderSavedIcon;
 
 // ../../src/constants/shapeDividers.tsx
 var import_i18n2 = require("@wordpress/i18n");
+
+// ../../src/carousel/shapeDividerPaths.ts
+var SHAPE_DIVIDER_PATHS = {
+  "wave-1": "M0,0 V40 C150,90 350,90 500,50 C650,10 850,10 1000,60 V0 Z",
+  "wave-2": "M0,0 V50 Q125,100 250,50 T500,50 T750,50 T1000,50 V0 Z",
+  curve: "M0,0 Q500,200 1000,0 Z",
+  "curve-asymmetric": "M0,0 Q300,200 1000,0 Z",
+  tilt: "M0,0 H1000 L0,100 Z",
+  triangle: "M0,0 H1000 L500,100 Z",
+  arrow: "M0,0 H1000 V40 H530 L500,100 L470,40 H0 Z",
+  mountains: "M0,0 H1000 V60 L850,20 L700,70 L520,10 L350,80 L180,30 L0,70 Z",
+  zigzag: "M0,0 H1000 V30 L950,70 L900,30 L850,70 L800,30 L750,70 L700,30 L650,70 L600,30 L550,70 L500,30 L450,70 L400,30 L350,70 L300,30 L250,70 L200,30 L150,70 L100,30 L50,70 L0,30 Z",
+  scallops: "M0,0 H1000 V50 A62.5,40 0 0 1 875,50 A62.5,40 0 0 1 750,50 A62.5,40 0 0 1 625,50 A62.5,40 0 0 1 500,50 A62.5,40 0 0 1 375,50 A62.5,40 0 0 1 250,50 A62.5,40 0 0 1 125,50 A62.5,40 0 0 1 0,50 Z"
+};
+var invertedDividerPath = (path) => `M0,0 H1000 V100 H0 Z ${path}`;
+
+// ../../src/constants/shapeDividers.tsx
 var import_jsx_runtime2 = require("react/jsx-runtime");
 var SHAPE_DIVIDER_OPTIONS = [
   { label: (0, import_i18n2.__)("Wave", "gslider-blocks"), value: "wave-1" },
@@ -2191,18 +2208,6 @@ var SHAPE_DIVIDER_POSITION = [
   { label: (0, import_i18n2.__)("Top", "gslider-blocks"), value: "top" },
   { label: (0, import_i18n2.__)("Bottom", "gslider-blocks"), value: "bottom" }
 ];
-var SHAPE_DIVIDER_PATHS = {
-  "wave-1": "M0,0 V40 C150,90 350,90 500,50 C650,10 850,10 1000,60 V0 Z",
-  "wave-2": "M0,0 V50 Q125,100 250,50 T500,50 T750,50 T1000,50 V0 Z",
-  curve: "M0,0 Q500,200 1000,0 Z",
-  "curve-asymmetric": "M0,0 Q300,200 1000,0 Z",
-  tilt: "M0,0 H1000 L0,100 Z",
-  triangle: "M0,0 H1000 L500,100 Z",
-  arrow: "M0,0 H1000 V40 H530 L500,100 L470,40 H0 Z",
-  mountains: "M0,0 H1000 V60 L850,20 L700,70 L520,10 L350,80 L180,30 L0,70 Z",
-  zigzag: "M0,0 H1000 V30 L950,70 L900,30 L850,70 L800,30 L750,70 L700,30 L650,70 L600,30 L550,70 L500,30 L450,70 L400,30 L350,70 L300,30 L250,70 L200,30 L150,70 L100,30 L50,70 L0,30 Z",
-  scallops: "M0,0 H1000 V50 A62.5,40 0 0 1 875,50 A62.5,40 0 0 1 750,50 A62.5,40 0 0 1 625,50 A62.5,40 0 0 1 500,50 A62.5,40 0 0 1 375,50 A62.5,40 0 0 1 250,50 A62.5,40 0 0 1 125,50 A62.5,40 0 0 1 0,50 Z"
-};
 var renderShapeDivider = (position, shape) => SHAPE_DIVIDER_PATHS[shape] ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
   "div",
   {
@@ -2228,13 +2233,14 @@ var renderShapeDivider = (position, shape) => SHAPE_DIVIDER_PATHS[shape] ? /* @_
             {
               className: "gslider-shape-divider-fill-invert",
               fillRule: "evenodd",
-              d: `M0,0 H1000 V100 H0 Z ${SHAPE_DIVIDER_PATHS[shape]}`
+              d: invertedDividerPath(SHAPE_DIVIDER_PATHS[shape])
             }
           )
         ]
       }
     )
-  }
+  },
+  position
 ) : null;
 
 // ../../src/blocks/flexi-content/save.js
@@ -2649,6 +2655,40 @@ function Save({ attributes: attributes2 }) {
   );
 }
 
+// ../../src/carousel/styling/shapeDividers.ts
+var getShapeDividerCss = (parent, position, divider, device) => {
+  const { enable, color, height, heightUnits, opacity, flip, invert } = divider;
+  const selector = `${parent} .gslider-shape-divider-${position}`;
+  if (!enable?.Desktop && !enable?.Tablet && !enable?.Mobile) {
+    return "";
+  }
+  if (!enable?.[device]) {
+    return `${selector} { display: none; }`;
+  }
+  const scaleX = flip?.[device] ? -1 : 1;
+  const isInverted = !!invert?.[device];
+  const scaleY = (isInverted ? -1 : 1) * (position === "bottom" ? -1 : 1);
+  const opacityValue = opacity?.[device];
+  return `
+		${selector} {
+			display: block;
+			transform: scale(${scaleX}, ${scaleY});
+			${height?.[device] ? `height: ${height[device]}${heightUnits?.[device] || "px"};` : ""}
+			${opacityValue !== void 0 && opacityValue !== "" ? `opacity: ${opacityValue};` : ""}
+		}
+		${selector} path {
+			fill: ${color || "#ffffff"};
+		}
+		${selector} .gslider-shape-divider-fill {
+			display: ${isInverted ? "none" : "inline"};
+		}
+		${selector} .gslider-shape-divider-fill-invert {
+			display: ${isInverted ? "inline" : "none"};
+		}
+	`;
+};
+var shapeDividers_default = getShapeDividerCss;
+
 // ../../src/blocks/flexi-content/styling.js
 var resolveGradient = (customEnabled, customValue, gradient, classic) => {
   if (customEnabled && customValue) {
@@ -2706,37 +2746,6 @@ var getVerticalPaginationWrapperMarginCss = (blockId, device, showPagination, ve
     return "";
   }
   return "";
-};
-var getShapeDividerCss = (blockId, position, divider, device) => {
-  const { enable, color, height, heightUnits, opacity, flip, invert } = divider;
-  const selector = `.${blockId} > .swiper > .gslider-shape-divider-${position}`;
-  if (!enable?.Desktop && !enable?.Tablet && !enable?.Mobile) {
-    return "";
-  }
-  if (!enable?.[device]) {
-    return `${selector} { display: none; }`;
-  }
-  const scaleX = flip?.[device] ? -1 : 1;
-  const isInverted = !!invert?.[device];
-  const scaleY = (isInverted ? -1 : 1) * (position === "bottom" ? -1 : 1);
-  const opacityValue = opacity?.[device];
-  return `
-		${selector} {
-			display: block;
-			transform: scale(${scaleX}, ${scaleY});
-			${height?.[device] ? `height: ${height[device]}${heightUnits?.[device] || "px"};` : ""}
-			${opacityValue !== void 0 && opacityValue !== "" ? `opacity: ${opacityValue};` : ""}
-		}
-		${selector} path {
-			fill: ${color || "#ffffff"};
-		}
-		${selector} .gslider-shape-divider-fill {
-			display: ${isInverted ? "none" : "inline"};
-		}
-		${selector} .gslider-shape-divider-fill-invert {
-			display: ${isInverted ? "inline" : "none"};
-		}
-	`;
 };
 var getHasPaginationCss = (blockId, showPagination, device, fallbackDevices, offset) => {
   const rule = (marginBottom) => `.${blockId}.gslider-flexi-content-wrapper.has-pagination { margin-bottom: ${marginBottom}; }`;
@@ -3609,8 +3618,18 @@ var generateFlexiContentStyle = (attributes2) => {
     cursorFollowerSize?.Desktop,
     cursorFollowerInnerSize?.Desktop
   )}
-        ${getShapeDividerCss(blockId, "top", topDivider, "Desktop")}
-        ${getShapeDividerCss(blockId, "bottom", bottomDivider, "Desktop")}
+        ${shapeDividers_default(
+    `.${blockId} > .swiper >`,
+    "top",
+    topDivider,
+    "Desktop"
+  )}
+        ${shapeDividers_default(
+    `.${blockId} > .swiper >`,
+    "bottom",
+    bottomDivider,
+    "Desktop"
+  )}
 
         @media only screen and (max-width: 1024px) {
 
@@ -3834,9 +3853,14 @@ var generateFlexiContentStyle = (attributes2) => {
     paginationOutsideOffset,
     paginationOutsideOffsetUnits
   ) : ""}
-            ${getShapeDividerCss(blockId, "top", topDivider, "Tablet")}
-            ${getShapeDividerCss(
-    blockId,
+            ${shapeDividers_default(
+    `.${blockId} > .swiper >`,
+    "top",
+    topDivider,
+    "Tablet"
+  )}
+            ${shapeDividers_default(
+    `.${blockId} > .swiper >`,
     "bottom",
     bottomDivider,
     "Tablet"
@@ -4065,9 +4089,14 @@ var generateFlexiContentStyle = (attributes2) => {
     paginationOutsideOffset,
     paginationOutsideOffsetUnits
   ) : ""}
-            ${getShapeDividerCss(blockId, "top", topDivider, "Mobile")}
-            ${getShapeDividerCss(
-    blockId,
+            ${shapeDividers_default(
+    `.${blockId} > .swiper >`,
+    "top",
+    topDivider,
+    "Mobile"
+  )}
+            ${shapeDividers_default(
+    `.${blockId} > .swiper >`,
     "bottom",
     bottomDivider,
     "Mobile"

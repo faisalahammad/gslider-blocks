@@ -27,6 +27,7 @@ import PaginationStylePanel from './inspector/styles/PaginationStylePanel';
 import ThumbnailsStylePanel from './inspector/styles/ThumbnailsStylePanel';
 import CursorFollowerPanel from '@Carousel/inspector/CursorFollowerPanel';
 import { isMarquee, withMarquee } from './marquee';
+import ShapeDividerPanel from '@Carousel/inspector/ShapeDividerPanel';
 import type { PanelProps } from './types';
 
 type InspectorProps = Pick< PanelProps, 'attributes' | 'setAttributes' >;
@@ -217,6 +218,13 @@ const Inspector = ( { attributes, setAttributes }: InspectorProps ) => {
 					}
 				/>
 			) }
+			<ShapeDividerPanel
+				attributes={ attributes }
+				setAttributes={ setAttributes }
+				deviceType={ deviceType }
+				isOpen={ openPanels.styles === 'shape-dividers' }
+				onToggle={ () => togglePanel( 'styles', 'shape-dividers' ) }
+			/>
 		</>
 	);
 
