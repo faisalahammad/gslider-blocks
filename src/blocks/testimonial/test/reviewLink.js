@@ -64,6 +64,15 @@ describe( 'review link', () => {
 		expect( html( { sliderItems: slidesWith( '' ) } ) ).toBe( html( {} ) );
 	} );
 
+	it( 'prints no anchor without link text', () => {
+		expect(
+			html( {
+				sliderItems: slidesWith( 'https://example.com/r' ),
+				reviewLinkText: '  ',
+			} )
+		).not.toContain( 'review-link' );
+	} );
+
 	it( 'opens in a new tab', () => {
 		expect(
 			html( { sliderItems: slidesWith( 'https://example.com/r' ) } )
