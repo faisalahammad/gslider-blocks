@@ -96,8 +96,11 @@
 }
 
 // The halves of a vertical slider are up and down, so the arrows turn with them.
-[data-cursor-follower] > .swiper.swiper-vertical > .gslider-cursor-follower .gslider-cursor-icon svg {
-	transform: rotate(90deg);
+[data-cursor-follower] > .swiper.swiper-vertical > .gslider-cursor-follower {
+
+	.gslider-cursor-icon svg {
+		transform: rotate(90deg);
+	}
 }
 
 [data-cursor-follower] > .swiper.gslider-cursor-active {

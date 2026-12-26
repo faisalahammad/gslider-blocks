@@ -16,7 +16,11 @@ const style = ( settings ) =>
 		...DEFAULTS,
 		blockId: 'gslider-test',
 		sliderItems: [
-			{ backgroundType: 'video', videoUrl: 'https://example.org/a.mp4' },
+			{
+				...DEFAULTS.sliderItems[ 0 ],
+				backgroundType: 'video',
+				videoUrl: 'https://example.org/a.mp4',
+			},
 		],
 		enableTopDivider: { Desktop: true, Tablet: true, Mobile: false },
 		...settings,
@@ -26,7 +30,9 @@ it( 'moves the button below a top divider in front', () => {
 	const css = style( {
 		topDividerHeight: { Desktop: '80', Tablet: '', Mobile: '' },
 	} );
-	expect( css ).toContain( '.gslider-video-toggle { top: calc(80px + 1rem); }' );
+	expect( css ).toContain(
+		'.gslider-video-toggle { top: calc(80px + 1rem); }'
+	);
 	expect( css ).toContain( '.gslider-video-toggle { top: 1rem; }' );
 } );
 
