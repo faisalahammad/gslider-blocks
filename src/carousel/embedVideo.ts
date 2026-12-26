@@ -13,6 +13,7 @@
  */
 
 import type { Swiper } from 'swiper/types';
+import { columnOf } from './gridColumns';
 import type { SwiperElement } from './types';
 
 /** A player of another site. */
@@ -175,9 +176,10 @@ export const pauseEmbedVideos = ( swiper: Swiper ) => {
 
 	swiper.slides.forEach( ( slide, index ) => {
 		// Carousel mode shows more than one slide, keep those playing
+		const column = columnOf( swiper, index );
 		if (
-			index >= swiper.activeIndex &&
-			index < swiper.activeIndex + visibleCount
+			column >= swiper.activeIndex &&
+			column < swiper.activeIndex + visibleCount
 		) {
 			if (
 				slide.querySelector(

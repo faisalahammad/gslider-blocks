@@ -534,6 +534,55 @@ export const savedCases = [
 			carouselEffect: effect,
 		} )
 	),
+	slider( 'rows-2-desktop', {
+		carouselRows: { Desktop: 2, Tablet: 1, Mobile: 1 },
+		carouselPerColumn: { Desktop: 3, Tablet: 2, Mobile: 1 },
+		carouselPerColumnGap: { Desktop: 20, Tablet: 10, Mobile: 0 },
+		slidesPerStep: { Desktop: 0, Tablet: 1, Mobile: 1 },
+		infiniteLoop: false,
+		globalClass: 'my-class',
+	} ),
+	slider( 'rows-with-loop', {
+		carouselRows: { Desktop: 3, Tablet: '2', Mobile: 2 },
+		carouselPerColumn: { Desktop: '2.5', Tablet: 2, Mobile: 1 },
+		infiniteLoop: true,
+	} ),
+	// The thumbnails and the zoom stay on the device with one row.
+	slider( 'rows-with-everything', {
+		carouselRows: { Desktop: 2, Tablet: 3, Mobile: 1 },
+		carouselPerColumn: { Desktop: 1, Tablet: 1, Mobile: 1 },
+		carouselAutoWidth: onDevices( 'Tablet' ),
+		imageAspectRatio: { Desktop: '16/9', Tablet: '', Mobile: '1/1' },
+		imageCaptionPosition: 'below',
+		showCaption: onDevices( ...DEVICES ),
+		showThumbnails: onDevices( ...DEVICES ),
+		kenBurnsEffect: 'out',
+		freeMode: true,
+		dynamicBullets: true,
+	} ),
+	slider( 'rows-with-fade', {
+		carouselRows: { Desktop: 2, Tablet: 2, Mobile: 2 },
+		carouselPerColumn: { Desktop: 1, Tablet: 1, Mobile: 1 },
+		carouselEffect: 'fade',
+		kenBurnsEffect: 'in',
+	} ),
+	// The effect that keeps it horizontal is gone, and it stays horizontal.
+	slider( 'rows-with-creative-and-vertical', {
+		carouselRows: { Desktop: 2, Tablet: 2, Mobile: 2 },
+		carouselEffect: 'creative',
+		carouselDirection: 'vertical',
+	} ),
+	// They have one row, and nothing new is printed.
+	...Object.entries( {
+		vertical: { carouselDirection: 'vertical' },
+		marquee: { carouselMode: 'marquee' },
+		centered: { centeredSlides: true },
+	} ).map( ( [ name, settings ] ) =>
+		slider( `rows-with-${ name }`, {
+			carouselRows: { Desktop: 2, Tablet: 2, Mobile: 2 },
+			...settings,
+		} )
+	),
 	slider( 'auto-width-creative', {
 		carouselAutoWidth: onDevices( 'Mobile' ),
 		carouselEffect: 'creative',

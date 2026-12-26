@@ -9,6 +9,7 @@ import {
 	preInitProperties,
 	resolveByDevice,
 } from '@Carousel/styling/mediaFrame';
+import { slideRows } from '../rows';
 import type { Device, ImageSliderAttributes, Responsive } from '../types';
 import { isVertical } from '../vertical';
 import { hasBackgroundVideo } from '../videoFile';
@@ -145,7 +146,7 @@ const verticalHeightDeclaration = (
  * The slide width and the gap before Swiper starts, for a slider whose height
  * follows from the width, or whose slides have their natural width: those need
  * the gap. The values are the ones save.js gives Swiper. A vertical slider needs
- * both for its height.
+ * both for its height, and one with rows needs them and the number of rows.
  *
  * @param attributes Block attributes.
  * @param device     `Desktop`, `Tablet` or `Mobile`.
@@ -160,10 +161,12 @@ const preInitDeclarations = (
 		( name ) => ratioDeclarations( attributes, name )
 	);
 	const vertical = isVertical( attributes );
+	const rows = slideRows( attributes );
 	if (
 		! hasRatio &&
 		! autoWidthOf( attributes.carouselAutoWidth ) &&
-		! vertical
+		! vertical &&
+		! rows
 	) {
 		return '';
 	}
@@ -178,6 +181,8 @@ const preInitDeclarations = (
 					carouselPerColumnGap?.[ device ] ?? 20,
 			  ];
 	return `${ preInitProperties( perView, gap ) }${
+		rows ? ` --gslider-rows: ${ rows[ device ] };` : ''
+	}${
 		vertical
 			? verticalHeightDeclaration( attributes, device, perView, gap )
 			: ''

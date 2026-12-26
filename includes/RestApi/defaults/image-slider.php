@@ -35,6 +35,11 @@ return [
 		'Tablet' => 1,
 		'Mobile' => 1,
 	],
+	'carouselRows' => [
+		'Desktop' => 1,
+		'Tablet' => 1,
+		'Mobile' => 1,
+	],
 	'carouselAutoWidth' => [
 		'Desktop' => false,
 		'Tablet' => false,

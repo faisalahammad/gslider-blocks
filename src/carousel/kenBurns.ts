@@ -8,6 +8,7 @@
  */
 
 import type { Swiper } from 'swiper/types';
+import { rowsInView } from './gridColumns';
 
 /** The keyframes in styles/_ken-burns.scss. */
 const ANIMATION = 'gslider-ken-burns';
@@ -56,7 +57,7 @@ const stopZoom = ( slide: HTMLElement, activeClass: string ) => {
  * @param options                  Options.
  * @param options.activeClass      Class of a slide that zooms.
  * @param options.maxSlidesPerView Nothing zooms with this many slides per view
- *                                 or more.
+ *                                 or more, or with more than one row.
  * @return Function that removes the listeners and the class.
  */
 const bindKenBurns = (
@@ -74,6 +75,7 @@ const bindKenBurns = (
 
 	// `auto` is no number, so it is not below the limit either.
 	const isOn = () =>
+		rowsInView( swiper ) === 1 &&
 		parseFloat( String( swiper.params.slidesPerView ) ) < maxSlidesPerView;
 
 	const start = () => {

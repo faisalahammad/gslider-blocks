@@ -40,6 +40,7 @@ import buildSlideButton from './styling/buildSlideButtonStyles';
 import buildSlowZoom from './styling/buildSlowZoomStyles';
 import buildThumbnails from './styling/buildThumbnailStyles';
 import { withMarquee } from './marquee';
+import { withRows } from './rows';
 import type { ImageSliderAttributes } from './types';
 import { withVertical } from './vertical';
 
@@ -49,7 +50,7 @@ import { withVertical } from './vertical';
  * @return CSS string
  */
 const generateImageSliderStyle = ( chosen: ImageSliderAttributes ) => {
-	const attributes = withVertical( withMarquee( chosen ) );
+	const attributes = withRows( withVertical( withMarquee( chosen ) ) );
 	/** Start All Block Style */
 	const imageSliderCSS = `
         ${ buildGlobalDesktop( attributes ) }

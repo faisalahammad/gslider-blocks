@@ -7,6 +7,7 @@
  */
 
 import { prefersReducedMotion } from '@Utils/animation-utils';
+import { columnOf, rowsInView } from './gridColumns';
 import type { Swiper } from 'swiper/types';
 
 /**
@@ -77,7 +78,7 @@ export const bindSlideHash = ( swiper: Swiper ) => {
 				speed
 			);
 		} else {
-			swiper.slideTo( index, speed );
+			swiper.slideTo( columnOf( swiper, index ), speed );
 		}
 		window.requestAnimationFrame( () => {
 			isFollowing = false;
@@ -90,7 +91,9 @@ export const bindSlideHash = ( swiper: Swiper ) => {
 		if ( isFollowing ) {
 			return;
 		}
-		const hash = swiper.slides[ swiper.activeIndex ]?.dataset.hash ?? '';
+		// With rows the first slide of the column.
+		const active = swiper.activeIndex * rowsInView( swiper );
+		const hash = swiper.slides[ active ]?.dataset.hash ?? '';
 		if ( hash ? hash !== pageHash() : namedSlide( swiper ) >= 0 ) {
 			replaceHash( hash );
 		}

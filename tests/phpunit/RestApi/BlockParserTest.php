@@ -2027,6 +2027,27 @@ class BlockParserTest {
 			$this->assert_true( ! isset( $config['direction'] ) && ! isset( $config['touchReleaseOnEdges'] ) && true === $config['mousewheel'] && true === $config['pagination']['dynamicBullets'] && ! isset( $config['pagination']['progressbarOpposite'] ), 'image-slider: horizontal with ' . implode( ' ', $change ) );
 		}
 
+		$rows   = [
+			'carouselRows'      => [ 'Desktop' => 2, 'Tablet' => '9', 'Mobile' => 1 ],
+			'carouselPerColumn' => [ 'Desktop' => 3, 'Tablet' => 1, 'Mobile' => 1 ],
+			'slidesPerStep'     => [ 'Desktop' => 0, 'Tablet' => 1, 'Mobile' => 1 ],
+			'infiniteLoop'      => true,
+		];
+		$grid   = fn( array $attrs ) => array_column( array_column( $this->normalize( $attrs, 'gslider-blocks/image-slider' )['swiperConfig']['breakpoints'], 'grid' ), 'rows' );
+		$config = $this->normalize( $rows, 'gslider-blocks/image-slider' )['swiperConfig'];
+		$this->assert_true( [ 'rows' => 2, 'fill' => 'column' ] === $config['breakpoints'][1025]['grid'] && [ 1, 3, 2 ] === $grid( $rows ), 'image-slider: rows per device, three at most' );
+		$this->assert_true( false === $config['loop'] && true === $config['rewind'], 'image-slider: rows rewind in place of the loop' );
+		$this->assert_true( 3 === $config['breakpoints'][1025]['slidesPerGroup'], 'image-slider: a step counts columns' );
+		$config = $this->normalize( [ 'infiniteLoop' => false ] + $rows, 'gslider-blocks/image-slider' )['swiperConfig'];
+		$this->assert_true( ! isset( $config['rewind'] ), 'image-slider: rows do not go around without the loop' );
+		$config = $this->normalize( [ 'carouselEffect' => 'creative', 'carouselDirection' => 'vertical', 'carouselPerColumn' => [ 'Desktop' => 1, 'Tablet' => 1, 'Mobile' => 1 ], 'carouselPerColumnGap' => [ 'Desktop' => 12, 'Tablet' => 0, 'Mobile' => 0 ] ] + $rows, 'gslider-blocks/image-slider' )['swiperConfig'];
+		$this->assert_true( 'slide' === $config['effect'] && 12 === $config['breakpoints'][1025]['spaceBetween'] && ! isset( $config['direction'] ), 'image-slider: rows slide' );
+		$this->assert_true( [ 1, 3, 1 ] === $grid( [ 'carouselAutoWidth' => [ 'Desktop' => true ] ] + $rows ), 'image-slider: one row on a device with natural width' );
+		foreach ( [ [ 'carouselAutoWidth' => [ 'Desktop' => true, 'Tablet' => true ] ], [ 'carouselDirection' => 'vertical' ], [ 'carouselMode' => 'marquee' ], [ 'centeredSlides' => true ], [ 'carouselRows' => 'two' ], [ 'carouselRows' => null ] ] as $change ) {
+			$config = $this->normalize( $change + $rows, 'gslider-blocks/image-slider' )['swiperConfig'];
+			$this->assert_true( [] === $grid( $change + $rows ) && true === $config['loop'], 'image-slider: no rows with ' . implode( ' ', array_keys( $change ) ) );
+		}
+
 		// Logo Carousel: item URLs and a per-device URL map.
 		$logo = $this->normalize(
 			[

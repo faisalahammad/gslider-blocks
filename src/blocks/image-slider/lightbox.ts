@@ -5,6 +5,7 @@ import {
 	collectItems,
 	getLightboxDevices,
 } from '@Carousel/lightbox';
+import { columnOf } from '@Carousel/gridColumns';
 import { pauseAllEmbedVideos } from '@Carousel/embedVideo';
 import type { Device, SwiperElement } from '@Carousel/types';
 import { onReducedMotionChange } from '@Utils/animation-utils';
@@ -84,7 +85,7 @@ export const bindImageLightbox = (
 		if ( swiper?.params.loop ) {
 			swiper.slideToLoop( slide, 0 );
 		} else {
-			swiper?.slideTo( slide, 0 );
+			swiper?.slideTo( columnOf( swiper, slide ), 0 );
 		}
 	};
 	// The slide the slider is to stand on. It can be seen behind the lightbox,

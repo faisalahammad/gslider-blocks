@@ -53,6 +53,7 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 			'carouselEffect',
 			'carouselDirection',
 			'carouselPerColumn',
+			'carouselRows',
 			'carouselAutoWidth',
 			'carouselPerColumnGap',
 			'speed',
@@ -645,6 +646,14 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 				$attrs['carouselAutoWidth'] = [];
 			}
 
+			$rows = 'gslider-blocks/image-slider' === $block_name ? self::image_slider_rows( $attrs, $is_vertical_image_slider ) : null;
+			if ( $rows ) {
+				// Swiper's grid slides and never loops. Rewind takes the place of the loop.
+				$effect                = 'slide';
+				$attrs['rewind']       = ! empty( $attrs['rewind'] ) || ! empty( $attrs['infiniteLoop'] );
+				$attrs['infiniteLoop'] = false;
+			}
+
 			// The Image Slider runs Fade, Flip, Cube, Cards and Creative only with one column on every device, and then shows one slide with no gap.
 			$is_single_slide = false;
 			$auto_width      = [];
@@ -732,6 +741,13 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 
 				if ( $steps ) {
 					$breakpoint['slidesPerGroup'] = SwiperSettingsBuilder::slides_per_group( $steps[ $device ], $breakpoint['slidesPerView'] ?? 1 );
+				}
+
+				if ( $rows ) {
+					$breakpoint['grid'] = [
+						'rows' => $rows[ $device ],
+						'fill' => 'column',
+					];
 				}
 
 				$breakpoints[ $width ] = $breakpoint;
@@ -867,6 +883,36 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 			}
 
 			return $config;
+		}
+
+		/**
+		 * Returns the rows of an Image Slider on each device, as rows.ts does.
+		 *
+		 * @since 1.2.5
+		 *
+		 * @param array $attrs       Block attributes.
+		 * @param bool  $is_vertical Whether the slides move up and down.
+		 * @return array<string, int>|null Null for one row everywhere.
+		 */
+		private static function image_slider_rows( array $attrs, bool $is_vertical ): ?array {
+			if ( 'marquee' === ( $attrs['carouselMode'] ?? '' ) ) {
+				return null;
+			}
+			$rows = SwiperSettingsBuilder::carousel_rows(
+				$attrs,
+				[ 'carousel_direction' => $is_vertical ? 'vertical' : 'horizontal' ],
+				! empty( $attrs['centeredSlides'] )
+			);
+			if ( ! $rows ) {
+				return null;
+			}
+			$auto_width = is_array( $attrs['carouselAutoWidth'] ?? null ) ? $attrs['carouselAutoWidth'] : [];
+			foreach ( $rows as $device => $count ) {
+				if ( true === ( $auto_width[ $device ] ?? false ) ) {
+					$rows[ $device ] = 1;
+				}
+			}
+			return 1 === max( $rows ) ? null : $rows;
 		}
 
 		/**
