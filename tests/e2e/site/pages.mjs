@@ -1019,6 +1019,16 @@ const PAGES = {
 			navigationArrowPosition: 'top-right',
 		},
 	] ),
+	'image-arrows-not-mobile': [
+		[
+			'image-slider',
+			{
+				navigationArrowPositionType: 'outside',
+				navigationArrowPosition: 'center',
+				showNavigation: { Desktop: true, Tablet: true, Mobile: false },
+			},
+		],
+	],
 	// The same file as filtered-image-slider-1-2-3-icon-arrows, not filtered.
 	'image-icon-arrows':
 		'../../../../src/blocks/image-slider/test/fixtures/content/1.2.3-icon-arrows.html',

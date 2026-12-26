@@ -804,6 +804,17 @@ $dots: ".swiper-pagination:not(.swiper-pagination-progressbar)";
 	}
 }
 
+// Arrows outside the slider on a device where they are off: Swiper marks the
+// slider, and its own rule reaches only what is inside. Sliders saved before
+// 1.2.5 have no rule of their own for this.
+.gslider-image-slider-wrapper:has(> .swiper.swiper-navigation-disabled) {
+
+	> .gslider-navigation-default-icon-wrapper,
+	> .gslider-navigation-custom-icon-wrapper {
+		display: none !important;
+	}
+}
+
 // Arrows in a corner outside the slider: Swiper turns only those inside it for
 // a row that runs from right to left. Centered ones keep their sides, and those
 // of a vertical slider are turned back below.

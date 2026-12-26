@@ -13,6 +13,7 @@ import {
 	buildImageTablet,
 	buildImageMobile,
 } from './styling/buildImageStyles';
+import buildArrowsOff from './styling/buildArrowsOffStyles';
 import buildCaptionBelow from './styling/buildCaptionBelowStyles';
 import buildCaptionSplit from './styling/buildCaptionSplitStyles';
 import {
@@ -167,6 +168,8 @@ const generateImageSliderStyle = ( chosen: ImageSliderAttributes ) => {
 				'Mobile'
 			) }
         }
+
+        ${ buildArrowsOff( attributes ) }
     `;
 	/** End All Block Style */
 

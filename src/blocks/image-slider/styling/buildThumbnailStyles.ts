@@ -101,12 +101,19 @@ export const arrowRoom = (
 		navigationArrowPosition,
 		navigationArrowPositionOutsidePadding: size,
 		navigationArrowPositionOutsidePaddingUnits: units,
+		showNavigation,
 	} = attributes;
 	if (
 		navigationArrowPositionType !== 'outside' ||
 		navigationArrowPosition !== 'center'
 	) {
 		return {};
+	}
+	if ( ! showNavigation?.[ device ] ) {
+		return {
+			'--gslider-thumb-room-block': '0px',
+			'--gslider-thumb-room-inline': '0px',
+		};
 	}
 	const vertical = verticalDevices( attributes )[ device ];
 	if ( hasTwoDirections( attributes ) ) {

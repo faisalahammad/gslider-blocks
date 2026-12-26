@@ -5197,6 +5197,39 @@ var buildImageMobile = (attributes2) => {
 	`;
 };
 
+// ../../src/blocks/image-slider/styling/buildArrowsOffStyles.ts
+var MEDIA = {
+  Desktop: "(min-width: 1025px)",
+  Tablet: "(min-width: 768px) and (max-width: 1024.98px)",
+  Mobile: "(max-width: 767.98px)"
+};
+var PADDING_FROM = {
+  Desktop: ["Desktop"],
+  Tablet: ["Tablet", "Desktop"],
+  Mobile: ["Mobile", "Tablet", "Desktop"]
+};
+var sharesRoom = (attributes2, device) => attributes2.presetStyle === "classic" && attributes2.paginationType === "progressbar" && attributes2.paginationPositionType === "outside" && !!attributes2.showPagination?.[device] && /^bottom-(left|right)$/.test(attributes2.navigationArrowPosition);
+var buildArrowsOff = (attributes2) => {
+  const { blockId, navigationArrowPositionType, showNavigation } = attributes2;
+  if (navigationArrowPositionType !== "outside") {
+    return "";
+  }
+  const wrapper = `.${blockId}.gslider-image-slider-wrapper.outside`;
+  return Object.keys(MEDIA).filter((device) => !showNavigation?.[device]).map((device) => {
+    const padding = PADDING_FROM[device].map(
+      (name) => attributes2[`globalPadding${name}CssStyle`]
+    ).find(Boolean);
+    return `
+        @media only screen and ${MEDIA[device]} {
+            ${sharesRoom(attributes2, device) ? "" : `${wrapper} { padding: ${padding || "0"}; }`}
+            ${wrapper} > .gslider-navigation-default-icon-wrapper,
+            ${wrapper} > .gslider-navigation-custom-icon-wrapper { display: none !important; }
+        }
+	`;
+  }).join("");
+};
+var buildArrowsOffStyles_default = buildArrowsOff;
+
 // ../../src/blocks/image-slider/styling/buildCaptionBelowStyles.ts
 var buildCaptionBelow = (attributes2, device) => {
   const { blockId, imageCaptionPosition, presetStyle } = attributes2;
@@ -6630,10 +6663,17 @@ var arrowRoom = (attributes2, device) => {
     navigationArrowPositionType,
     navigationArrowPosition,
     navigationArrowPositionOutsidePadding: size,
-    navigationArrowPositionOutsidePaddingUnits: units
+    navigationArrowPositionOutsidePaddingUnits: units,
+    showNavigation
   } = attributes2;
   if (navigationArrowPositionType !== "outside" || navigationArrowPosition !== "center") {
     return {};
+  }
+  if (!showNavigation?.[device]) {
+    return {
+      "--gslider-thumb-room-block": "0px",
+      "--gslider-thumb-room-inline": "0px"
+    };
   }
   const vertical = verticalDevices(attributes2)[device];
   if (hasTwoDirections(attributes2)) {
@@ -6774,6 +6814,8 @@ var generateImageSliderStyle = (chosen) => {
     "Mobile"
   )}
         }
+
+        ${buildArrowsOffStyles_default(attributes2)}
     `;
   return `${imageSliderCSS}`.replace(/\s+/g, " ").trim();
 };

@@ -939,6 +939,39 @@ test.describe( 'the button of a slide', () => {
 	} );
 } );
 
+test( 'image-slider: arrows outside are gone where they are off, with their room', async ( {
+	page,
+} ) => {
+	const slug = 'image-arrows-not-mobile';
+	// Whether the arrow shows, and the room beside the slider.
+	const look = async () => {
+		const slider = await open( page, slug, 'image-slider' );
+		return [
+			await slider.next.isVisible(),
+			await slider.track.evaluate( ( track ) => {
+				const swiper = track.closest( '.swiper' );
+				return swiper.parentElement.offsetWidth - swiper.offsetWidth;
+			} ),
+		];
+	};
+
+	expect( await look() ).toEqual( [ true, 120 ] );
+	await page.setViewportSize( { width: 390, height: 900 } );
+	expect( await look() ).toEqual( [ false, 0 ] );
+
+	// A slider saved before has no rules for that, and keeps the room.
+	await page.route( `**/${ slug }/`, async ( route ) => {
+		const response = await route.fetch();
+		const body = await response.text();
+		expect( body ).toContain( 'max-width:767.98px' );
+		await route.fulfill( {
+			response,
+			body: body.replaceAll( 'max-width:767.98px', 'max-width:1px' ),
+		} );
+	} );
+	expect( await look() ).toEqual( [ false, 90 ] );
+} );
+
 test( 'image-slider: arrows in a corner point outward from right to left', async ( {
 	page,
 } ) => {

@@ -125,5 +125,10 @@
 		&:is(.bottom-left, .bottom-right).outside:not(:has(.swiper-button-next)) > .swiper-pagination-progressbar {
 			inset-inline: 0;
 		}
+
+		// The same where they are off on this device only.
+		&:is(.bottom-left, .bottom-right).outside:has(> .swiper.swiper-navigation-disabled) > .swiper-pagination-progressbar {
+			inset-inline: 0;
+		}
 	}
 }
