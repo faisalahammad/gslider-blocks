@@ -1665,10 +1665,15 @@ test( 'a slide gets a button with the keyboard, and loses it again', async ( {
 	// The options open in a popover of their own. The first one stays.
 	await rel.focus();
 	await page.keyboard.press( 'Enter' );
-	await options.getByRole( 'checkbox', { name: 'Open in new tab' } ).focus();
+	const newTab = options.getByRole( 'checkbox', { name: 'Open in new tab' } );
+	const nofollow = options.getByRole( 'checkbox', { name: 'Nofollow' } );
+	// A popover takes the focus a moment after it opens.
+	await expect( newTab ).toBeFocused();
 	await page.keyboard.press( 'Space' );
-	await options.getByRole( 'checkbox', { name: 'Nofollow' } ).focus();
+	await expect( newTab ).toBeChecked();
+	await nofollow.focus();
 	await page.keyboard.press( 'Space' );
+	await expect( nofollow ).toBeChecked();
 	await page.keyboard.press( 'Escape' );
 	await expect( options ).toBeHidden();
 	await expect( rel ).toBeFocused();
@@ -1718,6 +1723,7 @@ test( 'a slide gets a button with the keyboard, and loses it again', async ( {
 
 	await focusOpen();
 	await page.keyboard.press( 'Enter' );
+	await expect( fields.first() ).toBeFocused();
 	await popover.getByRole( 'button', { name: 'Remove Button' } ).focus();
 	await page.keyboard.press( 'Enter' );
 	await expect( popover ).toBeHidden();
@@ -1731,4 +1737,116 @@ test( 'a slide gets a button with the keyboard, and loses it again', async ( {
 	await expect( caption ).toHaveText( 'Caption 2' );
 	await expect( canvas.locator( '.block-editor-warning' ) ).toHaveCount( 0 );
 	expect( await images() ).toEqual( before );
+} );
+
+test( 'an image slider becomes a marquee in its settings, held while selected', async ( {
+	page,
+} ) => {
+	await openEditor( page, '/wp-admin/post-new.php' );
+	await page.evaluate( () => {
+		const { createBlock } = window.wp.blocks;
+		const { dispatch } = window.wp.data;
+		const image =
+			'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+		dispatch( 'core/block-editor' ).insertBlock(
+			createBlock( 'gslider-blocks/image-slider', {
+				images: [ 1, 2, 3, 4, 5, 6 ].map( ( id ) => ( {
+					id,
+					url: image,
+					alt: `Alt ${ id }`,
+				} ) ),
+				carouselPerColumn: { Desktop: 4, Tablet: 2, Mobile: 1 },
+				layoutHeight: { Desktop: 200, Tablet: 200, Mobile: 200 },
+				// The play/pause button is not there for the videos.
+				enableBackgroundVideo: {
+					Desktop: false,
+					Tablet: false,
+					Mobile: false,
+				},
+			} )
+		);
+		dispatch( 'core/edit-post' ).openGeneralSidebar( 'edit-post/block' );
+	} );
+	const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
+	const settings = page.locator( '.block-editor-block-inspector' );
+	const row = ( root ) =>
+		root.locator(
+			'.is-mode-marquee .swiper-initialized > .swiper-wrapper'
+		);
+	// Whether the row moves within half a second.
+	const moves = async ( root ) =>
+		row( root ).evaluate( async ( wrapper ) => {
+			const left = () => wrapper.getBoundingClientRect().left;
+			const before = left();
+			await new Promise( ( resolve ) => setTimeout( resolve, 500 ) );
+			return Math.abs( left() - before ) > 1;
+		} );
+	const select = ( isSelected ) =>
+		page.evaluate( ( on ) => {
+			const { dispatch, select: from } = window.wp.data;
+			const { selectBlock, clearSelectedBlock } =
+				dispatch( 'core/block-editor' );
+			if ( on ) {
+				selectBlock(
+					from( 'core/block-editor' )
+						.getBlocks()
+						.find( ( { name } ) => name.endsWith( 'image-slider' ) )
+						.clientId
+				);
+			} else {
+				clearSelectedBlock();
+			}
+		}, isSelected );
+	const panel = settings.getByRole( 'button', {
+		name: 'Carousel Settings',
+		exact: true,
+	} );
+	if ( ( await panel.getAttribute( 'aria-expanded' ) ) !== 'true' ) {
+		await panel.click();
+	}
+	await expect( row( canvas ) ).toHaveCount( 0 );
+
+	const mode = settings
+		.locator( '.gslider-select-control', { hasText: 'Carousel Mode' } )
+		.getByRole( 'combobox' );
+	await mode.selectOption( 'marquee' );
+	await expect( row( canvas ) ).toHaveCount( 1 );
+	await expect(
+		settings.getByRole( 'button', { name: 'Carousel Effect', exact: true } )
+	).toHaveCount( 0 );
+	await expect(
+		canvas.getByRole( 'button', { name: 'Play carousel' } )
+	).toBeVisible();
+	expect( await moves( canvas ) ).toBe( false );
+
+	// A setting starts the preview again. It is still held.
+	await settings.getByLabel( 'Reverse Autoplay Direction' ).click();
+	await expect( row( canvas ) ).toHaveCount( 1 );
+	expect( await moves( canvas ) ).toBe( false );
+
+	await select( false );
+	await expect.poll( () => moves( canvas ) ).toBe( true );
+	await select( true );
+	await expect.poll( () => moves( canvas ) ).toBe( false );
+
+	const { id, link } = await page.evaluate( async () => {
+		const { dispatch, select: from } = window.wp.data;
+		dispatch( 'core/editor' ).editPost( {
+			title: 'Marquee',
+			status: 'publish',
+		} );
+		await dispatch( 'core/editor' ).savePost();
+		return from( 'core/editor' ).getCurrentPost();
+	} );
+	await page.goto( `/wp-admin/post.php?post=${ id }&action=edit` );
+	await editorReady( page );
+	await expect( row( canvas ) ).toHaveCount( 1 );
+	await expect( canvas.locator( '.block-editor-warning' ) ).toHaveCount( 0 );
+
+	await page.goto( link );
+	await row( page ).scrollIntoViewIfNeeded();
+	await expect.poll( () => moves( page ) ).toBe( true );
+	await expect(
+		page.getByRole( 'button', { name: 'Pause carousel' } )
+	).toBeVisible();
 } );

@@ -3163,6 +3163,7 @@ var captionClasses = (attributes2) => {
 var captionClasses_default = captionClasses;
 
 // ../../src/blocks/image-slider/marquee.ts
+var NO_DEVICE = { Desktop: false, Tablet: false, Mobile: false };
 var isMarquee = ({
   carouselMode
 }) => carouselMode === "marquee";
@@ -3175,17 +3176,9 @@ var withMarquee = (attributes2) => isMarquee(attributes2) ? {
   carouselEffect: "slide",
   kenBurnsEffect: "none",
   centeredSlides: false,
-  showThumbnails: {
-    Desktop: false,
-    Tablet: false,
-    Mobile: false
-  },
+  showThumbnails: NO_DEVICE,
   enableHashNavigation: false,
-  carouselAutoWidth: {
-    Desktop: false,
-    Tablet: false,
-    Mobile: false
-  }
+  carouselAutoWidth: NO_DEVICE
 } : attributes2;
 
 // ../../src/blocks/image-slider/visibleSlides.ts

@@ -104,6 +104,10 @@
       "cards",
       "creative"
     ],
+    "carouselMode": [
+      "carousel",
+      "marquee"
+    ],
     "creativeTransitionStyle": [
       "push",
       "tilt",

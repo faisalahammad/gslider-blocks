@@ -6,6 +6,7 @@ import ResponsiveRangeControl from '@Components/responsive-range-control';
 import ResponsiveAlignmentControl from '@Components/responsive-alignment-control';
 import SwitcherControl from '@Components/switcher-control';
 import CaptionPositionControls from './CaptionPositionControls';
+import { isMarquee, withMarquee } from '../../marquee';
 import { imageFitDeclarations, ratioDeclarations } from '../../styling/helpers';
 import { isVertical, withVertical } from '../../vertical';
 import type { PanelProps } from '../../types';
@@ -111,7 +112,7 @@ const LayoutContentPanel = ( {
 		verticalAlign,
 		layoutHeight,
 		layoutHeightUnits,
-	} = withVertical( attributes );
+	} = withMarquee( withVertical( attributes ) );
 	const vertical = isVertical( attributes );
 	const isNaturalWidth = carouselAutoWidth?.[ deviceType ] === true;
 	const hasRatio = !! ratioDeclarations( attributes, deviceType );
@@ -125,26 +126,30 @@ const LayoutContentPanel = ( {
 				togglePanel( 'general', 'layout-content-setting' )
 			}
 		>
-			<SwitcherControl
-				label={ __( 'Slide Direction', 'gslider-blocks' ) }
-				options={ SLIDER_DIRECTION }
-				value={ carouselDirection || 'horizontal' }
-				onChange={ ( value ) =>
-					setAttributes( { carouselDirection: value } )
-				}
-			/>
-			{ carouselDirection === 'vertical' && (
-				<p className="components-base-control__help">
-					{ vertical
-						? __(
-								'On a touch screen a swipe on the slider moves the slides, not the page. With Infinite Loop on, visitors scroll the page beside the slider.',
-								'gslider-blocks'
-						  )
-						: __(
-								'The slider stays horizontal with the chosen Effect Type. Choose Slide or Fade under Carousel Effect.',
-								'gslider-blocks'
-						  ) }
-				</p>
+			{ ! isMarquee( attributes ) && (
+				<>
+					<SwitcherControl
+						label={ __( 'Slide Direction', 'gslider-blocks' ) }
+						options={ SLIDER_DIRECTION }
+						value={ carouselDirection || 'horizontal' }
+						onChange={ ( value ) =>
+							setAttributes( { carouselDirection: value } )
+						}
+					/>
+					{ carouselDirection === 'vertical' && (
+						<p className="components-base-control__help">
+							{ vertical
+								? __(
+										'On a touch screen a swipe on the slider moves the slides, not the page. With Infinite Loop on, visitors scroll the page beside the slider.',
+										'gslider-blocks'
+								  )
+								: __(
+										'The slider stays horizontal with the chosen Effect Type. Choose Slide or Fade under Carousel Effect.',
+										'gslider-blocks'
+								  ) }
+						</p>
+					) }
+				</>
 			) }
 
 			{ vertical && (

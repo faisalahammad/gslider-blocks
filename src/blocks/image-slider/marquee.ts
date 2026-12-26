@@ -1,4 +1,9 @@
+/* eslint-disable import/no-unresolved */
+import { canLoop } from '@Carousel/fitColumns';
 import type { ImageSliderAttributes } from './types';
+
+// One object, so that the editor does not take it for a changed setting.
+const NO_DEVICE = { Desktop: false, Tablet: false, Mobile: false };
 
 /**
  * Whether the images pass as one row at a steady speed. It counts for all
@@ -12,6 +17,20 @@ export const isMarquee = ( {
 	carouselMode,
 }: Partial< Pick< ImageSliderAttributes, 'carouselMode' > > ): boolean =>
 	carouselMode === 'marquee';
+
+/**
+ * Whether a marquee has enough slides on every device. With fewer there would
+ * be a hole at the end of the row, and visitors get the standard slider.
+ *
+ * @param columns    Slides in view on each device.
+ * @param slideCount Number of slides on the page.
+ * @return True when the row can go around.
+ */
+export const fillsMarquee = (
+	columns: ( string | number | undefined )[],
+	slideCount: number
+): boolean =>
+	columns.every( ( count ) => canLoop( count as number, slideCount ) );
 
 /**
  * The settings a marquee is saved with: those of a slider with autoplay. It is
@@ -42,16 +61,8 @@ export const withMarquee = <
 				carouselEffect: 'slide',
 				kenBurnsEffect: 'none',
 				centeredSlides: false,
-				showThumbnails: {
-					Desktop: false,
-					Tablet: false,
-					Mobile: false,
-				},
+				showThumbnails: NO_DEVICE,
 				enableHashNavigation: false,
-				carouselAutoWidth: {
-					Desktop: false,
-					Tablet: false,
-					Mobile: false,
-				},
+				carouselAutoWidth: NO_DEVICE,
 		  }
 		: attributes;

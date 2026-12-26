@@ -346,6 +346,7 @@ The plugin does not track usage or send any data about the site.
 * Image Slider: New switch Free Drag under Carousel Settings. The slider glides with a swipe and stops anywhere. Arrows and dots still go slide by slide.
 * Image Slider: New setting Slide Direction under Layout & Content Setting. Vertical moves the slides up and down, in a slider with a height for each device. Coverflow, Flip, Cube, Cards and Creative stay horizontal. Sliders you already have do not change.
 * Image Slider: New switch Enable Slide Buttons under Show / Hide Elements. Each slide can get a button with its own text and link, which stands in the caption. Set it with the new Edit Button in the toolbar of the slide.
+* Image Slider: New setting Carousel Mode under Carousel Settings. Continuous Marquee moves the images as one row that never stops, at a speed you set for each device. The row waits under the pointer, while a visitor uses the keyboard in it, and with its play/pause button. Visitors who ask for less motion get the standard slider with its arrows and dots.
 * Developers: The REST API reports the columns and gaps an Image Slider shows when its stored setting leaves out a device.
 * Developers: The filter `gslider_legacy_lightbox` brings back the previous lightbox for now. It will be removed in a later release.
 

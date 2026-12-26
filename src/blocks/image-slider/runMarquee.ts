@@ -5,7 +5,6 @@
  * It is saved as a standard slider. The class on the wrapper asks for the
  * marquee, and every visitor who did not ask for reduced motion gets it.
  */
-import { canLoop } from '@Carousel/fitColumns';
 import { dropSwiperHoverPause } from '@Carousel/hoverHold';
 import { applyMarquee, marqueeSpeedOf } from '@Carousel/marquee';
 import getMotionControl from '@Carousel/motionControl';
@@ -16,6 +15,7 @@ import {
 	type SwiperConstructor,
 } from '@Utils/animation-utils';
 import type { SwiperOptions } from 'swiper/types';
+import { fillsMarquee } from './marquee';
 
 const MARQUEE = 'is-mode-marquee';
 
@@ -56,8 +56,11 @@ export const checkMarquee = (
 ) => {
 	if (
 		isMarqueeSlider( sliderContainer ) &&
-		Object.values( settings.breakpoints ?? {} ).some(
-			( { slidesPerView } ) => ! canLoop( slidesPerView, slideCount )
+		! fillsMarquee(
+			Object.values( settings.breakpoints ?? {} ).map(
+				( { slidesPerView } ) => slidesPerView
+			),
+			slideCount
 		)
 	) {
 		sliderContainer.classList.remove( MARQUEE );

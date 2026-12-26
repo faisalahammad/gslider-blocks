@@ -5,15 +5,22 @@ import { autoWidthOf } from '@Carousel/autoWidth';
 import ColorControl from '@Components/color-control';
 import ResponsiveRangeControl from '@Components/responsive-range-control';
 import ResponsiveToggleControl from '@Components/responsive-toggle-control';
+import SelectControls from '@Components/select-controls';
 import SwitcherControl from '@Components/switcher-control';
 import { canDragFreely } from '../../freeDrag';
 import { setLoop, setRewind, setStopOnLastSlide } from '../../lastSlide';
+import { isMarquee, withMarquee } from '../../marquee';
 import { hasPlayPause, setAutoplay } from '../../playPause';
 import showsProgressLine from '../../progressLine';
 import { effectToSave, showsSingleSlide } from '../../slideEffect';
 import { isVertical, withVertical } from '../../vertical';
 import type { PanelProps } from '../../types';
 import { hasBackgroundVideo } from '../../videoFile';
+
+const CAROUSEL_MODE_OPTIONS = [
+	{ label: __( 'Standard Slider', 'gslider-blocks' ), value: 'carousel' },
+	{ label: __( 'Continuous Marquee', 'gslider-blocks' ), value: 'marquee' },
+];
 
 /**
  * General tab: the panel that sets the columns, the autoplay and the speed.
@@ -33,8 +40,10 @@ const CarouselSettingsPanel = ( {
 }: PanelProps ) => {
 	const {
 		deviceType,
+		carouselMode,
+		marqueeSpeed,
+		marqueePauseOnHover,
 		carouselAutoWidth,
-		carouselEffect,
 		carouselPerColumn,
 		carouselPerColumnGap,
 		slidesPerStep,
@@ -61,11 +70,62 @@ const CarouselSettingsPanel = ( {
 	} = withVertical( attributes );
 	const vertical = isVertical( attributes );
 	const hasLoopingVideo = hasBackgroundVideo( attributes.images );
-	const autoWidth = autoWidthOf( carouselAutoWidth );
+	const marquee = isMarquee( attributes );
+	const shown = withMarquee( withVertical( attributes ) );
+	const autoWidth = autoWidthOf( shown.carouselAutoWidth );
 	const isNaturalWidth = !! autoWidth?.[ deviceType ];
 	const isSingleSlide = showsSingleSlide(
-		effectToSave( carouselEffect, !! autoWidth ),
+		effectToSave( shown.carouselEffect, !! autoWidth ),
 		carouselPerColumn
+	);
+
+	// Three controls that a marquee uses too. There they stand above the note.
+	const randomOrderSwitch = (
+		<ToggleControl
+			label={ __( 'Random Order', 'gslider-blocks' ) }
+			help={ __(
+				"The slides are shuffled in the visitor's browser on each page view, so the first image shows a moment later. The editor keeps your order.",
+				'gslider-blocks'
+			) }
+			checked={ enableRandomOrder }
+			onChange={ ( value ) =>
+				setAttributes( { enableRandomOrder: value } )
+			}
+		/>
+	);
+	const reverseSwitch = (
+		<ToggleControl
+			label={ __( 'Reverse Autoplay Direction', 'gslider-blocks' ) }
+			checked={ reverseDirection }
+			onChange={ ( value ) =>
+				setAttributes( {
+					reverseDirection: value,
+					// A marquee moves without it, and the stored one stays.
+					...( value &&
+						! marquee &&
+						setAutoplay( true, showPlayPause ) ),
+				} )
+			}
+		/>
+	);
+	const playPauseSwitch = ( autoplay || marquee || hasLoopingVideo ) && (
+		<ToggleControl
+			label={ __( 'Play/Pause Button', 'gslider-blocks' ) }
+			help={
+				hasLoopingVideo
+					? __(
+							'A slider with a background video always shows this button, so visitors can stop the video.',
+							'gslider-blocks'
+					  )
+					: __(
+							'Visitors who use a keyboard or a touch screen need it to stop the slides.',
+							'gslider-blocks'
+					  )
+			}
+			checked={ hasPlayPause( attributes ) }
+			disabled={ hasLoopingVideo }
+			onChange={ ( value ) => setAttributes( { showPlayPause: value } ) }
+		/>
 	);
 
 	return (
@@ -74,7 +134,45 @@ const CarouselSettingsPanel = ( {
 			opened={ openPanels.general === 'carousel-settings' }
 			onToggle={ () => togglePanel( 'general', 'carousel-settings' ) }
 		>
-			{ ! vertical && (
+			<SelectControls
+				label={ __( 'Carousel Mode', 'gslider-blocks' ) }
+				options={ CAROUSEL_MODE_OPTIONS }
+				value={ carouselMode }
+				onChange={ ( value ) =>
+					setAttributes( {
+						carouselMode: value,
+						// A button the author turned off stays off.
+						...( value === 'marquee' &&
+							showPlayPause !== false && {
+								showPlayPause: true,
+							} ),
+					} )
+				}
+			/>
+			{ marquee && (
+				<>
+					<ResponsiveRangeControl
+						min={ 500 }
+						max={ 30000 }
+						label={ __( 'Marquee Speed (ms)', 'gslider-blocks' ) }
+						rangeValue={ marqueeSpeed }
+						onChangeValue={ ( value ) =>
+							setAttributes( { marqueeSpeed: value } )
+						}
+						deviceType={ deviceType }
+						step={ 500 }
+						resetFallbackValue={ '6000' }
+						isRangeUnit={ false }
+					/>
+					<p className="components-base-control__help">
+						{ __(
+							'The time one slide takes to pass. A lower number is faster. A marquee needs more images than columns on every device; with fewer the slider stays a standard one.',
+							'gslider-blocks'
+						) }
+					</p>
+				</>
+			) }
+			{ ! marquee && ! vertical && (
 				<>
 					<ResponsiveToggleControl
 						label={ __( 'Natural Image Width', 'gslider-blocks' ) }
@@ -135,7 +233,27 @@ const CarouselSettingsPanel = ( {
 					isRangeUnit={ false }
 				/>
 			) }
-			{ ! isNaturalWidth && ! centeredSlides && ! isSingleSlide && (
+			{ marquee && (
+				<>
+					{ randomOrderSwitch }
+					<ToggleControl
+						label={ __( 'Pause on Hover', 'gslider-blocks' ) }
+						checked={ marqueePauseOnHover }
+						onChange={ ( value ) =>
+							setAttributes( { marqueePauseOnHover: value } )
+						}
+					/>
+					{ reverseSwitch }
+					{ playPauseSwitch }
+					<p className="components-base-control__help">
+						{ __(
+							'The settings below, the arrows and the pagination are for visitors who have reduced motion turned on. They get a standard slider.',
+							'gslider-blocks'
+						) }
+					</p>
+				</>
+			) }
+			{ ! isNaturalWidth && ! shown.centeredSlides && ! isSingleSlide && (
 				<>
 					<ResponsiveRangeControl
 						min={ 0 }
@@ -158,7 +276,7 @@ const CarouselSettingsPanel = ( {
 					</p>
 				</>
 			) }
-			{ ! isSingleSlide && (
+			{ ! marquee && ! isSingleSlide && (
 				<ToggleControl
 					label={ __( 'Center the Active Slide', 'gslider-blocks' ) }
 					help={ __(
@@ -193,17 +311,7 @@ const CarouselSettingsPanel = ( {
 				checked={ rewind }
 				onChange={ ( value ) => setAttributes( setRewind( value ) ) }
 			/>
-			<ToggleControl
-				label={ __( 'Random Order', 'gslider-blocks' ) }
-				help={ __(
-					"The slides are shuffled in the visitor's browser on each page view, so the first image shows a moment later. The editor keeps your order.",
-					'gslider-blocks'
-				) }
-				checked={ enableRandomOrder }
-				onChange={ ( value ) =>
-					setAttributes( { enableRandomOrder: value } )
-				}
-			/>
+			{ ! marquee && randomOrderSwitch }
 			<ToggleControl
 				label={ __( 'Touch Swipe Control', 'gslider-blocks' ) }
 				checked={ allowTouchMove }
@@ -224,30 +332,30 @@ const CarouselSettingsPanel = ( {
 					}
 				/>
 			) }
-			<ToggleControl
-				label={ __( 'Pause on Hover', 'gslider-blocks' ) }
-				checked={ pauseOnHover }
-				onChange={ ( value ) =>
-					setAttributes( { pauseOnHover: value } )
-				}
-			/>
-			<ToggleControl
-				label={ __( 'Stop Autoplay at Last Slide', 'gslider-blocks' ) }
-				checked={ stopOnLastSlide }
-				onChange={ ( value ) =>
-					setAttributes( setStopOnLastSlide( value, showPlayPause ) )
-				}
-			/>
-			<ToggleControl
-				label={ __( 'Reverse Autoplay Direction', 'gslider-blocks' ) }
-				checked={ reverseDirection }
-				onChange={ ( value ) =>
-					setAttributes( {
-						reverseDirection: value,
-						...( value && setAutoplay( true, showPlayPause ) ),
-					} )
-				}
-			/>
+			{ ! marquee && (
+				<>
+					<ToggleControl
+						label={ __( 'Pause on Hover', 'gslider-blocks' ) }
+						checked={ pauseOnHover }
+						onChange={ ( value ) =>
+							setAttributes( { pauseOnHover: value } )
+						}
+					/>
+					<ToggleControl
+						label={ __(
+							'Stop Autoplay at Last Slide',
+							'gslider-blocks'
+						) }
+						checked={ stopOnLastSlide }
+						onChange={ ( value ) =>
+							setAttributes(
+								setStopOnLastSlide( value, showPlayPause )
+							)
+						}
+					/>
+					{ reverseSwitch }
+				</>
+			) }
 			<ToggleControl
 				label={ __( 'Mousewheel Navigation', 'gslider-blocks' ) }
 				checked={ mousewheelControl }
@@ -262,99 +370,95 @@ const CarouselSettingsPanel = ( {
 					setAttributes( { keyboardNavigation: value } )
 				}
 			/>
-			<ToggleControl
-				label={ __( 'Hash Navigation', 'gslider-blocks' ) }
-				help={ __(
-					'A slide with an anchor gets its own link. Set the anchor in the slide toolbar, with the caption and alt text. The address follows the slides, also with Autoplay. Use it on one slider per page.',
-					'gslider-blocks'
-				) }
-				checked={ enableHashNavigation }
-				onChange={ ( value ) =>
-					setAttributes( { enableHashNavigation: value } )
-				}
-			/>
-			<ToggleControl
-				label={ __( 'Autoplay', 'gslider-blocks' ) }
-				checked={ autoplay }
-				onChange={ ( value ) =>
-					setAttributes( setAutoplay( value, showPlayPause ) )
-				}
-			/>
-			{ ( autoplay || hasLoopingVideo ) && (
-				<ToggleControl
-					label={ __( 'Play/Pause Button', 'gslider-blocks' ) }
-					help={
-						hasLoopingVideo
-							? __(
-									'A slider with a background video always shows this button, so visitors can stop the video.',
-									'gslider-blocks'
-							  )
-							: __(
-									'Visitors who use a keyboard or a touch screen need it to stop the slides.',
-									'gslider-blocks'
-							  )
-					}
-					checked={ hasPlayPause( attributes ) }
-					disabled={ hasLoopingVideo }
-					onChange={ ( value ) =>
-						setAttributes( { showPlayPause: value } )
-					}
-				/>
-			) }
-			{ autoplay && (
-				<ResponsiveRangeControl
-					min={ 500 }
-					max={ 20000 }
-					label={ __( 'Autoplay Delay (ms)', 'gslider-blocks' ) }
-					rangeValue={ autoplayDelay }
-					onChangeValue={ ( value ) =>
-						setAttributes( { autoplayDelay: value } )
-					}
-					deviceType={ deviceType }
-					step={ 100 }
-					resetFallbackValue={ '1000' }
-					isRangeUnit={ false }
-				/>
-			) }
-			{ autoplay && (
-				<ToggleControl
-					label={ __( 'Autoplay Progress Line', 'gslider-blocks' ) }
-					checked={ showAutoplayProgress }
-					onChange={ ( value ) =>
-						setAttributes( { showAutoplayProgress: value } )
-					}
-				/>
-			) }
-			{ showsProgressLine( attributes ) && (
+			{ ! marquee && (
 				<>
-					<SwitcherControl
-						label={ __( 'Position', 'gslider-blocks' ) }
-						options={ AUTOPLAY_PROGRESS_POSITION }
-						value={ autoplayProgressPosition }
+					<ToggleControl
+						label={ __( 'Hash Navigation', 'gslider-blocks' ) }
+						help={ __(
+							'A slide with an anchor gets its own link. Set the anchor in the slide toolbar, with the caption and alt text. The address follows the slides, also with Autoplay. Use it on one slider per page.',
+							'gslider-blocks'
+						) }
+						checked={ enableHashNavigation }
 						onChange={ ( value ) =>
-							setAttributes( { autoplayProgressPosition: value } )
+							setAttributes( { enableHashNavigation: value } )
 						}
 					/>
-					<ColorControl
-						label={ __( 'Color', 'gslider-blocks' ) }
-						color={ autoplayProgressColor }
-						onChangeColor={ ( value ) =>
-							setAttributes( { autoplayProgressColor: value } )
+					<ToggleControl
+						label={ __( 'Autoplay', 'gslider-blocks' ) }
+						checked={ autoplay }
+						onChange={ ( value ) =>
+							setAttributes( setAutoplay( value, showPlayPause ) )
 						}
-						defaultColor="#007cba"
 					/>
-					<ResponsiveRangeControl
-						min={ 1 }
-						max={ 20 }
-						label={ __( 'Height (px)', 'gslider-blocks' ) }
-						rangeValue={ autoplayProgressHeight }
-						onChangeValue={ ( value ) =>
-							setAttributes( { autoplayProgressHeight: value } )
-						}
-						deviceType={ deviceType }
-						resetFallbackValue={ '3' }
-						isRangeUnit={ false }
-					/>
+					{ playPauseSwitch }
+					{ autoplay && (
+						<ResponsiveRangeControl
+							min={ 500 }
+							max={ 20000 }
+							label={ __(
+								'Autoplay Delay (ms)',
+								'gslider-blocks'
+							) }
+							rangeValue={ autoplayDelay }
+							onChangeValue={ ( value ) =>
+								setAttributes( { autoplayDelay: value } )
+							}
+							deviceType={ deviceType }
+							step={ 100 }
+							resetFallbackValue={ '1000' }
+							isRangeUnit={ false }
+						/>
+					) }
+					{ autoplay && (
+						<ToggleControl
+							label={ __(
+								'Autoplay Progress Line',
+								'gslider-blocks'
+							) }
+							checked={ showAutoplayProgress }
+							onChange={ ( value ) =>
+								setAttributes( { showAutoplayProgress: value } )
+							}
+						/>
+					) }
+					{ showsProgressLine( attributes ) && (
+						<>
+							<SwitcherControl
+								label={ __( 'Position', 'gslider-blocks' ) }
+								options={ AUTOPLAY_PROGRESS_POSITION }
+								value={ autoplayProgressPosition }
+								onChange={ ( value ) =>
+									setAttributes( {
+										autoplayProgressPosition: value,
+									} )
+								}
+							/>
+							<ColorControl
+								label={ __( 'Color', 'gslider-blocks' ) }
+								color={ autoplayProgressColor }
+								onChangeColor={ ( value ) =>
+									setAttributes( {
+										autoplayProgressColor: value,
+									} )
+								}
+								defaultColor="#007cba"
+							/>
+							<ResponsiveRangeControl
+								min={ 1 }
+								max={ 20 }
+								label={ __( 'Height (px)', 'gslider-blocks' ) }
+								rangeValue={ autoplayProgressHeight }
+								onChangeValue={ ( value ) =>
+									setAttributes( {
+										autoplayProgressHeight: value,
+									} )
+								}
+								deviceType={ deviceType }
+								resetFallbackValue={ '3' }
+								isRangeUnit={ false }
+							/>
+						</>
+					) }
 				</>
 			) }
 

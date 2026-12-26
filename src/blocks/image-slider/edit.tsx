@@ -36,7 +36,9 @@ import SwitchToBlockSettings from '@Utils/switchToBlockSettings';
 import { creativeTransition } from '@Carousel/creativeTransitions';
 import { fitLoop, keepSwipeInOrder } from '@Carousel/fitColumns';
 import { keepFocusedSlideInView } from '@Carousel/focusScroll';
+import { applyMarquee, marqueeSpeedOf } from '@Carousel/marquee';
 import { slidesPerGroup, stepsOf } from '@Carousel/slidesPerStep';
+import { prefersReducedMotion } from '@Utils/animation-utils';
 import Inspector from './inspector';
 import SlideButtonPopover from './components/SlideButtonPopover';
 import SlideTextPopover from './components/SlideTextPopover';
@@ -65,6 +67,8 @@ import useBlockIdGenerator from '@Utils/useBlockIdGenerator';
 import nameBullets from './bulletNames';
 import captionClasses from './captionClasses';
 import { FREE_DRAG, usesFreeDrag } from './freeDrag';
+import keepMarqueeMoving from './keepMarqueeMoving';
+import { fillsMarquee, isMarquee, withMarquee } from './marquee';
 import { hasPlayPause } from './playPause';
 import showsProgressLine from './progressLine';
 import { effectToSave, withSlideEffect } from './slideEffect';
@@ -137,6 +141,8 @@ export default function Edit( {
 	clientId,
 	isSelected,
 }: EditProps ) {
+	// What a marquee leaves out is not in the preview either.
+	const preview = withMarquee( attributes );
 	const {
 		blockId,
 		deviceType,
@@ -202,7 +208,8 @@ export default function Edit( {
 		showThumbnails,
 		thumbnailGap,
 		thumbnailsPerView,
-	} = attributes;
+		marqueeSpeed,
+	} = preview;
 
 	/** Handle block ID generation (handles duplication and initial ID) */
 	useBlockIdGenerator( {
@@ -234,20 +241,38 @@ export default function Edit( {
 
 	const swiperInstanceRef = useRef< Swiper | null >( null );
 	const playsLoops = enableBackgroundVideo?.[ deviceType ] !== false;
-	// As on the page: none where neither a slide nor a video moves.
-	const showsButton =
-		hasPlayPause( attributes ) && ( autoplay || playsLoops );
+	// As on the page: none where neither a slide nor a video moves. In the
+	// preview of a marquee, autoplay is on.
+	const showsButton = hasPlayPause( preview ) && ( autoplay || playsLoops );
 	const loopingVideosRef = useRef< ReturnType<
 		typeof initAutoplayVideos
 	> | null >( null );
-	const hasProgressLine = showsProgressLine( attributes );
+	const hasProgressLine = showsProgressLine( preview );
+
+	const shownImages = visibleSlides( images );
+	const isReducedMotion = prefersReducedMotion();
+	// As view.ts decides it, with the columns save.tsx prints.
+	const runsMarquee =
+		isMarquee( attributes ) &&
+		! isReducedMotion &&
+		fillsMarquee(
+			[
+				carouselPerColumn?.Mobile || 1,
+				carouselPerColumn?.Tablet || 2,
+				carouselPerColumn?.Desktop || 2,
+			],
+			shownImages.length
+		);
+	// A marquee stands still while its slides and settings are worked on, and
+	// always for an author who asks for reduced motion.
+	const isHeld = isMarquee( attributes ) && ( isSelected || isReducedMotion );
 	const {
 		isPaused,
 		toggle: togglePreview,
+		press: pressPreview,
 		reset: resetPreview,
-	} = usePausedPreview( swiperInstanceRef, showsButton );
+	} = usePausedPreview( swiperInstanceRef, showsButton, isHeld );
 
-	const shownImages = visibleSlides( images );
 	// As save.tsx counts them.
 	const hasThumbnailStrip =
 		showThumbnails?.[ deviceType ] === true && shownImages.length > 1;
@@ -269,11 +294,11 @@ export default function Edit( {
 			trimmedGlobalClass ? ` ${ trimmedGlobalClass }` : ''
 		}${ captionClasses( attributes ) }${
 			hasThumbnailStrip ? ' has-thumb-strip' : ''
-		}${ hasSlowZoom( attributes ) ? ' has-ken-burns' : '' }${
+		}${ hasSlowZoom( preview ) ? ' has-ken-burns' : '' }${
 			isNaturalWidth ? ' is-auto-width' : ''
 		}${ vertical ? ' is-direction-vertical' : '' }${
 			isPaused ? ' is-paused' : ''
-		}`,
+		}${ runsMarquee ? ' is-mode-marquee' : '' }`,
 		// The canvas can be narrower than the previewed device, where the media
 		// queries would hide the strip or take the sizes of another device.
 		style: {
@@ -495,7 +520,7 @@ export default function Edit( {
 		};
 
 		// Rewind where a loop has too few slides, as on the page.
-		const settings = withSlideEffect(
+		let settings = withSlideEffect(
 			swiperSettings as SwiperOptions,
 			carouselPerColumn
 		);
@@ -504,6 +529,15 @@ export default function Edit( {
 			settings,
 			images.length
 		);
+		if ( runsMarquee ) {
+			const { [ deviceType ]: slideTime } =
+				marqueeSpeedOf( marqueeSpeed );
+			settings = applyMarquee( settings, {
+				Desktop: slideTime,
+				Tablet: slideTime,
+				Mobile: slideTime,
+			} );
+		}
 
 		// The strip first, the slider takes it as its thumbnails.
 		const thumbnails = createThumbsNav( window.Swiper, stripRef.current, {
@@ -544,18 +578,28 @@ export default function Edit( {
 					swiperContainerRef.current
 			  )
 			: null;
+		const stopKeeping = runsMarquee
+			? keepMarqueeMoving( swiperInstanceRef.current )
+			: null;
 		resetPreview();
 
 		// Cleanup on unmount or before re-initialization
 		return () => {
 			unbindKenBurns?.();
 			unbindProgress?.();
+			stopKeeping?.();
 			loopingVideosRef.current?.destroy();
 			loopingVideosRef.current = null;
 			if ( swiperInstanceRef.current ) {
-				const { slides } = swiperInstanceRef.current;
+				const { el, slides } = swiperInstanceRef.current;
 				swiperInstanceRef.current.destroy( true, true );
 				swiperInstanceRef.current = null;
+				// Swiper leaves them behind after a marquee. They hide the
+				// arrows and dots of the next slider.
+				el.classList.remove(
+					'swiper-navigation-disabled',
+					'swiper-pagination-disabled'
+				);
 				// Swiper leaves the shadows of these effects in the slides,
 				// where they darken the images of the next effect.
 				slides.forEach( ( slide ) =>
@@ -607,6 +651,8 @@ export default function Edit( {
 		navigationArrowsIconRight,
 		hasThumbnailStrip,
 		thumbnailGap,
+		runsMarquee,
+		marqueeSpeed,
 	] );
 
 	/** The strip measures its thumbnails again. */
@@ -652,7 +698,7 @@ export default function Edit( {
 			return;
 		}
 		const { index } = changed;
-		if ( infiniteLoop ) {
+		if ( infiniteLoop || runsMarquee ) {
 			swiperInstanceRef.current?.slideToLoop( index, 0 );
 		} else {
 			swiperInstanceRef.current?.slideTo( index, 0 );
@@ -1072,6 +1118,7 @@ export default function Edit( {
 						ref={ swiperContainerRef }
 						role="region"
 						aria-label={ __( 'Image Slider', 'gslider-blocks' ) }
+						onPointerDownCapture={ pressPreview }
 						{ ...( globalID && { id: globalID } ) }
 					>
 						{ showsButton && (
