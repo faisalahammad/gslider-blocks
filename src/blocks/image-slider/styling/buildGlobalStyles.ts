@@ -2,6 +2,7 @@
  * Image Slider Block - rules of the wrapper and of its slides
  */
 
+import { hasImageOverlay, imageOverlayColorOn } from '../imageOverlay';
 import { preInitDeclarations } from './helpers';
 import type { Device, ImageSliderAttributes, Styles } from '../types';
 
@@ -161,6 +162,24 @@ const globalBackgroundStyleObjectToString = ( styleObj: Styles ) =>
 		.join( ' ' );
 
 /**
+ * The color over the images. See src/carousel/styles/_image-overlay.scss.
+ *
+ * @param attributes Block attributes.
+ * @param device     `Desktop`, `Tablet` or `Mobile`.
+ * @return CSS declaration, or an empty string without an overlay.
+ */
+const overlayDeclaration = (
+	attributes: ImageSliderAttributes,
+	device: Device
+) =>
+	hasImageOverlay( attributes )
+		? `--gslider-image-overlay: ${ imageOverlayColorOn(
+				attributes,
+				device
+		  ) };`
+		: '';
+
+/**
  * The rules of the wrapper and of its slides.
  *
  * @param attributes Block attributes.
@@ -195,7 +214,7 @@ export const buildGlobalDesktop = ( attributes: ImageSliderAttributes ) => {
             ${ globalDesktopBackgroundNormalStyles }${ preInitDeclarations(
 				attributes,
 				'Desktop'
-			) }
+			) }${ overlayDeclaration( attributes, 'Desktop' ) }
             ${
 				globalMarginDesktopCssStyle
 					? `margin: ${ globalMarginDesktopCssStyle };`
@@ -286,7 +305,7 @@ export const buildGlobalTablet = ( attributes: ImageSliderAttributes ) => {
                 ${ globalTabletBackgroundNormalStyles }${ preInitDeclarations(
 					attributes,
 					'Tablet'
-				) }
+				) }${ overlayDeclaration( attributes, 'Tablet' ) }
                 ${
 					globalMarginTabletCssStyle
 						? `margin: ${ globalMarginTabletCssStyle };`
@@ -349,7 +368,7 @@ export const buildGlobalMobile = ( attributes: ImageSliderAttributes ) => {
                 ${ globalMobileBackgroundNormalStyles }${ preInitDeclarations(
 					attributes,
 					'Mobile'
-				) }
+				) }${ overlayDeclaration( attributes, 'Mobile' ) }
                 ${
 					globalMarginMobileCssStyle
 						? `margin: ${ globalMarginMobileCssStyle };`

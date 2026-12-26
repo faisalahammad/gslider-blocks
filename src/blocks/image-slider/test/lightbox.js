@@ -118,6 +118,16 @@ describe( 'bindImageLightbox', () => {
 		expect( entriesOf() ).toEqual( before );
 	} );
 
+	it( 'leaves out a looping video', () => {
+		const loop =
+			'<div class="swiper-slide"><div class="gslider-image-item"><div class="gslider-autoplay-video-box"><img src="/l.jpg" alt="" /><video class="gslider-autoplay-video" src="/l.mp4"></video></div></div></div>';
+		const wrapper = slider( loop + image( 1 ) );
+		const entries = settingsFor( wrapper ).getEntries( wrapper );
+		expect(
+			entries.map( ( { item, slide } ) => [ slide, item.type ] )
+		).toEqual( [ [ 1, 'image' ] ] );
+	} );
+
 	it( 'follows the random order of the slides', () => {
 		const wrapper = slider( image( 1 ) + video + image( 2 ) );
 		shuffleSlides( wrapper.querySelector( '.swiper-wrapper' ), {
@@ -170,6 +180,22 @@ describe( 'bindImageLightbox', () => {
 		// Asked at each click: another width can show another caption.
 		wrapper.querySelector( '.is-hidden' ).classList.remove( 'is-hidden' );
 		expect( captions() ).toEqual( [ 'Caption 1', 'Caption 2', undefined ] );
+	} );
+
+	it( 'passes no caption where only a button shows', () => {
+		const box = ( text ) =>
+			`<div class="gslider-image-slider-caption has-button">${ text }<a href="/shop">Shop</a></div>`;
+		const text = ( className = '' ) =>
+			`<span class="gslider-image-slider-caption-text ${ className }">Caption</span>`;
+		const wrapper = slider(
+			image( 1, box( text() ) ) +
+				image( 2, box( text( 'is-hidden' ) ) ) +
+				image( 3, box( '' ) )
+		);
+		const { getEntries } = settingsFor( wrapper );
+		expect(
+			getEntries( wrapper ).map( ( { item } ) => item.caption )
+		).toEqual( [ 'Caption 1', undefined, undefined ] );
 	} );
 
 	it( 'holds the motion of its own slider', () => {

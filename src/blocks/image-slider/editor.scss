@@ -124,6 +124,11 @@
 		opacity: 1;
 	}
 
+	// Move Up and Move Down.
+	&.is-direction-vertical .gslider-image-move-btn svg {
+		rotate: 90deg;
+	}
+
 	// A slide that is left out of the page. The toolbar stays as it is.
 	.is-hidden-slide {
 
@@ -151,6 +156,10 @@
 
 .gslider-slide-text-field + .gslider-slide-text-field {
 	margin: 16px 0 0;
+}
+
+.gslider-slide-button-popover .gslider-image-link-save-button:disabled {
+	opacity: 0.4;
 }
 
 .gslider-video-popover {

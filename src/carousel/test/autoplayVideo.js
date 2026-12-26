@@ -1,7 +1,7 @@
 /**
  * Internal dependencies
  */
-import { initAutoplayVideos } from '../autoplayVideo';
+import { initAutoplayVideos, prefersSaveData } from '../autoplayVideo';
 
 let wrapper;
 let swiperEl;
@@ -134,6 +134,25 @@ afterEach( () => {
 	delete document.visibilityState;
 	delete window.matchMedia;
 	delete window.IntersectionObserver;
+} );
+
+describe( 'prefersSaveData', () => {
+	afterEach( () => {
+		delete window.navigator.connection;
+	} );
+
+	it.each( [
+		[ 'the browser does not tell', undefined, false ],
+		[ 'the browser knows other things only', {}, false ],
+		[ 'it is off', { saveData: false }, false ],
+		[ 'it is on', { saveData: true }, true ],
+	] )( 'when %s', ( name, connection, expected ) => {
+		Object.defineProperty( window.navigator, 'connection', {
+			configurable: true,
+			value: connection,
+		} );
+		expect( prefersSaveData() ).toBe( expected );
+	} );
 } );
 
 describe( 'initAutoplayVideos', () => {
@@ -292,6 +311,21 @@ describe( 'initAutoplayVideos', () => {
 		expect( videos[ 0 ].classList.contains( 'is-playing' ) ).toBe( false );
 		videos[ 0 ].dispatchEvent( new Event( 'playing' ) );
 		expect( videos[ 0 ].classList.contains( 'is-playing' ) ).toBe( true );
+	} );
+
+	it( 'shows a video of another document, as in the canvas of the editor', () => {
+		const frame = document.createElement( 'iframe' );
+		document.body.append( frame );
+		const video = frame.contentDocument.createElement( 'video' );
+		video.className = 'gslider-autoplay-video';
+		video.pause = () => {};
+		expect( video instanceof window.Element ).toBe( false );
+		createSwiper();
+		const { destroy } = start();
+		videos[ 0 ].replaceWith( video );
+		video.dispatchEvent( new frame.contentWindow.Event( 'playing' ) );
+		expect( video.classList.contains( 'is-playing' ) ).toBe( true );
+		destroy();
 	} );
 
 	it( 'leaves a video that a click started alone', () => {

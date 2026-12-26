@@ -44,6 +44,10 @@ export declare const generateBlockInputZod: z.ZodObject<{
         videoPlayback: z.ZodOptional<z.ZodEnum<{
             background: "background";
         }>>;
+        buttonLink: z.ZodOptional<z.ZodString>;
+        buttonTargetLink: z.ZodOptional<z.ZodBoolean>;
+        buttonNofollow: z.ZodOptional<z.ZodBoolean>;
+        buttonSponsored: z.ZodOptional<z.ZodBoolean>;
         blocks: z.ZodOptional<z.ZodArray<z.ZodObject<{
             type: z.ZodEnum<{
                 button: "button";

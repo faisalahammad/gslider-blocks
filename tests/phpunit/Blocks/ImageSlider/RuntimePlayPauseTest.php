@@ -179,6 +179,8 @@ class RuntimePlayPauseTest {
 		$this->assert_same( array( false, false ), $this->asks( $this->render( $html, self::OLD + array( 'showPlayPause' => false ) ) ), 'Turned off: neither' );
 		$this->assert_same( array( false, false ), $this->asks( $this->render( $html, array( 'autoplay' => false ) ) ), 'Without autoplay: neither' );
 		$this->assert_same( array( false, false ), $this->asks( $this->render( $html, array() ) ), 'Without attributes: neither' );
+		$this->assert_same( array( true, true ), $this->asks( $this->render( $html, array( 'carouselMode' => 'marquee' ) ) ), 'A marquee moves without autoplay: both' );
+		$this->assert_same( array( false, false ), $this->asks( $this->render( $html, array( 'carouselMode' => 'marquee', 'showPlayPause' => false ) ) ), 'A marquee with the button turned off: neither' );
 
 		list( $saved ) = $this->parsed( self::FIXTURES . 'save/play-pause.html' );
 		$this->assert_same( array( false, true ), $this->asks( $this->render( $saved, self::OLD + array( 'showPlayPause' => true ) ) ), 'A saved button has its names and is not added again' );

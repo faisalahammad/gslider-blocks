@@ -24,6 +24,7 @@ const SLIDERS = {
 	'image-cards': { block: 'image-slider', shown: 1 },
 	'image-creative': { block: 'image-slider', shown: 1 },
 	'image-step': { block: 'image-slider', shown: 2 },
+	'image-vertical': { block: 'image-slider', isVertical: true, shown: 1 },
 	'image-thumbnails': { block: 'image-slider', shown: 1 },
 	'logo-carousel': { block: 'logo-carousel', shown: 2 },
 	testimonial: { block: 'testimonial', shown: 1 },
@@ -89,6 +90,34 @@ for ( const [ slug, { block, shown, isVertical } ] of Object.entries(
 		} );
 	} );
 }
+
+test( 'image-vertical-scroll: the page goes on at the last slide', async ( {
+	page,
+} ) => {
+	const slider = await open( page, 'image-vertical-scroll', 'image-slider' );
+	const scrolled = () => page.evaluate( () => window.scrollY );
+	const box = await slider.track.boundingBox();
+	const move = async () => {
+		if ( await slider.hasFinger() ) {
+			await slider.swipe( true );
+		} else {
+			await page.mouse.move( box.x + box.width / 4, box.y + 100 );
+			await page.mouse.wheel( 0, 120 );
+			await slider.settle();
+		}
+	};
+
+	const first = await slider.view();
+	const start = await scrolled();
+	await move();
+	expect( await slider.view() ).not.toEqual( first );
+	expect( await scrolled(), 'the page stands still' ).toBe( start );
+
+	const last = await slider.press( slider.dots.last() );
+	await move();
+	await expect.poll( scrolled ).toBeGreaterThan( start );
+	expect( await slider.view() ).toEqual( last );
+} );
 
 for ( const block of [ 'post', 'product' ] ) {
 	const slug = `${ block }-full-page-step`;
@@ -262,19 +291,134 @@ test( 'image-video-files: one video plays at a time', async ( { page } ) => {
 	await isPaused( 1, true );
 } );
 
+test.describe( 'image-video-autoplay: when a video file ends, the slider', () => {
+	// Longer than two autoplay delays of the page.
+	const WAIT = 2500;
+
+	const start = async ( page, key ) => {
+		const slider = await open(
+			page,
+			'image-video-autoplay',
+			'image-slider'
+		);
+		const slide = slider.track.locator( '.swiper-slide-active' );
+		await expect( slide ).toHaveCount( 1 );
+		if ( key ) {
+			// The focus keeps the slider still.
+			await slider.next.focus();
+			await page.keyboard.press( key );
+			await slider.settle();
+			await slide.getByRole( 'button', { name: 'Play video' } ).focus();
+			await page.keyboard.press( key );
+		} else {
+			await slide.getByRole( 'button', { name: 'Play video' } ).click();
+			await page.mouse.move( 0, 0 );
+		}
+		const video = slider.track.locator( 'video' );
+		await expect( video ).toHaveCount( 1 );
+		await video.evaluate( ( player ) => {
+			player.playbackRate = 4;
+		} );
+		const at = async () => ( await slider.inView() ).join();
+		await slider.settle();
+		return {
+			slider,
+			video,
+			at,
+			ends: () => expect( video ).toHaveJSProperty( 'ended', true ),
+			staysAt: async ( place ) => {
+				await page.waitForTimeout( WAIT );
+				expect( await at() ).toBe( place );
+			},
+			// One whole slide is in view, and it is another one.
+			movesFrom: async ( place ) => {
+				expect( place ).toBeTruthy();
+				await expect
+					.poll( async () => {
+						const names = await slider.inView();
+						return (
+							names.length === 1 &&
+							!! names[ 0 ] &&
+							names[ 0 ] !== place
+						);
+					} )
+					.toBe( true );
+			},
+		};
+	};
+
+	test( 'moves on, and waits while it is played again', async ( {
+		page,
+	} ) => {
+		const { video, at, ends, staysAt, movesFrom } = await start( page );
+		const place = await at();
+		await ends();
+		// As the player's own play button does, before the slider moves on.
+		await video.evaluate( ( player ) => {
+			player.loop = true;
+			return player.play();
+		} );
+		await staysAt( place );
+		await expect( video ).toHaveJSProperty( 'paused', false );
+
+		await video.evaluate( ( player ) => {
+			player.loop = false;
+		} );
+		await ends();
+		await movesFrom( place );
+		// The space bar belongs to the page again.
+		await page.keyboard.press( 'Space' );
+		await expect( video ).toHaveJSProperty( 'paused', true );
+	} );
+
+	test( 'stays paused after a press on pause', async ( { page } ) => {
+		const { slider, at, ends, staysAt, movesFrom } = await start( page );
+		const place = await at();
+		const button = slider.root.locator( '.gslider-play-pause' );
+		await button.click();
+		await page.mouse.move( 0, 0 );
+		await ends();
+		await staysAt( place );
+		await button.click();
+		await movesFrom( place );
+	} );
+
+	test( 'waits for the keyboard focus', async ( { page } ) => {
+		const { video, at, ends, staysAt, movesFrom } = await start(
+			page,
+			'Enter'
+		);
+		const place = await at();
+		await expect( video ).toBeFocused();
+		await ends();
+		await staysAt( place );
+		await video.blur();
+		await movesFrom( place );
+	} );
+
+	test( 'waits until it is on the screen again', async ( { page } ) => {
+		const { slider, at, ends, staysAt, movesFrom } = await start( page );
+		const place = await at();
+		await page.evaluate( () =>
+			window.scrollTo( 0, document.body.scrollHeight )
+		);
+		await expect( slider.track ).not.toBeInViewport();
+		await ends();
+		await staysAt( place );
+		await slider.track.scrollIntoViewIfNeeded();
+		await movesFrom( place );
+	} );
+} );
+
 test.describe( 'image-video-background', () => {
-	const openLoops = async ( page ) => {
+	const openLoops = async ( page, name = 'image-video-background' ) => {
 		const files = [];
 		page.on( 'request', ( request ) => {
 			if ( request.url().includes( '.webm' ) ) {
 				files.push( request.url().split( '?' )[ 1 ] );
 			}
 		} );
-		const slider = await open(
-			page,
-			'image-video-background',
-			'image-slider'
-		);
+		const slider = await open( page, name, 'image-slider' );
 		const loops = slider.track.locator( '.gslider-autoplay-video' );
 		return {
 			slider,
@@ -293,6 +437,7 @@ test.describe( 'image-video-background', () => {
 
 	test( 'the video in view plays, and the button stops it', async ( {
 		page,
+		browserName,
 	} ) => {
 		const { slider, files, button, plays } = await openLoops( page );
 		await plays( true, false );
@@ -301,6 +446,15 @@ test.describe( 'image-video-background', () => {
 		await plays( false, true );
 
 		const view = await slider.view();
+		// The button is the first stop of the Tab key in the slider.
+		await slider.root.evaluate( ( root ) => {
+			root.tabIndex = -1;
+			root.focus();
+		} );
+		await page.keyboard.press(
+			browserName === 'webkit' ? 'Alt+Tab' : 'Tab'
+		);
+		await expect( button ).toBeFocused();
 		for ( const key of [ 'Enter', 'Space' ] ) {
 			await button.press( key );
 			await plays( false, false );
@@ -328,6 +482,51 @@ test.describe( 'image-video-background', () => {
 		await plays( true, false );
 	} );
 
+	test( 'it is not loaded on a device where it is off', async ( {
+		page,
+	} ) => {
+		await page.setViewportSize( { width: 390, height: 844 } );
+		const { slider, files, button, plays } = await openLoops(
+			page,
+			'image-video-background-devices'
+		);
+		await expect( button ).toBeHidden();
+		await slider.press( slider.next );
+		await page.waitForTimeout( 500 );
+		await plays( false, false );
+		expect( files ).toEqual( [] );
+
+		// The menu of the theme takes another height, which moves the slider.
+		const resize = async ( width ) => {
+			await page.setViewportSize( { width, height: 844 } );
+			await slider.root.scrollIntoViewIfNeeded();
+		};
+		await resize( 820 );
+		await plays( false, true );
+		await expect( button ).toBeVisible();
+
+		await resize( 390 );
+		await plays( false, false );
+		await expect(
+			slider.track.locator( '.gslider-autoplay-video' ).nth( 1 )
+		).toHaveCSS( 'opacity', '0' );
+		await expect( button ).toBeHidden();
+	} );
+
+	test( 'it is not loaded for visitors who save data', async ( { page } ) => {
+		await page.addInitScript( () =>
+			Object.defineProperty( window.navigator, 'connection', {
+				value: { saveData: true },
+			} )
+		);
+		const { slider, files, button, plays } = await openLoops( page );
+		await expect( button ).toBeHidden();
+		await slider.press( slider.next );
+		await page.waitForTimeout( 500 );
+		await plays( false, false );
+		expect( files ).toEqual( [] );
+	} );
+
 	test( 'only the image shows with reduced motion', async ( { page } ) => {
 		await page.emulateMedia( { reducedMotion: 'reduce' } );
 		const { slider, files, button, plays } = await openLoops( page );
@@ -335,6 +534,182 @@ test.describe( 'image-video-background', () => {
 		await slider.press( slider.next );
 		await plays( false, false );
 		expect( files ).toEqual( [] );
+	} );
+} );
+
+for ( const width of [ 1280, 820, 390 ] ) {
+	test( `a color lies over the images, not over a player, at ${ width }px`, async ( {
+		page,
+	} ) => {
+		await page.setViewportSize( { width, height: 844 } );
+		const slider = await open( page, 'image-overlay', 'image-slider' );
+		const colors = await slider.track
+			.locator( '.gslider-image-item' )
+			.evaluateAll( ( items ) =>
+				items.map( ( item ) => {
+					const { content, backgroundColor } =
+						window.getComputedStyle( item, '::after' );
+					return content === 'none' ? 'none' : backgroundColor;
+				} )
+			);
+		const color =
+			width === 820 ? 'rgba(0, 0, 0, 0)' : 'rgba(255, 0, 0, 0.5)';
+		expect( colors ).toEqual( [ color, 'none', color ] );
+
+		// The button of the slide is on top, and the link below gets the press.
+		await slider.track
+			.getByRole( 'link', { name: 'Button 1' } )
+			.click( { trial: true } );
+		await slider.track
+			.locator( '.gslider-image-slider-content-wrapper' )
+			.first()
+			.click();
+		await expect( page ).toHaveURL( /\/ready\/\?image=1$/ );
+	} );
+}
+
+test.describe( 'the button of a slide', () => {
+	const openButtons = async ( page, name = 'image-slide-button' ) => {
+		const slider = await open( page, name, 'image-slider' );
+		return {
+			slider,
+			button: ( n ) =>
+				slider.track.getByRole( 'link', {
+					name: `Button ${ n }`,
+					exact: true,
+					includeHidden: true,
+				} ),
+		};
+	};
+
+	for ( const width of [ 1280, 820, 390 ] ) {
+		test( `is a named link in its slide at ${ width }px`, async ( {
+			page,
+			browserName,
+		} ) => {
+			await page.setViewportSize( { width, height: 844 } );
+			const { slider, button } = await openButtons( page );
+			await expect( button( 1 ) ).toBeVisible();
+			// The text follows Show Caption, which is on for desktops only.
+			await expect( slider.track.getByText( 'Caption 1' ) ).toBeVisible( {
+				visible: width === 1280,
+			} );
+			const { height } = await button( 1 ).boundingBox();
+			expect( height ).toBeGreaterThanOrEqual( 24 );
+
+			// Only the button in view is a stop of the Tab key.
+			await slider.root.evaluate( ( root ) => {
+				root.tabIndex = -1;
+				root.focus();
+			} );
+			const stops = [];
+			for ( let i = 0; i < 12; i++ ) {
+				await page.keyboard.press(
+					browserName === 'webkit' ? 'Alt+Tab' : 'Tab'
+				);
+				stops.push(
+					await page
+						.locator( ':focus' )
+						.evaluateAll( ( [ element ] ) => element?.textContent )
+				);
+			}
+			expect(
+				stops.filter( ( text ) => /^Button \d$/.test( text ) )
+			).toEqual( [ 'Button 1' ] );
+
+			await button( 1 ).click();
+			await expect( page ).toHaveURL( /\/ready\/\?button=1$/ );
+		} );
+	}
+
+	test( 'is gone while the video of its slide plays', async ( { page } ) => {
+		const { slider, button } = await openButtons( page );
+		await slider.press( slider.next );
+		await expect( button( 2 ) ).toBeVisible();
+		await slider.track.locator( '.gslider-embed-video-play' ).click();
+		await expect( button( 2 ) ).toBeHidden();
+		await button( 2 ).evaluate( ( link ) => link.focus() );
+		await expect( button( 2 ) ).not.toBeFocused();
+	} );
+
+	test( 'takes no press in a slide behind the active one', async ( {
+		page,
+	} ) => {
+		await open( page, 'image-slide-button-effects', 'image-slider' );
+		const sliders = page.locator( '.gslider-image-slider-wrapper' );
+		await expect( sliders ).toHaveCount( 5 );
+		for ( const slider of await sliders.all() ) {
+			const buttons = slider.locator( '.gslider-image-slider-button' );
+			const pressable = () =>
+				buttons.evaluateAll( ( links ) =>
+					links
+						.filter(
+							( link ) =>
+								window.getComputedStyle( link )
+									.pointerEvents !== 'none' ||
+								link.tabIndex >= 0
+						)
+						.map( ( link ) => link.textContent )
+				);
+			await slider.scrollIntoViewIfNeeded();
+			await expect.poll( pressable ).toEqual( [ 'Button 1' ] );
+			await slider.locator( '.swiper-button-next' ).click();
+			await expect.poll( pressable ).toEqual( [ 'Button 2' ] );
+			// Playwright presses only where the button itself is on top.
+			await buttons
+				.filter( { hasText: 'Button 2' } )
+				.click( { trial: true } );
+		}
+	} );
+
+	test( 'is reached in every slide without arrows and dots', async ( {
+		page,
+		browserName,
+	} ) => {
+		const { slider, button } = await openButtons(
+			page,
+			'image-slide-button-no-controls'
+		);
+		await slider.root.evaluate( ( root ) => {
+			root.tabIndex = -1;
+			root.focus();
+		} );
+		for ( let n = 1; n <= 6; n++ ) {
+			await page.keyboard.press(
+				browserName === 'webkit' ? 'Alt+Tab' : 'Tab'
+			);
+			await expect( button( n ) ).toBeFocused();
+			await expect
+				.poll( async () => ( await slider.view() ).join() )
+				.toContain( `Button ${ n }` );
+		}
+	} );
+
+	test( 'holds the marquee while it has the keyboard focus', async ( {
+		page,
+		browserName,
+	} ) => {
+		await page.goto( '/image-slide-button-marquee/' );
+		const slider = new Slider( page, 'image-slider' );
+		await expect( slider.track ).toHaveClass( /swiper-initialized/ );
+		await slider.track.scrollIntoViewIfNeeded();
+		await slider.root.evaluate( ( root ) => {
+			root.tabIndex = -1;
+			root.focus();
+		} );
+		const tab = browserName === 'webkit' ? 'Alt+Tab' : 'Tab';
+		const focused = slider.track.locator(
+			'.gslider-image-slider-button:focus'
+		);
+		// The play/pause button comes before the slides.
+		for ( let i = 0; i < 4 && ! ( await focused.count() ); i++ ) {
+			await page.keyboard.press( tab );
+		}
+		await expect( focused ).toBeInViewport();
+		const left = async () => ( await focused.boundingBox() ).x;
+		const before = await left();
+		await page.waitForTimeout( 800 );
+		expect( Math.abs( ( await left() ) - before ) ).toBeLessThan( 1 );
 	} );
 } );
 
@@ -626,6 +1001,84 @@ test( 'image slides have the width of their image', async ( { page } ) => {
 	expect( logs.filter( ( text ) => /loop/i.test( text ) ) ).toEqual( [] );
 } );
 
+test( 'every dot of slides with their own width goes to its slide', async ( {
+	page,
+} ) => {
+	await page.goto( '/image-auto-width/' );
+	const root = page.locator( '.gslider-image-slider-wrapper' ).nth( 3 );
+	const track = root.locator( '.swiper' );
+	await expect( track ).toHaveClass( /swiper-initialized/ );
+	await track.evaluate( ( { swiper } ) => {
+		swiper.params.speed = 50;
+	} );
+	const dots = root.locator( '.swiper-pagination-bullet' );
+	await expect( dots ).toHaveCount( 6 );
+	const goTo = async ( index ) => {
+		await dots.nth( index ).click();
+		await expect
+			.poll( () =>
+				track.evaluate( ( { swiper }, slide ) => {
+					const { left } = swiper.el.getBoundingClientRect();
+					const target = swiper.slides.find(
+						( { dataset } ) =>
+							Number( dataset.swiperSlideIndex ) === slide
+					);
+					return Math.abs(
+						target.getBoundingClientRect().left - left
+					);
+				}, index )
+			)
+			.toBeLessThan( 2 );
+	};
+	// From the widest slide to the last one, which is narrow.
+	await goTo( 3 );
+	await goTo( 5 );
+	// Two and three slides on, from every slide.
+	for ( const step of [ 2, 3 ] ) {
+		for ( let start = 0; start < 6; start++ ) {
+			await goTo( start );
+			await goTo( ( start + step ) % 6 );
+		}
+	}
+} );
+
+test( 'a free drag stops between two slides, an arrow on one', async ( {
+	page,
+} ) => {
+	const slider = new Slider( page, 'image-slider' );
+	await page.goto( '/image-auto-width/' );
+	slider.root = page.locator( '.gslider-image-slider-wrapper' ).nth( 2 );
+	slider.track = slider.root.locator( '.swiper' );
+	slider.next = slider.root.locator( '.swiper-button-next' );
+	await slider.ready();
+	// How far the row is from the nearest slide that starts with the slider.
+	const offset = () =>
+		slider.track.evaluate( ( track ) => {
+			const { left } = track.getBoundingClientRect();
+			return Math.min(
+				...[ ...track.querySelectorAll( '.swiper-slide' ) ].map(
+					( slide ) =>
+						Math.abs( slide.getBoundingClientRect().left - left )
+				)
+			);
+		} );
+	expect( await offset() ).toBeLessThan( 2 );
+
+	const box = await slider.track.boundingBox();
+	const start = [ box.x + box.width * 0.8, box.y + 40 ];
+	await page.mouse.move( ...start );
+	await page.mouse.down();
+	await page.mouse.move( start[ 0 ] - 120, start[ 1 ], { steps: 6 } );
+	// Without a flick at the end the row stays where it is.
+	await page.waitForTimeout( 400 );
+	await page.mouse.up();
+	await slider.settle();
+	expect( await offset() ).toBeGreaterThan( 50 );
+
+	await slider.press( slider.next );
+	expect( await offset() ).toBeLessThan( 2 );
+} );
+
 test( 'the marquee keeps moving', async ( { page } ) => {
 	await page.goto( '/post-marquee/' );
 	const slider = new Slider( page, 'post-carousel' );
@@ -656,6 +1109,94 @@ test( 'the marquee stops at once under the pointer and moves on after it', async
 
 	await page.mouse.move( 0, 0 );
 	await expect.poll( left ).not.toBe( held );
+} );
+
+/**
+ * Tells where the row of a marquee is.
+ *
+ * @param {Slider} slider The slider.
+ * @return {Function} Gives the position of the first slide.
+ */
+const positionOf = ( slider ) => () =>
+	slider.track
+		.locator( '.swiper-slide' )
+		.first()
+		.evaluate( ( slide ) => slide.getBoundingClientRect().x );
+
+test( 'the image marquee moves, stops under the pointer and with its button', async ( {
+	page,
+} ) => {
+	await page.emulateMedia( { reducedMotion: 'no-preference' } );
+	await page.goto( '/image-marquee/' );
+	const slider = new Slider( page, 'image-slider' );
+	// It rests out of view.
+	await slider.track.scrollIntoViewIfNeeded();
+	const left = positionOf( slider );
+	const moves = async () => {
+		const before = await left();
+		await expect.poll( left ).not.toBe( before );
+	};
+	const standsStill = async () => {
+		const held = await left();
+		await page.waitForTimeout( 1000 );
+		expect( await left() ).toBe( held );
+	};
+
+	await moves();
+	await expect( slider.next ).toBeHidden();
+	await expect( slider.dots ).toHaveCount( 0 );
+	expect( await slider.inView(), 'no empty slot' ).not.toContain( '' );
+
+	await slider.track.hover( { position: { x: 200, y: 60 }, force: true } );
+	await standsStill();
+	await page.mouse.move( 0, 0 );
+	await moves();
+
+	const button = slider.root.locator( '.gslider-play-pause' );
+	await button.click();
+	await page.mouse.move( 0, 0 );
+	await standsStill();
+	await button.click();
+	await page.mouse.move( 0, 0 );
+	await moves();
+} );
+
+for ( const when of [ 'from the start', 'later' ] ) {
+	test( `reduced motion ${ when } makes the image marquee a standard slider`, async ( {
+		page,
+	} ) => {
+		if ( when === 'later' ) {
+			await page.emulateMedia( { reducedMotion: 'no-preference' } );
+			await page.goto( '/image-marquee/' );
+			const marquee = new Slider( page, 'image-slider' );
+			await marquee.track.scrollIntoViewIfNeeded();
+			const left = positionOf( marquee );
+			const start = await left();
+			await expect.poll( left ).not.toBe( start );
+			await page.emulateMedia( { reducedMotion: 'reduce' } );
+		} else {
+			await page.emulateMedia( { reducedMotion: 'reduce' } );
+			await page.goto( '/image-marquee/' );
+		}
+		const slider = await new Slider( page, 'image-slider' ).ready();
+		const left = positionOf( slider );
+		const still = await left();
+		await page.waitForTimeout( 1000 );
+		expect( await left() ).toBe( still );
+
+		const before = await slider.view();
+		expect( await slider.press( slider.next ) ).not.toEqual( before );
+		await expect( slider.dots ).toHaveCount( 12 );
+	} );
+}
+
+test( 'an image marquee with too few images is a standard slider', async ( {
+	page,
+} ) => {
+	await page.goto( '/image-marquee-few/' );
+	const slider = await new Slider( page, 'image-slider' ).ready();
+	await expect( slider.root ).not.toHaveClass( /is-mode-marquee/ );
+	expect( await slider.view() ).toHaveLength( 3 );
 } );
 
 /**

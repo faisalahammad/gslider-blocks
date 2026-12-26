@@ -4,6 +4,7 @@ import { BaseControl, Button, Notice, Popover } from '@wordpress/components';
 import { useRef, useState } from '@wordpress/element';
 import InputControls from '@Components/input-control';
 import SelectControls from '@Components/select-controls';
+import SwitcherControl from '@Components/switcher-control';
 import { IMAGE_SLIDER_VIDEO_SOURCE } from '@Constants';
 import type { Media } from '@wordpress/block-editor';
 import { isFileVideoUrl } from '../videoFile';
@@ -17,6 +18,12 @@ const NO_VIDEO: SlideVideo = {
 	videoExternalUrl: '',
 	videoExternalId: '',
 };
+
+/** The first one is saved without the key. */
+const PLAYBACK = [
+	{ label: __( 'Click to play', 'gslider-blocks' ), value: '' },
+	{ label: __( 'Background loop', 'gslider-blocks' ), value: 'background' },
+];
 
 /**
  * The name of a file, as the media library shows it.
@@ -146,6 +153,9 @@ export default function SlideVideoPopover( {
 		id: item.videoFileId,
 		url: item.videoFileUrl,
 	} );
+	const [ playback, setPlayback ] = useState(
+		item.videoPlayback === 'background' ? 'background' : ''
+	);
 	const [ poster, setPoster ] = useState< Poster | null >( null );
 	const [ isLibraryOpen, setIsLibraryOpen ] = useState( false );
 	// The focus leaves, and Escape can be pressed, before the state has changed.
@@ -253,6 +263,34 @@ export default function SlideVideoPopover( {
 						) }
 					</Notice>
 				) }
+				{ isFile && (
+					<Field
+						name={ sprintf(
+							/* translators: %s: The chosen playback, such as "Background loop". */
+							__( 'Playback: %s', 'gslider-blocks' ),
+							PLAYBACK.find( ( { value } ) => value === playback )
+								?.label ?? ''
+						) }
+					>
+						<SwitcherControl
+							label={ __( 'Playback', 'gslider-blocks' ) }
+							options={ PLAYBACK }
+							value={ playback }
+							onChange={ setPlayback }
+							help={
+								playback
+									? __(
+											'The video plays without sound in a loop and has no controls of its own. The slider shows a pause button for it. Visitors who ask for reduced motion see the image.',
+											'gslider-blocks'
+									  )
+									: __(
+											'The video opens on click, the slide image stays as its poster.',
+											'gslider-blocks'
+									  )
+							}
+						/>
+					</Field>
+				) }
 				{ ( isFile || isExternal ) && (
 					<FileField
 						name={ __( 'Poster image', 'gslider-blocks' ) }
@@ -288,6 +326,7 @@ export default function SlideVideoPopover( {
 									videoExternalId: videoId,
 									videoFileUrl: file.url,
 									videoFileId: file.id,
+									videoPlayback: playback,
 								},
 								isFile || isExternal ? poster : null
 							)

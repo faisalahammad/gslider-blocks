@@ -192,6 +192,19 @@ foreach ( array(
 ) as $case => list( $columns, $attributes, $sizes ) ) {
 	gslider_slide_images_same( "Natural width: {$case}", $sizes, $with_auto( $columns, $attributes ) );
 }
+// Slides one above the other have the full width, and share the height of the slider.
+$with_vertical = static function ( array $attributes ) use ( $service, $old, $old_url, $sizes_of ): string {
+	$html = str_replace( 'data-swiper-settings="{', 'data-swiper-settings="{&quot;direction&quot;:&quot;vertical&quot;,', $old );
+	return $sizes_of( $service->add_file_sizes( $html, array( 'attrs' => $attributes + array( 'images' => array( array( 'id' => 11, 'url' => $old_url ) ) ) ) ) )[0];
+};
+$shared        = array( 'carouselVerticalHeight' => array( 'Desktop' => 1500, 'Tablet' => '', 'Mobile' => 90 ), 'carouselVerticalHeightUnits' => array( 'Desktop' => 'px', 'Tablet' => 'px', 'Mobile' => 'vh' ) );
+foreach ( array(
+	'The full width'                 => array( $height, '100vw' ),
+	'A covered part of the height'   => array( $covers + $shared, '(min-width: 1025px) max(100vw, calc(500px * 1.6)), (min-width: 768px) max(100vw, calc(750px * 1.6)), max(100vw, calc(90vh * 1.6))' ),
+	'Without one, the slide\'s own'  => array( $covers + $height, '(min-width: 768px) max(100vw, calc(400px * 1.6)), max(100vw, calc(250.5px * 1.6))' ),
+) as $case => list( $attributes, $sizes ) ) {
+	gslider_slide_images_same( "Vertical: {$case}", $sizes, $with_vertical( $attributes ) );
+}
 $attachment_metadata_mock[31] = array( 'width' => 2400, 'height' => 800, 'file' => '2026/01/wide.jpg', 'sizes' => array() );
 $with_wide = array( 'images' => array( array( 'id' => 11, 'url' => $old_url ), array( 'id' => 31, 'url' => '' ), array( 'id' => 9999 ), 'no slide' ) );
 gslider_slide_images_same( 'Natural width: a wider image counts', '(min-width: 768px) 1200px, 752px', $with_auto( array( $auto, $auto, $auto ), $with_wide + $height ) );

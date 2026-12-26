@@ -1,4 +1,4 @@
-import { hasRoomToLoop } from '@Carousel/autoWidth';
+import { hasRoomToLoop, makeRoomForSlide } from '@Carousel/autoWidth';
 import { activeBreakpoint } from '@Carousel/fitColumns';
 import type { Swiper, SwiperOptions } from 'swiper/types';
 
@@ -49,6 +49,7 @@ export const keepNaturalWidthFitted = ( swiper: Swiper ) => {
 	) {
 		return;
 	}
+	makeRoomForSlide( swiper );
 
 	const fit = () => {
 		const { slidesPerView, spaceBetween } = activeBreakpoint(

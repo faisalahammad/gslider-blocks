@@ -117,6 +117,21 @@ export const mostSlidesInView = (
 	);
 
 /**
+ * The largest number of slides that a row of natural width shows.
+ *
+ * @param swiper                 Swiper instance.
+ * @param swiper.params
+ * @param swiper.size
+ * @param swiper.slidesSizesGrid
+ */
+const mostInView = ( { params, size, slidesSizesGrid }: Swiper ) =>
+	mostSlidesInView(
+		slidesSizesGrid,
+		parseFloat( String( params.spaceBetween ) ) || 0,
+		size
+	);
+
+/**
  * Keep enough slides after the active one while a row of natural width loops.
  * To be called on Swiper's `beforeLoopFix` event, from its start on.
  *
@@ -130,14 +145,39 @@ export const keepLoopFilled = ( swiper: Swiper ) => {
 	if ( swiper.params.slidesPerView !== 'auto' ) {
 		return;
 	}
-	const { slidesSizesGrid, size } = swiper;
 	// Swiper asks for the number once, right after the event.
 	swiper.slidesPerViewDynamic = () => {
 		delete ( swiper as Partial< Swiper > ).slidesPerViewDynamic;
-		return mostSlidesInView(
-			slidesSizesGrid,
-			parseFloat( String( swiper.params.spaceBetween ) ) || 0,
-			size
-		);
+		return mostInView( swiper );
+	};
+};
+
+/**
+ * Let a dot, a thumbnail or a link reach its slide while a row of natural width
+ * loops.
+ *
+ * Swiper moves slides behind the one it goes to when too few follow it. It
+ * counts how many are needed from the slide in view now. After a wide slide that
+ * is too few for a narrow one, and the row stops at its end before it gets
+ * there. So the slides are moved here, as Swiper does it with columns, and it
+ * finds enough of them.
+ *
+ * @param swiper Swiper instance.
+ */
+export const makeRoomForSlide = ( swiper: Swiper ) => {
+	const { slideToLoop } = swiper;
+	swiper.slideToLoop = ( index = 0, ...rest ) => {
+		const { destroyed, params } = swiper;
+		if ( ! destroyed && params.loop && params.slidesPerView === 'auto' ) {
+			const target = swiper.getSlideIndexByData( Number( index ) );
+			if ( swiper.slides.length - target < mostInView( swiper ) ) {
+				swiper.loopFix( {
+					direction: 'next',
+					activeSlideIndex: target + 1,
+					slideRealIndex: swiper.realIndex,
+				} );
+			}
+		}
+		return slideToLoop.call( swiper, index, ...rest );
 	};
 };

@@ -6,11 +6,11 @@ import {
 	getLightboxDevices,
 } from '@Carousel/lightbox';
 import { pauseAllEmbedVideos } from '@Carousel/embedVideo';
-import getMotionControl from '@Carousel/motionControl';
 import type { Device, SwiperElement } from '@Carousel/types';
 import { onReducedMotionChange } from '@Utils/animation-utils';
 import { syncVideoHold } from './autoplayHolds';
 import { holdLoopingVideos } from './loopingVideos';
+import { motionOf } from './runMarquee';
 
 const LINK = `a[${ LEGACY_GROUP_ATTRIBUTE }]`;
 
@@ -41,9 +41,13 @@ const WIDE_WINDOW = '(min-width: 768px)';
  * @return True when the caption can be seen in the slide.
  */
 const showCaption = ( link: Element ) => {
-	const caption = link
+	const box = link
 		.closest( '.swiper-slide' )
 		?.querySelector( '.gslider-image-slider-caption' );
+	// The box of a button also shows without its text.
+	const caption = box?.classList.contains( 'has-button' )
+		? box.querySelector( '.gslider-image-slider-caption-text' )
+		: box;
 	return (
 		!! caption &&
 		link.ownerDocument.defaultView!.getComputedStyle( caption ).display !==
@@ -104,7 +108,7 @@ export const bindImageLightbox = (
 
 	// The caller holds a slider that moves. One that reduced motion kept still
 	// when the lightbox opened must not start behind it either.
-	const motion = getMotionControl( swiperEl, false );
+	const motion = motionOf( swiperEl );
 	let isOpen = false;
 	onReducedMotionChange( ( reduceMotion ) => {
 		if ( ! reduceMotion && isOpen && motion.hasMotion() ) {

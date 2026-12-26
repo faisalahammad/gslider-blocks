@@ -50,6 +50,12 @@ const attributes = {
 				videoFileId: { type: 'number' },
 				/** 'background' for a muted loop. Only when set */
 				videoPlayback: { type: 'string' },
+				/** The button in the caption box. Only when set */
+				buttonText: { type: 'string' },
+				buttonLink: { type: 'string' },
+				buttonTargetLink: { type: 'boolean' },
+				buttonNofollow: { type: 'boolean' },
+				buttonSponsored: { type: 'boolean' },
 			},
 		},
 	},

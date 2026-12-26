@@ -725,6 +725,7 @@ class BlockParserTest {
 		$this->test_flexi_grab_cursor();
 		$this->test_image_slider_missing_devices();
 		$this->test_image_slider_hidden_slides();
+		$this->test_image_slider_marquee();
 		$this->test_post_carousel_normalization();
 		$this->test_post_carousel_host_post_context_and_restoration();
 		$this->test_product_carousel_without_woocommerce();
@@ -917,6 +918,8 @@ class BlockParserTest {
 						'videoSource'      => 'youtube',
 						'videoExternalUrl' => 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
 						'videoExternalId'  => 'dQw4w9WgXcQ',
+						'buttonText'       => 'Press',
+						'buttonLink'       => 'javascript:alert(1)',
 					],
 					[
 						'id'            => 8,
@@ -926,12 +929,16 @@ class BlockParserTest {
 						'videoPlayback' => 'loud',
 					],
 					[
-						'id'            => 9,
-						'url'           => 'https://example.com/film.jpg',
-						'videoSource'   => 'file',
-						'videoFileUrl'  => 'https://example.com/film.mp4',
-						'videoFileId'   => '12',
-						'videoPlayback' => 'background',
+						'id'               => 9,
+						'url'              => 'https://example.com/film.jpg',
+						'videoSource'      => 'file',
+						'videoFileUrl'     => 'https://example.com/film.mp4',
+						'videoFileId'      => '12',
+						'videoPlayback'    => 'background',
+						'buttonText'       => '<b>Shop</b> now',
+						'buttonLink'       => 'https://example.com/shop?a=1&b=2',
+						'buttonTargetLink' => true,
+						'buttonNofollow'   => '1',
 					],
 				],
 			],
@@ -946,6 +953,31 @@ class BlockParserTest {
 		$this->assert_true( [ '', '', '', 'background' ] === array_column( $image['slides'], 'videoPlayback' ), 'a looping video is marked, and no other value gets out' );
 		$this->assert_true( [ 'my-photo-4', '', '', '' ] === array_column( $image['slides'], 'slideHash' ), 'the anchor of a slide is cleaned, and empty without the key' );
 		$this->assert_true( [ false, true, true, false ] === array_column( $image['slides'], 'altDecorative' ), 'altDecorative is always a boolean, false without the key' );
+
+		$button = static function ( array $slide ): array {
+			return array_intersect_key( $slide, array_flip( [ 'buttonText', 'buttonLink', 'buttonTargetLink', 'buttonNofollow', 'buttonSponsored' ] ) );
+		};
+		$this->assert_true(
+			[
+				'buttonText'       => 'Shop now',
+				'buttonLink'       => 'https://example.com/shop?a=1&b=2',
+				'buttonTargetLink' => true,
+				'buttonNofollow'   => true,
+				'buttonSponsored'  => false,
+			] === $button( $image['slides'][3] ),
+			'the button of a slide reaches decoupled consumers as plain text, a URL and booleans'
+		);
+		$this->assert_true(
+			[
+				'buttonText'       => '',
+				'buttonLink'       => '',
+				'buttonTargetLink' => false,
+				'buttonNofollow'   => false,
+				'buttonSponsored'  => false,
+			] === $button( $image['slides'][0] ),
+			'a slide without a button has empty keys'
+		);
+		$this->assert_true( '' === $image['slides'][1]['buttonLink'], 'a script is no button link' );
 
 		$logo = $this->normalize(
 			[
@@ -1252,6 +1284,27 @@ class BlockParserTest {
 
 		$none = $this->normalize( [ 'images' => [ $images[1] ] ], 'gslider-blocks/image-slider' );
 		$this->assert_true( 0 === $none['totalSlides'] && [] === $none['slides'] && [] === $none['attrs']['images'], 'image-slider: all slides can be hidden' );
+	}
+
+	/**
+	 * A marquee is saved as a standard slider, and a consumer can read from the attributes that it is one.
+	 *
+	 * @return void
+	 */
+	public function test_image_slider_marquee(): void {
+		$standard = $this->normalize( [], 'gslider-blocks/image-slider' );
+		$this->assert_true( 'carousel' === $standard['attrs']['carouselMode'], 'image-slider: a slider without the mode is a standard one' );
+
+		$marquee = [
+			'carouselMode'        => 'marquee',
+			'marqueeSpeed'        => [ 'Desktop' => 9000, 'Tablet' => 6000, 'Mobile' => 3000 ],
+			'marqueePauseOnHover' => false,
+		];
+		$slider  = $this->normalize( $marquee, 'gslider-blocks/image-slider' );
+		$this->assert_true( $standard['swiperConfig'] === $slider['swiperConfig'], 'image-slider: a marquee has the standard settings' );
+		foreach ( $marquee as $name => $value ) {
+			$this->assert_true( $value === $slider['attrs'][ $name ], "image-slider: {$name} is in the attributes" );
+		}
 	}
 
 	/**
@@ -1945,6 +1998,33 @@ class BlockParserTest {
 		foreach ( [ 'auto', null, [], [ 'Desktop' => 'yes', 'Tablet' => 1 ], [ 'Other' => true ] ] as $value ) {
 			$auto = $this->normalize( [ 'carouselAutoWidth' => $value, 'carouselEffect' => 'fade' ], 'gslider-blocks/image-slider' )['swiperConfig'];
 			$this->assert_true( 'fade' === $auto['effect'] && [ 1.0, 1.0, 1.0 ] === array_column( $auto['breakpoints'], 'slidesPerView' ), 'image-slider: no natural width without true' );
+		}
+
+		$free  = [ 'freeMode' => true ];
+		$drags = fn( array $attrs ) => $this->normalize( $attrs, 'gslider-blocks/image-slider' )['swiperConfig']['freeMode'] ?? null;
+		$this->assert_true( [ 'enabled' => true, 'momentum' => true ] === $drags( $free ), 'image-slider: free drag' );
+		$this->assert_true( null !== $drags( $free + [ 'carouselEffect' => 'fade', 'carouselAutoWidth' => [ 'Mobile' => true ] ] ), 'image-slider: free drag with an effect that runs as slide' );
+		$this->assert_true( null === $drags( $free + [ 'carouselEffect' => 'fade' ] ), 'image-slider: no free drag with one slide at a time' );
+		$this->assert_true( null === $drags( $free + [ 'allowTouchMove' => false ] ), 'image-slider: no free drag without the swipe' );
+		$this->assert_true( null === $drags( $free + [ 'carouselMode' => 'marquee' ] ), 'image-slider: no free drag in a marquee' );
+		$this->assert_true( null === $drags( [] ), 'image-slider: no free drag by default' );
+
+		$vertical = [
+			'carouselDirection' => 'vertical',
+			'carouselPerColumn' => [ 'Desktop' => 2, 'Tablet' => 1, 'Mobile' => 1 ],
+			'carouselAutoWidth' => [ 'Desktop' => true ],
+			'dynamicBullets'    => true,
+			'mousewheelControl' => true,
+		];
+		$config   = $this->normalize( $vertical, 'gslider-blocks/image-slider' )['swiperConfig'];
+		$this->assert_true( 'vertical' === $config['direction'] && true === $config['touchReleaseOnEdges'] && [ 'releaseOnEdges' => true ] === $config['mousewheel'], 'image-slider: a vertical slider lets the page go on at its ends' );
+		$this->assert_true( false === $config['pagination']['dynamicBullets'] && true === $config['pagination']['progressbarOpposite'], 'image-slider: the pagination of a vertical slider stays a row' );
+		$this->assert_true( [ 1.0, 1.0, 2.0 ] === array_column( $config['breakpoints'], 'slidesPerView' ), 'image-slider: no natural width in a vertical slider' );
+		$config = $this->normalize( [ 'mousewheelControl' => false ] + $vertical, 'gslider-blocks/image-slider' )['swiperConfig'];
+		$this->assert_true( false === $config['mousewheel'], 'image-slider: vertical without the mouse wheel' );
+		foreach ( [ [ 'carouselEffect' => 'coverflow' ], [ 'carouselEffect' => 'creative' ], [ 'carouselMode' => 'marquee' ], [ 'carouselDirection' => 'up' ] ] as $change ) {
+			$config = $this->normalize( $change + $vertical, 'gslider-blocks/image-slider' )['swiperConfig'];
+			$this->assert_true( ! isset( $config['direction'] ) && ! isset( $config['touchReleaseOnEdges'] ) && true === $config['mousewheel'] && true === $config['pagination']['dynamicBullets'] && ! isset( $config['pagination']['progressbarOpposite'] ), 'image-slider: horizontal with ' . implode( ' ', $change ) );
 		}
 
 		// Logo Carousel: item URLs and a per-device URL map.

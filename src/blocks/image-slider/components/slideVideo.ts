@@ -35,6 +35,8 @@ export interface SlideVideo {
 	videoExternalId: string;
 	videoFileUrl?: string;
 	videoFileId?: number;
+	/** Only for a file. */
+	videoPlayback?: string;
 }
 
 export type Poster = Pick< SliderImage, 'id' | 'url' | 'alt' >;
@@ -61,8 +63,10 @@ export const withVideo = (
 		...( videoSource === 'file' && {
 			videoFileUrl: video.videoFileUrl,
 			videoFileId: video.videoFileId,
-			// Another file plays as the one before.
-			...( videoPlayback && { videoPlayback } ),
+			// A video that a click starts has no such key.
+			...( video.videoPlayback && {
+				videoPlayback: video.videoPlayback,
+			} ),
 		} ),
 	};
 };

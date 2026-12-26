@@ -70,6 +70,23 @@ const SLIDES = {
 	} ) ),
 };
 
+/** Slides of the Image Slider: two looping videos, an image, a video with a play button. */
+const LOOPS = SLIDES[ 'image-slider' ].slice( 0, 4 ).map( ( slide, index ) => ( {
+	...slide,
+	...( index !== 2 && {
+		videoSource: 'file',
+		videoFileUrl: `${ CLIP }?${ index + 1 }`,
+	} ),
+	...( index < 2 && { videoPlayback: 'background' } ),
+} ) );
+
+/** Slides of the Image Slider, each with a button. */
+const BUTTONS = SLIDES[ 'image-slider' ].map( ( slide, index ) => ( {
+	...slide,
+	buttonText: `Button ${ index + 1 }`,
+	buttonLink: `/ready/?button=${ index + 1 }`,
+} ) );
+
 const IMAGE_LIGHTBOX = [
 	'image-slider',
 	{
@@ -374,8 +391,8 @@ const PAGES = {
 			},
 		],
 	],
-	// Slides as wide as their images: a row that loops, and one that is too
-	// short for it.
+	// Slides as wide as their images: a row that loops, one that is too short
+	// for it, and one with Free Drag.
 	'image-auto-width': [
 		[
 			'image-slider',
@@ -390,6 +407,21 @@ const PAGES = {
 			[ 'hero-slide-1', 'hero-slide-2', 'hero-slide-3' ].map(
 				naturalSlide
 			),
+		],
+		[
+			'image-slider',
+			{ ...NATURAL_WIDTH, freeMode: true },
+			[ 'hero-slide-1', 'product-1', 'logo-1' ]
+				.concat( [ 'hero-slide-2', 'product-2', 'logo-2' ] )
+				.map( naturalSlide ),
+		],
+		// One slide as wide as the slider, and a narrow one at the end.
+		[
+			'image-slider',
+			NATURAL_WIDTH,
+			[ 'product-1', 'product-2', 'hero-slide-1' ]
+				.concat( [ 'logo-1', 'hero-slide-2', 'product-3' ] )
+				.map( naturalSlide ),
 		],
 	],
 	// The active slide in the middle, with a part of both neighbours.
@@ -419,6 +451,39 @@ const PAGES = {
 			} ) ),
 		],
 	],
+	'image-marquee': [
+		[
+			'image-slider',
+			{
+				carouselMode: 'marquee',
+				marqueeSpeed: allDevices( 2000 ),
+				showPlayPause: true,
+				carouselPerColumn: allDevices( 4 ),
+			},
+			times( 12, ( n ) => ( {
+				...SLIDES[ 'image-slider' ][ ( n - 1 ) % 6 ],
+				alt: `Image ${ n }`,
+			} ) ),
+		],
+	],
+	// As many images as columns: it would have a hole.
+	'image-marquee-few': [
+		[
+			'image-slider',
+			{ carouselMode: 'marquee', carouselPerColumn: allDevices( 3 ) },
+			SLIDES[ 'image-slider' ].slice( 0, 3 ),
+		],
+	],
+	'image-vertical': [ [ 'image-slider', VERTICAL ] ],
+	// The page is long enough to scroll past the slider.
+	'image-vertical-scroll': [
+		PARAGRAPH.replace( '<p>', '<p style="height:300px">' ),
+		[
+			'image-slider',
+			{ ...VERTICAL, infiniteLoop: false, mousewheelControl: true },
+		],
+		PARAGRAPH.replace( '<p>', '<p style="height:1200px">' ),
+	],
 	// From the last slide back to the first, without a loop.
 	'image-rewind': [
 		[ 'image-slider', { infiniteLoop: false, rewind: true } ],
@@ -436,6 +501,26 @@ const PAGES = {
 						: slide
 				),
 		],
+	],
+	// Each slide plays a video file, and the slider moves on its own. The
+	// paragraph below lets the page scroll past it.
+	'image-video-autoplay': [
+		[
+			'image-slider',
+			{
+				carouselPerColumn: allDevices( 1 ),
+				autoplay: true,
+				showPlayPause: true,
+				pauseOnHover: false,
+				autoplayDelay: allDevices( 1000 ),
+			},
+			SLIDES[ 'image-slider' ].slice( 0, 3 ).map( ( slide, index ) => ( {
+				...slide,
+				videoSource: 'file',
+				videoFileUrl: `${ CLIP }?${ index + 1 }`,
+			} ) ),
+		],
+		PARAGRAPH.replace( '<p>', '<p style="height:1200px">' ),
 	],
 	// Two video files in view, then an image that opens the lightbox.
 	'image-video-files': [
@@ -468,13 +553,99 @@ const PAGES = {
 				autoplay: false,
 				enableLightbox: allDevices( true ),
 			},
-			SLIDES[ 'image-slider' ].slice( 0, 4 ).map( ( slide, index ) => ( {
+			LOOPS,
+		],
+	],
+	// The same slides, whose loops do not play on phones.
+	'image-video-background-devices': [
+		[
+			'image-slider',
+			{
+				carouselPerColumn: allDevices( 1 ),
+				infiniteLoop: false,
+				autoplay: false,
+				enableBackgroundVideo: { ...allDevices( true ), Mobile: false },
+			},
+			LOOPS,
+		],
+	],
+	// Each slide has a button, the second one also a video a click starts.
+	'image-slide-button': [
+		[
+			'image-slider',
+			{
+				carouselPerColumn: allDevices( 1 ),
+				infiniteLoop: false,
+				enableSlideButtons: true,
+				enableLightbox: allDevices( true ),
+				showCaption: { Desktop: true, Tablet: false, Mobile: false },
+			},
+			BUTTONS.map( ( slide, index ) => ( {
 				...slide,
-				...( index !== 2 && {
+				...( index === 1 && {
 					videoSource: 'file',
-					videoFileUrl: `${ CLIP }?${ index + 1 }`,
+					videoFileUrl: `${ CLIP }?1`,
 				} ),
-				...( index < 2 && { videoPlayback: 'background' } ),
+			} ) ),
+		],
+	],
+	'image-slide-button-effects': [
+		'fade',
+		'cube',
+		'flip',
+		'cards',
+		'creative',
+	].map( ( carouselEffect ) => [
+		'image-slider',
+		{
+			carouselEffect,
+			creativeTransitionStyle: 'depth',
+			carouselPerColumn: allDevices( 1 ),
+			enableSlideButtons: true,
+			infiniteLoop: true,
+		},
+		BUTTONS,
+	] ),
+	'image-slide-button-no-controls': [
+		[
+			'image-slider',
+			{
+				enableSlideButtons: true,
+				infiniteLoop: true,
+				carouselPerColumn: allDevices( 1 ),
+				showNavigation: allDevices( false ),
+				showPagination: allDevices( false ),
+			},
+			BUTTONS,
+		],
+	],
+	'image-slide-button-marquee': [
+		[
+			'image-slider',
+			{
+				enableSlideButtons: true,
+				carouselMode: 'marquee',
+				carouselPerColumn: { Desktop: 3, Tablet: 2, Mobile: 1 },
+			},
+			BUTTONS,
+		],
+	],
+	// A link, a video a click starts and a looping one. Not on tablets.
+	'image-overlay': [
+		[
+			'image-slider',
+			{
+				...ONE_COLUMN,
+				infiniteLoop: false,
+				enableimageLinks: true,
+				imageLinkTarget: '_self',
+				enableSlideButtons: true,
+				showImageOverlay: { Desktop: true, Tablet: false, Mobile: true },
+				imageOverlayColor: '#ff000080',
+			},
+			[ BUTTONS[ 0 ], LOOPS[ 3 ], LOOPS[ 0 ] ].map( ( slide ) => ( {
+				...slide,
+				link: '/ready/?image=1',
 			} ) ),
 		],
 	],

@@ -58,6 +58,23 @@ describe( 'the play/pause button', () => {
 
 	it.each( [
 		[ true, true, true ],
+		[ false, false, false ],
+		[ undefined, false, true ],
+	] )(
+		'a marquee without autoplay, with the setting %s: %s, visitors: %s',
+		( showPlayPause, saved, visitors ) => {
+			const attributes = {
+				autoplay: false,
+				carouselMode: 'marquee',
+				showPlayPause,
+			};
+			expect( showsPlayPause( attributes ) ).toBe( saved );
+			expect( hasPlayPause( attributes ) ).toBe( visitors );
+		}
+	);
+
+	it.each( [
+		[ true, true, true ],
 		[ true, false, false ],
 		[ true, undefined, true ],
 		[ false, true, false ],

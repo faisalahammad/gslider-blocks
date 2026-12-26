@@ -48,6 +48,15 @@ function FakeSwiper( element, settings ) {
 			};
 		} )
 	);
+	this.once = ( event, listener ) => {
+		let isDone = false;
+		this.on( event, () => {
+			if ( ! isDone ) {
+				isDone = true;
+				listener( this );
+			}
+		} );
+	};
 	this.off = ( event ) => delete listeners[ event ];
 	this.emit = ( event ) => listeners[ event ]?.( this );
 	this.slideTo = jest.fn( ( index ) => {
@@ -364,6 +373,110 @@ describe( 'view script of the Image Slider', () => {
 			expect( isRunning() ).toBe( false );
 			goTo( 1 );
 			expect( isRunning() ).toBe( true );
+		} );
+
+		describe( 'when a video file ends', () => {
+			// Neither event bubbles in a browser.
+			const send = ( type ) =>
+				wrapper
+					.querySelector( 'video' )
+					.dispatchEvent( new window.Event( type ) );
+			const starts = () => last().swiper.autoplay.start.mock.calls.length;
+
+			it( 'goes on, once', () => {
+				play();
+				send( 'ended' );
+				expect( isRunning() ).toBe( true );
+				expect( starts() ).toBe( 1 );
+				expect( last().element.dataset ).not.toHaveProperty(
+					'embedAutoplayStopped'
+				);
+				send( 'ended' );
+				expect( starts() ).toBe( 1 );
+			} );
+
+			it( 'waits for the focus', () => {
+				focus( 'focusin', next );
+				play();
+				send( 'ended' );
+				expect( isRunning() ).toBe( false );
+				focus( 'focusout', next );
+				expect( isRunning() ).toBe( true );
+			} );
+
+			it( 'waits for keyboard focus on the player that sent no event', () => {
+				play();
+				const video = wrapper.querySelector( 'video' );
+				video.tabIndex = 0;
+				video.focus();
+				focus( 'focusout', video );
+				const { matches } = video;
+				video.matches = ( selector ) =>
+					selector === ':focus-visible' ||
+					matches.call( video, selector );
+				send( 'ended' );
+				expect( isRunning() ).toBe( false );
+				video.blur();
+				expect( isRunning() ).toBe( true );
+			} );
+
+			it( 'takes the focus of a mouse press from the player', () => {
+				play();
+				const video = wrapper.querySelector( 'video' );
+				video.tabIndex = 0;
+				const { matches } = video;
+				video.matches = ( selector ) =>
+					selector !== ':focus-visible' &&
+					matches.call( video, selector );
+				video.focus();
+				expect( document.activeElement ).toBe( video );
+				send( 'ended' );
+				expect( document.activeElement ).toBe( document.body );
+				expect( isRunning() ).toBe( true );
+			} );
+
+			it.each( [ 'visitor', 'lightbox', 'offscreen' ] )(
+				'waits for the hold %s',
+				( reason ) => {
+					play();
+					const motion = getControl( wrapper );
+					motion.hold( reason );
+					send( 'ended' );
+					expect( isRunning() ).toBe( false );
+					motion.release( reason );
+					expect( isRunning() ).toBe( true );
+				}
+			);
+
+			it( 'does not start a slider without autoplay', () => {
+				const { swiper } = last();
+				swiper.params.autoplay = false;
+				swiper.autoplay.running = false;
+				play();
+				send( 'ended' );
+				expect( isRunning() ).toBe( false );
+			} );
+
+			it( 'leaves other videos on the page alone', () => {
+				play();
+				const other = document.createElement( 'video' );
+				last().element.append( other );
+				other.dispatchEvent( new window.Event( 'ended' ) );
+				expect( isRunning() ).toBe( false );
+			} );
+
+			it( 'waits again when it is played again, but not off screen', () => {
+				play();
+				send( 'ended' );
+				const video = wrapper.querySelector( 'video' );
+				send( 'play' );
+				expect( isRunning() ).toBe( true );
+				Object.defineProperty( video, 'paused', { value: false } );
+				send( 'play' );
+				expect( isRunning() ).toBe( false );
+				send( 'ended' );
+				expect( isRunning() ).toBe( true );
+			} );
 		} );
 
 		it( 'forgets a video that left the view under reduced motion', () => {
@@ -867,6 +980,109 @@ describe( 'view script of the Image Slider', () => {
 		);
 	} );
 
+	describe( 'with a free drag', () => {
+		const freeMode = { enabled: true, momentum: true };
+		const slider = ( change ) =>
+			saved( '1.2.3-default.html', { freeMode, ...change } );
+
+		afterEach( () => jest.useRealTimers() );
+
+		it( 'glides, but not with reduced motion', () => {
+			load( slider() );
+			expect( last().settings.freeMode ).toEqual( {
+				...freeMode,
+				momentumBounce: false,
+			} );
+			isReduced = true;
+			load( slider() );
+			expect( last().settings.freeMode.momentum ).toBe( false );
+		} );
+
+		it( 'follows a change of the reduced motion setting', () => {
+			load( slider() );
+			const { swiper } = last();
+			changeMotion( true );
+			expect( swiper.params.freeMode.momentum ).toBe( false );
+			changeMotion( false );
+			expect( last().swiper ).not.toBe( swiper );
+			expect( last().settings.freeMode.momentum ).toBe( true );
+		} );
+
+		describe( 'and autoplay', () => {
+			const release = ( change, state = {} ) => {
+				jest.useFakeTimers();
+				load( change || slider( { delay: 3000 } ) );
+				const { swiper } = last();
+				const { running = true, animating = false, still } = state;
+				const { hasRoom = true } = state;
+				swiper.emit( 'touchStart' );
+				if ( ! still ) {
+					swiper.emit( 'sliderFirstMove' );
+				}
+				swiper.emit( 'touchEnd' );
+				Object.assign( swiper.autoplay, { running, paused: true } );
+				swiper.animating = animating;
+				swiper.translate = -500;
+				swiper.getTranslate = () => ( hasRoom ? -400 : -500 );
+				swiper.wrapperEl = document.createElement( 'div' );
+				swiper.wrapperEl.addEventListener( 'transitionend', () => {
+					swiper.animating = false;
+				} );
+				jest.advanceTimersByTime( 1 );
+				return swiper;
+			};
+
+			it( 'goes on when the row rests', () => {
+				const { autoplay } = release();
+				expect( autoplay.start ).toHaveBeenCalledTimes( 1 );
+				expect( autoplay.paused ).toBe( false );
+			} );
+
+			it( 'goes on after the mouse wheel', () => {
+				const swiper = release( null, { still: true } );
+				const ended = jest.fn();
+				swiper.wrapperEl.addEventListener( 'transitionend', ended );
+				swiper.emit( 'scroll' );
+				expect( swiper.autoplay.start ).toHaveBeenCalledTimes( 1 );
+				expect( ended ).not.toHaveBeenCalled();
+				// A slide change that the wheel cuts off.
+				swiper.animating = true;
+				swiper.emit( 'scroll' );
+				expect( ended ).toHaveBeenCalledTimes( 1 );
+			} );
+
+			it( 'goes on after a flick with nowhere to glide', () => {
+				const swiper = release( null, {
+					animating: true,
+					hasRoom: false,
+				} );
+				expect( swiper.animating ).toBe( false );
+				expect( swiper.autoplay.start ).toHaveBeenCalledTimes( 1 );
+			} );
+
+			it( 'goes on after the glide, once', () => {
+				const swiper = release( null, { animating: true } );
+				expect( swiper.autoplay.start ).not.toHaveBeenCalled();
+				swiper.emit( 'transitionEnd' );
+				swiper.emit( 'transitionEnd' );
+				expect( swiper.autoplay.start ).toHaveBeenCalledTimes( 1 );
+			} );
+
+			it.each( [
+				[ 'a press without a drag', null, { still: true } ],
+				[ 'something stopped it', null, { running: false } ],
+				[
+					'a drag that snaps',
+					saved( '1.2.3-default.html', { delay: 3000 } ),
+					{},
+				],
+			] )( 'is left alone after %s', ( _, change, state ) => {
+				const { autoplay } = release( change, state );
+				expect( autoplay.start ).not.toHaveBeenCalled();
+			} );
+		} );
+	} );
+
 	describe( 'with a slow zoom', () => {
 		const zooming = ( wrapper ) =>
 			[ ...wrapper.querySelectorAll( '.swiper-slide' ) ].flatMap(
@@ -1170,6 +1386,86 @@ describe( 'view script of the Image Slider', () => {
 			expect( videoOf( wrapper ).paused ).toBe( true );
 		} );
 
+		describe( 'that does not load everywhere', () => {
+			const width = window.innerWidth;
+			const resize = ( to ) => {
+				window.innerWidth = to;
+				window.dispatchEvent( new window.Event( 'resize' ) );
+			};
+			const loadWith = ( attribute, change ) =>
+				load(
+					withLoop( { change } ).replace(
+						'<div ',
+						`<div ${ attribute } `
+					)
+				);
+			// Whether it plays, and whether the button is of use.
+			const state = ( wrapper ) => [
+				! videoOf( wrapper ).paused,
+				! wrapper.classList.contains( 'is-motionless' ),
+			];
+			const setSaveData = ( saveData ) =>
+				Object.defineProperty( window.navigator, 'connection', {
+					configurable: true,
+					value: { saveData },
+				} );
+
+			beforeEach( () => {
+				window.innerWidth = 1280;
+			} );
+
+			afterEach( () => {
+				window.innerWidth = width;
+				delete window.navigator.connection;
+			} );
+
+			it( 'follows the device', () => {
+				const wrapper = loadWith(
+					'data-autoplay-video-devices="Desktop Tablet"',
+					{ autoplay: false }
+				);
+				last().swiper.params.autoplay = false;
+				expect( state( wrapper ) ).toEqual( [ true, true ] );
+				videoOf( wrapper ).classList.add( 'is-playing' );
+				resize( 768 );
+				expect( state( wrapper ) ).toEqual( [ true, true ] );
+				resize( 767 );
+				expect( state( wrapper ) ).toEqual( [ false, false ] );
+				// The image shows, and not the last frame.
+				expect( videoOf( wrapper ).className ).not.toContain(
+					'is-playing'
+				);
+				resize( 1025 );
+				expect( state( wrapper ) ).toEqual( [ true, true ] );
+			} );
+
+			it( 'keeps the button while the slides move', () => {
+				window.innerWidth = 390;
+				const wrapper = loadWith( 'data-autoplay-video-devices=""', {
+					delay: 3000,
+				} );
+				expect( state( wrapper ) ).toEqual( [ false, true ] );
+			} );
+
+			it.each( [
+				[ 'is not loaded', '', false ],
+				[
+					'plays when the author chose so',
+					'data-autoplay-video-save-data="ignore"',
+					true,
+				],
+			] )( 'with data saver on it %s', ( name, attribute, plays ) => {
+				setSaveData( true );
+				const wrapper = loadWith( attribute, { autoplay: false } );
+				expect( ! videoOf( wrapper ).paused ).toBe( plays );
+			} );
+
+			it( 'plays with data saver off', () => {
+				setSaveData( false );
+				expect( videoOf( loadWith( '' ) ).paused ).toBe( false );
+			} );
+		} );
+
 		it( 'binds it once', () => {
 			const observe = jest.spyOn(
 				window.MutationObserver.prototype,
@@ -1302,6 +1598,188 @@ describe( 'view script of the Image Slider', () => {
 			window.innerWidth = innerWidth;
 			expect( paused() ).toEqual( [] );
 		} );
+	} );
+
+	describe( 'as a marquee', () => {
+		// Three images in one column.
+		const page = ( file = 'marquee', change = ( html ) => html ) =>
+			change(
+				readFileSync(
+					join( __dirname, 'fixtures/save', `${ file }.html` ),
+					'utf8'
+				)
+			);
+		const withColumns = ( count ) => ( html ) =>
+			html.replaceAll(
+				'&quot;slidesPerView&quot;:1,',
+				`&quot;slidesPerView&quot;:${ count },`
+			);
+		const hover = ( wrapper, type ) => {
+			const event = new window.Event( type );
+			event.pointerType = 'mouse';
+			wrapper.querySelector( '.swiper' ).dispatchEvent( event );
+		};
+
+		beforeEach( () => {
+			window.DOMMatrix = function () {
+				Object.assign( this, { m41: -40, m42: 0 } );
+			};
+			for ( const name of [ 'setTransition', 'setTranslate' ] ) {
+				FakeSwiper.prototype[ name ] = jest.fn();
+			}
+		} );
+
+		afterEach( () => {
+			delete window.DOMMatrix;
+			delete FakeSwiper.prototype.setTransition;
+			delete FakeSwiper.prototype.setTranslate;
+		} );
+
+		it( 'gets nothing of the free drag', () => {
+			load( page() );
+			const { settings, swiper } = last();
+			expect( settings.freeMode.momentumBounce ).toBeUndefined();
+			swiper.autoplay.start.mockClear();
+			swiper.emit( 'scroll' );
+			expect( swiper.autoplay.start ).not.toHaveBeenCalled();
+		} );
+
+		it( 'starts Swiper with the settings of a marquee', () => {
+			load( page( 'marquee-no-hover' ) );
+			const { settings } = last();
+			expect( settings ).toMatchObject( {
+				loop: true,
+				speed: 9000,
+				allowTouchMove: false,
+				navigation: { enabled: false },
+				pagination: { enabled: false },
+				autoplay: {
+					delay: 0,
+					pauseOnMouseEnter: false,
+					reverseDirection: true,
+				},
+				watchSlidesProgress: true,
+			} );
+			const { breakpoints } = settings;
+			expect( breakpoints[ 1025 ].speed ).toBe( 9000 );
+			expect( breakpoints[ 768 ].speed ).toBe( 4000 );
+			expect( breakpoints[ 0 ].speed ).toBe( 6000 );
+			// A loop: false of fitLoop() would win over the one above.
+			expect( breakpoints[ 1025 ] ).not.toHaveProperty( 'loop' );
+		} );
+
+		it( 'stops in place under the pointer', () => {
+			const wrapper = load( page() );
+			const { swiper, settings } = last();
+			swiper.wrapperEl = wrapper.querySelector( '.swiper-wrapper' );
+			// The shared code does it, not Swiper.
+			expect( settings.autoplay.pauseOnMouseEnter ).toBe( false );
+			hover( wrapper, 'pointerenter' );
+			expect( swiper.setTransition ).toHaveBeenCalledWith( 0 );
+			expect( swiper.setTranslate ).toHaveBeenCalledWith( -40 );
+			expect( swiper.autoplay.running ).toBe( false );
+		} );
+
+		it( 'moves on under the pointer without that setting', () => {
+			const wrapper = load( page( 'marquee-no-hover' ) );
+			hover( wrapper, 'pointerenter' );
+			expect( last().swiper.autoplay.running ).toBe( true );
+		} );
+
+		it( 'moves on after a video with the play button', () => {
+			const wrapper = load( page() );
+			const { swiper } = last();
+			swiper.wrapperEl = wrapper.querySelector( '.swiper-wrapper' );
+			swiper.slidesGrid = [ 0, 100, 200 ];
+			const image = wrapper.querySelector( '.gslider-image-item img' );
+			image.outerHTML =
+				'<div class="gslider-embed-video" data-embed-type="file" data-embed-id="https://example.com/a.mp4"><button class="gslider-embed-video-play"></button></div>';
+			wrapper.querySelector( '.gslider-embed-video-play' ).click();
+			const pause = jest.fn();
+			wrapper.querySelector( 'video' ).pause = pause;
+			expect( swiper.autoplay.running ).toBe( false );
+
+			const button = wrapper.querySelector( '.gslider-play-pause' );
+			button.click();
+			expect( pause ).not.toHaveBeenCalled();
+			button.click();
+			expect( pause ).toHaveBeenCalled();
+			// Still in view, and it holds the row no more.
+			swiper.emit( 'slideChange' );
+			expect( swiper.el.dataset ).not.toHaveProperty(
+				'embedAutoplayStopped'
+			);
+		} );
+
+		it( 'is the standard slider with reduced motion', () => {
+			isReduced = true;
+			const wrapper = load( page() );
+			const { settings } = last();
+			const { breakpoints } = JSON.parse(
+				wrapper.dataset.swiperSettings
+			);
+			expect( settings ).toMatchObject( {
+				autoplay: false,
+				speed: 0,
+				allowTouchMove: true,
+				navigation: { enabled: true },
+				pagination: { enabled: true },
+			} );
+			expect( settings.breakpoints[ 1025 ].slidesPerView ).toBe(
+				breakpoints[ 1025 ].slidesPerView
+			);
+		} );
+
+		it( 'changes when reduced motion is turned on and off', () => {
+			load( page() );
+			const marquee = last().swiper;
+			marquee.realIndex = 2;
+			// Swiper adds it, and does not take it away.
+			const { classList } = last().element;
+			classList.add( 'swiper-navigation-disabled' );
+			changeMotion( true );
+			expect( marquee.destroyed ).toBe( true );
+			expect( classList.contains( 'swiper-navigation-disabled' ) ).toBe(
+				false
+			);
+			expect( created ).toHaveLength( 2 );
+
+			const { swiper: standard, settings } = last();
+			expect( settings.navigation.enabled ).toBe( true );
+			expect( settings.allowTouchMove ).toBe( true );
+			expect( standard.slideToLoop ).toHaveBeenCalledWith( 2, 0, false );
+			expect( standard.autoplay.running ).toBe( false );
+
+			changeMotion( false );
+			expect( created ).toHaveLength( 3 );
+			expect( last().settings.navigation ).toEqual( { enabled: false } );
+			expect( last().swiper.autoplay.running ).toBe( true );
+		} );
+
+		it( 'does not create a standard slider again for reduced motion', () => {
+			load( saved( '1.2.3-default.html' ) );
+			changeMotion( true );
+			expect( created ).toHaveLength( 1 );
+		} );
+
+		it.each( [
+			[ 2, true ],
+			[ 2.5, false ],
+			[ 3, false ],
+		] )(
+			'with three images in %s columns it runs: %s',
+			( columns, runs ) => {
+				const wrapper = load(
+					page( 'marquee', withColumns( columns ) )
+				);
+				expect( wrapper.classList.contains( 'is-mode-marquee' ) ).toBe(
+					runs
+				);
+				const { navigation, autoplay } = last().settings;
+				expect( navigation.enabled ).toBe( ! runs );
+				expect( autoplay.delay ).toBe( runs ? 0 : undefined );
+			}
+		);
 	} );
 
 	it( 'names the controls in the language of the site', () => {

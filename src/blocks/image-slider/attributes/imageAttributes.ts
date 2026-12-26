@@ -4,6 +4,11 @@ const imageAttributes = {
 		type: 'boolean',
 		default: false,
 	},
+	/** Whether a slide with a button text and a button link shows its button */
+	enableSlideButtons: {
+		type: 'boolean',
+		default: false,
+	},
 	enableLightbox: {
 		type: 'object',
 		default: {
@@ -376,6 +381,20 @@ const imageAttributes = {
 		default: '',
 	},
 	/** End image Border */
+
+	/** A color over the images */
+	showImageOverlay: {
+		type: 'object',
+		default: {
+			Desktop: false,
+			Tablet: false,
+			Mobile: false,
+		},
+	},
+	imageOverlayColor: {
+		type: 'string',
+		default: '#00000066',
+	},
 };
 
 export default imageAttributes;

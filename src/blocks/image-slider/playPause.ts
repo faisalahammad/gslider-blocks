@@ -1,3 +1,4 @@
+import { isMarquee } from './marquee';
 import type { ImageSliderAttributes } from './types';
 import { hasBackgroundVideo } from './videoFile';
 
@@ -8,18 +9,24 @@ import { hasBackgroundVideo } from './videoFile';
  *
  * @param attributes               Block attributes.
  * @param attributes.autoplay      Whether the slider moves on its own.
+ * @param attributes.carouselMode  A marquee always moves.
  * @param attributes.showPlayPause Not set in sliders saved before 1.2.5.
  * @param attributes.images        Slides.
  * @return True when it has one.
  */
 export const showsPlayPause = ( {
 	autoplay,
+	carouselMode,
 	showPlayPause,
 	images,
 }: Partial<
-	Pick< ImageSliderAttributes, 'autoplay' | 'showPlayPause' | 'images' >
+	Pick<
+		ImageSliderAttributes,
+		'autoplay' | 'carouselMode' | 'showPlayPause' | 'images'
+	>
 > ): boolean =>
-	( autoplay === true && showPlayPause === true ) ||
+	( showPlayPause === true &&
+		( autoplay === true || isMarquee( { carouselMode } ) ) ) ||
 	hasBackgroundVideo( images );
 
 /**

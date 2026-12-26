@@ -139,7 +139,12 @@ if ( ! class_exists( SlideImages::class, false ) ) {
 			}
 
 			$breakpoints = SlideEffect::settings_show_single_slide( $settings ) ? [] : ResponsiveImages::breakpoints_from_settings( $settings );
-			$covers      = $this->covered_boxes( $attributes, array_column( $breakpoints, 'per_view', 'min_width' ) );
+			$is_vertical = $this->is_vertical( $settings );
+			$covers      = $this->covered_boxes( $attributes, array_column( $breakpoints, 'per_view', 'min_width' ), $is_vertical );
+			if ( $is_vertical ) {
+				// Slides one above the other have the full width.
+				$breakpoints = [];
+			}
 
 			return ResponsiveImages::add(
 				$block_content,
@@ -189,20 +194,31 @@ if ( ! class_exists( SlideImages::class, false ) ) {
 		 *
 		 * @since 1.2.5
 		 *
-		 * @param array $attributes Attributes that are not the default.
-		 * @param array $per_view   Slides side by side by screen width. A slide of natural
-		 *                          width has the shape of its image: nothing is covered.
+		 * @param array $attributes  Attributes that are not the default.
+		 * @param array $per_view    Slides in view by screen width. A slide of natural
+		 *                           width has the shape of its image: nothing is covered.
+		 * @param bool  $is_vertical Whether the slides stand one above the other and share the
+		 *                           height of the slider. There is no ratio then.
 		 * @return array[] For `ResponsiveImages::sizes()`. Empty when no image covers its box.
 		 */
-		private function covered_boxes( array $attributes, array $per_view ): array {
+		private function covered_boxes( array $attributes, array $per_view, bool $is_vertical ): array {
 			$fits = $this->per_device( $attributes['imageFit'] ?? [] );
 			if ( ! in_array( 'cover', $fits, true ) ) {
 				return [];
 			}
 
-			$ratios  = $this->per_device( $attributes['imageAspectRatio'] ?? [] );
+			$ratios  = $this->per_device( $is_vertical ? [] : ( $attributes['imageAspectRatio'] ?? [] ) );
 			$heights = $this->per_device( $attributes['layoutHeight'] ?? [], $attributes['layoutHeightUnits'] ?? [] );
-			$boxes   = [];
+			if ( $is_vertical ) {
+				$shared = $this->per_device( $attributes['carouselVerticalHeight'] ?? [], $attributes['carouselVerticalHeightUnits'] ?? [] );
+				foreach ( self::MIN_WIDTHS as $device => $min_width ) {
+					if ( preg_match( '/^(\d+(?:\.\d+)?)([a-z]+)$/', $shared[ $device ], $match ) ) {
+						$count              = $per_view[ $min_width ] ?? 1;
+						$heights[ $device ] = round( (float) $match[1] / ( is_numeric( $count ) && $count > 1 ? $count : 1 ), 2 ) . $match[2];
+					}
+				}
+			}
+			$boxes = [];
 			foreach ( self::MIN_WIDTHS as $device => $min_width ) {
 				$box = [ 'min_width' => $min_width ];
 				if ( 'cover' === $fits[ $device ] && 'auto' !== ( $per_view[ $min_width ] ?? '' ) ) {
@@ -322,6 +338,19 @@ if ( ! class_exists( SlideImages::class, false ) ) {
 		 */
 		private function image_size( $size ): string {
 			return is_string( $size ) && in_array( $size, get_intermediate_image_sizes(), true ) ? $size : 'full';
+		}
+
+		/**
+		 * Whether the slides move up and down.
+		 *
+		 * @since 1.2.5
+		 *
+		 * @param string $settings Slider settings the wrapper holds.
+		 * @return bool
+		 */
+		private function is_vertical( string $settings ): bool {
+			$settings = json_decode( $settings, true );
+			return is_array( $settings ) && 'vertical' === ( $settings['direction'] ?? '' );
 		}
 
 		/**

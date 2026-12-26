@@ -2,12 +2,15 @@ import { __ } from '@wordpress/i18n';
 import { PanelBody, ToggleControl } from '@wordpress/components';
 import { useSelect } from '@wordpress/data';
 import { store as blockEditorStore } from '@wordpress/block-editor';
+import ResponsiveToggleControl from '@Components/responsive-toggle-control';
 import SelectControls from '@Components/select-controls';
 import type { PanelProps } from '../../types';
+import { hasBackgroundVideo } from '../../videoFile';
 import imageSizeOptions from './imageSizeOptions';
 
 /**
- * General tab: the panel for the image size and lazy loading.
+ * General tab: the panel for the image size, lazy loading and where a
+ * background video loads.
  *
  * @param props               Component properties.
  * @param props.attributes    Block attributes.
@@ -22,7 +25,14 @@ const PerformancePanel = ( {
 	openPanels,
 	togglePanel,
 }: PanelProps ) => {
-	const { imageSize, enableLazyLoad } = attributes;
+	const {
+		deviceType,
+		images,
+		imageSize,
+		enableLazyLoad,
+		enableBackgroundVideo,
+		backgroundVideoSaveData,
+	} = attributes;
 	const imageSizes = useSelect(
 		( select ) => select( blockEditorStore ).getSettings().imageSizes,
 		[]
@@ -52,6 +62,36 @@ const PerformancePanel = ( {
 					setAttributes( { enableLazyLoad: value } )
 				}
 			/>
+			{ hasBackgroundVideo( images ) && (
+				<>
+					<ResponsiveToggleControl
+						label={ __(
+							'Play Background Video',
+							'gslider-blocks'
+						) }
+						toggleValue={ enableBackgroundVideo }
+						setToggleValue={ ( value ) =>
+							setAttributes( { enableBackgroundVideo: value } )
+						}
+						deviceType={ deviceType }
+						setAttributes={ setAttributes }
+					/>
+					<ToggleControl
+						label={ __(
+							'Do Not Play for Data Saver Visitors',
+							'gslider-blocks'
+						) }
+						help={ __(
+							'Visitors who asked their browser to save data see the image. Chrome, Edge and Opera report this setting. Firefox and Safari do not, so the video plays there.',
+							'gslider-blocks'
+						) }
+						checked={ backgroundVideoSaveData }
+						onChange={ ( value ) =>
+							setAttributes( { backgroundVideoSaveData: value } )
+						}
+					/>
+				</>
+			) }
 		</PanelBody>
 	);
 };

@@ -9,7 +9,8 @@ import {
 	preInitProperties,
 	resolveByDevice,
 } from '@Carousel/styling/mediaFrame';
-import type { Device, ImageSliderAttributes } from '../types';
+import type { Device, ImageSliderAttributes, Responsive } from '../types';
+import { isVertical } from '../vertical';
 import { hasBackgroundVideo } from '../videoFile';
 
 const resolveGradient = (
@@ -53,12 +54,16 @@ const DEFAULT_HEIGHT = 'clamp(250px, 50vh, 500px)';
  *
  * @param attributes Block attributes.
  * @param device     `Desktop`, `Tablet` or `Mobile`.
- * @return CSS declarations.
+ * @return CSS declarations, or an empty string in a vertical slider, where the
+ *         height of the slider decides.
  */
 const boxSizeDeclarations = (
 	attributes: ImageSliderAttributes,
 	device: Device
 ) => {
+	if ( isVertical( attributes ) ) {
+		return '';
+	}
 	const ratio = ratioDeclarations( attributes, device );
 	if ( ratio ) {
 		return ratio;
@@ -86,9 +91,61 @@ const boxSizeDeclarations = (
 };
 
 /**
+ * The height of a vertical slider on one device. Like Height, an empty value
+ * takes the one of the larger device.
+ *
+ * @param attributes Block attributes.
+ * @param device     `Desktop`, `Tablet` or `Mobile`.
+ * @param perView    Slides one above the other.
+ * @param gap        Space between two slides in pixels.
+ * @return CSS declaration, or an empty string where style.scss decides.
+ */
+const verticalHeightDeclaration = (
+	attributes: ImageSliderAttributes,
+	device: Device,
+	perView: number | string,
+	gap: number | string
+) => {
+	const {
+		carouselVerticalHeight,
+		carouselVerticalHeightUnits,
+		layoutHeight,
+		layoutHeightUnits,
+	} = attributes;
+	const devices = ( [ 'Mobile', 'Tablet', 'Desktop' ] as const ).slice(
+		[ 'Mobile', 'Tablet', 'Desktop' ].indexOf( device )
+	);
+	const valueOf = (
+		heights?: Partial< Responsive< string | number > >,
+		units?: Partial< Responsive< string > >
+	) => {
+		const name = devices.find( ( item ) => heights?.[ item ] );
+		return name ? `${ heights![ name ] }${ units?.[ name ] || 'px' }` : '';
+	};
+
+	const height = valueOf(
+		carouselVerticalHeight,
+		carouselVerticalHeightUnits
+	);
+	if ( height ) {
+		return ` --gslider-vertical-height: ${ height };`;
+	}
+	const slideHeight = valueOf( layoutHeight, layoutHeightUnits );
+	if ( ! slideHeight ) {
+		return '';
+	}
+	const count = Math.max( 1, parseFloat( String( perView ) ) || 1 );
+	const gaps = ( count - 1 ) * ( parseInt( String( gap ), 10 ) || 0 );
+	return ` --gslider-vertical-height: calc(${ count } * ${ slideHeight } + ${ Number(
+		gaps.toFixed( 2 )
+	) }px);`;
+};
+
+/**
  * The slide width and the gap before Swiper starts, for a slider whose height
  * follows from the width, or whose slides have their natural width: those need
- * the gap. The values are the ones save.js gives Swiper.
+ * the gap. The values are the ones save.js gives Swiper. A vertical slider needs
+ * both for its height.
  *
  * @param attributes Block attributes.
  * @param device     `Desktop`, `Tablet` or `Mobile`.
@@ -102,18 +159,29 @@ const preInitDeclarations = (
 	const hasRatio = ( [ 'Desktop', 'Tablet', 'Mobile' ] as const ).some(
 		( name ) => ratioDeclarations( attributes, name )
 	);
-	if ( ! hasRatio && ! autoWidthOf( attributes.carouselAutoWidth ) ) {
+	const vertical = isVertical( attributes );
+	if (
+		! hasRatio &&
+		! autoWidthOf( attributes.carouselAutoWidth ) &&
+		! vertical
+	) {
 		return '';
 	}
-	return device === 'Mobile'
-		? preInitProperties(
-				carouselPerColumn?.Mobile || 1,
-				carouselPerColumnGap?.Mobile || 0
-		  )
-		: preInitProperties(
-				carouselPerColumn?.[ device ] || 2,
-				carouselPerColumnGap?.[ device ] ?? 20
-		  );
+	const [ perView, gap ] =
+		device === 'Mobile'
+			? [
+					carouselPerColumn?.Mobile || 1,
+					carouselPerColumnGap?.Mobile || 0,
+			  ]
+			: [
+					carouselPerColumn?.[ device ] || 2,
+					carouselPerColumnGap?.[ device ] ?? 20,
+			  ];
+	return `${ preInitProperties( perView, gap ) }${
+		vertical
+			? verticalHeightDeclaration( attributes, device, perView, gap )
+			: ''
+	}`;
 };
 
 /**

@@ -63,6 +63,11 @@ const SLIDE_FIELDS: Record< GeneratableSlug, string[] > = {
 		'videoFileUrl',
 		'videoFileId',
 		'videoPlayback',
+		'buttonText',
+		'buttonLink',
+		'buttonTargetLink',
+		'buttonNofollow',
+		'buttonSponsored',
 	],
 	'logo-carousel': [ 'url', 'alt', 'link', 'caption', 'tooltipText' ],
 	'flexi-content': [ 'blocks' ],
@@ -148,6 +153,10 @@ const slideSchema = z
 		videoFileUrl: z.string().optional(),
 		videoFileId: z.number().int().positive().optional(),
 		videoPlayback: z.enum( [ 'background' ] ).optional(),
+		buttonLink: z.string().optional(),
+		buttonTargetLink: z.boolean().optional(),
+		buttonNofollow: z.boolean().optional(),
+		buttonSponsored: z.boolean().optional(),
 		blocks: z
 			.array(
 				z
@@ -377,6 +386,11 @@ function buildSlide(
 			...( slide.videoPlayback && {
 				videoPlayback: slide.videoPlayback,
 			} ),
+			...( slide.buttonText && { buttonText: slide.buttonText } ),
+			...( slide.buttonLink && { buttonLink: slide.buttonLink } ),
+			...( slide.buttonTargetLink && { buttonTargetLink: true } ),
+			...( slide.buttonNofollow && { buttonNofollow: true } ),
+			...( slide.buttonSponsored && { buttonSponsored: true } ),
 		};
 	}
 

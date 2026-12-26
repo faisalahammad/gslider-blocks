@@ -48,17 +48,26 @@ describe( 'Image Slider: the video of a slide', () => {
 	} );
 
 	it.each( [
-		[ 'file', true ],
-		[ 'youtube', false ],
-		[ 'vimeo', false ],
-		[ 'html5', false ],
-	] )( 'with a looping video and the source %s: %s', ( source, isKept ) => {
-		const after = withVideo(
-			{ ...slide, ...FILE, videoPlayback: 'background' },
-			{ ...typed, videoSource: source }
-		);
-		expect( 'videoPlayback' in after ).toBe( isKept );
-	} );
+		[ 'file', 'background', true ],
+		[ 'file', '', false ],
+		[ 'youtube', 'background', false ],
+		[ 'vimeo', 'background', false ],
+		[ 'html5', 'background', false ],
+	] )(
+		'with the source %s and the playback "%s" loops: %s',
+		( videoSource, videoPlayback, isKept ) => {
+			[ {}, { videoPlayback: 'background' } ].forEach( ( before ) => {
+				const after = withVideo(
+					{ ...slide, ...FILE, ...before },
+					{ ...typed, videoSource, videoPlayback }
+				);
+				expect( after.videoPlayback ).toBe(
+					isKept ? 'background' : undefined
+				);
+				expect( 'videoPlayback' in after ).toBe( isKept );
+			} );
+		}
+	);
 } );
 
 describe( 'Image Slider: a new poster of a slide', () => {

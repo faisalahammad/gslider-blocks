@@ -8,11 +8,11 @@ import { initEmbedVideos, stopEmbedAutoplay } from '@Carousel/embedVideo';
 import { fitLoop, keepSwipeInOrder } from '@Carousel/fitColumns';
 import initFocusHold from '@Carousel/focusHold';
 import { keepFocusedSlideInView } from '@Carousel/focusScroll';
+import initHoverHold from '@Carousel/hoverHold';
 import bindKenBurns from '@Carousel/kenBurns';
 import hasKeyboardControls from '@Carousel/keyboardControls';
 import { applyA11yLabels, readLabels } from '@Carousel/labels';
 import { LEGACY_FLAG_ATTRIBUTE } from '@Carousel/lightbox';
-import getMotionControl from '@Carousel/motionControl';
 import bindAutoplayProgress from '@Carousel/autoplayProgress';
 import initPlayPause from '@Carousel/playPause';
 import { createPlayPause, namePlayPause } from '@Carousel/playPauseNames';
@@ -24,6 +24,7 @@ import initVisibilityHold from '@Carousel/visibilityHold';
 import {
 	applyReducedMotionSwiperSettings,
 	onReducedMotionChange,
+	prefersReducedMotion,
 	registerReducedMotionSwiper,
 	type SwiperConstructor,
 } from '@Utils/animation-utils';
@@ -36,10 +37,13 @@ import initAllSlides from './allSlides';
 import {
 	guardAutoplay,
 	initVideoHolds,
+	keepAutoplayAfterDrag,
+	pauseVideosOnPlay,
 	syncVideoHold,
 	syncVideos,
 } from './autoplayHolds';
 import nameBullets from './bulletNames';
+import goToDotAfterDrag from './dotsAfterDrag';
 import {
 	announceFocus,
 	endLostFocus,
@@ -52,6 +56,13 @@ import keepLoopOrder from './loopOrder';
 import { fitNaturalWidth, keepNaturalWidthFitted } from './naturalWidth';
 import randomizeOrder from './randomOrder';
 import rewindByKeyboard from './rewindKeys';
+import {
+	checkMarquee,
+	isMarqueeSlider,
+	motionOf,
+	stopMarqueeForReducedMotion,
+	withRunningMarquee,
+} from './runMarquee';
 import { withSlideEffect } from './slideEffect';
 import getThumbnails from './thumbnails';
 
@@ -196,7 +207,7 @@ document.addEventListener( 'DOMContentLoaded', () => {
 		swiperEl: SwiperElement,
 		saved: SwiperOptions & { pagination?: PaginationOptions }
 	) {
-		const settings: typeof saved = withSlideEffect( saved );
+		let settings: typeof saved = withSlideEffect( saved );
 		const sliderContainer = swiperEl.closest< HTMLElement >(
 			'.gslider-image-slider-wrapper'
 		)!;
@@ -268,9 +279,24 @@ document.addEventListener( 'DOMContentLoaded', () => {
 			settings.on = { ...settings.on, beforeLoopFix: keepLoopFilled };
 		}
 
+		// A running marquee sets a free mode of its own.
+		const isFreeDrag = !! settings.freeMode;
+		// It goes on looping where fitLoop() rewinds: checkMarquee() counted.
+		settings = withRunningMarquee( settings, sliderContainer );
+
 		// Swiper moves to a slide that gets the focus, unless it knows that the
 		// slide is in view next to the active one.
 		settings.watchSlidesProgress = true;
+
+		if ( isFreeDrag && typeof settings.freeMode === 'object' ) {
+			// A bounce shows a gap in a loop, and its end would undo a press on a
+			// dot or an arrow.
+			settings.freeMode.momentumBounce = false;
+			if ( prefersReducedMotion() ) {
+				// The row stops where the finger lifts.
+				settings.freeMode.momentum = false;
+			}
+		}
 
 		applyA11yLabels( settings, readLabels( sliderContainer ) );
 		applyReducedMotionSwiperSettings( settings );
@@ -279,11 +305,18 @@ document.addEventListener( 'DOMContentLoaded', () => {
 		syncVideoHold( swiperEl );
 		// There is no Swiper at this moment, so this is true only when something
 		// holds the slider, such as the open lightbox.
-		const isHeld = getMotionControl( swiperEl, false ).hasMotion();
+		const isHeld = motionOf( swiperEl ).hasMotion();
 		// A slider that is created again keeps its strip of thumbnails.
 		const thumbnails = getThumbnails( sliderContainer, Swiper );
 		if ( thumbnails ) {
 			settings.thumbs = { swiper: thumbnails.swiper };
+		}
+		if ( settings.direction === 'vertical' ) {
+			// The stylesheet of Swiper keeps a finger on the slider from
+			// scrolling the page, until the first touch is over, or for good
+			// when the slides cannot be swiped. Swiper stops the page itself
+			// while a slide moves.
+			swiperEl.style.touchAction = 'auto';
 		}
 		const swiper = new Swiper( swiperEl, settings );
 		thumbnails?.attach( swiper );
@@ -319,6 +352,10 @@ document.addEventListener( 'DOMContentLoaded', () => {
 			syncVideoHold( swiperEl );
 		}
 		guardAutoplay( swiper );
+		if ( isFreeDrag ) {
+			keepAutoplayAfterDrag( swiper );
+			goToDotAfterDrag( swiper );
+		}
 		swiper.on( 'transitionEnd', () => endLostFocus( sliderContainer ) );
 		return swiper;
 	} as unknown as SwiperConstructor;
@@ -355,8 +392,19 @@ document.addEventListener( 'DOMContentLoaded', () => {
 								caption.removeAttribute( 'aria-live' )
 							);
 
+						// Before anything asks whether it is a marquee.
+						checkMarquee(
+							sliderContainer,
+							settings,
+							countSlides( swiperEl )
+						);
 						registerReducedMotionSwiper(
 							sliderContainer,
+							ImageSwiper
+						);
+						stopMarqueeForReducedMotion(
+							sliderContainer,
+							swiperEl,
 							ImageSwiper
 						);
 						const swiper = new ImageSwiper( swiperEl, settings );
@@ -381,7 +429,10 @@ document.addEventListener( 'DOMContentLoaded', () => {
 						initSlideVisibility( swiper, sliderContainer, {
 							reachAll,
 						} );
-						initVisibilityHold( sliderContainer, swiperEl );
+						initVisibilityHold( sliderContainer, swiperEl, {
+							isMarquee: isMarqueeSlider( sliderContainer ),
+						} );
+						initHoverHold( sliderContainer );
 						watchFocus( sliderContainer );
 						letTabThrough( sliderContainer, swiperEl, reachAll );
 						initAllSlides( swiperEl, reachAll );
@@ -403,6 +454,7 @@ document.addEventListener( 'DOMContentLoaded', () => {
 								playPause,
 								readLabels( sliderContainer )
 							);
+							pauseVideosOnPlay( sliderContainer, swiperEl );
 							initPlayPause( sliderContainer, {
 								// A looping video goes on when autoplay ends,
 								// so the button still has to pause it.
@@ -410,7 +462,11 @@ document.addEventListener( 'DOMContentLoaded', () => {
 							} );
 						}
 						// After registerReducedMotionSwiper() too.
-						initLoopingVideos( sliderContainer, swiperEl );
+						initLoopingVideos(
+							sliderContainer,
+							swiperEl,
+							getCurrentDevice
+						);
 
 						// Refresh fsLightbox to detect new slides
 						if ( typeof refreshFsLightbox === 'function' ) {
@@ -446,6 +502,9 @@ document.addEventListener( 'DOMContentLoaded', () => {
 					// lightbox and a video that left the view start the
 					// autoplay again unless this is false.
 					( swiper.params as SwiperOptions ).autoplay = false;
+					if ( typeof swiper.params.freeMode === 'object' ) {
+						swiper.params.freeMode.momentum = false;
+					}
 					return;
 				}
 				if ( swiper.el.dataset.embedAutoplayStopped ) {

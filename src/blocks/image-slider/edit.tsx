@@ -23,6 +23,7 @@ import { useDispatch } from '@wordpress/data';
 import { useState, useEffect, useRef } from '@wordpress/element';
 import renderSVG from '@Components/icon-picker/components/icon-picker/controls/renderIcon';
 import keepArrowsAboveCaptions from '@Carousel/arrowsAboveCaptions';
+import { initAutoplayVideos } from '@Carousel/autoplayVideo';
 import { autoWidthOf, perViewFor } from '@Carousel/autoWidth';
 import bindKenBurns from '@Carousel/kenBurns';
 import { resolveAlt } from '@Carousel/imageAlt';
@@ -34,10 +35,16 @@ import { createThumbsNav } from '@Carousel/thumbsNav';
 import SwitchToBlockSettings from '@Utils/switchToBlockSettings';
 import { creativeTransition } from '@Carousel/creativeTransitions';
 import { fitLoop, keepSwipeInOrder } from '@Carousel/fitColumns';
+import { keepFocusedSlideInView } from '@Carousel/focusScroll';
+import { applyMarquee, marqueeSpeedOf } from '@Carousel/marquee';
 import { slidesPerGroup, stepsOf } from '@Carousel/slidesPerStep';
+import { prefersReducedMotion } from '@Utils/animation-utils';
 import Inspector from './inspector';
+import SlideButtonPopover from './components/SlideButtonPopover';
 import SlideTextPopover from './components/SlideTextPopover';
 import SlideVideoPopover from './components/SlideVideoPopover';
+import applySlideButton from './components/applySlideButton';
+import type { SlideButtonValues } from './components/applySlideButton';
 import { withPoster, withVideo } from './components/slideVideo';
 import type { Poster, SlideVideo } from './components/slideVideo';
 import mergeGallerySelection from './components/mergeGallerySelection';
@@ -51,6 +58,7 @@ import {
 	ToolbarDuplicateIcon,
 	ToolbarLinkIcon,
 	ToolbarVideoIcon,
+	ToolbarButtonIcon,
 	ToolbarCaptionIcon,
 	ToolbarHideIcon,
 	ToolbarShowIcon,
@@ -58,16 +66,23 @@ import {
 import useBlockIdGenerator from '@Utils/useBlockIdGenerator';
 import nameBullets from './bulletNames';
 import captionClasses from './captionClasses';
+import { FREE_DRAG, usesFreeDrag } from './freeDrag';
+import keepMarqueeMoving from './keepMarqueeMoving';
+import { fillsMarquee, isMarquee, withMarquee } from './marquee';
+import { hasImageOverlay, imageOverlayProperties } from './imageOverlay';
 import { hasPlayPause } from './playPause';
 import showsProgressLine from './progressLine';
 import { effectToSave, withSlideEffect } from './slideEffect';
+import slideButton from './slideButton';
 import slideKey from './slideKey';
+import previewSize from './previewSize';
 import { hasSlowZoom } from './slowZoom';
 import generateImageSliderStyle from './styling';
 import { progressHeightOf } from './styling/buildProgressLineStyles';
 import { thumbnailProperties } from './styling/buildThumbnailStyles';
 import { thumbnailGapOf } from './thumbnailStrip';
-import { isFileVideo } from './videoFile';
+import { isVertical, withVertical } from './vertical';
+import { isBackgroundVideo, isFileVideo } from './videoFile';
 import visibleSlides from './visibleSlides';
 import usePausedPreview from './usePausedPreview';
 import type { Swiper, SwiperOptions } from 'swiper/types';
@@ -127,6 +142,8 @@ export default function Edit( {
 	clientId,
 	isSelected,
 }: EditProps ) {
+	// What a marquee leaves out is not in the preview either.
+	const preview = withMarquee( attributes );
 	const {
 		blockId,
 		deviceType,
@@ -178,6 +195,7 @@ export default function Edit( {
 		navigationArrowsIconRightImageAlt,
 
 		enableimageLinks,
+		enableSlideButtons,
 		showTooltip,
 		imageLinkHoverEffect,
 		imageLinkHoverOpacity,
@@ -186,11 +204,13 @@ export default function Edit( {
 		imageLinkHoverLiftUnits,
 		enableLazyLoad,
 		enableLightbox,
+		enableBackgroundVideo,
 
 		showThumbnails,
 		thumbnailGap,
 		thumbnailsPerView,
-	} = attributes;
+		marqueeSpeed,
+	} = preview;
 
 	/** Handle block ID generation (handles duplication and initial ID) */
 	useBlockIdGenerator( {
@@ -221,21 +241,47 @@ export default function Edit( {
 	const trimmedGlobalClass = globalClass?.trim();
 
 	const swiperInstanceRef = useRef< Swiper | null >( null );
-	const showsButton = hasPlayPause( attributes );
-	const hasProgressLine = showsProgressLine( attributes );
+	const playsLoops = enableBackgroundVideo?.[ deviceType ] !== false;
+	// As on the page: none where neither a slide nor a video moves. In the
+	// preview of a marquee, autoplay is on.
+	const showsButton = hasPlayPause( preview ) && ( autoplay || playsLoops );
+	const loopingVideosRef = useRef< ReturnType<
+		typeof initAutoplayVideos
+	> | null >( null );
+	const hasProgressLine = showsProgressLine( preview );
+
+	const shownImages = visibleSlides( images );
+	const isReducedMotion = prefersReducedMotion();
+	// As view.ts decides it, with the columns save.tsx prints.
+	const runsMarquee =
+		isMarquee( attributes ) &&
+		! isReducedMotion &&
+		fillsMarquee(
+			[
+				carouselPerColumn?.Mobile || 1,
+				carouselPerColumn?.Tablet || 2,
+				carouselPerColumn?.Desktop || 2,
+			],
+			shownImages.length
+		);
+	// A marquee stands still while its slides and settings are worked on, and
+	// always for an author who asks for reduced motion.
+	const isHeld = isMarquee( attributes ) && ( isSelected || isReducedMotion );
 	const {
 		isPaused,
 		toggle: togglePreview,
+		press: pressPreview,
 		reset: resetPreview,
-	} = usePausedPreview( swiperInstanceRef, showsButton );
+	} = usePausedPreview( swiperInstanceRef, showsButton, isHeld );
 
-	const shownImages = visibleSlides( images );
 	// As save.tsx counts them.
 	const hasThumbnailStrip =
 		showThumbnails?.[ deviceType ] === true && shownImages.length > 1;
 
-	const autoWidth = autoWidthOf( carouselAutoWidth );
+	const vertical = isVertical( attributes );
+	const autoWidth = vertical ? null : autoWidthOf( carouselAutoWidth );
 	const isNaturalWidth = !! autoWidth?.[ deviceType ];
+	const isFreeDrag = usesFreeDrag( withVertical( attributes ) );
 
 	/** Block props for container */
 	const blockProps = useBlockProps( {
@@ -249,14 +295,22 @@ export default function Edit( {
 			trimmedGlobalClass ? ` ${ trimmedGlobalClass }` : ''
 		}${ captionClasses( attributes ) }${
 			hasThumbnailStrip ? ' has-thumb-strip' : ''
-		}${ hasSlowZoom( attributes ) ? ' has-ken-burns' : '' }${
+		}${ hasSlowZoom( preview ) ? ' has-ken-burns' : '' }${
 			isNaturalWidth ? ' is-auto-width' : ''
-		}${ isPaused ? ' is-paused' : '' }`,
+		}${ vertical ? ' is-direction-vertical' : '' }${
+			isPaused ? ' is-paused' : ''
+		}${ runsMarquee ? ' is-mode-marquee' : '' }${
+			hasImageOverlay( attributes ) ? ' has-image-overlay' : ''
+		}`,
 		// The canvas can be narrower than the previewed device, where the media
-		// queries would hide the strip or take the sizes of another device.
-		style: hasThumbnailStrip
-			? thumbnailProperties( attributes, deviceType )
-			: undefined,
+		// queries would hide the strip or take the sizes or the overlay of
+		// another device.
+		style: {
+			...( hasThumbnailStrip &&
+				thumbnailProperties( attributes, deviceType ) ),
+			...( vertical && previewSize( attributes, deviceType ) ),
+			...imageOverlayProperties( attributes, deviceType ),
+		},
 	} );
 
 	const onSelectFromPlaceholder = ( selection: Media | Media[] ) => {
@@ -312,6 +366,12 @@ export default function Edit( {
 		button: HTMLElement;
 	} | null >( null );
 
+	/** The slide whose button is open */
+	const [ editingButton, setEditingButton ] = useState< {
+		index: number;
+		button: HTMLElement;
+	} | null >( null );
+
 	/** The slide whose video is open */
 	const [ editingVideo, setEditingVideo ] = useState< {
 		index: number;
@@ -354,12 +414,18 @@ export default function Edit( {
 		}
 
 		// Clear both pagination elements to prevent stale bullets when switching position
-		if ( paginationInsideRef.current ) {
-			paginationInsideRef.current.innerHTML = '';
-		}
-		if ( paginationOutsideRef.current ) {
-			paginationOutsideRef.current.innerHTML = '';
-		}
+		[ paginationInsideRef.current, paginationOutsideRef.current ].forEach(
+			( element ) => {
+				if ( element ) {
+					element.innerHTML = '';
+					// Swiper leaves these when dynamic bullets are turned off.
+					element.classList.remove(
+						'swiper-pagination-bullets-dynamic'
+					);
+					element.style.width = '';
+				}
+			}
+		);
 
 		// A centred slider moves one slide.
 		const steps = centeredSlides ? null : stepsOf( slidesPerStep );
@@ -414,6 +480,8 @@ export default function Edit( {
 			// Swiper would cancel the press that selects the block. It listens
 			// for the drag outside the canvas, so it never sees one here.
 			allowTouchMove: false,
+			// The mouse wheel moves the row freely too.
+			...( isFreeDrag && FREE_DRAG ),
 			mousewheel: mousewheelControl,
 			keyboard: keyboardNavigation
 				? {
@@ -438,10 +506,11 @@ export default function Edit( {
 								: paginationInsideRef.current,
 						type: paginationType,
 						dynamicBullets:
-							paginationType === 'bullets'
+							paginationType === 'bullets' && ! vertical
 								? dynamicBullets
 								: false,
 						clickable: true,
+						...( vertical && { progressbarOpposite: true } ),
 				  }
 				: false,
 			on: {
@@ -452,10 +521,11 @@ export default function Edit( {
 			creativeEffect: creativeTransition( creativeTransitionStyle ),
 			// Tells the slow zoom which slides are in view, as on the page.
 			watchSlidesProgress: hasSlowZoom( { kenBurnsEffect } ),
+			...( vertical && { direction: 'vertical' } ),
 		};
 
 		// Rewind where a loop has too few slides, as on the page.
-		const settings = withSlideEffect(
+		let settings = withSlideEffect(
 			swiperSettings as SwiperOptions,
 			carouselPerColumn
 		);
@@ -464,6 +534,15 @@ export default function Edit( {
 			settings,
 			images.length
 		);
+		if ( runsMarquee ) {
+			const { [ deviceType ]: slideTime } =
+				marqueeSpeedOf( marqueeSpeed );
+			settings = applyMarquee( settings, {
+				Desktop: slideTime,
+				Tablet: slideTime,
+				Mobile: slideTime,
+			} );
+		}
 
 		// The strip first, the slider takes it as its thumbnails.
 		const thumbnails = createThumbsNav( window.Swiper, stripRef.current, {
@@ -483,6 +562,9 @@ export default function Edit( {
 		);
 		thumbnails?.attach( swiperInstanceRef.current );
 		keepSwipeInOrder( swiperInstanceRef.current );
+		// Safari scrolls to a button that gets the focus back, on top of the
+		// move of the slider to its slide.
+		keepFocusedSlideInView( swiperContainerRef.current );
 		nameBullets( swiperInstanceRef.current );
 		const unbindKenBurns = hasSlowZoom( { kenBurnsEffect } )
 			? bindKenBurns( swiperInstanceRef.current )
@@ -493,16 +575,36 @@ export default function Edit( {
 					progressFillRef.current
 			  )
 			: null;
+		loopingVideosRef.current = images.some( isBackgroundVideo )
+			? initAutoplayVideos(
+					swiperContainerRef.current.closest< HTMLElement >(
+						'.gslider-image-slider-wrapper'
+					)!,
+					swiperContainerRef.current
+			  )
+			: null;
+		const stopKeeping = runsMarquee
+			? keepMarqueeMoving( swiperInstanceRef.current )
+			: null;
 		resetPreview();
 
 		// Cleanup on unmount or before re-initialization
 		return () => {
 			unbindKenBurns?.();
 			unbindProgress?.();
+			stopKeeping?.();
+			loopingVideosRef.current?.destroy();
+			loopingVideosRef.current = null;
 			if ( swiperInstanceRef.current ) {
-				const { slides } = swiperInstanceRef.current;
+				const { el, slides } = swiperInstanceRef.current;
 				swiperInstanceRef.current.destroy( true, true );
 				swiperInstanceRef.current = null;
+				// Swiper leaves them behind after a marquee. They hide the
+				// arrows and dots of the next slider.
+				el.classList.remove(
+					'swiper-navigation-disabled',
+					'swiper-pagination-disabled'
+				);
 				// Swiper leaves the shadows of these effects in the slides,
 				// where they darken the images of the next effect.
 				slides.forEach( ( slide ) =>
@@ -520,6 +622,7 @@ export default function Edit( {
 		blockId,
 		deviceType,
 		images,
+		vertical,
 		carouselEffect,
 		cardsSlideShadows,
 		creativeTransitionStyle,
@@ -538,6 +641,7 @@ export default function Edit( {
 		stopOnLastSlide,
 		reverseDirection,
 		speed,
+		isFreeDrag,
 		mousewheelControl,
 		keyboardNavigation,
 		showNavigation,
@@ -552,12 +656,22 @@ export default function Edit( {
 		navigationArrowsIconRight,
 		hasThumbnailStrip,
 		thumbnailGap,
+		runsMarquee,
+		marqueeSpeed,
 	] );
 
 	/** The strip measures its thumbnails again. */
 	useEffect( () => {
 		stripSwiperRef.current?.update();
 	}, [ thumbnailsPerView ] );
+
+	/**
+	 * A looping video comes with the button, also into a running slider, and
+	 * goes where the videos of this device are turned off.
+	 */
+	useEffect( () => {
+		loopingVideosRef.current?.sync();
+	}, [ showsButton, playsLoops ] );
 
 	/** Starts again when there are other images or arrows to look at. */
 	useEffect( () => {
@@ -589,7 +703,7 @@ export default function Edit( {
 			return;
 		}
 		const { index } = changed;
-		if ( infiniteLoop ) {
+		if ( infiniteLoop || runsMarquee ) {
 			swiperInstanceRef.current?.slideToLoop( index, 0 );
 		} else {
 			swiperInstanceRef.current?.slideTo( index, 0 );
@@ -657,6 +771,27 @@ export default function Edit( {
 			setTempLinkUrl( '' );
 			setTempTooltipText( '' );
 		}
+	};
+
+	/**
+	 * Save the button of a slide, or remove it
+	 *
+	 * @param index  Place of the slide.
+	 * @param values What the popover holds, or null to remove the button.
+	 */
+	const handleSaveButton = (
+		index: number,
+		values: SlideButtonValues | null
+	) => {
+		setAttributes( { images: applySlideButton( images, index, values ) } );
+		changedSlideRef.current = editingButton;
+		setEditingButton( null );
+	};
+
+	/** Not for a click elsewhere, which chose where the focus goes */
+	const handleCloseButton = () => {
+		editingButton?.button.focus();
+		setEditingButton( null );
 	};
 
 	/**
@@ -814,13 +949,39 @@ export default function Edit( {
 	};
 
 	/**
-	 * Render the media of one slide: an embed poster, a lightbox link, or the image.
+	 * Render the media of one slide: a looping video, an embed poster, a lightbox
+	 * link, or the image.
 	 *
-	 * The three cases used to be one nested conditional in the slide's JSX.
+	 * The cases used to be one nested conditional in the slide's JSX.
 	 * @param item The slide's own item.
 	 * @return The element to show for it.
 	 */
 	const renderItemMedia = ( item: SliderImage ) => {
+		if ( isBackgroundVideo( item ) ) {
+			return (
+				<div className="gslider-autoplay-video-box">
+					<img
+						src={ item.url }
+						alt={ altOf( item, 'image', false ) }
+						loading={ enableLazyLoad ? 'lazy' : undefined }
+					/>
+					{ /* None without the button that stops it: the only one is
+					     in a hidden slide */ }
+					{ showsButton && playsLoops && (
+						<video
+							className="gslider-autoplay-video"
+							src={ item.videoFileUrl }
+							muted
+							loop
+							playsInline
+							preload="none"
+							aria-hidden="true"
+						/>
+					) }
+				</div>
+			);
+		}
+
 		if ( isExternalVideo( item ) || isFileVideo( item ) ) {
 			return (
 				<div className="gslider-embed-video gslider-embed-video-editor">
@@ -862,6 +1023,45 @@ export default function Edit( {
 				loading={ enableLazyLoad ? 'lazy' : undefined }
 			/>
 		);
+	};
+
+	/**
+	 * The caption box, as save.tsx prints it. Here the text follows the
+	 * previewed device.
+	 *
+	 * @param item The slide's own item.
+	 * @return The box, or null without a text and a button.
+	 */
+	const renderCaption = ( item: SliderImage ) => {
+		const caption = showCaption?.[ deviceType ] && item.caption;
+		const button = slideButton( attributes, item );
+		if ( button ) {
+			const { href, ...link } = button.link;
+			return (
+				<div className="gslider-image-slider-caption has-button">
+					{ caption && (
+						<span className="gslider-image-slider-caption-text">
+							{ caption }
+						</span>
+					) }
+					<div className="gslider-image-slider-button-wrap">
+						<a
+							className="gslider-image-slider-button"
+							href={ href }
+							{ ...link }
+							onClick={ ( event ) => event.preventDefault() }
+						>
+							{ button.text }
+						</a>
+					</div>
+				</div>
+			);
+		}
+		return caption ? (
+			<div className="gslider-image-slider-caption" aria-live="polite">
+				{ caption }
+			</div>
+		) : null;
 	};
 
 	/**
@@ -923,6 +1123,7 @@ export default function Edit( {
 						ref={ swiperContainerRef }
 						role="region"
 						aria-label={ __( 'Image Slider', 'gslider-blocks' ) }
+						onPointerDownCapture={ pressPreview }
 						{ ...( globalID && { id: globalID } ) }
 					>
 						{ showsButton && (
@@ -1030,15 +1231,7 @@ export default function Edit( {
 													</div>
 												) }
 										</div>
-										{ showCaption?.[ deviceType ] &&
-										item.caption ? (
-											<div
-												className="gslider-image-slider-caption"
-												aria-live="polite"
-											>
-												{ item.caption }
-											</div>
-										) : null }
+										{ renderCaption( item ) }
 
 										{ item.hidden === true && (
 											<span className="gslider-hidden-slide-label">
@@ -1074,10 +1267,17 @@ export default function Edit( {
 															images: newimages,
 														} );
 													} }
-													label={ __(
-														'Move Left',
-														'gslider-blocks'
-													) }
+													label={
+														vertical
+															? __(
+																	'Move Up',
+																	'gslider-blocks'
+															  )
+															: __(
+																	'Move Left',
+																	'gslider-blocks'
+															  )
+													}
 													showTooltip={ true }
 												/>
 											) }
@@ -1105,10 +1305,17 @@ export default function Edit( {
 															images: newimages,
 														} );
 													} }
-													label={ __(
-														'Move Right',
-														'gslider-blocks'
-													) }
+													label={
+														vertical
+															? __(
+																	'Move Down',
+																	'gslider-blocks'
+															  )
+															: __(
+																	'Move Right',
+																	'gslider-blocks'
+															  )
+													}
 													showTooltip={ true }
 												/>
 											) }
@@ -1244,6 +1451,28 @@ export default function Edit( {
 													label={ linkTooltipLabel(
 														enableimageLinks,
 														showTooltip
+													) }
+													showTooltip={ true }
+												/>
+											) }
+
+											{ enableSlideButtons && (
+												<Button
+													icon={
+														<ToolbarButtonIcon />
+													}
+													className="gslider-image-action-btn gslider-image-edit-btn"
+													onClick={ (
+														event: MouseEvent< HTMLElement >
+													) =>
+														setEditingButton( {
+															index,
+															button: event.currentTarget,
+														} )
+													}
+													label={ __(
+														'Edit Button',
+														'gslider-blocks'
 													) }
 													showTooltip={ true }
 												/>
@@ -1418,6 +1647,29 @@ export default function Edit( {
 											</Popover>
 										) }
 
+										{ editingButton?.index === index && (
+											<SlideButtonPopover
+												item={ item }
+												anchor={ editingButton.button }
+												onSave={ ( values ) =>
+													handleSaveButton(
+														index,
+														values
+													)
+												}
+												onRemove={ () =>
+													handleSaveButton(
+														index,
+														null
+													)
+												}
+												onClose={ handleCloseButton }
+												onFocusOutside={ () =>
+													setEditingButton( null )
+												}
+											/>
+										) }
+
 										{ editingVideo?.index === index && (
 											<SlideVideoPopover
 												item={ item }
@@ -1540,10 +1792,12 @@ export default function Edit( {
 							) }
 
 						{ /* Pagination inside swiper container */ }
-						<div
-							className="swiper-pagination swiper-pagination-image-slider"
-							ref={ paginationInsideRef }
-						></div>
+						{ paginationPositionType === 'inside' && (
+							<div
+								className="swiper-pagination swiper-pagination-image-slider"
+								ref={ paginationInsideRef }
+							></div>
+						) }
 
 						{ hasProgressLine && (
 							<div

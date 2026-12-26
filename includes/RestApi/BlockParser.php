@@ -51,6 +51,7 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 			'sliderType',
 			'slideEffect',
 			'carouselEffect',
+			'carouselDirection',
 			'carouselPerColumn',
 			'carouselAutoWidth',
 			'carouselPerColumnGap',
@@ -638,6 +639,12 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 				$effect = $is_post_carousel ? PostCarouselRenderer::resolve_carousel_effect( $attrs ) : CarouselEffect::resolve_effect( $attrs );
 			}
 
+			// The Image Slider moves up and down as in vertical.ts. Slides of natural width stand side by side, so not there.
+			$is_vertical_image_slider = 'gslider-blocks/image-slider' === $block_name && class_exists( CarouselEffect::class ) && 'creative' !== $carousel_effect && 'vertical' === CarouselEffect::resolve_direction( $attrs );
+			if ( $is_vertical_image_slider ) {
+				$attrs['carouselAutoWidth'] = [];
+			}
+
 			// The Image Slider runs Fade, Flip, Cube, Cards and Creative only with one column on every device, and then shows one slide with no gap.
 			$is_single_slide = false;
 			$auto_width      = [];
@@ -773,11 +780,18 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 			if ( $is_query_carousel ) {
 				$is_vertical = 'vertical' === ( $is_post_carousel ? PostCarouselRenderer::resolve_carousel_direction( $attrs ) : CarouselEffect::resolve_direction( $attrs ) );
 			} else {
-				$is_vertical = 'vertical' === ( $attrs['direction'] ?? 'horizontal' );
+				$is_vertical = $is_vertical_image_slider || 'vertical' === ( $attrs['direction'] ?? 'horizontal' );
 			}
-			if ( $is_query_carousel && $is_vertical ) {
+			if ( ( $is_query_carousel && $is_vertical ) || $is_vertical_image_slider ) {
 				$config['pagination']['dynamicBullets']      = false;
 				$config['pagination']['progressbarOpposite'] = true;
+			}
+			if ( $is_vertical_image_slider ) {
+				// The page scrolls on at the first and the last slide.
+				$config['touchReleaseOnEdges'] = true;
+				if ( $config['mousewheel'] ) {
+					$config['mousewheel'] = [ 'releaseOnEdges' => true ];
+				}
 			}
 
 			if ( ( $is_query_carousel || $is_single_slide ) && 'fade' === $effect ) {
@@ -843,7 +857,9 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 				$config['cardsEffect'] = [ 'slideShadows' => (bool) ( $attrs['cardsSlideShadows'] ?? true ) ];
 			}
 
-			if ( $is_query_carousel && ! empty( $attrs['freeMode'] ) ) {
+			// As in the markup: the Image Slider needs the swipe, an effect that slides, and no marquee.
+			$can_drag_freely = $is_query_carousel || ( 'gslider-blocks/image-slider' === $block_name && $allow_touch_move && ! $is_single_slide && 'marquee' !== ( $attrs['carouselMode'] ?? '' ) );
+			if ( $can_drag_freely && ! empty( $attrs['freeMode'] ) ) {
 				$config['freeMode'] = [
 					'enabled'  => true,
 					'momentum' => true,
@@ -980,6 +996,11 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 					'videoFileId'      => absint( $item['videoFileId'] ?? 0 ),
 					'videoPlayback'    => 'background' === ( $item['videoPlayback'] ?? '' ) ? 'background' : '',
 					'slideHash'        => sanitize_title( sanitize_text_field( $item['slideHash'] ?? '' ) ),
+					'buttonText'       => sanitize_text_field( $item['buttonText'] ?? '' ),
+					'buttonLink'       => esc_url_raw( $item['buttonLink'] ?? '' ),
+					'buttonTargetLink' => ! empty( $item['buttonTargetLink'] ),
+					'buttonNofollow'   => ! empty( $item['buttonNofollow'] ),
+					'buttonSponsored'  => ! empty( $item['buttonSponsored'] ),
 				];
 			}
 

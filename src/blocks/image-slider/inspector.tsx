@@ -26,6 +26,7 @@ import NavigationStylePanel from './inspector/styles/NavigationStylePanel';
 import PaginationStylePanel from './inspector/styles/PaginationStylePanel';
 import ThumbnailsStylePanel from './inspector/styles/ThumbnailsStylePanel';
 import CursorFollowerPanel from '@Carousel/inspector/CursorFollowerPanel';
+import { isMarquee, withMarquee } from './marquee';
 import type { PanelProps } from './types';
 
 type InspectorProps = Pick< PanelProps, 'attributes' | 'setAttributes' >;
@@ -40,7 +41,7 @@ const Inspector = ( { attributes, setAttributes }: InspectorProps ) => {
 		enableimageLinks,
 		showTooltip,
 		enableCursorFollower,
-	} = attributes;
+	} = withMarquee( attributes );
 
 	useInspectorEffects( attributes, setAttributes );
 
@@ -94,12 +95,14 @@ const Inspector = ( { attributes, setAttributes }: InspectorProps ) => {
 				openPanels={ openPanels }
 				togglePanel={ togglePanel }
 			/>
-			<CarouselEffectPanel
-				attributes={ attributes }
-				setAttributes={ setAttributes }
-				openPanels={ openPanels }
-				togglePanel={ togglePanel }
-			/>
+			{ ! isMarquee( attributes ) && (
+				<CarouselEffectPanel
+					attributes={ attributes }
+					setAttributes={ setAttributes }
+					openPanels={ openPanels }
+					togglePanel={ togglePanel }
+				/>
+			) }
 
 			{ showNavigation?.[ deviceType ] && (
 				<NavigationPanel

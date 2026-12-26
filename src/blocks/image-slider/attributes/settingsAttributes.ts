@@ -61,6 +61,20 @@ const settingsAttributes = {
 		type: 'boolean',
 		default: false,
 	},
+	/** Devices on which the looping videos play. The others show the image. */
+	enableBackgroundVideo: {
+		type: 'object',
+		default: {
+			Desktop: true,
+			Tablet: true,
+			Mobile: true,
+		},
+	},
+	/** Whether visitors who asked their browser to save data get the image. */
+	backgroundVideoSaveData: {
+		type: 'boolean',
+		default: true,
+	},
 	autoplayDelay: {
 		type: 'object',
 		default: {
@@ -109,6 +123,10 @@ const settingsAttributes = {
 		type: 'boolean',
 		default: true,
 	},
+	freeMode: {
+		type: 'boolean',
+		default: false,
+	},
 	pauseOnHover: {
 		type: 'boolean',
 		default: false,
@@ -121,9 +139,49 @@ const settingsAttributes = {
 		type: 'boolean',
 		default: false,
 	},
+	/** `carousel`, or `marquee` for one row that never stops. */
+	carouselMode: {
+		type: 'string',
+		default: 'carousel',
+	},
+	/** Milliseconds for one slide to pass in a marquee. */
+	marqueeSpeed: {
+		type: 'object',
+		default: {
+			Desktop: 6000,
+			Tablet: 6000,
+			Mobile: 6000,
+		},
+	},
+	marqueePauseOnHover: {
+		type: 'boolean',
+		default: true,
+	},
 	carouselEffect: {
 		type: 'string',
 		default: 'slide',
+	},
+	/** Read it with `isVertical()`: not every effect can run up and down. */
+	carouselDirection: {
+		type: 'string',
+		default: 'horizontal',
+	},
+	/** Height of the whole slider while it is vertical. */
+	carouselVerticalHeight: {
+		type: 'object',
+		default: {
+			Desktop: '',
+			Tablet: '',
+			Mobile: '',
+		},
+	},
+	carouselVerticalHeightUnits: {
+		type: 'object',
+		default: {
+			Desktop: 'px',
+			Tablet: 'px',
+			Mobile: 'px',
+		},
 	},
 	/** Darkens the cards behind the top one. Only the effect `cards` reads it. */
 	cardsSlideShadows: {

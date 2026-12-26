@@ -61,12 +61,16 @@ describe( 'cursor follower in the page', () => {
 	let media;
 	let onChange;
 
-	const click = ( target, clientX, pointerType = 'mouse' ) => {
+	const click = ( target, clientX, pointerType = 'mouse', clientY = 0 ) => {
 		const down = new window.Event( 'pointerdown', { bubbles: true } );
 		down.pointerType = pointerType;
 		target.dispatchEvent( down );
 		target.dispatchEvent(
-			new window.MouseEvent( 'click', { bubbles: true, clientX } )
+			new window.MouseEvent( 'click', {
+				bubbles: true,
+				clientX,
+				clientY,
+			} )
 		);
 	};
 
@@ -81,6 +85,7 @@ describe( 'cursor follower in the page', () => {
 			left: 0,
 			top: 0,
 			width: 100,
+			height: 100,
 		} );
 		swiperElement.swiper = swiper;
 		initCursorFollower( document.body.firstChild, swiperElement );
@@ -113,6 +118,15 @@ describe( 'cursor follower in the page', () => {
 		swiper.rtlTranslate = true;
 		init();
 		click( document.querySelector( 'p' ), 10 );
+		expect( swiper.slideNext ).toHaveBeenCalledTimes( 1 );
+	} );
+
+	it( 'uses the top and bottom half of a vertical slider', () => {
+		swiper.params = { direction: 'vertical' };
+		init();
+		click( document.querySelector( 'p' ), 90, 'mouse', 10 );
+		expect( swiper.slidePrev ).toHaveBeenCalledTimes( 1 );
+		click( document.querySelector( 'p' ), 10, 'mouse', 90 );
 		expect( swiper.slideNext ).toHaveBeenCalledTimes( 1 );
 	} );
 

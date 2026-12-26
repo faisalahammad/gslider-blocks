@@ -7,6 +7,7 @@ import ResponsiveRangeControl from '@Components/responsive-range-control';
 import { autoWidthOf } from '@Carousel/autoWidth';
 import { isSingleSlideEffect, showsSingleSlide } from '../../slideEffect';
 import { canZoomOn, hasSlowZoom, playPauseForZoom } from '../../slowZoom';
+import { withVertical } from '../../vertical';
 import type { PanelProps } from '../../types';
 
 // The names are the ones of creativeTransitions.ts.
@@ -48,7 +49,7 @@ const CarouselEffectPanel = ( {
 		deviceType,
 		kenBurnsEffect,
 		kenBurnsScale,
-	} = attributes;
+	} = withVertical( attributes );
 	const hasNaturalWidth = !! autoWidthOf( carouselAutoWidth );
 
 	return (

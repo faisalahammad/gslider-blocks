@@ -7,13 +7,17 @@
 @use "../../carousel/styles/embed-video-file";
 @use "../../carousel/styles/focus-ring" as *;
 @use "../../carousel/styles/hit-area";
+@use "../../carousel/styles/image-overlay";
 @use "../../carousel/styles/ken-burns";
+@use "../../carousel/styles/modes";
 @use "../../carousel/styles/play-pause";
 @use "../../carousel/styles/play-pause-saved";
 @use "../../carousel/styles/pre-init";
 @use "../../carousel/styles/shuffle";
+@use "../../carousel/styles/slide-button";
 @use "../../carousel/styles/thumb-strip" as *;
 @use "../../carousel/styles/thumb-strip-buttons" as *;
+@use "../../carousel/styles/vertical";
 @include shuffle.wait(".gslider-image-slider-wrapper[data-random-order]");
 
 /*
@@ -172,6 +176,9 @@
 	@include embed-video.styles;
 	@include embed-video-file.styles;
 
+	// Not over a video that waits for a click: it has controls of its own.
+	@include image-overlay.styles(".gslider-image-item:not(:has(.gslider-embed-video))");
+
 	// A caption over the image would cover the controls of the player.
 	&:not(.is-caption-below) .swiper-slide.has-video-player .gslider-image-slider-caption {
 		display: none;
@@ -272,9 +279,51 @@
 	}
 }
 
+/*
+ * A visitor who asks for reduced motion gets the standard slider with its
+ * arrows and dots. In the marquee they would leave empty room: outside the
+ * slider they replace the padding and the bottom margin of the block. Four
+ * classes, as those rules have three.
+ */
+@media (prefers-reduced-motion: no-preference) {
+
+	.gslider-image-slider-wrapper {
+
+		@include modes.marquee(".swiper-pagination-image-slider");
+
+		&.is-mode-marquee.is-mode-marquee.is-mode-marquee {
+			margin-bottom: var(--gslider-marquee-margin-bottom, 0);
+			padding: var(--gslider-marquee-padding, 0);
+		}
+	}
+}
+
 @include play-pause.styles(".gslider-image-slider-wrapper");
 @include play-pause-saved.styles(".gslider-image-slider-wrapper");
 @include autoplay-progress.styles(".gslider-image-slider-wrapper");
+@include slide-button.styles(".gslider-image-slider-wrapper .gslider-image-slider-button");
+
+// It stands on the page there, which is often as white as the button.
+.gslider-image-slider-wrapper.is-caption-below .gslider-image-slider-button {
+	border: 1px solid currentcolor;
+}
+
+// The text goes with its space where captions are off.
+.gslider-image-slider-caption-text {
+	display: block;
+	margin-bottom: 8px;
+}
+
+// These effects show parts of the slides behind. A press there is not meant for
+// their buttons.
+.gslider-image-slider-wrapper .swiper:is(.swiper-fade, .swiper-cube, .swiper-flip, .swiper-cards, .swiper-creative) .swiper-slide:not(.swiper-slide-active) .gslider-image-slider-button {
+	pointer-events: none;
+}
+
+// Neither a slide nor a video moves by itself on this device.
+.gslider-image-slider-wrapper.is-motionless .gslider-play-pause {
+	display: none;
+}
 
 /*
  * The button is in the top corner at the end of the line. Arrows in the same
@@ -562,6 +611,106 @@ $zoomed-image: "#{$slide-image}:not(:where(.gslider-autoplay-video-box > img))";
 .gslider-image-slider-wrapper.is-auto-width {
 
 	@include natural-width;
+}
+
+$dots: ".swiper-pagination:not(.swiper-pagination-progressbar)";
+
+@include vertical.styles(".gslider-image-slider-wrapper") {
+
+	// Without a height a vertical Swiper shows every slide at once. The height
+	// of a horizontal slide, for each slide in view.
+	> .swiper:not(.gslider-post-thumbs) {
+		height: var(--gslider-vertical-height, calc(var(--gslider-per-view, 1) * clamp(250px, 50vh, 500px) + (var(--gslider-per-view, 1) - 1) * var(--gslider-gap, 0px)));
+	}
+
+	> .swiper:not(.swiper-initialized, .gslider-post-thumbs) {
+		// It is a grid, and its row would grow with the images.
+		grid-template-rows: 100%;
+
+		> .swiper-wrapper {
+			flex-direction: column;
+		}
+
+		> .swiper-wrapper > .swiper-slide {
+			width: 100%;
+			min-height: 0;
+			height: calc((100% - (var(--gslider-per-view, 1) - 1) * var(--gslider-gap, 0px)) / var(--gslider-per-view, 1));
+			margin-inline-end: 0;
+			// stylelint-disable-next-line length-zero-no-unit
+			margin-block-end: var(--gslider-gap, 0px);
+		}
+	}
+
+	.gslider-image-slider-content-wrapper {
+		height: 100%;
+	}
+
+	// The slide has a set height: the image gets what the caption leaves.
+	&.is-caption-below .swiper-slide .gslider-image-slider-content-wrapper {
+		height: 100%;
+
+		.gslider-image-item {
+			flex: 1 1 0;
+			min-height: 0;
+		}
+
+		.gslider-image-slider-caption {
+			flex: none;
+		}
+	}
+
+	// A line for the dots under the caption of each slide.
+	&.is-caption-below > .swiper:has(> #{$dots}) {
+
+		.swiper-slide .gslider-image-slider-content-wrapper {
+			height: calc(100% - 32px);
+		}
+
+		> #{$dots} {
+			position: absolute;
+			bottom: 0 !important;
+		}
+	}
+
+	// They hang from the top and stand on the bottom, not on their middle.
+	:is(.gslider-navigation-default-icon-wrapper, .gslider-navigation-custom-icon-wrapper).center :is(.swiper-button-prev, .swiper-button-next) {
+		margin-block: 0;
+	}
+
+	// The lower arrow inside the slider would cover the dots, and a caption of
+	// one or two lines.
+	&.inside > .swiper:has(> #{$dots}) .center .swiper-button-next {
+		margin-block-end: 32px;
+	}
+
+	&.inside > .swiper:has(.gslider-image-slider-caption) .center .swiper-button-next {
+		margin-block-end: 46px;
+	}
+
+	&.inside.is-caption-below > .swiper:has(> #{$dots}) .center .swiper-button-next {
+		margin-block-end: 78px;
+	}
+
+	// Arrows inside the slider are not a child of the wrapper, as the shared
+	// rules for these languages expect.
+	[dir="rtl"] & > .swiper > .gslider-navigation-default-icon-wrapper {
+
+		.swiper-button-prev::after {
+			content: "prev";
+		}
+
+		.swiper-button-next::after {
+			content: "next";
+		}
+	}
+
+	[dir="rtl"] & > .swiper > .gslider-navigation-custom-icon-wrapper {
+
+		.swiper-button-prev :is(svg, img),
+		.swiper-button-next :is(svg, img) {
+			transform: none;
+		}
+	}
 }
 
 // After the slides of natural width: the thumbnails are slides too.

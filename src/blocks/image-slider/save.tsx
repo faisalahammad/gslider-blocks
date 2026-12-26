@@ -1,6 +1,7 @@
 import { useBlockProps } from '@wordpress/block-editor';
 import { autoWidthClasses, autoWidthOf, perViewFor } from '@Carousel/autoWidth';
 import { resolveAlt } from '@Carousel/imageAlt';
+import { marqueeSpeedOf } from '@Carousel/marquee';
 import { cleanSlideHash } from '@Carousel/slideHash';
 import PlayPauseButton from '@Carousel/PlayPauseButton';
 import { slidesPerGroup, stepsOf } from '@Carousel/slidesPerStep';
@@ -9,13 +10,22 @@ import renderCursorFollower, {
 	cursorFollowerDevices,
 } from '@Carousel/CursorFollower';
 import captionClasses from './captionClasses';
+import { hasImageOverlay } from './imageOverlay';
+import { isMarquee, withMarquee } from './marquee';
 import { showsPlayPause } from './playPause';
+import { FREE_DRAG, usesFreeDrag } from './freeDrag';
 import showsProgressLine from './progressLine';
 import { effectToSave } from './slideEffect';
 import { hasSlowZoom } from './slowZoom';
+import slideButton from './slideButton';
 import slideKey from './slideKey';
 import renderThumbnailStrip from './thumbnailStrip';
-import { isBackgroundVideo, isFileVideo } from './videoFile';
+import {
+	hasBackgroundVideo,
+	isBackgroundVideo,
+	isFileVideo,
+} from './videoFile';
+import { isVertical, withVertical } from './vertical';
 import visibleSlides from './visibleSlides';
 import type { Device, SaveProps, SliderImage } from './types';
 
@@ -37,7 +47,9 @@ const isVideo = ( item: SliderImage ) =>
 	isExternalVideo( item ) ||
 	( isFileVideo( item ) && ! isBackgroundVideo( item ) );
 
-export default function Save( { attributes }: SaveProps ) {
+export default function Save( { attributes: chosen }: SaveProps ) {
+	const vertical = isVertical( chosen );
+	const attributes = withVertical( withMarquee( chosen ) );
 	const {
 		blockId,
 		carouselAutoWidth,
@@ -88,6 +100,8 @@ export default function Save( { attributes }: SaveProps ) {
 
 		enableimageLinks,
 		enableLightbox,
+		enableBackgroundVideo,
+		backgroundVideoSaveData,
 		showTooltip,
 		imageLinkTarget,
 		imageLinkRel,
@@ -100,6 +114,9 @@ export default function Save( { attributes }: SaveProps ) {
 	const hasSlides = shownImages.length > 0;
 	// Not without slides: the server gives no other slider the early image then.
 	const isShuffled = enableRandomOrder && hasSlides;
+
+	const marqueeSpeed =
+		isMarquee( attributes ) && marqueeSpeedOf( attributes.marqueeSpeed );
 
 	const trimmedGlobalClass = globalClass?.trim();
 
@@ -126,7 +143,11 @@ export default function Save( { attributes }: SaveProps ) {
 			thumbnailStrip ? ' has-thumb-strip' : ''
 		}${
 			hasSlowZoom( attributes ) ? ' has-ken-burns' : ''
-		}${ autoWidthClasses( autoWidth ) }`,
+		}${ autoWidthClasses( autoWidth ) }${
+			isMarquee( attributes ) ? ' is-mode-marquee' : ''
+		}${ vertical ? ' is-direction-vertical' : '' }${
+			hasImageOverlay( attributes ) ? ' has-image-overlay' : ''
+		}`,
 		...( globalID ? { id: globalID } : {} ),
 	} );
 
@@ -164,6 +185,12 @@ export default function Save( { attributes }: SaveProps ) {
 	const lightboxDevices = [ 'Desktop', 'Tablet', 'Mobile' ]
 		.filter( ( device ) => enableLightbox?.[ device as Device ] === true )
 		.join( ' ' );
+
+	// Printed only with a looping video, and only when it is not the default.
+	const hasLoopingVideo = hasBackgroundVideo( images );
+	const videoDevices = [ 'Desktop', 'Tablet', 'Mobile' ].filter(
+		( device ) => enableBackgroundVideo?.[ device as Device ] !== false
+	);
 
 	// Save custom links only when some devices have the lightbox off, so view.js can open them there
 	const linkOnLightboxOff =
@@ -255,7 +282,11 @@ export default function Save( { attributes }: SaveProps ) {
 			  }
 			: false,
 		allowTouchMove,
-		mousewheel: mousewheelControl,
+		// The page scrolls on at the first and the last slide.
+		mousewheel:
+			vertical && mousewheelControl
+				? { releaseOnEdges: true }
+				: mousewheelControl,
 
 		keyboard: keyboardNavigation
 			? {
@@ -281,6 +312,8 @@ export default function Save( { attributes }: SaveProps ) {
 			dynamicBullets:
 				paginationType === 'bullets' ? dynamicBullets : false,
 			clickable: true,
+			// Of the bar's two places the one along the top.
+			...( vertical && { progressbarOpposite: true } ),
 		},
 
 		// Last and only when set, so markup of existing blocks stays the same.
@@ -289,6 +322,11 @@ export default function Save( { attributes }: SaveProps ) {
 		...( rewind && ! infiniteLoop && { rewind: true } ),
 		...( effect === 'cards' && {
 			cardsEffect: { slideShadows: cardsSlideShadows },
+		} ),
+		...( usesFreeDrag( attributes ) && FREE_DRAG ),
+		...( vertical && {
+			direction: 'vertical',
+			touchReleaseOnEdges: true,
 		} ),
 	} );
 
@@ -417,6 +455,41 @@ export default function Save( { attributes }: SaveProps ) {
 		);
 	};
 
+	/**
+	 * Render the caption box of one slide. One with a button is not `aria-live`:
+	 * a screen reader would read the link out with every slide.
+	 * @param item The slide's own item.
+	 * @return The box, or null for a slide without a caption and a button.
+	 */
+	const renderCaption = ( item: SliderImage ) => {
+		const caption = anyCaptionEnabled && item.caption;
+		const button = slideButton( attributes, item );
+		if ( button ) {
+			return (
+				<div className="gslider-image-slider-caption has-button">
+					{ caption && (
+						<span className="gslider-image-slider-caption-text">
+							{ caption }
+						</span>
+					) }
+					<div className="gslider-image-slider-button-wrap">
+						<a
+							className="gslider-image-slider-button"
+							{ ...button.link }
+						>
+							{ button.text }
+						</a>
+					</div>
+				</div>
+			);
+		}
+		return caption ? (
+			<div className="gslider-image-slider-caption" aria-live="polite">
+				{ caption }
+			</div>
+		) : null;
+	};
+
 	return (
 		<div
 			{ ...blockProps }
@@ -427,10 +500,21 @@ export default function Save( { attributes }: SaveProps ) {
 			{ ...( lightboxDevices && {
 				'data-slide-lightbox': lightboxDevices,
 			} ) }
+			{ ...( hasLoopingVideo &&
+				videoDevices.length < 3 && {
+					'data-autoplay-video-devices': videoDevices.join( ' ' ),
+				} ) }
+			{ ...( hasLoopingVideo &&
+				backgroundVideoSaveData === false && {
+					'data-autoplay-video-save-data': 'ignore',
+				} ) }
 			{ ...( effect === 'creative' && {
 				'data-transition-style': creativeTransitionStyle,
 			} ) }
 			{ ...( isShuffled && { 'data-random-order': 'true' } ) }
+			{ ...( marqueeSpeed && {
+				'data-marquee-speed': `${ marqueeSpeed.Desktop } ${ marqueeSpeed.Tablet } ${ marqueeSpeed.Mobile }`,
+			} ) }
 		>
 			<div className="swiper" role="region" aria-label="Image Slider">
 				{ hasSlides && showsPlayPause( attributes ) && (
@@ -459,14 +543,7 @@ export default function Save( { attributes }: SaveProps ) {
 										</div>
 									) }
 								</div>
-								{ anyCaptionEnabled && item.caption ? (
-									<div
-										className="gslider-image-slider-caption"
-										aria-live="polite"
-									>
-										{ item.caption }
-									</div>
-								) : null }
+								{ renderCaption( item ) }
 							</div>
 						</div>
 					) ) }

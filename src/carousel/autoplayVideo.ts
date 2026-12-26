@@ -31,6 +31,19 @@ const PLAYING = 'is-playing';
  */
 const SWIPER_EVENTS = 'slideChange transitionEnd resize';
 
+/**
+ * Whether the visitor asked the browser to save data. Only browsers built on
+ * Chromium tell; in Firefox and Safari there is no `navigator.connection`.
+ *
+ * @return True only when the browser says so.
+ */
+export const prefersSaveData = () =>
+	(
+		window.navigator as Navigator & {
+			connection?: { saveData?: boolean };
+		}
+	 ).connection?.saveData === true;
+
 interface AutoplayVideoOptions {
 	selector?: string;
 	pausedClass?: string;
@@ -119,8 +132,11 @@ export const initAutoplayVideos = (
 
 	// `playing` does not bubble, but it can be caught on the way down.
 	const onPlaying = ( { target }: Event ) => {
-		if ( target instanceof Element && target.matches( selector ) ) {
-			target.classList.add( PLAYING );
+		const element = target as Element;
+		// No `instanceof`: the canvas of the editor is another document, with
+		// an `Element` of its own.
+		if ( element.matches( selector ) ) {
+			element.classList.add( PLAYING );
 		}
 	};
 

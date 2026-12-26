@@ -40,6 +40,13 @@ export interface SliderImage {
 	videoFileId?: number;
 	/** `background` for a muted loop. A video a click starts has no such key. */
 	videoPlayback?: string;
+	/** The button in the caption box. It needs both. See slideButton.ts. */
+	buttonText?: string;
+	buttonLink?: string;
+	/** Opens in a new tab. */
+	buttonTargetLink?: boolean;
+	buttonNofollow?: boolean;
+	buttonSponsored?: boolean;
 }
 
 /** What the controls save where the default does not tell it. */

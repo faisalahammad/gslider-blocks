@@ -61,6 +61,7 @@ const sentinel = {
 	} ),
 	// Newer than the frozen files of this set. It has cases of its own.
 	showAutoplayProgress: false,
+	enableSlideButtons: false,
 	// The style code multiplies these by 100, so a name would print NaN.
 	globalNormalBackgroundImagePosition: {
 		Desktop: { x: 0.11, y: 0.12 },
@@ -294,6 +295,13 @@ const SLIDE = {
 		videoFileId: 31,
 		videoPlayback: 'background',
 	},
+	button: {
+		id: 32,
+		url: 'https://example.com/button.jpg',
+		alt: 'With a button',
+		buttonText: 'Shop & "save" <b>',
+		buttonLink: 'https://example.com/shop?a=1&b=2',
+	},
 	videoFileRelative: {
 		id: 29,
 		url: 'https://example.com/relative.jpg',
@@ -310,6 +318,15 @@ const SLIDE = {
 		videoExternalUrl: 'https://example.com/film',
 		videoExternalId: '',
 	},
+};
+
+/** A button with every option. */
+const BUTTON_OPTIONS = {
+	buttonText: 'Read more',
+	buttonLink: '/more',
+	buttonTargetLink: true,
+	buttonNofollow: true,
+	buttonSponsored: true,
 };
 
 const THREE_IMAGES = [ SLIDE.first, SLIDE.second, SLIDE.third ];
@@ -473,10 +490,60 @@ export const savedCases = [
 		showCaption: onDevices( ...DEVICES ),
 		images: [ SLIDE.caption, SLIDE.youtube, SLIDE.linked ],
 	} ),
+	// The three heights of the styles: set, from Height, and none.
+	slider( 'vertical', {
+		carouselDirection: 'vertical',
+		carouselVerticalHeight: { Desktop: 600, Tablet: '', Mobile: 70 },
+		carouselVerticalHeightUnits: {
+			Desktop: 'px',
+			Tablet: 'px',
+			Mobile: 'vh',
+		},
+	} ),
+	slider( 'vertical-with-everything', {
+		carouselDirection: 'vertical',
+		carouselEffect: 'fade',
+		carouselPerColumn: { Desktop: 3, Tablet: '1.2', Mobile: 1 },
+		carouselPerColumnGap: { Desktop: 20, Tablet: 15, Mobile: 0 },
+		slidesPerStep: { Desktop: 3, Tablet: 1, Mobile: 1 },
+		layoutHeight: { Desktop: '', Tablet: 300, Mobile: '' },
+		navigationArrowPositionType: 'outside',
+		carouselAutoWidth: onDevices( ...DEVICES ),
+		imageAspectRatio: { Desktop: '16/9', Tablet: '', Mobile: '' },
+		imageFit: { Desktop: 'cover', Tablet: '', Mobile: '' },
+		dynamicBullets: true,
+		showCaption: onDevices( ...DEVICES ),
+		imageCaptionPosition: 'below',
+		showThumbnails: onDevices( ...DEVICES ),
+		kenBurnsEffect: 'in',
+		infiniteLoop: false,
+		rewind: true,
+		globalClass: 'my-class',
+	} ),
+	slider( 'vertical-with-mousewheel', {
+		carouselDirection: 'vertical',
+		mousewheelControl: true,
+		centeredSlides: true,
+		paginationType: 'progressbar',
+	} ),
+	// They stay horizontal.
+	...[ 'coverflow', 'creative' ].map( ( effect ) =>
+		slider( `vertical-with-${ effect }`, {
+			carouselDirection: 'vertical',
+			carouselVerticalHeight: { Desktop: 600, Tablet: 500, Mobile: 400 },
+			carouselEffect: effect,
+		} )
+	),
 	slider( 'auto-width-creative', {
 		carouselAutoWidth: onDevices( 'Mobile' ),
 		carouselEffect: 'creative',
 		imageAspectRatio: { Desktop: '4/3', Tablet: '', Mobile: '' },
+	} ),
+	slider( 'free-drag', { freeMode: true } ),
+	slider( 'free-drag-with-fade', {
+		freeMode: true,
+		carouselEffect: 'fade',
+		carouselPerColumn: { Desktop: 1, Tablet: 1, Mobile: 1 },
 	} ),
 	slider( 'no-loop', { infiniteLoop: false } ),
 	slider( 'coverflow', { carouselEffect: 'coverflow' } ),
@@ -574,6 +641,47 @@ export const savedCases = [
 	} ),
 	slider( 'caption-position-unknown', { imageCaptionPosition: 'middle' } ),
 
+	// The color alone prints nothing.
+	slider( 'image-overlay-off', { imageOverlayColor: '#123456' } ),
+	slider( 'image-overlay-desktop', {
+		showImageOverlay: onDevices( 'Desktop' ),
+		images: [ SLIDE.linked, SLIDE.youtube, SLIDE.videoBackground ],
+	} ),
+	slider( 'image-overlay-not-a-color', {
+		showImageOverlay: onDevices( ...DEVICES ),
+		imageOverlayColor: 'red; } body { display: none',
+	} ),
+
+	slider( 'slide-buttons', {
+		enableSlideButtons: true,
+		showCaption: onDevices( ...DEVICES ),
+		images: [
+			SLIDE.button,
+			{ ...SLIDE.caption, ...BUTTON_OPTIONS },
+			SLIDE.caption,
+			{ ...SLIDE.first, buttonText: 'No link' },
+			{ ...SLIDE.second, buttonText: ' ', buttonLink: '/no-text' },
+		],
+	} ),
+	slider( 'slide-buttons-captions-off', {
+		enableSlideButtons: true,
+		showCaption: onDevices(),
+		images: [ { ...SLIDE.caption, ...BUTTON_OPTIONS }, SLIDE.caption ],
+	} ),
+	slider( 'slide-buttons-captions-on-tablets', {
+		enableSlideButtons: true,
+		showCaption: onDevices( 'Tablet' ),
+		imageCaptionPosition: 'below',
+		images: [ { ...SLIDE.caption, ...BUTTON_OPTIONS }, SLIDE.button ],
+	} ),
+	slider( 'slide-buttons-with-links-and-videos', {
+		enableSlideButtons: true,
+		enableimageLinks: true,
+		images: [ SLIDE.linked, SLIDE.youtube, SLIDE.videoBackground ].map(
+			( slide ) => ( { ...slide, ...BUTTON_OPTIONS } )
+		),
+	} ),
+
 	slider( 'lightbox', {
 		enableLightbox: onDevices( ...DEVICES ),
 		images: [ SLIDE.linked, SLIDE.noAlt, SLIDE.caption ],
@@ -658,6 +766,12 @@ export const savedCases = [
 			},
 			SLIDE.videoFile,
 		],
+	} ),
+	slider( 'video-background-devices', {
+		autoplay: false,
+		enableBackgroundVideo: onDevices( 'Desktop', 'Tablet' ),
+		backgroundVideoSaveData: false,
+		images: [ SLIDE.videoBackground, SLIDE.first ],
 	} ),
 	// The places an image is printed: a video, a link, alone, in the lightbox.
 	slider( 'lazy', {
@@ -779,6 +893,36 @@ export const savedCases = [
 		navigationArrowPositionType: 'outside',
 		paginationPositionType: 'outside',
 		images: [ SLIDE.linked, SLIDE.caption, SLIDE.tooltip ],
+	} ),
+
+	slider( 'marquee', { carouselMode: 'marquee', showPlayPause: true } ),
+	slider( 'marquee-no-hover', {
+		carouselMode: 'marquee',
+		marqueePauseOnHover: false,
+		pauseOnHover: true,
+		marqueeSpeed: { Desktop: 9000, Tablet: '4000', Mobile: '' },
+		reverseDirection: true,
+	} ),
+	// None of them has a place in a row that never stops.
+	slider( 'marquee-with-other-modes', {
+		carouselMode: 'marquee',
+		carouselEffect: 'cards',
+		kenBurnsEffect: 'in',
+		centeredSlides: true,
+		stopOnLastSlide: true,
+		showThumbnails: onDevices( ...DEVICES ),
+		showAutoplayProgress: true,
+		carouselAutoWidth: onDevices( ...DEVICES ),
+		enableHashNavigation: true,
+		images: [
+			{ ...SLIDE.linked, slideHash: 'one' },
+			SLIDE.caption,
+			SLIDE.tooltip,
+		],
+	} ),
+	slider( 'marquee-creative', {
+		carouselMode: 'marquee',
+		carouselEffect: 'creative',
 	} ),
 ];
 
@@ -983,6 +1127,16 @@ export default [
 			Tablet: '',
 			Mobile: 'bottom right',
 		},
+	} ),
+	slider( 'marquee-outside-controls', {
+		carouselMode: 'marquee',
+		kenBurnsEffect: 'in',
+		showThumbnails: onDevices( ...DEVICES ),
+		navigationArrowPositionType: 'outside',
+		paginationPositionType: 'outside',
+		globalMarginDesktopCssStyle: '1px 2px 3px 4px',
+		globalPaddingDesktopCssStyle: '5px 6px 7px 8px',
+		globalMarginTabletCssStyle: '9px',
 	} ),
 	slider( 'position-without-fit', {
 		imagePosition: {

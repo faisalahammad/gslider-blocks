@@ -61,8 +61,8 @@ if ( ! class_exists( RuntimePlayPause::class, false ) ) {
 		}
 
 		/**
-		 * Whether a slider gets the button when it renders: it has autoplay and
-		 * slides, and its author never used the switch.
+		 * Whether a slider gets the button when it renders: it has autoplay or is
+		 * a marquee, it has slides, and its author never used the switch.
 		 *
 		 * @since 1.2.5
 		 *
@@ -72,7 +72,8 @@ if ( ! class_exists( RuntimePlayPause::class, false ) ) {
 		 */
 		public static function applies( string $block_content, array $block ): bool {
 			$attributes = $block['attrs'] ?? array();
-			if ( true !== ( $attributes['autoplay'] ?? false ) || array_key_exists( 'showPlayPause', $attributes ) ) {
+			$moves      = true === ( $attributes['autoplay'] ?? false ) || 'marquee' === ( $attributes['carouselMode'] ?? '' );
+			if ( ! $moves || array_key_exists( 'showPlayPause', $attributes ) ) {
 				return false;
 			}
 			// All slides can be hidden.

@@ -6,6 +6,7 @@ import {
 	autoWidthOf,
 	hasRoomToLoop,
 	keepLoopFilled,
+	makeRoomForSlide,
 	mostSlidesInView,
 	perViewFor,
 } from '../autoWidth';
@@ -139,5 +140,48 @@ describe( 'keepLoopFilled', () => {
 		swiper.params.slidesPerView = 2;
 		keepLoopFilled( swiper );
 		expect( swiper.slidesPerViewDynamic() ).toBe( 1 );
+	} );
+} );
+
+describe( 'makeRoomForSlide', () => {
+	const makeSwiper = ( change ) => {
+		const slideToLoop = jest.fn( () => 'gone' );
+		const swiper = {
+			params: { loop: true, slidesPerView: 'auto', spaceBetween: 20 },
+			// Up to three of them are in view.
+			slidesSizesGrid: [ 900, 300, 300, 300, 900, 900 ],
+			size: 1000,
+			slides: Array( 6 ).fill( {} ),
+			realIndex: 1,
+			// The row has turned by one.
+			getSlideIndexByData: ( index ) => ( index + 5 ) % 6,
+			loopFix: jest.fn(),
+			slideToLoop,
+			...change,
+		};
+		makeRoomForSlide( swiper );
+		return { swiper, slideToLoop };
+	};
+
+	it( 'moves slides behind a slide that too few follow', () => {
+		const { swiper, slideToLoop } = makeSwiper();
+		expect( swiper.slideToLoop( '0', 300, false ) ).toBe( 'gone' );
+		expect( swiper.loopFix.mock.calls ).toEqual( [
+			[ { direction: 'next', activeSlideIndex: 6, slideRealIndex: 1 } ],
+		] );
+		expect( slideToLoop.mock.calls ).toEqual( [ [ '0', 300, false ] ] );
+		expect( slideToLoop.mock.contexts ).toEqual( [ swiper ] );
+	} );
+
+	it.each( [
+		[ 'enough slides after it', 3, {} ],
+		[ 'columns', 0, { params: { loop: true, slidesPerView: 3 } } ],
+		[ 'no loop', 0, { params: { loop: false, slidesPerView: 'auto' } } ],
+		[ 'a slider that is gone', 0, { destroyed: true } ],
+	] )( 'leaves the row as it is with %s', ( _, index, change ) => {
+		const { swiper, slideToLoop } = makeSwiper( change );
+		swiper.slideToLoop( index );
+		expect( swiper.loopFix ).not.toHaveBeenCalled();
+		expect( slideToLoop ).toHaveBeenCalledWith( index );
 	} );
 } );

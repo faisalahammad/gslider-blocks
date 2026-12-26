@@ -54,9 +54,12 @@ const initCursorFollower = (
 		target.closest( '.swiper' ) === swiperElement &&
 		! target.closest( INTERACTIVE );
 
-	// In RTL the previous slide is on the right side.
-	const isPrevious = ( clientX: number ) => {
+	// Up or left is the previous slide, in RTL the right side.
+	const isPrevious = ( { clientX, clientY }: MouseEvent ) => {
 		const rect = swiperElement.getBoundingClientRect();
+		if ( swiperElement.swiper?.params?.direction === 'vertical' ) {
+			return clientY - rect.top < rect.height / 2;
+		}
 		return (
 			clientX - rect.left < rect.width / 2 !==
 			Boolean( swiperElement.swiper?.rtlTranslate )
@@ -79,7 +82,7 @@ const initCursorFollower = (
 		}
 
 		const rect = swiperElement.getBoundingClientRect();
-		follower.classList.toggle( 'is-left', isPrevious( pointer.clientX ) );
+		follower.classList.toggle( 'is-left', isPrevious( pointer ) );
 		follower.style.transform = `translate3d(${
 			pointer.clientX - rect.left
 		}px, ${ pointer.clientY - rect.top }px, 0) translate(-50%, -50%)`;
@@ -128,7 +131,7 @@ const initCursorFollower = (
 			return;
 		}
 
-		if ( isPrevious( event.clientX ) ) {
+		if ( isPrevious( event ) ) {
 			swiper.slidePrev();
 		} else {
 			swiper.slideNext();

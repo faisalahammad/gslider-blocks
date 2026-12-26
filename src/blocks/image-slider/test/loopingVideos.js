@@ -6,6 +6,7 @@ import { holdLoopingVideos, initLoopingVideos } from '../loopingVideos';
 
 jest.mock( '@Carousel/autoplayVideo', () => ( {
 	initAutoplayVideos: jest.fn(),
+	prefersSaveData: jest.fn( () => false ),
 } ) );
 
 const VIDEO = '<video class="gslider-autoplay-video"></video>';
@@ -14,7 +15,7 @@ const BUTTON = '<button class="gslider-play-pause"></button>';
 const init = ( html ) => {
 	const wrapper = document.createElement( 'div' );
 	wrapper.innerHTML = `<div class="swiper">${ html }</div>`;
-	initLoopingVideos( wrapper, wrapper.firstChild );
+	initLoopingVideos( wrapper, wrapper.firstChild, () => 'Desktop' );
 	return wrapper;
 };
 
@@ -28,7 +29,7 @@ describe( 'the looping videos of a slider', () => {
 
 	it( 'are bound once, with the wrapper and its slider', () => {
 		const wrapper = init( VIDEO + BUTTON );
-		initLoopingVideos( wrapper, wrapper.firstChild );
+		initLoopingVideos( wrapper, wrapper.firstChild, () => 'Desktop' );
 		expect( initAutoplayVideos ).toHaveBeenCalledTimes( 1 );
 		expect( initAutoplayVideos ).toHaveBeenCalledWith(
 			wrapper,
