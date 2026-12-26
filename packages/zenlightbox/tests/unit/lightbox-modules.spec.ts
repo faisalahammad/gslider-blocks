@@ -409,13 +409,13 @@ describe( 'a list given in a `settle` listener', () => {
 		'reaches every module, listener added %s open()',
 		( when ) => {
 			const { lightbox, seen } = show();
-			const give = () => lightbox.setItems( titled( 'cde' ) );
+			let give = () => lightbox.setItems( titled( 'cde' ) );
 			if ( when === 'before' ) {
-				lightbox.on( 'settle', give );
+				lightbox.on( 'settle', () => give() );
 			}
 			lightbox.open();
 			if ( when === 'after' ) {
-				lightbox.on( 'settle', give );
+				lightbox.on( 'settle', () => give() );
 			}
 			seen.length = 0;
 			lightbox.goTo( 1 );
@@ -424,8 +424,16 @@ describe( 'a list given in a `settle` listener', () => {
 			expect(
 				document.querySelectorAll( '.zenlightbox-thumbnail' )
 			).toHaveLength( 3 );
+			const { classList } = dialogs()[ 0 ]!;
+			expect( classList.contains( 'has-caption-row' ) ).toBe( true );
 			// No public event of its own for the modules.
 			expect( seen ).toEqual( [ 'change', 'settle' ] );
+
+			// And back to a list without a caption.
+			give = () => lightbox.setItems( list( 'fgh' ) );
+			lightbox.goTo( 2 );
+			expect( text( '.zenlightbox-caption' ) ).toBeFalsy();
+			expect( classList.contains( 'has-caption-row' ) ).toBe( false );
 			lightbox.destroy();
 		}
 	);
