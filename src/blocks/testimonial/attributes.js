@@ -1264,6 +1264,10 @@ const attributes = {
 		type: 'string',
 		default: 'Read review',
 	},
+	reviewLinkFontFamily: {
+		type: 'string',
+		default: '',
+	},
 	reviewLinkFontSize: {
 		type: 'object',
 		default: {
@@ -1273,6 +1277,70 @@ const attributes = {
 		},
 	},
 	reviewLinkFontSizeUnits: {
+		type: 'object',
+		default: {
+			Desktop: 'px',
+			Tablet: 'px',
+			Mobile: 'px',
+		},
+	},
+	reviewLinkFontWeight: {
+		type: 'string',
+		default: '',
+	},
+	reviewLinkFontStyle: {
+		type: 'string',
+		default: '',
+	},
+	reviewLinkTextTransform: {
+		type: 'string',
+		default: '',
+	},
+	reviewLinkTextDecoration: {
+		type: 'string',
+		default: '',
+	},
+	reviewLinkLineHeight: {
+		type: 'object',
+		default: {
+			Desktop: '',
+			Tablet: '',
+			Mobile: '',
+		},
+	},
+	reviewLinkLineHeightUnits: {
+		type: 'object',
+		default: {
+			Desktop: 'px',
+			Tablet: 'px',
+			Mobile: 'px',
+		},
+	},
+	reviewLinkLetterSpacing: {
+		type: 'object',
+		default: {
+			Desktop: '',
+			Tablet: '',
+			Mobile: '',
+		},
+	},
+	reviewLinkLetterSpacingUnits: {
+		type: 'object',
+		default: {
+			Desktop: 'px',
+			Tablet: 'px',
+			Mobile: 'px',
+		},
+	},
+	reviewLinkWordSpacing: {
+		type: 'object',
+		default: {
+			Desktop: '',
+			Tablet: '',
+			Mobile: '',
+		},
+	},
+	reviewLinkWordSpacingUnits: {
 		type: 'object',
 		default: {
 			Desktop: 'px',

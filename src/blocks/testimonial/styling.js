@@ -111,8 +111,19 @@ const generateBaseSliderStyle = ( attributes ) => {
 		paginationPositionType,
 		verticalPaginationAlignment,
 		showReviewLink,
+		reviewLinkFontFamily,
 		reviewLinkFontSize,
 		reviewLinkFontSizeUnits,
+		reviewLinkFontWeight,
+		reviewLinkFontStyle,
+		reviewLinkTextTransform,
+		reviewLinkTextDecoration,
+		reviewLinkLineHeight,
+		reviewLinkLineHeightUnits,
+		reviewLinkLetterSpacing,
+		reviewLinkLetterSpacingUnits,
+		reviewLinkWordSpacing,
+		reviewLinkWordSpacingUnits,
 		reviewLinkColor,
 		reviewLinkColorHover,
 		/** End Show/Hide Elements */
@@ -766,21 +777,54 @@ const generateBaseSliderStyle = ( attributes ) => {
 		sliderItems.some( ( item ) => getReviewLinkHref( item.reviewLink ) )
 	) {
 		const selector = `.${ blockId }.gslider-testimonial-wrapper .gslider-testimonial-review-link`;
+		const sized = ( property, value, units, device ) =>
+			value?.[ device ]
+				? `${ property }: ${ value[ device ] }${
+						units?.[ device ] || 'px'
+				  };`
+				: '';
+		const plain = ( property, value ) =>
+			value ? `${ property }: ${ value };` : '';
 		const deviceCss = ( device ) =>
 			`display: ${
 				showReviewLink?.[ device ] ? 'inline-block' : 'none'
 			};` +
-			( reviewLinkFontSize?.[ device ]
-				? `font-size: ${ reviewLinkFontSize[ device ] }${
-						reviewLinkFontSizeUnits?.[ device ] || 'px'
-				  };`
-				: '' );
+			sized(
+				'font-size',
+				reviewLinkFontSize,
+				reviewLinkFontSizeUnits,
+				device
+			) +
+			sized(
+				'line-height',
+				reviewLinkLineHeight,
+				reviewLinkLineHeightUnits,
+				device
+			) +
+			sized(
+				'letter-spacing',
+				reviewLinkLetterSpacing,
+				reviewLinkLetterSpacingUnits,
+				device
+			) +
+			sized(
+				'word-spacing',
+				reviewLinkWordSpacing,
+				reviewLinkWordSpacingUnits,
+				device
+			);
+		const fontCss =
+			plain( 'font-family', reviewLinkFontFamily ) +
+			plain( 'font-weight', reviewLinkFontWeight ) +
+			plain( 'font-style', reviewLinkFontStyle ) +
+			plain( 'text-transform', reviewLinkTextTransform ) +
+			plain( 'text-decoration', reviewLinkTextDecoration );
 		reviewLinkStyle = `
             ${ selector } {
                 margin-top: 4px;
                 ${ reviewLinkColor ? `color: ${ reviewLinkColor };` : '' }
                 transition: color .3s ease-in-out;
-                ${ deviceCss( 'Desktop' ) }
+                ${ deviceCss( 'Desktop' ) }${ fontCss }
             }
             ${
 				reviewLinkColorHover

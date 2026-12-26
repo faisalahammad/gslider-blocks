@@ -106,6 +106,26 @@ describe( 'review link', () => {
 		).toContain( 'review-link { display: none; }' );
 	} );
 
+	it( 'adds typography CSS only for set values', () => {
+		const set = {
+			...DEFAULTS,
+			blockId: 'gslider-test',
+			sliderItems: slidesWith( 'https://example.com/r' ),
+		};
+		const linkCss = ( extra ) =>
+			generateStyle( { ...set, ...extra } )
+				.split( '}' )
+				.filter( ( rule ) => rule.includes( 'review-link' ) )
+				.join( '}' );
+		expect( linkCss() ).not.toMatch( /font-|line-height|spacing|text-/ );
+		const css = linkCss( {
+			reviewLinkFontWeight: '700',
+			reviewLinkLineHeight: { Desktop: '', Tablet: '20', Mobile: '' },
+		} );
+		expect( css ).toContain( 'font-weight: 700;' );
+		expect( css ).toContain( 'line-height: 20px;' );
+	} );
+
 	it( 'opens what it saved as a valid block', () => {
 		const content = serializedBlock( metadata.name, {
 			sliderItems: slidesWith( 'https://example.com/r' ),

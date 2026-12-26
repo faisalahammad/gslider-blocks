@@ -661,12 +661,47 @@ return [
 		'Mobile' => true,
 	],
 	'reviewLinkText' => 'Read review',
+	'reviewLinkFontFamily' => '',
 	'reviewLinkFontSize' => [
 		'Desktop' => '',
 		'Tablet' => '',
 		'Mobile' => '',
 	],
 	'reviewLinkFontSizeUnits' => [
+		'Desktop' => 'px',
+		'Tablet' => 'px',
+		'Mobile' => 'px',
+	],
+	'reviewLinkFontWeight' => '',
+	'reviewLinkFontStyle' => '',
+	'reviewLinkTextTransform' => '',
+	'reviewLinkTextDecoration' => '',
+	'reviewLinkLineHeight' => [
+		'Desktop' => '',
+		'Tablet' => '',
+		'Mobile' => '',
+	],
+	'reviewLinkLineHeightUnits' => [
+		'Desktop' => 'px',
+		'Tablet' => 'px',
+		'Mobile' => 'px',
+	],
+	'reviewLinkLetterSpacing' => [
+		'Desktop' => '',
+		'Tablet' => '',
+		'Mobile' => '',
+	],
+	'reviewLinkLetterSpacingUnits' => [
+		'Desktop' => 'px',
+		'Tablet' => 'px',
+		'Mobile' => 'px',
+	],
+	'reviewLinkWordSpacing' => [
+		'Desktop' => '',
+		'Tablet' => '',
+		'Mobile' => '',
+	],
+	'reviewLinkWordSpacingUnits' => [
 		'Desktop' => 'px',
 		'Tablet' => 'px',
 		'Mobile' => 'px',

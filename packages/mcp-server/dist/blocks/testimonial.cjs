@@ -1340,6 +1340,10 @@ var attributes = {
     type: "string",
     default: "Read review"
   },
+  reviewLinkFontFamily: {
+    type: "string",
+    default: ""
+  },
   reviewLinkFontSize: {
     type: "object",
     default: {
@@ -1349,6 +1353,70 @@ var attributes = {
     }
   },
   reviewLinkFontSizeUnits: {
+    type: "object",
+    default: {
+      Desktop: "px",
+      Tablet: "px",
+      Mobile: "px"
+    }
+  },
+  reviewLinkFontWeight: {
+    type: "string",
+    default: ""
+  },
+  reviewLinkFontStyle: {
+    type: "string",
+    default: ""
+  },
+  reviewLinkTextTransform: {
+    type: "string",
+    default: ""
+  },
+  reviewLinkTextDecoration: {
+    type: "string",
+    default: ""
+  },
+  reviewLinkLineHeight: {
+    type: "object",
+    default: {
+      Desktop: "",
+      Tablet: "",
+      Mobile: ""
+    }
+  },
+  reviewLinkLineHeightUnits: {
+    type: "object",
+    default: {
+      Desktop: "px",
+      Tablet: "px",
+      Mobile: "px"
+    }
+  },
+  reviewLinkLetterSpacing: {
+    type: "object",
+    default: {
+      Desktop: "",
+      Tablet: "",
+      Mobile: ""
+    }
+  },
+  reviewLinkLetterSpacingUnits: {
+    type: "object",
+    default: {
+      Desktop: "px",
+      Tablet: "px",
+      Mobile: "px"
+    }
+  },
+  reviewLinkWordSpacing: {
+    type: "object",
+    default: {
+      Desktop: "",
+      Tablet: "",
+      Mobile: ""
+    }
+  },
+  reviewLinkWordSpacingUnits: {
     type: "object",
     default: {
       Desktop: "px",
@@ -5004,8 +5072,19 @@ var generateBaseSliderStyle = (attributes2) => {
     paginationPositionType,
     verticalPaginationAlignment,
     showReviewLink,
+    reviewLinkFontFamily,
     reviewLinkFontSize,
     reviewLinkFontSizeUnits,
+    reviewLinkFontWeight,
+    reviewLinkFontStyle,
+    reviewLinkTextTransform,
+    reviewLinkTextDecoration,
+    reviewLinkLineHeight,
+    reviewLinkLineHeightUnits,
+    reviewLinkLetterSpacing,
+    reviewLinkLetterSpacingUnits,
+    reviewLinkWordSpacing,
+    reviewLinkWordSpacingUnits,
     reviewLinkColor,
     reviewLinkColorHover,
     /** End Show/Hide Elements */
@@ -5580,13 +5659,36 @@ var generateBaseSliderStyle = (attributes2) => {
   let reviewLinkStyle = "";
   if (sliderItems.some((item) => getReviewLinkHref(item.reviewLink))) {
     const selector = `.${blockId}.gslider-testimonial-wrapper .gslider-testimonial-review-link`;
-    const deviceCss = (device) => `display: ${showReviewLink?.[device] ? "inline-block" : "none"};` + (reviewLinkFontSize?.[device] ? `font-size: ${reviewLinkFontSize[device]}${reviewLinkFontSizeUnits?.[device] || "px"};` : "");
+    const sized = (property, value, units, device) => value?.[device] ? `${property}: ${value[device]}${units?.[device] || "px"};` : "";
+    const plain = (property, value) => value ? `${property}: ${value};` : "";
+    const deviceCss = (device) => `display: ${showReviewLink?.[device] ? "inline-block" : "none"};` + sized(
+      "font-size",
+      reviewLinkFontSize,
+      reviewLinkFontSizeUnits,
+      device
+    ) + sized(
+      "line-height",
+      reviewLinkLineHeight,
+      reviewLinkLineHeightUnits,
+      device
+    ) + sized(
+      "letter-spacing",
+      reviewLinkLetterSpacing,
+      reviewLinkLetterSpacingUnits,
+      device
+    ) + sized(
+      "word-spacing",
+      reviewLinkWordSpacing,
+      reviewLinkWordSpacingUnits,
+      device
+    );
+    const fontCss = plain("font-family", reviewLinkFontFamily) + plain("font-weight", reviewLinkFontWeight) + plain("font-style", reviewLinkFontStyle) + plain("text-transform", reviewLinkTextTransform) + plain("text-decoration", reviewLinkTextDecoration);
     reviewLinkStyle = `
             ${selector} {
                 margin-top: 4px;
                 ${reviewLinkColor ? `color: ${reviewLinkColor};` : ""}
                 transition: color .3s ease-in-out;
-                ${deviceCss("Desktop")}
+                ${deviceCss("Desktop")}${fontCss}
             }
             ${reviewLinkColorHover ? `${selector}:hover, ${selector}:focus { color: ${reviewLinkColorHover}; }` : ""}
             @media only screen and (max-width: 1024px) {

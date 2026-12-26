@@ -124,8 +124,19 @@ const Inspector = ( {
 		showReviewDate,
 		showReviewLink,
 		reviewLinkText,
+		reviewLinkFontFamily,
 		reviewLinkFontSize,
 		reviewLinkFontSizeUnits,
+		reviewLinkFontWeight,
+		reviewLinkFontStyle,
+		reviewLinkTextTransform,
+		reviewLinkTextDecoration,
+		reviewLinkLineHeight,
+		reviewLinkLineHeightUnits,
+		reviewLinkLetterSpacing,
+		reviewLinkLetterSpacingUnits,
+		reviewLinkWordSpacing,
+		reviewLinkWordSpacingUnits,
 		reviewLinkColorSwitcher,
 		reviewLinkColor,
 		reviewLinkColorHover,
@@ -1092,6 +1103,7 @@ const Inspector = ( {
 	LoadGoogleFont( authorNameFontFamily );
 	LoadGoogleFont( authorDesignationFontFamily );
 	LoadGoogleFont( reviewDateFontFamily );
+	LoadGoogleFont( reviewLinkFontFamily );
 	LoadGoogleFont( testimonialTextFontFamily );
 	LoadGoogleFont( testimonialTitleFontFamily );
 	LoadGoogleFont( ratingNumberFontFamily );
@@ -3281,18 +3293,86 @@ const Inspector = ( {
 							setAttributes( { reviewLinkText: value ?? '' } )
 						}
 					/>
-					<ResponsiveRangeControl
-						label={ __( 'Font Size', 'gslider-blocks' ) }
-						rangeValue={ reviewLinkFontSize }
-						onChangeValue={ ( value ) =>
-							setAttributes( { reviewLinkFontSize: value } )
+					<ResponsiveTypographyControl
+						fontFamily={ reviewLinkFontFamily }
+						onChangeFontFamily={ ( value ) =>
+							setAttributes( {
+								reviewLinkFontFamily: value,
+							} )
 						}
-						units={ reviewLinkFontSizeUnits }
-						onUnitChange={ ( value ) =>
-							setAttributes( { reviewLinkFontSizeUnits: value } )
+						fontSize={ reviewLinkFontSize }
+						onChangeFontSize={ ( value ) =>
+							setAttributes( {
+								reviewLinkFontSize: value,
+							} )
+						}
+						fontSizeUnits={ reviewLinkFontSizeUnits }
+						onChangeFontSizeUnit={ ( value ) =>
+							setAttributes( {
+								reviewLinkFontSizeUnits: value,
+							} )
+						}
+						fontWeight={ reviewLinkFontWeight }
+						onChangeFontWeight={ ( value ) =>
+							setAttributes( {
+								reviewLinkFontWeight: value,
+							} )
+						}
+						fontStyle={ reviewLinkFontStyle }
+						onChangeFontStyle={ ( value ) =>
+							setAttributes( {
+								reviewLinkFontStyle: value,
+							} )
+						}
+						textTransform={ reviewLinkTextTransform }
+						onChangeTextTransform={ ( value ) =>
+							setAttributes( {
+								reviewLinkTextTransform: value,
+							} )
+						}
+						textDecoration={ reviewLinkTextDecoration }
+						onChangeTextDecoration={ ( value ) =>
+							setAttributes( {
+								reviewLinkTextDecoration: value,
+							} )
+						}
+						lineHeight={ reviewLinkLineHeight }
+						onChangeLineHeight={ ( value ) =>
+							setAttributes( {
+								reviewLinkLineHeight: value,
+							} )
+						}
+						lineHeightUnits={ reviewLinkLineHeightUnits }
+						onChangeLineHeightUnit={ ( value ) =>
+							setAttributes( {
+								reviewLinkLineHeightUnits: value,
+							} )
+						}
+						letterSpacing={ reviewLinkLetterSpacing }
+						onChangeLetterSpacing={ ( value ) =>
+							setAttributes( {
+								reviewLinkLetterSpacing: value,
+							} )
+						}
+						letterSpacingUnits={ reviewLinkLetterSpacingUnits }
+						onChangeLetterSpacingUnit={ ( value ) =>
+							setAttributes( {
+								reviewLinkLetterSpacingUnits: value,
+							} )
+						}
+						wordSpacing={ reviewLinkWordSpacing }
+						onChangeWordSpacing={ ( value ) =>
+							setAttributes( {
+								reviewLinkWordSpacing: value,
+							} )
+						}
+						wordSpacingUnits={ reviewLinkWordSpacingUnits }
+						onChangeWordSpacingUnit={ ( value ) =>
+							setAttributes( {
+								reviewLinkWordSpacingUnits: value,
+							} )
 						}
 						deviceType={ deviceType }
-						resetFallbackValue=""
 					/>
 					<SwitcherControl
 						label={ __( 'Color', 'gslider-blocks' ) }
