@@ -60,6 +60,7 @@ import rewindByKeyboard from './rewindKeys';
 import {
 	checkMarquee,
 	isMarqueeSlider,
+	keepMarqueeEven,
 	motionOf,
 	stopMarqueeForReducedMotion,
 	withRunningMarquee,
@@ -321,6 +322,7 @@ document.addEventListener( 'DOMContentLoaded', () => {
 		}
 		const swiper = new Swiper( swiperEl, settings );
 		thumbnails?.attach( swiper );
+		keepMarqueeEven( swiper, sliderContainer );
 		if (
 			Object.values( settings.breakpoints ?? {} ).some(
 				( params ) => rowsInView( { params } ) > 1

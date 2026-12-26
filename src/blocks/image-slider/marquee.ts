@@ -1,6 +1,6 @@
 /* eslint-disable import/no-unresolved */
 import { canLoop } from '@Carousel/fitColumns';
-import { copiesNeeded } from '@Carousel/marqueeFill';
+import { copiesForWidth, copiesNeeded } from '@Carousel/marqueeFill';
 import type { ImageSliderAttributes } from './types';
 
 // One object, so that the editor does not take it for a changed setting.
@@ -19,8 +19,15 @@ export const isMarquee = ( {
 }: Partial< Pick< ImageSliderAttributes, 'carouselMode' > > ): boolean =>
 	carouselMode === 'marquee';
 
-/** Slides in view on each device. */
+/** Slides in view on each device. `auto` where they keep their natural width. */
 type Columns = ( string | number | undefined )[];
+
+/** What a row of natural width measures now, in pixels. */
+export interface RowSize {
+	/** All slides together, without the copies and the gaps. */
+	row: number;
+	slider: number;
+}
 
 /**
  * The most slides a marquee has in view on any device. The row is as long on
@@ -36,14 +43,30 @@ export const mostInView = ( columns: Columns ): number =>
 	);
 
 /**
+ * The width of a row of slides without its gaps.
+ *
+ * @param slides Slides, which no transform changes.
+ */
+export const widthOf = ( slides: HTMLElement[] ): number =>
+	slides.reduce( ( width, { offsetWidth } ) => width + offsetWidth, 0 );
+
+/**
  * How many times a marquee repeats its slides to be long enough.
  *
  * @param columns    Slides in view on each device.
  * @param slideCount Number of slides on the page.
+ * @param size       Only while the slides have their natural width.
  * @return 0 with enough slides.
  */
-export const marqueeCopies = ( columns: Columns, slideCount: number ): number =>
-	copiesNeeded( slideCount, mostInView( columns ) );
+export const marqueeCopies = (
+	columns: Columns,
+	slideCount: number,
+	size?: RowSize
+): number =>
+	Math.max(
+		copiesNeeded( slideCount, mostInView( columns ) ),
+		size ? copiesForWidth( size.row, size.slider ) : 0
+	);
 
 /**
  * Whether the row of a marquee, with its copies, is long enough on every
@@ -52,13 +75,21 @@ export const marqueeCopies = ( columns: Columns, slideCount: number ): number =>
  *
  * @param columns    Slides in view on each device.
  * @param slideCount Number of slides on the page.
+ * @param size       Only while the slides have their natural width.
  * @return True when the row can go around.
  */
-export const fillsMarquee = ( columns: Columns, slideCount: number ): boolean =>
-	canLoop(
-		mostInView( columns ),
-		slideCount * ( marqueeCopies( columns, slideCount ) + 1 )
+export const fillsMarquee = (
+	columns: Columns,
+	slideCount: number,
+	size?: RowSize
+): boolean => {
+	const sets = marqueeCopies( columns, slideCount, size ) + 1;
+	return (
+		canLoop( mostInView( columns ), slideCount * sets ) &&
+		// The number of copies has a limit.
+		! ( size && copiesForWidth( size.row * sets, size.slider ) )
 	);
+};
 
 /**
  * The settings a marquee is saved with: those of a slider with autoplay. It is
@@ -67,9 +98,8 @@ export const fillsMarquee = ( columns: Columns, slideCount: number ): boolean =>
  *
  * What stands on one slide has no place in a row that never stops: effects, the
  * slow zoom, a centred slide, thumbnails, and an address that follows the
- * slides. There is no wait for a progress line, and the row is counted in
- * columns, not in slides of natural width. The stored settings stay, for the
- * way back.
+ * slides. There is no wait for a progress line. The stored settings stay, for
+ * the way back.
  *
  * @param attributes Block attributes.
  * @return The same object for any other slider.
@@ -91,6 +121,5 @@ export const withMarquee = <
 				centeredSlides: false,
 				showThumbnails: NO_DEVICE,
 				enableHashNavigation: false,
-				carouselAutoWidth: NO_DEVICE,
 		  }
 		: attributes;

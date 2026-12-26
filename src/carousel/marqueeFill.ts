@@ -18,6 +18,9 @@ export const COPY_CLASS = 'is-marquee-copy';
 /** Enough for one slide in twelve columns, the most the settings offer. */
 const MAX_COPIES = 12;
 
+/** The same for slides of natural width: enough for one small logo. */
+const MAX_COPIES_FOR_WIDTH = 100;
+
 /**
  * How many times the whole set of slides has to be repeated.
  *
@@ -38,6 +41,26 @@ export const copiesNeeded = ( slideCount: number, perView: number ): number => {
 	}
 	return copies;
 };
+
+/**
+ * How many times the whole set of slides has to be repeated when they keep
+ * their natural width. The row has to be twice as wide as the slider: no slide
+ * is wider than the slider, so one is always left over.
+ *
+ * @param rowWidth    Width of all slides together.
+ * @param sliderWidth Width of the slider.
+ * @return 0 when the row is wide enough, and while there is nothing to measure.
+ */
+export const copiesForWidth = (
+	rowWidth: number,
+	sliderWidth: number
+): number =>
+	rowWidth > 0
+		? Math.min(
+				MAX_COPIES_FOR_WIDTH,
+				Math.max( 0, Math.ceil( ( 2 * sliderWidth ) / rowWidth ) - 1 )
+		  )
+		: 0;
 
 /**
  * Pass a click on a link of a copy to the link of its slide, with its button
@@ -105,23 +128,30 @@ const copySlide = ( slide: Element ): HTMLElement => {
 };
 
 /**
- * Repeat the slides of a marquee until it can go around. Call it before the
- * Swiper is created.
+ * The slides of a marquee without the copies.
  *
  * @param wrapperEl The `.swiper-wrapper` element.
- * @param perView   Slides in view, the most of all devices.
+ */
+export const originalSlides = ( wrapperEl: Element ) =>
+	[ ...wrapperEl.children ].filter( ( child ) =>
+		child.matches( `.swiper-slide:not(.${ COPY_CLASS })` )
+	) as HTMLElement[];
+
+/**
+ * Repeat the slides of a marquee, so that it can go around. Call it before the
+ * Swiper is created, or while its loop is taken apart.
+ *
+ * @param wrapperEl The `.swiper-wrapper` element.
+ * @param times     How many times, from copiesNeeded() or copiesForWidth().
  * @return Takes the copies out again. Call it after the Swiper is destroyed.
  */
 export const fillMarquee = (
 	wrapperEl: Element,
-	perView: number
+	times: number
 ): ( () => void ) => {
-	const slides = [ ...wrapperEl.children ].filter( ( child ) =>
-		child.matches( '.swiper-slide' )
-	);
-	const copies = Array.from(
-		{ length: copiesNeeded( slides.length, perView ) },
-		() => slides.map( copySlide )
+	const slides = originalSlides( wrapperEl );
+	const copies = Array.from( { length: times }, () =>
+		slides.map( copySlide )
 	).flat();
 	wrapperEl.append( ...copies );
 	return () => copies.forEach( ( copy ) => copy.remove() );

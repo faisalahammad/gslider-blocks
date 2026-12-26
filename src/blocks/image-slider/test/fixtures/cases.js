@@ -1025,13 +1025,18 @@ export const savedCases = [
 		stopOnLastSlide: true,
 		showThumbnails: onDevices( ...DEVICES ),
 		showAutoplayProgress: true,
-		carouselAutoWidth: onDevices( ...DEVICES ),
 		enableHashNavigation: true,
 		images: [
 			{ ...SLIDE.linked, slideHash: 'one' },
 			SLIDE.caption,
 			SLIDE.tooltip,
 		],
+	} ),
+	slider( 'marquee-auto-width', {
+		carouselMode: 'marquee',
+		carouselAutoWidth: onDevices( 'Desktop', 'Mobile' ),
+		carouselPerColumn: { Desktop: 3, Tablet: 2, Mobile: 1 },
+		images: [ SLIDE.linked, SLIDE.caption, SLIDE.tooltip ],
 	} ),
 	slider( 'marquee-creative', {
 		carouselMode: 'marquee',

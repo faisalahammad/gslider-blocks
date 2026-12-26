@@ -498,6 +498,31 @@ const PAGES = {
 			SLIDES[ 'image-slider' ].slice( 0, 3 ),
 		],
 	],
+	// Slides as wide as their images: a row that is repeated, and one image.
+	'image-marquee-auto-width': [
+		[
+			'image-slider',
+			{
+				...NATURAL_WIDTH,
+				infiniteLoop: false,
+				carouselMode: 'marquee',
+				marqueeSpeed: allDevices( 1500 ),
+			},
+			[ 'hero-slide-1', 'product-1', 'logo-1' ]
+				.concat( [ 'hero-slide-2', 'product-2', 'logo-2' ] )
+				.map( naturalSlide ),
+		],
+		[
+			'image-slider',
+			{
+				...NATURAL_WIDTH,
+				layoutHeight: allDevices( 100 ),
+				carouselMode: 'marquee',
+				marqueeSpeed: allDevices( 1500 ),
+			},
+			[ 'product-1' ].map( naturalSlide ),
+		],
+	],
 	'image-vertical': [ [ 'image-slider', VERTICAL ] ],
 	// The page is long enough to scroll past the slider.
 	'image-vertical-scroll': [

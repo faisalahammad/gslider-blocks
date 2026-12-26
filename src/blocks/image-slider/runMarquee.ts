@@ -5,10 +5,13 @@
  * It is saved as a standard slider. The class on the wrapper asks for the
  * marquee, and every visitor who did not ask for reduced motion gets it.
  */
+import { keepLoopFilled, makeRoomForSlide } from '@Carousel/autoWidth';
+import { activeBreakpoint } from '@Carousel/fitColumns';
 import { dropSwiperHoverPause } from '@Carousel/hoverHold';
 import { readLabels } from '@Carousel/labels';
 import { applyMarquee, marqueeSpeedOf } from '@Carousel/marquee';
-import { fillMarquee } from '@Carousel/marqueeFill';
+import { fillMarquee, originalSlides } from '@Carousel/marqueeFill';
+import { keepMarqueePace } from '@Carousel/marqueePace';
 import getMotionControl from '@Carousel/motionControl';
 import type { SwiperElement } from '@Carousel/types';
 import {
@@ -16,8 +19,8 @@ import {
 	prefersReducedMotion,
 	type SwiperConstructor,
 } from '@Utils/animation-utils';
-import type { A11yOptions, SwiperOptions } from 'swiper/types';
-import { fillsMarquee, mostInView } from './marquee';
+import type { A11yOptions, Swiper, SwiperOptions } from 'swiper/types';
+import { fillsMarquee, marqueeCopies, widthOf } from './marquee';
 
 const MARQUEE = 'is-mode-marquee';
 
@@ -28,6 +31,31 @@ const columnsOf = ( { breakpoints }: SwiperOptions ) =>
 	Object.values( breakpoints ?? {} ).map(
 		( { slidesPerView } ) => slidesPerView
 	);
+
+const trackOf = ( sliderContainer: HTMLElement ) =>
+	sliderContainer.querySelector( '.swiper-wrapper' )!;
+
+/**
+ * Measure the row, also before Swiper starts.
+ *
+ * @param sliderContainer      Slider wrapper.
+ * @param settings             Swiper settings.
+ * @param settings.breakpoints
+ * @return Nothing where the slides stand in columns now, or while the slider is
+ *         not shown.
+ */
+const sizeOf = (
+	sliderContainer: HTMLElement,
+	{ breakpoints }: SwiperOptions
+) => {
+	const track = trackOf( sliderContainer );
+	const slider = track.parentElement!.clientWidth;
+	return slider &&
+		activeBreakpoint( breakpoints, window.innerWidth ).slidesPerView ===
+			'auto'
+		? { row: widthOf( originalSlides( track ) ), slider }
+		: undefined;
+};
 
 /**
  * Whether a slider is a marquee, also while reduced motion keeps it still.
@@ -66,7 +94,11 @@ export const checkMarquee = (
 ) => {
 	if (
 		isMarqueeSlider( sliderContainer ) &&
-		! fillsMarquee( columnsOf( settings ), slideCount )
+		! fillsMarquee(
+			columnsOf( settings ),
+			slideCount,
+			sizeOf( sliderContainer, settings )
+		)
 	) {
 		sliderContainer.classList.remove( MARQUEE );
 	}
@@ -88,12 +120,20 @@ export const withRunningMarquee = < Settings extends SwiperOptions >(
 	if ( ! isMarqueeSlider( sliderContainer ) || prefersReducedMotion() ) {
 		return settings;
 	}
-	const track = sliderContainer.querySelector( '.swiper-wrapper' )!;
+	const track = trackOf( sliderContainer );
+	const columns = columnsOf( settings );
 	takeOut.get( sliderContainer )?.();
 	const slideCount = track.children.length;
 	takeOut.set(
 		sliderContainer,
-		fillMarquee( track, mostInView( columnsOf( settings ) ) )
+		fillMarquee(
+			track,
+			marqueeCopies(
+				columns,
+				slideCount,
+				sizeOf( sliderContainer, settings )
+			)
+		)
 	);
 	const [ Desktop, Tablet, Mobile ] = (
 		sliderContainer.dataset.marqueeSpeed ?? ''
@@ -103,7 +143,12 @@ export const withRunningMarquee = < Settings extends SwiperOptions >(
 		marqueeSpeedOf( { Desktop, Tablet, Mobile } )
 	) as Settings;
 	dropSwiperHoverPause( marquee, sliderContainer );
-	if ( track.children.length > slideCount ) {
+	const hasNaturalWidth = columns.includes( 'auto' );
+	if ( hasNaturalWidth ) {
+		marquee.on = { ...marquee.on, beforeLoopFix: keepLoopFilled };
+	}
+	// A row of natural width can get copies later.
+	if ( hasNaturalWidth || track.children.length > slideCount ) {
 		// Swiper would count the copies: "1 / 10" for the first of five.
 		marquee.a11y = {
 			...( marquee.a11y as A11yOptions | undefined ),
@@ -114,6 +159,65 @@ export const withRunningMarquee = < Settings extends SwiperOptions >(
 		};
 	}
 	return marquee;
+};
+
+/**
+ * Keep the row of a marquee long enough and its speed even. A row of natural
+ * width gets more copies when the slider becomes wider, or when an image whose
+ * shape was not known turns out to be narrow. Call it right after the Swiper is
+ * created. It does nothing for a slider that is no running marquee.
+ *
+ * @param swiper          Swiper instance.
+ * @param sliderContainer Slider wrapper.
+ */
+export const keepMarqueeEven = (
+	swiper: Swiper,
+	sliderContainer: HTMLElement
+) => {
+	if ( ! takeOut.has( sliderContainer ) ) {
+		return;
+	}
+	keepMarqueePace( swiper );
+	const columns = columnsOf( swiper.params );
+	if ( ! columns.includes( 'auto' ) ) {
+		return;
+	}
+	makeRoomForSlide( swiper );
+
+	const track = trackOf( sliderContainer );
+	const fill = () => {
+		if ( swiper.destroyed ) {
+			return;
+		}
+		const slideCount = originalSlides( track ).length;
+		const missing =
+			marqueeCopies(
+				columns,
+				slideCount,
+				sizeOf( sliderContainer, swiper.params )
+			) +
+			1 -
+			track.children.length / slideCount;
+		if ( missing < 1 ) {
+			return;
+		}
+		const { realIndex } = swiper;
+		const removeOthers = takeOut.get( sliderContainer )!;
+		// Puts the slides back in their order, and the new ones go to the end.
+		swiper.loopDestroy();
+		const remove = fillMarquee( track, missing );
+		takeOut.set( sliderContainer, () => {
+			remove();
+			removeOthers();
+		} );
+		swiper.recalcSlides();
+		swiper.updateSlides();
+		swiper.loopCreate( realIndex );
+		swiper.slideToLoop( realIndex, 0, false );
+	};
+	// Both after Swiper measured the slides itself.
+	swiper.on( 'resize', fill );
+	swiper.el.addEventListener( 'load', fill, true );
 };
 
 /**

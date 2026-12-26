@@ -3468,8 +3468,7 @@ var withMarquee = (attributes2) => isMarquee(attributes2) ? {
   kenBurnsEffect: "none",
   centeredSlides: false,
   showThumbnails: NO_DEVICE,
-  enableHashNavigation: false,
-  carouselAutoWidth: NO_DEVICE
+  enableHashNavigation: false
 } : attributes2;
 
 // ../../src/blocks/image-slider/visibleSlides.ts

@@ -210,14 +210,19 @@ const CarouselSettingsPanel = ( {
 						isRangeUnit={ false }
 					/>
 					<p className="components-base-control__help">
-						{ __(
-							'The time one slide takes to pass. A lower number is faster.',
-							'gslider-blocks'
-						) }
+						{ isNaturalWidth
+							? __(
+									'The time a slide of average width takes to pass. A lower number is faster.',
+									'gslider-blocks'
+							  )
+							: __(
+									'The time one slide takes to pass. A lower number is faster.',
+									'gslider-blocks'
+							  ) }
 					</p>
 				</>
 			) }
-			{ ! marquee && ! vertical && (
+			{ ! vertical && (
 				<>
 					<ResponsiveToggleControl
 						label={ __( 'Natural Image Width', 'gslider-blocks' ) }

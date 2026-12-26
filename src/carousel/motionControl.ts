@@ -11,6 +11,7 @@
  */
 
 import type { Swiper } from 'swiper/types';
+import type { PacedSwiper } from './marqueePace';
 import type { SwiperElement } from './types';
 
 export interface MotionControl {
@@ -117,12 +118,15 @@ const getMotionControl = (
 				return;
 			}
 			const distance = Math.abs( target - currentTranslate( swiper ) );
-			const step =
-				Math.abs(
-					( swiper.slidesGrid[ 1 ] ?? 0 ) - swiper.slidesGrid[ 0 ]
-				) || swiper.width;
-			const remaining =
-				Math.min( 1, distance / step ) * swiper.params.speed!;
+			// The step it made, where the steps differ (marqueePace.ts).
+			const { size, time } = ( swiper as PacedSwiper ).marqueeStep ?? {
+				size:
+					Math.abs(
+						( swiper.slidesGrid[ 1 ] ?? 0 ) - swiper.slidesGrid[ 0 ]
+					) || swiper.width,
+				time: swiper.params.speed!,
+			};
+			const remaining = Math.min( 1, distance / size ) * time;
 			if ( remaining < 1 ) {
 				swiper.setTranslate( target );
 				swiper.autoplay.start();

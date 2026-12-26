@@ -1820,6 +1820,87 @@ describe( 'view script of the Image Slider', () => {
 			}
 		);
 
+		describe( 'with slides of natural width', () => {
+			const widths = {};
+			beforeEach( () => {
+				Object.assign( widths, { slide: 300, slider: 1000 } );
+				// A desktop. The test window is a tablet.
+				window.innerWidth = 1280;
+				jest.spyOn(
+					window.HTMLElement.prototype,
+					'offsetWidth',
+					'get'
+				).mockImplementation( () => widths.slide );
+				jest.spyOn(
+					window.Element.prototype,
+					'clientWidth',
+					'get'
+				).mockImplementation( () => widths.slider );
+				for ( const name of [
+					'loopDestroy',
+					'loopCreate',
+					'recalcSlides',
+					'updateSlides',
+				] ) {
+					FakeSwiper.prototype[ name ] = jest.fn();
+				}
+			} );
+			afterEach( () => {
+				window.innerWidth = 1024;
+				jest.restoreAllMocks();
+			} );
+			const copies = ( wrapper ) =>
+				wrapper.querySelectorAll( '.is-marquee-copy' ).length;
+
+			it( 'repeats them until the row is twice as wide as the slider', () => {
+				const wrapper = load( page( 'marquee-auto-width' ) );
+				// 900 pixels, three times.
+				expect( copies( wrapper ) ).toBe( 6 );
+				const { settings } = last();
+				expect( settings.breakpoints[ 1025 ].slidesPerView ).toBe(
+					'auto'
+				);
+				expect( settings.on.beforeLoopFix ).toBeDefined();
+				expect( settings.a11y.slideLabelMessage ).toBe(
+					'{{index}} / 3'
+				);
+				changeMotion( true );
+				expect( copies( wrapper ) ).toBe( 0 );
+			} );
+
+			it( 'repeats them more in a wider slider and for a narrow image', () => {
+				const wrapper = load( page( 'marquee-auto-width' ) );
+				const { swiper } = last();
+				swiper.emit( 'resize' );
+				expect( swiper.loopCreate ).not.toHaveBeenCalled();
+				swiper.realIndex = 4;
+				widths.slider = 1500;
+				swiper.emit( 'resize' );
+				expect( copies( wrapper ) ).toBe( 9 );
+				expect( swiper.loopCreate ).toHaveBeenCalledWith( 4 );
+				expect( swiper.activeIndex ).toBe( 4 );
+				widths.slide = 200;
+				wrapper
+					.querySelector( 'img' )
+					.dispatchEvent( new window.Event( 'load' ) );
+				expect( copies( wrapper ) ).toBe( 12 );
+				// Never fewer again, and none in the standard slider.
+				widths.slider = 100;
+				swiper.emit( 'resize' );
+				expect( copies( wrapper ) ).toBe( 12 );
+				changeMotion( true );
+				expect( copies( wrapper ) ).toBe( 0 );
+			} );
+
+			it( 'is a standard slider with images it can not fill it with', () => {
+				widths.slide = 1;
+				const wrapper = load( page( 'marquee-auto-width' ) );
+				expect( wrapper.classList.contains( 'is-mode-marquee' ) ).toBe(
+					false
+				);
+			} );
+		} );
+
 		it( 'has no copies with reduced motion', () => {
 			isReduced = true;
 			const wrapper = load( page( 'marquee', withColumns( 5 ) ) );

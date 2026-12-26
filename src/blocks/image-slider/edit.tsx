@@ -24,7 +24,12 @@ import { useState, useEffect, useRef } from '@wordpress/element';
 import renderSVG from '@Components/icon-picker/components/icon-picker/controls/renderIcon';
 import keepArrowsAboveCaptions from '@Carousel/arrowsAboveCaptions';
 import { initAutoplayVideos } from '@Carousel/autoplayVideo';
-import { autoWidthOf, perViewFor } from '@Carousel/autoWidth';
+import {
+	autoWidthOf,
+	keepLoopFilled,
+	makeRoomForSlide,
+	perViewFor,
+} from '@Carousel/autoWidth';
 import bindKenBurns from '@Carousel/kenBurns';
 import { resolveAlt } from '@Carousel/imageAlt';
 import bindAutoplayProgress from '@Carousel/autoplayProgress';
@@ -38,6 +43,7 @@ import { fitLoop, fitRowsHeight, keepSwipeInOrder } from '@Carousel/fitColumns';
 import { keepFocusedSlideInView } from '@Carousel/focusScroll';
 import { columnOf } from '@Carousel/gridColumns';
 import { COPY_CLASS } from '@Carousel/marqueeFill';
+import { keepMarqueePace } from '@Carousel/marqueePace';
 import { applyMarquee, marqueeSpeedOf } from '@Carousel/marquee';
 import { gridFor } from '@Carousel/rows';
 import { keepRowsHeight } from '@Carousel/rowsHeight';
@@ -75,7 +81,13 @@ import nameBullets from './bulletNames';
 import captionClasses from './captionClasses';
 import { FREE_DRAG, usesFreeDrag } from './freeDrag';
 import keepMarqueeMoving from './keepMarqueeMoving';
-import { fillsMarquee, isMarquee, marqueeCopies, withMarquee } from './marquee';
+import {
+	fillsMarquee,
+	isMarquee,
+	marqueeCopies,
+	widthOf,
+	withMarquee,
+} from './marquee';
 import {
 	hasImageOverlay,
 	imageOverlayProperties,
@@ -267,22 +279,27 @@ export default function Edit( {
 	const shownImages = visibleSlides( images );
 	const isReducedMotion = prefersReducedMotion();
 	// As view.ts decides it, with the columns save.tsx prints.
+	const vertical = isVertical( attributes );
+	const autoWidth = vertical ? null : autoWidthOf( carouselAutoWidth );
+	const isNaturalWidth = !! autoWidth?.[ deviceType ];
 	const columnsPerDevice = [
-		carouselPerColumn?.Mobile || 1,
-		carouselPerColumn?.Tablet || 2,
-		carouselPerColumn?.Desktop || 2,
+		perViewFor( autoWidth, 'Mobile', carouselPerColumn?.Mobile || 1 ),
+		perViewFor( autoWidth, 'Tablet', carouselPerColumn?.Tablet || 2 ),
+		perViewFor( autoWidth, 'Desktop', carouselPerColumn?.Desktop || 2 ),
 	];
 	const runsMarquee =
 		isMarquee( attributes ) &&
 		! isReducedMotion &&
 		fillsMarquee( columnsPerDevice, shownImages.length );
+	// The copies a row of natural width needs, once it is measured.
+	const [ measuredCopies, setMeasuredCopies ] = useState( 0 );
 	// The page repeats the slides of a marquee with too few of them.
 	const copies = runsMarquee
 		? Array.from(
 				{
-					length: marqueeCopies(
-						columnsPerDevice,
-						shownImages.length
+					length: Math.max(
+						marqueeCopies( columnsPerDevice, shownImages.length ),
+						isNaturalWidth ? measuredCopies : 0
 					),
 				},
 				() => shownImages
@@ -305,9 +322,6 @@ export default function Edit( {
 		? sideThumbs( preview )[ deviceType ]
 		: '';
 
-	const vertical = isVertical( attributes );
-	const autoWidth = vertical ? null : autoWidthOf( carouselAutoWidth );
-	const isNaturalWidth = !! autoWidth?.[ deviceType ];
 	const isFreeDrag = usesFreeDrag( withVertical( preview ) );
 	const rows = slideRows( attributes );
 	const rowCount = rows?.[ deviceType ] ?? 1;
@@ -463,6 +477,36 @@ export default function Edit( {
 	const paginationOutsideRef = useRef< HTMLDivElement >( null );
 	const progressFillRef = useRef< HTMLSpanElement >( null );
 
+	/** Measures the row of a marquee whose slides have their natural width. */
+	useEffect( () => {
+		const swiperEl = swiperContainerRef.current;
+		if ( ! runsMarquee || ! isNaturalWidth || ! swiperEl ) {
+			return;
+		}
+		const slides = [
+			...swiperEl.querySelectorAll< HTMLElement >(
+				`.swiper-slide:not(.${ COPY_CLASS }, .is-hidden-slide)`
+			),
+		];
+		// Its first answer comes right away. After that when the slider gets
+		// another width, and when an image has loaded.
+		const observer = new window.ResizeObserver( () => {
+			const slider = swiperEl.clientWidth;
+			if ( slider ) {
+				setMeasuredCopies(
+					marqueeCopies( [], shownImages.length, {
+						row: widthOf( slides ),
+						slider,
+					} )
+				);
+			}
+		} );
+		[ swiperEl, ...slides ].forEach( ( element ) =>
+			observer.observe( element )
+		);
+		return () => observer.disconnect();
+	}, [ images, runsMarquee, isNaturalWidth ] );
+
 	/**
 	 * Vanilla JS Swiper initialization
 	 * Destroys and recreates Swiper when settings change for instant updates
@@ -616,6 +660,9 @@ export default function Edit( {
 				Tablet: slideTime,
 				Mobile: slideTime,
 			} );
+			if ( isNaturalWidth ) {
+				settings.on = { ...settings.on, beforeLoopFix: keepLoopFilled };
+			}
 		}
 
 		// The strip first, the slider takes it as its thumbnails.
@@ -641,6 +688,10 @@ export default function Edit( {
 			settings
 		);
 		thumbnails?.attach( swiperInstanceRef.current );
+		if ( runsMarquee ) {
+			keepMarqueePace( swiperInstanceRef.current );
+			makeRoomForSlide( swiperInstanceRef.current );
+		}
 		if ( rowCount > 1 ) {
 			keepRowsHeight(
 				swiperContainerRef.current,
@@ -747,6 +798,7 @@ export default function Edit( {
 		thumbnailGap,
 		runsMarquee,
 		marqueeSpeed,
+		copies.length,
 		rowCount,
 	] );
 

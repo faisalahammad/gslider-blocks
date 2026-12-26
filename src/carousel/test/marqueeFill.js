@@ -1,7 +1,7 @@
 /**
  * Internal dependencies
  */
-import { copiesNeeded, fillMarquee } from '../marqueeFill';
+import { copiesForWidth, copiesNeeded, fillMarquee } from '../marqueeFill';
 
 it.each( [
 	[ 0, 1, 0 ],
@@ -21,6 +21,22 @@ it.each( [
 	expect( copiesNeeded( count, perView ) ).toBe( copies );
 } );
 
+it.each( [
+	// Twice as wide as the slider is enough.
+	[ 2000, 1000, 0 ],
+	[ 1999, 1000, 1 ],
+	[ 5000, 1000, 0 ],
+	[ 300, 1000, 6 ],
+	// Not measured yet, or not shown.
+	[ 0, 1000, 0 ],
+	[ 300, 0, 0 ],
+	[ 1, 1000, 100 ],
+] )(
+	'a row of %spx in a slider of %spx needs %s copies',
+	( row, slider, copies ) =>
+		expect( copiesForWidth( row, slider ) ).toBe( copies )
+);
+
 describe( 'a filled marquee', () => {
 	const SLIDES =
 		'<div class="swiper-slide" id="one"><a href="/a.jpg" data-fslightbox="x" data-caption="A" id="link"><img src="/a.jpg" alt="A"></a></div>' +
@@ -33,7 +49,7 @@ describe( 'a filled marquee', () => {
 	beforeEach( () => {
 		document.body.innerHTML = `<div class="swiper-wrapper">${ SLIDES }</div>`;
 		wrapper = document.querySelector( '.swiper-wrapper' );
-		remove = fillMarquee( wrapper, 7 );
+		remove = fillMarquee( wrapper, 2 );
 	} );
 
 	it( 'repeats the whole set in order, after the slides', () => {
@@ -89,8 +105,13 @@ describe( 'a filled marquee', () => {
 
 	it( 'adds nothing to a row that is long enough', () => {
 		remove();
-		fillMarquee( wrapper, 2 );
+		fillMarquee( wrapper, 0 );
 		expect( wrapper.innerHTML ).toBe( SLIDES );
+	} );
+
+	it( 'copies only the slides when it gets more later', () => {
+		fillMarquee( wrapper, 1 );
+		expect( wrapper.children ).toHaveLength( 12 );
 	} );
 
 	it( 'passes a click on a lightbox link to the slide, with its keys', () => {
