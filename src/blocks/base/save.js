@@ -3,6 +3,8 @@ import renderSVG from '@Utils/savedIcon';
 import renderCursorFollower, {
 	cursorFollowerDevices,
 } from '@Carousel/CursorFollower';
+import VideoBackground from '@Carousel/VideoBackgroundMarkup';
+import { getVideoBackgroundUrl } from './videoItem';
 
 export default function Save( { attributes } ) {
 	const {
@@ -238,8 +240,21 @@ export default function Save( { attributes } ) {
 							}
 						>
 							<div
-								className={ `gslider-content-wrapper ${ item.id }` }
+								className={ `gslider-content-wrapper ${
+									item.id
+								}${
+									getVideoBackgroundUrl( item )
+										? ' gslider-has-video'
+										: ''
+								}` }
 							>
+								<VideoBackground
+									url={ getVideoBackgroundUrl( item ) }
+									poster={ item.videoPosterUrl }
+									loop={ item.videoLoop !== false }
+									muted={ item.videoMuted !== false }
+									hasToggle
+								/>
 								<div className="gslider-content-inner-wrapper">
 									<div className="gslider-list-item">
 										<div className="gslider-list-content">

@@ -16,6 +16,8 @@ import { arrayMove } from '@dnd-kit/sortable';
 import Inspector from './inspector';
 import useBlockIdGenerator from '@Utils/useBlockIdGenerator';
 import generateBaseSliderStyle from './styling';
+import VideoBackground from '@Carousel/VideoBackgroundMarkup';
+import { getVideoBackgroundUrl } from './videoItem';
 
 // Swiper is loaded globally via FrontendAssets.php (swiper-bundle.min.js)
 // We use vanilla JS Swiper in useEffect instead of swiper/react
@@ -442,6 +444,12 @@ export default function Edit( {
 			itemBackgroundOverlayCustomGradientSwitcher: false,
 			itemBackgroundOverlayCustomGradientInputValue: '',
 			itemBackgroundOverlayOpacity: 0.5,
+			backgroundType: 'image',
+			videoUrl: '',
+			videoMp4Id: 0,
+			videoPosterUrl: '',
+			videoMuted: true,
+			videoLoop: true,
 		};
 		setAttributes( { sliderItems: [ ...sliderItems, newItem ] } );
 	};
@@ -456,6 +464,11 @@ export default function Edit( {
 
 		const updatedItems = sliderItems.map( ( item ) => {
 			if ( item.id === id ) {
+				// An object updates several fields in one go
+				if ( typeof key === 'object' ) {
+					return { ...item, ...key };
+				}
+
 				// Handle normal background image updates for the current device only
 				if ( key === 'normalBackgroundImageID' ) {
 					// Get the full image data from WordPress media library
@@ -635,9 +648,19 @@ export default function Edit( {
 									} ) }
 							>
 								<div
-									className={ `gslider-content-wrapper ${ item.id }` }
+									className={ `gslider-content-wrapper ${
+										item.id
+									}${
+										getVideoBackgroundUrl( item )
+											? ' gslider-has-video'
+											: ''
+									}` }
 									ref={ panelRef }
 								>
+									<VideoBackground
+										url={ getVideoBackgroundUrl( item ) }
+										poster={ item.videoPosterUrl }
+									/>
 									<div className="gslider-content-inner-wrapper">
 										<div className="gslider-list-item">
 											<div className="gslider-list-content">

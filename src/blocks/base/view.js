@@ -1,6 +1,7 @@
 /* global Swiper */
 /* eslint-disable import/no-unresolved */
 import initCursorFollower from '@Carousel/cursorFollower';
+import initVideoBackgrounds from '@Carousel/videoBackground';
 
 document.addEventListener( 'DOMContentLoaded', () => {
 	const initializeSliders = () => {
@@ -81,6 +82,8 @@ document.addEventListener( 'DOMContentLoaded', () => {
 							}
 						);
 					}
+
+					initVideoBackgrounds( sliderContainer, swiper );
 				}
 			} catch ( error ) {
 				// eslint-disable-next-line no-console

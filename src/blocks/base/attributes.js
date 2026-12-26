@@ -85,6 +85,12 @@ const attributes = {
 				itemBackgroundOverlayCustomGradientSwitcher: false,
 				itemBackgroundOverlayCustomGradientInputValue: '',
 				itemBackgroundOverlayOpacity: 0.5,
+				backgroundType: 'image',
+				videoUrl: '',
+				videoMp4Id: 0,
+				videoPosterUrl: '',
+				videoMuted: true,
+				videoLoop: true,
 			},
 			{
 				id: 'item-2',
@@ -155,6 +161,12 @@ const attributes = {
 				itemBackgroundOverlayCustomGradientSwitcher: false,
 				itemBackgroundOverlayCustomGradientInputValue: '',
 				itemBackgroundOverlayOpacity: 0.5,
+				backgroundType: 'image',
+				videoUrl: '',
+				videoMp4Id: 0,
+				videoPosterUrl: '',
+				videoMuted: true,
+				videoLoop: true,
 			},
 			{
 				id: 'item-3',
@@ -225,6 +237,12 @@ const attributes = {
 				itemBackgroundOverlayCustomGradientSwitcher: false,
 				itemBackgroundOverlayCustomGradientInputValue: '',
 				itemBackgroundOverlayOpacity: 0.5,
+				backgroundType: 'image',
+				videoUrl: '',
+				videoMp4Id: 0,
+				videoPosterUrl: '',
+				videoMuted: true,
+				videoLoop: true,
 			},
 		],
 		items: {
@@ -402,6 +420,30 @@ const attributes = {
 				itemBackgroundOverlayOpacity: {
 					type: 'number',
 					default: 0.5,
+				},
+				backgroundType: {
+					type: 'string',
+					default: 'image',
+				},
+				videoUrl: {
+					type: 'string',
+					default: '',
+				},
+				videoMp4Id: {
+					type: 'number',
+					default: 0,
+				},
+				videoPosterUrl: {
+					type: 'string',
+					default: '',
+				},
+				videoMuted: {
+					type: 'boolean',
+					default: true,
+				},
+				videoLoop: {
+					type: 'boolean',
+					default: true,
 				},
 			},
 		},
