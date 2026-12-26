@@ -4635,7 +4635,7 @@ function Save({ attributes: attributes2 }) {
   return /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { ...blockProps, "data-swiper-settings": swiperSettings, children: [
     /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "swiper", children: [
       /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "swiper-wrapper", children: sliderItems.map((item) => {
-        const reviewLinkHref = anyReviewLinkEnabled && getReviewLinkHref(item.reviewLink);
+        const reviewLinkHref = anyReviewLinkEnabled && !!reviewLinkText?.trim() && getReviewLinkHref(item.reviewLink);
         const renderGroupMap = {
           quote: showQuoteIcon && quoteIconAlign !== "none" ? /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(
             "div",
