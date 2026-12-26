@@ -1740,6 +1740,69 @@ const publish = ( page ) =>
 		return select( 'core/editor' ).getCurrentPostId();
 	} );
 
+test( 'images uploaded in the empty image slider become its slides', async ( {
+	page,
+} ) => {
+	await openEditor( page, '/wp-admin/post-new.php' );
+	const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
+	const images = () => imagesOfSlider( page );
+	await page.evaluate( () =>
+		window.wp.data
+			.dispatch( 'core/block-editor' )
+			.insertBlock(
+				window.wp.blocks.createBlock( 'gslider-blocks/image-slider' )
+			)
+	);
+
+	// Real pictures: WordPress refuses a file that is not what it says.
+	const files = await page.evaluate( () =>
+		[ 'red', 'blue' ].map( ( color ) => {
+			const picture = document.createElement( 'canvas' );
+			picture.width = 60;
+			picture.height = 40;
+			const context = picture.getContext( '2d' );
+			context.fillStyle = color;
+			context.fillRect( 0, 0, 60, 40 );
+			return {
+				name: `upload-${ color }.png`,
+				data: picture.toDataURL().split( ',' )[ 1 ],
+			};
+		} )
+	);
+	await canvas
+		.locator( '.components-placeholder input[type="file"]' )
+		.setInputFiles(
+			files.map( ( { name, data } ) => ( {
+				name,
+				mimeType: 'image/png',
+				buffer: Buffer.from( data, 'base64' ),
+			} ) )
+		);
+
+	await expect
+		.poll( async () => ( await images() ).map( ( { alt } ) => alt ).sort() )
+		.toEqual( [ 'upload-blue', 'upload-red' ] );
+	for ( const { id, url } of await images() ) {
+		expect( id ).toBeGreaterThan( 0 );
+		expect( url ).toMatch( /^http.*\.png$/ );
+	}
+	await expect(
+		canvas.locator( '.gslider-image-slider-wrapper img[alt^="upload-"]' )
+	).not.toHaveCount( 0 );
+
+	// One Undo takes back the upload, and Redo brings it again.
+	await page.evaluate( () => window.wp.data.dispatch( 'core' ).undo() );
+	await expect.poll( async () => ( await images() ).length ).toBe( 0 );
+	await page.evaluate( () => window.wp.data.dispatch( 'core' ).redo() );
+	await expect.poll( async () => ( await images() ).length ).toBe( 2 );
+
+	const post = await publish( page );
+	await page.goto( `/?p=${ post }` );
+	await expect(
+		page.locator( '.gslider-image-slider-wrapper img[alt^="upload-"]' )
+	).not.toHaveCount( 0 );
+} );
+
 test( 'a video file is chosen for a slide with the keyboard', async ( {
 	page,
 } ) => {

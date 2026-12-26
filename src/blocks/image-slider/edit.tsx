@@ -19,7 +19,7 @@ import {
 	Notice,
 	TextControl,
 } from '@wordpress/components';
-import { useDispatch } from '@wordpress/data';
+import { useDispatch, useSelect } from '@wordpress/data';
 import { useCallback, useState, useEffect, useRef } from '@wordpress/element';
 import renderSVG from '@Components/icon-picker/components/icon-picker/controls/renderIcon';
 import keepArrowsAboveCaptions from '@Carousel/arrowsAboveCaptions';
@@ -62,6 +62,7 @@ import { applyDeviceImages } from './components/slideDeviceImages';
 import type { SlideDeviceImages } from './components/slideDeviceImages';
 import { withPoster, withVideo } from './components/slideVideo';
 import type { Poster, SlideVideo } from './components/slideVideo';
+import { addToSlides, toSlides } from './components/fromLibrary';
 import mergeGallerySelection from './components/mergeGallerySelection';
 
 // Swiper is loaded globally via FrontendAssets.php (swiper-bundle.min.js)
@@ -137,18 +138,6 @@ interface EditProps {
 	clientId: string;
 	isSelected: boolean;
 }
-
-const mapMedia = ( m: Media ) => ( {
-	id: m.id,
-	url: m?.sizes?.full?.url || m.url,
-	alt: m.alt || m.title || '',
-	caption: m.caption || '',
-	link: '',
-	tooltipText: '',
-	videoSource: 'html5',
-	videoExternalUrl: '',
-	videoExternalId: '',
-} );
 
 /**
  * Return the toolbar label of the link and tooltip button for one image.
@@ -414,30 +403,28 @@ export default function Edit( {
 		},
 	} );
 
+	const { getBlockAttributes } = useSelect( blockEditorStore );
+
 	const onSelectFromPlaceholder = ( selection: Media | Media[] ) => {
-		const list = Array.isArray( selection ) ? selection : [ selection ];
-		const next = list
-			.filter(
-				( m ) =>
-					m &&
-					( m.type === 'image' ||
-						( m.mime && m.mime.startsWith( 'image/' ) ) )
-			)
-			.map( mapMedia );
+		// The files of an upload can come one by one, after this render.
+		const current = getBlockAttributes( clientId )?.images as
+			| SliderImage[]
+			| undefined;
+		const next = current && addToSlides( selection, current );
+		if ( ! next ) {
+			return;
+		}
+		// One Undo takes back the whole upload.
+		if ( current.length ) {
+			__unstableMarkNextChangeAsNotPersistent();
+		}
 		setAttributes( { images: next } );
 	};
 
 	const onSelectGallery = ( selection: Media | Media[] ) => {
-		const list = Array.isArray( selection ) ? selection : [ selection ];
-		const next = list
-			.filter(
-				( m ) =>
-					m &&
-					( m.type === 'image' ||
-						( m.mime && m.mime.startsWith( 'image/' ) ) )
-			)
-			.map( mapMedia );
-		setAttributes( { images: mergeGallerySelection( next, images ) } );
+		setAttributes( {
+			images: mergeGallerySelection( toSlides( selection ), images ),
+		} );
 	};
 
 	/** Local state management for slider items and active slide index */
