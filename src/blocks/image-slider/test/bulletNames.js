@@ -106,6 +106,16 @@ describe( 'nameBullets', () => {
 		] );
 	} );
 
+	it( 'names the first slide of a column with rows', () => {
+		const swiper = swiperWith( { grid: { rows: 2 } }, [ 0, 100, 200 ] );
+		nameBullets( swiper );
+		expect( namesOf( swiper ) ).toEqual( [
+			'Go to slide 1',
+			'Go to slide 3',
+			'Go to slide 5',
+		] );
+	} );
+
 	it( 'does nothing without bullets', () => {
 		const swiper = swiperWith( { slidesPerGroup: 2 }, [] );
 		delete swiper.pagination;

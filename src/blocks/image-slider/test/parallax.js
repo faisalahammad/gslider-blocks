@@ -52,6 +52,17 @@ describe( 'Image Slider parallax', () => {
 		expect( caption() ).toBe( '-300' );
 	} );
 
+	it( 'stays off on a device with more than one row', () => {
+		const { settings } = render( {
+			enableParallax: true,
+			carouselPerColumn: { Desktop: 1, Tablet: 1, Mobile: 1 },
+			carouselRows: { Desktop: 2, Tablet: 1, Mobile: 1 },
+		} );
+
+		expect( settings.breakpoints[ 1025 ].parallax.enabled ).toBe( false );
+		expect( settings.breakpoints[ 768 ].parallax.enabled ).toBe( true );
+	} );
+
 	it( 'leaves the image to the slow zoom', () => {
 		const { image, caption } = render( {
 			enableParallax: true,

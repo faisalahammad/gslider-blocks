@@ -461,6 +461,24 @@ const PAGES = {
 			} ) ),
 		],
 	],
+	// Two rows of three, two of two on a tablet, and one row on a phone.
+	'image-rows': [
+		[
+			'image-slider',
+			{
+				carouselRows: { Desktop: 2, Tablet: 2, Mobile: 1 },
+				carouselPerColumn: { Desktop: 3, Tablet: 2, Mobile: 1 },
+				carouselPerColumnGap: allDevices( 20 ),
+				layoutHeight: allDevices( 200 ),
+				infiniteLoop: true,
+			},
+			times( 12, ( n ) => ( {
+				...SLIDES[ 'image-slider' ][ ( n - 1 ) % 6 ],
+				alt: `Image ${ n }`,
+				caption: `Caption ${ n }`,
+			} ) ),
+		],
+	],
 	'image-marquee': [
 		[
 			'image-slider',

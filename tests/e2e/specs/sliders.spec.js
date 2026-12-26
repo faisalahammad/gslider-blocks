@@ -26,6 +26,7 @@ const SLIDERS = {
 	'image-creative': { block: 'image-slider', shown: 1 },
 	'image-step': { block: 'image-slider', shown: 2 },
 	'image-vertical': { block: 'image-slider', isVertical: true, shown: 1 },
+	'image-rows': { block: 'image-slider', shown: 6 },
 	'image-thumbnails': { block: 'image-slider', shown: 1 },
 	'logo-carousel': { block: 'logo-carousel', shown: 2 },
 	testimonial: { block: 'testimonial', shown: 1 },
@@ -91,6 +92,39 @@ for ( const [ slug, { block, shown, isVertical } ] of Object.entries(
 		} );
 	} );
 }
+
+test( 'image-rows: two rows page together and keep one height', async ( {
+	page,
+} ) => {
+	const slider = await open( page, 'image-rows', 'image-slider' );
+	const heightOf = async () => ( await slider.track.boundingBox() ).height;
+	const boxOf = ( n ) =>
+		slider.track.locator( '.swiper-slide' ).nth( n ).boundingBox();
+
+	// The first column holds the first two images.
+	const [ first, below, beside ] = [
+		await boxOf( 0 ),
+		await boxOf( 1 ),
+		await boxOf( 2 ),
+	];
+	expect( below.x ).toBeCloseTo( first.x, 0 );
+	expect( below.y - first.y - first.height ).toBeCloseTo( 20, 0 );
+	expect( beside.y ).toBeCloseTo( first.y, 0 );
+	expect( beside.x - first.x - first.width ).toBeCloseTo( 20, 0 );
+
+	const height = await heightOf();
+	expect( height ).toBeCloseTo( 2 * first.height + 20, 0 );
+	await slider.goAround( async () => {
+		const view = await slider.press( slider.next );
+		expect( await heightOf() ).toBe( height );
+		return view;
+	} );
+
+	await page.setViewportSize( { width: 390, height: 900 } );
+	await slider.settle();
+	expect( await slider.inView() ).toHaveLength( 1 );
+	expect( await heightOf() ).toBeLessThan( height );
+} );
 
 test( 'image-vertical-scroll: the page goes on at the last slide', async ( {
 	page,

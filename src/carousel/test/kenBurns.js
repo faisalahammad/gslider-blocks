@@ -123,6 +123,15 @@ describe( 'bindKenBurns', () => {
 		}
 	);
 
+	it( 'marks no slide with rows', () => {
+		const swiper = makeSwiper( { grid: { rows: 2 } } );
+		bindKenBurns( swiper );
+		expect( zooming( swiper ) ).toEqual( [] );
+		swiper.params.grid.rows = 1;
+		swiper.emit( 'breakpoint' );
+		expect( zooming( swiper ) ).toEqual( [ 0 ] );
+	} );
+
 	it( 'still zooms when the next slide peeks in', () => {
 		const swiper = makeSwiper( { slidesPerView: 1.2 } );
 		bindKenBurns( swiper );

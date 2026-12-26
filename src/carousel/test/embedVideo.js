@@ -191,4 +191,19 @@ describe( 'Shared video facade: a video file', () => {
 		).toBe( hasVisible );
 		expect( video.pause ).toHaveBeenCalledTimes( times );
 	} );
+
+	it( 'counts the slides of a column as one with rows', () => {
+		document.body.innerHTML =
+			'<div class="swiper-slide"></div><div class="swiper-slide"></div><div class="swiper-slide"></div><div class="swiper-slide"><div class="gslider-embed-video"><video></video></div></div>';
+		document.querySelector( 'video' ).pause = jest.fn();
+		const isShownAt = ( activeIndex ) =>
+			pauseEmbedVideos( {
+				slides: [ ...document.querySelectorAll( '.swiper-slide' ) ],
+				params: { grid: { rows: 2 } },
+				activeIndex,
+				slidesPerViewDynamic: () => 1,
+			} );
+		expect( isShownAt( 1 ) ).toBe( true );
+		expect( isShownAt( 0 ) ).toBe( false );
+	} );
 } );

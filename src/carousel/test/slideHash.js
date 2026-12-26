@@ -115,6 +115,20 @@ describe( 'bindSlideHash', () => {
 		expect( replaceState ).not.toHaveBeenCalled();
 	} );
 
+	it( 'counts columns with rows', () => {
+		window.history.replaceState( null, '', '/page/#four' );
+		swiper = makeSwiper( [ 'one', 'two', 'three', 'four' ] );
+		swiper.params.grid = { rows: 2 };
+		bindSlideHash( swiper );
+		nextFrame();
+		expect( swiper.slideTo ).toHaveBeenCalledWith( 1, 0 );
+		expect( address() ).toBe( '#four' );
+		swiper.slideTo( 0 );
+		expect( address() ).toBe( '#one' );
+		swiper.slideTo( 1 );
+		expect( address() ).toBe( '#three' );
+	} );
+
 	it( 'opens it by its own number in a loop', () => {
 		open( '#three', true );
 		expect( swiper.slideToLoop ).toHaveBeenCalledWith( 2, 0 );

@@ -11,6 +11,7 @@ import { keepFocusedSlideInView } from '@Carousel/focusScroll';
 import initHoverHold from '@Carousel/hoverHold';
 import bindKenBurns from '@Carousel/kenBurns';
 import hasKeyboardControls from '@Carousel/keyboardControls';
+import { rowsInView } from '@Carousel/gridColumns';
 import { applyA11yLabels, readLabels } from '@Carousel/labels';
 import { LEGACY_FLAG_ATTRIBUTE } from '@Carousel/lightbox';
 import { fillShapeDividers } from '@Carousel/shapeDividerPaths';
@@ -18,6 +19,7 @@ import bindAutoplayProgress from '@Carousel/autoplayProgress';
 import initParallax from '@Carousel/parallax';
 import initPlayPause from '@Carousel/playPause';
 import { createPlayPause, namePlayPause } from '@Carousel/playPauseNames';
+import { keepRowsHeight } from '@Carousel/rowsHeight';
 import { bindSlideHash, revealHashedSlide } from '@Carousel/slideHash';
 import initSlideVisibility from '@Carousel/slideVisibility';
 import type { Device, SwiperElement } from '@Carousel/types';
@@ -322,6 +324,13 @@ document.addEventListener( 'DOMContentLoaded', () => {
 		}
 		const swiper = new Swiper( swiperEl, settings );
 		thumbnails?.attach( swiper );
+		if (
+			Object.values( settings.breakpoints ?? {} ).some(
+				( params ) => rowsInView( { params } ) > 1
+			)
+		) {
+			keepRowsHeight( swiperEl, swiper );
+		}
 		keepSwipeInOrder( swiper );
 		// Before keepLoopOrder(), which reads what this one writes.
 		keepNaturalWidthFitted( swiper );

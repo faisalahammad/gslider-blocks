@@ -13,6 +13,8 @@
 @use "../../carousel/styles/play-pause";
 @use "../../carousel/styles/play-pause-saved";
 @use "../../carousel/styles/pre-init";
+@use "../../carousel/styles/rows";
+@use "../../carousel/styles/rows-pre-init";
 @use "../../carousel/styles/shuffle";
 @use "../../carousel/styles/slide-button";
 @use "../../carousel/styles/thumb-strip" as *;
@@ -586,9 +588,16 @@ $zoomed-image: "#{$slide-image}:not(:where(.gslider-autoplay-video-box > img))";
 	".gslider-image-slider-content-wrapper",
 	".gslider-image-slider-content-wrapper #{$slide-image}"
 );
+@include rows.styles(".gslider-image-slider-wrapper");
+@include rows-pre-init.styles(".gslider-image-slider-wrapper");
 
 // What is between the box and the image passes the height on.
 @mixin natural-width {
+
+	// One row, and no columns.
+	&.has-rows > .swiper:not(.swiper-initialized, .gslider-post-thumbs) > .swiper-wrapper {
+		display: flex;
+	}
 
 	.gslider-image-item,
 	.gslider-image-link,
@@ -738,6 +747,27 @@ $dots: ".swiper-pagination:not(.swiper-pagination-progressbar)";
 		.swiper-button-prev :is(svg, img),
 		.swiper-button-next :is(svg, img) {
 			transform: none;
+		}
+	}
+}
+
+.gslider-image-slider-wrapper.has-rows {
+
+	// The slider has the height of its rows. It is a grid, and its own row would
+	// grow with the images.
+	> .swiper-grid {
+		grid-template-rows: 100%;
+	}
+
+	// Dots inside the slider take a line below the captions. It comes on top of
+	// the height of the rows.
+	&.is-caption-below > .swiper:has(> #{$dots}) {
+		box-sizing: content-box;
+		padding-block-end: 32px;
+
+		> #{$dots} {
+			position: absolute;
+			bottom: 0 !important;
 		}
 	}
 }

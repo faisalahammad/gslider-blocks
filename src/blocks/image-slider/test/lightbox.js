@@ -241,6 +241,14 @@ describe( 'bindImageLightbox', () => {
 			}
 		);
 
+		it( 'moves to the column of the slide with rows', () => {
+			const swiper = createSwiper( false );
+			swiper.params.grid = { rows: 2 };
+			const { onBeforeClose, at } = open( swiper );
+			onBeforeClose( at( 1 ) );
+			expect( swiper.slideTo.mock.calls ).toEqual( [ [ 0, 0 ] ] );
+		} );
+
 		it( 'stays where it is when the first item is the last one', () => {
 			const swiper = createSwiper( false );
 			const { onBeforeClose, onClose, at } = open( swiper );

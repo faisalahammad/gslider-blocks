@@ -1,4 +1,5 @@
 import { prefersReducedMotion } from '@Utils/animation-utils';
+import { slideRows } from './rows';
 import { hasSlowZoom } from './slowZoom';
 import type { ImageSliderAttributes } from './types';
 
@@ -11,6 +12,7 @@ import type { ImageSliderAttributes } from './types';
  * @param attributes.enableParallax The setting.
  * @param attributes.carouselEffect Chosen effect.
  * @param perView                   Slides per view on the device.
+ * @param rows                      Rows on the device.
  * @return True when the layers move there.
  */
 export const hasParallax = (
@@ -18,8 +20,13 @@ export const hasParallax = (
 		enableParallax,
 		carouselEffect,
 	}: Pick< ImageSliderAttributes, 'enableParallax' | 'carouselEffect' >,
-	perView: number | string
-) => !! enableParallax && carouselEffect === 'slide' && Number( perView ) === 1;
+	perView: number | string,
+	rows = 1
+) =>
+	!! enableParallax &&
+	carouselEffect === 'slide' &&
+	Number( perView ) === 1 &&
+	rows === 1;
 
 /**
  * The `data-swiper-parallax` values of the two layers of a slide, `undefined`
@@ -54,5 +61,6 @@ export const previewsParallax = ( attributes: ImageSliderAttributes ) =>
 		attributes.carouselAutoWidth?.[ attributes.deviceType ]
 			? 'auto'
 			: attributes.carouselPerColumn?.[ attributes.deviceType ] ||
-					( attributes.deviceType === 'Mobile' ? 1 : 2 )
+					( attributes.deviceType === 'Mobile' ? 1 : 2 ),
+		slideRows( attributes )?.[ attributes.deviceType ]
 	);

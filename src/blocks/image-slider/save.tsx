@@ -2,6 +2,7 @@ import { useBlockProps } from '@wordpress/block-editor';
 import { autoWidthClasses, autoWidthOf, perViewFor } from '@Carousel/autoWidth';
 import { resolveAlt } from '@Carousel/imageAlt';
 import { marqueeSpeedOf } from '@Carousel/marquee';
+import { gridFor } from '@Carousel/rows';
 import { cleanSlideHash } from '@Carousel/slideHash';
 import { shapeDividers } from '@Carousel/shapeDividerMarkup';
 import PlayPauseButton from '@Carousel/PlayPauseButton';
@@ -17,6 +18,7 @@ import { hasParallax, parallaxLayers } from './parallax';
 import { showsPlayPause } from './playPause';
 import { FREE_DRAG, usesFreeDrag } from './freeDrag';
 import showsProgressLine from './progressLine';
+import { slideRows, withRows } from './rows';
 import { effectToSave } from './slideEffect';
 import { hasSlowZoom } from './slowZoom';
 import slideButton from './slideButton';
@@ -51,7 +53,8 @@ const isVideo = ( item: SliderImage ) =>
 
 export default function Save( { attributes: chosen }: SaveProps ) {
 	const vertical = isVertical( chosen );
-	const attributes = withVertical( withMarquee( chosen ) );
+	const attributes = withRows( withVertical( withMarquee( chosen ) ) );
+	const rows = slideRows( attributes );
 	const {
 		blockId,
 		carouselAutoWidth,
@@ -149,7 +152,7 @@ export default function Save( { attributes: chosen }: SaveProps ) {
 			isMarquee( attributes ) ? ' is-mode-marquee' : ''
 		}${ vertical ? ' is-direction-vertical' : '' }${
 			hasImageOverlay( attributes ) ? ' has-image-overlay' : ''
-		}`,
+		}${ rows ? ' has-rows' : '' }`,
 		...( globalID ? { id: globalID } : {} ),
 	} );
 
@@ -226,9 +229,21 @@ export default function Save( { attributes: chosen }: SaveProps ) {
 	// Only output the attribute when enabled, so markup of existing blocks stays the same
 	const followerDevices = cursorFollowerDevices( attributes );
 	const parallaxOn = {
-		Mobile: hasParallax( attributes, perView.Mobile ),
-		Tablet: hasParallax( attributes, perView.Tablet ),
-		Desktop: hasParallax( attributes, perView.Desktop ),
+		Mobile: hasParallax(
+			attributes,
+			perView.Mobile,
+			rows?.Mobile
+		),
+		Tablet: hasParallax(
+			attributes,
+			perView.Tablet,
+			rows?.Tablet
+		),
+		Desktop: hasParallax(
+			attributes,
+			perView.Desktop,
+			rows?.Desktop
+		),
 	};
 	const anyParallax =
 		parallaxOn.Mobile || parallaxOn.Tablet || parallaxOn.Desktop;
@@ -256,6 +271,7 @@ export default function Save( { attributes: chosen }: SaveProps ) {
 				pagination: { enabled: paginationEnabled.Mobile },
 				...stepOf( 'Mobile', perView.Mobile ),
 				...parallaxAt( 'Mobile' ),
+				...gridFor( rows, 'Mobile' ),
 			},
 			768: {
 				slidesPerView: perView.Tablet,
@@ -270,6 +286,7 @@ export default function Save( { attributes: chosen }: SaveProps ) {
 				pagination: { enabled: paginationEnabled.Tablet },
 				...stepOf( 'Tablet', perView.Tablet ),
 				...parallaxAt( 'Tablet' ),
+				...gridFor( rows, 'Tablet' ),
 			},
 			1025: {
 				slidesPerView: perView.Desktop,
@@ -284,6 +301,7 @@ export default function Save( { attributes: chosen }: SaveProps ) {
 				pagination: { enabled: paginationEnabled.Desktop },
 				...stepOf( 'Desktop', perView.Desktop ),
 				...parallaxAt( 'Desktop' ),
+				...gridFor( rows, 'Desktop' ),
 			},
 		},
 

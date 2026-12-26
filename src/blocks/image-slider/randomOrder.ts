@@ -1,4 +1,5 @@
 import { activeBreakpoint } from '@Carousel/fitColumns';
+import { rowsInView } from '@Carousel/gridColumns';
 import {
 	applySlideOrder,
 	loadFirst,
@@ -45,11 +46,13 @@ const randomizeOrder = (
 	if ( thumbnails ) {
 		applySlideOrder( thumbnails, order, SLIDE );
 	}
-	const { slidesPerView } = activeBreakpoint(
-		settings.breakpoints,
-		window.innerWidth
+	const params = activeBreakpoint( settings.breakpoints, window.innerWidth );
+	loadFirst(
+		track,
+		Math.ceil( Number( params.slidesPerView ) || 1 ) *
+			rowsInView( { params } ),
+		SLIDE
 	);
-	loadFirst( track, Math.ceil( Number( slidesPerView ) || 1 ), SLIDE );
 };
 
 export default randomizeOrder;

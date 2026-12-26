@@ -42,6 +42,7 @@ import { getShapeDividersCss } from '@Carousel/styling/shapeDividers';
 import buildThumbnails from './styling/buildThumbnailStyles';
 import buildCursorFollowerStyles from '@Carousel/styling/buildCursorFollowerStyles';
 import { withMarquee } from './marquee';
+import { withRows } from './rows';
 import type { ImageSliderAttributes } from './types';
 import { withVertical } from './vertical';
 
@@ -51,7 +52,7 @@ import { withVertical } from './vertical';
  * @return CSS string
  */
 const generateImageSliderStyle = ( chosen: ImageSliderAttributes ) => {
-	const attributes = withVertical( withMarquee( chosen ) );
+	const attributes = withRows( withVertical( withMarquee( chosen ) ) );
 	/** Start All Block Style */
 	const imageSliderCSS = `
         ${ buildGlobalDesktop( attributes ) }

@@ -17,7 +17,7 @@
       "creative"
     ]
   },
-  "totalAttributes": 445,
+  "totalAttributes": 446,
   "slideItemSchema": {
     "type": "object",
     "properties": {
@@ -419,6 +419,14 @@
       }
     },
     "carouselPerColumn": {
+      "type": "object",
+      "default": {
+        "Desktop": 1,
+        "Tablet": 1,
+        "Mobile": 1
+      }
+    },
+    "carouselRows": {
       "type": "object",
       "default": {
         "Desktop": 1,

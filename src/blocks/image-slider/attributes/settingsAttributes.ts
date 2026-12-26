@@ -8,6 +8,15 @@ const settingsAttributes = {
 			Mobile: 1,
 		},
 	},
+	/** Rows that slide together, 1 to 3. Read it with `slideRows()`. */
+	carouselRows: {
+		type: 'object',
+		default: {
+			Desktop: 1,
+			Tablet: 1,
+			Mobile: 1,
+		},
+	},
 	/** Slides as wide as their image at the height of the slider. */
 	carouselAutoWidth: {
 		type: 'object',
