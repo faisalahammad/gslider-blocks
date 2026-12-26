@@ -63,6 +63,7 @@ import rewindByKeyboard from './rewindKeys';
 import {
 	checkMarquee,
 	isMarqueeSlider,
+	keepMarqueeEven,
 	motionOf,
 	stopMarqueeForReducedMotion,
 	withRunningMarquee,
@@ -324,6 +325,7 @@ document.addEventListener( 'DOMContentLoaded', () => {
 		}
 		const swiper = new Swiper( swiperEl, settings );
 		thumbnails?.attach( swiper );
+		keepMarqueeEven( swiper, sliderContainer );
 		if (
 			Object.values( settings.breakpoints ?? {} ).some(
 				( params ) => rowsInView( { params } ) > 1
@@ -427,8 +429,8 @@ document.addEventListener( 'DOMContentLoaded', () => {
 						revealHashedSlide( swiper, sliderContainer );
 						initCursorFollower( sliderContainer, swiperEl );
 						if (
-							sliderContainer.classList.contains(
-								'is-caption-below'
+							sliderContainer.matches(
+								'.is-caption-below, .is-caption-split'
 							)
 						) {
 							keepArrowsAboveCaptions(

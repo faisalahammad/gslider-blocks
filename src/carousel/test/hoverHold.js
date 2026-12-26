@@ -99,6 +99,17 @@ describe( 'hover pause of a marquee', () => {
 		expect( swiper.autoplay.start ).toHaveBeenCalledTimes( 1 );
 	} );
 
+	it( 'finishes a step of its own length and time at the same speed', () => {
+		const { wrapper, swiperEl, swiper } = createCarousel();
+		initHoverHold( wrapper );
+		// The first slide is narrower, and `speed` is that of an average one.
+		swiper.marqueeStep = { size: 600, time: 8000 };
+		point( swiperEl, 'pointerenter' );
+		point( swiperEl, 'pointerleave' );
+		// 150 of 600 pixels are left.
+		expect( swiper.setTransition ).toHaveBeenLastCalledWith( 2000 );
+	} );
+
 	it( 'stops again while it finishes the move', () => {
 		const { wrapper, swiperEl, swiper } = createCarousel();
 		initHoverHold( wrapper );

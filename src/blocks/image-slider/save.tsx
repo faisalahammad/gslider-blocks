@@ -12,6 +12,7 @@ import renderCursorFollower, {
 	cursorFollowerDevices,
 } from '@Carousel/CursorFollower';
 import captionClasses from './captionClasses';
+import { splitClasses } from './captionSplit';
 import { hasImageOverlay, slideOverlayClass } from './imageOverlay';
 import { isMarquee, withMarquee } from './marquee';
 import { hasParallax, parallaxLayers } from './parallax';
@@ -155,7 +156,7 @@ export default function Save( { attributes: chosen }: SaveProps ) {
 			hasImageOverlay( attributes ) ? ' has-image-overlay' : ''
 		}${ rows ? ' has-rows' : '' }${
 			thumbnailStrip ? sideThumbsClasses( sideThumbs( attributes ) ) : ''
-		}`,
+		}${ splitClasses( attributes ) }`,
 		...( globalID ? { id: globalID } : {} ),
 	} );
 

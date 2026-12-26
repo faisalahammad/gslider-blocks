@@ -763,8 +763,27 @@ var imageAttributes_default = imageAttributes;
 
 // ../../src/blocks/image-slider/attributes/captionAttributes.ts
 var captionAttributes = {
-  /** `''` over the image, `'hover'` over the image on hover, `'below'` the image. */
+  /** `''` over the image, `'hover'` over the image on hover, `'below'` the image, `'split'` beside it. */
   imageCaptionPosition: {
+    type: "string",
+    default: ""
+  },
+  /** For `'split'`: `''` image before the text, `'end'` after it. */
+  imageCaptionSplitImageSide: {
+    type: "string",
+    default: ""
+  },
+  /** For `'split'`: percent of the slide that the text takes. */
+  imageCaptionSplitWidth: {
+    type: "object",
+    default: {
+      Desktop: 50,
+      Tablet: 50,
+      Mobile: 50
+    }
+  },
+  /** For `'split'`: `''` text below the image on phones, `'tablet'` on tablets too. */
+  imageCaptionSplitStack: {
     type: "string",
     default: ""
   },
@@ -3739,14 +3758,40 @@ var CursorFollower_default = renderCursorFollower;
 // ../../src/blocks/image-slider/captionClasses.ts
 var POSITION_CLASSES = /* @__PURE__ */ new Map([
   ["hover", "is-caption-hover"],
-  ["below", "is-caption-below"]
+  ["below", "is-caption-below"],
+  ["split", "is-caption-split"]
 ]);
-var hasCaptionGradient = (attributes2) => !!attributes2.imageCaptionGradient && attributes2.imageCaptionPosition !== "below";
+var hasCaptionGradient = (attributes2) => !!attributes2.imageCaptionGradient && !["below", "split"].includes(attributes2.imageCaptionPosition);
 var captionClasses = (attributes2) => {
   const position = POSITION_CLASSES.get(attributes2.imageCaptionPosition);
   return `${position ? ` ${position}` : ""}${hasCaptionGradient(attributes2) ? " has-caption-gradient" : ""}`;
 };
 var captionClasses_default = captionClasses;
+
+// ../../src/blocks/image-slider/captionSplit.ts
+var PANEL_WIDTH = { min: 20, max: 70, default: 50 };
+var isSplit = ({
+  imageCaptionPosition
+}) => imageCaptionPosition === "split";
+var stackReason = ({
+  carouselAutoWidth,
+  imageCaptionSplitStack
+}, device) => {
+  if (carouselAutoWidth?.[device] === true) {
+    return "natural-width";
+  }
+  return device === "Mobile" || device === "Tablet" && imageCaptionSplitStack === "tablet" ? "chosen" : "";
+};
+var panelWidth = ({
+  imageCaptionSplitWidth
+}, device) => {
+  const width = Math.round(
+    parseFloat(String(imageCaptionSplitWidth?.[device]))
+  );
+  return width >= PANEL_WIDTH.min && width <= PANEL_WIDTH.max ? width : PANEL_WIDTH.default;
+};
+var sideClass = ({ imageCaptionSplitImageSide }) => imageCaptionSplitImageSide === "end" ? " is-caption-split-reverse" : "";
+var splitClasses = (attributes2) => isSplit(attributes2) ? `${sideClass(attributes2)}${stackReason(attributes2, "Tablet") ? " is-caption-split-stack-tablet" : ""}${stackReason(attributes2, "Desktop") ? " is-caption-split-stack-desktop" : ""}` : "";
 
 // ../../src/carousel/styling/cssColor.ts
 var HEX = /^#(?:[\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$/i;
@@ -3790,8 +3835,7 @@ var withMarquee = (attributes2) => isMarquee(attributes2) ? {
   showThumbnails: NO_DEVICE,
   enableCursorFollower: NO_DEVICE,
   enableParallax: false,
-  enableHashNavigation: false,
-  carouselAutoWidth: NO_DEVICE
+  enableHashNavigation: false
 } : attributes2;
 
 // ../../src/carousel/carouselEffect.ts
@@ -4152,7 +4196,7 @@ function Save({ attributes: chosen }) {
     isVideo
   );
   const blockProps = import_block_editor.useBlockProps.save({
-    className: `gslider-image-slider-wrapper ${blockId} ${navigationArrowPositionType} ${navigationArrowPosition} ${showPagination?.Desktop || showPagination?.Tablet || showPagination?.Mobile ? "has-pagination" : ""}${trimmedGlobalClass ? ` ${trimmedGlobalClass}` : ""}${captionClasses_default(attributes2)}${thumbnailStrip ? " has-thumb-strip" : ""}${hasSlowZoom(attributes2) ? " has-ken-burns" : ""}${autoWidthClasses(autoWidth)}${isMarquee(attributes2) ? " is-mode-marquee" : ""}${vertical ? " is-direction-vertical" : ""}${hasImageOverlay(attributes2) ? " has-image-overlay" : ""}${rows ? " has-rows" : ""}${thumbnailStrip ? sideThumbsClasses(sideThumbs(attributes2)) : ""}`,
+    className: `gslider-image-slider-wrapper ${blockId} ${navigationArrowPositionType} ${navigationArrowPosition} ${showPagination?.Desktop || showPagination?.Tablet || showPagination?.Mobile ? "has-pagination" : ""}${trimmedGlobalClass ? ` ${trimmedGlobalClass}` : ""}${captionClasses_default(attributes2)}${thumbnailStrip ? " has-thumb-strip" : ""}${hasSlowZoom(attributes2) ? " has-ken-burns" : ""}${autoWidthClasses(autoWidth)}${isMarquee(attributes2) ? " is-mode-marquee" : ""}${vertical ? " is-direction-vertical" : ""}${hasImageOverlay(attributes2) ? " has-image-overlay" : ""}${rows ? " has-rows" : ""}${thumbnailStrip ? sideThumbsClasses(sideThumbs(attributes2)) : ""}${splitClasses(attributes2)}`,
     ...globalID ? { id: globalID } : {}
   });
   const captionEnabled = {
@@ -5265,6 +5309,45 @@ var buildCaptionBelow = (attributes2, device) => {
 	`;
 };
 var buildCaptionBelowStyles_default = buildCaptionBelow;
+
+// ../../src/blocks/image-slider/styling/buildCaptionSplitStyles.ts
+var DEVICES4 = ["Desktop", "Tablet", "Mobile"];
+var imageSize = (attributes2, device) => {
+  const larger = DEVICES4.slice(0, DEVICES4.indexOf(device)).reverse();
+  const isStacked = !!stackReason(attributes2, device);
+  const wasStacked = larger.length > 0 && !!stackReason(attributes2, larger[0]);
+  if (!isStacked) {
+    return wasStacked ? "aspect-ratio: auto; height: auto;" : "";
+  }
+  const size = boxSizeDeclarations(attributes2, device);
+  if (size || wasStacked) {
+    return size;
+  }
+  const { layoutHeight, layoutHeightUnits } = attributes2;
+  const from = larger.find((name) => layoutHeight[name]);
+  return `height: ${from ? `${layoutHeight[from]}${layoutHeightUnits[from]}` : DEFAULT_HEIGHT};`;
+};
+var buildCaptionSplit = (attributes2, device) => {
+  if (!isSplit(attributes2)) {
+    return "";
+  }
+  const wrapper = `.${attributes2.blockId}.gslider-image-slider-wrapper`;
+  const image = ".gslider-image-slider-content-wrapper .gslider-image-item";
+  const size = isVertical(attributes2) ? "" : imageSize(attributes2, device);
+  return `${stackReason(attributes2, device) ? "" : `
+        ${wrapper}.is-caption-split {
+            --gslider-caption-split-width: ${panelWidth(
+    attributes2,
+    device
+  )}%;
+        }`}${size ? `
+        ${wrapper}.is-caption-split ${image},
+        ${wrapper}.is-caption-below ${image} {
+            ${size}
+        }` : ""}
+	`;
+};
+var buildCaptionSplitStyles_default = buildCaptionSplit;
 
 // ../../src/blocks/image-slider/styling/buildCaptionStyles.ts
 var buildCaptionDesktop = (attributes2) => {
@@ -6740,7 +6823,10 @@ var generateImageSliderStyle = (chosen) => {
 
         ${buildSlideOverlayStyles_default(attributes2)}
 
-        ${buildCaptionBelowStyles_default(attributes2, "Desktop")}
+        ${buildCaptionBelowStyles_default(attributes2, "Desktop")}${buildCaptionSplitStyles_default(
+    attributes2,
+    "Desktop"
+  )}
 
         ${buildCaptionDesktop(attributes2)}
 
@@ -6774,7 +6860,10 @@ var generateImageSliderStyle = (chosen) => {
 
             ${buildImageTablet(attributes2)}
 
-            ${buildCaptionBelowStyles_default(attributes2, "Tablet")}
+            ${buildCaptionBelowStyles_default(attributes2, "Tablet")}${buildCaptionSplitStyles_default(
+    attributes2,
+    "Tablet"
+  )}
 
             ${buildCaptionTablet(attributes2)}
 
@@ -6809,7 +6898,10 @@ var generateImageSliderStyle = (chosen) => {
 
             ${buildImageMobile(attributes2)}
 
-            ${buildCaptionBelowStyles_default(attributes2, "Mobile")}
+            ${buildCaptionBelowStyles_default(attributes2, "Mobile")}${buildCaptionSplitStyles_default(
+    attributes2,
+    "Mobile"
+  )}
 
             ${buildCaptionMobile(attributes2)}
 

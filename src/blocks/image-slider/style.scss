@@ -202,13 +202,13 @@
 	@include image-overlay.styles(".gslider-image-item:not(:has(.gslider-embed-video))");
 
 	// A caption over the image would cover the controls of the player.
-	&:not(.is-caption-below) .swiper-slide.has-video-player .gslider-image-slider-caption {
+	&:not(.is-caption-below, .is-caption-split, .is-caption-split-beside) .swiper-slide.has-video-player .gslider-image-slider-caption {
 		display: none;
 	}
 
 	@include caption-position.styles(".gslider-image-slider-content-wrapper", ".gslider-image-item", ".gslider-image-slider-caption");
 
-	&.is-caption-below .gslider-image-slider-content-wrapper .gslider-image-item {
+	&:is(.is-caption-below, .is-caption-split, .is-caption-split-beside) .gslider-image-slider-content-wrapper .gslider-image-item {
 
 		// The image grows inside its frame, and not over the caption.
 		&:is([data-hover-effect="scale"], [data-hover-effect="both"]) {
@@ -336,7 +336,7 @@
 @include slide-button.styles(".gslider-image-slider-wrapper .gslider-image-slider-button");
 
 // It stands on the page there, which is often as white as the button.
-.gslider-image-slider-wrapper.is-caption-below .gslider-image-slider-button {
+.gslider-image-slider-wrapper:is(.is-caption-below, .is-caption-split, .is-caption-split-beside) .gslider-image-slider-button {
 	border: 1px solid currentcolor;
 }
 
@@ -615,8 +615,8 @@ $zoomed-image: "#{$slide-image}:not(:where(.gslider-autoplay-video-box > img))";
 		aspect-ratio: 16 / 9;
 	}
 
-	// A long caption wraps at the width of its image.
-	&.is-caption-below .gslider-image-slider-content-wrapper .gslider-image-slider-caption {
+	// A long caption wraps at the width of its image. It is never beside it.
+	&:is(.is-caption-below, .is-caption-split) .gslider-image-slider-content-wrapper .gslider-image-slider-caption {
 		width: 0;
 		min-width: 100%;
 	}
@@ -685,29 +685,35 @@ $dots: ".swiper-pagination:not(.swiper-pagination-progressbar)";
 	}
 
 	// The slide has a set height: the image gets what the caption leaves.
-	&.is-caption-below .swiper-slide .gslider-image-slider-content-wrapper {
-		height: 100%;
+	@include caption-position.when-stacked {
 
-		.gslider-image-item {
-			flex: 1 1 0;
-			min-height: 0;
-		}
+		.swiper-slide .gslider-image-slider-content-wrapper {
+			height: 100%;
 
-		.gslider-image-slider-caption {
-			flex: none;
+			.gslider-image-item {
+				flex: 1 1 0;
+				min-height: 0;
+			}
+
+			.gslider-image-slider-caption {
+				flex: none;
+			}
 		}
 	}
 
 	// A line for the dots under the caption of each slide.
-	&.is-caption-below > .swiper:has(> #{$dots}) {
+	@include caption-position.when-stacked {
 
-		.swiper-slide .gslider-image-slider-content-wrapper {
-			height: calc(100% - 32px);
-		}
+		> .swiper:has(> #{$dots}) {
 
-		> #{$dots} {
-			position: absolute;
-			bottom: 0 !important;
+			.swiper-slide .gslider-image-slider-content-wrapper {
+				height: calc(100% - 32px);
+			}
+
+			> #{$dots} {
+				position: absolute;
+				bottom: 0 !important;
+			}
 		}
 	}
 
@@ -726,8 +732,14 @@ $dots: ".swiper-pagination:not(.swiper-pagination-progressbar)";
 		margin-block-end: 46px;
 	}
 
-	&.inside.is-caption-below > .swiper:has(> #{$dots}) .center .swiper-button-next {
-		margin-block-end: 78px;
+	&.inside {
+
+		@include caption-position.when-stacked {
+
+			> .swiper:has(> #{$dots}) .center .swiper-button-next {
+				margin-block-end: 78px;
+			}
+		}
 	}
 
 	// Arrows inside the slider are not a child of the wrapper, as the shared
@@ -762,13 +774,16 @@ $dots: ".swiper-pagination:not(.swiper-pagination-progressbar)";
 
 	// Dots inside the slider take a line below the captions. It comes on top of
 	// the height of the rows.
-	&.is-caption-below > .swiper:has(> #{$dots}) {
-		box-sizing: content-box;
-		padding-block-end: 32px;
+	@include caption-position.when-stacked {
 
-		> #{$dots} {
-			position: absolute;
-			bottom: 0 !important;
+		> .swiper:has(> #{$dots}) {
+			box-sizing: content-box;
+			padding-block-end: 32px;
+
+			> #{$dots} {
+				position: absolute;
+				bottom: 0 !important;
+			}
 		}
 	}
 }

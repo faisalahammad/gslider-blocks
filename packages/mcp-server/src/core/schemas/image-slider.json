@@ -17,7 +17,7 @@
       "creative"
     ]
   },
-  "totalAttributes": 522,
+  "totalAttributes": 525,
   "slideItemSchema": {
     "type": "object",
     "properties": {
@@ -230,7 +230,16 @@
     "imageCaptionPosition": [
       "",
       "hover",
-      "below"
+      "below",
+      "split"
+    ],
+    "imageCaptionSplitImageSide": [
+      "",
+      "end"
+    ],
+    "imageCaptionSplitStack": [
+      "",
+      "tablet"
     ],
     "imageFit": [
       "",
@@ -1124,6 +1133,22 @@
       "default": "#00000066"
     },
     "imageCaptionPosition": {
+      "type": "string",
+      "default": ""
+    },
+    "imageCaptionSplitImageSide": {
+      "type": "string",
+      "default": ""
+    },
+    "imageCaptionSplitWidth": {
+      "type": "object",
+      "default": {
+        "Desktop": 50,
+        "Tablet": 50,
+        "Mobile": 50
+      }
+    },
+    "imageCaptionSplitStack": {
       "type": "string",
       "default": ""
     },

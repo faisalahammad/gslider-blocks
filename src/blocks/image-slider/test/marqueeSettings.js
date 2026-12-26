@@ -70,7 +70,6 @@ afterEach( () => {
 } );
 
 const ONLY_STANDARD = [
-	'Natural Image Width',
 	'Center the Active Slide',
 	'Stop Autoplay at Last Slide',
 	'Free Drag',
@@ -80,6 +79,7 @@ const ONLY_STANDARD = [
 ];
 const ONLY_MARQUEE = [ 'Marquee Speed (ms)', 'reduced motion turned on' ];
 const BOTH = [
+	'Natural Image Width',
 	'Number of Columns',
 	'Column Gap (px)',
 	'Random Order',
@@ -110,15 +110,23 @@ describe( 'the panel Carousel Settings', () => {
 		unused.forEach( ( label ) => expect( text ).not.toContain( label ) );
 	} );
 
-	it( 'shows the columns of a marquee whose natural width and effect are stored', () => {
-		const text = show( CarouselSettingsPanel, {
+	it( 'has no columns on a device of a marquee with natural width', () => {
+		const settings = {
 			carouselMode: 'marquee',
 			carouselEffect: 'fade',
-			carouselAutoWidth: { Desktop: true, Tablet: true, Mobile: true },
+			carouselAutoWidth: { Desktop: true, Tablet: false, Mobile: false },
 			carouselPerColumn: { Desktop: 1, Tablet: 1, Mobile: 1 },
-		} );
-		expect( text ).toContain( 'Number of Columns' );
+		};
+		const text = show( CarouselSettingsPanel, settings );
+		expect( text ).not.toContain( 'Number of Columns' );
 		expect( text ).toContain( 'Column Gap (px)' );
+		expect( text ).toContain( 'a slide of average width' );
+		const tablet = show( CarouselSettingsPanel, {
+			...settings,
+			deviceType: 'Tablet',
+		} );
+		expect( tablet ).toContain( 'Number of Columns' );
+		expect( tablet ).toContain( 'The time one slide takes' );
 	} );
 
 	const choose = ( value ) => {
@@ -212,4 +220,19 @@ it( 'repeats too few slides, for the device with the most columns', () => {
 	expect( fillsMarquee( [ 1, 1, 1 ], 0 ) ).toBe( false );
 	// More than the settings offer.
 	expect( fillsMarquee( [ 40, 1, 1 ], 1 ) ).toBe( false );
+} );
+
+it( 'goes by the width too where the slides have their natural one', () => {
+	const size = { row: 900, slider: 1000 };
+	expect( marqueeCopies( [ 1, 2, 'auto' ], 6, size ) ).toBe( 2 );
+	expect( fillsMarquee( [ 1, 2, 'auto' ], 6, size ) ).toBe( true );
+	// Another device needs more.
+	expect( marqueeCopies( [ 1, 12, 'auto' ], 2, size ) ).toBe( 6 );
+	// One slide that is as wide as the slider.
+	expect( marqueeCopies( [ 'auto' ], 1, { row: 1000, slider: 1000 } ) ).toBe(
+		1
+	);
+	expect( fillsMarquee( [ 'auto' ], 1, { row: 5, slider: 1000 } ) ).toBe(
+		false
+	);
 } );

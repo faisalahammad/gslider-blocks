@@ -109,6 +109,23 @@ const naturalSlide = ( name, index ) => ( {
 	alt: `Image ${ index + 1 }`,
 } );
 
+/**
+ * Give every slide a link on its image and a button.
+ *
+ * @param {Array} block Name, attributes and slides.
+ * @return {Array} The same with the links.
+ */
+const withLinks = ( [ name, attributes, slides ] ) => [
+	name,
+	attributes,
+	slides.map( ( slide, index ) => ( {
+		...slide,
+		link: `#image-${ index + 1 }`,
+		buttonText: `Button ${ index + 1 }`,
+		buttonLink: `#button-${ index + 1 }`,
+	} ) ),
+];
+
 const imageColumns = ( infiniteLoop ) => [
 	'image-slider',
 	{
@@ -275,6 +292,26 @@ const PAGES = {
 	'image-caption-below': [ captionsBelow( {} ) ],
 	'image-caption-below-ratio': [
 		captionsBelow( { imageAspectRatio: allDevices( '4/3' ) } ),
+	],
+	'image-split': [
+		withLinks(
+			captionsBelow( {
+				imageCaptionPosition: 'split',
+				imageCaptionSplitWidth: { Desktop: 40, Tablet: 50, Mobile: 50 },
+				carouselPerColumn: allDevices( 1 ),
+				infiniteLoop: false,
+				enableimageLinks: true,
+				imageLinkTarget: '_self',
+				enableSlideButtons: true,
+			} )
+		),
+		captionsBelow( {
+			imageCaptionPosition: 'split',
+			imageCaptionSplitImageSide: 'end',
+			imageCaptionSplitStack: 'tablet',
+			carouselPerColumn: allDevices( 1 ),
+			infiniteLoop: false,
+		} ),
 	],
 	// The size of the images is known in three ways. The last one keeps its
 	// arrows in the corner.
@@ -506,6 +543,31 @@ const PAGES = {
 				enableLightbox: allDevices( true ),
 			},
 			SLIDES[ 'image-slider' ].slice( 0, 3 ),
+		],
+	],
+	// Slides as wide as their images: a row that is repeated, and one image.
+	'image-marquee-auto-width': [
+		[
+			'image-slider',
+			{
+				...NATURAL_WIDTH,
+				infiniteLoop: false,
+				carouselMode: 'marquee',
+				marqueeSpeed: allDevices( 1500 ),
+			},
+			[ 'hero-slide-1', 'product-1', 'logo-1' ]
+				.concat( [ 'hero-slide-2', 'product-2', 'logo-2' ] )
+				.map( naturalSlide ),
+		],
+		[
+			'image-slider',
+			{
+				...NATURAL_WIDTH,
+				layoutHeight: allDevices( 100 ),
+				carouselMode: 'marquee',
+				marqueeSpeed: allDevices( 1500 ),
+			},
+			[ 'product-1' ].map( naturalSlide ),
 		],
 	],
 	'image-vertical': [ [ 'image-slider', VERTICAL ] ],

@@ -1473,6 +1473,138 @@ test.describe( 'an image marquee with fewer images than columns', () => {
 	} );
 } );
 
+test.describe( 'an image marquee with slides of natural width', () => {
+	test.beforeEach( async ( { page } ) => {
+		await page.emulateMedia( { reducedMotion: 'no-preference' } );
+		await page.goto( '/image-marquee-auto-width/' );
+		// Their shape is not known before.
+		await page.waitForFunction( () =>
+			[
+				...document.querySelectorAll(
+					'.gslider-image-slider-wrapper .swiper-initialized img'
+				),
+			].every( ( image ) => image.complete && image.naturalWidth )
+		);
+	} );
+
+	/**
+	 * How far a row moves in each second, and whether it has a hole.
+	 *
+	 * @param {import('@playwright/test').Locator} swiperEl The `.swiper` element.
+	 * @param {number}                             seconds  How long to look.
+	 * @return {Promise<{ speeds: number[], holes: number }>} What was seen.
+	 */
+	const watch = ( swiperEl, seconds ) =>
+		swiperEl.evaluate(
+			( element, count ) =>
+				new Promise( ( resolve ) => {
+					const slides = [
+						...element.querySelectorAll( '.swiper-slide' ),
+					];
+					const boxes = () =>
+						slides.map( ( slide ) =>
+							slide.getBoundingClientRect()
+						);
+					const speeds = [];
+					let holes = 0;
+					let way = 0;
+					let last = boxes();
+					let start = window.performance.now();
+					const look = () => {
+						const now = boxes();
+						// The loop takes some slides to the other end.
+						const moves = now
+							.map( ( { x }, index ) => last[ index ].x - x )
+							.sort( ( a, b ) => a - b );
+						way += moves[ Math.floor( moves.length / 2 ) ];
+						last = now;
+						const frame = element.getBoundingClientRect();
+						const space = element.swiper.params.spaceBetween + 1;
+						if (
+							Math.min( ...now.map( ( { left } ) => left ) ) >
+								frame.left + space ||
+							Math.max( ...now.map( ( { right } ) => right ) ) <
+								frame.right - space
+						) {
+							holes++;
+						}
+						const time = window.performance.now() - start;
+						if ( time >= 1000 ) {
+							speeds.push( ( way / time ) * 1000 );
+							way = 0;
+							start += time;
+						}
+						if ( speeds.length < count ) {
+							window.requestAnimationFrame( look );
+						} else {
+							resolve( { speeds, holes } );
+						}
+					};
+					window.requestAnimationFrame( look );
+				} ),
+			seconds
+		);
+
+	/**
+	 * Expect the same speed in every second, within a tenth.
+	 *
+	 * @param {number[]} speeds Pixels in each second.
+	 * @param {number}   speed  The speed to expect.
+	 */
+	const expectSpeed = ( speeds, speed ) =>
+		speeds.forEach( ( seen ) => {
+			expect( seen ).toBeGreaterThan( speed * 0.9 );
+			expect( seen ).toBeLessThan( speed * 1.1 );
+		} );
+
+	/**
+	 * The speed that belongs to the setting: an average slide in 1.5 seconds.
+	 *
+	 * @param {import('@playwright/test').Locator} swiperEl The `.swiper` element.
+	 */
+	const speedOf = ( swiperEl ) =>
+		swiperEl.evaluate( ( { swiper: { slidesSizesGrid, params } } ) => {
+			const row = slidesSizesGrid.reduce( ( sum, size ) => sum + size );
+			return ( row / slidesSizesGrid.length + params.spaceBetween ) / 1.5;
+		} );
+
+	for ( const [ index, name ] of [ 'six images', 'one image' ].entries() ) {
+		test( `moves ${ name } at one speed without a hole`, async ( {
+			page,
+		} ) => {
+			const swiperEl = page
+				.locator( '.gslider-image-slider-wrapper .swiper-initialized' )
+				.nth( index );
+			await swiperEl.scrollIntoViewIfNeeded();
+			const { speeds, holes } = await watch( swiperEl, 10 );
+			expectSpeed( speeds, await speedOf( swiperEl ) );
+			expect( holes ).toBeLessThan( 2 );
+		} );
+	}
+
+	test( 'moves on at the same speed after the pointer', async ( {
+		page,
+	} ) => {
+		const swiperEl = page
+			.locator( '.gslider-image-slider-wrapper .swiper-initialized' )
+			.first();
+		await swiperEl.scrollIntoViewIfNeeded();
+		for ( let i = 0; i < 3; i++ ) {
+			await swiperEl.hover( {
+				position: { x: 200, y: 60 },
+				force: true,
+			} );
+			const { speeds } = await watch( swiperEl, 1 );
+			expect( Math.abs( speeds[ 0 ] ) ).toBeLessThan( 5 );
+			await page.mouse.move( 0, 0 );
+			expectSpeed(
+				( await watch( swiperEl, 2 ) ).speeds,
+				await speedOf( swiperEl )
+			);
+		}
+	} );
+} );
+
 /**
  * Waits until the ticker has shown a number of headlines on its own.
  *

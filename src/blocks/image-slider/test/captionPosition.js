@@ -48,6 +48,14 @@ describe( 'captionPositionUpdates', () => {
 		}
 	);
 
+	it( 'treats beside the image like below it', () => {
+		const beside = choose( DEFAULTS, 'split' );
+		expect( beside ).toEqual( { ...BELOW, imageCaptionPosition: 'split' } );
+		expect( choose( beside, '' ) ).toEqual( DEFAULTS );
+		expect( captionPositionUpdates( beside, 'below' ) ).toEqual( {} );
+		expect( captionPositionUpdates( BELOW, 'split' ) ).toEqual( {} );
+	} );
+
 	it.each( [
 		[ 'a text colour', { imageCaptionColor: '#ffee00' } ],
 		[ 'a background', { imageCaptionNormalClassicColor: '#112233' } ],

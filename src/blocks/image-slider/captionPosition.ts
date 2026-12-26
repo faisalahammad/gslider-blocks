@@ -2,6 +2,9 @@ import type { ImageSliderAttributes } from './types';
 
 type Values = Partial< ImageSliderAttributes >;
 
+/** The positions where the text stands beside or below the image, not on it. */
+const OFF_IMAGE = [ 'below', 'split' ];
+
 /**
  * What each caption position starts with. A group changes with the position as
  * long as it is still at the values the other position gave it.
@@ -56,9 +59,10 @@ const captionPositionUpdates = (
 	attributes: Values,
 	position: string
 ): Values => {
-	const from =
-		attributes.imageCaptionPosition === 'below' ? 'below' : 'overlay';
-	const to = position === 'below' ? 'below' : 'overlay';
+	const groupOf = ( value?: string ) =>
+		OFF_IMAGE.includes( value ?? '' ) ? 'below' : 'overlay';
+	const from = groupOf( attributes.imageCaptionPosition );
+	const to = groupOf( position );
 	if ( from === to ) {
 		return {};
 	}
