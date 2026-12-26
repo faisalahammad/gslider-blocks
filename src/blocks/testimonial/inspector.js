@@ -122,6 +122,13 @@ const Inspector = ( {
 		showAuthorName,
 		showAuthorDesignation,
 		showReviewDate,
+		showReviewLink,
+		reviewLinkText,
+		reviewLinkFontSize,
+		reviewLinkFontSizeUnits,
+		reviewLinkColorSwitcher,
+		reviewLinkColor,
+		reviewLinkColorHover,
 		showTestimonialTitle,
 		showTestimonialText,
 		showAuthorImage,
@@ -1163,6 +1170,15 @@ const Inspector = ( {
 					onChange={ ( value ) =>
 						setAttributes( { showReviewDate: value } )
 					}
+				/>
+				<ResponsiveToggleControl
+					label={ __( 'Show Review Link', 'gslider-blocks' ) }
+					toggleValue={ showReviewLink }
+					setToggleValue={ ( value ) =>
+						setAttributes( { showReviewLink: value } )
+					}
+					deviceType={ deviceType }
+					setAttributes={ setAttributes }
 				/>
 				<ToggleControl
 					label={ __( 'Show Author Image', 'gslider-blocks' ) }
@@ -3231,6 +3247,67 @@ const Inspector = ( {
 								setAttributes( {
 									reviewDateColorHover: value,
 								} )
+							}
+							defaultColor=""
+						/>
+					) }
+				</PanelBody>
+			) }
+
+			{ ( showReviewLink?.Desktop ||
+				showReviewLink?.Tablet ||
+				showReviewLink?.Mobile ) && (
+				<PanelBody
+					title={ __( 'Review Link', 'gslider-blocks' ) }
+					opened={ openPanels.styles === 'reviewLink' }
+					onToggle={ () => togglePanel( 'styles', 'reviewLink' ) }
+				>
+					<InputControls
+						label={ __( 'Link Text', 'gslider-blocks' ) }
+						value={ reviewLinkText }
+						onChangeValue={ ( value ) =>
+							setAttributes( { reviewLinkText: value ?? '' } )
+						}
+					/>
+					<ResponsiveRangeControl
+						label={ __( 'Font Size', 'gslider-blocks' ) }
+						rangeValue={ reviewLinkFontSize }
+						onChangeValue={ ( value ) =>
+							setAttributes( { reviewLinkFontSize: value } )
+						}
+						units={ reviewLinkFontSizeUnits }
+						onUnitChange={ ( value ) =>
+							setAttributes( { reviewLinkFontSizeUnits: value } )
+						}
+						deviceType={ deviceType }
+						resetFallbackValue=""
+					/>
+					<SwitcherControl
+						label={ __( 'Color', 'gslider-blocks' ) }
+						options={ NORMAL_HOVER }
+						value={ reviewLinkColorSwitcher }
+						onChange={ ( value ) =>
+							setAttributes( { reviewLinkColorSwitcher: value } )
+						}
+					/>
+
+					{ reviewLinkColorSwitcher === 'normal' && (
+						<ColorControl
+							label={ __( 'Normal Color', 'gslider-blocks' ) }
+							color={ reviewLinkColor }
+							onChangeColor={ ( value ) =>
+								setAttributes( { reviewLinkColor: value } )
+							}
+							defaultColor=""
+						/>
+					) }
+
+					{ reviewLinkColorSwitcher === 'hover' && (
+						<ColorControl
+							label={ __( 'Hover Color', 'gslider-blocks' ) }
+							color={ reviewLinkColorHover }
+							onChangeColor={ ( value ) =>
+								setAttributes( { reviewLinkColorHover: value } )
 							}
 							defaultColor=""
 						/>

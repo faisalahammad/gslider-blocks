@@ -17,6 +17,7 @@ import useBlockIdGenerator from '@Utils/useBlockIdGenerator';
 import generateBaseSliderStyle from './styling';
 import { normalizeContentOrder } from './content-order';
 import { encodeReviewDate } from './review-date';
+import { getReviewLinkHref } from './review-link';
 
 // Swiper is loaded globally via FrontendAssets.php (swiper-bundle.min.js)
 // We use vanilla JS Swiper in useEffect instead of swiper/react
@@ -63,6 +64,8 @@ export default function Edit( {
 		showAuthorName,
 		showAuthorDesignation,
 		showReviewDate,
+		showReviewLink,
+		reviewLinkText,
 		showTestimonialTitle,
 		showTestimonialText,
 		showAuthorImage,
@@ -373,6 +376,7 @@ export default function Edit( {
 			authorName: 'Alex Hunter',
 			authorDesignation: 'Software Engineer, Google',
 			reviewDate: 'March 2026',
+			reviewLink: '',
 			authorImage: {
 				url: authorImagePlaceholder,
 				id: '',
@@ -1119,6 +1123,30 @@ export default function Edit( {
 																		/>
 																	</div>
 																) }
+																{ showReviewLink?.[
+																	deviceType
+																] &&
+																	getReviewLinkHref(
+																		item.reviewLink
+																	) && (
+																		<div className="gslider-testimonial-review-link-wrapper">
+																			<a
+																				className="gslider-testimonial-review-link"
+																				href={ getReviewLinkHref(
+																					item.reviewLink
+																				) }
+																				onClick={ (
+																					event
+																				) =>
+																					event.preventDefault()
+																				}
+																			>
+																				{
+																					reviewLinkText
+																				}
+																			</a>
+																		</div>
+																	) }
 															</div>
 														</div>
 													),

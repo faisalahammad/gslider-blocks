@@ -32,6 +32,7 @@ const attributes = {
 				authorName: 'Alex Hunter',
 				authorDesignation: 'Software Engineer, Google',
 				reviewDate: 'March 2026',
+				reviewLink: '',
 				authorImage: {
 					url: '',
 					id: '',
@@ -103,6 +104,7 @@ const attributes = {
 				authorName: 'Jane Smith',
 				authorDesignation: 'UX Designer, Google',
 				reviewDate: 'February 2026',
+				reviewLink: '',
 				authorImage: {
 					url: '',
 					id: '',
@@ -174,6 +176,7 @@ const attributes = {
 				authorName: 'Michael Brown',
 				authorDesignation: 'Senior Software Engineer, Google',
 				reviewDate: 'January 2026',
+				reviewLink: '',
 				authorImage: {
 					url: '',
 					id: '',
@@ -265,6 +268,10 @@ const attributes = {
 				reviewDate: {
 					type: 'string',
 					default: 'March 2026',
+				},
+				reviewLink: {
+					type: 'string',
+					default: '',
 				},
 				authorImage: {
 					type: 'object',
@@ -1239,6 +1246,49 @@ const attributes = {
 	/** End Review Date Color */
 
 	/** End Review Date */
+
+	/** Start Review Link */
+	showReviewLink: {
+		type: 'object',
+		default: {
+			Desktop: true,
+			Tablet: true,
+			Mobile: true,
+		},
+	},
+	reviewLinkText: {
+		type: 'string',
+		default: 'Read review',
+	},
+	reviewLinkFontSize: {
+		type: 'object',
+		default: {
+			Desktop: '',
+			Tablet: '',
+			Mobile: '',
+		},
+	},
+	reviewLinkFontSizeUnits: {
+		type: 'object',
+		default: {
+			Desktop: 'px',
+			Tablet: 'px',
+			Mobile: 'px',
+		},
+	},
+	reviewLinkColorSwitcher: {
+		type: 'string',
+		default: 'normal',
+	},
+	reviewLinkColor: {
+		type: 'string',
+		default: '',
+	},
+	reviewLinkColorHover: {
+		type: 'string',
+		default: '',
+	},
+	/** End Review Link */
 
 	/** Start Author Image Style */
 

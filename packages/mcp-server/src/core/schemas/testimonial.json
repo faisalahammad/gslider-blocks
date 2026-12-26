@@ -25,7 +25,7 @@
       "carousel"
     ]
   },
-  "totalAttributes": 583,
+  "totalAttributes": 590,
   "slideItemSchema": {
     "type": "object",
     "properties": {
@@ -52,6 +52,10 @@
       "reviewDate": {
         "type": "string",
         "default": "March 2026"
+      },
+      "reviewLink": {
+        "type": "string",
+        "default": ""
       },
       "authorImage": {
         "type": "object",
@@ -435,6 +439,10 @@
       "p",
       "span"
     ],
+    "reviewLinkColorSwitcher": [
+      "normal",
+      "hover"
+    ],
     "slideEffect": [
       "slide",
       "fade",
@@ -510,6 +518,7 @@
           "authorName": "Alex Hunter",
           "authorDesignation": "Software Engineer, Google",
           "reviewDate": "March 2026",
+          "reviewLink": "",
           "authorImage": {
             "url": "",
             "id": "",
@@ -586,6 +595,7 @@
           "authorName": "Jane Smith",
           "authorDesignation": "UX Designer, Google",
           "reviewDate": "February 2026",
+          "reviewLink": "",
           "authorImage": {
             "url": "",
             "id": "",
@@ -662,6 +672,7 @@
           "authorName": "Michael Brown",
           "authorDesignation": "Senior Software Engineer, Google",
           "reviewDate": "January 2026",
+          "reviewLink": "",
           "authorImage": {
             "url": "",
             "id": "",
@@ -758,6 +769,10 @@
           "reviewDate": {
             "type": "string",
             "default": "March 2026"
+          },
+          "reviewLink": {
+            "type": "string",
+            "default": ""
           },
           "authorImage": {
             "type": "object",
@@ -1688,6 +1703,46 @@
       "default": ""
     },
     "reviewDateColorHover": {
+      "type": "string",
+      "default": ""
+    },
+    "showReviewLink": {
+      "type": "object",
+      "default": {
+        "Desktop": true,
+        "Tablet": true,
+        "Mobile": true
+      }
+    },
+    "reviewLinkText": {
+      "type": "string",
+      "default": "Read review"
+    },
+    "reviewLinkFontSize": {
+      "type": "object",
+      "default": {
+        "Desktop": "",
+        "Tablet": "",
+        "Mobile": ""
+      }
+    },
+    "reviewLinkFontSizeUnits": {
+      "type": "object",
+      "default": {
+        "Desktop": "px",
+        "Tablet": "px",
+        "Mobile": "px"
+      }
+    },
+    "reviewLinkColorSwitcher": {
+      "type": "string",
+      "default": "normal"
+    },
+    "reviewLinkColor": {
+      "type": "string",
+      "default": ""
+    },
+    "reviewLinkColorHover": {
       "type": "string",
       "default": ""
     },

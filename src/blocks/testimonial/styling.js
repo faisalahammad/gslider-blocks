@@ -4,6 +4,8 @@
  * Returns Dynamic Generated CSS
  */
 
+import { getReviewLinkHref } from './review-link';
+
 const getFlexAlignment = ( alignment ) => {
 	if ( alignment === 'left' ) {
 		return 'flex-start';
@@ -108,6 +110,11 @@ const generateBaseSliderStyle = ( attributes ) => {
 		showPagination,
 		paginationPositionType,
 		verticalPaginationAlignment,
+		showReviewLink,
+		reviewLinkFontSize,
+		reviewLinkFontSizeUnits,
+		reviewLinkColor,
+		reviewLinkColorHover,
 		/** End Show/Hide Elements */
 
 		/** Start Layout & Content Setting */
@@ -754,6 +761,41 @@ const generateBaseSliderStyle = ( attributes ) => {
 	} = attributes;
 
 	/** Start Slider Item Color Style */
+	let reviewLinkStyle = '';
+	if (
+		sliderItems.some( ( item ) => getReviewLinkHref( item.reviewLink ) )
+	) {
+		const selector = `.${ blockId }.gslider-testimonial-wrapper .gslider-testimonial-review-link`;
+		const deviceCss = ( device ) =>
+			`display: ${
+				showReviewLink?.[ device ] ? 'inline-block' : 'none'
+			};` +
+			( reviewLinkFontSize?.[ device ]
+				? `font-size: ${ reviewLinkFontSize[ device ] }${
+						reviewLinkFontSizeUnits?.[ device ] || 'px'
+				  };`
+				: '' );
+		reviewLinkStyle = `
+            ${ selector } {
+                margin-top: 4px;
+                ${ reviewLinkColor ? `color: ${ reviewLinkColor };` : '' }
+                transition: color .3s ease-in-out;
+                ${ deviceCss( 'Desktop' ) }
+            }
+            ${
+				reviewLinkColorHover
+					? `${ selector }:hover, ${ selector }:focus { color: ${ reviewLinkColorHover }; }`
+					: ''
+			}
+            @media only screen and (max-width: 1024px) {
+                ${ selector } { ${ deviceCss( 'Tablet' ) } }
+            }
+            @media only screen and (max-width: 767px) {
+                ${ selector } { ${ deviceCss( 'Mobile' ) } }
+            }
+        `;
+	}
+
 	let sliderItemColorStyle = '';
 	sliderItems.forEach( ( item ) => {
 		const normalItemBackgroundType = item.normalItemBackgroundType;
@@ -4485,7 +4527,7 @@ const generateBaseSliderStyle = ( attributes ) => {
     `;
 	/** End All Block Style */
 
-	return `${ baseSliderCSS } ${ sliderItemColorStyle }`
+	return `${ baseSliderCSS } ${ sliderItemColorStyle } ${ reviewLinkStyle }`
 		.replace( /\s+/g, ' ' )
 		.trim();
 };

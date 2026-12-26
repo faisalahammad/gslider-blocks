@@ -1,0 +1,109 @@
+/**
+ * The link of a slide to its original review.
+ */
+
+/**
+ * WordPress dependencies
+ */
+import { getSaveContent } from '@wordpress/blocks';
+
+/**
+ * Internal dependencies
+ */
+import attributes from '../attributes';
+import metadata from '../block.json';
+import save from '../save';
+import generateStyle from '../styling';
+import { getReviewLinkHref } from '../review-link';
+import {
+	openSavedContent,
+	registerForTest,
+	serializedBlock,
+} from '../../../test/helpers/savedContent';
+
+const DEFAULTS = Object.fromEntries(
+	Object.entries( attributes ).map( ( [ name, schema ] ) => [
+		name,
+		schema.default,
+	] )
+);
+
+/**
+ * The default slides, the first one with a review address.
+ *
+ * @param {string} reviewLink Address of the first slide.
+ * @return {Object[]} Slides.
+ */
+const slidesWith = ( reviewLink ) =>
+	DEFAULTS.sliderItems.map( ( item, index ) =>
+		index === 0 ? { ...item, reviewLink } : item
+	);
+
+const html = ( set ) =>
+	getSaveContent( metadata.name, { ...DEFAULTS, ...set } );
+
+beforeAll( () => registerForTest( { metadata, attributes, save } ) );
+
+describe( 'getReviewLinkHref', () => {
+	it.each( [
+		[ 'https://example.com/r', 'https://example.com/r' ],
+		[ ' example.com/r ', 'http://example.com/r' ],
+		[ '/reviews/1', '/reviews/1' ],
+		[ '', '' ],
+		[ undefined, '' ],
+		[ 'javascript:alert(1)', '' ],
+		[ 'data:text/html,x', '' ],
+	] )( 'turns %p into %p', ( url, href ) => {
+		expect( getReviewLinkHref( url ) ).toBe( href );
+	} );
+} );
+
+describe( 'review link', () => {
+	it( 'prints no anchor without an address', () => {
+		expect( html( {} ) ).not.toContain( 'review-link' );
+		expect( html( { sliderItems: slidesWith( '' ) } ) ).toBe( html( {} ) );
+	} );
+
+	it( 'opens in a new tab', () => {
+		expect(
+			html( { sliderItems: slidesWith( 'https://example.com/r' ) } )
+		).toContain(
+			'<a class="gslider-testimonial-review-link" href="https://example.com/r" target="_blank" rel="noopener noreferrer">Read review</a>'
+		);
+	} );
+
+	it( 'prints no anchor when it is off on every device', () => {
+		expect(
+			html( {
+				sliderItems: slidesWith( 'https://example.com/r' ),
+				showReviewLink: {
+					Desktop: false,
+					Tablet: false,
+					Mobile: false,
+				},
+			} )
+		).not.toContain( 'review-link' );
+	} );
+
+	it( 'adds CSS only when a slide has an address', () => {
+		const set = { ...DEFAULTS, blockId: 'gslider-test' };
+		expect( generateStyle( set ) ).not.toContain( 'review-link' );
+		expect(
+			generateStyle( {
+				...set,
+				sliderItems: slidesWith( 'https://example.com/r' ),
+				showReviewLink: { Desktop: true, Tablet: false, Mobile: true },
+			} )
+		).toContain( 'review-link { display: none; }' );
+	} );
+
+	it( 'opens what it saved as a valid block', () => {
+		const content = serializedBlock( metadata.name, {
+			sliderItems: slidesWith( 'https://example.com/r' ),
+		} );
+		expect( openSavedContent( content ) ).toMatchObject( {
+			isValid: true,
+			resaved: content,
+		} );
+	} );
+} );
