@@ -697,6 +697,55 @@ test.describe( 'the button of a slide', () => {
 		}
 	} );
 
+	test( 'has its own look, also under the pointer and with the focus', async ( {
+		page,
+		browserName,
+	} ) => {
+		const { slider, button } = await openButtons(
+			page,
+			'image-slide-button-styled'
+		);
+		const first = button( 1 ).first();
+		const normal = [ 'rgb(255, 255, 255)', 'rgb(10, 75, 120)' ];
+		const active = [ 'rgb(0, 0, 0)', 'rgb(255, 215, 0)' ];
+		const expectColors = async ( [ color, background ] ) => {
+			await expect( first ).toHaveCSS( 'color', color );
+			await expect( first ).toHaveCSS( 'background-color', background );
+		};
+		await page.mouse.move( 0, 0 );
+		await expect( first ).toHaveCSS( 'font-weight', '700' );
+		await expectColors( normal );
+		await first.hover();
+		await expectColors( active );
+		await page.mouse.move( 0, 0 );
+		await expectColors( normal );
+
+		await slider.root.evaluate( ( root ) => {
+			root.tabIndex = -1;
+			root.focus();
+		} );
+		await expect( async () => {
+			await page.keyboard.press(
+				browserName === 'webkit' ? 'Alt+Tab' : 'Tab'
+			);
+			await expect( first ).toBeFocused( { timeout: 100 } );
+		} ).toPass();
+		await expectColors( active );
+
+		for ( const [ width, size, padding, radius ] of [
+			[ 1280, '22px', '20px 48px', '999px' ],
+			[ 820, '18px', '20px 48px', '999px' ],
+			[ 390, '18px', '0px', '0px' ],
+		] ) {
+			await page.setViewportSize( { width, height: 844 } );
+			await expect( first ).toHaveCSS( 'font-size', size );
+			await expect( first ).toHaveCSS( 'padding', padding );
+			await expect( first ).toHaveCSS( 'border-radius', radius );
+		}
+		const { height } = await first.boundingBox();
+		expect( height ).toBeGreaterThanOrEqual( 24 );
+	} );
+
 	test( 'is reached in every slide without arrows and dots', async ( {
 		page,
 		browserName,

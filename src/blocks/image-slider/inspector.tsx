@@ -21,6 +21,7 @@ import BackgroundPanel from './inspector/advanced/BackgroundPanel';
 import BorderShadowPanel from './inspector/advanced/BorderShadowPanel';
 import ImageStylePanel from './inspector/styles/ImageStylePanel';
 import CaptionStylePanel from './inspector/styles/CaptionStylePanel';
+import ButtonStylePanel from './inspector/styles/ButtonStylePanel';
 import TooltipStylePanel from './inspector/styles/TooltipStylePanel';
 import NavigationStylePanel from './inspector/styles/NavigationStylePanel';
 import PaginationStylePanel from './inspector/styles/PaginationStylePanel';
@@ -40,6 +41,7 @@ const Inspector = ( { attributes, setAttributes }: InspectorProps ) => {
 		showPagination,
 		showThumbnails,
 		enableimageLinks,
+		enableSlideButtons,
 		showTooltip,
 		enableCursorFollower,
 	} = withMarquee( attributes );
@@ -164,6 +166,15 @@ const Inspector = ( { attributes, setAttributes }: InspectorProps ) => {
 
 			{ showCaption?.[ deviceType ] && (
 				<CaptionStylePanel
+					attributes={ attributes }
+					setAttributes={ setAttributes }
+					openPanels={ openPanels }
+					togglePanel={ togglePanel }
+				/>
+			) }
+
+			{ enableSlideButtons && (
+				<ButtonStylePanel
 					attributes={ attributes }
 					setAttributes={ setAttributes }
 					openPanels={ openPanels }
