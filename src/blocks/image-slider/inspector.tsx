@@ -28,6 +28,7 @@ import PaginationStylePanel from './inspector/styles/PaginationStylePanel';
 import ThumbnailsStylePanel from './inspector/styles/ThumbnailsStylePanel';
 import CursorFollowerPanel from '@Carousel/inspector/CursorFollowerPanel';
 import { isMarquee, withMarquee } from './marquee';
+import { withRows } from './rows';
 import ShapeDividerPanel from '@Carousel/inspector/ShapeDividerPanel';
 import type { PanelProps } from './types';
 
@@ -44,7 +45,7 @@ const Inspector = ( { attributes, setAttributes }: InspectorProps ) => {
 		enableSlideButtons,
 		showTooltip,
 		enableCursorFollower,
-	} = withMarquee( attributes );
+	} = withRows( withMarquee( attributes ) );
 
 	useInspectorEffects( attributes, setAttributes );
 

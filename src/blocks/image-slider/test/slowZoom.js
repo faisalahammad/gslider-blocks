@@ -1,4 +1,9 @@
-import { canZoomOn, hasSlowZoom, playPauseForZoom } from '../slowZoom';
+import {
+	canZoomOn,
+	hasSlowZoom,
+	playPauseForZoom,
+	slowZoomRest,
+} from '../slowZoom';
 
 describe( 'hasSlowZoom', () => {
 	it.each( [
@@ -31,6 +36,19 @@ describe( 'canZoomOn', () => {
 		const natural = { Desktop: true, Tablet: false, Mobile: true };
 		expect( canZoomOn( { Desktop: 1 }, 'Desktop', natural ) ).toBe( false );
 		expect( canZoomOn( { Tablet: 1 }, 'Tablet', natural ) ).toBe( true );
+	} );
+} );
+
+describe( 'slowZoomRest', () => {
+	it( 'is large only on a device that shows one slide', () => {
+		const attributes = {
+			carouselPerColumn: { Desktop: 1, Tablet: 1, Mobile: 2 },
+			carouselRows: { Desktop: 2, Tablet: 1, Mobile: 1 },
+			kenBurnsScale: { Desktop: 1.3, Tablet: 1.3, Mobile: 1.3 },
+		};
+		expect( slowZoomRest( attributes, 'Desktop' ) ).toBe( 'none' );
+		expect( slowZoomRest( attributes, 'Tablet' ) ).toBe( 'scale(1.3)' );
+		expect( slowZoomRest( attributes, 'Mobile' ) ).toBe( 'none' );
 	} );
 } );
 

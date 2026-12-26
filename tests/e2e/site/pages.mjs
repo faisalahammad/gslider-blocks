@@ -494,11 +494,17 @@ const PAGES = {
 			} ) ),
 		],
 	],
-	// As many images as columns: it would have a hole.
-	'image-marquee-few': [
+	// Fewer images than columns: they are repeated.
+	'image-marquee-short': [
 		[
 			'image-slider',
-			{ carouselMode: 'marquee', carouselPerColumn: allDevices( 3 ) },
+			{
+				carouselMode: 'marquee',
+				marqueeSpeed: allDevices( 1500 ),
+				carouselPerColumn: allDevices( 4 ),
+				enableimageLinks: true,
+				enableLightbox: allDevices( true ),
+			},
 			SLIDES[ 'image-slider' ].slice( 0, 3 ),
 		],
 	],

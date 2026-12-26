@@ -3901,6 +3901,11 @@ var hasSlowZoom = ({
   kenBurnsEffect
 }) => kenBurnsEffect === "in" || kenBurnsEffect === "out";
 var canZoomOn = (carouselPerColumn, device, carouselAutoWidth) => carouselAutoWidth?.[device] !== true && (Number(carouselPerColumn?.[device]) || (device === "Mobile" ? 1 : 2)) < 2;
+var slowZoomRest = (attributes2, device) => {
+  const { carouselAutoWidth, carouselPerColumn, kenBurnsScale } = attributes2;
+  const hasOneRow = (slideRows(attributes2)?.[device] ?? 1) === 1;
+  return hasOneRow && canZoomOn(carouselPerColumn, device, carouselAutoWidth) ? `scale(${Number(kenBurnsScale?.[device]) || 1.15})` : "none";
+};
 
 // ../../src/blocks/image-slider/parallax.ts
 var hasParallax = ({
@@ -6463,25 +6468,19 @@ var buildSlowZoom = (attributes2, device) => {
   if (!hasSlowZoom(attributes2)) {
     return "";
   }
-  const {
-    blockId,
-    carouselAutoWidth,
-    carouselPerColumn,
-    imagePosition,
-    kenBurnsEffect,
-    kenBurnsScale
-  } = attributes2;
+  const { blockId, imagePosition, kenBurnsEffect, kenBurnsScale } = attributes2;
   const scale = Number(kenBurnsScale?.[device]) || 1.15;
   const position = imagePosition?.[device];
   const isOut = kenBurnsEffect === "out";
-  const hasOneRow = (slideRows(attributes2)?.[device] ?? 1) === 1;
-  const rest = hasOneRow && canZoomOn(carouselPerColumn, device, carouselAutoWidth) ? `scale(${scale})` : "none";
   return `
         .${blockId}.gslider-image-slider-wrapper {
             --gslider-ken-burns-from: ${isOut ? scale : 1};
             --gslider-ken-burns-to: ${isOut ? 1 : scale};
             --gslider-ken-burns-duration: ${durationOf(attributes2, device)};
-            ${isOut ? `--gslider-slow-zoom-rest: ${rest};` : ""}
+            ${isOut ? `--gslider-slow-zoom-rest: ${slowZoomRest(
+    attributes2,
+    device
+  )};` : ""}
             ${POSITION.test(position) ? `--gslider-ken-burns-origin: ${position};` : ""}
         }
 	`;

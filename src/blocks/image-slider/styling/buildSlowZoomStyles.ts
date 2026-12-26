@@ -4,8 +4,7 @@
  * The rules that use them are in style.scss.
  */
 
-import { slideRows } from '../rows';
-import { canZoomOn, hasSlowZoom } from '../slowZoom';
+import { hasSlowZoom, slowZoomRest } from '../slowZoom';
 import type { Device, ImageSliderAttributes } from '../types';
 
 /** What `imagePosition` holds, such as `top left`. */
@@ -43,32 +42,25 @@ const buildSlowZoom = (
 	if ( ! hasSlowZoom( attributes ) ) {
 		return '';
 	}
-	const {
-		blockId,
-		carouselAutoWidth,
-		carouselPerColumn,
-		imagePosition,
-		kenBurnsEffect,
-		kenBurnsScale,
-	} = attributes;
+	const { blockId, imagePosition, kenBurnsEffect, kenBurnsScale } =
+		attributes;
 	const scale = Number( kenBurnsScale?.[ device ] ) || 1.15;
 	const position = imagePosition?.[ device ];
 	const isOut = kenBurnsEffect === 'out';
-
-	// An image that zooms out is large from the start, also in a slide that is
-	// dragged into view. Not where two slides show, as nothing zooms there.
-	const hasOneRow = ( slideRows( attributes )?.[ device ] ?? 1 ) === 1;
-	const rest =
-		hasOneRow && canZoomOn( carouselPerColumn, device, carouselAutoWidth )
-			? `scale(${ scale })`
-			: 'none';
 
 	return `
         .${ blockId }.gslider-image-slider-wrapper {
             --gslider-ken-burns-from: ${ isOut ? scale : 1 };
             --gslider-ken-burns-to: ${ isOut ? 1 : scale };
             --gslider-ken-burns-duration: ${ durationOf( attributes, device ) };
-            ${ isOut ? `--gslider-slow-zoom-rest: ${ rest };` : '' }
+            ${
+				isOut
+					? `--gslider-slow-zoom-rest: ${ slowZoomRest(
+							attributes,
+							device
+					  ) };`
+					: ''
+			}
             ${
 				POSITION.test( position )
 					? `--gslider-ken-burns-origin: ${ position };`

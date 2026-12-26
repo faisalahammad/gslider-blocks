@@ -9,6 +9,7 @@ import ResponsiveRangeControl from '@Components/responsive-range-control';
 import { autoWidthOf } from '@Carousel/autoWidth';
 import { isSingleSlideEffect, showsSingleSlide } from '../../slideEffect';
 import { canZoomOn, hasSlowZoom, playPauseForZoom } from '../../slowZoom';
+import { slideRows } from '../../rows';
 import { withVertical } from '../../vertical';
 import type { PanelProps } from '../../types';
 
@@ -61,6 +62,11 @@ const CarouselEffectPanel = ( {
 		parallaxCaptionSpeed,
 	} = withVertical( attributes );
 	const hasNaturalWidth = !! autoWidthOf( carouselAutoWidth );
+	// Rows slide, so the notes and options of another effect are not for them.
+	const rows = slideRows( attributes );
+	const usesEffect = ! rows && isSingleSlideEffect( carouselEffect );
+	// The zoom needs a device that shows one slide.
+	const offersZoom = ! rows || Object.values( rows ).includes( 1 );
 
 	return (
 		<PanelBody
@@ -76,7 +82,15 @@ const CarouselEffectPanel = ( {
 					setAttributes( { carouselEffect: value } )
 				}
 			/>
-			{ isSingleSlideEffect( carouselEffect ) && hasNaturalWidth && (
+			{ rows && carouselEffect !== 'slide' && (
+				<p className="components-base-control__help">
+					{ __(
+						'The slider uses Slide while Rows is above 1 on a device.',
+						'gslider-blocks'
+					) }
+				</p>
+			) }
+			{ usesEffect && hasNaturalWidth && (
 				<p className="components-base-control__help">
 					{ __(
 						'This effect shows one slide at a time. The slider uses Slide while Natural Image Width is on for a device.',
@@ -84,7 +98,7 @@ const CarouselEffectPanel = ( {
 					) }
 				</p>
 			) }
-			{ isSingleSlideEffect( carouselEffect ) &&
+			{ usesEffect &&
 				! hasNaturalWidth &&
 				! showsSingleSlide( carouselEffect, carouselPerColumn ) && (
 					<p className="components-base-control__help">
@@ -94,7 +108,7 @@ const CarouselEffectPanel = ( {
 						) }
 					</p>
 				) }
-			{ carouselEffect === 'cards' && (
+			{ ! rows && carouselEffect === 'cards' && (
 				<ToggleControl
 					label={ __( 'Card Shadows', 'gslider-blocks' ) }
 					help={ __(
@@ -107,7 +121,7 @@ const CarouselEffectPanel = ( {
 					}
 				/>
 			) }
-			{ carouselEffect === 'creative' && (
+			{ ! rows && carouselEffect === 'creative' && (
 				<SelectControls
 					label={ __( 'Transition Style', 'gslider-blocks' ) }
 					options={ TRANSITION_STYLE_OPTIONS }
@@ -117,18 +131,20 @@ const CarouselEffectPanel = ( {
 					}
 				/>
 			) }
-			<SelectControls
-				label={ __( 'Slow Zoom', 'gslider-blocks' ) }
-				options={ SLOW_ZOOM_OPTIONS }
-				value={ kenBurnsEffect }
-				onChange={ ( value ) =>
-					setAttributes( {
-						kenBurnsEffect: value,
-						...playPauseForZoom( value, attributes ),
-					} )
-				}
-			/>
-			{ hasSlowZoom( attributes ) && (
+			{ offersZoom && (
+				<SelectControls
+					label={ __( 'Slow Zoom', 'gslider-blocks' ) }
+					options={ SLOW_ZOOM_OPTIONS }
+					value={ kenBurnsEffect }
+					onChange={ ( value ) =>
+						setAttributes( {
+							kenBurnsEffect: value,
+							...playPauseForZoom( value, attributes ),
+						} )
+					}
+				/>
+			) }
+			{ offersZoom && hasSlowZoom( attributes ) && (
 				<>
 					<ResponsiveRangeControl
 						min={ 1.05 }
@@ -143,11 +159,12 @@ const CarouselEffectPanel = ( {
 						resetFallbackValue={ '1.15' }
 						isRangeUnit={ false }
 					/>
-					{ ! canZoomOn(
-						carouselPerColumn,
-						deviceType,
-						carouselAutoWidth
-					) && (
+					{ ( ( rows?.[ deviceType ] ?? 1 ) > 1 ||
+						! canZoomOn(
+							carouselPerColumn,
+							deviceType,
+							carouselAutoWidth
+						) ) && (
 						<p className="components-base-control__help">
 							{ __(
 								'The zoom runs only where fewer than two slides show. This device shows two or more.',

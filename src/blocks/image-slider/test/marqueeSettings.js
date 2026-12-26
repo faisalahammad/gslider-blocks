@@ -15,7 +15,7 @@ import attributes from '../attributes';
 import CarouselSettingsPanel from '../inspector/general/CarouselSettingsPanel';
 import LayoutContentPanel from '../inspector/general/LayoutContentPanel';
 import ShowHidePanel from '../inspector/general/ShowHidePanel';
-import { fillsMarquee, withMarquee } from '../marquee';
+import { fillsMarquee, marqueeCopies, withMarquee } from '../marquee';
 
 const defaults = Object.fromEntries(
 	Object.entries( attributes ).map( ( [ name, value ] ) => [
@@ -203,8 +203,13 @@ it( 'offers a direction and its height only outside a marquee', () => {
 	expect( console ).toHaveWarned();
 } );
 
-it( 'needs more slides than columns on every device for a marquee', () => {
-	expect( fillsMarquee( [ 1, 2, 4 ], 5 ) ).toBe( true );
-	expect( fillsMarquee( [ 1, 2, '4' ], 4 ) ).toBe( false );
-	expect( fillsMarquee( [ 5, 2, 1 ], 5 ) ).toBe( false );
+it( 'repeats too few slides, for the device with the most columns', () => {
+	expect( marqueeCopies( [ 1, 2, 4 ], 5 ) ).toBe( 0 );
+	expect( marqueeCopies( [ 1, 2, '4' ], 4 ) ).toBe( 1 );
+	expect( marqueeCopies( [ 5, 2, 1 ], 2 ) ).toBe( 2 );
+	expect( fillsMarquee( [ 1, 2, 4 ], 1 ) ).toBe( true );
+	expect( fillsMarquee( [ 12, 12, 12 ], 1 ) ).toBe( true );
+	expect( fillsMarquee( [ 1, 1, 1 ], 0 ) ).toBe( false );
+	// More than the settings offer.
+	expect( fillsMarquee( [ 40, 1, 1 ], 1 ) ).toBe( false );
 } );

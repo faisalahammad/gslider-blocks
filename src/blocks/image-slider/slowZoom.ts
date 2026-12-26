@@ -1,4 +1,5 @@
 import { setAutoplay } from './playPause';
+import { slideRows } from './rows';
 import type { Device, ImageSliderAttributes } from './types';
 
 /**
@@ -31,6 +32,27 @@ export const canZoomOn = (
 	carouselAutoWidth?.[ device ] !== true &&
 	( Number( carouselPerColumn?.[ device ] ) ||
 		( device === 'Mobile' ? 1 : 2 ) ) < 2;
+
+/**
+ * The size of an image that is not zooming, for a zoom that goes out: it is
+ * large from the start, also in a slide that is dragged into view. Not where
+ * two slides or two rows show, as nothing zooms there.
+ *
+ * @param attributes Block attributes.
+ * @param device     `Desktop`, `Tablet` or `Mobile`.
+ * @return CSS transform.
+ */
+export const slowZoomRest = (
+	attributes: ImageSliderAttributes,
+	device: Device
+): string => {
+	const { carouselAutoWidth, carouselPerColumn, kenBurnsScale } = attributes;
+	const hasOneRow = ( slideRows( attributes )?.[ device ] ?? 1 ) === 1;
+	return hasOneRow &&
+		canZoomOn( carouselPerColumn, device, carouselAutoWidth )
+		? `scale(${ Number( kenBurnsScale?.[ device ] ) || 1.15 })`
+		: 'none';
+};
 
 /**
  * Attributes to set together with a chosen zoom. With Autoplay on the images
