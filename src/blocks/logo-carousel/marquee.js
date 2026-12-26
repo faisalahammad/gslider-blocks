@@ -122,7 +122,8 @@ export const initMarquee = (
 		swiper.params.autoplay =
 			breakpoint.autoplay && ! still
 				? {
-						...settings.autoplay,
+						// Holds Swiper's defaults, lost when autoplay was false
+						...swiper.originalParams.autoplay,
 						...breakpoint.autoplay,
 						enabled: true,
 				  }

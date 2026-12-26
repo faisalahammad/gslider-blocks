@@ -35,6 +35,7 @@ const createSlider = () => {
 	const swiper = {
 		currentBreakpoint: '1025',
 		params: {},
+		originalParams: { autoplay: { waitForTransition: true } },
 		on: ( name, listener ) => ( swiper[ name ] = listener ),
 		autoplay: {
 			start: jest.fn(),
@@ -62,7 +63,7 @@ describe( 'Logo Carousel marquee', () => {
 		swiper.breakpoint();
 		expect( swiper.params ).toMatchObject( {
 			speed: 800,
-			autoplay: { delay: 1000 },
+			autoplay: { delay: 1000, waitForTransition: true },
 		} );
 
 		// A normal slider keeps its hover pause.

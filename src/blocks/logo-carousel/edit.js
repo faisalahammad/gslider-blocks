@@ -31,7 +31,10 @@ import {
 	ToolbarLinkIcon,
 } from '@Utils/svgIcons';
 import useBlockIdGenerator from '@Utils/useBlockIdGenerator';
-import { prefersReducedMotion } from '@Utils/animation-utils';
+import {
+	prefersReducedMotion,
+	onReducedMotionChange,
+} from '@Utils/animation-utils';
 import { bindMarqueeHover } from './marquee';
 import generateLogoCarouselStyle from './styling';
 
@@ -211,6 +214,11 @@ export default function Edit( {
 	const paginationInsideRef = useRef( null );
 	const paginationOutsideRef = useRef( null );
 
+	// Build the preview again when the reduced motion setting changes
+	const [ reducedMotion, setReducedMotion ] =
+		useState( prefersReducedMotion );
+	useEffect( () => onReducedMotionChange( setReducedMotion ), [] );
+
 	/**
 	 * Vanilla JS Swiper initialization
 	 * Destroys and recreates Swiper when settings change for instant updates
@@ -240,7 +248,7 @@ export default function Edit( {
 		}
 
 		// The marquee does not move for users who ask for less motion
-		const reduceMotion = marqueeEnabled && prefersReducedMotion();
+		const reduceMotion = marqueeEnabled && reducedMotion;
 		let marqueeAutoplay = false;
 		if ( marqueeEnabled && ! reduceMotion ) {
 			marqueeAutoplay = {
@@ -369,6 +377,7 @@ export default function Edit( {
 		enableContinuousMarquee,
 		marqueeSpeed,
 		marqueePauseOnHover,
+		reducedMotion,
 		paginationPositionType,
 		navigationArrowPositionType,
 		navigationArrowPosition,
