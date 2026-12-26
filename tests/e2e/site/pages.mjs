@@ -223,6 +223,19 @@ const PAGES = {
 			{ autoplay: true, autoplayDelay: allDevices( 1000 ) },
 		],
 	],
+	// One image, and as many as a desktop shows at once.
+	'image-autoplay-in-view': [ 1, 3 ].map( ( count ) => [
+		'image-slider',
+		{
+			autoplay: true,
+			showPlayPause: true,
+			carouselPerColumn: { Desktop: 3, Tablet: 2, Mobile: 1 },
+		},
+		times( count, ( n ) => ( {
+			url: `${ IMAGES }/hero-slide-${ n }.svg`,
+			alt: `Image ${ n }`,
+		} ) ),
+	] ),
 	'image-play-pause': [
 		[
 			'image-slider',

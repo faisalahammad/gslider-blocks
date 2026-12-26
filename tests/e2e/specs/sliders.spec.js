@@ -1238,6 +1238,21 @@ test( 'autoplay rests for visitors who ask for less motion', async ( {
 	expect( await slider.press( slider.next ) ).not.toEqual( first );
 } );
 
+test( 'image-autoplay-in-view: no pause button where nothing can move', async ( {
+	page,
+} ) => {
+	await page.goto( '/image-autoplay-in-view/' );
+	await expect( page.locator( '.swiper-initialized' ) ).toHaveCount( 2 );
+	const [ one, three ] = await page.locator( '.gslider-play-pause' ).all();
+	await expect( one ).toBeHidden();
+	await expect( three ).toBeHidden();
+	await page.setViewportSize( { width: 390, height: 900 } );
+	await expect( three ).toBeVisible();
+	await expect( one ).toBeHidden();
+	await page.setViewportSize( { width: 1280, height: 900 } );
+	await expect( three ).toBeHidden();
+} );
+
 test( 'an image slider follows the reduced motion setting', async ( {
 	page,
 } ) => {

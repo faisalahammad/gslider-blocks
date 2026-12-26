@@ -332,6 +332,20 @@ document.addEventListener( 'DOMContentLoaded', () => {
 		if ( Number.isNaN( swiper.translate ) ) {
 			swiper.translate = 0;
 		}
+		// Autoplay moves nothing while every slide is in view, as with one image,
+		// so its button would do nothing. initLoopingVideos() decides for videos.
+		if (
+			! hasLoopingVideo( sliderContainer ) &&
+			! sliderContainer.classList.contains( 'has-ken-burns' )
+		) {
+			const markMotionless = () =>
+				sliderContainer.classList.toggle(
+					'is-motionless',
+					!! swiper.isLocked
+				);
+			markMotionless();
+			swiper.on( 'lock unlock', markMotionless );
+		}
 		followDirection( swiper );
 		thumbnails?.attach( swiper );
 		keepMarqueeEven( swiper, sliderContainer );

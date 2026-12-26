@@ -119,7 +119,11 @@ import { arrowRoom, thumbnailProperties } from './styling/buildThumbnailStyles';
 import { sideThumbs } from './thumbnailSide';
 import { thumbnailGapOf } from './thumbnailStrip';
 import { isVertical, verticalDevices, withVertical } from './vertical';
-import { isBackgroundVideo, isFileVideo } from './videoFile';
+import {
+	hasBackgroundVideo,
+	isBackgroundVideo,
+	isFileVideo,
+} from './videoFile';
 import visibleSlides from './visibleSlides';
 import { pageFillProperties } from './pageFill';
 import usePausedPreview from './usePausedPreview';
@@ -270,15 +274,22 @@ export default function Edit( {
 
 	const swiperInstanceRef = useRef< Swiper | null >( null );
 	const playsLoops = enableBackgroundVideo?.[ deviceType ] !== false;
+	const shownImages = visibleSlides( images );
 	// As on the page: none where neither a slide nor a video moves. In the
 	// preview of a marquee, autoplay is on.
-	const showsButton = hasPlayPause( preview ) && ( autoplay || playsLoops );
+	const movesSlides =
+		autoplay &&
+		( shownImages.length > 1 ||
+			isMarquee( attributes ) ||
+			hasSlowZoom( preview ) );
+	const showsButton =
+		hasPlayPause( preview ) &&
+		( movesSlides || ( playsLoops && hasBackgroundVideo( images ) ) );
 	const loopingVideosRef = useRef< ReturnType<
 		typeof initAutoplayVideos
 	> | null >( null );
 	const hasProgressLine = showsProgressLine( preview );
 
-	const shownImages = visibleSlides( images );
 	const isReducedMotion = prefersReducedMotion();
 	// As view.ts decides it, with the columns save.tsx prints.
 	const vertical = verticalDevices( attributes )[ deviceType ];

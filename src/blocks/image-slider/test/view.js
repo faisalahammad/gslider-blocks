@@ -888,6 +888,35 @@ describe( 'view script of the Image Slider', () => {
 			} );
 		} );
 
+		it( 'marks a slider whose slides are all in view', () => {
+			const wrapper = load( withButton() );
+			const isMarked = () =>
+				wrapper.classList.contains( 'is-motionless' );
+			expect( isMarked() ).toBe( false );
+			const { swiper } = last();
+			swiper.isLocked = true;
+			swiper.emit( 'lock' );
+			expect( isMarked() ).toBe( true );
+			swiper.isLocked = false;
+			swiper.emit( 'unlock' );
+			expect( isMarked() ).toBe( false );
+		} );
+
+		it( 'does not mark one whose image zooms', () => {
+			const wrapper = load(
+				withButton().replace(
+					'gslider-image-slider-wrapper',
+					'$& has-ken-burns'
+				)
+			);
+			const { swiper } = last();
+			swiper.isLocked = true;
+			swiper.emit( 'lock' );
+			expect( wrapper.classList.contains( 'is-motionless' ) ).toBe(
+				false
+			);
+		} );
+
 		it( 'hides it with reduced motion', () => {
 			isReduced = true;
 			expect( buttonOf( load( withButton() ) ).hidden ).toBe( true );
