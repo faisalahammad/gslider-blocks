@@ -7,12 +7,13 @@ import {
 } from '../creativeTransitions';
 
 describe( 'Shared carousel: creative transitions', () => {
-	it( 'has four, and the first is the default', () => {
+	it( 'has five, and the first is the default', () => {
 		expect( CREATIVE_TRANSITION_STYLES ).toEqual( [
 			'push',
 			'tilt',
 			'depth',
 			'shift',
+			'corner',
 		] );
 	} );
 

@@ -17,6 +17,7 @@ const TRANSITION_STYLE_OPTIONS = [
 	{ label: __( 'Tilt', 'gslider-blocks' ), value: 'tilt' },
 	{ label: __( 'Depth', 'gslider-blocks' ), value: 'depth' },
 	{ label: __( 'Shift', 'gslider-blocks' ), value: 'shift' },
+	{ label: __( 'Corner', 'gslider-blocks' ), value: 'corner' },
 ];
 
 const SLOW_ZOOM_OPTIONS = [

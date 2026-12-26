@@ -1,0 +1,46 @@
+/*
+ * The creative transition "corner" (src/carousel/creativeTransitions.ts): the
+ * next slide waits small in the corner, with a ring around it.
+ * Include the mixin at the top level of the stylesheet.
+ *
+ * Swiper scales the slide to 28%, and its corners and its ring with it. The
+ * ring is 11px wide there.
+ *
+ * @param {string} $wrapper Selector of the block wrapper, which carries the
+ *                          name of the transition.
+ */
+@mixin styles($wrapper) {
+
+	#{$wrapper}[data-transition-style="corner"] .swiper-creative > .swiper-wrapper {
+
+		> .swiper-slide {
+			box-shadow: 0 0 0 0 #fff;
+			transition-property: transform, opacity, border-radius, box-shadow;
+		}
+
+		// All that come later lie under each other in the corner.
+		> .swiper-slide-active ~ .swiper-slide {
+			border-radius: 80px;
+			box-shadow: 0 0 0 40px #fff;
+		}
+
+		// Swiper writes the order on the element, with the active slide on top.
+		// Not every next slide: at the end of the row it is the first one.
+		> .swiper-slide-active + .swiper-slide-next {
+			z-index: 9999 !important;
+			cursor: pointer;
+
+			// The press is for the step, also on a player that stands still.
+			> * {
+				pointer-events: none;
+			}
+		}
+	}
+
+	@media (forced-colors: active) {
+
+		#{$wrapper}[data-transition-style="corner"] .swiper-creative > .swiper-wrapper > .swiper-slide-active + .swiper-slide-next {
+			outline: 14px solid ButtonText;
+		}
+	}
+}

@@ -2875,6 +2875,62 @@ test( 'Tab goes to the link of the shown slide only when the others are behind i
 	}
 } );
 
+test( 'a press on the small picture in the corner goes to it and opens nothing', async ( {
+	page,
+} ) => {
+	await open( page, 'image-corner', 'image-slider' );
+	const address = page.url();
+	const roots = page.locator( '.gslider-image-slider-wrapper' );
+	await expect( roots ).toHaveCount( 3 );
+	for ( const root of await roots.all() ) {
+		await root.scrollIntoViewIfNeeded();
+		const track = root.locator( '.swiper' );
+		// Where the small picture is, once the slider stands still.
+		const corner = () =>
+			track.evaluate( ( element ) => {
+				const { slides, realIndex, animating } = element.swiper;
+				const small = element.querySelector(
+					'.swiper-slide-active + .swiper-slide-next'
+				);
+				if ( animating || ! small ) {
+					return null;
+				}
+				const frame = element.getBoundingClientRect();
+				const box = small.getBoundingClientRect();
+				return {
+					isNext:
+						Number( small.dataset.swiperSlideIndex ) ===
+						( realIndex + 1 ) % slides.length,
+					realIndex,
+					size: Number( ( box.width / frame.width ).toFixed( 2 ) ),
+					right: Math.round( frame.right - box.right ),
+					bottom: Math.round( frame.bottom - box.bottom ),
+				};
+			} );
+		const design = { isNext: true, size: 0.28, right: 28, bottom: 28 };
+		const count = await track.locator( '.swiper-slide' ).count();
+		await expect.poll( corner ).toEqual( { ...design, realIndex: 0 } );
+		// Once around, and one more.
+		for ( let step = 1; step <= count + 1; step++ ) {
+			await track
+				.locator( '.swiper-slide-active + .swiper-slide-next' )
+				.click();
+			await expect
+				.poll( corner )
+				.toEqual( { ...design, realIndex: step % count } );
+			await expect( page.locator( 'dialog[open]' ) ).toHaveCount( 0 );
+			expect( page.url() ).toBe( address );
+		}
+		// And back.
+		for ( const place of [ 0, count - 1 ] ) {
+			await root.locator( '.swiper-button-prev' ).click();
+			await expect
+				.poll( corner )
+				.toEqual( { ...design, realIndex: place } );
+		}
+	}
+} );
+
 test( 'assistive technology gets the image slides in view only', async ( {
 	page,
 } ) => {

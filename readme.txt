@@ -291,6 +291,8 @@ The plugin does not track usage or send any data about the site.
 * Image Slider: New preset Split: a picture beside a block of color with a large sentence, with numbers instead of dots.
 * Image Slider: New preset Thumbnails: a large picture with all the others beside it, for a product or a flat.
 * Image Slider: New preset Gallery Grid: two rows of black and white squares that turn page by page, for an event or a team.
+* Image Slider: New preset Next Up: a big poster with the next picture waiting in the corner. Press it and it grows.
+* Image Slider: New transition style Corner for the effect Creative. The next picture waits small in the corner.
 * Image Slider: The lightbox script now loads only on pages where a slider has the lightbox on.
 * Image Slider: A new lightbox, ZenLightbox, opens in every slider that has the lightbox on. Nothing has to be saved again.
 * Image Slider lightbox: Zoom with buttons, a click, the wheel, two fingers, or the keyboard, and the caption where the slide shows it.

@@ -60,6 +60,7 @@ export const baseStyles = {
 
 	/* Movement */
 	carouselEffect: 'slide',
+	creativeTransitionStyle: 'push',
 	kenBurnsEffect: 'none',
 	kenBurnsScale: allDevices( 1.15 ),
 	infiniteLoop: true,
@@ -137,6 +138,8 @@ export const baseStyles = {
 	navigationArrowPositionRightOffsetUnits: allDevices( '%' ),
 	navigationArrowPositionBottomOffset: allDevices( '' ),
 	navigationArrowPositionBottomOffsetUnits: allDevices( '%' ),
+	navigationArrowPositionLeftOffset: allDevices( '' ),
+	navigationArrowPositionLeftOffsetUnits: allDevices( '%' ),
 	navigationArrowPositionOutsidePadding: {
 		Desktop: '60',
 		Tablet: '60',

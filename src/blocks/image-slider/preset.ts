@@ -11,6 +11,7 @@ import presetGalleryGrid, {
 	galleryGridStyles,
 } from './presets/presetGalleryGrid';
 import presetHero, { heroStyles } from './presets/presetHero';
+import presetNextUp, { nextUpStyles } from './presets/presetNextUp';
 import presetSplit, { splitStyles } from './presets/presetSplit';
 import presetStandard, { standardStyles } from './presets/presetStandard';
 import presetTheatre, { theatreStyles } from './presets/presetTheatre';
@@ -28,6 +29,7 @@ export const presetStyles: Record< string, PresetStyles > = {
 	split: splitStyles,
 	thumbnails: thumbnailsStyles,
 	'gallery-grid': galleryGridStyles,
+	'next-up': nextUpStyles,
 };
 
 /** The presets in the order of the picker. The default comes first. */
@@ -39,4 +41,5 @@ export const IMAGE_SLIDER_PRESETS: Preset[] = [
 	presetSplit,
 	presetThumbnails,
 	presetGalleryGrid,
+	presetNextUp,
 ];

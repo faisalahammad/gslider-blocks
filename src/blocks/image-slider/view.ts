@@ -45,6 +45,7 @@ import {
 	syncVideos,
 } from './autoplayHolds';
 import nameBullets from './bulletNames';
+import { bindCornerPress, keepNextInCorner } from './cornerTransition';
 import goToDotAfterDrag from './dotsAfterDrag';
 import {
 	announceFocus,
@@ -345,6 +346,7 @@ document.addEventListener( 'DOMContentLoaded', () => {
 		// Before keepLoopOrder(), which reads what this one writes.
 		keepNaturalWidthFitted( swiper );
 		keepLoopOrder( swiper );
+		keepNextInCorner( swiper );
 		rewindByKeyboard( swiper, sliderContainer );
 		nameBullets( swiper );
 		if ( sliderContainer.classList.contains( 'has-ken-burns' ) ) {
@@ -429,6 +431,7 @@ document.addEventListener( 'DOMContentLoaded', () => {
 							ImageSwiper
 						);
 						const swiper = new ImageSwiper( swiperEl, settings );
+						bindCornerPress( sliderContainer );
 						revealHashedSlide( swiper, sliderContainer );
 						if (
 							sliderContainer.matches(

@@ -1,0 +1,257 @@
+@use "../../../carousel/styles/caption-position";
+
+/*
+ * The Next Up preset of the Image Slider: what no setting of the block can say.
+ * The small picture, its ring and its order belong to the transition "corner",
+ * see src/carousel/styles/_corner-transition.scss. How heavy a selector may be
+ * is in _preset-classic.scss.
+ */
+
+// A place at the left edge. The corner of the arrows is left in every language,
+// so the rule asks for the direction: the stylesheet for languages that run
+// from right to left would turn `left` around.
+@mixin -from-left($start) {
+	inset-inline: $start auto;
+
+	:where([dir="rtl"]) & {
+		inset-inline: auto $start;
+	}
+}
+
+// The text at the full height of the slide. An empty shape sends the lines that
+// would stand under the small picture out of sight, where they scroll.
+@mixin -text-beside {
+
+	.gslider-image-slider-content-wrapper .gslider-image-slider-caption {
+		align-content: start;
+		// Safari needs it for the height of the shape.
+		height: 100%;
+		max-height: none;
+		padding-bottom: 0;
+
+		&::before {
+			content: "";
+			float: left;
+			width: 100%;
+			height: 100%;
+			shape-outside: inset(calc(72% - 80px) 0 0);
+			pointer-events: none;
+		}
+	}
+}
+
+@mixin styles {
+
+	// Light: a setting wins.
+	.gslider-image-slider-wrapper:where(.is-preset-next-up) {
+		// The places of the arrows in the settings.
+		--gslider-next-up-edge: 44px;
+		--gslider-next-up-bottom: 40px;
+		--gslider-next-up-arrow: 56px;
+		// Two arrows with their gap, and the room before the number.
+		--gslider-next-up-arrows: 142px;
+		--swiper-pagination-bullet-inactive-opacity: 0.45;
+
+		@media (max-width: 1024.98px) {
+			--gslider-next-up-edge: 32px;
+			--gslider-next-up-bottom: 30px;
+		}
+
+		@media (max-width: 767.98px) {
+			--gslider-next-up-edge: 18px;
+			--gslider-next-up-bottom: 20px;
+			--gslider-next-up-arrow: 48px;
+			--gslider-next-up-arrows: 116px;
+		}
+
+		.swiper-pagination:is(.swiper-pagination-fraction, .swiper-pagination-bullets) {
+			width: fit-content;
+		}
+
+		// Outside, in the middle below the picture.
+		> .swiper-pagination:is(.swiper-pagination-fraction, .swiper-pagination-bullets) {
+			inset-inline: 0;
+			margin-inline: auto;
+		}
+
+		// Inside, on white at the left edge. The small picture is at the right.
+		> .swiper > .swiper-pagination:is(.swiper-pagination-fraction, .swiper-pagination-bullets) {
+			--gslider-next-up-start: var(--gslider-next-up-edge);
+			--gslider-next-up-lift: var(--gslider-next-up-bottom);
+
+			inset-block: auto var(--gslider-next-up-lift);
+			max-width: calc(72% - 47px - var(--gslider-next-up-start));
+			border-radius: 28px;
+			background: #fff;
+
+			@include -from-left(var(--gslider-next-up-start));
+		}
+
+		> .swiper > .swiper-pagination-fraction {
+			padding-inline: 20px;
+			line-height: var(--gslider-next-up-arrow);
+
+			@media (max-width: 767.98px) {
+				padding-inline: 14px;
+			}
+		}
+
+		> .swiper > .swiper-pagination-bullets {
+			padding: 8px 6px;
+			line-height: 1;
+		}
+
+		// Beside the arrows.
+		> .swiper:not(.swiper-navigation-disabled) > .bottom-left ~ .swiper-pagination:is(.swiper-pagination-fraction, .swiper-pagination-bullets) {
+			--gslider-next-up-start: calc(var(--gslider-next-up-edge) + var(--gslider-next-up-arrows));
+		}
+
+		// The dots are lower than the arrows. On a phone they are too many for the
+		// room before the small picture, and stand above.
+		> .swiper:not(.swiper-navigation-disabled) > .bottom-left ~ .swiper-pagination.swiper-pagination-bullets {
+			--gslider-next-up-lift: calc(var(--gslider-next-up-bottom) + 9px);
+
+			@media (max-width: 767.98px) {
+				--gslider-next-up-start: var(--gslider-next-up-edge);
+				--gslider-next-up-lift: calc(var(--gslider-next-up-bottom) + var(--gslider-next-up-arrow) + 14px);
+			}
+		}
+
+		// On the page they are white on white.
+		> .outside :is(.swiper-button-prev, .swiper-button-next) {
+			box-shadow: inset 0 0 0 1px rgba(17, 17, 17, 0.3);
+		}
+
+		@media (forced-colors: active) {
+
+			> .swiper > .swiper-pagination:is(.swiper-pagination-fraction, .swiper-pagination-bullets) {
+				border: 1px solid CanvasText;
+			}
+		}
+	}
+
+	.gslider-image-slider-wrapper.is-preset-next-up {
+
+		// At the top. The fade ends above the small picture, which takes 28% and
+		// its ring. A text that is too long for that place scrolls there.
+		.gslider-image-slider-caption {
+			inset: 0 0 auto;
+			max-height: calc(72% - 48px);
+			overflow: hidden auto;
+			text-align: start;
+			overflow-wrap: break-word;
+			scrollbar-width: thin;
+		}
+
+		// Tab would stop at a box that scrolls in a slide behind.
+		.swiper-slide:not(.swiper-slide-active) .gslider-image-slider-caption {
+			overflow: hidden;
+		}
+
+		// Swiper centers these by half of their width.
+		> .swiper > .swiper-pagination-bullets.swiper-pagination-bullets-dynamic {
+			transform: none;
+		}
+
+		/*
+		 * Below or beside the image the text has a part of the width, too narrow
+		 * for its size in a column of a page. `zoom` keeps its size, line height
+		 * and spacing in proportion, whatever the settings say.
+		 */
+		&:is(.is-caption-below, .is-caption-split, .is-caption-split-beside) {
+
+			.gslider-image-slider-content-wrapper {
+				container-type: inline-size;
+			}
+
+			@container (min-width: 600px) and (max-width: 999.98px) {
+
+				.gslider-image-slider-caption {
+					zoom: 0.6;
+				}
+
+				.gslider-image-slider-button {
+					zoom: 1.6667;
+				}
+			}
+		}
+
+		/* The text below the image, on the dark color of the slide. */
+		@include caption-position.when-stacked {
+
+			// Each slide is as high as the tallest one.
+			.swiper-slide .gslider-image-slider-content-wrapper {
+				align-self: stretch;
+				justify-content: flex-start;
+			}
+
+			.gslider-image-slider-content-wrapper .gslider-image-slider-caption {
+				align-self: stretch;
+				max-height: none;
+				// It ends before the small picture.
+				padding-inline-end: calc(28% + 104px);
+
+				:where([dir="rtl"]) & {
+					padding-inline: calc(28% + 104px) 48px;
+				}
+
+				// Too narrow there: it ends above the small picture. That is 28% of
+				// the image, one and a half times as high as wide, and of the text.
+				@media (max-width: 767.98px) {
+					padding-inline: 22px;
+					padding-bottom: calc(58% + 150px);
+				}
+			}
+
+			// In line with the arrows, at the size it has there.
+			@container (min-width: 600px) and (max-width: 999.98px) {
+
+				.gslider-image-slider-content-wrapper .gslider-image-slider-caption {
+					padding-inline-start: calc(var(--gslider-next-up-edge) / 0.6);
+
+					:where([dir="rtl"]) & {
+						padding-inline: calc(28% + 104px) calc(var(--gslider-next-up-edge) / 0.6);
+					}
+				}
+			}
+
+			// They keep their place, and take no line of their own below the text.
+			// As heavy and as loud as the shared rule for that line. The editor has an
+			// empty element where they are off.
+			> .swiper.swiper > .swiper-pagination.swiper-pagination-image-slider:not(.swiper-pagination-progressbar) {
+				position: absolute;
+				bottom: var(--gslider-next-up-lift) !important;
+				min-height: 0;
+				padding-block: 0;
+				line-height: var(--gslider-next-up-arrow);
+			}
+
+			> .swiper.swiper > .swiper-pagination.swiper-pagination-image-slider.swiper-pagination-bullets {
+				padding-block: 8px;
+				line-height: 1;
+			}
+		}
+
+		/* Beside the image: the preview in the editor, a tablet, a wide screen. */
+		&.is-caption-split-beside {
+
+			@include -text-beside;
+		}
+
+		@media (min-width: 768px) and (max-width: 1024.98px) {
+
+			&.is-caption-split:not(.is-caption-split-stack-tablet) {
+
+				@include -text-beside;
+			}
+		}
+
+		@media (min-width: 1025px) {
+
+			&.is-caption-split:not(.is-caption-split-stack-desktop) {
+
+				@include -text-beside;
+			}
+		}
+	}
+}

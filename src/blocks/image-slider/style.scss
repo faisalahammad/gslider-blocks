@@ -2,6 +2,7 @@
 @use "../../carousel/styles/autoplay-progress";
 @use "../../carousel/styles/autoplay-video";
 @use "../../carousel/styles/caption-position";
+@use "../../carousel/styles/corner-transition";
 @use "../../carousel/styles/embed-video";
 @use "../../carousel/styles/embed-video-file";
 @use "../../carousel/styles/focus-ring" as *;
@@ -26,6 +27,7 @@
 @use "styles/preset-split";
 @use "styles/preset-thumbnails";
 @use "styles/preset-gallery-grid";
+@use "styles/preset-next-up";
 @include shuffle.wait(".gslider-image-slider-wrapper[data-random-order]");
 
 /*
@@ -327,6 +329,7 @@
 @include play-pause.styles(".gslider-image-slider-wrapper");
 @include play-pause-saved.styles(".gslider-image-slider-wrapper");
 @include autoplay-progress.styles(".gslider-image-slider-wrapper");
+@include corner-transition.styles(".gslider-image-slider-wrapper");
 @include slide-button.styles(".gslider-image-slider-wrapper .gslider-image-slider-button");
 
 // It stands on the page there, which is often as white as the button.
@@ -344,6 +347,11 @@
 // their buttons.
 .gslider-image-slider-wrapper .swiper:is(.swiper-fade, .swiper-cube, .swiper-flip, .swiper-cards, .swiper-creative) .swiper-slide:not(.swiper-slide-active) .gslider-image-slider-button {
 	pointer-events: none;
+}
+
+// Too small to read in the corner.
+.gslider-image-slider-wrapper[data-transition-style="corner"] .swiper-creative .swiper-slide:not(.swiper-slide-active) .gslider-image-slider-caption {
+	opacity: 0;
 }
 
 // Neither a slide nor a video moves by itself on this device.
@@ -923,3 +931,4 @@ $dots: ".swiper-pagination:not(.swiper-pagination-progressbar)";
 @include preset-split.styles;
 @include preset-thumbnails.styles;
 @include preset-gallery-grid.styles;
+@include preset-next-up.styles;

@@ -140,6 +140,11 @@
 		opacity: 1;
 	}
 
+	// Too small to use in the corner. A press there goes to the slide.
+	&[data-transition-style="corner"] .swiper-creative .swiper-slide-active ~ .swiper-slide .gslider-image-action-toolbar:not(:focus-within) {
+		opacity: 0;
+	}
+
 	// The canvas can be narrower than the previewed device, where the media
 	// queries would give the box the size of a horizontal device.
 	&.is-direction-vertical.is-direction-vertical .gslider-image-slider-content-wrapper {

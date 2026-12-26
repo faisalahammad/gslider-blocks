@@ -12,7 +12,8 @@
     "theatre",
     "split",
     "thumbnails",
-    "gallery-grid"
+    "gallery-grid",
+    "next-up"
   ],
   "allowedEffects": {
     "carouselEffect": [
@@ -147,7 +148,8 @@
       "push",
       "tilt",
       "depth",
-      "shift"
+      "shift",
+      "corner"
     ],
     "globalBorder": [
       "none",

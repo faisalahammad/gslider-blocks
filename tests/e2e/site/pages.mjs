@@ -374,6 +374,25 @@ const PAGES = {
 			],
 		] )
 	),
+	// The next slide waits in the corner. With links, with the lightbox, and
+	// with two slides.
+	'image-corner': [
+		{ enableimageLinks: true, enableLightbox: allDevices( false ) },
+		{ enableLightbox: allDevices( true ) },
+		{ enableLightbox: allDevices( true ) },
+	].map( ( attributes, index ) => [
+		'image-slider',
+		{
+			...attributes,
+			carouselEffect: 'creative',
+			creativeTransitionStyle: 'corner',
+			carouselPerColumn: allDevices( 1 ),
+			infiniteLoop: true,
+			layoutHeight: allDevices( 300 ),
+			speed: allDevices( 200 ),
+		},
+		SLIDES[ 'image-slider' ].slice( 0, index === 2 ? 2 : undefined ),
+	] ),
 	// Every hover value differs from its default.
 	'image-hover': [
 		[

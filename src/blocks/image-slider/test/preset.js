@@ -464,6 +464,31 @@ describe( 'The Gallery Grid preset', () => {
 	} );
 } );
 
+describe( 'The Next Up preset', () => {
+	it( 'keeps the next picture in the corner, away from the arrows', () => {
+		const { 'next-up': nextUp } = presetStyles;
+		expect( nextUp ).toMatchObject( {
+			carouselEffect: 'creative',
+			creativeTransitionStyle: 'corner',
+			carouselPerColumn: onDevices( 1 ),
+			infiniteLoop: true,
+			navigationArrowPosition: 'bottom-left',
+		} );
+		expect(
+			serializedBlock(
+				metadata.name,
+				applyPreset(
+					{
+						...defaults,
+						images: [ { id: 1, url: 'https://example.com/1.jpg' } ],
+					},
+					'next-up'
+				)
+			)
+		).toContain( 'data-transition-style="corner"' );
+	} );
+} );
+
 describe( 'presetClass', () => {
 	it.each( [
 		[ '', '' ],

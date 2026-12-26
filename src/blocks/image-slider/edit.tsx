@@ -85,6 +85,7 @@ import nameBullets from './bulletNames';
 import captionClasses from './captionClasses';
 import { captionsTrack } from './captionsFile';
 import { isSplit, splitPreviewClasses, splitProperties } from './captionSplit';
+import { bindCornerPress, keepNextInCorner } from './cornerTransition';
 import { imageUrlOn, ownsDeviceImage } from './deviceImages';
 import { centersFewSlides } from './fewSlides';
 import { FREE_DRAG, usesFreeDrag } from './freeDrag';
@@ -391,6 +392,9 @@ export default function Edit( {
 		}${ rows ? ' has-rows' : '' }${
 			centersFew ? ' has-few-centered' : ''
 		}${ presetClass( attributes ) }`,
+		...( carouselEffect === 'creative' && {
+			'data-transition-style': creativeTransitionStyle,
+		} ),
 		// The canvas can be narrower than the previewed device, where the media
 		// queries would hide the strip or take the sizes, the overlay or the zoom
 		// of another device.
@@ -728,6 +732,12 @@ export default function Edit( {
 			);
 		}
 		keepSwipeInOrder( swiperInstanceRef.current );
+		keepNextInCorner( swiperInstanceRef.current );
+		const unbindPress = bindCornerPress(
+			swiperContainerRef.current.closest< HTMLElement >(
+				'.gslider-image-slider-wrapper'
+			)!
+		);
 		// Safari scrolls to a button that gets the focus back, on top of the
 		// move of the slider to its slide.
 		keepFocusedSlideInView( swiperContainerRef.current );
@@ -756,6 +766,7 @@ export default function Edit( {
 
 		// Cleanup on unmount or before re-initialization
 		return () => {
+			unbindPress();
 			unbindKenBurns?.();
 			unbindProgress?.();
 			stopKeeping?.();

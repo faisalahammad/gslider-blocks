@@ -14,6 +14,7 @@ export const CREATIVE_TRANSITION_STYLES = [
 	'tilt',
 	'depth',
 	'shift',
+	'corner',
 ] as const;
 
 type TransitionStyle = ( typeof CREATIVE_TRANSITION_STYLES )[ number ];
@@ -57,6 +58,16 @@ const TRANSITIONS: Record< TransitionStyle, () => CreativeEffectOptions > = {
 			opacity: 0,
 		},
 		next: { shadow: false, translate: [ '100%', 0, 0 ], opacity: 1 },
+	} ),
+	// The next slide waits in the corner. styles/_corner-transition.scss has
+	// its ring.
+	corner: () => ( {
+		prev: { translate: [ 0, 0, 0 ] },
+		next: {
+			translate: [ '-28px', '-28px', 0 ],
+			scale: 0.28,
+			origin: 'right bottom',
+		},
 	} ),
 };
 

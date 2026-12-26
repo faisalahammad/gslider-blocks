@@ -1240,6 +1240,51 @@ const IMAGE_SLIDER_PRESETS = {
 			[ '.gslider-image-item img', 'filter', 'none' ],
 		],
 	},
+	'Next Up': {
+		look: [
+			[
+				'.gslider-image-slider-caption',
+				'font-size',
+				'80px',
+				'60px',
+				'44px',
+			],
+			[ '.gslider-image-slider-caption', 'top', '0px' ],
+			[ '.gslider-image-slider-caption', 'text-align', 'start' ],
+			// The next picture, small and above the current one.
+			[ '.swiper-slide-active + .swiper-slide', 'z-index', '9999' ],
+			[ '.swiper-slide-active + .swiper-slide', 'border-radius', '80px' ],
+			[ '.swiper-button-next', 'width', '56px', '56px', '48px' ],
+			[
+				'.gslider-navigation-default-icon-wrapper',
+				'left',
+				'44px',
+				'32px',
+				'18px',
+			],
+			// The number stands beside the arrows. A phone has none.
+			[ '.swiper-pagination', 'left', '186px', '174px', 'auto' ],
+			[ '.swiper-pagination', 'bottom', '40px', '30px', 'auto' ],
+		],
+		changes: {
+			imageCaptionColor: '#ff0000',
+			imageCaptionFontSize: sameOnAll( '30' ),
+			navigationArrowNormalClassicColor: '#00ff00',
+			navigationArrowGap: sameOnAll( '20' ),
+			paginationFractionColor: '#0000ff',
+		},
+		changed: [
+			[ '.gslider-image-slider-caption', 'color', 'rgb(255, 0, 0)' ],
+			[ '.gslider-image-slider-caption', 'font-size', '30px' ],
+			[ '.swiper-button-next', 'background-color', 'rgb(0, 255, 0)' ],
+			[
+				'.gslider-navigation-default-icon-wrapper',
+				'column-gap',
+				'20px',
+			],
+			[ '.swiper-pagination', 'color', 'rgb(0, 0, 255)' ],
+		],
+	},
 };
 
 for ( const [
