@@ -608,6 +608,26 @@ var attributes = {
       Mobile: "px"
     }
   },
+  direction: {
+    type: "string",
+    default: "horizontal"
+  },
+  verticalHeight: {
+    type: "object",
+    default: {
+      Desktop: "500",
+      Tablet: "420",
+      Mobile: "350"
+    }
+  },
+  verticalHeightUnits: {
+    type: "object",
+    default: {
+      Desktop: "px",
+      Tablet: "px",
+      Mobile: "px"
+    }
+  },
   contentWidth: {
     type: "object",
     default: {
@@ -3729,7 +3749,8 @@ function Save({ attributes: attributes2 }) {
     navigationArrowsIconRight,
     navigationArrowsIconRightImageUrl,
     navigationArrowsIconRightImageAlt,
-    layoutHeightSwitcher
+    layoutHeightSwitcher,
+    direction
   } = attributes2;
   const trimmedGlobalClass = globalClass?.trim();
   const blockProps = import_block_editor.useBlockProps.save({
@@ -3793,7 +3814,9 @@ function Save({ attributes: attributes2 }) {
         pagination: { enabled: paginationEnabled.Desktop }
       }
     },
-    ...layoutHeightSwitcher === "adapt" && {
+    ...direction === "vertical" && { direction: "vertical" },
+    // Vertical slides use the fixed height, autoHeight does not work with it.
+    ...layoutHeightSwitcher === "adapt" && direction !== "vertical" && {
       autoHeight: true
     },
     // Common settings
@@ -3828,7 +3851,9 @@ function Save({ attributes: attributes2 }) {
     ...slideEffect === "creative" && {
       creativeEffect: {
         prev: { shadow: true, translate: [0, 0, -400] },
-        next: { translate: ["100%", 0, 0] }
+        next: {
+          translate: direction === "vertical" ? [0, "100%", 0] : ["100%", 0, 0]
+        }
       }
     }
   });
@@ -4092,6 +4117,7 @@ function Save({ attributes: attributes2 }) {
 
 // ../../src/blocks/base/styling.js
 var generateBaseSliderStyle = (attributes2) => {
+  const isVertical = attributes2.direction === "vertical";
   const {
     blockId,
     deviceType,
@@ -4127,6 +4153,9 @@ var generateBaseSliderStyle = (attributes2) => {
     layoutHeightSwitcher,
     layoutHeight,
     layoutHeightUnits,
+    direction,
+    verticalHeight,
+    verticalHeightUnits,
     contentWidth,
     contentWidthUnits,
     contentAlignment,
@@ -4889,17 +4918,17 @@ var generateBaseSliderStyle = (attributes2) => {
         }
 
         .${blockId} .swiper-wrapper {
-            ${layoutHeightSwitcher !== "adapt" ? `height: auto;` : ""}
-            ${layoutHeight.Desktop && layoutHeightSwitcher === "fixed" ? `min-height: ${layoutHeight.Desktop}${layoutHeightUnits.Desktop};` : ""}
+            ${layoutHeightSwitcher !== "adapt" && !isVertical ? `height: auto;` : ""}
+            ${layoutHeight.Desktop && layoutHeightSwitcher === "fixed" && !isVertical ? `min-height: ${layoutHeight.Desktop}${layoutHeightUnits.Desktop};` : ""}
         }
 
         .${blockId} .swiper-slide{
-            ${layoutHeightSwitcher !== "adapt" ? `height: auto !important;` : ""}
-            ${layoutHeight.Desktop && layoutHeightSwitcher === "fixed" ? `min-height: ${layoutHeight.Desktop}${layoutHeightUnits.Desktop};` : ""}
+            ${layoutHeightSwitcher !== "adapt" && !isVertical ? `height: auto !important;` : ""}
+            ${layoutHeight.Desktop && layoutHeightSwitcher === "fixed" && !isVertical ? `min-height: ${layoutHeight.Desktop}${layoutHeightUnits.Desktop};` : ""}
         }
         
         .${blockId}.gslider-base-wrapper .gslider-content-wrapper {
-            ${layoutHeightSwitcher !== "adapt" ? `height: 100% !important;` : ""}
+            ${layoutHeightSwitcher !== "adapt" || isVertical ? `height: 100% !important;` : ""}
             ${contentVerticalAlignment?.Desktop ? `justify-content: ${contentVerticalAlignment.Desktop};` : ""}
         }
 
@@ -5276,11 +5305,11 @@ var generateBaseSliderStyle = (attributes2) => {
             }
 
             .${blockId} .swiper-wrapper {
-                ${layoutHeight.Tablet && layoutHeightSwitcher === "fixed" ? `min-height: ${layoutHeight.Tablet}${layoutHeightUnits.Tablet};` : ""}
+                ${layoutHeight.Tablet && layoutHeightSwitcher === "fixed" && !isVertical ? `min-height: ${layoutHeight.Tablet}${layoutHeightUnits.Tablet};` : ""}
             }
 
             .${blockId} .swiper-slide{
-                ${layoutHeight.Tablet && layoutHeightSwitcher === "fixed" ? `min-height: ${layoutHeight.Tablet}${layoutHeightUnits.Tablet};` : ""}
+                ${layoutHeight.Tablet && layoutHeightSwitcher === "fixed" && !isVertical ? `min-height: ${layoutHeight.Tablet}${layoutHeightUnits.Tablet};` : ""}
             }
             
             .${blockId}.gslider-base-wrapper .gslider-content-wrapper {
@@ -5524,11 +5553,11 @@ var generateBaseSliderStyle = (attributes2) => {
             }
 
             .${blockId} .swiper-wrapper {
-                ${layoutHeight.Mobile && layoutHeightSwitcher === "fixed" ? `min-height: ${layoutHeight.Mobile}${layoutHeightUnits.Mobile};` : ""}
+                ${layoutHeight.Mobile && layoutHeightSwitcher === "fixed" && !isVertical ? `min-height: ${layoutHeight.Mobile}${layoutHeightUnits.Mobile};` : ""}
             }
 
             .${blockId} .swiper-slide{
-                ${layoutHeight.Mobile && layoutHeightSwitcher === "fixed" ? `min-height: ${layoutHeight.Mobile}${layoutHeightUnits.Mobile};` : ""}
+                ${layoutHeight.Mobile && layoutHeightSwitcher === "fixed" && !isVertical ? `min-height: ${layoutHeight.Mobile}${layoutHeightUnits.Mobile};` : ""}
             }
             
             .${blockId}.gslider-base-wrapper .gslider-content-wrapper {
@@ -5762,7 +5791,27 @@ var generateBaseSliderStyle = (attributes2) => {
             ` : ""}
         }
     `;
-  return `${baseSliderCSS} ${sliderItemColorStyle}`.replace(/\s+/g, " ").trim();
+  let verticalCSS = "";
+  if (isVertical) {
+    const devices = [
+      ["Desktop", ""],
+      ["Tablet", "@media only screen and (max-width: 1024px)"],
+      ["Mobile", "@media only screen and (max-width: 767px)"]
+    ];
+    devices.forEach(([device, query]) => {
+      const height = verticalHeight?.[device];
+      const unit = verticalHeightUnits?.[device] || "px";
+      if (Number(height) > 0 && unit !== "%") {
+        const rule = `.${blockId}.gslider-base-wrapper > .swiper { height: ${height}${unit}; }`;
+        verticalCSS += query ? ` ${query} { ${rule} }` : rule;
+      }
+    });
+    if (paginationPositionType === "outside" && paginationType === "bullets") {
+      const offset = paginationOutsideOffset?.Desktop ? `${paginationOutsideOffset.Desktop}${paginationOutsideOffsetUnits?.Desktop || "px"}` : "30px";
+      verticalCSS += ` .${blockId}.gslider-base-wrapper { position: relative; } .${blockId}.gslider-base-wrapper.has-pagination { margin-bottom: 0; } .${blockId}.gslider-base-wrapper > .swiper-pagination-vertical { right: -${offset}; }`;
+    }
+  }
+  return `${baseSliderCSS} ${sliderItemColorStyle} ${verticalCSS}`.replace(/\s+/g, " ").trim();
 };
 var styling_default = generateBaseSliderStyle;
 

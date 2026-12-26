@@ -1030,9 +1030,15 @@ const generateBaseSliderStyle = ( attributes ) => {
         }
 
         .${ blockId } .swiper-wrapper {
-            ${ layoutHeightSwitcher !== 'adapt' && ! isVertical ? `height: auto;` : '' }
             ${
-				layoutHeight.Desktop && layoutHeightSwitcher === 'fixed' && ! isVertical
+				layoutHeightSwitcher !== 'adapt' && ! isVertical
+					? `height: auto;`
+					: ''
+			}
+            ${
+				layoutHeight.Desktop &&
+				layoutHeightSwitcher === 'fixed' &&
+				! isVertical
 					? `min-height: ${ layoutHeight.Desktop }${ layoutHeightUnits.Desktop };`
 					: ''
 			}
@@ -1045,7 +1051,9 @@ const generateBaseSliderStyle = ( attributes ) => {
 					: ''
 			}
             ${
-				layoutHeight.Desktop && layoutHeightSwitcher === 'fixed' && ! isVertical
+				layoutHeight.Desktop &&
+				layoutHeightSwitcher === 'fixed' &&
+				! isVertical
 					? `min-height: ${ layoutHeight.Desktop }${ layoutHeightUnits.Desktop };`
 					: ''
 			}
@@ -2158,7 +2166,9 @@ const generateBaseSliderStyle = ( attributes ) => {
 
             .${ blockId } .swiper-wrapper {
                 ${
-					layoutHeight.Tablet && layoutHeightSwitcher === 'fixed' && ! isVertical
+					layoutHeight.Tablet &&
+					layoutHeightSwitcher === 'fixed' &&
+					! isVertical
 						? `min-height: ${ layoutHeight.Tablet }${ layoutHeightUnits.Tablet };`
 						: ''
 				}
@@ -2166,7 +2176,9 @@ const generateBaseSliderStyle = ( attributes ) => {
 
             .${ blockId } .swiper-slide{
                 ${
-					layoutHeight.Tablet && layoutHeightSwitcher === 'fixed' && ! isVertical
+					layoutHeight.Tablet &&
+					layoutHeightSwitcher === 'fixed' &&
+					! isVertical
 						? `min-height: ${ layoutHeight.Tablet }${ layoutHeightUnits.Tablet };`
 						: ''
 				}
@@ -2825,7 +2837,9 @@ const generateBaseSliderStyle = ( attributes ) => {
 
             .${ blockId } .swiper-wrapper {
                 ${
-					layoutHeight.Mobile && layoutHeightSwitcher === 'fixed' && ! isVertical
+					layoutHeight.Mobile &&
+					layoutHeightSwitcher === 'fixed' &&
+					! isVertical
 						? `min-height: ${ layoutHeight.Mobile }${ layoutHeightUnits.Mobile };`
 						: ''
 				}
@@ -2833,7 +2847,9 @@ const generateBaseSliderStyle = ( attributes ) => {
 
             .${ blockId } .swiper-slide{
                 ${
-					layoutHeight.Mobile && layoutHeightSwitcher === 'fixed' && ! isVertical
+					layoutHeight.Mobile &&
+					layoutHeightSwitcher === 'fixed' &&
+					! isVertical
 						? `min-height: ${ layoutHeight.Mobile }${ layoutHeightUnits.Mobile };`
 						: ''
 				}

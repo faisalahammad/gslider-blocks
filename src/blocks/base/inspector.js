@@ -1118,7 +1118,10 @@ const Inspector = ( {
 				) : (
 					<>
 						<SwitcherControl
-							label={ __( 'Layout Height Switcher', 'gslider-blocks' ) }
+							label={ __(
+								'Layout Height Switcher',
+								'gslider-blocks'
+							) }
 							options={ LAYOUT_HEIGHT_SWITCHER }
 							value={ layoutHeightSwitcher }
 							onChange={ ( value ) =>
@@ -1128,13 +1131,18 @@ const Inspector = ( {
 
 						{ layoutHeightSwitcher === 'fixed' && (
 							<ResponsiveRangeControl
-								label={ __( 'Minimum Height', 'gslider-blocks' ) }
+								label={ __(
+									'Minimum Height',
+									'gslider-blocks'
+								) }
 								rangeValue={ layoutHeight }
 								onChangeValue={ ( value ) =>
 									setAttributes( { layoutHeight: value } )
 								}
 								onUnitChange={ ( value ) =>
-									setAttributes( { layoutHeightUnits: value } )
+									setAttributes( {
+										layoutHeightUnits: value,
+									} )
 								}
 								deviceType={ deviceType }
 								units={ layoutHeightUnits }
@@ -1150,7 +1158,9 @@ const Inspector = ( {
 						) }
 
 						{ layoutHeightSwitcher === 'adapt' && (
-							<p>Slides adapt their height to the inside content.</p>
+							<p>
+								Slides adapt their height to the inside content.
+							</p>
 						) }
 					</>
 				) }
