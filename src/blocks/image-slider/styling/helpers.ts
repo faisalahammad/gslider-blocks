@@ -53,6 +53,31 @@ const ratioDeclarations = (
 const DEFAULT_HEIGHT = 'clamp(250px, 50vh, 500px)';
 
 /**
+ * Height as a length for a custom property. An empty value takes the one of the
+ * larger device.
+ *
+ * @param attributes                   Block attributes.
+ * @param attributes.layoutHeight
+ * @param attributes.layoutHeightUnits
+ * @param device                       `Desktop`, `Tablet` or `Mobile`.
+ * @return CSS length. The default one for a percentage, which has nothing to
+ *         refer to.
+ */
+const lengthOfHeight = (
+	{ layoutHeight, layoutHeightUnits }: ImageSliderAttributes,
+	device: Device
+) => {
+	const devices: Device[] = [ 'Mobile', 'Tablet', 'Desktop' ];
+	const from = devices
+		.slice( devices.indexOf( device ) )
+		.find( ( name ) => layoutHeight?.[ name ] );
+	const unit = from && ( layoutHeightUnits?.[ from ] || 'px' );
+	return from && unit !== '%'
+		? `${ layoutHeight[ from ] }${ unit }`
+		: DEFAULT_HEIGHT;
+};
+
+/**
  * The size of the box around the image on one device: its ratio or its height.
  *
  * @param attributes Block attributes.
@@ -304,5 +329,6 @@ export {
 	preInitDeclarations,
 	imageFitDeclarations,
 	imageFitRules,
+	lengthOfHeight,
 	loopingVideoRules,
 };

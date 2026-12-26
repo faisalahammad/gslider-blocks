@@ -1,0 +1,297 @@
+@use "../../../carousel/styles/caption-position";
+
+/*
+ * Preset "Framed": what its settings in presets/presetFramed.tsx cannot say.
+ * The rules for a preset file are in `_preset-classic.scss`.
+ */
+$cord: "%2322281d";
+
+@mixin styles {
+
+	// Light: a shadow of the settings wins.
+	.gslider-image-slider-wrapper:where(.is-preset-framed) :is(.swiper-button-prev, .swiper-button-next) {
+		box-shadow: inset 0 -2px 0 currentcolor;
+	}
+
+	// Over a picture they need a ground.
+	.gslider-image-slider-wrapper:where(.is-preset-framed.inside) :is(.swiper-button-prev, .swiper-button-next) {
+		background: rgba(255, 255, 255, 0.85);
+	}
+
+	.gslider-image-slider-wrapper.is-preset-framed {
+		// The text is dark, so a gradient behind it is light.
+		--gslider-caption-scrim-from: rgba(255, 255, 255, 0.95);
+		--gslider-caption-scrim-to: rgba(255, 255, 255, 0.8);
+		--gslider-frame: 7px;
+		--gslider-mat: 30px;
+		--gslider-frame-size: 1;
+		// Widths inside the frames divide by the size, so they are the same on all.
+		--gslider-frame-edge: calc((var(--gslider-frame) + var(--gslider-mat)) / var(--gslider-frame-size));
+
+		// The row goes on to the edges of the wall.
+		overflow: clip;
+
+		> .swiper:not(.gslider-post-thumbs) {
+			container-type: inline-size;
+			overflow: visible;
+			padding: 0 56px 40px;
+		}
+
+		@media (max-width: 1024px) {
+
+			> .swiper:not(.gslider-post-thumbs) {
+				padding-inline: 36px;
+			}
+		}
+
+		@media (max-width: 767px) {
+			--gslider-frame: 6px;
+			--gslider-mat: 18px;
+
+			> .swiper:not(.gslider-post-thumbs) {
+				padding-inline: 24px;
+			}
+		}
+
+		// The row ends before thumbnails at a side.
+		&.has-thumb-strip > .swiper:not(.gslider-post-thumbs) {
+			overflow-x: clip;
+		}
+
+		// The nails need the room that arrows above the slider have.
+		&:not(:has(.swiper-button-next)) > .swiper:not(.gslider-post-thumbs) {
+			padding-block-start: 72px;
+		}
+
+		&:not(.outside:is(.top-left, .top-center, .top-right)) > .swiper:not(.gslider-post-thumbs) {
+			padding-block-start: 72px;
+		}
+
+		> .swiper.swiper-navigation-disabled:not(.gslider-post-thumbs) {
+			padding-block-start: 72px;
+		}
+
+		&.outside.center > .swiper:not(.swiper-navigation-disabled, .gslider-post-thumbs) {
+			overflow-x: clip;
+			padding-inline: 0;
+		}
+
+		// The bar would cross the frames.
+		> .swiper > .swiper-pagination-progressbar {
+			inset-block: auto 0;
+		}
+
+		> .swiper:where(:not(.gslider-post-thumbs)) .swiper-slide {
+			align-items: flex-start;
+		}
+
+		.gslider-image-slider-content-wrapper {
+			overflow: visible;
+		}
+
+		.gslider-image-slider-content-wrapper .gslider-image-item {
+			box-sizing: border-box;
+			overflow: visible;
+			border: calc(var(--gslider-frame) / var(--gslider-frame-size)) solid #1d1a17;
+			padding: calc(var(--gslider-mat) / var(--gslider-frame-size));
+			background: #fff;
+			box-shadow: 0 18px 22px -12px rgba(28, 34, 22, 0.5), 0 3px 5px rgba(28, 34, 22, 0.3);
+			// The nail.
+			transform-origin: 50% calc(-48px / var(--gslider-frame-size));
+
+			// The cord.
+			&::before {
+				content: "";
+				position: absolute;
+				inset-inline: 18%;
+				bottom: calc(100% + var(--gslider-frame) / var(--gslider-frame-size));
+				height: calc(44px / var(--gslider-frame-size));
+				background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 40' preserveAspectRatio='none'%3E%3Cpath d='M0 40 50 2 100 40' fill='none' stroke='#{$cord}' stroke-width='1.4' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+				pointer-events: none;
+			}
+
+			&::after {
+				content: "";
+				position: absolute;
+				left: 50%;
+				bottom: calc(100% + (var(--gslider-frame) + 37px) / var(--gslider-frame-size));
+				width: calc(9px / var(--gslider-frame-size));
+				aspect-ratio: 1;
+				border-radius: 50%;
+				background: #22281d;
+				transform: translateX(-50%);
+				pointer-events: none;
+			}
+
+			// Always the whole picture.
+			:is(img:not(.gslider-embed-video-poster), .gslider-embed-video, .gslider-autoplay-video-box) {
+				max-width: calc(100cqi - 2 * var(--gslider-frame-edge));
+				object-fit: contain;
+			}
+		}
+
+		// Three heights on the wall.
+		> .swiper:where(:not(.gslider-post-thumbs)) .swiper-slide:nth-child(3n + 2) {
+			padding-block-start: 96px;
+		}
+
+		> .swiper:where(:not(.gslider-post-thumbs)) .swiper-slide:nth-child(3n) {
+			padding-block-start: 26px;
+		}
+
+		// And three sizes, which follow the Height setting. Without `zoom` all
+		// frames have the first one.
+		@supports (zoom: 1) {
+
+			> .swiper:where(:not(.gslider-post-thumbs)) .swiper-slide:nth-child(3n + 2) {
+				--gslider-frame-size: 0.7;
+			}
+
+			> .swiper:where(:not(.gslider-post-thumbs)) .swiper-slide:nth-child(3n) {
+				--gslider-frame-size: 0.86;
+			}
+
+			.gslider-image-slider-content-wrapper {
+				zoom: var(--gslider-frame-size);
+			}
+
+			.gslider-image-slider-caption {
+				zoom: calc(1 / var(--gslider-frame-size));
+			}
+		}
+
+		// Over the picture, the text stays inside the mat.
+		&:not(.is-caption-below, [class*="is-caption-split"]) .gslider-image-slider-content-wrapper .gslider-image-slider-caption {
+			inset-inline: calc(var(--gslider-frame) + var(--gslider-mat));
+			bottom: calc(var(--gslider-frame) + var(--gslider-mat));
+			width: auto;
+		}
+
+		&.has-caption-gradient .gslider-image-slider-content-wrapper .gslider-image-slider-caption::before {
+			inset-inline: 0;
+		}
+
+		@include caption-position.when-stacked {
+
+			// The height of the settings is that of the picture.
+			.gslider-image-slider-content-wrapper .gslider-image-item {
+				box-sizing: content-box;
+
+				// The edge of a picture that is as white as the mat.
+				img {
+					box-shadow: 0 0 0 1px #e4e2dc;
+				}
+			}
+
+			// Many pictures are too wide for a narrow slider at that height. There
+			// the frame fits the picture, and the next one shows beside it.
+			@container (max-width: 700px) {
+
+				// Keeps the page still while the pictures load.
+				> .swiper > .swiper-wrapper {
+					min-height: calc(var(--gslider-framed-height) + 2 * (var(--gslider-frame) + var(--gslider-mat)));
+				}
+
+				> .swiper:not(.swiper-vertical) .gslider-image-slider-content-wrapper .gslider-image-item:not(:has(.gslider-embed-video, .gslider-autoplay-video-box)) {
+					height: auto;
+					// Not a mere line before its picture is there.
+					min-width: 120px;
+
+					.gslider-image-link {
+						height: auto;
+					}
+
+					img {
+						height: auto;
+						max-width: calc(94cqi - 2 * var(--gslider-frame-edge));
+						max-height: var(--gslider-framed-height);
+					}
+				}
+			}
+
+			// A label as wide as its text. The margin keeps it out of the width of
+			// the slide.
+			.gslider-image-slider-content-wrapper .gslider-image-slider-caption {
+				align-self: flex-start;
+				width: fit-content;
+				min-width: 0;
+				max-width: min(100%, 230px);
+				margin-block-start: 18px;
+				margin-inline-end: -2000px;
+				text-align: start;
+				box-shadow: 0 1px 3px rgba(28, 34, 22, 0.35);
+			}
+		}
+
+		// One above the other, all slides have the same height, and so the frames.
+		> .swiper-vertical:not(.gslider-post-thumbs) {
+			overflow: clip;
+			padding-block-end: 0;
+
+			.swiper-slide {
+				--gslider-frame-size: 1;
+
+				box-sizing: border-box;
+				padding-block: 52px 30px;
+			}
+
+			.gslider-image-slider-content-wrapper .gslider-image-item {
+				box-sizing: border-box;
+				width: auto;
+				max-width: 100%;
+
+				img:not(.gslider-embed-video-poster) {
+					width: auto;
+					height: 100%;
+				}
+			}
+
+			.gslider-image-slider-content-wrapper .gslider-image-slider-caption {
+				align-self: center;
+				margin-inline: 0;
+			}
+		}
+
+		// The frames swing once after a step. One animation would not start again
+		// on the next slide, so there are three equal ones.
+		@media (prefers-reduced-motion: no-preference) {
+
+			@each $place, $name in (prev: a, active: b, next: c) {
+
+				.swiper-slide-#{$place} .gslider-image-item {
+					animation: gslider-framed-sway-#{$name} 1.5s 0.35s ease-out;
+				}
+			}
+		}
+
+		@media (forced-colors: active) {
+
+			:is(.swiper-button-prev, .swiper-button-next) {
+				border-bottom: 2px solid;
+			}
+
+			.gslider-image-item::before,
+			.gslider-image-item::after {
+				display: none;
+			}
+		}
+	}
+
+	@each $name in a, b, c {
+
+		@keyframes gslider-framed-sway-#{$name} {
+
+			18% {
+				transform: rotate(1.1deg);
+			}
+
+			42% {
+				transform: rotate(-0.7deg);
+			}
+
+			66% {
+				transform: rotate(0.35deg);
+			}
+		}
+	}
+}

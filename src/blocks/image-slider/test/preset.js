@@ -486,6 +486,26 @@ describe( 'The Arches preset', () => {
 	} );
 } );
 
+describe( 'The Framed preset', () => {
+	const { framed } = presetStyles;
+
+	it( 'shows whole pictures, each as wide as it is', () => {
+		DEVICES.forEach( ( device ) => {
+			expect( framed.carouselAutoWidth[ device ] ).toBe( true );
+			expect( framed.imageAspectRatio[ device ] ).toBe( '' );
+			expect( Number( framed.layoutHeight[ device ] ) ).toBeGreaterThan(
+				0
+			);
+		} );
+	} );
+
+	it( 'does not loop, as that would change the three heights', () => {
+		expect( framed.infiniteLoop ).toBe( false );
+		expect( framed.rewind ).toBe( true );
+		expect( framed.centerFewSlides ).toBe( true );
+	} );
+} );
+
 describe( 'The Next Up preset', () => {
 	it( 'keeps the next picture in the corner, away from the arrows', () => {
 		const { 'next-up': nextUp } = presetStyles;

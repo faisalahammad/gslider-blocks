@@ -4648,6 +4648,12 @@ var ratioDeclarations = (attributes2, device) => attributes2.carouselAutoWidth?.
   resolveByDevice(attributes2.imageAspectRatio)[device]
 );
 var DEFAULT_HEIGHT = "clamp(250px, 50vh, 500px)";
+var lengthOfHeight = ({ layoutHeight, layoutHeightUnits }, device) => {
+  const devices = ["Mobile", "Tablet", "Desktop"];
+  const from = devices.slice(devices.indexOf(device)).find((name) => layoutHeight?.[name]);
+  const unit = from && (layoutHeightUnits?.[from] || "px");
+  return from && unit !== "%" ? `${layoutHeight[from]}${unit}` : DEFAULT_HEIGHT;
+};
 var boxSizeDeclarations = (attributes2, device) => {
   const vertical = verticalDevices(attributes2);
   if (vertical[device]) {
@@ -6717,6 +6723,14 @@ var buildThumbnails = (attributes2, device) => {
 };
 var buildThumbnailStyles_default = buildThumbnails;
 
+// ../../src/blocks/image-slider/styling/buildFramedStyles.ts
+var buildFramed = (attributes2, device) => attributes2.presetStyle === "framed" ? `
+        .${attributes2.blockId}.gslider-image-slider-wrapper { --gslider-framed-height: ${lengthOfHeight(
+  attributes2,
+  device
+)}; }` : "";
+var buildFramedStyles_default = buildFramed;
+
 // ../../src/blocks/image-slider/styling.ts
 var generateImageSliderStyle = (chosen) => {
   const attributes2 = withRows(withVertical(withMarquee(chosen)));
@@ -6754,7 +6768,7 @@ var generateImageSliderStyle = (chosen) => {
         ${buildMarqueeStyles_default(attributes2, "Desktop")}${buildPageFillStyles_default(
     attributes2,
     "Desktop"
-  )}
+  )}${buildFramedStyles_default(attributes2, "Desktop")}
 
         @media only screen and (max-width: 1024px) {
 
@@ -6789,7 +6803,7 @@ var generateImageSliderStyle = (chosen) => {
             ${buildMarqueeStyles_default(attributes2, "Tablet")}${buildPageFillStyles_default(
     attributes2,
     "Tablet"
-  )}
+  )}${buildFramedStyles_default(attributes2, "Tablet")}
         }
         
         @media only screen and (max-width: 767px) {
@@ -6825,7 +6839,7 @@ var generateImageSliderStyle = (chosen) => {
             ${buildMarqueeStyles_default(attributes2, "Mobile")}${buildPageFillStyles_default(
     attributes2,
     "Mobile"
-  )}
+  )}${buildFramedStyles_default(attributes2, "Mobile")}
         }
 
         ${buildArrowsOffStyles_default(attributes2)}

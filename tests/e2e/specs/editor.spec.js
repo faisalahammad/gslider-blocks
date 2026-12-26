@@ -1291,6 +1291,49 @@ const IMAGE_SLIDER_PRESETS = {
 			[ '.swiper-slide', 'margin-right', '40px' ],
 		],
 	},
+	Framed: {
+		look: [
+			// Three sizes of one Height.
+			[ '.gslider-image-slider-content-wrapper', 'zoom', '1' ],
+			[
+				'.swiper-slide:nth-child(2) .gslider-image-slider-content-wrapper',
+				'zoom',
+				'0.7',
+			],
+			[
+				'.swiper-slide:nth-child(3) .gslider-image-slider-content-wrapper',
+				'zoom',
+				'0.86',
+			],
+			[ '.gslider-image-item', 'border-top-width', '7px', '7px', '6px' ],
+			[ '.gslider-image-item', 'padding-top', '30px', '30px', '18px' ],
+			[ '.gslider-image-item img', 'object-fit', 'contain' ],
+			[
+				'.gslider-image-slider-caption',
+				'background-color',
+				'rgb(255, 255, 255)',
+			],
+			[ '.swiper-button-next', 'width', '56px' ],
+			[ '', 'background-color', 'rgb(183, 195, 173)' ],
+			[ '', 'padding-top', '118px', '118px', '104px' ],
+		],
+		changes: {
+			imageCaptionColor: '#ff0000',
+			imageCaptionFontSize: sameOnAll( '30' ),
+			navigationArrowGap: sameOnAll( '20' ),
+			globalNormalClassicColor: '#00ff00',
+			carouselPerColumnGap: sameOnAll( 40 ),
+			layoutHeight: sameOnAll( '200' ),
+		},
+		changed: [
+			[ '.gslider-image-slider-caption', 'color', 'rgb(255, 0, 0)' ],
+			[ '.gslider-image-slider-caption', 'font-size', '30px' ],
+			[ '.gslider-navigation-custom-icon-wrapper', 'column-gap', '20px' ],
+			[ '', 'background-color', 'rgb(0, 255, 0)' ],
+			[ '.swiper-slide', 'margin-right', '40px' ],
+			[ '', '--gslider-framed-height', '200px' ],
+		],
+	},
 	'Next Up': {
 		look: [
 			[
