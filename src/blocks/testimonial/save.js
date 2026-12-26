@@ -349,6 +349,7 @@ export default function Save( { attributes } ) {
 					{ sliderItems.map( ( item ) => {
 						const reviewLinkHref =
 							anyReviewLinkEnabled &&
+							!! reviewLinkText?.trim() &&
 							getReviewLinkHref( item.reviewLink );
 						const renderGroupMap = {
 							quote:
