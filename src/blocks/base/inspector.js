@@ -30,6 +30,7 @@ import {
 	NAVIGATION_ARROW_POSITION,
 	NAVIGATION_ARROW_DIRECTION,
 	LAYOUT_HEIGHT_SWITCHER,
+	SLIDER_DIRECTION,
 	PAGINATION_POSITION_TYPE,
 } from '@Constants';
 
@@ -101,6 +102,9 @@ const Inspector = ( {
 		layoutHeightSwitcher,
 		layoutHeight,
 		layoutHeightUnits,
+		direction,
+		verticalHeight,
+		verticalHeightUnits,
 		contentWidth,
 		contentWidthUnits,
 		contentAlignment,
@@ -1075,39 +1079,80 @@ const Inspector = ( {
 				}
 			>
 				<SwitcherControl
-					label={ __( 'Layout Height Switcher', 'gslider-blocks' ) }
-					options={ LAYOUT_HEIGHT_SWITCHER }
-					value={ layoutHeightSwitcher }
+					label={ __( 'Slider Direction', 'gslider-blocks' ) }
+					options={ SLIDER_DIRECTION }
+					value={ direction }
 					onChange={ ( value ) =>
-						setAttributes( { layoutHeightSwitcher: value } )
+						setAttributes( { direction: value } )
 					}
 				/>
 
-				{ layoutHeightSwitcher === 'fixed' && (
-					<ResponsiveRangeControl
-						label={ __( 'Minimum Height', 'gslider-blocks' ) }
-						rangeValue={ layoutHeight }
-						onChangeValue={ ( value ) =>
-							setAttributes( { layoutHeight: value } )
-						}
-						onUnitChange={ ( value ) =>
-							setAttributes( { layoutHeightUnits: value } )
-						}
-						deviceType={ deviceType }
-						units={ layoutHeightUnits }
-						resetFallbackValue={ {
-							px: '500',
-							'%': '50',
-							vh: '50',
-							vw: '50',
-							em: '20',
-							rem: '20',
-						} }
-					/>
-				) }
+				{ direction === 'vertical' ? (
+					<>
+						<ResponsiveRangeControl
+							label={ __( 'Slider Height', 'gslider-blocks' ) }
+							rangeValue={ verticalHeight }
+							onChangeValue={ ( value ) =>
+								setAttributes( { verticalHeight: value } )
+							}
+							onUnitChange={ ( value ) =>
+								setAttributes( { verticalHeightUnits: value } )
+							}
+							deviceType={ deviceType }
+							units={ verticalHeightUnits }
+							resetFallbackValue={ {
+								px: '500',
+								vh: '60',
+								em: '25',
+								rem: '25',
+							} }
+						/>
 
-				{ layoutHeightSwitcher === 'adapt' && (
-					<p>Slides adapt their height to the inside content.</p>
+						<p>
+							{ __(
+								'Vertical sliders always use this fixed height. Use px or vh, a percent height is ignored.',
+								'gslider-blocks'
+							) }
+						</p>
+					</>
+				) : (
+					<>
+						<SwitcherControl
+							label={ __( 'Layout Height Switcher', 'gslider-blocks' ) }
+							options={ LAYOUT_HEIGHT_SWITCHER }
+							value={ layoutHeightSwitcher }
+							onChange={ ( value ) =>
+								setAttributes( { layoutHeightSwitcher: value } )
+							}
+						/>
+
+						{ layoutHeightSwitcher === 'fixed' && (
+							<ResponsiveRangeControl
+								label={ __( 'Minimum Height', 'gslider-blocks' ) }
+								rangeValue={ layoutHeight }
+								onChangeValue={ ( value ) =>
+									setAttributes( { layoutHeight: value } )
+								}
+								onUnitChange={ ( value ) =>
+									setAttributes( { layoutHeightUnits: value } )
+								}
+								deviceType={ deviceType }
+								units={ layoutHeightUnits }
+								resetFallbackValue={ {
+									px: '500',
+									'%': '50',
+									vh: '50',
+									vw: '50',
+									em: '20',
+									rem: '20',
+								} }
+							/>
+						) }
+
+						{ layoutHeightSwitcher === 'adapt' && (
+							<p>Slides adapt their height to the inside content.</p>
+						) }
+					</>
 				) }
 
 				<ResponsiveRangeControl
@@ -1133,7 +1178,8 @@ const Inspector = ( {
 					} }
 				/>
 
-				{ layoutHeightSwitcher !== 'adapt' && (
+				{ ( layoutHeightSwitcher !== 'adapt' ||
+					direction === 'vertical' ) && (
 					<ResponsiveAlignmentControl
 						label={ __( 'Vertical Alignment', 'gslider-blocks' ) }
 						options={ VERTICAL_ALIGN }
