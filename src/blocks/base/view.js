@@ -1,4 +1,9 @@
 /* global Swiper */
+/**
+ * Internal dependencies
+ */
+import initParallax from '@Carousel/parallax';
+
 document.addEventListener( 'DOMContentLoaded', () => {
 	const initializeSliders = () => {
 		// Select all slider containers
@@ -58,6 +63,10 @@ document.addEventListener( 'DOMContentLoaded', () => {
 						if ( paginationEl ) {
 							settings.pagination.el = paginationEl;
 						}
+					}
+
+					if ( settings.parallax?.enabled ) {
+						initParallax( swiperEl, settings );
 					}
 
 					// Initialize Swiper with parsed settings

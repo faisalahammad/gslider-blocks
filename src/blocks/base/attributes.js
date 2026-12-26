@@ -469,6 +469,26 @@ const attributes = {
 		type: 'string',
 		default: 'slide',
 	},
+	enableParallax: {
+		type: 'object',
+		default: {
+			Desktop: false,
+			Tablet: false,
+			Mobile: false,
+		},
+	},
+	parallaxBackgroundRatio: {
+		type: 'string',
+		default: '20%',
+	},
+	parallaxTitleSpeed: {
+		type: 'string',
+		default: '-200',
+	},
+	parallaxContentSpeed: {
+		type: 'string',
+		default: '-400',
+	},
 	carouselEffect: {
 		type: 'string',
 		default: 'slide',

@@ -524,6 +524,26 @@ var attributes = {
     type: "string",
     default: "slide"
   },
+  enableParallax: {
+    type: "object",
+    default: {
+      Desktop: false,
+      Tablet: false,
+      Mobile: false
+    }
+  },
+  parallaxBackgroundRatio: {
+    type: "string",
+    default: "20%"
+  },
+  parallaxTitleSpeed: {
+    type: "string",
+    default: "-200"
+  },
+  parallaxContentSpeed: {
+    type: "string",
+    default: "-400"
+  },
   carouselEffect: {
     type: "string",
     default: "slide"
@@ -3704,6 +3724,10 @@ function Save({ attributes: attributes2 }) {
     mousewheelControl,
     keyboardNavigation,
     enableHashNavigation,
+    enableParallax,
+    parallaxBackgroundRatio,
+    parallaxTitleSpeed,
+    parallaxContentSpeed,
     paginationType,
     dynamicBullets,
     showSubTitle,
@@ -3748,6 +3772,13 @@ function Save({ attributes: attributes2 }) {
     Desktop: !!showPagination?.Desktop
   };
   const anyPaginationEnabled = paginationEnabled.Mobile || paginationEnabled.Tablet || paginationEnabled.Desktop;
+  const anyParallaxEnabled = sliderType === "slider" && !!(enableParallax?.Desktop || enableParallax?.Tablet || enableParallax?.Mobile);
+  const parallaxAt = (device) => anyParallaxEnabled && {
+    parallax: { enabled: !!enableParallax?.[device] }
+  };
+  const parallaxLayer = (value, fallback) => anyParallaxEnabled ? value || fallback : void 0;
+  const titleParallax = parallaxLayer(parallaxTitleSpeed, "-200");
+  const contentParallax = parallaxLayer(parallaxContentSpeed, "-400");
   const swiperSettings = JSON.stringify({
     effect: sliderType === "carousel" ? carouselEffect : slideEffect,
     // Deep links, serialized only when the option is on
@@ -3766,7 +3797,8 @@ function Save({ attributes: attributes2 }) {
           delay: autoplayDelay?.Mobile || 1e3
         } : false,
         navigation: { enabled: navigationEnabled.Mobile },
-        pagination: { enabled: paginationEnabled.Mobile }
+        pagination: { enabled: paginationEnabled.Mobile },
+        ...parallaxAt("Mobile")
       },
       768: {
         ...sliderType === "carousel" && {
@@ -3778,7 +3810,8 @@ function Save({ attributes: attributes2 }) {
           delay: autoplayDelay?.Tablet || 1e3
         } : false,
         navigation: { enabled: navigationEnabled.Tablet },
-        pagination: { enabled: paginationEnabled.Tablet }
+        pagination: { enabled: paginationEnabled.Tablet },
+        ...parallaxAt("Tablet")
       },
       1025: {
         ...sliderType === "carousel" && {
@@ -3790,7 +3823,8 @@ function Save({ attributes: attributes2 }) {
           delay: autoplayDelay?.Desktop || 1e3
         } : false,
         navigation: { enabled: navigationEnabled.Desktop },
-        pagination: { enabled: paginationEnabled.Desktop }
+        pagination: { enabled: paginationEnabled.Desktop },
+        ...parallaxAt("Desktop")
       }
     },
     ...layoutHeightSwitcher === "adapt" && {
@@ -3824,6 +3858,10 @@ function Save({ attributes: attributes2 }) {
       dynamicBullets: paginationType === "bullets" ? dynamicBullets : false,
       clickable: true
     },
+    // On at init so Swiper tracks slide progress, breakpoints turn it off per device.
+    ...anyParallaxEnabled && {
+      parallax: { enabled: true }
+    },
     // Creative effect settings if needed
     ...slideEffect === "creative" && {
       creativeEffect: {
@@ -3843,97 +3881,129 @@ function Save({ attributes: attributes2 }) {
             "div",
             {
               className: `gslider-content-wrapper ${item.id}`,
+              "data-swiper-parallax": parallaxLayer(
+                parallaxBackgroundRatio,
+                "20%"
+              ),
               children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "gslider-content-inner-wrapper", children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "gslider-list-item", children: /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "gslider-list-content", children: [
-                showSubTitle && item.subTitle && /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "gslider-subtitle-wrapper", children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
-                  import_block_editor.RichText.Content,
+                showSubTitle && item.subTitle && /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+                  "div",
                   {
-                    tagName: subTitleHtmlTag,
-                    className: "gslider-subtitle",
-                    value: item.subTitle
-                  }
-                ) }),
-                showTitle && item.title && /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "gslider-title-wrapper", children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
-                  import_block_editor.RichText.Content,
-                  {
-                    tagName: titleHtmlTag,
-                    className: "gslider-title",
-                    value: item.title
-                  }
-                ) }),
-                showDescription && item.description && /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "gslider-description-wrapper", children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
-                  import_block_editor.RichText.Content,
-                  {
-                    tagName: descriptionHtmlTag,
-                    className: "gslider-description",
-                    value: item.description
-                  }
-                ) }),
-                showButton && /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "gslider-btn-wrapper", children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "gslider-btn-inner-wrapper", children: /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(import_jsx_runtime2.Fragment, { children: [
-                  item.primaryButtonLink ? (
-                    // eslint-disable-next-line react/jsx-no-target-blank
-                    /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
-                      "a",
+                    className: "gslider-subtitle-wrapper",
+                    "data-swiper-parallax": titleParallax,
+                    children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+                      import_block_editor.RichText.Content,
                       {
-                        className: "gslider-btn primary-btn",
-                        href: item.primaryButtonLink,
-                        target: item.primaryButtonTargetLink ? "_blank" : void 0,
-                        rel: [
-                          item.primaryButtonNofollow && "nofollow",
-                          item.primaryButtonSponsored && "sponsored",
-                          item.primaryButtonTargetLink && "noopener noreferrer"
-                        ].filter(
-                          Boolean
-                        ).join(
-                          " "
-                        ),
-                        children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
-                          import_block_editor.RichText.Content,
-                          {
-                            value: item.primaryButtonText
-                          }
-                        )
+                        tagName: subTitleHtmlTag,
+                        className: "gslider-subtitle",
+                        value: item.subTitle
                       }
                     )
-                  ) : /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
-                    import_block_editor.RichText.Content,
-                    {
-                      value: item.primaryButtonText,
-                      className: "gslider-btn primary-btn"
-                    }
-                  ),
-                  item.secondaryButtonSwitcher && (item.secondaryButtonLink ? (
-                    // eslint-disable-next-line react/jsx-no-target-blank
-                    /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
-                      "a",
+                  }
+                ),
+                showTitle && item.title && /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+                  "div",
+                  {
+                    className: "gslider-title-wrapper",
+                    "data-swiper-parallax": titleParallax,
+                    children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+                      import_block_editor.RichText.Content,
                       {
-                        className: "gslider-btn secondary-btn",
-                        href: item.secondaryButtonLink,
-                        target: item.secondaryButtonTargetLink ? "_blank" : void 0,
-                        rel: [
-                          item.secondaryButtonNofollow && "nofollow",
-                          item.secondaryButtonSponsored && "sponsored",
-                          item.secondaryButtonTargetLink && "noopener noreferrer"
-                        ].filter(
-                          Boolean
-                        ).join(
-                          " "
-                        ),
-                        children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
-                          import_block_editor.RichText.Content,
-                          {
-                            value: item.secondaryButtonText
-                          }
-                        )
+                        tagName: titleHtmlTag,
+                        className: "gslider-title",
+                        value: item.title
                       }
                     )
-                  ) : /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
-                    import_block_editor.RichText.Content,
-                    {
-                      value: item.secondaryButtonText,
-                      className: "gslider-btn secondary-btn"
-                    }
-                  ))
-                ] }) }) })
+                  }
+                ),
+                showDescription && item.description && /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+                  "div",
+                  {
+                    className: "gslider-description-wrapper",
+                    "data-swiper-parallax": contentParallax,
+                    children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+                      import_block_editor.RichText.Content,
+                      {
+                        tagName: descriptionHtmlTag,
+                        className: "gslider-description",
+                        value: item.description
+                      }
+                    )
+                  }
+                ),
+                showButton && /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+                  "div",
+                  {
+                    className: "gslider-btn-wrapper",
+                    "data-swiper-parallax": contentParallax,
+                    children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "gslider-btn-inner-wrapper", children: /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(import_jsx_runtime2.Fragment, { children: [
+                      item.primaryButtonLink ? (
+                        // eslint-disable-next-line react/jsx-no-target-blank
+                        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+                          "a",
+                          {
+                            className: "gslider-btn primary-btn",
+                            href: item.primaryButtonLink,
+                            target: item.primaryButtonTargetLink ? "_blank" : void 0,
+                            rel: [
+                              item.primaryButtonNofollow && "nofollow",
+                              item.primaryButtonSponsored && "sponsored",
+                              item.primaryButtonTargetLink && "noopener noreferrer"
+                            ].filter(
+                              Boolean
+                            ).join(
+                              " "
+                            ),
+                            children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+                              import_block_editor.RichText.Content,
+                              {
+                                value: item.primaryButtonText
+                              }
+                            )
+                          }
+                        )
+                      ) : /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+                        import_block_editor.RichText.Content,
+                        {
+                          value: item.primaryButtonText,
+                          className: "gslider-btn primary-btn"
+                        }
+                      ),
+                      item.secondaryButtonSwitcher && (item.secondaryButtonLink ? (
+                        // eslint-disable-next-line react/jsx-no-target-blank
+                        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+                          "a",
+                          {
+                            className: "gslider-btn secondary-btn",
+                            href: item.secondaryButtonLink,
+                            target: item.secondaryButtonTargetLink ? "_blank" : void 0,
+                            rel: [
+                              item.secondaryButtonNofollow && "nofollow",
+                              item.secondaryButtonSponsored && "sponsored",
+                              item.secondaryButtonTargetLink && "noopener noreferrer"
+                            ].filter(
+                              Boolean
+                            ).join(
+                              " "
+                            ),
+                            children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+                              import_block_editor.RichText.Content,
+                              {
+                                value: item.secondaryButtonText
+                              }
+                            )
+                          }
+                        )
+                      ) : /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+                        import_block_editor.RichText.Content,
+                        {
+                          value: item.secondaryButtonText,
+                          className: "gslider-btn secondary-btn"
+                        }
+                      ))
+                    ] }) })
+                  }
+                )
               ] }) }) })
             }
           )

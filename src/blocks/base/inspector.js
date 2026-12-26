@@ -84,6 +84,10 @@ const Inspector = ( {
 		mousewheelControl,
 		keyboardNavigation,
 		enableHashNavigation,
+		enableParallax,
+		parallaxBackgroundRatio,
+		parallaxTitleSpeed,
+		parallaxContentSpeed,
 		paginationType,
 		dynamicBullets,
 
@@ -1397,6 +1401,64 @@ const Inspector = ( {
 							setAttributes( { slideEffect: value } )
 						}
 					/>
+					<ResponsiveToggleControl
+						label={ __(
+							'Enable Parallax Depth',
+							'gslider-blocks'
+						) }
+						toggleValue={ enableParallax }
+						setToggleValue={ ( value ) =>
+							setAttributes( { enableParallax: value } )
+						}
+						deviceType={ deviceType }
+						setAttributes={ setAttributes }
+					/>
+					{ ( enableParallax?.Desktop ||
+						enableParallax?.Tablet ||
+						enableParallax?.Mobile ) && (
+						<>
+							<InputControls
+								label={ __(
+									'Parallax Background Speed',
+									'gslider-blocks'
+								) }
+								value={ parallaxBackgroundRatio }
+								onChangeValue={ ( value ) =>
+									setAttributes( {
+										parallaxBackgroundRatio: value,
+									} )
+								}
+								helpText={ __(
+									'A positive value moves slower than the slide, a negative value faster.',
+									'gslider-blocks'
+								) }
+							/>
+							<InputControls
+								label={ __(
+									'Parallax Title Speed',
+									'gslider-blocks'
+								) }
+								value={ parallaxTitleSpeed }
+								onChangeValue={ ( value ) =>
+									setAttributes( {
+										parallaxTitleSpeed: value,
+									} )
+								}
+							/>
+							<InputControls
+								label={ __(
+									'Parallax Content Speed',
+									'gslider-blocks'
+								) }
+								value={ parallaxContentSpeed }
+								onChangeValue={ ( value ) =>
+									setAttributes( {
+										parallaxContentSpeed: value,
+									} )
+								}
+							/>
+						</>
+					) }
 				</PanelBody>
 			) }
 
