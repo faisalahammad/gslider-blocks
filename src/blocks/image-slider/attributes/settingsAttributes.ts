@@ -30,6 +30,15 @@ const settingsAttributes = {
 			Mobile: 1,
 		},
 	},
+	/** Slides as wide as their image at the height of the slider. */
+	carouselAutoWidth: {
+		type: 'object',
+		default: {
+			Desktop: false,
+			Tablet: false,
+			Mobile: false,
+		},
+	},
 	carouselPerColumnGap: {
 		type: 'object',
 		default: {

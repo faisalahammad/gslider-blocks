@@ -924,13 +924,15 @@ class BlockParserTest {
 						'url'           => 'https://example.com/photo-bad.mp4',
 						'altDecorative' => '1',
 						'videoSource'   => 'badsource',
+						'videoPlayback' => 'loud',
 					],
 					[
-						'id'           => 9,
-						'url'          => 'https://example.com/film.jpg',
-						'videoSource'  => 'file',
-						'videoFileUrl' => 'https://example.com/film.mp4',
-						'videoFileId'  => '12',
+						'id'            => 9,
+						'url'           => 'https://example.com/film.jpg',
+						'videoSource'   => 'file',
+						'videoFileUrl'  => 'https://example.com/film.mp4',
+						'videoFileId'   => '12',
+						'videoPlayback' => 'background',
 					],
 				],
 			],
@@ -942,6 +944,7 @@ class BlockParserTest {
 		$this->assert_true( 'html5' === $image['slides'][2]['videoSource'], 'an unknown video source normalizes to html5' );
 		$this->assert_true( 'file' === $image['slides'][3]['videoSource'] && 'https://example.com/film.mp4' === $image['slides'][3]['videoFileUrl'] && 12 === $image['slides'][3]['videoFileId'], 'a video file reaches decoupled consumers' );
 		$this->assert_true( '' === $image['slides'][1]['videoFileUrl'] && 0 === $image['slides'][1]['videoFileId'], 'a slide without a video file has empty keys' );
+		$this->assert_true( [ '', '', '', 'background' ] === array_column( $image['slides'], 'videoPlayback' ), 'a looping video is marked, and no other value gets out' );
 		$this->assert_true( [ 'my-photo-4', '', '', '' ] === array_column( $image['slides'], 'slideHash' ), 'the anchor of a slide is cleaned, and empty without the key' );
 		$this->assert_true( [ false, true, true, false ] === array_column( $image['slides'], 'altDecorative' ), 'altDecorative is always a boolean, false without the key' );
 
@@ -1276,6 +1279,9 @@ class BlockParserTest {
 			$horizontal = $read( [ 'carouselEffect' => $effect ] + $attrs );
 			$this->assert_true( ! isset( $horizontal['direction'] ) && ! isset( $horizontal['touchReleaseOnEdges'] ) && true === $horizontal['mousewheel'], "image slider with {$effect} stays horizontal" );
 		}
+
+		$natural = $read( [ 'carouselAutoWidth' => [ 'Mobile' => true ] ] + $attrs );
+		$this->assert_true( ! isset( $natural['direction'] ) && true === $natural['mousewheel'], 'image slider with natural width stays horizontal' );
 	}
 
 	/**
@@ -1959,6 +1965,17 @@ class BlockParserTest {
 		$this->assert_true( [] === array_column( $points, 'slidesPerGroup' ), 'image-slider: a centred slider moves one slide' );
 		$points = $this->normalize( [ 'carouselEffect' => 'fade', 'slidesPerStep' => $step['slidesPerStep'] ], 'gslider-blocks/image-slider' )['swiperConfig']['breakpoints'];
 		$this->assert_true( [] === array_column( $points, 'slidesPerGroup' ), 'image-slider: one slide at a time has no step' );
+
+		$auto   = $this->normalize( $step + [ 'carouselAutoWidth' => [ 'Desktop' => true ], 'carouselEffect' => 'coverflow' ], 'gslider-blocks/image-slider' )['swiperConfig'];
+		$points = $auto['breakpoints'];
+		$this->assert_true( [ 1.0, 2.5, 'auto' ] === array_column( $points, 'slidesPerView' ) && [ 1, 2, 1 ] === array_column( $points, 'slidesPerGroup' ), 'image-slider: natural width on one device, where a step is one slide' );
+		$this->assert_true( 'coverflow' === $auto['effect'], 'image-slider: natural width leaves Coverflow' );
+		$auto = $this->normalize( [ 'carouselAutoWidth' => [ 'Mobile' => true ], 'carouselEffect' => 'fade', 'centeredSlides' => true ], 'gslider-blocks/image-slider' )['swiperConfig'];
+		$this->assert_true( 'slide' === $auto['effect'] && true === $auto['centeredSlides'] && [ 'auto', 1.0, 1.0 ] === array_column( $auto['breakpoints'], 'slidesPerView' ), 'image-slider: an effect of one slide runs as slide with natural width' );
+		foreach ( [ 'auto', null, [], [ 'Desktop' => 'yes', 'Tablet' => 1 ], [ 'Other' => true ] ] as $value ) {
+			$auto = $this->normalize( [ 'carouselAutoWidth' => $value, 'carouselEffect' => 'fade' ], 'gslider-blocks/image-slider' )['swiperConfig'];
+			$this->assert_true( 'fade' === $auto['effect'] && [ 1.0, 1.0, 1.0 ] === array_column( $auto['breakpoints'], 'slidesPerView' ), 'image-slider: no natural width without true' );
+		}
 
 		// Logo Carousel: item URLs and a per-device URL map.
 		$logo = $this->normalize(

@@ -17,7 +17,7 @@
       "creative"
     ]
   },
-  "totalAttributes": 435,
+  "totalAttributes": 436,
   "slideItemSchema": {
     "type": "object",
     "properties": {
@@ -65,6 +65,9 @@
       },
       "videoFileId": {
         "type": "number"
+      },
+      "videoPlayback": {
+        "type": "string"
       }
     }
   },
@@ -370,6 +373,9 @@
           },
           "videoFileId": {
             "type": "number"
+          },
+          "videoPlayback": {
+            "type": "string"
           }
         }
       }
@@ -400,6 +406,14 @@
         "Desktop": 1,
         "Tablet": 1,
         "Mobile": 1
+      }
+    },
+    "carouselAutoWidth": {
+      "type": "object",
+      "default": {
+        "Desktop": false,
+        "Tablet": false,
+        "Mobile": false
       }
     },
     "carouselPerColumnGap": {

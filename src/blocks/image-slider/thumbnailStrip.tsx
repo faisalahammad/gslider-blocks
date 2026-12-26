@@ -1,4 +1,5 @@
 import thumbnailAttributes from './attributes/thumbnailAttributes';
+import slideKey from './slideKey';
 import type { Device, ImageSliderAttributes, SliderImage } from './types';
 
 type StripAttributes = Pick<
@@ -77,7 +78,7 @@ const renderThumbnailStrip = (
 			<div className="swiper-wrapper">
 				{ slides.map( ( slide, index ) => (
 					<button
-						key={ slide.id }
+						key={ slideKey( slide, index ) }
 						type="button"
 						className={ `swiper-slide gslider-newsroom-queue-item${
 							isVideo( slide ) ? ' is-video' : ''

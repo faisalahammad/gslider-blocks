@@ -50,7 +50,7 @@ export const withVideo = (
 	slide: SliderImage,
 	video: SlideVideo
 ): SliderImage => {
-	const { videoFileUrl, videoFileId, ...others } = slide;
+	const { videoFileUrl, videoFileId, videoPlayback, ...others } = slide;
 	const { videoSource } = video;
 	const isExternal = videoSource === 'youtube' || videoSource === 'vimeo';
 	return {
@@ -61,6 +61,8 @@ export const withVideo = (
 		...( videoSource === 'file' && {
 			videoFileUrl: video.videoFileUrl,
 			videoFileId: video.videoFileId,
+			// Another file plays as the one before.
+			...( videoPlayback && { videoPlayback } ),
 		} ),
 	};
 };

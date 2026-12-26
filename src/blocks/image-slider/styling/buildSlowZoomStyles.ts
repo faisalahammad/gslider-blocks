@@ -44,6 +44,7 @@ const buildSlowZoom = (
 	}
 	const {
 		blockId,
+		carouselAutoWidth,
 		carouselPerColumn,
 		imagePosition,
 		kenBurnsEffect,
@@ -55,7 +56,7 @@ const buildSlowZoom = (
 
 	// An image that zooms out is large from the start, also in a slide that is
 	// dragged into view. Not where two slides show, as nothing zooms there.
-	const rest = canZoomOn( carouselPerColumn, device )
+	const rest = canZoomOn( carouselPerColumn, device, carouselAutoWidth )
 		? `scale(${ scale })`
 		: 'none';
 

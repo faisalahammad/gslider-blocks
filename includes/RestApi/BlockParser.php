@@ -52,6 +52,7 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 			'slideEffect',
 			'carouselEffect',
 			'carouselPerColumn',
+			'carouselAutoWidth',
 			'carouselPerColumnGap',
 			'speed',
 			'autoplay',
@@ -640,8 +641,18 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 
 			// The Image Slider runs Fade, Flip, Cube, Cards and Creative only with one column on every device, and then shows one slide with no gap.
 			$is_single_slide = false;
+			$auto_width      = [];
 			if ( 'gslider-blocks/image-slider' === $block_name && class_exists( SlideEffect::class ) ) {
 				$columns         = $attrs['carouselPerColumn'] ?? [];
+				// On a device with slides of natural width Swiper gets no number of columns.
+				$stored = is_array( $attrs['carouselAutoWidth'] ?? null ) ? $attrs['carouselAutoWidth'] : [];
+				foreach ( [ 'Desktop', 'Tablet', 'Mobile' ] as $device ) {
+					$auto_width[ $device ] = true === ( $stored[ $device ] ?? false );
+				}
+				if ( in_array( true, $auto_width, true ) ) {
+					// Any number above one: the effects of one slide run as `slide`.
+					$columns = [ 'Desktop' => 2 ];
+				}
 				$is_single_slide = SlideEffect::shows_single_slide( $effect, $columns );
 				$effect          = SlideEffect::resolve( $effect, $columns );
 			}
@@ -709,6 +720,10 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 					] + $breakpoint;
 				}
 
+				if ( ! empty( $auto_width[ $device ] ) ) {
+					$breakpoint['slidesPerView'] = 'auto';
+				}
+
 				if ( $steps ) {
 					$breakpoint['slidesPerGroup'] = SwiperSettingsBuilder::slides_per_group( $steps[ $device ], $breakpoint['slidesPerView'] ?? 1 );
 				}
@@ -761,10 +776,11 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 			} else {
 				$is_vertical = 'vertical' === ( $attrs['direction'] ?? 'horizontal' );
 			}
-			// As in the Image Slider's markup, the creative effect stays horizontal.
+			// As in the Image Slider's markup, the creative effect and natural width stay horizontal.
 			$is_vertical_image = 'gslider-blocks/image-slider' === $block_name
 				&& class_exists( CarouselEffect::class )
 				&& 'creative' !== ( $attrs['carouselEffect'] ?? '' )
+				&& ! in_array( true, (array) ( $attrs['carouselAutoWidth'] ?? [] ), true )
 				&& 'vertical' === CarouselEffect::resolve_direction( $attrs );
 			if ( $is_vertical_image ) {
 				$is_vertical                   = true;
@@ -976,6 +992,7 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 					'videoExternalId'  => sanitize_text_field( $item['videoExternalId'] ?? '' ),
 					'videoFileUrl'     => esc_url_raw( $item['videoFileUrl'] ?? '' ),
 					'videoFileId'      => absint( $item['videoFileId'] ?? 0 ),
+					'videoPlayback'    => 'background' === ( $item['videoPlayback'] ?? '' ) ? 'background' : '',
 					'slideHash'        => sanitize_title( sanitize_text_field( $item['slideHash'] ?? '' ) ),
 				];
 			}

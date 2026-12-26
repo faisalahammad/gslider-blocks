@@ -128,6 +128,57 @@ describe( 'Image Slider save', () => {
 		).toBe( wrapperWith( {} ).outerHTML );
 	} );
 
+	describe( 'with a looping video', () => {
+		const loop = {
+			videoSource: 'file',
+			videoFileUrl: 'https://example.com/loop.mp4',
+			videoPlayback: 'background',
+		};
+		const off = { autoplay: false, showPlayPause: false };
+
+		it( 'prints the video over the image, and the button', () => {
+			const wrapper = wrapperWith( { ...loop, alt: 'Loop' }, off );
+			const box = wrapper.querySelector( '.gslider-autoplay-video-box' );
+			expect( box.innerHTML ).toBe(
+				'<img src="https://example.com/1.jpg" alt="Loop">' +
+					'<video class="gslider-autoplay-video" src="https://example.com/loop.mp4" muted="" loop="" playsinline="" preload="none" aria-hidden="true"></video>'
+			);
+			expect(
+				wrapper.querySelector( '.gslider-play-pause' )
+			).not.toBeNull();
+			expect(
+				wrapper.querySelector( '.gslider-embed-video' )
+			).toBeNull();
+		} );
+
+		it( 'is no link and does not open the lightbox', () => {
+			const wrapper = wrapperWith(
+				{ ...loop, link: 'https://example.com/page' },
+				{ enableimageLinks: true, enableLightbox: ALL_DEVICES }
+			);
+			expect( wrapper.querySelector( 'a' ) ).toBeNull();
+		} );
+
+		it.each( [
+			[ 'an image', { videoSource: 'html5' } ],
+			[ 'no source', { videoSource: undefined } ],
+			[
+				'YouTube',
+				{ videoSource: 'youtube', videoExternalId: 'dQw4w9WgXcQ' },
+			],
+			[ 'Vimeo', { videoSource: 'vimeo', videoExternalId: '76979871' } ],
+			[ 'a relative address', { videoFileUrl: '/loop.mp4' } ],
+			[ 'another type', { videoFileUrl: 'https://example.com/a.txt' } ],
+		] )( 'is not saved for %s', ( name, change ) => {
+			const slide = { ...loop, ...change };
+			const { videoPlayback, ...without } = slide;
+			expect( videoPlayback ).toBe( 'background' );
+			const html = wrapperWith( slide, off ).outerHTML;
+			expect( html ).toBe( wrapperWith( without, off ).outerHTML );
+			expect( html ).not.toContain( 'gslider-play-pause' );
+		} );
+	} );
+
 	it.each( [ undefined, 'html5', 'youtube', 'vimeo' ] )(
 		'does not print a left over video file with the source %p',
 		( videoSource ) => {

@@ -47,6 +47,8 @@ const attributes = {
 				/** Only with the source 'file' */
 				videoFileUrl: { type: 'string' },
 				videoFileId: { type: 'number' },
+				/** 'background' for a muted loop. Only when set */
+				videoPlayback: { type: 'string' },
 			},
 		},
 	},

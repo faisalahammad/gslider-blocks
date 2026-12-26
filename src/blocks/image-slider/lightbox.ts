@@ -10,6 +10,7 @@ import getMotionControl from '@Carousel/motionControl';
 import type { Device, SwiperElement } from '@Carousel/types';
 import { onReducedMotionChange } from '@Utils/animation-utils';
 import { syncVideoHold } from './autoplayHolds';
+import { holdLoopingVideos } from './loopingVideos';
 
 const LINK = `a[${ LEGACY_GROUP_ATTRIBUTE }]`;
 
@@ -133,6 +134,7 @@ export const bindImageLightbox = (
 		motion,
 		onOpen: ( { slide } ) => {
 			isOpen = true;
+			holdLoopingVideos( sliderContainer, true );
 			current = slide;
 			stopFocusMove();
 			// Nobody can see or stop a video behind the lightbox. The caller
@@ -169,6 +171,7 @@ export const bindImageLightbox = (
 			}
 			allowFocusMove();
 			isOpen = false;
+			holdLoopingVideos( sliderContainer, false );
 			motion.release( 'behind-lightbox' );
 		},
 	} );

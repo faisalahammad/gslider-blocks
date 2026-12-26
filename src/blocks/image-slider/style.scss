@@ -1,4 +1,6 @@
+@use "../../carousel/styles/auto-width";
 @use "../../carousel/styles/autoplay-progress";
+@use "../../carousel/styles/autoplay-video";
 @use "../../carousel/styles/caption-position";
 @use "../../carousel/styles/embed-video";
 @use "../../carousel/styles/embed-video-file";
@@ -122,7 +124,12 @@
 				transition: filter 0.3s ease, transform 0.3s ease;
 			}
 
-			&:hover img {
+			.gslider-autoplay-video {
+				filter: grayscale(100%);
+				transition: opacity 0.4s ease, filter 0.3s ease;
+			}
+
+			&:hover :is(img, .gslider-autoplay-video) {
 				filter: grayscale(0%);
 			}
 		}
@@ -161,8 +168,15 @@
 		transform: none !important;
 	}
 
+	@include autoplay-video.styles;
 	@include embed-video.styles;
 	@include embed-video-file.styles;
+
+	// A caption over the image would cover the controls of the player.
+	&:not(.is-caption-below) .swiper-slide.has-video-player .gslider-image-slider-caption {
+		display: none;
+	}
+
 	@include caption-position.styles(".gslider-image-slider-content-wrapper", ".gslider-image-item", ".gslider-image-slider-caption");
 
 	&.is-caption-below .gslider-image-slider-content-wrapper .gslider-image-item {
@@ -172,11 +186,13 @@
 			transform: none;
 
 			> img,
+			> .gslider-autoplay-video-box,
 			> .gslider-image-link {
 				transition: transform var(--transition-duration, 300ms) ease;
 			}
 
 			&:hover > img,
+			&:hover > .gslider-autoplay-video-box,
 			&:hover > .gslider-image-link {
 				transform: scale(var(--hover-scale, 1.05));
 			}
@@ -472,7 +488,10 @@
 	overflow-x: clip;
 }
 
-$zoomed-image: ".gslider-image-item img:not(.gslider-embed-video-poster)";
+$slide-image: ".gslider-image-item img:not(.gslider-embed-video-poster)";
+
+// Not under a looping video. `:where()` keeps the weight of the selector.
+$zoomed-image: "#{$slide-image}:not(:where(.gslider-autoplay-video-box > img))";
 
 // A slide that is dragged into view has the size its zoom starts with.
 @media (prefers-reduced-motion: no-preference) {
@@ -484,7 +503,68 @@ $zoomed-image: ".gslider-image-item img:not(.gslider-embed-video-poster)";
 }
 
 @include ken-burns.styles(".gslider-image-slider-wrapper", $zoomed-image);
+@include auto-width.styles(
+	".gslider-image-slider-wrapper",
+	".gslider-image-slider-content-wrapper",
+	".gslider-image-slider-content-wrapper #{$slide-image}"
+);
 
+// What is between the box and the image passes the height on.
+@mixin natural-width {
+
+	.gslider-image-item,
+	.gslider-image-link,
+	.gslider-autoplay-video-box {
+		width: auto;
+		max-width: 100%;
+		height: 100%;
+	}
+
+	// The picture of a video has no width of its own.
+	.gslider-embed-video {
+		width: auto;
+		max-width: 100%;
+		aspect-ratio: 16 / 9;
+	}
+
+	// A long caption wraps at the width of its image.
+	&.is-caption-below .gslider-image-slider-content-wrapper .gslider-image-slider-caption {
+		width: 0;
+		min-width: 100%;
+	}
+}
+
+@media (min-width: 1025px) {
+
+	.gslider-image-slider-wrapper.is-auto-width-desktop {
+
+		@include natural-width;
+	}
+}
+
+@media (min-width: 768px) and (max-width: 1024.98px) {
+
+	.gslider-image-slider-wrapper.is-auto-width-tablet {
+
+		@include natural-width;
+	}
+}
+
+@media (max-width: 767.98px) {
+
+	.gslider-image-slider-wrapper.is-auto-width-mobile {
+
+		@include natural-width;
+	}
+}
+
+// The editor preview follows the chosen device, not the window.
+.gslider-image-slider-wrapper.is-auto-width {
+
+	@include natural-width;
+}
+
+// After the slides of natural width: the thumbnails are slides too.
 .gslider-image-slider-wrapper.has-thumb-strip {
 
 	@include thumb-strip;

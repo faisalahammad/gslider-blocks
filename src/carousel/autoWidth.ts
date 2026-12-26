@@ -3,7 +3,7 @@
  * width its image needs. The styles are in styles/_auto-width.scss.
  */
 
-import type { SwiperOptions } from 'swiper/types';
+import type { Swiper, SwiperOptions } from 'swiper/types';
 import type { Device, Responsive } from './types';
 
 const DEVICES: Device[] = [ 'Desktop', 'Tablet', 'Mobile' ];
@@ -87,4 +87,57 @@ export const hasRoomToLoop = (
 		...slides.map( ( slide ) => slide.offsetLeft + slide.offsetWidth )
 	);
 	return end - start >= 2 * swiperEl.clientWidth;
+};
+
+/**
+ * The most slides of natural width that fill the slider, from any slide on.
+ *
+ * @param widths Widths of the slides in their order.
+ * @param gap    Space between two of them.
+ * @param width  Width of the slider.
+ * @return Number of slides, at least one.
+ */
+export const mostSlidesInView = (
+	widths: number[],
+	gap: number,
+	width: number
+): number =>
+	Math.max(
+		1,
+		...widths.map( ( _, start ) => {
+			let count = 1;
+			let end = widths[ start ];
+			// Only a slide that starts inside the slider counts.
+			while ( end + gap < width && count < widths.length ) {
+				end += gap + widths[ ( start + count ) % widths.length ];
+				count++;
+			}
+			return count;
+		} )
+	);
+
+/**
+ * Keep enough slides after the active one while a row of natural width loops.
+ * To be called on Swiper's `beforeLoopFix` event, from its start on.
+ *
+ * Swiper moves slides to the other end by the number in view now. After a wide
+ * slide the next ones can be narrow. Then the row ends too early, and it stops
+ * on the wide slide for good. With the largest number it works as with columns.
+ *
+ * @param swiper Swiper instance.
+ */
+export const keepLoopFilled = ( swiper: Swiper ) => {
+	if ( swiper.params.slidesPerView !== 'auto' ) {
+		return;
+	}
+	const { slidesSizesGrid, size } = swiper;
+	// Swiper asks for the number once, right after the event.
+	swiper.slidesPerViewDynamic = () => {
+		delete ( swiper as Partial< Swiper > ).slidesPerViewDynamic;
+		return mostSlidesInView(
+			slidesSizesGrid,
+			parseFloat( String( swiper.params.spaceBetween ) ) || 0,
+			size
+		);
+	};
 };

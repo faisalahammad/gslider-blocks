@@ -26,6 +26,12 @@ describe( 'canZoomOn', () => {
 		expect( canZoomOn( undefined, 'Tablet' ) ).toBe( false );
 		expect( canZoomOn( {}, 'Mobile' ) ).toBe( true );
 	} );
+
+	it( 'is off where the slides have their natural width', () => {
+		const natural = { Desktop: true, Tablet: false, Mobile: true };
+		expect( canZoomOn( { Desktop: 1 }, 'Desktop', natural ) ).toBe( false );
+		expect( canZoomOn( { Tablet: 1 }, 'Tablet', natural ) ).toBe( true );
+	} );
 } );
 
 describe( 'playPauseForZoom', () => {
