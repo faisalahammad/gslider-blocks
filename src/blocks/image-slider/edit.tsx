@@ -79,6 +79,7 @@ import {
 import useBlockIdGenerator from '@Utils/useBlockIdGenerator';
 import nameBullets from './bulletNames';
 import captionClasses from './captionClasses';
+import { isSplit, splitPreviewClasses, splitProperties } from './captionSplit';
 import { FREE_DRAG, usesFreeDrag } from './freeDrag';
 import keepMarqueeMoving from './keepMarqueeMoving';
 import {
@@ -361,19 +362,19 @@ export default function Edit( {
 			showPagination?.Mobile
 				? 'has-pagination'
 				: ''
-		}${
-			trimmedGlobalClass ? ` ${ trimmedGlobalClass }` : ''
-		}${ captionClasses( attributes ) }${
-			hasThumbnailStrip ? ' has-thumb-strip' : ''
-		}${ thumbnailSide && ` is-thumbs-${ thumbnailSide }` }${
-			hasSlowZoom( preview ) ? ' has-ken-burns' : ''
-		}${ isNaturalWidth ? ' is-auto-width' : '' }${
-			vertical ? ' is-direction-vertical' : ''
-		}${ isPaused ? ' is-paused' : '' }${
-			runsMarquee ? ' is-mode-marquee' : ''
-		}${ hasImageOverlay( attributes ) ? ' has-image-overlay' : '' }${
-			rows ? ' has-rows' : ''
-		}`,
+		}${ trimmedGlobalClass ? ` ${ trimmedGlobalClass }` : '' }${
+			isSplit( attributes )
+				? splitPreviewClasses( withVertical( preview ), deviceType )
+				: captionClasses( attributes )
+		}${ hasThumbnailStrip ? ' has-thumb-strip' : '' }${
+			thumbnailSide && ` is-thumbs-${ thumbnailSide }`
+		}${ hasSlowZoom( preview ) ? ' has-ken-burns' : '' }${
+			isNaturalWidth ? ' is-auto-width' : ''
+		}${ vertical ? ' is-direction-vertical' : '' }${
+			isPaused ? ' is-paused' : ''
+		}${ runsMarquee ? ' is-mode-marquee' : '' }${
+			hasImageOverlay( attributes ) ? ' has-image-overlay' : ''
+		}${ rows ? ' has-rows' : '' }`,
 		// The canvas can be narrower than the previewed device, where the media
 		// queries would hide the strip or take the sizes, the overlay or the zoom
 		// of another device.
@@ -387,6 +388,7 @@ export default function Edit( {
 			...( thumbnailSide && arrowRoom( attributes, deviceType ) ),
 			...( vertical && previewSize( attributes, deviceType ) ),
 			...imageOverlayProperties( attributes, deviceType ),
+			...splitProperties( attributes, deviceType ),
 			...zoomProperties,
 		},
 	} );

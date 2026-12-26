@@ -353,6 +353,7 @@ The plugin does not track usage or send any data about the site.
 * Image Slider: New panel Slide Button in the Style tab with the typography of the slide buttons, their text and background color, also for hover and keyboard focus, and their padding and border radius for each device.
 * Image Slider: New setting Rows under Carousel Settings, for each device. Two or three rows of images slide together, with the column gap between them too. With more than one row the slider uses the Slide effect, and Rewind in place of Infinite Loop. Sliders you already have do not change.
 * Image Slider: A slide can have its own overlay color, or none, with the new button Slide Overlay in its toolbar. It shows on every device, also where Image Overlay is off.
+* Image Slider: New Caption Position Beside image. The caption and the slide button stand in a panel beside the image, on the side and in the width you choose, and below the image on phones, or on tablets too.
 * Developers: The REST API reports the columns and gaps an Image Slider shows when its stored setting leaves out a device.
 * Developers: The filter `gslider_legacy_lightbox` brings back the previous lightbox for now. It will be removed in a later release.
 

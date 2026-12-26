@@ -420,8 +420,8 @@ document.addEventListener( 'DOMContentLoaded', () => {
 						const swiper = new ImageSwiper( swiperEl, settings );
 						revealHashedSlide( swiper, sliderContainer );
 						if (
-							sliderContainer.classList.contains(
-								'is-caption-below'
+							sliderContainer.matches(
+								'.is-caption-below, .is-caption-split'
 							)
 						) {
 							keepArrowsAboveCaptions(

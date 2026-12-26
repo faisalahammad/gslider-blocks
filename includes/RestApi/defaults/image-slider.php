@@ -320,6 +320,13 @@ return [
 	],
 	'imageOverlayColor' => '#00000066',
 	'imageCaptionPosition' => '',
+	'imageCaptionSplitImageSide' => '',
+	'imageCaptionSplitWidth' => [
+		'Desktop' => 50,
+		'Tablet' => 50,
+		'Mobile' => 50,
+	],
+	'imageCaptionSplitStack' => '',
 	'imageCaptionGradient' => false,
 	'imageCaptionFontFamily' => '',
 	'imageCaptionFontSize' => [

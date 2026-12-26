@@ -8,6 +8,7 @@ import PlayPauseButton from '@Carousel/PlayPauseButton';
 import { slidesPerGroup, stepsOf } from '@Carousel/slidesPerStep';
 import renderSVG from '@Utils/savedIcon';
 import captionClasses from './captionClasses';
+import { splitClasses } from './captionSplit';
 import { hasImageOverlay, slideOverlayClass } from './imageOverlay';
 import { isMarquee, withMarquee } from './marquee';
 import { showsPlayPause } from './playPause';
@@ -150,7 +151,7 @@ export default function Save( { attributes: chosen }: SaveProps ) {
 			hasImageOverlay( attributes ) ? ' has-image-overlay' : ''
 		}${ rows ? ' has-rows' : '' }${
 			thumbnailStrip ? sideThumbsClasses( sideThumbs( attributes ) ) : ''
-		}`,
+		}${ splitClasses( attributes ) }`,
 		...( globalID ? { id: globalID } : {} ),
 	} );
 

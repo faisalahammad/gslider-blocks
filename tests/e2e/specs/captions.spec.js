@@ -126,6 +126,59 @@ for ( const slug of [ 'image-caption-below', 'image-caption-below-ratio' ] ) {
 	}
 }
 
+test( 'the text stands beside the image, and below it on small screens', async ( {
+	page,
+	browserName,
+} ) => {
+	await page.setViewportSize( { width: 1280, height: 900 } );
+	await open( page, 'image-split' );
+	const sliders = page.locator( '.gslider-image-slider-wrapper' );
+	/**
+	 * Where the text of the first slide is, of each slider.
+	 *
+	 * @return {Promise<string[]>} One place for each.
+	 */
+	const places = () =>
+		sliders.evaluateAll( ( elements ) =>
+			elements.map( ( slider ) => {
+				const box = ( selector ) =>
+					slider
+						.querySelector( `.swiper-slide-active ${ selector }` )
+						.getBoundingClientRect();
+				const image = box( '.gslider-image-item' );
+				const text = box( '.gslider-image-slider-caption' );
+				const isLevel =
+					Math.abs( image.top - text.top ) < 1 &&
+					Math.abs( image.height - text.height ) < 1;
+				const near = ( one, other ) => Math.abs( one - other ) < 1;
+				if ( isLevel && near( image.right, text.left ) ) {
+					return 'after';
+				}
+				if ( isLevel && near( text.right, image.left ) ) {
+					return 'before';
+				}
+				return near( image.bottom, text.top ) ? 'below' : 'elsewhere';
+			} )
+		);
+	// No reload, so the layout follows the screen.
+	for ( const [ width, expected ] of [
+		[ 1280, [ 'after', 'before' ] ],
+		[ 820, [ 'after', 'below' ] ],
+		[ 390, [ 'below', 'below' ] ],
+	] ) {
+		await page.setViewportSize( { width, height: 900 } );
+		await expect.poll( places ).toEqual( expected );
+	}
+
+	// The keyboard goes from the image to the button. Safari takes Alt for a link.
+	const slide = sliders.first().locator( '.swiper-slide-active' );
+	await slide.locator( '.gslider-image-link' ).focus();
+	await page.keyboard.press( browserName === 'webkit' ? 'Alt+Tab' : 'Tab' );
+	await expect(
+		slide.locator( '.gslider-image-slider-button' )
+	).toBeFocused();
+} );
+
 test( 'arrows and dots keep off the captions below the images', async ( {
 	page,
 } ) => {

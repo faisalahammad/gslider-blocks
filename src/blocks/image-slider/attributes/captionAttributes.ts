@@ -1,6 +1,25 @@
 const captionAttributes = {
-	/** `''` over the image, `'hover'` over the image on hover, `'below'` the image. */
+	/** `''` over the image, `'hover'` over the image on hover, `'below'` the image, `'split'` beside it. */
 	imageCaptionPosition: {
+		type: 'string',
+		default: '',
+	},
+	/** For `'split'`: `''` image before the text, `'end'` after it. */
+	imageCaptionSplitImageSide: {
+		type: 'string',
+		default: '',
+	},
+	/** For `'split'`: percent of the slide that the text takes. */
+	imageCaptionSplitWidth: {
+		type: 'object',
+		default: {
+			Desktop: 50,
+			Tablet: 50,
+			Mobile: 50,
+		},
+	},
+	/** For `'split'`: `''` text below the image on phones, `'tablet'` on tablets too. */
+	imageCaptionSplitStack: {
 		type: 'string',
 		default: '',
 	},

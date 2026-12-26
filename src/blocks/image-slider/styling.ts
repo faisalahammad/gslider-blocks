@@ -14,6 +14,7 @@ import {
 	buildImageMobile,
 } from './styling/buildImageStyles';
 import buildCaptionBelow from './styling/buildCaptionBelowStyles';
+import buildCaptionSplit from './styling/buildCaptionSplitStyles';
 import {
 	buildCaptionDesktop,
 	buildCaptionTablet,
@@ -65,7 +66,10 @@ const generateImageSliderStyle = ( chosen: ImageSliderAttributes ) => {
 
         ${ buildSlideOverlays( attributes ) }
 
-        ${ buildCaptionBelow( attributes, 'Desktop' ) }
+        ${ buildCaptionBelow( attributes, 'Desktop' ) }${ buildCaptionSplit(
+			attributes,
+			'Desktop'
+		) }
 
         ${ buildCaptionDesktop( attributes ) }
 
@@ -94,7 +98,10 @@ const generateImageSliderStyle = ( chosen: ImageSliderAttributes ) => {
 
             ${ buildImageTablet( attributes ) }
 
-            ${ buildCaptionBelow( attributes, 'Tablet' ) }
+            ${ buildCaptionBelow( attributes, 'Tablet' ) }${ buildCaptionSplit(
+				attributes,
+				'Tablet'
+			) }
 
             ${ buildCaptionTablet( attributes ) }
 
@@ -124,7 +131,10 @@ const generateImageSliderStyle = ( chosen: ImageSliderAttributes ) => {
 
             ${ buildImageMobile( attributes ) }
 
-            ${ buildCaptionBelow( attributes, 'Mobile' ) }
+            ${ buildCaptionBelow( attributes, 'Mobile' ) }${ buildCaptionSplit(
+				attributes,
+				'Mobile'
+			) }
 
             ${ buildCaptionMobile( attributes ) }
 

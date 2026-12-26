@@ -688,6 +688,53 @@ export const savedCases = [
 		imageCaptionGradient: true,
 		imageCaptionPosition: 'below',
 	} ),
+	// The options of the split layout, kept from an earlier choice.
+	slider( 'caption-split-not-chosen', {
+		imageCaptionPosition: 'below',
+		imageCaptionSplitImageSide: 'end',
+		imageCaptionSplitWidth: { Desktop: 30, Tablet: 40, Mobile: 60 },
+		imageCaptionSplitStack: 'tablet',
+	} ),
+	// The gradient was set for a caption over the image.
+	slider( 'caption-split', {
+		imageCaptionPosition: 'split',
+		imageCaptionGradient: true,
+		images: [ SLIDE.caption, SLIDE.first ],
+	} ),
+	slider( 'caption-split-options', {
+		imageCaptionPosition: 'split',
+		imageCaptionSplitImageSide: 'end',
+		imageCaptionSplitWidth: { Desktop: 35, Tablet: 40, Mobile: 60 },
+		imageCaptionSplitStack: 'tablet',
+		layoutHeight: { Desktop: 420, Tablet: '', Mobile: 30 },
+		layoutHeightUnits: { Desktop: 'px', Tablet: 'px', Mobile: 'vh' },
+	} ),
+	slider( 'caption-split-wrong-values', {
+		imageCaptionPosition: 'split',
+		imageCaptionSplitImageSide: 'left',
+		imageCaptionSplitWidth: { Desktop: 90, Tablet: '1; color: red' },
+		imageCaptionSplitStack: 'desktop',
+	} ),
+	slider( 'caption-split-ratio', {
+		imageCaptionPosition: 'split',
+		imageAspectRatio: { Desktop: '16/9', Tablet: '', Mobile: '' },
+		imageFit: { Desktop: 'cover', Tablet: '', Mobile: '' },
+	} ),
+	// Below the image on the devices with natural width.
+	slider( 'caption-split-natural-width', {
+		imageCaptionPosition: 'split',
+		carouselAutoWidth: onDevices( 'Desktop' ),
+		layoutHeight: { Desktop: 420, Tablet: '', Mobile: '' },
+	} ),
+	slider( 'caption-split-vertical', {
+		imageCaptionPosition: 'split',
+		carouselDirection: 'vertical',
+		carouselAutoWidth: onDevices( ...DEVICES ),
+	} ),
+	slider( 'caption-split-marquee', {
+		imageCaptionPosition: 'split',
+		carouselMode: 'marquee',
+	} ),
 	slider( 'caption-position-unknown', { imageCaptionPosition: 'middle' } ),
 
 	// The color alone prints nothing.

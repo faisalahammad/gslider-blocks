@@ -1,4 +1,192 @@
 /*
+ * The rules for a caption below the image, for a block with rules of its own
+ * there. Include it inside the rule of the block wrapper.
+ *
+ * A caption beside the image is below it on phones, and with the other two
+ * classes on tablets and on wider screens. The editor preview has no media
+ * query: it gets `is-caption-below` or `is-caption-split-beside`.
+ *
+ * $phone:  The widest phone.
+ * $tablet: The widest tablet.
+ */
+@mixin when-stacked($phone: 767.98px, $tablet: 1024.98px) {
+
+	&.is-caption-below {
+
+		@content;
+	}
+
+	@media (max-width: $phone) {
+
+		&.is-caption-split {
+
+			@content;
+		}
+	}
+
+	@media (min-width: ($phone + 0.02px)) and (max-width: $tablet) {
+
+		&.is-caption-split-stack-tablet {
+
+			@content;
+		}
+	}
+
+	@media (min-width: ($tablet + 0.02px)) {
+
+		&.is-caption-split-stack-desktop {
+
+			@content;
+		}
+	}
+}
+
+@mixin -when-beside($phone, $tablet) {
+
+	&.is-caption-split-beside {
+
+		@content;
+	}
+
+	@media (min-width: ($phone + 0.02px)) and (max-width: $tablet) {
+
+		&.is-caption-split:where(:not(.is-caption-split-stack-tablet)) {
+
+			@content;
+		}
+	}
+
+	@media (min-width: ($tablet + 0.02px)) {
+
+		&.is-caption-split:where(:not(.is-caption-split-stack-desktop)) {
+
+			@content;
+		}
+	}
+}
+
+/*
+ * Beside the image: the caption is a panel, and both have the height of the
+ * box. The order on the page stays image, text, button, whichever side the
+ * image is on. Without a caption the image takes the whole slide.
+ */
+@mixin -beside($box, $media, $caption) {
+
+	.swiper-slide #{$box} {
+		flex-direction: row;
+		align-items: stretch;
+	}
+
+	&.is-caption-split-reverse .swiper-slide #{$box} {
+		flex-direction: row-reverse;
+	}
+
+	#{$box} #{$media} {
+		display: flex;
+		flex: 1 1 0;
+		flex-direction: column;
+		// The vertical alignment that is set on the box.
+		justify-content: inherit;
+		min-width: 0;
+		overflow: hidden;
+
+		> * {
+			flex-shrink: 0;
+		}
+	}
+
+	// A text that is too long for the slide scrolls in its panel.
+	#{$box} #{$caption} {
+		position: static;
+		flex: 0 0 var(--gslider-caption-split-width, 50%);
+		align-content: safe center;
+		min-width: 0;
+		overflow-y: auto;
+		text-align: start;
+	}
+
+	// As light as the default of a block, so the padding of the settings wins.
+	#{$caption} {
+		padding: 24px;
+	}
+
+	// Room for the arrow that stands on the panel.
+	&:where(.inside.center:not(.is-direction-vertical, .is-mode-marquee):has(.swiper-button-next)) #{$caption} {
+		padding-inline-end: 64px;
+	}
+
+	&:where(.is-caption-split-reverse.inside.center:not(.is-direction-vertical, .is-mode-marquee):has(.swiper-button-next)) #{$caption} {
+		padding-inline: 64px 24px;
+	}
+}
+
+@mixin -below($box, $media, $caption) {
+
+	/*
+	 * Below the image: the box grows with the caption, and the block gives the
+	 * image its height or ratio. The slider has the height of its tallest
+	 * slide, and the images stay in one line at the top.
+	 */
+	.swiper-slide {
+		align-items: flex-start;
+
+		#{$box} {
+			height: auto;
+			aspect-ratio: auto;
+		}
+	}
+
+	#{$box} #{$media} {
+		display: flex;
+		flex-direction: column;
+		// The vertical alignment that is set on the box.
+		justify-content: inherit;
+		overflow: hidden;
+
+		> * {
+			flex-shrink: 0;
+		}
+	}
+
+	#{$box} #{$caption} {
+		position: static;
+	}
+
+	/*
+	 * Centred arrows stand on the images: `keepArrowsAboveCaptions()` sets
+	 * their `top`. Hidden until then, so they do not jump. They hang on it by
+	 * their own middle, whatever height they have.
+	 */
+	&.center :is(.swiper-button-prev, .swiper-button-next) {
+		margin-top: 0;
+		translate: 0 -50%;
+	}
+
+	&.center > .swiper:not(.swiper-initialized),
+	&.center > .swiper:not(.swiper-initialized) ~ * {
+
+		:is(.swiper-button-prev, .swiper-button-next) {
+			visibility: hidden;
+		}
+	}
+
+	/*
+	 * Dots or numbers inside the slider get a line of their own under the
+	 * captions, with its height kept free before the slider starts. A progress
+	 * bar stays at the top.
+	 */
+	&:not([data-swiper-settings*='"type":"progressbar"']) > .swiper > .swiper-pagination:not(.swiper-pagination-progressbar) {
+		position: relative;
+		top: auto !important;
+		bottom: auto !important;
+		box-sizing: border-box;
+		min-height: 32px;
+		padding-top: 8px;
+		line-height: 24px;
+	}
+}
+
+/*
  * Where and when the caption of a slide shows. A slider without one of the
  * classes keeps the caption its block gives it.
  * Include the mixin inside the rule of the block wrapper. Every selector goes
@@ -7,8 +195,10 @@
  * $box:     Selector of the box around one slide's image and caption.
  * $media:   Selector of the image in that box, without the caption.
  * $caption: Selector of the caption.
+ * $phone:   The widest phone, see when-stacked().
+ * $tablet:  The widest tablet.
  */
-@mixin styles($box, $media, $caption) {
+@mixin styles($box, $media, $caption, $phone: 767.98px, $tablet: 1024.98px) {
 
 	// A touch screen has no hover, so the caption always shows there. It is
 	// never taken out of the page, so a screen reader reads it.
@@ -42,67 +232,14 @@
 		}
 	}
 
-	/*
-	 * Below the image: the box grows with the caption, and the block gives the
-	 * image its height or ratio. The slider has the height of its tallest
-	 * slide, and the images stay in one line at the top.
-	 */
-	&.is-caption-below .swiper-slide {
-		align-items: flex-start;
+	@include when-stacked($phone, $tablet) {
 
-		#{$box} {
-			height: auto;
-			aspect-ratio: auto;
-		}
+		@include -below($box, $media, $caption);
 	}
 
-	&.is-caption-below #{$box} #{$media} {
-		display: flex;
-		flex-direction: column;
-		// The vertical alignment that is set on the box.
-		justify-content: inherit;
-		overflow: hidden;
+	@include -when-beside($phone, $tablet) {
 
-		> * {
-			flex-shrink: 0;
-		}
-	}
-
-	&.is-caption-below #{$box} #{$caption} {
-		position: static;
-	}
-
-	/*
-	 * Centred arrows stand on the images: `keepArrowsAboveCaptions()` sets
-	 * their `top`. Hidden until then, so they do not jump. They hang on it by
-	 * their own middle, whatever height they have.
-	 */
-	&.is-caption-below.center :is(.swiper-button-prev, .swiper-button-next) {
-		margin-top: 0;
-		translate: 0 -50%;
-	}
-
-	&.is-caption-below.center > .swiper:not(.swiper-initialized),
-	&.is-caption-below.center > .swiper:not(.swiper-initialized) ~ * {
-
-		:is(.swiper-button-prev, .swiper-button-next) {
-			visibility: hidden;
-		}
-	}
-
-	/*
-	 * Dots or numbers inside the slider get a line of their own under the
-	 * captions, with its height kept free before the slider starts. A progress
-	 * bar stays at the top.
-	 */
-	&.is-caption-below:not([data-swiper-settings*='"type":"progressbar"']) > .swiper > .swiper-pagination:not(.swiper-pagination-progressbar) {
-		position: relative;
-		top: auto !important;
-		bottom: auto !important;
-		box-sizing: border-box;
-		min-height: 32px;
-		padding-top: 8px;
-		line-height: 24px;
+		@include -beside($box, $media, $caption);
 	}
 
 	/*

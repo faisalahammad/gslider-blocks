@@ -109,6 +109,23 @@ const naturalSlide = ( name, index ) => ( {
 	alt: `Image ${ index + 1 }`,
 } );
 
+/**
+ * Give every slide a link on its image and a button.
+ *
+ * @param {Array} block Name, attributes and slides.
+ * @return {Array} The same with the links.
+ */
+const withLinks = ( [ name, attributes, slides ] ) => [
+	name,
+	attributes,
+	slides.map( ( slide, index ) => ( {
+		...slide,
+		link: `#image-${ index + 1 }`,
+		buttonText: `Button ${ index + 1 }`,
+		buttonLink: `#button-${ index + 1 }`,
+	} ) ),
+];
+
 const imageColumns = ( infiniteLoop ) => [
 	'image-slider',
 	{
@@ -275,6 +292,26 @@ const PAGES = {
 	'image-caption-below': [ captionsBelow( {} ) ],
 	'image-caption-below-ratio': [
 		captionsBelow( { imageAspectRatio: allDevices( '4/3' ) } ),
+	],
+	'image-split': [
+		withLinks(
+			captionsBelow( {
+				imageCaptionPosition: 'split',
+				imageCaptionSplitWidth: { Desktop: 40, Tablet: 50, Mobile: 50 },
+				carouselPerColumn: allDevices( 1 ),
+				infiniteLoop: false,
+				enableimageLinks: true,
+				imageLinkTarget: '_self',
+				enableSlideButtons: true,
+			} )
+		),
+		captionsBelow( {
+			imageCaptionPosition: 'split',
+			imageCaptionSplitImageSide: 'end',
+			imageCaptionSplitStack: 'tablet',
+			carouselPerColumn: allDevices( 1 ),
+			infiniteLoop: false,
+		} ),
 	],
 	// The size of the images is known in three ways. The last one keeps its
 	// arrows in the corner.
