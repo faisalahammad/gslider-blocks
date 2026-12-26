@@ -525,6 +525,9 @@ if (
 console.log( 'ok flexi-content vertical left pagination alignment' );
 
 for ( const slug of slugs ) {
+	if ( slug === 'image-slider' ) {
+		continue;
+	}
 	await rejects(
 		{
 			blockSlug: slug,
@@ -536,12 +539,20 @@ for ( const slug of slugs ) {
 }
 await rejects(
 	{
-		blockSlug: 'image-slider',
-		slides: [ slideFor( 'image-slider' ) ],
+		blockSlug: 'logo-carousel',
+		slides: [ slideFor( 'logo-carousel' ) ],
 		layout: { effect: 'fade' },
 	},
 	'fade'
 );
+for ( const effect of [ 'fade', 'flip', 'cube' ] ) {
+	await check(
+		'image-slider',
+		{ layout: { effect, columns: 1 } },
+		effect,
+		effect
+	);
+}
 await rejects(
 	{
 		blockSlug: 'logo-carousel',
@@ -579,15 +590,15 @@ const badEffect = await handleValidateBlock( {
 	blockSlug: 'image-slider',
 	attributes: {
 		blockId: 'gslider-image-slider-abcd1234',
-		carouselEffect: 'cube',
+		carouselEffect: 'spin',
 	},
 } );
-if ( ! badEffect.content[ 0 ].text.includes( 'cube' ) ) {
+if ( ! badEffect.content[ 0 ].text.includes( 'spin' ) ) {
 	fail(
-		`validate did not report the cube effect: ${ badEffect.content[ 0 ].text }`
+		`validate did not report an unknown effect: ${ badEffect.content[ 0 ].text }`
 	);
 }
-console.log( 'ok validate cube' );
+console.log( 'ok validate unknown effect' );
 
 const badKey = await handleValidateBlock( {
 	blockSlug: 'base',

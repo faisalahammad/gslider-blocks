@@ -3,12 +3,12 @@
  *
  * Until the carousel script runs, the slides take the width Swiper will give
  * them: the same columns, gap and peek, and the same cap on columns in a
- * narrow container as fitColumns.js. The block's height then does not change
+ * narrow container as fitColumns.ts. The block's height then does not change
  * when the carousel starts. style.scss lays the slides out from the custom
  * properties set here.
  */
 
-/** Narrowest card before a column is dropped, as fitColumns.js. */
+/** Narrowest card before a column is dropped, as fitColumns.ts. */
 const MIN_CARD_WIDTH = 200;
 
 /** Part of a column shown with peek, as ProductCarouselRenderer::PEEK. */
@@ -75,7 +75,7 @@ export const startPagination = ( attributes, device ) => {
 
 /**
  * Start-layout custom properties of one device. Phones get no narrowest
- * card: there the container is the screen, and fitColumns.js leaves the
+ * card: there the container is the screen, and fitColumns.ts leaves the
  * Mobile columns as they are.
  *
  * @param {Object} attributes Block attributes.

@@ -291,7 +291,7 @@ const useEditorSlider = ( {
 					  }
 					: {};
 
-			// Rows (rows.js), previewed for the device the editor shows.
+			// Rows (rows.ts), previewed for the device the editor shows.
 			const rows = carouselRowsOf( attributes, {
 				direction: activeCarouselDirection,
 				mode: activeCarouselMode,
@@ -353,7 +353,7 @@ const useEditorSlider = ( {
 						  }
 						: false,
 				speed: reduceMotion ? 0 : speed?.[ deviceType ] || 800,
-				// Adaptive height (adaptiveHeight.js); one height with reduced motion.
+				// Adaptive height (adaptiveHeight.ts); one height with reduced motion.
 				...( ! reduceMotion &&
 				! rows &&
 				usesAdaptiveHeight(
@@ -380,7 +380,7 @@ const useEditorSlider = ( {
 							addIcons: false,
 					  }
 					: false,
-				// Pagination styles drawn on top of Swiper's types (paginationStyles.js).
+				// Pagination styles drawn on top of Swiper's types (paginationStyles.ts).
 				...( canShowPagination && paginationStyle === 'scrollbar'
 					? {
 							scrollbar: {

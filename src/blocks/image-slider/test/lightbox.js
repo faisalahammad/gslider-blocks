@@ -13,11 +13,6 @@ jest.mock( '../../../carousel/lightbox', () => {
 	};
 } );
 jest.mock(
-	'@Carousel/lightbox',
-	() => jest.requireMock( '../../../carousel/lightbox' ),
-	{ virtual: true }
-);
-jest.mock(
 	'@Carousel/embedVideo',
 	() => jest.requireActual( '../../../carousel/embedVideo' ),
 	{ virtual: true }
@@ -213,6 +208,30 @@ describe( 'bindImageLightbox', () => {
 			expect( document.activeElement ).toBe( opener.parentElement );
 		} );
 
+		it( 'holds a slider that begins to move while it is open', () => {
+			let change;
+			window.matchMedia = () => ( {
+				addEventListener: ( type, listener ) => {
+					change = listener;
+				},
+			} );
+			const swiper = createSwiper( false );
+			swiper.params.autoplay = {};
+			swiper.autoplay = { running: false, start: jest.fn() };
+			swiper.autoplay.stop = jest.fn();
+			const { onClose, at } = open( swiper );
+			delete window.matchMedia;
+
+			swiper.autoplay.running = true;
+			change( { matches: false } );
+			expect( swiper.autoplay.stop ).toHaveBeenCalledTimes( 1 );
+			onClose( at( 0 ) );
+			expect( swiper.autoplay.start ).toHaveBeenCalledTimes( 1 );
+			// Not any more.
+			change( { matches: false } );
+			expect( swiper.autoplay.stop ).toHaveBeenCalledTimes( 1 );
+		} );
+
 		it( 'keeps Swiper from moving for the focus, until it is closed', () => {
 			const swiper = createSwiper( false );
 			swiper.params.a11y = { scrollOnFocus: true };
@@ -221,6 +240,19 @@ describe( 'bindImageLightbox', () => {
 			expect( swiper.params.a11y.scrollOnFocus ).toBe( false );
 			onClose( at( 0 ) );
 			expect( swiper.params.a11y.scrollOnFocus ).toBe( true );
+		} );
+
+		it( 'keeps a Swiper created while it is open from moving, too', () => {
+			const first = createSwiper( false );
+			first.params.a11y = { scrollOnFocus: true };
+			const { wrapper, onBeforeClose, onClose, at } = open( first );
+			const second = createSwiper( false );
+			second.params.a11y = { scrollOnFocus: true };
+			wrapper.querySelector( '.swiper' ).swiper = second;
+			onBeforeClose( at( 0 ) );
+			expect( second.params.a11y.scrollOnFocus ).toBe( false );
+			onClose( at( 0 ) );
+			expect( second.params.a11y.scrollOnFocus ).toBe( true );
 		} );
 
 		it( 'leaves that off where it was off', () => {

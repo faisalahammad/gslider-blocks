@@ -4080,7 +4080,7 @@ var attributes_default = attributes;
 // ../../src/blocks/testimonial/save.js
 var import_block_editor = require("@wordpress/block-editor");
 
-// ../../src/utils/iconLibrary.js
+// ../../src/utils/iconLibrary.ts
 var import_i18n = require("@wordpress/i18n");
 var STORAGE_KEY = "iconData";
 var VERSION_KEY = "iconDataVersion";
@@ -4100,7 +4100,9 @@ var getIconsUrl = () => {
 var getVersion = () => window.GSliderBlocksData?.iconsVersion || "";
 var readStorage = () => {
   try {
-    const stored = JSON.parse(window.localStorage.getItem(STORAGE_KEY));
+    const stored = JSON.parse(
+      window.localStorage.getItem(STORAGE_KEY)
+    );
     return stored && typeof stored === "object" ? {
       library: stored,
       version: window.localStorage.getItem(VERSION_KEY) || ""
@@ -4176,7 +4178,7 @@ function parseSVG(svg) {
 }
 var parseIcon_default = parseSVG;
 
-// ../../src/utils/savedIcon.js
+// ../../src/utils/savedIcon.tsx
 var import_jsx_runtime = require("react/jsx-runtime");
 var ALIGN_SHAPES = {
   "align-center": {

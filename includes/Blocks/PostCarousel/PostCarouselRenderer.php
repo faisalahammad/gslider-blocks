@@ -313,7 +313,7 @@ if ( ! class_exists( PostCarouselRenderer::class, false ) ) {
          * cards effects stack the slides and show one at a time, so they are kept
          * only for a standard carousel without spotlight that shows one post per
          * view: the newsroom stage, the Overlay Grid, or one column on every
-         * device. Elsewhere they become `slide`. Mirrors carouselEffect.js.
+         * device. Elsewhere they become `slide`. Mirrors carouselEffect.ts.
          *
          * @since 1.2.3
          *
@@ -329,7 +329,7 @@ if ( ! class_exists( PostCarouselRenderer::class, false ) ) {
          *
          * True for the Overlay Grid, and for a standard carousel without
          * spotlight that is the newsroom stage or has one column on every
-         * device. Mirrors canFade() in carouselEffect.js.
+         * device. Mirrors canFade() in carouselEffect.ts.
          *
          * @since 1.2.3
          *
@@ -365,7 +365,7 @@ if ( ! class_exists( PostCarouselRenderer::class, false ) ) {
          * layout (the Newsroom Stage and the Overlay Grid have their own shape)
          * and an effect that is not 3D. Anything else, including an unknown
          * value, is horizontal. Mirrors resolveCarouselDirection() in
-         * carouselEffect.js.
+         * carouselEffect.ts.
          *
          * @since 1.2.3
          *

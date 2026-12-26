@@ -22,8 +22,8 @@
 'focus: swiper-engine':
   - changed-files:
       - any-glob-to-any-file:
-          - 'src/blocks/*/view.js'
-          - 'src/blocks/*/edit.js'
+          - 'src/blocks/*/view.{js,ts}'
+          - 'src/blocks/*/edit.{js,tsx}'
           - 'src/carousel/**/*'
           - 'includes/Carousel/**/*'
           - 'assets/vendors/swiper/**/*'

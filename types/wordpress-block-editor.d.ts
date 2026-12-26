@@ -1,0 +1,86 @@
+/**
+ * The installed version of `@wordpress/block-editor` has no types. These are the
+ * parts that TypeScript code uses so far.
+ */
+declare module '@wordpress/block-editor' {
+	import type { ReduxStoreConfig, StoreDescriptor } from '@wordpress/data';
+	import type {
+		ComponentType,
+		HTMLAttributes,
+		ReactElement,
+		ReactNode,
+		RefAttributes,
+	} from 'react';
+
+	interface Actions {
+		__unstableMarkNextChangeAsNotPersistent: () => { type: string };
+	}
+
+	interface Selectors {
+		getBlockAttributes: (
+			state: unknown,
+			clientId: string
+		) => Record< string, unknown > | null;
+		getBlockName: ( state: unknown, clientId: string ) => string | null;
+		getBlockParents: ( state: unknown, clientId: string ) => string[];
+		getClientIdsWithDescendants: ( state: unknown ) => string[];
+		getSettings: ( state: unknown ) => {
+			imageSizes?: { slug: string; name: string }[];
+		};
+	}
+
+	/** What the media library hands over for one file. */
+	export interface Media {
+		id: number;
+		url: string;
+		alt?: string;
+		title?: string;
+		caption?: string;
+		type?: string;
+		mime?: string;
+		sizes?: { full?: { url?: string } };
+	}
+
+	interface MediaProps {
+		allowedTypes?: string[];
+		multiple?: boolean;
+		/** Gets a list when `multiple` is set. */
+		onSelect: ( media: Media | Media[] ) => void;
+	}
+
+	export const BlockControls: ComponentType< { children: ReactNode } >;
+
+	export const MediaPlaceholder: ComponentType<
+		MediaProps & {
+			accept?: string;
+			className?: string;
+			icon?: ReactNode;
+			labels?: { title?: string; instructions?: string };
+		}
+	>;
+
+	export const MediaUpload: ComponentType<
+		MediaProps & {
+			addToGallery?: boolean;
+			gallery?: boolean;
+			value?: number | number[];
+			render: ( props: { open: () => void } ) => ReactElement;
+		}
+	>;
+
+	export const MediaUploadCheck: ComponentType< { children: ReactNode } >;
+
+	export const useBlockProps: {
+		(
+			props?: HTMLAttributes< HTMLElement >
+		): HTMLAttributes< HTMLElement > & RefAttributes< HTMLDivElement >;
+		/** For save(), without the parts of the editor. */
+		save: (
+			props?: HTMLAttributes< HTMLElement >
+		) => HTMLAttributes< HTMLElement >;
+	};
+
+	export const store: StoreDescriptor<
+		ReduxStoreConfig< unknown, Actions, Selectors >
+	>;
+}

@@ -64,7 +64,7 @@ reviews:
         - Flag a new entry in `KNOWN_DEBT` of `src/test/codeBoundaries.js`: entries are only removed.
 
     # 3. Block Development, Swiper Engine, and Build Verification
-    - path: "src/blocks/**/*.{js,jsx}"
+    - path: "src/blocks/**/*.{js,jsx,ts,tsx}"
       instructions: |
         - Swiper Lifecycle (Rule 6): Swiper instances initialized in `useEffect` must have a proper cleanup function returning `swiper.destroy(true, true)` to prevent memory leaks in the Gutenberg editor canvas.
         - Dynamic Styling Pipeline (Rule 3): Never write hardcoded inline styles in `save.js`. Dynamic styles must be generated via `styling.js`, stored into `blockStyle`, and output through `StyleGenerator.php`.
@@ -87,12 +87,12 @@ reviews:
           * Remind the author to run `npm run mcp:build` and commit the bundle.
 
     # 5. Global Constants & Shared Schemas
-    - path: "src/constants/**/*.js"
+    - path: "src/constants/**/*.{js,ts,tsx}"
       instructions: |
-        - If `src/constants/index.js` is changed: remind the author to run `npm run build` (confirm it compiles locally; `build/` is gitignored) and run `npm run mcp:build` to commit updated MCP schemas. Shared option lists feed the generated block schemas.
+        - If `src/constants/index.tsx` is changed: remind the author to run `npm run build` (confirm it compiles locally; `build/` is gitignored) and run `npm run mcp:build` to commit updated MCP schemas. Shared option lists feed the generated block schemas.
 
     # 6. Block Attributes Schema Standards
-    - path: "src/blocks/**/attributes.js"
+    - path: "src/blocks/**/attributes.{js,ts}"
       instructions: |
         - Spacing Attributes: Must follow the standardized 8-key pattern (`<prefix>PaddingUnits`, `<prefix>PaddingDesktop`, `<prefix>PaddingDesktopCssStyle`, `<prefix>PaddingTablet`, `<prefix>PaddingTabletCssStyle`, `<prefix>PaddingMobile`, `<prefix>PaddingMobileCssStyle`, `<prefix>PaddingLink`).
         - Typography Attributes: Must follow the standardized 13-key schema.

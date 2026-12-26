@@ -1,6 +1,6 @@
 # Post Carousel Block — Complete Reference
 
-> Block name: `gslider-blocks/post-carousel` · Block version `1.1.6` · first shipped in plugin `1.2.3` (WP ≥ 6.3, PHP ≥ 7.4)
+> Block name: `gslider-blocks/post-carousel` · Block version `1.1.6` · first shipped in plugin `1.2.3` (WP ≥ 6.6, PHP ≥ 7.4)
 > Type: **dynamic** (server-rendered via `render.php`, `save()` returns `null`)
 > Attributes: **964** (as extracted into the MCP schema)
 
@@ -18,20 +18,20 @@ The Post Carousel shows posts (or any public post type) in a Swiper slider. The 
 | `index.js` | `registerBlockType` with `attributes`, `edit`, `save`, `icon`, `transforms`, `deprecated` |
 | `attributes.js` | Merges `layoutAttributes`, `carouselAttributes`, `elementAttributes`, `globalAttributes`, the shared `queryAttributes` and `animationAttributes` |
 | `attributes/layoutAttributes.js` | Layout mode, preset, hero/newsroom/horizontal/overlay/timeline/spotlight settings |
-| `src/carousel/attributes/carouselAttributes.js` (shared) | Swiper settings, carousel mode, marquee, autoplay progress, navigation and pagination styling |
+| `src/carousel/attributes/carouselAttributes.ts` (shared) | Swiper settings, carousel mode, marquee, autoplay progress, navigation and pagination styling |
 | `attributes/elementAttributes.js` | Card, image, title, excerpt, taxonomy, author, date, read-more styling (the largest of the four) |
-| `src/carousel/attributes/globalAttributes.js` (shared) | Mandatory defaults (`blockId`, `deviceType`, `blockStyle`, `globalID`, `globalClass`, `globalCustomCSS`, z-index, wrapper spacing/background/border) |
+| `src/carousel/attributes/globalAttributes.ts` (shared) | Mandatory defaults (`blockId`, `deviceType`, `blockStyle`, `globalID`, `globalClass`, `globalCustomCSS`, z-index, wrapper spacing/background/border) |
 | `edit.js` | Editor component: block ID, block style, post fetching, toolbar, wrapper classes, skeleton/empty states, arrows and pagination markup. Puts the card and the slider hook below together |
 | `components/PostCard.js` | The markup of one post card in the editor preview, as `CardMarkupBuilder::render_card()` prints it on the page |
 | `components/useEditorSlider.js` | The Swiper of the editor preview: its refs, the effect that builds and destroys it, the hold while the block is selected, the refit of a vertical carousel and the arrow offset |
 | `save.js` | Returns `null` (dynamic block) |
 | `render.php` | Thin bootstrap → `PostCarouselRenderer::render()` |
-| `view.js` | Frontend entry: calls `initCarousels()` from `src/carousel/view.js` (Swiper init, newsroom thumbs sync, autoplay progress line, animations, reduced motion, keyboard focus, see §4.4) |
-| `src/carousel/fitColumns.js` | `createFittedSwiper()`: caps the column count by the container width and turns loop off where there are too few slides. Used by `view.js` and `components/useEditorSlider.js` (see §4.1) |
+| `view.js` | Frontend entry: calls `initCarousels()` from `src/carousel/view.ts` (Swiper init, newsroom thumbs sync, autoplay progress line, animations, reduced motion, keyboard focus, see §4.4) |
+| `src/carousel/fitColumns.ts` | `createFittedSwiper()`: caps the column count by the container width and turns loop off where there are too few slides. Used by `view.js` and `components/useEditorSlider.js` (see §4.1) |
 | `gridPages.js` | `GridSwiperWrapper` and `groupGridPages()`: group the editor's cards into Overlay Grid pages of five, like `PostCarouselRenderer::render_grid_pages()` |
-| `src/carousel/carouselEffect.js` | `resolveCarouselEffect()`: the transition effect the editor's Swiper runs with; fade, cube, flip and cards only where one post shows at a time (see §4.2) |
-| `slideLayout.js` | `slideLayout()`: what the card layout fixes about a slide (`paged` for the Overlay Grid, `stage` for the Newsroom Stage). The block passes it to the shared rules in `carouselEffect.js`, the shared panels and the shared style builders, which never read `postLayoutMode` themselves. Mirrors `PostCarouselRenderer::slide_layout()` |
-| `src/carousel/ThumbnailStrip.js`, `src/carousel/styles/_thumb-strip.scss` | The editor's thumbnail strip from items `{ key, image, label, meta }` (`components/NewsroomQueue.js` maps posts to items), and the strip styles as the `thumb-strip` mixin, included under `.gslider-post-carousel-wrapper.has-thumb-strip` |
+| `src/carousel/carouselEffect.ts` | `resolveCarouselEffect()`: the transition effect the editor's Swiper runs with; fade, cube, flip and cards only where one post shows at a time (see §4.2) |
+| `slideLayout.js` | `slideLayout()`: what the card layout fixes about a slide (`paged` for the Overlay Grid, `stage` for the Newsroom Stage). The block passes it to the shared rules in `carouselEffect.ts`, the shared panels and the shared style builders, which never read `postLayoutMode` themselves. Mirrors `PostCarouselRenderer::slide_layout()` |
+| `src/carousel/ThumbnailStrip.tsx`, `src/carousel/styles/_thumb-strip.scss` | The editor's thumbnail strip from items `{ key, image, label, meta }` (`components/NewsroomQueue.js` maps posts to items), and the strip styles as the `thumb-strip` mixin, included under `.gslider-post-carousel-wrapper.has-thumb-strip` |
 | `styling.js` + `styling/*` | Builds the `blockStyle` CSS string (Desktop + Tablet ≤1024px + Mobile ≤767px) |
 | `inspector.js` + `inspector/*` | Sidebar: General / Styles / Advanced tabs |
 | `preset.js` + `presets/*` | 9 presets (attribute override objects + selector metadata) |
@@ -50,12 +50,12 @@ Panels and helpers that any carousel block can use live in `src/carousel/inspect
 
 - **General tab** (`inspector/general/GeneralTab.js`), panels in display order: **Presets & Layout** (`LayoutModePanel`: preset picker, Card Layout select, layout-specific options), **Query Settings** (shared `@Components/query-settings-panel`), **Show / Hide Elements** (`ShowHidePanel`), **Content Order** (`ContentOrderPanel`), **Post Meta** (`MetaSettingsPanel`), **Card Settings** (`LayoutContentPanel`: height, vertical alignment, title tag, equal height, clickable card), **Read More Button** (`ReadMoreSettingsPanel`), **Carousel Settings** (`CarouselSettingsPanel`: mode, effect, columns, gap, loop, autoplay), **Navigation** (`NavigationSettingsPanel`), **Pagination** (`PaginationSettingsPanel`), **Performance & SEO** (`PerformanceSeoPanel`).
 - **Styles tab** (`inspector/styles/StylesTab.js`): `CardStylePanel`, `ImageStylePanel`, `TitleStylePanel`, `ExcerptStylePanel`, `TaxonomyStylePanel` (categories + tags), `AuthorImageStylePanel`, `AuthorNameStylePanel`, `PostDateStylePanel`, `ReadMoreStylePanel`, `NavStylePanel`, `PaginationStylePanel`.
-- **Advanced tab** (shared `AdvancedTab.js`): three panels, **Layout** (margin, padding, z-index, CSS ID, CSS classes), **Background**, **Border and Shadow**. There is no custom CSS control.
+- **Advanced tab** (shared `AdvancedTab.tsx`): three panels, **Layout** (margin, padding, z-index, CSS ID, CSS classes), **Background**, **Border and Shadow**. There is no custom CSS control.
 - The style panels use the controls in `src/components/` directly (`ResponsiveTypographyControl`, `ResponsiveSpacingControl`, `ColorControl`, `BackgroundControl`, `BoxShadowSettingsControl`, `Select2Control`, `SwitcherControl`), with each attribute name written out, the same way as the older blocks.
 - `useInspectorEffects.js`: loads Google Fonts, generates SVG icons, and keeps the `*CssStyle` spacing strings in sync with their box values for 20 spacing specs.
-- `useDerivedAttributes.js`: setter for attributes computed from others (`blockStyle`, `*CssStyle`, icon markup, `deviceType`). It skips unchanged values and marks the write as non-persistent, so it adds no undo level and does not mark the post as edited.
-- `buildPresetUpdates.js`: the attribute updates that apply a preset, shared by the editor and the Card Layout select. It takes the block's presets as its third argument.
-- `deviceIndependent.js`: `toAllDevices()` / `syncAllDevices()` for values the server reads once per request (see §5).
+- `useDerivedAttributes.ts`: setter for attributes computed from others (`blockStyle`, `*CssStyle`, icon markup, `deviceType`). It skips unchanged values and marks the write as non-persistent, so it adds no undo level and does not mark the post as edited.
+- `buildPresetUpdates.ts`: the attribute updates that apply a preset, shared by the editor and the Card Layout select. It takes the block's presets as its third argument.
+- `deviceIndependent.ts`: `toAllDevices()` / `syncAllDevices()` for values the server reads once per request (see §5).
 - Default open panels: General → `layout-presets`, Styles → `post-card`, Advanced → `layout`.
 
 ### 1.3 PHP backend — `includes/Blocks/PostCarousel/` (namespace `GSlider\Blocks\PostCarousel`)
@@ -132,10 +132,10 @@ Shared helpers used: `GSlider\Utils\Helper::build_tax_query()`, `build_author_qu
 
 - `buildGlobalStyles.js`: wrapper, content wrapper, desktop grid
 - `buildCardMediaStyles.js`: card, image wrapper, image tag, badge overlay, card hover animation
-- `buildNavPaginationStyles.js` (shared): arrows, bullets, fraction, progress bar; takes the wrapper class (`WRAPPER_CLASS`)
+- `buildNavPaginationStyles.ts` (shared): arrows, bullets, fraction, progress bar; takes the wrapper class (`WRAPPER_CLASS`)
 - `buildTypographyStyles.js`: title, excerpt
 - `buildMetaReadmoreStyles.js`: taxonomy, author image and name, date, read-more, per-device visibility
-- `styleHelpers.js` (shared): helpers also used by News Ticker
+- `styleHelpers.ts` (shared): helpers also used by News Ticker
 
 Output is Desktop rules + `@media (max-width:1024px)` Tablet + `@media (max-width:767px)` Mobile, minified into `blockStyle` and printed by `StyleGenerator.php`.
 
@@ -213,7 +213,7 @@ Each preset file exports `{ value, label, description, ... }` and a `*Styles` at
 
 ### 4.1 Columns and loop follow the container
 
-Swiper's breakpoints are keyed on the viewport so they match the Desktop / Tablet / Mobile styles, but the block is often much narrower than the viewport (a content column, a Columns block, a sidebar). `fitColumns.js` adjusts the settings before the Swiper is created and again whenever its container resizes:
+Swiper's breakpoints are keyed on the viewport so they match the Desktop / Tablet / Mobile styles, but the block is often much narrower than the viewport (a content column, a Columns block, a sidebar). `fitColumns.ts` adjusts the settings before the Swiper is created and again whenever its container resizes:
 
 - **Columns:** from the 768px breakpoint up, the column count is capped so a card keeps at least 200px (380px in the `horizontal` layout). On phones the Mobile setting is used as it is. The author's setting is not changed; it applies again as soon as the container is wide enough.
 - **Loop:** Swiper can loop only with one slide more than it shows. On a breakpoint without enough slides, loop is turned off and `rewind` is used instead, which keeps the post order and avoids Swiper's loop warning.
@@ -228,24 +228,24 @@ Swiper's fade, cube, flip and cards effects stack the slides and show one at a t
 - `carouselMode` is `carousel` (not `marquee` or `mobile-only`) and spotlight is off, and
 - `carouselPerColumn` is 1 on Desktop, Tablet and Mobile, or the layout is `newsroom`, whose featured slider always shows one post, or `grid`, whose slide is one page.
 
-In every other case the block slides, and the inspector says so under the Transition Effect control. An unknown stored value also resolves to `slide`. The rule lives in `carouselEffect.js` (`resolveCarouselEffect()`, editor canvas) and in `GSlider\Carousel\CarouselEffect::resolve_effect()`, which `PostCarouselRenderer::resolve_carousel_effect()` calls with its layout (front end and REST `swiperConfig`); keep the two in step. With fade, `fadeEffect.crossFade` is on, so the outgoing card does not show through the transparent parts of the incoming one. The cards effect stacks the next cards right behind the active one, so it needs an opaque card background (every card preset sets one); a transparent card lets the cards behind show through.
+In every other case the block slides, and the inspector says so under the Transition Effect control. An unknown stored value also resolves to `slide`. The rule lives in `carouselEffect.ts` (`resolveCarouselEffect()`, editor canvas) and in `GSlider\Carousel\CarouselEffect::resolve_effect()`, which `PostCarouselRenderer::resolve_carousel_effect()` calls with its layout (front end and REST `swiperConfig`); keep the two in step. With fade, `fadeEffect.crossFade` is on, so the outgoing card does not show through the transparent parts of the incoming one. The cards effect stacks the next cards right behind the active one, so it needs an opaque card background (every card preset sets one); a transparent card lets the cards behind show through.
 
-The option list is `CARD_CAROUSEL_EFFECT_OPTIONS` in `src/constants/index.js`. The shared `CAROUSEL_EFFECT_OPTIONS` of the other blocks does not offer fade.
+The option list is `CARD_CAROUSEL_EFFECT_OPTIONS` in `src/constants/index.tsx`. The shared `CAROUSEL_EFFECT_OPTIONS` of the other blocks does not offer fade.
 
 ### 4.3 Vertical direction
 
-`carouselDirection: 'vertical'` makes the carousel move up and down. It applies only to the `carousel` mode without spotlight, in a card layout (not `newsroom` or `grid`), with the `slide` or `fade` effect; anything else stays horizontal and the inspector says why. The rule lives in `resolveCarouselDirection()` (`carouselEffect.js`) and `GSlider\Carousel\CarouselEffect::resolve_direction()`, which `PostCarouselRenderer::resolve_carousel_direction()` calls with its layout (front end and REST `swiperConfig`); keep the two in step. A vertical carousel gets the `is-direction-vertical` wrapper class and `direction: 'vertical'` in its Swiper settings.
+`carouselDirection: 'vertical'` makes the carousel move up and down. It applies only to the `carousel` mode without spotlight, in a card layout (not `newsroom` or `grid`), with the `slide` or `fade` effect; anything else stays horizontal and the inspector says why. The rule lives in `resolveCarouselDirection()` (`carouselEffect.ts`) and `GSlider\Carousel\CarouselEffect::resolve_direction()`, which `PostCarouselRenderer::resolve_carousel_direction()` calls with its layout (front end and REST `swiperConfig`); keep the two in step. A vertical carousel gets the `is-direction-vertical` wrapper class and `direction: 'vertical'` in its Swiper settings.
 
 - **Posts in view:** `carouselPerColumn` counts rows, and the width-based column cap of §4.1 is skipped.
-- **Height:** with `carouselVerticalHeight` empty, `fitColumns.js` measures every slide at its natural height and sizes the container for `slidesPerView` of the tallest, so no card is cut. A height set per device reaches the stylesheet as `--gslider-vertical-height`; a stacked image then shrinks to fit (down to 64px), and the height is raised only when the text of the cards would not fit. The height is fitted again on resize and after web fonts load.
-- **Controls:** the arrows turn to point up and down. With the `center` arrow position, the previous arrow sits above the slides and the next arrow below them, both centred across the carousel, so a tall carousel never pushes them out of view; `outside` keeps room above and below the slides (`navigationArrowPositionOutsidePadding`) instead of at the sides, and the image-centre offset of `arrowPosition.js` does not apply. Bullets stay in a row under the slides, dynamic bullets are off, and the progress bar stays horizontal (`progressbarOpposite`), so the pagination settings mean the same as in a horizontal carousel. With keyboard navigation on, the up and down keys move the carousel.
+- **Height:** with `carouselVerticalHeight` empty, `fitColumns.ts` measures every slide at its natural height and sizes the container for `slidesPerView` of the tallest, so no card is cut. A height set per device reaches the stylesheet as `--gslider-vertical-height`; a stacked image then shrinks to fit (down to 64px), and the height is raised only when the text of the cards would not fit. The height is fitted again on resize and after web fonts load.
+- **Controls:** the arrows turn to point up and down. With the `center` arrow position, the previous arrow sits above the slides and the next arrow below them, both centred across the carousel, so a tall carousel never pushes them out of view; `outside` keeps room above and below the slides (`navigationArrowPositionOutsidePadding`) instead of at the sides, and the image-centre offset of `arrowPosition.ts` does not apply. Bullets stay in a row under the slides, dynamic bullets are off, and the progress bar stays horizontal (`progressbarOpposite`), so the pagination settings mean the same as in a horizontal carousel. With keyboard navigation on, the up and down keys move the carousel.
 
 
 ### 4.4 Keyboard and screen readers
 
 These rules live in the shared front-end code in `src/carousel/`, so every block that starts its carousels with `initCarousels()` gets them. News Ticker has its own runtime (`ticker.js`), which already holds on focus and lets only the headline in view take focus.
 
-- **Pause on focus:** autoplay, and the marquee, stop while keyboard focus is inside the block (`focusHold.js`). They start again when focus leaves, unless the visitor pressed the pause button. Pressing play starts them at once, even while focus stays on the button. Only focus the browser shows as keyboard focus (`:focus-visible`) holds them, so a mouse click on an arrow does not. The marquee stops where it is instead of finishing its current slide. The play/pause button and the focus hold share one control per carousel (`motionControl.js`), so neither restarts motion the other still holds. Under reduced motion nothing moves, so nothing is held.
+- **Pause on focus:** autoplay, and the marquee, stop while keyboard focus is inside the block (`focusHold.ts`). They start again when focus leaves, unless the visitor pressed the pause button. Pressing play starts them at once, even while focus stays on the button. Only focus the browser shows as keyboard focus (`:focus-visible`) holds them, so a mouse click on an arrow does not. The marquee stops where it is instead of finishing its current slide. The play/pause button and the focus hold share one control per carousel (`motionControl.ts`), so neither restarts motion the other still holds. Under reduced motion nothing moves, so nothing is held.
 - **Tab order:** the play/pause button comes before the slides. Links and buttons in slides that are less than half in view get `tabindex="-1"`. Their own value is kept in `data-gslider-tabindex` and put back when the slide comes into view: after each transition, on resize, and when keyboard focus stops a marquee. With the `fade`, `cube`, `flip` and `cards` effects, only the active slide counts as in view. Slides are not made `inert`, so a card that peeks in at the edge stays clickable with the mouse and readable by a screen reader, and nothing shifts. An element the markup already keeps out of the tab order, such as the image link next to a linked title, stays out.
 - **What Swiper adds at run time** (Swiper 11.2.6, checked in Chrome on the front end):
     - each slide gets `role="group"` and `aria-label="1 / 6"` (position / count);
@@ -265,13 +265,13 @@ Block-specific: `useRelatedPostsQuery` (false), `relatedPostsTaxonomy` (`categor
 **Server-side rules (`PostQueryBuilder::parse_query_options()`):**
 
 - `postsPerPage` is clamped to **1–30**; `offset` is clamped to **0–100**.
-- The server renders the query once per request and reads the **Desktop** value of `postsPerPage` and `offset`. The inspector and the toolbar stepper therefore write the same value to all three device keys (`deviceIndependent.js`), so the canvas and the frontend agree. The title and excerpt length limits work the same way.
+- The server renders the query once per request and reads the **Desktop** value of `postsPerPage` and `offset`. The inspector and the toolbar stepper therefore write the same value to all three device keys (`deviceIndependent.ts`), so the canvas and the frontend agree. The title and excerpt length limits work the same way.
 - `orderBy` is allowlisted (`date, title, name, id→ID, author, modified, relevance, rand, comment_count, menu_order, meta_value, meta_value_num, post__in`). Meta ordering falls back to `date` when there is no meta key or in related mode.
 - `metaCompare` is allowlisted (`= != > >= < <= LIKE, NOT LIKE, EXISTS, NOT EXISTS`).
 - `post_status: publish`, `no_found_rows: true`. The post type must exist and be viewable (`resolve_post_type`).
 - **WooCommerce products:** with the `product` post type and WooCommerce active, every mode (filters, related, picked) keeps to the products the shop lists. WooCommerce's catalog rules (`WC()->query->get_tax_query()`) leave out products whose catalog visibility is Hidden or Search results only, and sold-out products when the store hides them (`PostQueryBuilder::with_product_visibility()`). The block's own tax query stays in a group of its own, so the OR of related posts still holds. The editor asks the products route for the same with `gslider_catalog=1`.
 - **Related mode:** matches the current post's categories and/or tags (`OR` when both are used) and always excludes the current post. When the post has no matching terms it uses `post__in: [0]`, which returns nothing instead of all posts.
-- **Hand-picked posts:** when `includePosts` holds at least one valid ID and Related Posts mode is off, the block shows exactly those posts (`post__in`), at most 30, as many as were picked (`postsPerPage` does not apply), published and of `postType`. The taxonomy, author, date, meta, search, offset, exclude and sticky filters do not apply and the Query Settings panel hides them, together with the posts count and the toolbar stepper. `excludeCurrentPost` still removes the current post; if nothing is left the query uses `post__in: [0]`. IDs are read in their first-seen order without duplicates; text, negative, zero and decimal values are dropped (`parse_post_ids()` in PHP, `parsePostIds()` in `src/utils/getPostQueryArgs.js`). Order By offers **Selected Order** (`post__in`, REST `orderby=include`) while posts are picked, and picking the first post switches a date, relevance or custom field order to it; `relevance` and `meta_value*` fall back to `date`. Without picked posts `post__in` falls back to `date`. Changing the post type clears the picks. Related Posts mode ignores them.
+- **Hand-picked posts:** when `includePosts` holds at least one valid ID and Related Posts mode is off, the block shows exactly those posts (`post__in`), at most 30, as many as were picked (`postsPerPage` does not apply), published and of `postType`. The taxonomy, author, date, meta, search, offset, exclude and sticky filters do not apply and the Query Settings panel hides them, together with the posts count and the toolbar stepper. `excludeCurrentPost` still removes the current post; if nothing is left the query uses `post__in: [0]`. IDs are read in their first-seen order without duplicates; text, negative, zero and decimal values are dropped (`parse_post_ids()` in PHP, `parsePostIds()` in `src/utils/getPostQueryArgs.ts`). Order By offers **Selected Order** (`post__in`, REST `orderby=include`) while posts are picked, and picking the first post switches a date, relevance or custom field order to it; `relevance` and `meta_value*` fall back to `date`. Without picked posts `post__in` falls back to `date`. Changing the post type clears the picks. Related Posts mode ignores them.
 - **Sticky posts:** `ignore_sticky_posts` is always set, so sticky posts are never moved to the front. `include` leaves them in their normal place in the order, `exclude` adds them to `post__not_in`, and `only` uses `post__in` = sticky IDs, or `[0]` when there are none.
 
 ---

@@ -87,12 +87,14 @@ const findWpRoot = ( from ) => {
  */
 const loadBlock = ( sourceRoot, block, tmpDir ) => {
 	const blockDir = path.join( sourceRoot, 'src/blocks', block );
-	const hasPresets = fs.existsSync( path.join( blockDir, 'preset.js' ) );
+	const hasPresets = [ '.ts', '.tsx', '.js' ].some( ( extension ) =>
+		fs.existsSync( path.join( blockDir, `preset${ extension }` ) )
+	);
 	const entry = [
-		`import attributes from './src/blocks/${ block }/attributes.js';`,
-		`import generate from './src/blocks/${ block }/styling.js';`,
+		`import attributes from './src/blocks/${ block }/attributes';`,
+		`import generate from './src/blocks/${ block }/styling';`,
 		hasPresets
-			? `import * as presets from './src/blocks/${ block }/preset.js';`
+			? `import * as presets from './src/blocks/${ block }/preset';`
 			: 'const presets = {};',
 		'export { attributes, generate, presets };',
 	].join( '\n' );

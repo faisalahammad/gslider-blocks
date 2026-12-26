@@ -2,7 +2,7 @@
 /**
  * Default attribute values for the gslider-blocks/image-slider block.
  *
- * GENERATED FILE. DO NOT EDIT BY HAND. Edit src/blocks/image-slider/attributes.js,
+ * GENERATED FILE. DO NOT EDIT BY HAND. Edit src/blocks/image-slider/attributes.ts,
  * then run `npm run mcp:build` and `npm run defaults:generate`
  * (`npm run build` runs the second one too).
  *
@@ -14,7 +14,7 @@
  *
  * How it is made: scripts/generate-block-defaults.js reads
  * packages/mcp-server/src/core/schemas/image-slider.json, which is extracted from
- * attributes.js, and writes each attribute's `default`. Attributes without a
+ * attributes.ts, and writes each attribute's `default`. Attributes without a
  * default are left out. tests/phpunit/RestApi/BlockParserTest.php fails if this file and the
  * schema disagree.
  *
@@ -46,6 +46,7 @@ return [
 		'Mobile' => 800,
 	],
 	'autoplay' => false,
+	'imageSize' => 'full',
 	'enableLazyLoad' => false,
 	'autoplayDelay' => [
 		'Desktop' => 1000,
@@ -53,6 +54,8 @@ return [
 		'Mobile' => 1000,
 	],
 	'infiniteLoop' => true,
+	'rewind' => false,
+	'centeredSlides' => false,
 	'allowTouchMove' => true,
 	'pauseOnHover' => false,
 	'stopOnLastSlide' => false,
@@ -127,6 +130,21 @@ return [
 		'Desktop' => 'center',
 		'Tablet' => 'center',
 		'Mobile' => 'center',
+	],
+	'imageAspectRatio' => [
+		'Desktop' => '',
+		'Tablet' => '',
+		'Mobile' => '',
+	],
+	'imageFit' => [
+		'Desktop' => '',
+		'Tablet' => '',
+		'Mobile' => '',
+	],
+	'imagePosition' => [
+		'Desktop' => '',
+		'Tablet' => '',
+		'Mobile' => '',
 	],
 	'imageMaxWidth' => [
 		'Desktop' => '',

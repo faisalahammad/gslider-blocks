@@ -166,7 +166,7 @@ var queryAttributes = {
   }
 };
 
-// ../../src/carousel/attributes/globalAttributes.js
+// ../../src/carousel/attributes/globalAttributes.ts
 var globalAttributes = {
   /** Start Global Margin */
   globalMarginUnits: {

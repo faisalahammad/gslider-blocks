@@ -47,7 +47,8 @@ jobs:
     name: Browser Tests (${{ matrix.part }})
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    # Four machines share the tests, each with about the same amount of work.
+    # Four machines share the tests, a fifth uses an old WordPress. Each of the
+    # four has about the same amount of work.
     # The editor keeps a machine busy by itself: two of its tests at once take
     # longer than one after the other. The slider parts take every other file,
     # so a new file runs too.
@@ -63,6 +64,13 @@ jobs:
             tests: "'^(?!.*/editor[.]spec[.]js$)' --shard=1/2"
           - part: sliders-2
             tests: "'^(?!.*/editor[.]spec[.]js$)' --shard=2/2"
+          # What a user without unfiltered_html saves, on the oldest WordPress
+          # whose editor loads the blocks: 6.6 is the first with the script
+          # "react-jsx-runtime" that they need
+          - part: filtered-oldest
+            tests: "-g 'without unfiltered_html|an Author saves' --workers=1"
+            wp: '6.6'
+            site: minimal
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v7
@@ -93,6 +101,9 @@ jobs:
 
       - name: Run Browser Tests
         run: npm run test:e2e -- ${{ matrix.tests }}
+        env:
+          E2E_WP: ${{ matrix.wp }}
+          E2E_SITE: ${{ matrix.site }}
 
       - name: Upload Screenshots and Traces of Failed Tests
         if: failure()

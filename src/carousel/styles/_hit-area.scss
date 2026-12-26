@@ -1,0 +1,69 @@
+/*
+ * Area of a pagination bullet that takes a click or a tap.
+ */
+
+/*
+ * An invisible area centred on the bullet, never smaller than the bullet. The
+ * bullet keeps its size. Include it for the bullet.
+ *
+ * With a smaller gap in Swiper's variable for it, the area is narrower than
+ * `$size` and ends where the area of the next bullet starts.
+ *
+ * @param {number} $size Width and height of the area.
+ */
+@mixin bullet-hit-area($size: 24px) {
+	position: relative;
+
+	&::after {
+		content: "";
+		position: absolute;
+		top: 50%;
+		left: 50%;
+		width: max(100%, min(#{$size}, 100% + 2 * var(--swiper-pagination-bullet-horizontal-gap, 4px)));
+		height: max(100%, #{$size});
+		transform: translate(-50%, -50%);
+	}
+}
+
+/* Bullets that Swiper scales. Include it for the block wrapper. */
+@mixin dynamic-bullets {
+
+	/*
+	 * Dynamic bullets: Swiper scales the bullets beside the current ones down
+	 * and clips the row to the bullets' height. The row clips sideways only,
+	 * so a bullet's hit area and focus ring are not cut (`overflow-x: clip`
+	 * and `overflow-clip-margin` would still cut both in Chrome), and the
+	 * hit area is divided by the bullet's scale so it stays 24px on screen.
+	 * Layout containment keeps the bullets laid out past the row's edge out
+	 * of the page's scrollable area, which `clip-path` does not.
+	 */
+	@supports (clip-path: inset(-12px 0)) and (contain: layout) {
+
+		.swiper-pagination-horizontal.swiper-pagination-bullets-dynamic {
+			overflow: visible;
+			clip-path: inset(-12px 0);
+			contain: layout;
+		}
+	}
+
+	.swiper-pagination-bullets-dynamic .swiper-pagination-bullet {
+		--gslider-bullet-scale: 0.33;
+
+		&::after {
+			width: calc(24px / var(--gslider-bullet-scale));
+			height: calc(24px / var(--gslider-bullet-scale));
+		}
+	}
+
+	.swiper-pagination-bullets-dynamic :is(.swiper-pagination-bullet-active, .swiper-pagination-bullet-active-main) {
+		--gslider-bullet-scale: 1;
+	}
+
+	.swiper-pagination-bullets-dynamic :is(.swiper-pagination-bullet-active-prev, .swiper-pagination-bullet-active-next) {
+		--gslider-bullet-scale: 0.66;
+	}
+
+	.swiper-pagination-bullets-dynamic :is(.swiper-pagination-bullet-active-prev-prev, .swiper-pagination-bullet-active-next-next) {
+		--gslider-bullet-scale: 0.33;
+	}
+}

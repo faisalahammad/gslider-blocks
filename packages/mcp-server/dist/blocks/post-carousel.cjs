@@ -640,7 +640,7 @@ var layoutAttributes = {
 };
 var layoutAttributes_default = layoutAttributes;
 
-// ../../src/carousel/attributes/carouselAttributes.js
+// ../../src/carousel/attributes/carouselAttributes.ts
 var carouselAttributes = {
   /** Start Carousel Settings */
   carouselPerColumn: {
@@ -5516,7 +5516,7 @@ var elementAttributes = {
 };
 var elementAttributes_default = elementAttributes;
 
-// ../../src/carousel/attributes/globalAttributes.js
+// ../../src/carousel/attributes/globalAttributes.ts
 var globalAttributes = {
   /** Start Global Margin */
   globalMarginUnits: {
@@ -5933,7 +5933,7 @@ function save() {
   return null;
 }
 
-// ../../src/carousel/carouselEffect.js
+// ../../src/carousel/carouselEffect.ts
 var EFFECTS = ["slide", "coverflow", "fade", "cube", "flip", "cards"];
 var SINGLE_POST_EFFECTS = ["fade", "cube", "flip", "cards"];
 var DEFAULT_COLUMNS = { Desktop: 3, Tablet: 2, Mobile: 1 };
@@ -5968,7 +5968,7 @@ var resolveCarouselDirection = (attributes2 = {}, layout = {}) => {
   return "vertical";
 };
 
-// ../../src/carousel/styling/verticalHeight.js
+// ../../src/carousel/styling/verticalHeight.ts
 var verticalHeightProperty = (attributes2, device, layout = {}) => {
   const height = parseInt(
     attributes2.carouselVerticalHeight?.[device],
@@ -6179,7 +6179,7 @@ var buildContentWrapperStyles = (attributes2, device) => {
 	`;
 };
 
-// ../../src/carousel/styling/styleHelpers.js
+// ../../src/carousel/styling/styleHelpers.ts
 var buildPostCardBackgroundStyles = (attributes2, state = "Normal") => {
   const bgType = attributes2[`postCard${state}BackgroundType`];
   const bgColor = attributes2[`postCard${state}ClassicColor`];
@@ -6973,7 +6973,7 @@ var buildImageTagResponsive = (attributes2, device) => {
 	`;
 };
 
-// ../../src/carousel/styling/buildNavPaginationStyles.js
+// ../../src/carousel/styling/buildNavPaginationStyles.ts
 var DEVICES = ["Desktop", "Tablet", "Mobile"];
 var DEVICE_MEDIA = {
   Desktop: "(min-width: 1025px)",

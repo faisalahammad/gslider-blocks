@@ -35,7 +35,7 @@ if ( ! class_exists( WrapperAttribute::class, false ) ) {
 		public static function add( string $html, string $wrapper_class, string $name, $value ): string {
 			$processor = new \WP_HTML_Tag_Processor( $html );
 			while ( $processor->next_tag() ) {
-				// has_class() needs WordPress 6.4; the plugin supports 6.3.
+				// has_class() came with WordPress 6.4. The copy in the unit tests is older.
 				$class = $processor->get_attribute( 'class' );
 				if (
 					is_string( $class ) &&

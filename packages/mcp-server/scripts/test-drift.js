@@ -4,6 +4,7 @@ import path from 'path';
 import fs from 'fs';
 import { isDeepStrictEqual } from 'util';
 import { fileURLToPath } from 'url';
+import { findSource } from './source-files.js';
 
 const __filename = fileURLToPath( import.meta.url );
 const __dirname = path.dirname( __filename );
@@ -33,11 +34,8 @@ const aliases = {
 };
 
 async function extractBlockAttributes( slug ) {
-	const attrPath = path.resolve(
-		rootDir,
-		'src/blocks',
-		slug,
-		'attributes.js'
+	const attrPath = findSource(
+		path.resolve( rootDir, 'src/blocks', slug, 'attributes' )
 	);
 	const result = await esbuild.build( {
 		entryPoints: [ attrPath ],
@@ -71,8 +69,10 @@ async function extractBlockAttributes( slug ) {
  * @return {Promise<Object|null>} The map, or null.
  */
 async function extractPresetStyles( slug ) {
-	const presetPath = path.resolve( rootDir, 'src/blocks', slug, 'preset.js' );
-	if ( ! fs.existsSync( presetPath ) ) {
+	const presetPath = findSource(
+		path.resolve( rootDir, 'src/blocks', slug, 'preset' )
+	);
+	if ( ! presetPath ) {
 		return null;
 	}
 	const result = await esbuild.build( {
@@ -106,7 +106,7 @@ async function extractPresetStyles( slug ) {
  *
  * @param {string} slug         Block slug.
  * @param {Object} presetStyles Map of preset slug to attribute overrides.
- * @param {Object} liveAttrs    Block attributes from attributes.js.
+ * @param {Object} liveAttrs    Block attributes from the attributes file.
  * @return {string[]} Problems found.
  */
 export function presetKeyProblems( slug, presetStyles, liveAttrs ) {
@@ -263,7 +263,7 @@ export function attributeDriftProblems( slug, liveAttrs, cachedAttrs ) {
 	for ( const key of Object.keys( cached ) ) {
 		if ( ! Object.prototype.hasOwnProperty.call( live, key ) ) {
 			problems.push(
-				`Attribute "${ key }" in "${ slug }" is in the schema file but not in attributes.js.`
+				`Attribute "${ key }" in "${ slug }" is in the schema file but not in the attributes file.`
 			);
 		}
 	}

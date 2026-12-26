@@ -4,7 +4,7 @@ This document catalogs every attribute pattern, data structure, and UI control s
 1. **Base Slider** (`src/blocks/base/attributes.js`)
 2. **Flexi Content Container** (`src/blocks/flexi-content/attributes.js`)
 3. **Flexi Content Item** (`src/blocks/flexi-content-item/attributes.js`)
-4. **Image Slider** (`src/blocks/image-slider/attributes.js`)
+4. **Image Slider** (`src/blocks/image-slider/attributes.ts`)
 5. **Logo Carousel** (`src/blocks/logo-carousel/attributes.js`)
 6. **Testimonial Slider** (`src/blocks/testimonial/attributes.js`)
 

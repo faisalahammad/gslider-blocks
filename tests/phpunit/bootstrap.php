@@ -371,9 +371,35 @@ if ( ! function_exists( 'wp_get_attachment_metadata' ) ) {
 }
 
 if ( ! function_exists( 'wp_get_attachment_image_src' ) ) {
+	/**
+	 * Stub of core wp_get_attachment_image_src(): the mocked image, or the file the
+	 * mocked metadata has for the size. As in core, the original stands in for a
+	 * missing size, with false as its fourth value.
+	 *
+	 * @param int    $attachment_id Attachment ID.
+	 * @param string $size          Image size.
+	 * @return array|false
+	 */
 	function wp_get_attachment_image_src( $attachment_id, $size = 'thumbnail' ) {
-		global $attachment_image_src_mock;
-		return isset( $attachment_image_src_mock[ $attachment_id ] ) ? $attachment_image_src_mock[ $attachment_id ] : false;
+		global $attachment_image_src_mock, $attachment_metadata_mock;
+		if ( isset( $attachment_image_src_mock[ $attachment_id ] ) ) {
+			return $attachment_image_src_mock[ $attachment_id ];
+		}
+		$meta = $attachment_metadata_mock[ $attachment_id ] ?? array();
+		if ( empty( $meta['file'] ) ) {
+			return false;
+		}
+		$uploads = 'http://example.org/wp-content/uploads/';
+		$file    = $meta['sizes'][ $size ] ?? null;
+		return $file
+			? array( $uploads . dirname( $meta['file'] ) . '/' . $file['file'], $file['width'], $file['height'], true )
+			: array( $uploads . $meta['file'], $meta['width'], $meta['height'], false );
+	}
+}
+
+if ( ! function_exists( 'get_intermediate_image_sizes' ) ) {
+	function get_intermediate_image_sizes() {
+		return array( 'thumbnail', 'medium', 'medium_large', 'large' );
 	}
 }
 
@@ -401,6 +427,55 @@ if ( ! function_exists( 'wp_image_src_get_dimensions' ) ) {
 		return false;
 	}
 }
+
+if ( ! function_exists( 'wp_calculate_image_srcset' ) ) {
+	/**
+	 * Minimal copy of core wp_calculate_image_srcset(): the files of the same shape.
+	 *
+	 * @param int[]  $size_array    Width and height of the file in `src`.
+	 * @param string $image_src     Image address.
+	 * @param array  $image_meta    Attachment metadata.
+	 * @param int    $attachment_id Attachment ID.
+	 * @return string|false
+	 */
+	function wp_calculate_image_srcset( $size_array, $image_src, $image_meta, $attachment_id = 0 ) {
+		if ( empty( $image_meta['sizes'] ) || empty( $image_meta['file'] ) ) {
+			return false;
+		}
+		$files = $image_meta['sizes'];
+		if ( 'image/gif' !== ( $files['thumbnail']['mime-type'] ?? '' ) ) {
+			$files[] = array(
+				'width'  => $image_meta['width'],
+				'height' => $image_meta['height'],
+				'file'   => basename( $image_meta['file'] ),
+			);
+		} elseif ( false !== strpos( $image_src, $image_meta['file'] ) ) {
+			return false;
+		}
+		$directory = dirname( $image_meta['file'] ) . '/';
+		$max_width = apply_filters( 'max_srcset_image_width', 2048, $size_array );
+		$matched   = false;
+		$sources   = array();
+		foreach ( $files as $file ) {
+			$is_src  = false !== strpos( $image_src, $directory . $file['file'] );
+			$matched = $matched || $is_src;
+			if ( $max_width && $file['width'] > $max_width && ! $is_src ) {
+				continue;
+			}
+			if ( abs( $size_array[1] / $size_array[0] * $file['width'] - $file['height'] ) <= 1 ) {
+				$sources[ $file['width'] ] = 'http://example.org/wp-content/uploads/' . $directory . $file['file'] . ' ' . $file['width'] . 'w';
+			}
+		}
+		return $matched && count( $sources ) > 1 ? implode( ', ', $sources ) : false;
+	}
+}
+
+if ( ! function_exists( 'wp_specialchars_decode' ) ) {
+	function wp_specialchars_decode( $text, $quote_style = ENT_NOQUOTES ) {
+		return htmlspecialchars_decode( (string) $text, $quote_style );
+	}
+}
+
 if ( ! class_exists( 'WP_REST_Controller' ) ) {
 	class WP_REST_Controller {
 		protected $namespace;

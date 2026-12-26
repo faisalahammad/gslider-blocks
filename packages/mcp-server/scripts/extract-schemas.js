@@ -4,6 +4,7 @@ import path from 'path';
 import fs from 'fs';
 import { isDeepStrictEqual } from 'util';
 import { fileURLToPath } from 'url';
+import { findSource, isSourceFile } from './source-files.js';
 
 const __filename = fileURLToPath( import.meta.url );
 const __dirname = path.dirname( __filename );
@@ -33,16 +34,11 @@ const aliases = {
 };
 
 async function extractBlockAttributes( slug ) {
-	const attrPath = path.resolve(
-		rootDir,
-		'src/blocks',
-		slug,
-		'attributes.js'
+	const attrPath = findSource(
+		path.resolve( rootDir, 'src/blocks', slug, 'attributes' )
 	);
-	if ( ! fs.existsSync( attrPath ) ) {
-		throw new Error(
-			`Attributes file not found for slug: ${ slug } at ${ attrPath }`
-		);
+	if ( ! attrPath ) {
+		throw new Error( `Attributes file not found for slug: ${ slug }` );
 	}
 
 	const result = await esbuild.build( {
@@ -78,8 +74,10 @@ async function extractBlockJson( slug ) {
 }
 
 async function extractPresets( slug ) {
-	const presetPath = path.resolve( rootDir, 'src/blocks', slug, 'preset.js' );
-	if ( ! fs.existsSync( presetPath ) ) {
+	const presetPath = findSource(
+		path.resolve( rootDir, 'src/blocks', slug, 'preset' )
+	);
+	if ( ! presetPath ) {
 		return [];
 	}
 
@@ -105,7 +103,9 @@ async function extractPresets( slug ) {
 }
 
 async function loadConstants() {
-	const constantsPath = path.resolve( rootDir, 'src/constants/index.js' );
+	const constantsPath = findSource(
+		path.resolve( rootDir, 'src/constants/index' )
+	);
 	const result = await esbuild.build( {
 		entryPoints: [ constantsPath ],
 		bundle: true,
@@ -212,7 +212,7 @@ function findEnclosingTag( source, index ) {
 function extractLocalOptionArrays( source ) {
 	const map = {};
 	const declRe =
-		/(?:^|\n)\s*(?:export\s+)?const\s+([A-Z][A-Z0-9_]*)\s*=\s*\[/g;
+		/(?:^|\n)\s*(?:export\s+)?const\s+([A-Z][A-Z0-9_]*)\s*(?::[^=]+)?=\s*\[/g;
 	let m;
 	while ( ( m = declRe.exec( source ) ) ) {
 		const name = m[ 1 ];
@@ -248,9 +248,12 @@ function extractLocalOptionArrays( source ) {
 function collectInspectorFiles( slug ) {
 	const blockDir = path.resolve( rootDir, 'src/blocks', slug );
 	const files = [];
-	const mainInspector = path.join( blockDir, 'inspector.js' );
-	if ( fs.existsSync( mainInspector ) ) {
-		files.push( { rel: 'inspector.js', abs: mainInspector } );
+	const mainInspector = findSource( path.join( blockDir, 'inspector' ) );
+	if ( mainInspector ) {
+		files.push( {
+			rel: path.basename( mainInspector ),
+			abs: mainInspector,
+		} );
 	}
 	const inspectorDir = path.join( blockDir, 'inspector' );
 	if (
@@ -264,7 +267,7 @@ function collectInspectorFiles( slug ) {
 				const full = path.join( dir, entry.name );
 				if ( entry.isDirectory() ) {
 					walk( full );
-				} else if ( entry.isFile() && entry.name.endsWith( '.js' ) ) {
+				} else if ( entry.isFile() && isSourceFile( entry.name ) ) {
 					files.push( {
 						rel: path.relative( blockDir, full ),
 						abs: full,
@@ -296,13 +299,10 @@ function collectSharedInspectorFiles( blockFiles ) {
 		} else {
 			return null;
 		}
-		if ( ! target.endsWith( '.js' ) ) {
-			target += '.js';
+		if ( ! target.startsWith( sharedDir + path.sep ) ) {
+			return null;
 		}
-		return target.startsWith( sharedDir + path.sep ) &&
-			fs.existsSync( target )
-			? target
-			: null;
+		return findSource( target.replace( /\.js$/, '' ) );
 	};
 
 	const found = new Set();
@@ -354,7 +354,7 @@ function resolveOptions( expression, constants, localOptions = {} ) {
 }
 
 /**
- * Reads every `options={...}` control in the block's inspector.js (and split inspector/ modules,
+ * Reads every `options={...}` control in the block's inspector file (and split inspector/ modules,
  * and the shared carousel modules they import)
  * and maps the attribute it writes through setAttributes to the option values it offers.
  *
@@ -545,6 +545,9 @@ async function generate() {
 		cardCarouselEffects: optionValues(
 			constantsModule.CARD_CAROUSEL_EFFECT_OPTIONS
 		),
+		imageSliderEffects: optionValues(
+			constantsModule.IMAGE_SLIDER_EFFECT_OPTIONS
+		),
 		sliderTypes: optionValues( constantsModule.SLIDER_TYPE ),
 	};
 
@@ -570,6 +573,8 @@ async function generate() {
 		const allowedEffects = {};
 		if ( slug === 'news-ticker' ) {
 			allowedEffects.tickerEffect = [ 'slide', 'fade' ];
+		} else if ( slug === 'image-slider' ) {
+			allowedEffects.carouselEffect = constants.imageSliderEffects;
 		} else if ( slug !== 'flexi-content-item' ) {
 			allowedEffects.carouselEffect =
 				slug === 'post-carousel' || slug === 'product-carousel'

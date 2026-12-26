@@ -51,7 +51,7 @@ const BLOCK_NAME = new RegExp(
  */
 const filesIn = (
 	folder,
-	{ extensions = /\.(js|scss|php)$/, skip = [ 'test' ] } = {}
+	{ extensions = /\.(js|tsx?|scss|php)$/, skip = [ 'test' ] } = {}
 ) =>
 	fs
 		.readdirSync( path.join( ROOT, folder ), { withFileTypes: true } )
@@ -80,7 +80,7 @@ const codeLines = ( file ) =>
 		.filter( ( line ) => ! /^\s*(\*|\/\/|\/\*)/.test( line ) );
 
 /**
- * The folders under `src/` that a JS or SCSS file takes code from.
+ * The folders under `src/` that a JS, TS or SCSS file takes code from.
  *
  * @param {string} file File path under `src/`.
  * @return {string[]} Paths such as `blocks/base` or `carousel`.
@@ -401,6 +401,7 @@ describe( 'boundary of the ZenLightbox package', () => {
 			'webpack.config.js',
 			'webpack.config.admin.js',
 			'jsconfig.json',
+			'tsconfig.json',
 		].filter( ( file ) => file !== own );
 		expect(
 			source.filter(

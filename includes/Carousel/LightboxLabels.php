@@ -26,7 +26,7 @@ if ( ! class_exists( LightboxLabels::class, false ) ) {
 	class LightboxLabels {
 
 		/**
-		 * Attribute that src/carousel/lightbox.js reads.
+		 * Attribute that src/carousel/lightbox.ts reads.
 		 *
 		 * @since 1.2.5
 		 * @var string

@@ -67,7 +67,7 @@ var block_default = {
   render: "file:./render.php"
 };
 
-// ../../src/carousel/attributes/carouselAttributes.js
+// ../../src/carousel/attributes/carouselAttributes.ts
 var carouselAttributes = {
   /** Start Carousel Settings */
   carouselPerColumn: {
@@ -1233,7 +1233,7 @@ var carouselAttributes = {
 };
 var carouselAttributes_default = carouselAttributes;
 
-// ../../src/carousel/attributes/globalAttributes.js
+// ../../src/carousel/attributes/globalAttributes.ts
 var globalAttributes = {
   /** Start Global Margin */
   globalMarginUnits: {
@@ -3109,7 +3109,7 @@ function save() {
   return null;
 }
 
-// ../../src/carousel/styling/styleHelpers.js
+// ../../src/carousel/styling/styleHelpers.ts
 var buildGradientOrClassicBackground = (attributes2, prefix, state = "Normal") => {
   const bgType = attributes2[`${prefix}${state}BackgroundType`];
   const bgColor = attributes2[`${prefix}${state}ClassicColor`];
@@ -3174,7 +3174,7 @@ var buildNavArrowBorderRadius = (attributes2, device) => {
   return "border-radius: 50px 50px 50px 50px;";
 };
 
-// ../../src/carousel/carouselEffect.js
+// ../../src/carousel/carouselEffect.ts
 var EFFECTS = ["slide", "coverflow", "fade", "cube", "flip", "cards"];
 var SINGLE_POST_EFFECTS = ["fade", "cube", "flip", "cards"];
 var DEFAULT_COLUMNS = { Desktop: 3, Tablet: 2, Mobile: 1 };
@@ -3209,7 +3209,7 @@ var resolveCarouselDirection = (attributes2 = {}, layout = {}) => {
   return "vertical";
 };
 
-// ../../src/carousel/styling/buildNavPaginationStyles.js
+// ../../src/carousel/styling/buildNavPaginationStyles.ts
 var DEVICES = ["Desktop", "Tablet", "Mobile"];
 var DEVICE_MEDIA = {
   Desktop: "(min-width: 1025px)",
@@ -3667,7 +3667,7 @@ var buildPaginationStyleColors = (attributes2) => {
   return "";
 };
 
-// ../../src/carousel/styling/verticalHeight.js
+// ../../src/carousel/styling/verticalHeight.ts
 var verticalHeightProperty = (attributes2, device, layout = {}) => {
   const height = parseInt(
     attributes2.carouselVerticalHeight?.[device],
@@ -4618,7 +4618,7 @@ var buildStartStyles = (attributes2, device, wrapper) => `
 	`;
 var buildStartStyles_default = buildStartStyles;
 
-// ../../src/carousel/styling/buildCardHoverStyles.js
+// ../../src/carousel/styling/buildCardHoverStyles.ts
 var CARD_HOVER_ANIMATIONS = [
   "lift",
   "zoom",
@@ -4650,16 +4650,27 @@ var buildCardHoverStyles = (attributes2, card) => {
   if (!CARD_HOVER_ANIMATIONS.includes(animation)) {
     return "";
   }
-  const duration = parseInt(attributes2.cardHoverAnimationDuration?.Desktop, 10) || 300;
+  const duration = parseInt(
+    attributes2.cardHoverAnimationDuration?.Desktop,
+    10
+  ) || 300;
   const active = activeDeclarations(animation, duration);
   return `
 		${card} {
-			--card-hover-lift: -${parseFloat(attributes2.cardHoverLift?.Desktop ?? 8) || 0}px;
-			--card-hover-scale: ${parseFloat(attributes2.cardHoverScale?.Desktop ?? 1.03) || 1};
-			--card-hover-pop-scale: ${parseFloat(attributes2.cardHoverPopScale?.Desktop ?? 1.06) || 1};
+			--card-hover-lift: -${parseFloat(
+    attributes2.cardHoverLift?.Desktop ?? 8
+  ) || 0}px;
+			--card-hover-scale: ${parseFloat(
+    attributes2.cardHoverScale?.Desktop ?? 1.03
+  ) || 1};
+			--card-hover-pop-scale: ${parseFloat(
+    attributes2.cardHoverPopScale?.Desktop ?? 1.06
+  ) || 1};
 			--card-hover-shadow-color: ${attributes2.cardHoverShadowColor || "rgba(0, 0, 0, 0.25)"};
 			--card-hover-glow-color: ${attributes2.cardHoverGlowColor || "rgba(0, 122, 255, 0.5)"};
-			--card-hover-glow-size: ${parseFloat(attributes2.cardHoverGlowSize?.Desktop ?? 15) || 0}px;
+			--card-hover-glow-size: ${parseFloat(
+    attributes2.cardHoverGlowSize?.Desktop ?? 15
+  ) || 0}px;
 		}
 		@media (prefers-reduced-motion: no-preference) {
 			${card} {

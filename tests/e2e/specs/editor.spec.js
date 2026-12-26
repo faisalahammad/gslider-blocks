@@ -1,7 +1,10 @@
 /**
  * The blocks in the block editor.
  */
+const { readFileSync } = require( 'fs' );
+const path = require( 'path' );
 const { test, expect } = require( '../slider' );
+const { failures } = require( '../known-filtered-failures.json' );
 
 // One after another: a site that serves two editors at once is slower than one
 // that serves them in turn. In CI the workflow sees to that, with one worker, so
@@ -22,22 +25,26 @@ const BLOCKS = [
 	'testimonial',
 ];
 
-const openEditor = async ( page, path ) => {
+const signIn = async ( page, user = 'e2e' ) => {
 	// The styles of WooCommerce's own blocks are some 1,400 requests. While
 	// they fill the queue, the browser drops others, a save among them.
 	await page.route(
 		/\/woocommerce\/assets\/client\/blocks\/.*\.css/,
 		( route ) => route.fulfill( { contentType: 'text/css', body: '' } )
 	);
-	// The user that tests/e2e/site/seed.php adds. Not through the form: it moves
+	// One of the two users that tests/e2e/site/seed.php adds. Not through the form: it moves
 	// the focus to its first field after a moment, and a password typed just
 	// then ends up there.
 	const login = await page.request.post( '/wp-login.php', {
-		form: { log: 'e2e', pwd: 'e2e-local-only' },
+		form: { log: user, pwd: 'e2e-local-only' },
 		maxRedirects: 0,
 	} );
 	expect( login.status(), 'signed in' ).toBe( 302 );
-	await page.goto( path );
+};
+
+const openEditor = async ( page, url ) => {
+	await signIn( page );
+	await page.goto( url );
 	await editorReady( page );
 };
 
@@ -195,36 +202,190 @@ test( 'a new base slider has the tablet padding its settings show, a saved one k
 	await expect( content( 0 ) ).toHaveCSS( 'padding', '30px' );
 } );
 
-test( 'saved sliders and patterns are still valid', async ( { page } ) => {
-	await openEditor( page, '/wp-admin/post-new.php?post_type=page' );
+/**
+ * Parses every page of the site as the editor does when it opens one.
+ *
+ * @param {import('@playwright/test').Page} page An open editor.
+ * @return {Promise<Object[]>} One entry per block of the plugin and per invalid
+ *                             block, with the first difference between the stored
+ *                             markup and what save() prints.
+ */
+const parseSavedPages = ( page ) =>
+	page.evaluate( async () => {
+		const { parse, getBlockType, getSaveContent } = window.wp.blocks;
+		const pages = [];
+		for ( let number = 1, total = 1; number <= total; number++ ) {
+			const response = await window.wp.apiFetch( {
+				path: `/wp/v2/pages?per_page=100&page=${ number }&context=edit&_fields=slug,content`,
+				parse: false,
+			} );
+			total = Number( response.headers.get( 'X-WP-TotalPages' ) );
+			pages.push( ...( await response.json() ) );
+		}
 
-	const { checked, invalid } = await page.evaluate( async () => {
-		const pages = await window.wp.apiFetch( {
-			path: '/wp/v2/pages?per_page=100&context=edit&_fields=slug,content',
-		} );
 		const flatten = ( blocks ) =>
 			blocks.flatMap( ( block ) => [
 				block,
 				...flatten( block.innerBlocks ),
 			] );
-		const result = { checked: 0, invalid: [] };
-		for ( const { slug, content } of pages ) {
-			for ( const block of flatten(
-				window.wp.blocks.parse( content.raw )
-			) ) {
-				if ( block.name?.startsWith( 'gslider-blocks/' ) ) {
-					result.checked++;
-				}
-				if ( ! block.isValid ) {
-					result.invalid.push( `${ slug }: ${ block.name }` );
-				}
+		const firstDifference = ( { name, attributes, originalContent } ) => {
+			if ( ! getBlockType( name ) || ! originalContent ) {
+				return '';
 			}
-		}
-		return result;
+			// WordPress stores `<img />`, save() prints `<img/>`; both are valid.
+			const stored = originalContent.trim().replaceAll( ' />', '/>' );
+			const printed = getSaveContent( name, attributes ).trim();
+			let at = 0;
+			while ( at < stored.length && stored[ at ] === printed[ at ] ) {
+				at++;
+			}
+			const cut = ( text ) =>
+				text.slice( Math.max( 0, at - 40 ), at + 60 );
+			return `stored "${ cut( stored ) }", save() prints "${ cut(
+				printed
+			) }"`;
+		};
+
+		return pages.flatMap( ( { slug, content } ) =>
+			flatten( parse( content.raw ) )
+				.filter(
+					( { name, isValid } ) =>
+						! isValid || name?.startsWith( 'gslider-blocks/' )
+				)
+				.map( ( block ) => ( {
+					slug,
+					name: block.name,
+					isValid: block.isValid,
+					difference: block.isValid ? '' : firstDifference( block ),
+				} ) )
+		);
 	} );
 
-	expect( invalid ).toEqual( [] );
-	expect( checked ).toBeGreaterThan( 30 );
+const FILTERED = 'filtered-';
+
+test( 'saved sliders and patterns are still valid', async ( { page } ) => {
+	await openEditor( page, '/wp-admin/post-new.php?post_type=page' );
+
+	const blocks = ( await parseSavedPages( page ) ).filter(
+		( { slug } ) => ! slug.startsWith( FILTERED )
+	);
+
+	expect(
+		blocks
+			.filter( ( { isValid } ) => ! isValid )
+			.map( ( { slug, name } ) => `${ slug }: ${ name }` )
+	).toEqual( [] );
+	expect(
+		blocks.filter( ( { name } ) => name?.startsWith( 'gslider-blocks/' ) )
+			.length
+	).toBeGreaterThan( 30 );
+} );
+
+/** The WordPress version of the test site, as in `site/server.mjs`. */
+const WP_VERSION =
+	process.env.E2E_WP ||
+	require( '../../../.wp-env.json' ).core.split( '#' )[ 1 ];
+
+/**
+ * @param {string} range A range such as "<7.1".
+ * @return {boolean} Whether the WordPress of the test site is in it.
+ */
+const isInRange = ( range ) => {
+	const [ , limit ] = range.match( /^<(\d+\.\d+)$/ ) ?? [];
+	if ( ! limit ) {
+		throw new Error( `known-filtered-failures.json: range "${ range }"` );
+	}
+	// "latest" and "nightly" are newer than every limit.
+	return (
+		/^\d/.test( WP_VERSION ) &&
+		WP_VERSION.localeCompare( limit, 'en', { numeric: true } ) < 0
+	);
+};
+
+const knownFailures = failures.filter( ( { wordpress } ) =>
+	isInRange( wordpress )
+);
+
+test( 'sliders saved without unfiltered_html are still valid', async ( {
+	page,
+} ) => {
+	await openEditor( page, '/wp-admin/post-new.php?post_type=page' );
+
+	const blocks = ( await parseSavedPages( page ) )
+		.filter( ( { slug } ) => slug.startsWith( FILTERED ) )
+		.map( ( block ) => ( {
+			...block,
+			name: block.slug.slice( FILTERED.length ),
+		} ) );
+
+	// Every case that site/server.mjs wrote down is there, once.
+	const cases = Object.keys(
+		JSON.parse(
+			readFileSync(
+				path.join( __dirname, '../artifacts/site/filtered.json' ),
+				'utf8'
+			)
+		)
+	);
+	expect( blocks.map( ( { name } ) => name ).sort() ).toEqual( cases.sort() );
+
+	const known = knownFailures.map( ( entry ) => entry.case );
+	const invalid = blocks.filter( ( { isValid } ) => ! isValid );
+	expect(
+		invalid
+			.filter( ( { name } ) => ! known.includes( name ) )
+			.map( ( { name, difference } ) => `${ name }: ${ difference }` ),
+		'invalid, and not in known-filtered-failures.json'
+	).toEqual( [] );
+	expect(
+		known.filter(
+			( name ) => ! invalid.some( ( block ) => block.name === name )
+		),
+		'valid: take these out of known-filtered-failures.json'
+	).toEqual( [] );
+} );
+
+test( 'an Author saves a filtered slider again', async ( { page } ) => {
+	const failure = knownFailures.find(
+		( entry ) => entry.case === 'image-slider-arrows-inside-default'
+	);
+	test.skip( !! failure, `Known failure: ${ failure?.issue }` );
+
+	await signIn( page, 'e2e-author' );
+	await page.goto( '/wp-admin/edit.php?s=filtered-author-draft' );
+	await page
+		.getByRole( 'link', { name: 'filtered-author-draft' } )
+		.first()
+		.click();
+	await editorReady( page );
+
+	const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
+	const slider = canvas.locator(
+		'[data-type="gslider-blocks/image-slider"]'
+	);
+	const warning = canvas.locator( '.block-editor-warning' );
+	await expect( slider ).toBeVisible();
+	await expect( warning ).toHaveCount( 0 );
+
+	const saved = await page.evaluate( async () => {
+		const { dispatch, select } = window.wp.data;
+		dispatch( 'core/editor' ).editPost( { title: 'Saved again' } );
+		await dispatch( 'core/editor' ).savePost();
+		return select( 'core/editor' ).didPostSaveRequestSucceed();
+	} );
+	expect( saved, 'the post is saved' ).toBe( true );
+
+	await page.reload();
+	await editorReady( page );
+	await expect( slider ).toBeVisible();
+	await expect( warning ).toHaveCount( 0 );
+	expect(
+		await page.evaluate( () =>
+			window.wp.data
+				.select( 'core/editor' )
+				.getEditedPostAttribute( 'title' )
+		)
+	).toBe( 'Saved again' );
 } );
 
 test( 'an icon can be removed, and undo works for icons and shadows', async ( {
@@ -660,4 +821,107 @@ test( 'a new product carousel goes from loading straight to its slider', async (
 		} );
 		expect( seen, `${ round } block` ).toEqual( [ 'loading', 'slider' ] );
 	}
+} );
+
+test( 'an image slider opens when its slides have no id', async ( {
+	page,
+} ) => {
+	await openEditor( page, '/wp-admin/post-new.php' );
+	await page.evaluate( () => {
+		const { createBlock } = window.wp.blocks;
+		const url =
+			'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+		window.wp.data.dispatch( 'core/block-editor' ).insertBlock(
+			createBlock( 'gslider-blocks/image-slider', {
+				images: [ 'One', 'Two' ].map( ( alt ) => ( { url, alt } ) ),
+			} )
+		);
+	} );
+	const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
+	await expect( canvas.locator( 'img[alt="One"]' ) ).toBeVisible();
+} );
+
+test( 'the caption and the alt text of a slide are edited with the keyboard', async ( {
+	page,
+} ) => {
+	await openEditor( page, '/wp-admin/post-new.php' );
+	await page.evaluate( () => {
+		const { createBlock } = window.wp.blocks;
+		const image =
+			'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+		window.wp.data.dispatch( 'core/block-editor' ).insertBlock(
+			createBlock( 'gslider-blocks/image-slider', {
+				showCaption: { Desktop: true, Tablet: true, Mobile: true },
+				images: [ 1, 2 ].map( ( id ) => ( {
+					id,
+					url: image,
+					alt: `Alt ${ id }`,
+					caption: `Caption ${ id }`,
+				} ) ),
+			} )
+		);
+	} );
+	const images = () =>
+		page.evaluate(
+			() =>
+				window.wp.data
+					.select( 'core/block-editor' )
+					.getBlocks()
+					.find(
+						( { name } ) => name === 'gslider-blocks/image-slider'
+					).attributes.images
+		);
+	const before = await images();
+
+	const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
+	const open = canvas
+		.getByRole( 'button', { name: 'Edit Caption & Alt Text' } )
+		.first();
+	const popover = page.locator( '.gslider-slide-text-popover' );
+	const fields = popover.getByRole( 'textbox' );
+
+	await open.focus();
+	await page.keyboard.press( 'Enter' );
+	await expect( fields.first() ).toBeFocused();
+	await page.keyboard.type( 'not saved' );
+	await page.keyboard.press( 'Escape' );
+	await expect( popover ).toBeHidden();
+	await expect( open ).toBeFocused();
+	expect( await images() ).toEqual( before );
+
+	const text = `A "B" & 'C' <b>D</b> -->`;
+	await page.keyboard.press( 'Enter' );
+	await expect( fields.first() ).toBeFocused();
+	await page.keyboard.press( 'ControlOrMeta+a' );
+	await page.keyboard.type( ` ${ text } ` );
+	await popover.getByRole( 'button', { name: 'Decorative' } ).focus();
+	await page.keyboard.press( 'Enter' );
+	await expect( fields ).toHaveCount( 1 );
+	await popover.getByRole( 'button', { name: 'Save' } ).focus();
+	await page.keyboard.press( 'Enter' );
+	await expect( popover ).toBeHidden();
+	await expect( open ).toBeFocused();
+
+	const after = [
+		{
+			...before[ 0 ],
+			caption: text,
+			altDecorative: true,
+			textEdited: true,
+		},
+		before[ 1 ],
+	];
+	expect( await images() ).toEqual( after );
+	const id = await page.evaluate( async () => {
+		const { dispatch, select } = window.wp.data;
+		await dispatch( 'core/editor' ).savePost();
+		return select( 'core/editor' ).getCurrentPostId();
+	} );
+	await page.goto( `/wp-admin/post.php?post=${ id }&action=edit` );
+	await editorReady( page );
+	await expect(
+		canvas.locator( '.gslider-image-slider-caption' ).first()
+	).toHaveText( text );
+	await expect( canvas.locator( '.block-editor-warning' ) ).toHaveCount( 0 );
+	expect( await images() ).toEqual( after );
 } );

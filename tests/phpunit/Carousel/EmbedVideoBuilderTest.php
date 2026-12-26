@@ -3,7 +3,7 @@
  * Unit tests for GSlider\Carousel\EmbedVideoBuilder.
  *
  * Verifies that YouTube, Vimeo and video file links are read the way
- * parseVideo() reads them in src/carousel/embedVideo.js, that unsafe or
+ * parseVideo() reads them in src/carousel/embedVideo.ts, that unsafe or
  * unknown links give nothing, and that the facade markup carries the
  * provider, the ID and a labelled play button, escaped, across PHP 7.4
  * through 8.5.

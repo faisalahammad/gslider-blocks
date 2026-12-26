@@ -1,0 +1,13 @@
+/*
+ * Play/pause button that a static block saved without a name. It shows after
+ * the script of the page has named it, so it stays away without scripts.
+ * Include it with the styles of play-pause.
+ *
+ * @param {string} $wrapper Selector of the block wrapper.
+ */
+@mixin styles($wrapper) {
+
+	#{$wrapper} .gslider-play-pause.is-unnamed {
+		display: none;
+	}
+}

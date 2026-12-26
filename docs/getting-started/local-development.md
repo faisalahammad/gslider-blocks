@@ -105,7 +105,8 @@ npm run mcp:test
 
 ```bash
 npm run format      # Format JS/CSS to WordPress Coding Standards
-npm run lint:js     # Lint JavaScript and React JSX
+npm run lint:js     # Lint JavaScript, TypeScript and React JSX
+npm run typecheck   # Check the types of the .ts and .tsx files
 npm run lint:css    # Lint SCSS stylesheets
 ```
 

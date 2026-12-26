@@ -276,7 +276,7 @@ export default function Edit( {
 		activeCarouselMode !== 'marquee' &&
 		! isMobileOnlyDesktop &&
 		Boolean( showPagination?.[ deviceType ] );
-	// Numbers, lines or the scrollbar (paginationStyles.js); empty for Swiper's own types.
+	// Numbers, lines or the scrollbar (paginationStyles.ts); empty for Swiper's own types.
 	const paginationStyle = [ 'numbers', 'lines', 'scrollbar' ].includes(
 		paginationType
 	)

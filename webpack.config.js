@@ -4,6 +4,7 @@ const path = require( 'path' );
 module.exports = {
 	...defaultConfig,
 	resolve: {
+		...defaultConfig.resolve,
 		alias: {
 			...defaultConfig.resolve.alias,
 			'@Controls': path.resolve(

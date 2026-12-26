@@ -1,0 +1,22 @@
+/*
+ * Ring for keyboard focus: a light line with a dark edge on both sides, so it
+ * is visible on a light photo, on a dark one and on any button colour.
+ *
+ * The line is an outline and the edges are a shadow. Forced colours mode takes
+ * the shadow away and draws the outline in a colour of the system.
+ *
+ * @param {boolean} $inset Draw the ring inside the box, for an element whose
+ *                         parent clips. An image in the element covers an inset
+ *                         shadow, so include it for a pseudo-element on top.
+ */
+@mixin focus-ring($inset: false) {
+	outline: 2px solid #fff;
+
+	@if $inset {
+		outline-offset: -4px;
+		box-shadow: inset 0 0 0 6px #111c2d;
+	} @else {
+		outline-offset: 2px;
+		box-shadow: 0 0 0 6px #111c2d;
+	}
+}

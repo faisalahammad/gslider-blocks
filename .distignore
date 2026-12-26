@@ -18,6 +18,7 @@
 /.coderabbit.yaml
 /.phpunit.result.cache
 /jsconfig.json
+/tsconfig.json
 
 # Development documentation and contributor guidelines
 /.wordpress-org/
@@ -36,11 +37,13 @@
 /scripts/
 /storybook/
 /storybook-static/
+/types/
 
 # Build configuration and dependencies manifests
 /webpack.config.js
 /webpack.config.admin.js
 /webpack.zip.js
+/jest.config.js
 /package.json
 /package-lock.json
 /composer.lock

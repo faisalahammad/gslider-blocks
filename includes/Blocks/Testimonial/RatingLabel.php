@@ -181,7 +181,7 @@ if ( ! class_exists( RatingLabel::class, false ) ) {
 		/**
 		 * Returns the class names of the current tag.
 		 *
-		 * WP_HTML_Tag_Processor::has_class() needs WordPress 6.4; the plugin supports 6.3.
+		 * WP_HTML_Tag_Processor::has_class() came with WordPress 6.4. The copy in the unit tests is older.
 		 *
 		 * @since 1.2.3
 		 *

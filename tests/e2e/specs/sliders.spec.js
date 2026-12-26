@@ -2,12 +2,25 @@
  * Every slider, used in a browser on the front end. The pages come from
  * tests/e2e/site/pages.mjs.
  */
+const { readFileSync } = require( 'fs' );
+const path = require( 'path' );
 const { test, expect, Slider } = require( '../slider' );
+
+/** A saved slider with its styles and an icon in each custom arrow. */
+const ICON_ARROWS = path.join(
+	__dirname,
+	'../../../src/blocks/image-slider/test/fixtures/content/1.2.3-icon-arrows.html'
+);
 
 /** Page slug: its block and how many slides it shows at 1280px. */
 const SLIDERS = {
 	base: { block: 'base', shown: 1 },
 	'image-slider': { block: 'image-slider', shown: 1 },
+	'image-row': { block: 'image-slider', shown: 1 },
+	'image-grid': { block: 'image-slider', shown: 1 },
+	'image-fade': { block: 'image-slider', shown: 1 },
+	'image-flip': { block: 'image-slider', shown: 1 },
+	'image-cube': { block: 'image-slider', shown: 1 },
 	'logo-carousel': { block: 'logo-carousel', shown: 2 },
 	testimonial: { block: 'testimonial', shown: 1 },
 	'flexi-content': { block: 'flexi-content', shown: 1 },
@@ -186,6 +199,126 @@ test( 'autoplay rests for visitors who ask for less motion', async ( {
 	expect( await slider.press( slider.next ) ).not.toEqual( first );
 } );
 
+test( 'an image slider follows the reduced motion setting', async ( {
+	page,
+} ) => {
+	await page.emulateMedia( { reducedMotion: 'reduce' } );
+	const slider = await open( page, 'image-autoplay', 'image-slider' );
+	const first = await slider.view();
+
+	// Three times the autoplay delay of the page.
+	await page.waitForTimeout( 3000 );
+	expect( await slider.inView() ).toEqual( first );
+
+	// The next slide is there at once, not on its way.
+	await slider.next.click();
+	const second = await slider.inView();
+	expect( second[ 0 ] ).toContain( 'Image 2' );
+
+	const moves = async () => {
+		const start = ( await slider.inView() ).join();
+		await expect
+			.poll( async () => ( await slider.inView() ).join() )
+			.not.toBe( start );
+	};
+	await page.mouse.move( 0, 0 );
+	await page.emulateMedia( { reducedMotion: 'no-preference' } );
+	await moves();
+
+	await page.emulateMedia( { reducedMotion: 'reduce' } );
+	const held = await slider.view();
+	await page.waitForTimeout( 3000 );
+	expect( await slider.inView() ).toEqual( held );
+	expect( await slider.press( slider.next ) ).not.toEqual( held );
+	expect( await slider.press( slider.dots.first() ) ).toEqual( first );
+} );
+
+test( 'the captions of an image slider are no live regions', async ( {
+	page,
+} ) => {
+	const slider = await open( page, 'image-captions', 'image-slider' );
+	const caption = slider.root.locator( '.gslider-image-slider-caption' );
+	await expect( caption.first() ).toBeVisible();
+
+	// The two Swiper has for the slider as a whole.
+	const live = await slider.root
+		.locator( '[aria-live]' )
+		.evaluateAll( ( elements ) =>
+			elements.map( ( { classList } ) => classList[ 0 ] ).sort()
+		);
+	expect( live ).toEqual( [ 'swiper-notification', 'swiper-wrapper' ] );
+} );
+
+test( 'the controls of an image slider have names', async ( { page } ) => {
+	const slider = await open( page, 'image-slider', 'image-slider' );
+	await expect( slider.root ).toHaveAttribute( 'data-gslider-labels', /./ );
+	const labels = JSON.parse(
+		await slider.root.getAttribute( 'data-gslider-labels' )
+	);
+	await expect( slider.prev ).toHaveAccessibleName( labels.prev );
+	await expect( slider.next ).toHaveAccessibleName( labels.next );
+
+	const slides = slider.track.locator( '.swiper-slide' );
+	const count = await slides.count();
+	await expect( slider.dots ).toHaveCount( count );
+	for ( let index = 0; index < count; index++ ) {
+		const name = ( text ) =>
+			text
+				.replace( '{{index}}', index + 1 )
+				.replace( '{{slidesLength}}', count );
+		await expect( slider.dots.nth( index ) ).toHaveAccessibleName(
+			name( labels.bullet )
+		);
+		await expect(
+			slider.track.locator( `[data-swiper-slide-index="${ index }"]` )
+		).toHaveAttribute( 'aria-label', name( labels.slide ) );
+	}
+} );
+
+test( 'an image slider with a ratio has its height before Swiper starts', async ( {
+	page,
+} ) => {
+	const box = page.locator( '.gslider-image-slider-content-wrapper' ).first();
+	const track = page
+		.locator( '.gslider-image-slider-wrapper .swiper' )
+		.first();
+
+	for ( const width of [ 1280, 820, 390 ] ) {
+		await page.setViewportSize( { width, height: 900 } );
+
+		await page.route( /swiper-bundle\.min\.js/, ( route ) =>
+			route.abort()
+		);
+		await page.goto( '/image-ratio/' );
+		await expect( track ).not.toHaveClass( /swiper-initialized/ );
+		const before = await track.boundingBox();
+
+		await page.unroute( /swiper-bundle\.min\.js/ );
+		await open( page, 'image-ratio', 'image-slider' );
+		const after = await track.boundingBox();
+		expect( Math.abs( after.height - before.height ) ).toBeLessThan( 1 );
+
+		const slide = await box.boundingBox();
+		expect( slide.width ).toBeCloseTo( ( after.width - 40 ) / 3, 0 );
+		expect( slide.width / slide.height ).toBeCloseTo( 16 / 9, 1 );
+	}
+} );
+
+test( 'an image slider fits its images as saved', async ( { page } ) => {
+	for ( const width of [ 1280, 390 ] ) {
+		await page.setViewportSize( { width, height: 900 } );
+		await open( page, 'image-ratio', 'image-slider' );
+		const item = page
+			.locator( '.gslider-image-slider-wrapper' )
+			.nth( 1 )
+			.locator( '.swiper-slide-active .gslider-image-item' );
+		const image = item.locator( 'img' );
+		await expect( image ).toHaveCSS( 'object-fit', 'cover' );
+		await expect( image ).toHaveCSS( 'object-position', '50% 0%' );
+		await expect( image ).toHaveCSS( 'height', '300px' );
+	}
+} );
+
 test( 'the marquee keeps moving', async ( { page } ) => {
 	await page.goto( '/post-marquee/' );
 	const slider = new Slider( page, 'post-carousel' );
@@ -299,6 +432,425 @@ for ( const [ slug, block, item ] of [
 	} );
 }
 
+// WordPress before 7.1 stores the arrows of an Author without tabindex.
+test( 'the arrows of a slider saved without unfiltered_html work with the keyboard', async ( {
+	page,
+} ) => {
+	await page.route( 'https://example.com/**', ( route ) => route.abort() );
+	await page.goto( '/filtered-image-slider-arrows-inside-default/' );
+	const slider = await new Slider( page, 'image-slider' ).ready();
+	const tabTo = async ( arrow ) => {
+		await expect( async () => {
+			await page.keyboard.press( 'Tab' );
+			await expect( arrow ).toBeFocused( { timeout: 100 } );
+		} ).toPass( { intervals: [ 0 ] } );
+	};
+
+	const first = await slider.view();
+	await tabTo( slider.prev );
+	await page.keyboard.press( 'Enter' );
+	const previous = await slider.view();
+	expect( previous ).not.toEqual( first );
+
+	await tabTo( slider.next );
+	await page.keyboard.press( 'Space' );
+	expect( await slider.view() ).toEqual( first );
+	await page.keyboard.press( 'Enter' );
+	const next = await slider.view();
+	expect( next ).not.toEqual( first );
+	expect( next ).not.toEqual( previous );
+} );
+
+// The keyboard ring as drawn on an element, or on its `::after`.
+const ringOf = ( locator, pseudo ) =>
+	locator.evaluate( ( element, name ) => {
+		const { outlineStyle, outlineWidth, boxShadow, opacity } =
+			window.getComputedStyle( element, name );
+		return {
+			line: outlineStyle === 'none' ? 0 : parseFloat( outlineWidth ),
+			hasEdge: boxShadow !== 'none',
+			opacity,
+		};
+	}, pseudo );
+const RING = { line: 2, hasEdge: true, opacity: '1' };
+
+test.describe( 'image-slider: the ring of the keyboard focus', () => {
+	const tabTo = async ( page, browserName, locator ) => {
+		await expect( async () => {
+			// Safari leaves links out of Tab.
+			await page.keyboard.press(
+				browserName === 'webkit' ? 'Alt+Tab' : 'Tab'
+			);
+			await expect( locator ).toBeFocused( { timeout: 100 } );
+		} ).toPass( { intervals: [ 0 ] } );
+	};
+
+	test( 'an arrow and a bullet show it for the keyboard only', async ( {
+		page,
+		browserName,
+	} ) => {
+		const slider = await open( page, 'image-slider', 'image-slider' );
+		const bullet = slider.dots.last();
+
+		await slider.press( slider.next );
+		expect(
+			await slider.next.evaluate( ( arrow ) =>
+				arrow.matches( ':focus-visible' )
+			)
+		).toBe( false );
+		expect( await ringOf( slider.next ) ).toMatchObject( {
+			line: 0,
+			hasEdge: false,
+		} );
+
+		await page.reload();
+		await slider.ready();
+		await tabTo( page, browserName, slider.next );
+		await expect.poll( () => ringOf( slider.next ) ).toEqual( RING );
+		await tabTo( page, browserName, bullet );
+		await expect.poll( () => ringOf( bullet ) ).toEqual( RING );
+	} );
+
+	for ( const width of [ 1280, 820, 390 ] ) {
+		test( `a slide link shows it inside the slide at ${ width }px`, async ( {
+			page,
+			browserName,
+		} ) => {
+			await page.setViewportSize( { width, height: 900 } );
+			const slider = await open( page, 'image-lightbox', 'image-slider' );
+			const link = slider.root.locator( '.gslider-image-link:focus' );
+			await tabTo( page, browserName, link );
+			await slider.settle();
+
+			const box = slider.root.locator(
+				'.gslider-image-slider-content-wrapper:has(:focus)'
+			);
+			expect( await ringOf( box, '::after' ) ).toEqual( RING );
+
+			const ring = await box.boundingBox();
+			const track = await slider.track.boundingBox();
+			expect( ring.x ).toBeGreaterThanOrEqual( track.x - 1 );
+			expect( ring.y ).toBeGreaterThanOrEqual( track.y - 1 );
+			expect( ring.x + ring.width ).toBeLessThanOrEqual(
+				track.x + track.width + 1
+			);
+			expect( ring.y + ring.height ).toBeLessThanOrEqual(
+				track.y + track.height + 1
+			);
+		} );
+	}
+} );
+
+test.describe( 'image-slider: a focused link in a loop is in view', () => {
+	const expectInView = async ( slider, index ) => {
+		const link = slider.root.locator( '.gslider-image-link:focus' );
+		await expect
+			.poll( async () => {
+				const box = await link.boundingBox();
+				const track = await slider.track.boundingBox();
+				return [
+					await link.evaluate(
+						( element ) =>
+							element.closest( '.swiper-slide' ).dataset
+								.swiperSlideIndex
+					),
+					Math.round( box.x - track.x ),
+				];
+			} )
+			.toEqual( [ String( index ), 0 ] );
+	};
+
+	// Tab leaves out the links of hidden slides. A script can still go there.
+	test( 'when a script moves the focus to another slide', async ( {
+		page,
+	} ) => {
+		const slider = await open( page, 'image-links-loop', 'image-slider' );
+		// Swiper takes no notice of focus for 100ms after a page is shown.
+		await page.waitForTimeout( 200 );
+		for ( const index of [ 1, 2, 3, 0, 3, 2 ] ) {
+			await slider.track
+				.locator(
+					`[data-swiper-slide-index="${ index }"] .gslider-image-link`
+				)
+				.evaluate( ( element ) => element.focus() );
+			await expectInView( slider, index );
+		}
+	} );
+
+	// Safari scrolls after the focus event. This does the same in any browser.
+	test( 'when the browser scrolls after the focus event', async ( {
+		page,
+	} ) => {
+		const slider = await open( page, 'image-links-loop', 'image-slider' );
+		await slider.track.evaluate( async ( element ) => {
+			const nextFrame = () =>
+				new Promise( ( resolve ) =>
+					window.requestAnimationFrame( resolve )
+				);
+			// Swiper takes no notice of focus for 100ms after a page is shown.
+			await new Promise( ( resolve ) => setTimeout( resolve, 200 ) );
+			const slide = element.querySelector(
+				'[data-swiper-slide-index="1"]'
+			);
+			const scroll =
+				slide.getBoundingClientRect().x -
+				element.getBoundingClientRect().x;
+			slide
+				.querySelector( '.gslider-image-link' )
+				.focus( { preventScroll: true } );
+			await nextFrame();
+			element.scrollLeft = scroll;
+			await nextFrame();
+			await nextFrame();
+			await nextFrame();
+		} );
+		await expectInView( slider, 1 );
+	} );
+
+	test( 'when focus moves as a slide change starts', async ( { page } ) => {
+		const slider = await open( page, 'image-links-loop', 'image-slider' );
+		await slider.track.evaluate( async ( element ) => {
+			await new Promise( ( resolve ) => setTimeout( resolve, 200 ) );
+			element.swiper.slideNext();
+			element
+				.querySelector( '.swiper-slide-active .gslider-image-link' )
+				.focus();
+		} );
+		await slider.settle();
+		await expectInView( slider, 1 );
+	} );
+
+	test( 'and a scroll without focus stays', async ( { page } ) => {
+		const slider = await open( page, 'image-links-loop', 'image-slider' );
+		const scrollLeft = await slider.track.evaluate( async ( element ) => {
+			element.scrollLeft = 100;
+			await new Promise( ( resolve ) => setTimeout( resolve, 200 ) );
+			return element.scrollLeft;
+		} );
+		expect( scrollLeft ).toBe( 100 );
+	} );
+} );
+
+for ( const width of [ 1280, 820, 390 ] ) {
+	test( `image-slider: a small bullet has a large hit area at ${ width }px`, async ( {
+		page,
+	} ) => {
+		await page.setViewportSize( { width, height: 900 } );
+		const slider = await open( page, 'image-slider', 'image-slider' );
+		const bullet = slider.dots.nth( 2 );
+		await bullet.evaluate( ( element ) =>
+			element.scrollIntoView( { block: 'center' } )
+		);
+		expect(
+			await bullet.evaluate( ( element ) => {
+				const { width: areaWidth, height } = window.getComputedStyle(
+					element,
+					'::after'
+				);
+				return [ areaWidth, height ];
+			} )
+		).toEqual( [ '24px', '24px' ] );
+
+		const box = await bullet.boundingBox();
+		const next = await slider.dots.nth( 3 ).boundingBox();
+		expect( [ box.width, box.height ] ).toEqual( [ 8, 8 ] );
+		expect( next.x - box.x ).toBeGreaterThanOrEqual( 24 );
+
+		// Beside the bullet, and above it.
+		const x = box.x + 4;
+		const y = box.y + 4;
+		await page.mouse.click( x + 10, y );
+		await expect( bullet ).toHaveClass( /bullet-active/ );
+		await slider.settle();
+		await page.mouse.click( next.x + 4, y - 10 );
+		await expect( slider.dots.nth( 3 ) ).toHaveClass( /bullet-active/ );
+	} );
+}
+
+test( 'image-slider: more than ten bullets keep the gap of Swiper, dynamic ones do not', async ( {
+	page,
+} ) => {
+	const slider = await open( page, 'image-slider', 'image-slider' );
+	const row = slider.dots.first().locator( '..' );
+	// The page has fewer images, so the row gets copies of its last bullet.
+	const pitchOf = ( count, isDynamic ) =>
+		row.evaluate(
+			( element, [ total, dynamic ] ) => {
+				while ( element.children.length < total ) {
+					element.append( element.lastElementChild.cloneNode() );
+				}
+				element.classList.toggle(
+					'swiper-pagination-bullets-dynamic',
+					dynamic
+				);
+				const [ first, second ] = element.children;
+				return (
+					second.getBoundingClientRect().x -
+					first.getBoundingClientRect().x
+				);
+			},
+			[ count, isDynamic ]
+		);
+
+	expect( await pitchOf( 10, false ) ).toBeCloseTo( 24, 1 );
+	expect( await pitchOf( 11, false ) ).toBeCloseTo( 16, 1 );
+	// As wide as the distance to the next bullet, and still 24px high.
+	expect(
+		await slider.dots.nth( 2 ).evaluate( ( element ) => {
+			const area = window.getComputedStyle( element, '::after' );
+			return [ area.width, area.height ];
+		} )
+	).toEqual( [ '16px', '24px' ] );
+	expect( await pitchOf( 11, true ) ).toBeGreaterThan( 20 );
+} );
+
+// WordPress stores the ">" in the styles of an Author as an entity.
+for ( const width of [ 1280, 820, 390 ] ) {
+	test( `the pagination of a slider saved without unfiltered_html has its place at ${ width }px`, async ( {
+		page,
+	} ) => {
+		await page.setViewportSize( { width, height: 900 } );
+		await page.route( 'https://example.com/**', ( route ) =>
+			route.abort()
+		);
+		const read = async ( slug ) => {
+			const slider = await open( page, slug, 'image-slider' );
+			return {
+				bottom: await slider.root
+					.locator( '.swiper-pagination' )
+					.evaluate(
+						( element ) => window.getComputedStyle( element ).bottom
+					),
+				css: await page
+					.locator( 'style[id^="gslider-style-"]' )
+					.first()
+					.textContent(),
+			};
+		};
+
+		const saved = await read( 'image-icon-arrows' );
+		expect( saved.css ).toContain( '.swiper-horizontal>' );
+		expect(
+			await read( 'filtered-image-slider-1-2-3-icon-arrows' )
+		).toEqual( saved );
+	} );
+}
+
+// WordPress takes the icons out of what an Author saves. PHP puts them back.
+for ( const width of [ 1280, 820, 390 ] ) {
+	test( `custom arrows saved without unfiltered_html show their icon at ${ width } px`, async ( {
+		page,
+	} ) => {
+		await page.setViewportSize( { width, height: 900 } );
+		await page.route( 'https://example.com/**', ( route ) =>
+			route.abort()
+		);
+		await page.goto( '/filtered-image-slider-1-2-3-icon-arrows/' );
+		const slider = await new Slider( page, 'image-slider' ).ready();
+		await expect( slider.prev.locator( 'svg' ) ).toBeVisible();
+		await expect( slider.next.locator( 'svg' ) ).toBeVisible();
+
+		// The place and size of both arrows, and of the drawing in each.
+		const boxes = () =>
+			page
+				.locator( '.gslider-navigation-custom-icon-wrapper' )
+				.evaluate( ( wrapper ) =>
+					[ ...wrapper.querySelectorAll( 'div, svg, path' ) ].map(
+						( element ) => {
+							const box = element.getBoundingClientRect();
+							return {
+								x: box.x,
+								y: box.y,
+								w: box.width,
+								h: box.height,
+							};
+						}
+					)
+				);
+		const filled = await boxes();
+		expect( filled ).toHaveLength( 6 );
+		filled.forEach( ( { w, h } ) => {
+			expect( w ).toBeGreaterThan( 0 );
+			expect( h ).toBeGreaterThan( 0 );
+		} );
+
+		// The same slider with the icons an administrator saves.
+		const icons = readFileSync( ICON_ARROWS, 'utf8' ).match(
+			/<svg.*?<\/svg>/gs
+		);
+		expect( icons ).toHaveLength( 2 );
+		for ( const [ index, arrow ] of [
+			slider.prev,
+			slider.next,
+		].entries() ) {
+			await arrow.evaluate( ( element, icon ) => {
+				element.innerHTML = icon;
+			}, icons[ index ] );
+		}
+		expect( await boxes() ).toEqual( filled );
+	} );
+}
+
+for ( const slug of [ 'image-row', 'image-grid' ] ) {
+	test( `${ slug } gives the slider half of its width`, async ( {
+		page,
+	} ) => {
+		for ( const width of [ 1280, 820, 390 ] ) {
+			await page.setViewportSize( { width, height: 900 } );
+			const slider = await open( page, slug, 'image-slider' );
+			const [ place, own, slide, overflow ] = await slider.root.evaluate(
+				( root ) => {
+					const widthOf = ( element ) =>
+						element.getBoundingClientRect().width;
+					const { scrollWidth, clientWidth } =
+						document.documentElement;
+					return [
+						widthOf( root.closest( '.is-layout-flex, .e2e-grid' ) ),
+						widthOf( root ),
+						widthOf( root.querySelector( '.swiper-slide' ) ),
+						scrollWidth - clientWidth,
+					];
+				}
+			);
+
+			expect( own, `at ${ width }px` ).toBeCloseTo( place / 2, 0 );
+			expect( Math.abs( slide - own ) ).toBeLessThanOrEqual( 1 );
+			expect( overflow, 'wider than the screen' ).toBe( 0 );
+		}
+	} );
+}
+
+for ( const count of [ 1, 3 ] ) {
+	test( `a slider that shows all its images (${ count }) stays inside the flex row of a theme`, async ( {
+		page,
+	} ) => {
+		for ( const width of [ 1280, 820, 390 ] ) {
+			await page.setViewportSize( { width, height: 900 } );
+			const slider = await open(
+				page,
+				`image-flex-${ count }`,
+				'image-slider'
+			);
+			const [ row, own, overflow ] = await slider.root.evaluate(
+				( root ) => {
+					const { scrollWidth, clientWidth } =
+						document.documentElement;
+					return [
+						root.closest( '.e2e-flex' ).getBoundingClientRect()
+							.width,
+						root.getBoundingClientRect().width,
+						scrollWidth - clientWidth,
+					];
+				}
+			);
+
+			expect( own, `at ${ width }px` ).toBeLessThan( row );
+			expect( own, `at ${ width }px` ).toBeGreaterThan( row / 2 );
+			expect( overflow, 'wider than the screen' ).toBe( 0 );
+		}
+	} );
+}
+
 test.describe( 'on a phone', () => {
 	test.use( { viewport: { width: 390, height: 844 }, hasTouch: true } );
 
@@ -322,3 +874,312 @@ test.describe( 'on a phone', () => {
 		} );
 	}
 } );
+
+test.describe( 'an image slider with autoplay stands still', () => {
+	// Longer than two autoplay delays of the page.
+	const WAIT = 3000;
+
+	const at = ( slider ) =>
+		slider.track.evaluate( ( { swiper } ) => swiper.realIndex );
+	const expectMoves = async ( slider ) => {
+		const start = await at( slider );
+		await expect.poll( () => at( slider ) ).not.toBe( start );
+	};
+	const expectStill = async ( page, slider ) => {
+		// A change that is on its way may end.
+		await page.waitForTimeout( 1000 );
+		const start = await at( slider );
+		await page.waitForTimeout( WAIT );
+		expect( await at( slider ) ).toBe( start );
+	};
+
+	test( 'while it has the keyboard focus', async ( { page } ) => {
+		const slider = await open( page, 'image-autoplay', 'image-slider' );
+		await page.mouse.move( 0, 0 );
+		await expectMoves( slider );
+		await slider.prev.focus();
+		await page.keyboard.press( 'Tab' );
+		await expect( slider.next ).toBeFocused();
+		await expectStill( page, slider );
+
+		await slider.next.blur();
+		await expectMoves( slider );
+	} );
+
+	test( 'while it is scrolled out of view', async ( { page } ) => {
+		const slider = await open( page, 'image-autoplay', 'image-slider' );
+		await page.mouse.move( 0, 0 );
+		await page.addStyleTag( {
+			content: 'body { padding-bottom: 3000px }',
+		} );
+		await expectMoves( slider );
+		await page.evaluate( () => window.scrollTo( 0, 2500 ) );
+		await expectStill( page, slider );
+		// Not to the top: the menu there lists every test page, so it can be
+		// higher than the window.
+		await slider.root.scrollIntoViewIfNeeded();
+		await expectMoves( slider );
+	} );
+} );
+
+test( 'decimal columns show a part of the next image', async ( { page } ) => {
+	await page.setViewportSize( { width: 390, height: 900 } );
+	const slider = await open( page, 'image-peek', 'image-slider' );
+	// How much of an image can be seen, from 0 to 1.
+	const partInView = async ( name ) => {
+		const img = slider.track.locator( `img[alt="${ name }"]` );
+		await expect( img ).toBeVisible();
+		await expect
+			.poll( () => img.evaluate( ( { naturalWidth } ) => naturalWidth ) )
+			.toBeGreaterThan( 0 );
+		const image = await img.boundingBox();
+		const track = await slider.track.boundingBox();
+		const width =
+			Math.min( image.x + image.width, track.x + track.width ) -
+			Math.max( image.x, track.x );
+		return Math.max( 0, width / image.width );
+	};
+
+	expect( await slider.view() ).toEqual( [
+		expect.stringContaining( 'Image 1' ),
+	] );
+	expect( await partInView( 'Image 2' ) ).toBeCloseTo( 0.2, 1 );
+	expect( await slider.swipe() ).toEqual( [
+		expect.stringContaining( 'Image 2' ),
+	] );
+	expect( await partInView( 'Image 3' ) ).toBeCloseTo( 0.2, 1 );
+} );
+
+test( 'rewind goes from the last image to the first and back', async ( {
+	page,
+} ) => {
+	const slider = await open( page, 'image-rewind', 'image-slider' );
+	const first = await slider.view();
+	expect( first ).toEqual( [ expect.stringContaining( 'Image 1' ) ] );
+	await expect( slider.prev ).not.toHaveClass( /swiper-button-disabled/ );
+
+	const last = await slider.press( slider.prev );
+	expect( last ).toEqual( [ expect.stringContaining( 'Image 6' ) ] );
+	await expect( slider.next ).not.toHaveClass( /swiper-button-disabled/ );
+	expect( await slider.press( slider.next ) ).toEqual( first );
+
+	await slider.prev.focus();
+	await page.keyboard.press( 'Enter' );
+	expect( await slider.view() ).toEqual( last );
+	await slider.next.focus();
+	await page.keyboard.press( 'Space' );
+	expect( await slider.view() ).toEqual( first );
+} );
+
+for ( const width of [ 1280, 390 ] ) {
+	test( `a centred image is in the middle at ${ width }px`, async ( {
+		page,
+	} ) => {
+		await page.setViewportSize( { width, height: 900 } );
+		const slider = await open( page, 'image-centered', 'image-slider' );
+		// Pixels between the middle of an image and that of the slider.
+		const offset = async ( name ) => {
+			const image = await slider.track
+				.locator( '.swiper-slide', {
+					has: page.locator( `img[alt="${ name }"]` ),
+				} )
+				.boundingBox();
+			const track = await slider.track.boundingBox();
+			return Math.abs(
+				image.x + image.width / 2 - track.x - track.width / 2
+			);
+		};
+
+		await slider.view();
+		expect( await offset( 'Image 1' ) ).toBeLessThanOrEqual( 1 );
+		expect( await slider.press( slider.next ) ).toEqual( [
+			expect.stringContaining( 'Image 2' ),
+		] );
+		expect( await offset( 'Image 2' ) ).toBeLessThanOrEqual( 1 );
+	} );
+}
+
+test.describe( 'an image slider with too few slides for a loop', () => {
+	// Every slide of the slider, in the order of the page.
+	const order = ( slider ) =>
+		slider.track
+			.locator( '.swiper-slide img' )
+			.evaluateAll( ( images ) => images.map( ( { alt } ) => alt ) );
+	let messages;
+
+	test.beforeEach( ( { page } ) => {
+		messages = [];
+		page.on( 'console', ( message ) => messages.push( message.text() ) );
+	} );
+	test.afterEach( () => {
+		expect( messages.join() ).not.toContain( 'Swiper' );
+	} );
+
+	test( 'shows them all in their order', async ( { page } ) => {
+		const slider = await open( page, 'image-few-slides', 'image-slider' );
+		expect( await slider.view() ).toHaveLength( 2 );
+		expect( await order( slider ) ).toEqual( [ 'Image 1', 'Image 2' ] );
+		await expect( slider.next ).toBeHidden();
+	} );
+
+	test( 'goes from the last one to the first', async ( { page } ) => {
+		await page.setViewportSize( { width: 390, height: 900 } );
+		const slider = await open( page, 'image-few-slides', 'image-slider' );
+		const first = await slider.view();
+		expect( first ).toEqual( [ expect.stringContaining( 'Image 1' ) ] );
+		// A long swipe stops at the last slide.
+		const last = await slider.swipe();
+		expect( last ).toEqual( [ expect.stringContaining( 'Image 2' ) ] );
+		expect( await slider.press( slider.next ) ).toEqual( first );
+		expect( await slider.press( slider.next ) ).toEqual( last );
+		expect( await slider.press( slider.next ) ).toEqual( first );
+	} );
+
+	test( 'keeps their order after a resize', async ( { page } ) => {
+		const slider = await open(
+			page,
+			'image-loop-or-rewind',
+			'image-slider'
+		);
+		const names = [ 'Image 1', 'Image 2', 'Image 3' ];
+		// One press more each time, so the loop is left at different slides.
+		for ( const presses of [ 1, 2, 3 ] ) {
+			await page.setViewportSize( { width: 390, height: 900 } );
+			expect( await slider.view() ).toHaveLength( 1 );
+			for ( let i = 0; i < presses; i++ ) {
+				await slider.press( slider.next );
+			}
+			await page.setViewportSize( { width: 1280, height: 900 } );
+			await expect.poll( () => slider.inView() ).toHaveLength( 3 );
+			expect( await order( slider ) ).toEqual( names );
+		}
+	} );
+} );
+
+test( 'Tab goes to the links of the image slides in view only', async ( {
+	page,
+	browserName,
+} ) => {
+	// Safari leaves links out of Tab.
+	const back = browserName === 'webkit' ? 'Alt+Shift+Tab' : 'Shift+Tab';
+	const slider = await open(
+		page,
+		'image-lightbox-columns-loop',
+		'image-slider'
+	);
+	for ( let step = 0; step < 4; step++ ) {
+		const names = await slider.view();
+		await slider.prev.focus();
+		const start = await slider.track.evaluate(
+			( { swiper } ) => swiper.realIndex
+		);
+		const visited = [];
+		const link = slider.track.locator( '.swiper-slide a:focus' );
+		await page.keyboard.press( back );
+		while ( await link.count() ) {
+			visited.unshift(
+				await link.locator( 'img' ).getAttribute( 'alt' )
+			);
+			await page.keyboard.press( back );
+		}
+		expect( visited.length ).toBe( names.length );
+		visited.forEach( ( name, index ) =>
+			expect( names[ index ] ).toContain( name )
+		);
+		expect(
+			await slider.track.evaluate( ( { swiper } ) => swiper.realIndex )
+		).toBe( start );
+		await slider.press( slider.next );
+	}
+} );
+
+test( 'assistive technology gets the image slides in view only', async ( {
+	page,
+} ) => {
+	const slider = await open(
+		page,
+		'image-lightbox-columns-loop',
+		'image-slider'
+	);
+	const shown = () =>
+		slider.track
+			.locator( '.swiper-slide:not([aria-hidden="true"]) img' )
+			.evaluateAll( ( images ) => images.map( ( { alt } ) => alt ) );
+	for ( let step = 0; step < 4; step++ ) {
+		const names = await slider.view();
+		await expect
+			.poll( async () => ( await shown() ).length )
+			.toBe( names.length );
+		( await shown() ).forEach( ( name, index ) =>
+			expect( names[ index ] ).toContain( name )
+		);
+		// No link of a hidden slide is in the tab order.
+		await expect(
+			slider.track.locator(
+				'[aria-hidden="true"] a:not([tabindex="-1"])'
+			)
+		).toHaveCount( 0 );
+		await slider.press( slider.next );
+	}
+} );
+
+for ( const count of [ 1, 3 ] ) {
+	for ( const end of [ 'loop', 'end' ] ) {
+		test( `without arrows and dots Tab reaches every image link: ${ count } in view, ${ end }`, async ( {
+			page,
+			browserName,
+		} ) => {
+			const slider = await open(
+				page,
+				`image-no-controls-${ count }-${ end }`,
+				'image-slider'
+			);
+			await slider.root.evaluate( ( element ) =>
+				[ 'beforebegin', 'afterend' ].forEach( ( place ) => {
+					const button = document.createElement( 'button' );
+					button.textContent = place;
+					element.insertAdjacentElement( place, button );
+				} )
+			);
+			const link = slider.root.locator( '.gslider-image-link:focus' );
+			// Safari leaves links out of Tab.
+			const alt = browserName === 'webkit' ? 'Alt+' : '';
+			const walk = async ( from, key, to, names ) => {
+				await page.getByRole( 'button', { name: from } ).focus();
+				for ( const name of names ) {
+					await page.keyboard.press( `${ alt }${ key }` );
+					await expect( link.locator( 'img' ) ).toHaveAttribute(
+						'alt',
+						name
+					);
+					// The whole slide is in view, and autoplay waits.
+					await expect
+						.poll( async () => {
+							const box = await link.boundingBox();
+							const track = await slider.track.boundingBox();
+							return (
+								! ( await link.evaluate( ( element ) =>
+									element.closest( '[aria-hidden="true"]' )
+								) ) &&
+								box.x >= track.x - 2 &&
+								box.x + box.width <= track.x + track.width + 2
+							);
+						} )
+						.toBe( true );
+				}
+				await page.keyboard.press( `${ alt }${ key }` );
+				await expect(
+					page.getByRole( 'button', { name: to } )
+				).toBeFocused();
+			};
+			const names = [ 1, 2, 3, 4, 5, 6 ].map( ( n ) => `Image ${ n }` );
+			await walk( 'beforebegin', 'Tab', 'afterend', names );
+			await walk(
+				'afterend',
+				'Shift+Tab',
+				'beforebegin',
+				names.reverse()
+			);
+		} );
+	}
+}

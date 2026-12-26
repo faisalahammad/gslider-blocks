@@ -11,6 +11,7 @@
 
 namespace GSlider\RestApi;
 
+use GSlider\Blocks\ImageSlider\SlideEffect;
 use GSlider\Blocks\NewsTicker\NewsTickerRenderer;
 use GSlider\Blocks\PostCarousel\CardMarkupBuilder;
 use GSlider\Blocks\PostCarousel\PostCarouselRenderer;
@@ -72,6 +73,7 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 			'cardHoverAnimation',
 			'enableSpotlight',
 			'centeredSlides',
+			'rewind',
 			'freeMode',
 		];
 
@@ -609,6 +611,14 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 				$effect = $is_post_carousel ? PostCarouselRenderer::resolve_carousel_effect( $attrs ) : CarouselEffect::resolve_effect( $attrs );
 			}
 
+			// The Image Slider fades, flips and cubes only with one column on every device, and then shows one slide with no gap.
+			$is_single_slide = false;
+			if ( 'gslider-blocks/image-slider' === $block_name && class_exists( SlideEffect::class ) ) {
+				$columns         = $attrs['carouselPerColumn'] ?? [];
+				$is_single_slide = SlideEffect::shows_single_slide( $effect, $columns );
+				$effect          = SlideEffect::resolve( $effect, $columns );
+			}
+
 			$per_column     = is_array( $attrs['carouselPerColumn'] ?? null ) ? $attrs['carouselPerColumn'] : [];
 			$gap            = is_array( $attrs['carouselPerColumnGap'] ?? null ) ? $attrs['carouselPerColumnGap'] : [];
 			$speed          = is_array( $attrs['speed'] ?? null ) ? $attrs['speed'] : [];
@@ -665,8 +675,8 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 
 				if ( $is_carousel ) {
 					$breakpoint = [
-						'slidesPerView' => (float) ( $per_column[ $device ] ?? 1 ),
-						'spaceBetween'  => (int) ( $gap[ $device ] ?? 0 ),
+						'slidesPerView' => $is_single_slide ? 1.0 : (float) ( $per_column[ $device ] ?? 1 ),
+						'spaceBetween'  => $is_single_slide ? 0 : (int) ( $gap[ $device ] ?? 0 ),
 					] + $breakpoint;
 				}
 
@@ -723,8 +733,19 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 				$config['pagination']['progressbarOpposite'] = true;
 			}
 
-			if ( $is_query_carousel && 'fade' === $effect ) {
+			if ( ( $is_query_carousel || $is_single_slide ) && 'fade' === $effect ) {
 				$config['fadeEffect'] = [ 'crossFade' => true ];
+			}
+
+			if ( $is_single_slide && 'flip' === $effect ) {
+				$config['flipEffect'] = [ 'slideShadows' => false ];
+			}
+
+			if ( $is_single_slide && 'cube' === $effect ) {
+				$config['cubeEffect'] = [
+					'shadow'       => false,
+					'slideShadows' => false,
+				];
 			}
 
 			if ( $uses_slider_type && 'creative' === $slide_effect ) {
@@ -762,8 +783,13 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 				$config['centeredSlides'] = true;
 			}
 
-			if ( in_array( $block_name, [ 'gslider-blocks/flexi-content', 'gslider-blocks/post-carousel', 'gslider-blocks/product-carousel' ], true ) && ! empty( $attrs['centeredSlides'] ) ) {
+			if ( in_array( $block_name, [ 'gslider-blocks/flexi-content', 'gslider-blocks/image-slider', 'gslider-blocks/post-carousel', 'gslider-blocks/product-carousel' ], true ) && ! $is_single_slide && ! empty( $attrs['centeredSlides'] ) ) {
 				$config['centeredSlides'] = true;
+			}
+
+			// As in the markup: only without the loop.
+			if ( 'gslider-blocks/image-slider' === $block_name && ! empty( $attrs['rewind'] ) && ! $config['loop'] ) {
+				$config['rewind'] = true;
 			}
 
 			if ( $is_query_carousel && ! empty( $attrs['freeMode'] ) ) {
@@ -865,6 +891,7 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 					'id'               => self::sanitize_attr_value( 'id', $item['id'] ?? ( $index + 1 ) ),
 					'url'              => esc_url_raw( $item['url'] ?? '' ),
 					'alt'              => sanitize_text_field( $item['alt'] ?? '' ),
+					'altDecorative'    => ! empty( $item['altDecorative'] ),
 					'caption'          => sanitize_text_field( $item['caption'] ?? '' ),
 					'link'             => esc_url_raw( $item['link'] ?? '' ),
 					'tooltipText'      => sanitize_text_field( $item['tooltipText'] ?? '' ),

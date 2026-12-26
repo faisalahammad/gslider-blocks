@@ -24,6 +24,14 @@ const test = base.test.extend( {
 			}
 		} );
 		page.on( 'response', ( response ) => {
+			// The editor of an older WordPress asks for settings of the site
+			// that an Author may not read, and goes on without them.
+			if (
+				response.status() === 403 &&
+				/\/wp\/v2\/(settings|global-styles)\b/.test( response.url() )
+			) {
+				return;
+			}
 			if (
 				response.status() >= 400 &&
 				response.url().startsWith( baseURL )

@@ -1,0 +1,50 @@
+/*
+ * Slow zoom of the image in the active slide (src/carousel/kenBurns.ts).
+ * Include the mixin at the top level of the stylesheet.
+ *
+ * It runs only in a wrapper with the class `has-ken-burns`, which can set
+ * --gslider-ken-burns-from, --gslider-ken-burns-to and
+ * --gslider-ken-burns-duration. To zoom out, swap the first two.
+ * --gslider-ken-burns-origin aims the zoom at a part of the image.
+ *
+ * @param {string} $wrapper Selector of the block wrapper.
+ * @param {string} $image   Selector of the element to scale inside a slide.
+ */
+@mixin styles($wrapper, $image) {
+
+	@keyframes gslider-ken-burns {
+
+		from {
+			transform: scale(var(--gslider-ken-burns-from, 1));
+		}
+
+		to {
+			transform: scale(var(--gslider-ken-burns-to, 1.15));
+		}
+	}
+
+	#{$wrapper}.has-ken-burns .is-ken-burns-active {
+
+		#{$image} {
+			transform-origin: var(--gslider-ken-burns-origin, center);
+			animation: gslider-ken-burns var(--gslider-ken-burns-duration, 5s) linear forwards;
+		}
+	}
+
+	#{$wrapper}.has-ken-burns.is-paused .is-ken-burns-active {
+
+		#{$image} {
+			animation-play-state: paused;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+
+		#{$wrapper}.has-ken-burns .is-ken-burns-active {
+
+			#{$image} {
+				animation: none;
+			}
+		}
+	}
+}

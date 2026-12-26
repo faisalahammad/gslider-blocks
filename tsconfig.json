@@ -1,0 +1,27 @@
+{
+	"compilerOptions": {
+		"target": "ES2022",
+		"module": "ESNext",
+		"moduleResolution": "bundler",
+		"lib": [ "ES2022", "DOM", "DOM.Iterable" ],
+		"jsx": "react-jsx",
+		"types": [],
+		"strict": true,
+		"noEmit": true,
+		"isolatedModules": true,
+		"verbatimModuleSyntax": true,
+		"skipLibCheck": true,
+		"forceConsistentCasingInFileNames": true,
+		"paths": {
+			"@Components/*": [ "./types/components/*", "./src/components/*" ],
+			"@Utils/*": [ "./src/utils/*" ],
+			"@Constants": [ "./src/constants" ],
+			"@Constants/*": [ "./src/constants/*" ],
+			"@Store": [ "./src/store" ],
+			"@Store/*": [ "./src/store/*" ],
+			"@Blocks/*": [ "./src/blocks/*" ],
+			"@Carousel/*": [ "./src/carousel/*" ]
+		}
+	},
+	"include": [ "src/**/*.ts", "src/**/*.tsx", "types/**/*.d.ts" ]
+}

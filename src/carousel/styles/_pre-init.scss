@@ -1,0 +1,16 @@
+/*
+ * The width of a slide before Swiper starts, from the two custom properties of
+ * preInitProperties() in src/carousel/styling/mediaFrame.ts. Without them a
+ * slide has the full width and no gap, as in Swiper's own stylesheet.
+ * It is not a generated style: StyleGenerator drops a selector with :not().
+ * Include the mixin inside the rule of the block wrapper.
+ */
+@mixin styles {
+
+	.swiper:not(.swiper-initialized) .swiper-slide {
+		width: calc((100% - (var(--gslider-per-view, 1) - 1) * var(--gslider-gap, 0px)) / var(--gslider-per-view, 1));
+		// The unit belongs to the value that preInitProperties() prints.
+		// stylelint-disable-next-line length-zero-no-unit
+		margin-inline-end: var(--gslider-gap, 0px);
+	}
+}

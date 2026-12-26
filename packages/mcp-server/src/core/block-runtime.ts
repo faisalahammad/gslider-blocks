@@ -58,7 +58,7 @@ export function iconLibrary(): Record< string, { svg: { solid: IconShape } } > {
 
 /**
  * The markup a dynamic block stores for an icon, as the editor writes it
- * (src/utils/generateSvgIcon.js).
+ * (src/utils/generateSvgIcon.ts).
  * @param name Name of an icon in the library.
  */
 export function storedIconMarkup( name: string ): string {
@@ -139,7 +139,7 @@ export function ensureDom(): void {
 			store.set( key, String( value ) ),
 		removeItem: ( key: string ) => store.delete( key ),
 	};
-	// Where save() looks for the icon library (src/utils/savedIcon.js)
+	// Where save() looks for the icon library (src/utils/savedIcon.tsx)
 	( target.window as Record< string, unknown > ).gsliderSavedIcons = {
 		get library() {
 			return iconLibrary();

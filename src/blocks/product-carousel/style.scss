@@ -1548,7 +1548,7 @@ $pagination: ".swiper-pagination-product-carousel";
 	 * already take the width Swiper gives them (styling/buildStartStyles.js
 	 * sets the columns, gap and narrowest card per device), so nothing moves
 	 * when the carousel starts. `.swiper` is a size container only until
-	 * then: `--gslider-start-count` is the column count fitColumns.js keeps
+	 * then: `--gslider-start-count` is the column count fitColumns.ts keeps
 	 * in a container that narrow. The row scrolls sideways, so every product
 	 * can be reached without JavaScript.
 	 */
@@ -3061,7 +3061,7 @@ $pagination: ".swiper-pagination-product-carousel";
 }
 
 /*
- * Product video (src/carousel/embedVideo.js): the click-to-load facade lies
+ * Product video (src/carousel/embedVideo.ts): the click-to-load facade lies
  * over the card image, which is its poster. Until a video plays, only the
  * play button takes clicks, so the rest of the image still opens the product
  * or the lightbox; the player then fills the image box, above the whole-card

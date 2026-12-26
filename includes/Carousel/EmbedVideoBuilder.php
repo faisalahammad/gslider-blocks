@@ -2,11 +2,11 @@
 /**
  * Shared click-to-load video facade.
  *
- * Prints the facade markup that src/carousel/embedVideo.js turns into a
+ * Prints the facade markup that src/carousel/embedVideo.ts turns into a
  * player on click: a box with the provider and the video ID, and a play
  * button. Nothing loads from a video host until the visitor presses play.
  * It also reads a video link (YouTube, Vimeo or a video file), the same way
- * parseVideo() does in embedVideo.js.
+ * parseVideo() does in embedVideo.ts.
  *
  * @package GSlider\Carousel
  * @since   1.2.4

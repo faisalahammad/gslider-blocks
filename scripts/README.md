@@ -40,6 +40,16 @@ Build previews with:
 type. `GSLIDER_AUDIT_WP_ROOT` and `GSLIDER_AUDIT_WP` override the WordPress
 root and the WP-CLI command.
 
+## check-minimum-wordpress.js
+
+Fails when "Requires at least" in `gslider-blocks.php` or `readme.txt` is older
+than the scripts in `build/` need. WordPress leaves a script out without a
+message when a dependency is missing, and then no block is in the editor. CI
+runs it after the build:
+
+    npm run build
+    npm run check:minimum-wordpress
+
 ## sync-zenlightbox.mjs
 
 Copies the two built files of `packages/zenlightbox` that the plugin ships to

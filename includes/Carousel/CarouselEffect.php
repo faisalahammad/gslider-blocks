@@ -19,7 +19,7 @@ if ( ! class_exists( CarouselEffect::class, false ) ) {
      *
      * Swiper's fade, cube, flip and cards effects stack the slides and show
      * one at a time, so they are kept only where the carousel shows one slide
-     * per view. Mirrors carouselEffect.js.
+     * per view. Mirrors carouselEffect.ts.
      *
      * A block whose own layout fixes the shape of its slides says so in
      * `$layout`:

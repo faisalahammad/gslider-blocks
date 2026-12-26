@@ -1,0 +1,440 @@
+[
+	{
+		"file": "1.1.6-default.html",
+		"savedWith": "1.1.6",
+		"origin": "post",
+		"expects": "deprecated"
+	},
+	{
+		"file": "1.1.6-gap-no-dots.html",
+		"savedWith": "1.1.6",
+		"origin": "post",
+		"expects": "deprecated"
+	},
+	{
+		"file": "1.1.6-gap-wide.html",
+		"savedWith": "1.1.6",
+		"origin": "post",
+		"expects": "current"
+	},
+	{
+		"file": "1.1.6-icon-no-dots.html",
+		"savedWith": "1.1.6",
+		"origin": "post",
+		"expects": "deprecated"
+	},
+	{
+		"file": "1.1.6-no-dots.html",
+		"savedWith": "1.1.6",
+		"origin": "post",
+		"expects": "deprecated"
+	},
+	{
+		"file": "1.1.6-wide.html",
+		"savedWith": "1.1.6",
+		"origin": "post",
+		"expects": "deprecated"
+	},
+	{
+		"file": "1.1.9-carousel.html",
+		"savedWith": "1.1.9",
+		"origin": "post",
+		"expects": "deprecated"
+	},
+	{
+		"file": "1.1.9-coverflow.html",
+		"savedWith": "1.1.9",
+		"origin": "post",
+		"expects": "deprecated"
+	},
+	{
+		"file": "1.1.9-default.html",
+		"savedWith": "1.1.9",
+		"origin": "post",
+		"expects": "deprecated"
+	},
+	{
+		"file": "1.1.9-fade.html",
+		"savedWith": "1.1.9",
+		"origin": "post",
+		"expects": "deprecated"
+	},
+	{
+		"file": "1.1.9-gap.html",
+		"savedWith": "1.1.9",
+		"origin": "post",
+		"expects": "current"
+	},
+	{
+		"file": "1.1.9-icon-arrows.html",
+		"savedWith": "1.1.9",
+		"origin": "post",
+		"expects": "deprecated"
+	},
+	{
+		"file": "1.1.9-image-and-icon-arrows.html",
+		"savedWith": "1.1.9",
+		"origin": "post",
+		"expects": "deprecated"
+	},
+	{
+		"file": "1.1.9-img-carousel.html",
+		"savedWith": "1.1.9",
+		"origin": "post",
+		"expects": "deprecated"
+	},
+	{
+		"file": "1.1.9-img-coverflow.html",
+		"savedWith": "1.1.9",
+		"origin": "post",
+		"expects": "deprecated"
+	},
+	{
+		"file": "1.1.9-img-default.html",
+		"savedWith": "1.1.9",
+		"origin": "post",
+		"expects": "deprecated"
+	},
+	{
+		"file": "1.1.9-img-fade.html",
+		"savedWith": "1.1.9",
+		"origin": "post",
+		"expects": "deprecated"
+	},
+	{
+		"file": "1.1.9-img-outside.html",
+		"savedWith": "1.1.9",
+		"origin": "post",
+		"expects": "deprecated"
+	},
+	{
+		"file": "1.1.9-img-styled.html",
+		"savedWith": "1.1.9",
+		"origin": "post",
+		"expects": "deprecated"
+	},
+	{
+		"file": "1.1.9-lightbox-no-images.html",
+		"savedWith": "1.1.9",
+		"origin": "post",
+		"expects": "deprecated"
+	},
+	{
+		"file": "1.1.9-lightbox.html",
+		"savedWith": "1.1.9",
+		"origin": "post",
+		"expects": "deprecated"
+	},
+	{
+		"file": "1.1.9-outside.html",
+		"savedWith": "1.1.9",
+		"origin": "post",
+		"expects": "deprecated"
+	},
+	{
+		"file": "1.1.9-styled.html",
+		"savedWith": "1.1.9",
+		"origin": "post",
+		"expects": "deprecated"
+	},
+	{
+		"file": "1.2.0-default.html",
+		"savedWith": "1.2.0",
+		"origin": "post",
+		"expects": "deprecated"
+	},
+	{
+		"file": "1.2.0-gap-no-dots.html",
+		"savedWith": "1.2.0",
+		"origin": "post",
+		"expects": "deprecated"
+	},
+	{
+		"file": "1.2.0-gap-wide.html",
+		"savedWith": "1.2.0",
+		"origin": "post",
+		"expects": "current"
+	},
+	{
+		"file": "1.2.0-icon-no-dots.html",
+		"savedWith": "1.2.0",
+		"origin": "post",
+		"expects": "deprecated"
+	},
+	{
+		"file": "1.2.0-no-dots.html",
+		"savedWith": "1.2.0",
+		"origin": "post",
+		"expects": "deprecated"
+	},
+	{
+		"file": "1.2.0-wide.html",
+		"savedWith": "1.2.0",
+		"origin": "post",
+		"expects": "deprecated"
+	},
+	{
+		"file": "1.2.1-default.html",
+		"savedWith": "1.2.1",
+		"origin": "post",
+		"expects": "current"
+	},
+	{
+		"file": "1.2.1-gap-no-dots.html",
+		"savedWith": "1.2.1",
+		"origin": "post",
+		"expects": "current"
+	},
+	{
+		"file": "1.2.1-no-dots.html",
+		"savedWith": "1.2.1",
+		"origin": "post",
+		"expects": "current"
+	},
+	{
+		"file": "1.2.1-typed.html",
+		"savedWith": "1.2.1",
+		"origin": "post",
+		"expects": "current"
+	},
+	{
+		"file": "1.2.1-wide.html",
+		"savedWith": "1.2.1",
+		"origin": "post",
+		"expects": "current"
+	},
+	{
+		"file": "1.2.3-carousel.html",
+		"savedWith": "1.2.3",
+		"origin": "post",
+		"expects": "current"
+	},
+	{
+		"file": "1.2.3-coverflow.html",
+		"savedWith": "1.2.3",
+		"origin": "post",
+		"expects": "current"
+	},
+	{
+		"file": "1.2.3-default.html",
+		"savedWith": "1.2.3",
+		"origin": "post",
+		"expects": "current"
+	},
+	{
+		"file": "1.2.3-fade.html",
+		"savedWith": "1.2.3",
+		"origin": "post",
+		"expects": "current"
+	},
+	{
+		"file": "1.2.3-icon-arrows.html",
+		"savedWith": "1.2.3",
+		"origin": "post",
+		"expects": "current"
+	},
+	{
+		"file": "1.2.3-image-and-icon-arrows.html",
+		"savedWith": "1.2.3",
+		"origin": "post",
+		"expects": "current"
+	},
+	{
+		"file": "1.2.3-lightbox-desktop-links.html",
+		"savedWith": "1.2.3",
+		"origin": "post",
+		"expects": "current"
+	},
+	{
+		"file": "1.2.3-lightbox.html",
+		"savedWith": "1.2.3",
+		"origin": "post",
+		"expects": "current"
+	},
+	{
+		"file": "1.2.3-outside.html",
+		"savedWith": "1.2.3",
+		"origin": "post",
+		"expects": "current"
+	},
+	{
+		"file": "1.2.3-pattern-full-width-hero-slider.html",
+		"savedWith": "1.2.3",
+		"origin": "post",
+		"expects": "current"
+	},
+	{
+		"file": "1.2.3-pattern-product-showcase-carousel.html",
+		"savedWith": "1.2.3",
+		"origin": "post",
+		"expects": "current"
+	},
+	{
+		"file": "1.2.3-styled.html",
+		"savedWith": "1.2.3",
+		"origin": "post",
+		"expects": "current"
+	},
+	{
+		"file": "filtered-wp66-1.2.1-default.html",
+		"savedWith": "1.2.1",
+		"origin": "filtered",
+		"expects": "deprecated"
+	},
+	{
+		"file": "filtered-wp66-arrows-inside-default.html",
+		"savedWith": "1.2.4",
+		"origin": "filtered",
+		"expects": "deprecated"
+	},
+	{
+		"file": "filtered-wp66-arrows-inside-icons.html",
+		"savedWith": "1.2.4",
+		"origin": "filtered",
+		"expects": "deprecated"
+	},
+	{
+		"file": "filtered-wp66-caption-desktop.html",
+		"savedWith": "1.2.4",
+		"origin": "filtered",
+		"expects": "deprecated"
+	},
+	{
+		"file": "filtered-wp66-lightbox.html",
+		"savedWith": "1.2.4",
+		"origin": "filtered",
+		"expects": "deprecated"
+	},
+	{
+		"file": "filtered-wp66-links-administrator.html",
+		"savedWith": "1.2.4",
+		"origin": "filtered",
+		"expects": "deprecated"
+	},
+	{
+		"file": "filtered-wp66-links.html",
+		"savedWith": "1.2.4",
+		"origin": "filtered",
+		"expects": "deprecated"
+	},
+	{
+		"file": "pattern-1.2.1-full-width-hero-slider.html",
+		"savedWith": "1.2.1",
+		"origin": "pattern",
+		"expects": "current"
+	},
+	{
+		"file": "pattern-1.2.1-product-showcase-carousel.html",
+		"savedWith": "1.2.1",
+		"origin": "pattern",
+		"expects": "current"
+	},
+	{
+		"file": "pattern-1.2.2-full-width-hero-slider.html",
+		"savedWith": "1.2.2",
+		"origin": "pattern",
+		"expects": "current"
+	},
+	{
+		"file": "pattern-1.2.2-product-showcase-carousel.html",
+		"savedWith": "1.2.2",
+		"origin": "pattern",
+		"expects": "current"
+	},
+	{
+		"file": "synthetic-no-icons.html",
+		"savedWith": "1.2.4",
+		"origin": "synthetic",
+		"expects": "deprecated"
+	},
+	{
+		"file": "synthetic-no-images-lightbox.html",
+		"savedWith": "1.2.1",
+		"origin": "synthetic",
+		"expects": "deprecated"
+	},
+	{
+		"file": "synthetic-v1_1_5-gap-0.html",
+		"savedWith": "1.1.5",
+		"origin": "synthetic",
+		"expects": "deprecated"
+	},
+	{
+		"file": "synthetic-v1_1_5.html",
+		"savedWith": "1.1.5",
+		"origin": "synthetic",
+		"expects": "deprecated"
+	},
+	{
+		"file": "synthetic-v1_1_6-gap-desktop-0.html",
+		"savedWith": "1.1.6",
+		"origin": "synthetic",
+		"expects": "deprecated"
+	},
+	{
+		"file": "synthetic-v1_1_6-gap-mobile-only.html",
+		"savedWith": "1.1.6",
+		"origin": "synthetic",
+		"expects": "deprecated"
+	},
+	{
+		"file": "synthetic-v1_1_6-gap-no-desktop.html",
+		"savedWith": "1.1.6",
+		"origin": "synthetic",
+		"expects": "deprecated"
+	},
+	{
+		"file": "synthetic-v1_1_6-gap-no-tablet.html",
+		"savedWith": "1.1.6",
+		"origin": "synthetic",
+		"expects": "deprecated"
+	},
+	{
+		"file": "synthetic-v1_1_6-gap-set.html",
+		"savedWith": "1.1.6",
+		"origin": "synthetic",
+		"expects": "deprecated"
+	},
+	{
+		"file": "synthetic-v1_1_6-gap-tablet-0.html",
+		"savedWith": "1.1.6",
+		"origin": "synthetic",
+		"expects": "deprecated"
+	},
+	{
+		"file": "synthetic-v1_1_6.html",
+		"savedWith": "1.1.6",
+		"origin": "synthetic",
+		"expects": "deprecated"
+	},
+	{
+		"file": "synthetic-v1_1_7.html",
+		"savedWith": "1.1.7",
+		"origin": "synthetic",
+		"expects": "deprecated"
+	},
+	{
+		"file": "synthetic-v1_2_0-gap-0.html",
+		"savedWith": "1.2.0",
+		"origin": "synthetic",
+		"expects": "deprecated"
+	},
+	{
+		"file": "synthetic-v1_2_0.html",
+		"savedWith": "1.2.0",
+		"origin": "synthetic",
+		"expects": "deprecated"
+	},
+	{
+		"file": "synthetic-v1_2_1.html",
+		"savedWith": "1.2.1",
+		"origin": "synthetic",
+		"expects": "deprecated"
+	},
+	{
+		"file": "synthetic-v1_2_1_globalid.html",
+		"savedWith": "1.2.1",
+		"origin": "synthetic",
+		"expects": "deprecated"
+	}
+]

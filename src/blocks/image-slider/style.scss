@@ -1,4 +1,18 @@
 @use "../../carousel/styles/embed-video";
+@use "../../carousel/styles/focus-ring" as *;
+@use "../../carousel/styles/hit-area";
+@use "../../carousel/styles/pre-init";
+
+/*
+ * 24px between the centres of two default bullets, so their hit areas do not
+ * overlap. A row of more than 10 bullets keeps Swiper's own gap, so it still
+ * fits on one line on a phone; dynamic bullets show only a few at a time.
+ * `:where()` lets a site's own CSS for the gap win. A browser without `:has()`
+ * skips the rule and keeps Swiper's gap.
+ */
+:where(.gslider-image-slider-wrapper:not(:has(.swiper-pagination:not(.swiper-pagination-bullets-dynamic) > .swiper-pagination-bullet:nth-child(11)))) {
+	--swiper-pagination-bullet-horizontal-gap: 8px;
+}
 
 .gslider-image-slider-wrapper {
 
@@ -17,6 +31,8 @@
 			box-sizing: border-box;
 		}
 	}
+
+	@include pre-init.styles;
 
 	.gslider-image-slider-content-wrapper {
 		box-sizing: border-box;
@@ -50,11 +66,6 @@
 		text-decoration: none;
 		outline: none;
 		transition: opacity 0.3s ease, transform 0.3s ease;
-
-		&:focus {
-			outline: 2px solid #2271b1;
-			outline-offset: 2px;
-		}
 
 		img {
 			display: block;
@@ -141,6 +152,63 @@
 
 	@include embed-video.styles;
 
+	.swiper-pagination-bullet {
+
+		@include hit-area.bullet-hit-area;
+	}
+
+	@include hit-area.dynamic-bullets;
+
+	/*
+	 * Keyboard focus. The wrapper class stands twice, so the ring stays on an
+	 * arrow with a hover shadow from the block's own settings.
+	 */
+	&#{&} .swiper-button-prev:focus-visible,
+	&#{&} .swiper-button-next:focus-visible,
+	&#{&} .swiper-pagination-bullet:focus-visible {
+
+		@include focus-ring;
+	}
+
+	// Some themes draw a line on everything in focus, also after a click.
+	.swiper-button-prev:focus:not(:focus-visible),
+	.swiper-button-next:focus:not(:focus-visible),
+	.swiper-pagination-bullet:focus:not(:focus-visible) {
+		outline: none;
+	}
+
+	// A bullet is nearly transparent, and its ring would be as well.
+	&#{&} .swiper-pagination-bullet:focus-visible {
+		opacity: 1;
+	}
+
+	/*
+	 * The slide cuts off the top and the bottom of a tall image, so the ring of
+	 * its link goes around the slide.
+	 */
+	.gslider-image-slider-content-wrapper:has(.gslider-image-link:focus-visible)::after {
+		content: "";
+		position: absolute;
+		inset: 0;
+		border-radius: inherit;
+		pointer-events: none;
+
+		@include focus-ring($inset: true);
+	}
+
+	// A browser without `:has()` shows it on the link.
+	@supports not selector(:has(a)) {
+
+		.gslider-image-link:focus-visible::after {
+			content: "";
+			position: absolute;
+			inset: 0;
+			pointer-events: none;
+
+			@include focus-ring($inset: true);
+		}
+	}
+
 	@media (prefers-reduced-motion: reduce) {
 
 		.gslider-image-item,
@@ -155,6 +223,78 @@
 			transform: none !important;
 		}
 	}
+}
+
+/*
+ * Swiper gives each slide the width of the slider in pixels. A flex item or a
+ * grid cell is at least as wide as the narrowest its content can be. With more
+ * slides than the slider shows at once, the two make each other wider without
+ * end. A grid whose column may shrink to nothing asks its parent for no width,
+ * and still fills what it gets.
+ *
+ * As a flex item such a slider lets the others shrink first, so a width that a
+ * site has set stays as it is. Both only for a slider that has the fault: one
+ * that shows all its slides gets its width as a flex item from them.
+ */
+@mixin shows-all-slides($breakpoint) {
+
+	@for $shown from 2 through 12 {
+
+		.gslider-image-slider-wrapper[data-swiper-settings*='"#{$breakpoint}":{"slidesPerView":#{$shown},']:not(:has(.swiper-wrapper > :nth-child(#{$shown + 1}))) {
+			--gslider-slides-shrink: 1;
+			--gslider-slides-display: block;
+		}
+	}
+}
+
+@supports selector(:has(a)) {
+
+	:where(.gslider-image-slider-wrapper:has(.swiper-wrapper > :nth-child(2))) {
+		flex-shrink: var(--gslider-slides-shrink, 0);
+	}
+
+	.gslider-image-slider-wrapper:has(.swiper-wrapper > :nth-child(2)) .swiper {
+		display: var(--gslider-slides-display, grid);
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	@media (max-width: 767.98px) {
+
+		@include shows-all-slides(0);
+	}
+
+	@media (min-width: 768px) and (max-width: 1024.98px) {
+
+		@include shows-all-slides(768);
+	}
+
+	@media (min-width: 1025px) {
+
+		@include shows-all-slides(1025);
+	}
+}
+
+/*
+ * In a Row block nothing says how wide the slider should be. It takes the full
+ * row, or half of one that does not wrap when something stands beside it. Its
+ * own style element and the editor's button for a new block do not count.
+ * `:where()` lets the width settings of the Row and a site's own CSS win.
+ */
+:where(.is-layout-flex:not(.is-vertical)) > :where(.gslider-image-slider-wrapper) {
+	flex-shrink: 1;
+	width: 100%;
+	min-width: 0;
+}
+
+:where(.is-layout-flex.is-nowrap:not(.is-vertical)) > :where(.gslider-image-slider-wrapper:has(~ :not(style, .block-list-appender))),
+:where(.is-layout-flex.is-nowrap:not(.is-vertical) > :not(style)) ~ :where(.gslider-image-slider-wrapper) {
+	flex-shrink: 0;
+	width: 50%;
+}
+
+// Several sliders share the row.
+:where(.is-layout-flex.is-nowrap:not(.is-vertical):has(> .gslider-image-slider-wrapper ~ .gslider-image-slider-wrapper)) > :where(.gslider-image-slider-wrapper) {
+	flex-shrink: 1;
 }
 
 // Popover styles - WordPress renders popover in fallback container

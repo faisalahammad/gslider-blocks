@@ -1,7 +1,8 @@
 <?php
 /**
  * Fills the throwaway site of the browser tests: posts, products, one page per
- * slider (pages.json, from pages.mjs) and one page per bundled pattern.
+ * slider (pages.json, from pages.mjs), one page per bundled pattern, and one
+ * page per saved block that WordPress filtered (filtered.json, from server.mjs).
  *
  * The blueprint runs it once, inside WordPress.
  *
@@ -77,6 +78,10 @@ for ( $gslider_e2e_i = 1; $gslider_e2e_i <= 7; $gslider_e2e_i++ ) {
 	);
 	set_post_thumbnail( $gslider_e2e_id, $gslider_e2e_image( "post-$gslider_e2e_i", $gslider_e2e_i ) );
 
+	// The minimal site has no shop.
+	if ( ! class_exists( 'WC_Product_Simple' ) ) {
+		continue;
+	}
 	$gslider_e2e_product = new WC_Product_Simple();
 	$gslider_e2e_product->set_name( "Product $gslider_e2e_i" );
 	$gslider_e2e_product->set_regular_price( (string) ( 10 + $gslider_e2e_i ) );
@@ -112,6 +117,54 @@ foreach ( $gslider_e2e_pages as $gslider_e2e_slug => $gslider_e2e_content ) {
 		)
 	);
 }
+
+// Saved blocks as a user without unfiltered_html stores them: wp_insert_post()
+// runs every filter of a real save. Pages, so the posts above stay seven.
+$gslider_e2e_admin  = get_current_user_id();
+$gslider_e2e_author = wp_insert_user(
+	array(
+		'user_login' => 'e2e-author',
+		'user_pass'  => 'e2e-local-only',
+		'user_email' => 'e2e-author@example.com',
+		'role'       => 'author',
+	)
+);
+wp_set_current_user( $gslider_e2e_author );
+if ( ! has_filter( 'content_save_pre', 'wp_filter_post_kses' ) ) {
+	// Printed, because WordPress hides the message of an exception.
+	echo 'seed.php: WordPress does not filter what the Author saves.';
+	exit( 1 );
+}
+
+$gslider_e2e_filtered = json_decode( file_get_contents( __DIR__ . '/filtered.json' ), true );
+foreach ( $gslider_e2e_filtered as $gslider_e2e_case => $gslider_e2e_content ) {
+	wp_insert_post(
+		wp_slash(
+			array(
+				'post_type'    => 'page',
+				'post_name'    => "filtered-$gslider_e2e_case",
+				'post_title'   => "filtered-$gslider_e2e_case",
+				'post_content' => $gslider_e2e_content,
+				'post_status'  => 'publish',
+				'post_author'  => $gslider_e2e_author,
+			)
+		)
+	);
+}
+
+// A draft post, because an Author cannot open a page in the editor.
+wp_insert_post(
+	wp_slash(
+		array(
+			'post_name'    => 'filtered-author-draft',
+			'post_title'   => 'filtered-author-draft',
+			'post_content' => $gslider_e2e_filtered['image-slider-arrows-inside-default'],
+			'post_status'  => 'draft',
+			'post_author'  => $gslider_e2e_author,
+		)
+	)
+);
+wp_set_current_user( $gslider_e2e_admin );
 
 // Last, so the test runner sees the site as ready only when all is in place.
 wp_insert_post(

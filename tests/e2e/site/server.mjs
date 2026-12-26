@@ -9,6 +9,7 @@ import { spawn } from 'child_process';
 import {
 	copyFileSync,
 	existsSync,
+	globSync,
 	mkdirSync,
 	readFileSync,
 	writeFileSync,
@@ -28,6 +29,48 @@ const { core } = JSON.parse(
 	readFileSync( path.join( root, '.wp-env.json' ), 'utf8' )
 );
 const wpVersion = process.env.E2E_WP || core.split( '#' )[ 1 ];
+const phpVersion = process.env.E2E_PHP || '8.3';
+
+// "minimal" has no shop: WooCommerce does not run on an old WordPress.
+const BLUEPRINTS = {
+	full: 'blueprint.json',
+	minimal: 'blueprint-minimal.json',
+};
+const site = process.env.E2E_SITE || 'full';
+if ( ! BLUEPRINTS[ site ] ) {
+	throw new Error( `E2E_SITE: unknown site "${ site }"` );
+}
+
+/**
+ * Saved blocks that seed.php stores as an Author, whose content WordPress
+ * filters. One file per case, one whole block per file. A case is named after
+ * the block and the file: "image-slider-defaults".
+ */
+const FILTERED_FIXTURES = [
+	'src/blocks/image-slider/test/fixtures/save/*.html',
+	// A slider with its styles. The files above are saved without them.
+	'src/blocks/image-slider/test/fixtures/content/1.2.3-icon-arrows.html',
+];
+
+const readFilteredCases = () => {
+	const cases = {};
+	for ( const pattern of FILTERED_FIXTURES ) {
+		const files = globSync( pattern, { cwd: root } ).sort();
+		if ( ! files.length ) {
+			throw new Error( `No saved markup found: ${ pattern }` );
+		}
+		const block = pattern.split( '/' )[ 2 ];
+		for ( const file of files ) {
+			// Also the address of a page, which has no dots.
+			const name = path.basename( file, '.html' ).replaceAll( '.', '-' );
+			cases[ `${ block }-${ name }` ] = readFileSync(
+				path.join( root, file ),
+				'utf8'
+			);
+		}
+	}
+	return cases;
+};
 
 if ( ! existsSync( path.join( root, 'build/blocks' ) ) ) {
 	throw new Error( 'Run "npm run build" first: build/blocks is missing.' );
@@ -38,6 +81,10 @@ copyFileSync( path.join( here, 'seed.php' ), path.join( data, 'seed.php' ) );
 writeFileSync(
 	path.join( data, 'pages.json' ),
 	JSON.stringify( await buildPages() )
+);
+writeFileSync(
+	path.join( data, 'filtered.json' ),
+	JSON.stringify( readFilteredCases() )
 );
 
 const plugin = '/wordpress/wp-content/plugins/gslider-blocks';
@@ -67,7 +114,7 @@ const server = spawn(
 		'server',
 		`--port=${ port }`,
 		`--wp=${ wpVersion }`,
-		'--php=8.3',
+		`--php=${ phpVersion }`,
 		// An update in the background closes the site for maintenance.
 		'--define-bool',
 		'AUTOMATIC_UPDATER_DISABLED',
@@ -75,7 +122,7 @@ const server = spawn(
 		'--define-bool',
 		'DISABLE_WP_CRON',
 		'true',
-		`--blueprint=${ path.join( here, 'blueprint.json' ) }`,
+		`--blueprint=${ path.join( here, BLUEPRINTS[ site ] ) }`,
 		...mounts.map( ( mount ) => `--mount=${ mount }` ),
 	],
 	{ stdio: 'inherit' }

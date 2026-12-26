@@ -1,0 +1,98 @@
+import type { ShadowValues } from '@Components/box-shadow-control';
+import type { AttributeValue, Device, Responsive } from '@Utils/types';
+import type attributes from './attributes';
+
+export type { Device, Responsive };
+
+/** CSS properties and their values. */
+export type Styles = Record< string, string | undefined >;
+
+/** One slide. */
+export interface SliderImage {
+	/** The attachment, or a made up number for a duplicate. */
+	id: number;
+	url: string;
+	alt: string;
+	/** Saved with an empty alt, unless the image is a link. */
+	altDecorative?: boolean;
+	/** Caption or alt were edited in the block. Only the editor reads it. */
+	textEdited?: boolean;
+	caption?: string;
+	link?: string;
+	tooltipText?: string;
+	/** `html5` for a slide without a video. Slides of older versions have none. */
+	videoSource?: string;
+	videoExternalUrl?: string;
+	videoExternalId?: string;
+}
+
+/** What the controls save where the default does not tell it. */
+interface SavedValues {
+	deviceType: Device;
+	images: SliderImage[];
+	navigationArrowBoxShadowValues: ShadowValues;
+	navigationArrowBoxShadowHoverValues: ShadowValues;
+	imageBoxShadowValues: ShadowValues;
+	imageBoxShadowHoverValues: ShadowValues;
+	globalBoxShadowValues: ShadowValues;
+	globalBoxShadowHoverValues: ShadowValues;
+	/** `null` once an image is removed. */
+	navigationArrowsIconLeftImageUrl: string | null;
+	navigationArrowsIconLeftImageAlt: string | null;
+	navigationArrowsIconLeftImageID: string | number | null;
+	navigationArrowsIconRightImageUrl: string | null;
+	navigationArrowsIconRightImageAlt: string | null;
+	navigationArrowsIconRightImageID: string | number | null;
+	globalNormalBackgroundImageUrl: Responsive< string | null >;
+	globalHoverBackgroundImageUrl: Responsive< string | null >;
+}
+
+export type ImageSliderAttributes = {
+	[ Name in keyof typeof attributes ]: Name extends keyof SavedValues
+		? SavedValues[ Name ]
+		: AttributeValue< ( typeof attributes )[ Name ] >;
+};
+
+/** `null` once an image is removed, which React leaves out of the markup. */
+interface PrintedAttributes {
+	navigationArrowsIconLeftImageUrl: string;
+	navigationArrowsIconRightImageUrl: string;
+	navigationArrowsIconLeftImageAlt: string;
+	navigationArrowsIconRightImageAlt: string;
+}
+
+export interface SaveProps {
+	attributes: Omit< ImageSliderAttributes, keyof PrintedAttributes > &
+		PrintedAttributes;
+}
+
+/** Attributes of the versions before 1.2.2, with one lightbox for all devices. */
+export type LegacyAttributes = Omit<
+	ImageSliderAttributes,
+	'enableLightbox'
+> & {
+	enableLightbox: boolean;
+	/** From the "Additional CSS class(es)" field. */
+	className?: string;
+};
+
+export interface LegacySaveProps {
+	attributes: Omit< LegacyAttributes, keyof PrintedAttributes > &
+		PrintedAttributes;
+}
+
+export type SetAttributes = (
+	attributes: Partial< ImageSliderAttributes >
+) => void;
+
+type Tab = 'general' | 'styles' | 'advanced';
+
+/** Props of every panel of the inspector. */
+export interface PanelProps {
+	attributes: ImageSliderAttributes;
+	setAttributes: SetAttributes;
+	/** The open panel of each tab. */
+	openPanels: Record< Tab, string | null >;
+	/** Opens a panel, or closes it when it is open. */
+	togglePanel: ( tab: Tab, panel: string ) => void;
+}

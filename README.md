@@ -34,7 +34,7 @@
     <img src="https://img.shields.io/badge/PRs-welcome-brightgreen.svg" alt="PRs Welcome">
   </a>
   <a href="https://wordpress.org/">
-    <img src="https://img.shields.io/badge/WordPress-6.3+-blue.svg?logo=wordpress" alt="WordPress 6.3+">
+    <img src="https://img.shields.io/badge/WordPress-6.6+-blue.svg?logo=wordpress" alt="WordPress 6.6+">
   </a>
   <a href="https://php.net/">
     <img src="https://img.shields.io/badge/PHP-7.4--8.5-purple.svg?logo=php" alt="PHP 7.4-8.5">

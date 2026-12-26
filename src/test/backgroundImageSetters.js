@@ -8,7 +8,7 @@ const path = require( 'path' );
 const SRC = path.resolve( __dirname, '..' );
 const files = fs
 	.readdirSync( SRC, { recursive: true } )
-	.filter( ( file ) => file.endsWith( '.js' ) )
+	.filter( ( file ) => /\.(js|tsx?)$/.test( file ) )
 	.filter( ( file ) => ! file.startsWith( 'components' ) );
 
 /** Every background control with an image: where it is, and its JSX. */

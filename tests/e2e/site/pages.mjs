@@ -84,9 +84,13 @@ const imageColumns = ( infiniteLoop ) => [
 	},
 ];
 
+const PARAGRAPH =
+	'<!-- wp:paragraph --><p>Text beside the slider</p><!-- /wp:paragraph -->';
+
 /**
- * Page slug: the blocks on it, each as [ block, attributes, slides ], or the
- * name of a file in `content/` that holds the saved content of the page.
+ * Page slug: the blocks on it, each as [ block, attributes, slides ] or as
+ * saved markup, or the name of a file in `content/` that holds the saved
+ * content of the page.
  * Without slides of its own a block gets those of `SLIDES`.
  */
 const PAGES = {
@@ -118,9 +122,54 @@ const PAGES = {
 			{ ...POSTS, autoplay: true, autoplayDelay: allDevices( 1000 ) },
 		],
 	],
+	'image-autoplay': [
+		[
+			'image-slider',
+			{ autoplay: true, autoplayDelay: allDevices( 1000 ) },
+		],
+	],
+	'image-links-loop': [
+		[
+			'image-slider',
+			{
+				enableimageLinks: true,
+				enableLightbox: allDevices( false ),
+				infiniteLoop: true,
+				carouselPerColumn: allDevices( 1 ),
+			},
+		],
+	],
+	'image-captions': [
+		[
+			'image-slider',
+			{
+				showCaption: allDevices( true ),
+				enableLightbox: allDevices( true ),
+			},
+		],
+	],
 	'post-marquee': [
 		[ 'post-carousel', { ...POSTS, carouselMode: 'marquee' } ],
 	],
+	// A stored gap, which these effects do not use.
+	...Object.fromEntries(
+		[ 'fade', 'flip', 'cube' ].map( ( effect ) => [
+			`image-${ effect }`,
+			[
+				[
+					'image-slider',
+					{
+						carouselEffect: effect,
+						carouselPerColumn: allDevices( 1 ),
+						carouselPerColumnGap: allDevices( 20 ),
+						enableimageLinks: true,
+						enableLightbox: allDevices( false ),
+						infiniteLoop: true,
+					},
+				],
+			],
+		] )
+	),
 	// Every hover value differs from its default.
 	'image-hover': [
 		[
@@ -142,6 +191,141 @@ const PAGES = {
 			},
 		],
 	],
+	'image-ratio': [
+		[
+			'image-slider',
+			{
+				carouselPerColumn: allDevices( 3 ),
+				carouselPerColumnGap: allDevices( 20 ),
+				imageAspectRatio: { Desktop: '16/9', Tablet: '', Mobile: '' },
+			},
+		],
+		[
+			'image-slider',
+			{
+				layoutHeight: { Desktop: 300, Tablet: 300, Mobile: 300 },
+				imageFit: { Desktop: 'cover', Tablet: '', Mobile: '' },
+				imagePosition: {
+					Desktop: 'top center',
+					Tablet: '',
+					Mobile: '',
+				},
+			},
+		],
+	],
+	'image-row': [
+		'<!-- wp:group {"layout":{"type":"flex","flexWrap":"nowrap"}} --><div class="wp-block-group">',
+		[ 'image-slider' ],
+		`${ PARAGRAPH }</div><!-- /wp:group -->`,
+	],
+	// The grid of a theme, with the slider inside a cell.
+	'image-grid': [
+		'<!-- wp:html --><style>.e2e-grid { display: grid; grid-template-columns: repeat(2, 1fr); }</style><!-- /wp:html -->',
+		'<!-- wp:group {"className":"e2e-grid"} --><div class="wp-block-group e2e-grid"><!-- wp:group --><div class="wp-block-group">',
+		[ 'image-slider' ],
+		`</div><!-- /wp:group -->${ PARAGRAPH }</div><!-- /wp:group -->`,
+	],
+	// A part of the next slide shows on the phone and on the desktop.
+	'image-peek': [
+		[
+			'image-slider',
+			{
+				infiniteLoop: true,
+				carouselPerColumn: {
+					Desktop: '2.5',
+					Tablet: '2',
+					Mobile: '1.2',
+				},
+			},
+		],
+	],
+	// The active slide in the middle, with a part of both neighbours.
+	'image-centered': [
+		[
+			'image-slider',
+			{
+				infiniteLoop: true,
+				centeredSlides: true,
+				carouselPerColumn: {
+					Desktop: '1.4',
+					Tablet: '1.4',
+					Mobile: '1.2',
+				},
+			},
+		],
+	],
+	// From the last slide back to the first, without a loop.
+	'image-rewind': [
+		[ 'image-slider', { infiniteLoop: false, rewind: true } ],
+	],
+	// Too few slides for a loop: at every width, and on the desktop only.
+	'image-few-slides': [
+		[
+			'image-slider',
+			{
+				infiniteLoop: true,
+				carouselPerColumn: { Desktop: 2, Tablet: 2, Mobile: '1.2' },
+			},
+			SLIDES[ 'image-slider' ].slice( 0, 2 ),
+		],
+	],
+	'image-loop-or-rewind': [
+		[
+			'image-slider',
+			{
+				infiniteLoop: true,
+				carouselPerColumn: { Desktop: 3, Tablet: 2, Mobile: 1 },
+			},
+			SLIDES[ 'image-slider' ].slice( 0, 3 ),
+		],
+	],
+	// Nothing but the links in the slides takes the keyboard focus.
+	...Object.fromEntries(
+		[ 1, 3 ].flatMap( ( count ) =>
+			[ true, false ].map( ( infiniteLoop ) => [
+				`image-no-controls-${ count }-${
+					infiniteLoop ? 'loop' : 'end'
+				}`,
+				[
+					[
+						'image-slider',
+						{
+							enableimageLinks: true,
+							enableLightbox: allDevices( false ),
+							showNavigation: allDevices( false ),
+							showPagination: allDevices( false ),
+							infiniteLoop,
+							carouselPerColumn: allDevices( count ),
+							autoplay: true,
+							autoplayDelay: allDevices( 1000 ),
+						},
+					],
+				],
+			] )
+		)
+	),
+	// The slider is an item in a flex row of a theme and shows all its images.
+	...Object.fromEntries(
+		[ 1, 3 ].map( ( count ) => [
+			`image-flex-${ count }`,
+			[
+				'<!-- wp:html --><style>.e2e-flex { display: flex; gap: 20px; }</style><!-- /wp:html -->',
+				'<!-- wp:group {"className":"e2e-flex"} --><div class="wp-block-group e2e-flex">',
+				[
+					'image-slider',
+					{ carouselPerColumn: allDevices( count ) },
+					times( count, ( n ) => ( {
+						url: `${ IMAGES }/hero-slide-${ n }.svg`,
+						alt: `Wide image ${ n }`,
+					} ) ),
+				],
+				`${ PARAGRAPH }</div><!-- /wp:group -->`,
+			],
+		] )
+	),
+	// The same file as filtered-image-slider-1-2-3-icon-arrows, not filtered.
+	'image-icon-arrows':
+		'../../../../src/blocks/image-slider/test/fixtures/content/1.2.3-icon-arrows.html',
 	'image-lightbox': [ IMAGE_LIGHTBOX ],
 	// filters.php keeps the previous lightbox on this page.
 	'image-lightbox-legacy': [ IMAGE_LIGHTBOX ],
@@ -229,7 +413,9 @@ export const buildPages = async () => {
 		}
 		const markup = [];
 		for ( const block of blocks ) {
-			markup.push( await buildBlock( block ) );
+			markup.push(
+				typeof block === 'string' ? block : await buildBlock( block )
+			);
 		}
 		pages[ slug ] = markup.join( '\n\n' );
 	}

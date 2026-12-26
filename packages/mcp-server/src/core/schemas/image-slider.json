@@ -9,10 +9,13 @@
   "allowedEffects": {
     "carouselEffect": [
       "slide",
-      "coverflow"
+      "coverflow",
+      "fade",
+      "flip",
+      "cube"
     ]
   },
-  "totalAttributes": 404,
+  "totalAttributes": 410,
   "slideItemSchema": {
     "type": "object",
     "properties": {
@@ -24,6 +27,12 @@
       },
       "alt": {
         "type": "string"
+      },
+      "altDecorative": {
+        "type": "boolean"
+      },
+      "textEdited": {
+        "type": "boolean"
       },
       "link": {
         "type": "string"
@@ -48,7 +57,10 @@
   "allowedValues": {
     "carouselEffect": [
       "slide",
-      "coverflow"
+      "coverflow",
+      "fade",
+      "flip",
+      "cube"
     ],
     "globalBorder": [
       "none",
@@ -67,6 +79,18 @@
     "globalBoxShadowValuesSwitcher": [
       "normal",
       "hover"
+    ],
+    "imageAspectRatio": [
+      "",
+      "none",
+      "1/1",
+      "4/3",
+      "3/2",
+      "16/9",
+      "21/9",
+      "3/4",
+      "2/3",
+      "9/16"
     ],
     "imageBorder": [
       "none",
@@ -104,6 +128,11 @@
       "normal",
       "hover"
     ],
+    "imageFit": [
+      "",
+      "cover",
+      "contain"
+    ],
     "imageLinkHoverEffect": [
       "none",
       "opacity",
@@ -115,6 +144,18 @@
     "imageLinkTarget": [
       "_blank",
       "_self"
+    ],
+    "imagePosition": [
+      "",
+      "top left",
+      "top center",
+      "top right",
+      "center left",
+      "center center",
+      "center right",
+      "bottom left",
+      "bottom center",
+      "bottom right"
     ],
     "imageTooltipBorder": [
       "none",
@@ -258,6 +299,12 @@
           "alt": {
             "type": "string"
           },
+          "altDecorative": {
+            "type": "boolean"
+          },
+          "textEdited": {
+            "type": "boolean"
+          },
           "link": {
             "type": "string"
           },
@@ -307,6 +354,10 @@
       "type": "boolean",
       "default": false
     },
+    "imageSize": {
+      "type": "string",
+      "default": "full"
+    },
     "enableLazyLoad": {
       "type": "boolean",
       "default": false
@@ -322,6 +373,14 @@
     "infiniteLoop": {
       "type": "boolean",
       "default": true
+    },
+    "rewind": {
+      "type": "boolean",
+      "default": false
+    },
+    "centeredSlides": {
+      "type": "boolean",
+      "default": false
     },
     "allowTouchMove": {
       "type": "boolean",
@@ -477,6 +536,30 @@
         "Desktop": "center",
         "Tablet": "center",
         "Mobile": "center"
+      }
+    },
+    "imageAspectRatio": {
+      "type": "object",
+      "default": {
+        "Desktop": "",
+        "Tablet": "",
+        "Mobile": ""
+      }
+    },
+    "imageFit": {
+      "type": "object",
+      "default": {
+        "Desktop": "",
+        "Tablet": "",
+        "Mobile": ""
+      }
+    },
+    "imagePosition": {
+      "type": "object",
+      "default": {
+        "Desktop": "",
+        "Tablet": "",
+        "Mobile": ""
       }
     },
     "imageMaxWidth": {

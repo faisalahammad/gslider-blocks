@@ -32,7 +32,7 @@
 	&.is-mode-mobile-only {
 
 		/* At most the configured columns, fewer when a card would get narrower
-		   than the minimum (the same limits fitColumns.js uses for Swiper). */
+		   than the minimum (the same limits fitColumns.ts uses for Swiper). */
 		--gslider-desktop-grid-min-card: 200px;
 		--gslider-desktop-grid-even-card: calc((100% - (var(--gslider-desktop-grid-columns, 3) - 1) * var(--gslider-desktop-grid-gap, 24px)) / var(--gslider-desktop-grid-columns, 3));
 		--gslider-desktop-grid-template: repeat(auto-fill, minmax(max(min(var(--gslider-desktop-grid-min-card), 100%), var(--gslider-desktop-grid-even-card)), 1fr));

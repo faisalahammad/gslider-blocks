@@ -33,7 +33,7 @@ class FrontendAssets implements Registrable {
     use SingletonTrait;
 
     /**
-     * Attribute of a wrapper that stays with the previous lightbox. src/carousel/lightbox.js reads it.
+     * Attribute of a wrapper that stays with the previous lightbox. src/carousel/lightbox.ts reads it.
      *
      * @since 1.2.5
      * @var string

@@ -870,6 +870,34 @@ describe( 'embedToItem', () => {
 		expect( item ).toMatchObject( { poster: '/p.jpg', alt: 'A talk' } );
 	} );
 
+	it( 'takes the poster the browser shows as the thumbnail', () => {
+		const box = makeBox(
+			'vimeo',
+			'76979871',
+			'<img class="gslider-embed-video-poster" src="/p.jpg" alt="">'
+		);
+		const poster = box.querySelector( 'img' );
+		expect( embedToItem( box ).thumb ).toBe( '/p.jpg' );
+
+		Object.defineProperty( poster, 'currentSrc', {
+			value: 'https://a.test/p-300.jpg',
+		} );
+		expect( embedToItem( box ) ).toMatchObject( {
+			poster: '/p.jpg',
+			thumb: 'https://a.test/p-300.jpg',
+		} );
+	} );
+
+	it.each( [ '', '<img class="gslider-embed-video-poster" src="" alt="">' ] )(
+		'has no thumbnail without the address of a poster: %j',
+		( poster ) => {
+			const item = embedToItem(
+				makeBox( 'youtube', 'dQw4w9WgXcQ', poster )
+			);
+			expect( item.thumb ).toBeUndefined();
+		}
+	);
+
 	it.each( [
 		[ 'data-src="/p.jpg"', '/p.jpg' ],
 		[ 'data-lazy-src="https://a.test/p.jpg"', 'https://a.test/p.jpg' ],
@@ -888,6 +916,7 @@ describe( 'embedToItem', () => {
 			)
 		);
 		expect( item.poster ).toBe( poster );
+		expect( item.thumb ).toBe( poster );
 	} );
 
 	it.each( [
@@ -961,6 +990,7 @@ describe( 'collectItems', () => {
 			videoHash: 'a1b2c3d4e5',
 			poster: `${ UPLOADS }2.jpg`,
 			alt: 'video 2',
+			thumb: `${ UPLOADS }2.jpg`,
 			opener: wrapper.querySelectorAll( 'button' )[ 1 ],
 		} );
 		expect( entries[ 1 ].opener ).toBe( entries[ 1 ].item.opener );

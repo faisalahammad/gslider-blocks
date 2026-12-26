@@ -1,0 +1,4 @@
+{
+	"rule": "Saved blocks that are not valid in the editor after WordPress filtered them. The issue that repairs a case takes its entry out. No entry is ever added for new markup: new markup has to pass the filter unchanged.",
+	"failures": []
+}

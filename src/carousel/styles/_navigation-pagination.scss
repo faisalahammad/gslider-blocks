@@ -3,6 +3,8 @@
  * Include both mixins inside the rule of the block wrapper: `&` is the wrapper.
  */
 
+@use "hit-area";
+
 /* Bullets, focus rings, arrow placement and right-to-left arrows. */
 @mixin base {
 
@@ -20,44 +22,7 @@
 		}
 	}
 
-	/*
-	 * Dynamic bullets: Swiper scales the bullets beside the current ones down
-	 * and clips the row to the bullets' height. The row clips sideways only,
-	 * so a bullet's hit area and focus ring are not cut (`overflow-x: clip`
-	 * and `overflow-clip-margin` would still cut both in Chrome), and the
-	 * hit area is divided by the bullet's scale so it stays 24px on screen.
-	 * Layout containment keeps the bullets laid out past the row's edge out
-	 * of the page's scrollable area, which `clip-path` does not.
-	 */
-	@supports (clip-path: inset(-12px 0)) and (contain: layout) {
-
-		.swiper-pagination-horizontal.swiper-pagination-bullets-dynamic {
-			overflow: visible;
-			clip-path: inset(-12px 0);
-			contain: layout;
-		}
-	}
-
-	.swiper-pagination-bullets-dynamic .swiper-pagination-bullet {
-		--gslider-bullet-scale: 0.33;
-
-		&::after {
-			width: calc(24px / var(--gslider-bullet-scale));
-			height: calc(24px / var(--gslider-bullet-scale));
-		}
-	}
-
-	.swiper-pagination-bullets-dynamic :is(.swiper-pagination-bullet-active, .swiper-pagination-bullet-active-main) {
-		--gslider-bullet-scale: 1;
-	}
-
-	.swiper-pagination-bullets-dynamic :is(.swiper-pagination-bullet-active-prev, .swiper-pagination-bullet-active-next) {
-		--gslider-bullet-scale: 0.66;
-	}
-
-	.swiper-pagination-bullets-dynamic :is(.swiper-pagination-bullet-active-prev-prev, .swiper-pagination-bullet-active-next-next) {
-		--gslider-bullet-scale: 0.33;
-	}
+	@include hit-area.dynamic-bullets;
 
 	.swiper-button-prev:focus-visible,
 	.swiper-button-next:focus-visible,
@@ -124,7 +89,7 @@
 		}
 	}
 
-	/* Numbered bullets (paginationStyles.js): numbers in 24px circles. */
+	/* Numbered bullets (paginationStyles.ts): numbers in 24px circles. */
 	.swiper-pagination.is-numbers .swiper-pagination-bullet {
 		display: inline-flex;
 		align-items: center;
@@ -149,7 +114,7 @@
 		width: 36px;
 	}
 
-	/* Scrollbar: a slider the arrow keys move (paginationStyles.js). */
+	/* Scrollbar: a slider the arrow keys move (paginationStyles.ts). */
 	.gslider-carousel-scrollbar {
 		--swiper-scrollbar-size: 6px;
 		height: 6px;

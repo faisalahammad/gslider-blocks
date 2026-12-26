@@ -53,7 +53,7 @@ export declare function iconLibrary(): Record<string, {
 }>;
 /**
  * The markup a dynamic block stores for an icon, as the editor writes it
- * (src/utils/generateSvgIcon.js).
+ * (src/utils/generateSvgIcon.ts).
  * @param name Name of an icon in the library.
  */
 export declare function storedIconMarkup(name: string): string;

@@ -26,22 +26,36 @@ npm run test:e2e -- -g news-ticker
 | `E2E_BROWSERS` | `chromium`, `firefox`, `webkit`, separated by commas | `chromium` |
 | `E2E_CHANNEL` | `chrome` uses the Chrome of your computer instead of a download | |
 | `E2E_WP` | WordPress version | the one in `.wp-env.json` |
+| `E2E_PHP` | PHP version | `8.3` |
+| `E2E_SITE` | `full`, or `minimal`: without WooCommerce, which does not run on an old WordPress | `full` |
 | `E2E_PORT` | Port of the test site | `9400` |
 
 To keep the site running between runs, start it in another terminal with `node tests/e2e/site/server.mjs`. Changes in `build/`, `includes/` and `patterns/` show at once. Changes in `site/` need a restart.
 
 ## On GitHub
 
-`.github/workflows/browser-tests.yml` runs them in Chrome on each pull request that changes a file a slider depends on. Four machines share the work, and they use the Chrome that GitHub installs, so there is nothing to download. A failed run keeps screenshots and traces for five days under "Artifacts". Before a release, start the workflow by hand from the Actions tab to run Firefox and WebKit as well.
+`.github/workflows/browser-tests.yml` runs them in Chrome on each pull request that changes a file a slider depends on. Four machines share the work, a fifth runs the tests of filtered content on WordPress 6.6. They use the Chrome that GitHub installs, so there is nothing to download. A failed run keeps screenshots and traces for five days under "Artifacts". Before a release, start the workflow by hand from the Actions tab to run Firefox and WebKit as well.
 
 ## Files
 
 - `site/pages.mjs`: the pages, one per slider. The markup comes from the block generator in `packages/mcp-server`.
 - `site/content/`: saved post content, one file per page, for what the block generator cannot write. Each file was saved in the editor, never written by hand.
-- `site/seed.php`: posts, products and the page of each bundled pattern.
-- `site/server.mjs`, `site/blueprint.json`, `site/wait.js`: the test site.
+- `site/seed.php`: posts, products, the page of each bundled pattern and the pages an Author stored.
+- `site/server.mjs`, `site/blueprint.json`, `site/blueprint-minimal.json`, `site/wait.js`: the test site.
+- `known-filtered-failures.json`: saved blocks that are not valid after WordPress filtered them.
 - `slider.js`: what a visitor can do with a slider and what they see.
 - `specs/`: the tests.
+
+## Adding saved markup
+
+WordPress filters what a user without the `unfiltered_html` capability saves, an Author for example. What it takes out differs between versions. Add a case for new markup to the frozen files of the block (`src/blocks/image-slider/test/fixtures/save/`). The test site then stores it as an Author, and it has to be valid in the editor on the default version and on 6.6, the oldest one whose editor loads the blocks, without a new entry in `known-filtered-failures.json`:
+
+```bash
+npm run test:e2e -- -g "without unfiltered_html|an Author saves"
+E2E_WP=6.6 E2E_SITE=minimal npm run test:e2e -- -g "without unfiltered_html|an Author saves"
+```
+
+An entry of that list has the case, the WordPress versions it fails on, what the filter took out, and the issue that repairs it. That issue takes the entry out. The test also fails when a listed case is valid, so the list only gets shorter.
 
 ## Add a slider
 

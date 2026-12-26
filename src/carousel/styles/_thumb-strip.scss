@@ -4,7 +4,7 @@
  * Include it inside the block's wrapper with the strip on, for example
  * `.gslider-post-carousel-wrapper.has-thumb-strip { @include thumb-strip; }`.
  * The markup comes from GSlider\Carousel\ThumbStripBuilder (PHP) and
- * ThumbnailStrip.js (editor).
+ * ThumbnailStrip.tsx (editor).
  */
 
 @mixin thumb-strip {
