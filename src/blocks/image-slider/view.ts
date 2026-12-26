@@ -2,6 +2,7 @@
 /* eslint-disable import/no-unresolved */
 import keepArrowsAboveCaptions from '@Carousel/arrowsAboveCaptions';
 import { creativeTransition } from '@Carousel/creativeTransitions';
+import initCursorFollower from '@Carousel/cursorFollower';
 import { initEmbedVideos, stopEmbedAutoplay } from '@Carousel/embedVideo';
 import { fitLoop, keepSwipeInOrder } from '@Carousel/fitColumns';
 import initFocusHold from '@Carousel/focusHold';
@@ -325,6 +326,7 @@ document.addEventListener( 'DOMContentLoaded', () => {
 						);
 						const swiper = new ImageSwiper( swiperEl, settings );
 						revealHashedSlide( swiper, sliderContainer );
+						initCursorFollower( sliderContainer, swiperEl );
 						if (
 							sliderContainer.classList.contains(
 								'is-caption-below'

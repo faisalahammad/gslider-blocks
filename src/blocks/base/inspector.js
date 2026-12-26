@@ -53,6 +53,7 @@ import HtmlTagControl from '@Components/html-tag-control';
 import SelectControls from '@Components/select-controls';
 import IconPicker from '@Components/icon-picker';
 import ResponsiveToggleControl from '@Components/responsive-toggle-control';
+import CursorFollowerPanel from '@Carousel/inspector/CursorFollowerPanel';
 
 const Inspector = ( {
 	attributes,
@@ -94,6 +95,7 @@ const Inspector = ( {
 		showButton,
 		showNavigation,
 		showPagination,
+		enableCursorFollower,
 		paginationPositionType,
 		/** End Show/Hide Elements */
 
@@ -1025,6 +1027,25 @@ const Inspector = ( {
 					deviceType={ deviceType }
 					setAttributes={ setAttributes }
 				/>
+				<ResponsiveToggleControl
+					label={ __( 'Cursor Follower', 'gslider-blocks' ) }
+					toggleValue={ enableCursorFollower }
+					setToggleValue={ ( value ) =>
+						setAttributes( { enableCursorFollower: value } )
+					}
+					deviceType={ deviceType }
+					setAttributes={ setAttributes }
+				/>
+				{ Object.values( enableCursorFollower || {} ).some(
+					Boolean
+				) && (
+					<p className="components-base-control__help">
+						{ __(
+							'Active on the frontend for site visitors.',
+							'gslider-blocks'
+						) }
+					</p>
+				) }
 			</PanelBody>
 			<PanelBody
 				title={ __( 'Slider Items', 'gslider-blocks' ) }
@@ -4991,6 +5012,18 @@ const Inspector = ( {
 						</>
 					) }
 				</PanelBody>
+			) }
+
+			{ Object.values( enableCursorFollower || {} ).some( Boolean ) && (
+				<CursorFollowerPanel
+					attributes={ attributes }
+					setAttributes={ setAttributes }
+					deviceType={ deviceType }
+					isOpen={ openPanels.styles === 'cursor-follower' }
+					onToggle={ () =>
+						togglePanel( 'styles', 'cursor-follower' )
+					}
+				/>
 			) }
 		</>
 	);

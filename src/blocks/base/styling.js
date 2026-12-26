@@ -4,6 +4,8 @@
  * Returns Dynamic Generated CSS
  */
 
+import buildCursorFollowerStyles from '@Carousel/styling/buildCursorFollowerStyles';
+
 /**
  * Generate block styles from attributes
  * @param {Object} attributes - Block attributes
@@ -3463,9 +3465,11 @@ const generateBaseSliderStyle = ( attributes ) => {
     `;
 	/** End All Block Style */
 
-	return `${ baseSliderCSS } ${ sliderItemColorStyle }`
+	const css = `${ baseSliderCSS } ${ sliderItemColorStyle }`
 		.replace( /\s+/g, ' ' )
 		.trim();
+
+	return css + buildCursorFollowerStyles( attributes );
 };
 
 export default generateBaseSliderStyle;

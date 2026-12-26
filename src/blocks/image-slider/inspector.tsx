@@ -25,6 +25,7 @@ import TooltipStylePanel from './inspector/styles/TooltipStylePanel';
 import NavigationStylePanel from './inspector/styles/NavigationStylePanel';
 import PaginationStylePanel from './inspector/styles/PaginationStylePanel';
 import ThumbnailsStylePanel from './inspector/styles/ThumbnailsStylePanel';
+import CursorFollowerPanel from '@Carousel/inspector/CursorFollowerPanel';
 import type { PanelProps } from './types';
 
 type InspectorProps = Pick< PanelProps, 'attributes' | 'setAttributes' >;
@@ -38,6 +39,7 @@ const Inspector = ( { attributes, setAttributes }: InspectorProps ) => {
 		showThumbnails,
 		enableimageLinks,
 		showTooltip,
+		enableCursorFollower,
 	} = attributes;
 
 	useInspectorEffects( attributes, setAttributes );
@@ -198,6 +200,18 @@ const Inspector = ( { attributes, setAttributes }: InspectorProps ) => {
 					setAttributes={ setAttributes }
 					openPanels={ openPanels }
 					togglePanel={ togglePanel }
+				/>
+			) }
+
+			{ Object.values( enableCursorFollower || {} ).some( Boolean ) && (
+				<CursorFollowerPanel
+					attributes={ attributes }
+					setAttributes={ setAttributes }
+					deviceType={ deviceType }
+					isOpen={ openPanels.styles === 'cursor-follower' }
+					onToggle={ () =>
+						togglePanel( 'styles', 'cursor-follower' )
+					}
 				/>
 			) }
 		</>

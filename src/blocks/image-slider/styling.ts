@@ -36,6 +36,7 @@ import {
 } from './styling/buildPaginationStyles';
 import buildSlowZoom from './styling/buildSlowZoomStyles';
 import buildThumbnails from './styling/buildThumbnailStyles';
+import buildCursorFollowerStyles from '@Carousel/styling/buildCursorFollowerStyles';
 import type { ImageSliderAttributes } from './types';
 
 /**
@@ -108,7 +109,9 @@ const generateImageSliderStyle = ( attributes: ImageSliderAttributes ) => {
     `;
 	/** End All Block Style */
 
-	return `${ imageSliderCSS }`.replace( /\s+/g, ' ' ).trim();
+	const css = `${ imageSliderCSS }`.replace( /\s+/g, ' ' ).trim();
+
+	return css + buildCursorFollowerStyles( attributes );
 };
 
 export default generateImageSliderStyle;

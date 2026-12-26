@@ -28,6 +28,7 @@ const ShowHidePanel = ( {
 		enableLightbox,
 		showTooltip,
 		showThumbnails,
+		enableCursorFollower,
 	} = attributes;
 
 	return (
@@ -103,6 +104,23 @@ const ShowHidePanel = ( {
 				deviceType={ deviceType }
 				setAttributes={ setAttributes }
 			/>
+			<ResponsiveToggleControl
+				label={ __( 'Cursor Follower', 'gslider-blocks' ) }
+				toggleValue={ enableCursorFollower }
+				setToggleValue={ ( value ) =>
+					setAttributes( { enableCursorFollower: value } )
+				}
+				deviceType={ deviceType }
+				setAttributes={ setAttributes }
+			/>
+			{ Object.values( enableCursorFollower || {} ).some( Boolean ) && (
+				<p className="components-base-control__help">
+					{ __(
+						'Active on the frontend for site visitors.',
+						'gslider-blocks'
+					) }
+				</p>
+			) }
 		</PanelBody>
 	);
 };

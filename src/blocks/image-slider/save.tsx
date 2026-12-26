@@ -4,6 +4,9 @@ import { cleanSlideHash } from '@Carousel/slideHash';
 import PlayPauseButton from '@Carousel/PlayPauseButton';
 import { slidesPerGroup, stepsOf } from '@Carousel/slidesPerStep';
 import renderSVG from '@Utils/savedIcon';
+import renderCursorFollower, {
+	cursorFollowerDevices,
+} from '@Carousel/CursorFollower';
 import captionClasses from './captionClasses';
 import { showsPlayPause } from './playPause';
 import { hasSlowZoom } from './slowZoom';
@@ -158,6 +161,9 @@ export default function Save( { attributes }: SaveProps ) {
 	const steps = centeredSlides ? null : stepsOf( slidesPerStep );
 	const stepOf = ( device: Device, columns: string | number ) =>
 		steps && { slidesPerGroup: slidesPerGroup( steps[ device ], columns ) };
+
+	// Only output the attribute when enabled, so markup of existing blocks stays the same
+	const followerDevices = cursorFollowerDevices( attributes );
 
 	// Configure Swiper settings for frontend rendering
 	const swiperSettings = JSON.stringify( {
@@ -361,6 +367,9 @@ export default function Save( { attributes }: SaveProps ) {
 		<div
 			{ ...blockProps }
 			data-swiper-settings={ swiperSettings }
+			{ ...( followerDevices && {
+				'data-cursor-follower': followerDevices,
+			} ) }
 			{ ...( lightboxDevices && {
 				'data-slide-lightbox': lightboxDevices,
 			} ) }
@@ -485,6 +494,8 @@ export default function Save( { attributes }: SaveProps ) {
 							></div>
 						</>
 					) }
+
+				{ renderCursorFollower( attributes ) }
 			</div>
 
 			{ anyNavigationEnabled &&

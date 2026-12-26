@@ -1,4 +1,7 @@
 /* global Swiper */
+/* eslint-disable import/no-unresolved */
+import initCursorFollower from '@Carousel/cursorFollower';
+
 document.addEventListener( 'DOMContentLoaded', () => {
 	const initializeSliders = () => {
 		// Select all slider containers
@@ -62,6 +65,7 @@ document.addEventListener( 'DOMContentLoaded', () => {
 
 					// Initialize Swiper with parsed settings
 					new Swiper( swiperEl, settings );
+					initCursorFollower( sliderContainer, swiperEl );
 				}
 			} catch ( error ) {
 				// eslint-disable-next-line no-console

@@ -1,5 +1,8 @@
 import { RichText, useBlockProps } from '@wordpress/block-editor';
 import renderSVG from '@Utils/savedIcon';
+import renderCursorFollower, {
+	cursorFollowerDevices,
+} from '@Carousel/CursorFollower';
 
 export default function Save( { attributes } ) {
 	const {
@@ -85,6 +88,9 @@ export default function Save( { attributes } ) {
 		paginationEnabled.Mobile ||
 		paginationEnabled.Tablet ||
 		paginationEnabled.Desktop;
+
+	// Only output the attribute when enabled, so markup of existing blocks stays the same
+	const followerDevices = cursorFollowerDevices( attributes );
 
 	// Configure Swiper settings for frontend rendering
 	const swiperSettings = JSON.stringify( {
@@ -193,7 +199,13 @@ export default function Save( { attributes } ) {
 	} );
 
 	return (
-		<div { ...blockProps } data-swiper-settings={ swiperSettings }>
+		<div
+			{ ...blockProps }
+			data-swiper-settings={ swiperSettings }
+			{ ...( followerDevices && {
+				'data-cursor-follower': followerDevices,
+			} ) }
+		>
 			<div className="swiper">
 				<div className="swiper-wrapper">
 					{ sliderItems.map( ( item ) => (
@@ -424,6 +436,8 @@ export default function Save( { attributes } ) {
 							></div>
 						</>
 					) }
+
+				{ renderCursorFollower( attributes ) }
 			</div>
 			{ anyNavigationEnabled &&
 				! navigationArrowsIconSwitcher &&

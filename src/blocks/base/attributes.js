@@ -1,4 +1,7 @@
+import cursorFollowerAttributes from '@Carousel/attributes/cursorFollowerAttributes';
+
 const attributes = {
+	...cursorFollowerAttributes,
 	blockId: {
 		type: 'string',
 		default: '',
