@@ -279,6 +279,7 @@ The plugin does not track usage or send any data about the site.
 == Changelog ==
 
 = 1.2.5 – Unreleased =
+* Testimonial Slider: A new Show Preloader setting, off by default, shows a spinner until the slider is ready.
 * Requirement: The blocks need WordPress 6.6 or later in the editor, so this is now the minimum version. Sliders already on your pages keep working.
 * Documentation: Listed the video hosts and the author picture service under External Services.
 * Fix: The Post Carousel no longer loads author pictures when avatars are turned off under Settings > Discussion.
