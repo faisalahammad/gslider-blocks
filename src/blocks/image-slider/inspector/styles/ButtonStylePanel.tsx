@@ -3,6 +3,7 @@ import { __ } from '@wordpress/i18n';
 import { PanelBody } from '@wordpress/components';
 import { NORMAL_HOVER } from '@Constants';
 import SwitcherControl from '@Components/switcher-control';
+import ResponsiveSpacingControl from '@Components/responsive-spacing-control';
 import ColorControl from '@Components/color-control';
 import ResponsiveTypographyControl from '@Components/responsive-typography-control';
 import type { PanelProps } from '../../types';
@@ -43,6 +44,16 @@ const ButtonStylePanel = ( {
 		imageButtonColorHover,
 		imageButtonBgColor,
 		imageButtonBgColorHover,
+		imageButtonPaddingUnits,
+		imageButtonPaddingDesktop,
+		imageButtonPaddingTablet,
+		imageButtonPaddingMobile,
+		imageButtonPaddingLink,
+		imageButtonBorderRadiusUnits,
+		imageButtonBorderRadiusDesktop,
+		imageButtonBorderRadiusTablet,
+		imageButtonBorderRadiusMobile,
+		imageButtonBorderRadiusLink,
 	} = attributes;
 
 	return (
@@ -175,6 +186,108 @@ const ButtonStylePanel = ( {
 					/>
 				</>
 			) }
+
+			<ResponsiveSpacingControl
+				label={ __( 'Padding', 'gslider-blocks' ) }
+				deviceType={ deviceType }
+				onChangeDeviceType={ ( value ) =>
+					setAttributes( { deviceType: value } )
+				}
+				units={ imageButtonPaddingUnits }
+				onChangeUnits={ ( value ) =>
+					setAttributes( { imageButtonPaddingUnits: value } )
+				}
+				desktopSpacing={ imageButtonPaddingDesktop }
+				onChangeDesktopSpacing={ ( value ) =>
+					setAttributes( {
+						imageButtonPaddingDesktop: value,
+					} )
+				}
+				desktopSpacingStyle={ ( value ) =>
+					setAttributes( {
+						imageButtonPaddingDesktopCssStyle: value,
+					} )
+				}
+				tabletSpacing={ imageButtonPaddingTablet }
+				onChangeTabletSpacing={ ( value ) =>
+					setAttributes( {
+						imageButtonPaddingTablet: value,
+					} )
+				}
+				tabletSpacingStyle={ ( value ) =>
+					setAttributes( {
+						imageButtonPaddingTabletCssStyle: value,
+					} )
+				}
+				mobileSpacing={ imageButtonPaddingMobile }
+				onChangeMobileSpacing={ ( value ) =>
+					setAttributes( {
+						imageButtonPaddingMobile: value,
+					} )
+				}
+				mobileSpacingStyle={ ( value ) =>
+					setAttributes( {
+						imageButtonPaddingMobileCssStyle: value,
+					} )
+				}
+				isLinked={ imageButtonPaddingLink }
+				onChangeLink={ ( value ) =>
+					setAttributes( { imageButtonPaddingLink: value } )
+				}
+			/>
+
+			<ResponsiveSpacingControl
+				label={ __( 'Border Radius', 'gslider-blocks' ) }
+				deviceType={ deviceType }
+				onChangeDeviceType={ ( value ) =>
+					setAttributes( { deviceType: value } )
+				}
+				units={ imageButtonBorderRadiusUnits }
+				onChangeUnits={ ( value ) =>
+					setAttributes( {
+						imageButtonBorderRadiusUnits: value,
+					} )
+				}
+				desktopSpacing={ imageButtonBorderRadiusDesktop }
+				onChangeDesktopSpacing={ ( value ) =>
+					setAttributes( {
+						imageButtonBorderRadiusDesktop: value,
+					} )
+				}
+				desktopSpacingStyle={ ( value ) =>
+					setAttributes( {
+						imageButtonBorderRadiusDesktopCssStyle: value,
+					} )
+				}
+				tabletSpacing={ imageButtonBorderRadiusTablet }
+				onChangeTabletSpacing={ ( value ) =>
+					setAttributes( {
+						imageButtonBorderRadiusTablet: value,
+					} )
+				}
+				tabletSpacingStyle={ ( value ) =>
+					setAttributes( {
+						imageButtonBorderRadiusTabletCssStyle: value,
+					} )
+				}
+				mobileSpacing={ imageButtonBorderRadiusMobile }
+				onChangeMobileSpacing={ ( value ) =>
+					setAttributes( {
+						imageButtonBorderRadiusMobile: value,
+					} )
+				}
+				mobileSpacingStyle={ ( value ) =>
+					setAttributes( {
+						imageButtonBorderRadiusMobileCssStyle: value,
+					} )
+				}
+				isLinked={ imageButtonBorderRadiusLink }
+				onChangeLink={ ( value ) =>
+					setAttributes( {
+						imageButtonBorderRadiusLink: value,
+					} )
+				}
+			/>
 		</PanelBody>
 	);
 };

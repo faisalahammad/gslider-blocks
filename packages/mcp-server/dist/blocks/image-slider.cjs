@@ -1486,8 +1486,114 @@ var buttonAttributes = {
   imageButtonBgColorHover: {
     type: "string",
     default: ""
-  }
+  },
   /** End Slide Button Color */
+  /** Start Slide Button Padding */
+  imageButtonPaddingUnits: {
+    type: "object",
+    default: {
+      Desktop: "px",
+      Tablet: "px",
+      Mobile: "px"
+    }
+  },
+  imageButtonPaddingDesktop: {
+    type: "object",
+    default: {
+      top: "",
+      bottom: "",
+      left: "",
+      right: ""
+    }
+  },
+  imageButtonPaddingDesktopCssStyle: {
+    type: "string",
+    default: ""
+  },
+  imageButtonPaddingTablet: {
+    type: "object",
+    default: {
+      top: "",
+      bottom: "",
+      left: "",
+      right: ""
+    }
+  },
+  imageButtonPaddingTabletCssStyle: {
+    type: "string",
+    default: ""
+  },
+  imageButtonPaddingMobile: {
+    type: "object",
+    default: {
+      top: "",
+      bottom: "",
+      left: "",
+      right: ""
+    }
+  },
+  imageButtonPaddingMobileCssStyle: {
+    type: "string",
+    default: ""
+  },
+  imageButtonPaddingLink: {
+    type: "boolean",
+    default: true
+  },
+  /** End Slide Button Padding */
+  /** Start Slide Button Border Radius */
+  imageButtonBorderRadiusUnits: {
+    type: "object",
+    default: {
+      Desktop: "px",
+      Tablet: "px",
+      Mobile: "px"
+    }
+  },
+  imageButtonBorderRadiusDesktop: {
+    type: "object",
+    default: {
+      top: "",
+      bottom: "",
+      left: "",
+      right: ""
+    }
+  },
+  imageButtonBorderRadiusDesktopCssStyle: {
+    type: "string",
+    default: ""
+  },
+  imageButtonBorderRadiusTablet: {
+    type: "object",
+    default: {
+      top: "",
+      bottom: "",
+      left: "",
+      right: ""
+    }
+  },
+  imageButtonBorderRadiusTabletCssStyle: {
+    type: "string",
+    default: ""
+  },
+  imageButtonBorderRadiusMobile: {
+    type: "object",
+    default: {
+      top: "",
+      bottom: "",
+      left: "",
+      right: ""
+    }
+  },
+  imageButtonBorderRadiusMobileCssStyle: {
+    type: "string",
+    default: ""
+  },
+  imageButtonBorderRadiusLink: {
+    type: "boolean",
+    default: true
+  }
+  /** End Slide Button Border Radius */
 };
 var buttonAttributes_default = buttonAttributes;
 
@@ -4901,7 +5007,9 @@ var buildButtonDesktop = (attributes2) => {
     imageButtonLetterSpacing,
     imageButtonLetterSpacingUnits,
     imageButtonWordSpacing,
-    imageButtonWordSpacingUnits
+    imageButtonWordSpacingUnits,
+    imageButtonPaddingDesktopCssStyle,
+    imageButtonBorderRadiusDesktopCssStyle
   } = attributes2;
   if (!enableSlideButtons) {
     return "";
@@ -4921,6 +5029,8 @@ var buildButtonDesktop = (attributes2) => {
 		${imageButtonLineHeight.Desktop && imageButtonLineHeightUnits.Desktop ? `line-height: ${imageButtonLineHeight.Desktop}${imageButtonLineHeightUnits.Desktop};` : ""}
 		${imageButtonLetterSpacing.Desktop && imageButtonLetterSpacingUnits.Desktop ? `letter-spacing: ${imageButtonLetterSpacing.Desktop}${imageButtonLetterSpacingUnits.Desktop};` : ""}
 		${imageButtonWordSpacing.Desktop && imageButtonWordSpacingUnits.Desktop ? `word-spacing: ${imageButtonWordSpacing.Desktop}${imageButtonWordSpacingUnits.Desktop};` : ""}
+		${imageButtonPaddingDesktopCssStyle ? `padding: ${imageButtonPaddingDesktopCssStyle};` : ""}
+		${imageButtonBorderRadiusDesktopCssStyle ? `border-radius: ${imageButtonBorderRadiusDesktopCssStyle};` : ""}
 		`
   );
   const hover = rule(
@@ -4943,7 +5053,9 @@ var buildButtonTablet = (attributes2) => {
     imageButtonLetterSpacing,
     imageButtonLetterSpacingUnits,
     imageButtonWordSpacing,
-    imageButtonWordSpacingUnits
+    imageButtonWordSpacingUnits,
+    imageButtonPaddingTabletCssStyle,
+    imageButtonBorderRadiusTabletCssStyle
   } = attributes2;
   if (!enableSlideButtons) {
     return "";
@@ -4956,6 +5068,8 @@ var buildButtonTablet = (attributes2) => {
 		${imageButtonLineHeight.Tablet && imageButtonLineHeightUnits.Tablet ? `line-height: ${imageButtonLineHeight.Tablet}${imageButtonLineHeightUnits.Tablet};` : ""}
 		${imageButtonLetterSpacing.Tablet && imageButtonLetterSpacingUnits.Tablet ? `letter-spacing: ${imageButtonLetterSpacing.Tablet}${imageButtonLetterSpacingUnits.Tablet};` : ""}
 		${imageButtonWordSpacing.Tablet && imageButtonWordSpacingUnits.Tablet ? `word-spacing: ${imageButtonWordSpacing.Tablet}${imageButtonWordSpacingUnits.Tablet};` : ""}
+		${imageButtonPaddingTabletCssStyle ? `padding: ${imageButtonPaddingTabletCssStyle};` : ""}
+		${imageButtonBorderRadiusTabletCssStyle ? `border-radius: ${imageButtonBorderRadiusTabletCssStyle};` : ""}
 		`
   );
 };
@@ -4970,7 +5084,9 @@ var buildButtonMobile = (attributes2) => {
     imageButtonLetterSpacing,
     imageButtonLetterSpacingUnits,
     imageButtonWordSpacing,
-    imageButtonWordSpacingUnits
+    imageButtonWordSpacingUnits,
+    imageButtonPaddingMobileCssStyle,
+    imageButtonBorderRadiusMobileCssStyle
   } = attributes2;
   if (!enableSlideButtons) {
     return "";
@@ -4983,6 +5099,8 @@ var buildButtonMobile = (attributes2) => {
 		${imageButtonLineHeight.Mobile && imageButtonLineHeightUnits.Mobile ? `line-height: ${imageButtonLineHeight.Mobile}${imageButtonLineHeightUnits.Mobile};` : ""}
 		${imageButtonLetterSpacing.Mobile && imageButtonLetterSpacingUnits.Mobile ? `letter-spacing: ${imageButtonLetterSpacing.Mobile}${imageButtonLetterSpacingUnits.Mobile};` : ""}
 		${imageButtonWordSpacing.Mobile && imageButtonWordSpacingUnits.Mobile ? `word-spacing: ${imageButtonWordSpacing.Mobile}${imageButtonWordSpacingUnits.Mobile};` : ""}
+		${imageButtonPaddingMobileCssStyle ? `padding: ${imageButtonPaddingMobileCssStyle};` : ""}
+		${imageButtonBorderRadiusMobileCssStyle ? `border-radius: ${imageButtonBorderRadiusMobileCssStyle};` : ""}
 		`
   );
 };

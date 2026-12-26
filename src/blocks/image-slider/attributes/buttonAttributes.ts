@@ -108,6 +108,114 @@ const buttonAttributes = {
 		default: '',
 	},
 	/** End Slide Button Color */
+
+	/** Start Slide Button Padding */
+	imageButtonPaddingUnits: {
+		type: 'object',
+		default: {
+			Desktop: 'px',
+			Tablet: 'px',
+			Mobile: 'px',
+		},
+	},
+	imageButtonPaddingDesktop: {
+		type: 'object',
+		default: {
+			top: '',
+			bottom: '',
+			left: '',
+			right: '',
+		},
+	},
+	imageButtonPaddingDesktopCssStyle: {
+		type: 'string',
+		default: '',
+	},
+	imageButtonPaddingTablet: {
+		type: 'object',
+		default: {
+			top: '',
+			bottom: '',
+			left: '',
+			right: '',
+		},
+	},
+	imageButtonPaddingTabletCssStyle: {
+		type: 'string',
+		default: '',
+	},
+	imageButtonPaddingMobile: {
+		type: 'object',
+		default: {
+			top: '',
+			bottom: '',
+			left: '',
+			right: '',
+		},
+	},
+	imageButtonPaddingMobileCssStyle: {
+		type: 'string',
+		default: '',
+	},
+	imageButtonPaddingLink: {
+		type: 'boolean',
+		default: true,
+	},
+	/** End Slide Button Padding */
+
+	/** Start Slide Button Border Radius */
+	imageButtonBorderRadiusUnits: {
+		type: 'object',
+		default: {
+			Desktop: 'px',
+			Tablet: 'px',
+			Mobile: 'px',
+		},
+	},
+	imageButtonBorderRadiusDesktop: {
+		type: 'object',
+		default: {
+			top: '',
+			bottom: '',
+			left: '',
+			right: '',
+		},
+	},
+	imageButtonBorderRadiusDesktopCssStyle: {
+		type: 'string',
+		default: '',
+	},
+	imageButtonBorderRadiusTablet: {
+		type: 'object',
+		default: {
+			top: '',
+			bottom: '',
+			left: '',
+			right: '',
+		},
+	},
+	imageButtonBorderRadiusTabletCssStyle: {
+		type: 'string',
+		default: '',
+	},
+	imageButtonBorderRadiusMobile: {
+		type: 'object',
+		default: {
+			top: '',
+			bottom: '',
+			left: '',
+			right: '',
+		},
+	},
+	imageButtonBorderRadiusMobileCssStyle: {
+		type: 'string',
+		default: '',
+	},
+	imageButtonBorderRadiusLink: {
+		type: 'boolean',
+		default: true,
+	},
+	/** End Slide Button Border Radius */
 };
 
 export default buttonAttributes;

@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-26T14:28:33+00:00\n"
+"POT-Creation-Date: 2026-12-26T14:38:34+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.11.0\n"
 "X-Domain: gslider-blocks\n"
@@ -2075,6 +2075,7 @@ msgstr ""
 #: src/blocks/flexi-content/inspector.js:3772
 #: src/blocks/image-slider/inspector/advanced/LayoutPanel.tsx:85
 #: src/blocks/image-slider/inspector/general/NavigationPanel.tsx:517
+#: src/blocks/image-slider/inspector/styles/ButtonStylePanel.tsx:191
 #: src/blocks/image-slider/inspector/styles/CaptionStylePanel.tsx:410
 #: src/blocks/image-slider/inspector/styles/ImageStylePanel.tsx:95
 #: src/blocks/image-slider/inspector/styles/TooltipStylePanel.tsx:278
@@ -2169,7 +2170,7 @@ msgstr ""
 #: src/blocks/flexi-content/inspector.js:3070
 #: src/blocks/flexi-content/inspector.js:3476
 #: src/blocks/image-slider/inspector/general/CarouselSettingsPanel.tsx:437
-#: src/blocks/image-slider/inspector/styles/ButtonStylePanel.tsx:125
+#: src/blocks/image-slider/inspector/styles/ButtonStylePanel.tsx:136
 #: src/blocks/image-slider/inspector/styles/CaptionStylePanel.tsx:156
 #: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:306
 #: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:577
@@ -2451,8 +2452,8 @@ msgstr ""
 #: src/blocks/base/inspector.js:4915
 #: src/blocks/flexi-content/inspector.js:1912
 #: src/blocks/flexi-content/inspector.js:3117
-#: src/blocks/image-slider/inspector/styles/ButtonStylePanel.tsx:148
-#: src/blocks/image-slider/inspector/styles/ButtonStylePanel.tsx:169
+#: src/blocks/image-slider/inspector/styles/ButtonStylePanel.tsx:159
+#: src/blocks/image-slider/inspector/styles/ButtonStylePanel.tsx:180
 #: src/blocks/image-slider/inspector/styles/CaptionStylePanel.tsx:192
 #: src/blocks/image-slider/inspector/styles/ImageStylePanel.tsx:132
 #: src/blocks/image-slider/inspector/styles/NavigationStylePanel.tsx:186
@@ -2619,6 +2620,7 @@ msgstr ""
 #: src/blocks/flexi-content/inspector.js:2889
 #: src/blocks/flexi-content/inspector.js:4074
 #: src/blocks/image-slider/inspector/advanced/BorderShadowPanel.tsx:131
+#: src/blocks/image-slider/inspector/styles/ButtonStylePanel.tsx:240
 #: src/blocks/image-slider/inspector/styles/CaptionStylePanel.tsx:357
 #: src/blocks/image-slider/inspector/styles/ImageStylePanel.tsx:268
 #: src/blocks/image-slider/inspector/styles/NavigationStylePanel.tsx:358
@@ -3994,16 +3996,16 @@ msgstr ""
 msgid "Gap (px)"
 msgstr ""
 
-#: src/blocks/image-slider/inspector/styles/ButtonStylePanel.tsx:50
+#: src/blocks/image-slider/inspector/styles/ButtonStylePanel.tsx:61
 msgid "Slide Button"
 msgstr ""
 
-#: src/blocks/image-slider/inspector/styles/ButtonStylePanel.tsx:131
+#: src/blocks/image-slider/inspector/styles/ButtonStylePanel.tsx:142
 msgid "Keep a contrast of at least 4.5:1 between the text and the background, so that everyone can read the button."
 msgstr ""
 
-#: src/blocks/image-slider/inspector/styles/ButtonStylePanel.tsx:140
-#: src/blocks/image-slider/inspector/styles/ButtonStylePanel.tsx:161
+#: src/blocks/image-slider/inspector/styles/ButtonStylePanel.tsx:151
+#: src/blocks/image-slider/inspector/styles/ButtonStylePanel.tsx:172
 #: src/blocks/image-slider/inspector/styles/TooltipStylePanel.tsx:145
 #: src/blocks/logo-carousel/inspector.js:2531
 #: src/blocks/news-ticker/inspector.js:340

@@ -731,14 +731,18 @@ test.describe( 'the button of a slide', () => {
 		} ).toPass();
 		await expectColors( active );
 
-		for ( const [ width, size ] of [
-			[ 1280, '22px' ],
-			[ 820, '18px' ],
-			[ 390, '18px' ],
+		for ( const [ width, size, padding, radius ] of [
+			[ 1280, '22px', '20px 48px', '999px' ],
+			[ 820, '18px', '20px 48px', '999px' ],
+			[ 390, '18px', '0px', '0px' ],
 		] ) {
 			await page.setViewportSize( { width, height: 844 } );
 			await expect( first ).toHaveCSS( 'font-size', size );
+			await expect( first ).toHaveCSS( 'padding', padding );
+			await expect( first ).toHaveCSS( 'border-radius', radius );
 		}
+		const { height } = await first.boundingBox();
+		expect( height ).toBeGreaterThanOrEqual( 24 );
 	} );
 
 	test( 'is reached in every slide without arrows and dots', async ( {

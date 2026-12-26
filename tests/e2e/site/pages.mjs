@@ -619,6 +619,13 @@ const PAGES = {
 				imageButtonBgColor: '#0a4b78',
 				imageButtonColorHover: '#000000',
 				imageButtonBgColorHover: '#ffd700',
+				imageButtonPaddingDesktopCssStyle: '20px 48px 20px 48px',
+				imageButtonPaddingMobileCssStyle: '0px 0px 0px 0px',
+				imageButtonBorderRadiusDesktopCssStyle:
+					'999px 999px 999px 999px',
+				imageButtonBorderRadiusMobileCssStyle: '0px 0px 0px 0px',
+				// The smallest padding still leaves a button of 24px.
+				imageButtonLineHeight: { Desktop: '', Tablet: '', Mobile: '10' },
 			},
 			BUTTONS,
 		],

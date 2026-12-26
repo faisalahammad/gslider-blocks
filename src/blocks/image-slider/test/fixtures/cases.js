@@ -726,7 +726,16 @@ export const savedCases = [
 	slider( 'slide-buttons-styled', {
 		...Object.fromEntries(
 			Object.entries( sentinel ).filter( ( [ name ] ) =>
-				name.startsWith( 'imageButton' )
+				/^imageButton(?!Padding|BorderRadius)/.test( name )
+			)
+		),
+		enableSlideButtons: true,
+		images: [ SLIDE.button ],
+	} ),
+	slider( 'slide-buttons-spaced', {
+		...Object.fromEntries(
+			Object.entries( sentinel ).filter( ( [ name ] ) =>
+				/^imageButton(Padding|BorderRadius)/.test( name )
 			)
 		),
 		enableSlideButtons: true,

@@ -44,6 +44,8 @@ export const buildButtonDesktop = ( attributes: ImageSliderAttributes ) => {
 		imageButtonLetterSpacingUnits,
 		imageButtonWordSpacing,
 		imageButtonWordSpacingUnits,
+		imageButtonPaddingDesktopCssStyle,
+		imageButtonBorderRadiusDesktopCssStyle,
 	} = attributes;
 	if ( ! enableSlideButtons ) {
 		return '';
@@ -89,6 +91,16 @@ export const buildButtonDesktop = ( attributes: ImageSliderAttributes ) => {
 				? `word-spacing: ${ imageButtonWordSpacing.Desktop }${ imageButtonWordSpacingUnits.Desktop };`
 				: ''
 		}
+		${
+			imageButtonPaddingDesktopCssStyle
+				? `padding: ${ imageButtonPaddingDesktopCssStyle };`
+				: ''
+		}
+		${
+			imageButtonBorderRadiusDesktopCssStyle
+				? `border-radius: ${ imageButtonBorderRadiusDesktopCssStyle };`
+				: ''
+		}
 		`
 	);
 	// Every selector has to start at the block, or the page drops it.
@@ -125,6 +137,8 @@ export const buildButtonTablet = ( attributes: ImageSliderAttributes ) => {
 		imageButtonLetterSpacingUnits,
 		imageButtonWordSpacing,
 		imageButtonWordSpacingUnits,
+		imageButtonPaddingTabletCssStyle,
+		imageButtonBorderRadiusTabletCssStyle,
 	} = attributes;
 	if ( ! enableSlideButtons ) {
 		return '';
@@ -155,6 +169,16 @@ export const buildButtonTablet = ( attributes: ImageSliderAttributes ) => {
 				? `word-spacing: ${ imageButtonWordSpacing.Tablet }${ imageButtonWordSpacingUnits.Tablet };`
 				: ''
 		}
+		${
+			imageButtonPaddingTabletCssStyle
+				? `padding: ${ imageButtonPaddingTabletCssStyle };`
+				: ''
+		}
+		${
+			imageButtonBorderRadiusTabletCssStyle
+				? `border-radius: ${ imageButtonBorderRadiusTabletCssStyle };`
+				: ''
+		}
 		`
 	);
 };
@@ -177,6 +201,8 @@ export const buildButtonMobile = ( attributes: ImageSliderAttributes ) => {
 		imageButtonLetterSpacingUnits,
 		imageButtonWordSpacing,
 		imageButtonWordSpacingUnits,
+		imageButtonPaddingMobileCssStyle,
+		imageButtonBorderRadiusMobileCssStyle,
 	} = attributes;
 	if ( ! enableSlideButtons ) {
 		return '';
@@ -205,6 +231,16 @@ export const buildButtonMobile = ( attributes: ImageSliderAttributes ) => {
 		${
 			imageButtonWordSpacing.Mobile && imageButtonWordSpacingUnits.Mobile
 				? `word-spacing: ${ imageButtonWordSpacing.Mobile }${ imageButtonWordSpacingUnits.Mobile };`
+				: ''
+		}
+		${
+			imageButtonPaddingMobileCssStyle
+				? `padding: ${ imageButtonPaddingMobileCssStyle };`
+				: ''
+		}
+		${
+			imageButtonBorderRadiusMobileCssStyle
+				? `border-radius: ${ imageButtonBorderRadiusMobileCssStyle };`
 				: ''
 		}
 		`
