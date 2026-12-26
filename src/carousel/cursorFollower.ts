@@ -116,6 +116,11 @@ const initCursorFollower = (
 	// Bubbles up from the wrapper when the slides have moved.
 	swiperElement.addEventListener( 'transitionend', scheduleRender );
 	window.addEventListener( 'resize', scheduleRender );
+	// A scroll moves the slider under a still mouse, with no pointer event.
+	window.addEventListener( 'scroll', () => pointer && scheduleRender(), {
+		capture: true,
+		passive: true,
+	} );
 	// Hide at once, also under a mouse that does not move.
 	onReducedMotionChange( scheduleRender );
 

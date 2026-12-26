@@ -59,4 +59,23 @@ describe( 'initParallax', () => {
 		expect( layer.style.transform ).toBe( '' );
 		expect( layer.getAttribute( 'data-swiper-parallax' ) ).toBe( '20%' );
 	} );
+
+	it.each( [
+		[ false, -500 ],
+		[ true, 500 ],
+	] )( 'keeps the position with rtl %s', ( rtlTranslate, translate ) => {
+		const settings = {};
+		initParallax( createSwiper().element, settings );
+		const setTranslate = jest.fn();
+
+		settings.on.breakpoint( {
+			params: { parallax: { enabled: true } },
+			initialized: true,
+			rtlTranslate,
+			translate,
+			setTranslate,
+		} );
+
+		expect( setTranslate ).toHaveBeenCalledWith( -500 );
+	} );
 } );

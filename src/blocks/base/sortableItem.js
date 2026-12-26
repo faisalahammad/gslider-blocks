@@ -496,12 +496,13 @@ export default function SortableItem( {
 										setAttributes={ setAttributes }
 										isHover={ false }
 									/>
-									<ToggleControl
+									<SwitcherControl
 										label={ __(
 											'Background Video',
 											'gslider-blocks'
 										) }
-										checked={
+										options={ YES_NO_SWITCHER }
+										value={
 											item.backgroundType === 'video'
 										}
 										onChange={ ( value ) =>

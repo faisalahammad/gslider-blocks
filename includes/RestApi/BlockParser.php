@@ -870,8 +870,22 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 				$config['rewind'] = true;
 			}
 
-			// As in the markup: the Slide effect, on a device that shows one slide in one row.
-			if ( 'gslider-blocks/image-slider' === $block_name && ! empty( $attrs['enableParallax'] ) && 'slide' === $carousel_effect && 'marquee' !== ( $attrs['carouselMode'] ?? '' ) ) {
+			// As in the markup: only in slider mode, turned on or off per device.
+			if ( 'gslider-blocks/base' === $block_name && ! $is_carousel && is_array( $attrs['enableParallax'] ?? null ) ) {
+				$parallax = [];
+				foreach ( $devices as $width => $device ) {
+					$parallax[ $width ] = ! empty( $attrs['enableParallax'][ $device ] );
+				}
+				if ( in_array( true, $parallax, true ) ) {
+					foreach ( $parallax as $width => $enabled ) {
+						$config['breakpoints'][ $width ]['parallax'] = [ 'enabled' => $enabled ];
+					}
+					$config['parallax'] = [ 'enabled' => true ];
+				}
+			}
+
+			// As in the markup: the Slide effect, which rows force, on a device that shows one slide in one row.
+			if ( 'gslider-blocks/image-slider' === $block_name && ! empty( $attrs['enableParallax'] ) && ( $rows || 'slide' === $carousel_effect ) && 'marquee' !== ( $attrs['carouselMode'] ?? '' ) ) {
 				$parallax = [];
 				foreach ( $breakpoints as $width => $breakpoint ) {
 					$parallax[ $width ] = 1.0 === (float) $breakpoint['slidesPerView'] && 1 === ( $breakpoint['grid']['rows'] ?? 1 );

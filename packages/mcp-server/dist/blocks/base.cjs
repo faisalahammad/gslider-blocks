@@ -4815,7 +4815,7 @@ var getVideoToggleCss = (attributes2) => {
     if (topDividerHeight?.[device]) {
       height = `${topDividerHeight[device]}${topDividerHeightUnits?.[device] || "px"}`;
     }
-    const top = enableTopDivider[device] ? `calc(${height} + 1rem)` : "1rem";
+    const top = enableTopDivider[device] ? `min(${height} + 1rem, 100% - 3.5rem)` : "1rem";
     const rule = `.${blockId}.gslider-base-wrapper .gslider-content-wrapper.gslider-has-video > .gslider-video-toggle { top: ${top}; }`;
     return query ? ` ${query} { ${rule} }` : ` ${rule}`;
   }).join("");

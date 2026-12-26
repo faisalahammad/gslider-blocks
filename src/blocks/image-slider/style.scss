@@ -219,9 +219,9 @@
 				transition: transform var(--transition-duration, 300ms) ease;
 			}
 
-			&:hover > img,
-			&:hover > .gslider-autoplay-video-box,
-			&:hover > .gslider-image-link {
+			&:hover > img:not([data-swiper-parallax]),
+			&:hover > .gslider-autoplay-video-box:not([data-swiper-parallax]),
+			&:hover > .gslider-image-link:not([data-swiper-parallax]) {
 				transform: scale(var(--hover-scale, 1.05));
 			}
 

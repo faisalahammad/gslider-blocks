@@ -31,7 +31,7 @@ it( 'moves the button below a top divider in front', () => {
 		topDividerHeight: { Desktop: '80', Tablet: '', Mobile: '' },
 	} );
 	expect( css ).toContain(
-		'.gslider-video-toggle { top: calc(80px + 1rem); }'
+		'.gslider-video-toggle { top: min(80px + 1rem, 100% - 3.5rem); }'
 	);
 	expect( css ).toContain( '.gslider-video-toggle { top: 1rem; }' );
 } );

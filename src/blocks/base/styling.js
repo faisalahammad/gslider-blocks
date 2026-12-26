@@ -60,7 +60,8 @@ const getAutoplayProgressCss = ( blockId, enabled, color, height ) => {
 
 /**
  * A top divider in front of the slides would cover the pause button of a
- * background video, so the button moves below the divider.
+ * background video, so the button moves below the divider, never out of the
+ * slide.
  */
 const getVideoToggleCss = ( attributes ) => {
 	const {
@@ -94,7 +95,7 @@ const getVideoToggleCss = ( attributes ) => {
 				}`;
 			}
 			const top = enableTopDivider[ device ]
-				? `calc(${ height } + 1rem)`
+				? `min(${ height } + 1rem, 100% - 3.5rem)`
 				: '1rem';
 			const rule = `.${ blockId }.gslider-base-wrapper .gslider-content-wrapper.gslider-has-video > .gslider-video-toggle { top: ${ top }; }`;
 			return query ? ` ${ query } { ${ rule } }` : ` ${ rule }`;

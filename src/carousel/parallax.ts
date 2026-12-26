@@ -50,7 +50,10 @@ export default function initParallax(
 				reset();
 			} else if ( swiper.initialized ) {
 				// Place the layers for the current position, Swiper only does it on a move.
-				swiper.setTranslate( swiper.translate );
+				// setTranslate() flips the sign again in RTL.
+				swiper.setTranslate(
+					swiper.rtlTranslate ? -swiper.translate : swiper.translate
+				);
 			}
 		},
 	};

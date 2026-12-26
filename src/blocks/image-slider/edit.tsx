@@ -656,6 +656,13 @@ export default function Edit( {
 			: null;
 		resetPreview();
 
+		// React drops the attribute before the cleanup of a parallax turned off.
+		const layersToReset = Array.from(
+			swiperContainerRef.current.querySelectorAll< HTMLElement >(
+				'[data-swiper-parallax]'
+			)
+		);
+
 		// Cleanup on unmount or before re-initialization
 		return () => {
 			unbindKenBurns?.();
@@ -666,16 +673,10 @@ export default function Edit( {
 			if ( swiperInstanceRef.current ) {
 				const { el, slides } = swiperInstanceRef.current;
 				// Swiper leaves its last position on the parallax layers.
-				slides.forEach( ( slide ) =>
-					slide
-						.querySelectorAll< HTMLElement >(
-							'[data-swiper-parallax]'
-						)
-						.forEach( ( layer ) => {
-							layer.style.transform = '';
-							layer.style.transitionDuration = '';
-						} )
-				);
+				layersToReset.forEach( ( layer ) => {
+					layer.style.transform = '';
+					layer.style.transitionDuration = '';
+				} );
 				// It keeps its settings: a frame after a slide got the focus,
 				// Swiper still reads them.
 				swiperInstanceRef.current.destroy( false, true );

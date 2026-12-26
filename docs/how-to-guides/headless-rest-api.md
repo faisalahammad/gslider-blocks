@@ -278,6 +278,15 @@ export function GSlider({ block }: GSliderProps) {
 }
 ```
 
+#### Parallax
+
+When `swiperConfig.parallax` is set, your renderer has to do what the WordPress view script does:
+
+- Register the `Parallax` module from `swiper/modules`.
+- Put `data-swiper-parallax` on the layers of each slide, with the values from `attrs` (`parallaxImageRatio` and `parallaxCaptionSpeed` for the Image Slider; `parallaxBackgroundRatio`, `parallaxTitleSpeed` and `parallaxContentSpeed` for the Base slider).
+- Leave the layers out for visitors with `prefers-reduced-motion: reduce`.
+- On a breakpoint with `parallax.enabled: false`, clear the inline `transform` and `transition-duration` of the layers.
+
 ---
 
 ### 4. Page Implementation (`app/page.tsx`)

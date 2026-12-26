@@ -26,7 +26,8 @@ const settingsOf = ( extra ) => {
 const cssOf = ( extra ) =>
 	styling( { ...defaults, blockId: 'gslider-test', ...extra } );
 
-const sliderHeight = /\.gslider-base-wrapper > \.swiper \{ height: (\w+); \}/g;
+const sliderHeight =
+	/\.gslider-base-wrapper > \.swiper \{ height: ([^;]+); \}/g;
 const heightsOf = ( css ) =>
 	[ ...css.matchAll( sliderHeight ) ].map( ( match ) => match[ 1 ] );
 

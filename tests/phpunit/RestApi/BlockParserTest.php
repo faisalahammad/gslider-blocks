@@ -710,6 +710,28 @@ class BlockParserTest {
 	 * @return void
 	 */
 	private function test_image_slider_parallax(): void {
+	$base    = static function ( array $attrs ): array {
+		return BlockParser::extract_swiper_config( $attrs, 'gslider-blocks/base' );
+	};
+	$desktop = [ 'enableParallax' => [ 'Desktop' => true, 'Tablet' => false, 'Mobile' => false ] ];
+	$config  = $base( $desktop );
+	$this->assert_true( [ 'enabled' => true ] === $config['parallax'], 'Base parallax is on' );
+	$this->assert_true( true === $config['breakpoints'][1025]['parallax']['enabled'], 'Base parallax on desktop' );
+	$this->assert_true( false === $config['breakpoints'][0]['parallax']['enabled'], 'no Base parallax on mobile' );
+	$this->assert_true( ! isset( $base( [] )['parallax'] ), 'Base parallax is off by default' );
+	$this->assert_true( ! isset( $base( $desktop + [ 'sliderType' => 'carousel' ] )['parallax'] ), 'no Base parallax in a carousel' );
+
+	$rows = BlockParser::extract_swiper_config(
+		[
+			'enableParallax'    => true,
+			'carouselEffect'    => 'fade',
+			'carouselRows'      => [ 'Desktop' => 2, 'Tablet' => 1, 'Mobile' => 1 ],
+			'carouselPerColumn' => [ 'Desktop' => 1, 'Tablet' => 1, 'Mobile' => 1 ],
+		],
+		'gslider-blocks/image-slider'
+	);
+	$this->assert_true( true === ( $rows['breakpoints'][0]['parallax']['enabled'] ?? null ), 'rows turn a fade into a slide with parallax' );
+
 		$swiper = static function ( array $attrs ): array {
 			return BlockParser::extract_swiper_config( $attrs, 'gslider-blocks/image-slider' );
 		};
