@@ -72,7 +72,7 @@ if ( ! class_exists( SliderLabels::class, false ) ) {
 			return RuntimeLabels::attach(
 				RuntimeLabels::rename( $block_content, array_merge( $this->rules(), $this->thumbnail_rules( $block_content ) ) ),
 				'gslider-image-slider-wrapper',
-				$this->labels( $block_content )
+				$this->labels( $block_content, $block )
 			);
 		}
 
@@ -154,9 +154,10 @@ if ( ! class_exists( SliderLabels::class, false ) ) {
 		 * @since 1.2.5
 		 *
 		 * @param string $block_content Rendered block markup.
+		 * @param array  $block         Parsed block.
 		 * @return array<string, string>
 		 */
-		private function labels( string $block_content ): array {
+		private function labels( string $block_content, array $block ): array {
 			$labels = array(
 				'prev'   => __( 'Previous slide', 'gslider-blocks' ),
 				'next'   => __( 'Next slide', 'gslider-blocks' ),
@@ -168,8 +169,8 @@ if ( ! class_exists( SliderLabels::class, false ) ) {
 				'slide'  => sprintf( __( 'Slide %1$s of %2$s', 'gslider-blocks' ), '{{index}}', '{{slidesLength}}' ),
 			);
 
-			// save() prints the button without a name.
-			if ( false !== strpos( $block_content, '<button type="button" class="gslider-play-pause' ) ) {
+			// save() prints the button without a name; the view script adds one to an older slider.
+			if ( false !== strpos( $block_content, '<button type="button" class="gslider-play-pause' ) || RuntimePlayPause::applies( $block_content, $block ) ) {
 				$labels['pause'] = __( 'Pause carousel', 'gslider-blocks' );
 				$labels['play']  = __( 'Play carousel', 'gslider-blocks' );
 			}

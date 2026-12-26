@@ -13,10 +13,11 @@
       "fade",
       "flip",
       "cube",
-      "cards"
+      "cards",
+      "creative"
     ]
   },
-  "totalAttributes": 426,
+  "totalAttributes": 480,
   "slideItemSchema": {
     "type": "object",
     "properties": {
@@ -47,6 +48,9 @@
       "tooltipText": {
         "type": "string"
       },
+      "slideHash": {
+        "type": "string"
+      },
       "videoSource": {
         "type": "string"
       },
@@ -55,17 +59,60 @@
       },
       "videoExternalId": {
         "type": "string"
+      },
+      "videoFileUrl": {
+        "type": "string"
+      },
+      "videoFileId": {
+        "type": "number"
+      },
+      "videoPlayback": {
+        "type": "string"
+      },
+      "buttonText": {
+        "type": "string"
+      },
+      "buttonLink": {
+        "type": "string"
+      },
+      "buttonTargetLink": {
+        "type": "boolean"
+      },
+      "buttonNofollow": {
+        "type": "boolean"
+      },
+      "buttonSponsored": {
+        "type": "boolean"
       }
     }
   },
   "allowedValues": {
+    "autoplayProgressPosition": [
+      "top",
+      "bottom"
+    ],
+    "carouselDirection": [
+      "horizontal",
+      "vertical"
+    ],
     "carouselEffect": [
       "slide",
       "coverflow",
       "fade",
       "flip",
       "cube",
-      "cards"
+      "cards",
+      "creative"
+    ],
+    "carouselMode": [
+      "carousel",
+      "marquee"
+    ],
+    "creativeTransitionStyle": [
+      "push",
+      "tilt",
+      "depth",
+      "shift"
     ],
     "globalBorder": [
       "none",
@@ -112,6 +159,10 @@
       "hover"
     ],
     "imageBoxShadowValuesSwitcher": [
+      "normal",
+      "hover"
+    ],
+    "imageButtonColorSwitcher": [
       "normal",
       "hover"
     ],
@@ -176,6 +227,11 @@
       "groove",
       "outset",
       "ridge"
+    ],
+    "kenBurnsEffect": [
+      "none",
+      "in",
+      "out"
     ],
     "navigationArrowBorder": [
       "none",
@@ -327,6 +383,9 @@
           "tooltipText": {
             "type": "string"
           },
+          "slideHash": {
+            "type": "string"
+          },
           "videoSource": {
             "type": "string"
           },
@@ -335,6 +394,30 @@
           },
           "videoExternalId": {
             "type": "string"
+          },
+          "videoFileUrl": {
+            "type": "string"
+          },
+          "videoFileId": {
+            "type": "number"
+          },
+          "videoPlayback": {
+            "type": "string"
+          },
+          "buttonText": {
+            "type": "string"
+          },
+          "buttonLink": {
+            "type": "string"
+          },
+          "buttonTargetLink": {
+            "type": "boolean"
+          },
+          "buttonNofollow": {
+            "type": "boolean"
+          },
+          "buttonSponsored": {
+            "type": "boolean"
           }
         }
       }
@@ -345,6 +428,22 @@
         "Desktop": 1,
         "Tablet": 1,
         "Mobile": 1
+      }
+    },
+    "carouselRows": {
+      "type": "object",
+      "default": {
+        "Desktop": 1,
+        "Tablet": 1,
+        "Mobile": 1
+      }
+    },
+    "carouselAutoWidth": {
+      "type": "object",
+      "default": {
+        "Desktop": false,
+        "Tablet": false,
+        "Mobile": false
       }
     },
     "carouselPerColumnGap": {
@@ -386,12 +485,44 @@
       "type": "boolean",
       "default": false
     },
+    "enableBackgroundVideo": {
+      "type": "object",
+      "default": {
+        "Desktop": true,
+        "Tablet": true,
+        "Mobile": true
+      }
+    },
+    "backgroundVideoSaveData": {
+      "type": "boolean",
+      "default": true
+    },
     "autoplayDelay": {
       "type": "object",
       "default": {
         "Desktop": 1000,
         "Tablet": 1000,
         "Mobile": 1000
+      }
+    },
+    "showAutoplayProgress": {
+      "type": "boolean",
+      "default": false
+    },
+    "autoplayProgressPosition": {
+      "type": "string",
+      "default": "bottom"
+    },
+    "autoplayProgressColor": {
+      "type": "string",
+      "default": "#007cba"
+    },
+    "autoplayProgressHeight": {
+      "type": "object",
+      "default": {
+        "Desktop": 3,
+        "Tablet": 3,
+        "Mobile": 3
       }
     },
     "infiniteLoop": {
@@ -414,6 +545,10 @@
       "type": "boolean",
       "default": true
     },
+    "freeMode": {
+      "type": "boolean",
+      "default": false
+    },
     "pauseOnHover": {
       "type": "boolean",
       "default": false
@@ -426,13 +561,53 @@
       "type": "boolean",
       "default": false
     },
+    "carouselMode": {
+      "type": "string",
+      "default": "carousel"
+    },
+    "marqueeSpeed": {
+      "type": "object",
+      "default": {
+        "Desktop": 6000,
+        "Tablet": 6000,
+        "Mobile": 6000
+      }
+    },
+    "marqueePauseOnHover": {
+      "type": "boolean",
+      "default": true
+    },
     "carouselEffect": {
       "type": "string",
       "default": "slide"
     },
+    "carouselDirection": {
+      "type": "string",
+      "default": "horizontal"
+    },
+    "carouselVerticalHeight": {
+      "type": "object",
+      "default": {
+        "Desktop": "",
+        "Tablet": "",
+        "Mobile": ""
+      }
+    },
+    "carouselVerticalHeightUnits": {
+      "type": "object",
+      "default": {
+        "Desktop": "px",
+        "Tablet": "px",
+        "Mobile": "px"
+      }
+    },
     "cardsSlideShadows": {
       "type": "boolean",
       "default": true
+    },
+    "creativeTransitionStyle": {
+      "type": "string",
+      "default": "push"
     },
     "kenBurnsEffect": {
       "type": "string",
@@ -451,6 +626,10 @@
       "default": false
     },
     "keyboardNavigation": {
+      "type": "boolean",
+      "default": false
+    },
+    "enableHashNavigation": {
       "type": "boolean",
       "default": false
     },
@@ -491,6 +670,10 @@
       }
     },
     "enableimageLinks": {
+      "type": "boolean",
+      "default": false
+    },
+    "enableSlideButtons": {
       "type": "boolean",
       "default": false
     },
@@ -848,6 +1031,18 @@
     "imageBoxShadowHoverCssValue": {
       "type": "string",
       "default": ""
+    },
+    "showImageOverlay": {
+      "type": "object",
+      "default": {
+        "Desktop": false,
+        "Tablet": false,
+        "Mobile": false
+      }
+    },
+    "imageOverlayColor": {
+      "type": "string",
+      "default": "#00000066"
     },
     "imageCaptionPosition": {
       "type": "string",
@@ -1446,6 +1641,212 @@
         "Tablet": "%",
         "Mobile": "%"
       }
+    },
+    "imageButtonFontFamily": {
+      "type": "string",
+      "default": ""
+    },
+    "imageButtonFontSize": {
+      "type": "object",
+      "default": {
+        "Desktop": "",
+        "Tablet": "",
+        "Mobile": ""
+      }
+    },
+    "imageButtonFontSizeUnits": {
+      "type": "object",
+      "default": {
+        "Desktop": "px",
+        "Tablet": "px",
+        "Mobile": "px"
+      }
+    },
+    "imageButtonFontWeight": {
+      "type": "string",
+      "default": ""
+    },
+    "imageButtonFontStyle": {
+      "type": "string",
+      "default": ""
+    },
+    "imageButtonTextTransform": {
+      "type": "string",
+      "default": ""
+    },
+    "imageButtonTextDecoration": {
+      "type": "string",
+      "default": ""
+    },
+    "imageButtonLineHeight": {
+      "type": "object",
+      "default": {
+        "Desktop": "",
+        "Tablet": "",
+        "Mobile": ""
+      }
+    },
+    "imageButtonLineHeightUnits": {
+      "type": "object",
+      "default": {
+        "Desktop": "px",
+        "Tablet": "px",
+        "Mobile": "px"
+      }
+    },
+    "imageButtonLetterSpacing": {
+      "type": "object",
+      "default": {
+        "Desktop": "",
+        "Tablet": "",
+        "Mobile": ""
+      }
+    },
+    "imageButtonLetterSpacingUnits": {
+      "type": "object",
+      "default": {
+        "Desktop": "px",
+        "Tablet": "px",
+        "Mobile": "px"
+      }
+    },
+    "imageButtonWordSpacing": {
+      "type": "object",
+      "default": {
+        "Desktop": "",
+        "Tablet": "",
+        "Mobile": ""
+      }
+    },
+    "imageButtonWordSpacingUnits": {
+      "type": "object",
+      "default": {
+        "Desktop": "px",
+        "Tablet": "px",
+        "Mobile": "px"
+      }
+    },
+    "imageButtonColorSwitcher": {
+      "type": "string",
+      "default": "normal"
+    },
+    "imageButtonColor": {
+      "type": "string",
+      "default": ""
+    },
+    "imageButtonColorHover": {
+      "type": "string",
+      "default": ""
+    },
+    "imageButtonBgColor": {
+      "type": "string",
+      "default": ""
+    },
+    "imageButtonBgColorHover": {
+      "type": "string",
+      "default": ""
+    },
+    "imageButtonPaddingUnits": {
+      "type": "object",
+      "default": {
+        "Desktop": "px",
+        "Tablet": "px",
+        "Mobile": "px"
+      }
+    },
+    "imageButtonPaddingDesktop": {
+      "type": "object",
+      "default": {
+        "top": "",
+        "bottom": "",
+        "left": "",
+        "right": ""
+      }
+    },
+    "imageButtonPaddingDesktopCssStyle": {
+      "type": "string",
+      "default": ""
+    },
+    "imageButtonPaddingTablet": {
+      "type": "object",
+      "default": {
+        "top": "",
+        "bottom": "",
+        "left": "",
+        "right": ""
+      }
+    },
+    "imageButtonPaddingTabletCssStyle": {
+      "type": "string",
+      "default": ""
+    },
+    "imageButtonPaddingMobile": {
+      "type": "object",
+      "default": {
+        "top": "",
+        "bottom": "",
+        "left": "",
+        "right": ""
+      }
+    },
+    "imageButtonPaddingMobileCssStyle": {
+      "type": "string",
+      "default": ""
+    },
+    "imageButtonPaddingLink": {
+      "type": "boolean",
+      "default": true
+    },
+    "imageButtonBorderRadiusUnits": {
+      "type": "object",
+      "default": {
+        "Desktop": "px",
+        "Tablet": "px",
+        "Mobile": "px"
+      }
+    },
+    "imageButtonBorderRadiusDesktop": {
+      "type": "object",
+      "default": {
+        "top": "",
+        "bottom": "",
+        "left": "",
+        "right": ""
+      }
+    },
+    "imageButtonBorderRadiusDesktopCssStyle": {
+      "type": "string",
+      "default": ""
+    },
+    "imageButtonBorderRadiusTablet": {
+      "type": "object",
+      "default": {
+        "top": "",
+        "bottom": "",
+        "left": "",
+        "right": ""
+      }
+    },
+    "imageButtonBorderRadiusTabletCssStyle": {
+      "type": "string",
+      "default": ""
+    },
+    "imageButtonBorderRadiusMobile": {
+      "type": "object",
+      "default": {
+        "top": "",
+        "bottom": "",
+        "left": "",
+        "right": ""
+      }
+    },
+    "imageButtonBorderRadiusMobileCssStyle": {
+      "type": "string",
+      "default": ""
+    },
+    "imageButtonBorderRadiusLink": {
+      "type": "boolean",
+      "default": true
     },
     "navigationArrowsIconSwitcher": {
       "type": "boolean",

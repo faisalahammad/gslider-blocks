@@ -16,6 +16,13 @@ add_filter(
 	}
 );
 
+add_filter(
+	'gslider_runtime_play_pause',
+	static function ( $add ) {
+		return $add && ! is_page( 'image-autoplay-released-off' );
+	}
+);
+
 // The menu of the theme lists every page. The 60 and more filtered ones would
 // make the header of every other page taller.
 add_filter(

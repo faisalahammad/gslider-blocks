@@ -52,7 +52,23 @@ const SLIDE_FIELDS: Record< GeneratableSlug, string[] > = {
 		'authorImageAlt',
 		'rating',
 	],
-	'image-slider': [ 'url', 'alt', 'link', 'caption', 'tooltipText' ],
+	'image-slider': [
+		'url',
+		'alt',
+		'link',
+		'caption',
+		'tooltipText',
+		'slideHash',
+		'videoSource',
+		'videoFileUrl',
+		'videoFileId',
+		'videoPlayback',
+		'buttonText',
+		'buttonLink',
+		'buttonTargetLink',
+		'buttonNofollow',
+		'buttonSponsored',
+	],
 	'logo-carousel': [ 'url', 'alt', 'link', 'caption', 'tooltipText' ],
 	'flexi-content': [ 'blocks' ],
 	'post-carousel': [],
@@ -132,6 +148,15 @@ const slideSchema = z
 		link: z.string().optional(),
 		caption: z.string().optional(),
 		tooltipText: z.string().optional(),
+		slideHash: z.string().optional(),
+		videoSource: z.enum( [ 'file' ] ).optional(),
+		videoFileUrl: z.string().optional(),
+		videoFileId: z.number().int().positive().optional(),
+		videoPlayback: z.enum( [ 'background' ] ).optional(),
+		buttonLink: z.string().optional(),
+		buttonTargetLink: z.boolean().optional(),
+		buttonNofollow: z.boolean().optional(),
+		buttonSponsored: z.boolean().optional(),
 		blocks: z
 			.array(
 				z
@@ -354,6 +379,18 @@ function buildSlide(
 			link: slide.link ?? '',
 			caption: slide.caption ?? '',
 			tooltipText: slide.tooltipText ?? '',
+			...( slide.slideHash && { slideHash: slide.slideHash } ),
+			...( slide.videoSource && { videoSource: slide.videoSource } ),
+			...( slide.videoFileUrl && { videoFileUrl: slide.videoFileUrl } ),
+			...( slide.videoFileId && { videoFileId: slide.videoFileId } ),
+			...( slide.videoPlayback && {
+				videoPlayback: slide.videoPlayback,
+			} ),
+			...( slide.buttonText && { buttonText: slide.buttonText } ),
+			...( slide.buttonLink && { buttonLink: slide.buttonLink } ),
+			...( slide.buttonTargetLink && { buttonTargetLink: true } ),
+			...( slide.buttonNofollow && { buttonNofollow: true } ),
+			...( slide.buttonSponsored && { buttonSponsored: true } ),
 		};
 	}
 
@@ -738,6 +775,10 @@ function generate( input: GenerateInput ) {
 	}
 	if ( layout.autoplay !== undefined ) {
 		changed.autoplay = layout.autoplay;
+		// As the switch in the editor does.
+		if ( layout.autoplay && slug === 'image-slider' ) {
+			changed.showPlayPause = true;
+		}
 	}
 	if ( layout.autoplayDelay !== undefined ) {
 		changed.autoplayDelay = deviceObject(

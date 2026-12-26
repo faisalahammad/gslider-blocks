@@ -2,13 +2,17 @@
  * Image Slider Block - helpers of the style files
  */
 
+import { autoWidthOf } from '@Carousel/autoWidth';
 import {
 	fitDeclarations,
 	frameDeclarations,
 	preInitProperties,
 	resolveByDevice,
 } from '@Carousel/styling/mediaFrame';
-import type { Device, ImageSliderAttributes } from '../types';
+import { slideRows } from '../rows';
+import type { Device, ImageSliderAttributes, Responsive } from '../types';
+import { isVertical } from '../vertical';
+import { hasBackgroundVideo } from '../videoFile';
 
 const resolveGradient = (
 	customEnabled: boolean,
@@ -30,15 +34,18 @@ const resolveGradient = (
  *
  * @param attributes Block attributes.
  * @param device     `Desktop`, `Tablet` or `Mobile`.
- * @return CSS declarations, or an empty string where Height decides.
+ * @return CSS declarations, or an empty string where Height decides, as it does
+ *         for slides of natural width.
  */
 const ratioDeclarations = (
 	attributes: ImageSliderAttributes,
 	device: Device
 ) =>
-	frameDeclarations(
-		resolveByDevice( attributes.imageAspectRatio )[ device ]
-	);
+	attributes.carouselAutoWidth?.[ device ] === true
+		? ''
+		: frameDeclarations(
+				resolveByDevice( attributes.imageAspectRatio )[ device ]
+		  );
 
 /** The height in style.scss. */
 const DEFAULT_HEIGHT = 'clamp(250px, 50vh, 500px)';
@@ -48,12 +55,16 @@ const DEFAULT_HEIGHT = 'clamp(250px, 50vh, 500px)';
  *
  * @param attributes Block attributes.
  * @param device     `Desktop`, `Tablet` or `Mobile`.
- * @return CSS declarations.
+ * @return CSS declarations, or an empty string in a vertical slider, where the
+ *         height of the slider decides.
  */
 const boxSizeDeclarations = (
 	attributes: ImageSliderAttributes,
 	device: Device
 ) => {
+	if ( isVertical( attributes ) ) {
+		return '';
+	}
 	const ratio = ratioDeclarations( attributes, device );
 	if ( ratio ) {
 		return ratio;
@@ -81,12 +92,65 @@ const boxSizeDeclarations = (
 };
 
 /**
- * The slide width before Swiper starts, for a slider whose height follows from
- * it. The values are the ones save.js gives Swiper.
+ * The height of a vertical slider on one device. Like Height, an empty value
+ * takes the one of the larger device.
  *
  * @param attributes Block attributes.
  * @param device     `Desktop`, `Tablet` or `Mobile`.
- * @return CSS declarations, or an empty string where the height is fixed.
+ * @param perView    Slides one above the other.
+ * @param gap        Space between two slides in pixels.
+ * @return CSS declaration, or an empty string where style.scss decides.
+ */
+const verticalHeightDeclaration = (
+	attributes: ImageSliderAttributes,
+	device: Device,
+	perView: number | string,
+	gap: number | string
+) => {
+	const {
+		carouselVerticalHeight,
+		carouselVerticalHeightUnits,
+		layoutHeight,
+		layoutHeightUnits,
+	} = attributes;
+	const devices = ( [ 'Mobile', 'Tablet', 'Desktop' ] as const ).slice(
+		[ 'Mobile', 'Tablet', 'Desktop' ].indexOf( device )
+	);
+	const valueOf = (
+		heights?: Partial< Responsive< string | number > >,
+		units?: Partial< Responsive< string > >
+	) => {
+		const name = devices.find( ( item ) => heights?.[ item ] );
+		return name ? `${ heights![ name ] }${ units?.[ name ] || 'px' }` : '';
+	};
+
+	const height = valueOf(
+		carouselVerticalHeight,
+		carouselVerticalHeightUnits
+	);
+	if ( height ) {
+		return ` --gslider-vertical-height: ${ height };`;
+	}
+	const slideHeight = valueOf( layoutHeight, layoutHeightUnits );
+	if ( ! slideHeight ) {
+		return '';
+	}
+	const count = Math.max( 1, parseFloat( String( perView ) ) || 1 );
+	const gaps = ( count - 1 ) * ( parseInt( String( gap ), 10 ) || 0 );
+	return ` --gslider-vertical-height: calc(${ count } * ${ slideHeight } + ${ Number(
+		gaps.toFixed( 2 )
+	) }px);`;
+};
+
+/**
+ * The slide width and the gap before Swiper starts, for a slider whose height
+ * follows from the width, or whose slides have their natural width: those need
+ * the gap. The values are the ones save.js gives Swiper. A vertical slider needs
+ * both for its height, and one with rows needs them and the number of rows.
+ *
+ * @param attributes Block attributes.
+ * @param device     `Desktop`, `Tablet` or `Mobile`.
+ * @return CSS declarations, or an empty string for any other slider.
  */
 const preInitDeclarations = (
 	attributes: ImageSliderAttributes,
@@ -96,18 +160,33 @@ const preInitDeclarations = (
 	const hasRatio = ( [ 'Desktop', 'Tablet', 'Mobile' ] as const ).some(
 		( name ) => ratioDeclarations( attributes, name )
 	);
-	if ( ! hasRatio ) {
+	const vertical = isVertical( attributes );
+	const rows = slideRows( attributes );
+	if (
+		! hasRatio &&
+		! autoWidthOf( attributes.carouselAutoWidth ) &&
+		! vertical &&
+		! rows
+	) {
 		return '';
 	}
-	return device === 'Mobile'
-		? preInitProperties(
-				carouselPerColumn?.Mobile || 1,
-				carouselPerColumnGap?.Mobile || 0
-		  )
-		: preInitProperties(
-				carouselPerColumn?.[ device ] || 2,
-				carouselPerColumnGap?.[ device ] ?? 20
-		  );
+	const [ perView, gap ] =
+		device === 'Mobile'
+			? [
+					carouselPerColumn?.Mobile || 1,
+					carouselPerColumnGap?.Mobile || 0,
+			  ]
+			: [
+					carouselPerColumn?.[ device ] || 2,
+					carouselPerColumnGap?.[ device ] ?? 20,
+			  ];
+	return `${ preInitProperties( perView, gap ) }${
+		rows ? ` --gslider-rows: ${ rows[ device ] };` : ''
+	}${
+		vertical
+			? verticalHeightDeclaration( attributes, device, perView, gap )
+			: ''
+	}`;
 };
 
 /**
@@ -156,6 +235,49 @@ const imageFitRules = ( attributes: ImageSliderAttributes, device: Device ) => {
 	`;
 };
 
+/**
+ * The rules for the slides with a looping video on one device: their image fits
+ * as the others do, and the video lies on it. Printed only with such a slide.
+ *
+ * @param attributes Block attributes.
+ * @param device     `Desktop`, `Tablet` or `Mobile`.
+ * @return CSS rules, or an empty string.
+ */
+const loopingVideoRules = (
+	attributes: ImageSliderAttributes,
+	device: Device
+) => {
+	const { blockId, images, imageMaxWidth, imageMaxWidthUnits } = attributes;
+	if ( ! hasBackgroundVideo( images ) ) {
+		return '';
+	}
+	const slide = `.${ blockId }.gslider-image-slider-wrapper .gslider-image-slider-content-wrapper`;
+	const box = `${ slide } .gslider-autoplay-video-box`;
+	const video = `${ slide } .gslider-autoplay-video`;
+	const fit = imageFitDeclarations( attributes, device );
+	const isCover =
+		resolveByDevice( attributes.imageFit )[ device ] === 'cover';
+	return `${
+		imageMaxWidth?.[ device ]
+			? `
+        ${ video } {
+            max-width: ${ imageMaxWidth[ device ] }${ imageMaxWidthUnits[ device ] };
+            margin: 0 auto;
+        }`
+			: ''
+	}${
+		fit
+			? `
+        ${ box } {
+            height: 100%;
+        }
+        ${ box } > img${ isCover ? `,\n        ${ video }` : '' } {
+            ${ fit }
+        }`
+			: ''
+	}`;
+};
+
 export {
 	DEFAULT_HEIGHT,
 	resolveGradient,
@@ -164,4 +286,5 @@ export {
 	preInitDeclarations,
 	imageFitDeclarations,
 	imageFitRules,
+	loopingVideoRules,
 };

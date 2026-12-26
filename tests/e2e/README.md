@@ -39,7 +39,7 @@ To keep the site running between runs, start it in another terminal with `node t
 ## Files
 
 - `site/pages.mjs`: the pages, one per slider. The markup comes from the block generator in `packages/mcp-server`.
-- `site/content/`: saved post content, one file per page, for what the block generator cannot write. Each file was saved in the editor, never written by hand.
+- `site/content/`: saved post content, one file per page, for what the block generator cannot write. Each file was saved in the editor, never written by hand. `clip.webm` is a drawn colour change of five seconds, for the page of a video file.
 - `site/seed.php`: posts, products, the page of each bundled pattern and the pages an Author stored.
 - `site/server.mjs`, `site/blueprint.json`, `site/blueprint-minimal.json`, `site/wait.js`: the test site.
 - `known-filtered-failures.json`: saved blocks that are not valid after WordPress filtered them.

@@ -29,6 +29,7 @@ describe( 'the switches for the last slide', () => {
 			infiniteLoop: false,
 			rewind: false,
 			autoplay: true,
+			showPlayPause: true,
 		} );
 	} );
 

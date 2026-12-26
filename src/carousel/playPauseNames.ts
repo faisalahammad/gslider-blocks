@@ -18,6 +18,19 @@ export const PLAY_PAUSE_ICONS =
 const FALLBACK = { pause: 'Pause carousel', play: 'Play carousel' };
 
 /**
+ * The button for a slider that was saved without one: the same as the form that
+ * PlayPauseButton.tsx saves. namePlayPause() completes it.
+ *
+ * @return The button, not yet in the page.
+ */
+export const createPlayPause = (): HTMLButtonElement => {
+	const button = document.createElement( 'button' );
+	button.type = 'button';
+	button.className = `gslider-play-pause ${ UNNAMED_CLASS }`;
+	return button;
+};
+
+/**
  * Give a saved button its icons and names, and show it. Call it before
  * initPlayPause(), which swaps the names. A button with names stays as it is.
  *

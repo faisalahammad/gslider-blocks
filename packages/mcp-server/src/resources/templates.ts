@@ -115,6 +115,7 @@ export const SLIDER_TEMPLATES: SliderTemplate[] = [
 			carouselEffect: 'slide',
 			speed: { Desktop: 800, Tablet: 800, Mobile: 800 },
 			autoplay: true,
+			showPlayPause: true,
 			autoplayDelay: { Desktop: 4000, Tablet: 4000, Mobile: 4000 },
 			infiniteLoop: true,
 			showNavigation: { Desktop: true, Tablet: true, Mobile: true },

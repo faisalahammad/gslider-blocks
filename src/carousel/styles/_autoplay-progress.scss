@@ -1,0 +1,45 @@
+/*
+ * Line that fills while the current slide waits for the next one. The block
+ * sets its height and color with the two custom properties.
+ *
+ * It lies below the pagination and the arrows, which have a z-index of 10.
+ * The side it fills from is set by the script, as a page that runs from right
+ * to left can get this stylesheet or the mirrored one.
+ *
+ * @param {string} $wrapper Selector of the block wrapper.
+ */
+@mixin styles($wrapper) {
+
+	#{$wrapper} .gslider-autoplay-progress {
+		position: absolute;
+		left: 0;
+		right: 0;
+		z-index: 9;
+		height: var(--gslider-autoplay-progress-height, 3px);
+		overflow: hidden;
+		pointer-events: none;
+
+		&.position-top {
+			top: 0;
+		}
+
+		&.position-bottom {
+			bottom: 0;
+		}
+	}
+
+	#{$wrapper} .gslider-autoplay-progress-fill {
+		display: block;
+		width: 100%;
+		height: 100%;
+		background-color: var(--gslider-autoplay-progress-color, #007cba);
+		transform: scaleX(0);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+
+		#{$wrapper} .gslider-autoplay-progress {
+			display: none;
+		}
+	}
+}

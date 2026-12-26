@@ -6,21 +6,19 @@
  * slider starts: on the page and in the editor. The PHP class SlideEffect has
  * the same rule for the size of the images and the REST API.
  */
-import {
-	effectSettings,
-	resolveCarouselEffect,
-} from '@Carousel/carouselEffect';
+import { canFade, effectSettings } from '@Carousel/carouselEffect';
 import type { Responsive } from '@Utils/types';
 import type { SwiperOptions } from 'swiper/types';
 
 /** Number of columns per device, as stored or as printed. */
 type Columns = Partial< Responsive< number | string | undefined > >;
 
-const SINGLE_SLIDE_EFFECTS = [ 'fade', 'flip', 'cube', 'cards' ];
+const SINGLE_SLIDE_EFFECTS = [ 'fade', 'flip', 'cube', 'cards', 'creative' ];
 
 /**
  * Options of the effects that turn. Cards has a switch, so its options are in
- * the saved settings. The others run without Swiper's shadows. The ones on the
+ * the saved settings. Creative has named transitions, see
+ * creativeTransitions.ts. The others run without Swiper's shadows. The ones on the
  * slides also draw on the empty area around an image that does not fill its
  * slide. The one under the cube covers the caption and the dots.
  */
@@ -37,6 +35,17 @@ const EFFECT_OPTIONS: Record< string, SwiperOptions > = {
  */
 export const isSingleSlideEffect = ( effect?: string ): effect is string =>
 	SINGLE_SLIDE_EFFECTS.includes( effect! );
+
+/**
+ * The effect `save()` prints. One effect counts for all devices, and slides of
+ * natural width stand side by side.
+ *
+ * @param effect          Chosen effect.
+ * @param hasNaturalWidth Whether the slides have their natural width on a device.
+ * @return `slide` for an effect that shows one slide at a time there.
+ */
+export const effectToSave = ( effect: string, hasNaturalWidth: boolean ) =>
+	hasNaturalWidth && isSingleSlideEffect( effect ) ? 'slide' : effect;
 
 /**
  * Whether a device shows more than one column. The shared rule reads whole
@@ -62,10 +71,9 @@ export const showsSingleSlide = (
 ) =>
 	isSingleSlideEffect( effect ) &&
 	! showsMoreThanOne( columns ) &&
-	resolveCarouselEffect( {
-		carouselEffect: effect,
+	canFade( {
 		carouselPerColumn: columns as Responsive< number | string >,
-	} ) === effect;
+	} );
 
 /**
  * Get the columns out of the settings `save()` printed.

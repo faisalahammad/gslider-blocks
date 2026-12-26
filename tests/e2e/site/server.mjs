@@ -78,6 +78,10 @@ if ( ! existsSync( path.join( root, 'build/blocks' ) ) ) {
 
 mkdirSync( data, { recursive: true } );
 copyFileSync( path.join( here, 'seed.php' ), path.join( data, 'seed.php' ) );
+copyFileSync(
+	path.join( here, 'content/clip.webm' ),
+	path.join( data, 'clip.webm' )
+);
 writeFileSync(
 	path.join( data, 'pages.json' ),
 	JSON.stringify( await buildPages() )

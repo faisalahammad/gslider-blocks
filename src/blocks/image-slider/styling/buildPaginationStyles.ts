@@ -3,6 +3,7 @@
  */
 
 import type { Device, ImageSliderAttributes, Responsive } from '../types';
+import { isVertical } from '../vertical';
 
 const getPaginationPositionCss = (
 	paginationType: string,
@@ -53,6 +54,17 @@ const getHasPaginationCss = (
 	}
 	return '';
 };
+
+/**
+ * The bullets of a vertical slider, for the rule that puts them below it.
+ *
+ * @param attributes Block attributes.
+ * @return CSS selector and a comma, or an empty string for a horizontal slider.
+ */
+const verticalBullets = ( attributes: ImageSliderAttributes ) =>
+	isVertical( attributes )
+		? `.${ attributes.blockId }.gslider-image-slider-wrapper.is-direction-vertical .swiper-pagination-bullets.swiper-pagination-vertical, `
+		: '';
 
 /**
  * The rules of the pagination.
@@ -315,7 +327,9 @@ export const buildPaginationDesktop = ( attributes: ImageSliderAttributes ) => {
 				? `   
             .${ blockId }.gslider-image-slider-wrapper .swiper-horizontal>.swiper-pagination-bullets,
             .${ blockId }.gslider-image-slider-wrapper .swiper-pagination-bullets.swiper-pagination-horizontal,
-            .${ blockId }.gslider-image-slider-wrapper .swiper-pagination-custom,
+            ${ verticalBullets(
+				attributes
+			) }.${ blockId }.gslider-image-slider-wrapper .swiper-pagination-custom,
             .${ blockId }.gslider-image-slider-wrapper .swiper-pagination-fraction {
                 bottom: -${
 					paginationOutsideOffset?.Desktop
@@ -493,7 +507,9 @@ export const buildPaginationTablet = ( attributes: ImageSliderAttributes ) => {
 					? `   
                 .${ blockId }.gslider-image-slider-wrapper .swiper-horizontal>.swiper-pagination-bullets,
                 .${ blockId }.gslider-image-slider-wrapper .swiper-pagination-bullets.swiper-pagination-horizontal,
-                .${ blockId }.gslider-image-slider-wrapper .swiper-pagination-custom,
+                ${ verticalBullets(
+					attributes
+				) }.${ blockId }.gslider-image-slider-wrapper .swiper-pagination-custom,
                 .${ blockId }.gslider-image-slider-wrapper .swiper-pagination-fraction {
                     bottom: -${ getResponsiveOutsideOffset(
 						paginationOutsideOffset,
@@ -671,7 +687,9 @@ export const buildPaginationMobile = ( attributes: ImageSliderAttributes ) => {
 					? `   
                 .${ blockId }.gslider-image-slider-wrapper .swiper-horizontal>.swiper-pagination-bullets,
                 .${ blockId }.gslider-image-slider-wrapper .swiper-pagination-bullets.swiper-pagination-horizontal,
-                .${ blockId }.gslider-image-slider-wrapper .swiper-pagination-custom,
+                ${ verticalBullets(
+					attributes
+				) }.${ blockId }.gslider-image-slider-wrapper .swiper-pagination-custom,
                 .${ blockId }.gslider-image-slider-wrapper .swiper-pagination-fraction {
                     bottom: -${ getResponsiveOutsideOffset(
 						paginationOutsideOffset,

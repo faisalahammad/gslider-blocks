@@ -127,14 +127,17 @@ describe( 'initSlideVisibility', () => {
 		expect( second.tabIndex ).toBe( 0 );
 	} );
 
-	it( 'goes by the active slide when an effect stacks them', () => {
-		const swiper = createSwiper( 'fade' );
-		swiper.slides.forEach( ( slide ) => {
-			slide.getBoundingClientRect = () => ( { left: 0, right: 100 } );
-		} );
-		initSlideVisibility( swiper, wrapper );
-		expect( hidden() ).toBe( '-xx' );
-	} );
+	it.each( [ 'fade', 'creative' ] )(
+		'goes by the active slide when %s stacks them',
+		( effect ) => {
+			const swiper = createSwiper( effect );
+			swiper.slides.forEach( ( slide ) => {
+				slide.getBoundingClientRect = () => ( { left: 0, right: 100 } );
+			} );
+			initSlideVisibility( swiper, wrapper );
+			expect( hidden() ).toBe( '-xx' );
+		}
+	);
 
 	it( 'goes on with a Swiper that was created again', () => {
 		const first = createSwiper();

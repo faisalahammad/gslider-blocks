@@ -55,6 +55,7 @@ class StyleGeneratorTest {
 		$this->test_css_scope_anchor_and_block_id_validation();
 		$this->test_media_frame_styles();
 		$this->test_invalid_block_id_skips_style_output();
+		$this->test_sanitize_css_keeps_calculated_custom_properties();
 		$this->test_sanitize_css_emits_desktop_before_media_queries();
 		$this->test_media_prelude_validation();
 		$this->test_dynamic_css_deduplication();
@@ -349,6 +350,23 @@ class StyleGeneratorTest {
 			exit( 1 );
 		}
 		echo "OK: Invalid blockId skips style output\n";
+	}
+
+	/**
+	 * Verify sanitize_css() keeps the height of a vertical slider, also as a calculation.
+	 *
+	 * @return void
+	 */
+	public function test_sanitize_css_keeps_calculated_custom_properties(): void {
+		$rule  = '.gslider-b0d690d4.gslider-image-slider-wrapper { --gslider-per-view: 1.2; --gslider-gap: 15px; --gslider-vertical-height: %s; }';
+		$small = sprintf( $rule, '70vh' );
+		$large = sprintf( $rule, 'calc(1.2 * 300px + 3px)' );
+		$clean = StyleGenerator::getInstance()->sanitize_css( "{$large} @media only screen and (max-width: 767px) { {$small} }", 'gslider-b0d690d4' );
+		if ( false === strpos( $clean, '--gslider-vertical-height:calc(1.2 * 300px + 3px)' ) || false === strpos( $clean, '--gslider-vertical-height:70vh' ) ) {
+			fwrite( STDERR, "FAIL: sanitize_css() changed the height of a vertical slider: {$clean}\n" );
+			exit( 1 );
+		}
+		echo "OK: sanitize_css() keeps the height of a vertical slider\n";
 	}
 
 	/**

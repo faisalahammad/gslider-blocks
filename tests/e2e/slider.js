@@ -14,6 +14,11 @@ const test = base.test.extend( {
 	page: async ( { page, baseURL }, use ) => {
 		const errors = [];
 		page.on( 'pageerror', ( error ) => {
+			// The uploader of WordPress starts a moment after the media library
+			// opens, and fails when the library is closed before that.
+			if ( /^.*\n\s+at .*\/plupload\/moxie\./.test( error.stack ) ) {
+				return;
+			}
 			// WebKit's words for a request to the site itself that was cut off
 			// when the page was left.
 			if (
@@ -139,7 +144,7 @@ class Slider {
 
 			// These effects stack the slides: the one on top is the one shown.
 			if (
-				/swiper-(fade|cube|flip|cards|coverflow)/.test(
+				/swiper-(fade|cube|flip|cards|coverflow|creative)/.test(
 					track.className
 				)
 			) {

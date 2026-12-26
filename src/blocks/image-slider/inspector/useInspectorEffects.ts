@@ -19,6 +19,7 @@ const useInspectorEffects = (
 	const {
 		imageCaptionFontFamily,
 		imageTooltipFontFamily,
+		imageButtonFontFamily,
 		navigationArrowBorderRadiusUnits,
 		navigationArrowDesktopBorderRadius,
 		navigationArrowTabletBorderRadius,
@@ -111,6 +112,7 @@ const useInspectorEffects = (
 	/** Start Load Google Font */
 	LoadGoogleFont( imageCaptionFontFamily );
 	LoadGoogleFont( imageTooltipFontFamily );
+	LoadGoogleFont( imageButtonFontFamily );
 	/** End Load Google Font */
 };
 

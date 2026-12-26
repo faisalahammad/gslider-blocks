@@ -1,4 +1,11 @@
+/* eslint-disable import/no-unresolved */
 import { createBlock } from '@wordpress/blocks';
+import {
+	createItemIds,
+	hasBindings,
+	isImageCover,
+	toPlainText,
+} from '@Carousel/coreImageBlocks';
 
 /** Attributes of `core/image` that a slide can use. */
 interface ImageBlockAttributes {
@@ -18,30 +25,29 @@ interface ImageBlock {
 	attributes: ImageBlockAttributes;
 }
 
+/** Attributes of `core/cover` that a slide can use. */
+interface CoverAttributes {
+	id?: number;
+	url?: string;
+	alt?: string;
+	backgroundType?: string;
+}
+
+/** A block in a cover. */
+interface CoverChild {
+	name: string;
+	attributes: {
+		/** Rich text of a heading or a paragraph. */
+		content?: unknown;
+	};
+}
+
 interface GalleryAttributes {
 	anchor?: string;
 	linkTo?: string;
 	/** A gallery that loads its images from a query. */
 	dynamicContent?: unknown;
 }
-
-/**
- * Convert a rich-text caption (HTML markup) to plain text. The slider stores
- * and renders captions as plain strings, so formatting tags must not leak in.
- *
- * @param value The caption value from a core/image block.
- * @return Plain text without HTML tags or entities.
- */
-const toPlainText = ( value: unknown ) => {
-	if ( ! value ) {
-		return '';
-	}
-	const doc = new window.DOMParser().parseFromString(
-		String( value ),
-		'text/html'
-	);
-	return doc.body.textContent || '';
-};
 
 /**
  * Check whether an inner block is a `core/image` entry with a usable image URL.
@@ -58,15 +64,8 @@ const isConvertibleImage = ( block: ImageBlock ) =>
  * @param block Inner block inside `core/gallery`.
  * @return True when any image attribute is dynamically bound.
  */
-const hasImageBindings = ( block: ImageBlock ) => {
-	const bindings = block?.attributes?.metadata?.bindings;
-	return (
-		block?.name === 'core/image' &&
-		!! bindings &&
-		typeof bindings === 'object' &&
-		Object.keys( bindings ).length > 0
-	);
-};
+const hasImageBindings = ( block: ImageBlock ) =>
+	block?.name === 'core/image' && hasBindings( block.attributes );
 
 /**
  * Transform that converts a native core/gallery block into an Image Slider block.
@@ -87,40 +86,17 @@ const toImageSlider = (
 	{ anchor, linkTo }: GalleryAttributes = {},
 	innerBlocks: ImageBlock[] = []
 ) => {
-	// Every entry needs a distinct positive ID: the editor uses it for React keys
-	// and per-item actions, while WP_Query absint() turns negative IDs into real
-	// post IDs inside MediaUpload. Start fallback IDs from Date.now() so they
-	// stay unique without colliding with WordPress attachment IDs.
-	const usedIds = new Set();
-	let nextFallbackId = Date.now();
-
+	const nextId = createItemIds();
 	const convertibleImages = innerBlocks.filter( isConvertibleImage );
 
-	const images = convertibleImages.map( ( { attributes: image } ) => {
-		let id;
-		if (
-			Number.isInteger( image.id ) &&
-			image.id! > 0 &&
-			! usedIds.has( image.id )
-		) {
-			id = image.id;
-		} else {
-			while ( usedIds.has( nextFallbackId ) ) {
-				nextFallbackId++;
-			}
-			id = nextFallbackId++;
-		}
-		usedIds.add( id );
-
-		return {
-			id,
-			url: image.url,
-			alt: image.alt || image.title || '',
-			caption: toPlainText( image.caption ),
-			link: image.href || '',
-			tooltipText: '',
-		};
-	} );
+	const images = convertibleImages.map( ( { attributes: image } ) => ( {
+		id: nextId( image.id ),
+		url: image.url,
+		alt: image.alt || image.title || '',
+		caption: toPlainText( image.caption ),
+		link: image.href || '',
+		tooltipText: '',
+	} ) );
 
 	const hasLinks = images.some( ( image ) => !! image.link );
 	const hasCaptions = images.some( ( image ) => !! image.caption );
@@ -148,8 +124,126 @@ const toImageSlider = (
 	} );
 };
 
+/**
+ * Whether a file is still on its way to the media library. Its address works in
+ * this browser tab only.
+ *
+ * @param url Address of the image.
+ * @return True for a `blob:` URL.
+ */
+const isUploading = ( url?: string ) => !! url?.startsWith( 'blob:' );
+
+/**
+ * Whether an Image block can become a slide.
+ *
+ * @param image Attributes of the block.
+ * @return True when it has a file.
+ */
+const isUsableImage = ( image: ImageBlockAttributes ) =>
+	!! image.url && ! isUploading( image.url );
+
+/**
+ * Whether a Cover block can become a slide.
+ *
+ * @param cover Attributes of the block.
+ * @return True when its background is an image with a file.
+ */
+const isUsableCover = ( cover: CoverAttributes ) =>
+	isImageCover( cover ) && ! isUploading( cover.url );
+
+/**
+ * Transform that converts Image blocks into one Image Slider block, as if they
+ * were in a gallery.
+ *
+ * @param images Attributes of each selected block.
+ * @return The transformed Image Slider block.
+ */
+const fromImages = ( images: ImageBlockAttributes[] ) =>
+	toImageSlider(
+		{},
+		images
+			.filter( isUsableImage )
+			.map( ( attributes ) => ( { name: 'core/image', attributes } ) )
+	);
+
+/**
+ * Get the caption for the slide of a cover: its first heading or paragraph with
+ * text. Blocks inside other blocks do not count.
+ *
+ * @param blocks The blocks in the cover.
+ * @return Plain text, empty when there is none.
+ */
+const coverCaption = ( blocks: CoverChild[] = [] ) =>
+	blocks
+		.filter( ( { name } ) =>
+			[ 'core/heading', 'core/paragraph' ].includes( name )
+		)
+		// A line break keeps the words on both sides of it apart.
+		.map( ( { attributes: { content } } ) =>
+			toPlainText(
+				String( content ?? '' ).replace( /<br\b[^>]*>/gi, ' ' )
+			).trim()
+		)
+		.find( Boolean ) ?? '';
+
+/**
+ * Transform that converts Cover blocks into one Image Slider block, one slide
+ * per cover with an image. The overlay and the other blocks in a cover are not
+ * carried over.
+ *
+ * @param covers      Attributes of each selected block.
+ * @param innerBlocks The blocks in each cover, in the same order.
+ * @return The transformed Image Slider block.
+ */
+const fromCovers = (
+	covers: CoverAttributes[],
+	innerBlocks: CoverChild[][] = []
+) => {
+	const nextId = createItemIds();
+	const images = covers
+		.map( ( cover, index ) => ( { cover, blocks: innerBlocks[ index ] } ) )
+		.filter( ( { cover } ) => isUsableCover( cover ) )
+		.map( ( { cover, blocks } ) => ( {
+			id: nextId( cover.id ),
+			url: cover.url,
+			alt: cover.alt || '',
+			caption: coverCaption( blocks ),
+			link: '',
+			tooltipText: '',
+		} ) );
+	const hasCaptions = images.some( ( { caption } ) => !! caption );
+
+	return createBlock( 'gslider-blocks/image-slider', {
+		images,
+		showCaption: {
+			Desktop: hasCaptions,
+			Tablet: hasCaptions,
+			Mobile: hasCaptions,
+		},
+	} );
+};
+
 const transforms = {
 	from: [
+		// With `isMultiBlock` both functions get a list, also for one block.
+		{
+			type: 'block',
+			blocks: [ 'core/image' ],
+			isMultiBlock: true,
+			isMatch: ( images: ImageBlockAttributes[] ) =>
+				Array.isArray( images ) &&
+				! images.some( hasBindings ) &&
+				images.some( isUsableImage ),
+			transform: fromImages,
+		},
+		{
+			type: 'block',
+			blocks: [ 'core/cover' ],
+			isMultiBlock: true,
+			isMatch: ( covers: CoverAttributes[] ) =>
+				Array.isArray( covers ) && covers.some( isUsableCover ),
+			transform: fromCovers,
+		},
 		{
 			type: 'block',
 			blocks: [ 'core/gallery' ],

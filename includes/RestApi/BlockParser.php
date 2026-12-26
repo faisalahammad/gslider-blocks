@@ -51,7 +51,10 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 			'sliderType',
 			'slideEffect',
 			'carouselEffect',
+			'carouselDirection',
 			'carouselPerColumn',
+			'carouselRows',
+			'carouselAutoWidth',
 			'carouselPerColumnGap',
 			'speed',
 			'autoplay',
@@ -637,10 +640,34 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 				$effect = $is_post_carousel ? PostCarouselRenderer::resolve_carousel_effect( $attrs ) : CarouselEffect::resolve_effect( $attrs );
 			}
 
-			// The Image Slider runs Fade, Flip, Cube and Cards only with one column on every device, and then shows one slide with no gap.
+			// The Image Slider moves up and down as in vertical.ts. Slides of natural width stand side by side, so not there.
+			$is_vertical_image_slider = 'gslider-blocks/image-slider' === $block_name && class_exists( CarouselEffect::class ) && 'creative' !== $carousel_effect && 'vertical' === CarouselEffect::resolve_direction( $attrs );
+			if ( $is_vertical_image_slider ) {
+				$attrs['carouselAutoWidth'] = [];
+			}
+
+			$rows = 'gslider-blocks/image-slider' === $block_name ? self::image_slider_rows( $attrs, $is_vertical_image_slider ) : null;
+			if ( $rows ) {
+				// Swiper's grid slides and never loops. Rewind takes the place of the loop.
+				$effect                = 'slide';
+				$attrs['rewind']       = ! empty( $attrs['rewind'] ) || ! empty( $attrs['infiniteLoop'] );
+				$attrs['infiniteLoop'] = false;
+			}
+
+			// The Image Slider runs Fade, Flip, Cube, Cards and Creative only with one column on every device, and then shows one slide with no gap.
 			$is_single_slide = false;
+			$auto_width      = [];
 			if ( 'gslider-blocks/image-slider' === $block_name && class_exists( SlideEffect::class ) ) {
 				$columns         = $attrs['carouselPerColumn'] ?? [];
+				// On a device with slides of natural width Swiper gets no number of columns.
+				$stored = is_array( $attrs['carouselAutoWidth'] ?? null ) ? $attrs['carouselAutoWidth'] : [];
+				foreach ( [ 'Desktop', 'Tablet', 'Mobile' ] as $device ) {
+					$auto_width[ $device ] = true === ( $stored[ $device ] ?? false );
+				}
+				if ( in_array( true, $auto_width, true ) ) {
+					// Any number above one: the effects of one slide run as `slide`.
+					$columns = [ 'Desktop' => 2 ];
+				}
 				$is_single_slide = SlideEffect::shows_single_slide( $effect, $columns );
 				$effect          = SlideEffect::resolve( $effect, $columns );
 			}
@@ -708,8 +735,19 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 					] + $breakpoint;
 				}
 
+				if ( ! empty( $auto_width[ $device ] ) ) {
+					$breakpoint['slidesPerView'] = 'auto';
+				}
+
 				if ( $steps ) {
 					$breakpoint['slidesPerGroup'] = SwiperSettingsBuilder::slides_per_group( $steps[ $device ], $breakpoint['slidesPerView'] ?? 1 );
+				}
+
+				if ( $rows ) {
+					$breakpoint['grid'] = [
+						'rows' => $rows[ $device ],
+						'fill' => 'column',
+					];
 				}
 
 				$breakpoints[ $width ] = $breakpoint;
@@ -758,11 +796,18 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 			if ( $is_query_carousel ) {
 				$is_vertical = 'vertical' === ( $is_post_carousel ? PostCarouselRenderer::resolve_carousel_direction( $attrs ) : CarouselEffect::resolve_direction( $attrs ) );
 			} else {
-				$is_vertical = 'vertical' === ( $attrs['direction'] ?? 'horizontal' );
+				$is_vertical = $is_vertical_image_slider || 'vertical' === ( $attrs['direction'] ?? 'horizontal' );
 			}
-			if ( $is_query_carousel && $is_vertical ) {
+			if ( ( $is_query_carousel && $is_vertical ) || $is_vertical_image_slider ) {
 				$config['pagination']['dynamicBullets']      = false;
 				$config['pagination']['progressbarOpposite'] = true;
+			}
+			if ( $is_vertical_image_slider ) {
+				// The page scrolls on at the first and the last slide.
+				$config['touchReleaseOnEdges'] = true;
+				if ( $config['mousewheel'] ) {
+					$config['mousewheel'] = [ 'releaseOnEdges' => true ];
+				}
 			}
 
 			if ( ( $is_query_carousel || $is_single_slide ) && 'fade' === $effect ) {
@@ -828,7 +873,9 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 				$config['cardsEffect'] = [ 'slideShadows' => (bool) ( $attrs['cardsSlideShadows'] ?? true ) ];
 			}
 
-			if ( $is_query_carousel && ! empty( $attrs['freeMode'] ) ) {
+			// As in the markup: the Image Slider needs the swipe, an effect that slides, and no marquee.
+			$can_drag_freely = $is_query_carousel || ( 'gslider-blocks/image-slider' === $block_name && $allow_touch_move && ! $is_single_slide && 'marquee' !== ( $attrs['carouselMode'] ?? '' ) );
+			if ( $can_drag_freely && ! empty( $attrs['freeMode'] ) ) {
 				$config['freeMode'] = [
 					'enabled'  => true,
 					'momentum' => true,
@@ -836,6 +883,36 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 			}
 
 			return $config;
+		}
+
+		/**
+		 * Returns the rows of an Image Slider on each device, as rows.ts does.
+		 *
+		 * @since 1.2.5
+		 *
+		 * @param array $attrs       Block attributes.
+		 * @param bool  $is_vertical Whether the slides move up and down.
+		 * @return array<string, int>|null Null for one row everywhere.
+		 */
+		private static function image_slider_rows( array $attrs, bool $is_vertical ): ?array {
+			if ( 'marquee' === ( $attrs['carouselMode'] ?? '' ) ) {
+				return null;
+			}
+			$rows = SwiperSettingsBuilder::carousel_rows(
+				$attrs,
+				[ 'carousel_direction' => $is_vertical ? 'vertical' : 'horizontal' ],
+				! empty( $attrs['centeredSlides'] )
+			);
+			if ( ! $rows ) {
+				return null;
+			}
+			$auto_width = is_array( $attrs['carouselAutoWidth'] ?? null ) ? $attrs['carouselAutoWidth'] : [];
+			foreach ( $rows as $device => $count ) {
+				if ( true === ( $auto_width[ $device ] ?? false ) ) {
+					$rows[ $device ] = 1;
+				}
+			}
+			return 1 === max( $rows ) ? null : $rows;
 		}
 
 		/**
@@ -946,7 +1023,7 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 				}
 
 				// Old slides have no video keys, which means the same as 'html5'
-				$video_source = isset( $item['videoSource'] ) && in_array( $item['videoSource'], array( 'html5', 'youtube', 'vimeo' ), true )
+				$video_source = isset( $item['videoSource'] ) && in_array( $item['videoSource'], array( 'html5', 'youtube', 'vimeo', 'file' ), true )
 					? $item['videoSource']
 					: 'html5';
 
@@ -961,6 +1038,15 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 					'videoSource'      => $video_source,
 					'videoExternalUrl' => esc_url_raw( $item['videoExternalUrl'] ?? '' ),
 					'videoExternalId'  => sanitize_text_field( $item['videoExternalId'] ?? '' ),
+					'videoFileUrl'     => esc_url_raw( $item['videoFileUrl'] ?? '' ),
+					'videoFileId'      => absint( $item['videoFileId'] ?? 0 ),
+					'videoPlayback'    => 'background' === ( $item['videoPlayback'] ?? '' ) ? 'background' : '',
+					'slideHash'        => sanitize_title( sanitize_text_field( $item['slideHash'] ?? '' ) ),
+					'buttonText'       => sanitize_text_field( $item['buttonText'] ?? '' ),
+					'buttonLink'       => esc_url_raw( $item['buttonLink'] ?? '' ),
+					'buttonTargetLink' => ! empty( $item['buttonTargetLink'] ),
+					'buttonNofollow'   => ! empty( $item['buttonNofollow'] ),
+					'buttonSponsored'  => ! empty( $item['buttonSponsored'] ),
 				];
 			}
 

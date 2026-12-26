@@ -3,6 +3,7 @@
  * first slide, or stop its autoplay. Only one of them can be on, so each switch
  * turns the others off.
  */
+import { setAutoplay } from './playPause';
 import type { ImageSliderAttributes } from './types';
 
 type Changes = Partial< ImageSliderAttributes >;
@@ -33,13 +34,17 @@ export const setRewind = ( rewind: boolean ): Changes => ( {
  * Attributes to set with the switch Stop Autoplay at Last Slide.
  *
  * @param stopOnLastSlide Whether it is on.
+ * @param showPlayPause   Whether the play/pause button is on now.
  * @return The changed attributes.
  */
-export const setStopOnLastSlide = ( stopOnLastSlide: boolean ): Changes => ( {
+export const setStopOnLastSlide = (
+	stopOnLastSlide: boolean,
+	showPlayPause: boolean | undefined
+): Changes => ( {
 	stopOnLastSlide,
 	...( stopOnLastSlide && {
 		infiniteLoop: false,
 		rewind: false,
-		autoplay: true,
+		...setAutoplay( true, showPlayPause ),
 	} ),
 } );

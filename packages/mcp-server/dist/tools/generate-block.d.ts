@@ -35,6 +35,19 @@ export declare const generateBlockInputZod: z.ZodObject<{
         link: z.ZodOptional<z.ZodString>;
         caption: z.ZodOptional<z.ZodString>;
         tooltipText: z.ZodOptional<z.ZodString>;
+        slideHash: z.ZodOptional<z.ZodString>;
+        videoSource: z.ZodOptional<z.ZodEnum<{
+            file: "file";
+        }>>;
+        videoFileUrl: z.ZodOptional<z.ZodString>;
+        videoFileId: z.ZodOptional<z.ZodNumber>;
+        videoPlayback: z.ZodOptional<z.ZodEnum<{
+            background: "background";
+        }>>;
+        buttonLink: z.ZodOptional<z.ZodString>;
+        buttonTargetLink: z.ZodOptional<z.ZodBoolean>;
+        buttonNofollow: z.ZodOptional<z.ZodBoolean>;
+        buttonSponsored: z.ZodOptional<z.ZodBoolean>;
         blocks: z.ZodOptional<z.ZodArray<z.ZodObject<{
             type: z.ZodEnum<{
                 button: "button";

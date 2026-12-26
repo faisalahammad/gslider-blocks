@@ -11,7 +11,11 @@ import { join } from 'path';
 /**
  * Internal dependencies
  */
-import { showsSingleSlide, withSlideEffect } from '../slideEffect';
+import {
+	effectToSave,
+	showsSingleSlide,
+	withSlideEffect,
+} from '../slideEffect';
 
 const EFFECT_OPTIONS = {
 	fade: { fadeEffect: { crossFade: true } },
@@ -19,6 +23,8 @@ const EFFECT_OPTIONS = {
 	cube: { cubeEffect: { shadow: false, slideShadows: false } },
 	// Its options are in the saved settings.
 	cards: {},
+	// Its options are looked up by name, see view.ts.
+	creative: {},
 };
 const EFFECTS = Object.keys( EFFECT_OPTIONS );
 
@@ -175,7 +181,7 @@ describe( 'withSlideEffect', () => {
 		} );
 	} );
 
-	it.each( [ 'slide', 'coverflow', 'creative', '', 7, undefined ] )(
+	it.each( [ 'slide', 'coverflow', 'other', '', 7, undefined ] )(
 		'leaves the effect %s alone',
 		( effect ) => {
 			const settings = settingsWith( effect, allDevices( 3 ) );
@@ -186,7 +192,8 @@ describe( 'withSlideEffect', () => {
 	);
 
 	const others = savedSettings.filter(
-		( [ , { effect } ] ) => ! [ 'fade', 'cards' ].includes( effect )
+		( [ , { effect } ] ) =>
+			! [ 'fade', 'cards', 'creative' ].includes( effect )
 	);
 
 	it( 'finds saved sliders of both kinds', () => {
@@ -197,5 +204,16 @@ describe( 'withSlideEffect', () => {
 	it.each( others )( 'changes nothing for %s', ( file, settings ) => {
 		expect( [ 'slide', 'coverflow' ] ).toContain( settings.effect );
 		expect( withSlideEffect( settings ) ).toBe( settings );
+	} );
+} );
+
+describe( 'effectToSave', () => {
+	it.each( EFFECTS )( 'saves %s as slide with natural width', ( effect ) => {
+		expect( effectToSave( effect, true ) ).toBe( 'slide' );
+		expect( effectToSave( effect, false ) ).toBe( effect );
+	} );
+
+	it( 'keeps the effects that show several slides', () => {
+		expect( effectToSave( 'coverflow', true ) ).toBe( 'coverflow' );
 	} );
 } );

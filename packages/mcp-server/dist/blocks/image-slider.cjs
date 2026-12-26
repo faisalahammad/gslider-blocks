@@ -93,6 +93,24 @@ var settingsAttributes = {
       Mobile: 1
     }
   },
+  /** Rows that slide together, 1 to 3. Read it with `slideRows()`. */
+  carouselRows: {
+    type: "object",
+    default: {
+      Desktop: 1,
+      Tablet: 1,
+      Mobile: 1
+    }
+  },
+  /** Slides as wide as their image at the height of the slider. */
+  carouselAutoWidth: {
+    type: "object",
+    default: {
+      Desktop: false,
+      Tablet: false,
+      Mobile: false
+    }
+  },
   carouselPerColumnGap: {
     type: "object",
     default: {
@@ -137,12 +155,46 @@ var settingsAttributes = {
     type: "boolean",
     default: false
   },
+  /** Devices on which the looping videos play. The others show the image. */
+  enableBackgroundVideo: {
+    type: "object",
+    default: {
+      Desktop: true,
+      Tablet: true,
+      Mobile: true
+    }
+  },
+  /** Whether visitors who asked their browser to save data get the image. */
+  backgroundVideoSaveData: {
+    type: "boolean",
+    default: true
+  },
   autoplayDelay: {
     type: "object",
     default: {
       Desktop: 1e3,
       Tablet: 1e3,
       Mobile: 1e3
+    }
+  },
+  showAutoplayProgress: {
+    type: "boolean",
+    default: false
+  },
+  autoplayProgressPosition: {
+    type: "string",
+    default: "bottom"
+  },
+  autoplayProgressColor: {
+    type: "string",
+    default: "#007cba"
+  },
+  autoplayProgressHeight: {
+    type: "object",
+    default: {
+      Desktop: 3,
+      Tablet: 3,
+      Mobile: 3
     }
   },
   infiniteLoop: {
@@ -165,6 +217,10 @@ var settingsAttributes = {
     type: "boolean",
     default: true
   },
+  freeMode: {
+    type: "boolean",
+    default: false
+  },
   pauseOnHover: {
     type: "boolean",
     default: false
@@ -177,14 +233,58 @@ var settingsAttributes = {
     type: "boolean",
     default: false
   },
+  /** `carousel`, or `marquee` for one row that never stops. */
+  carouselMode: {
+    type: "string",
+    default: "carousel"
+  },
+  /** Milliseconds for one slide to pass in a marquee. */
+  marqueeSpeed: {
+    type: "object",
+    default: {
+      Desktop: 6e3,
+      Tablet: 6e3,
+      Mobile: 6e3
+    }
+  },
+  marqueePauseOnHover: {
+    type: "boolean",
+    default: true
+  },
   carouselEffect: {
     type: "string",
     default: "slide"
+  },
+  /** Read it with `isVertical()`: not every effect can run up and down. */
+  carouselDirection: {
+    type: "string",
+    default: "horizontal"
+  },
+  /** Height of the whole slider while it is vertical. */
+  carouselVerticalHeight: {
+    type: "object",
+    default: {
+      Desktop: "",
+      Tablet: "",
+      Mobile: ""
+    }
+  },
+  carouselVerticalHeightUnits: {
+    type: "object",
+    default: {
+      Desktop: "px",
+      Tablet: "px",
+      Mobile: "px"
+    }
   },
   /** Darkens the cards behind the top one. Only the effect `cards` reads it. */
   cardsSlideShadows: {
     type: "boolean",
     default: true
+  },
+  creativeTransitionStyle: {
+    type: "string",
+    default: "push"
   },
   /** Slow zoom on the active slide: `none`, `in` or `out`. */
   kenBurnsEffect: {
@@ -205,6 +305,10 @@ var settingsAttributes = {
     default: false
   },
   keyboardNavigation: {
+    type: "boolean",
+    default: false
+  },
+  enableHashNavigation: {
     type: "boolean",
     default: false
   },
@@ -254,6 +358,11 @@ var settingsAttributes_default = settingsAttributes;
 var imageAttributes = {
   /** Start image Link Settings */
   enableimageLinks: {
+    type: "boolean",
+    default: false
+  },
+  /** Whether a slide with a button text and a button link shows its button */
+  enableSlideButtons: {
     type: "boolean",
     default: false
   },
@@ -621,8 +730,21 @@ var imageAttributes = {
   imageBoxShadowHoverCssValue: {
     type: "string",
     default: ""
-  }
+  },
   /** End image Border */
+  /** A color over the images */
+  showImageOverlay: {
+    type: "object",
+    default: {
+      Desktop: false,
+      Tablet: false,
+      Mobile: false
+    }
+  },
+  imageOverlayColor: {
+    type: "string",
+    default: "#00000066"
+  }
 };
 var imageAttributes_default = imageAttributes;
 
@@ -1255,6 +1377,225 @@ var tooltipAttributes = {
   /** End image Tooltip Position */
 };
 var tooltipAttributes_default = tooltipAttributes;
+
+// ../../src/blocks/image-slider/attributes/buttonAttributes.ts
+var buttonAttributes = {
+  /** Start Slide Button Typography */
+  imageButtonFontFamily: {
+    type: "string",
+    default: ""
+  },
+  imageButtonFontSize: {
+    type: "object",
+    default: {
+      Desktop: "",
+      Tablet: "",
+      Mobile: ""
+    }
+  },
+  imageButtonFontSizeUnits: {
+    type: "object",
+    default: {
+      Desktop: "px",
+      Tablet: "px",
+      Mobile: "px"
+    }
+  },
+  imageButtonFontWeight: {
+    type: "string",
+    default: ""
+  },
+  imageButtonFontStyle: {
+    type: "string",
+    default: ""
+  },
+  imageButtonTextTransform: {
+    type: "string",
+    default: ""
+  },
+  imageButtonTextDecoration: {
+    type: "string",
+    default: ""
+  },
+  imageButtonLineHeight: {
+    type: "object",
+    default: {
+      Desktop: "",
+      Tablet: "",
+      Mobile: ""
+    }
+  },
+  imageButtonLineHeightUnits: {
+    type: "object",
+    default: {
+      Desktop: "px",
+      Tablet: "px",
+      Mobile: "px"
+    }
+  },
+  imageButtonLetterSpacing: {
+    type: "object",
+    default: {
+      Desktop: "",
+      Tablet: "",
+      Mobile: ""
+    }
+  },
+  imageButtonLetterSpacingUnits: {
+    type: "object",
+    default: {
+      Desktop: "px",
+      Tablet: "px",
+      Mobile: "px"
+    }
+  },
+  imageButtonWordSpacing: {
+    type: "object",
+    default: {
+      Desktop: "",
+      Tablet: "",
+      Mobile: ""
+    }
+  },
+  imageButtonWordSpacingUnits: {
+    type: "object",
+    default: {
+      Desktop: "px",
+      Tablet: "px",
+      Mobile: "px"
+    }
+  },
+  /** End Slide Button Typography */
+  /** Start Slide Button Color */
+  imageButtonColorSwitcher: {
+    type: "string",
+    default: "normal"
+  },
+  imageButtonColor: {
+    type: "string",
+    default: ""
+  },
+  imageButtonColorHover: {
+    type: "string",
+    default: ""
+  },
+  imageButtonBgColor: {
+    type: "string",
+    default: ""
+  },
+  imageButtonBgColorHover: {
+    type: "string",
+    default: ""
+  },
+  /** End Slide Button Color */
+  /** Start Slide Button Padding */
+  imageButtonPaddingUnits: {
+    type: "object",
+    default: {
+      Desktop: "px",
+      Tablet: "px",
+      Mobile: "px"
+    }
+  },
+  imageButtonPaddingDesktop: {
+    type: "object",
+    default: {
+      top: "",
+      bottom: "",
+      left: "",
+      right: ""
+    }
+  },
+  imageButtonPaddingDesktopCssStyle: {
+    type: "string",
+    default: ""
+  },
+  imageButtonPaddingTablet: {
+    type: "object",
+    default: {
+      top: "",
+      bottom: "",
+      left: "",
+      right: ""
+    }
+  },
+  imageButtonPaddingTabletCssStyle: {
+    type: "string",
+    default: ""
+  },
+  imageButtonPaddingMobile: {
+    type: "object",
+    default: {
+      top: "",
+      bottom: "",
+      left: "",
+      right: ""
+    }
+  },
+  imageButtonPaddingMobileCssStyle: {
+    type: "string",
+    default: ""
+  },
+  imageButtonPaddingLink: {
+    type: "boolean",
+    default: true
+  },
+  /** End Slide Button Padding */
+  /** Start Slide Button Border Radius */
+  imageButtonBorderRadiusUnits: {
+    type: "object",
+    default: {
+      Desktop: "px",
+      Tablet: "px",
+      Mobile: "px"
+    }
+  },
+  imageButtonBorderRadiusDesktop: {
+    type: "object",
+    default: {
+      top: "",
+      bottom: "",
+      left: "",
+      right: ""
+    }
+  },
+  imageButtonBorderRadiusDesktopCssStyle: {
+    type: "string",
+    default: ""
+  },
+  imageButtonBorderRadiusTablet: {
+    type: "object",
+    default: {
+      top: "",
+      bottom: "",
+      left: "",
+      right: ""
+    }
+  },
+  imageButtonBorderRadiusTabletCssStyle: {
+    type: "string",
+    default: ""
+  },
+  imageButtonBorderRadiusMobile: {
+    type: "object",
+    default: {
+      top: "",
+      bottom: "",
+      left: "",
+      right: ""
+    }
+  },
+  imageButtonBorderRadiusMobileCssStyle: {
+    type: "string",
+    default: ""
+  },
+  imageButtonBorderRadiusLink: {
+    type: "boolean",
+    default: true
+  }
+  /** End Slide Button Border Radius */
+};
+var buttonAttributes_default = buttonAttributes;
 
 // ../../src/blocks/image-slider/attributes/navigationAttributes.ts
 var navigationAttributes = {
@@ -2729,10 +3070,23 @@ var attributes = {
         link: { type: "string" },
         caption: { type: "string" },
         tooltipText: { type: "string" },
+        /** The slide opens with this hash in the address. Only when set */
+        slideHash: { type: "string" },
         /** Old slides have no video keys, which means the same as 'html5' */
         videoSource: { type: "string" },
         videoExternalUrl: { type: "string" },
-        videoExternalId: { type: "string" }
+        videoExternalId: { type: "string" },
+        /** Only with the source 'file' */
+        videoFileUrl: { type: "string" },
+        videoFileId: { type: "number" },
+        /** 'background' for a muted loop. Only when set */
+        videoPlayback: { type: "string" },
+        /** The button in the caption box. Only when set */
+        buttonText: { type: "string" },
+        buttonLink: { type: "string" },
+        buttonTargetLink: { type: "boolean" },
+        buttonNofollow: { type: "boolean" },
+        buttonSponsored: { type: "boolean" }
       }
     }
   },
@@ -2740,6 +3094,7 @@ var attributes = {
   ...imageAttributes_default,
   ...captionAttributes_default,
   ...tooltipAttributes_default,
+  ...buttonAttributes_default,
   ...navigationAttributes_default,
   ...paginationAttributes_default,
   ...globalAttributes_default,
@@ -2750,6 +3105,19 @@ var attributes_default = attributes;
 // ../../src/blocks/image-slider/save.tsx
 var import_block_editor = require("@wordpress/block-editor");
 
+// ../../src/carousel/autoWidth.ts
+var DEVICES = ["Desktop", "Tablet", "Mobile"];
+var autoWidthOf = (value) => {
+  const autoWidth = {
+    Desktop: value?.Desktop === true,
+    Tablet: value?.Tablet === true,
+    Mobile: value?.Mobile === true
+  };
+  return DEVICES.some((device) => autoWidth[device]) ? autoWidth : null;
+};
+var perViewFor = (autoWidth, device, columns) => autoWidth?.[device] ? "auto" : columns;
+var autoWidthClasses = (autoWidth) => DEVICES.filter((device) => autoWidth?.[device]).map((device) => ` is-auto-width-${device.toLowerCase()}`).join("");
+
 // ../../src/carousel/imageAlt.ts
 var resolveAlt = ({
   alt,
@@ -2757,6 +3125,36 @@ var resolveAlt = ({
   linked,
   fallback
 }) => decorative && !linked ? "" : alt || fallback;
+
+// ../../src/carousel/marquee.ts
+var MIN_SPEED = 500;
+var MAX_SPEED = 3e4;
+var DEFAULT_SPEED = 6e3;
+var speedOf = (value) => {
+  const speed = Math.round(parseFloat(String(value)));
+  return Number.isFinite(speed) ? Math.min(MAX_SPEED, Math.max(MIN_SPEED, speed)) : DEFAULT_SPEED;
+};
+var marqueeSpeedOf = (value) => ({
+  Desktop: speedOf(value?.Desktop),
+  Tablet: speedOf(value?.Tablet),
+  Mobile: speedOf(value?.Mobile)
+});
+
+// ../../src/carousel/rows.ts
+var MAX_ROWS = 3;
+var rowsOf = (value) => {
+  const rows = {};
+  ["Desktop", "Tablet", "Mobile"].forEach((device) => {
+    const count = parseInt(value?.[device], 10);
+    rows[device] = Number.isNaN(count) ? 1 : Math.max(1, Math.min(MAX_ROWS, count));
+  });
+  return Object.values(rows).every((count) => count === 1) ? null : rows;
+};
+var carouselRowsOf = (attributes2, { direction, mode, centered, layoutMode } = {}) => direction === "vertical" || mode === "marquee" || centered || ["grid", "newsroom"].includes(layoutMode) ? null : rowsOf(attributes2?.carouselRows);
+var gridFor = (rows, device) => rows ? { grid: { rows: rows[device] ?? 1, fill: "column" } } : {};
+
+// ../../src/carousel/slideHash.ts
+var cleanSlideHash = (value = "") => value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 // ../../src/carousel/playPauseNames.ts
 var UNNAMED_CLASS = "is-unnamed";
@@ -2790,15 +3188,15 @@ var PlayPauseButton = ({
 var PlayPauseButton_default = PlayPauseButton;
 
 // ../../src/carousel/slidesPerStep.ts
-var DEVICES = ["Desktop", "Tablet", "Mobile"];
+var DEVICES2 = ["Desktop", "Tablet", "Mobile"];
 var stepsOf = (value) => {
   const steps = Object.fromEntries(
-    DEVICES.map((device) => {
+    DEVICES2.map((device) => {
       const step = parseInt(value?.[device], 10);
       return [device, Number.isNaN(step) || step < 0 ? 1 : step];
     })
   );
-  return DEVICES.every((device) => steps[device] === 1) ? null : steps;
+  return DEVICES2.every((device) => steps[device] === 1) ? null : steps;
 };
 var slidesPerGroup = (step, perView) => {
   const whole = Math.max(
@@ -3019,16 +3417,233 @@ var captionClasses = (attributes2) => {
 };
 var captionClasses_default = captionClasses;
 
+// ../../src/carousel/styling/cssColor.ts
+var HEX = /^#(?:[\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$/i;
+var COLOR_FUNCTION = /^(?:rgb|hsl)a?\([\da-z\s.,%/+-]+\)$/i;
+var CUSTOM_PROPERTY = /^var\(\s*--[\w-]+\s*\)$/;
+var safeColor = (value) => {
+  const color = typeof value === "string" ? value.trim() : "";
+  return [HEX, COLOR_FUNCTION, CUSTOM_PROPERTY].some(
+    (form) => form.test(color)
+  ) ? color : "";
+};
+
+// ../../src/blocks/image-slider/imageOverlay.ts
+var DEVICES3 = ["Desktop", "Tablet", "Mobile"];
+var isOn = ({ showImageOverlay }, device) => showImageOverlay?.[device] === true;
+var hasImageOverlay = (attributes2) => DEVICES3.some((device) => isOn(attributes2, device));
+var imageOverlayColorOn = (attributes2, device) => isOn(attributes2, device) && safeColor(attributes2.imageOverlayColor) || "transparent";
+
+// ../../src/blocks/image-slider/marquee.ts
+var NO_DEVICE = { Desktop: false, Tablet: false, Mobile: false };
+var isMarquee = ({
+  carouselMode
+}) => carouselMode === "marquee";
+var withMarquee = (attributes2) => isMarquee(attributes2) ? {
+  ...attributes2,
+  autoplay: true,
+  pauseOnHover: attributes2.marqueePauseOnHover,
+  stopOnLastSlide: false,
+  showAutoplayProgress: false,
+  carouselEffect: "slide",
+  kenBurnsEffect: "none",
+  centeredSlides: false,
+  showThumbnails: NO_DEVICE,
+  enableHashNavigation: false,
+  carouselAutoWidth: NO_DEVICE
+} : attributes2;
+
+// ../../src/blocks/image-slider/visibleSlides.ts
+var visibleSlides = (images) => images.filter(({ hidden }) => hidden !== true);
+var visibleSlides_default = visibleSlides;
+
+// ../../src/blocks/image-slider/videoFile.ts
+var FILE_URL = /^https?:\/\/[^\s"'<>]+$/i;
+var FILE_TYPE = /\.(mp4|m4v|webm|ogv|ogg|mov)$/i;
+var isFileVideoUrl = (url) => {
+  if (typeof url !== "string" || !FILE_URL.test(url)) {
+    return false;
+  }
+  try {
+    return FILE_TYPE.test(new URL(url).pathname);
+  } catch (error) {
+    return false;
+  }
+};
+var isFileVideo = ({
+  videoSource,
+  videoFileUrl
+}) => videoSource === "file" && isFileVideoUrl(videoFileUrl);
+var isBackgroundVideo = (item) => item.videoPlayback === "background" && isFileVideo(item);
+var hasBackgroundVideo = (images = []) => visibleSlides_default(images).some(isBackgroundVideo);
+
 // ../../src/blocks/image-slider/playPause.ts
 var showsPlayPause = ({
   autoplay,
-  showPlayPause
-}) => autoplay === true && showPlayPause === true;
+  carouselMode,
+  showPlayPause,
+  images
+}) => showPlayPause === true && (autoplay === true || isMarquee({ carouselMode })) || hasBackgroundVideo(images);
+
+// ../../src/carousel/carouselEffect.ts
+var EFFECTS = ["slide", "coverflow", "fade", "cube", "flip", "cards"];
+var SINGLE_POST_EFFECTS = ["fade", "cube", "flip", "cards"];
+var DEFAULT_COLUMNS = { Desktop: 3, Tablet: 2, Mobile: 1 };
+var showsOnePost = (perColumn) => Object.keys(DEFAULT_COLUMNS).every(
+  (device) => parseInt(
+    perColumn?.[device] ?? DEFAULT_COLUMNS[device],
+    10
+  ) === 1
+);
+var canFade = (attributes2 = {}, layout = {}) => {
+  const { carouselMode, enableSpotlight, carouselPerColumn } = attributes2;
+  if (layout.paged) {
+    return true;
+  }
+  if (["marquee", "mobile-only"].includes(carouselMode) || enableSpotlight) {
+    return false;
+  }
+  return Boolean(layout.stage) || showsOnePost(carouselPerColumn);
+};
+var resolveCarouselEffect = (attributes2 = {}, layout = {}) => {
+  const effect = EFFECTS.includes(attributes2.carouselEffect) ? attributes2.carouselEffect : "slide";
+  return SINGLE_POST_EFFECTS.includes(effect) && !canFade(attributes2, layout) ? "slide" : effect;
+};
+var HORIZONTAL_ONLY_EFFECTS = ["coverflow", "cube", "flip", "cards"];
+var resolveCarouselDirection = (attributes2 = {}, layout = {}) => {
+  const { carouselDirection, carouselMode, enableSpotlight } = attributes2;
+  if (carouselDirection !== "vertical" || (carouselMode || "carousel") !== "carousel" || enableSpotlight || layout.paged || layout.stage || HORIZONTAL_ONLY_EFFECTS.includes(
+    resolveCarouselEffect(attributes2, layout)
+  )) {
+    return "horizontal";
+  }
+  return "vertical";
+};
+
+// ../../src/blocks/image-slider/slideEffect.ts
+var SINGLE_SLIDE_EFFECTS = ["fade", "flip", "cube", "cards", "creative"];
+var isSingleSlideEffect = (effect) => SINGLE_SLIDE_EFFECTS.includes(effect);
+var effectToSave = (effect, hasNaturalWidth) => hasNaturalWidth && isSingleSlideEffect(effect) ? "slide" : effect;
+var showsMoreThanOne = (columns) => Object.values(columns ?? {}).some((count) => Number(count) > 1);
+var showsSingleSlide = (effect, columns) => isSingleSlideEffect(effect) && !showsMoreThanOne(columns) && canFade({
+  carouselPerColumn: columns
+});
+
+// ../../src/blocks/image-slider/freeDrag.ts
+var FREE_DRAG = { freeMode: { enabled: true, momentum: true } };
+var canDragFreely = ({
+  allowTouchMove,
+  carouselAutoWidth,
+  carouselEffect,
+  carouselMode,
+  carouselPerColumn
+}) => allowTouchMove && !isMarquee({ carouselMode }) && !showsSingleSlide(
+  effectToSave(carouselEffect, !!autoWidthOf(carouselAutoWidth)),
+  carouselPerColumn
+);
+var usesFreeDrag = (attributes2) => attributes2.freeMode && canDragFreely(attributes2);
+
+// ../../src/blocks/image-slider/progressLine.ts
+var showsProgressLine = ({
+  autoplay,
+  showAutoplayProgress
+}) => autoplay === true && showAutoplayProgress === true;
+var progressLine_default = showsProgressLine;
+
+// ../../src/blocks/image-slider/vertical.ts
+var isVertical = (attributes2) => attributes2.carouselEffect !== "creative" && resolveCarouselDirection(attributes2) === "vertical";
+var withVertical = (attributes2) => isVertical(attributes2) ? {
+  ...attributes2,
+  carouselAutoWidth: {
+    Desktop: false,
+    Tablet: false,
+    Mobile: false
+  },
+  dynamicBullets: false,
+  imageAspectRatio: { Desktop: "", Tablet: "", Mobile: "" }
+} : attributes2;
+
+// ../../src/blocks/image-slider/rows.ts
+var slideRows = (attributes2) => {
+  const rows = carouselRowsOf(attributes2, {
+    direction: isVertical(attributes2) ? "vertical" : "horizontal",
+    mode: attributes2.carouselMode,
+    centered: attributes2.centeredSlides
+  });
+  const autoWidth = autoWidthOf(attributes2.carouselAutoWidth);
+  if (!rows || !autoWidth) {
+    return rows;
+  }
+  const rowsOn = (device) => autoWidth[device] ? 1 : rows[device];
+  return rowsOf({
+    Desktop: rowsOn("Desktop"),
+    Tablet: rowsOn("Tablet"),
+    Mobile: rowsOn("Mobile")
+  });
+};
+var withRows = (attributes2) => {
+  const rows = slideRows(attributes2);
+  if (!rows) {
+    return attributes2;
+  }
+  const { infiniteLoop, rewind, kenBurnsEffect, showThumbnails } = attributes2;
+  const hasThumbnails2 = (device) => showThumbnails?.[device] === true && rows[device] === 1;
+  return {
+    ...attributes2,
+    infiniteLoop: false,
+    rewind: infiniteLoop || rewind,
+    carouselEffect: "slide",
+    // An effect can keep a slider horizontal, and it is gone now.
+    carouselDirection: "horizontal",
+    kenBurnsEffect: Object.values(rows).includes(1) ? kenBurnsEffect : "none",
+    showThumbnails: {
+      Desktop: hasThumbnails2("Desktop"),
+      Tablet: hasThumbnails2("Tablet"),
+      Mobile: hasThumbnails2("Mobile")
+    }
+  };
+};
 
 // ../../src/blocks/image-slider/slowZoom.ts
 var hasSlowZoom = ({
   kenBurnsEffect
 }) => kenBurnsEffect === "in" || kenBurnsEffect === "out";
+var canZoomOn = (carouselPerColumn, device, carouselAutoWidth) => carouselAutoWidth?.[device] !== true && (Number(carouselPerColumn?.[device]) || (device === "Mobile" ? 1 : 2)) < 2;
+
+// ../../src/carousel/linkRel.ts
+var linkRel = ({ newTab, nofollow, sponsored }) => [
+  nofollow && "nofollow",
+  sponsored && "sponsored",
+  newTab && "noopener noreferrer"
+].filter(Boolean).join(" ") || void 0;
+var linkRel_default = linkRel;
+
+// ../../src/blocks/image-slider/slideButton.ts
+var trimmed = (value) => typeof value === "string" ? value.trim() : "";
+var slideButton = ({ enableSlideButtons }, item) => {
+  const text = trimmed(item.buttonText);
+  const href = trimmed(item.buttonLink);
+  if (!enableSlideButtons || !text || !href) {
+    return null;
+  }
+  return {
+    text,
+    link: {
+      href,
+      target: item.buttonTargetLink ? "_blank" : void 0,
+      rel: linkRel_default({
+        newTab: item.buttonTargetLink,
+        nofollow: item.buttonNofollow,
+        sponsored: item.buttonSponsored
+      })
+    }
+  };
+};
+var slideButton_default = slideButton;
+
+// ../../src/blocks/image-slider/slideKey.ts
+var slideKey = ({ id }, index) => id || `place-${index}`;
+var slideKey_default = slideKey;
 
 // ../../src/blocks/image-slider/thumbnailStrip.tsx
 var import_jsx_runtime3 = require("react/jsx-runtime");
@@ -3036,10 +3651,11 @@ var thumbnailGapOf = ({ thumbnailGap }, device) => {
   const gap = parseFloat(String(thumbnailGap?.[device]));
   return gap >= 0 ? gap : thumbnailAttributes_default.thumbnailGap.default[device];
 };
-var renderThumbnailStrip = (attributes2, slides, isVideo) => {
-  const { showThumbnails } = attributes2;
-  const isOn = showThumbnails?.Desktop === true || showThumbnails?.Tablet === true || showThumbnails?.Mobile === true;
-  if (!isOn || slides.length < 2) {
+var hasThumbnails = ({
+  showThumbnails
+}) => showThumbnails?.Desktop === true || showThumbnails?.Tablet === true || showThumbnails?.Mobile === true;
+var renderThumbnailStrip = (attributes2, slides, isVideo2) => {
+  if (!hasThumbnails(attributes2) || slides.length < 2) {
     return null;
   }
   const settings = {
@@ -3060,20 +3676,16 @@ var renderThumbnailStrip = (attributes2, slides, isVideo) => {
         "button",
         {
           type: "button",
-          className: `swiper-slide gslider-newsroom-queue-item${isVideo(slide) ? " is-video" : ""}`,
+          className: `swiper-slide gslider-newsroom-queue-item${isVideo2(slide) ? " is-video" : ""}`,
           "aria-label": slide.alt?.trim() || slide.caption?.trim() || `Slide ${index + 1}`,
           children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "gslider-queue-thumb", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("img", { src: slide.url, alt: "", loading: "lazy" }) })
         },
-        slide.id
+        slideKey_default(slide, index)
       )) })
     }
   );
 };
 var thumbnailStrip_default = renderThumbnailStrip;
-
-// ../../src/blocks/image-slider/visibleSlides.ts
-var visibleSlides = (images) => images.filter(({ hidden }) => hidden !== true);
-var visibleSlides_default = visibleSlides;
 
 // ../../src/blocks/image-slider/save.tsx
 var import_jsx_runtime4 = require("react/jsx-runtime");
@@ -3082,15 +3694,21 @@ var VIDEO_ID_PATTERNS = {
   vimeo: /^\d+(\/[\da-f]+)?$/
 };
 var isExternalVideo = (item) => (item.videoSource === "youtube" || item.videoSource === "vimeo") && !!item.videoExternalId && VIDEO_ID_PATTERNS[item.videoSource].test(item.videoExternalId);
-function Save({ attributes: attributes2 }) {
+var isVideo = (item) => isExternalVideo(item) || isFileVideo(item) && !isBackgroundVideo(item);
+function Save({ attributes: chosen }) {
+  const vertical = isVertical(chosen);
+  const attributes2 = withRows(withVertical(withMarquee(chosen)));
+  const rows = slideRows(attributes2);
   const {
     blockId,
+    carouselAutoWidth,
     carouselPerColumn,
     carouselPerColumnGap,
     slidesPerStep,
     speed,
     autoplay,
     autoplayDelay,
+    autoplayProgressPosition,
     infiniteLoop,
     rewind,
     centeredSlides,
@@ -3100,8 +3718,10 @@ function Save({ attributes: attributes2 }) {
     reverseDirection,
     carouselEffect,
     cardsSlideShadows,
+    creativeTransitionStyle,
     mousewheelControl,
     keyboardNavigation,
+    enableHashNavigation,
     paginationType,
     dynamicBullets,
     images,
@@ -3124,6 +3744,8 @@ function Save({ attributes: attributes2 }) {
     navigationArrowsIconRightImageAlt,
     enableimageLinks,
     enableLightbox,
+    enableBackgroundVideo,
+    backgroundVideoSaveData,
     showTooltip,
     imageLinkTarget,
     imageLinkRel,
@@ -3134,14 +3756,17 @@ function Save({ attributes: attributes2 }) {
   const shownImages = visibleSlides_default(images);
   const hasSlides = shownImages.length > 0;
   const isShuffled = enableRandomOrder && hasSlides;
+  const marqueeSpeed = isMarquee(attributes2) && marqueeSpeedOf(attributes2.marqueeSpeed);
   const trimmedGlobalClass = globalClass?.trim();
+  const autoWidth = autoWidthOf(carouselAutoWidth);
+  const effect = effectToSave(carouselEffect, !!autoWidth);
   const thumbnailStrip = thumbnailStrip_default(
     attributes2,
     shownImages,
-    isExternalVideo
+    isVideo
   );
   const blockProps = import_block_editor.useBlockProps.save({
-    className: `gslider-image-slider-wrapper ${blockId} ${navigationArrowPositionType} ${navigationArrowPosition} ${showPagination?.Desktop || showPagination?.Tablet || showPagination?.Mobile ? "has-pagination" : ""}${trimmedGlobalClass ? ` ${trimmedGlobalClass}` : ""}${captionClasses_default(attributes2)}${thumbnailStrip ? " has-thumb-strip" : ""}${hasSlowZoom(attributes2) ? " has-ken-burns" : ""}`,
+    className: `gslider-image-slider-wrapper ${blockId} ${navigationArrowPositionType} ${navigationArrowPosition} ${showPagination?.Desktop || showPagination?.Tablet || showPagination?.Mobile ? "has-pagination" : ""}${trimmedGlobalClass ? ` ${trimmedGlobalClass}` : ""}${captionClasses_default(attributes2)}${thumbnailStrip ? " has-thumb-strip" : ""}${hasSlowZoom(attributes2) ? " has-ken-burns" : ""}${autoWidthClasses(autoWidth)}${isMarquee(attributes2) ? " is-mode-marquee" : ""}${vertical ? " is-direction-vertical" : ""}${hasImageOverlay(attributes2) ? " has-image-overlay" : ""}${rows ? " has-rows" : ""}`,
     ...globalID ? { id: globalID } : {}
   });
   const captionEnabled = {
@@ -3163,15 +3788,36 @@ function Save({ attributes: attributes2 }) {
   };
   const anyPaginationEnabled = paginationEnabled.Mobile || paginationEnabled.Tablet || paginationEnabled.Desktop;
   const lightboxDevices = ["Desktop", "Tablet", "Mobile"].filter((device) => enableLightbox?.[device] === true).join(" ");
+  const hasLoopingVideo = hasBackgroundVideo(images);
+  const videoDevices = ["Desktop", "Tablet", "Mobile"].filter(
+    (device) => enableBackgroundVideo?.[device] !== false
+  );
   const linkOnLightboxOff = enableimageLinks && lightboxDevices && lightboxDevices !== "Desktop Tablet Mobile";
   const steps = centeredSlides ? null : stepsOf(slidesPerStep);
   const stepOf = (device, columns) => steps && { slidesPerGroup: slidesPerGroup(steps[device], columns) };
+  const perView = {
+    Mobile: perViewFor(
+      autoWidth,
+      "Mobile",
+      carouselPerColumn?.Mobile || 1
+    ),
+    Tablet: perViewFor(
+      autoWidth,
+      "Tablet",
+      carouselPerColumn?.Tablet || 2
+    ),
+    Desktop: perViewFor(
+      autoWidth,
+      "Desktop",
+      carouselPerColumn?.Desktop || 2
+    )
+  };
   const swiperSettings = JSON.stringify({
-    effect: carouselEffect,
+    effect,
     // Responsive breakpoints for Desktop, Tablet, and Mobile
     breakpoints: {
       0: {
-        slidesPerView: carouselPerColumn?.Mobile || 1,
+        slidesPerView: perView.Mobile,
         spaceBetween: carouselPerColumnGap?.Mobile || 0,
         speed: speed?.Mobile || 800,
         autoplay: autoplay ? {
@@ -3179,10 +3825,11 @@ function Save({ attributes: attributes2 }) {
         } : false,
         navigation: { enabled: navigationEnabled.Mobile },
         pagination: { enabled: paginationEnabled.Mobile },
-        ...stepOf("Mobile", carouselPerColumn?.Mobile || 1)
+        ...stepOf("Mobile", perView.Mobile),
+        ...gridFor(rows, "Mobile")
       },
       768: {
-        slidesPerView: carouselPerColumn?.Tablet || 2,
+        slidesPerView: perView.Tablet,
         spaceBetween: carouselPerColumnGap?.Tablet ?? 20,
         speed: speed?.Tablet || 800,
         autoplay: autoplay ? {
@@ -3190,10 +3837,11 @@ function Save({ attributes: attributes2 }) {
         } : false,
         navigation: { enabled: navigationEnabled.Tablet },
         pagination: { enabled: paginationEnabled.Tablet },
-        ...stepOf("Tablet", carouselPerColumn?.Tablet || 2)
+        ...stepOf("Tablet", perView.Tablet),
+        ...gridFor(rows, "Tablet")
       },
       1025: {
-        slidesPerView: carouselPerColumn?.Desktop || 2,
+        slidesPerView: perView.Desktop,
         spaceBetween: carouselPerColumnGap?.Desktop ?? 20,
         speed: speed?.Desktop || 800,
         autoplay: autoplay ? {
@@ -3201,7 +3849,8 @@ function Save({ attributes: attributes2 }) {
         } : false,
         navigation: { enabled: navigationEnabled.Desktop },
         pagination: { enabled: paginationEnabled.Desktop },
-        ...stepOf("Desktop", carouselPerColumn?.Desktop || 2)
+        ...stepOf("Desktop", perView.Desktop),
+        ...gridFor(rows, "Desktop")
       }
     },
     // Common settings
@@ -3213,7 +3862,8 @@ function Save({ attributes: attributes2 }) {
       reverseDirection
     } : false,
     allowTouchMove,
-    mousewheel: mousewheelControl,
+    // The page scrolls on at the first and the last slide.
+    mousewheel: vertical && mousewheelControl ? { releaseOnEdges: true } : mousewheelControl,
     keyboard: keyboardNavigation ? {
       enabled: true,
       onlyInViewport: true,
@@ -3230,14 +3880,21 @@ function Save({ attributes: attributes2 }) {
       el: blockId ? `.${blockId} .swiper-pagination-image-slider` : ".swiper-pagination-image-slider",
       type: paginationType,
       dynamicBullets: paginationType === "bullets" ? dynamicBullets : false,
-      clickable: true
+      clickable: true,
+      // Of the bar's two places the one along the top.
+      ...vertical && { progressbarOpposite: true }
     },
     // Last and only when set, so markup of existing blocks stays the same.
     ...centeredSlides && { centeredSlides: true },
     // Swiper takes one of the two.
     ...rewind && !infiniteLoop && { rewind: true },
-    ...carouselEffect === "cards" && {
+    ...effect === "cards" && {
       cardsEffect: { slideShadows: cardsSlideShadows }
+    },
+    ...usesFreeDrag(attributes2) && FREE_DRAG,
+    ...vertical && {
+      direction: "vertical",
+      touchReleaseOnEdges: true
     }
   });
   const altOf = (item, kind, linked) => resolveAlt({
@@ -3247,13 +3904,37 @@ function Save({ attributes: attributes2 }) {
     fallback: `${kind} ${shownImages.indexOf(item) + 1}`
   });
   const renderItemMedia = (item) => {
-    if (isExternalVideo(item)) {
+    if (isBackgroundVideo(item)) {
+      return /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "gslider-autoplay-video-box", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+          "img",
+          {
+            src: item.url,
+            alt: altOf(item, "image", false),
+            loading: enableLazyLoad ? "lazy" : void 0
+          }
+        ),
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+          "video",
+          {
+            className: "gslider-autoplay-video",
+            src: item.videoFileUrl,
+            muted: true,
+            loop: true,
+            playsInline: true,
+            preload: "none",
+            "aria-hidden": "true"
+          }
+        )
+      ] });
+    }
+    if (isVideo(item)) {
       return /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
         "div",
         {
           className: "gslider-embed-video",
           "data-embed-type": item.videoSource,
-          "data-embed-id": item.videoExternalId,
+          "data-embed-id": item.videoSource === "file" ? item.videoFileUrl : item.videoExternalId,
           children: [
             /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
               "img",
@@ -3325,6 +4006,24 @@ function Save({ attributes: attributes2 }) {
       }
     ) });
   };
+  const renderCaption = (item) => {
+    const caption = anyCaptionEnabled && item.caption;
+    const button = slideButton_default(attributes2, item);
+    if (button) {
+      return /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "gslider-image-slider-caption has-button", children: [
+        caption && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: "gslider-image-slider-caption-text", children: caption }),
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "gslider-image-slider-button-wrap", children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+          "a",
+          {
+            className: "gslider-image-slider-button",
+            ...button.link,
+            children: button.text
+          }
+        ) })
+      ] });
+    }
+    return caption ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "gslider-image-slider-caption", "aria-live": "polite", children: caption }) : null;
+  };
   return /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
     "div",
     {
@@ -3333,31 +4032,44 @@ function Save({ attributes: attributes2 }) {
       ...lightboxDevices && {
         "data-slide-lightbox": lightboxDevices
       },
+      ...hasLoopingVideo && videoDevices.length < 3 && {
+        "data-autoplay-video-devices": videoDevices.join(" ")
+      },
+      ...hasLoopingVideo && backgroundVideoSaveData === false && {
+        "data-autoplay-video-save-data": "ignore"
+      },
+      ...effect === "creative" && {
+        "data-transition-style": creativeTransitionStyle
+      },
       ...isShuffled && { "data-random-order": "true" },
+      ...marqueeSpeed && {
+        "data-marquee-speed": `${marqueeSpeed.Desktop} ${marqueeSpeed.Tablet} ${marqueeSpeed.Mobile}`
+      },
       children: [
         /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "swiper", role: "region", "aria-label": "Image Slider", children: [
           hasSlides && showsPlayPause(attributes2) && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(PlayPauseButton_default, {}),
-          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "swiper-wrapper", children: shownImages.map((item) => /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: `swiper-slide`, children: /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "gslider-image-slider-content-wrapper", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
-              "div",
-              {
-                className: "gslider-image-item",
-                "data-hover-effect": imageLinkHoverEffect,
-                children: [
-                  renderItemMedia(item),
-                  showTooltip && item.tooltipText && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "gslider-image-tooltip", children: item.tooltipText })
-                ]
-              }
-            ),
-            anyCaptionEnabled && item.caption ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
-              "div",
-              {
-                className: "gslider-image-slider-caption",
-                "aria-live": "polite",
-                children: item.caption
-              }
-            ) : null
-          ] }) }, item.id)) }),
+          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "swiper-wrapper", children: shownImages.map((item, index) => /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+            "div",
+            {
+              className: `swiper-slide`,
+              "data-hash": enableHashNavigation && cleanSlideHash(item.slideHash) || void 0,
+              children: /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "gslider-image-slider-content-wrapper", children: [
+                /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
+                  "div",
+                  {
+                    className: "gslider-image-item",
+                    "data-hover-effect": imageLinkHoverEffect,
+                    children: [
+                      renderItemMedia(item),
+                      showTooltip && item.tooltipText && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "gslider-image-tooltip", children: item.tooltipText })
+                    ]
+                  }
+                ),
+                renderCaption(item)
+              ] })
+            },
+            slideKey_default(item, index)
+          )) }),
           anyNavigationEnabled && !navigationArrowsIconSwitcher && navigationArrowPositionType === "inside" && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_jsx_runtime4.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
             "div",
             {
@@ -3430,7 +4142,15 @@ function Save({ attributes: attributes2 }) {
               className: "swiper-pagination swiper-pagination-image-slider",
               "aria-label": "Carousel pagination"
             }
-          ) })
+          ) }),
+          hasSlides && progressLine_default(attributes2) && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+            "div",
+            {
+              className: `gslider-autoplay-progress position-${autoplayProgressPosition}`,
+              "aria-hidden": "true",
+              children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: "gslider-autoplay-progress-fill" })
+            }
+          )
         ] }),
         anyNavigationEnabled && !navigationArrowsIconSwitcher && navigationArrowPositionType === "outside" && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_jsx_runtime4.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
           "div",
@@ -3555,11 +4275,14 @@ var resolveGradient = (customEnabled, customValue, gradient, classic) => {
   }
   return classic;
 };
-var ratioDeclarations = (attributes2, device) => frameDeclarations(
+var ratioDeclarations = (attributes2, device) => attributes2.carouselAutoWidth?.[device] === true ? "" : frameDeclarations(
   resolveByDevice(attributes2.imageAspectRatio)[device]
 );
 var DEFAULT_HEIGHT = "clamp(250px, 50vh, 500px)";
 var boxSizeDeclarations = (attributes2, device) => {
+  if (isVertical(attributes2)) {
+    return "";
+  }
   const ratio = ratioDeclarations(attributes2, device);
   if (ratio) {
     return ratio;
@@ -3574,21 +4297,55 @@ var boxSizeDeclarations = (attributes2, device) => {
   }
   return ownHeight ? `height: ${ownHeight};` : "";
 };
+var verticalHeightDeclaration = (attributes2, device, perView, gap) => {
+  const {
+    carouselVerticalHeight,
+    carouselVerticalHeightUnits,
+    layoutHeight,
+    layoutHeightUnits
+  } = attributes2;
+  const devices = ["Mobile", "Tablet", "Desktop"].slice(
+    ["Mobile", "Tablet", "Desktop"].indexOf(device)
+  );
+  const valueOf = (heights, units) => {
+    const name = devices.find((item) => heights?.[item]);
+    return name ? `${heights[name]}${units?.[name] || "px"}` : "";
+  };
+  const height = valueOf(
+    carouselVerticalHeight,
+    carouselVerticalHeightUnits
+  );
+  if (height) {
+    return ` --gslider-vertical-height: ${height};`;
+  }
+  const slideHeight = valueOf(layoutHeight, layoutHeightUnits);
+  if (!slideHeight) {
+    return "";
+  }
+  const count = Math.max(1, parseFloat(String(perView)) || 1);
+  const gaps = (count - 1) * (parseInt(String(gap), 10) || 0);
+  return ` --gslider-vertical-height: calc(${count} * ${slideHeight} + ${Number(
+    gaps.toFixed(2)
+  )}px);`;
+};
 var preInitDeclarations = (attributes2, device) => {
   const { carouselPerColumn, carouselPerColumnGap } = attributes2;
   const hasRatio = ["Desktop", "Tablet", "Mobile"].some(
     (name) => ratioDeclarations(attributes2, name)
   );
-  if (!hasRatio) {
+  const vertical = isVertical(attributes2);
+  const rows = slideRows(attributes2);
+  if (!hasRatio && !autoWidthOf(attributes2.carouselAutoWidth) && !vertical && !rows) {
     return "";
   }
-  return device === "Mobile" ? preInitProperties(
+  const [perView, gap] = device === "Mobile" ? [
     carouselPerColumn?.Mobile || 1,
     carouselPerColumnGap?.Mobile || 0
-  ) : preInitProperties(
+  ] : [
     carouselPerColumn?.[device] || 2,
     carouselPerColumnGap?.[device] ?? 20
-  );
+  ];
+  return `${preInitProperties(perView, gap)}${rows ? ` --gslider-rows: ${rows[device]};` : ""}${vertical ? verticalHeightDeclaration(attributes2, device, perView, gap) : ""}`;
 };
 var imageFitDeclarations = (attributes2, device) => fitDeclarations(
   resolveByDevice(attributes2.imageFit)[device],
@@ -3610,6 +4367,29 @@ var imageFitRules = (attributes2, device) => {
             ${declarations}
         }
 	`;
+};
+var loopingVideoRules = (attributes2, device) => {
+  const { blockId, images, imageMaxWidth, imageMaxWidthUnits } = attributes2;
+  if (!hasBackgroundVideo(images)) {
+    return "";
+  }
+  const slide = `.${blockId}.gslider-image-slider-wrapper .gslider-image-slider-content-wrapper`;
+  const box = `${slide} .gslider-autoplay-video-box`;
+  const video = `${slide} .gslider-autoplay-video`;
+  const fit = imageFitDeclarations(attributes2, device);
+  const isCover = resolveByDevice(attributes2.imageFit)[device] === "cover";
+  return `${imageMaxWidth?.[device] ? `
+        ${video} {
+            max-width: ${imageMaxWidth[device]}${imageMaxWidthUnits[device]};
+            margin: 0 auto;
+        }` : ""}${fit ? `
+        ${box} {
+            height: 100%;
+        }
+        ${box} > img${isCover ? `,
+        ${video}` : ""} {
+            ${fit}
+        }` : ""}`;
 };
 
 // ../../src/blocks/image-slider/styling/buildGlobalStyles.ts
@@ -3710,6 +4490,10 @@ var getGlobalBackgroundHoverStyles = (attributes2, device) => {
   return styles;
 };
 var globalBackgroundStyleObjectToString = (styleObj) => Object.entries(styleObj).map(([key, value]) => `${key}: ${value};`).join(" ");
+var overlayDeclaration = (attributes2, device) => hasImageOverlay(attributes2) ? `--gslider-image-overlay: ${imageOverlayColorOn(
+  attributes2,
+  device
+)};` : "";
 var buildGlobalDesktop = (attributes2) => {
   const {
     blockId,
@@ -3735,7 +4519,7 @@ var buildGlobalDesktop = (attributes2) => {
             ${globalDesktopBackgroundNormalStyles}${preInitDeclarations(
     attributes2,
     "Desktop"
-  )}
+  )}${overlayDeclaration(attributes2, "Desktop")}
             ${globalMarginDesktopCssStyle ? `margin: ${globalMarginDesktopCssStyle};` : ""} 
             ${globalPaddingDesktopCssStyle ? `padding: ${globalPaddingDesktopCssStyle};` : ""}
             ${globalBorder ? `border: ${globalBorder};` : ""}
@@ -3781,7 +4565,7 @@ var buildGlobalTablet = (attributes2) => {
                 ${globalTabletBackgroundNormalStyles}${preInitDeclarations(
     attributes2,
     "Tablet"
-  )}
+  )}${overlayDeclaration(attributes2, "Tablet")}
                 ${globalMarginTabletCssStyle ? `margin: ${globalMarginTabletCssStyle};` : ""} 
                 ${globalPaddingTabletCssStyle ? `padding: ${globalPaddingTabletCssStyle};` : ""}
                 ${globalBorderTabletCssStyle ? `border-width: ${globalBorderTabletCssStyle};` : ""}  
@@ -3813,7 +4597,7 @@ var buildGlobalMobile = (attributes2) => {
                 ${globalMobileBackgroundNormalStyles}${preInitDeclarations(
     attributes2,
     "Mobile"
-  )}
+  )}${overlayDeclaration(attributes2, "Mobile")}
                 ${globalMarginMobileCssStyle ? `margin: ${globalMarginMobileCssStyle};` : ""} 
                 ${globalPaddingMobileCssStyle ? `padding: ${globalPaddingMobileCssStyle};` : ""}
                 ${globalBorderMobileCssStyle ? `border-width: ${globalBorderMobileCssStyle};` : ""}  
@@ -3931,7 +4715,10 @@ var buildImageDesktop = (attributes2) => {
             height: auto;
             margin: 0 auto;
         }
-        ${imageFitRules(attributes2, "Desktop")}
+        ${imageFitRules(attributes2, "Desktop")}${loopingVideoRules(
+    attributes2,
+    "Desktop"
+  )}
 
         .${blockId}.gslider-image-slider-wrapper .gslider-image-item {
             display: block;
@@ -3977,7 +4764,10 @@ var buildImageTablet = (attributes2) => {
             .${blockId}.gslider-image-slider-wrapper .gslider-image-slider-content-wrapper img {
                 ${imageMaxWidth.Tablet ? `max-width: ${imageMaxWidth.Tablet}${imageMaxWidthUnits.Tablet};` : ""}
             }
-            ${imageFitRules(attributes2, "Tablet")}
+            ${imageFitRules(attributes2, "Tablet")}${loopingVideoRules(
+    attributes2,
+    "Tablet"
+  )}
 
             .${blockId}.gslider-image-slider-wrapper .gslider-image-item {
                 display: block;
@@ -4018,7 +4808,10 @@ var buildImageMobile = (attributes2) => {
             .${blockId}.gslider-image-slider-wrapper .gslider-image-slider-content-wrapper img {
                 ${imageMaxWidth.Mobile ? `max-width: ${imageMaxWidth.Mobile}${imageMaxWidthUnits.Mobile};` : ""}
             }
-            ${imageFitRules(attributes2, "Mobile")}
+            ${imageFitRules(attributes2, "Mobile")}${loopingVideoRules(
+    attributes2,
+    "Mobile"
+  )}
 
             .${blockId}.gslider-image-slider-wrapper .gslider-image-item {
                 display: block;
@@ -4035,7 +4828,7 @@ var buildImageMobile = (attributes2) => {
 var buildCaptionBelow = (attributes2, device) => {
   const { blockId, imageCaptionPosition } = attributes2;
   const size = boxSizeDeclarations(attributes2, device) || device === "Desktop" && `height: ${DEFAULT_HEIGHT};`;
-  if (imageCaptionPosition !== "below" || !size) {
+  if (imageCaptionPosition !== "below" || !size || isVertical(attributes2)) {
     return "";
   }
   return `
@@ -4191,6 +4984,127 @@ var buildCaptionMobile = (attributes2) => {
 	`;
 };
 
+// ../../src/blocks/image-slider/styling/buildButtonStyles.ts
+var rule = (selector, declarations) => declarations.trim() ? `${selector} { ${declarations} }` : "";
+var buttonOf = (blockId) => `.${blockId}.gslider-image-slider-wrapper .gslider-image-slider-button`;
+var buildButtonDesktop = (attributes2) => {
+  const {
+    blockId,
+    enableSlideButtons,
+    imageButtonFontFamily,
+    imageButtonFontWeight,
+    imageButtonFontStyle,
+    imageButtonTextTransform,
+    imageButtonTextDecoration,
+    imageButtonColor,
+    imageButtonBgColor,
+    imageButtonColorHover,
+    imageButtonBgColorHover,
+    imageButtonFontSize,
+    imageButtonFontSizeUnits,
+    imageButtonLineHeight,
+    imageButtonLineHeightUnits,
+    imageButtonLetterSpacing,
+    imageButtonLetterSpacingUnits,
+    imageButtonWordSpacing,
+    imageButtonWordSpacingUnits,
+    imageButtonPaddingDesktopCssStyle,
+    imageButtonBorderRadiusDesktopCssStyle
+  } = attributes2;
+  if (!enableSlideButtons) {
+    return "";
+  }
+  const button = buttonOf(blockId);
+  const look = rule(
+    button,
+    `
+		${imageButtonFontFamily ? `font-family: ${imageButtonFontFamily};` : ""}
+		${imageButtonFontWeight ? `font-weight: ${imageButtonFontWeight};` : ""}
+		${imageButtonFontStyle ? `font-style: ${imageButtonFontStyle};` : ""}
+		${imageButtonTextTransform ? `text-transform: ${imageButtonTextTransform};` : ""}
+		${imageButtonTextDecoration ? `text-decoration: ${imageButtonTextDecoration};` : ""}
+		${imageButtonColor ? `color: ${imageButtonColor};` : ""}
+		${imageButtonBgColor ? `background-color: ${imageButtonBgColor};` : ""}
+		${imageButtonFontSize.Desktop && imageButtonFontSizeUnits.Desktop ? `font-size: ${imageButtonFontSize.Desktop}${imageButtonFontSizeUnits.Desktop};` : ""}
+		${imageButtonLineHeight.Desktop && imageButtonLineHeightUnits.Desktop ? `line-height: ${imageButtonLineHeight.Desktop}${imageButtonLineHeightUnits.Desktop};` : ""}
+		${imageButtonLetterSpacing.Desktop && imageButtonLetterSpacingUnits.Desktop ? `letter-spacing: ${imageButtonLetterSpacing.Desktop}${imageButtonLetterSpacingUnits.Desktop};` : ""}
+		${imageButtonWordSpacing.Desktop && imageButtonWordSpacingUnits.Desktop ? `word-spacing: ${imageButtonWordSpacing.Desktop}${imageButtonWordSpacingUnits.Desktop};` : ""}
+		${imageButtonPaddingDesktopCssStyle ? `padding: ${imageButtonPaddingDesktopCssStyle};` : ""}
+		${imageButtonBorderRadiusDesktopCssStyle ? `border-radius: ${imageButtonBorderRadiusDesktopCssStyle};` : ""}
+		`
+  );
+  const hover = rule(
+    `${button}:hover, ${button}:focus-visible`,
+    `
+		${imageButtonColorHover ? `color: ${imageButtonColorHover};` : ""}
+		${imageButtonBgColorHover ? `background-color: ${imageButtonBgColorHover};` : ""}
+		`
+  );
+  return `${look} ${hover}`;
+};
+var buildButtonTablet = (attributes2) => {
+  const {
+    blockId,
+    enableSlideButtons,
+    imageButtonFontSize,
+    imageButtonFontSizeUnits,
+    imageButtonLineHeight,
+    imageButtonLineHeightUnits,
+    imageButtonLetterSpacing,
+    imageButtonLetterSpacingUnits,
+    imageButtonWordSpacing,
+    imageButtonWordSpacingUnits,
+    imageButtonPaddingTabletCssStyle,
+    imageButtonBorderRadiusTabletCssStyle
+  } = attributes2;
+  if (!enableSlideButtons) {
+    return "";
+  }
+  const button = buttonOf(blockId);
+  return rule(
+    button,
+    `
+		${imageButtonFontSize.Tablet && imageButtonFontSizeUnits.Tablet ? `font-size: ${imageButtonFontSize.Tablet}${imageButtonFontSizeUnits.Tablet};` : ""}
+		${imageButtonLineHeight.Tablet && imageButtonLineHeightUnits.Tablet ? `line-height: ${imageButtonLineHeight.Tablet}${imageButtonLineHeightUnits.Tablet};` : ""}
+		${imageButtonLetterSpacing.Tablet && imageButtonLetterSpacingUnits.Tablet ? `letter-spacing: ${imageButtonLetterSpacing.Tablet}${imageButtonLetterSpacingUnits.Tablet};` : ""}
+		${imageButtonWordSpacing.Tablet && imageButtonWordSpacingUnits.Tablet ? `word-spacing: ${imageButtonWordSpacing.Tablet}${imageButtonWordSpacingUnits.Tablet};` : ""}
+		${imageButtonPaddingTabletCssStyle ? `padding: ${imageButtonPaddingTabletCssStyle};` : ""}
+		${imageButtonBorderRadiusTabletCssStyle ? `border-radius: ${imageButtonBorderRadiusTabletCssStyle};` : ""}
+		`
+  );
+};
+var buildButtonMobile = (attributes2) => {
+  const {
+    blockId,
+    enableSlideButtons,
+    imageButtonFontSize,
+    imageButtonFontSizeUnits,
+    imageButtonLineHeight,
+    imageButtonLineHeightUnits,
+    imageButtonLetterSpacing,
+    imageButtonLetterSpacingUnits,
+    imageButtonWordSpacing,
+    imageButtonWordSpacingUnits,
+    imageButtonPaddingMobileCssStyle,
+    imageButtonBorderRadiusMobileCssStyle
+  } = attributes2;
+  if (!enableSlideButtons) {
+    return "";
+  }
+  const button = buttonOf(blockId);
+  return rule(
+    button,
+    `
+		${imageButtonFontSize.Mobile && imageButtonFontSizeUnits.Mobile ? `font-size: ${imageButtonFontSize.Mobile}${imageButtonFontSizeUnits.Mobile};` : ""}
+		${imageButtonLineHeight.Mobile && imageButtonLineHeightUnits.Mobile ? `line-height: ${imageButtonLineHeight.Mobile}${imageButtonLineHeightUnits.Mobile};` : ""}
+		${imageButtonLetterSpacing.Mobile && imageButtonLetterSpacingUnits.Mobile ? `letter-spacing: ${imageButtonLetterSpacing.Mobile}${imageButtonLetterSpacingUnits.Mobile};` : ""}
+		${imageButtonWordSpacing.Mobile && imageButtonWordSpacingUnits.Mobile ? `word-spacing: ${imageButtonWordSpacing.Mobile}${imageButtonWordSpacingUnits.Mobile};` : ""}
+		${imageButtonPaddingMobileCssStyle ? `padding: ${imageButtonPaddingMobileCssStyle};` : ""}
+		${imageButtonBorderRadiusMobileCssStyle ? `border-radius: ${imageButtonBorderRadiusMobileCssStyle};` : ""}
+		`
+  );
+};
+
 // ../../src/blocks/image-slider/styling/buildTooltipStyles.ts
 var buildTooltipDesktop = (attributes2) => {
   const {
@@ -4313,6 +5227,7 @@ var buildTooltipMobile = (attributes2) => {
 };
 
 // ../../src/blocks/image-slider/styling/buildNavigationStyles.ts
+var centerPadding = (attributes2, size) => isVertical(attributes2) ? `${size} 0` : `0 ${size}`;
 var buildNavigationDesktop = (attributes2) => {
   const {
     blockId,
@@ -4368,7 +5283,10 @@ var buildNavigationDesktop = (attributes2) => {
             ` : ""}
 
             ${navigationArrowPosition === "center" ? `
-                padding: 0 ${navigationArrowPositionOutsidePadding.Desktop}${navigationArrowPositionOutsidePaddingUnits.Desktop};
+                padding: ${centerPadding(
+    attributes2,
+    `${navigationArrowPositionOutsidePadding.Desktop}${navigationArrowPositionOutsidePaddingUnits.Desktop}`
+  )};
 
             ` : ""}
         }
@@ -4540,7 +5458,10 @@ var buildNavigationTablet = (attributes2) => {
                 ` : ""}
         
                 ${navigationArrowPosition === "center" ? `
-                    padding: 0 ${navigationArrowPositionOutsidePadding.Tablet}${navigationArrowPositionOutsidePaddingUnits.Tablet};
+                    padding: ${centerPadding(
+    attributes2,
+    `${navigationArrowPositionOutsidePadding.Tablet}${navigationArrowPositionOutsidePaddingUnits.Tablet}`
+  )};
 
                 ` : ""}
             }
@@ -4648,7 +5569,10 @@ var buildNavigationMobile = (attributes2) => {
                 ` : ""}
         
                 ${navigationArrowPosition === "center" ? `
-                    padding: 0 ${navigationArrowPositionOutsidePadding.Mobile}${navigationArrowPositionOutsidePaddingUnits.Mobile};
+                    padding: ${centerPadding(
+    attributes2,
+    `${navigationArrowPositionOutsidePadding.Mobile}${navigationArrowPositionOutsidePaddingUnits.Mobile}`
+  )};
 
                 ` : ""}
             }
@@ -4735,15 +5659,16 @@ var getResponsiveOutsideOffset = (offsetObj, unitObj, devices) => {
   return "30px";
 };
 var getHasPaginationCss = (blockId, showPagination, device, fallbackDevices, offset) => {
-  const rule = (marginBottom) => `.${blockId}.gslider-image-slider-wrapper.has-pagination { margin-bottom: ${marginBottom}; }`;
+  const rule2 = (marginBottom) => `.${blockId}.gslider-image-slider-wrapper.has-pagination { margin-bottom: ${marginBottom}; }`;
   if (showPagination?.[device]) {
-    return rule(offset);
+    return rule2(offset);
   }
   if (fallbackDevices.some((d) => showPagination?.[d])) {
-    return rule("0");
+    return rule2("0");
   }
   return "";
 };
+var verticalBullets = (attributes2) => isVertical(attributes2) ? `.${attributes2.blockId}.gslider-image-slider-wrapper.is-direction-vertical .swiper-pagination-bullets.swiper-pagination-vertical, ` : "";
 var buildPaginationDesktop = (attributes2) => {
   const {
     blockId,
@@ -4868,7 +5793,9 @@ var buildPaginationDesktop = (attributes2) => {
         ${paginationPositionType === "outside" ? `   
             .${blockId}.gslider-image-slider-wrapper .swiper-horizontal>.swiper-pagination-bullets,
             .${blockId}.gslider-image-slider-wrapper .swiper-pagination-bullets.swiper-pagination-horizontal,
-            .${blockId}.gslider-image-slider-wrapper .swiper-pagination-custom,
+            ${verticalBullets(
+    attributes2
+  )}.${blockId}.gslider-image-slider-wrapper .swiper-pagination-custom,
             .${blockId}.gslider-image-slider-wrapper .swiper-pagination-fraction {
                 bottom: -${paginationOutsideOffset?.Desktop ? `${paginationOutsideOffset.Desktop}${paginationOutsideOffsetUnits?.Desktop || "px"}` : "30px"} !important;
             }
@@ -4958,7 +5885,9 @@ var buildPaginationTablet = (attributes2) => {
             ${paginationPositionType === "outside" ? `   
                 .${blockId}.gslider-image-slider-wrapper .swiper-horizontal>.swiper-pagination-bullets,
                 .${blockId}.gslider-image-slider-wrapper .swiper-pagination-bullets.swiper-pagination-horizontal,
-                .${blockId}.gslider-image-slider-wrapper .swiper-pagination-custom,
+                ${verticalBullets(
+    attributes2
+  )}.${blockId}.gslider-image-slider-wrapper .swiper-pagination-custom,
                 .${blockId}.gslider-image-slider-wrapper .swiper-pagination-fraction {
                     bottom: -${getResponsiveOutsideOffset(
     paginationOutsideOffset,
@@ -5060,7 +5989,9 @@ var buildPaginationMobile = (attributes2) => {
             ${paginationPositionType === "outside" ? `   
                 .${blockId}.gslider-image-slider-wrapper .swiper-horizontal>.swiper-pagination-bullets,
                 .${blockId}.gslider-image-slider-wrapper .swiper-pagination-bullets.swiper-pagination-horizontal,
-                .${blockId}.gslider-image-slider-wrapper .swiper-pagination-custom,
+                ${verticalBullets(
+    attributes2
+  )}.${blockId}.gslider-image-slider-wrapper .swiper-pagination-custom,
                 .${blockId}.gslider-image-slider-wrapper .swiper-pagination-fraction {
                     bottom: -${getResponsiveOutsideOffset(
     paginationOutsideOffset,
@@ -5086,6 +6017,67 @@ var buildPaginationMobile = (attributes2) => {
 	`;
 };
 
+// ../../src/blocks/image-slider/styling/buildMarqueeStyles.ts
+var buildMarquee = (attributes2, device) => {
+  if (!isMarquee(attributes2)) {
+    return "";
+  }
+  const margin = attributes2[`globalMargin${device}CssStyle`];
+  const padding = attributes2[`globalPadding${device}CssStyle`];
+  if (!margin && !padding) {
+    return "";
+  }
+  const sides = margin?.trim().split(/\s+/) ?? [];
+  const bottom = sides[2] ?? sides[0];
+  return `
+        .${attributes2.blockId}.gslider-image-slider-wrapper {
+            ${bottom ? `--gslider-marquee-margin-bottom: ${bottom};` : ""}
+            ${padding ? `--gslider-marquee-padding: ${padding};` : ""}
+        }
+	`;
+};
+var buildMarqueeStyles_default = buildMarquee;
+
+// ../../src/blocks/image-slider/styling/buildProgressLineStyles.ts
+var progressHeightOf = ({
+  autoplayProgressHeight
+}, device) => `${Number(autoplayProgressHeight?.[device]) || 3}px`;
+var buildProgressLine = (attributes2, device) => {
+  if (!progressLine_default(attributes2)) {
+    return "";
+  }
+  const { blockId, autoplayProgressColor } = attributes2;
+  const color = device === "Desktop" && autoplayProgressColor ? `--gslider-autoplay-progress-color: ${autoplayProgressColor};` : "";
+  return `
+        .${blockId}.gslider-image-slider-wrapper {
+            --gslider-autoplay-progress-height: ${progressHeightOf(
+    attributes2,
+    device
+  )};
+            ${color}
+        }
+    `;
+};
+var buildProgressLineStyles_default = buildProgressLine;
+
+// ../../src/blocks/image-slider/styling/buildSlideButtonStyles.ts
+var buildSlideButton = (attributes2, device) => {
+  const { blockId, enableSlideButtons, showCaption } = attributes2;
+  if (!enableSlideButtons) {
+    return "";
+  }
+  const box = `.${blockId}.gslider-image-slider-wrapper .gslider-image-slider-caption.has-button`;
+  return `
+        ${box} {
+            display: block;
+        }
+        ${box} .gslider-image-slider-caption-text {
+            display: ${showCaption?.[device] ? "block" : "none"};
+        }
+	`;
+};
+var buildSlideButtonStyles_default = buildSlideButton;
+
 // ../../src/blocks/image-slider/styling/buildSlowZoomStyles.ts
 var POSITION = /^(top|center|bottom) (left|center|right)$/;
 var durationOf = (attributes2, device) => {
@@ -5102,6 +6094,7 @@ var buildSlowZoom = (attributes2, device) => {
   }
   const {
     blockId,
+    carouselAutoWidth,
     carouselPerColumn,
     imagePosition,
     kenBurnsEffect,
@@ -5110,8 +6103,8 @@ var buildSlowZoom = (attributes2, device) => {
   const scale = Number(kenBurnsScale?.[device]) || 1.15;
   const position = imagePosition?.[device];
   const isOut = kenBurnsEffect === "out";
-  const columns = Number(carouselPerColumn?.[device]) || (device === "Mobile" ? 1 : 2);
-  const rest = columns < 2 ? `scale(${scale})` : "none";
+  const hasOneRow = (slideRows(attributes2)?.[device] ?? 1) === 1;
+  const rest = hasOneRow && canZoomOn(carouselPerColumn, device, carouselAutoWidth) ? `scale(${scale})` : "none";
   return `
         .${blockId}.gslider-image-slider-wrapper {
             --gslider-ken-burns-from: ${isOut ? scale : 1};
@@ -5124,8 +6117,55 @@ var buildSlowZoom = (attributes2, device) => {
 };
 var buildSlowZoomStyles_default = buildSlowZoom;
 
+// ../../src/blocks/image-slider/styling/buildThumbnailStyles.ts
+var thumbnailProperties = (attributes2, device) => {
+  const { showThumbnails, thumbnailActiveBorderColor: ringColor } = attributes2;
+  if (showThumbnails[device] !== true) {
+    return {
+      "--gslider-thumbs-display": "none",
+      "--gslider-thumb-height": "0px",
+      "--gslider-thumb-gap": "0px"
+    };
+  }
+  const numberOf = (name, min) => {
+    const value = parseFloat(String(attributes2[name]?.[device]));
+    return value >= min ? value : thumbnailAttributes_default[name].default[device];
+  };
+  return {
+    "--gslider-thumbs-display": "grid",
+    "--gslider-thumb-gap": "12px",
+    "--gslider-thumb-columns": `${numberOf("thumbnailsPerView", 1)}`,
+    "--gslider-thumb-space": `${thumbnailGapOf(attributes2, device)}px`,
+    "--gslider-thumb-height": `${numberOf("thumbnailHeight", 1)}px`,
+    "--gslider-thumb-radius": `${numberOf(
+      "thumbnailBorderRadius",
+      0
+    )}px`,
+    "--gslider-thumb-opacity": `${numberOf(
+      "thumbnailInactiveOpacity",
+      0
+    )}`,
+    ...ringColor && { "--gslider-thumb-ring": ringColor }
+  };
+};
+var buildThumbnails = (attributes2, device) => {
+  if (!hasThumbnails(attributes2)) {
+    return "";
+  }
+  const properties = Object.entries(
+    thumbnailProperties(attributes2, device)
+  ).map(([name, value]) => `${name}: ${value};`);
+  return `
+        .${attributes2.blockId}.gslider-image-slider-wrapper.has-thumb-strip {
+            ${properties.join("\n            ")}
+        }
+	`;
+};
+var buildThumbnailStyles_default = buildThumbnails;
+
 // ../../src/blocks/image-slider/styling.ts
-var generateImageSliderStyle = (attributes2) => {
+var generateImageSliderStyle = (chosen) => {
+  const attributes2 = withRows(withVertical(withMarquee(chosen)));
   const imageSliderCSS = `
         ${buildGlobalDesktop(attributes2)}
         
@@ -5135,6 +6175,11 @@ var generateImageSliderStyle = (attributes2) => {
 
         ${buildCaptionDesktop(attributes2)}
 
+
+        ${buildSlideButtonStyles_default(attributes2, "Desktop")}
+
+        ${buildButtonDesktop(attributes2)}
+
         ${buildTooltipDesktop(attributes2)}
 
         ${buildNavigationDesktop(attributes2)}
@@ -5142,6 +6187,12 @@ var generateImageSliderStyle = (attributes2) => {
         ${buildPaginationDesktop(attributes2)}
 
         ${buildSlowZoomStyles_default(attributes2, "Desktop")}
+
+        ${buildThumbnailStyles_default(attributes2, "Desktop")}
+
+        ${buildProgressLineStyles_default(attributes2, "Desktop")}
+
+        ${buildMarqueeStyles_default(attributes2, "Desktop")}
 
         @media only screen and (max-width: 1024px) {
 
@@ -5153,6 +6204,11 @@ var generateImageSliderStyle = (attributes2) => {
 
             ${buildCaptionTablet(attributes2)}
 
+
+            ${buildSlideButtonStyles_default(attributes2, "Tablet")}
+
+            ${buildButtonTablet(attributes2)}
+
             ${buildTooltipTablet(attributes2)}
 
             ${buildNavigationTablet(attributes2)}
@@ -5160,6 +6216,12 @@ var generateImageSliderStyle = (attributes2) => {
             ${buildPaginationTablet(attributes2)}
 
             ${buildSlowZoomStyles_default(attributes2, "Tablet")}
+
+            ${buildThumbnailStyles_default(attributes2, "Tablet")}
+
+            ${buildProgressLineStyles_default(attributes2, "Tablet")}
+
+            ${buildMarqueeStyles_default(attributes2, "Tablet")}
         }
         
         @media only screen and (max-width: 767px) {
@@ -5172,6 +6234,11 @@ var generateImageSliderStyle = (attributes2) => {
 
             ${buildCaptionMobile(attributes2)}
 
+
+            ${buildSlideButtonStyles_default(attributes2, "Mobile")}
+
+            ${buildButtonMobile(attributes2)}
+
             ${buildTooltipMobile(attributes2)}
 
             ${buildNavigationMobile(attributes2)}
@@ -5179,6 +6246,12 @@ var generateImageSliderStyle = (attributes2) => {
             ${buildPaginationMobile(attributes2)}
 
             ${buildSlowZoomStyles_default(attributes2, "Mobile")}
+
+            ${buildThumbnailStyles_default(attributes2, "Mobile")}
+
+            ${buildProgressLineStyles_default(attributes2, "Mobile")}
+
+            ${buildMarqueeStyles_default(attributes2, "Mobile")}
         }
     `;
   return `${imageSliderCSS}`.replace(/\s+/g, " ").trim();

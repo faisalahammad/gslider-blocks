@@ -96,6 +96,22 @@ export const ToolbarCaptionIcon = () => (
 	</svg>
 );
 
+export const ToolbarButtonIcon = () => (
+	<svg
+		xmlns="http://www.w3.org/2000/svg"
+		width="24"
+		height="24"
+		viewBox="0 0 24 24"
+		fill="currentColor"
+	>
+		<path
+			fillRule="evenodd"
+			d="M5 7h14a3 3 0 0 1 3 3v4a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3v-4a3 3 0 0 1 3-3zm0 2a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4a1 1 0 0 0-1-1z"
+		/>
+		<path d="M7 11h10v2H7z" />
+	</svg>
+);
+
 export const ToolbarHideIcon = () => (
 	<svg
 		xmlns="http://www.w3.org/2000/svg"

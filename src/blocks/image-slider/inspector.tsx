@@ -14,15 +14,19 @@ import CarouselEffectPanel from './inspector/general/CarouselEffectPanel';
 import PerformancePanel from './inspector/general/PerformancePanel';
 import NavigationPanel from './inspector/general/NavigationPanel';
 import PaginationPanel from './inspector/general/PaginationPanel';
+import ThumbnailsPanel from './inspector/general/ThumbnailsPanel';
 import LinkSettingsPanel from './inspector/general/LinkSettingsPanel';
 import LayoutPanel from './inspector/advanced/LayoutPanel';
 import BackgroundPanel from './inspector/advanced/BackgroundPanel';
 import BorderShadowPanel from './inspector/advanced/BorderShadowPanel';
 import ImageStylePanel from './inspector/styles/ImageStylePanel';
 import CaptionStylePanel from './inspector/styles/CaptionStylePanel';
+import ButtonStylePanel from './inspector/styles/ButtonStylePanel';
 import TooltipStylePanel from './inspector/styles/TooltipStylePanel';
 import NavigationStylePanel from './inspector/styles/NavigationStylePanel';
 import PaginationStylePanel from './inspector/styles/PaginationStylePanel';
+import ThumbnailsStylePanel from './inspector/styles/ThumbnailsStylePanel';
+import { isMarquee, withMarquee } from './marquee';
 import type { PanelProps } from './types';
 
 type InspectorProps = Pick< PanelProps, 'attributes' | 'setAttributes' >;
@@ -33,9 +37,11 @@ const Inspector = ( { attributes, setAttributes }: InspectorProps ) => {
 		showCaption,
 		showNavigation,
 		showPagination,
+		showThumbnails,
 		enableimageLinks,
+		enableSlideButtons,
 		showTooltip,
-	} = attributes;
+	} = withMarquee( attributes );
 
 	useInspectorEffects( attributes, setAttributes );
 
@@ -89,12 +95,14 @@ const Inspector = ( { attributes, setAttributes }: InspectorProps ) => {
 				openPanels={ openPanels }
 				togglePanel={ togglePanel }
 			/>
-			<CarouselEffectPanel
-				attributes={ attributes }
-				setAttributes={ setAttributes }
-				openPanels={ openPanels }
-				togglePanel={ togglePanel }
-			/>
+			{ ! isMarquee( attributes ) && (
+				<CarouselEffectPanel
+					attributes={ attributes }
+					setAttributes={ setAttributes }
+					openPanels={ openPanels }
+					togglePanel={ togglePanel }
+				/>
+			) }
 
 			{ showNavigation?.[ deviceType ] && (
 				<NavigationPanel
@@ -107,6 +115,15 @@ const Inspector = ( { attributes, setAttributes }: InspectorProps ) => {
 
 			{ showPagination?.[ deviceType ] && (
 				<PaginationPanel
+					attributes={ attributes }
+					setAttributes={ setAttributes }
+					openPanels={ openPanels }
+					togglePanel={ togglePanel }
+				/>
+			) }
+
+			{ showThumbnails?.[ deviceType ] === true && (
+				<ThumbnailsPanel
 					attributes={ attributes }
 					setAttributes={ setAttributes }
 					openPanels={ openPanels }
@@ -153,6 +170,15 @@ const Inspector = ( { attributes, setAttributes }: InspectorProps ) => {
 				/>
 			) }
 
+			{ enableSlideButtons && (
+				<ButtonStylePanel
+					attributes={ attributes }
+					setAttributes={ setAttributes }
+					openPanels={ openPanels }
+					togglePanel={ togglePanel }
+				/>
+			) }
+
 			{ showTooltip && (
 				<TooltipStylePanel
 					attributes={ attributes }
@@ -173,6 +199,15 @@ const Inspector = ( { attributes, setAttributes }: InspectorProps ) => {
 
 			{ showPagination?.[ deviceType ] && (
 				<PaginationStylePanel
+					attributes={ attributes }
+					setAttributes={ setAttributes }
+					openPanels={ openPanels }
+					togglePanel={ togglePanel }
+				/>
+			) }
+
+			{ showThumbnails?.[ deviceType ] === true && (
+				<ThumbnailsStylePanel
 					attributes={ attributes }
 					setAttributes={ setAttributes }
 					openPanels={ openPanels }

@@ -2,6 +2,7 @@
  * Internal dependencies
  */
 import { bindImageLightbox } from '../lightbox';
+import { holdLoopingVideos } from '../loopingVideos';
 import { bindSliderLightbox } from '../../../carousel/lightbox';
 import getMotionControl from '../../../carousel/motionControl';
 import { shuffleSlides } from '../../../carousel/shuffleSlides';
@@ -13,6 +14,7 @@ jest.mock( '../../../carousel/lightbox', () => {
 		bindSliderLightbox: jest.fn( actual.bindSliderLightbox ),
 	};
 } );
+jest.mock( '../loopingVideos' );
 jest.mock(
 	'@Carousel/embedVideo',
 	() => jest.requireActual( '../../../carousel/embedVideo' ),
@@ -116,6 +118,16 @@ describe( 'bindImageLightbox', () => {
 		expect( entriesOf() ).toEqual( before );
 	} );
 
+	it( 'leaves out a looping video', () => {
+		const loop =
+			'<div class="swiper-slide"><div class="gslider-image-item"><div class="gslider-autoplay-video-box"><img src="/l.jpg" alt="" /><video class="gslider-autoplay-video" src="/l.mp4"></video></div></div></div>';
+		const wrapper = slider( loop + image( 1 ) );
+		const entries = settingsFor( wrapper ).getEntries( wrapper );
+		expect(
+			entries.map( ( { item, slide } ) => [ slide, item.type ] )
+		).toEqual( [ [ 1, 'image' ] ] );
+	} );
+
 	it( 'follows the random order of the slides', () => {
 		const wrapper = slider( image( 1 ) + video + image( 2 ) );
 		shuffleSlides( wrapper.querySelector( '.swiper-wrapper' ), {
@@ -170,6 +182,22 @@ describe( 'bindImageLightbox', () => {
 		expect( captions() ).toEqual( [ 'Caption 1', 'Caption 2', undefined ] );
 	} );
 
+	it( 'passes no caption where only a button shows', () => {
+		const box = ( text ) =>
+			`<div class="gslider-image-slider-caption has-button">${ text }<a href="/shop">Shop</a></div>`;
+		const text = ( className = '' ) =>
+			`<span class="gslider-image-slider-caption-text ${ className }">Caption</span>`;
+		const wrapper = slider(
+			image( 1, box( text() ) ) +
+				image( 2, box( text( 'is-hidden' ) ) ) +
+				image( 3, box( '' ) )
+		);
+		const { getEntries } = settingsFor( wrapper );
+		expect(
+			getEntries( wrapper ).map( ( { item } ) => item.caption )
+		).toEqual( [ 'Caption 1', undefined, undefined ] );
+	} );
+
 	it( 'holds the motion of its own slider', () => {
 		const wrapper = slider( image( 1 ) );
 		expect( settingsFor( wrapper ).motion ).toBe(
@@ -213,6 +241,14 @@ describe( 'bindImageLightbox', () => {
 			}
 		);
 
+		it( 'moves to the column of the slide with rows', () => {
+			const swiper = createSwiper( false );
+			swiper.params.grid = { rows: 2 };
+			const { onBeforeClose, at } = open( swiper );
+			onBeforeClose( at( 1 ) );
+			expect( swiper.slideTo.mock.calls ).toEqual( [ [ 0, 0 ] ] );
+		} );
+
 		it( 'stays where it is when the first item is the last one', () => {
 			const swiper = createSwiper( false );
 			const { onBeforeClose, onClose, at } = open( swiper );
@@ -242,6 +278,19 @@ describe( 'bindImageLightbox', () => {
 			wrapper.querySelector( 'iframe' ).focus();
 			onClose( { slide: 1, opener } );
 			expect( document.activeElement ).toBe( opener.parentElement );
+		} );
+
+		it( 'holds the looping videos while it is open', () => {
+			holdLoopingVideos.mockClear();
+			const { onClose, wrapper, at } = open( createSwiper( false ) );
+			expect( holdLoopingVideos.mock.calls ).toEqual( [
+				[ wrapper, true ],
+			] );
+			onClose( at( 0 ) );
+			expect( holdLoopingVideos ).toHaveBeenLastCalledWith(
+				wrapper,
+				false
+			);
 		} );
 
 		it( 'holds a slider that begins to move while it is open', () => {

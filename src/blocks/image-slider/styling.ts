@@ -20,6 +20,11 @@ import {
 	buildCaptionMobile,
 } from './styling/buildCaptionStyles';
 import {
+	buildButtonDesktop,
+	buildButtonTablet,
+	buildButtonMobile,
+} from './styling/buildButtonStyles';
+import {
 	buildTooltipDesktop,
 	buildTooltipTablet,
 	buildTooltipMobile,
@@ -34,15 +39,23 @@ import {
 	buildPaginationTablet,
 	buildPaginationMobile,
 } from './styling/buildPaginationStyles';
+import buildMarquee from './styling/buildMarqueeStyles';
+import buildProgressLine from './styling/buildProgressLineStyles';
+import buildSlideButton from './styling/buildSlideButtonStyles';
 import buildSlowZoom from './styling/buildSlowZoomStyles';
+import buildThumbnails from './styling/buildThumbnailStyles';
+import { withMarquee } from './marquee';
+import { withRows } from './rows';
 import type { ImageSliderAttributes } from './types';
+import { withVertical } from './vertical';
 
 /**
  * Generate block styles from attributes
- * @param attributes - Block attributes
+ * @param chosen - Block attributes
  * @return CSS string
  */
-const generateImageSliderStyle = ( attributes: ImageSliderAttributes ) => {
+const generateImageSliderStyle = ( chosen: ImageSliderAttributes ) => {
+	const attributes = withRows( withVertical( withMarquee( chosen ) ) );
 	/** Start All Block Style */
 	const imageSliderCSS = `
         ${ buildGlobalDesktop( attributes ) }
@@ -53,6 +66,11 @@ const generateImageSliderStyle = ( attributes: ImageSliderAttributes ) => {
 
         ${ buildCaptionDesktop( attributes ) }
 
+
+        ${ buildSlideButton( attributes, 'Desktop' ) }
+
+        ${ buildButtonDesktop( attributes ) }
+
         ${ buildTooltipDesktop( attributes ) }
 
         ${ buildNavigationDesktop( attributes ) }
@@ -60,6 +78,12 @@ const generateImageSliderStyle = ( attributes: ImageSliderAttributes ) => {
         ${ buildPaginationDesktop( attributes ) }
 
         ${ buildSlowZoom( attributes, 'Desktop' ) }
+
+        ${ buildThumbnails( attributes, 'Desktop' ) }
+
+        ${ buildProgressLine( attributes, 'Desktop' ) }
+
+        ${ buildMarquee( attributes, 'Desktop' ) }
 
         @media only screen and (max-width: 1024px) {
 
@@ -71,6 +95,11 @@ const generateImageSliderStyle = ( attributes: ImageSliderAttributes ) => {
 
             ${ buildCaptionTablet( attributes ) }
 
+
+            ${ buildSlideButton( attributes, 'Tablet' ) }
+
+            ${ buildButtonTablet( attributes ) }
+
             ${ buildTooltipTablet( attributes ) }
 
             ${ buildNavigationTablet( attributes ) }
@@ -78,6 +107,12 @@ const generateImageSliderStyle = ( attributes: ImageSliderAttributes ) => {
             ${ buildPaginationTablet( attributes ) }
 
             ${ buildSlowZoom( attributes, 'Tablet' ) }
+
+            ${ buildThumbnails( attributes, 'Tablet' ) }
+
+            ${ buildProgressLine( attributes, 'Tablet' ) }
+
+            ${ buildMarquee( attributes, 'Tablet' ) }
         }
         
         @media only screen and (max-width: 767px) {
@@ -90,6 +125,11 @@ const generateImageSliderStyle = ( attributes: ImageSliderAttributes ) => {
 
             ${ buildCaptionMobile( attributes ) }
 
+
+            ${ buildSlideButton( attributes, 'Mobile' ) }
+
+            ${ buildButtonMobile( attributes ) }
+
             ${ buildTooltipMobile( attributes ) }
 
             ${ buildNavigationMobile( attributes ) }
@@ -97,6 +137,12 @@ const generateImageSliderStyle = ( attributes: ImageSliderAttributes ) => {
             ${ buildPaginationMobile( attributes ) }
 
             ${ buildSlowZoom( attributes, 'Mobile' ) }
+
+            ${ buildThumbnails( attributes, 'Mobile' ) }
+
+            ${ buildProgressLine( attributes, 'Mobile' ) }
+
+            ${ buildMarquee( attributes, 'Mobile' ) }
         }
     `;
 	/** End All Block Style */
