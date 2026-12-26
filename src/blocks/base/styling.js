@@ -7,6 +7,56 @@
 import buildCursorFollowerStyles from '@Carousel/styling/buildCursorFollowerStyles';
 
 /**
+ * Autoplay progress bar color, height and per device visibility.
+ */
+const getAutoplayProgressCss = ( blockId, enabled, color, height ) => {
+	const deviceRule = ( device ) => `
+        .${ blockId } > .swiper > .gslider-autoplay-progress {
+            ${
+				enabled?.[ device ]
+					? `display: block; height: ${ height?.[ device ] || 3 }px;`
+					: 'display: none;'
+			}
+        }
+    `;
+
+	return `
+        .${ blockId } > .swiper > .gslider-autoplay-progress {
+            position: absolute;
+            left: 0;
+            z-index: 10;
+            width: 100%;
+            pointer-events: none;
+        }
+        .${ blockId } > .swiper > .gslider-autoplay-progress.top {
+            top: 0;
+        }
+        .${ blockId } > .swiper > .gslider-autoplay-progress.bottom {
+            bottom: 0;
+        }
+        .${ blockId } > .swiper > .gslider-autoplay-progress > .gslider-autoplay-progress-fill {
+            width: 100%;
+            height: 100%;
+            transform: scaleX(0);
+            transform-origin: left;
+            background-color: ${ color || '#007cba' };
+        }
+        ${ deviceRule( 'Desktop' ) }
+        @media only screen and (max-width: 1024px) {
+            ${ deviceRule( 'Tablet' ) }
+        }
+        @media only screen and (max-width: 767px) {
+            ${ deviceRule( 'Mobile' ) }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .${ blockId } > .swiper > .gslider-autoplay-progress {
+                display: none;
+            }
+        }
+    `;
+};
+
+/**
  * Generate block styles from attributes
  * @param {Object} attributes - Block attributes
  * @return {string} CSS string
@@ -23,6 +73,9 @@ const generateBaseSliderStyle = ( attributes ) => {
 		speed,
 		autoplay,
 		autoplayDelay,
+		enableAutoplayProgress,
+		autoplayProgressColor,
+		autoplayProgressHeight,
 		infiniteLoop,
 		allowTouchMove,
 		pauseOnHover,
@@ -3465,7 +3518,19 @@ const generateBaseSliderStyle = ( attributes ) => {
     `;
 	/** End All Block Style */
 
-	const css = `${ baseSliderCSS } ${ sliderItemColorStyle }`
+	const showAutoplayProgress =
+		autoplay &&
+		Object.values( enableAutoplayProgress || {} ).some( Boolean );
+	const autoplayProgressCSS = showAutoplayProgress
+		? getAutoplayProgressCss(
+				blockId,
+				enableAutoplayProgress,
+				autoplayProgressColor,
+				autoplayProgressHeight
+		  )
+		: '';
+
+	const css = `${ baseSliderCSS } ${ sliderItemColorStyle }${ autoplayProgressCSS }`
 		.replace( /\s+/g, ' ' )
 		.trim();
 

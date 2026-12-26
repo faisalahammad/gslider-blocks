@@ -14,6 +14,8 @@ export default function Save( { attributes } ) {
 		speed,
 		autoplay,
 		autoplayDelay,
+		enableAutoplayProgress,
+		autoplayProgressPosition,
 		infiniteLoop,
 		allowTouchMove,
 		pauseOnHover,
@@ -91,6 +93,12 @@ export default function Save( { attributes } ) {
 
 	// Only output the attribute when enabled, so markup of existing blocks stays the same
 	const followerDevices = cursorFollowerDevices( attributes );
+	// Only printed when enabled, so markup of existing blocks stays the same
+	const showAutoplayProgress =
+		autoplay &&
+		( enableAutoplayProgress?.Desktop ||
+			enableAutoplayProgress?.Tablet ||
+			enableAutoplayProgress?.Mobile );
 
 	// Configure Swiper settings for frontend rendering
 	const swiperSettings = JSON.stringify( {
@@ -436,6 +444,16 @@ export default function Save( { attributes } ) {
 							></div>
 						</>
 					) }
+				{ showAutoplayProgress && (
+					<div
+						className={ `gslider-autoplay-progress ${
+							autoplayProgressPosition || 'bottom'
+						}` }
+						aria-hidden="true"
+					>
+						<div className="gslider-autoplay-progress-fill"></div>
+					</div>
+				) }
 
 				{ renderCursorFollower( attributes ) }
 			</div>
