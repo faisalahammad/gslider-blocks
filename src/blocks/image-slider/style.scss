@@ -187,6 +187,11 @@
 	}
 
 	@include autoplay-video.styles;
+	// Swiper moves these layers and sets only the duration of the transition.
+	[data-swiper-parallax] {
+		transition-property: transform, scale, opacity, filter, color, background-color, border-color !important;
+	}
+
 	@include embed-video.styles;
 	@include embed-video-file.styles;
 
@@ -216,6 +221,11 @@
 			&:hover > .gslider-autoplay-video-box,
 			&:hover > .gslider-image-link {
 				transform: scale(var(--hover-scale, 1.05));
+			}
+
+			// Parallax holds `transform`, `scale` adds to it.
+			&:hover > [data-swiper-parallax] {
+				scale: var(--hover-scale, 1.05);
 			}
 		}
 	}
@@ -289,6 +299,11 @@
 		.gslider-image-item[data-hover-effect]:hover,
 		.gslider-image-item[data-hover-effect]:hover img {
 			transform: none !important;
+		}
+
+		// The parallax layer under captions below grows with `scale`.
+		.gslider-image-item[data-hover-effect]:hover [data-swiper-parallax] {
+			scale: none !important;
 		}
 	}
 }

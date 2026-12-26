@@ -299,6 +299,16 @@ const PAGES = {
 	'post-marquee': [
 		[ 'post-carousel', { ...POSTS, carouselMode: 'marquee' } ],
 	],
+	'image-parallax': [
+		[
+			'image-slider',
+			{
+				enableParallax: true,
+				showCaption: allDevices( true ),
+				carouselPerColumn: allDevices( 1 ),
+			},
+		],
+	],
 	// A stored gap, which these effects do not use.
 	...Object.fromEntries(
 		[ 'fade', 'flip', 'cube', 'cards', 'creative' ].map( ( effect ) => [

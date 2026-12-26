@@ -15,6 +15,7 @@ import { applyA11yLabels, readLabels } from '@Carousel/labels';
 import { LEGACY_FLAG_ATTRIBUTE } from '@Carousel/lightbox';
 import { fillShapeDividers } from '@Carousel/shapeDividerPaths';
 import bindAutoplayProgress from '@Carousel/autoplayProgress';
+import initParallax from '@Carousel/parallax';
 import initPlayPause from '@Carousel/playPause';
 import { createPlayPause, namePlayPause } from '@Carousel/playPauseNames';
 import { bindSlideHash, revealHashedSlide } from '@Carousel/slideHash';
@@ -409,6 +410,10 @@ document.addEventListener( 'DOMContentLoaded', () => {
 							swiperEl,
 							ImageSwiper
 						);
+						// Once, so not in ImageSwiper.
+						if ( settings.parallax?.enabled ) {
+							initParallax( swiperEl, settings );
+						}
 						const swiper = new ImageSwiper( swiperEl, settings );
 						revealHashedSlide( swiper, sliderContainer );
 						initCursorFollower( sliderContainer, swiperEl );

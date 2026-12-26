@@ -3,6 +3,8 @@ import { __ } from '@wordpress/i18n';
 import { PanelBody, ToggleControl } from '@wordpress/components';
 import { IMAGE_SLIDER_EFFECT_OPTIONS } from '@Constants';
 import SelectControls from '@Components/select-controls';
+import InputControls from '@Components/input-control';
+import SwitcherControl from '@Components/switcher-control';
 import ResponsiveRangeControl from '@Components/responsive-range-control';
 import { autoWidthOf } from '@Carousel/autoWidth';
 import { isSingleSlideEffect, showsSingleSlide } from '../../slideEffect';
@@ -17,6 +19,11 @@ const TRANSITION_STYLE_OPTIONS = [
 	{ label: __( 'Depth', 'gslider-blocks' ), value: 'depth' },
 	{ label: __( 'Shift', 'gslider-blocks' ), value: 'shift' },
 ];
+
+// A positive share only: a negative one opens a gap between two slides.
+const PARALLAX_DEPTH_OPTIONS = [ '10%', '20%', '30%', '40%' ].map(
+	( value ) => ( { label: value, value } )
+);
 
 const SLOW_ZOOM_OPTIONS = [
 	{ label: __( 'None', 'gslider-blocks' ), value: 'none' },
@@ -49,6 +56,9 @@ const CarouselEffectPanel = ( {
 		deviceType,
 		kenBurnsEffect,
 		kenBurnsScale,
+		enableParallax,
+		parallaxImageRatio,
+		parallaxCaptionSpeed,
 	} = withVertical( attributes );
 	const hasNaturalWidth = !! autoWidthOf( carouselAutoWidth );
 
@@ -145,6 +155,48 @@ const CarouselEffectPanel = ( {
 							) }
 						</p>
 					) }
+				</>
+			) }
+			<SwitcherControl
+				label={ __( 'Parallax Depth', 'gslider-blocks' ) }
+				options={ [
+					{ label: __( 'Off', 'gslider-blocks' ), value: false },
+					{ label: __( 'On', 'gslider-blocks' ), value: true },
+				] }
+				value={ enableParallax }
+				onChange={ ( value ) =>
+					setAttributes( { enableParallax: value } )
+				}
+				help={ __(
+					'Works with the Slide effect, where one slide shows at a time.',
+					'gslider-blocks'
+				) }
+			/>
+			{ enableParallax && (
+				<>
+					<SelectControls
+						label={ __( 'Image Depth', 'gslider-blocks' ) }
+						options={ PARALLAX_DEPTH_OPTIONS }
+						value={ parallaxImageRatio }
+						onChange={ ( value ) =>
+							setAttributes( { parallaxImageRatio: value } )
+						}
+					/>
+					{ hasSlowZoom( attributes ) && (
+						<p className="components-base-control__help">
+							{ __(
+								'With Slow Zoom the images stay in place, only the captions move.',
+								'gslider-blocks'
+							) }
+						</p>
+					) }
+					<InputControls
+						label={ __( 'Caption Speed', 'gslider-blocks' ) }
+						value={ parallaxCaptionSpeed }
+						onChangeValue={ ( value ) =>
+							setAttributes( { parallaxCaptionSpeed: value } )
+						}
+					/>
 				</>
 			) }
 		</PanelBody>

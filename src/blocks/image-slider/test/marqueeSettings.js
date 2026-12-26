@@ -178,6 +178,13 @@ it( 'has no cursor follower in a marquee', () => {
 	} );
 } );
 
+it( 'has no parallax in a marquee', () => {
+	expect(
+		withMarquee( { carouselMode: 'marquee', enableParallax: true } )
+			.enableParallax
+	).toBe( false );
+} );
+
 it( 'offers a direction and its height only outside a marquee', () => {
 	const vertical = { carouselDirection: 'vertical' };
 	const text = show( LayoutContentPanel, vertical );

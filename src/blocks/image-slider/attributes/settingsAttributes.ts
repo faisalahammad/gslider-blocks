@@ -206,6 +206,19 @@ const settingsAttributes = {
 			Mobile: 1.15,
 		},
 	},
+	/** Image and caption move at their own speeds between two slides. */
+	enableParallax: {
+		type: 'boolean',
+		default: false,
+	},
+	parallaxImageRatio: {
+		type: 'string',
+		default: '20%',
+	},
+	parallaxCaptionSpeed: {
+		type: 'string',
+		default: '-300',
+	},
 	mousewheelControl: {
 		type: 'boolean',
 		default: false,

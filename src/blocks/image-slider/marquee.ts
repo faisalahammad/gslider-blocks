@@ -38,7 +38,7 @@ export const fillsMarquee = (
  * everywhere else.
  *
  * What stands on one slide has no place in a row that never stops: effects, the
- * slow zoom, a centred slide, thumbnails, a cursor follower, and an address that follows the
+ * slow zoom, a centred slide, thumbnails, a cursor follower, parallax, and an address that follows the
  * slides. There is no wait for a progress line, and the row is counted in
  * columns, not in slides of natural width. The stored settings stay, for the
  * way back.
@@ -63,6 +63,7 @@ export const withMarquee = <
 				centeredSlides: false,
 				showThumbnails: NO_DEVICE,
 				enableCursorFollower: NO_DEVICE,
+				enableParallax: false,
 				enableHashNavigation: false,
 				carouselAutoWidth: NO_DEVICE,
 		  }
