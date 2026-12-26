@@ -9,8 +9,10 @@
  * and a slide change would start a slider that has the focus.
  */
 import { pauseAllEmbedVideos, syncEmbedVideos } from '@Carousel/embedVideo';
+import { hasKeyboardFocus } from '@Carousel/focusHold';
 import type { SwiperElement } from '@Carousel/types';
 import type { Swiper } from 'swiper/types';
+import { announceFocus } from './keyboard';
 import { isMarqueeSlider, motionOf } from './runMarquee';
 
 const REASON = 'video';
@@ -41,8 +43,8 @@ export const syncVideos = ( swiper: Swiper ) => {
 
 /**
  * Hold the autoplay for videos started inside one kind of wrapper, also when
- * something else holds it at that moment. Call it after initEmbedVideos(), so
- * its listeners run first.
+ * something else holds it at that moment, until a video file ends. Call it after
+ * initEmbedVideos(), so its listeners run first.
  *
  * @param scope Selector of the block wrapper.
  */
@@ -79,6 +81,46 @@ export const initVideoHolds = ( scope: string ) => {
 			}
 		} );
 	} );
+
+	const fileOf = ( { target }: Event ) =>
+		target instanceof HTMLVideoElement &&
+		target.matches( `${ scope } .gslider-embed-video video` )
+			? target
+			: null;
+
+	// These events do not bubble, but the document sees them on their way down.
+	document.addEventListener(
+		'play',
+		( event ) => {
+			const video = fileOf( event );
+			// Played again with its own controls. A video that left the view
+			// meanwhile is paused by now.
+			if ( video && ! video.paused ) {
+				hold( video );
+			}
+		},
+		true
+	);
+	document.addEventListener(
+		'ended',
+		( event ) => {
+			const video = fileOf( event );
+			const swiperEl = video?.closest< SwiperElement >( '.swiper' );
+			if ( ! swiperEl?.dataset.embedAutoplayStopped ) {
+				return;
+			}
+			delete swiperEl.dataset.embedAutoplayStopped;
+			// A player that was started with the mouse may be used with the
+			// keyboard by now, which sends no event.
+			announceFocus( swiperEl.closest< HTMLElement >( scope )! );
+			// Or the space bar would play it when its slide is out of view.
+			if ( ! hasKeyboardFocus( video ) ) {
+				video!.blur();
+			}
+			syncVideoHold( swiperEl );
+		},
+		true
+	);
 };
 
 /**

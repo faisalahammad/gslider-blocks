@@ -502,6 +502,26 @@ const PAGES = {
 				),
 		],
 	],
+	// Each slide plays a video file, and the slider moves on its own. The
+	// paragraph below lets the page scroll past it.
+	'image-video-autoplay': [
+		[
+			'image-slider',
+			{
+				carouselPerColumn: allDevices( 1 ),
+				autoplay: true,
+				showPlayPause: true,
+				pauseOnHover: false,
+				autoplayDelay: allDevices( 1000 ),
+			},
+			SLIDES[ 'image-slider' ].slice( 0, 3 ).map( ( slide, index ) => ( {
+				...slide,
+				videoSource: 'file',
+				videoFileUrl: `${ CLIP }?${ index + 1 }`,
+			} ) ),
+		],
+		PARAGRAPH.replace( '<p>', '<p style="height:1200px">' ),
+	],
 	// Two video files in view, then an image that opens the lightbox.
 	'image-video-files': [
 		[

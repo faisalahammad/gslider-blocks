@@ -375,6 +375,110 @@ describe( 'view script of the Image Slider', () => {
 			expect( isRunning() ).toBe( true );
 		} );
 
+		describe( 'when a video file ends', () => {
+			// Neither event bubbles in a browser.
+			const send = ( type ) =>
+				wrapper
+					.querySelector( 'video' )
+					.dispatchEvent( new window.Event( type ) );
+			const starts = () => last().swiper.autoplay.start.mock.calls.length;
+
+			it( 'goes on, once', () => {
+				play();
+				send( 'ended' );
+				expect( isRunning() ).toBe( true );
+				expect( starts() ).toBe( 1 );
+				expect( last().element.dataset ).not.toHaveProperty(
+					'embedAutoplayStopped'
+				);
+				send( 'ended' );
+				expect( starts() ).toBe( 1 );
+			} );
+
+			it( 'waits for the focus', () => {
+				focus( 'focusin', next );
+				play();
+				send( 'ended' );
+				expect( isRunning() ).toBe( false );
+				focus( 'focusout', next );
+				expect( isRunning() ).toBe( true );
+			} );
+
+			it( 'waits for keyboard focus on the player that sent no event', () => {
+				play();
+				const video = wrapper.querySelector( 'video' );
+				video.tabIndex = 0;
+				video.focus();
+				focus( 'focusout', video );
+				const { matches } = video;
+				video.matches = ( selector ) =>
+					selector === ':focus-visible' ||
+					matches.call( video, selector );
+				send( 'ended' );
+				expect( isRunning() ).toBe( false );
+				video.blur();
+				expect( isRunning() ).toBe( true );
+			} );
+
+			it( 'takes the focus of a mouse press from the player', () => {
+				play();
+				const video = wrapper.querySelector( 'video' );
+				video.tabIndex = 0;
+				const { matches } = video;
+				video.matches = ( selector ) =>
+					selector !== ':focus-visible' &&
+					matches.call( video, selector );
+				video.focus();
+				expect( document.activeElement ).toBe( video );
+				send( 'ended' );
+				expect( document.activeElement ).toBe( document.body );
+				expect( isRunning() ).toBe( true );
+			} );
+
+			it.each( [ 'visitor', 'lightbox', 'offscreen' ] )(
+				'waits for the hold %s',
+				( reason ) => {
+					play();
+					const motion = getControl( wrapper );
+					motion.hold( reason );
+					send( 'ended' );
+					expect( isRunning() ).toBe( false );
+					motion.release( reason );
+					expect( isRunning() ).toBe( true );
+				}
+			);
+
+			it( 'does not start a slider without autoplay', () => {
+				const { swiper } = last();
+				swiper.params.autoplay = false;
+				swiper.autoplay.running = false;
+				play();
+				send( 'ended' );
+				expect( isRunning() ).toBe( false );
+			} );
+
+			it( 'leaves other videos on the page alone', () => {
+				play();
+				const other = document.createElement( 'video' );
+				last().element.append( other );
+				other.dispatchEvent( new window.Event( 'ended' ) );
+				expect( isRunning() ).toBe( false );
+			} );
+
+			it( 'waits again when it is played again, but not off screen', () => {
+				play();
+				send( 'ended' );
+				const video = wrapper.querySelector( 'video' );
+				send( 'play' );
+				expect( isRunning() ).toBe( true );
+				Object.defineProperty( video, 'paused', { value: false } );
+				send( 'play' );
+				expect( isRunning() ).toBe( false );
+				send( 'ended' );
+				expect( isRunning() ).toBe( true );
+			} );
+		} );
+
 		it( 'forgets a video that left the view under reduced motion', () => {
 			play();
 			changeMotion( true );
