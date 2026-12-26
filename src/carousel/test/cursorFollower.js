@@ -59,6 +59,7 @@ describe( 'cursor follower in the page', () => {
 	let swiperElement;
 	let swiper;
 	let media;
+	let onChange;
 
 	const click = ( target, clientX, pointerType = 'mouse' ) => {
 		const down = new window.Event( 'pointerdown', { bubbles: true } );
@@ -88,7 +89,10 @@ describe( 'cursor follower in the page', () => {
 	beforeEach( () => {
 		media = '';
 		window.innerWidth = 1200;
-		window.matchMedia = ( query ) => ( { matches: query === media } );
+		window.matchMedia = ( query ) => ( {
+			matches: query === media,
+			addEventListener: ( type, listener ) => ( onChange = listener ),
+		} );
 		swiper = {
 			allowClick: true,
 			slidePrev: jest.fn(),
@@ -119,5 +123,24 @@ describe( 'cursor follower in the page', () => {
 		media = '(prefers-reduced-motion: reduce)';
 		click( document.querySelector( 'p' ), 10 );
 		expect( swiper.slidePrev ).not.toHaveBeenCalled();
+	} );
+
+	it( 'hides a visible bubble when reduced motion turns on', () => {
+		window.requestAnimationFrame = ( callback ) => {
+			callback();
+			return 0;
+		};
+		init();
+		document.elementFromPoint = () => document.querySelector( 'p' );
+		const move = new window.Event( 'pointermove', { bubbles: true } );
+		move.pointerType = 'mouse';
+		document.querySelector( 'p' ).dispatchEvent( move );
+		const active = () =>
+			swiperElement.classList.contains( 'gslider-cursor-active' );
+		expect( active() ).toBe( true );
+
+		media = '(prefers-reduced-motion: reduce)';
+		onChange( { matches: true } );
+		expect( active() ).toBe( false );
 	} );
 } );

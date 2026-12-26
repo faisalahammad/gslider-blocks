@@ -3,6 +3,7 @@
  * a slider. A click on the left half goes to the previous slide, on the right
  * half to the next one. The arrows of the slider keep working as they are.
  */
+import { onReducedMotionChange } from '@Utils/animation-utils';
 import type { Device, SwiperElement } from './types';
 
 // Clicks on these keep their own action, and the follower hides over them.
@@ -112,6 +113,8 @@ const initCursorFollower = (
 	// Bubbles up from the wrapper when the slides have moved.
 	swiperElement.addEventListener( 'transitionend', scheduleRender );
 	window.addEventListener( 'resize', scheduleRender );
+	// Hide at once, also under a mouse that does not move.
+	onReducedMotionChange( scheduleRender );
 
 	swiperElement.addEventListener( 'click', ( event ) => {
 		const { swiper } = swiperElement;
