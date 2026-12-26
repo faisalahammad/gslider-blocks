@@ -1,4 +1,7 @@
 /* global Swiper */
+/* eslint-disable import/no-unresolved */
+import { fillShapeDividers } from '@Carousel/shapeDividerPaths';
+
 document.addEventListener( 'DOMContentLoaded', () => {
 	const initializeSliders = () => {
 		// Select all slider containers
@@ -6,6 +9,8 @@ document.addEventListener( 'DOMContentLoaded', () => {
 
 		sliders.forEach( ( sliderContainer ) => {
 			try {
+				fillShapeDividers( sliderContainer );
+
 				const swiperEl = sliderContainer.querySelector( '.swiper' );
 				if (
 					! swiperEl ||

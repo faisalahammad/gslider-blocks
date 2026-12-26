@@ -35,6 +35,7 @@ import {
 	buildPaginationMobile,
 } from './styling/buildPaginationStyles';
 import buildSlowZoom from './styling/buildSlowZoomStyles';
+import { getShapeDividersCss } from '@Carousel/styling/shapeDividers';
 import buildThumbnails from './styling/buildThumbnailStyles';
 import type { ImageSliderAttributes } from './types';
 
@@ -64,6 +65,12 @@ const generateImageSliderStyle = ( attributes: ImageSliderAttributes ) => {
 
         ${ buildThumbnails( attributes, 'Desktop' ) }
 
+        ${ getShapeDividersCss(
+			`.${ attributes.blockId } > .swiper`,
+			attributes,
+			'Desktop'
+		) }
+
         @media only screen and (max-width: 1024px) {
 
             ${ buildGlobalTablet( attributes ) }
@@ -83,6 +90,12 @@ const generateImageSliderStyle = ( attributes: ImageSliderAttributes ) => {
             ${ buildSlowZoom( attributes, 'Tablet' ) }
 
             ${ buildThumbnails( attributes, 'Tablet' ) }
+
+            ${ getShapeDividersCss(
+				`.${ attributes.blockId } > .swiper`,
+				attributes,
+				'Tablet'
+			) }
         }
         
         @media only screen and (max-width: 767px) {
@@ -104,6 +117,12 @@ const generateImageSliderStyle = ( attributes: ImageSliderAttributes ) => {
             ${ buildSlowZoom( attributes, 'Mobile' ) }
 
             ${ buildThumbnails( attributes, 'Mobile' ) }
+
+            ${ getShapeDividersCss(
+				`.${ attributes.blockId } > .swiper`,
+				attributes,
+				'Mobile'
+			) }
         }
     `;
 	/** End All Block Style */

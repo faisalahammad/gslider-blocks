@@ -6,6 +6,7 @@ import navigationAttributes from './attributes/navigationAttributes';
 import paginationAttributes from './attributes/paginationAttributes';
 import globalAttributes from './attributes/globalAttributes';
 import thumbnailAttributes from './attributes/thumbnailAttributes';
+import shapeDividerAttributes from './attributes/shapeDividerAttributes';
 
 const attributes = {
 	blockId: {
@@ -59,6 +60,7 @@ const attributes = {
 	...paginationAttributes,
 	...globalAttributes,
 	...thumbnailAttributes,
+	...shapeDividerAttributes,
 };
 
 export default attributes;

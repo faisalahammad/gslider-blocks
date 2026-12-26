@@ -16,6 +16,8 @@ import { arrayMove } from '@dnd-kit/sortable';
 import Inspector from './inspector';
 import useBlockIdGenerator from '@Utils/useBlockIdGenerator';
 import generateBaseSliderStyle from './styling';
+import { shapeDividers } from '@Carousel/shapeDividerMarkup';
+import { renderShapeDivider } from '@Constants/shapeDividers';
 
 // Swiper is loaded globally via FrontendAssets.php (swiper-bundle.min.js)
 // We use vanilla JS Swiper in useEffect instead of swiper/react
@@ -611,6 +613,12 @@ export default function Edit( {
 									className={ `gslider-content-wrapper ${ item.id }` }
 									ref={ panelRef }
 								>
+									{ shapeDividers(
+										attributes,
+										'behind',
+										deviceType,
+										renderShapeDivider
+									) }
 									<div className="gslider-content-inner-wrapper">
 										<div className="gslider-list-item">
 											<div className="gslider-list-content">
@@ -938,6 +946,13 @@ export default function Edit( {
 								</div>
 							</div>
 						) }
+
+					{ shapeDividers(
+						attributes,
+						'front',
+						deviceType,
+						renderShapeDivider
+					) }
 
 					{ /* Pagination inside swiper container */ }
 					<div

@@ -25,6 +25,7 @@ import TooltipStylePanel from './inspector/styles/TooltipStylePanel';
 import NavigationStylePanel from './inspector/styles/NavigationStylePanel';
 import PaginationStylePanel from './inspector/styles/PaginationStylePanel';
 import ThumbnailsStylePanel from './inspector/styles/ThumbnailsStylePanel';
+import ShapeDividerPanel from '@Carousel/inspector/ShapeDividerPanel';
 import type { PanelProps } from './types';
 
 type InspectorProps = Pick< PanelProps, 'attributes' | 'setAttributes' >;
@@ -200,6 +201,14 @@ const Inspector = ( { attributes, setAttributes }: InspectorProps ) => {
 					togglePanel={ togglePanel }
 				/>
 			) }
+
+			<ShapeDividerPanel
+				attributes={ attributes }
+				setAttributes={ setAttributes }
+				deviceType={ deviceType }
+				isOpen={ openPanels.styles === 'shape-dividers' }
+				onToggle={ () => togglePanel( 'styles', 'shape-dividers' ) }
+			/>
 		</>
 	);
 

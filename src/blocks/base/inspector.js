@@ -48,6 +48,7 @@ import InspectorControl from '@Components/inspector-controls';
 
 import ResponsiveAlignmentControl from '@Components/responsive-alignment-control';
 import { useDeviceType } from '@Utils/displayType';
+import ShapeDividerPanel from '@Carousel/inspector/ShapeDividerPanel';
 import InputControls from '@Components/input-control';
 import HtmlTagControl from '@Components/html-tag-control';
 import SelectControls from '@Components/select-controls';
@@ -4992,6 +4993,14 @@ const Inspector = ( {
 					) }
 				</PanelBody>
 			) }
+
+			<ShapeDividerPanel
+				attributes={ attributes }
+				setAttributes={ setAttributes }
+				deviceType={ deviceType }
+				isOpen={ openPanels.styles === 'shape-dividers' }
+				onToggle={ () => togglePanel( 'styles', 'shape-dividers' ) }
+			/>
 		</>
 	);
 

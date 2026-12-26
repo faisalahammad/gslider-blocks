@@ -4,6 +4,8 @@
  * Returns Dynamic Generated CSS
  */
 
+import { getShapeDividersCss } from '@Carousel/styling/shapeDividers';
+
 /**
  * Generate block styles from attributes
  * @param {Object} attributes - Block attributes
@@ -2118,6 +2120,11 @@ const generateBaseSliderStyle = ( attributes ) => {
 				: ''
 		}
 
+        ${ getShapeDividersCss(
+			`.${ blockId } > .swiper`,
+			attributes,
+			'Desktop'
+		) }
         @media only screen and (max-width: 1024px) {
 
             .${ blockId }.gslider-base-wrapper {
@@ -2782,6 +2789,11 @@ const generateBaseSliderStyle = ( attributes ) => {
             `
 					: ''
 			}
+            ${ getShapeDividersCss(
+				`.${ blockId } > .swiper`,
+				attributes,
+				'Tablet'
+			) }
         }
         
         @media only screen and (max-width: 767px) {
@@ -3459,6 +3471,11 @@ const generateBaseSliderStyle = ( attributes ) => {
             `
 					: ''
 			}
+            ${ getShapeDividersCss(
+				`.${ blockId } > .swiper`,
+				attributes,
+				'Mobile'
+			) }
         }
     `;
 	/** End All Block Style */

@@ -60,6 +60,8 @@ import { hasPlayPause } from './playPause';
 import { withSlideEffect } from './slideEffect';
 import { hasSlowZoom } from './slowZoom';
 import generateImageSliderStyle from './styling';
+import { shapeDividers } from '@Carousel/shapeDividerMarkup';
+import { renderShapeDivider } from '@Constants/shapeDividers';
 import { thumbnailProperties } from './styling/buildThumbnailStyles';
 import { thumbnailGapOf } from './thumbnailStrip';
 import { isFileVideo } from './videoFile';
@@ -997,6 +999,12 @@ export default function Edit( {
 											} }
 										>
 											{ renderItemMedia( item ) }
+											{ shapeDividers(
+												attributes,
+												'behind',
+												deviceType,
+												renderShapeDivider
+											) }
 											{ showTooltip &&
 												item.tooltipText && (
 													<div className="gslider-image-tooltip">
@@ -1516,6 +1524,13 @@ export default function Edit( {
 									</div>
 								</div>
 							) }
+
+						{ shapeDividers(
+							attributes,
+							'front',
+							deviceType,
+							renderShapeDivider
+						) }
 
 						{ /* Pagination inside swiper container */ }
 						<div

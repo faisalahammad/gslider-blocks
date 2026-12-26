@@ -1,6 +1,7 @@
 import { useBlockProps } from '@wordpress/block-editor';
 import { resolveAlt } from '@Carousel/imageAlt';
 import { cleanSlideHash } from '@Carousel/slideHash';
+import { shapeDividers } from '@Carousel/shapeDividerMarkup';
 import PlayPauseButton from '@Carousel/PlayPauseButton';
 import { slidesPerGroup, stepsOf } from '@Carousel/slidesPerStep';
 import renderSVG from '@Utils/savedIcon';
@@ -390,6 +391,7 @@ export default function Save( { attributes }: SaveProps ) {
 									data-hover-effect={ imageLinkHoverEffect }
 								>
 									{ renderItemMedia( item ) }
+									{ shapeDividers( attributes, 'behind' ) }
 									{ showTooltip && item.tooltipText && (
 										<div className="gslider-image-tooltip">
 											{ item.tooltipText }
@@ -475,6 +477,8 @@ export default function Save( { attributes }: SaveProps ) {
 							</div>
 						</div>
 					) }
+
+				{ shapeDividers( attributes, 'front' ) }
 
 				{ anyPaginationEnabled &&
 					paginationPositionType === 'inside' && (
