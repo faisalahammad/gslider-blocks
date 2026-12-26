@@ -25,6 +25,7 @@ const ShowHidePanel = ( {
 		showNavigation,
 		showPagination,
 		enableimageLinks,
+		enableSlideButtons,
 		enableLightbox,
 		showTooltip,
 		showThumbnails,
@@ -72,6 +73,17 @@ const ShowHidePanel = ( {
 				checked={ enableimageLinks }
 				onChange={ ( value ) =>
 					setAttributes( { enableimageLinks: value } )
+				}
+			/>
+			<ToggleControl
+				label={ __( 'Enable Slide Buttons', 'gslider-blocks' ) }
+				help={ __(
+					'Give each slide a button with its own text and link. It is shown with the caption.',
+					'gslider-blocks'
+				) }
+				checked={ enableSlideButtons }
+				onChange={ ( value ) =>
+					setAttributes( { enableSlideButtons: value } )
 				}
 			/>
 			<ResponsiveToggleControl

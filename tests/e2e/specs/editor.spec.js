@@ -1589,3 +1589,146 @@ test( 'an image slider is made vertical in its settings', async ( {
 	await page.locator( '.swiper-button-next' ).click();
 	await expect.poll( () => offset( 1 ) ).toBe( 0 );
 } );
+
+test( 'a slide gets a button with the keyboard, and loses it again', async ( {
+	page,
+} ) => {
+	await openEditor( page, '/wp-admin/post-new.php' );
+	await page.evaluate( () => {
+		const { dispatch } = window.wp.data;
+		const url =
+			'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+		dispatch( 'core/block-editor' ).insertBlock(
+			window.wp.blocks.createBlock( 'gslider-blocks/image-slider', {
+				infiniteLoop: false,
+				showCaption: { Desktop: true, Tablet: false, Mobile: true },
+				// Older slides have no ID.
+				images: [ 1, 2 ].map( ( number ) => ( {
+					url,
+					alt: `Alt ${ number }`,
+					caption: `Caption ${ number }`,
+				} ) ),
+			} )
+		);
+		dispatch( 'core/edit-post' ).openGeneralSidebar( 'edit-post/block' );
+	} );
+	const images = () => imagesOfSlider( page );
+	const before = await images();
+	const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
+	const open = canvas.getByRole( 'button', { name: 'Edit Button' } ).nth( 1 );
+	const popover = page.locator( '.gslider-slide-button-popover' );
+	const fields = popover.getByRole( 'textbox' );
+	const save = popover.getByRole( 'button', { name: 'Save' } );
+	const rel = popover.locator(
+		'.gslider-url-control-dropdown-wrapper button'
+	);
+	const options = page.locator( '.gslider-url-control-dropdown-content' );
+	const link = canvas.locator( 'a.gslider-image-slider-button' );
+	const caption = canvas.locator( '.gslider-image-slider-caption' ).nth( 1 );
+
+	// Swiper does not follow the focus in the first moment after it starts.
+	const focusOpen = () =>
+		expect( async () => {
+			await open.blur();
+			await open.focus();
+			await expect(
+				canvas.locator( '.swiper-slide' ).nth( 1 )
+			).toHaveClass( /swiper-slide-active/, { timeout: 500 } );
+		} ).toPass();
+
+	await expect( caption ).toHaveText( 'Caption 2' );
+	await expect( open ).toHaveCount( 0 );
+	const setting = page.getByRole( 'checkbox', {
+		name: 'Enable Slide Buttons',
+	} );
+	await setting.focus();
+	await page.keyboard.press( 'Space' );
+	await expect( open ).toHaveCount( 1 );
+
+	await focusOpen();
+	await page.keyboard.press( 'Enter' );
+	await expect( fields.first() ).toBeFocused();
+	await page.keyboard.type( 'not saved' );
+	await expect( save ).toBeDisabled();
+	await page.keyboard.press( 'Escape' );
+	await expect( popover ).toBeHidden();
+	await expect( open ).toBeFocused();
+	expect( await images() ).toEqual( before );
+
+	await page.keyboard.press( 'Enter' );
+	await expect( fields.first() ).toBeFocused();
+	await page.keyboard.type( ' Shop "now" ' );
+	await page.keyboard.press( 'Tab' );
+	await expect( fields.nth( 1 ) ).toBeFocused();
+	await page.keyboard.type( ' /shop?a=1&b=2 ' );
+
+	// The options open in a popover of their own. The first one stays.
+	await rel.focus();
+	await page.keyboard.press( 'Enter' );
+	await options.getByRole( 'checkbox', { name: 'Open in new tab' } ).focus();
+	await page.keyboard.press( 'Space' );
+	await options.getByRole( 'checkbox', { name: 'Nofollow' } ).focus();
+	await page.keyboard.press( 'Space' );
+	await page.keyboard.press( 'Escape' );
+	await expect( options ).toBeHidden();
+	await expect( rel ).toBeFocused();
+	await expect( fields.first() ).toHaveValue( ' Shop "now" ' );
+	await expect( fields.nth( 1 ) ).toHaveValue( ' /shop?a=1&b=2 ' );
+
+	await save.focus();
+	await page.keyboard.press( 'Enter' );
+	await expect( popover ).toBeHidden();
+	await expect( open ).toBeFocused();
+	const after = [
+		before[ 0 ],
+		{
+			...before[ 1 ],
+			buttonText: 'Shop "now"',
+			buttonLink: '/shop?a=1&b=2',
+			buttonTargetLink: true,
+			buttonNofollow: true,
+			buttonSponsored: false,
+		},
+	];
+	expect( await images() ).toEqual( after );
+	await expect( link ).toHaveText( 'Shop "now"' );
+	await expect( caption ).toHaveText( 'Caption 2Shop "now"' );
+
+	// A press on it stays in the editor.
+	const address = page.url();
+	await link.focus();
+	await page.keyboard.press( 'Enter' );
+	expect( page.url() ).toBe( address );
+	expect( page.context().pages() ).toHaveLength( 1 );
+	await expect( link ).toHaveCount( 1 );
+
+	const post = await publish( page );
+	await page.goto( `/?p=${ post }` );
+	const saved = page.locator( 'a.gslider-image-slider-button' );
+	await expect( saved ).toHaveCount( 1 );
+	await expect( saved ).toHaveAttribute( 'href', '/shop?a=1&b=2' );
+	await expect( saved ).toHaveAttribute( 'target', '_blank' );
+	await expect( saved ).toHaveAttribute( 'rel', /nofollow/ );
+
+	await page.goto( `/wp-admin/post.php?post=${ post }&action=edit` );
+	await editorReady( page );
+	await expect( link ).toHaveText( 'Shop "now"' );
+	await expect( canvas.locator( '.block-editor-warning' ) ).toHaveCount( 0 );
+	expect( await images() ).toEqual( after );
+
+	await focusOpen();
+	await page.keyboard.press( 'Enter' );
+	await popover.getByRole( 'button', { name: 'Remove Button' } ).focus();
+	await page.keyboard.press( 'Enter' );
+	await expect( popover ).toBeHidden();
+	await expect( open ).toBeFocused();
+	await expect( link ).toHaveCount( 0 );
+	await expect( caption ).toHaveText( 'Caption 2' );
+	expect( await images() ).toEqual( before );
+	await publish( page );
+	await page.goto( `/wp-admin/post.php?post=${ post }&action=edit` );
+	await editorReady( page );
+	await expect( caption ).toHaveText( 'Caption 2' );
+	await expect( canvas.locator( '.block-editor-warning' ) ).toHaveCount( 0 );
+	expect( await images() ).toEqual( before );
+} );

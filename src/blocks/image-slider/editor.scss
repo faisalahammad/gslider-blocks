@@ -158,6 +158,10 @@
 	margin: 16px 0 0;
 }
 
+.gslider-slide-button-popover .gslider-image-link-save-button:disabled {
+	opacity: 0.4;
+}
+
 .gslider-video-popover {
 
 	// The popover would lie over the media library.

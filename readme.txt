@@ -345,6 +345,7 @@ The plugin does not track usage or send any data about the site.
 * Image Slider: New switch Natural Image Width under Carousel Settings, for each device. Landscape and portrait photos stand side by side at one height, each as wide as it is, and none is cropped unless it is wider than the slider.
 * Image Slider: New switch Free Drag under Carousel Settings. The slider glides with a swipe and stops anywhere. Arrows and dots still go slide by slide.
 * Image Slider: New setting Slide Direction under Layout & Content Setting. Vertical moves the slides up and down, in a slider with a height for each device. Coverflow, Flip, Cube, Cards and Creative stay horizontal. Sliders you already have do not change.
+* Image Slider: New switch Enable Slide Buttons under Show / Hide Elements. Each slide can get a button with its own text and link, which stands in the caption. Set it with the new Edit Button in the toolbar of the slide.
 * Developers: The REST API reports the columns and gaps an Image Slider shows when its stored setting leaves out a device.
 * Developers: The filter `gslider_legacy_lightbox` brings back the previous lightbox for now. It will be removed in a later release.
 

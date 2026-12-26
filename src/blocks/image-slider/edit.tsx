@@ -38,8 +38,11 @@ import { fitLoop, keepSwipeInOrder } from '@Carousel/fitColumns';
 import { keepFocusedSlideInView } from '@Carousel/focusScroll';
 import { slidesPerGroup, stepsOf } from '@Carousel/slidesPerStep';
 import Inspector from './inspector';
+import SlideButtonPopover from './components/SlideButtonPopover';
 import SlideTextPopover from './components/SlideTextPopover';
 import SlideVideoPopover from './components/SlideVideoPopover';
+import applySlideButton from './components/applySlideButton';
+import type { SlideButtonValues } from './components/applySlideButton';
 import { withPoster, withVideo } from './components/slideVideo';
 import type { Poster, SlideVideo } from './components/slideVideo';
 import mergeGallerySelection from './components/mergeGallerySelection';
@@ -53,6 +56,7 @@ import {
 	ToolbarDuplicateIcon,
 	ToolbarLinkIcon,
 	ToolbarVideoIcon,
+	ToolbarButtonIcon,
 	ToolbarCaptionIcon,
 	ToolbarHideIcon,
 	ToolbarShowIcon,
@@ -64,6 +68,7 @@ import { FREE_DRAG, usesFreeDrag } from './freeDrag';
 import { hasPlayPause } from './playPause';
 import showsProgressLine from './progressLine';
 import { effectToSave, withSlideEffect } from './slideEffect';
+import slideButton from './slideButton';
 import slideKey from './slideKey';
 import previewSize from './previewSize';
 import { hasSlowZoom } from './slowZoom';
@@ -183,6 +188,7 @@ export default function Edit( {
 		navigationArrowsIconRightImageAlt,
 
 		enableimageLinks,
+		enableSlideButtons,
 		showTooltip,
 		imageLinkHoverEffect,
 		imageLinkHoverOpacity,
@@ -326,6 +332,12 @@ export default function Edit( {
 	} | null >( null );
 	/** The changed slide, to go back to once the slider has started again */
 	const changedSlideRef = useRef< {
+		index: number;
+		button: HTMLElement;
+	} | null >( null );
+
+	/** The slide whose button is open */
+	const [ editingButton, setEditingButton ] = useState< {
 		index: number;
 		button: HTMLElement;
 	} | null >( null );
@@ -711,6 +723,27 @@ export default function Edit( {
 	};
 
 	/**
+	 * Save the button of a slide, or remove it
+	 *
+	 * @param index  Place of the slide.
+	 * @param values What the popover holds, or null to remove the button.
+	 */
+	const handleSaveButton = (
+		index: number,
+		values: SlideButtonValues | null
+	) => {
+		setAttributes( { images: applySlideButton( images, index, values ) } );
+		changedSlideRef.current = editingButton;
+		setEditingButton( null );
+	};
+
+	/** Not for a click elsewhere, which chose where the focus goes */
+	const handleCloseButton = () => {
+		editingButton?.button.focus();
+		setEditingButton( null );
+	};
+
+	/**
 	 * Video management functions
 	 */
 	const handleSaveVideo = (
@@ -942,6 +975,45 @@ export default function Edit( {
 	};
 
 	/**
+	 * The caption box, as save.tsx prints it. Here the text follows the
+	 * previewed device.
+	 *
+	 * @param item The slide's own item.
+	 * @return The box, or null without a text and a button.
+	 */
+	const renderCaption = ( item: SliderImage ) => {
+		const caption = showCaption?.[ deviceType ] && item.caption;
+		const button = slideButton( attributes, item );
+		if ( button ) {
+			const { href, ...link } = button.link;
+			return (
+				<div className="gslider-image-slider-caption has-button">
+					{ caption && (
+						<span className="gslider-image-slider-caption-text">
+							{ caption }
+						</span>
+					) }
+					<div className="gslider-image-slider-button-wrap">
+						<a
+							className="gslider-image-slider-button"
+							href={ href }
+							{ ...link }
+							onClick={ ( event ) => event.preventDefault() }
+						>
+							{ button.text }
+						</a>
+					</div>
+				</div>
+			);
+		}
+		return caption ? (
+			<div className="gslider-image-slider-caption" aria-live="polite">
+				{ caption }
+			</div>
+		) : null;
+	};
+
+	/**
 	 * Show the slide of a thumbnail.
 	 *
 	 * @param index Number of the thumbnail.
@@ -1107,15 +1179,7 @@ export default function Edit( {
 													</div>
 												) }
 										</div>
-										{ showCaption?.[ deviceType ] &&
-										item.caption ? (
-											<div
-												className="gslider-image-slider-caption"
-												aria-live="polite"
-											>
-												{ item.caption }
-											</div>
-										) : null }
+										{ renderCaption( item ) }
 
 										{ item.hidden === true && (
 											<span className="gslider-hidden-slide-label">
@@ -1340,6 +1404,28 @@ export default function Edit( {
 												/>
 											) }
 
+											{ enableSlideButtons && (
+												<Button
+													icon={
+														<ToolbarButtonIcon />
+													}
+													className="gslider-image-action-btn gslider-image-edit-btn"
+													onClick={ (
+														event: MouseEvent< HTMLElement >
+													) =>
+														setEditingButton( {
+															index,
+															button: event.currentTarget,
+														} )
+													}
+													label={ __(
+														'Edit Button',
+														'gslider-blocks'
+													) }
+													showTooltip={ true }
+												/>
+											) }
+
 											<Button
 												ref={ (
 													button: HTMLButtonElement | null
@@ -1507,6 +1593,29 @@ export default function Edit( {
 													</div>
 												</div>
 											</Popover>
+										) }
+
+										{ editingButton?.index === index && (
+											<SlideButtonPopover
+												item={ item }
+												anchor={ editingButton.button }
+												onSave={ ( values ) =>
+													handleSaveButton(
+														index,
+														values
+													)
+												}
+												onRemove={ () =>
+													handleSaveButton(
+														index,
+														null
+													)
+												}
+												onClose={ handleCloseButton }
+												onFocusOutside={ () =>
+													setEditingButton( null )
+												}
+											/>
 										) }
 
 										{ editingVideo?.index === index && (
