@@ -1,4 +1,6 @@
 /* global Swiper */
+import { prepareMarquee, initMarquee } from './marquee';
+
 document.addEventListener( 'DOMContentLoaded', () => {
 	const initializeSliders = () => {
 		// Select all slider containers
@@ -61,8 +63,17 @@ document.addEventListener( 'DOMContentLoaded', () => {
 							}
 						}
 
+						const marquee = prepareMarquee(
+							sliderContainer,
+							settings
+						);
+
 						// Initialize Swiper with parsed settings
-						new Swiper( swiperEl, settings );
+						const swiper = new Swiper( swiperEl, settings );
+
+						if ( marquee ) {
+							initMarquee( sliderContainer, swiper, marquee );
+						}
 					}
 				}
 			} catch ( error ) {

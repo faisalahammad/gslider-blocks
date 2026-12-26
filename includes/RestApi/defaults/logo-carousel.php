@@ -45,6 +45,21 @@ return [
 		'Tablet' => 800,
 		'Mobile' => 800,
 	],
+	'enableContinuousMarquee' => [
+		'Desktop' => false,
+		'Tablet' => false,
+		'Mobile' => false,
+	],
+	'marqueeSpeed' => [
+		'Desktop' => 5000,
+		'Tablet' => 5000,
+		'Mobile' => 5000,
+	],
+	'marqueePauseOnHover' => [
+		'Desktop' => true,
+		'Tablet' => true,
+		'Mobile' => true,
+	],
 	'autoplay' => false,
 	'enableLazyLoad' => false,
 	'autoplayDelay' => [

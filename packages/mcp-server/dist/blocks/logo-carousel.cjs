@@ -133,6 +133,30 @@ var attributes = {
       Mobile: 800
     }
   },
+  enableContinuousMarquee: {
+    type: "object",
+    default: {
+      Desktop: false,
+      Tablet: false,
+      Mobile: false
+    }
+  },
+  marqueeSpeed: {
+    type: "object",
+    default: {
+      Desktop: 5e3,
+      Tablet: 5e3,
+      Mobile: 5e3
+    }
+  },
+  marqueePauseOnHover: {
+    type: "object",
+    default: {
+      Desktop: true,
+      Tablet: true,
+      Mobile: true
+    }
+  },
   autoplay: {
     type: "boolean",
     default: false
@@ -2811,6 +2835,12 @@ var withIconlessVersions = (deprecated, current) => [
 ];
 var savedIcon_default = renderSavedIcon;
 
+// ../../src/blocks/logo-carousel/marquee.js
+var getMarqueeClasses = (enabled, pauseOnHover) => ["Desktop", "Tablet", "Mobile"].filter((device) => enabled?.[device]).map((device) => {
+  const slug = device.toLowerCase();
+  return pauseOnHover?.[device] === false ? ` gslider-marquee-${slug}` : ` gslider-marquee-${slug} gslider-marquee-pause-${slug}`;
+}).join("");
+
 // ../../src/blocks/logo-carousel/save.js
 var import_jsx_runtime2 = require("react/jsx-runtime");
 function Save({ attributes: attributes2 }) {
@@ -2854,11 +2884,39 @@ function Save({ attributes: attributes2 }) {
     logoLinkTarget,
     logoLinkRel,
     logoLinkHoverEffect,
-    enableLazyLoad
+    enableLazyLoad,
+    enableContinuousMarquee,
+    marqueeSpeed,
+    marqueePauseOnHover
   } = attributes2;
+  const anyMarqueeEnabled = ["Desktop", "Tablet", "Mobile"].some(
+    (device) => enableContinuousMarquee?.[device]
+  );
+  const marqueeClasses = getMarqueeClasses(
+    enableContinuousMarquee,
+    marqueePauseOnHover
+  );
+  const getMotion = (device) => {
+    if (enableContinuousMarquee?.[device]) {
+      return {
+        speed: marqueeSpeed?.[device] || 5e3,
+        autoplay: {
+          delay: 0,
+          waitForTransition: true,
+          pauseOnMouseEnter: false,
+          disableOnInteraction: false,
+          reverseDirection
+        }
+      };
+    }
+    return {
+      speed: speed?.[device] || 800,
+      autoplay: autoplay ? { delay: autoplayDelay?.[device] || 1e3 } : false
+    };
+  };
   const trimmedGlobalClass = globalClass?.trim();
   const blockProps = import_block_editor.useBlockProps.save({
-    className: `gslider-logo-carousel-wrapper ${blockId} ${navigationArrowPositionType} ${navigationArrowPosition} ${showPagination?.Desktop || showPagination?.Tablet || showPagination?.Mobile ? "has-pagination" : ""}${trimmedGlobalClass ? ` ${trimmedGlobalClass}` : ""}`,
+    className: `gslider-logo-carousel-wrapper ${blockId} ${navigationArrowPositionType} ${navigationArrowPosition} ${showPagination?.Desktop || showPagination?.Tablet || showPagination?.Mobile ? "has-pagination" : ""}${marqueeClasses}${trimmedGlobalClass ? ` ${trimmedGlobalClass}` : ""}`,
     ...globalID ? { id: globalID } : {}
   });
   const captionEnabled = {
@@ -2880,43 +2938,35 @@ function Save({ attributes: attributes2 }) {
   };
   const anyPaginationEnabled = paginationEnabled.Mobile || paginationEnabled.Tablet || paginationEnabled.Desktop;
   const swiperSettings = JSON.stringify({
-    effect: carouselEffect,
+    // The marquee moves in a line, other effects can not
+    effect: anyMarqueeEnabled ? "slide" : carouselEffect,
     // Responsive breakpoints for Desktop, Tablet, and Mobile
     breakpoints: {
       0: {
         slidesPerView: carouselPerColumn?.Mobile || 1,
         spaceBetween: carouselPerColumnGap?.Mobile || 0,
-        speed: speed?.Mobile || 800,
-        autoplay: autoplay ? {
-          delay: autoplayDelay?.Mobile || 1e3
-        } : false,
+        ...getMotion("Mobile"),
         navigation: { enabled: navigationEnabled.Mobile },
         pagination: { enabled: paginationEnabled.Mobile }
       },
       768: {
         slidesPerView: carouselPerColumn?.Tablet || 2,
         spaceBetween: carouselPerColumnGap?.Tablet ?? 20,
-        speed: speed?.Tablet || 800,
-        autoplay: autoplay ? {
-          delay: autoplayDelay?.Tablet || 1e3
-        } : false,
+        ...getMotion("Tablet"),
         navigation: { enabled: navigationEnabled.Tablet },
         pagination: { enabled: paginationEnabled.Tablet }
       },
       1025: {
         slidesPerView: carouselPerColumn?.Desktop || 2,
         spaceBetween: carouselPerColumnGap?.Desktop ?? 20,
-        speed: speed?.Desktop || 800,
-        autoplay: autoplay ? {
-          delay: autoplayDelay?.Desktop || 1e3
-        } : false,
+        ...getMotion("Desktop"),
         navigation: { enabled: navigationEnabled.Desktop },
         pagination: { enabled: paginationEnabled.Desktop }
       }
     },
     // Common settings
-    loop: infiniteLoop,
-    autoplay: autoplay ? {
+    loop: anyMarqueeEnabled || infiniteLoop,
+    autoplay: autoplay || anyMarqueeEnabled ? {
       pauseOnMouseEnter: pauseOnHover,
       disableOnInteraction: false,
       stopOnLastSlide,

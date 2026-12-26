@@ -1,5 +1,6 @@
 import { useBlockProps } from '@wordpress/block-editor';
 import renderSVG from '@Utils/savedIcon';
+import { getMarqueeClasses } from './marquee';
 
 export default function Save( { attributes } ) {
 	const {
@@ -48,7 +49,46 @@ export default function Save( { attributes } ) {
 		logoLinkRel,
 		logoLinkHoverEffect,
 		enableLazyLoad,
+		enableContinuousMarquee,
+		marqueeSpeed,
+		marqueePauseOnHover,
 	} = attributes;
+
+	const anyMarqueeEnabled = [ 'Desktop', 'Tablet', 'Mobile' ].some(
+		( device ) => enableContinuousMarquee?.[ device ]
+	);
+	// Empty when the marquee is off, so existing markup stays the same
+	const marqueeClasses = getMarqueeClasses(
+		enableContinuousMarquee,
+		marqueePauseOnHover
+	);
+
+	/**
+	 * Speed and autoplay of a breakpoint.
+	 *
+	 * @param {string} device Desktop, Tablet or Mobile.
+	 * @return {Object} Swiper settings.
+	 */
+	const getMotion = ( device ) => {
+		if ( enableContinuousMarquee?.[ device ] ) {
+			return {
+				speed: marqueeSpeed?.[ device ] || 5000,
+				autoplay: {
+					delay: 0,
+					waitForTransition: true,
+					pauseOnMouseEnter: false,
+					disableOnInteraction: false,
+					reverseDirection,
+				},
+			};
+		}
+		return {
+			speed: speed?.[ device ] || 800,
+			autoplay: autoplay
+				? { delay: autoplayDelay?.[ device ] || 1000 }
+				: false,
+		};
+	};
 
 	const trimmedGlobalClass = globalClass?.trim();
 
@@ -59,7 +99,9 @@ export default function Save( { attributes } ) {
 			showPagination?.Mobile
 				? 'has-pagination'
 				: ''
-		}${ trimmedGlobalClass ? ` ${ trimmedGlobalClass }` : '' }`,
+		}${ marqueeClasses }${
+			trimmedGlobalClass ? ` ${ trimmedGlobalClass }` : ''
+		}`,
 		...( globalID ? { id: globalID } : {} ),
 	} );
 
@@ -95,58 +137,45 @@ export default function Save( { attributes } ) {
 
 	// Configure Swiper settings for frontend rendering
 	const swiperSettings = JSON.stringify( {
-		effect: carouselEffect,
+		// The marquee moves in a line, other effects can not
+		effect: anyMarqueeEnabled ? 'slide' : carouselEffect,
 
 		// Responsive breakpoints for Desktop, Tablet, and Mobile
 		breakpoints: {
 			0: {
 				slidesPerView: carouselPerColumn?.Mobile || 1,
 				spaceBetween: carouselPerColumnGap?.Mobile || 0,
-				speed: speed?.Mobile || 800,
-				autoplay: autoplay
-					? {
-							delay: autoplayDelay?.Mobile || 1000,
-					  }
-					: false,
+				...getMotion( 'Mobile' ),
 				navigation: { enabled: navigationEnabled.Mobile },
 				pagination: { enabled: paginationEnabled.Mobile },
 			},
 			768: {
 				slidesPerView: carouselPerColumn?.Tablet || 2,
 				spaceBetween: carouselPerColumnGap?.Tablet ?? 20,
-				speed: speed?.Tablet || 800,
-				autoplay: autoplay
-					? {
-							delay: autoplayDelay?.Tablet || 1000,
-					  }
-					: false,
+				...getMotion( 'Tablet' ),
 				navigation: { enabled: navigationEnabled.Tablet },
 				pagination: { enabled: paginationEnabled.Tablet },
 			},
 			1025: {
 				slidesPerView: carouselPerColumn?.Desktop || 2,
 				spaceBetween: carouselPerColumnGap?.Desktop ?? 20,
-				speed: speed?.Desktop || 800,
-				autoplay: autoplay
-					? {
-							delay: autoplayDelay?.Desktop || 1000,
-					  }
-					: false,
+				...getMotion( 'Desktop' ),
 				navigation: { enabled: navigationEnabled.Desktop },
 				pagination: { enabled: paginationEnabled.Desktop },
 			},
 		},
 
 		// Common settings
-		loop: infiniteLoop,
-		autoplay: autoplay
-			? {
-					pauseOnMouseEnter: pauseOnHover,
-					disableOnInteraction: false,
-					stopOnLastSlide,
-					reverseDirection,
-			  }
-			: false,
+		loop: anyMarqueeEnabled || infiniteLoop,
+		autoplay:
+			autoplay || anyMarqueeEnabled
+				? {
+						pauseOnMouseEnter: pauseOnHover,
+						disableOnInteraction: false,
+						stopOnLastSlide,
+						reverseDirection,
+				  }
+				: false,
 		allowTouchMove,
 		mousewheel: mousewheelControl,
 
