@@ -284,9 +284,9 @@ export const buildGlobalTablet = ( attributes: ImageSliderAttributes ) => {
 	return `
             .${ blockId }.gslider-image-slider-wrapper {
                 ${ globalTabletBackgroundNormalStyles }${ preInitDeclarations(
-				attributes,
-				'Tablet'
-			) }${ verticalDeclarations( attributes, 'Tablet' ) }
+					attributes,
+					'Tablet'
+				) }${ verticalDeclarations( attributes, 'Tablet' ) }
                 ${
 					globalMarginTabletCssStyle
 						? `margin: ${ globalMarginTabletCssStyle };`
@@ -347,9 +347,9 @@ export const buildGlobalMobile = ( attributes: ImageSliderAttributes ) => {
 	return `
             .${ blockId }.gslider-image-slider-wrapper {
                 ${ globalMobileBackgroundNormalStyles }${ preInitDeclarations(
-				attributes,
-				'Mobile'
-			) }${ verticalDeclarations( attributes, 'Mobile' ) }
+					attributes,
+					'Mobile'
+				) }${ verticalDeclarations( attributes, 'Mobile' ) }
                 ${
 					globalMarginMobileCssStyle
 						? `margin: ${ globalMarginMobileCssStyle };`

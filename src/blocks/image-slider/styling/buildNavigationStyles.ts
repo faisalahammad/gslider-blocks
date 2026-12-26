@@ -83,10 +83,10 @@ export const buildNavigationDesktop = ( attributes: ImageSliderAttributes ) => {
 				navigationArrowPosition === 'center'
 					? `
                 padding: ${
-                    isVertical( attributes )
-                        ? `${ navigationArrowPositionOutsidePadding.Desktop }${ navigationArrowPositionOutsidePaddingUnits.Desktop } 0`
-                        : `0 ${ navigationArrowPositionOutsidePadding.Desktop }${ navigationArrowPositionOutsidePaddingUnits.Desktop }`
-                };
+					isVertical( attributes )
+						? `${ navigationArrowPositionOutsidePadding.Desktop }${ navigationArrowPositionOutsidePaddingUnits.Desktop } 0`
+						: `0 ${ navigationArrowPositionOutsidePadding.Desktop }${ navigationArrowPositionOutsidePaddingUnits.Desktop }`
+				};
 
             `
 					: ''
@@ -443,10 +443,10 @@ export const buildNavigationTablet = ( attributes: ImageSliderAttributes ) => {
 					navigationArrowPosition === 'center'
 						? `
                     padding: ${
-                    isVertical( attributes )
-                        ? `${ navigationArrowPositionOutsidePadding.Tablet }${ navigationArrowPositionOutsidePaddingUnits.Tablet } 0`
-                        : `0 ${ navigationArrowPositionOutsidePadding.Tablet }${ navigationArrowPositionOutsidePaddingUnits.Tablet }`
-                };
+						isVertical( attributes )
+							? `${ navigationArrowPositionOutsidePadding.Tablet }${ navigationArrowPositionOutsidePaddingUnits.Tablet } 0`
+							: `0 ${ navigationArrowPositionOutsidePadding.Tablet }${ navigationArrowPositionOutsidePaddingUnits.Tablet }`
+					};
 
                 `
 						: ''
@@ -695,10 +695,10 @@ export const buildNavigationMobile = ( attributes: ImageSliderAttributes ) => {
 					navigationArrowPosition === 'center'
 						? `
                     padding: ${
-                    isVertical( attributes )
-                        ? `${ navigationArrowPositionOutsidePadding.Mobile }${ navigationArrowPositionOutsidePaddingUnits.Mobile } 0`
-                        : `0 ${ navigationArrowPositionOutsidePadding.Mobile }${ navigationArrowPositionOutsidePaddingUnits.Mobile }`
-                };
+						isVertical( attributes )
+							? `${ navigationArrowPositionOutsidePadding.Mobile }${ navigationArrowPositionOutsidePaddingUnits.Mobile } 0`
+							: `0 ${ navigationArrowPositionOutsidePadding.Mobile }${ navigationArrowPositionOutsidePaddingUnits.Mobile }`
+					};
 
                 `
 						: ''

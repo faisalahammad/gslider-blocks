@@ -1,4 +1,5 @@
 import { resolveCarouselDirection } from '@Carousel/carouselEffect';
+import type { CarouselAttributes } from '@Carousel/types';
 import type { ImageSliderAttributes } from './types';
 
 /**
@@ -10,6 +11,8 @@ import type { ImageSliderAttributes } from './types';
  */
 const isVertical = ( attributes: Partial< ImageSliderAttributes > ) =>
 	attributes.carouselEffect !== 'creative' &&
-	resolveCarouselDirection( attributes ) === 'vertical';
+	// The strip and the progress line have their own types under shared names.
+	resolveCarouselDirection( attributes as Partial< CarouselAttributes > ) ===
+		'vertical';
 
 export default isVertical;

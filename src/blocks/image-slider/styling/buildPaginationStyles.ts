@@ -315,10 +315,10 @@ export const buildPaginationDesktop = ( attributes: ImageSliderAttributes ) => {
 			paginationPositionType === 'outside'
 				? `   
             ${
-					isVertical( attributes )
-						? `.${ blockId }.gslider-image-slider-wrapper .swiper-pagination-bullets.swiper-pagination-vertical,`
-						: ''
-				}.${ blockId }.gslider-image-slider-wrapper .swiper-horizontal>.swiper-pagination-bullets,
+				isVertical( attributes )
+					? `.${ blockId }.gslider-image-slider-wrapper .swiper-pagination-bullets.swiper-pagination-vertical,`
+					: ''
+			}.${ blockId }.gslider-image-slider-wrapper .swiper-horizontal>.swiper-pagination-bullets,
             .${ blockId }.gslider-image-slider-wrapper .swiper-pagination-bullets.swiper-pagination-horizontal,
             .${ blockId }.gslider-image-slider-wrapper .swiper-pagination-custom,
             .${ blockId }.gslider-image-slider-wrapper .swiper-pagination-fraction {

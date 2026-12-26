@@ -163,8 +163,7 @@ const verticalHeight = (
 	);
 	const gap = parseInt(
 		String(
-			carouselPerColumnGap?.[ device ] ??
-				( device === 'Mobile' ? 0 : 20 )
+			carouselPerColumnGap?.[ device ] ?? ( device === 'Mobile' ? 0 : 20 )
 		),
 		10
 	);
