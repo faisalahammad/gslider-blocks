@@ -32,6 +32,7 @@ const SLIDERS = {
 	'product-carousel': { block: 'product-carousel', shown: 3 },
 	'post-full-page-step': { block: 'post-carousel', shown: 2 },
 	'product-full-page-step': { block: 'product-carousel', shown: 2 },
+	'image-vertical': { block: 'image-slider', isVertical: true },
 	'post-vertical': { block: 'post-carousel', isVertical: true },
 	'product-vertical': { block: 'product-carousel', isVertical: true },
 	'post-thumbnails': { block: 'post-carousel', shown: 1 },

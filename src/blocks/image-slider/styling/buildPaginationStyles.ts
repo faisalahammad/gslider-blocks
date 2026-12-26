@@ -2,6 +2,7 @@
  * Image Slider Block - rules of the pagination
  */
 
+import isVertical from '../isVertical';
 import type { Device, ImageSliderAttributes, Responsive } from '../types';
 
 const getPaginationPositionCss = (
@@ -313,7 +314,11 @@ export const buildPaginationDesktop = ( attributes: ImageSliderAttributes ) => {
         ${
 			paginationPositionType === 'outside'
 				? `   
-            .${ blockId }.gslider-image-slider-wrapper .swiper-horizontal>.swiper-pagination-bullets,
+            ${
+					isVertical( attributes )
+						? `.${ blockId }.gslider-image-slider-wrapper .swiper-pagination-bullets.swiper-pagination-vertical,`
+						: ''
+				}.${ blockId }.gslider-image-slider-wrapper .swiper-horizontal>.swiper-pagination-bullets,
             .${ blockId }.gslider-image-slider-wrapper .swiper-pagination-bullets.swiper-pagination-horizontal,
             .${ blockId }.gslider-image-slider-wrapper .swiper-pagination-custom,
             .${ blockId }.gslider-image-slider-wrapper .swiper-pagination-fraction {
@@ -491,7 +496,11 @@ export const buildPaginationTablet = ( attributes: ImageSliderAttributes ) => {
             ${
 				paginationPositionType === 'outside'
 					? `   
-                .${ blockId }.gslider-image-slider-wrapper .swiper-horizontal>.swiper-pagination-bullets,
+                ${
+					isVertical( attributes )
+						? `.${ blockId }.gslider-image-slider-wrapper .swiper-pagination-bullets.swiper-pagination-vertical,`
+						: ''
+				}.${ blockId }.gslider-image-slider-wrapper .swiper-horizontal>.swiper-pagination-bullets,
                 .${ blockId }.gslider-image-slider-wrapper .swiper-pagination-bullets.swiper-pagination-horizontal,
                 .${ blockId }.gslider-image-slider-wrapper .swiper-pagination-custom,
                 .${ blockId }.gslider-image-slider-wrapper .swiper-pagination-fraction {
@@ -669,7 +678,11 @@ export const buildPaginationMobile = ( attributes: ImageSliderAttributes ) => {
             ${
 				paginationPositionType === 'outside'
 					? `   
-                .${ blockId }.gslider-image-slider-wrapper .swiper-horizontal>.swiper-pagination-bullets,
+                ${
+					isVertical( attributes )
+						? `.${ blockId }.gslider-image-slider-wrapper .swiper-pagination-bullets.swiper-pagination-vertical,`
+						: ''
+				}.${ blockId }.gslider-image-slider-wrapper .swiper-horizontal>.swiper-pagination-bullets,
                 .${ blockId }.gslider-image-slider-wrapper .swiper-pagination-bullets.swiper-pagination-horizontal,
                 .${ blockId }.gslider-image-slider-wrapper .swiper-pagination-custom,
                 .${ blockId }.gslider-image-slider-wrapper .swiper-pagination-fraction {

@@ -54,6 +54,7 @@ class StyleGeneratorTest {
 		$this->test_css_scoping_and_sanitization();
 		$this->test_css_scope_anchor_and_block_id_validation();
 		$this->test_media_frame_styles();
+		$this->test_vertical_height_property();
 		$this->test_invalid_block_id_skips_style_output();
 		$this->test_sanitize_css_emits_desktop_before_media_queries();
 		$this->test_media_prelude_validation();
@@ -308,6 +309,24 @@ class StyleGeneratorTest {
 			exit( 1 );
 		}
 		echo "OK: A selector with :not(.swiper-initialized) is dropped\n";
+	}
+
+	/**
+	 * Verify the height of a vertical Image Slider is kept (#626).
+	 *
+	 * @return void
+	 */
+	public function test_vertical_height_property(): void {
+		$generator = StyleGenerator::getInstance();
+
+		foreach ( [ '70vh', 'calc(2 * 300px + 20px)', 'initial' ] as $height ) {
+			$clean = $generator->sanitize_css( ".gslider-abc { --gslider-vertical-height: {$height}; }", 'gslider-abc' );
+			if ( false === strpos( $clean, "--gslider-vertical-height:{$height}" ) ) {
+				fwrite( STDERR, "FAIL: '$height' was stripped: $clean\n" );
+				exit( 1 );
+			}
+		}
+		echo "OK: The height of a vertical slider is kept\n";
 	}
 
 	/**

@@ -6,6 +6,7 @@ import { slidesPerGroup, stepsOf } from '@Carousel/slidesPerStep';
 import renderSVG from '@Utils/savedIcon';
 import captionClasses from './captionClasses';
 import { showsPlayPause } from './playPause';
+import isVertical from './isVertical';
 import showsProgressLine from './progressLine';
 import { hasSlowZoom } from './slowZoom';
 import renderThumbnailStrip from './thumbnailStrip';
@@ -92,6 +93,7 @@ export default function Save( { attributes }: SaveProps ) {
 	const isShuffled = enableRandomOrder && hasSlides;
 
 	const trimmedGlobalClass = globalClass?.trim();
+	const vertical = isVertical( attributes );
 
 	// The same slides in the same order as below.
 	const thumbnailStrip = renderThumbnailStrip(
@@ -111,7 +113,9 @@ export default function Save( { attributes }: SaveProps ) {
 			trimmedGlobalClass ? ` ${ trimmedGlobalClass }` : ''
 		}${ captionClasses( attributes ) }${
 			thumbnailStrip ? ' has-thumb-strip' : ''
-		}${ hasSlowZoom( attributes ) ? ' has-ken-burns' : '' }`,
+		}${ hasSlowZoom( attributes ) ? ' has-ken-burns' : '' }${
+			vertical ? ' is-direction-vertical' : ''
+		}`,
 		...( globalID ? { id: globalID } : {} ),
 	} );
 
@@ -219,7 +223,11 @@ export default function Save( { attributes }: SaveProps ) {
 			  }
 			: false,
 		allowTouchMove,
-		mousewheel: mousewheelControl,
+		// A vertical slider hands the wheel on to the page at both ends.
+		mousewheel:
+			vertical && mousewheelControl
+				? { releaseOnEdges: true }
+				: mousewheelControl,
 
 		keyboard: keyboardNavigation
 			? {
@@ -243,8 +251,11 @@ export default function Save( { attributes }: SaveProps ) {
 				: '.swiper-pagination-image-slider',
 			type: paginationType,
 			dynamicBullets:
-				paginationType === 'bullets' ? dynamicBullets : false,
+				paginationType === 'bullets' && ! vertical
+					? dynamicBullets
+					: false,
 			clickable: true,
+			...( vertical && { progressbarOpposite: true } ),
 		},
 
 		// Last and only when set, so markup of existing blocks stays the same.
@@ -253,6 +264,10 @@ export default function Save( { attributes }: SaveProps ) {
 		...( rewind && ! infiniteLoop && { rewind: true } ),
 		...( carouselEffect === 'cards' && {
 			cardsEffect: { slideShadows: cardsSlideShadows },
+		} ),
+		...( vertical && {
+			direction: 'vertical',
+			touchReleaseOnEdges: true,
 		} ),
 	} );
 

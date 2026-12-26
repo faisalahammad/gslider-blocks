@@ -1,5 +1,27 @@
 const settingsAttributes = {
 	/** Start Carousel Settings */
+	/** `horizontal` or `vertical`, see isVertical.ts. */
+	carouselDirection: {
+		type: 'string',
+		default: 'horizontal',
+	},
+	/** Height of the whole slider while it is vertical. */
+	carouselVerticalHeight: {
+		type: 'object',
+		default: {
+			Desktop: '',
+			Tablet: '',
+			Mobile: '',
+		},
+	},
+	carouselVerticalHeightUnits: {
+		type: 'object',
+		default: {
+			Desktop: 'px',
+			Tablet: 'px',
+			Mobile: 'px',
+		},
+	},
 	carouselPerColumn: {
 		type: 'object',
 		default: {

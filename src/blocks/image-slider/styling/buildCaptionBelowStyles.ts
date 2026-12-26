@@ -3,6 +3,7 @@
  */
 
 import { boxSizeDeclarations, DEFAULT_HEIGHT } from './helpers';
+import isVertical from '../isVertical';
 import type { Device, ImageSliderAttributes } from '../types';
 
 /**
@@ -23,7 +24,9 @@ const buildCaptionBelow = (
 
 	const size =
 		boxSizeDeclarations( attributes, device ) ||
-		( device === 'Desktop' && `height: ${ DEFAULT_HEIGHT };` );
+		( device === 'Desktop' &&
+			! isVertical( attributes ) &&
+			`height: ${ DEFAULT_HEIGHT };` );
 
 	if ( imageCaptionPosition !== 'below' || ! size ) {
 		return '';

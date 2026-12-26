@@ -259,6 +259,14 @@ document.addEventListener( 'DOMContentLoaded', () => {
 			settings.thumbs = { swiper: thumbnails.swiper };
 		}
 		const swiper = new Swiper( swiperEl, settings );
+		// Swiper's stylesheet keeps a swipe on a vertical slider from the page,
+		// also where a swipe does not move the slider.
+		if (
+			settings.direction === 'vertical' &&
+			settings.allowTouchMove === false
+		) {
+			swiperEl.style.touchAction = 'auto';
+		}
 		thumbnails?.attach( swiper );
 		keepSwipeInOrder( swiper );
 		keepLoopOrder( swiper );

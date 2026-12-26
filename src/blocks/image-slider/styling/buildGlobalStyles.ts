@@ -2,7 +2,7 @@
  * Image Slider Block - rules of the wrapper and of its slides
  */
 
-import { preInitDeclarations } from './helpers';
+import { preInitDeclarations, verticalDeclarations } from './helpers';
 import type { Device, ImageSliderAttributes, Styles } from '../types';
 
 /**
@@ -195,7 +195,7 @@ export const buildGlobalDesktop = ( attributes: ImageSliderAttributes ) => {
             ${ globalDesktopBackgroundNormalStyles }${ preInitDeclarations(
 				attributes,
 				'Desktop'
-			) }
+			) }${ verticalDeclarations( attributes, 'Desktop' ) }
             ${
 				globalMarginDesktopCssStyle
 					? `margin: ${ globalMarginDesktopCssStyle };`
@@ -284,9 +284,9 @@ export const buildGlobalTablet = ( attributes: ImageSliderAttributes ) => {
 	return `
             .${ blockId }.gslider-image-slider-wrapper {
                 ${ globalTabletBackgroundNormalStyles }${ preInitDeclarations(
-					attributes,
-					'Tablet'
-				) }
+				attributes,
+				'Tablet'
+			) }${ verticalDeclarations( attributes, 'Tablet' ) }
                 ${
 					globalMarginTabletCssStyle
 						? `margin: ${ globalMarginTabletCssStyle };`
@@ -347,9 +347,9 @@ export const buildGlobalMobile = ( attributes: ImageSliderAttributes ) => {
 	return `
             .${ blockId }.gslider-image-slider-wrapper {
                 ${ globalMobileBackgroundNormalStyles }${ preInitDeclarations(
-					attributes,
-					'Mobile'
-				) }
+				attributes,
+				'Mobile'
+			) }${ verticalDeclarations( attributes, 'Mobile' ) }
                 ${
 					globalMarginMobileCssStyle
 						? `margin: ${ globalMarginMobileCssStyle };`

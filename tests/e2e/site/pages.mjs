@@ -143,6 +143,7 @@ const PAGES = {
 	'product-full-page-step': [
 		[ 'product-carousel', { ...PRODUCTS, ...FULL_PAGE_STEP } ],
 	],
+	'image-vertical': [ [ 'image-slider', VERTICAL ] ],
 	'post-vertical': [ [ 'post-carousel', { ...POSTS, ...VERTICAL } ] ],
 	'product-vertical': [
 		[ 'product-carousel', { ...PRODUCTS, ...VERTICAL } ],

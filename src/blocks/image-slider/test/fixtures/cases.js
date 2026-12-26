@@ -448,6 +448,31 @@ export const savedCases = [
 	} ),
 	slider( 'no-loop', { infiniteLoop: false } ),
 	slider( 'coverflow', { carouselEffect: 'coverflow' } ),
+	slider( 'vertical', {
+		carouselDirection: 'vertical',
+		carouselVerticalHeight: { Desktop: 600, Tablet: '', Mobile: 70 },
+		carouselVerticalHeightUnits: {
+			Desktop: 'px',
+			Tablet: 'px',
+			Mobile: 'vh',
+		},
+		layoutHeight: { Desktop: 300, Tablet: '', Mobile: '' },
+		carouselPerColumn: { Desktop: 2, Tablet: 2, Mobile: 1 },
+		carouselPerColumnGap: { Desktop: 20, Tablet: 10, Mobile: 0 },
+		imageAspectRatio: { Desktop: '16/9', Tablet: '', Mobile: '' },
+		imageCaptionPosition: 'below',
+		dynamicBullets: true,
+		navigationArrowPositionType: 'outside',
+		images: [ SLIDE.caption, SLIDE.first, SLIDE.second ],
+	} ),
+	slider( 'vertical-with-coverflow', {
+		carouselDirection: 'vertical',
+		carouselEffect: 'coverflow',
+	} ),
+	slider( 'vertical-with-mousewheel', {
+		carouselDirection: 'vertical',
+		mousewheelControl: true,
+	} ),
 	slider( 'cards', { carouselEffect: 'cards' } ),
 	// The settings hold the options as they are set, see slideEffect.ts.
 	slider( 'cards-columns', {

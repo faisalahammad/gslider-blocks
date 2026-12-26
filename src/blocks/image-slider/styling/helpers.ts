@@ -8,6 +8,7 @@ import {
 	preInitProperties,
 	resolveByDevice,
 } from '@Carousel/styling/mediaFrame';
+import isVertical from '../isVertical';
 import type { Device, ImageSliderAttributes } from '../types';
 
 const resolveGradient = (
@@ -54,6 +55,11 @@ const boxSizeDeclarations = (
 	attributes: ImageSliderAttributes,
 	device: Device
 ) => {
+	// Swiper sets the height of a vertical slide, see verticalDeclarations().
+	if ( isVertical( attributes ) ) {
+		return '';
+	}
+
 	const ratio = ratioDeclarations( attributes, device );
 	if ( ratio ) {
 		return ratio;
@@ -96,7 +102,8 @@ const preInitDeclarations = (
 	const hasRatio = ( [ 'Desktop', 'Tablet', 'Mobile' ] as const ).some(
 		( name ) => ratioDeclarations( attributes, name )
 	);
-	if ( ! hasRatio ) {
+	// The fallback height of a vertical slider reads them too.
+	if ( ! hasRatio && ! isVertical( attributes ) ) {
 		return '';
 	}
 	return device === 'Mobile'
@@ -108,6 +115,89 @@ const preInitDeclarations = (
 				carouselPerColumn?.[ device ] || 2,
 				carouselPerColumnGap?.[ device ] ?? 20
 		  );
+};
+
+/** A device and the larger ones it inherits from. */
+const INHERITS: Record< Device, Device[] > = {
+	Desktop: [ 'Desktop' ],
+	Tablet: [ 'Tablet', 'Desktop' ],
+	Mobile: [ 'Mobile', 'Tablet', 'Desktop' ],
+};
+
+/**
+ * The height of a vertical slider on one device: its own setting, or else the
+ * height of its slides times the slides in view, plus the gaps.
+ *
+ * @param attributes Block attributes.
+ * @param device     `Desktop`, `Tablet` or `Mobile`.
+ * @return The value, or an empty string where style.scss decides.
+ */
+const verticalHeight = (
+	attributes: ImageSliderAttributes,
+	device: Device
+): string => {
+	const {
+		carouselVerticalHeight,
+		carouselVerticalHeightUnits,
+		layoutHeight,
+		layoutHeightUnits,
+		carouselPerColumn,
+		carouselPerColumnGap,
+	} = attributes;
+
+	const own = carouselVerticalHeight?.[ device ];
+	if ( own ) {
+		return `${ own }${ carouselVerticalHeightUnits?.[ device ] || 'px' }`;
+	}
+
+	const from = INHERITS[ device ].find( ( name ) => layoutHeight?.[ name ] );
+	if ( ! from ) {
+		return '';
+	}
+	const slide = `${ layoutHeight[ from ] }${ layoutHeightUnits[ from ] }`;
+	// The values save.js gives Swiper.
+	const perView = parseFloat(
+		String(
+			carouselPerColumn?.[ device ] || ( device === 'Mobile' ? 1 : 2 )
+		)
+	);
+	const gap = parseInt(
+		String(
+			carouselPerColumnGap?.[ device ] ??
+				( device === 'Mobile' ? 0 : 20 )
+		),
+		10
+	);
+	return `calc(${ perView || 1 } * ${ slide } + ${
+		( ( perView || 1 ) - 1 ) * ( gap || 0 )
+	}px)`;
+};
+
+/**
+ * The height property of a vertical slider on one device.
+ *
+ * @param attributes Block attributes.
+ * @param device     `Desktop`, `Tablet` or `Mobile`.
+ * @return CSS declaration or an empty string.
+ */
+const verticalDeclarations = (
+	attributes: ImageSliderAttributes,
+	device: Device
+) => {
+	if ( ! isVertical( attributes ) ) {
+		return '';
+	}
+	const height = verticalHeight( attributes, device );
+	if ( height ) {
+		return `--gslider-vertical-height: ${ height };`;
+	}
+	// The value of a larger device would come through. `initial` brings the
+	// fallback of style.scss back.
+	return INHERITS[ device ].some( ( name ) =>
+		verticalHeight( attributes, name )
+	)
+		? '--gslider-vertical-height: initial;'
+		: '';
 };
 
 /**
@@ -162,6 +252,7 @@ export {
 	ratioDeclarations,
 	boxSizeDeclarations,
 	preInitDeclarations,
+	verticalDeclarations,
 	imageFitDeclarations,
 	imageFitRules,
 };

@@ -724,6 +724,7 @@ class BlockParserTest {
 		$this->test_flexi_grab_cursor();
 		$this->test_flexi_grab_cursor();
 		$this->test_image_slider_missing_devices();
+		$this->test_image_slider_vertical_direction();
 		$this->test_image_slider_hidden_slides();
 		$this->test_post_carousel_normalization();
 		$this->test_post_carousel_host_post_context_and_restoration();
@@ -1249,6 +1250,32 @@ class BlockParserTest {
 
 		$none = $this->normalize( [ 'images' => [ $images[1] ] ], 'gslider-blocks/image-slider' );
 		$this->assert_true( 0 === $none['totalSlides'] && [] === $none['slides'] && [] === $none['attrs']['images'], 'image-slider: all slides can be hidden' );
+	}
+
+	/**
+	 * A vertical Image Slider has the settings its markup saves (#626).
+	 *
+	 * @return void
+	 */
+	public function test_image_slider_vertical_direction(): void {
+		$read = function ( array $attrs ): array {
+			return $this->normalize( $attrs, 'gslider-blocks/image-slider' )['swiperConfig'];
+		};
+		$attrs = [
+			'carouselDirection' => 'vertical',
+			'mousewheelControl' => true,
+			'dynamicBullets'    => true,
+		];
+
+		$vertical = $read( $attrs );
+		$this->assert_true( 'vertical' === $vertical['direction'] && true === $vertical['touchReleaseOnEdges'], 'vertical image slider sets direction and releases the swipe' );
+		$this->assert_true( [ 'releaseOnEdges' => true ] === $vertical['mousewheel'], 'vertical image slider releases the wheel' );
+		$this->assert_true( false === $vertical['pagination']['dynamicBullets'] && true === $vertical['pagination']['progressbarOpposite'], 'vertical image slider keeps its pagination in a row' );
+
+		foreach ( [ 'coverflow', 'creative' ] as $effect ) {
+			$horizontal = $read( [ 'carouselEffect' => $effect ] + $attrs );
+			$this->assert_true( ! isset( $horizontal['direction'] ) && ! isset( $horizontal['touchReleaseOnEdges'] ) && true === $horizontal['mousewheel'], "image slider with {$effect} stays horizontal" );
+		}
 	}
 
 	/**

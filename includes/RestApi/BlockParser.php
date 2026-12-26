@@ -69,6 +69,7 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 			'stopOnLastSlide',
 			'reverseDirection',
 			'direction',
+			'carouselDirection',
 			'layoutHeightSwitcher',
 			'enableCardTilt',
 			'cardHoverAnimation',
@@ -760,7 +761,19 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 			} else {
 				$is_vertical = 'vertical' === ( $attrs['direction'] ?? 'horizontal' );
 			}
-			if ( $is_query_carousel && $is_vertical ) {
+			// As in the Image Slider's markup, the creative effect stays horizontal.
+			$is_vertical_image = 'gslider-blocks/image-slider' === $block_name
+				&& class_exists( CarouselEffect::class )
+				&& 'creative' !== ( $attrs['carouselEffect'] ?? '' )
+				&& 'vertical' === CarouselEffect::resolve_direction( $attrs );
+			if ( $is_vertical_image ) {
+				$is_vertical                   = true;
+				$config['touchReleaseOnEdges'] = true;
+				if ( $config['mousewheel'] ) {
+					$config['mousewheel'] = [ 'releaseOnEdges' => true ];
+				}
+			}
+			if ( ( $is_query_carousel || $is_vertical_image ) && $is_vertical ) {
 				$config['pagination']['dynamicBullets']      = false;
 				$config['pagination']['progressbarOpposite'] = true;
 			}
