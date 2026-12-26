@@ -18,6 +18,7 @@
 @use "../../carousel/styles/slide-button";
 @use "../../carousel/styles/thumb-strip" as *;
 @use "../../carousel/styles/thumb-strip-buttons" as *;
+@use "../../carousel/styles/thumb-strip-side";
 @use "../../carousel/styles/vertical";
 @include shuffle.wait(".gslider-image-slider-wrapper[data-random-order]");
 
@@ -748,3 +749,5 @@ $dots: ".swiper-pagination:not(.swiper-pagination-progressbar)";
 	@include thumb-strip;
 	@include thumb-strip-buttons;
 }
+
+@include thumb-strip-side.styles(".gslider-image-slider-wrapper.has-thumb-strip", ".gslider-post-thumbs.swiper");

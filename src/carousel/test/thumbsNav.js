@@ -76,6 +76,29 @@ describe( 'createThumbsNav', () => {
 		).toBe( 'horizontal' );
 	} );
 
+	it( 'starts a column at the top and lets the page scroll at its ends', () => {
+		const { swiper } = createThumbsNav( FakeSwiper, stripOf( 3 ), {
+			breakpoints: {
+				0: { spaceBetween: 8, direction: 'horizontal' },
+				768: { spaceBetween: 10, direction: 'vertical' },
+			},
+		} );
+		expect( swiper.params.breakpoints ).toEqual( {
+			0: {
+				spaceBetween: 8,
+				direction: 'horizontal',
+				centerInsufficientSlides: true,
+				touchReleaseOnEdges: false,
+			},
+			768: {
+				spaceBetween: 10,
+				direction: 'vertical',
+				centerInsufficientSlides: false,
+				touchReleaseOnEdges: true,
+			},
+		} );
+	} );
+
 	it( 'marks one thumbnail as the current one', () => {
 		const nav = createThumbsNav( FakeSwiper, stripOf( 4 ) );
 		const main = mainOf( { slidesPerView: 2, loop: true } );

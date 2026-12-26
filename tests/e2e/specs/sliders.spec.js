@@ -847,6 +847,96 @@ test.describe( 'the thumbnails of an image slider', () => {
 		).toBe( 0 );
 	} );
 
+	const boxOf = ( locator ) => locator.boundingBox();
+
+	for ( const rtl of [ false, true ] ) {
+		test( `stand left of the slider${
+			rtl ? ' on a right-to-left page' : ''
+		}`, async ( { page } ) => {
+			if ( rtl ) {
+				// As WordPress sends it, with the stylesheet for that direction.
+				await page.route(
+					'**/image-thumbnails-side/',
+					async ( route ) => {
+						const response = await route.fetch();
+						const html = await response.text();
+						await route.fulfill( {
+							response,
+							body: html
+								.replace( '<html ', '<html dir="rtl" ' )
+								.replace(
+									'/image-slider/style-index.css',
+									'/image-slider/style-index-rtl.css'
+								),
+						} );
+					}
+				);
+			}
+			const slider = await open(
+				page,
+				'image-thumbnails-side',
+				'image-slider'
+			);
+			const strip = stripOf( slider );
+			await expect( strip ).toHaveCSS( 'direction', rtl ? 'rtl' : 'ltr' );
+			await expect(
+				page.locator(
+					'link[href*="/image-slider/style-index-rtl.css"]'
+				)
+			).toHaveCount( rtl ? 1 : 0 );
+			const thumbnails = strip.getByRole( 'button' );
+			for ( const width of [ 1280, 820 ] ) {
+				await page.setViewportSize( { width, height: 800 } );
+				await slider.track.scrollIntoViewIfNeeded();
+				await expect
+					.poll( async () => {
+						const main = await boxOf( slider.track );
+						const side = await boxOf( strip );
+						return (
+							side.x + side.width <= main.x &&
+							Math.abs( side.height - main.height ) <= 1 &&
+							Math.abs( side.y - main.y ) <= 1
+						);
+					} )
+					.toBe( true );
+			}
+			expect( await slider.press( thumbnails.nth( 3 ) ) ).toEqual(
+				imageOf( 4 )
+			);
+			// The last one is outside the column until the slider gets there.
+			const isInside = async ( n ) => {
+				const side = await boxOf( strip );
+				const { y, height } = await boxOf( thumbnails.nth( n - 1 ) );
+				return (
+					y >= side.y - 1 && y + height <= side.y + side.height + 1
+				);
+			};
+			await slider.press( slider.next );
+			await slider.press( slider.next );
+			await expect.poll( () => isInside( 6 ) ).toBe( true );
+			expect( await isInside( 1 ) ).toBe( false );
+		} );
+	}
+
+	test( 'move below the slider on a phone', async ( { page } ) => {
+		await page.setViewportSize( { width: 390, height: 800 } );
+		const slider = await open(
+			page,
+			'image-thumbnails-side',
+			'image-slider'
+		);
+		const main = await boxOf( slider.track );
+		const strip = await boxOf( stripOf( slider ) );
+		expect( strip.y ).toBeGreaterThanOrEqual( main.y + main.height );
+		const [ first, second ] = await Promise.all(
+			[ 0, 1 ].map( ( n ) =>
+				boxOf( stripOf( slider ).getByRole( 'button' ).nth( n ) )
+			)
+		);
+		expect( second.x ).toBeGreaterThan( first.x );
+		expect( second.y ).toBe( first.y );
+	} );
+
 	test( 'follow the random order of the slides', async ( { page } ) => {
 		await page.addInitScript( () => {
 			window.Math.random = () => 0;

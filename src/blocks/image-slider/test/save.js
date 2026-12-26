@@ -471,6 +471,33 @@ describe( 'Image Slider save', () => {
 			}
 		);
 
+		it.each( [
+			[ 'of a marquee', { carouselMode: 'marquee' } ],
+			[ 'of one slide', slides( {} ) ],
+			[
+				'with rows everywhere',
+				{ carouselRows: { Desktop: 2, Tablet: 2, Mobile: 2 } },
+			],
+			[ 'on a phone', { showThumbnails: { Mobile: true } } ],
+			[
+				'with an unknown place',
+				{ thumbnailPosition: { Desktop: 'x' } },
+			],
+		] )( 'has no side %s', ( name, changes ) => {
+			const left = { Desktop: 'left', Tablet: 'left', Mobile: 'left' };
+			const wrapper = wrapperWith(
+				{},
+				{
+					...slides( {}, {} ),
+					showThumbnails: ALL_DEVICES,
+					thumbnailPosition: left,
+					...changes,
+				}
+			);
+			expect( wrapper.className ).not.toMatch( /is-thumbs/ );
+			expect( wrapper.outerHTML ).not.toMatch( /&quot;vertical&quot;/ );
+		} );
+
 		it( 'names every thumbnail and saves nothing the browser sets', () => {
 			const strip = wrapperWith(
 				{},

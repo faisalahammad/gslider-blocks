@@ -17,7 +17,7 @@
       "creative"
     ]
   },
-  "totalAttributes": 480,
+  "totalAttributes": 481,
   "slideItemSchema": {
     "type": "object",
     "properties": {
@@ -3208,6 +3208,14 @@
         "Desktop": 72,
         "Tablet": 64,
         "Mobile": 48
+      }
+    },
+    "thumbnailSideWidth": {
+      "type": "object",
+      "default": {
+        "Desktop": 96,
+        "Tablet": 80,
+        "Mobile": 72
       }
     },
     "thumbnailBorderRadius": {

@@ -2980,7 +2980,7 @@ var thumbnailAttributes = {
       Mobile: false
     }
   },
-  /** Only `below` for now. */
+  /** `below`, `left` or `right`. On a phone it is always below. */
   thumbnailPosition: {
     type: "object",
     default: {
@@ -3012,6 +3012,15 @@ var thumbnailAttributes = {
       Desktop: 72,
       Tablet: 64,
       Mobile: 48
+    }
+  },
+  /** Width of a strip at a side, in pixels. A phone has none. */
+  thumbnailSideWidth: {
+    type: "object",
+    default: {
+      Desktop: 96,
+      Tablet: 80,
+      Mobile: 72
     }
   },
   thumbnailBorderRadius: {
@@ -3650,6 +3659,26 @@ var slideButton_default = slideButton;
 var slideKey = ({ id }, index) => id || `place-${index}`;
 var slideKey_default = slideKey;
 
+// ../../src/blocks/image-slider/thumbnailSide.ts
+var sideThumbs = ({
+  showThumbnails,
+  thumbnailPosition
+}) => {
+  const sideOn = (device) => {
+    const position = thumbnailPosition?.[device];
+    return showThumbnails?.[device] === true && (position === "left" || position === "right") ? position : "";
+  };
+  return {
+    Desktop: sideOn("Desktop"),
+    Tablet: sideOn("Tablet"),
+    Mobile: ""
+  };
+};
+var sideThumbsClasses = ({
+  Desktop,
+  Tablet
+}) => (Desktop && ` is-thumbs-${Desktop}-desktop`) + (Tablet && ` is-thumbs-${Tablet}-tablet`);
+
 // ../../src/blocks/image-slider/thumbnailStrip.tsx
 var import_jsx_runtime3 = require("react/jsx-runtime");
 var thumbnailGapOf = ({ thumbnailGap }, device) => {
@@ -3663,11 +3692,20 @@ var renderThumbnailStrip = (attributes2, slides, isVideo2) => {
   if (!hasThumbnails(attributes2) || slides.length < 2) {
     return null;
   }
+  const sides = sideThumbs(attributes2);
+  const hasSide = sides.Desktop || sides.Tablet;
+  const settingsOn = (device) => ({
+    spaceBetween: thumbnailGapOf(attributes2, device),
+    // On every device or on none: Swiper keeps what a breakpoint leaves out.
+    ...hasSide && {
+      direction: sides[device] ? "vertical" : "horizontal"
+    }
+  });
   const settings = {
     breakpoints: {
-      0: { spaceBetween: thumbnailGapOf(attributes2, "Mobile") },
-      768: { spaceBetween: thumbnailGapOf(attributes2, "Tablet") },
-      1025: { spaceBetween: thumbnailGapOf(attributes2, "Desktop") }
+      0: settingsOn("Mobile"),
+      768: settingsOn("Tablet"),
+      1025: settingsOn("Desktop")
     }
   };
   return /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
@@ -3771,7 +3809,7 @@ function Save({ attributes: chosen }) {
     isVideo
   );
   const blockProps = import_block_editor.useBlockProps.save({
-    className: `gslider-image-slider-wrapper ${blockId} ${navigationArrowPositionType} ${navigationArrowPosition} ${showPagination?.Desktop || showPagination?.Tablet || showPagination?.Mobile ? "has-pagination" : ""}${trimmedGlobalClass ? ` ${trimmedGlobalClass}` : ""}${captionClasses_default(attributes2)}${thumbnailStrip ? " has-thumb-strip" : ""}${hasSlowZoom(attributes2) ? " has-ken-burns" : ""}${autoWidthClasses(autoWidth)}${isMarquee(attributes2) ? " is-mode-marquee" : ""}${vertical ? " is-direction-vertical" : ""}${hasImageOverlay(attributes2) ? " has-image-overlay" : ""}${rows ? " has-rows" : ""}`,
+    className: `gslider-image-slider-wrapper ${blockId} ${navigationArrowPositionType} ${navigationArrowPosition} ${showPagination?.Desktop || showPagination?.Tablet || showPagination?.Mobile ? "has-pagination" : ""}${trimmedGlobalClass ? ` ${trimmedGlobalClass}` : ""}${captionClasses_default(attributes2)}${thumbnailStrip ? " has-thumb-strip" : ""}${hasSlowZoom(attributes2) ? " has-ken-burns" : ""}${autoWidthClasses(autoWidth)}${isMarquee(attributes2) ? " is-mode-marquee" : ""}${vertical ? " is-direction-vertical" : ""}${hasImageOverlay(attributes2) ? " has-image-overlay" : ""}${rows ? " has-rows" : ""}${thumbnailStrip ? sideThumbsClasses(sideThumbs(attributes2)) : ""}`,
     ...globalID ? { id: globalID } : {}
   });
   const captionEnabled = {
@@ -6117,7 +6155,7 @@ var buildSlowZoom = (attributes2, device) => {
 var buildSlowZoomStyles_default = buildSlowZoom;
 
 // ../../src/blocks/image-slider/styling/buildThumbnailStyles.ts
-var thumbnailProperties = (attributes2, device) => {
+var thumbnailProperties = (attributes2, device, isAtSide = false) => {
   const { showThumbnails, thumbnailActiveBorderColor: ringColor } = attributes2;
   if (showThumbnails[device] !== true) {
     return {
@@ -6135,7 +6173,19 @@ var thumbnailProperties = (attributes2, device) => {
     "--gslider-thumb-gap": "12px",
     "--gslider-thumb-columns": `${numberOf("thumbnailsPerView", 1)}`,
     "--gslider-thumb-space": `${thumbnailGapOf(attributes2, device)}px`,
-    "--gslider-thumb-height": `${numberOf("thumbnailHeight", 1)}px`,
+    ...isAtSide ? {
+      "--gslider-thumb-side-width": `${numberOf(
+        "thumbnailSideWidth",
+        24
+      )}px`,
+      // The number that fits, over the height of the slider.
+      "--gslider-thumb-height": "calc((100% - (var(--gslider-thumb-columns) - 1) * var(--gslider-thumb-space)) / var(--gslider-thumb-columns))"
+    } : {
+      "--gslider-thumb-height": `${numberOf(
+        "thumbnailHeight",
+        1
+      )}px`
+    },
     "--gslider-thumb-radius": `${numberOf(
       "thumbnailBorderRadius",
       0
@@ -6147,13 +6197,26 @@ var thumbnailProperties = (attributes2, device) => {
     ...ringColor && { "--gslider-thumb-ring": ringColor }
   };
 };
+var arrowRoom = (attributes2, device) => {
+  const {
+    navigationArrowPositionType,
+    navigationArrowPosition,
+    navigationArrowPositionOutsidePadding: size,
+    navigationArrowPositionOutsidePaddingUnits: units
+  } = attributes2;
+  return navigationArrowPositionType === "outside" && navigationArrowPosition === "center" && size?.[device] && units?.[device] ? {
+    [isVertical(attributes2) ? "--gslider-thumb-room-block" : "--gslider-thumb-room-inline"]: `${size[device]}${units[device]}`
+  } : {};
+};
 var buildThumbnails = (attributes2, device) => {
   if (!hasThumbnails(attributes2)) {
     return "";
   }
-  const properties = Object.entries(
-    thumbnailProperties(attributes2, device)
-  ).map(([name, value]) => `${name}: ${value};`);
+  const isAtSide = sideThumbs(attributes2)[device] !== "";
+  const properties = Object.entries({
+    ...thumbnailProperties(attributes2, device, isAtSide),
+    ...isAtSide && arrowRoom(attributes2, device)
+  }).map(([name, value]) => `${name}: ${value};`);
   return `
         .${attributes2.blockId}.gslider-image-slider-wrapper.has-thumb-strip {
             ${properties.join("\n            ")}

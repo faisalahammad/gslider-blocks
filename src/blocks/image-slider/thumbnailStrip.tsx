@@ -1,10 +1,11 @@
 import thumbnailAttributes from './attributes/thumbnailAttributes';
 import slideKey from './slideKey';
+import { sideThumbs } from './thumbnailSide';
 import type { Device, ImageSliderAttributes, SliderImage } from './types';
 
 type StripAttributes = Pick<
 	ImageSliderAttributes,
-	'showThumbnails' | 'thumbnailGap'
+	'showThumbnails' | 'thumbnailGap' | 'thumbnailPosition'
 >;
 
 /**
@@ -39,7 +40,7 @@ export const hasThumbnails = ( {
 	showThumbnails?.Mobile === true;
 
 /**
- * The strip of thumbnails that is saved below the slider.
+ * The strip of thumbnails that is saved after the slider.
  *
  * What this prints is stored in posts, with the class names of the shared
  * styles in styles/_thumb-strip.scss. A change of the markup needs a deprecated
@@ -60,11 +61,20 @@ const renderThumbnailStrip = (
 		return null;
 	}
 
+	const sides = sideThumbs( attributes );
+	const hasSide = sides.Desktop || sides.Tablet;
+	const settingsOn = ( device: Device ) => ( {
+		spaceBetween: thumbnailGapOf( attributes, device ),
+		// On every device or on none: Swiper keeps what a breakpoint leaves out.
+		...( hasSide && {
+			direction: sides[ device ] ? 'vertical' : 'horizontal',
+		} ),
+	} );
 	const settings = {
 		breakpoints: {
-			0: { spaceBetween: thumbnailGapOf( attributes, 'Mobile' ) },
-			768: { spaceBetween: thumbnailGapOf( attributes, 'Tablet' ) },
-			1025: { spaceBetween: thumbnailGapOf( attributes, 'Desktop' ) },
+			0: settingsOn( 'Mobile' ),
+			768: settingsOn( 'Tablet' ),
+			1025: settingsOn( 'Desktop' ),
 		},
 	};
 

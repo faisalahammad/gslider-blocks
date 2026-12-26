@@ -1,0 +1,126 @@
+/*
+ * A thumbnail strip at the left or the right of the slider, as tall as the
+ * slider. Include it after `thumb-strip-buttons`, at the top level.
+ *
+ * The classes, on the wrapper: `is-thumbs-left-desktop`,
+ * `is-thumbs-right-desktop`, `is-thumbs-left-tablet`, `is-thumbs-right-tablet`,
+ * and for an editor preview `is-thumbs-left` and `is-thumbs-right`. On a phone
+ * the strip stays below.
+ *
+ * The block sets these on its wrapper, for each device:
+ * --gslider-thumb-side-width    Width of the strip.
+ * --gslider-thumb-height        Height of a thumbnail: a part of the strip.
+ * --gslider-thumb-room-inline   Room of centred arrows outside the slider, on
+ * --gslider-thumb-room-block    its left and right or above and below it.
+ *
+ * @param {string} $wrapper Selector of the block wrapper with a strip.
+ * @param {string} $strip   Selector of the strip.
+ */
+@mixin -columns($side) {
+
+	@if $side == left {
+		grid-template: "strip main" auto / var(--gslider-thumb-side-width, 96px) minmax(0, 1fr);
+	} @else {
+		grid-template: "main strip" auto / minmax(0, 1fr) var(--gslider-thumb-side-width, 96px);
+	}
+}
+
+@mixin -side($side, $strip) {
+	display: grid;
+	align-content: start;
+	column-gap: var(--gslider-thumb-gap, 12px);
+
+	@include -columns($side);
+
+	// Left and right stay where they are in every language. The names keep the
+	// stylesheet for those languages out of it.
+	[dir="rtl"] & {
+
+		@include -columns(if($side == left, right, left));
+	}
+
+	> .swiper:not(#{$strip}) {
+		grid-area: main;
+		width: auto;
+		min-width: 0;
+		margin: var(--gslider-thumb-room-block, 0) var(--gslider-thumb-room-inline, 0);
+	}
+
+	// Its own thumbnails cannot make the row taller.
+	> #{$strip} {
+		--gslider-thumb-width: 100%;
+		grid-area: strip;
+		grid-template-rows: 100%;
+		align-self: stretch;
+		contain: size;
+		width: auto;
+		height: auto;
+		margin: var(--gslider-thumb-room-block, 0) 0;
+		// Swiper stops the page itself while the strip moves.
+		touch-action: auto;
+	}
+
+	// The place each thumbnail has once Swiper has started.
+	> #{$strip}:not(.swiper-initialized) > .swiper-wrapper {
+		flex-direction: column;
+		justify-content: flex-start;
+		height: 100%;
+
+		> .swiper-slide,
+		> .swiper-slide:last-child {
+			margin-inline-end: 0;
+			margin-block-end: var(--gslider-thumb-space, 10px);
+		}
+	}
+
+	// Dots and arrows outside belong to the slider.
+	> .swiper-pagination,
+	> .gslider-navigation-default-icon-wrapper,
+	> .gslider-navigation-custom-icon-wrapper {
+		grid-column: main;
+	}
+
+	// The room for these is in the column of the slider, not around both.
+	&.outside.center {
+		--swiper-navigation-top-offset: 50%;
+		padding: 0;
+
+		> .gslider-navigation-default-icon-wrapper,
+		> .gslider-navigation-custom-icon-wrapper {
+			display: contents;
+
+			> .swiper-button-prev,
+			> .swiper-button-next {
+				grid-area: main;
+			}
+		}
+	}
+}
+
+@mixin styles($wrapper, $strip) {
+
+	@each $side in left, right {
+
+		@media (min-width: 1025px) {
+
+			#{$wrapper}.is-thumbs-#{$side}-desktop {
+
+				@include -side($side, $strip);
+			}
+		}
+
+		@media (min-width: 768px) and (max-width: 1024.98px) {
+
+			#{$wrapper}.is-thumbs-#{$side}-tablet {
+
+				@include -side($side, $strip);
+			}
+		}
+
+		// The editor preview follows the chosen device, not the window.
+		#{$wrapper}.is-thumbs-#{$side} {
+
+			@include -side($side, $strip);
+		}
+	}
+}

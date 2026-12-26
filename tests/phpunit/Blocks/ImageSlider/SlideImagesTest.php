@@ -246,6 +246,30 @@ foreach ( array(
 	gslider_slide_images_same( "Thumbnails: {$case}", array( $sizes ), $strip_sizes( $attributes ) );
 }
 
+$on   = static function ( ...$devices ): array {
+	return array( 'showThumbnails' => array_fill_keys( $devices, true ) );
+};
+$left = array( 'Desktop' => 'left', 'Tablet' => 'right', 'Mobile' => 'left' );
+foreach ( array(
+	'A strip at a side, not on a phone' => array(
+		$on( 'Desktop', 'Tablet', 'Mobile' ) + array( 'thumbnailPosition' => $left ),
+		'(min-width: 1025px) 96px, (min-width: 768px) 80px, calc((100vw - 24px) / 4)',
+	),
+	'Its width, and one device below'   => array(
+		$on( 'Desktop', 'Tablet', 'Mobile' ) + array( 'thumbnailPosition' => array( 'Desktop' => 'right' ), 'thumbnailSideWidth' => array( 'Desktop' => 140 ) ),
+		'(min-width: 1025px) 140px, (min-width: 768px) calc((100vw - 40px) / 5), calc((100vw - 24px) / 4)',
+	),
+	'A width that is no number'         => array(
+		$on( 'Desktop' ) + array( 'thumbnailPosition' => $left, 'thumbnailSideWidth' => array( 'Desktop' => 'x' ) ),
+		'(min-width: 1025px) 96px, (min-width: 768px) calc((100vw - 40px) / 5), calc((100vw - 24px) / 4)',
+	),
+	'A side without a strip'            => array( $on( 'Mobile' ) + array( 'thumbnailPosition' => $left ), $default_sizes ),
+	'An unknown position'               => array( $on( 'Desktop' ) + array( 'thumbnailPosition' => array( 'Desktop' => 'top' ) ), $default_sizes ),
+	'A position that is no list'        => array( $on( 'Desktop' ) + array( 'thumbnailPosition' => 'left' ), $default_sizes ),
+) as $case => list( $attributes, $sizes ) ) {
+	gslider_slide_images_same( "Thumbnails: {$case}", array( $sizes ), $strip_sizes( $attributes ) );
+}
+
 $sized  = array( 'attrs' => array( 'imageSize' => 'large' ) + $block['attrs'] ) + $block;
 $result = $service->add_file_sizes( $html, $sized );
 gslider_slide_images_same( 'With an image size the slides get its file', $count, preg_match_all( '#<img[^>]* src="[^"]*/large-#', $parts( $result )[0] ) );

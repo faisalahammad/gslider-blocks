@@ -128,12 +128,14 @@ if ( ! class_exists( SlideImages::class, false ) ) {
 
 			// First, because a thumbnail is a `swiper-slide` too, and an image that has a `srcset` is left alone.
 			if ( false !== strpos( $block_content, self::STRIP_CLASS ) ) {
-				$block_content = ResponsiveImages::add(
+				$strip_breakpoints = $this->strip_breakpoints( $attributes );
+				$block_content     = ResponsiveImages::add(
 					$block_content,
 					[
 						'items'       => $images,
 						'scope_class' => self::STRIP_CLASS,
-						'breakpoints' => $this->strip_breakpoints( $attributes ),
+						'breakpoints' => $strip_breakpoints,
+						'sizes'       => $this->side_strip_sizes( $strip_breakpoints, $attributes ),
 					]
 				);
 			}
@@ -184,6 +186,46 @@ if ( ! class_exists( SlideImages::class, false ) ) {
 				];
 			}
 			return $breakpoints;
+		}
+
+		/**
+		 * Returns `sizes` for a strip that stands beside the slider on some devices.
+		 *
+		 * A thumbnail is as wide as the strip there. The rule is the one of
+		 * thumbnailSide.ts: a phone has no strip at a side.
+		 *
+		 * @since 1.2.5
+		 *
+		 * @param array[] $breakpoints From `strip_breakpoints()`.
+		 * @param array   $attributes  Attributes that are not the default.
+		 * @return string '' when the strip is below the slider on every device.
+		 */
+		private function side_strip_sizes( array $breakpoints, array $attributes ): string {
+			$defaults = BlockParser::with_attribute_defaults( 'gslider-blocks/image-slider', [] );
+			$widths   = [];
+			foreach ( [ 'Desktop', 'Tablet' ] as $device ) {
+				if (
+					true === ( $attributes['showThumbnails'][ $device ] ?? null ) &&
+					in_array( $attributes['thumbnailPosition'][ $device ] ?? '', [ 'left', 'right' ], true )
+				) {
+					$width = $attributes['thumbnailSideWidth'][ $device ] ?? null;
+
+					$widths[ self::MIN_WIDTHS[ $device ] ] = is_numeric( $width ) && $width >= 24 ? $width : ( $defaults['thumbnailSideWidth'][ $device ] ?? 96 );
+				}
+			}
+			if ( ! $widths ) {
+				return '';
+			}
+
+			$sizes = [];
+			foreach ( $breakpoints as $breakpoint ) {
+				$min_width = $breakpoint['min_width'];
+				$width     = isset( $widths[ $min_width ] ) ? $widths[ $min_width ] . 'px' : ResponsiveImages::sizes( [ [ 'min_width' => 0 ] + $breakpoint ] );
+
+				$sizes[ $min_width ] = $min_width > 0 ? "(min-width: {$min_width}px) {$width}" : $width;
+			}
+			krsort( $sizes );
+			return implode( ', ', $sizes );
 		}
 
 		/**

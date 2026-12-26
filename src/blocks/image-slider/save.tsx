@@ -18,6 +18,7 @@ import { effectToSave } from './slideEffect';
 import { hasSlowZoom } from './slowZoom';
 import slideButton from './slideButton';
 import slideKey from './slideKey';
+import { sideThumbs, sideThumbsClasses } from './thumbnailSide';
 import renderThumbnailStrip from './thumbnailStrip';
 import {
 	hasBackgroundVideo,
@@ -147,7 +148,9 @@ export default function Save( { attributes: chosen }: SaveProps ) {
 			isMarquee( attributes ) ? ' is-mode-marquee' : ''
 		}${ vertical ? ' is-direction-vertical' : '' }${
 			hasImageOverlay( attributes ) ? ' has-image-overlay' : ''
-		}${ rows ? ' has-rows' : '' }`,
+		}${ rows ? ' has-rows' : '' }${
+			thumbnailStrip ? sideThumbsClasses( sideThumbs( attributes ) ) : ''
+		}`,
 		...( globalID ? { id: globalID } : {} ),
 	} );
 

@@ -6,6 +6,21 @@ import {
 import type { Swiper, SwiperOptions } from 'swiper/types';
 
 type Thumbnails = ReturnType< typeof createThumbsNav >;
+type StripSettings = Pick< SwiperOptions, 'breakpoints' | 'direction' >;
+
+/**
+ * Add the direction the strip starts with. Swiper has it from the breakpoint
+ * too late: by then it knows how to move on a right-to-left page.
+ *
+ * @param settings Saved settings of the strip.
+ * @return The settings.
+ */
+const withDirection = ( settings: StripSettings ): StripSettings => ( {
+	...settings,
+	direction: Object.entries( settings.breakpoints ?? {} )
+		.filter( ( [ minWidth ] ) => window.innerWidth >= Number( minWidth ) )
+		.pop()?.[ 1 ].direction,
+} );
 
 const strips = new WeakMap< HTMLElement, Thumbnails >();
 
@@ -34,7 +49,7 @@ const getThumbnails = (
 		createThumbsNav(
 			SwiperClass,
 			strip,
-			JSON.parse( strip.dataset.thumbsSettings || '{}' )
+			withDirection( JSON.parse( strip.dataset.thumbsSettings || '{}' ) )
 		);
 	strips.set( sliderContainer, thumbnails );
 
