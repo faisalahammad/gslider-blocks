@@ -418,6 +418,30 @@ const attributes = {
 					type: 'number',
 					default: 0.5,
 				},
+				backgroundType: {
+					type: 'string',
+					default: 'image',
+				},
+				videoUrl: {
+					type: 'string',
+					default: '',
+				},
+				videoMp4Id: {
+					type: 'number',
+					default: 0,
+				},
+				videoPosterUrl: {
+					type: 'string',
+					default: '',
+				},
+				videoMuted: {
+					type: 'boolean',
+					default: true,
+				},
+				videoLoop: {
+					type: 'boolean',
+					default: true,
+				},
 			},
 		},
 	},

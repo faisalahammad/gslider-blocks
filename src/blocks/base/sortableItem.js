@@ -587,6 +587,8 @@ export default function SortableItem( {
 																		videoUrl:
 																			'',
 																		videoMp4Id: 0,
+																		videoPosterUrl:
+																			'',
 																	}
 																)
 															}
