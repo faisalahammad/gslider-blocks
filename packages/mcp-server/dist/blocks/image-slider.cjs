@@ -5208,7 +5208,20 @@ var PADDING_FROM = {
   Tablet: ["Tablet", "Desktop"],
   Mobile: ["Mobile", "Tablet", "Desktop"]
 };
-var sharesRoom = (attributes2, device) => attributes2.presetStyle === "classic" && attributes2.paginationType === "progressbar" && attributes2.paginationPositionType === "outside" && !!attributes2.showPagination?.[device] && /^bottom-(left|right)$/.test(attributes2.navigationArrowPosition);
+var sharesRoom = (attributes2, device) => {
+  const {
+    navigationArrowPosition: position,
+    paginationPositionType,
+    paginationType,
+    presetStyle,
+    showPagination
+  } = attributes2;
+  if (paginationPositionType !== "outside" || !showPagination?.[device]) {
+    return false;
+  }
+  const isLine = paginationType === "progressbar";
+  return presetStyle === "classic" && isLine && /^bottom-(left|right)$/.test(position) || presetStyle === "gallery-grid" && !isLine && position.startsWith("bottom-");
+};
 var buildArrowsOff = (attributes2) => {
   const { blockId, navigationArrowPositionType, showNavigation } = attributes2;
   if (navigationArrowPositionType !== "outside") {

@@ -22,8 +22,9 @@ const PADDING_FROM: Record< Device, Device[] > = {
 };
 
 /**
- * Whether the progress line of the Classic preset stands in the room for the
- * arrows: it has both in one bar below the slider.
+ * Whether the pagination stands in the room for the arrows, in one bar below
+ * the slider: the progress line of the preset Classic, and the number or the
+ * dots of Gallery Grid.
  *
  * @param attributes Block attributes.
  * @param device     `Desktop`, `Tablet` or `Mobile`.
@@ -32,12 +33,30 @@ const PADDING_FROM: Record< Device, Device[] > = {
 const sharesRoom = (
 	attributes: ImageSliderAttributes,
 	device: Device
-): boolean =>
-	attributes.presetStyle === 'classic' &&
-	attributes.paginationType === 'progressbar' &&
-	attributes.paginationPositionType === 'outside' &&
-	!! attributes.showPagination?.[ device ] &&
-	/^bottom-(left|right)$/.test( attributes.navigationArrowPosition );
+): boolean => {
+	const {
+		navigationArrowPosition: position,
+		paginationPositionType,
+		paginationType,
+		presetStyle,
+		showPagination,
+	} = attributes;
+	if (
+		paginationPositionType !== 'outside' ||
+		! showPagination?.[ device ]
+	) {
+		return false;
+	}
+	const isLine = paginationType === 'progressbar';
+	return (
+		( presetStyle === 'classic' &&
+			isLine &&
+			/^bottom-(left|right)$/.test( position ) ) ||
+		( presetStyle === 'gallery-grid' &&
+			! isLine &&
+			position.startsWith( 'bottom-' ) )
+	);
+};
 
 /**
  * The rules for the devices on which arrows outside the slider are off.
