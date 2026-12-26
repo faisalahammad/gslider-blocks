@@ -4147,21 +4147,9 @@ function Save({ attributes: chosen }) {
   };
   const followerDevices = cursorFollowerDevices(attributes2);
   const parallaxOn = {
-    Mobile: hasParallax(
-      attributes2,
-      perView.Mobile,
-      rows?.Mobile
-    ),
-    Tablet: hasParallax(
-      attributes2,
-      perView.Tablet,
-      rows?.Tablet
-    ),
-    Desktop: hasParallax(
-      attributes2,
-      perView.Desktop,
-      rows?.Desktop
-    )
+    Mobile: hasParallax(attributes2, perView.Mobile, rows?.Mobile),
+    Tablet: hasParallax(attributes2, perView.Tablet, rows?.Tablet),
+    Desktop: hasParallax(attributes2, perView.Desktop, rows?.Desktop)
   };
   const anyParallax = parallaxOn.Mobile || parallaxOn.Tablet || parallaxOn.Desktop;
   const parallaxAt = (device) => anyParallax && { parallax: { enabled: parallaxOn[device] } };
