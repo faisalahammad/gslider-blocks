@@ -13,12 +13,16 @@ import {
 	ToggleControl,
 	RangeControl,
 } from '@wordpress/components';
+import { MediaUpload, MediaUploadCheck } from '@wordpress/block-editor';
 
 /**
  * Internal Dependencies
  */
 import BackgroundControl from '@Components/background-control';
 import UrlControl from '@Components/url-control';
+import ImageControl from '@Components/image-control';
+import SwitcherControl from '@Components/switcher-control';
+import { YES_NO_SWITCHER } from '@Constants';
 
 export default function SortableItem( {
 	id,
@@ -492,6 +496,167 @@ export default function SortableItem( {
 										setAttributes={ setAttributes }
 										isHover={ false }
 									/>
+									<ToggleControl
+										label={ __(
+											'Background Video',
+											'gslider-blocks'
+										) }
+										checked={
+											item.backgroundType === 'video'
+										}
+										onChange={ ( value ) =>
+											handleChangeItem(
+												item.id,
+												'backgroundType',
+												value ? 'video' : 'image'
+											)
+										}
+									/>
+									{ item.backgroundType === 'video' && (
+										<>
+											<BaseControl
+												id={ `base-video-${ item.id }` }
+											>
+												<BaseControl.VisualLabel>
+													{ __(
+														'Video (MP4 or WebM)',
+														'gslider-blocks'
+													) }
+												</BaseControl.VisualLabel>
+												<MediaUploadCheck>
+													<MediaUpload
+														allowedTypes={ [
+															'video/mp4',
+															'video/webm',
+														] }
+														value={
+															item.videoMp4Id
+														}
+														onSelect={ ( media ) =>
+															handleChangeItem(
+																item.id,
+																{
+																	videoUrl:
+																		media.url,
+																	videoMp4Id:
+																		media.id,
+																	// The old poster belongs to the old video
+																	...( item.videoMp4Id &&
+																		media.id !==
+																			item.videoMp4Id && {
+																			videoPosterUrl:
+																				'',
+																		} ),
+																}
+															)
+														}
+														render={ ( {
+															open,
+														} ) => (
+															<Button
+																variant="secondary"
+																onClick={ open }
+															>
+																{ item.videoUrl
+																	? __(
+																			'Replace Video',
+																			'gslider-blocks'
+																	  )
+																	: __(
+																			'Select Video',
+																			'gslider-blocks'
+																	  ) }
+															</Button>
+														) }
+													/>
+												</MediaUploadCheck>
+												{ item.videoUrl && (
+													<>
+														<p>
+															{ item.videoUrl
+																.split( '/' )
+																.pop() }
+														</p>
+														<Button
+															variant="link"
+															isDestructive
+															onClick={ () =>
+																handleChangeItem(
+																	item.id,
+																	{
+																		videoUrl:
+																			'',
+																		videoMp4Id: 0,
+																	}
+																)
+															}
+														>
+															{ __(
+																'Remove Video',
+																'gslider-blocks'
+															) }
+														</Button>
+													</>
+												) }
+											</BaseControl>
+											<ImageControl
+												label={ __(
+													'Poster Image',
+													'gslider-blocks'
+												) }
+												imageUrl={ item.videoPosterUrl }
+												setImageUrl={ ( value ) =>
+													handleChangeItem(
+														item.id,
+														'videoPosterUrl',
+														value || ''
+													)
+												}
+												// Only the poster URL is stored, alt and ID are not needed.
+												setImageAlt={ () => {} }
+												setImageID={ () => {} }
+												isImageSize={ false }
+											/>
+											<SwitcherControl
+												label={ __(
+													'Loop Video',
+													'gslider-blocks'
+												) }
+												options={ YES_NO_SWITCHER }
+												value={
+													item.videoLoop !== false
+												}
+												onChange={ ( value ) =>
+													handleChangeItem(
+														item.id,
+														'videoLoop',
+														value
+													)
+												}
+											/>
+											<SwitcherControl
+												label={ __(
+													'Mute Video',
+													'gslider-blocks'
+												) }
+												help={ __(
+													'Browsers only autoplay muted videos.',
+													'gslider-blocks'
+												) }
+												options={ YES_NO_SWITCHER }
+												value={
+													item.videoMuted !== false
+												}
+												onChange={ ( value ) =>
+													handleChangeItem(
+														item.id,
+														'videoMuted',
+														value
+													)
+												}
+											/>
+										</>
+									) }
 									<ToggleControl
 										label={ __(
 											'Enable Overlay',

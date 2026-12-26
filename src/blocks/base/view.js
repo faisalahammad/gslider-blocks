@@ -1,4 +1,6 @@
 /* global Swiper */
+import initVideoBackgrounds from '@Carousel/videoBackground';
+
 document.addEventListener( 'DOMContentLoaded', () => {
 	const initializeSliders = () => {
 		// Select all slider containers
@@ -61,7 +63,8 @@ document.addEventListener( 'DOMContentLoaded', () => {
 					}
 
 					// Initialize Swiper with parsed settings
-					new Swiper( swiperEl, settings );
+					const swiper = new Swiper( swiperEl, settings );
+					initVideoBackgrounds( sliderContainer, swiper );
 				}
 			} catch ( error ) {
 				// eslint-disable-next-line no-console

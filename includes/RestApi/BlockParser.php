@@ -1075,6 +1075,12 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 					'secondaryButtonTargetLink' => self::base_flag( $item, 'secondaryButtonTargetLink', true ),
 					'secondaryButtonNofollow'   => self::base_flag( $item, 'secondaryButtonNofollow', false ),
 					'secondaryButtonSponsored'  => self::base_flag( $item, 'secondaryButtonSponsored', false ),
+					'backgroundType'            => 'video' === ( $item['backgroundType'] ?? '' ) ? 'video' : 'image',
+					'videoUrl'                  => esc_url_raw( (string) ( $item['videoUrl'] ?? '' ), array( 'http', 'https' ) ),
+					'videoMp4Id'                => absint( $item['videoMp4Id'] ?? 0 ),
+					'videoPosterUrl'            => esc_url_raw( (string) ( $item['videoPosterUrl'] ?? '' ), array( 'http', 'https' ) ),
+					'videoMuted'                => self::base_flag( $item, 'videoMuted', true ),
+					'videoLoop'                 => self::base_flag( $item, 'videoLoop', true ),
 				];
 			}
 

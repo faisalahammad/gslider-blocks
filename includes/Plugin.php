@@ -28,6 +28,7 @@ use GSlider\RestApi\QueryManager;
 use GSlider\Admin\Dashboard;
 use GSlider\Admin\DashboardController;
 use GSlider\Admin\SvgUploadScanner;
+use GSlider\Blocks\Base\VideoLabels;
 use GSlider\Blocks\ImageSlider\ArrowIcons;
 use GSlider\Blocks\ImageSlider\FilteredStyle;
 use GSlider\Blocks\ImageSlider\SlideImages;
@@ -82,6 +83,7 @@ if ( ! class_exists( Plugin::class, false ) ) {
 			ArrowIcons::class,
 			FilteredStyle::class,
 			SliderLabels::class,
+			VideoLabels::class,
 			RatingLabel::class,
 			SlideImages::class,
 			ProductQuickView::class,

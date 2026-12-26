@@ -531,7 +531,13 @@
           "itemBackgroundOverlayGradientColor": "",
           "itemBackgroundOverlayCustomGradientSwitcher": false,
           "itemBackgroundOverlayCustomGradientInputValue": "",
-          "itemBackgroundOverlayOpacity": 0.5
+          "itemBackgroundOverlayOpacity": 0.5,
+          "backgroundType": "image",
+          "videoUrl": "",
+          "videoMp4Id": 0,
+          "videoPosterUrl": "",
+          "videoMuted": true,
+          "videoLoop": true
         },
         {
           "id": "item-2",
@@ -604,7 +610,13 @@
           "itemBackgroundOverlayGradientColor": "",
           "itemBackgroundOverlayCustomGradientSwitcher": false,
           "itemBackgroundOverlayCustomGradientInputValue": "",
-          "itemBackgroundOverlayOpacity": 0.5
+          "itemBackgroundOverlayOpacity": 0.5,
+          "backgroundType": "image",
+          "videoUrl": "",
+          "videoMp4Id": 0,
+          "videoPosterUrl": "",
+          "videoMuted": true,
+          "videoLoop": true
         },
         {
           "id": "item-3",
@@ -677,7 +689,13 @@
           "itemBackgroundOverlayGradientColor": "",
           "itemBackgroundOverlayCustomGradientSwitcher": false,
           "itemBackgroundOverlayCustomGradientInputValue": "",
-          "itemBackgroundOverlayOpacity": 0.5
+          "itemBackgroundOverlayOpacity": 0.5,
+          "backgroundType": "image",
+          "videoUrl": "",
+          "videoMp4Id": 0,
+          "videoPosterUrl": "",
+          "videoMuted": true,
+          "videoLoop": true
         }
       ],
       "items": {

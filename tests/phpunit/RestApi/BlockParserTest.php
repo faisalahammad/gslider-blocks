@@ -779,6 +779,25 @@ class BlockParserTest {
 		$this->assert_true( ! isset( $one['slides'][0]['url'], $one['slides'][0]['authorName'], $one['slides'][0]['ratingNumber'] ), 'base slides are not image or testimonial items' );
 		$this->assert_true( 'Slider Item 1' === $one['attrs']['sliderItems'][0]['title'], 'raw attrs.sliderItems stays on the payload' );
 
+		$this->assert_true( 'image' === $one['slides'][0]['backgroundType'] && '' === $one['slides'][0]['videoUrl'], 'an old slide is an image slide' );
+		$this->assert_true( true === $one['slides'][0]['videoMuted'] && true === $one['slides'][0]['videoLoop'], 'video flags default to true' );
+
+		$video = $this->normalize(
+			[
+				'sliderItems' => [
+					[
+						'backgroundType' => 'video',
+						'videoUrl'       => 'https://example.com/a.mp4',
+						'videoMp4Id'     => '7',
+						'videoLoop'      => false,
+					],
+				],
+			],
+			'gslider-blocks/base'
+		);
+		$this->assert_true( 'video' === $video['slides'][0]['backgroundType'] && 'https://example.com/a.mp4' === $video['slides'][0]['videoUrl'], 'video fields are copied' );
+		$this->assert_true( 7 === $video['slides'][0]['videoMp4Id'] && false === $video['slides'][0]['videoLoop'], 'video id and loop keep their types' );
+
 		$two = $this->normalize(
 			[
 				'sliderItems' => [
