@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-26T15:57:28+00:00\n"
+"POT-Creation-Date: 2026-12-26T16:38:28+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: gslider-blocks\n"
@@ -78,7 +78,7 @@ msgstr ""
 #: includes/Admin/DashboardController.php:528
 #: includes/Blocks/ImageSlider/SliderLabels.php:91
 #: admin/src/tabs/BlocksTab.js:57
-#: src/blocks/image-slider/edit.tsx:1291
+#: src/blocks/image-slider/edit.tsx:1309
 msgid "Image Slider"
 msgstr ""
 
@@ -223,10 +223,10 @@ msgstr ""
 #: src/blocks/flexi-content/edit.js:706
 #: src/blocks/flexi-content/edit.js:775
 #: src/blocks/flexi-content/edit.js:805
-#: src/blocks/image-slider/edit.tsx:1938
-#: src/blocks/image-slider/edit.tsx:1968
-#: src/blocks/image-slider/edit.tsx:2072
-#: src/blocks/image-slider/edit.tsx:2102
+#: src/blocks/image-slider/edit.tsx:1956
+#: src/blocks/image-slider/edit.tsx:1986
+#: src/blocks/image-slider/edit.tsx:2090
+#: src/blocks/image-slider/edit.tsx:2120
 #: src/blocks/logo-carousel/edit.js:841
 #: src/blocks/logo-carousel/edit.js:871
 #: src/blocks/logo-carousel/edit.js:943
@@ -253,10 +253,10 @@ msgstr ""
 #: src/blocks/flexi-content/edit.js:731
 #: src/blocks/flexi-content/edit.js:785
 #: src/blocks/flexi-content/edit.js:825
-#: src/blocks/image-slider/edit.tsx:1948
-#: src/blocks/image-slider/edit.tsx:1995
-#: src/blocks/image-slider/edit.tsx:2082
-#: src/blocks/image-slider/edit.tsx:2124
+#: src/blocks/image-slider/edit.tsx:1966
+#: src/blocks/image-slider/edit.tsx:2013
+#: src/blocks/image-slider/edit.tsx:2100
+#: src/blocks/image-slider/edit.tsx:2142
 #: src/blocks/logo-carousel/edit.js:851
 #: src/blocks/logo-carousel/edit.js:898
 #: src/blocks/logo-carousel/edit.js:953
@@ -281,13 +281,13 @@ msgid "Carousel pagination"
 msgstr ""
 
 #: includes/Blocks/ImageSlider/SliderLabels.php:135
-#: src/blocks/image-slider/edit.tsx:2167
+#: src/blocks/image-slider/edit.tsx:2185
 msgid "Slide thumbnails"
 msgstr ""
 
 #. translators: %d: number of the slide.
 #: includes/Blocks/ImageSlider/SliderLabels.php:139
-#: src/blocks/image-slider/edit.tsx:2163
+#: src/blocks/image-slider/edit.tsx:2181
 #, php-format,js-format
 msgid "Slide %d"
 msgstr ""
@@ -315,14 +315,14 @@ msgstr ""
 
 #: includes/Blocks/ImageSlider/SliderLabels.php:174
 #: includes/Carousel/NavigationBuilder.php:118
-#: src/blocks/image-slider/edit.tsx:1300
+#: src/blocks/image-slider/edit.tsx:1318
 #: src/blocks/post-carousel/edit.js:699
 msgid "Pause carousel"
 msgstr ""
 
 #: includes/Blocks/ImageSlider/SliderLabels.php:175
 #: includes/Carousel/NavigationBuilder.php:119
-#: src/blocks/image-slider/edit.tsx:1304
+#: src/blocks/image-slider/edit.tsx:1322
 #: src/blocks/post-carousel/edit.js:695
 msgid "Play carousel"
 msgstr ""
@@ -876,7 +876,7 @@ msgid "Caption"
 msgstr ""
 
 #: includes/Carousel/LightboxLabels.php:73
-#: src/blocks/image-slider/inspector/general/ThumbnailsPanel.tsx:28
+#: src/blocks/image-slider/inspector/general/ThumbnailsPanel.tsx:45
 #: src/blocks/image-slider/inspector/styles/ThumbnailsStylePanel.tsx:33
 msgid "Thumbnails"
 msgstr ""
@@ -1613,7 +1613,7 @@ msgstr ""
 
 #: src/blocks/base/edit.js:1120
 #: src/blocks/flexi-content/edit.js:853
-#: src/blocks/image-slider/edit.tsx:2150
+#: src/blocks/image-slider/edit.tsx:2168
 #: src/blocks/testimonial/edit.js:1338
 msgid "Slider pagination"
 msgstr ""
@@ -3083,7 +3083,7 @@ msgid "Move item"
 msgstr ""
 
 #: src/blocks/base/sortableItem.js:88
-#: src/blocks/image-slider/edit.tsx:1541
+#: src/blocks/image-slider/edit.tsx:1559
 #: src/blocks/logo-carousel/edit.js:693
 #: src/blocks/testimonial/sortableItem.js:107
 msgid "Duplicate"
@@ -3095,7 +3095,7 @@ msgid "Duplicate item"
 msgstr ""
 
 #: src/blocks/base/sortableItem.js:96
-#: src/blocks/image-slider/edit.tsx:1500
+#: src/blocks/image-slider/edit.tsx:1518
 #: src/blocks/logo-carousel/edit.js:654
 #: src/blocks/testimonial/sortableItem.js:115
 msgid "Delete"
@@ -3404,7 +3404,7 @@ msgstr ""
 #: src/blocks/image-slider/components/SlideOverlayPopover.tsx:75
 #: src/blocks/image-slider/components/SlideTextPopover.tsx:182
 #: src/blocks/image-slider/components/SlideVideoPopover.tsx:336
-#: src/blocks/image-slider/edit.tsx:1787
+#: src/blocks/image-slider/edit.tsx:1805
 #: src/blocks/logo-carousel/edit.js:786
 msgid "Save"
 msgstr ""
@@ -3417,7 +3417,7 @@ msgstr ""
 #: src/blocks/image-slider/components/SlideOverlayPopover.tsx:91
 #: src/blocks/image-slider/components/SlideTextPopover.tsx:189
 #: src/blocks/image-slider/components/SlideVideoPopover.tsx:353
-#: src/blocks/image-slider/edit.tsx:1816
+#: src/blocks/image-slider/edit.tsx:1834
 #: src/blocks/logo-carousel/edit.js:815
 msgid "Cancel"
 msgstr ""
@@ -3557,112 +3557,112 @@ msgstr ""
 msgid "Replace poster image"
 msgstr ""
 
-#: src/blocks/image-slider/edit.tsx:142
+#: src/blocks/image-slider/edit.tsx:143
 #: src/blocks/logo-carousel/edit.js:413
 msgid "Edit Link & Tooltip"
 msgstr ""
 
-#: src/blocks/image-slider/edit.tsx:145
+#: src/blocks/image-slider/edit.tsx:146
 #: src/blocks/logo-carousel/edit.js:415
 msgid "Edit Link"
 msgstr ""
 
-#: src/blocks/image-slider/edit.tsx:147
+#: src/blocks/image-slider/edit.tsx:148
 #: src/blocks/logo-carousel/edit.js:411
 msgid "Edit Tooltip"
 msgstr ""
 
-#: src/blocks/image-slider/edit.tsx:323
+#: src/blocks/image-slider/edit.tsx:327
 #: src/blocks/logo-carousel/edit.js:595
 msgid "Move Left"
 msgstr ""
 
-#: src/blocks/image-slider/edit.tsx:324
+#: src/blocks/image-slider/edit.tsx:328
 #: src/blocks/logo-carousel/edit.js:626
 msgid "Move Right"
 msgstr ""
 
-#: src/blocks/image-slider/edit.tsx:328
+#: src/blocks/image-slider/edit.tsx:332
 #: src/blocks/image-slider/inspector/general/HoverEffectPanel.tsx:55
 #: src/blocks/logo-carousel/inspector.js:980
 #: src/blocks/post-carousel/inspector/styles/ImageStylePanel.js:38
 msgid "Move Up"
 msgstr ""
 
-#: src/blocks/image-slider/edit.tsx:329
+#: src/blocks/image-slider/edit.tsx:333
 msgid "Move Down"
 msgstr ""
 
-#: src/blocks/image-slider/edit.tsx:333
+#: src/blocks/image-slider/edit.tsx:337
 msgid "Move Earlier"
 msgstr ""
 
-#: src/blocks/image-slider/edit.tsx:334
+#: src/blocks/image-slider/edit.tsx:338
 msgid "Move Later"
 msgstr ""
 
-#: src/blocks/image-slider/edit.tsx:1031
+#: src/blocks/image-slider/edit.tsx:1049
 msgid "Edit images"
 msgstr ""
 
-#: src/blocks/image-slider/edit.tsx:1260
+#: src/blocks/image-slider/edit.tsx:1278
 msgid "Upload Clients images"
 msgstr ""
 
-#: src/blocks/image-slider/edit.tsx:1264
+#: src/blocks/image-slider/edit.tsx:1282
 msgid "Upload multiple images directly or from your media library"
 msgstr ""
 
-#: src/blocks/image-slider/edit.tsx:1279
+#: src/blocks/image-slider/edit.tsx:1297
 msgid "All slides are hidden, so visitors see no slider here."
 msgstr ""
 
-#: src/blocks/image-slider/edit.tsx:1416
+#: src/blocks/image-slider/edit.tsx:1434
 msgid "Hidden"
 msgstr ""
 
-#: src/blocks/image-slider/edit.tsx:1567
+#: src/blocks/image-slider/edit.tsx:1585
 msgid "Show slide"
 msgstr ""
 
-#: src/blocks/image-slider/edit.tsx:1571
+#: src/blocks/image-slider/edit.tsx:1589
 msgid "Hide slide"
 msgstr ""
 
-#: src/blocks/image-slider/edit.tsx:1590
+#: src/blocks/image-slider/edit.tsx:1608
 msgid "Edit Caption & Alt Text"
 msgstr ""
 
-#: src/blocks/image-slider/edit.tsx:1631
+#: src/blocks/image-slider/edit.tsx:1649
 msgid "Edit Button"
 msgstr ""
 
-#: src/blocks/image-slider/edit.tsx:1650
+#: src/blocks/image-slider/edit.tsx:1668
 msgid "Slide Overlay"
 msgstr ""
 
-#: src/blocks/image-slider/edit.tsx:1676
+#: src/blocks/image-slider/edit.tsx:1694
 msgid "Edit Video"
 msgstr ""
 
-#: src/blocks/image-slider/edit.tsx:1733
+#: src/blocks/image-slider/edit.tsx:1751
 msgid "image Link URL"
 msgstr ""
 
-#: src/blocks/image-slider/edit.tsx:1749
+#: src/blocks/image-slider/edit.tsx:1767
 msgid "Enter the URL for this image"
 msgstr ""
 
-#: src/blocks/image-slider/edit.tsx:1757
+#: src/blocks/image-slider/edit.tsx:1775
 #: src/blocks/logo-carousel/edit.js:756
 msgid "Tooltip Text"
 msgstr ""
 
-#: src/blocks/image-slider/edit.tsx:1773
+#: src/blocks/image-slider/edit.tsx:1791
 msgid "Text shown when hovering over the image"
 msgstr ""
 
-#: src/blocks/image-slider/edit.tsx:1801
+#: src/blocks/image-slider/edit.tsx:1819
 #: src/blocks/logo-carousel/edit.js:800
 msgid "Remove Link"
 msgstr ""
@@ -3954,7 +3954,7 @@ msgid "Autoplay Progress Line"
 msgstr ""
 
 #: src/blocks/image-slider/inspector/general/CarouselSettingsPanel.tsx:513
-#: src/blocks/image-slider/inspector/general/ThumbnailsPanel.tsx:66
+#: src/blocks/image-slider/inspector/general/ThumbnailsPanel.tsx:133
 #: src/blocks/product-carousel/inspector/ImageStylePanel.js:85
 msgid "Height (px)"
 msgstr ""
@@ -4224,11 +4224,56 @@ msgstr ""
 msgid "Show Thumbnails"
 msgstr ""
 
-#: src/blocks/image-slider/inspector/general/ThumbnailsPanel.tsx:36
+#: src/blocks/image-slider/inspector/general/ThumbnailsPanel.tsx:10
+#: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:84
+#: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:94
+#: src/blocks/post-carousel/inspector/styles/ImageStylePanel.js:25
+#: src/blocks/product-carousel/inspector/CardStylePanel.js:18
+#: src/blocks/testimonial/inspector.js:4650
+#: src/components/responsive-spacing-control/index.js:279
+#: src/constants/index.tsx:42
+#: src/constants/index.tsx:230
+msgid "Left"
+msgstr ""
+
+#: src/blocks/image-slider/inspector/general/ThumbnailsPanel.tsx:11
+#: src/blocks/product-carousel/inspector/CardStylePanel.js:16
+msgid "Below"
+msgstr ""
+
+#: src/blocks/image-slider/inspector/general/ThumbnailsPanel.tsx:12
+#: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:83
+#: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:95
+#: src/blocks/post-carousel/inspector/styles/ImageStylePanel.js:26
+#: src/blocks/product-carousel/inspector/CardStylePanel.js:19
+#: src/blocks/testimonial/inspector.js:4679
+#: src/components/responsive-spacing-control/index.js:253
+#: src/constants/index.tsx:43
+#: src/constants/index.tsx:231
+msgid "Right"
+msgstr ""
+
+#: src/blocks/image-slider/inspector/general/ThumbnailsPanel.tsx:50
+msgid "Thumbnail Position"
+msgstr ""
+
+#: src/blocks/image-slider/inspector/general/ThumbnailsPanel.tsx:69
+msgid "On phones the thumbnails are always below the slider, so the image keeps the full width."
+msgstr ""
+
+#: src/blocks/image-slider/inspector/general/ThumbnailsPanel.tsx:80
+msgid "Strip Width (px)"
+msgstr ""
+
+#: src/blocks/image-slider/inspector/general/ThumbnailsPanel.tsx:100
+msgid "Thumbnails in the Column"
+msgstr ""
+
+#: src/blocks/image-slider/inspector/general/ThumbnailsPanel.tsx:101
 msgid "Thumbnails per View"
 msgstr ""
 
-#: src/blocks/image-slider/inspector/general/ThumbnailsPanel.tsx:51
+#: src/blocks/image-slider/inspector/general/ThumbnailsPanel.tsx:117
 msgid "Gap (px)"
 msgstr ""
 
@@ -4725,28 +4770,6 @@ msgstr ""
 
 #: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:79
 msgid "Below Dot"
-msgstr ""
-
-#: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:83
-#: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:95
-#: src/blocks/post-carousel/inspector/styles/ImageStylePanel.js:26
-#: src/blocks/product-carousel/inspector/CardStylePanel.js:19
-#: src/blocks/testimonial/inspector.js:4679
-#: src/components/responsive-spacing-control/index.js:253
-#: src/constants/index.tsx:43
-#: src/constants/index.tsx:231
-msgid "Right"
-msgstr ""
-
-#: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:84
-#: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:94
-#: src/blocks/post-carousel/inspector/styles/ImageStylePanel.js:25
-#: src/blocks/product-carousel/inspector/CardStylePanel.js:18
-#: src/blocks/testimonial/inspector.js:4650
-#: src/components/responsive-spacing-control/index.js:279
-#: src/constants/index.tsx:42
-#: src/constants/index.tsx:230
-msgid "Left"
 msgstr ""
 
 #: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:90
@@ -5818,10 +5841,6 @@ msgstr ""
 
 #: src/blocks/product-carousel/inspector/CardSourcePanel.js:40
 msgid "The block’s own card, with its presets and styles."
-msgstr ""
-
-#: src/blocks/product-carousel/inspector/CardStylePanel.js:16
-msgid "Below"
 msgstr ""
 
 #: src/blocks/product-carousel/inspector/CardStylePanel.js:17

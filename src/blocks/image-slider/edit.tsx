@@ -95,7 +95,8 @@ import generateImageSliderStyle from './styling';
 import { progressHeightOf } from './styling/buildProgressLineStyles';
 import { shapeDividers } from '@Carousel/shapeDividerMarkup';
 import { renderShapeDivider } from '@Constants/shapeDividers';
-import { thumbnailProperties } from './styling/buildThumbnailStyles';
+import { arrowRoom, thumbnailProperties } from './styling/buildThumbnailStyles';
+import { sideThumbs } from './thumbnailSide';
 import { thumbnailGapOf } from './thumbnailStrip';
 import { isVertical, withVertical } from './vertical';
 import { isBackgroundVideo, isFileVideo } from './videoFile';
@@ -310,6 +311,9 @@ export default function Edit( {
 	// As save.tsx counts them.
 	const hasThumbnailStrip =
 		showThumbnails?.[ deviceType ] === true && shownImages.length > 1;
+	const thumbnailSide = hasThumbnailStrip
+		? sideThumbs( preview )[ deviceType ]
+		: '';
 
 	const vertical = isVertical( attributes );
 	const autoWidth = vertical ? null : autoWidthOf( carouselAutoWidth );
@@ -357,19 +361,26 @@ export default function Edit( {
 			trimmedGlobalClass ? ` ${ trimmedGlobalClass }` : ''
 		}${ captionClasses( attributes ) }${
 			hasThumbnailStrip ? ' has-thumb-strip' : ''
-		}${ hasSlowZoom( preview ) ? ' has-ken-burns' : '' }${
-			isNaturalWidth ? ' is-auto-width' : ''
-		}${ vertical ? ' is-direction-vertical' : '' }${
-			isPaused ? ' is-paused' : ''
-		}${ runsMarquee ? ' is-mode-marquee' : '' }${
-			hasImageOverlay( attributes ) ? ' has-image-overlay' : ''
-		}${ rows ? ' has-rows' : '' }`,
+		}${ thumbnailSide && ` is-thumbs-${ thumbnailSide }` }${
+			hasSlowZoom( preview ) ? ' has-ken-burns' : ''
+		}${ isNaturalWidth ? ' is-auto-width' : '' }${
+			vertical ? ' is-direction-vertical' : ''
+		}${ isPaused ? ' is-paused' : '' }${
+			runsMarquee ? ' is-mode-marquee' : ''
+		}${ hasImageOverlay( attributes ) ? ' has-image-overlay' : '' }${
+			rows ? ' has-rows' : ''
+		}`,
 		// The canvas can be narrower than the previewed device, where the media
 		// queries would hide the strip or take the sizes, the overlay or the zoom
 		// of another device.
 		style: {
 			...( hasThumbnailStrip &&
-				thumbnailProperties( attributes, deviceType ) ),
+				thumbnailProperties(
+					attributes,
+					deviceType,
+					!! thumbnailSide
+				) ),
+			...( thumbnailSide && arrowRoom( attributes, deviceType ) ),
 			...( vertical && previewSize( attributes, deviceType ) ),
 			...imageOverlayProperties( attributes, deviceType ),
 			...zoomProperties,
@@ -620,8 +631,14 @@ export default function Edit( {
 		}
 
 		// The strip first, the slider takes it as its thumbnails.
+		const direction = thumbnailSide ? 'vertical' : 'horizontal';
+		const spaceBetween = thumbnailGapOf( attributes, deviceType );
 		const thumbnails = createThumbsNav( window.Swiper, stripRef.current, {
-			spaceBetween: thumbnailGapOf( attributes, deviceType ),
+			direction,
+			spaceBetween,
+			// As on the page, where a column starts at the top. It is the
+			// previewed device at every width of the canvas.
+			breakpoints: { 0: { direction, spaceBetween } },
 		} );
 		if ( thumbnails ) {
 			stripSwiperRef.current = thumbnails.swiper;
@@ -753,6 +770,7 @@ export default function Edit( {
 		navigationArrowsIconLeft,
 		navigationArrowsIconRight,
 		hasThumbnailStrip,
+		thumbnailSide,
 		thumbnailGap,
 		runsMarquee,
 		marqueeSpeed,

@@ -374,6 +374,11 @@
       "fraction",
       "progressbar"
     ],
+    "thumbnailPosition": [
+      "left",
+      "below",
+      "right"
+    ],
     "topDividerLayer": [
       "front",
       "behind"
