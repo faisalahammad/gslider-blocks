@@ -5,6 +5,20 @@
  * @package GSlider\Tests\Assets
  */
 
+if ( ! function_exists( 'add_query_arg' ) ) {
+	/**
+	 * Single key form of add_query_arg(), which the bootstrap stub does not cover.
+	 *
+	 * @param string $key   Query key.
+	 * @param string $value Query value.
+	 * @param string $url   URL without a query string.
+	 * @return string
+	 */
+	function add_query_arg( $key, $value, $url ) {
+		return $url . '?' . $key . '=' . $value;
+	}
+}
+
 require_once dirname( __DIR__ ) . '/bootstrap.php';
 
 // Require Core Classes Under Test.
