@@ -4,7 +4,7 @@ import { useState } from '@wordpress/element';
 import InputControls from '@Components/input-control';
 import SwitcherControl from '@Components/switcher-control';
 import { cleanSlideHash } from '@Carousel/slideHash';
-import type { ReactNode } from 'react';
+import Field from './Field';
 import type { SliderImage } from '../types';
 
 type SlideText = Pick<
@@ -28,21 +28,6 @@ interface SlideTextPopoverProps {
 	/** The focus went somewhere else. */
 	onFocusOutside: () => void;
 }
-
-/**
- * A named group. The controls print their label beside the field, where a
- * screen reader does not connect the two.
- *
- * @param props
- * @param props.name     What the control sets.
- * @param props.children The control.
- * @return The group.
- */
-const Field = ( { name, children }: { name: string; children: ReactNode } ) => (
-	<div role="group" aria-label={ name } className="gslider-slide-text-field">
-		{ children }
-	</div>
-);
 
 /**
  * Edits the caption, the alternative text and the anchor of one slide. What is typed waits

@@ -10,7 +10,7 @@ import {
 	store as blockEditorStore,
 } from '@wordpress/block-editor';
 import type { Media } from '@wordpress/block-editor';
-import type { MouseEvent } from 'react';
+import type { CSSProperties, MouseEvent } from 'react';
 import {
 	ToolbarGroup,
 	ToolbarButton,
@@ -23,21 +23,23 @@ import { useDispatch } from '@wordpress/data';
 import { useState, useEffect, useRef } from '@wordpress/element';
 import renderSVG from '@Components/icon-picker/components/icon-picker/controls/renderIcon';
 import keepArrowsAboveCaptions from '@Carousel/arrowsAboveCaptions';
+import { autoWidthOf, perViewFor } from '@Carousel/autoWidth';
 import bindKenBurns from '@Carousel/kenBurns';
 import { resolveAlt } from '@Carousel/imageAlt';
+import bindAutoplayProgress from '@Carousel/autoplayProgress';
 import PlayPauseButton from '@Carousel/PlayPauseButton';
 import { cleanSlideHash } from '@Carousel/slideHash';
 import ThumbnailStrip from '@Carousel/ThumbnailStrip';
 import { createThumbsNav } from '@Carousel/thumbsNav';
 import SwitchToBlockSettings from '@Utils/switchToBlockSettings';
-import SwitcherControl from '@Components/switcher-control';
-import InputControls from '@Components/input-control';
 import { creativeTransition } from '@Carousel/creativeTransitions';
 import { fitLoop, keepSwipeInOrder } from '@Carousel/fitColumns';
 import { slidesPerGroup, stepsOf } from '@Carousel/slidesPerStep';
-import { IMAGE_SLIDER_VIDEO_SOURCE } from '@Constants';
 import Inspector from './inspector';
 import SlideTextPopover from './components/SlideTextPopover';
+import SlideVideoPopover from './components/SlideVideoPopover';
+import { withPoster, withVideo } from './components/slideVideo';
+import type { Poster, SlideVideo } from './components/slideVideo';
 import mergeGallerySelection from './components/mergeGallerySelection';
 
 // Swiper is loaded globally via FrontendAssets.php (swiper-bundle.min.js)
@@ -57,9 +59,12 @@ import useBlockIdGenerator from '@Utils/useBlockIdGenerator';
 import nameBullets from './bulletNames';
 import captionClasses from './captionClasses';
 import { hasPlayPause } from './playPause';
-import { withSlideEffect } from './slideEffect';
+import showsProgressLine from './progressLine';
+import { effectToSave, withSlideEffect } from './slideEffect';
+import slideKey from './slideKey';
 import { hasSlowZoom } from './slowZoom';
 import generateImageSliderStyle from './styling';
+import { progressHeightOf } from './styling/buildProgressLineStyles';
 import { thumbnailProperties } from './styling/buildThumbnailStyles';
 import { thumbnailGapOf } from './thumbnailStrip';
 import { isFileVideo } from './videoFile';
@@ -111,27 +116,6 @@ const linkTooltipLabel = ( hasLink: boolean, hasTooltip: boolean ) => {
 	return __( 'Edit Tooltip', 'gslider-blocks' );
 };
 
-/** Only a strict ID match is stored, so the ID is safe to put in an embed URL later */
-const VIDEO_ID_PATTERNS: Record< string, RegExp > = {
-	youtube:
-		/^(?:(?:https?:)?\/\/)?(?:[\w-]+\.)*(?:youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/|v\/)|youtu\.be\/)([\w-]{11})(?![\w-])/i,
-	/** A showcase, album, channel or group name is not the video ID, an unlisted video keeps its hash as id/hash */
-	vimeo: /^(?:(?:https?:)?\/\/)?(?:[\w-]+\.)*vimeo\.com\/(?:(?:showcase|album|channels|groups)\/[^/?#]+\/|(?!(?:showcase|album|channels|groups)\/|\d+\/)[^/?#]+\/)*(\d+(?:\/[\da-f]+)?)(?:[/?#]|$)/i,
-};
-
-const getVideoExternalId = ( type: string, url: string | undefined ) => {
-	const value = ( url || '' ).trim();
-	const id = value.match( VIDEO_ID_PATTERNS[ type ] )?.[ 1 ] || '';
-	// Unlisted player links keep the hash in ?h= instead of the path
-	const hash =
-		type === 'vimeo' &&
-		! id.includes( '/' ) &&
-		value.match( /[?&]h=([\da-f]+)/i )?.[ 1 ];
-	const videoId = id && hash ? `${ id }/${ hash }` : id;
-	// Vimeo hashes are lowercase hex, the frontend only accepts that form
-	return type === 'vimeo' ? videoId.toLowerCase() : videoId;
-};
-
 /** A slide plays an external video only when a provider ID was parsed and saved */
 const isExternalVideo = ( item: SliderImage ) =>
 	( item.videoSource === 'youtube' || item.videoSource === 'vimeo' ) &&
@@ -147,6 +131,7 @@ export default function Edit( {
 		blockId,
 		deviceType,
 		blockStyle,
+		carouselAutoWidth,
 		carouselPerColumn,
 		carouselPerColumnGap,
 		slidesPerStep,
@@ -156,7 +141,6 @@ export default function Edit( {
 		infiniteLoop,
 		rewind,
 		centeredSlides,
-		allowTouchMove,
 		pauseOnHover,
 		stopOnLastSlide,
 		reverseDirection,
@@ -238,6 +222,7 @@ export default function Edit( {
 
 	const swiperInstanceRef = useRef< Swiper | null >( null );
 	const showsButton = hasPlayPause( attributes );
+	const hasProgressLine = showsProgressLine( attributes );
 	const {
 		isPaused,
 		toggle: togglePreview,
@@ -248,6 +233,9 @@ export default function Edit( {
 	// As save.tsx counts them.
 	const hasThumbnailStrip =
 		showThumbnails?.[ deviceType ] === true && shownImages.length > 1;
+
+	const autoWidth = autoWidthOf( carouselAutoWidth );
+	const isNaturalWidth = !! autoWidth?.[ deviceType ];
 
 	/** Block props for container */
 	const blockProps = useBlockProps( {
@@ -262,8 +250,8 @@ export default function Edit( {
 		}${ captionClasses( attributes ) }${
 			hasThumbnailStrip ? ' has-thumb-strip' : ''
 		}${ hasSlowZoom( attributes ) ? ' has-ken-burns' : '' }${
-			isPaused ? ' is-paused' : ''
-		}`,
+			isNaturalWidth ? ' is-auto-width' : ''
+		}${ isPaused ? ' is-paused' : '' }`,
 		// The canvas can be narrower than the previewed device, where the media
 		// queries would hide the strip or take the sizes of another device.
 		style: hasThumbnailStrip
@@ -305,30 +293,34 @@ export default function Edit( {
 	const stripRef = useRef< HTMLElement >( null );
 	const stripSwiperRef = useRef< Swiper | null >( null );
 
-	/** State for link editing popover */
-	const [ editingimageId, setEditingimageId ] = useState< number | null >(
-		null
-	);
+	/**
+	 * The slide whose link is open. As for the texts and the video, by its
+	 * place: a slide can have no ID.
+	 */
+	const [ editingLink, setEditingLink ] = useState< number | null >( null );
 	const [ tempLinkUrl, setTempLinkUrl ] = useState( '' );
 	const [ tempTooltipText, setTempTooltipText ] = useState( '' );
 
 	/** The slide whose caption and alt text are open */
 	const [ editingText, setEditingText ] = useState< {
-		id: number;
+		index: number;
 		button: HTMLElement;
 	} | null >( null );
 	/** The changed slide, to go back to once the slider has started again */
-	const changedSlideRef = useRef< typeof editingText >( null );
+	const changedSlideRef = useRef< {
+		index: number;
+		button: HTMLElement;
+	} | null >( null );
 
-	/** State for video editing popover, saved values wait in temp state so typing does not re-render the slider */
-	const [ editingVideoimageId, setEditingVideoimageId ] = useState<
-		number | null
-	>( null );
-	const [ tempVideoSource, setTempVideoSource ] = useState( 'html5' );
-	const [ tempVideoUrl, setTempVideoUrl ] = useState< string | undefined >(
-		''
+	/** The slide whose video is open */
+	const [ editingVideo, setEditingVideo ] = useState< {
+		index: number;
+		button: HTMLElement;
+	} | null >( null );
+	/** The video button of each slide. A new poster draws its slide anew */
+	const videoButtonsRef = useRef(
+		new Map< number, HTMLButtonElement | null >()
 	);
-	const [ tempVideoId, setTempVideoId ] = useState( '' );
 
 	/** Ref for panel settings focus management */
 	const panelRef = useRef< HTMLDivElement >( null );
@@ -339,6 +331,7 @@ export default function Edit( {
 	const nextRef = useRef< HTMLDivElement >( null );
 	const paginationInsideRef = useRef< HTMLDivElement >( null );
 	const paginationOutsideRef = useRef< HTMLDivElement >( null );
+	const progressFillRef = useRef< HTMLSpanElement >( null );
 
 	/**
 	 * Vanilla JS Swiper initialization
@@ -375,28 +368,38 @@ export default function Edit( {
 				slidesPerGroup: slidesPerGroup( steps[ deviceType ], columns ),
 			};
 
+		// A row of natural width loops on the page where it is long enough. Here
+		// it always goes back to the first slide.
+		const isLoop = infiniteLoop && ! isNaturalWidth;
+		const perView = ( fallback: number ) =>
+			perViewFor(
+				autoWidth,
+				deviceType,
+				carouselPerColumn?.[ deviceType ] || fallback
+			);
+
 		// Build Swiper settings
 		const swiperSettings = {
-			effect: carouselEffect,
+			effect: effectToSave( carouselEffect, !! autoWidth ),
 			breakpoints: {
 				0: {
-					slidesPerView: carouselPerColumn?.[ deviceType ] || 1,
+					slidesPerView: perView( 1 ),
 					spaceBetween: carouselPerColumnGap?.[ deviceType ] || 0,
-					...stepOf( carouselPerColumn?.[ deviceType ] || 1 ),
+					...stepOf( perView( 1 ) ),
 				},
 				768: {
-					slidesPerView: carouselPerColumn?.[ deviceType ] || 2,
+					slidesPerView: perView( 2 ),
 					spaceBetween: carouselPerColumnGap?.[ deviceType ] ?? 20,
-					...stepOf( carouselPerColumn?.[ deviceType ] || 2 ),
+					...stepOf( perView( 2 ) ),
 				},
 				1025: {
-					slidesPerView: carouselPerColumn?.[ deviceType ] || 2,
+					slidesPerView: perView( 2 ),
 					spaceBetween: carouselPerColumnGap?.[ deviceType ] ?? 20,
-					...stepOf( carouselPerColumn?.[ deviceType ] || 2 ),
+					...stepOf( perView( 2 ) ),
 				},
 			},
-			loop: infiniteLoop,
-			rewind: rewind && ! infiniteLoop,
+			loop: isLoop,
+			rewind: ! isLoop && ( rewind || infiniteLoop ),
 			centeredSlides,
 			autoplay: autoplay
 				? {
@@ -408,7 +411,9 @@ export default function Edit( {
 				  }
 				: false,
 			speed: speed?.[ deviceType ] || 800,
-			allowTouchMove: allowTouchMove,
+			// Swiper would cancel the press that selects the block. It listens
+			// for the drag outside the canvas, so it never sees one here.
+			allowTouchMove: false,
 			mousewheel: mousewheelControl,
 			keyboard: keyboardNavigation
 				? {
@@ -466,6 +471,8 @@ export default function Edit( {
 		} );
 		if ( thumbnails ) {
 			stripSwiperRef.current = thumbnails.swiper;
+			// As for the slider above.
+			thumbnails.swiper.allowTouchMove = false;
 			settings.thumbs = { swiper: thumbnails.swiper };
 		}
 
@@ -480,11 +487,18 @@ export default function Edit( {
 		const unbindKenBurns = hasSlowZoom( { kenBurnsEffect } )
 			? bindKenBurns( swiperInstanceRef.current )
 			: null;
+		const unbindProgress = progressFillRef.current
+			? bindAutoplayProgress(
+					swiperInstanceRef.current,
+					progressFillRef.current
+			  )
+			: null;
 		resetPreview();
 
 		// Cleanup on unmount or before re-initialization
 		return () => {
 			unbindKenBurns?.();
+			unbindProgress?.();
 			if ( swiperInstanceRef.current ) {
 				const { slides } = swiperInstanceRef.current;
 				swiperInstanceRef.current.destroy( true, true );
@@ -510,6 +524,7 @@ export default function Edit( {
 		cardsSlideShadows,
 		creativeTransitionStyle,
 		kenBurnsEffect,
+		carouselAutoWidth,
 		carouselPerColumn,
 		carouselPerColumnGap,
 		slidesPerStep,
@@ -518,11 +533,11 @@ export default function Edit( {
 		centeredSlides,
 		autoplay,
 		autoplayDelay,
+		hasProgressLine,
 		pauseOnHover,
 		stopOnLastSlide,
 		reverseDirection,
 		speed,
-		allowTouchMove,
 		mousewheelControl,
 		keyboardNavigation,
 		showNavigation,
@@ -573,13 +588,16 @@ export default function Edit( {
 		if ( ! changed ) {
 			return;
 		}
-		const index = images.findIndex( ( { id } ) => id === changed.id );
+		const { index } = changed;
 		if ( infiniteLoop ) {
 			swiperInstanceRef.current?.slideToLoop( index, 0 );
 		} else {
 			swiperInstanceRef.current?.slideTo( index, 0 );
 		}
-		changed.button.focus( { preventScroll: true } );
+		const button = changed.button.isConnected
+			? changed.button
+			: videoButtonsRef.current.get( index );
+		button?.focus( { preventScroll: true } );
 	}, [ images ] );
 
 	/* Custom Icon Navigation - handled by main useEffect now */
@@ -600,19 +618,19 @@ export default function Edit( {
 	 * Link management functions
 	 */
 	const handleEditLink = (
-		imageId: number,
+		index: number,
 		currentLink: string | undefined,
 		currentTooltip: string | undefined
 	) => {
-		setEditingimageId( imageId );
+		setEditingLink( index );
 		setTempLinkUrl( currentLink || '' );
 		setTempTooltipText( currentTooltip || '' );
 	};
 
 	const handleSaveLink = () => {
-		if ( editingimageId !== null ) {
-			const updatedimages = images.map( ( image ) =>
-				image.id === editingimageId
+		if ( editingLink !== null ) {
+			const updatedimages = images.map( ( image, i ) =>
+				i === editingLink
 					? {
 							...image,
 							link: tempLinkUrl,
@@ -621,21 +639,21 @@ export default function Edit( {
 					: image
 			);
 			setAttributes( { images: updatedimages } );
-			setEditingimageId( null );
+			setEditingLink( null );
 			setTempLinkUrl( '' );
 			setTempTooltipText( '' );
 		}
 	};
 
 	const handleRemoveLink = () => {
-		if ( editingimageId !== null ) {
-			const updatedimages = images.map( ( image ) =>
-				image.id === editingimageId
+		if ( editingLink !== null ) {
+			const updatedimages = images.map( ( image, i ) =>
+				i === editingLink
 					? { ...image, link: '', tooltipText: '' }
 					: image
 			);
 			setAttributes( { images: updatedimages } );
-			setEditingimageId( null );
+			setEditingLink( null );
 			setTempLinkUrl( '' );
 			setTempTooltipText( '' );
 		}
@@ -644,78 +662,38 @@ export default function Edit( {
 	/**
 	 * Video management functions
 	 */
-	const handleEditVideo = ( image: SliderImage ) => {
-		setEditingVideoimageId( image.id );
-		setTempVideoSource( image.videoSource || 'html5' );
-		setTempVideoUrl( image.videoExternalUrl || '' );
-		setTempVideoId( image.videoExternalId || '' );
-	};
-
-	const handleVideoSourceChange = ( value: string ) => {
-		setTempVideoSource( value );
-		setTempVideoId( getVideoExternalId( value, tempVideoUrl ) );
-	};
-
-	const handleVideoUrlChange = ( value: string | undefined ) => {
-		setTempVideoUrl( value );
-		setTempVideoId( getVideoExternalId( tempVideoSource, value ) );
-	};
-
-	const applyVideoAttributes = (
-		imageId: number,
-		videoSource: string,
-		videoUrl: string | undefined,
-		videoId: string
+	const handleSaveVideo = (
+		index: number,
+		video: SlideVideo,
+		poster: Poster | null
 	) => {
-		const updatedimages = images.map( ( image ) =>
-			image.id === imageId
-				? {
-						...image,
-						videoSource,
-						videoExternalUrl: videoUrl,
-						videoExternalId: videoId,
-				  }
-				: image
-		);
-		setAttributes( { images: updatedimages } );
-		setEditingVideoimageId( null );
-		setTempVideoSource( 'html5' );
-		setTempVideoUrl( '' );
-		setTempVideoId( '' );
+		setAttributes( {
+			images: images.map( ( image, i ) =>
+				i === index
+					? withPoster( withVideo( image, video ), poster, images )
+					: image
+			),
+		} );
+		changedSlideRef.current = editingVideo;
+		setEditingVideo( null );
 	};
 
-	const handleSaveVideo = () => {
-		if ( editingVideoimageId === null ) {
-			return;
-		}
-		const hasVideo = tempVideoSource !== 'html5';
-		applyVideoAttributes(
-			editingVideoimageId,
-			hasVideo ? tempVideoSource : 'html5',
-			hasVideo ? tempVideoUrl : '',
-			hasVideo ? tempVideoId : ''
-		);
-	};
-
-	const handleRemoveVideo = () => {
-		if ( editingVideoimageId !== null ) {
-			applyVideoAttributes( editingVideoimageId, 'html5', '', '' );
-		}
+	/** Not for a click elsewhere, which chose where the focus goes */
+	const handleCloseVideo = () => {
+		editingVideo?.button.focus();
+		setEditingVideo( null );
 	};
 
 	/**
 	 * Save the caption, the alt text and the anchor of a slide
 	 *
-	 * @param imageId The slide.
-	 * @param text    What the popover holds.
+	 * @param index Place of the slide.
+	 * @param text  What the popover holds.
 	 */
-	const handleSaveText = (
-		imageId: number,
-		text: Partial< SliderImage >
-	) => {
+	const handleSaveText = ( index: number, text: Partial< SliderImage > ) => {
 		setAttributes( {
-			images: images.map( ( image ) => {
-				if ( image.id !== imageId ) {
+			images: images.map( ( image, i ) => {
+				if ( i !== index ) {
 					return image;
 				}
 				const { slideHash, ...others } = image;
@@ -740,13 +718,13 @@ export default function Edit( {
 	/**
 	 * Hide a slide on the page, or show it again
 	 *
-	 * @param imageId The slide.
-	 * @param button  The pressed button.
+	 * @param index  Place of the slide.
+	 * @param button The pressed button.
 	 */
-	const handleToggleHidden = ( imageId: number, button: HTMLElement ) => {
+	const handleToggleHidden = ( index: number, button: HTMLElement ) => {
 		setAttributes( {
-			images: images.map( ( image ) => {
-				if ( image.id !== imageId ) {
+			images: images.map( ( image, i ) => {
+				if ( i !== index ) {
 					return image;
 				}
 				// A slide that is shown is stored as if it never was hidden.
@@ -754,7 +732,7 @@ export default function Edit( {
 				return hidden === true ? shown : { ...image, hidden: true };
 			} ),
 		} );
-		changedSlideRef.current = { id: imageId, button };
+		changedSlideRef.current = { index, button };
 	};
 
 	/** Not for a click elsewhere, which chose where the focus goes */
@@ -778,7 +756,9 @@ export default function Edit( {
 							gallery
 							multiple
 							addToGallery
-							value={ images.map( ( l ) => l.id ) }
+							// Without any ID, the dialog would choose the whole
+							// library. No image has the ID 0.
+							value={ images.map( ( { id } ) => id || 0 ) }
 							onSelect={ onSelectGallery }
 							render={ ( { open } ) => (
 								<ToolbarButton
@@ -890,10 +870,7 @@ export default function Edit( {
 	 * @param index Number of the thumbnail.
 	 */
 	const selectThumbnail = ( index: number ) => {
-		// Not at the end of a drag, which also sends a click.
-		if ( stripSwiperRef.current?.allowClick ) {
-			swiperInstanceRef.current?.slideToLoop( index );
-		}
+		swiperInstanceRef.current?.slideToLoop( index );
 	};
 
 	return (
@@ -970,7 +947,7 @@ export default function Edit( {
 											? ' is-hidden-slide'
 											: ''
 									}` }
-									key={ item.id }
+									key={ slideKey( item, index ) }
 									data-swiper-slide-index={ index }
 								>
 									<div
@@ -1148,9 +1125,8 @@ export default function Edit( {
 												onClick={ () => {
 													const updatedimages =
 														images.filter(
-															( image ) =>
-																image.id !==
-																item.id
+															( _image, i ) =>
+																i !== index
 														);
 													setAttributes( {
 														images: updatedimages,
@@ -1176,24 +1152,21 @@ export default function Edit( {
 													} = item;
 													const duplicatedimage = {
 														...copy,
-														id:
-															Date.now() +
-															Math.random(),
+														// A slide without one gives a copy without one.
+														...( item.id && {
+															id:
+																Date.now() +
+																Math.random(),
+														} ),
 													};
-													const imageIndex =
-														images.findIndex(
-															( image ) =>
-																image.id ===
-																item.id
-														);
 													const updatedimages = [
 														...images.slice(
 															0,
-															imageIndex + 1
+															index + 1
 														),
 														duplicatedimage,
 														...images.slice(
-															imageIndex + 1
+															index + 1
 														),
 													];
 													setAttributes( {
@@ -1220,7 +1193,7 @@ export default function Edit( {
 													event: MouseEvent< HTMLElement >
 												) =>
 													handleToggleHidden(
-														item.id,
+														index,
 														event.currentTarget
 													)
 												}
@@ -1245,7 +1218,7 @@ export default function Edit( {
 													event: MouseEvent< HTMLElement >
 												) =>
 													setEditingText( {
-														id: item.id,
+														index,
 														button: event.currentTarget,
 													} )
 												}
@@ -1263,7 +1236,7 @@ export default function Edit( {
 													className="gslider-image-action-btn gslider-image-edit-btn"
 													onClick={ () =>
 														handleEditLink(
-															item.id,
+															index,
 															item.link,
 															item.tooltipText
 														)
@@ -1277,10 +1250,23 @@ export default function Edit( {
 											) }
 
 											<Button
+												ref={ (
+													button: HTMLButtonElement | null
+												) => {
+													videoButtonsRef.current.set(
+														index,
+														button
+													);
+												} }
 												icon={ <ToolbarVideoIcon /> }
 												className="gslider-image-action-btn gslider-image-edit-btn"
-												onClick={ () =>
-													handleEditVideo( item )
+												onClick={ (
+													event: MouseEvent< HTMLElement >
+												) =>
+													setEditingVideo( {
+														index,
+														button: event.currentTarget,
+													} )
 												}
 												label={ __(
 													'Edit Video',
@@ -1291,7 +1277,7 @@ export default function Edit( {
 										</div>
 
 										{ editingText &&
-											editingText.id === item.id && (
+											editingText.index === index && (
 												<SlideTextPopover
 													item={ item }
 													anchor={
@@ -1305,8 +1291,8 @@ export default function Edit( {
 													}
 													otherAnchors={ images
 														.filter(
-															( { id } ) =>
-																id !== item.id
+															( _image, i ) =>
+																i !== index
 														)
 														.map(
 															( { slideHash } ) =>
@@ -1316,7 +1302,7 @@ export default function Edit( {
 														) }
 													onSave={ ( text ) =>
 														handleSaveText(
-															item.id,
+															index,
 															text
 														)
 													}
@@ -1327,11 +1313,11 @@ export default function Edit( {
 												/>
 											) }
 
-										{ editingimageId === item.id && (
+										{ editingLink === index && (
 											<Popover
 												position="middle center"
 												onClose={ () =>
-													setEditingimageId( null )
+													setEditingLink( null )
 												}
 												focusOnMount="firstElement"
 												className="gslider-image-link-popover"
@@ -1416,7 +1402,7 @@ export default function Edit( {
 														<Button
 															variant="tertiary"
 															onClick={ () =>
-																setEditingimageId(
+																setEditingLink(
 																	null
 																)
 															}
@@ -1432,112 +1418,26 @@ export default function Edit( {
 											</Popover>
 										) }
 
-										{ editingVideoimageId === item.id && (
-											<Popover
-												position="middle center"
-												onClose={ () =>
-													setEditingVideoimageId(
-														null
+										{ editingVideo?.index === index && (
+											<SlideVideoPopover
+												item={ item }
+												anchor={ editingVideo.button }
+												hasVideo={
+													isExternalVideo( item ) ||
+													isFileVideo( item )
+												}
+												onSave={ ( video, poster ) =>
+													handleSaveVideo(
+														index,
+														video,
+														poster
 													)
 												}
-												focusOnMount="firstElement"
-												className="gslider-image-link-popover gslider-video-popover"
-											>
-												<div className="gslider-image-link-popover-wrapper">
-													<SwitcherControl
-														label={ __(
-															'Video Source',
-															'gslider-blocks'
-														) }
-														options={
-															IMAGE_SLIDER_VIDEO_SOURCE
-														}
-														value={
-															tempVideoSource
-														}
-														onChange={
-															handleVideoSourceChange
-														}
-													/>
-													{ tempVideoSource !==
-														'html5' && (
-														<InputControls
-															label={ __(
-																'Video URL',
-																'gslider-blocks'
-															) }
-															value={
-																tempVideoUrl
-															}
-															onChangeValue={
-																handleVideoUrlChange
-															}
-															helpText={
-																tempVideoUrl &&
-																! tempVideoId
-																	? __(
-																			'Could not find a video ID in this URL.',
-																			'gslider-blocks'
-																	  )
-																	: __(
-																			'The video opens on click, the slide image stays as its poster.',
-																			'gslider-blocks'
-																	  )
-															}
-														/>
-													) }
-													<div className="gslider-image-link-popover-buttons-wrapper">
-														<Button
-															variant="primary"
-															disabled={
-																tempVideoSource !==
-																	'html5' &&
-																! tempVideoId
-															}
-															onClick={
-																handleSaveVideo
-															}
-															className="gslider-image-link-save-button"
-														>
-															{ __(
-																'Save',
-																'gslider-blocks'
-															) }
-														</Button>
-														{ isExternalVideo(
-															item
-														) && (
-															<Button
-																variant="secondary"
-																isDestructive
-																onClick={
-																	handleRemoveVideo
-																}
-																className="gslider-image-link-remove-button"
-															>
-																{ __(
-																	'Remove Video',
-																	'gslider-blocks'
-																) }
-															</Button>
-														) }
-														<Button
-															variant="tertiary"
-															onClick={ () =>
-																setEditingVideoimageId(
-																	null
-																)
-															}
-															className="gslider-image-link-cancel-button"
-														>
-															{ __(
-																'Cancel',
-																'gslider-blocks'
-															) }
-														</Button>
-													</div>
-												</div>
-											</Popover>
+												onClose={ handleCloseVideo }
+												onFocusOutside={ () =>
+													setEditingVideo( null )
+												}
+											/>
 										) }
 									</div>
 								</div>
@@ -1644,6 +1544,29 @@ export default function Edit( {
 							className="swiper-pagination swiper-pagination-image-slider"
 							ref={ paginationInsideRef }
 						></div>
+
+						{ hasProgressLine && (
+							<div
+								className={ `gslider-autoplay-progress position-${ attributes.autoplayProgressPosition }` }
+								// As for the thumbnails: the canvas can be
+								// narrower than the previewed device.
+								style={
+									{
+										'--gslider-autoplay-progress-height':
+											progressHeightOf(
+												attributes,
+												deviceType
+											),
+									} as CSSProperties
+								}
+								aria-hidden="true"
+							>
+								<span
+									ref={ progressFillRef }
+									className="gslider-autoplay-progress-fill"
+								></span>
+							</div>
+						) }
 					</div>
 				) }
 
@@ -1742,20 +1665,18 @@ export default function Edit( {
 
 				{ hasThumbnailStrip && (
 					<ThumbnailStrip
-						items={ images.map(
-							( { id, url, alt, caption }, index ) => ( {
-								key: id,
-								image: url,
-								label:
-									alt?.trim() ||
-									caption?.trim() ||
-									sprintf(
-										/* translators: %d: number of the slide. */
-										__( 'Slide %d', 'gslider-blocks' ),
-										index + 1
-									),
-							} )
-						) }
+						items={ images.map( ( item, index ) => ( {
+							key: slideKey( item, index ),
+							image: item.url,
+							label:
+								item.alt?.trim() ||
+								item.caption?.trim() ||
+								sprintf(
+									/* translators: %d: number of the slide. */
+									__( 'Slide %d', 'gslider-blocks' ),
+									index + 1
+								),
+						} ) ) }
 						label={ __( 'Slide thumbnails', 'gslider-blocks' ) }
 						className="gslider-post-thumbs swiper"
 						stripRef={ stripRef }

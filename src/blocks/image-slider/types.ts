@@ -10,8 +10,11 @@ export type Styles = Record< string, string | undefined >;
 
 /** One slide. */
 export interface SliderImage {
-	/** The attachment, or a made up number for a duplicate. */
-	id: number;
+	/**
+	 * The attachment, or a made up number for a duplicate. Slides written by
+	 * hand or by a script can have none.
+	 */
+	id?: number;
 	url: string;
 	alt: string;
 	/** Saved with an empty alt, unless the image is a link. */
@@ -35,6 +38,8 @@ export interface SliderImage {
 	/** The video file. Only a slide with the source `file` has the two. */
 	videoFileUrl?: string;
 	videoFileId?: number;
+	/** `background` for a muted loop. A video a click starts has no such key. */
+	videoPlayback?: string;
 }
 
 /** What the controls save where the default does not tell it. */

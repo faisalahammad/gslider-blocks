@@ -35,6 +35,11 @@ return [
 		'Tablet' => 1,
 		'Mobile' => 1,
 	],
+	'carouselAutoWidth' => [
+		'Desktop' => false,
+		'Tablet' => false,
+		'Mobile' => false,
+	],
 	'carouselPerColumnGap' => [
 		'Desktop' => 0,
 		'Tablet' => 0,
@@ -57,6 +62,14 @@ return [
 		'Desktop' => 1000,
 		'Tablet' => 1000,
 		'Mobile' => 1000,
+	],
+	'showAutoplayProgress' => false,
+	'autoplayProgressPosition' => 'bottom',
+	'autoplayProgressColor' => '#007cba',
+	'autoplayProgressHeight' => [
+		'Desktop' => 3,
+		'Tablet' => 3,
+		'Mobile' => 3,
 	],
 	'infiniteLoop' => true,
 	'rewind' => false,

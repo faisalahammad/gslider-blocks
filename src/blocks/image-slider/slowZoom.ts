@@ -19,12 +19,16 @@ export const hasSlowZoom = ( {
  *
  * @param carouselPerColumn Columns per device.
  * @param device            `Desktop`, `Tablet` or `Mobile`.
+ * @param carouselAutoWidth Devices with slides of natural width, where several
+ *                          can show.
  * @return True when the zoom can run.
  */
 export const canZoomOn = (
 	carouselPerColumn: ImageSliderAttributes[ 'carouselPerColumn' ],
-	device: Device
+	device: Device,
+	carouselAutoWidth?: ImageSliderAttributes[ 'carouselAutoWidth' ]
 ): boolean =>
+	carouselAutoWidth?.[ device ] !== true &&
 	( Number( carouselPerColumn?.[ device ] ) ||
 		( device === 'Mobile' ? 1 : 2 ) ) < 2;
 

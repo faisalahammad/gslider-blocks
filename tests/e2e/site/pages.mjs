@@ -80,6 +80,18 @@ const IMAGE_LIGHTBOX = [
 	},
 ];
 
+const NATURAL_WIDTH = {
+	carouselAutoWidth: allDevices( true ),
+	carouselPerColumnGap: allDevices( 20 ),
+	layoutHeight: allDevices( 300 ),
+	infiniteLoop: true,
+};
+
+const naturalSlide = ( name, index ) => ( {
+	url: `${ IMAGES }/${ name }.svg`,
+	alt: `Image ${ index + 1 }`,
+} );
+
 const imageColumns = ( infiniteLoop ) => [
 	'image-slider',
 	{
@@ -187,6 +199,17 @@ const PAGES = {
 	// the second page.
 	'image-autoplay-released': [ AUTOPLAY_1_2_3 ],
 	'image-autoplay-released-off': [ AUTOPLAY_1_2_3 ],
+	'image-progress': [
+		[
+			'image-slider',
+			{
+				autoplay: true,
+				showPlayPause: true,
+				showAutoplayProgress: true,
+				autoplayDelay: allDevices( 2000 ),
+			},
+		],
+	],
 	'image-links-loop': [
 		[
 			'image-slider',
@@ -351,6 +374,24 @@ const PAGES = {
 			},
 		],
 	],
+	// Slides as wide as their images: a row that loops, and one that is too
+	// short for it.
+	'image-auto-width': [
+		[
+			'image-slider',
+			NATURAL_WIDTH,
+			[ 'hero-slide-1', 'product-1', 'logo-1' ]
+				.concat( [ 'hero-slide-2', 'product-2', 'logo-2' ] )
+				.map( naturalSlide ),
+		],
+		[
+			'image-slider',
+			NATURAL_WIDTH,
+			[ 'hero-slide-1', 'hero-slide-2', 'hero-slide-3' ].map(
+				naturalSlide
+			),
+		],
+	],
 	// The active slide in the middle, with a part of both neighbours.
 	'image-centered': [
 		[
@@ -394,6 +435,47 @@ const PAGES = {
 						? { ...slide, videoSource: 'file', videoFileUrl: CLIP }
 						: slide
 				),
+		],
+	],
+	// Two video files in view, then an image that opens the lightbox.
+	'image-video-files': [
+		[
+			'image-slider',
+			{
+				carouselPerColumn: allDevices( 2 ),
+				infiniteLoop: false,
+				keyboardNavigation: true,
+				showCaption: allDevices( true ),
+				enableLightbox: allDevices( true ),
+			},
+			SLIDES[ 'image-slider' ].slice( 0, 4 ).map( ( slide, index ) => ( {
+				...slide,
+				...( index < 2 && {
+					videoSource: 'file',
+					videoFileUrl: `${ CLIP }?${ index + 1 }`,
+				} ),
+			} ) ),
+		],
+	],
+	// Two looping videos, an image that opens the lightbox, and a video that a
+	// click starts.
+	'image-video-background': [
+		[
+			'image-slider',
+			{
+				carouselPerColumn: allDevices( 1 ),
+				infiniteLoop: false,
+				autoplay: false,
+				enableLightbox: allDevices( true ),
+			},
+			SLIDES[ 'image-slider' ].slice( 0, 4 ).map( ( slide, index ) => ( {
+				...slide,
+				...( index !== 2 && {
+					videoSource: 'file',
+					videoFileUrl: `${ CLIP }?${ index + 1 }`,
+				} ),
+				...( index < 2 && { videoPlayback: 'background' } ),
+			} ) ),
 		],
 	],
 	'image-thumbnails': [

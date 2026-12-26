@@ -64,6 +64,8 @@ declare module '@wordpress/block-editor' {
 			addToGallery?: boolean;
 			gallery?: boolean;
 			value?: number | number[];
+			/** The media library was closed, with a choice or without. */
+			onClose?: () => void;
 			render: ( props: { open: () => void } ) => ReactElement;
 		}
 	>;

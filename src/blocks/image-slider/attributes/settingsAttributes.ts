@@ -8,6 +8,15 @@ const settingsAttributes = {
 			Mobile: 1,
 		},
 	},
+	/** Slides as wide as their image at the height of the slider. */
+	carouselAutoWidth: {
+		type: 'object',
+		default: {
+			Desktop: false,
+			Tablet: false,
+			Mobile: false,
+		},
+	},
 	carouselPerColumnGap: {
 		type: 'object',
 		default: {
@@ -58,6 +67,26 @@ const settingsAttributes = {
 			Desktop: 1000,
 			Tablet: 1000,
 			Mobile: 1000,
+		},
+	},
+	showAutoplayProgress: {
+		type: 'boolean',
+		default: false,
+	},
+	autoplayProgressPosition: {
+		type: 'string',
+		default: 'bottom',
+	},
+	autoplayProgressColor: {
+		type: 'string',
+		default: '#007cba',
+	},
+	autoplayProgressHeight: {
+		type: 'object',
+		default: {
+			Desktop: 3,
+			Tablet: 3,
+			Mobile: 3,
 		},
 	},
 	infiniteLoop: {

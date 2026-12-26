@@ -34,6 +34,7 @@ import {
 	buildPaginationTablet,
 	buildPaginationMobile,
 } from './styling/buildPaginationStyles';
+import buildProgressLine from './styling/buildProgressLineStyles';
 import buildSlowZoom from './styling/buildSlowZoomStyles';
 import buildThumbnails from './styling/buildThumbnailStyles';
 import buildCursorFollowerStyles from '@Carousel/styling/buildCursorFollowerStyles';
@@ -65,6 +66,8 @@ const generateImageSliderStyle = ( attributes: ImageSliderAttributes ) => {
 
         ${ buildThumbnails( attributes, 'Desktop' ) }
 
+        ${ buildProgressLine( attributes, 'Desktop' ) }
+
         @media only screen and (max-width: 1024px) {
 
             ${ buildGlobalTablet( attributes ) }
@@ -84,6 +87,8 @@ const generateImageSliderStyle = ( attributes: ImageSliderAttributes ) => {
             ${ buildSlowZoom( attributes, 'Tablet' ) }
 
             ${ buildThumbnails( attributes, 'Tablet' ) }
+
+            ${ buildProgressLine( attributes, 'Tablet' ) }
         }
         
         @media only screen and (max-width: 767px) {
@@ -105,6 +110,8 @@ const generateImageSliderStyle = ( attributes: ImageSliderAttributes ) => {
             ${ buildSlowZoom( attributes, 'Mobile' ) }
 
             ${ buildThumbnails( attributes, 'Mobile' ) }
+
+            ${ buildProgressLine( attributes, 'Mobile' ) }
         }
     `;
 	/** End All Block Style */

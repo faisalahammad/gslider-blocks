@@ -98,6 +98,14 @@ describe( 'Image Slider: a new choice in the gallery', () => {
 		expect( merged[ 1 ] ).not.toHaveProperty( 'videoFileUrl' );
 	} );
 
+	it( 'keeps a looping video on its slide', () => {
+		const merged = mergeGallerySelection( [ 1, 2 ].map( fromLibrary ), [
+			{ ...slide, videoPlayback: 'background' },
+		] );
+		expect( merged[ 0 ].videoPlayback ).toBe( 'background' );
+		expect( merged[ 1 ] ).not.toHaveProperty( 'videoPlayback' );
+	} );
+
 	it( 'keeps a hidden slide hidden, and hides no other', () => {
 		const images = [
 			{ ...slide, hidden: true },
@@ -110,6 +118,45 @@ describe( 'Image Slider: a new choice in the gallery', () => {
 		expect( merged[ 0 ].hidden ).toBe( true );
 		expect( merged[ 1 ] ).not.toHaveProperty( 'hidden' );
 		expect( merged[ 2 ] ).not.toHaveProperty( 'hidden' );
+	} );
+
+	describe( 'with slides that have no ID', () => {
+		const written = ( name, id ) => ( {
+			...( id !== undefined && { id } ),
+			url: `https://example.com/${ name }.jpg`,
+			alt: name,
+		} );
+		const names = ( slides ) => slides.map( ( { id, alt } ) => id || alt );
+
+		it( 'keeps them all, as they are, before the new images', () => {
+			const images = [ written( 'a' ), written( 'b', 0 ) ];
+			const merged = mergeGallerySelection(
+				[ 1, 2 ].map( fromLibrary ),
+				images
+			);
+			expect( names( merged ) ).toEqual( [ 'a', 'b', 1, 2 ] );
+			expect( merged[ 0 ] ).toBe( images[ 0 ] );
+			expect( merged[ 1 ] ).toBe( images[ 1 ] );
+		} );
+
+		it( 'keeps them behind the slide they stood behind', () => {
+			const images = [
+				written( 'a' ),
+				fromLibrary( 1 ),
+				written( 'b' ),
+				fromLibrary( 2 ),
+				written( 'c' ),
+				fromLibrary( 3 ),
+			];
+			const choose = ( ...ids ) =>
+				names(
+					mergeGallerySelection( ids.map( fromLibrary ), images )
+				);
+			expect( choose( 1, 2, 3 ) ).toEqual( [ 'a', 1, 'b', 2, 'c', 3 ] );
+			// The slide before "c" is taken out.
+			expect( choose( 1, 3 ) ).toEqual( [ 'a', 1, 'b', 'c', 3 ] );
+			expect( choose( 3, 2, 1 ) ).toEqual( [ 'a', 3, 2, 'c', 1, 'b' ] );
+		} );
 	} );
 
 	it( 'adds no key for a setting the slide does not have', () => {

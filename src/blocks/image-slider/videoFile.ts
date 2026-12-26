@@ -1,4 +1,5 @@
 import type { SliderImage } from './types';
+import visibleSlides from './visibleSlides';
 
 const FILE_URL = /^https?:\/\/[^\s"'<>]+$/i;
 const FILE_TYPE = /\.(mp4|m4v|webm|ogv|ogg|mov)$/i;
@@ -36,3 +37,21 @@ export const isFileVideo = ( {
 	videoFileUrl,
 }: Pick< SliderImage, 'videoSource' | 'videoFileUrl' > ): boolean =>
 	videoSource === 'file' && isFileVideoUrl( videoFileUrl );
+
+/**
+ * Whether the video file of a slide plays muted in a loop, without a click.
+ *
+ * @param item Slide.
+ * @return True when it does.
+ */
+export const isBackgroundVideo = ( item: SliderImage ): boolean =>
+	item.videoPlayback === 'background' && isFileVideo( item );
+
+/**
+ * Whether visitors get at least one slide with such a video.
+ *
+ * @param images Slides of the block.
+ * @return True with at least one.
+ */
+export const hasBackgroundVideo = ( images: SliderImage[] = [] ): boolean =>
+	visibleSlides( images ).some( isBackgroundVideo );

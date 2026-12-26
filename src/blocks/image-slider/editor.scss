@@ -153,6 +153,27 @@
 	margin: 16px 0 0;
 }
 
+.gslider-video-popover {
+
+	// The popover would lie over the media library.
+	&.is-library-open {
+		visibility: hidden;
+	}
+
+	.gslider-image-link-save-button:disabled {
+		opacity: 0.4;
+	}
+
+	.gslider-slide-video-file {
+		margin: 0 0 8px;
+		overflow-wrap: anywhere;
+	}
+
+	.components-notice {
+		margin: 12px 0;
+	}
+}
+
 // Buttons in a grid: Aspect Ratio has two with words above rows of four ratios,
 // Image Position has one above the nine points.
 .gslider-alignment-control .gslider-alignment-group-btn {

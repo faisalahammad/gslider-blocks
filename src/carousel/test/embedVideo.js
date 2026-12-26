@@ -1,7 +1,12 @@
 /**
  * Internal dependencies
  */
-import { parseVideo, pauseAllEmbedVideos } from '../embedVideo';
+import {
+	initEmbedVideos,
+	parseVideo,
+	pauseAllEmbedVideos,
+	pauseEmbedVideos,
+} from '../embedVideo';
 
 /*
  * The same links as tests/phpunit/Carousel/EmbedVideoBuilderTest.php, so
@@ -131,5 +136,59 @@ describe( 'Shared video facade: pauseAllEmbedVideos', () => {
 		pauseAllEmbedVideos( swiper );
 		expect( swiper.autoplay.start ).toHaveBeenCalledTimes( times );
 		expect( swiper.el.dataset.embedAutoplayStopped ).toBe( undefined );
+	} );
+} );
+
+describe( 'Shared video facade: a video file', () => {
+	const URL = 'https://example.org/clip.mp4';
+	const facade = ( id = URL ) => {
+		document.body.innerHTML = `<div class="file-scope"><div class="gslider-embed-video" data-embed-type="file" data-embed-id="${ id }"><img class="gslider-embed-video-poster" alt="" /><button class="gslider-embed-video-play"></button></div></div>`;
+		return document.querySelector( 'button' );
+	};
+	beforeAll( () => initEmbedVideos( '.file-scope' ) );
+
+	it( 'becomes a player on a click', () => {
+		const button = facade();
+		expect( document.querySelector( 'video' ) ).toBe( null );
+		button.click();
+		const video = document.querySelector( 'video' );
+		expect( video.src ).toBe( URL );
+		expect( video.controls ).toBe( true );
+		expect( video.autoplay ).toBe( true );
+		expect( video.playsInline ).toBe( true );
+		expect( video.previousElementSibling ).toBe( button );
+		expect( button.hidden ).toBe( true );
+		expect( document.querySelector( 'img' ).hidden ).toBe( true );
+	} );
+
+	it.each( [
+		'',
+		'/clip.mp4',
+		'javascript:alert(1)',
+		'https://a.b/c d.mp4',
+	] )( 'stays as it is with "%s"', ( id ) => {
+		const button = facade( id );
+		button.click();
+		expect( document.querySelector( 'video' ) ).toBe( null );
+		expect( button.hidden ).toBe( false );
+		expect( document.querySelector( 'img' ).hidden ).toBe( false );
+	} );
+
+	it.each( [
+		[ 'is paused outside the view', 0, false, 1 ],
+		[ 'goes on in view', 1, true, 0 ],
+	] )( '%s', ( name, activeIndex, hasVisible, times ) => {
+		document.body.innerHTML =
+			'<div class="swiper-slide"></div><div class="swiper-slide"><div class="gslider-embed-video"><video></video></div></div>';
+		const video = document.querySelector( 'video' );
+		video.pause = jest.fn();
+		expect(
+			pauseEmbedVideos( {
+				slides: [ ...document.querySelectorAll( '.swiper-slide' ) ],
+				activeIndex,
+				slidesPerViewDynamic: () => 1,
+			} )
+		).toBe( hasVisible );
+		expect( video.pause ).toHaveBeenCalledTimes( times );
 	} );
 } );

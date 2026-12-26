@@ -217,6 +217,127 @@ for ( const key of [ null, 'Enter', 'Space' ] ) {
 	} );
 }
 
+test( 'image-video-files: one video plays at a time', async ( { page } ) => {
+	const files = [];
+	page.on( 'request', ( request ) => {
+		if ( request.url().includes( '.webm' ) ) {
+			files.push( request.url() );
+		}
+	} );
+	const slider = await open( page, 'image-video-files', 'image-slider' );
+	const boxes = slider.track.locator( '.gslider-embed-video' );
+	const captions = slider.track.locator( '.gslider-image-slider-caption' );
+	const videos = slider.track.locator( 'video' );
+	const isPaused = ( n, paused ) =>
+		expect( videos.nth( n ) ).toHaveJSProperty( 'paused', paused );
+	const play = async ( n ) => {
+		await boxes.nth( n ).getByRole( 'button' ).click();
+		// The clip is short.
+		await videos.nth( n ).evaluate( ( video ) => {
+			video.loop = true;
+		} );
+		await isPaused( n, false );
+	};
+	expect( files ).toEqual( [] );
+	await expect( captions.first() ).toBeVisible();
+
+	await play( 0 );
+	await expect( videos.first() ).toHaveAccessibleName( 'Image 1' );
+	await expect( captions.first() ).toBeHidden();
+	await expect( captions.nth( 1 ) ).toBeVisible();
+
+	await play( 1 );
+	await isPaused( 0, true );
+	const view = await slider.view();
+	await expect( videos.nth( 1 ) ).toBeFocused();
+	await page.keyboard.press( 'ArrowRight' );
+	await page.waitForTimeout( 800 );
+	expect( await slider.view() ).toEqual( view );
+
+	// The second video is still in view, next to an image.
+	await slider.press( slider.next );
+	await isPaused( 1, false );
+	await slider.track.locator( 'a[data-fslightbox]' ).first().click();
+	await expect( page.getByRole( 'dialog' ) ).toBeVisible();
+	await isPaused( 1, true );
+} );
+
+test.describe( 'image-video-background', () => {
+	const openLoops = async ( page ) => {
+		const files = [];
+		page.on( 'request', ( request ) => {
+			if ( request.url().includes( '.webm' ) ) {
+				files.push( request.url().split( '?' )[ 1 ] );
+			}
+		} );
+		const slider = await open(
+			page,
+			'image-video-background',
+			'image-slider'
+		);
+		const loops = slider.track.locator( '.gslider-autoplay-video' );
+		return {
+			slider,
+			files,
+			button: slider.root.locator( '.gslider-play-pause' ),
+			plays: ( ...expected ) =>
+				expect
+					.poll( () =>
+						loops.evaluateAll( ( videos ) =>
+							videos.map( ( { paused } ) => ! paused )
+						)
+					)
+					.toEqual( expected ),
+		};
+	};
+
+	test( 'the video in view plays, and the button stops it', async ( {
+		page,
+	} ) => {
+		const { slider, files, button, plays } = await openLoops( page );
+		await plays( true, false );
+		expect( new Set( files ) ).toEqual( new Set( [ '1' ] ) );
+		await slider.press( slider.next );
+		await plays( false, true );
+
+		const view = await slider.view();
+		for ( const key of [ 'Enter', 'Space' ] ) {
+			await button.press( key );
+			await plays( false, false );
+			await button.press( key );
+			await plays( false, true );
+		}
+		await page.waitForTimeout( 1500 );
+		// The button does not start the slides.
+		expect( await slider.view() ).toEqual( view );
+	} );
+
+	test( 'it stands still behind the lightbox', async ( { page } ) => {
+		const { slider, plays } = await openLoops( page );
+		await plays( true, false );
+		// By script, because the image is not in view.
+		await slider.track
+			.locator( 'a[data-fslightbox]' )
+			.first()
+			.evaluate( ( link ) => link.click() );
+		const dialog = page.getByRole( 'dialog' );
+		await expect( dialog ).toBeVisible();
+		await plays( false, false );
+		await page.keyboard.press( 'Escape' );
+		await expect( dialog ).toBeHidden();
+		await plays( true, false );
+	} );
+
+	test( 'only the image shows with reduced motion', async ( { page } ) => {
+		await page.emulateMedia( { reducedMotion: 'reduce' } );
+		const { slider, files, button, plays } = await openLoops( page );
+		await expect( button ).toBeHidden();
+		await slider.press( slider.next );
+		await plays( false, false );
+		expect( files ).toEqual( [] );
+	} );
+} );
+
 test.describe( 'the thumbnails of an image slider', () => {
 	const stripOf = ( slider ) => slider.root.locator( '.gslider-post-thumbs' );
 	const imageOf = ( n ) => [ expect.stringContaining( `Image ${ n }` ) ];
@@ -286,6 +407,35 @@ test.describe( 'the thumbnails of an image slider', () => {
 			expect( await slider.view() ).toEqual( imageOf( n ) );
 		}
 	} );
+} );
+
+test( 'the progress line of an image slider fills and starts again', async ( {
+	page,
+} ) => {
+	const slider = await open( page, 'image-progress', 'image-slider' );
+	const line = slider.root.locator( '.gslider-autoplay-progress' );
+	const part = () =>
+		line.evaluate(
+			( element ) =>
+				element.firstElementChild.getBoundingClientRect().width /
+				element.getBoundingClientRect().width
+		);
+	await page.mouse.move( 0, 0 );
+	await expect( line ).toBeVisible();
+	expect( ( await line.boundingBox() ).height ).toBe( 3 );
+	await expect.poll( part ).toBeGreaterThan( 0.7 );
+	await expect.poll( part ).toBeLessThan( 0.3 );
+
+	// It stands still with the slider.
+	await expect.poll( part ).toBeGreaterThan( 0.4 );
+	await slider.root.locator( '.gslider-play-pause' ).click();
+	await page.waitForTimeout( 300 );
+	const paused = await part();
+	await page.waitForTimeout( 1000 );
+	expect( await part() ).toBeCloseTo( paused, 2 );
+
+	await page.emulateMedia( { reducedMotion: 'reduce' } );
+	await expect( line ).toBeHidden();
 } );
 
 test( 'autoplay moves on its own', async ( { page } ) => {
@@ -431,6 +581,49 @@ test( 'an image slider fits its images as saved', async ( { page } ) => {
 		await expect( image ).toHaveCSS( 'object-position', '50% 0%' );
 		await expect( image ).toHaveCSS( 'height', '300px' );
 	}
+} );
+
+test( 'image slides have the width of their image', async ( { page } ) => {
+	const logs = [];
+	page.on( 'console', ( message ) => logs.push( message.text() ) );
+	const slider = await open( page, 'image-auto-width', 'image-slider' );
+	const boxes = await slider.track
+		.locator( '.gslider-image-item img' )
+		.evaluateAll( ( images ) =>
+			images.map( ( image ) => ( {
+				ratio: image.naturalWidth / image.naturalHeight,
+				image: image.getBoundingClientRect().width,
+				height: image.getBoundingClientRect().height,
+				slide: image.closest( '.swiper-slide' ).getBoundingClientRect()
+					.width,
+			} ) )
+		);
+	expect( boxes ).toHaveLength( 6 );
+	expect( new Set( boxes.map( ( { ratio } ) => ratio ) ).size ).toBe( 3 );
+	// At a height of 300 the widest image is wider than the slider, which cuts it.
+	const { width } = await slider.track.boundingBox();
+	expect( boxes.some( ( { ratio } ) => 300 * ratio > width ) ).toBe( true );
+	for ( const { ratio, image, height, slide } of boxes ) {
+		expect( height ).toBeCloseTo( 300, 0 );
+		const expected = Math.min( 300 * ratio, width );
+		expect( Math.abs( image - expected ) ).toBeLessThan( 1 );
+		expect( Math.abs( slide - image ) ).toBeLessThan( 1 );
+	}
+
+	const row = await slider.goAround( () => slider.press( slider.next ) );
+	expect( new Set( row.flat() ).size ).toBe( 6 );
+	expect( await slider.view() ).toEqual( row[ 0 ] );
+
+	// Three images are too few for a loop. The slider goes around all the same.
+	slider.root = page.locator( '.gslider-image-slider-wrapper' ).nth( 1 );
+	slider.track = slider.root.locator( '.swiper' );
+	slider.next = slider.root.locator( '.swiper-button-next' );
+	await slider.ready();
+	const pages = await slider.goAround( () => slider.press( slider.next ) );
+	expect( pages.length ).toBeGreaterThan( 1 );
+	expect( new Set( pages.flat() ).size ).toBe( 3 );
+	expect( await slider.view() ).toEqual( pages[ 0 ] );
+	expect( logs.filter( ( text ) => /loop/i.test( text ) ) ).toEqual( [] );
 } );
 
 test( 'the marquee keeps moving', async ( { page } ) => {
