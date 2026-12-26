@@ -25,7 +25,7 @@
       "carousel"
     ]
   },
-  "totalAttributes": 590,
+  "totalAttributes": 591,
   "slideItemSchema": {
     "type": "object",
     "properties": {
@@ -961,6 +961,10 @@
     "infiniteLoop": {
       "type": "boolean",
       "default": true
+    },
+    "enablePreloader": {
+      "type": "boolean",
+      "default": false
     },
     "allowTouchMove": {
       "type": "boolean",
