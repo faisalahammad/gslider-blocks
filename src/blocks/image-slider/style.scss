@@ -27,6 +27,7 @@
 @use "styles/preset-split";
 @use "styles/preset-thumbnails";
 @use "styles/preset-gallery-grid";
+@use "styles/preset-arches";
 @use "styles/preset-next-up";
 @include shuffle.wait(".gslider-image-slider-wrapper[data-random-order]");
 
@@ -931,4 +932,5 @@ $dots: ".swiper-pagination:not(.swiper-pagination-progressbar)";
 @include preset-split.styles;
 @include preset-thumbnails.styles;
 @include preset-gallery-grid.styles;
+@include preset-arches.styles;
 @include preset-next-up.styles;

@@ -6,6 +6,7 @@
  */
 
 import type { Preset, PresetStyles } from './presets/baseStyles';
+import presetArches, { archesStyles } from './presets/presetArches';
 import presetClassic, { classicStyles } from './presets/presetClassic';
 import presetGalleryGrid, {
 	galleryGridStyles,
@@ -29,6 +30,7 @@ export const presetStyles: Record< string, PresetStyles > = {
 	split: splitStyles,
 	thumbnails: thumbnailsStyles,
 	'gallery-grid': galleryGridStyles,
+	arches: archesStyles,
 	'next-up': nextUpStyles,
 };
 
@@ -41,5 +43,6 @@ export const IMAGE_SLIDER_PRESETS: Preset[] = [
 	presetSplit,
 	presetThumbnails,
 	presetGalleryGrid,
+	presetArches,
 	presetNextUp,
 ];

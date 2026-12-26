@@ -464,6 +464,28 @@ describe( 'The Gallery Grid preset', () => {
 	} );
 } );
 
+describe( 'The Arches preset', () => {
+	const { arches } = presetStyles;
+
+	it( 'has one picture in the middle and its neighbors beside it', () => {
+		expect( arches.centeredSlides ).toBe( true );
+		// Neighbors at both sides on every device.
+		Object.values( arches.carouselPerColumn ).forEach( ( columns ) =>
+			expect( columns ).toBeGreaterThan( 1 )
+		);
+	} );
+
+	it( 'has arches with a flat foot', () => {
+		DEVICES.forEach( ( device ) => {
+			const { top, right, bottom, left } =
+				arches[ `imageBorderRadius${ device }` ];
+			expect( [ bottom, left ] ).toEqual( [ '0', '0' ] );
+			expect( Number( top ) ).toBeGreaterThan( 500 );
+			expect( right ).toBe( top );
+		} );
+	} );
+} );
+
 describe( 'The Next Up preset', () => {
 	it( 'keeps the next picture in the corner, away from the arrows', () => {
 		const { 'next-up': nextUp } = presetStyles;

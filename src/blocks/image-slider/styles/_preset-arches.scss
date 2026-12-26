@@ -1,0 +1,183 @@
+@use "../../../carousel/styles/caption-position";
+
+/*
+ * Preset "Arches": what its settings in presets/presetArches.tsx cannot say.
+ * The rules for a preset file are in `_preset-classic.scss`.
+ */
+$line: 112px;
+
+@mixin styles {
+
+	.gslider-image-slider-wrapper.is-preset-arches {
+		// The text is dark, so a gradient behind it is light.
+		--gslider-caption-scrim-from: rgba(248, 240, 226, 0.95);
+		--gslider-caption-scrim-to: rgba(248, 240, 226, 0.8);
+
+		// The neighbors go on to the edges, and the line stands above the slider.
+		overflow-x: clip;
+
+		> .swiper:not(.swiper-vertical, .gslider-post-thumbs) {
+			overflow: visible;
+		}
+
+		.gslider-image-slider-content-wrapper {
+			overflow: visible;
+		}
+
+		.gslider-image-slider-content-wrapper .gslider-image-item {
+			overflow: visible;
+			// The shape is a setting of the box.
+			border-radius: inherit;
+			// They grow and shrink on one ground line.
+			transform-origin: 50% 100%;
+			// The last three are those of the generated rule.
+			transition: scale 0.8s cubic-bezier(0.3, 0.7, 0.2, 1), transform var(--transition-duration) ease, opacity var(--transition-duration) ease, filter var(--transition-duration) ease;
+
+			:is(img, .gslider-image-link, .gslider-autoplay-video-box, .gslider-autoplay-video) {
+				border-radius: inherit;
+			}
+
+			// The line around the arch.
+			&::before {
+				content: "";
+				position: absolute;
+				inset: -11px -11px 0;
+				border: 1px solid #8b8a5b;
+				border-bottom: 0;
+				border-radius: inherit;
+				opacity: 0;
+				transition: opacity 0.4s ease;
+				pointer-events: none;
+			}
+		}
+
+		.gslider-image-slider-content-wrapper .gslider-image-slider-caption {
+			text-wrap: balance;
+			// Here too, all but the first.
+			transition: opacity 0.4s ease, color 0.3s ease-in-out, background-color 0.3s ease-in-out, border-color 0.3s ease-in-out;
+		}
+
+		@media (prefers-reduced-motion: reduce) {
+
+			.gslider-image-slider-content-wrapper :is(.gslider-image-item, .gslider-image-slider-caption),
+			.gslider-image-slider-content-wrapper .gslider-image-item::before {
+				transition: none;
+			}
+		}
+
+		// The text beside a picture leaves the line around the arch free.
+		&[class*="is-caption-split"] .gslider-image-slider-content-wrapper {
+			column-gap: 30px;
+		}
+
+		// Over a picture the dark text stands on a light ground. It lies between
+		// the picture and the caption, whose own color covers it.
+		&:not(.is-caption-below, .has-caption-gradient, [class*="is-caption-split"]) {
+
+			.gslider-image-item {
+				z-index: -2;
+			}
+
+			.gslider-image-slider-caption {
+				bottom: 18px;
+			}
+
+			.gslider-image-slider-caption::before {
+				content: "";
+				position: absolute;
+				inset: 0 0 -18px;
+				z-index: -1;
+				background: rgba(248, 240, 226, 0.88);
+				pointer-events: none;
+			}
+		}
+
+		// Nothing cuts the gradient off at the sides.
+		&.has-caption-gradient .gslider-image-slider-content-wrapper .gslider-image-slider-caption::before {
+			inset-inline: 0;
+		}
+
+		/*
+		 * A line for the arrows below the pictures, also where a slide has no text.
+		 * A text of up to three lines fits into it, a longer one makes it higher.
+		 */
+		> .swiper:not(.swiper-vertical, .gslider-post-thumbs) .swiper-slide {
+			box-sizing: border-box;
+			align-items: flex-start;
+			padding-block-end: $line;
+		}
+
+		@include caption-position.when-stacked {
+
+			.gslider-image-slider-caption {
+				width: 128%;
+
+				@media (max-width: 767px) {
+					width: 104%;
+				}
+			}
+
+			> .swiper:not(.swiper-vertical) .gslider-image-slider-caption {
+				min-height: $line;
+				margin-block-end: -$line;
+			}
+
+			// Dots inside have a line of 32px below it.
+			&:has(> .swiper:not(.swiper-pagination-disabled) > .swiper-pagination:not(:empty, .swiper-pagination-progressbar)) > .swiper > .bottom-center {
+				margin-bottom: 32px;
+			}
+		}
+
+		// Arrows at another place need no line.
+		> .swiper:is(.swiper-navigation-disabled, :not(:has(> .bottom-center))) {
+
+			.swiper-slide {
+				padding-block-end: 0;
+			}
+
+			.swiper-slide .gslider-image-slider-content-wrapper .gslider-image-slider-caption {
+				min-height: 0;
+				margin-block-end: 0;
+			}
+		}
+
+		// The bar would cross the arch.
+		> .swiper > .swiper-pagination-progressbar {
+			inset-block: auto 0;
+		}
+
+		// Arrows outside replace the padding of the block.
+		&.outside > .swiper:not(.swiper-navigation-disabled, .gslider-post-thumbs) {
+			padding-block-end: 40px;
+		}
+
+		&.outside:not(.top-left, .top-center, .top-right) > .swiper:not(.swiper-navigation-disabled, .gslider-post-thumbs) {
+			padding-block-start: 66px;
+
+			@media (max-width: 767px) {
+				padding-block-start: 48px;
+			}
+		}
+
+		// The neighbors end before arrows and thumbnails at the sides.
+		&:is(.outside.center, .has-thumb-strip) > .swiper:not(.swiper-vertical, .gslider-post-thumbs) {
+			overflow-x: clip;
+		}
+
+		.swiper-slide-active .gslider-image-item::before {
+			opacity: 1;
+		}
+
+		// `scale` leaves `transform` to the hover effects.
+		&:not(.is-mode-marquee) .swiper-initialized .swiper-slide:not(.swiper-slide-active) {
+
+			.gslider-image-item {
+				scale: 0.76;
+			}
+
+			.gslider-image-slider-caption {
+				opacity: 0;
+			}
+		}
+	}
+}
