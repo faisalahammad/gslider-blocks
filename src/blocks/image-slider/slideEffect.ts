@@ -37,6 +37,17 @@ export const isSingleSlideEffect = ( effect?: string ): effect is string =>
 	SINGLE_SLIDE_EFFECTS.includes( effect! );
 
 /**
+ * The effect `save()` prints. One effect counts for all devices, and slides of
+ * natural width stand side by side.
+ *
+ * @param effect          Chosen effect.
+ * @param hasNaturalWidth Whether the slides have their natural width on a device.
+ * @return `slide` for an effect that shows one slide at a time there.
+ */
+export const effectToSave = ( effect: string, hasNaturalWidth: boolean ) =>
+	hasNaturalWidth && isSingleSlideEffect( effect ) ? 'slide' : effect;
+
+/**
  * Whether a device shows more than one column. The shared rule reads whole
  * numbers, so 1.2 columns, which show a part of the next slide, count as one.
  *

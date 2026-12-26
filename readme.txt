@@ -58,6 +58,7 @@ A versatile carousel for displaying images, brand assets, or partner logos with 
 
 * Lightbox: Opens images and videos in a full-screen overlay with zoom, captions, thumbnails, a counter and full keyboard and screen reader support, switched on per device (Desktop, Tablet, Mobile). Custom links open where it is off
 * Custom Tooltips: Add descriptive hover text with complete styling control (typography, colors, position)
+* Video Slides: Play self-hosted video files, YouTube or Vimeo in a slide. Nothing of the video loads before a click on its play button
 * Clickable Images: Link each image to custom internal or external URLs
 * Block Transforms: Convert Core Gallery, Image, and Cover blocks directly into an Image Slider while keeping alt text, captions, and links
 * Caption Support: Display and style image captions for better context
@@ -305,6 +306,7 @@ The plugin does not track usage or send any data about the site.
 * Image Slider: New setting Image Size under Performance Settings. The slides on the front end load the chosen file, and no larger one, instead of the full upload. The lightbox still opens the full image, and the editor keeps showing it. An image without a file of that size keeps the full one, and images from other sites stay as they are.
 * Image Slider: New effects Fade, Flip and Cube under Carousel Effect. They show one image at a time and run while Number of Columns is 1 on every device; with more columns the slider slides.
 * Image Slider: A slide can play a video file from your media library. Choose Video file in the video settings of the slide. The slide shows its image until a visitor presses play, and the poster image can be replaced there too.
+* Image Slider: Only one video of the Image Sliders on a page plays at a time, YouTube and Vimeo included. A caption over the image is hidden once a video file plays in its slide, so it does not cover the controls.
 * Image Slider: New effect Cards, a stack of images. The switch Card Shadows darkens the cards behind the top one.
 * Image Slider: New effect Creative with four transition styles: Push, Tilt, Depth and Shift.
 * Image Slider: One or more Image blocks, or Cover blocks with an image, can be turned into an Image Slider. The first heading or paragraph of a cover becomes the caption; its overlay, buttons and other blocks are not carried over.
@@ -316,6 +318,9 @@ The plugin does not track usage or send any data about the site.
 * Image Slider: Screen readers get only the slides that can be seen. A slider without arrows and dots hides none.
 * Image Slider: A slide can be marked as decorative, so that screen readers skip its image. An image that is a link or opens the lightbox keeps its name.
 * Image Slider: The caption and the alt text of a slide can be edited in the block, with a new button in the toolbar of the slide. An edited text stays when the gallery is opened again, the other slides follow the media library as before.
+* Image Slider: In a slider whose slides were written by hand or by a script, without an ID, each button of a slide changes only that slide in the editor. Delete removed all slides before. "Edit images" keeps these slides too.
+* Image Slider: A mouse press on a slide in the editor selects the block, and the slider no longer follows the pointer over the settings afterwards.
+* Image Slider: "Edit images" keeps the slides made with "Duplicate", with everything set for them. It dropped them before.
 * Image Slider: The toolbar of a slide in the editor also shows when one of its buttons is reached with the keyboard, and on a narrow slide its buttons wrap instead of covering the next slide.
 * Image Slider: With Infinite Loop on and too few images for it, the slider goes from the last image back to the first instead of mixing up their order. Nothing has to be saved again.
 * Image Slider: Number of Columns takes one decimal place, so a part of the next image can show that there is more to swipe, such as 1.2 on a phone.
@@ -325,6 +330,7 @@ The plugin does not track usage or send any data about the site.
 * Image Slider: New setting Center the Active Slide under Carousel Settings. With a decimal number of columns, a part of the images on both sides shows.
 * Image Slider: New setting Rewind under Carousel Settings. At the last image, Next goes back to the first one, without a loop.
 * Image Slider: New setting Play/Pause Button under Carousel Settings. Visitors can stop a slider that moves on its own, also with the keyboard and on a touch screen. It is on when you turn Autoplay on, and in the Full-Width Hero Slider pattern. Image Sliders that already have Autoplay on get the button too, without saving them again. Turn the setting off to remove it from one slider. To keep it off the sliders saved before this version, return false from the filter gslider_runtime_play_pause.
+* Image Slider: New setting Autoplay Progress Line under Carousel Settings. A thin line at the top or bottom of the slider fills until the next image comes. Its color and its height per device can be set. It stands still when the slider does, and is not shown to visitors who ask for less motion.
 * Image Slider: New setting Slides per Step under Carousel Settings, for each device. One press or swipe can move several images or a full page, with one dot for each step.
 * Image Slider: New setting Caption Position under Layout & Content Setting. With Overlay on hover, a caption shows while the pointer is over its slide or the keyboard is used in the slider. On a touch screen it always shows.
 * Image Slider: Caption Position has the choice Below image. The images keep one size, and a long caption makes only the slide longer. Default caption colors change to dark text, which can be read on a light page. An image without a fit of its own gets Cover, so it fills its frame above the caption.
@@ -334,6 +340,7 @@ The plugin does not track usage or send any data about the site.
 * Image Slider: A slide can be hidden with a new button in its toolbar, and shown again later with its link, caption, tooltip and video. A hidden slide is not on the page and is not counted.
 * Image Slider: New switch Hash Navigation under Carousel Settings. A slide with an anchor gets its own link, which opens the page at that slide. The address follows the slides and adds nothing to the browser history.
 * Image Slider: New switch Show Thumbnails, for each device. A row of small images below the slider shows which slide is in view, and a press on one goes to its slide. Two new Thumbnails panels set their number, gap, height, corners, opacity and the color of the active one.
+* Image Slider: New switch Natural Image Width under Carousel Settings, for each device. Landscape and portrait photos stand side by side at one height, each as wide as it is, and none is cropped unless it is wider than the slider.
 * Developers: The REST API reports the columns and gaps an Image Slider shows when its stored setting leaves out a device.
 * Developers: The filter `gslider_legacy_lightbox` brings back the previous lightbox for now. It will be removed in a later release.
 

@@ -94,13 +94,57 @@ describe( 'playback rules for videos in sliders', () => {
 		expect( pause ).not.toHaveBeenCalled();
 	} );
 
-	it( 'gives a player its poster, its name and no swipe', () => {
+	it( 'gives a player its poster and its name', () => {
 		const [ video ] = show( box() );
 		send( video, 'loadstart' );
 		expect( video.poster ).toBe( POSTER );
 		expect( video.getAttribute( 'aria-label' ) ).toBe( 'A clip' );
-		expect( video.classList.contains( 'swiper-no-swiping' ) ).toBe( true );
 	} );
+
+	it( 'marks the slide of a video file', () => {
+		const [ video ] = show(
+			`<div class="swiper-slide">${ box() }</div><div class="swiper-slide">${ box(
+				READY,
+				'youtube'
+			) }</div>`
+		);
+		send( video, 'loadstart' );
+		expect(
+			[ ...document.querySelectorAll( '.swiper-slide' ) ].map(
+				( slide ) => slide.classList.contains( 'has-video-player' )
+			)
+		).toEqual( [ true, false ] );
+	} );
+
+	it.each( [
+		[ 'the controls of a high player', 300, 230, 'touch', false, true ],
+		[ 'its picture with a finger', 300, 210, 'touch', true, false ],
+		[ 'its picture with a mouse', 300, 210, 'mouse', true, true ],
+		[ 'the picture of a low player', 100, 40, 'touch', true, false ],
+		[ 'the controls of a low player', 100, 60, 'touch', false, true ],
+	] )(
+		'a press on %s',
+		( name, height, clientY, pointerType, reaches, keepsFocus ) => {
+			const [ video ] = show( box( '<video tabindex="0"></video>' ) );
+			send( video, 'loadstart' );
+			video.getBoundingClientRect = () => ( { bottom: height, height } );
+			video.focus();
+			const seen = jest.fn();
+			document
+				.querySelector( '.video-scope' )
+				.addEventListener( 'pointerdown', seen );
+			const press = new window.MouseEvent( 'pointerdown', {
+				bubbles: true,
+				cancelable: true,
+				clientY,
+			} );
+			Object.assign( press, { pointerType } );
+			video.dispatchEvent( press );
+			expect( seen ).toHaveBeenCalledTimes( reaches ? 1 : 0 );
+			expect( press.defaultPrevented ).toBe( false );
+			expect( document.activeElement === video ).toBe( keepsFocus );
+		}
+	);
 
 	it( 'keeps a poster and a name that are there, and adds no empty name', () => {
 		const [ own, unnamed ] = show(

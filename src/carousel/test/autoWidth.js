@@ -5,6 +5,8 @@ import {
 	autoWidthClasses,
 	autoWidthOf,
 	hasRoomToLoop,
+	keepLoopFilled,
+	mostSlidesInView,
 	perViewFor,
 } from '../autoWidth';
 
@@ -98,5 +100,44 @@ describe( 'hasRoomToLoop', () => {
 
 	it( 'is false without slides', () => {
 		expect( hasRoomToLoop( makeSlider( [] ) ) ).toBe( false );
+	} );
+} );
+
+describe( 'mostSlidesInView', () => {
+	it.each( [
+		[ 'one wide slide', [ 1000, 1000, 1000 ], 0, 1 ],
+		[ 'narrow slides after a wide one', [ 1000, 300, 300, 1000 ], 0, 3 ],
+		[ 'the gaps', [ 480, 480, 480, 480 ], 40, 2 ],
+		[ 'no slide behind a gap at the edge', [ 980, 980 ], 40, 1 ],
+		[ 'slides around the end', [ 200, 1000, 1000, 400, 300 ], 0, 4 ],
+		[ 'a row that is too short', [ 100, 100 ], 0, 2 ],
+		[ 'no slides', [], 0, 1 ],
+	] )( 'counts %s', ( _, widths, gap, expected ) => {
+		expect( mostSlidesInView( widths, gap, 1000 ) ).toBe( expected );
+	} );
+} );
+
+describe( 'keepLoopFilled', () => {
+	class FakeSwiper {
+		params = { slidesPerView: 'auto', spaceBetween: 20 };
+		slidesSizesGrid = [ 1000, 300, 300, 300, 1000 ];
+		size = 1000;
+		slidesPerViewDynamic() {
+			return 1;
+		}
+	}
+
+	it( 'gives the largest number to the loop, and only once', () => {
+		const swiper = new FakeSwiper();
+		keepLoopFilled( swiper );
+		expect( swiper.slidesPerViewDynamic() ).toBe( 4 );
+		expect( swiper.slidesPerViewDynamic() ).toBe( 1 );
+	} );
+
+	it( 'leaves columns alone', () => {
+		const swiper = new FakeSwiper();
+		swiper.params.slidesPerView = 2;
+		keepLoopFilled( swiper );
+		expect( swiper.slidesPerViewDynamic() ).toBe( 1 );
 	} );
 } );

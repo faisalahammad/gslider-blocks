@@ -75,6 +75,16 @@ if ( ! class_exists( SlideImages::class, false ) ) {
 		private const DEFAULT_HEIGHT = 'clamp(250px, 50vh, 500px)';
 
 		/**
+		 * Width by height a slide of natural width counts with at least: that of a
+		 * 16:9 photo.
+		 *
+		 * @since 1.2.5
+		 *
+		 * @var float
+		 */
+		private const NATURAL_RATIO = 1.78;
+
+		/**
 		 * Registers the render filter.
 		 *
 		 * @since 1.2.5
@@ -128,13 +138,17 @@ if ( ! class_exists( SlideImages::class, false ) ) {
 				);
 			}
 
+			$breakpoints = SlideEffect::settings_show_single_slide( $settings ) ? [] : ResponsiveImages::breakpoints_from_settings( $settings );
+			$covers      = $this->covered_boxes( $attributes, array_column( $breakpoints, 'per_view', 'min_width' ) );
+
 			return ResponsiveImages::add(
 				$block_content,
 				[
 					'items'       => $images,
 					'skip_class'  => self::POSTER_CLASS,
-					'breakpoints' => SlideEffect::settings_show_single_slide( $settings ) ? [] : ResponsiveImages::breakpoints_from_settings( $settings ),
-					'covers'      => $this->covered_boxes( $attributes ),
+					'breakpoints' => $breakpoints,
+					'covers'      => $covers,
+					'sizes'       => $this->natural_sizes( $breakpoints, $covers, $attributes, $images ),
 					'size'        => $this->image_size( $attributes['imageSize'] ?? 'full' ),
 				]
 			);
@@ -176,9 +190,11 @@ if ( ! class_exists( SlideImages::class, false ) ) {
 		 * @since 1.2.5
 		 *
 		 * @param array $attributes Attributes that are not the default.
+		 * @param array $per_view   Slides side by side by screen width. A slide of natural
+		 *                          width has the shape of its image: nothing is covered.
 		 * @return array[] For `ResponsiveImages::sizes()`. Empty when no image covers its box.
 		 */
-		private function covered_boxes( array $attributes ): array {
+		private function covered_boxes( array $attributes, array $per_view ): array {
 			$fits = $this->per_device( $attributes['imageFit'] ?? [] );
 			if ( ! in_array( 'cover', $fits, true ) ) {
 				return [];
@@ -189,7 +205,7 @@ if ( ! class_exists( SlideImages::class, false ) ) {
 			$boxes   = [];
 			foreach ( self::MIN_WIDTHS as $device => $min_width ) {
 				$box = [ 'min_width' => $min_width ];
-				if ( 'cover' === $fits[ $device ] ) {
+				if ( 'cover' === $fits[ $device ] && 'auto' !== ( $per_view[ $min_width ] ?? '' ) ) {
 					if ( preg_match( '#^([1-9]\d*)/([1-9]\d*)$#', $ratios[ $device ], $sides ) ) {
 						$box['ratio'] = $sides[1] / $sides[2];
 					} elseif ( '' === $heights[ $device ] ) {
@@ -201,6 +217,73 @@ if ( ! class_exists( SlideImages::class, false ) ) {
 				$boxes[] = $box;
 			}
 			return $boxes;
+		}
+
+		/**
+		 * Returns `sizes` for a slider with slides of natural width.
+		 *
+		 * There is one value for all images: the width of the widest one at the
+		 * height that is set. An image that covers its box on another device counts
+		 * with that shape too.
+		 *
+		 * @since 1.2.5
+		 *
+		 * @param array[] $breakpoints Columns of each screen width, the narrowest first.
+		 * @param array[] $covers      Boxes the images cover.
+		 * @param array   $attributes  Attributes that are not the default.
+		 * @param array[] $images      Slides.
+		 * @return string Empty when no such slide has a height in pixels: the computed value is used then.
+		 */
+		private function natural_sizes( array $breakpoints, array $covers, array $attributes, array $images ): string {
+			if ( ! in_array( 'auto', array_column( $breakpoints, 'per_view' ), true ) ) {
+				return '';
+			}
+
+			$ratio = self::NATURAL_RATIO;
+			$size  = $this->image_size( $attributes['imageSize'] ?? 'full' );
+			foreach ( $images as $image ) {
+				$id   = is_array( $image ) && is_numeric( $image['id'] ?? null ) ? (int) $image['id'] : 0;
+				$meta = $id > 0 ? wp_get_attachment_metadata( $id ) : false;
+				$file = $meta && 'full' !== $size ? wp_get_attachment_image_src( $id, $size ) : false;
+				// The file of a chosen size can be a crop. The fourth value is false without such a file.
+				if ( is_array( $file ) && ! empty( $file[3] ) ) {
+					$meta = [
+						'width'  => $file[1],
+						'height' => $file[2],
+					];
+				}
+				if ( is_array( $meta ) && ! empty( $meta['width'] ) && ! empty( $meta['height'] ) ) {
+					$ratio = max( $ratio, (int) $meta['width'] / (int) $meta['height'] );
+				}
+			}
+
+			$heights  = $this->per_device( $attributes['layoutHeight'] ?? [], $attributes['layoutHeightUnits'] ?? [] );
+			$devices  = array_flip( self::MIN_WIDTHS );
+			$boxes    = array_column( $covers, null, 'min_width' );
+			$sizes    = [];
+			$previous = '';
+			$is_known = false;
+			foreach ( $breakpoints as $breakpoint ) {
+				$min_width = $breakpoint['min_width'];
+				$is_auto   = 'auto' === $breakpoint['per_view'];
+				$height    = $heights[ $devices[ $min_width ] ?? '' ] ?? '';
+				if ( $is_auto && preg_match( '/^(\d+(?:\.\d+)?)px$/', $height, $match ) ) {
+					$width    = round( (float) $match[1] * $ratio ) . 'px';
+					$is_known = true;
+				} else {
+					// As for the narrowest screen, so without a condition.
+					$from  = [ 'min_width' => 0 ];
+					$box   = isset( $boxes[ $min_width ] ) ? [ $from + $boxes[ $min_width ] ] : [];
+					$width = ResponsiveImages::sizes( [ $from + $breakpoint ], $box, $ratio );
+				}
+				// Nothing to say when the next narrower screen has the same width.
+				if ( $width !== $previous ) {
+					$sizes[] = $min_width > 0 ? "(min-width: {$min_width}px) {$width}" : $width;
+				}
+				$previous = $width;
+			}
+			// The browser takes the first condition that holds.
+			return $is_known ? implode( ', ', array_reverse( $sizes ) ) : '';
 		}
 
 		/**

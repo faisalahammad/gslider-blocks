@@ -17,7 +17,7 @@
       "creative"
     ]
   },
-  "totalAttributes": 446,
+  "totalAttributes": 451,
   "slideItemSchema": {
     "type": "object",
     "properties": {
@@ -65,10 +65,17 @@
       },
       "videoFileId": {
         "type": "number"
+      },
+      "videoPlayback": {
+        "type": "string"
       }
     }
   },
   "allowedValues": {
+    "autoplayProgressPosition": [
+      "top",
+      "bottom"
+    ],
     "bottomDividerLayer": [
       "front",
       "behind"
@@ -398,6 +405,9 @@
           },
           "videoFileId": {
             "type": "number"
+          },
+          "videoPlayback": {
+            "type": "string"
           }
         }
       }
@@ -408,6 +418,14 @@
         "Desktop": 1,
         "Tablet": 1,
         "Mobile": 1
+      }
+    },
+    "carouselAutoWidth": {
+      "type": "object",
+      "default": {
+        "Desktop": false,
+        "Tablet": false,
+        "Mobile": false
       }
     },
     "carouselPerColumnGap": {
@@ -455,6 +473,26 @@
         "Desktop": 1000,
         "Tablet": 1000,
         "Mobile": 1000
+      }
+    },
+    "showAutoplayProgress": {
+      "type": "boolean",
+      "default": false
+    },
+    "autoplayProgressPosition": {
+      "type": "string",
+      "default": "bottom"
+    },
+    "autoplayProgressColor": {
+      "type": "string",
+      "default": "#007cba"
+    },
+    "autoplayProgressHeight": {
+      "type": "object",
+      "default": {
+        "Desktop": 3,
+        "Tablet": 3,
+        "Mobile": 3
       }
     },
     "infiniteLoop": {

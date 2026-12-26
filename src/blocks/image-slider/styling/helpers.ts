@@ -2,6 +2,7 @@
  * Image Slider Block - helpers of the style files
  */
 
+import { autoWidthOf } from '@Carousel/autoWidth';
 import {
 	fitDeclarations,
 	frameDeclarations,
@@ -9,6 +10,7 @@ import {
 	resolveByDevice,
 } from '@Carousel/styling/mediaFrame';
 import type { Device, ImageSliderAttributes } from '../types';
+import { hasBackgroundVideo } from '../videoFile';
 
 const resolveGradient = (
 	customEnabled: boolean,
@@ -30,15 +32,18 @@ const resolveGradient = (
  *
  * @param attributes Block attributes.
  * @param device     `Desktop`, `Tablet` or `Mobile`.
- * @return CSS declarations, or an empty string where Height decides.
+ * @return CSS declarations, or an empty string where Height decides, as it does
+ *         for slides of natural width.
  */
 const ratioDeclarations = (
 	attributes: ImageSliderAttributes,
 	device: Device
 ) =>
-	frameDeclarations(
-		resolveByDevice( attributes.imageAspectRatio )[ device ]
-	);
+	attributes.carouselAutoWidth?.[ device ] === true
+		? ''
+		: frameDeclarations(
+				resolveByDevice( attributes.imageAspectRatio )[ device ]
+		  );
 
 /** The height in style.scss. */
 const DEFAULT_HEIGHT = 'clamp(250px, 50vh, 500px)';
@@ -81,12 +86,13 @@ const boxSizeDeclarations = (
 };
 
 /**
- * The slide width before Swiper starts, for a slider whose height follows from
- * it. The values are the ones save.js gives Swiper.
+ * The slide width and the gap before Swiper starts, for a slider whose height
+ * follows from the width, or whose slides have their natural width: those need
+ * the gap. The values are the ones save.js gives Swiper.
  *
  * @param attributes Block attributes.
  * @param device     `Desktop`, `Tablet` or `Mobile`.
- * @return CSS declarations, or an empty string where the height is fixed.
+ * @return CSS declarations, or an empty string for any other slider.
  */
 const preInitDeclarations = (
 	attributes: ImageSliderAttributes,
@@ -96,7 +102,7 @@ const preInitDeclarations = (
 	const hasRatio = ( [ 'Desktop', 'Tablet', 'Mobile' ] as const ).some(
 		( name ) => ratioDeclarations( attributes, name )
 	);
-	if ( ! hasRatio ) {
+	if ( ! hasRatio && ! autoWidthOf( attributes.carouselAutoWidth ) ) {
 		return '';
 	}
 	return device === 'Mobile'
@@ -156,6 +162,49 @@ const imageFitRules = ( attributes: ImageSliderAttributes, device: Device ) => {
 	`;
 };
 
+/**
+ * The rules for the slides with a looping video on one device: their image fits
+ * as the others do, and the video lies on it. Printed only with such a slide.
+ *
+ * @param attributes Block attributes.
+ * @param device     `Desktop`, `Tablet` or `Mobile`.
+ * @return CSS rules, or an empty string.
+ */
+const loopingVideoRules = (
+	attributes: ImageSliderAttributes,
+	device: Device
+) => {
+	const { blockId, images, imageMaxWidth, imageMaxWidthUnits } = attributes;
+	if ( ! hasBackgroundVideo( images ) ) {
+		return '';
+	}
+	const slide = `.${ blockId }.gslider-image-slider-wrapper .gslider-image-slider-content-wrapper`;
+	const box = `${ slide } .gslider-autoplay-video-box`;
+	const video = `${ slide } .gslider-autoplay-video`;
+	const fit = imageFitDeclarations( attributes, device );
+	const isCover =
+		resolveByDevice( attributes.imageFit )[ device ] === 'cover';
+	return `${
+		imageMaxWidth?.[ device ]
+			? `
+        ${ video } {
+            max-width: ${ imageMaxWidth[ device ] }${ imageMaxWidthUnits[ device ] };
+            margin: 0 auto;
+        }`
+			: ''
+	}${
+		fit
+			? `
+        ${ box } {
+            height: 100%;
+        }
+        ${ box } > img${ isCover ? `,\n        ${ video }` : '' } {
+            ${ fit }
+        }`
+			: ''
+	}`;
+};
+
 export {
 	DEFAULT_HEIGHT,
 	resolveGradient,
@@ -164,4 +213,5 @@ export {
 	preInitDeclarations,
 	imageFitDeclarations,
 	imageFitRules,
+	loopingVideoRules,
 };

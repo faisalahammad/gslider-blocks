@@ -1,20 +1,26 @@
 import type { ImageSliderAttributes } from './types';
+import { hasBackgroundVideo } from './videoFile';
 
 /**
  * Whether the slider has a play/pause button: it moves on its own, and the
- * button is on. The only place of this rule.
+ * button is on. With a looping video it always has one, because visitors have
+ * to be able to stop it. The only place of this rule.
  *
  * @param attributes               Block attributes.
  * @param attributes.autoplay      Whether the slider moves on its own.
  * @param attributes.showPlayPause Not set in sliders saved before 1.2.5.
+ * @param attributes.images        Slides.
  * @return True when it has one.
  */
 export const showsPlayPause = ( {
 	autoplay,
 	showPlayPause,
+	images,
 }: Partial<
-	Pick< ImageSliderAttributes, 'autoplay' | 'showPlayPause' >
-> ): boolean => autoplay === true && showPlayPause === true;
+	Pick< ImageSliderAttributes, 'autoplay' | 'showPlayPause' | 'images' >
+> ): boolean =>
+	( autoplay === true && showPlayPause === true ) ||
+	hasBackgroundVideo( images );
 
 /**
  * Whether visitors see a play/pause button. A slider that was saved without the

@@ -59,6 +59,8 @@ const sentinel = {
 		}
 		return definition.default;
 	} ),
+	// Newer than the frozen files of this set. It has cases of its own.
+	showAutoplayProgress: false,
 	// The style code multiplies these by 100, so a name would print NaN.
 	globalNormalBackgroundImagePosition: {
 		Desktop: { x: 0.11, y: 0.12 },
@@ -283,6 +285,15 @@ const SLIDE = {
 		videoFileUrl: 'https://example.com/uploads/film.mp4',
 		videoFileId: 28,
 	},
+	videoBackground: {
+		id: 30,
+		url: 'https://example.com/loop.jpg',
+		alt: 'Our loop',
+		videoSource: 'file',
+		videoFileUrl: 'https://example.com/uploads/loop.mp4',
+		videoFileId: 31,
+		videoPlayback: 'background',
+	},
 	videoFileRelative: {
 		id: 29,
 		url: 'https://example.com/relative.jpg',
@@ -420,6 +431,16 @@ export const savedCases = [
 		navigationArrowPosition: 'top-right',
 		navigationArrowsIconSwitcher: true,
 	} ),
+	slider( 'progress-line', { autoplay: true, showAutoplayProgress: true } ),
+	slider( 'progress-line-top', {
+		autoplay: true,
+		showAutoplayProgress: true,
+		showPlayPause: true,
+		autoplayProgressPosition: 'top',
+		autoplayProgressColor: '#d63638',
+		autoplayProgressHeight: { Desktop: 20, Tablet: 8, Mobile: 1 },
+		paginationPositionType: 'inside',
+	} ),
 	slider( 'keyboard', { keyboardNavigation: true } ),
 	slider( 'mousewheel', { mousewheelControl: true } ),
 	slider( 'no-touch', { allowTouchMove: false } ),
@@ -433,6 +454,29 @@ export const savedCases = [
 		carouselPerColumn: { Desktop: 2, Tablet: 1.2, Mobile: 1 },
 		imagePosition: { Desktop: 'top center', Tablet: '', Mobile: 'left' },
 		globalClass: 'my-class',
+	} ),
+	// An effect of one slide runs as `slide`, and the ratio waits.
+	slider( 'auto-width-desktop', {
+		carouselAutoWidth: onDevices( 'Desktop' ),
+		carouselPerColumn: { Desktop: 3, Tablet: 2, Mobile: 1 },
+		carouselPerColumnGap: { Desktop: 16, Tablet: 12, Mobile: 8 },
+		slidesPerStep: { Desktop: 0, Tablet: 2, Mobile: 1 },
+		imageAspectRatio: { Desktop: '16/9', Tablet: '', Mobile: '' },
+		kenBurnsEffect: 'out',
+		globalClass: 'my-class',
+	} ),
+	slider( 'auto-width-all', {
+		carouselAutoWidth: onDevices( ...DEVICES ),
+		carouselEffect: 'cards',
+		layoutHeight: { Desktop: 400, Tablet: 300, Mobile: 200 },
+		imageCaptionPosition: 'below',
+		showCaption: onDevices( ...DEVICES ),
+		images: [ SLIDE.caption, SLIDE.youtube, SLIDE.linked ],
+	} ),
+	slider( 'auto-width-creative', {
+		carouselAutoWidth: onDevices( 'Mobile' ),
+		carouselEffect: 'creative',
+		imageAspectRatio: { Desktop: '4/3', Tablet: '', Mobile: '' },
 	} ),
 	slider( 'no-loop', { infiniteLoop: false } ),
 	slider( 'coverflow', { carouselEffect: 'coverflow' } ),
@@ -586,6 +630,33 @@ export const savedCases = [
 				tooltipText: 'Watch it',
 			},
 			SLIDE.videoFileRelative,
+		],
+	} ),
+	// A looping video always comes with the play/pause button.
+	slider( 'video-background', {
+		autoplay: false,
+		showPlayPause: false,
+		images: [ SLIDE.videoBackground, SLIDE.first ],
+	} ),
+	slider( 'video-background-with-everything', {
+		autoplay: true,
+		showPlayPause: true,
+		enableLightbox: onDevices( 'Desktop' ),
+		enableimageLinks: true,
+		enableLazyLoad: true,
+		showCaption: onDevices( ...DEVICES ),
+		showThumbnails: onDevices( ...DEVICES ),
+		imageFit: { Desktop: 'cover', Tablet: 'contain', Mobile: '' },
+		imagePosition: { Desktop: 'top left', Tablet: '', Mobile: '' },
+		imageMaxWidth: { Desktop: 80, Tablet: '', Mobile: '' },
+		images: [
+			SLIDE.first,
+			{
+				...SLIDE.videoBackground,
+				link: 'https://example.com/page',
+				caption: 'The loop',
+			},
+			SLIDE.videoFile,
 		],
 	} ),
 	// The places an image is printed: a video, a link, alone, in the lightbox.

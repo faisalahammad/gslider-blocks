@@ -10,7 +10,7 @@ import {
 	store as blockEditorStore,
 } from '@wordpress/block-editor';
 import type { Media } from '@wordpress/block-editor';
-import type { MouseEvent } from 'react';
+import type { CSSProperties, MouseEvent } from 'react';
 import {
 	ToolbarGroup,
 	ToolbarButton,
@@ -23,8 +23,10 @@ import { useDispatch } from '@wordpress/data';
 import { useState, useEffect, useRef } from '@wordpress/element';
 import renderSVG from '@Components/icon-picker/components/icon-picker/controls/renderIcon';
 import keepArrowsAboveCaptions from '@Carousel/arrowsAboveCaptions';
+import { autoWidthOf, perViewFor } from '@Carousel/autoWidth';
 import bindKenBurns from '@Carousel/kenBurns';
 import { resolveAlt } from '@Carousel/imageAlt';
+import bindAutoplayProgress from '@Carousel/autoplayProgress';
 import PlayPauseButton from '@Carousel/PlayPauseButton';
 import { cleanSlideHash } from '@Carousel/slideHash';
 import ThumbnailStrip from '@Carousel/ThumbnailStrip';
@@ -57,9 +59,12 @@ import useBlockIdGenerator from '@Utils/useBlockIdGenerator';
 import nameBullets from './bulletNames';
 import captionClasses from './captionClasses';
 import { hasPlayPause } from './playPause';
-import { withSlideEffect } from './slideEffect';
+import showsProgressLine from './progressLine';
+import { effectToSave, withSlideEffect } from './slideEffect';
+import slideKey from './slideKey';
 import { hasSlowZoom } from './slowZoom';
 import generateImageSliderStyle from './styling';
+import { progressHeightOf } from './styling/buildProgressLineStyles';
 import { shapeDividers } from '@Carousel/shapeDividerMarkup';
 import { renderShapeDivider } from '@Constants/shapeDividers';
 import { thumbnailProperties } from './styling/buildThumbnailStyles';
@@ -128,6 +133,7 @@ export default function Edit( {
 		blockId,
 		deviceType,
 		blockStyle,
+		carouselAutoWidth,
 		carouselPerColumn,
 		carouselPerColumnGap,
 		slidesPerStep,
@@ -137,7 +143,6 @@ export default function Edit( {
 		infiniteLoop,
 		rewind,
 		centeredSlides,
-		allowTouchMove,
 		pauseOnHover,
 		stopOnLastSlide,
 		reverseDirection,
@@ -219,6 +224,7 @@ export default function Edit( {
 
 	const swiperInstanceRef = useRef< Swiper | null >( null );
 	const showsButton = hasPlayPause( attributes );
+	const hasProgressLine = showsProgressLine( attributes );
 	const {
 		isPaused,
 		toggle: togglePreview,
@@ -229,6 +235,9 @@ export default function Edit( {
 	// As save.tsx counts them.
 	const hasThumbnailStrip =
 		showThumbnails?.[ deviceType ] === true && shownImages.length > 1;
+
+	const autoWidth = autoWidthOf( carouselAutoWidth );
+	const isNaturalWidth = !! autoWidth?.[ deviceType ];
 
 	/** Block props for container */
 	const blockProps = useBlockProps( {
@@ -243,8 +252,8 @@ export default function Edit( {
 		}${ captionClasses( attributes ) }${
 			hasThumbnailStrip ? ' has-thumb-strip' : ''
 		}${ hasSlowZoom( attributes ) ? ' has-ken-burns' : '' }${
-			isPaused ? ' is-paused' : ''
-		}`,
+			isNaturalWidth ? ' is-auto-width' : ''
+		}${ isPaused ? ' is-paused' : '' }`,
 		// The canvas can be narrower than the previewed device, where the media
 		// queries would hide the strip or take the sizes of another device.
 		style: hasThumbnailStrip
@@ -286,26 +295,26 @@ export default function Edit( {
 	const stripRef = useRef< HTMLElement >( null );
 	const stripSwiperRef = useRef< Swiper | null >( null );
 
-	/** State for link editing popover */
-	const [ editingimageId, setEditingimageId ] = useState< number | null >(
-		null
-	);
+	/**
+	 * The slide whose link is open. As for the texts and the video, by its
+	 * place: a slide can have no ID.
+	 */
+	const [ editingLink, setEditingLink ] = useState< number | null >( null );
 	const [ tempLinkUrl, setTempLinkUrl ] = useState( '' );
 	const [ tempTooltipText, setTempTooltipText ] = useState( '' );
 
 	/** The slide whose caption and alt text are open */
 	const [ editingText, setEditingText ] = useState< {
-		id: number;
+		index: number;
 		button: HTMLElement;
 	} | null >( null );
 	/** The changed slide, to go back to once the slider has started again */
 	const changedSlideRef = useRef< {
-		id?: number;
-		index?: number;
+		index: number;
 		button: HTMLElement;
 	} | null >( null );
 
-	/** The slide whose video is open, by its place: older slides have no ID */
+	/** The slide whose video is open */
 	const [ editingVideo, setEditingVideo ] = useState< {
 		index: number;
 		button: HTMLElement;
@@ -324,6 +333,7 @@ export default function Edit( {
 	const nextRef = useRef< HTMLDivElement >( null );
 	const paginationInsideRef = useRef< HTMLDivElement >( null );
 	const paginationOutsideRef = useRef< HTMLDivElement >( null );
+	const progressFillRef = useRef< HTMLSpanElement >( null );
 
 	/**
 	 * Vanilla JS Swiper initialization
@@ -360,28 +370,38 @@ export default function Edit( {
 				slidesPerGroup: slidesPerGroup( steps[ deviceType ], columns ),
 			};
 
+		// A row of natural width loops on the page where it is long enough. Here
+		// it always goes back to the first slide.
+		const isLoop = infiniteLoop && ! isNaturalWidth;
+		const perView = ( fallback: number ) =>
+			perViewFor(
+				autoWidth,
+				deviceType,
+				carouselPerColumn?.[ deviceType ] || fallback
+			);
+
 		// Build Swiper settings
 		const swiperSettings = {
-			effect: carouselEffect,
+			effect: effectToSave( carouselEffect, !! autoWidth ),
 			breakpoints: {
 				0: {
-					slidesPerView: carouselPerColumn?.[ deviceType ] || 1,
+					slidesPerView: perView( 1 ),
 					spaceBetween: carouselPerColumnGap?.[ deviceType ] || 0,
-					...stepOf( carouselPerColumn?.[ deviceType ] || 1 ),
+					...stepOf( perView( 1 ) ),
 				},
 				768: {
-					slidesPerView: carouselPerColumn?.[ deviceType ] || 2,
+					slidesPerView: perView( 2 ),
 					spaceBetween: carouselPerColumnGap?.[ deviceType ] ?? 20,
-					...stepOf( carouselPerColumn?.[ deviceType ] || 2 ),
+					...stepOf( perView( 2 ) ),
 				},
 				1025: {
-					slidesPerView: carouselPerColumn?.[ deviceType ] || 2,
+					slidesPerView: perView( 2 ),
 					spaceBetween: carouselPerColumnGap?.[ deviceType ] ?? 20,
-					...stepOf( carouselPerColumn?.[ deviceType ] || 2 ),
+					...stepOf( perView( 2 ) ),
 				},
 			},
-			loop: infiniteLoop,
-			rewind: rewind && ! infiniteLoop,
+			loop: isLoop,
+			rewind: ! isLoop && ( rewind || infiniteLoop ),
 			centeredSlides,
 			autoplay: autoplay
 				? {
@@ -393,7 +413,9 @@ export default function Edit( {
 				  }
 				: false,
 			speed: speed?.[ deviceType ] || 800,
-			allowTouchMove: allowTouchMove,
+			// Swiper would cancel the press that selects the block. It listens
+			// for the drag outside the canvas, so it never sees one here.
+			allowTouchMove: false,
 			mousewheel: mousewheelControl,
 			keyboard: keyboardNavigation
 				? {
@@ -451,6 +473,8 @@ export default function Edit( {
 		} );
 		if ( thumbnails ) {
 			stripSwiperRef.current = thumbnails.swiper;
+			// As for the slider above.
+			thumbnails.swiper.allowTouchMove = false;
 			settings.thumbs = { swiper: thumbnails.swiper };
 		}
 
@@ -465,11 +489,18 @@ export default function Edit( {
 		const unbindKenBurns = hasSlowZoom( { kenBurnsEffect } )
 			? bindKenBurns( swiperInstanceRef.current )
 			: null;
+		const unbindProgress = progressFillRef.current
+			? bindAutoplayProgress(
+					swiperInstanceRef.current,
+					progressFillRef.current
+			  )
+			: null;
 		resetPreview();
 
 		// Cleanup on unmount or before re-initialization
 		return () => {
 			unbindKenBurns?.();
+			unbindProgress?.();
 			if ( swiperInstanceRef.current ) {
 				const { slides } = swiperInstanceRef.current;
 				swiperInstanceRef.current.destroy( true, true );
@@ -495,6 +526,7 @@ export default function Edit( {
 		cardsSlideShadows,
 		creativeTransitionStyle,
 		kenBurnsEffect,
+		carouselAutoWidth,
 		carouselPerColumn,
 		carouselPerColumnGap,
 		slidesPerStep,
@@ -503,11 +535,11 @@ export default function Edit( {
 		centeredSlides,
 		autoplay,
 		autoplayDelay,
+		hasProgressLine,
 		pauseOnHover,
 		stopOnLastSlide,
 		reverseDirection,
 		speed,
-		allowTouchMove,
 		mousewheelControl,
 		keyboardNavigation,
 		showNavigation,
@@ -558,9 +590,7 @@ export default function Edit( {
 		if ( ! changed ) {
 			return;
 		}
-		const index =
-			changed.index ??
-			images.findIndex( ( { id } ) => id === changed.id );
+		const { index } = changed;
 		if ( infiniteLoop ) {
 			swiperInstanceRef.current?.slideToLoop( index, 0 );
 		} else {
@@ -590,19 +620,19 @@ export default function Edit( {
 	 * Link management functions
 	 */
 	const handleEditLink = (
-		imageId: number,
+		index: number,
 		currentLink: string | undefined,
 		currentTooltip: string | undefined
 	) => {
-		setEditingimageId( imageId );
+		setEditingLink( index );
 		setTempLinkUrl( currentLink || '' );
 		setTempTooltipText( currentTooltip || '' );
 	};
 
 	const handleSaveLink = () => {
-		if ( editingimageId !== null ) {
-			const updatedimages = images.map( ( image ) =>
-				image.id === editingimageId
+		if ( editingLink !== null ) {
+			const updatedimages = images.map( ( image, i ) =>
+				i === editingLink
 					? {
 							...image,
 							link: tempLinkUrl,
@@ -611,21 +641,21 @@ export default function Edit( {
 					: image
 			);
 			setAttributes( { images: updatedimages } );
-			setEditingimageId( null );
+			setEditingLink( null );
 			setTempLinkUrl( '' );
 			setTempTooltipText( '' );
 		}
 	};
 
 	const handleRemoveLink = () => {
-		if ( editingimageId !== null ) {
-			const updatedimages = images.map( ( image ) =>
-				image.id === editingimageId
+		if ( editingLink !== null ) {
+			const updatedimages = images.map( ( image, i ) =>
+				i === editingLink
 					? { ...image, link: '', tooltipText: '' }
 					: image
 			);
 			setAttributes( { images: updatedimages } );
-			setEditingimageId( null );
+			setEditingLink( null );
 			setTempLinkUrl( '' );
 			setTempTooltipText( '' );
 		}
@@ -659,16 +689,13 @@ export default function Edit( {
 	/**
 	 * Save the caption, the alt text and the anchor of a slide
 	 *
-	 * @param imageId The slide.
-	 * @param text    What the popover holds.
+	 * @param index Place of the slide.
+	 * @param text  What the popover holds.
 	 */
-	const handleSaveText = (
-		imageId: number,
-		text: Partial< SliderImage >
-	) => {
+	const handleSaveText = ( index: number, text: Partial< SliderImage > ) => {
 		setAttributes( {
-			images: images.map( ( image ) => {
-				if ( image.id !== imageId ) {
+			images: images.map( ( image, i ) => {
+				if ( i !== index ) {
 					return image;
 				}
 				const { slideHash, ...others } = image;
@@ -693,13 +720,13 @@ export default function Edit( {
 	/**
 	 * Hide a slide on the page, or show it again
 	 *
-	 * @param imageId The slide.
-	 * @param button  The pressed button.
+	 * @param index  Place of the slide.
+	 * @param button The pressed button.
 	 */
-	const handleToggleHidden = ( imageId: number, button: HTMLElement ) => {
+	const handleToggleHidden = ( index: number, button: HTMLElement ) => {
 		setAttributes( {
-			images: images.map( ( image ) => {
-				if ( image.id !== imageId ) {
+			images: images.map( ( image, i ) => {
+				if ( i !== index ) {
 					return image;
 				}
 				// A slide that is shown is stored as if it never was hidden.
@@ -707,7 +734,7 @@ export default function Edit( {
 				return hidden === true ? shown : { ...image, hidden: true };
 			} ),
 		} );
-		changedSlideRef.current = { id: imageId, button };
+		changedSlideRef.current = { index, button };
 	};
 
 	/** Not for a click elsewhere, which chose where the focus goes */
@@ -731,7 +758,9 @@ export default function Edit( {
 							gallery
 							multiple
 							addToGallery
-							value={ images.map( ( l ) => l.id ) }
+							// Without any ID, the dialog would choose the whole
+							// library. No image has the ID 0.
+							value={ images.map( ( { id } ) => id || 0 ) }
 							onSelect={ onSelectGallery }
 							render={ ( { open } ) => (
 								<ToolbarButton
@@ -843,10 +872,7 @@ export default function Edit( {
 	 * @param index Number of the thumbnail.
 	 */
 	const selectThumbnail = ( index: number ) => {
-		// Not at the end of a drag, which also sends a click.
-		if ( stripSwiperRef.current?.allowClick ) {
-			swiperInstanceRef.current?.slideToLoop( index );
-		}
+		swiperInstanceRef.current?.slideToLoop( index );
 	};
 
 	return (
@@ -923,7 +949,7 @@ export default function Edit( {
 											? ' is-hidden-slide'
 											: ''
 									}` }
-									key={ item.id }
+									key={ slideKey( item, index ) }
 									data-swiper-slide-index={ index }
 								>
 									<div
@@ -1107,9 +1133,8 @@ export default function Edit( {
 												onClick={ () => {
 													const updatedimages =
 														images.filter(
-															( image ) =>
-																image.id !==
-																item.id
+															( _image, i ) =>
+																i !== index
 														);
 													setAttributes( {
 														images: updatedimages,
@@ -1135,24 +1160,21 @@ export default function Edit( {
 													} = item;
 													const duplicatedimage = {
 														...copy,
-														id:
-															Date.now() +
-															Math.random(),
+														// A slide without one gives a copy without one.
+														...( item.id && {
+															id:
+																Date.now() +
+																Math.random(),
+														} ),
 													};
-													const imageIndex =
-														images.findIndex(
-															( image ) =>
-																image.id ===
-																item.id
-														);
 													const updatedimages = [
 														...images.slice(
 															0,
-															imageIndex + 1
+															index + 1
 														),
 														duplicatedimage,
 														...images.slice(
-															imageIndex + 1
+															index + 1
 														),
 													];
 													setAttributes( {
@@ -1179,7 +1201,7 @@ export default function Edit( {
 													event: MouseEvent< HTMLElement >
 												) =>
 													handleToggleHidden(
-														item.id,
+														index,
 														event.currentTarget
 													)
 												}
@@ -1204,7 +1226,7 @@ export default function Edit( {
 													event: MouseEvent< HTMLElement >
 												) =>
 													setEditingText( {
-														id: item.id,
+														index,
 														button: event.currentTarget,
 													} )
 												}
@@ -1222,7 +1244,7 @@ export default function Edit( {
 													className="gslider-image-action-btn gslider-image-edit-btn"
 													onClick={ () =>
 														handleEditLink(
-															item.id,
+															index,
 															item.link,
 															item.tooltipText
 														)
@@ -1263,7 +1285,7 @@ export default function Edit( {
 										</div>
 
 										{ editingText &&
-											editingText.id === item.id && (
+											editingText.index === index && (
 												<SlideTextPopover
 													item={ item }
 													anchor={
@@ -1277,8 +1299,8 @@ export default function Edit( {
 													}
 													otherAnchors={ images
 														.filter(
-															( { id } ) =>
-																id !== item.id
+															( _image, i ) =>
+																i !== index
 														)
 														.map(
 															( { slideHash } ) =>
@@ -1288,7 +1310,7 @@ export default function Edit( {
 														) }
 													onSave={ ( text ) =>
 														handleSaveText(
-															item.id,
+															index,
 															text
 														)
 													}
@@ -1299,11 +1321,11 @@ export default function Edit( {
 												/>
 											) }
 
-										{ editingimageId === item.id && (
+										{ editingLink === index && (
 											<Popover
 												position="middle center"
 												onClose={ () =>
-													setEditingimageId( null )
+													setEditingLink( null )
 												}
 												focusOnMount="firstElement"
 												className="gslider-image-link-popover"
@@ -1388,7 +1410,7 @@ export default function Edit( {
 														<Button
 															variant="tertiary"
 															onClick={ () =>
-																setEditingimageId(
+																setEditingLink(
 																	null
 																)
 															}
@@ -1537,6 +1559,29 @@ export default function Edit( {
 							className="swiper-pagination swiper-pagination-image-slider"
 							ref={ paginationInsideRef }
 						></div>
+
+						{ hasProgressLine && (
+							<div
+								className={ `gslider-autoplay-progress position-${ attributes.autoplayProgressPosition }` }
+								// As for the thumbnails: the canvas can be
+								// narrower than the previewed device.
+								style={
+									{
+										'--gslider-autoplay-progress-height':
+											progressHeightOf(
+												attributes,
+												deviceType
+											),
+									} as CSSProperties
+								}
+								aria-hidden="true"
+							>
+								<span
+									ref={ progressFillRef }
+									className="gslider-autoplay-progress-fill"
+								></span>
+							</div>
+						) }
 					</div>
 				) }
 
@@ -1635,20 +1680,18 @@ export default function Edit( {
 
 				{ hasThumbnailStrip && (
 					<ThumbnailStrip
-						items={ images.map(
-							( { id, url, alt, caption }, index ) => ( {
-								key: id,
-								image: url,
-								label:
-									alt?.trim() ||
-									caption?.trim() ||
-									sprintf(
-										/* translators: %d: number of the slide. */
-										__( 'Slide %d', 'gslider-blocks' ),
-										index + 1
-									),
-							} )
-						) }
+						items={ images.map( ( item, index ) => ( {
+							key: slideKey( item, index ),
+							image: item.url,
+							label:
+								item.alt?.trim() ||
+								item.caption?.trim() ||
+								sprintf(
+									/* translators: %d: number of the slide. */
+									__( 'Slide %d', 'gslider-blocks' ),
+									index + 1
+								),
+						} ) ) }
 						label={ __( 'Slide thumbnails', 'gslider-blocks' ) }
 						className="gslider-post-thumbs swiper"
 						stripRef={ stripRef }

@@ -1,6 +1,7 @@
 /* global Swiper, refreshFsLightbox */
 /* eslint-disable import/no-unresolved */
 import keepArrowsAboveCaptions from '@Carousel/arrowsAboveCaptions';
+import { keepLoopFilled } from '@Carousel/autoWidth';
 import { creativeTransition } from '@Carousel/creativeTransitions';
 import { initEmbedVideos, stopEmbedAutoplay } from '@Carousel/embedVideo';
 import { fitLoop, keepSwipeInOrder } from '@Carousel/fitColumns';
@@ -9,13 +10,16 @@ import { keepFocusedSlideInView } from '@Carousel/focusScroll';
 import bindKenBurns from '@Carousel/kenBurns';
 import hasKeyboardControls from '@Carousel/keyboardControls';
 import { applyA11yLabels, readLabels } from '@Carousel/labels';
+import { LEGACY_FLAG_ATTRIBUTE } from '@Carousel/lightbox';
 import { fillShapeDividers } from '@Carousel/shapeDividerPaths';
 import getMotionControl from '@Carousel/motionControl';
+import bindAutoplayProgress from '@Carousel/autoplayProgress';
 import initPlayPause from '@Carousel/playPause';
 import { createPlayPause, namePlayPause } from '@Carousel/playPauseNames';
 import { bindSlideHash, revealHashedSlide } from '@Carousel/slideHash';
 import initSlideVisibility from '@Carousel/slideVisibility';
 import type { Device, SwiperElement } from '@Carousel/types';
+import { initVideoPlayback, pauseVideosIn } from '@Carousel/videoPlayback';
 import initVisibilityHold from '@Carousel/visibilityHold';
 import {
 	applyReducedMotionSwiperSettings,
@@ -43,7 +47,9 @@ import {
 	watchFocus,
 } from './keyboard';
 import { bindImageLightbox } from './lightbox';
+import { hasLoopingVideo, initLoopingVideos } from './loopingVideos';
 import keepLoopOrder from './loopOrder';
+import { fitNaturalWidth, keepNaturalWidthFitted } from './naturalWidth';
 import randomizeOrder from './randomOrder';
 import rewindByKeyboard from './rewindKeys';
 import { withSlideEffect } from './slideEffect';
@@ -158,11 +164,24 @@ document.addEventListener( 'DOMContentLoaded', () => {
 		// Capture on the wrapper runs before the fsLightbox onclick on the link
 		sliderContainer.addEventListener( 'click', openImageLink, true );
 		sliderContainer.addEventListener( 'auxclick', openImageLink, true );
+
+		// The previous lightbox does not tell when it opens. The new one pauses
+		// the videos itself. A click stopped above does not get here.
+		if ( sliderContainer.hasAttribute( LEGACY_FLAG_ATTRIBUTE ) ) {
+			sliderContainer.addEventListener( 'click', ( event ) => {
+				if (
+					( event.target as Element ).closest( '[data-fslightbox]' )
+				) {
+					pauseVideosIn( sliderContainer );
+				}
+			} );
+		}
 	};
 
 	// Click-to-load video facades: the player loads only after a play click
 	initEmbedVideos( '.gslider-image-slider-wrapper' );
 	initVideoHolds( '.gslider-image-slider-wrapper' );
+	initVideoPlayback( '.gslider-image-slider-wrapper' );
 
 	/**
 	 * Start the slider of a wrapper. It is created again from its saved
@@ -240,6 +259,14 @@ document.addEventListener( 'DOMContentLoaded', () => {
 			settings,
 			countSlides( swiperEl )
 		);
+		fitNaturalWidth( swiperEl, settings );
+		if (
+			Object.values( settings.breakpoints ?? {} ).some(
+				( { loop, slidesPerView } ) => loop && slidesPerView === 'auto'
+			)
+		) {
+			settings.on = { ...settings.on, beforeLoopFix: keepLoopFilled };
+		}
 
 		// Swiper moves to a slide that gets the focus, unless it knows that the
 		// slide is in view next to the active one.
@@ -261,11 +288,19 @@ document.addEventListener( 'DOMContentLoaded', () => {
 		const swiper = new Swiper( swiperEl, settings );
 		thumbnails?.attach( swiper );
 		keepSwipeInOrder( swiper );
+		// Before keepLoopOrder(), which reads what this one writes.
+		keepNaturalWidthFitted( swiper );
 		keepLoopOrder( swiper );
 		rewindByKeyboard( swiper, sliderContainer );
 		nameBullets( swiper );
 		if ( sliderContainer.classList.contains( 'has-ken-burns' ) ) {
 			bindKenBurns( swiper );
+		}
+		const progressFill = swiperEl.querySelector< HTMLElement >(
+			'.gslider-autoplay-progress-fill'
+		);
+		if ( progressFill ) {
+			bindAutoplayProgress( swiper, progressFill );
 		}
 
 		if ( swiperEl.querySelector( '[data-hash]' ) ) {
@@ -369,9 +404,13 @@ document.addEventListener( 'DOMContentLoaded', () => {
 								readLabels( sliderContainer )
 							);
 							initPlayPause( sliderContainer, {
-								showsEnd: true,
+								// A looping video goes on when autoplay ends,
+								// so the button still has to pause it.
+								showsEnd: ! hasLoopingVideo( sliderContainer ),
 							} );
 						}
+						// After registerReducedMotionSwiper() too.
+						initLoopingVideos( sliderContainer, swiperEl );
 
 						// Refresh fsLightbox to detect new slides
 						if ( typeof refreshFsLightbox === 'function' ) {

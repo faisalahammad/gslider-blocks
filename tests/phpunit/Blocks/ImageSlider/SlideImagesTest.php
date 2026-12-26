@@ -169,6 +169,37 @@ foreach ( array( 'fade', 'flip', 'cube', 'cards', 'creative' ) as $effect ) {
 	gslider_slide_images_same( "{$effect}: it slides with two columns on tablets", array( '(min-width: 1025px) 100vw, (min-width: 768px) calc((100vw - 20px) / 2), 100vw' ), $with_effect( $effect, '2' ) );
 }
 
+// Slides of natural width: as wide as a 16:9 photo at the height of the slider.
+$with_auto = static function ( array $columns, array $attributes ) use ( $service, $old, $old_url, $sizes_of ): string {
+	$html = str_replace(
+		array( 'slidesPerView&quot;:1,', 'slidesPerView&quot;:2,', 'slidesPerView&quot;:3,' ),
+		array( "slidesPerView&quot;:{$columns[2]},", "slidesPerView&quot;:{$columns[1]},", "slidesPerView&quot;:{$columns[0]}," ),
+		$old
+	);
+	return $sizes_of( $service->add_file_sizes( $html, array( 'attrs' => $attributes + array( 'images' => array( array( 'id' => 11, 'url' => $old_url ) ) ) ) ) )[0];
+};
+$auto   = '&quot;auto&quot;';
+$height = array( 'layoutHeight' => array( 'Desktop' => 400, 'Tablet' => '', 'Mobile' => '250.5' ) );
+$covers = array( 'imageFit' => array( 'Desktop' => 'cover' ), 'imageAspectRatio' => array( 'Desktop' => '1/1' ) );
+foreach ( array(
+	'On all devices'                      => array( array( $auto, $auto, $auto ), $height, '(min-width: 768px) 712px, 446px' ),
+	'On large screens only'               => array( array( $auto, 2, 1 ), $height, '(min-width: 1025px) 712px, (min-width: 768px) calc((100vw - 20px) / 2), 100vw' ),
+	'With the height of the block'        => array( array( $auto, 2, 1 ), array(), '(min-width: 1025px) 100vw, (min-width: 768px) calc((100vw - 20px) / 2), 100vw' ),
+	'With a height in another unit'       => array( array( $auto, $auto, 1 ), $height + array( 'layoutHeightUnits' => array( 'Desktop' => 'vh' ) ), '100vw' ),
+	'The box is not covered'              => array( array( $auto, $auto, $auto ), $covers, '100vw' ),
+	'The box of another device is'        => array( array( $auto, 1, 1 ), $covers + $height, '(min-width: 1025px) 712px, calc(100vw * 1.78)' ),
+	'Without it the height does not count' => array( array( 3, 2, 1 ), $height, '(min-width: 1025px) calc((100vw - 40px) / 3), (min-width: 768px) calc((100vw - 20px) / 2), 100vw' ),
+) as $case => list( $columns, $attributes, $sizes ) ) {
+	gslider_slide_images_same( "Natural width: {$case}", $sizes, $with_auto( $columns, $attributes ) );
+}
+$attachment_metadata_mock[31] = array( 'width' => 2400, 'height' => 800, 'file' => '2026/01/wide.jpg', 'sizes' => array() );
+$with_wide = array( 'images' => array( array( 'id' => 11, 'url' => $old_url ), array( 'id' => 31, 'url' => '' ), array( 'id' => 9999 ), 'no slide' ) );
+gslider_slide_images_same( 'Natural width: a wider image counts', '(min-width: 768px) 1200px, 752px', $with_auto( array( $auto, $auto, $auto ), $with_wide + $height ) );
+$attachment_metadata_mock[32] = array( 'width' => 1600, 'height' => 1000, 'file' => '2026/01/crop.jpg', 'sizes' => array( 'medium_large' => array( 'file' => 'crop-1200x400.jpg', 'width' => 1200, 'height' => 400 ) ) );
+$with_crop = array( 'images' => array( array( 'id' => 11, 'url' => $old_url ), array( 'id' => 32, 'url' => '' ) ) ) + $height;
+gslider_slide_images_same( 'Natural width: the crop of the chosen size counts', '(min-width: 768px) 1200px, 752px', $with_auto( array( $auto, $auto, $auto ), $with_crop + array( 'imageSize' => 'medium_large' ) ) );
+gslider_slide_images_same( 'Natural width: a size the image does not have changes nothing', '(min-width: 768px) 712px, 446px', $with_auto( array( $auto, $auto, $auto ), $with_crop + array( 'imageSize' => 'medium' ) ) );
+
 // The strip of thumbnails.
 list( $html, $block ) = gslider_slide_images_saved( 'thumbnails-mobile' );
 $count = count( $block['attrs']['images'] );

@@ -34,6 +34,7 @@ import {
 	buildPaginationTablet,
 	buildPaginationMobile,
 } from './styling/buildPaginationStyles';
+import buildProgressLine from './styling/buildProgressLineStyles';
 import buildSlowZoom from './styling/buildSlowZoomStyles';
 import { getShapeDividersCss } from '@Carousel/styling/shapeDividers';
 import buildThumbnails from './styling/buildThumbnailStyles';
@@ -65,6 +66,7 @@ const generateImageSliderStyle = ( attributes: ImageSliderAttributes ) => {
 
         ${ buildThumbnails( attributes, 'Desktop' ) }
 
+        ${ buildProgressLine( attributes, 'Desktop' ) }
         ${ getShapeDividersCss(
 			`.${ attributes.blockId } > .swiper`,
 			attributes,
@@ -91,6 +93,7 @@ const generateImageSliderStyle = ( attributes: ImageSliderAttributes ) => {
 
             ${ buildThumbnails( attributes, 'Tablet' ) }
 
+            ${ buildProgressLine( attributes, 'Tablet' ) }
             ${ getShapeDividersCss(
 				`.${ attributes.blockId } > .swiper`,
 				attributes,
@@ -118,6 +121,7 @@ const generateImageSliderStyle = ( attributes: ImageSliderAttributes ) => {
 
             ${ buildThumbnails( attributes, 'Mobile' ) }
 
+            ${ buildProgressLine( attributes, 'Mobile' ) }
             ${ getShapeDividersCss(
 				`.${ attributes.blockId } > .swiper`,
 				attributes,

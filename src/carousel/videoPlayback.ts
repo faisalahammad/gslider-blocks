@@ -1,7 +1,8 @@
 /**
  * Rules for a video that plays inside a slider, for the players that
  * embedVideo.ts puts into a slide: one plays at a time, a video file has a
- * poster and a name, and neither a drag nor an arrow key on it moves the slider.
+ * poster and a name, and neither its controls nor an arrow key on it move the
+ * slider.
  *
  * The listeners are on the document, so a player need not exist beforehand.
  */
@@ -65,6 +66,27 @@ const keepArrowKeys = ( event: KeyboardEvent ) => {
 	}
 };
 
+/** Height of the controls at the bottom of a player, in the tallest browser. */
+const CONTROLS_HEIGHT = 80;
+
+/**
+ * Keep a drag on the controls from Swiper. A finger can still swipe on the
+ * picture: on a phone the player can fill the slide of a slider without arrows,
+ * which could not be left otherwise. Swiper does not move for a drag on the
+ * element with the focus, so a mouse never swipes on a player.
+ *
+ * @param event The press.
+ */
+const keepControls = ( event: PointerEvent ) => {
+	const video = event.currentTarget as HTMLVideoElement;
+	const { bottom, height } = video.getBoundingClientRect();
+	if ( event.clientY >= bottom - Math.min( CONTROLS_HEIGHT, height / 2 ) ) {
+		event.stopPropagation();
+	} else if ( event.pointerType !== 'mouse' ) {
+		video.blur();
+	}
+};
+
 const scopes = new Set< string >();
 
 /**
@@ -102,9 +124,12 @@ export const initVideoPlayback = ( scope: string ) => {
 			if ( ! video ) {
 				return;
 			}
-			// Swiper does not start a swipe on an element with this class.
-			video.classList.add( 'swiper-no-swiping' );
+			video.addEventListener( 'pointerdown', keepControls );
 			video.addEventListener( 'keydown', keepArrowKeys );
+			// For a caption over the image, which would cover the controls.
+			video
+				.closest( '.swiper-slide' )
+				?.classList.add( 'has-video-player' );
 			const image = video
 				.closest( BOX )!
 				.querySelector< HTMLImageElement >(
