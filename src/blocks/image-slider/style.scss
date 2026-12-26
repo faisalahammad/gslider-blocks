@@ -269,6 +269,11 @@
 		.gslider-image-item[data-hover-effect]:hover img {
 			transform: none !important;
 		}
+
+		// The parallax layer under captions below grows with `scale`.
+		.gslider-image-item[data-hover-effect]:hover [data-swiper-parallax] {
+			scale: none !important;
+		}
 	}
 }
 

@@ -18,6 +18,7 @@ const SLIDERS = {
 	'image-slider': { block: 'image-slider', shown: 1 },
 	'image-row': { block: 'image-slider', shown: 1 },
 	'image-grid': { block: 'image-slider', shown: 1 },
+	'image-parallax': { block: 'image-slider', shown: 1 },
 	'image-fade': { block: 'image-slider', shown: 1 },
 	'image-flip': { block: 'image-slider', shown: 1 },
 	'image-cube': { block: 'image-slider', shown: 1 },
