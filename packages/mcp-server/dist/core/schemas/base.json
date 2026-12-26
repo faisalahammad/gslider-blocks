@@ -23,7 +23,7 @@
       "carousel"
     ]
   },
-  "totalAttributes": 519,
+  "totalAttributes": 548,
   "slideItemSchema": {
     "type": "object",
     "properties": {
@@ -231,6 +231,26 @@
     }
   },
   "allowedValues": {
+    "autoplayProgressPosition": [
+      "top",
+      "bottom"
+    ],
+    "bottomDividerLayer": [
+      "front",
+      "behind"
+    ],
+    "bottomDividerShape": [
+      "wave-1",
+      "wave-2",
+      "curve",
+      "curve-asymmetric",
+      "tilt",
+      "triangle",
+      "arrow",
+      "mountains",
+      "zigzag",
+      "scallops"
+    ],
     "carouselEffect": [
       "slide",
       "coverflow"
@@ -287,6 +307,10 @@
       "h6",
       "p",
       "span"
+    ],
+    "direction": [
+      "horizontal",
+      "vertical"
     ],
     "globalBorder": [
       "none",
@@ -490,6 +514,22 @@
       "h6",
       "p",
       "span"
+    ],
+    "topDividerLayer": [
+      "front",
+      "behind"
+    ],
+    "topDividerShape": [
+      "wave-1",
+      "wave-2",
+      "curve",
+      "curve-asymmetric",
+      "tilt",
+      "triangle",
+      "arrow",
+      "mountains",
+      "zigzag",
+      "scallops"
     ]
   },
   "attributes": {
@@ -1085,6 +1125,30 @@
         "Mobile": 1000
       }
     },
+    "enableAutoplayProgress": {
+      "type": "object",
+      "default": {
+        "Desktop": false,
+        "Tablet": false,
+        "Mobile": false
+      }
+    },
+    "autoplayProgressPosition": {
+      "type": "string",
+      "default": "bottom"
+    },
+    "autoplayProgressColor": {
+      "type": "string",
+      "default": "#007cba"
+    },
+    "autoplayProgressHeight": {
+      "type": "object",
+      "default": {
+        "Desktop": 3,
+        "Tablet": 3,
+        "Mobile": 3
+      }
+    },
     "infiniteLoop": {
       "type": "boolean",
       "default": true
@@ -1108,6 +1172,26 @@
     "slideEffect": {
       "type": "string",
       "default": "slide"
+    },
+    "enableParallax": {
+      "type": "object",
+      "default": {
+        "Desktop": false,
+        "Tablet": false,
+        "Mobile": false
+      }
+    },
+    "parallaxBackgroundRatio": {
+      "type": "string",
+      "default": "20%"
+    },
+    "parallaxTitleSpeed": {
+      "type": "string",
+      "default": "-200"
+    },
+    "parallaxContentSpeed": {
+      "type": "string",
+      "default": "-400"
     },
     "carouselEffect": {
       "type": "string",
@@ -1182,6 +1266,26 @@
       }
     },
     "layoutHeightUnits": {
+      "type": "object",
+      "default": {
+        "Desktop": "px",
+        "Tablet": "px",
+        "Mobile": "px"
+      }
+    },
+    "direction": {
+      "type": "string",
+      "default": "horizontal"
+    },
+    "verticalHeight": {
+      "type": "object",
+      "default": {
+        "Desktop": "500",
+        "Tablet": "420",
+        "Mobile": "350"
+      }
+    },
+    "verticalHeightUnits": {
       "type": "object",
       "default": {
         "Desktop": "px",
@@ -3959,6 +4063,126 @@
     "globalBoxShadowHoverCssValue": {
       "type": "string",
       "default": ""
+    },
+    "enableTopDivider": {
+      "type": "object",
+      "default": {
+        "Desktop": false,
+        "Tablet": false,
+        "Mobile": false
+      }
+    },
+    "topDividerShape": {
+      "type": "string",
+      "default": "wave-1"
+    },
+    "topDividerLayer": {
+      "type": "string",
+      "default": "front"
+    },
+    "topDividerColor": {
+      "type": "string",
+      "default": "#ffffff"
+    },
+    "topDividerHeight": {
+      "type": "object",
+      "default": {
+        "Desktop": "50",
+        "Tablet": "50",
+        "Mobile": "50"
+      }
+    },
+    "topDividerHeightUnits": {
+      "type": "object",
+      "default": {
+        "Desktop": "px",
+        "Tablet": "px",
+        "Mobile": "px"
+      }
+    },
+    "topDividerOpacity": {
+      "type": "object",
+      "default": {
+        "Desktop": 1,
+        "Tablet": 1,
+        "Mobile": 1
+      }
+    },
+    "topDividerFlip": {
+      "type": "object",
+      "default": {
+        "Desktop": false,
+        "Tablet": false,
+        "Mobile": false
+      }
+    },
+    "topDividerInvert": {
+      "type": "object",
+      "default": {
+        "Desktop": false,
+        "Tablet": false,
+        "Mobile": false
+      }
+    },
+    "enableBottomDivider": {
+      "type": "object",
+      "default": {
+        "Desktop": false,
+        "Tablet": false,
+        "Mobile": false
+      }
+    },
+    "bottomDividerShape": {
+      "type": "string",
+      "default": "wave-1"
+    },
+    "bottomDividerLayer": {
+      "type": "string",
+      "default": "front"
+    },
+    "bottomDividerColor": {
+      "type": "string",
+      "default": "#ffffff"
+    },
+    "bottomDividerHeight": {
+      "type": "object",
+      "default": {
+        "Desktop": "50",
+        "Tablet": "50",
+        "Mobile": "50"
+      }
+    },
+    "bottomDividerHeightUnits": {
+      "type": "object",
+      "default": {
+        "Desktop": "px",
+        "Tablet": "px",
+        "Mobile": "px"
+      }
+    },
+    "bottomDividerOpacity": {
+      "type": "object",
+      "default": {
+        "Desktop": 1,
+        "Tablet": 1,
+        "Mobile": 1
+      }
+    },
+    "bottomDividerFlip": {
+      "type": "object",
+      "default": {
+        "Desktop": false,
+        "Tablet": false,
+        "Mobile": false
+      }
+    },
+    "bottomDividerInvert": {
+      "type": "object",
+      "default": {
+        "Desktop": false,
+        "Tablet": false,
+        "Mobile": false
+      }
     }
   }
 }

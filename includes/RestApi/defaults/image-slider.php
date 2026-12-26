@@ -1341,4 +1341,70 @@ return [
 		'Tablet' => '16',
 		'Mobile' => '14',
 	],
+	'enableTopDivider' => [
+		'Desktop' => false,
+		'Tablet' => false,
+		'Mobile' => false,
+	],
+	'topDividerShape' => 'wave-1',
+	'topDividerLayer' => 'front',
+	'topDividerColor' => '#ffffff',
+	'topDividerHeight' => [
+		'Desktop' => '50',
+		'Tablet' => '50',
+		'Mobile' => '50',
+	],
+	'topDividerHeightUnits' => [
+		'Desktop' => 'px',
+		'Tablet' => 'px',
+		'Mobile' => 'px',
+	],
+	'topDividerOpacity' => [
+		'Desktop' => 1,
+		'Tablet' => 1,
+		'Mobile' => 1,
+	],
+	'topDividerFlip' => [
+		'Desktop' => false,
+		'Tablet' => false,
+		'Mobile' => false,
+	],
+	'topDividerInvert' => [
+		'Desktop' => false,
+		'Tablet' => false,
+		'Mobile' => false,
+	],
+	'enableBottomDivider' => [
+		'Desktop' => false,
+		'Tablet' => false,
+		'Mobile' => false,
+	],
+	'bottomDividerShape' => 'wave-1',
+	'bottomDividerLayer' => 'front',
+	'bottomDividerColor' => '#ffffff',
+	'bottomDividerHeight' => [
+		'Desktop' => '50',
+		'Tablet' => '50',
+		'Mobile' => '50',
+	],
+	'bottomDividerHeightUnits' => [
+		'Desktop' => 'px',
+		'Tablet' => 'px',
+		'Mobile' => 'px',
+	],
+	'bottomDividerOpacity' => [
+		'Desktop' => 1,
+		'Tablet' => 1,
+		'Mobile' => 1,
+	],
+	'bottomDividerFlip' => [
+		'Desktop' => false,
+		'Tablet' => false,
+		'Mobile' => false,
+	],
+	'bottomDividerInvert' => [
+		'Desktop' => false,
+		'Tablet' => false,
+		'Mobile' => false,
+	],
 ];

@@ -3652,9 +3652,10 @@ const generateBaseSliderStyle = ( attributes ) => {
 		}
 	}
 
-	const css = `${ baseSliderCSS } ${ sliderItemColorStyle }${ autoplayProgressCSS } ${ verticalCSS }`
-		.replace( /\s+/g, ' ' )
-		.trim();
+	const css =
+		`${ baseSliderCSS } ${ sliderItemColorStyle }${ autoplayProgressCSS } ${ verticalCSS }`
+			.replace( /\s+/g, ' ' )
+			.trim();
 
 	return (
 		css +

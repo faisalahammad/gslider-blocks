@@ -229,21 +229,9 @@ export default function Save( { attributes: chosen }: SaveProps ) {
 	// Only output the attribute when enabled, so markup of existing blocks stays the same
 	const followerDevices = cursorFollowerDevices( attributes );
 	const parallaxOn = {
-		Mobile: hasParallax(
-			attributes,
-			perView.Mobile,
-			rows?.Mobile
-		),
-		Tablet: hasParallax(
-			attributes,
-			perView.Tablet,
-			rows?.Tablet
-		),
-		Desktop: hasParallax(
-			attributes,
-			perView.Desktop,
-			rows?.Desktop
-		),
+		Mobile: hasParallax( attributes, perView.Mobile, rows?.Mobile ),
+		Tablet: hasParallax( attributes, perView.Tablet, rows?.Tablet ),
+		Desktop: hasParallax( attributes, perView.Desktop, rows?.Desktop ),
 	};
 	const anyParallax =
 		parallaxOn.Mobile || parallaxOn.Tablet || parallaxOn.Desktop;
