@@ -1273,13 +1273,113 @@ for ( const when of [ 'from the start', 'later' ] ) {
 	} );
 }
 
-test( 'an image marquee with too few images is a standard slider', async ( {
-	page,
-} ) => {
-	await page.goto( '/image-marquee-few/' );
-	const slider = await new Slider( page, 'image-slider' ).ready();
-	await expect( slider.root ).not.toHaveClass( /is-mode-marquee/ );
-	expect( await slider.view() ).toHaveLength( 3 );
+test.describe( 'an image marquee with fewer images than columns', () => {
+	test.beforeEach( async ( { page } ) => {
+		await page.emulateMedia( { reducedMotion: 'no-preference' } );
+		await page.goto( '/image-marquee-short/' );
+		await page
+			.locator( '.gslider-image-slider-wrapper .swiper-initialized' )
+			.scrollIntoViewIfNeeded();
+	} );
+
+	test( 'moves without a hole', async ( { page } ) => {
+		const seen = await page
+			.locator( '.gslider-image-slider-wrapper .swiper' )
+			.evaluate(
+				( swiperEl ) =>
+					new Promise( ( resolve ) => {
+						const result = { holes: 0, first: new Set() };
+						const end = window.performance.now() + 10_000;
+						const look = () => {
+							const frame = swiperEl.getBoundingClientRect();
+							const boxes = [
+								...swiperEl.querySelectorAll( '.swiper-slide' ),
+							]
+								.map( ( slide ) =>
+									slide.getBoundingClientRect()
+								)
+								.sort( ( a, b ) => a.left - b.left );
+							const { gap } = window.getComputedStyle(
+								swiperEl.querySelector( '.swiper-wrapper' )
+							);
+							const space =
+								swiperEl.swiper.params.spaceBetween ||
+								parseFloat( gap ) ||
+								0;
+							if (
+								boxes[ 0 ].left > frame.left + space + 1 ||
+								boxes.at( -1 ).right < frame.right - space - 1
+							) {
+								result.holes++;
+							}
+							result.first.add( swiperEl.swiper.realIndex );
+							if ( window.performance.now() < end ) {
+								window.requestAnimationFrame( look );
+							} else {
+								resolve( {
+									...result,
+									first: result.first.size,
+								} );
+							}
+						};
+						look();
+					} )
+			);
+		// Around the row of three images and their copies.
+		expect( seen.first ).toBe( 6 );
+		// WebKit can give the places before and after a step in one frame.
+		expect( seen.holes ).toBeLessThan( 2 );
+	} );
+
+	test( 'has each image once for the keyboard and the lightbox', async ( {
+		page,
+		browserName,
+	} ) => {
+		const slider = new Slider( page, 'image-slider' );
+		await slider.root.evaluate( ( root ) => {
+			root.tabIndex = -1;
+			root.focus();
+		} );
+		const tab = browserName === 'webkit' ? 'Alt+Tab' : 'Tab';
+		const reached = [];
+		for ( let i = 0; i < 8; i++ ) {
+			await page.keyboard.press( tab );
+			reached.push(
+				await page.evaluate( () => {
+					const { activeElement } = document;
+					const slide = activeElement.closest( '.swiper-slide' );
+					return slide
+						? activeElement.querySelector( 'img' ).alt
+						: '';
+				} )
+			);
+		}
+		expect( reached.filter( Boolean ) ).toEqual( [
+			'Image 1',
+			'Image 2',
+			'Image 3',
+		] );
+
+		const copy = slider.track
+			.locator( '.is-marquee-copy a', {
+				has: page.locator( 'img[alt="Image 2"]' ),
+			} )
+			.first();
+		await copy.dispatchEvent( 'click' );
+		const dialog = page.getByRole( 'dialog' );
+		await expect( dialog ).toBeVisible();
+		await expect( dialog ).toContainText( '2 of 3' );
+	} );
+
+	test( 'has no copies as a standard slider', async ( { page } ) => {
+		const copies = page.locator( '.is-marquee-copy' );
+		await expect( copies ).toHaveCount( 3 );
+		await page.emulateMedia( { reducedMotion: 'reduce' } );
+		await expect( copies ).toHaveCount( 0 );
+		await expect(
+			page.locator( '.gslider-image-slider-wrapper .swiper-slide' )
+		).toHaveCount( 3 );
+	} );
 } );
 
 /**

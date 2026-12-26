@@ -37,6 +37,7 @@ import { creativeTransition } from '@Carousel/creativeTransitions';
 import { fitLoop, fitRowsHeight, keepSwipeInOrder } from '@Carousel/fitColumns';
 import { keepFocusedSlideInView } from '@Carousel/focusScroll';
 import { columnOf } from '@Carousel/gridColumns';
+import { COPY_CLASS } from '@Carousel/marqueeFill';
 import { applyMarquee, marqueeSpeedOf } from '@Carousel/marquee';
 import { gridFor } from '@Carousel/rows';
 import { keepRowsHeight } from '@Carousel/rowsHeight';
@@ -71,11 +72,12 @@ import nameBullets from './bulletNames';
 import captionClasses from './captionClasses';
 import { FREE_DRAG, usesFreeDrag } from './freeDrag';
 import keepMarqueeMoving from './keepMarqueeMoving';
-import { fillsMarquee, isMarquee, withMarquee } from './marquee';
+import { fillsMarquee, isMarquee, marqueeCopies, withMarquee } from './marquee';
 import { hasImageOverlay, imageOverlayProperties } from './imageOverlay';
 import { hasPlayPause } from './playPause';
 import showsProgressLine from './progressLine';
 import { slideRows, withRows } from './rows';
+import showOriginal, { slideAt } from './showOriginal';
 import { effectToSave, withSlideEffect } from './slideEffect';
 import slideButton from './slideButton';
 import slideKey from './slideKey';
@@ -257,17 +259,27 @@ export default function Edit( {
 	const shownImages = visibleSlides( images );
 	const isReducedMotion = prefersReducedMotion();
 	// As view.ts decides it, with the columns save.tsx prints.
+	const columnsPerDevice = [
+		carouselPerColumn?.Mobile || 1,
+		carouselPerColumn?.Tablet || 2,
+		carouselPerColumn?.Desktop || 2,
+	];
 	const runsMarquee =
 		isMarquee( attributes ) &&
 		! isReducedMotion &&
-		fillsMarquee(
-			[
-				carouselPerColumn?.Mobile || 1,
-				carouselPerColumn?.Tablet || 2,
-				carouselPerColumn?.Desktop || 2,
-			],
-			shownImages.length
-		);
+		fillsMarquee( columnsPerDevice, shownImages.length );
+	// The page repeats the slides of a marquee with too few of them.
+	const copies = runsMarquee
+		? Array.from(
+				{
+					length: marqueeCopies(
+						columnsPerDevice,
+						shownImages.length
+					),
+				},
+				() => shownImages
+		  ).flat()
+		: [];
 	// A marquee stands still while its slides and settings are worked on, and
 	// always for an author who asks for reduced motion.
 	const isHeld = isMarquee( attributes ) && ( isSelected || isReducedMotion );
@@ -641,7 +653,9 @@ export default function Edit( {
 			loopingVideosRef.current = null;
 			if ( swiperInstanceRef.current ) {
 				const { el, slides } = swiperInstanceRef.current;
-				swiperInstanceRef.current.destroy( true, true );
+				// It keeps its settings: a frame after a slide got the focus,
+				// Swiper still reads them.
+				swiperInstanceRef.current.destroy( false, true );
 				swiperInstanceRef.current = null;
 				// Swiper leaves them behind after a marquee. They hide the
 				// arrows and dots of the next slider.
@@ -1123,6 +1137,32 @@ export default function Edit( {
 	};
 
 	/**
+	 * Bring the slide of a copy under the pointer, for its buttons. Not while
+	 * the row moves, or a popover is open at a slide.
+	 *
+	 * @param event         Move of the pointer in the slider.
+	 * @param event.clientX
+	 */
+	const handleMouseMove = ( { clientX }: MouseEvent ) => {
+		const swiper = swiperInstanceRef.current;
+		if (
+			! swiper ||
+			swiper.autoplay.running ||
+			editingLink !== null ||
+			editingText ||
+			editingButton ||
+			editingVideo
+		) {
+			return;
+		}
+		const place = slideAt( swiper, clientX );
+		const item = copies[ place - images.length ];
+		if ( item ) {
+			showOriginal( swiper, place, images.indexOf( item ) );
+		}
+	};
+
+	/**
 	 * Show the slide of a thumbnail.
 	 *
 	 * @param index Number of the thumbnail.
@@ -1182,6 +1222,9 @@ export default function Edit( {
 						role="region"
 						aria-label={ __( 'Image Slider', 'gslider-blocks' ) }
 						onPointerDownCapture={ pressPreview }
+						onMouseMove={
+							copies.length ? handleMouseMove : undefined
+						}
 						{ ...( globalID && { id: globalID } ) }
 					>
 						{ showsButton && (
@@ -1729,6 +1772,36 @@ export default function Edit( {
 												}
 											/>
 										) }
+									</div>
+								</div>
+							) ) }
+							{ copies.map( ( item, index ) => (
+								<div
+									className={ `swiper-slide ${ COPY_CLASS }` }
+									key={ `copy-${ index }` }
+									data-swiper-slide-index={
+										images.length + index
+									}
+									aria-hidden="true"
+									// Not `true`: React 18 leaves that out.
+									{ ...{ inert: 'true' } }
+								>
+									<div className="gslider-image-slider-content-wrapper">
+										<div
+											className="gslider-image-item"
+											data-hover-effect={
+												imageLinkHoverEffect
+											}
+										>
+											{ renderItemMedia( item ) }
+											{ showTooltip &&
+												item.tooltipText && (
+													<div className="gslider-image-tooltip">
+														{ item.tooltipText }
+													</div>
+												) }
+										</div>
+										{ renderCaption( item ) }
 									</div>
 								</div>
 							) ) }

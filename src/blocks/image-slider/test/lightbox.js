@@ -128,6 +128,19 @@ describe( 'bindImageLightbox', () => {
 		).toEqual( [ [ 1, 'image' ] ] );
 	} );
 
+	it( 'leaves out the copies of a marquee', () => {
+		const wrapper = slider( image( 1 ) + video );
+		const { getEntries } = settingsFor( wrapper );
+		wrapper.querySelectorAll( '.swiper-slide' ).forEach( ( slide ) => {
+			const copy = slide.cloneNode( true );
+			copy.classList.add( 'is-marquee-copy' );
+			slide.parentElement.append( copy );
+		} );
+		expect( getEntries( wrapper ).map( ( entry ) => entry.slide ) ).toEqual(
+			[ 0, 1 ]
+		);
+	} );
+
 	it( 'follows the random order of the slides', () => {
 		const wrapper = slider( image( 1 ) + video + image( 2 ) );
 		shuffleSlides( wrapper.querySelector( '.swiper-wrapper' ), {

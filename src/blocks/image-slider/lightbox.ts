@@ -7,6 +7,7 @@ import {
 } from '@Carousel/lightbox';
 import { columnOf } from '@Carousel/gridColumns';
 import { pauseAllEmbedVideos } from '@Carousel/embedVideo';
+import { COPY_CLASS } from '@Carousel/marqueeFill';
 import type { Device, SwiperElement } from '@Carousel/types';
 import { onReducedMotionChange } from '@Utils/animation-utils';
 import { syncVideoHold } from './autoplayHolds';
@@ -123,6 +124,7 @@ export const bindImageLightbox = (
 			collectItems( wrapper, {
 				linkSelector: LINK,
 				embedSelector: '.gslider-embed-video',
+				skipSelector: `.${ COPY_CLASS }`,
 				showCaption,
 			} ),
 		isEnabled: () =>

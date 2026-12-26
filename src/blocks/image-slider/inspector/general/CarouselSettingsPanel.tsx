@@ -211,7 +211,7 @@ const CarouselSettingsPanel = ( {
 					/>
 					<p className="components-base-control__help">
 						{ __(
-							'The time one slide takes to pass. A lower number is faster. A marquee needs more images than columns on every device; with fewer the slider stays a standard one.',
+							'The time one slide takes to pass. A lower number is faster.',
 							'gslider-blocks'
 						) }
 					</p>

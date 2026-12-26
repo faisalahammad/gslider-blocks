@@ -6,7 +6,9 @@
  * marquee, and every visitor who did not ask for reduced motion gets it.
  */
 import { dropSwiperHoverPause } from '@Carousel/hoverHold';
+import { readLabels } from '@Carousel/labels';
 import { applyMarquee, marqueeSpeedOf } from '@Carousel/marquee';
+import { fillMarquee } from '@Carousel/marqueeFill';
 import getMotionControl from '@Carousel/motionControl';
 import type { SwiperElement } from '@Carousel/types';
 import {
@@ -14,10 +16,18 @@ import {
 	prefersReducedMotion,
 	type SwiperConstructor,
 } from '@Utils/animation-utils';
-import type { SwiperOptions } from 'swiper/types';
-import { fillsMarquee } from './marquee';
+import type { A11yOptions, SwiperOptions } from 'swiper/types';
+import { fillsMarquee, mostInView } from './marquee';
 
 const MARQUEE = 'is-mode-marquee';
+
+/** Takes the copies out of a marquee that has some. */
+const takeOut = new WeakMap< HTMLElement, () => void >();
+
+const columnsOf = ( { breakpoints }: SwiperOptions ) =>
+	Object.values( breakpoints ?? {} ).map(
+		( { slidesPerView } ) => slidesPerView
+	);
 
 /**
  * Whether a slider is a marquee, also while reduced motion keeps it still.
@@ -42,8 +52,8 @@ export const motionOf = ( swiperEl: SwiperElement ) =>
 	);
 
 /**
- * Leave a marquee the slider it was saved as when it has too few slides: at the
- * end of the row there would be a hole. Call it once, before the Swiper starts.
+ * Leave a marquee the slider it was saved as when its row cannot be long enough.
+ * Call it once, before the Swiper starts.
  *
  * @param sliderContainer Slider wrapper.
  * @param settings        Saved Swiper settings.
@@ -56,12 +66,7 @@ export const checkMarquee = (
 ) => {
 	if (
 		isMarqueeSlider( sliderContainer ) &&
-		! fillsMarquee(
-			Object.values( settings.breakpoints ?? {} ).map(
-				( { slidesPerView } ) => slidesPerView
-			),
-			slideCount
-		)
+		! fillsMarquee( columnsOf( settings ), slideCount )
 	) {
 		sliderContainer.classList.remove( MARQUEE );
 	}
@@ -69,7 +74,8 @@ export const checkMarquee = (
 
 /**
  * Turn the settings of a slider into those of its marquee, while motion is
- * allowed.
+ * allowed, and repeat its slides where there are too few. Call it right before
+ * the Swiper is created.
  *
  * @param settings        Swiper settings.
  * @param sliderContainer Slider wrapper.
@@ -82,6 +88,13 @@ export const withRunningMarquee = < Settings extends SwiperOptions >(
 	if ( ! isMarqueeSlider( sliderContainer ) || prefersReducedMotion() ) {
 		return settings;
 	}
+	const track = sliderContainer.querySelector( '.swiper-wrapper' )!;
+	takeOut.get( sliderContainer )?.();
+	const slideCount = track.children.length;
+	takeOut.set(
+		sliderContainer,
+		fillMarquee( track, mostInView( columnsOf( settings ) ) )
+	);
 	const [ Desktop, Tablet, Mobile ] = (
 		sliderContainer.dataset.marqueeSpeed ?? ''
 	).split( ' ' );
@@ -90,6 +103,16 @@ export const withRunningMarquee = < Settings extends SwiperOptions >(
 		marqueeSpeedOf( { Desktop, Tablet, Mobile } )
 	) as Settings;
 	dropSwiperHoverPause( marquee, sliderContainer );
+	if ( track.children.length > slideCount ) {
+		// Swiper would count the copies: "1 / 10" for the first of five.
+		marquee.a11y = {
+			...( marquee.a11y as A11yOptions | undefined ),
+			slideLabelMessage: (
+				readLabels( sliderContainer ).slide ??
+				'{{index}} / {{slidesLength}}'
+			).replace( '{{slidesLength}}', String( slideCount ) ),
+		};
+	}
 	return marquee;
 };
 
@@ -118,8 +141,14 @@ export const stopMarqueeForReducedMotion = (
 		}
 		// The holds stopped a row that is gone.
 		motionOf( swiperEl ).reset();
-		const slide = swiper.realIndex;
+		const { realIndex } = swiper;
 		swiper.destroy( true, true );
+		takeOut.get( sliderContainer )?.();
+		takeOut.delete( sliderContainer );
+		// A copy stands for the slide it was made of.
+		const slide =
+			realIndex %
+			swiperEl.querySelector( '.swiper-wrapper' )!.children.length;
 		// Swiper leaves them behind. They hide arrows and dots inside it.
 		swiperEl.classList.remove(
 			'swiper-navigation-disabled',

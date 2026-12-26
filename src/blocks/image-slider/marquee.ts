@@ -1,5 +1,6 @@
 /* eslint-disable import/no-unresolved */
 import { canLoop } from '@Carousel/fitColumns';
+import { copiesNeeded } from '@Carousel/marqueeFill';
 import type { ImageSliderAttributes } from './types';
 
 // One object, so that the editor does not take it for a changed setting.
@@ -18,19 +19,46 @@ export const isMarquee = ( {
 }: Partial< Pick< ImageSliderAttributes, 'carouselMode' > > ): boolean =>
 	carouselMode === 'marquee';
 
+/** Slides in view on each device. */
+type Columns = ( string | number | undefined )[];
+
 /**
- * Whether a marquee has enough slides on every device. With fewer there would
- * be a hole at the end of the row, and visitors get the standard slider.
+ * The most slides a marquee has in view on any device. The row is as long on
+ * all of them.
+ *
+ * @param columns Slides in view on each device.
+ * @return Number of slides, also with a part of one.
+ */
+export const mostInView = ( columns: Columns ): number =>
+	Math.max(
+		1,
+		...columns.map( ( count ) => parseFloat( String( count ) ) || 1 )
+	);
+
+/**
+ * How many times a marquee repeats its slides to be long enough.
+ *
+ * @param columns    Slides in view on each device.
+ * @param slideCount Number of slides on the page.
+ * @return 0 with enough slides.
+ */
+export const marqueeCopies = ( columns: Columns, slideCount: number ): number =>
+	copiesNeeded( slideCount, mostInView( columns ) );
+
+/**
+ * Whether the row of a marquee, with its copies, is long enough on every
+ * device. Else there would be a hole at its end, and visitors get the standard
+ * slider: without slides, or with more columns than the settings offer.
  *
  * @param columns    Slides in view on each device.
  * @param slideCount Number of slides on the page.
  * @return True when the row can go around.
  */
-export const fillsMarquee = (
-	columns: ( string | number | undefined )[],
-	slideCount: number
-): boolean =>
-	columns.every( ( count ) => canLoop( count as number, slideCount ) );
+export const fillsMarquee = ( columns: Columns, slideCount: number ): boolean =>
+	canLoop(
+		mostInView( columns ),
+		slideCount * ( marqueeCopies( columns, slideCount ) + 1 )
+	);
 
 /**
  * The settings a marquee is saved with: those of a slider with autoplay. It is

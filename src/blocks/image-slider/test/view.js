@@ -1763,23 +1763,57 @@ describe( 'view script of the Image Slider', () => {
 		} );
 
 		it.each( [
-			[ 2, true ],
-			[ 2.5, false ],
-			[ 3, false ],
+			[ 2, 0 ],
+			[ 2.5, 1 ],
+			[ 3, 1 ],
+			[ 12, 4 ],
 		] )(
-			'with three images in %s columns it runs: %s',
-			( columns, runs ) => {
+			'with three images in %s columns it repeats them %s times',
+			( columns, times ) => {
 				const wrapper = load(
 					page( 'marquee', withColumns( columns ) )
 				);
-				expect( wrapper.classList.contains( 'is-mode-marquee' ) ).toBe(
-					runs
+				const copies = () =>
+					wrapper.querySelectorAll( '.is-marquee-copy' );
+				expect( copies() ).toHaveLength( times * 3 );
+				const { settings, swiper } = last();
+				expect( swiper.slides ).toHaveLength( times * 3 + 3 );
+				expect( settings.navigation.enabled ).toBe( false );
+				expect( settings.autoplay.delay ).toBe( 0 );
+				// It names a slide "1 / 3", not "1 / 6".
+				expect( settings.a11y?.slideLabelMessage ).toBe(
+					times ? '{{index}} / 3' : undefined
 				);
-				const { navigation, autoplay } = last().settings;
-				expect( navigation.enabled ).toBe( ! runs );
-				expect( autoplay.delay ).toBe( runs ? 0 : undefined );
+
+				// The standard slider has none, and stands on the same image.
+				swiper.realIndex = swiper.slides.length - 1;
+				changeMotion( true );
+				expect( copies() ).toHaveLength( 0 );
+				expect( last().swiper.slides ).toHaveLength( 3 );
+				expect( last().swiper.slideToLoop ).toHaveBeenCalledWith(
+					2,
+					0,
+					false
+				);
+				expect( last().settings.a11y ).toBeUndefined();
+				changeMotion( false );
+				expect( copies() ).toHaveLength( times * 3 );
 			}
 		);
+
+		it( 'has no copies with reduced motion', () => {
+			isReduced = true;
+			const wrapper = load( page( 'marquee', withColumns( 5 ) ) );
+			expect( wrapper.querySelector( '.is-marquee-copy' ) ).toBeNull();
+		} );
+
+		it( 'is a standard slider with more columns than it can fill', () => {
+			const wrapper = load( page( 'marquee', withColumns( 60 ) ) );
+			expect( wrapper.classList.contains( 'is-mode-marquee' ) ).toBe(
+				false
+			);
+			expect( wrapper.querySelector( '.is-marquee-copy' ) ).toBeNull();
+		} );
 	} );
 
 	it( 'names the controls in the language of the site', () => {
