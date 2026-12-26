@@ -91,7 +91,7 @@ export const thumbnailProperties = (
  * @param device     `Desktop` or `Tablet`.
  * @return Property names and values.
  */
-const arrowRoom = (
+export const arrowRoom = (
 	attributes: ImageSliderAttributes,
 	device: Device
 ): Record< string, string > => {

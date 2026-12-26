@@ -1624,6 +1624,113 @@ test( 'an image slider gets two rows in its settings', async ( { page } ) => {
 	await expect.poll( () => layout( page ) ).toEqual( [ 1, 150 ] );
 } );
 
+test( 'the thumbnails of an image slider move beside it in the settings', async ( {
+	page,
+} ) => {
+	await openEditor( page, '/wp-admin/post-new.php' );
+	await page.evaluate( () => {
+		const { createBlock } = window.wp.blocks;
+		const { dispatch } = window.wp.data;
+		const all = ( value ) => ( {
+			Desktop: value,
+			Tablet: value,
+			Mobile: value,
+		} );
+		dispatch( 'core/block-editor' ).insertBlock(
+			createBlock( 'gslider-blocks/image-slider', {
+				images: [ 1, 2, 3, 4, 5, 6 ].map( ( number ) => ( {
+					id: number,
+					url: '/wp-content/plugins/gslider-blocks/assets/images/patterns/product-1.svg',
+					alt: `Alt ${ number }`,
+				} ) ),
+				carouselPerColumn: all( 1 ),
+				showThumbnails: all( true ),
+			} )
+		);
+		dispatch( 'core/edit-post' ).openGeneralSidebar( 'edit-post/block' );
+	} );
+	const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
+	const settings = page.locator( '.block-editor-block-inspector' );
+	// Where the strip is, once both sliders run.
+	const place = async ( root ) => {
+		await expect( root.locator( '.swiper-initialized' ) ).toHaveCount( 2 );
+		return root
+			.locator( '.gslider-image-slider-wrapper' )
+			.evaluate( ( wrapper ) => {
+				const [ slider, strip ] = [
+					'.swiper',
+					'.gslider-post-thumbs',
+				].map( ( name ) =>
+					wrapper.querySelector( name ).getBoundingClientRect()
+				);
+				if ( strip.top >= slider.bottom ) {
+					return 'below';
+				}
+				const sameHeight =
+					Math.abs( strip.top - slider.top ) <= 1 &&
+					Math.abs( strip.height - slider.height ) <= 1;
+				if ( sameHeight && strip.right <= slider.left ) {
+					return 'left';
+				}
+				return sameHeight && strip.left >= slider.right
+					? 'right'
+					: 'somewhere else';
+			} );
+	};
+	const previewOn = ( device ) =>
+		page.evaluate( ( deviceType ) => {
+			const { dispatch, select } = window.wp.data;
+			const { clientId } = select( 'core/block-editor' ).getBlocks()[ 0 ];
+			dispatch( 'core/block-editor' ).updateBlockAttributes( clientId, {
+				deviceType,
+			} );
+		}, device );
+
+	await expect.poll( () => place( canvas ) ).toBe( 'below' );
+	await settings
+		.getByRole( 'button', { name: 'Thumbnails', exact: true } )
+		.click();
+	const option = ( name ) =>
+		settings.getByRole( 'button', { name, exact: true } );
+	await option( 'Right' ).click();
+	await expect.poll( () => place( canvas ) ).toBe( 'right' );
+	await option( 'Below' ).focus();
+	await page.keyboard.press( 'Shift+Tab' );
+	await expect( option( 'Left' ) ).toBeFocused();
+	await expect( option( 'Left' ) ).toHaveCSS( 'outline-style', 'solid' );
+	await page.keyboard.press( 'Enter' );
+	await expect.poll( () => place( canvas ) ).toBe( 'left' );
+	await expect( settings.getByText( 'Strip Width (px)' ) ).toBeVisible();
+
+	// The previewed device counts, not the width of the canvas.
+	await previewOn( 'Mobile' );
+	await expect.poll( () => place( canvas ) ).toBe( 'below' );
+	await expect( option( 'Left' ) ).toHaveCount( 0 );
+	await expect( settings.getByText( 'Strip Width (px)' ) ).toHaveCount( 0 );
+	await previewOn( 'Desktop' );
+	await expect.poll( () => place( canvas ) ).toBe( 'left' );
+
+	const { id, link } = await page.evaluate( async () => {
+		const { dispatch, select } = window.wp.data;
+		dispatch( 'core/editor' ).editPost( {
+			title: 'Thumbnails',
+			status: 'publish',
+		} );
+		await dispatch( 'core/editor' ).savePost();
+		return select( 'core/editor' ).getCurrentPost();
+	} );
+	await page.goto( `/wp-admin/post.php?post=${ id }&action=edit` );
+	await editorReady( page );
+	await expect.poll( () => place( canvas ) ).toBe( 'left' );
+	await expect( canvas.locator( '.block-editor-warning' ) ).toHaveCount( 0 );
+
+	await page.setViewportSize( { width: 1280, height: 844 } );
+	await page.goto( link );
+	await expect.poll( () => place( page ) ).toBe( 'left' );
+	await page.setViewportSize( { width: 390, height: 844 } );
+	await expect.poll( () => place( page ) ).toBe( 'below' );
+} );
+
 test( 'an image slider is made vertical in its settings', async ( {
 	page,
 } ) => {

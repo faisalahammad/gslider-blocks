@@ -334,6 +334,11 @@
       "fraction",
       "progressbar"
     ],
+    "thumbnailPosition": [
+      "left",
+      "below",
+      "right"
+    ],
     "verticalAlign": [
       "flex-start",
       "center",

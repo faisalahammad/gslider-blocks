@@ -207,6 +207,12 @@
 		}
 	}
 
+	// Thumbnail Position keeps the shared look, and shows its focus.
+	&.gslider-image-slider-thumbs-position .gslider-alignment-single-btn.components-button:focus-visible {
+		outline: 2px solid var(--wp-admin-theme-color, #3858e9) !important;
+		outline-offset: -2px;
+	}
+
 	&.gslider-image-slider-ratio {
 		grid-template-columns: repeat(4, 1fr);
 
