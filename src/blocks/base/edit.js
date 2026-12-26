@@ -37,6 +37,8 @@ export default function Edit( {
 		speed,
 		autoplay,
 		autoplayDelay,
+		enableAutoplayProgress,
+		autoplayProgressPosition,
 		infiniteLoop,
 		allowTouchMove,
 		pauseOnHover,
@@ -176,6 +178,7 @@ export default function Edit( {
 	const nextRef = useRef( null );
 	const paginationInsideRef = useRef( null );
 	const paginationOutsideRef = useRef( null );
+	const autoplayProgressFillRef = useRef( null );
 
 	/**
 	 * Vanilla JS Swiper initialization
@@ -294,6 +297,19 @@ export default function Edit( {
 			swiperSettings
 		);
 
+		if ( autoplayProgressFillRef.current ) {
+			swiperInstanceRef.current.on(
+				'autoplayTimeLeft',
+				( swiper, timeLeft, progress ) => {
+					if ( autoplayProgressFillRef.current ) {
+						autoplayProgressFillRef.current.style.transform = `scaleX(${
+							1 - progress
+						})`;
+					}
+				}
+			);
+		}
+
 		// Cleanup on unmount or before re-initialization
 		return () => {
 			if ( swiperInstanceRef.current ) {
@@ -312,6 +328,7 @@ export default function Edit( {
 		infiniteLoop,
 		autoplay,
 		autoplayDelay,
+		enableAutoplayProgress,
 		enableHashNavigation,
 		pauseOnHover,
 		stopOnLastSlide,
@@ -948,6 +965,20 @@ export default function Edit( {
 							'gslider-blocks'
 						) }
 					></div>
+
+					{ autoplay && enableAutoplayProgress?.[ deviceType ] && (
+						<div
+							className={ `gslider-autoplay-progress ${
+								autoplayProgressPosition || 'bottom'
+							}` }
+							aria-hidden="true"
+						>
+							<div
+								ref={ autoplayProgressFillRef }
+								className="gslider-autoplay-progress-fill"
+							></div>
+						</div>
+					) }
 				</div>
 
 				{ showNavigation?.[ deviceType ] &&
