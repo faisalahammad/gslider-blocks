@@ -67,6 +67,8 @@ document.addEventListener( 'DOMContentLoaded', () => {
 					new Swiper( swiperEl, settings );
 				}
 			} catch ( error ) {
+				// Show the slides now instead of waiting for the CSS fallback.
+				sliderContainer.classList.remove( 'has-preloader' );
 				// eslint-disable-next-line no-console
 				console.error( 'Error initializing slider:', error );
 			}
