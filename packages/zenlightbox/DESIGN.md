@@ -478,7 +478,7 @@ A listener receives one event object. Two events can be cancelled with `preventD
   | `destroy` | false | false | Does nothing |
 
 - `setItems()` works in every listener. In `beforeopen` the new list counts for this open: the index is moved into it, and `open()` returns false when it is empty.
-- `setItems()` while open ends with one `settle`. Called from a `settle` listener it gives another one only when the index changed, so a listener that always gives a list does not call itself for ever. When it gives none, the modules that ran before the listener would keep the old list. So after that `settle`, their `settle` handlers alone are called once more, with no public event.
+- `setItems()` while open ends with one `settle`. Called from a `settle` listener it gives another one only when the index changed, so a listener that always gives a list does not call itself for ever. When it gives none, the modules that ran before the listener would keep the old list. So after that `settle`, the `settle` handlers of the modules alone are called once more, with no public event. Not when the listener also went on to another item: the `change` and the `settle` of that move tell them.
 - When `setItems()` gets an empty list while open, the old list stays until the dialog is gone, so `beforeclose` and `close` carry the item that was shown. A `beforeclose` listener that cancels keeps the lightbox open with the old list. `items` is empty in a `close` listener.
 - A move that is on its way when the lightbox closes may still be answered during the fade: `change` can come between `beforeclose` and `close`, and focus then goes by the item shown last.
 - An event that a listener causes reaches its listeners before the outer event goes on to the next one. `destroy()` drops all listeners: those that have not had the outer event do not get it.
@@ -989,7 +989,7 @@ All of them are development dependencies. None reaches `dist/`.
 
 | File | Measured on 2026-12-25, gzip | Limit, gzip |
 | :--- | :--- | :--- |
-| `dist/zenlightbox.min.js` | 29,920 bytes | 30,000 bytes |
+| `dist/zenlightbox.min.js` | 29,914 bytes | 30,000 bytes |
 | `dist/zenlightbox.min.css` | 4,641 bytes | 4,750 bytes |
 
 Each limit is the measured size plus about 2 %. The field `sizeBudget` in `package.json` is what counts, and `npm run size` compares the build with it. A pull request that adds a feature and goes over a limit raises it there, changes this table, and gives both values, the measured size and the reason under the heading "Size limit" in its text. The measurement has every module of version 1 in it, with the whole touch zoom (#1579 to #1581).

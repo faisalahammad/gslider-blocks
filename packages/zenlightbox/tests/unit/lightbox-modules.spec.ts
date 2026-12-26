@@ -5,6 +5,7 @@ import { PROVIDED_METHODS } from '../../src/core/module.js';
 import { caption } from '../../src/modules/caption.js';
 import { counter } from '../../src/modules/counter.js';
 import { thumbnails } from '../../src/modules/thumbnails.js';
+import type { EngineFactory } from '../../src/engines/engine.js';
 import { createLightbox } from '../../src/index.js';
 import type { RenderedItem, ZenLightboxOptions } from '../../src/index.js';
 import { dialogs, useDialog } from './helpers/dialog.js';
@@ -445,6 +446,65 @@ describe( 'a list given in a `settle` listener', () => {
 		lightbox.goTo( 1 );
 		await later();
 		expect( calls ).toBe( 0 );
+		lightbox.destroy();
+	} );
+
+	it( 'reaches the modules of a session that the listener opened before', async () => {
+		const { lightbox } = show();
+		lightbox.open();
+		const off = lightbox.on( 'settle', () => {
+			off();
+			lightbox.close();
+			lightbox.open( 1 );
+			lightbox.setItems( titled( 'cde' ) );
+		} );
+		lightbox.goTo( 1 );
+		await later();
+		expect( text( '.zenlightbox-counter' ) ).toBe( '2 of 3' );
+		expect( text( '.zenlightbox-caption' ) ).toContain( '/d.jpg' );
+		lightbox.destroy();
+	} );
+
+	it( 'does not end a move that the listener started after it', async () => {
+		const factory: EngineFactory = ( ...args ) => {
+			const engine = createFakeEngine().factory( ...args );
+			const on = engine.on.bind( engine );
+			// The `change` comes at once, the `settle` in a later task.
+			return Object.assign( engine, {
+				on: ( ( type, handler ) =>
+					on( type, ( detail ) => {
+						if ( type === 'settle' ) {
+							setTimeout( () => handler( detail ) );
+						} else {
+							handler( detail );
+						}
+					} ) ) as typeof engine.on,
+			} );
+		};
+		const seen: string[] = [];
+		const { lightbox } = create(
+			{
+				a: {
+					setup( api ) {
+						api.on( 'change', () => void seen.push( 'change' ) );
+						api.on( 'settle', () => void seen.push( 'settle' ) );
+					},
+				},
+			},
+			{ engine: factory }
+		);
+		lightbox.open();
+		await later();
+		const off = lightbox.on( 'settle', () => {
+			off();
+			lightbox.setItems( list( 'def' ) );
+			lightbox.goTo( 2 );
+		} );
+		seen.length = 0;
+		lightbox.goTo( 1 );
+		await later();
+		await later();
+		expect( seen ).toEqual( [ 'change', 'settle', 'change', 'settle' ] );
 		lightbox.destroy();
 	} );
 
