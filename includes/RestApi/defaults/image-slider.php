@@ -30,6 +30,17 @@ return [
 	'deviceType' => 'Desktop',
 	'blockStyle' => '',
 	'images' => [],
+	'carouselDirection' => 'horizontal',
+	'carouselVerticalHeight' => [
+		'Desktop' => '',
+		'Tablet' => '',
+		'Mobile' => '',
+	],
+	'carouselVerticalHeightUnits' => [
+		'Desktop' => 'px',
+		'Tablet' => 'px',
+		'Mobile' => 'px',
+	],
 	'carouselPerColumn' => [
 		'Desktop' => 1,
 		'Tablet' => 1,

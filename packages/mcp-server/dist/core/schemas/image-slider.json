@@ -17,7 +17,7 @@
       "creative"
     ]
   },
-  "totalAttributes": 432,
+  "totalAttributes": 435,
   "slideItemSchema": {
     "type": "object",
     "properties": {
@@ -372,6 +372,26 @@
             "type": "number"
           }
         }
+      }
+    },
+    "carouselDirection": {
+      "type": "string",
+      "default": "horizontal"
+    },
+    "carouselVerticalHeight": {
+      "type": "object",
+      "default": {
+        "Desktop": "",
+        "Tablet": "",
+        "Mobile": ""
+      }
+    },
+    "carouselVerticalHeightUnits": {
+      "type": "object",
+      "default": {
+        "Desktop": "px",
+        "Tablet": "px",
+        "Mobile": "px"
       }
     },
     "carouselPerColumn": {
