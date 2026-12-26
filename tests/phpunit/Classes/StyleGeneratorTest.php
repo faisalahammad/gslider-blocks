@@ -56,6 +56,7 @@ class StyleGeneratorTest {
 		$this->test_media_frame_styles();
 		$this->test_invalid_block_id_skips_style_output();
 		$this->test_sanitize_css_keeps_calculated_custom_properties();
+		$this->test_sanitize_css_keeps_the_overlay_of_a_slide();
 		$this->test_sanitize_css_emits_desktop_before_media_queries();
 		$this->test_media_prelude_validation();
 		$this->test_dynamic_css_deduplication();
@@ -367,6 +368,23 @@ class StyleGeneratorTest {
 			exit( 1 );
 		}
 		echo "OK: sanitize_css() keeps the height of a vertical slider\n";
+	}
+
+	/**
+	 * Verify sanitize_css() keeps the rule with the overlay color of one slide.
+	 *
+	 * @return void
+	 */
+	public function test_sanitize_css_keeps_the_overlay_of_a_slide(): void {
+		$selector = '.gslider-b0d690d4.gslider-image-slider-wrapper .gslider-image-item.has-slide-overlay-3';
+		foreach ( [ '#ff000080', 'rgb(0 0 0 / 60%)', 'var(--wp--preset--color--base)' ] as $color ) {
+			$clean = StyleGenerator::getInstance()->sanitize_css( "{$selector} { --gslider-image-overlay: {$color}; }", 'gslider-b0d690d4' );
+			if ( false === strpos( $clean, $selector ) || false === strpos( $clean, "--gslider-image-overlay:{$color}" ) ) {
+				fwrite( STDERR, "FAIL: sanitize_css() changed the overlay of a slide: {$clean}\n" );
+				exit( 1 );
+			}
+		}
+		echo "OK: sanitize_css() keeps the overlay color of a slide\n";
 	}
 
 	/**

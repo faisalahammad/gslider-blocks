@@ -1863,6 +1863,128 @@ test( 'a slide gets a button with the keyboard, and loses it again', async ( {
 	expect( await images() ).toEqual( before );
 } );
 
+test( 'a slide gets its own overlay color with the keyboard, and keeps it when moved', async ( {
+	page,
+} ) => {
+	await openEditor( page, '/wp-admin/post-new.php' );
+	await page.evaluate( () => {
+		const url =
+			'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+		window.wp.data.dispatch( 'core/block-editor' ).insertBlock(
+			window.wp.blocks.createBlock( 'gslider-blocks/image-slider', {
+				infiniteLoop: false,
+				carouselPerColumn: { Desktop: 3, Tablet: 3, Mobile: 3 },
+				// Older slides have no ID.
+				images: [ 1, 2, 3 ].map( ( number ) => ( {
+					url,
+					alt: `Alt ${ number }`,
+				} ) ),
+			} )
+		);
+	} );
+	const images = () => imagesOfSlider( page );
+	const before = await images();
+	const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
+	const press = async ( name, n ) => {
+		await canvas
+			.getByRole( 'button', { name, exact: true } )
+			.nth( n )
+			.focus();
+		await page.keyboard.press( 'Enter' );
+	};
+	const open = canvas.getByRole( 'button', { name: 'Slide Overlay' } );
+	const popover = page.locator( '.gslider-slide-overlay-popover' );
+	const reset = popover.locator( '.gslider-reset-button' );
+	const ball = popover.locator( '.color-ball' );
+	const picker = page.locator( '.gslider-setting-panel-icon-popup' );
+	const choose = async ( name ) => {
+		await popover.getByRole( 'button', { name } ).focus();
+		await page.keyboard.press( 'Enter' );
+		await expect( popover ).toBeHidden();
+	};
+	/**
+	 * The color over each image, null without a layer.
+	 *
+	 * @param {Object} root The page or the canvas.
+	 * @return {Promise<string[]>} The colors.
+	 */
+	const layers = ( root ) =>
+		root.locator( '.gslider-image-item' ).evaluateAll( ( items ) =>
+			items.map( ( item ) => {
+				const { content, backgroundColor } =
+					item.ownerDocument.defaultView.getComputedStyle(
+						item,
+						'::after'
+					);
+				return content === 'none' ? null : backgroundColor;
+			} )
+		);
+	const RED = 'rgba(255, 0, 0, 0.5)';
+	const NONE = 'rgba(0, 0, 0, 0)';
+
+	await expect( open ).toHaveCount( 3 );
+	await press( 'Slide Overlay', 1 );
+	await expect( popover ).toBeVisible();
+	await expect(
+		popover.getByRole( 'button', { name: 'Use Block Setting' } )
+	).toHaveCount( 0 );
+	await page.keyboard.press( 'Escape' );
+	await expect( popover ).toBeHidden();
+	await expect( open.nth( 1 ) ).toBeFocused();
+	expect( await images() ).toEqual( before );
+
+	// The picker opens in a popover of its own. The first one stays.
+	await page.keyboard.press( 'Enter' );
+	// A popover takes the focus a moment after it opens.
+	await expect( reset ).toBeFocused();
+	await ball.focus();
+	await page.keyboard.press( 'Enter' );
+	const hex = picker.getByRole( 'textbox' ).first();
+	await hex.fill( 'ff000080' );
+	await page.keyboard.press( 'Enter' );
+	// The picker reports a color a moment later, and not once it is closed.
+	await expect( ball ).toHaveCSS( 'background-color', RED );
+	await page.keyboard.press( 'Escape' );
+	await expect( picker ).toBeHidden();
+	await expect( ball ).toBeFocused();
+	expect( await images() ).toEqual( before );
+	await choose( 'Save' );
+	await expect( open.nth( 1 ) ).toBeFocused();
+	expect( await images() ).toEqual( [
+		before[ 0 ],
+		{ ...before[ 1 ], overlayColor: '#ff000080' },
+		before[ 2 ],
+	] );
+	await expect.poll( () => layers( canvas ) ).toEqual( [ NONE, RED, NONE ] );
+
+	await press( 'Move Right', 1 );
+	await expect.poll( () => layers( canvas ) ).toEqual( [ NONE, NONE, RED ] );
+	// The first slide has no such button.
+	await press( 'Move Left', 1 );
+	await expect.poll( () => layers( canvas ) ).toEqual( [ NONE, RED, NONE ] );
+	await press( 'Duplicate', 1 );
+	await expect
+		.poll( () => layers( canvas ) )
+		.toEqual( [ NONE, RED, RED, NONE ] );
+	await press( 'Slide Overlay', 1 );
+	await expect( reset ).toBeFocused();
+	await choose( 'Use Block Setting' );
+	await expect
+		.poll( () => layers( canvas ) )
+		.toEqual( [ NONE, NONE, RED, NONE ] );
+
+	const post = await publish( page );
+	await page.goto( `/?p=${ post }` );
+	expect( await layers( page ) ).toEqual( [ NONE, NONE, RED, NONE ] );
+
+	await page.goto( `/wp-admin/post.php?post=${ post }&action=edit` );
+	await editorReady( page );
+	await expect
+		.poll( () => layers( canvas ) )
+		.toEqual( [ NONE, NONE, RED, NONE ] );
+	await expect( canvas.locator( '.block-editor-warning' ) ).toHaveCount( 0 );
+} );
+
 test( 'an image slider becomes a marquee in its settings, held while selected', async ( {
 	page,
 } ) => {

@@ -42,6 +42,7 @@ import {
 import buildMarquee from './styling/buildMarqueeStyles';
 import buildProgressLine from './styling/buildProgressLineStyles';
 import buildSlideButton from './styling/buildSlideButtonStyles';
+import buildSlideOverlays from './styling/buildSlideOverlayStyles';
 import buildSlowZoom from './styling/buildSlowZoomStyles';
 import buildThumbnails from './styling/buildThumbnailStyles';
 import { withMarquee } from './marquee';
@@ -61,6 +62,8 @@ const generateImageSliderStyle = ( chosen: ImageSliderAttributes ) => {
         ${ buildGlobalDesktop( attributes ) }
         
         ${ buildImageDesktop( attributes ) }
+
+        ${ buildSlideOverlays( attributes ) }
 
         ${ buildCaptionBelow( attributes, 'Desktop' ) }
 

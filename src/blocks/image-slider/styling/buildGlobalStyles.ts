@@ -2,7 +2,7 @@
  * Image Slider Block - rules of the wrapper and of its slides
  */
 
-import { hasImageOverlay, imageOverlayColorOn } from '../imageOverlay';
+import { hasBlockOverlay, imageOverlayColorOn } from '../imageOverlay';
 import { preInitDeclarations } from './helpers';
 import type { Device, ImageSliderAttributes, Styles } from '../types';
 
@@ -162,7 +162,8 @@ const globalBackgroundStyleObjectToString = ( styleObj: Styles ) =>
 		.join( ' ' );
 
 /**
- * The color over the images. See src/carousel/styles/_image-overlay.scss.
+ * The color of the block over the images. See
+ * src/carousel/styles/_image-overlay.scss.
  *
  * @param attributes Block attributes.
  * @param device     `Desktop`, `Tablet` or `Mobile`.
@@ -172,7 +173,7 @@ const overlayDeclaration = (
 	attributes: ImageSliderAttributes,
 	device: Device
 ) =>
-	hasImageOverlay( attributes )
+	hasBlockOverlay( attributes )
 		? `--gslider-image-overlay: ${ imageOverlayColorOn(
 				attributes,
 				device

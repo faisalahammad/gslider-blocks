@@ -68,6 +68,7 @@ const SLIDE_FIELDS: Record< GeneratableSlug, string[] > = {
 		'buttonTargetLink',
 		'buttonNofollow',
 		'buttonSponsored',
+		'overlayColor',
 	],
 	'logo-carousel': [ 'url', 'alt', 'link', 'caption', 'tooltipText' ],
 	'flexi-content': [ 'blocks' ],
@@ -157,6 +158,7 @@ const slideSchema = z
 		buttonTargetLink: z.boolean().optional(),
 		buttonNofollow: z.boolean().optional(),
 		buttonSponsored: z.boolean().optional(),
+		overlayColor: z.string().optional(),
 		blocks: z
 			.array(
 				z
@@ -391,6 +393,7 @@ function buildSlide(
 			...( slide.buttonTargetLink && { buttonTargetLink: true } ),
 			...( slide.buttonNofollow && { buttonNofollow: true } ),
 			...( slide.buttonSponsored && { buttonSponsored: true } ),
+			...( slide.overlayColor && { overlayColor: slide.overlayColor } ),
 		};
 	}
 

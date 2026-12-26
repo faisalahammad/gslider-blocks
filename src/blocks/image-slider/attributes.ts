@@ -56,6 +56,8 @@ const attributes = {
 				buttonTargetLink: { type: 'boolean' },
 				buttonNofollow: { type: 'boolean' },
 				buttonSponsored: { type: 'boolean' },
+				/** Over its image, instead of the color of the block. Only when set */
+				overlayColor: { type: 'string' },
 			},
 		},
 	},

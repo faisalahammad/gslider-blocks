@@ -1047,6 +1047,7 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 					'buttonTargetLink' => ! empty( $item['buttonTargetLink'] ),
 					'buttonNofollow'   => ! empty( $item['buttonNofollow'] ),
 					'buttonSponsored'  => ! empty( $item['buttonSponsored'] ),
+					'overlayColor'     => sanitize_text_field( $item['overlayColor'] ?? '' ),
 				];
 			}
 

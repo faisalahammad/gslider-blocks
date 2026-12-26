@@ -45,9 +45,11 @@ import { slidesPerGroup, stepsOf } from '@Carousel/slidesPerStep';
 import { prefersReducedMotion } from '@Utils/animation-utils';
 import Inspector from './inspector';
 import SlideButtonPopover from './components/SlideButtonPopover';
+import SlideOverlayPopover from './components/SlideOverlayPopover';
 import SlideTextPopover from './components/SlideTextPopover';
 import SlideVideoPopover from './components/SlideVideoPopover';
 import applySlideButton from './components/applySlideButton';
+import applySlideOverlay from './components/applySlideOverlay';
 import type { SlideButtonValues } from './components/applySlideButton';
 import { withPoster, withVideo } from './components/slideVideo';
 import type { Poster, SlideVideo } from './components/slideVideo';
@@ -64,6 +66,7 @@ import {
 	ToolbarVideoIcon,
 	ToolbarButtonIcon,
 	ToolbarCaptionIcon,
+	ToolbarOverlayIcon,
 	ToolbarHideIcon,
 	ToolbarShowIcon,
 } from '@Utils/svgIcons';
@@ -73,7 +76,11 @@ import captionClasses from './captionClasses';
 import { FREE_DRAG, usesFreeDrag } from './freeDrag';
 import keepMarqueeMoving from './keepMarqueeMoving';
 import { fillsMarquee, isMarquee, marqueeCopies, withMarquee } from './marquee';
-import { hasImageOverlay, imageOverlayProperties } from './imageOverlay';
+import {
+	hasImageOverlay,
+	imageOverlayProperties,
+	slideOverlayClass,
+} from './imageOverlay';
 import { hasPlayPause } from './playPause';
 import showsProgressLine from './progressLine';
 import { slideRows, withRows } from './rows';
@@ -414,6 +421,12 @@ export default function Edit( {
 
 	/** The slide whose button is open */
 	const [ editingButton, setEditingButton ] = useState< {
+		index: number;
+		button: HTMLElement;
+	} | null >( null );
+
+	/** The slide whose overlay color is open */
+	const [ editingOverlay, setEditingOverlay ] = useState< {
 		index: number;
 		button: HTMLElement;
 	} | null >( null );
@@ -867,6 +880,24 @@ export default function Edit( {
 	};
 
 	/**
+	 * Save the overlay color of a slide
+	 *
+	 * @param index Place of the slide.
+	 * @param color The color, or an empty string to follow the block.
+	 */
+	const handleSaveOverlay = ( index: number, color: string ) => {
+		setAttributes( { images: applySlideOverlay( images, index, color ) } );
+		changedSlideRef.current = editingOverlay;
+		setEditingOverlay( null );
+	};
+
+	/** Not for a click elsewhere, which chose where the focus goes */
+	const handleCloseOverlay = () => {
+		editingOverlay?.button.focus();
+		setEditingOverlay( null );
+	};
+
+	/**
 	 * Video management functions
 	 */
 	const handleSaveVideo = (
@@ -1151,6 +1182,7 @@ export default function Edit( {
 			editingLink !== null ||
 			editingText ||
 			editingButton ||
+			editingOverlay ||
 			editingVideo
 		) {
 			return;
@@ -1257,7 +1289,10 @@ export default function Edit( {
 										ref={ panelRef }
 									>
 										<div
-											className="gslider-image-item"
+											className={ `gslider-image-item${ slideOverlayClass(
+												images,
+												item
+											) }` }
 											data-hover-effect={
 												imageLinkHoverEffect
 											}
@@ -1560,6 +1595,24 @@ export default function Edit( {
 											) }
 
 											<Button
+												icon={ <ToolbarOverlayIcon /> }
+												className="gslider-image-action-btn gslider-image-edit-btn"
+												onClick={ (
+													event: MouseEvent< HTMLElement >
+												) =>
+													setEditingOverlay( {
+														index,
+														button: event.currentTarget,
+													} )
+												}
+												label={ __(
+													'Slide Overlay',
+													'gslider-blocks'
+												) }
+												showTooltip={ true }
+											/>
+
+											<Button
 												ref={ (
 													button: HTMLButtonElement | null
 												) => {
@@ -1751,6 +1804,23 @@ export default function Edit( {
 											/>
 										) }
 
+										{ editingOverlay?.index === index && (
+											<SlideOverlayPopover
+												item={ item }
+												anchor={ editingOverlay.button }
+												onSave={ ( color ) =>
+													handleSaveOverlay(
+														index,
+														color
+													)
+												}
+												onClose={ handleCloseOverlay }
+												onFocusOutside={ () =>
+													setEditingOverlay( null )
+												}
+											/>
+										) }
+
 										{ editingVideo?.index === index && (
 											<SlideVideoPopover
 												item={ item }
@@ -1788,7 +1858,10 @@ export default function Edit( {
 								>
 									<div className="gslider-image-slider-content-wrapper">
 										<div
-											className="gslider-image-item"
+											className={ `gslider-image-item${ slideOverlayClass(
+												images,
+												item
+											) }` }
 											data-hover-effect={
 												imageLinkHoverEffect
 											}

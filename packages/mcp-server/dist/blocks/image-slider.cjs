@@ -3095,7 +3095,9 @@ var attributes = {
         buttonLink: { type: "string" },
         buttonTargetLink: { type: "boolean" },
         buttonNofollow: { type: "boolean" },
-        buttonSponsored: { type: "boolean" }
+        buttonSponsored: { type: "boolean" },
+        /** Over its image, instead of the color of the block. Only when set */
+        overlayColor: { type: "string" }
       }
     }
   },
@@ -3440,7 +3442,15 @@ var safeColor = (value) => {
 // ../../src/blocks/image-slider/imageOverlay.ts
 var DEVICES3 = ["Desktop", "Tablet", "Mobile"];
 var isOn = ({ showImageOverlay }, device) => showImageOverlay?.[device] === true;
-var hasImageOverlay = (attributes2) => DEVICES3.some((device) => isOn(attributes2, device));
+var hasBlockOverlay = (attributes2) => DEVICES3.some((device) => isOn(attributes2, device));
+var slideOverlayColor = ({ overlayColor }) => safeColor(overlayColor);
+var hasImageOverlay = (attributes2) => hasBlockOverlay(attributes2) || attributes2.images.some(slideOverlayColor);
+var slideClass = (index) => `has-slide-overlay-${index + 1}`;
+var slideOverlayClass = (images, slide) => slideOverlayColor(slide) ? ` ${slideClass(images.indexOf(slide))}` : "";
+var slideOverlays = (images) => images.flatMap((slide, index) => {
+  const color = slideOverlayColor(slide);
+  return color ? [{ className: slideClass(index), color }] : [];
+});
 var imageOverlayColorOn = (attributes2, device) => isOn(attributes2, device) && safeColor(attributes2.imageOverlayColor) || "transparent";
 
 // ../../src/blocks/image-slider/marquee.ts
@@ -4100,7 +4110,10 @@ function Save({ attributes: chosen }) {
                 /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
                   "div",
                   {
-                    className: "gslider-image-item",
+                    className: `gslider-image-item${slideOverlayClass(
+                      images,
+                      item
+                    )}`,
                     "data-hover-effect": imageLinkHoverEffect,
                     children: [
                       renderItemMedia(item),
@@ -4533,7 +4546,7 @@ var getGlobalBackgroundHoverStyles = (attributes2, device) => {
   return styles;
 };
 var globalBackgroundStyleObjectToString = (styleObj) => Object.entries(styleObj).map(([key, value]) => `${key}: ${value};`).join(" ");
-var overlayDeclaration = (attributes2, device) => hasImageOverlay(attributes2) ? `--gslider-image-overlay: ${imageOverlayColorOn(
+var overlayDeclaration = (attributes2, device) => hasBlockOverlay(attributes2) ? `--gslider-image-overlay: ${imageOverlayColorOn(
   attributes2,
   device
 )};` : "";
@@ -6121,6 +6134,15 @@ var buildSlideButton = (attributes2, device) => {
 };
 var buildSlideButtonStyles_default = buildSlideButton;
 
+// ../../src/blocks/image-slider/styling/buildSlideOverlayStyles.ts
+var buildSlideOverlays = (attributes2) => slideOverlays(attributes2.images).map(
+  ({ className, color }) => `
+        .${attributes2.blockId}.gslider-image-slider-wrapper .gslider-image-item.${className} {
+            --gslider-image-overlay: ${color};
+        }`
+).join("");
+var buildSlideOverlayStyles_default = buildSlideOverlays;
+
 // ../../src/blocks/image-slider/styling/buildSlowZoomStyles.ts
 var POSITION = /^(top|center|bottom) (left|center|right)$/;
 var durationOf = (attributes2, device) => {
@@ -6232,6 +6254,8 @@ var generateImageSliderStyle = (chosen) => {
         ${buildGlobalDesktop(attributes2)}
         
         ${buildImageDesktop(attributes2)}
+
+        ${buildSlideOverlayStyles_default(attributes2)}
 
         ${buildCaptionBelowStyles_default(attributes2, "Desktop")}
 

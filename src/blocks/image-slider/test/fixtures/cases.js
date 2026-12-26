@@ -701,6 +701,27 @@ export const savedCases = [
 		imageOverlayColor: 'red; } body { display: none',
 	} ),
 
+	slider( 'slide-overlay', {
+		images: [
+			SLIDE.first,
+			{ ...SLIDE.second, hidden: true },
+			{ ...SLIDE.caption, overlayColor: '#ff000080' },
+			{ ...SLIDE.third, overlayColor: 'red; } body { display: none' },
+			SLIDE.noAlt,
+		],
+	} ),
+	slider( 'slide-overlay-over-the-one-of-the-block', {
+		showImageOverlay: onDevices( 'Desktop', 'Mobile' ),
+		images: [
+			SLIDE.first,
+			{ ...SLIDE.second, overlayColor: '#00000000' },
+			{ ...SLIDE.linked, overlayColor: ' rgb(0 0 0 / 60%) ' },
+		],
+	} ),
+	slider( 'slide-overlay-not-a-color', {
+		images: [ { ...SLIDE.first, overlayColor: 'url(x)' }, SLIDE.second ],
+	} ),
+
 	slider( 'slide-buttons', {
 		enableSlideButtons: true,
 		showCaption: onDevices( ...DEVICES ),

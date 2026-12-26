@@ -93,6 +93,9 @@ const mergeGallerySelection = (
 				videoPlayback: existing.videoPlayback,
 			} ),
 			...buttonOf( existing ),
+			...( existing.overlayColor && {
+				overlayColor: existing.overlayColor,
+			} ),
 			...( 'altDecorative' in existing && {
 				altDecorative: existing.altDecorative,
 			} ),

@@ -8,7 +8,7 @@ import PlayPauseButton from '@Carousel/PlayPauseButton';
 import { slidesPerGroup, stepsOf } from '@Carousel/slidesPerStep';
 import renderSVG from '@Utils/savedIcon';
 import captionClasses from './captionClasses';
-import { hasImageOverlay } from './imageOverlay';
+import { hasImageOverlay, slideOverlayClass } from './imageOverlay';
 import { isMarquee, withMarquee } from './marquee';
 import { showsPlayPause } from './playPause';
 import { FREE_DRAG, usesFreeDrag } from './freeDrag';
@@ -533,7 +533,10 @@ export default function Save( { attributes: chosen }: SaveProps ) {
 						>
 							<div className="gslider-image-slider-content-wrapper">
 								<div
-									className="gslider-image-item"
+									className={ `gslider-image-item${ slideOverlayClass(
+										images,
+										item
+									) }` }
 									data-hover-effect={ imageLinkHoverEffect }
 								>
 									{ renderItemMedia( item ) }
