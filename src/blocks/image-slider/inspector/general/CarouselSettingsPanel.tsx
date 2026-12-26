@@ -2,6 +2,7 @@ import { __ } from '@wordpress/i18n';
 import { PanelBody, ToggleControl } from '@wordpress/components';
 import { AUTOPLAY_PROGRESS_POSITION } from '@Constants';
 import { autoWidthOf } from '@Carousel/autoWidth';
+import { MAX_ROWS } from '@Carousel/rows';
 import ColorControl from '@Components/color-control';
 import ResponsiveRangeControl from '@Components/responsive-range-control';
 import ResponsiveToggleControl from '@Components/responsive-toggle-control';
@@ -12,6 +13,7 @@ import { setLoop, setRewind, setStopOnLastSlide } from '../../lastSlide';
 import { isMarquee, withMarquee } from '../../marquee';
 import { hasPlayPause, setAutoplay } from '../../playPause';
 import showsProgressLine from '../../progressLine';
+import { slideRows, withRows } from '../../rows';
 import { effectToSave, showsSingleSlide } from '../../slideEffect';
 import { isVertical, withVertical } from '../../vertical';
 import type { PanelProps } from '../../types';
@@ -21,6 +23,22 @@ const CAROUSEL_MODE_OPTIONS = [
 	{ label: __( 'Standard Slider', 'gslider-blocks' ), value: 'carousel' },
 	{ label: __( 'Continuous Marquee', 'gslider-blocks' ), value: 'marquee' },
 ];
+
+const ONE_ROW_NOTES = {
+	marquee: __( 'Rows: a marquee always has one row.', 'gslider-blocks' ),
+	vertical: __(
+		'Rows: a vertical slider always has one row. Slide Direction is under Layout & Content Setting.',
+		'gslider-blocks'
+	),
+	centered: __(
+		'Rows: a slider that centers the active slide always has one row.',
+		'gslider-blocks'
+	),
+	naturalWidth: __(
+		'Rows: with Natural Image Width this device has one row.',
+		'gslider-blocks'
+	),
+};
 
 /**
  * General tab: the panel that sets the columns, the autoplay and the speed.
@@ -46,6 +64,7 @@ const CarouselSettingsPanel = ( {
 		carouselAutoWidth,
 		carouselPerColumn,
 		carouselPerColumnGap,
+		carouselRows,
 		slidesPerStep,
 		speed,
 		autoplay,
@@ -71,13 +90,39 @@ const CarouselSettingsPanel = ( {
 	const vertical = isVertical( attributes );
 	const hasLoopingVideo = hasBackgroundVideo( attributes.images );
 	const marquee = isMarquee( attributes );
-	const shown = withMarquee( withVertical( attributes ) );
+	const rows = slideRows( attributes );
+	const shown = withRows( withVertical( withMarquee( attributes ) ) );
 	const autoWidth = autoWidthOf( shown.carouselAutoWidth );
 	const isNaturalWidth = !! autoWidth?.[ deviceType ];
 	const isSingleSlide = showsSingleSlide(
 		effectToSave( shown.carouselEffect, !! autoWidth ),
 		carouselPerColumn
 	);
+
+	// The setting that keeps the slider at one row, in the order of rows.ts.
+	let oneRowNote = '';
+	if ( marquee ) {
+		oneRowNote = ONE_ROW_NOTES.marquee;
+	} else if ( vertical ) {
+		oneRowNote = ONE_ROW_NOTES.vertical;
+	} else if ( centeredSlides ) {
+		oneRowNote = ONE_ROW_NOTES.centered;
+	} else if ( isNaturalWidth ) {
+		oneRowNote = ONE_ROW_NOTES.naturalWidth;
+	}
+
+	let loopHelp;
+	if ( rows ) {
+		loopHelp = __(
+			'With more than one row the slider rewinds instead: at the last slide, Next goes back to the first one.',
+			'gslider-blocks'
+		);
+	} else if ( isNaturalWidth ) {
+		loopHelp = __(
+			'With Natural Image Width a row that is less than twice as wide as the slider, or is centered, goes back to the first slide at its end.',
+			'gslider-blocks'
+		);
+	}
 
 	// Three controls that a marquee uses too. There they stand above the note.
 	const randomOrderSwitch = (
@@ -218,6 +263,31 @@ const CarouselSettingsPanel = ( {
 					</p>
 				</>
 			) }
+			{ oneRowNote ? (
+				<p className="components-base-control__help">{ oneRowNote }</p>
+			) : (
+				<>
+					<ResponsiveRangeControl
+						min={ 1 }
+						max={ MAX_ROWS }
+						label={ __( 'Rows', 'gslider-blocks' ) }
+						rangeValue={ carouselRows }
+						onChangeValue={ ( value ) =>
+							setAttributes( { carouselRows: value } )
+						}
+						deviceType={ deviceType }
+						step={ 1 }
+						resetFallbackValue={ '1' }
+						isRangeUnit={ false }
+					/>
+					<p className="components-base-control__help">
+						{ __(
+							'Rows slide together and fill column by column, and Column Gap is also the gap between them. With more than one row on a device the slider uses the Slide effect, and Rewind in place of Infinite Loop. Slides per Step then counts columns.',
+							'gslider-blocks'
+						) }
+					</p>
+				</>
+			) }
 			{ ! isSingleSlide && (
 				<ResponsiveRangeControl
 					min={ 0 }
@@ -276,7 +346,8 @@ const CarouselSettingsPanel = ( {
 					</p>
 				</>
 			) }
-			{ ! marquee && ! isSingleSlide && (
+			{ /* Also where it is the setting that holds the rows back. */ }
+			{ ! marquee && ! rows && ( ! isSingleSlide || centeredSlides ) && (
 				<ToggleControl
 					label={ __( 'Center the Active Slide', 'gslider-blocks' ) }
 					help={ __(
@@ -291,14 +362,7 @@ const CarouselSettingsPanel = ( {
 			) }
 			<ToggleControl
 				label={ __( 'Infinite Loop', 'gslider-blocks' ) }
-				help={
-					isNaturalWidth
-						? __(
-								'With Natural Image Width a row that is less than twice as wide as the slider, or is centered, goes back to the first slide at its end.',
-								'gslider-blocks'
-						  )
-						: undefined
-				}
+				help={ loopHelp }
 				checked={ infiniteLoop }
 				onChange={ ( value ) => setAttributes( setLoop( value ) ) }
 			/>
@@ -319,7 +383,7 @@ const CarouselSettingsPanel = ( {
 					setAttributes( { allowTouchMove: value } )
 				}
 			/>
-			{ canDragFreely( withVertical( attributes ) ) && (
+			{ canDragFreely( shown ) && (
 				<ToggleControl
 					label={ __( 'Free Drag', 'gslider-blocks' ) }
 					help={ __(

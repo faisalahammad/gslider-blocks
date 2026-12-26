@@ -34,9 +34,12 @@ import ThumbnailStrip from '@Carousel/ThumbnailStrip';
 import { createThumbsNav } from '@Carousel/thumbsNav';
 import SwitchToBlockSettings from '@Utils/switchToBlockSettings';
 import { creativeTransition } from '@Carousel/creativeTransitions';
-import { fitLoop, keepSwipeInOrder } from '@Carousel/fitColumns';
+import { fitLoop, fitRowsHeight, keepSwipeInOrder } from '@Carousel/fitColumns';
 import { keepFocusedSlideInView } from '@Carousel/focusScroll';
+import { columnOf } from '@Carousel/gridColumns';
 import { applyMarquee, marqueeSpeedOf } from '@Carousel/marquee';
+import { gridFor } from '@Carousel/rows';
+import { keepRowsHeight } from '@Carousel/rowsHeight';
 import { slidesPerGroup, stepsOf } from '@Carousel/slidesPerStep';
 import { prefersReducedMotion } from '@Utils/animation-utils';
 import Inspector from './inspector';
@@ -72,11 +75,12 @@ import { fillsMarquee, isMarquee, withMarquee } from './marquee';
 import { hasImageOverlay, imageOverlayProperties } from './imageOverlay';
 import { hasPlayPause } from './playPause';
 import showsProgressLine from './progressLine';
+import { slideRows, withRows } from './rows';
 import { effectToSave, withSlideEffect } from './slideEffect';
 import slideButton from './slideButton';
 import slideKey from './slideKey';
 import previewSize from './previewSize';
-import { hasSlowZoom } from './slowZoom';
+import { hasSlowZoom, slowZoomRest } from './slowZoom';
 import generateImageSliderStyle from './styling';
 import { progressHeightOf } from './styling/buildProgressLineStyles';
 import { thumbnailProperties } from './styling/buildThumbnailStyles';
@@ -142,8 +146,8 @@ export default function Edit( {
 	clientId,
 	isSelected,
 }: EditProps ) {
-	// What a marquee leaves out is not in the preview either.
-	const preview = withMarquee( attributes );
+	// What a marquee or a slider with rows leaves out is not in the preview either.
+	const preview = withRows( withMarquee( attributes ) );
 	const {
 		blockId,
 		deviceType,
@@ -281,7 +285,36 @@ export default function Edit( {
 	const vertical = isVertical( attributes );
 	const autoWidth = vertical ? null : autoWidthOf( carouselAutoWidth );
 	const isNaturalWidth = !! autoWidth?.[ deviceType ];
-	const isFreeDrag = usesFreeDrag( withVertical( attributes ) );
+	const isFreeDrag = usesFreeDrag( withVertical( preview ) );
+	const rows = slideRows( attributes );
+	const rowCount = rows?.[ deviceType ] ?? 1;
+
+	/** Rows fill column by column, so the next place can be below or above. */
+	let moveLabels: { earlier: string; later: string } = {
+		earlier: __( 'Move Left', 'gslider-blocks' ),
+		later: __( 'Move Right', 'gslider-blocks' ),
+	};
+	if ( vertical ) {
+		moveLabels = {
+			earlier: __( 'Move Up', 'gslider-blocks' ),
+			later: __( 'Move Down', 'gslider-blocks' ),
+		};
+	} else if ( rowCount > 1 ) {
+		moveLabels = {
+			earlier: __( 'Move Earlier', 'gslider-blocks' ),
+			later: __( 'Move Later', 'gslider-blocks' ),
+		};
+	}
+
+	const zoomProperties: Record< string, string > =
+		preview.kenBurnsEffect === 'out'
+			? {
+					'--gslider-slow-zoom-rest': slowZoomRest(
+						preview,
+						deviceType
+					),
+			  }
+			: {};
 
 	/** Block props for container */
 	const blockProps = useBlockProps( {
@@ -301,15 +334,16 @@ export default function Edit( {
 			isPaused ? ' is-paused' : ''
 		}${ runsMarquee ? ' is-mode-marquee' : '' }${
 			hasImageOverlay( attributes ) ? ' has-image-overlay' : ''
-		}`,
+		}${ rows ? ' has-rows' : '' }`,
 		// The canvas can be narrower than the previewed device, where the media
-		// queries would hide the strip or take the sizes or the overlay of
-		// another device.
+		// queries would hide the strip or take the sizes, the overlay or the zoom
+		// of another device.
 		style: {
 			...( hasThumbnailStrip &&
 				thumbnailProperties( attributes, deviceType ) ),
 			...( vertical && previewSize( attributes, deviceType ) ),
 			...imageOverlayProperties( attributes, deviceType ),
+			...zoomProperties,
 		},
 	} );
 
@@ -437,6 +471,7 @@ export default function Edit( {
 		// A row of natural width loops on the page where it is long enough. Here
 		// it always goes back to the first slide.
 		const isLoop = infiniteLoop && ! isNaturalWidth;
+		const grid = gridFor( rows, deviceType );
 		const perView = ( fallback: number ) =>
 			perViewFor(
 				autoWidth,
@@ -452,16 +487,19 @@ export default function Edit( {
 					slidesPerView: perView( 1 ),
 					spaceBetween: carouselPerColumnGap?.[ deviceType ] || 0,
 					...stepOf( perView( 1 ) ),
+					...grid,
 				},
 				768: {
 					slidesPerView: perView( 2 ),
 					spaceBetween: carouselPerColumnGap?.[ deviceType ] ?? 20,
 					...stepOf( perView( 2 ) ),
+					...grid,
 				},
 				1025: {
 					slidesPerView: perView( 2 ),
 					spaceBetween: carouselPerColumnGap?.[ deviceType ] ?? 20,
 					...stepOf( perView( 2 ) ),
+					...grid,
 				},
 			},
 			loop: isLoop,
@@ -561,6 +599,12 @@ export default function Edit( {
 			settings
 		);
 		thumbnails?.attach( swiperInstanceRef.current );
+		if ( rowCount > 1 ) {
+			keepRowsHeight(
+				swiperContainerRef.current,
+				swiperInstanceRef.current
+			);
+		}
 		keepSwipeInOrder( swiperInstanceRef.current );
 		// Safari scrolls to a button that gets the focus back, on top of the
 		// move of the slider to its slide.
@@ -658,7 +702,20 @@ export default function Edit( {
 		thumbnailGap,
 		runsMarquee,
 		marqueeSpeed,
+		rowCount,
 	] );
+
+	/** Another setting can change the height of the slides, and so of the rows. */
+	useEffect( () => {
+		const swiper = swiperInstanceRef.current;
+		if (
+			rowCount > 1 &&
+			swiper &&
+			fitRowsHeight( swiperContainerRef.current!, swiper )
+		) {
+			swiper.update();
+		}
+	}, [ attributes ] );
 
 	/** The strip measures its thumbnails again. */
 	useEffect( () => {
@@ -706,7 +763,8 @@ export default function Edit( {
 		if ( infiniteLoop || runsMarquee ) {
 			swiperInstanceRef.current?.slideToLoop( index, 0 );
 		} else {
-			swiperInstanceRef.current?.slideTo( index, 0 );
+			const swiper = swiperInstanceRef.current;
+			swiper?.slideTo( columnOf( swiper, index ), 0 );
 		}
 		const button = changed.button.isConnected
 			? changed.button
@@ -1267,17 +1325,7 @@ export default function Edit( {
 															images: newimages,
 														} );
 													} }
-													label={
-														vertical
-															? __(
-																	'Move Up',
-																	'gslider-blocks'
-															  )
-															: __(
-																	'Move Left',
-																	'gslider-blocks'
-															  )
-													}
+													label={ moveLabels.earlier }
 													showTooltip={ true }
 												/>
 											) }
@@ -1305,17 +1353,7 @@ export default function Edit( {
 															images: newimages,
 														} );
 													} }
-													label={
-														vertical
-															? __(
-																	'Move Down',
-																	'gslider-blocks'
-															  )
-															: __(
-																	'Move Right',
-																	'gslider-blocks'
-															  )
-													}
+													label={ moveLabels.later }
 													showTooltip={ true }
 												/>
 											) }

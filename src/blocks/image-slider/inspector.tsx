@@ -27,6 +27,7 @@ import NavigationStylePanel from './inspector/styles/NavigationStylePanel';
 import PaginationStylePanel from './inspector/styles/PaginationStylePanel';
 import ThumbnailsStylePanel from './inspector/styles/ThumbnailsStylePanel';
 import { isMarquee, withMarquee } from './marquee';
+import { withRows } from './rows';
 import type { PanelProps } from './types';
 
 type InspectorProps = Pick< PanelProps, 'attributes' | 'setAttributes' >;
@@ -41,7 +42,7 @@ const Inspector = ( { attributes, setAttributes }: InspectorProps ) => {
 		enableimageLinks,
 		enableSlideButtons,
 		showTooltip,
-	} = withMarquee( attributes );
+	} = withRows( withMarquee( attributes ) );
 
 	useInspectorEffects( attributes, setAttributes );
 

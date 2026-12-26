@@ -350,6 +350,7 @@ The plugin does not track usage or send any data about the site.
 * Image Slider: New setting Carousel Mode under Carousel Settings. Continuous Marquee moves the images as one row that never stops, at a speed you set for each device. The row waits under the pointer, while a visitor uses the keyboard in it, and with its play/pause button. Visitors who ask for less motion get the standard slider with its arrows and dots.
 * Image Slider: New switch Image Overlay in the image panel of the Styles tab, for each device. A color you choose, with its transparency, lies over the images and under the captions. Clicks go through it, and a video that waits for a click has none.
 * Image Slider: New panel Slide Button in the Style tab with the typography of the slide buttons, their text and background color, also for hover and keyboard focus, and their padding and border radius for each device.
+* Image Slider: New setting Rows under Carousel Settings, for each device. Two or three rows of images slide together, with the column gap between them too. With more than one row the slider uses the Slide effect, and Rewind in place of Infinite Loop. Sliders you already have do not change.
 * Developers: The REST API reports the columns and gaps an Image Slider shows when its stored setting leaves out a device.
 * Developers: The filter `gslider_legacy_lightbox` brings back the previous lightbox for now. It will be removed in a later release.
 
