@@ -47,6 +47,8 @@ export interface SliderImage {
 	buttonTargetLink?: boolean;
 	buttonNofollow?: boolean;
 	buttonSponsored?: boolean;
+	/** Over its image, instead of the color of the block. See imageOverlay.ts. */
+	overlayColor?: string;
 }
 
 /** What the controls save where the default does not tell it. */

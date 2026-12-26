@@ -232,6 +232,17 @@ describe( 'Image Slider: a new choice in the gallery', () => {
 		} );
 	} );
 
+	it( 'keeps the overlay color of a slide', () => {
+		const merged = mergeGallerySelection( [ 2, 1 ].map( fromLibrary ), [
+			{ ...slide, overlayColor: '#00000000' },
+			fromLibrary( 2 ),
+		] );
+		expect( merged.map( ( { overlayColor } ) => overlayColor ) ).toEqual( [
+			undefined,
+			'#00000000',
+		] );
+	} );
+
 	it( 'adds no key for a setting the slide does not have', () => {
 		const [ merged ] = mergeGallerySelection(
 			[ fromLibrary( 1 ) ],

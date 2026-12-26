@@ -1023,6 +1023,7 @@ class BlockParserTest {
 						'buttonLink'       => 'https://example.com/shop?a=1&b=2',
 						'buttonTargetLink' => true,
 						'buttonNofollow'   => '1',
+						'overlayColor'     => '<b>#00000080</b>',
 					],
 				],
 			],
@@ -1062,6 +1063,7 @@ class BlockParserTest {
 			'a slide without a button has empty keys'
 		);
 		$this->assert_true( '' === $image['slides'][1]['buttonLink'], 'a script is no button link' );
+		$this->assert_true( [ '', '', '', '#00000080' ] === array_column( $image['slides'], 'overlayColor' ), 'the overlay color of a slide is plain text, and empty without the key' );
 
 		$logo = $this->normalize(
 			[

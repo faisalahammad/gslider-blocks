@@ -701,6 +701,27 @@ export const savedCases = [
 		imageOverlayColor: 'red; } body { display: none',
 	} ),
 
+	slider( 'slide-overlay', {
+		images: [
+			SLIDE.first,
+			{ ...SLIDE.second, hidden: true },
+			{ ...SLIDE.caption, overlayColor: '#ff000080' },
+			{ ...SLIDE.third, overlayColor: 'red; } body { display: none' },
+			SLIDE.noAlt,
+		],
+	} ),
+	slider( 'slide-overlay-over-the-one-of-the-block', {
+		showImageOverlay: onDevices( 'Desktop', 'Mobile' ),
+		images: [
+			SLIDE.first,
+			{ ...SLIDE.second, overlayColor: '#00000000' },
+			{ ...SLIDE.linked, overlayColor: ' rgb(0 0 0 / 60%) ' },
+		],
+	} ),
+	slider( 'slide-overlay-not-a-color', {
+		images: [ { ...SLIDE.first, overlayColor: 'url(x)' }, SLIDE.second ],
+	} ),
+
 	slider( 'slide-buttons', {
 		enableSlideButtons: true,
 		showCaption: onDevices( ...DEVICES ),
@@ -931,6 +952,31 @@ export const savedCases = [
 	} ),
 
 	slider( 'thumbnails', { showThumbnails: onDevices( ...DEVICES ) } ),
+	slider( 'thumbs-left-desktop', {
+		showThumbnails: onDevices( ...DEVICES ),
+		thumbnailPosition: {
+			Desktop: 'left',
+			Tablet: 'below',
+			Mobile: 'below',
+		},
+	} ),
+	slider( 'thumbs-right-all', {
+		showThumbnails: onDevices( ...DEVICES ),
+		thumbnailPosition: {
+			Desktop: 'right',
+			Tablet: 'right',
+			Mobile: 'right',
+		},
+		thumbnailSideWidth: { Desktop: 120, Tablet: '', Mobile: 60 },
+		navigationArrowPositionType: 'outside',
+		navigationArrowPosition: 'center',
+	} ),
+	// A device with more rows has no strip, so it has none at a side.
+	slider( 'thumbs-left-rows', {
+		showThumbnails: onDevices( ...DEVICES ),
+		thumbnailPosition: { Desktop: 'left', Tablet: 'left', Mobile: 'left' },
+		carouselRows: { Desktop: 2, Tablet: 1, Mobile: 1 },
+	} ),
 	slider( 'thumbnails-mobile', { showThumbnails: onDevices( 'Mobile' ) } ),
 	slider( 'thumbnails-names-and-videos', {
 		showThumbnails: onDevices( ...DEVICES ),

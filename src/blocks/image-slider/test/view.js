@@ -1291,6 +1291,25 @@ describe( 'view script of the Image Slider', () => {
 			expect( main.swiper.slideToLoop ).toHaveBeenCalledWith( 2 );
 		} );
 
+		describe( 'at a side', () => {
+			const { innerWidth } = window;
+			afterEach( () => {
+				window.innerWidth = innerWidth;
+			} );
+
+			it.each( [
+				[ 'thumbs-left-desktop', 1280, 'vertical' ],
+				[ 'thumbs-left-desktop', 1024, 'horizontal' ],
+				[ 'thumbs-right-all', 1024, 'vertical' ],
+				[ 'thumbs-right-all', 390, 'horizontal' ],
+				[ 'thumbnails', 1280, 'horizontal' ],
+			] )( 'starts %s at %d px %s', ( file, width, direction ) => {
+				window.innerWidth = width;
+				load( page( file ) );
+				expect( created[ 0 ].settings.direction ).toBe( direction );
+			} );
+		} );
+
 		it( 'keeps it when the slider is created again', () => {
 			const wrapper = load( page() );
 			const strip = created[ 0 ].swiper;

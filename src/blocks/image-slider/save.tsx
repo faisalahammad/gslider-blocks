@@ -12,7 +12,7 @@ import renderCursorFollower, {
 	cursorFollowerDevices,
 } from '@Carousel/CursorFollower';
 import captionClasses from './captionClasses';
-import { hasImageOverlay } from './imageOverlay';
+import { hasImageOverlay, slideOverlayClass } from './imageOverlay';
 import { isMarquee, withMarquee } from './marquee';
 import { hasParallax, parallaxLayers } from './parallax';
 import { showsPlayPause } from './playPause';
@@ -23,6 +23,7 @@ import { effectToSave } from './slideEffect';
 import { hasSlowZoom } from './slowZoom';
 import slideButton from './slideButton';
 import slideKey from './slideKey';
+import { sideThumbs, sideThumbsClasses } from './thumbnailSide';
 import renderThumbnailStrip from './thumbnailStrip';
 import {
 	hasBackgroundVideo,
@@ -152,7 +153,9 @@ export default function Save( { attributes: chosen }: SaveProps ) {
 			isMarquee( attributes ) ? ' is-mode-marquee' : ''
 		}${ vertical ? ' is-direction-vertical' : '' }${
 			hasImageOverlay( attributes ) ? ' has-image-overlay' : ''
-		}${ rows ? ' has-rows' : '' }`,
+		}${ rows ? ' has-rows' : '' }${
+			thumbnailStrip ? sideThumbsClasses( sideThumbs( attributes ) ) : ''
+		}`,
 		...( globalID ? { id: globalID } : {} ),
 	} );
 
@@ -567,7 +570,10 @@ export default function Save( { attributes: chosen }: SaveProps ) {
 						>
 							<div className="gslider-image-slider-content-wrapper">
 								<div
-									className="gslider-image-item"
+									className={ `gslider-image-item${ slideOverlayClass(
+										images,
+										item
+									) }` }
 									data-hover-effect={ imageLinkHoverEffect }
 								>
 									{ renderItemMedia( item ) }

@@ -17,7 +17,7 @@
       "creative"
     ]
   },
-  "totalAttributes": 521,
+  "totalAttributes": 522,
   "slideItemSchema": {
     "type": "object",
     "properties": {
@@ -83,6 +83,9 @@
       },
       "buttonSponsored": {
         "type": "boolean"
+      },
+      "overlayColor": {
+        "type": "string"
       }
     }
   },
@@ -474,6 +477,9 @@
           },
           "buttonSponsored": {
             "type": "boolean"
+          },
+          "overlayColor": {
+            "type": "string"
           }
         }
       }
@@ -3276,6 +3282,14 @@
         "Desktop": 72,
         "Tablet": 64,
         "Mobile": 48
+      }
+    },
+    "thumbnailSideWidth": {
+      "type": "object",
+      "default": {
+        "Desktop": 96,
+        "Tablet": 80,
+        "Mobile": 72
       }
     },
     "thumbnailBorderRadius": {

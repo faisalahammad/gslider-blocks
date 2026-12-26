@@ -1402,6 +1402,11 @@ return [
 		'Tablet' => 64,
 		'Mobile' => 48,
 	],
+	'thumbnailSideWidth' => [
+		'Desktop' => 96,
+		'Tablet' => 80,
+		'Mobile' => 72,
+	],
 	'thumbnailBorderRadius' => [
 		'Desktop' => 8,
 		'Tablet' => 8,

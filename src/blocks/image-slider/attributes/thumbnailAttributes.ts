@@ -8,7 +8,7 @@ const thumbnailAttributes = {
 			Mobile: false,
 		},
 	},
-	/** Only `below` for now. */
+	/** `below`, `left` or `right`. On a phone it is always below. */
 	thumbnailPosition: {
 		type: 'object',
 		default: {
@@ -40,6 +40,15 @@ const thumbnailAttributes = {
 			Desktop: 72,
 			Tablet: 64,
 			Mobile: 48,
+		},
+	},
+	/** Width of a strip at a side, in pixels. A phone has none. */
+	thumbnailSideWidth: {
+		type: 'object',
+		default: {
+			Desktop: 96,
+			Tablet: 80,
+			Mobile: 72,
 		},
 	},
 	thumbnailBorderRadius: {

@@ -709,6 +709,18 @@ const PAGES = {
 	'image-thumbnails': [
 		[ 'image-slider', { showThumbnails: allDevices( true ) } ],
 	],
+	// Beside the slider, and below it on a phone.
+	'image-thumbnails-side': [
+		[
+			'image-slider',
+			{
+				showThumbnails: allDevices( true ),
+				thumbnailPosition: allDevices( 'left' ),
+				thumbnailsPerView: { Desktop: 4, Tablet: 4, Mobile: 3 },
+				carouselPerColumn: allDevices( 1 ),
+			},
+		],
+	],
 	'image-thumbnails-random': [
 		[
 			'image-slider',
