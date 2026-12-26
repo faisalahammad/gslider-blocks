@@ -718,7 +718,7 @@ class BlockParserTest {
 		$this->test_block_types_normalization();
 		$this->test_css_sanitization();
 		$this->test_flexi_slide_css_in_rest_output();
-		$this->test_flexi_vertical_direction();
+		$this->test_base_vertical_direction(); 		$this->test_flexi_vertical_direction();
 		$this->test_testimonial_vertical_direction();
 		$this->test_swiper_dynamic_observers();
 		$this->test_flexi_grab_cursor();
@@ -1159,6 +1159,26 @@ class BlockParserTest {
 		$this->assert_true( 'vertical' === $vertical['swiperConfig']['direction'], 'vertical flexi config sets direction' );
 		$this->assert_true( ! isset( $vertical['swiperConfig']['autoHeight'] ), 'vertical flexi config skips autoHeight' );
 		$this->assert_true( 'right' === $vertical['attrs']['verticalPaginationAlignment'], 'vertical flexi defaults verticalPaginationAlignment to right' );
+	}
+
+	/**
+	 * Base Vertical Direction.
+	 *
+	 * @return void
+	 */
+	public function test_base_vertical_direction(): void {
+		$horizontal = $this->normalize( [], 'gslider-blocks/base' );
+		$this->assert_true( ! isset( $horizontal['swiperConfig']['direction'] ), 'default base config has no direction key' );
+
+		$vertical = $this->normalize(
+			[
+				'direction'            => 'vertical',
+				'layoutHeightSwitcher' => 'adapt',
+			],
+			'gslider-blocks/base'
+		);
+		$this->assert_true( 'vertical' === $vertical['swiperConfig']['direction'], 'vertical base config sets direction' );
+		$this->assert_true( ! isset( $vertical['swiperConfig']['autoHeight'] ), 'vertical base config skips autoHeight' );
 	}
 
 	/**

@@ -62,6 +62,7 @@ const getAutoplayProgressCss = ( blockId, enabled, color, height ) => {
  * @return {string} CSS string
  */
 const generateBaseSliderStyle = ( attributes ) => {
+	const isVertical = attributes.direction === 'vertical';
 	const {
 		blockId,
 		deviceType,
@@ -102,6 +103,9 @@ const generateBaseSliderStyle = ( attributes ) => {
 		layoutHeightSwitcher,
 		layoutHeight,
 		layoutHeightUnits,
+		direction,
+		verticalHeight,
+		verticalHeightUnits,
 		contentWidth,
 		contentWidthUnits,
 		contentAlignment,
@@ -1081,9 +1085,15 @@ const generateBaseSliderStyle = ( attributes ) => {
         }
 
         .${ blockId } .swiper-wrapper {
-            ${ layoutHeightSwitcher !== 'adapt' ? `height: auto;` : '' }
             ${
-				layoutHeight.Desktop && layoutHeightSwitcher === 'fixed'
+				layoutHeightSwitcher !== 'adapt' && ! isVertical
+					? `height: auto;`
+					: ''
+			}
+            ${
+				layoutHeight.Desktop &&
+				layoutHeightSwitcher === 'fixed' &&
+				! isVertical
 					? `min-height: ${ layoutHeight.Desktop }${ layoutHeightUnits.Desktop };`
 					: ''
 			}
@@ -1091,12 +1101,14 @@ const generateBaseSliderStyle = ( attributes ) => {
 
         .${ blockId } .swiper-slide{
             ${
-				layoutHeightSwitcher !== 'adapt'
+				layoutHeightSwitcher !== 'adapt' && ! isVertical
 					? `height: auto !important;`
 					: ''
 			}
             ${
-				layoutHeight.Desktop && layoutHeightSwitcher === 'fixed'
+				layoutHeight.Desktop &&
+				layoutHeightSwitcher === 'fixed' &&
+				! isVertical
 					? `min-height: ${ layoutHeight.Desktop }${ layoutHeightUnits.Desktop };`
 					: ''
 			}
@@ -1104,7 +1116,7 @@ const generateBaseSliderStyle = ( attributes ) => {
         
         .${ blockId }.gslider-base-wrapper .gslider-content-wrapper {
             ${
-				layoutHeightSwitcher !== 'adapt'
+				layoutHeightSwitcher !== 'adapt' || isVertical
 					? `height: 100% !important;`
 					: ''
 			}
@@ -2209,7 +2221,9 @@ const generateBaseSliderStyle = ( attributes ) => {
 
             .${ blockId } .swiper-wrapper {
                 ${
-					layoutHeight.Tablet && layoutHeightSwitcher === 'fixed'
+					layoutHeight.Tablet &&
+					layoutHeightSwitcher === 'fixed' &&
+					! isVertical
 						? `min-height: ${ layoutHeight.Tablet }${ layoutHeightUnits.Tablet };`
 						: ''
 				}
@@ -2217,7 +2231,9 @@ const generateBaseSliderStyle = ( attributes ) => {
 
             .${ blockId } .swiper-slide{
                 ${
-					layoutHeight.Tablet && layoutHeightSwitcher === 'fixed'
+					layoutHeight.Tablet &&
+					layoutHeightSwitcher === 'fixed' &&
+					! isVertical
 						? `min-height: ${ layoutHeight.Tablet }${ layoutHeightUnits.Tablet };`
 						: ''
 				}
@@ -2876,7 +2892,9 @@ const generateBaseSliderStyle = ( attributes ) => {
 
             .${ blockId } .swiper-wrapper {
                 ${
-					layoutHeight.Mobile && layoutHeightSwitcher === 'fixed'
+					layoutHeight.Mobile &&
+					layoutHeightSwitcher === 'fixed' &&
+					! isVertical
 						? `min-height: ${ layoutHeight.Mobile }${ layoutHeightUnits.Mobile };`
 						: ''
 				}
@@ -2884,7 +2902,9 @@ const generateBaseSliderStyle = ( attributes ) => {
 
             .${ blockId } .swiper-slide{
                 ${
-					layoutHeight.Mobile && layoutHeightSwitcher === 'fixed'
+					layoutHeight.Mobile &&
+					layoutHeightSwitcher === 'fixed' &&
+					! isVertical
 						? `min-height: ${ layoutHeight.Mobile }${ layoutHeightUnits.Mobile };`
 						: ''
 				}
@@ -3530,7 +3550,48 @@ const generateBaseSliderStyle = ( attributes ) => {
 		  )
 		: '';
 
-	const css = `${ baseSliderCSS } ${ sliderItemColorStyle }${ autoplayProgressCSS }`
+	// Added after the other rules, so a horizontal slider keeps the same CSS.
+	let verticalCSS = '';
+	if ( isVertical ) {
+		const devices = [
+			[ 'Desktop', '' ],
+			[ 'Tablet', '@media only screen and (max-width: 1024px)' ],
+			[ 'Mobile', '@media only screen and (max-width: 767px)' ],
+		];
+		devices.forEach( ( [ device, query ] ) => {
+			const height = verticalHeight?.[ device ];
+			const unit = verticalHeightUnits?.[ device ] || 'px';
+			// Without a rule the stylesheet or the larger device sets the height.
+			if ( Number( height ) > 0 && unit !== '%' ) {
+				const rule = `.${ blockId }.gslider-base-wrapper > .swiper { height: ${ height }${ unit }; }`;
+				verticalCSS += query ? ` ${ query } { ${ rule } }` : rule;
+			}
+		} );
+
+		// Vertical dots sit beside an outside slider, not under it.
+		if (
+			paginationPositionType === 'outside' &&
+			paginationType === 'bullets'
+		) {
+			verticalCSS += ` .${ blockId }.gslider-base-wrapper { position: relative; } .${ blockId }.gslider-base-wrapper.has-pagination { margin-bottom: 0; }`;
+
+			// A device without an offset takes the one of the larger device.
+			let offset = '30px';
+			devices.forEach( ( [ device, query ] ) => {
+				if ( paginationOutsideOffset?.[ device ] ) {
+					offset = `${ paginationOutsideOffset[ device ] }${
+						paginationOutsideOffsetUnits?.[ device ] || 'px'
+					}`;
+				}
+				const rule = `.${ blockId }.gslider-base-wrapper > .swiper-pagination-vertical { right: -${ offset }; }`;
+				verticalCSS += query
+					? ` ${ query } { ${ rule } }`
+					: ` ${ rule }`;
+			} );
+		}
+	}
+
+	const css = `${ baseSliderCSS } ${ sliderItemColorStyle }${ autoplayProgressCSS } ${ verticalCSS }`
 		.replace( /\s+/g, ' ' )
 		.trim();
 

@@ -354,6 +354,17 @@ return [
 		'Tablet' => 'px',
 		'Mobile' => 'px',
 	],
+	'direction' => 'horizontal',
+	'verticalHeight' => [
+		'Desktop' => '500',
+		'Tablet' => '420',
+		'Mobile' => '350',
+	],
+	'verticalHeightUnits' => [
+		'Desktop' => 'px',
+		'Tablet' => 'px',
+		'Mobile' => 'px',
+	],
 	'contentWidth' => [
 		'Desktop' => '80',
 		'Tablet' => '80',
