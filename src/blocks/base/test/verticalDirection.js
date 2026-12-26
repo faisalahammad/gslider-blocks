@@ -78,4 +78,22 @@ describe( 'Base slider direction', () => {
 			)
 		).toEqual( [] );
 	} );
+
+	it( 'offsets the outside dots per device', () => {
+		const css = cssOf( {
+			direction: 'vertical',
+			paginationPositionType: 'outside',
+			paginationType: 'bullets',
+			paginationOutsideOffset: {
+				Desktop: '40',
+				Tablet: '',
+				Mobile: '10',
+			},
+		} );
+		expect(
+			[ ...css.matchAll( /vertical \{ right: -(\w+);/g ) ].map(
+				( match ) => match[ 1 ]
+			)
+		).toEqual( [ '40px', '40px', '10px' ] );
+	} );
 } );
