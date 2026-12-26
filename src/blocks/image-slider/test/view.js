@@ -1107,6 +1107,137 @@ describe( 'view script of the Image Slider', () => {
 		} );
 	} );
 
+	describe( 'with a looping video', () => {
+		const BUTTON =
+			'<button type="button" class="gslider-play-pause is-unnamed"></button>';
+		const LOOP =
+			'<div class="gslider-autoplay-video-box"><img src="/1.jpg" alt=""><video class="gslider-autoplay-video"></video></div>';
+		const withLoop = ( { button = BUTTON, change = {} } = {} ) =>
+			saved( '1.2.3-default.html', change )
+				.replace( '<div class="swiper-wrapper">', `${ button }$&` )
+				.replace( /<img[^>]*>/, LOOP );
+		const videoOf = ( wrapper ) => wrapper.querySelector( 'video' );
+		const buttonOf = ( wrapper ) =>
+			wrapper.querySelector( '.gslider-play-pause' );
+		// The class observer of the videos answers in a microtask.
+		const press = async ( wrapper ) => {
+			buttonOf( wrapper ).click();
+			await Promise.resolve();
+		};
+
+		beforeEach( () => {
+			// jsdom has no layout and plays nothing.
+			const states = new WeakMap();
+			const media = window.HTMLMediaElement.prototype;
+			jest.spyOn( media, 'paused', 'get' ).mockImplementation(
+				function () {
+					return ! states.get( this );
+				}
+			);
+			jest.spyOn( media, 'play' ).mockImplementation( function () {
+				states.set( this, true );
+				return Promise.resolve();
+			} );
+			jest.spyOn( media, 'pause' ).mockImplementation( function () {
+				states.set( this, false );
+			} );
+			jest.spyOn(
+				window.Element.prototype,
+				'getBoundingClientRect'
+			).mockReturnValue( { left: 0, right: 100, width: 100 } );
+		} );
+
+		it( 'plays it, and the button pauses it', async () => {
+			const wrapper = load( withLoop() );
+			expect( videoOf( wrapper ).paused ).toBe( false );
+			await press( wrapper );
+			expect( videoOf( wrapper ).paused ).toBe( true );
+			await press( wrapper );
+			expect( videoOf( wrapper ).paused ).toBe( false );
+		} );
+
+		it( 'does not start the slides of a slider without autoplay', async () => {
+			const wrapper = load( withLoop() );
+			last().swiper.params.autoplay = false;
+			last().swiper.autoplay.start.mockClear();
+			await press( wrapper );
+			await press( wrapper );
+			expect( last().swiper.autoplay.start ).not.toHaveBeenCalled();
+		} );
+
+		it( 'does not play it without the button', () => {
+			const wrapper = load( withLoop( { button: '' } ) );
+			expect( videoOf( wrapper ).paused ).toBe( true );
+		} );
+
+		it( 'binds it once', () => {
+			const observe = jest.spyOn(
+				window.MutationObserver.prototype,
+				'observe'
+			);
+			const actions = [];
+			window.wp = {
+				hooks: { addAction: ( ...action ) => actions.push( action ) },
+			};
+			load( withLoop() );
+			const bound = () =>
+				observe.mock.calls.filter(
+					( [ , { attributeFilter } ] ) =>
+						attributeFilter?.[ 0 ] === 'class'
+				).length;
+			const before = bound();
+			expect( before ).toBeGreaterThan( 0 );
+			// As the editor does after it replaced the slider.
+			last().swiper.destroy();
+			actions.forEach( ( [ , , run ] ) => run() );
+			expect( created ).toHaveLength( 2 );
+			expect( bound() ).toBe( before );
+		} );
+
+		it( 'goes on when autoplay ends on the last slide', async () => {
+			const wrapper = load(
+				withLoop( {
+					change: {
+						delay: 3000,
+						loop: false,
+						autoplay: { stopOnLastSlide: true },
+					},
+				} )
+			);
+			const { swiper } = last();
+			swiper.params.autoplay.stopOnLastSlide = true;
+			swiper.isEnd = true;
+			const listeners = swiper.on.mock.calls.filter(
+				( [ event ] ) => event === 'autoplayTimeLeft'
+			);
+			listeners.forEach( ( [ , listener ] ) => listener( swiper, 0 ) );
+			await Promise.resolve();
+			expect( wrapper.classList ).not.toContain( 'is-paused' );
+			expect( videoOf( wrapper ).paused ).toBe( false );
+			// The visitor can still stop it.
+			await press( wrapper );
+			expect( videoOf( wrapper ).paused ).toBe( true );
+		} );
+
+		it( 'leaves it alone when a video starts that a click started', () => {
+			const wrapper = load(
+				withLoop().replace(
+					/<img src="(?!\/1)[^>]*>/,
+					'<div class="gslider-embed-video" data-embed-type="file"><video></video></div>'
+				)
+			);
+			const [ loop, clicked ] = wrapper.querySelectorAll( 'video' );
+			expect( clicked ).toBeDefined();
+			clicked.play();
+			clicked.dispatchEvent( new window.Event( 'play' ) );
+			expect( loop.paused ).toBe( false );
+			loop.dispatchEvent( new window.Event( 'play' ) );
+			loop.dispatchEvent( new window.Event( 'playing' ) );
+			expect( clicked.paused ).toBe( false );
+			expect( loop.closest( '.has-video-player' ) ).toBeNull();
+		} );
+	} );
+
 	describe( 'with video files', () => {
 		const VIDEO =
 			'<div class="gslider-embed-video" data-embed-type="file"><video></video></div>';

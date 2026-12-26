@@ -46,6 +46,7 @@ const SLIDE_FIELDS = {
         'videoSource',
         'videoFileUrl',
         'videoFileId',
+        'videoPlayback',
     ],
     'logo-carousel': ['url', 'alt', 'link', 'caption', 'tooltipText'],
     'flexi-content': ['blocks'],
@@ -123,6 +124,7 @@ const slideSchema = z
     videoSource: z.enum(['file']).optional(),
     videoFileUrl: z.string().optional(),
     videoFileId: z.number().int().positive().optional(),
+    videoPlayback: z.enum(['background']).optional(),
     blocks: z
         .array(z
         .object({
@@ -302,6 +304,9 @@ function buildSlide(slug, slide, index, fallback) {
             ...(slide.videoSource && { videoSource: slide.videoSource }),
             ...(slide.videoFileUrl && { videoFileUrl: slide.videoFileUrl }),
             ...(slide.videoFileId && { videoFileId: slide.videoFileId }),
+            ...(slide.videoPlayback && {
+                videoPlayback: slide.videoPlayback,
+            }),
         };
     }
     const item = fallback

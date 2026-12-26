@@ -46,6 +46,19 @@ describe( 'Image Slider: the video of a slide', () => {
 		const set = { caption: 'Text', slideHash: 'one', altDecorative: true };
 		expect( withVideo( { ...slide, ...set }, typed ) ).toMatchObject( set );
 	} );
+
+	it.each( [
+		[ 'file', true ],
+		[ 'youtube', false ],
+		[ 'vimeo', false ],
+		[ 'html5', false ],
+	] )( 'with a looping video and the source %s: %s', ( source, isKept ) => {
+		const after = withVideo(
+			{ ...slide, ...FILE, videoPlayback: 'background' },
+			{ ...typed, videoSource: source }
+		);
+		expect( 'videoPlayback' in after ).toBe( isKept );
+	} );
 } );
 
 describe( 'Image Slider: a new poster of a slide', () => {

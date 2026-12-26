@@ -993,6 +993,7 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 					'videoExternalId'  => sanitize_text_field( $item['videoExternalId'] ?? '' ),
 					'videoFileUrl'     => esc_url_raw( $item['videoFileUrl'] ?? '' ),
 					'videoFileId'      => absint( $item['videoFileId'] ?? 0 ),
+					'videoPlayback'    => 'background' === ( $item['videoPlayback'] ?? '' ) ? 'background' : '',
 					'slideHash'        => sanitize_title( sanitize_text_field( $item['slideHash'] ?? '' ) ),
 				];
 			}

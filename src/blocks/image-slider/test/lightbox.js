@@ -2,6 +2,7 @@
  * Internal dependencies
  */
 import { bindImageLightbox } from '../lightbox';
+import { holdLoopingVideos } from '../loopingVideos';
 import { bindSliderLightbox } from '../../../carousel/lightbox';
 import getMotionControl from '../../../carousel/motionControl';
 import { shuffleSlides } from '../../../carousel/shuffleSlides';
@@ -13,6 +14,7 @@ jest.mock( '../../../carousel/lightbox', () => {
 		bindSliderLightbox: jest.fn( actual.bindSliderLightbox ),
 	};
 } );
+jest.mock( '../loopingVideos' );
 jest.mock(
 	'@Carousel/embedVideo',
 	() => jest.requireActual( '../../../carousel/embedVideo' ),
@@ -242,6 +244,19 @@ describe( 'bindImageLightbox', () => {
 			wrapper.querySelector( 'iframe' ).focus();
 			onClose( { slide: 1, opener } );
 			expect( document.activeElement ).toBe( opener.parentElement );
+		} );
+
+		it( 'holds the looping videos while it is open', () => {
+			holdLoopingVideos.mockClear();
+			const { onClose, wrapper, at } = open( createSwiper( false ) );
+			expect( holdLoopingVideos.mock.calls ).toEqual( [
+				[ wrapper, true ],
+			] );
+			onClose( at( 0 ) );
+			expect( holdLoopingVideos ).toHaveBeenLastCalledWith(
+				wrapper,
+				false
+			);
 		} );
 
 		it( 'holds a slider that begins to move while it is open', () => {

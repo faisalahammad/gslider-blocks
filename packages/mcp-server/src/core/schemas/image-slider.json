@@ -65,6 +65,9 @@
       },
       "videoFileId": {
         "type": "number"
+      },
+      "videoPlayback": {
+        "type": "string"
       }
     }
   },
@@ -370,6 +373,9 @@
           },
           "videoFileId": {
             "type": "number"
+          },
+          "videoPlayback": {
+            "type": "string"
           }
         }
       }

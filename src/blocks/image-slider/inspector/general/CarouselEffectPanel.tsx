@@ -6,6 +6,7 @@ import SelectControls from '@Components/select-controls';
 import InputControls from '@Components/input-control';
 import SwitcherControl from '@Components/switcher-control';
 import ResponsiveRangeControl from '@Components/responsive-range-control';
+import { autoWidthOf } from '@Carousel/autoWidth';
 import { isSingleSlideEffect, showsSingleSlide } from '../../slideEffect';
 import { canZoomOn, hasSlowZoom, playPauseForZoom } from '../../slowZoom';
 import type { PanelProps } from '../../types';
@@ -46,6 +47,7 @@ const CarouselEffectPanel = ( {
 	togglePanel,
 }: PanelProps ) => {
 	const {
+		carouselAutoWidth,
 		carouselEffect,
 		carouselPerColumn,
 		cardsSlideShadows,
@@ -57,6 +59,7 @@ const CarouselEffectPanel = ( {
 		parallaxImageRatio,
 		parallaxCaptionSpeed,
 	} = attributes;
+	const hasNaturalWidth = !! autoWidthOf( carouselAutoWidth );
 
 	return (
 		<PanelBody
@@ -72,7 +75,16 @@ const CarouselEffectPanel = ( {
 					setAttributes( { carouselEffect: value } )
 				}
 			/>
+			{ isSingleSlideEffect( carouselEffect ) && hasNaturalWidth && (
+				<p className="components-base-control__help">
+					{ __(
+						'This effect shows one slide at a time. The slider uses Slide while Natural Image Width is on for a device.',
+						'gslider-blocks'
+					) }
+				</p>
+			) }
 			{ isSingleSlideEffect( carouselEffect ) &&
+				! hasNaturalWidth &&
 				! showsSingleSlide( carouselEffect, carouselPerColumn ) && (
 					<p className="components-base-control__help">
 						{ __(
@@ -130,7 +142,11 @@ const CarouselEffectPanel = ( {
 						resetFallbackValue={ '1.15' }
 						isRangeUnit={ false }
 					/>
-					{ ! canZoomOn( carouselPerColumn, deviceType ) && (
+					{ ! canZoomOn(
+						carouselPerColumn,
+						deviceType,
+						carouselAutoWidth
+					) && (
 						<p className="components-base-control__help">
 							{ __(
 								'The zoom runs only where fewer than two slides show. This device shows two or more.',

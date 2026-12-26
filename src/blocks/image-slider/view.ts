@@ -47,6 +47,7 @@ import {
 	watchFocus,
 } from './keyboard';
 import { bindImageLightbox } from './lightbox';
+import { hasLoopingVideo, initLoopingVideos } from './loopingVideos';
 import keepLoopOrder from './loopOrder';
 import { fitNaturalWidth, keepNaturalWidthFitted } from './naturalWidth';
 import randomizeOrder from './randomOrder';
@@ -406,9 +407,13 @@ document.addEventListener( 'DOMContentLoaded', () => {
 								readLabels( sliderContainer )
 							);
 							initPlayPause( sliderContainer, {
-								showsEnd: true,
+								// A looping video goes on when autoplay ends,
+								// so the button still has to pause it.
+								showsEnd: ! hasLoopingVideo( sliderContainer ),
 							} );
 						}
+						// After registerReducedMotionSwiper() too.
+						initLoopingVideos( sliderContainer, swiperEl );
 
 						// Refresh fsLightbox to detect new slides
 						if ( typeof refreshFsLightbox === 'function' ) {

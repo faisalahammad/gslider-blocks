@@ -24,6 +24,38 @@ describe( 'the play/pause button', () => {
 		}
 	);
 
+	describe( 'with a looping video', () => {
+		const loop = {
+			videoSource: 'file',
+			videoFileUrl: 'https://example.com/loop.mp4',
+			videoPlayback: 'background',
+		};
+		const shows = ( slide ) =>
+			[ showsPlayPause, hasPlayPause ].map( ( rule ) =>
+				rule( {
+					autoplay: false,
+					showPlayPause: false,
+					images: [ {}, slide ],
+				} )
+			);
+
+		it( 'is there whatever the settings are', () => {
+			expect( shows( loop ) ).toEqual( [ true, true ] );
+		} );
+
+		it.each( [
+			[ 'a hidden slide', { hidden: true } ],
+			[ 'an image', { videoSource: 'html5' } ],
+			[ 'a file of another type', { videoFileUrl: '/loop.txt' } ],
+			[ 'a video that a click starts', { videoPlayback: '' } ],
+		] )( 'is not there for %s', ( name, change ) => {
+			expect( shows( { ...loop, ...change } ) ).toEqual( [
+				false,
+				false,
+			] );
+		} );
+	} );
+
 	it.each( [
 		[ true, true, true ],
 		[ true, false, false ],

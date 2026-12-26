@@ -318,6 +318,9 @@ The plugin does not track usage or send any data about the site.
 * Image Slider: Screen readers get only the slides that can be seen. A slider without arrows and dots hides none.
 * Image Slider: A slide can be marked as decorative, so that screen readers skip its image. An image that is a link or opens the lightbox keeps its name.
 * Image Slider: The caption and the alt text of a slide can be edited in the block, with a new button in the toolbar of the slide. An edited text stays when the gallery is opened again, the other slides follow the media library as before.
+* Image Slider: In a slider whose slides were written by hand or by a script, without an ID, each button of a slide changes only that slide in the editor. Delete removed all slides before. "Edit images" keeps these slides too.
+* Image Slider: A mouse press on a slide in the editor selects the block, and the slider no longer follows the pointer over the settings afterwards.
+* Image Slider: "Edit images" keeps the slides made with "Duplicate", with everything set for them. It dropped them before.
 * Image Slider: The toolbar of a slide in the editor also shows when one of its buttons is reached with the keyboard, and on a narrow slide its buttons wrap instead of covering the next slide.
 * Image Slider: With Infinite Loop on and too few images for it, the slider goes from the last image back to the first instead of mixing up their order. Nothing has to be saved again.
 * Image Slider: Number of Columns takes one decimal place, so a part of the next image can show that there is more to swipe, such as 1.2 on a phone.
@@ -337,6 +340,7 @@ The plugin does not track usage or send any data about the site.
 * Image Slider: A slide can be hidden with a new button in its toolbar, and shown again later with its link, caption, tooltip and video. A hidden slide is not on the page and is not counted.
 * Image Slider: New switch Hash Navigation under Carousel Settings. A slide with an anchor gets its own link, which opens the page at that slide. The address follows the slides and adds nothing to the browser history.
 * Image Slider: New switch Show Thumbnails, for each device. A row of small images below the slider shows which slide is in view, and a press on one goes to its slide. Two new Thumbnails panels set their number, gap, height, corners, opacity and the color of the active one.
+* Image Slider: New switch Natural Image Width under Carousel Settings, for each device. Landscape and portrait photos stand side by side at one height, each as wide as it is, and none is cropped unless it is wider than the slider.
 * Developers: The REST API reports the columns and gaps an Image Slider shows when its stored setting leaves out a device.
 * Developers: The filter `gslider_legacy_lightbox` brings back the previous lightbox for now. It will be removed in a later release.
 

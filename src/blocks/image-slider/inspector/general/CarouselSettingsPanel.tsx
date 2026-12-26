@@ -1,13 +1,15 @@
 import { __ } from '@wordpress/i18n';
 import { PanelBody, ToggleControl } from '@wordpress/components';
 import { AUTOPLAY_PROGRESS_POSITION } from '@Constants';
+import { autoWidthOf } from '@Carousel/autoWidth';
 import ColorControl from '@Components/color-control';
 import ResponsiveRangeControl from '@Components/responsive-range-control';
+import ResponsiveToggleControl from '@Components/responsive-toggle-control';
 import SwitcherControl from '@Components/switcher-control';
 import { setLoop, setRewind, setStopOnLastSlide } from '../../lastSlide';
 import { hasPlayPause, setAutoplay } from '../../playPause';
 import showsProgressLine from '../../progressLine';
-import { showsSingleSlide } from '../../slideEffect';
+import { effectToSave, showsSingleSlide } from '../../slideEffect';
 import type { PanelProps } from '../../types';
 
 /**
@@ -28,6 +30,7 @@ const CarouselSettingsPanel = ( {
 }: PanelProps ) => {
 	const {
 		deviceType,
+		carouselAutoWidth,
 		carouselEffect,
 		carouselPerColumn,
 		carouselPerColumnGap,
@@ -52,6 +55,12 @@ const CarouselSettingsPanel = ( {
 		keyboardNavigation,
 		enableHashNavigation,
 	} = attributes;
+	const autoWidth = autoWidthOf( carouselAutoWidth );
+	const isNaturalWidth = !! autoWidth?.[ deviceType ];
+	const isSingleSlide = showsSingleSlide(
+		effectToSave( carouselEffect, !! autoWidth ),
+		carouselPerColumn
+	);
 
 	return (
 		<PanelBody
@@ -59,26 +68,45 @@ const CarouselSettingsPanel = ( {
 			opened={ openPanels.general === 'carousel-settings' }
 			onToggle={ () => togglePanel( 'general', 'carousel-settings' ) }
 		>
-			<ResponsiveRangeControl
-				min={ 1 }
-				max={ 12 }
-				label={ __( 'Number of Columns', 'gslider-blocks' ) }
-				rangeValue={ carouselPerColumn }
-				onChangeValue={ ( value ) =>
-					setAttributes( { carouselPerColumn: value } )
+			<ResponsiveToggleControl
+				label={ __( 'Natural Image Width', 'gslider-blocks' ) }
+				toggleValue={ carouselAutoWidth }
+				setToggleValue={ ( value ) =>
+					setAttributes( { carouselAutoWidth: value } )
 				}
 				deviceType={ deviceType }
-				step={ 0.1 }
-				resetFallbackValue={ '1' }
-				isRangeUnit={ false }
+				setAttributes={ setAttributes }
 			/>
 			<p className="components-base-control__help">
 				{ __(
-					'A decimal shows a part of the next slide: 1.2 is one slide and a fifth of the next one.',
+					'Each image keeps its own width at the height of the slider. Set the height under Layout & Content Setting.',
 					'gslider-blocks'
 				) }
 			</p>
-			{ ! showsSingleSlide( carouselEffect, carouselPerColumn ) && (
+			{ ! isNaturalWidth && (
+				<>
+					<ResponsiveRangeControl
+						min={ 1 }
+						max={ 12 }
+						label={ __( 'Number of Columns', 'gslider-blocks' ) }
+						rangeValue={ carouselPerColumn }
+						onChangeValue={ ( value ) =>
+							setAttributes( { carouselPerColumn: value } )
+						}
+						deviceType={ deviceType }
+						step={ 0.1 }
+						resetFallbackValue={ '1' }
+						isRangeUnit={ false }
+					/>
+					<p className="components-base-control__help">
+						{ __(
+							'A decimal shows a part of the next slide: 1.2 is one slide and a fifth of the next one.',
+							'gslider-blocks'
+						) }
+					</p>
+				</>
+			) }
+			{ ! isSingleSlide && (
 				<ResponsiveRangeControl
 					min={ 0 }
 					max={ 200 }
@@ -93,31 +121,30 @@ const CarouselSettingsPanel = ( {
 					isRangeUnit={ false }
 				/>
 			) }
-			{ ! centeredSlides &&
-				! showsSingleSlide( carouselEffect, carouselPerColumn ) && (
-					<>
-						<ResponsiveRangeControl
-							min={ 0 }
-							max={ 12 }
-							label={ __( 'Slides per Step', 'gslider-blocks' ) }
-							rangeValue={ slidesPerStep }
-							onChangeValue={ ( value ) =>
-								setAttributes( { slidesPerStep: value } )
-							}
-							deviceType={ deviceType }
-							step={ 1 }
-							resetFallbackValue={ '1' }
-							isRangeUnit={ false }
-						/>
-						<p className="components-base-control__help">
-							{ __(
-								'Slides one arrow press or swipe moves. 0 moves a full page; a step never goes past the slides in view.',
-								'gslider-blocks'
-							) }
-						</p>
-					</>
-				) }
-			{ ! showsSingleSlide( carouselEffect, carouselPerColumn ) && (
+			{ ! isNaturalWidth && ! centeredSlides && ! isSingleSlide && (
+				<>
+					<ResponsiveRangeControl
+						min={ 0 }
+						max={ 12 }
+						label={ __( 'Slides per Step', 'gslider-blocks' ) }
+						rangeValue={ slidesPerStep }
+						onChangeValue={ ( value ) =>
+							setAttributes( { slidesPerStep: value } )
+						}
+						deviceType={ deviceType }
+						step={ 1 }
+						resetFallbackValue={ '1' }
+						isRangeUnit={ false }
+					/>
+					<p className="components-base-control__help">
+						{ __(
+							'Slides one arrow press or swipe moves. 0 moves a full page; a step never goes past the slides in view.',
+							'gslider-blocks'
+						) }
+					</p>
+				</>
+			) }
+			{ ! isSingleSlide && (
 				<ToggleControl
 					label={ __( 'Center the Active Slide', 'gslider-blocks' ) }
 					help={ __(
@@ -132,6 +159,14 @@ const CarouselSettingsPanel = ( {
 			) }
 			<ToggleControl
 				label={ __( 'Infinite Loop', 'gslider-blocks' ) }
+				help={
+					isNaturalWidth
+						? __(
+								'With Natural Image Width a row that is less than twice as wide as the slider, or is centered, goes back to the first slide at its end.',
+								'gslider-blocks'
+						  )
+						: undefined
+				}
 				checked={ infiniteLoop }
 				onChange={ ( value ) => setAttributes( setLoop( value ) ) }
 			/>

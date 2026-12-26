@@ -10,6 +10,7 @@ import {
 	resolveByDevice,
 } from '@Carousel/styling/mediaFrame';
 import type { Device, ImageSliderAttributes } from '../types';
+import { hasBackgroundVideo } from '../videoFile';
 
 const resolveGradient = (
 	customEnabled: boolean,
@@ -161,6 +162,49 @@ const imageFitRules = ( attributes: ImageSliderAttributes, device: Device ) => {
 	`;
 };
 
+/**
+ * The rules for the slides with a looping video on one device: their image fits
+ * as the others do, and the video lies on it. Printed only with such a slide.
+ *
+ * @param attributes Block attributes.
+ * @param device     `Desktop`, `Tablet` or `Mobile`.
+ * @return CSS rules, or an empty string.
+ */
+const loopingVideoRules = (
+	attributes: ImageSliderAttributes,
+	device: Device
+) => {
+	const { blockId, images, imageMaxWidth, imageMaxWidthUnits } = attributes;
+	if ( ! hasBackgroundVideo( images ) ) {
+		return '';
+	}
+	const slide = `.${ blockId }.gslider-image-slider-wrapper .gslider-image-slider-content-wrapper`;
+	const box = `${ slide } .gslider-autoplay-video-box`;
+	const video = `${ slide } .gslider-autoplay-video`;
+	const fit = imageFitDeclarations( attributes, device );
+	const isCover =
+		resolveByDevice( attributes.imageFit )[ device ] === 'cover';
+	return `${
+		imageMaxWidth?.[ device ]
+			? `
+        ${ video } {
+            max-width: ${ imageMaxWidth[ device ] }${ imageMaxWidthUnits[ device ] };
+            margin: 0 auto;
+        }`
+			: ''
+	}${
+		fit
+			? `
+        ${ box } {
+            height: 100%;
+        }
+        ${ box } > img${ isCover ? `,\n        ${ video }` : '' } {
+            ${ fit }
+        }`
+			: ''
+	}`;
+};
+
 export {
 	DEFAULT_HEIGHT,
 	resolveGradient,
@@ -169,4 +213,5 @@ export {
 	preInitDeclarations,
 	imageFitDeclarations,
 	imageFitRules,
+	loopingVideoRules,
 };

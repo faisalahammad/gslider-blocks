@@ -285,6 +285,15 @@ const SLIDE = {
 		videoFileUrl: 'https://example.com/uploads/film.mp4',
 		videoFileId: 28,
 	},
+	videoBackground: {
+		id: 30,
+		url: 'https://example.com/loop.jpg',
+		alt: 'Our loop',
+		videoSource: 'file',
+		videoFileUrl: 'https://example.com/uploads/loop.mp4',
+		videoFileId: 31,
+		videoPlayback: 'background',
+	},
 	videoFileRelative: {
 		id: 29,
 		url: 'https://example.com/relative.jpg',
@@ -621,6 +630,33 @@ export const savedCases = [
 				tooltipText: 'Watch it',
 			},
 			SLIDE.videoFileRelative,
+		],
+	} ),
+	// A looping video always comes with the play/pause button.
+	slider( 'video-background', {
+		autoplay: false,
+		showPlayPause: false,
+		images: [ SLIDE.videoBackground, SLIDE.first ],
+	} ),
+	slider( 'video-background-with-everything', {
+		autoplay: true,
+		showPlayPause: true,
+		enableLightbox: onDevices( 'Desktop' ),
+		enableimageLinks: true,
+		enableLazyLoad: true,
+		showCaption: onDevices( ...DEVICES ),
+		showThumbnails: onDevices( ...DEVICES ),
+		imageFit: { Desktop: 'cover', Tablet: 'contain', Mobile: '' },
+		imagePosition: { Desktop: 'top left', Tablet: '', Mobile: '' },
+		imageMaxWidth: { Desktop: 80, Tablet: '', Mobile: '' },
+		images: [
+			SLIDE.first,
+			{
+				...SLIDE.videoBackground,
+				link: 'https://example.com/page',
+				caption: 'The loop',
+			},
+			SLIDE.videoFile,
 		],
 	} ),
 	// The places an image is printed: a video, a link, alone, in the lightbox.

@@ -98,6 +98,7 @@ const LayoutContentPanel = ( {
 	togglePanel,
 }: PanelProps ) => {
 	const {
+		carouselAutoWidth,
 		deviceType,
 		imageAspectRatio,
 		imageFit,
@@ -106,6 +107,7 @@ const LayoutContentPanel = ( {
 		layoutHeight,
 		layoutHeightUnits,
 	} = attributes;
+	const isNaturalWidth = carouselAutoWidth?.[ deviceType ] === true;
 	const hasRatio = !! ratioDeclarations( attributes, deviceType );
 	const hasFit = !! imageFitDeclarations( attributes, deviceType );
 
@@ -117,17 +119,26 @@ const LayoutContentPanel = ( {
 				togglePanel( 'general', 'layout-content-setting' )
 			}
 		>
-			<ResponsiveAlignmentControl
-				label={ __( 'Aspect Ratio', 'gslider-blocks' ) }
-				options={ IMAGE_ASPECT_RATIO_OPTIONS }
-				alignmentValue={ imageAspectRatio }
-				setAlignmentValue={ ( value ) =>
-					setAttributes( { imageAspectRatio: value } )
-				}
-				deviceType={ deviceType }
-				setAttributes={ setAttributes }
-				className="gslider-image-slider-ratio"
-			/>
+			{ isNaturalWidth ? (
+				<p className="components-base-control__help">
+					{ __(
+						'With Natural Image Width the height decides the size of each image. Aspect Ratio, Image Fit and the alignment are not used.',
+						'gslider-blocks'
+					) }
+				</p>
+			) : (
+				<ResponsiveAlignmentControl
+					label={ __( 'Aspect Ratio', 'gslider-blocks' ) }
+					options={ IMAGE_ASPECT_RATIO_OPTIONS }
+					alignmentValue={ imageAspectRatio }
+					setAlignmentValue={ ( value ) =>
+						setAttributes( { imageAspectRatio: value } )
+					}
+					deviceType={ deviceType }
+					setAttributes={ setAttributes }
+					className="gslider-image-slider-ratio"
+				/>
+			) }
 
 			{ ! hasRatio && (
 				<ResponsiveRangeControl
@@ -152,41 +163,48 @@ const LayoutContentPanel = ( {
 				/>
 			) }
 
-			<ResponsiveAlignmentControl
-				label={ __( 'Image Fit', 'gslider-blocks' ) }
-				options={ IMAGE_FIT_OPTIONS }
-				alignmentValue={ imageFit }
-				setAlignmentValue={ ( value ) =>
-					setAttributes( { imageFit: value } )
-				}
-				deviceType={ deviceType }
-				setAttributes={ setAttributes }
-			/>
+			{ ! isNaturalWidth && (
+				<>
+					<ResponsiveAlignmentControl
+						label={ __( 'Image Fit', 'gslider-blocks' ) }
+						options={ IMAGE_FIT_OPTIONS }
+						alignmentValue={ imageFit }
+						setAlignmentValue={ ( value ) =>
+							setAttributes( { imageFit: value } )
+						}
+						deviceType={ deviceType }
+						setAttributes={ setAttributes }
+					/>
 
-			{ hasFit ? (
-				<ResponsiveAlignmentControl
-					label={ __( 'Image Position', 'gslider-blocks' ) }
-					options={ IMAGE_POSITION_OPTIONS }
-					alignmentValue={ imagePosition }
-					setAlignmentValue={ ( value ) =>
-						setAttributes( { imagePosition: value } )
-					}
-					deviceType={ deviceType }
-					setAttributes={ setAttributes }
-					className="gslider-image-slider-position"
-				/>
-			) : (
-				<ResponsiveAlignmentControl
-					label={ __( 'Vertical Alignment', 'gslider-blocks' ) }
-					options={ VERTICAL_ALIGN }
-					alignmentValue={ verticalAlign }
-					setAlignmentValue={ ( value ) =>
-						setAttributes( { verticalAlign: value } )
-					}
-					deviceType={ deviceType }
-					setAttributes={ setAttributes }
-					className="gslider-vertical-alignment"
-				/>
+					{ hasFit ? (
+						<ResponsiveAlignmentControl
+							label={ __( 'Image Position', 'gslider-blocks' ) }
+							options={ IMAGE_POSITION_OPTIONS }
+							alignmentValue={ imagePosition }
+							setAlignmentValue={ ( value ) =>
+								setAttributes( { imagePosition: value } )
+							}
+							deviceType={ deviceType }
+							setAttributes={ setAttributes }
+							className="gslider-image-slider-position"
+						/>
+					) : (
+						<ResponsiveAlignmentControl
+							label={ __(
+								'Vertical Alignment',
+								'gslider-blocks'
+							) }
+							options={ VERTICAL_ALIGN }
+							alignmentValue={ verticalAlign }
+							setAlignmentValue={ ( value ) =>
+								setAttributes( { verticalAlign: value } )
+							}
+							deviceType={ deviceType }
+							setAttributes={ setAttributes }
+							className="gslider-vertical-alignment"
+						/>
+					) }
+				</>
 			) }
 
 			<CaptionPositionControls

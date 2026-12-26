@@ -263,6 +263,82 @@ test( 'image-video-files: one video plays at a time', async ( { page } ) => {
 	await isPaused( 1, true );
 } );
 
+test.describe( 'image-video-background', () => {
+	const openLoops = async ( page ) => {
+		const files = [];
+		page.on( 'request', ( request ) => {
+			if ( request.url().includes( '.webm' ) ) {
+				files.push( request.url().split( '?' )[ 1 ] );
+			}
+		} );
+		const slider = await open(
+			page,
+			'image-video-background',
+			'image-slider'
+		);
+		const loops = slider.track.locator( '.gslider-autoplay-video' );
+		return {
+			slider,
+			files,
+			button: slider.root.locator( '.gslider-play-pause' ),
+			plays: ( ...expected ) =>
+				expect
+					.poll( () =>
+						loops.evaluateAll( ( videos ) =>
+							videos.map( ( { paused } ) => ! paused )
+						)
+					)
+					.toEqual( expected ),
+		};
+	};
+
+	test( 'the video in view plays, and the button stops it', async ( {
+		page,
+	} ) => {
+		const { slider, files, button, plays } = await openLoops( page );
+		await plays( true, false );
+		expect( new Set( files ) ).toEqual( new Set( [ '1' ] ) );
+		await slider.press( slider.next );
+		await plays( false, true );
+
+		const view = await slider.view();
+		for ( const key of [ 'Enter', 'Space' ] ) {
+			await button.press( key );
+			await plays( false, false );
+			await button.press( key );
+			await plays( false, true );
+		}
+		await page.waitForTimeout( 1500 );
+		// The button does not start the slides.
+		expect( await slider.view() ).toEqual( view );
+	} );
+
+	test( 'it stands still behind the lightbox', async ( { page } ) => {
+		const { slider, plays } = await openLoops( page );
+		await plays( true, false );
+		// By script, because the image is not in view.
+		await slider.track
+			.locator( 'a[data-fslightbox]' )
+			.first()
+			.evaluate( ( link ) => link.click() );
+		const dialog = page.getByRole( 'dialog' );
+		await expect( dialog ).toBeVisible();
+		await plays( false, false );
+		await page.keyboard.press( 'Escape' );
+		await expect( dialog ).toBeHidden();
+		await plays( true, false );
+	} );
+
+	test( 'only the image shows with reduced motion', async ( { page } ) => {
+		await page.emulateMedia( { reducedMotion: 'reduce' } );
+		const { slider, files, button, plays } = await openLoops( page );
+		await expect( button ).toBeHidden();
+		await slider.press( slider.next );
+		await plays( false, false );
+		expect( files ).toEqual( [] );
+	} );
+} );
+
 test.describe( 'the thumbnails of an image slider', () => {
 	const stripOf = ( slider ) => slider.root.locator( '.gslider-post-thumbs' );
 	const imageOf = ( n ) => [ expect.stringContaining( `Image ${ n }` ) ];

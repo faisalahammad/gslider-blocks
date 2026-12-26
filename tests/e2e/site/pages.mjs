@@ -467,6 +467,27 @@ const PAGES = {
 			} ) ),
 		],
 	],
+	// Two looping videos, an image that opens the lightbox, and a video that a
+	// click starts.
+	'image-video-background': [
+		[
+			'image-slider',
+			{
+				carouselPerColumn: allDevices( 1 ),
+				infiniteLoop: false,
+				autoplay: false,
+				enableLightbox: allDevices( true ),
+			},
+			SLIDES[ 'image-slider' ].slice( 0, 4 ).map( ( slide, index ) => ( {
+				...slide,
+				...( index !== 2 && {
+					videoSource: 'file',
+					videoFileUrl: `${ CLIP }?${ index + 1 }`,
+				} ),
+				...( index < 2 && { videoPlayback: 'background' } ),
+			} ) ),
+		],
+	],
 	'image-thumbnails': [
 		[ 'image-slider', { showThumbnails: allDevices( true ) } ],
 	],
