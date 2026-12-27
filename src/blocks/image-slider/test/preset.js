@@ -12,6 +12,7 @@ import metadata from '../block.json';
 import { pageFillProperties } from '../pageFill';
 import { DEFAULT_PRESET, IMAGE_SLIDER_PRESETS, presetStyles } from '../preset';
 import presetClass from '../presetClass';
+import { firstPicturesShape } from '../presets/phoneShape';
 import save from '../save';
 import styling from '../styling';
 import applyPreset from './fixtures/applyPreset';
@@ -194,6 +195,7 @@ describe( 'The Standard preset', () => {
 	// them as soon as a new slider is there.
 	const newSlider = {
 		...defaults,
+		...firstPicturesShape( defaults ),
 		...Object.fromEntries(
 			DEVICES.flatMap( ( device ) =>
 				[ 'navigationArrow', 'paginationNormalDots' ].map( ( part ) => [
@@ -204,9 +206,34 @@ describe( 'The Standard preset', () => {
 		),
 	};
 
+	it( 'gives the pictures the shape of a photo on a phone alone', () => {
+		expect( values.imageAspectRatio ).toEqual( {
+			Desktop: '',
+			Tablet: '',
+			Mobile: '4/3',
+		} );
+	} );
+
+	it( 'gives that shape to a new slider, and to no other one', () => {
+		const shape = { imageAspectRatio: values.imageAspectRatio };
+		expect( firstPicturesShape( defaults ) ).toEqual( shape );
+		[
+			{ images: [ { id: 1 } ] },
+			{ presetStyle: 'hero' },
+			{ layoutHeight: { Desktop: '400', Tablet: '', Mobile: '' } },
+			{ imageAspectRatio: { Desktop: '1/1', Tablet: '', Mobile: '' } },
+		].forEach( ( settings ) =>
+			expect(
+				firstPicturesShape( { ...defaults, ...settings } )
+			).toEqual( {} )
+		);
+	} );
+
 	// A post leaves out a value that reads the same as the default, in the same
 	// order.
-	it.each( Object.keys( values ) )( 'sets %s to its default', ( name ) => {
+	it.each(
+		Object.keys( values ).filter( ( name ) => name !== 'imageAspectRatio' )
+	)( 'sets %s to its default', ( name ) => {
 		expect( JSON.stringify( values[ name ] ) ).toBe(
 			JSON.stringify( defaultOf( name ) )
 		);

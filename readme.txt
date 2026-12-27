@@ -313,6 +313,7 @@ The plugin does not track usage or send any data about the site.
 **Image Slider: new presets and patterns**
 
 * Presets panel: One click changes the whole look and keeps your images, links and captions. Standard gives the look of a new slider.
+* New sliders: On a phone the pictures stand in the shape of a photo, without a large empty space above and below them. Sliders you already have do not change.
 * Classic: three pictures in a row with their text below, in the colors of your theme.
 * Hero: one wide picture with a very large headline and a link. It plays on its own.
 * Theatre: a dark room where every picture is shown whole.

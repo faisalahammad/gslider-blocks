@@ -124,6 +124,7 @@ import slideButton from './slideButton';
 import slideKey from './slideKey';
 import previewSize from './previewSize';
 import presetClass from './presetClass';
+import { firstPicturesShape } from './presets/phoneShape';
 import { hasSlowZoom, slowZoomRest } from './slowZoom';
 import generateImageSliderStyle from './styling';
 import { progressHeightOf } from './styling/buildProgressLineStyles';
@@ -456,10 +457,14 @@ export default function Edit( {
 
 	const onSelectFromPlaceholder = ( selection: Media | Media[] ) => {
 		// The files of an upload can come one by one, after this render.
-		const current = getBlockAttributes( clientId )?.images as
-			| SliderImage[]
+		const slider = getBlockAttributes( clientId ) as
+			| ImageSliderAttributes
 			| undefined;
-		const next = current && addToSlides( selection, current );
+		if ( ! slider ) {
+			return;
+		}
+		const current = slider.images;
+		const next = addToSlides( selection, current );
 		if ( ! next ) {
 			return;
 		}
@@ -467,12 +472,13 @@ export default function Edit( {
 		if ( current.length ) {
 			__unstableMarkNextChangeAsNotPersistent();
 		}
-		setAttributes( { images: next } );
+		setAttributes( { images: next, ...firstPicturesShape( slider ) } );
 	};
 
 	const onSelectGallery = ( selection: Media | Media[] ) => {
 		setAttributes( {
 			images: mergeGallerySelection( toSlides( selection ), images ),
+			...firstPicturesShape( stored ),
 		} );
 	};
 

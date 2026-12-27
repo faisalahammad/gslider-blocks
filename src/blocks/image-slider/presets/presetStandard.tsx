@@ -1,11 +1,13 @@
 import { __ } from '@wordpress/i18n';
 import { baseStyles, presetAttributes } from './baseStyles';
+import { PHONE_SHAPE } from './phoneShape';
 import type { Preset, PresetStyles } from './baseStyles';
 
 /** The look of a new slider. */
 export const standardStyles: PresetStyles = {
 	...baseStyles,
 	presetStyle: 'standard',
+	imageAspectRatio: PHONE_SHAPE,
 };
 
 /**
