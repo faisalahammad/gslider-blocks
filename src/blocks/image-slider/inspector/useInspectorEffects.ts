@@ -2,12 +2,12 @@
 import { useEffect } from '@wordpress/element';
 import LoadGoogleFont from '@Utils/loadGoogleFont';
 import type { Sides } from '@Components/responsive-spacing-control';
-import { useDeviceType } from '@Utils/displayType';
-import type { Device, ImageSliderAttributes, SetAttributes } from '../types';
+import useDerivedAttributes from '@Carousel/inspector/useDerivedAttributes';
+import type { ImageSliderAttributes, SetAttributes } from '../types';
 
 /**
- * Side effects of the Image Slider inspector: the device type, the border
- * radius strings and the Google fonts.
+ * Side effects of the Image Slider inspector: the border radius strings and the
+ * Google fonts.
  *
  * @param attributes    Block attributes.
  * @param setAttributes Attribute setter.
@@ -30,13 +30,10 @@ const useInspectorEffects = (
 		paginationNormalDotsMobileBorderRadius,
 	} = attributes;
 
-	/** Get Current Device Type */
-	const currentDeviceType = useDeviceType();
-
-	/** Set Device Type */
-	useEffect( () => {
-		setAttributes( { deviceType: currentDeviceType as Device } );
-	}, [ currentDeviceType ] );
+	const setDerivedAttributes = useDerivedAttributes(
+		attributes,
+		setAttributes
+	);
 
 	/** Format Spacing */
 	const formatSpacingSide = ( value: string, unit: string ) =>
@@ -69,7 +66,7 @@ const useInspectorEffects = (
 
 	/** set the css style if have default padding */
 	useEffect( () => {
-		setAttributes( {
+		setDerivedAttributes( {
 			navigationArrowDesktopBorderRadiusCssStyle: spacingFormat(
 				navigationArrowDesktopBorderRadius,
 				navigationArrowBorderRadiusUnits.Desktop

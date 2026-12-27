@@ -87,6 +87,7 @@ import {
 	ToolbarHideIcon,
 	ToolbarShowIcon,
 } from '@Utils/svgIcons';
+import { useDeviceType } from '@Utils/displayType';
 import useBlockIdGenerator from '@Utils/useBlockIdGenerator';
 import nameBullets from './bulletNames';
 import captionClasses from './captionClasses';
@@ -139,6 +140,7 @@ import usePausedPreview from './usePausedPreview';
 import type { Swiper, SwiperOptions } from 'swiper/types';
 import type {
 	ChangedSlide,
+	Device,
 	ImageSliderAttributes,
 	ReorderSlides,
 	SetAttributes,
@@ -178,11 +180,18 @@ const isExternalVideo = ( item: SliderImage ) =>
 	!! item.videoExternalId;
 
 export default function Edit( {
-	attributes: stored,
+	attributes: savedAttributes,
 	setAttributes,
 	clientId,
 	isSelected,
 }: EditProps ) {
+	// The canvas and the settings follow the preview of the editor. The saved device
+	// is that of the last visit, so it is not used, and never written again.
+	const previewDevice = useDeviceType() as Device;
+	const stored = useMemo(
+		() => ( { ...savedAttributes, deviceType: previewDevice } ),
+		[ savedAttributes, previewDevice ]
+	);
 	const attributes = useMemo( () => withUnfold( stored ), [ stored ] );
 	// What a marquee or a slider with rows leaves out is not in the preview either.
 	const preview = withRows( withMarquee( attributes ) );

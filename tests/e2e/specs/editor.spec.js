@@ -1651,7 +1651,7 @@ for ( const [
 		await preset.click();
 		await expectLook( canvas, look );
 		await expectWithin( canvas );
-		for ( const device of [ 'Mobile', 'Tablet', 'Desktop' ] ) {
+		for ( const device of [ 'Desktop', 'Tablet', 'Mobile' ] ) {
 			await page.evaluate(
 				( type ) =>
 					window.wp.data
@@ -1794,6 +1794,104 @@ test( 'a print of the preset Stack shows the focus of its link, and keeps its ma
 			height: look.height,
 			margin,
 		} );
+	}
+} );
+
+test( 'every image slider follows the preview of the editor, without a change to the post', async ( {
+	page,
+} ) => {
+	await openEditor( page, '/wp-admin/post-new.php' );
+	const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
+	const preview = ( device ) =>
+		page.evaluate(
+			( type ) =>
+				window.wp.data.dispatch( 'core/editor' ).setDeviceType( type ),
+			device
+		);
+	const select = ( index ) =>
+		page.evaluate( ( n ) => {
+			const editor = window.wp.data.select( 'core/block-editor' );
+			const { selectBlock, clearSelectedBlock } =
+				window.wp.data.dispatch( 'core/block-editor' );
+			return n === null
+				? clearSelectedBlock()
+				: selectBlock( editor.getBlocks()[ n ].clientId );
+		}, index );
+	const history = () =>
+		page.evaluate( () => ( {
+			changed: window.wp.data.select( 'core/editor' ).isEditedPostDirty(),
+			undo: window.wp.data.select( 'core' ).hasUndo(),
+		} ) );
+	const untouched = { changed: false, undo: false };
+	const arrows = ( root ) =>
+		root
+			.locator( '.gslider-image-slider-wrapper' )
+			.evaluateAll( ( sliders ) =>
+				sliders.map(
+					( slider ) =>
+						[
+							...slider.querySelectorAll(
+								'.swiper-button-prev, .swiper-button-next'
+							),
+						].filter( ( { offsetWidth } ) => offsetWidth ).length
+				)
+			);
+	const expectArrows = ( root, count ) =>
+		expect.poll( () => arrows( root ) ).toEqual( [ count, count ] );
+
+	// Slider one was saved by an older version, in the phone preview.
+	await page.evaluate( () => {
+		const image =
+			'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+		window.wp.data.dispatch( 'core/block-editor' ).insertBlocks(
+			[ { deviceType: 'Mobile' }, {} ].map( ( device ) =>
+				window.wp.blocks.createBlock( 'gslider-blocks/image-slider', {
+					images: [ 'Alt 1', 'Alt 2', 'Alt 3' ].map( ( alt ) => ( {
+						url: image,
+						alt,
+					} ) ),
+					showNavigation: {
+						Desktop: true,
+						Tablet: true,
+						Mobile: false,
+					},
+					...device,
+				} )
+			)
+		);
+	} );
+	await expectArrows( canvas, 2 );
+	await select( 1 );
+	await preview( 'Mobile' );
+	await expectArrows( canvas, 0 );
+	const post = await publish( page );
+
+	await page.goto( `/wp-admin/post.php?post=${ post }&action=edit` );
+	await editorReady( page );
+	await expectArrows( canvas, 2 );
+	await expect( canvas.locator( '.block-editor-warning' ) ).toHaveCount( 0 );
+	for ( const selected of [ null, 0, 1 ] ) {
+		await select( selected );
+		for ( const [ device, count ] of [
+			[ 'Mobile', 0 ],
+			[ 'Tablet', 2 ],
+			[ 'Mobile', 0 ],
+			[ 'Desktop', 2 ],
+		] ) {
+			await preview( device );
+			await expectArrows( canvas, count );
+		}
+		expect( await history() ).toEqual( untouched );
+	}
+
+	for ( const [ width, count ] of [
+		[ 1280, 2 ],
+		[ 820, 2 ],
+		[ 390, 0 ],
+	] ) {
+		await page.setViewportSize( { width, height: 900 } );
+		await page.goto( `/?p=${ post }` );
+		await expectArrows( page, count );
 	}
 } );
 
@@ -2862,13 +2960,11 @@ test( 'the thumbnails of an image slider move beside it in the settings', async 
 			} );
 	};
 	const previewOn = ( device ) =>
-		page.evaluate( ( deviceType ) => {
-			const { dispatch, select } = window.wp.data;
-			const { clientId } = select( 'core/block-editor' ).getBlocks()[ 0 ];
-			dispatch( 'core/block-editor' ).updateBlockAttributes( clientId, {
-				deviceType,
-			} );
-		}, device );
+		page.evaluate(
+			( type ) =>
+				window.wp.data.dispatch( 'core/editor' ).setDeviceType( type ),
+			device
+		);
 
 	await expect.poll( () => place( canvas ) ).toBe( 'below' );
 	await settings
@@ -2965,13 +3061,9 @@ test( 'the lightbox of an image slider has settings where it is on', async ( {
 	} );
 
 	// Nothing to set on a device without the lightbox.
-	await page.evaluate( () => {
-		const { dispatch, select } = window.wp.data;
-		const { clientId } = select( 'core/block-editor' ).getBlocks()[ 0 ];
-		dispatch( 'core/block-editor' ).updateBlockAttributes( clientId, {
-			deviceType: 'Mobile',
-		} );
-	} );
+	await page.evaluate( () =>
+		window.wp.data.dispatch( 'core/editor' ).setDeviceType( 'Mobile' )
+	);
 	await expect( button( 'Lightbox' ) ).toHaveCount( 0 );
 
 	await page.goto( link );
