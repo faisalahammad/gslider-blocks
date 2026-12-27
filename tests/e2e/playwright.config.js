@@ -61,6 +61,8 @@ module.exports = defineConfig( {
 		command: 'node site/server.mjs',
 		url: `${ baseURL }/ready/`,
 		timeout: 240_000,
+		// Killed at once, it would leave its WordPress files on the disk.
+		gracefulShutdown: { signal: 'SIGTERM', timeout: 15_000 },
 		reuseExistingServer: ! isCI,
 	},
 } );
