@@ -34,8 +34,18 @@ const ShowHidePanel = ( {
 		showThumbnails,
 	} = attributes;
 	const rowCount = slideRows( attributes )?.[ deviceType ] ?? 1;
-	const canHaveThumbnails =
-		! isMarquee( attributes ) && ! isUnfold( attributes ) && rowCount === 1;
+	let noThumbnailsNote = '';
+	if ( isMarquee( attributes ) || isUnfold( attributes ) ) {
+		noThumbnailsNote = __(
+			'Thumbnails work in the Carousel Mode Standard Slider only.',
+			'gslider-blocks'
+		);
+	} else if ( rowCount > 1 ) {
+		noThumbnailsNote = __(
+			'Thumbnails need one row on this device. Set Rows to 1 under Carousel Settings.',
+			'gslider-blocks'
+		);
+	}
 
 	return (
 		<PanelBody
@@ -112,7 +122,11 @@ const ShowHidePanel = ( {
 					setAttributes( { showTooltip: value } )
 				}
 			/>
-			{ canHaveThumbnails && (
+			{ noThumbnailsNote ? (
+				<p className="components-base-control__help">
+					{ noThumbnailsNote }
+				</p>
+			) : (
 				<ResponsiveToggleControl
 					label={ __( 'Show Thumbnails', 'gslider-blocks' ) }
 					toggleValue={ showThumbnails }

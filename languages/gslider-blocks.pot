@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-27T03:05:47+00:00\n"
+"POT-Creation-Date: 2026-12-27T03:18:21+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.11.0\n"
 "X-Domain: gslider-blocks\n"
@@ -1621,7 +1621,7 @@ msgstr ""
 
 #: src/blocks/base/inspector.js:976
 #: src/blocks/flexi-content/inspector.js:600
-#: src/blocks/image-slider/inspector/general/ShowHidePanel.tsx:42
+#: src/blocks/image-slider/inspector/general/ShowHidePanel.tsx:52
 #: src/blocks/logo-carousel/inspector.js:731
 #: src/blocks/post-carousel/inspector/general/ShowHidePanel.js:42
 #: src/blocks/product-carousel/inspector/ShowHidePanel.js:137
@@ -1648,7 +1648,7 @@ msgstr ""
 
 #: src/blocks/base/inspector.js:1011
 #: src/blocks/flexi-content/inspector.js:607
-#: src/blocks/image-slider/inspector/general/ShowHidePanel.tsx:56
+#: src/blocks/image-slider/inspector/general/ShowHidePanel.tsx:66
 #: src/blocks/logo-carousel/inspector.js:747
 #: src/blocks/post-carousel/inspector/general/ShowHidePanel.js:7
 #: src/blocks/product-carousel/inspector/ShowHidePanel.js:45
@@ -1658,7 +1658,7 @@ msgstr ""
 
 #: src/blocks/base/inspector.js:1020
 #: src/blocks/flexi-content/inspector.js:616
-#: src/blocks/image-slider/inspector/general/ShowHidePanel.tsx:65
+#: src/blocks/image-slider/inspector/general/ShowHidePanel.tsx:75
 #: src/blocks/logo-carousel/inspector.js:756
 #: src/blocks/post-carousel/inspector/general/ShowHidePanel.js:8
 #: src/blocks/product-carousel/inspector/ShowHidePanel.js:46
@@ -4267,41 +4267,49 @@ msgstr ""
 msgid "A preset replaces the layout and style settings it covers. Images, links and captions are kept."
 msgstr ""
 
-#: src/blocks/image-slider/inspector/general/ShowHidePanel.tsx:47
+#: src/blocks/image-slider/inspector/general/ShowHidePanel.tsx:39
+msgid "Thumbnails work in the Carousel Mode Standard Slider only."
+msgstr ""
+
+#: src/blocks/image-slider/inspector/general/ShowHidePanel.tsx:44
+msgid "Thumbnails need one row on this device. Set Rows to 1 under Carousel Settings."
+msgstr ""
+
+#: src/blocks/image-slider/inspector/general/ShowHidePanel.tsx:57
 #: src/blocks/logo-carousel/inspector.js:738
 msgid "Show Caption"
 msgstr ""
 
-#: src/blocks/image-slider/inspector/general/ShowHidePanel.tsx:74
+#: src/blocks/image-slider/inspector/general/ShowHidePanel.tsx:84
 msgid "Enable image Links"
 msgstr ""
 
-#: src/blocks/image-slider/inspector/general/ShowHidePanel.tsx:75
+#: src/blocks/image-slider/inspector/general/ShowHidePanel.tsx:85
 msgid "Allow images to be clickable with custom URLs"
 msgstr ""
 
-#: src/blocks/image-slider/inspector/general/ShowHidePanel.tsx:85
+#: src/blocks/image-slider/inspector/general/ShowHidePanel.tsx:95
 msgid "Enable Slide Buttons"
 msgstr ""
 
-#: src/blocks/image-slider/inspector/general/ShowHidePanel.tsx:86
+#: src/blocks/image-slider/inspector/general/ShowHidePanel.tsx:96
 msgid "Give each slide a button with its own text and link. It is shown with the caption."
 msgstr ""
 
-#: src/blocks/image-slider/inspector/general/ShowHidePanel.tsx:96
+#: src/blocks/image-slider/inspector/general/ShowHidePanel.tsx:106
 msgid "Enable Lightbox"
 msgstr ""
 
-#: src/blocks/image-slider/inspector/general/ShowHidePanel.tsx:105
+#: src/blocks/image-slider/inspector/general/ShowHidePanel.tsx:115
 #: src/blocks/logo-carousel/inspector.js:776
 msgid "Enable Tooltip"
 msgstr ""
 
-#: src/blocks/image-slider/inspector/general/ShowHidePanel.tsx:106
+#: src/blocks/image-slider/inspector/general/ShowHidePanel.tsx:116
 msgid "Show custom tooltip text when hovering over images"
 msgstr ""
 
-#: src/blocks/image-slider/inspector/general/ShowHidePanel.tsx:117
+#: src/blocks/image-slider/inspector/general/ShowHidePanel.tsx:131
 msgid "Show Thumbnails"
 msgstr ""
 
