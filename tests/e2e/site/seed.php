@@ -92,6 +92,10 @@ for ( $gslider_e2e_i = 1; $gslider_e2e_i <= 7; $gslider_e2e_i++ ) {
 		$gslider_e2e_product->set_date_on_sale_to( time() + WEEK_IN_SECONDS );
 	}
 	$gslider_e2e_product->set_image_id( $gslider_e2e_image( "product-$gslider_e2e_i", $gslider_e2e_i ) );
+	if ( 2 === $gslider_e2e_i ) {
+		// The lightbox shows the gallery of a product after its image.
+		$gslider_e2e_product->set_gallery_image_ids( array( $gslider_e2e_image( 'product-2-side', 8 ), $gslider_e2e_image( 'product-2-back', 1 ) ) );
+	}
 	$gslider_e2e_product->set_status( 'publish' );
 	$gslider_e2e_product->save();
 }

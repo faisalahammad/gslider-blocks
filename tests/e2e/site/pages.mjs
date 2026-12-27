@@ -1346,6 +1346,32 @@ const PAGES = {
 			} ) ),
 		],
 	],
+	'flexi-lightbox': [
+		[
+			'flexi-content',
+			{
+				enableSlideLightbox: {
+					Desktop: true,
+					Tablet: true,
+					Mobile: false,
+				},
+			},
+			times( 4, ( n ) => ( {
+				blocks: [
+					{
+						type: 'image',
+						url: `${ IMAGES }/product-${ n }.svg`,
+						alt: `Flexi image ${ n }`,
+					},
+					{ type: 'paragraph', text: `Flexi slide ${ n }` },
+				],
+			} ) ),
+		],
+	],
+	// seed.php gives one of the products two more images.
+	'product-lightbox': [
+		[ 'product-carousel', { ...PRODUCTS, imageLightbox: true } ],
+	],
 	'image-lightbox-columns': [ imageColumns( false ) ],
 	'image-lightbox-columns-loop': [ imageColumns( true ) ],
 	// The thumbnails and the zoom differ between the devices, and the caption

@@ -1,5 +1,5 @@
 /**
- * The lightbox of the Image Slider. The pages come from
+ * The lightbox of the sliders that have one. The pages come from
  * tests/e2e/site/pages.mjs.
  *
  * What belongs to one lightbox only is in one object, and every scenario takes
@@ -42,7 +42,13 @@ const image = ( n ) =>
 const imageAfter = ( address ) =>
 	image( ( Number( address.match( /(\d)\.svg$/ )[ 1 ] ) % 6 ) + 1 );
 
-const open = async ( page, slug, width = 1280, waitUntil = 'load' ) => {
+const open = async (
+	page,
+	slug,
+	width = 1280,
+	waitUntil = 'load',
+	block = 'image-slider'
+) => {
 	await page.setViewportSize( { width, height: 900 } );
 	await page.goto( `/${ slug }/`, { waitUntil } );
 	// With autoplay the next slide can come in at any time, so the page itself
@@ -51,14 +57,13 @@ const open = async ( page, slug, width = 1280, waitUntil = 'load' ) => {
 		window.addEventListener(
 			'click',
 			( event ) => {
-				window.clickedLink = event.target
-					.closest( 'a' )
-					?.getAttribute( 'href' );
+				const link = event.target.closest( 'a' );
+				window.clickedLink = link && new URL( link.href ).pathname;
 			},
 			true
 		)
 	);
-	return new Slider( page, 'image-slider' ).ready();
+	return new Slider( page, block ).ready();
 };
 
 const linkInView = ( slider ) =>
@@ -122,6 +127,32 @@ const openLightbox = async ( page, slider, lightbox ) => {
 	const address = await clickedLink( page );
 	await expectImage( page, lightbox, address );
 	return address;
+};
+
+/**
+ * Go to a link with the Tab key, as a visitor without a mouse does.
+ *
+ * @param {Object} page        Playwright page.
+ * @param {Object} link        Locator of the link.
+ * @param {string} browserName Name of the browser.
+ */
+const tabTo = async ( page, link, browserName ) => {
+	const target = await link.elementHandle();
+	const isReached = () =>
+		target.evaluate( ( el ) => el === el.ownerDocument.activeElement );
+	// The menu of the test site has every page: start where the slider does.
+	await target.evaluate( ( el ) => {
+		const slider = el.closest( '.swiper' ).parentElement;
+		slider.tabIndex = -1;
+		slider.focus( { preventScroll: true } );
+	} );
+	for ( let i = 0; i < 5 && ! ( await isReached() ); i++ ) {
+		// Safari goes to links with the Option key only.
+		await page.keyboard.press(
+			browserName === 'webkit' ? 'Alt+Tab' : 'Tab'
+		);
+	}
+	expect( await isReached() ).toBe( true );
 };
 
 const closeLightbox = async ( page, lightbox ) => {
@@ -854,4 +885,127 @@ test( 'image-hero-lightbox: a press on the text opens the picture', async ( {
 	await button.click( { trial: true } );
 	await page.mouse.click( text.x + text.width / 2, text.y + text.height / 2 );
 	await expect( page.locator( ZENLIGHTBOX.dialog ) ).toBeVisible();
+} );
+
+/** The lightbox of Flexi Content. */
+const FLEXI = VENDORED;
+
+const openFlexi = ( page, width ) =>
+	open( page, 'flexi-lightbox', width, 'load', 'flexi-content' );
+
+test( 'flexi-lightbox at 1280px: a click and Enter open the images of the slides', async ( {
+	page,
+	browserName,
+} ) => {
+	const slider = await openFlexi( page, 1280 );
+	await tabTo( page, linkInView( slider ), browserName );
+	await page.keyboard.press( 'Enter' );
+	await expectImage( page, FLEXI, await clickedLink( page ) );
+	await closeLightbox( page, FLEXI );
+
+	const clicked = await openLightbox( page, slider, FLEXI );
+	const next = image(
+		( Number( clicked.match( /(\d)\.svg$/ )[ 1 ] ) % 4 ) + 1
+	);
+	await page.keyboard.press( 'ArrowRight' );
+	await expectImage( page, FLEXI, next );
+	await closeLightbox( page, FLEXI );
+} );
+
+test( 'flexi-lightbox at 390px: a click does nothing where the lightbox is off', async ( {
+	page,
+} ) => {
+	const slider = await openFlexi( page, 390 );
+	const address = page.url();
+	await linkInView( slider ).click();
+	expect( await clickedLink( page ) ).toMatch( /product-\d\.svg$/ );
+	// Longer than the lightbox needs to open.
+	await page.waitForTimeout( 500 );
+	await expect( page.locator( FLEXI.dialog ) ).toHaveCount( 0 );
+	expect( page.url() ).toBe( address );
+} );
+
+test( 'flexi-lightbox: a drag that ends on an image opens nothing', async ( {
+	page,
+} ) => {
+	const slider = await openFlexi( page, 1280 );
+	const first = await slider.view();
+	expect( await slider.swipe() ).not.toEqual( first );
+	await expect( page.locator( FLEXI.dialog ) ).toHaveCount( 0 );
+} );
+
+/** The lightbox of Product Carousel. */
+const PRODUCT = VENDORED;
+
+const PRODUCT_LINK = 'a[data-gslider-lightbox]';
+
+const pathsOf = ( link ) =>
+	link.evaluate( ( { dataset } ) =>
+		JSON.parse( dataset.gsliderLightbox ).map(
+			( address ) => new URL( address ).pathname
+		)
+	);
+
+for ( const width of [ 1280, 390 ] ) {
+	test( `product-lightbox at ${ width }px: a product opens its own images`, async ( {
+		page,
+		browserName,
+	} ) => {
+		const slider = await open(
+			page,
+			'product-lightbox',
+			width,
+			'load',
+			'product-carousel'
+		);
+		const active = slider.track.locator(
+			`.swiper-slide-active ${ PRODUCT_LINK }`
+		);
+		const [ first ] = await pathsOf( active );
+		await tabTo( page, active, browserName );
+		await page.keyboard.press( 'Enter' );
+		await expectImage( page, PRODUCT, first );
+		await closeLightbox( page, PRODUCT );
+		await expect( active ).toBeFocused();
+
+		// The one product with a gallery. A key press would need the focus, and a
+		// loop that moves the slide takes it away.
+		let paths = [ first ];
+		for ( let i = 0; i < 7 && paths.length < 2; i++ ) {
+			// A phone has no arrows.
+			await ( width > 1024
+				? slider.press( slider.next )
+				: slider.swipe() );
+			paths = await pathsOf( active );
+		}
+		// The images seed.php gives to that product, in their order.
+		expect( paths.map( ( path ) => path.split( '/' ).pop() ) ).toEqual( [
+			'product-2.png',
+			'product-2-side.png',
+			'product-2-back.png',
+		] );
+		await active.click();
+		await expectImage( page, PRODUCT, paths[ 0 ] );
+		await page.keyboard.press( 'ArrowRight' );
+		await expectImage( page, PRODUCT, paths[ 1 ] );
+		await page.keyboard.press( 'ArrowRight' );
+		await expectImage( page, PRODUCT, paths[ 2 ] );
+		await closeLightbox( page, PRODUCT );
+		await expect( active ).toBeFocused();
+	} );
+}
+
+test( 'product-lightbox: a drag that ends on an image opens nothing', async ( {
+	page,
+} ) => {
+	const slider = await open(
+		page,
+		'product-lightbox',
+		1280,
+		'load',
+		'product-carousel'
+	);
+	const first = await slider.view();
+	expect( await slider.swipe() ).not.toEqual( first );
+	await expect( page.locator( PRODUCT.dialog ) ).toHaveCount( 0 );
 } );
