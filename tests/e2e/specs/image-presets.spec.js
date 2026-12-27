@@ -208,3 +208,44 @@ test( 'the names and the pause button do not look like the buttons of a theme', 
 	await page.addStyleTag( { content: THEME_BUTTONS } );
 	expect( await looks() ).toEqual( before );
 } );
+
+for ( const dir of [ 'ltr', 'rtl' ] ) {
+	test( `coverflow: the line fills from the start of the row, ${ dir }`, async ( {
+		page,
+	} ) => {
+		if ( dir === 'rtl' ) {
+			// As WordPress prints a page in such a language.
+			await page.route( '**/image-presets-narrow/', async ( route ) => {
+				const response = await route.fetch();
+				await route.fulfill( {
+					response,
+					body: ( await response.text() )
+						.replace( '<html ', '<html dir="rtl" ' )
+						.replace(
+							/\/image-slider\/([\w-]+)\.css/g,
+							'/image-slider/$1-rtl.css'
+						),
+				} );
+			} );
+		}
+		const slider = await open( page, 'image-presets-narrow', 'coverflow' );
+		await expect( slider.root ).toHaveCSS( 'direction', dir );
+		// The room of the line before and after its filled part.
+		const room = () =>
+			slider.root
+				.locator( '.swiper-pagination-progressbar' )
+				.evaluate( ( line, isRtl ) => {
+					const all = line.getBoundingClientRect();
+					const fill = line.firstElementChild.getBoundingClientRect();
+					const sides = [
+						fill.left - all.left,
+						all.right - fill.right,
+					];
+					return isRtl ? sides.reverse() : sides;
+				}, dir === 'rtl' );
+		await expect
+			.poll( async () => ( await room() )[ 1 ] )
+			.toBeGreaterThan( 20 );
+		expect( Math.abs( ( await room() )[ 0 ] ) ).toBeLessThan( 1 );
+	} );
+}

@@ -213,6 +213,12 @@
 			width: auto;
 		}
 
+		// Where the row runs from right to left, the line fills from the right.
+		// Swiper sees to that only inside `.swiper`.
+		> .swiper-pagination-progressbar:dir(rtl) {
+			scale: -1 1;
+		}
+
 		> .swiper > .swiper-pagination.swiper-pagination-progressbar {
 			bottom: 20.5px;
 		}
