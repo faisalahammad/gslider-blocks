@@ -2298,6 +2298,60 @@ test( 'images uploaded in the empty image slider become its slides', async ( {
 	).not.toHaveCount( 0 );
 } );
 
+test( 'a caption of the media library is plain text in the image slider', async ( {
+	page,
+} ) => {
+	await openEditor( page, '/wp-admin/post-new.php' );
+	await page.evaluate( async () => {
+		const picture = document.createElement( 'canvas' );
+		picture.width = 60;
+		picture.height = 40;
+		const blob = await new Promise( ( done ) => picture.toBlob( done ) );
+		const body = new window.FormData();
+		body.append(
+			'file',
+			new window.File( [ blob ], 'captioned.png', { type: 'image/png' } )
+		);
+		body.append(
+			'caption',
+			'Photo by <a href="https://example.com">Ann</a> &amp; <em>Bob</em>'
+		);
+		await window.wp.apiFetch( {
+			path: '/wp/v2/media',
+			method: 'POST',
+			body,
+		} );
+		window.wp.data.dispatch( 'core/block-editor' ).insertBlock(
+			window.wp.blocks.createBlock( 'gslider-blocks/image-slider', {
+				showCaption: { Desktop: true, Tablet: true, Mobile: true },
+			} )
+		);
+	} );
+	const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
+	await canvas
+		.locator( '.components-placeholder' )
+		.getByRole( 'button', { name: 'Media Library' } )
+		.click();
+	const library = page.locator( '.media-modal:visible' );
+	await library.getByRole( 'tab', { name: 'Media Library' } ).click();
+	await library
+		.getByRole( 'checkbox', { name: 'captioned' } )
+		.first()
+		.click();
+	await library
+		.getByRole( 'button', { name: 'Create a new gallery' } )
+		.click();
+	await library.getByRole( 'button', { name: 'Insert gallery' } ).click();
+
+	const caption = '.swiper-slide-active .gslider-image-slider-caption';
+	await expect( canvas.locator( caption ) ).toHaveText(
+		'Photo by Ann & Bob'
+	);
+	const post = await publish( page );
+	await page.goto( `/?p=${ post }` );
+	await expect( page.locator( caption ) ).toHaveText( 'Photo by Ann & Bob' );
+} );
+
 test( 'a video file is chosen for a slide with the keyboard', async ( {
 	page,
 } ) => {

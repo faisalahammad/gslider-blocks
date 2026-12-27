@@ -1,3 +1,4 @@
+import { toPlainText } from '@Carousel/coreImageBlocks';
 import type { Media } from '@wordpress/block-editor';
 import type { SliderImage } from '../types';
 
@@ -17,7 +18,8 @@ const toSlide = ( media: Media ): SliderImage => ( {
 	id: media.id,
 	url: media.sizes?.full?.url || media.url,
 	alt: media.alt || media.title || '',
-	caption: media.caption || '',
+	// The media library allows links and markup, a caption of the slider is text.
+	caption: toPlainText( media.caption ).trim(),
 	link: '',
 	tooltipText: '',
 	videoSource: 'html5',

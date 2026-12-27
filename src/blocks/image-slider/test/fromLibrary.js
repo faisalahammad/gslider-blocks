@@ -38,6 +38,23 @@ describe( 'Image Slider: images for the empty block', () => {
 		expect( ids( slides ) ).toEqual( [ 1, 2 ] );
 	} );
 
+	it.each( [
+		[
+			'Photo by <a href="https://example.com">Ann</a> &amp; <em>Bob</em> ',
+			'Photo by Ann & Bob',
+		],
+		[ 'Fish & chips, 3 < 4', 'Fish & chips, 3 < 4' ],
+		[ undefined, '' ],
+	] )( 'takes the caption %j as plain text', ( caption, text ) => {
+		const [ slide ] = toSlides( {
+			id: 1,
+			url: url( 1 ),
+			type: 'image',
+			caption,
+		} );
+		expect( slide.caption ).toBe( text );
+	} );
+
 	it( 'takes images that were uploaded', () => {
 		expect( addToSlides( [ uploaded( 1 ), uploaded( 2 ) ], [] ) ).toEqual( [
 			expect.objectContaining( { id: 1, url: url( 1 ), link: '' } ),
