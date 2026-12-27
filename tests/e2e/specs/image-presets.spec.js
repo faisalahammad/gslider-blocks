@@ -194,7 +194,10 @@ for ( const width of [ 1280, 390 ] ) {
 
 test( 'orbit: the button with the focus is on the front picture', async ( {
 	page,
+	browserName,
 } ) => {
+	// Safari goes to links with the Option key only.
+	const tab = browserName === 'webkit' ? 'Alt+Tab' : 'Tab';
 	await page.goto( '/image-ring/' );
 	const slider = new Slider( page, 'image-slider' );
 	slider.root = page.locator( '.is-preset-orbit' ).nth( 3 );
@@ -203,7 +206,7 @@ test( 'orbit: the button with the focus is on the front picture', async ( {
 	await slider.root.locator( '.gslider-play-pause' ).focus();
 	const front = slider.root.locator( '.swiper-slide-active' );
 	for ( let index = 0; index < 10; index++ ) {
-		await page.keyboard.press( 'Tab' );
+		await page.keyboard.press( tab );
 		await expect( front ).toHaveAttribute(
 			'data-swiper-slide-index',
 			String( index )
