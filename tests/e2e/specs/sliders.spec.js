@@ -1092,8 +1092,8 @@ test.describe( 'the thumbnails of an image slider', () => {
 							body: html
 								.replace( '<html ', '<html dir="rtl" ' )
 								.replace(
-									'/image-slider/style-index.css',
-									'/image-slider/style-index-rtl.css'
+									/\/image-slider\/(style-index|features)\.css/g,
+									'/image-slider/$1-rtl.css'
 								),
 						} );
 					}
@@ -1107,9 +1107,7 @@ test.describe( 'the thumbnails of an image slider', () => {
 			const strip = stripOf( slider );
 			await expect( strip ).toHaveCSS( 'direction', rtl ? 'rtl' : 'ltr' );
 			await expect(
-				page.locator(
-					'link[href*="/image-slider/style-index-rtl.css"]'
-				)
+				page.locator( 'link[href*="/image-slider/features-rtl.css"]' )
 			).toHaveCount( rtl ? 1 : 0 );
 			const thumbnails = strip.getByRole( 'button' );
 			for ( const width of [ 1280, 820 ] ) {
@@ -1251,6 +1249,18 @@ test( 'image-autoplay-in-view: no pause button where nothing can move', async ( 
 	await expect( one ).toBeHidden();
 	await page.setViewportSize( { width: 1280, height: 900 } );
 	await expect( three ).toBeHidden();
+} );
+
+test( 'an image slider loads the styles of features only where it uses one', async ( {
+	page,
+} ) => {
+	const features = page.locator(
+		'#gslider-blocks-image-slider-features-style-css'
+	);
+	await open( page, 'image-autoplay', 'image-slider' );
+	await expect( features ).toHaveCount( 0 );
+	await open( page, 'image-thumbnails-side', 'image-slider' );
+	await expect( features ).toHaveCount( 1 );
 } );
 
 test( 'an image slider follows the reduced motion setting', async ( {

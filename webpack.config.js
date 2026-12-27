@@ -1,8 +1,53 @@
 const defaultConfig = require( '@wordpress/scripts/config/webpack.config' );
+const fs = require( 'fs' );
 const path = require( 'path' );
+
+const STYLES = 'src/blocks/image-slider/styles/';
+
+/**
+ * The stylesheets of the Image Slider that only some sliders load, see
+ * SliderStyles.php: the large features, and one for each preset.
+ *
+ * @return {Object} Entries by the name of their output file.
+ */
+const imageSliderStyles = () =>
+	Object.fromEntries(
+		fs
+			.readdirSync( path.resolve( __dirname, STYLES ) )
+			.filter( ( file ) =>
+				/^(features|_preset-[a-z-]+)\.scss$/.test( file )
+			)
+			.map( ( file ) => [
+				`blocks/image-slider/${ file.replace( /^_|\.scss$/g, '' ) }`,
+				path.resolve( __dirname, STYLES, file ),
+			] )
+	);
+
+/** Removes the empty script that webpack makes for an entry without one. */
+class RemoveScriptsOfStyles {
+	apply( compiler ) {
+		const { Compilation } = compiler.webpack;
+		compiler.hooks.compilation.tap( 'RemoveScriptsOfStyles', ( made ) =>
+			made.hooks.processAssets.tap(
+				{
+					name: 'RemoveScriptsOfStyles',
+					stage: Compilation.PROCESS_ASSETS_STAGE_REPORT,
+				},
+				() => {
+					for ( const name of Object.keys( imageSliderStyles() ) ) {
+						made.deleteAsset( `${ name }.js` );
+						made.deleteAsset( `${ name }.asset.php` );
+					}
+				}
+			)
+		);
+	}
+}
 
 module.exports = {
 	...defaultConfig,
+	entry: () => ( { ...defaultConfig.entry(), ...imageSliderStyles() } ),
+	plugins: [ ...defaultConfig.plugins, new RemoveScriptsOfStyles() ],
 	resolve: {
 		...defaultConfig.resolve,
 		alias: {

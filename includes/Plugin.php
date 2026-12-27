@@ -33,6 +33,7 @@ use GSlider\Blocks\ImageSlider\FilteredStyle;
 use GSlider\Blocks\ImageSlider\SlideImages;
 use GSlider\Blocks\ImageSlider\RuntimePlayPause;
 use GSlider\Blocks\ImageSlider\SliderLabels;
+use GSlider\Blocks\ImageSlider\SliderStyles;
 use GSlider\Blocks\Testimonial\RatingLabel;
 use GSlider\Blocks\ProductCarousel\ProductQuickView;
 use GSlider\Blocks\ProductCarousel\RecentlyViewed;
@@ -85,6 +86,7 @@ if ( ! class_exists( Plugin::class, false ) ) {
 			FilteredStyle::class,
 			RuntimePlayPause::class,
 			SliderLabels::class,
+			SliderStyles::class,
 			RatingLabel::class,
 			SlideImages::class,
 			PictureMarkup::class,

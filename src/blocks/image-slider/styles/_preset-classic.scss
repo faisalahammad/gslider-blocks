@@ -2,9 +2,10 @@
  * The Classic preset of the Image Slider: what no setting of the block can say.
  *
  * How the files of the presets work:
- * - One file with one mixin per preset, included at the very end of style.scss.
- *   `@use` prints a file before the block's own rules, so nothing stands
- *   outside the mixin.
+ * - One file per preset, `_preset-<slug>.scss`, which the build turns into a
+ *   stylesheet of its own. It loads for sliders with the class
+ *   `is-preset-<slug>`, after style.scss and features.scss. A new file needs no
+ *   entry anywhere else.
  * - What the sidebar can change is a value in presets/preset<Name>.tsx, not a
  *   rule here. Where a rule gives such a property a start value, the generated
  *   rule has to win. It stands later, so it wins with the same weight. The
@@ -132,3 +133,5 @@
 		}
 	}
 }
+
+@include styles;

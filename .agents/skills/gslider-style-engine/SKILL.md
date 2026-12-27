@@ -123,6 +123,7 @@ export default generateBlockStyle;
 7. **Generated CSS Is Stored Content**:
    - `blockStyle` is saved with the post and regenerated only when the block is edited again. A fix in `styling.js` reaches a block that already exists only after its page is opened and saved.
    - A fix that has to reach every existing block belongs in the block's static stylesheet (`style.scss` and its partials), which ships with the plugin.
+   - The Image Slider has three layers, always in this order: `style.scss` (every slider), `styles/features.scss` (vertical, thumbnails, rows, captions beside the image and so on) and one file per preset. `SliderStyles.php` loads the last two for the sliders that use them. A new preset is a file `styles/_preset-<slug>.scss` that ends with `@include styles;`. A new class in `features.scss` goes into `SliderStyles::FEATURES`; a class that only a script adds belongs in `style.scss`. `test/styleLayers.js` checks this.
 8. **Generated Rules Outrank the Stylesheet**:
    - Generated selectors start with `.${blockId}` and often carry `!important`, so the static stylesheet cannot take back what they set.
    - Never generate a reset the stylesheet needs to own. A generated `:focus { outline: none; }` removed the keyboard focus ring of the Read More button on every Post Carousel, and a `:focus-visible` rule in the stylesheet could not restore it until the generator stopped emitting the reset (#878).

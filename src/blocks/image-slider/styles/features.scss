@@ -1,0 +1,375 @@
+@use "../../../carousel/styles/auto-width";
+@use "../../../carousel/styles/caption-position";
+@use "../../../carousel/styles/rows-pre-init";
+@use "../../../carousel/styles/slide-button";
+@use "../../../carousel/styles/thumb-strip" as *;
+@use "../../../carousel/styles/thumb-strip-buttons" as *;
+@use "../../../carousel/styles/thumb-strip-side";
+@use "../../../carousel/styles/vertical";
+@use "../unfold";
+@use "names";
+
+/*
+ * The large parts of the Image Slider that not every slider uses, in a file of
+ * its own. It loads after style.scss and before the presets, where a slider has
+ * one of the classes in SliderStyles::FEATURES. So each rule here has to ask
+ * for one of them, and none of them may be added by a script.
+ */
+.gslider-image-slider-wrapper {
+
+	@include caption-position.styles(".gslider-image-slider-content-wrapper", ".gslider-image-item", ".gslider-image-slider-caption");
+
+	&:is(.is-caption-below, .is-caption-split, .is-caption-split-beside) .gslider-image-slider-content-wrapper .gslider-image-item {
+
+		// The image grows inside its frame, and not over the caption.
+		&:is([data-hover-effect="scale"], [data-hover-effect="both"]) {
+			transform: none;
+
+			> img,
+			> picture > img,
+			> .gslider-autoplay-video-box,
+			> .gslider-image-link {
+				transition: transform var(--transition-duration, 300ms) ease;
+			}
+
+			&:hover > img,
+			&:hover > picture > img,
+			&:hover > .gslider-autoplay-video-box,
+			&:hover > .gslider-image-link {
+				transform: scale(var(--hover-scale, 1.05));
+			}
+		}
+	}
+}
+
+@include slide-button.styles(".gslider-image-slider-wrapper .gslider-image-slider-button");
+
+// It stands on the page there, which is often as white as the button.
+.gslider-image-slider-wrapper:is(.is-caption-below, .is-caption-split, .is-caption-split-beside) .gslider-image-slider-button {
+	border: 1px solid currentcolor;
+}
+
+// The text goes with its space where captions are off.
+.gslider-image-slider-caption-text {
+	display: block;
+	margin-bottom: 8px;
+}
+
+// These effects show parts of the slides behind. A press there is not meant for
+// their buttons.
+.gslider-image-slider-wrapper .swiper:is(.swiper-fade, .swiper-cube, .swiper-flip, .swiper-cards, .swiper-creative) .swiper-slide:not(.swiper-slide-active) .gslider-image-slider-button {
+	pointer-events: none;
+}
+
+// The same images as in style.scss.
+$slide-image: ".gslider-image-item img:not(.gslider-embed-video-poster)";
+
+@include auto-width.styles(
+	".gslider-image-slider-wrapper",
+	".gslider-image-slider-content-wrapper",
+	".gslider-image-slider-content-wrapper #{$slide-image}"
+);
+@include rows-pre-init.styles(".gslider-image-slider-wrapper");
+
+// What is between the box and the image passes the height on.
+@mixin natural-width {
+
+	// One row, and no columns.
+	&.has-rows > .swiper:not(.swiper-initialized, .gslider-post-thumbs) > .swiper-wrapper {
+		display: flex;
+	}
+
+	.gslider-image-item,
+	.gslider-image-link,
+	.gslider-autoplay-video-box {
+		width: auto;
+		max-width: 100%;
+		height: 100%;
+	}
+
+	// The picture of a video has no width of its own.
+	.gslider-embed-video {
+		width: auto;
+		max-width: 100%;
+		aspect-ratio: 16 / 9;
+	}
+
+	// A long caption wraps at the width of its image. It is never beside it.
+	&:is(.is-caption-below, .is-caption-split) .gslider-image-slider-content-wrapper .gslider-image-slider-caption {
+		width: 0;
+		min-width: 100%;
+	}
+
+	// Over a narrow image it can need more lines than the image is high. The box
+	// cuts off what sticks out at the top, so the text scrolls.
+	&:not(.is-caption-below, .is-caption-split) .gslider-image-slider-content-wrapper .gslider-image-slider-caption {
+		max-height: 100%;
+		overflow-y: auto;
+	}
+}
+
+@media (min-width: 1025px) {
+
+	.gslider-image-slider-wrapper.is-auto-width-desktop {
+
+		@include natural-width;
+	}
+}
+
+@media (min-width: 768px) and (max-width: 1024.98px) {
+
+	.gslider-image-slider-wrapper.is-auto-width-tablet {
+
+		@include natural-width;
+	}
+}
+
+@media (max-width: 767.98px) {
+
+	.gslider-image-slider-wrapper.is-auto-width-mobile {
+
+		@include natural-width;
+	}
+}
+
+// The editor preview follows the chosen device, not the window.
+.gslider-image-slider-wrapper.is-auto-width {
+
+	@include natural-width;
+}
+
+$dots: ".swiper-pagination:not(.swiper-pagination-progressbar)";
+
+// Without a device a rule asks for each of them itself.
+@mixin stacked-on($device) {
+
+	@if $device {
+
+		@include caption-position.when-stacked-on($device) {
+
+			@content;
+		}
+	} @else {
+
+		@include caption-position.when-stacked {
+
+			@content;
+		}
+	}
+}
+
+// The block's rules for a vertical slider.
+@mixin vertical-slider($device: null) {
+
+	// Without a height a vertical Swiper shows every slide at once. The height
+	// of a horizontal slide, for each slide in view.
+	> .swiper:not(.gslider-post-thumbs) {
+		height: var(--gslider-vertical-height, calc(var(--gslider-per-view, 1) * clamp(250px, 50vh, 500px) + (var(--gslider-per-view, 1) - 1) * var(--gslider-gap, 0px)));
+	}
+
+	> .swiper:not(.swiper-initialized, .gslider-post-thumbs) {
+		// It is a grid, and its row would grow with the images.
+		grid-template-rows: 100%;
+
+		> .swiper-wrapper {
+			flex-direction: column;
+		}
+
+		> .swiper-wrapper > .swiper-slide {
+			width: 100%;
+			min-height: 0;
+			height: calc((100% - (var(--gslider-per-view, 1) - 1) * var(--gslider-gap, 0px)) / var(--gslider-per-view, 1));
+			margin-inline-end: 0;
+			// stylelint-disable-next-line length-zero-no-unit
+			margin-block-end: var(--gslider-gap, 0px);
+		}
+	}
+
+	.gslider-image-slider-content-wrapper {
+		height: 100%;
+	}
+
+	// The slide has a set height: the image gets what the caption leaves.
+	@include stacked-on($device) {
+
+		.swiper-slide .gslider-image-slider-content-wrapper {
+			height: 100%;
+
+			.gslider-image-item {
+				flex: 1 1 0;
+				min-height: 0;
+			}
+
+			.gslider-image-slider-caption {
+				flex: none;
+			}
+		}
+	}
+
+	// A line for the dots under the caption of each slide.
+	@include stacked-on($device) {
+
+		> .swiper:has(> #{$dots}) {
+
+			.swiper-slide .gslider-image-slider-content-wrapper {
+				height: calc(100% - 32px);
+			}
+
+			> #{$dots} {
+				position: absolute;
+				bottom: 0 !important;
+			}
+		}
+	}
+
+	// They hang from the top and stand on the bottom, not on their middle.
+	:is(.gslider-navigation-default-icon-wrapper, .gslider-navigation-custom-icon-wrapper).center :is(.swiper-button-prev, .swiper-button-next) {
+		margin-block: 0;
+	}
+
+	// The lower arrow inside the slider would cover the dots, and a caption of
+	// one or two lines.
+	&.inside > .swiper:has(> #{$dots}) .center .swiper-button-next {
+		margin-block-end: 32px;
+	}
+
+	&.inside > .swiper:has(.gslider-image-slider-caption) .center .swiper-button-next {
+		margin-block-end: 46px;
+	}
+
+	&.inside {
+
+		@include stacked-on($device) {
+
+			> .swiper:has(> #{$dots}) .center .swiper-button-next {
+				margin-block-end: 78px;
+			}
+		}
+	}
+
+	// Arrows inside the slider are not a child of the wrapper, as the shared
+	// rules for these languages expect.
+	[dir="rtl"] & > .swiper > .gslider-navigation-default-icon-wrapper {
+
+		.swiper-button-prev::after {
+			content: "prev";
+		}
+
+		.swiper-button-next::after {
+			content: "next";
+		}
+	}
+
+	[dir="rtl"] & > .swiper > .gslider-navigation-custom-icon-wrapper {
+
+		.swiper-button-prev :is(svg, img),
+		.swiper-button-next :is(svg, img) {
+			transform: none;
+		}
+	}
+}
+
+// The same slider on one device, while another one is horizontal.
+@mixin vertical-device($device) {
+
+	@include vertical-slider($device);
+
+	// The box has the height or the ratio of a larger device that is horizontal.
+	.gslider-image-slider-content-wrapper,
+	&:is(.is-caption-below, .is-caption-split) .swiper-slide .gslider-image-item {
+		aspect-ratio: auto;
+	}
+
+	// One row, and no line for the dots on top of the height.
+	&.has-rows > .swiper:not(.swiper-initialized, .gslider-post-thumbs) > .swiper-wrapper {
+		display: flex;
+		// The slides have a margin instead.
+		gap: 0;
+	}
+
+	@include stacked-on($device) {
+
+		&.has-rows > .swiper:has(> #{$dots}) {
+			box-sizing: border-box;
+			padding-block-end: 0;
+		}
+	}
+}
+
+// `:where()` keeps the weight of the selectors.
+@include vertical.styles(".gslider-image-slider-wrapper:where(:not(.is-direction-by-device))") {
+
+	@include vertical-slider;
+}
+
+@media (min-width: 1025px) {
+
+	@include vertical.styles(".gslider-image-slider-wrapper.is-vertical-desktop") {
+
+		@include vertical-device(desktop);
+	}
+}
+
+@media (min-width: 768px) and (max-width: 1024.98px) {
+
+	@include vertical.styles(".gslider-image-slider-wrapper.is-vertical-tablet") {
+
+		@include vertical-device(tablet);
+	}
+}
+
+@media (max-width: 767.98px) {
+
+	@include vertical.styles(".gslider-image-slider-wrapper.is-vertical-mobile") {
+
+		@include vertical-device(mobile);
+	}
+}
+
+// Few slides stand in the middle before Swiper puts them there. `safe` leaves a
+// row that does not fit at its start. This stays below the vertical rules, as
+// they set the gap.
+.gslider-image-slider-wrapper.has-few-centered > .swiper:not(.swiper-initialized, .gslider-post-thumbs) > .swiper-wrapper {
+	justify-content: safe center;
+
+	// The gap after the last slide would move the row to the side.
+	> .swiper-slide:last-child {
+		margin-inline-end: 0;
+		margin-block-end: 0;
+	}
+}
+
+.gslider-image-slider-wrapper.has-rows {
+
+	// The slider has the height of its rows. It is a grid, and its own row would
+	// grow with the images.
+	> .swiper-grid {
+		grid-template-rows: 100%;
+	}
+
+	// Dots inside the slider take a line below the captions. It comes on top of
+	// the height of the rows.
+	@include caption-position.when-stacked {
+
+		> .swiper:has(> #{$dots}) {
+			box-sizing: content-box;
+			padding-block-end: 32px;
+
+			> #{$dots} {
+				position: absolute;
+				bottom: 0 !important;
+			}
+		}
+	}
+}
+
+// After the slides of natural width: the thumbnails are slides too.
+.gslider-image-slider-wrapper.has-thumb-strip {
+
+	@include thumb-strip;
+	@include thumb-strip-buttons;
+}
+
+@include thumb-strip-side.styles(".gslider-image-slider-wrapper.has-thumb-strip", ".gslider-post-thumbs.swiper");
+@include unfold.styles;
+@include names.styles;
