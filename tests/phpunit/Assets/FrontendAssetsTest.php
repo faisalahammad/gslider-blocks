@@ -6,7 +6,7 @@
  * 1. FrontendAssets implements Registrable interface and SingletonTrait.
  * 2. register() hooks into WordPress 'enqueue_block_assets'.
  * 3. Frontend assets register Swiper CSS and deferred scripts (WP 6.3+ strategy).
- * 4. fsLightbox script is registered with defer strategy and enqueued only in admin.
+ * 4. fsLightbox script is registered with defer strategy and enqueued neither on a page nor in the admin.
  * 5. Plugin services array contains FrontendAssets::class.
  * 6. Flexi Content loads ZenLightbox only when the slide lightbox is on.
  * 7. ZenLightbox is registered early, and loads only through enqueue_lightbox().
@@ -247,7 +247,7 @@ class FrontendAssetsTest {
 	}
 
 	/**
-	 * Test 5: Verify fsLightbox script is enqueued only in admin.
+	 * Test 5: Verify fsLightbox script is enqueued neither on a page nor in the admin.
 	 *
 	 * @return void
 	 */
@@ -269,11 +269,11 @@ class FrontendAssetsTest {
 		$is_admin_mock = true;
 		$assets->enqueue_assets();
 
-		if ( ! isset( $enqueued_scripts['gslider-blocks-fslightbox-script'] ) ) {
-			fwrite( STDERR, "FAIL: fsLightbox script was not enqueued in admin\n" );
+		if ( isset( $enqueued_scripts['gslider-blocks-fslightbox-script'] ) ) {
+			fwrite( STDERR, "FAIL: fsLightbox script was enqueued in admin\n" );
 			exit( 1 );
 		}
-		echo "OK: fsLightbox script is enqueued in admin\n";
+		echo "OK: fsLightbox script is not enqueued in admin\n";
 
 		$is_admin_mock = false;
 	}

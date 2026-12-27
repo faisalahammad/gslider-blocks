@@ -137,10 +137,10 @@ class FrontendAssets implements Registrable {
     }
 
     /**
-     * Registers and enqueues frontend styles and scripts.
+     * Registers frontend styles and scripts.
      *
-     * Registers the Swiper CSS bundle and the arrow styles on top of it, makes sure the vendor scripts are
-     * registered, and enqueues fsLightbox in the admin editor only.
+     * Registers the Swiper CSS bundle and the arrow styles on top of it, and makes sure the vendor scripts
+     * are registered. Loads no lightbox: a block does that for a public page.
      *
      * @since 1.0.0
      *
@@ -164,11 +164,6 @@ class FrontendAssets implements Registrable {
         );
 
         $this->register_vendor_scripts();
-
-        // Enqueue fsLightbox for admin editor only.
-        if ( is_admin() ) {
-            wp_enqueue_script( 'gslider-blocks-fslightbox-script' );
-        }
     }
 
     /**

@@ -65,8 +65,7 @@ var block_default = {
   textdomain: "gslider-blocks",
   editorScript: [
     "file:./index.js",
-    "gslider-blocks-swiper-script",
-    "gslider-blocks-fslightbox-script"
+    "gslider-blocks-swiper-script"
   ],
   editorStyle: [
     "file:./index.css",

@@ -1,4 +1,3 @@
-/* global refreshFsLightbox */
 /* eslint-disable @typescript-eslint/no-unused-vars, react-hooks/exhaustive-deps, no-shadow, object-shorthand, jsdoc/require-param, import/no-unresolved */
 import { __, sprintf } from '@wordpress/i18n';
 import {
@@ -1002,18 +1001,6 @@ export default function Edit( {
 	}, [ images ] );
 
 	/* Custom Icon Navigation - handled by main useEffect now */
-
-	/**
-	 * Refresh fsLightbox when images or lightbox setting changes
-	 */
-	useEffect( () => {
-		if (
-			enableLightbox?.[ deviceType ] &&
-			typeof refreshFsLightbox === 'function'
-		) {
-			refreshFsLightbox();
-		}
-	}, [ images, enableLightbox, deviceType, blockId ] );
 
 	/**
 	 * Link management functions
