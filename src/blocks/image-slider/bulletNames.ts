@@ -17,7 +17,8 @@ const nameBullets = ( swiper: Swiper ) => {
 		if ( ! message ) {
 			return;
 		}
-		( swiper.pagination?.bullets ?? [] ).forEach( ( bullet, index ) => {
+		const bullets = Array.from( swiper.pagination?.bullets ?? [] );
+		bullets.forEach( ( bullet, index ) => {
 			// Without a loop the last step is shorter when the slides do not
 			// divide evenly.
 			const column =

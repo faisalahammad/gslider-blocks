@@ -34,7 +34,9 @@ const pageHash = () => window.location.hash.slice( 1 );
 const namedSlide = ( { slides }: Swiper ) => {
 	const hash = pageHash();
 	return hash
-		? slides.findIndex( ( { dataset } ) => dataset.hash === hash )
+		? Array.from( slides ).findIndex(
+				( { dataset } ) => dataset.hash === hash
+		  )
 		: -1;
 };
 

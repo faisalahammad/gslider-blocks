@@ -9,12 +9,12 @@ import type { Swiper } from 'swiper/types';
 const indexOf = ( swiper: Swiper, slide: HTMLElement ) =>
 	swiper.params.loop
 		? Number( slide.dataset.swiperSlideIndex )
-		: swiper.slides.indexOf( slide );
+		: Array.from( swiper.slides ).indexOf( slide );
 
 // A loop moves the slides in the page, so their order there is not the order
 // of the images.
 const getStops = ( swiper: Swiper ) =>
-	[ ...swiper.slides ]
+	Array.from( swiper.slides )
 		.sort( ( a, b ) => indexOf( swiper, a ) - indexOf( swiper, b ) )
 		.flatMap( ( slide ) => [
 			...slide.querySelectorAll< HTMLElement & { disabled?: boolean } >(
@@ -45,7 +45,9 @@ const show = ( swiper: Swiper, slide: HTMLElement ) => {
 	if ( ! swiper.animating && isFullyInView( swiper, slide ) ) {
 		return;
 	}
-	const index = swiper.getSlideIndexWhenGrid( indexOf( swiper, slide ) );
+	const place = indexOf( swiper, slide );
+	// An older Swiper has neither the method nor rows.
+	const index = swiper.getSlideIndexWhenGrid?.( place ) ?? place;
 	if ( swiper.params.loop ) {
 		swiper.slideToLoop( index, 0 );
 	} else {
@@ -78,7 +80,7 @@ const initAllSlides = (
 
 	// Keeps the browser from going on in a slide that follows in the page.
 	const leave = ( swiper: Swiper, target: Node ) => {
-		const others = swiper.slides.filter(
+		const others = Array.from( swiper.slides ).filter(
 			( slide ) => ! slide.contains( target ) && ! slide.inert
 		);
 		others.forEach( ( slide ) => slide.setAttribute( 'inert', '' ) );
@@ -134,7 +136,8 @@ const initAllSlides = (
 		if (
 			isRestoring ||
 			! slide ||
-			! swiper?.slides.includes( slide ) ||
+			! swiper ||
+			! Array.from( swiper.slides ).includes( slide ) ||
 			! hasKeyboardFocus( target as Element )
 		) {
 			return;

@@ -68,7 +68,7 @@ const bindKenBurns = (
 	}: { activeClass?: string; maxSlidesPerView?: number } = {}
 ) => {
 	// A destroyed Swiper has no slides any more, so the last ones are kept.
-	let slides = swiper.slides;
+	let slides = Array.from( swiper.slides );
 
 	const clear = () =>
 		slides.forEach( ( slide ) => slide.classList.remove( activeClass ) );
@@ -79,7 +79,7 @@ const bindKenBurns = (
 		parseFloat( String( swiper.params.slidesPerView ) ) < maxSlidesPerView;
 
 	const start = () => {
-		slides = swiper.slides;
+		slides = Array.from( swiper.slides );
 		if ( isOn() ) {
 			slides[ swiper.activeIndex ]?.classList.add( activeClass );
 		}
@@ -89,7 +89,7 @@ const bindKenBurns = (
 		// Swiper also ends a transition when a visitor takes hold of the slides
 		// in the middle of it. Both slides are still on screen then.
 		if ( ! swiper.touchEventsData.isTouched ) {
-			slides = swiper.slides;
+			slides = Array.from( swiper.slides );
 			slides.forEach( ( slide, index ) => {
 				if (
 					index !== swiper.activeIndex &&

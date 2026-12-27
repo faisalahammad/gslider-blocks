@@ -2,6 +2,7 @@
  * Internal dependencies
  */
 import hasKeyboardControls from '../keyboardControls';
+import { olderSwiperList } from '../../test/helpers/olderSwiperList';
 
 let next;
 let bullet;
@@ -62,4 +63,10 @@ describe( 'hasKeyboardControls', () => {
 			expect( hasKeyboardControls( swiper ) ).toBe( false );
 		}
 	);
+
+	it( 'finds the bullets of an older Swiper', () => {
+		bullet.hidden = false;
+		swiper.pagination.bullets = olderSwiperList( [ bullet ] );
+		expect( hasKeyboardControls( swiper ) ).toBe( true );
+	} );
 } );

@@ -2,6 +2,7 @@
  * Internal dependencies
  */
 import initAllSlides from '../allSlides';
+import { olderSwiperList } from '../../../test/helpers/olderSwiperList';
 
 let el;
 let swiper;
@@ -172,5 +173,15 @@ describe( 'a slider without controls for the keyboard', () => {
 		expect( press( link( 'a' ) ).defaultPrevented ).toBe( false );
 		await nextFrame();
 		expect( swiper.slideToLoop ).not.toHaveBeenCalled();
+	} );
+
+	it( 'goes through the links with an older Swiper', () => {
+		swiper.slides = olderSwiperList( swiper.slides );
+		delete swiper.getSlideIndexWhenGrid;
+		link( 'a' ).focus();
+		[ 'b', 'c', 'd' ].forEach( ( name ) => {
+			press( document.activeElement );
+			expect( document.activeElement ).toBe( link( name ) );
+		} );
 	} );
 } );

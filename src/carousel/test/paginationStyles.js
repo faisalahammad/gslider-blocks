@@ -6,6 +6,7 @@ import {
 	bindBulletFocus,
 	bindScrollbar,
 } from '../paginationStyles';
+import { olderSwiperList } from '../../test/helpers/olderSwiperList';
 
 describe( 'Shared carousel: pagination styles', () => {
 	it( 'turns the numbers flag into a renderBullet', () => {
@@ -187,6 +188,16 @@ describe( 'Shared carousel: pagination styles', () => {
 			expect(
 				carousel.pagination.bullets[ 5 ].getAttribute( 'aria-label' )
 			).toBe( 'Go to slide 6' );
+		} );
+
+		it( 'does so with the bullets of an older Swiper', () => {
+			const carousel = createCarousel();
+			const { bullets } = carousel.pagination;
+			carousel.pagination.bullets = olderSwiperList( bullets );
+			bindBulletFocus( carousel );
+			expect(
+				bullets.map( ( bullet ) => bullet.getAttribute( 'tabindex' ) )
+			).toEqual( [ '0', ...Array( bullets.length - 1 ).fill( '-1' ) ] );
 		} );
 
 		it( 'moves the tab stop with the current slide after each update', () => {

@@ -101,7 +101,9 @@ export const syncReachableSlides = (
 		return;
 	}
 	const frame = swiper.el.getBoundingClientRect();
-	swiper.slides.forEach( ( slide ) => {
+	// An older Swiper that another script put on the page has a list of slides
+	// without the methods of an array.
+	Array.from( swiper.slides ).forEach( ( slide ) => {
 		const reach = reachAll || isInView( swiper, slide, frame );
 		slide
 			.querySelectorAll< HTMLElement >( FOCUSABLE )

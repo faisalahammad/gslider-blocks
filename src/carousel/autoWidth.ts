@@ -141,8 +141,10 @@ const mostInView = ( { params, size, slidesSizesGrid }: Swiper ) =>
  *
  * @param swiper Swiper instance.
  */
-export const keepLoopFilled = ( swiper: Swiper ) => {
-	if ( swiper.params.slidesPerView !== 'auto' ) {
+export const keepLoopFilled = ( swiper?: Swiper ) => {
+	// An older Swiper calls it without itself, and needs none of this: its loop
+	// has copies of the slides.
+	if ( swiper?.params.slidesPerView !== 'auto' ) {
 		return;
 	}
 	// Swiper asks for the number once, right after the event.
@@ -166,6 +168,10 @@ export const keepLoopFilled = ( swiper: Swiper ) => {
  */
 export const makeRoomForSlide = ( swiper: Swiper ) => {
 	const { slideToLoop } = swiper;
+	// An older Swiper moves no slides, its loop has copies of them.
+	if ( ! swiper.getSlideIndexByData ) {
+		return;
+	}
 	swiper.slideToLoop = ( index = 0, ...rest ) => {
 		const { destroyed, params } = swiper;
 		if ( ! destroyed && params.loop && params.slidesPerView === 'auto' ) {

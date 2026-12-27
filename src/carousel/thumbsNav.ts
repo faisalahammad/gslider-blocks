@@ -5,6 +5,7 @@
  */
 
 import type { Swiper, SwiperOptions } from 'swiper/types';
+import { CONTAINER_CLASSES } from './olderSwiper';
 import { bindThumbStrip } from './thumbStrip';
 
 type ThumbsNavOptions = Pick<
@@ -75,6 +76,7 @@ export const createThumbsNav = (
 	}
 
 	const strip = new SwiperClass( stripElement, {
+		...CONTAINER_CLASSES,
 		slidesPerView: 'auto',
 		direction,
 		spaceBetween,

@@ -2,6 +2,7 @@
  * Internal dependencies
  */
 import initSlideVisibility from '../slideVisibility';
+import { olderSwiperList } from '../../test/helpers/olderSwiperList';
 
 let wrapper;
 let changeMotion;
@@ -163,5 +164,12 @@ describe( 'initSlideVisibility', () => {
 		all = true;
 		swiper.moveTo( 0, 'resize' );
 		expect( hidden() ).not.toContain( 'x' );
+	} );
+
+	it( 'hides them with the list of slides of an older Swiper', () => {
+		const swiper = createSwiper();
+		swiper.slides = olderSwiperList( swiper.slides );
+		initSlideVisibility( swiper, wrapper );
+		expect( hidden() ).toBe( '-xx' );
 	} );
 } );

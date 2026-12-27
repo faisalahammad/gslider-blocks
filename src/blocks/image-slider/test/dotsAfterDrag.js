@@ -1,4 +1,5 @@
 import goToDotAfterDrag from '../dotsAfterDrag';
+import { olderSwiperList } from '../../../test/helpers/olderSwiperList';
 
 const setUp = ( params, withDots = true ) => {
 	const el = document.createElement( 'div' );
@@ -42,5 +43,12 @@ describe( 'a dot of a slider with a free drag', () => {
 		expect( swiper.slideToLoop ).not.toHaveBeenCalled();
 
 		expect( () => setUp( { loop: true }, false ) ).not.toThrow();
+	} );
+
+	it( 'goes to its own slide in an older Swiper', () => {
+		const { el, swiper, press } = setUp( { loop: true } );
+		swiper.pagination.bullets = olderSwiperList( [ ...el.children ] );
+		press( el.children[ 2 ] );
+		expect( swiper.slideToLoop ).toHaveBeenCalledWith( 2 );
 	} );
 } );

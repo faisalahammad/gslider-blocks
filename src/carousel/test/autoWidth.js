@@ -184,4 +184,14 @@ describe( 'makeRoomForSlide', () => {
 		expect( swiper.loopFix ).not.toHaveBeenCalled();
 		expect( slideToLoop ).toHaveBeenCalledWith( index );
 	} );
+
+	it( 'leaves an older Swiper alone, which moves no slides', () => {
+		const { swiper, slideToLoop } = makeSwiper( {
+			getSlideIndexByData: undefined,
+		} );
+		swiper.slideToLoop( 0 );
+		expect( slideToLoop ).toHaveBeenCalledWith( 0 );
+		// It calls the listener without itself.
+		expect( () => keepLoopFilled() ).not.toThrow();
+	} );
 } );

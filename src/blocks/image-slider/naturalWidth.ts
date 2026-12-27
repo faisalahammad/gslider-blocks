@@ -65,7 +65,7 @@ export const keepNaturalWidthFitted = ( swiper: Swiper ) => {
 			// Swiper is about to remove the width of the columns and to set the
 			// gap of this screen itself. The row is measured before that.
 			const gap = `${ parseFloat( String( spaceBetween ) ) || 0 }px`;
-			swiper.slides.forEach( ( { style } ) => {
+			Array.from( swiper.slides ).forEach( ( { style } ) => {
 				if ( params.slidesPerView !== 'auto' ) {
 					style.width = '';
 				}
@@ -94,7 +94,7 @@ export const keepNaturalWidthFitted = ( swiper: Swiper ) => {
 		// The slides stand side by side now, and have no gap yet.
 		swiper.on( 'changeDirection', () => {
 			if ( swiper.isHorizontal() ) {
-				swiper.slides.forEach( ( { style } ) => {
+				Array.from( swiper.slides ).forEach( ( { style } ) => {
 					style.marginBottom = '';
 					style[ swiper.rtl ? 'marginLeft' : 'marginRight' ] = '0px';
 				} );

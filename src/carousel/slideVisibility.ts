@@ -30,7 +30,7 @@ const syncSlideVisibility = (
 		return;
 	}
 	const frame = swiper.el.getBoundingClientRect();
-	swiper.slides.forEach( ( slide ) => {
+	Array.from( swiper.slides ).forEach( ( slide ) => {
 		if (
 			showAll ||
 			isInView( swiper, slide, frame ) ||

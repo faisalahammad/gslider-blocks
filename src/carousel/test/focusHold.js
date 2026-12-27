@@ -2,6 +2,7 @@
  * Internal dependencies
  */
 import initFocusHold, { syncReachableSlides } from '../focusHold';
+import { olderSwiperList } from '../../test/helpers/olderSwiperList';
 
 /** Frame of the slider, and slides of 100 next to each other. */
 const FRAME = { left: 0, right: 100, top: 0, bottom: 100 };
@@ -157,5 +158,15 @@ describe( 'focusHold', () => {
 		expect(
 			swiper.slides[ 1 ].querySelector( 'a' ).getAttribute( 'tabindex' )
 		).toBe( '0' );
+	} );
+
+	it( 'does so with the list of slides of an older Swiper', () => {
+		swiper.slides = olderSwiperList( swiper.slides );
+		initFocusHold( wrapper, swiper.el );
+		expect(
+			[ ...wrapper.querySelectorAll( 'a' ) ].map( ( link ) =>
+				link.getAttribute( 'tabindex' )
+			)
+		).toEqual( [ null, '-1', '-1' ] );
 	} );
 } );

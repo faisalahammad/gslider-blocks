@@ -15,7 +15,7 @@ const goToDotAfterDrag = ( swiper: Swiper ) => {
 		return;
 	}
 	pagination.el.addEventListener( 'click', ( { target } ) => {
-		const index = ( pagination.bullets ?? [] ).findIndex(
+		const index = Array.from( pagination.bullets ?? [] ).findIndex(
 			( bullet ) => target instanceof Node && bullet.contains( target )
 		);
 		if ( index >= 0 && ! swiper.destroyed ) {

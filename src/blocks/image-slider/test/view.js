@@ -187,6 +187,8 @@ describe( 'view script of the Image Slider', () => {
 		expect( last().element ).toBe( wrapper.querySelector( '.swiper' ) );
 		expect( last().settings ).toEqual( {
 			...settings,
+			// The default of our own Swiper.
+			containerModifierClass: 'swiper-',
 			watchSlidesProgress: true,
 			navigation: {
 				...settings.navigation,
@@ -1056,6 +1058,28 @@ describe( 'view script of the Image Slider', () => {
 		jest.useRealTimers();
 		delete window.ResizeObserver;
 		window.innerWidth = innerWidth;
+	} );
+
+	it.each( [
+		[ 'repeats the images for our Swiper', true ],
+		[ 'leaves the copies to an older Swiper', false ],
+	] )( '%s where the loop has too few', ( _, isOurs ) => {
+		if ( isOurs ) {
+			FakeSwiper.prototype.recalcSlides = () => {};
+		}
+		const wrapper = load(
+			saved( '1.2.3-default.html', {
+				breakpoints: Object.fromEntries(
+					[ 0, 768, 1025 ].map( ( width ) => [
+						width,
+						{ slidesPerView: 6 },
+					] )
+				),
+			} ).replace( 'class="', 'class="has-filled-loop ' )
+		);
+		delete FakeSwiper.prototype.recalcSlides;
+		expect( last().element ).toBe( wrapper.querySelector( '.swiper' ) );
+		expect( !! wrapper.querySelector( '.is-marquee-copy' ) ).toBe( isOurs );
 	} );
 
 	it( 'takes the live region off the captions before Swiper starts', () => {

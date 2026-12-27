@@ -165,4 +165,11 @@ describe( 'keepNextInCorner', () => {
 		listeners.transitionEnd();
 		expect( order( swiper ) ).toBe( 's2 s0 s1' );
 	} );
+
+	it( 'moves nothing in an older Swiper, whose loop has copies', () => {
+		const { swiper } = slider( 3, 2 );
+		delete swiper.recalcSlides;
+		expect( () => keepNextInCorner( swiper ) ).not.toThrow();
+		expect( order( swiper ) ).toBe( 's0 s1 s2' );
+	} );
 } );

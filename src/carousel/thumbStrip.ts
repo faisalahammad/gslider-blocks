@@ -39,7 +39,7 @@ export const syncThumbStrip = (
 			( _, i ) => ( main.realIndex + i ) % count
 		)
 	);
-	strip.slides.forEach( ( slide, index ) =>
+	Array.from( strip.slides ).forEach( ( slide, index ) =>
 		slide.classList.toggle( ACTIVE_CLASS, active.has( index ) )
 	);
 };

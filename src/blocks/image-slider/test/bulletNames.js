@@ -6,6 +6,7 @@
  * Internal dependencies
  */
 import nameBullets from '../bulletNames';
+import { olderSwiperList } from '../../../test/helpers/olderSwiperList';
 
 const MESSAGE = 'Go to slide {{index}}';
 
@@ -120,5 +121,15 @@ describe( 'nameBullets', () => {
 		const swiper = swiperWith( { slidesPerGroup: 2 }, [] );
 		delete swiper.pagination;
 		expect( () => nameBullets( swiper ) ).not.toThrow();
+	} );
+
+	it( 'names the bullets of an older Swiper', () => {
+		const swiper = swiperWith( { slidesPerGroup: 2 }, [ 0, 200 ] );
+		const { bullets } = swiper.pagination;
+		swiper.pagination.bullets = olderSwiperList( bullets );
+		nameBullets( swiper );
+		expect( bullets[ 1 ].getAttribute( 'aria-label' ) ).toBe(
+			'Go to slide 3'
+		);
 	} );
 } );

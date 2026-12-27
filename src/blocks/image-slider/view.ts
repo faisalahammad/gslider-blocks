@@ -14,6 +14,10 @@ import { rowsInView } from '@Carousel/gridColumns';
 import { applyA11yLabels, readLabels } from '@Carousel/labels';
 import { LEGACY_FLAG_ATTRIBUTE } from '@Carousel/lightbox';
 import bindAutoplayProgress from '@Carousel/autoplayProgress';
+import {
+	CONTAINER_CLASSES,
+	markPaginationDirection,
+} from '@Carousel/olderSwiper';
 import initPlayPause from '@Carousel/playPause';
 import { createPlayPause, namePlayPause } from '@Carousel/playPauseNames';
 import { keepRowsHeight } from '@Carousel/rowsHeight';
@@ -288,7 +292,11 @@ document.addEventListener( 'DOMContentLoaded', () => {
 			};
 		}
 
-		settings = withFilledLoop( settings, swiperEl );
+		// An older Swiper, which another script can put on the page, makes copies
+		// of its own for a loop.
+		if ( 'recalcSlides' in Swiper.prototype ) {
+			settings = withFilledLoop( settings, swiperEl );
+		}
 		// Rewind where a loop has too few slides. fitLoop() reads the effect.
 		settings.breakpoints = fitLoop(
 			settings.breakpoints,
@@ -338,7 +346,11 @@ document.addEventListener( 'DOMContentLoaded', () => {
 			settings.thumbs = { swiper: thumbnails.swiper };
 		}
 		allowPageScroll( swiperEl, settings.direction );
-		const swiper = new Swiper( swiperEl, settings );
+		const swiper = new Swiper( swiperEl, {
+			...CONTAINER_CLASSES,
+			...settings,
+		} );
+		markPaginationDirection( swiper );
 		// A centred slider, and Cards is one, has no position without a width, as
 		// in a closed tab. With the width Swiper would first place its slides by
 		// that and lose them.

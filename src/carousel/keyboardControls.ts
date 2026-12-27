@@ -24,7 +24,9 @@ const hasKeyboardControls = ( swiper: Swiper ) => {
 	const arrows = [ navigation?.nextEl, navigation?.prevEl ].flat();
 	const { type, clickable } = params.pagination || {};
 	const bullets =
-		clickable && type === 'bullets' ? pagination?.bullets || [] : [];
+		clickable && type === 'bullets'
+			? Array.from( pagination?.bullets || [] )
+			: [];
 	return [ ...arrows, ...bullets ].some( isUsable );
 };
 

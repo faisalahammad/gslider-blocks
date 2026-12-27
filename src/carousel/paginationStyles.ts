@@ -184,7 +184,9 @@ export const bindBulletFocus = ( swiper: Swiper ) => {
 	// One tab stop on the current bullet. A focused bullet that is no
 	// longer current hands focus on, so the stop and the focus stay together.
 	const update = () => {
-		const bullets = swiper.pagination?.bullets || [];
+		// Not the methods of the list itself: in an older Swiper `find()` takes
+		// a selector.
+		const bullets = Array.from( swiper.pagination?.bullets || [] );
 		const current =
 			bullets.find( ( bullet ) =>
 				bullet.classList.contains( params.bulletActiveClass! )

@@ -65,6 +65,10 @@ export const bindCornerPress = ( sliderContainer: HTMLElement ) => {
  * @param swiper Swiper instance.
  */
 export const keepNextInCorner = ( swiper: Swiper ) => {
+	// The loop of an older Swiper has copies of the slides, and moves none.
+	if ( ! swiper.recalcSlides ) {
+		return;
+	}
 	// Swiper puts slides at the start before a step back.
 	let isLooping = false;
 

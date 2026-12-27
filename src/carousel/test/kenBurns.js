@@ -2,6 +2,7 @@
  * Internal dependencies
  */
 import bindKenBurns from '../kenBurns';
+import { olderSwiperList } from '../../test/helpers/olderSwiperList';
 
 const ACTIVE = 'is-ken-burns-active';
 
@@ -175,5 +176,14 @@ describe( 'bindKenBurns', () => {
 		swiper.slides = undefined;
 		unbind();
 		expect( zooming( { slides } ) ).toEqual( [] );
+	} );
+
+	it( 'marks the active slide of an older Swiper', () => {
+		const swiper = makeSwiper();
+		const { slides } = swiper;
+		swiper.slides = olderSwiperList( slides );
+		bindKenBurns( swiper );
+		swiper.goTo( 1 );
+		expect( slides[ 1 ].classList.contains( ACTIVE ) ).toBe( true );
 	} );
 } );

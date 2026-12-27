@@ -84,7 +84,7 @@ export const bindUnfold = ( swiper: Swiper ) => {
 	if ( ! wrapper || ! isUnfoldSlider( wrapper ) || ! swiper.slides.length ) {
 		return;
 	}
-	const slides = [ ...swiper.slides ];
+	const slides = Array.from( swiper.slides );
 	const { ownerDocument } = el;
 	const view = ownerDocument.defaultView!;
 	const boxOf = ( slide: Element ) =>
@@ -129,12 +129,13 @@ export const bindUnfold = ( swiper: Swiper ) => {
 			);
 		} );
 
-	const setTime = ( swiperNow: Swiper, duration: number ) => {
-		view.clearTimeout( timer );
-		wrapperEl.style.setProperty(
-			'--gslider-door-time',
-			`${ duration || 0 }ms`
+	// An older Swiper does not pass itself first.
+	const setTime = ( ...args: unknown[] ) => {
+		const duration = Number(
+			args.find( ( value ) => typeof value === 'number' ) ?? 0
 		);
+		view.clearTimeout( timer );
+		wrapperEl.style.setProperty( '--gslider-door-time', `${ duration }ms` );
 		if ( duration > 0 ) {
 			// All doors start anew together, also in the middle of a step. Three
 			// sizes: with two, a door that turns back would aim at the size it

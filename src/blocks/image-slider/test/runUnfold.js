@@ -6,6 +6,7 @@
  * Internal dependencies
  */
 import { bindUnfold, withRunningUnfold } from '../runUnfold';
+import { olderSwiperList } from '../../../test/helpers/olderSwiperList';
 
 const settings = {
 	speed: 500,
@@ -26,8 +27,14 @@ let slides;
  * @param {number}  count    Number of slides.
  * @param {string}  mode     Class of the wrapper.
  * @param {boolean} hasNames Whether the slides have a caption.
+ * @param {boolean} isOlder  Whether an older Swiper runs it.
  */
-const build = ( count = 4, mode = 'is-mode-unfold', hasNames = true ) => {
+const build = (
+	count = 4,
+	mode = 'is-mode-unfold',
+	hasNames = true,
+	isOlder = false
+) => {
 	document.body.innerHTML = `<div class="gslider-image-slider-wrapper ${ mode }" style="--gslider-unfold-doors: 3"><div class="swiper"><div class="swiper-wrapper">${ Array.from(
 		{ length: count },
 		( _, index ) =>
@@ -42,12 +49,12 @@ const build = ( count = 4, mode = 'is-mode-unfold', hasNames = true ) => {
 	const listeners = {};
 	const emit = ( name, ...args ) =>
 		( listeners[ name ] ?? [] ).forEach( ( listener ) =>
-			listener( swiper, ...args )
+			listener( ...( isOlder ? [] : [ swiper ] ), ...args )
 		);
 	swiper = {
 		el: wrapper.querySelector( '.swiper' ),
 		wrapperEl: wrapper.querySelector( '.swiper-wrapper' ),
-		slides,
+		slides: isOlder ? olderSwiperList( slides ) : slides,
 		progress: 0,
 		activeIndex: 0,
 		allowClick: true,
@@ -127,6 +134,19 @@ describe( 'the doors', () => {
 		swiper.emit( 'setTranslate' );
 		expect( read( 'open' ) ).toEqual( [ 0, 0.6, 0.4, 0 ] );
 		expect( read( 'shown' ) ).toEqual( [ 0.6, 1, 1, 0.4 ] );
+	} );
+
+	it( 'open with an older Swiper, which also hears the end of a step', () => {
+		build( 4, 'is-mode-unfold', true, true );
+		const onEnd = jest.fn();
+		swiper.wrapperEl.addEventListener( 'transitionend', onEnd );
+		buttonOf( 1 ).click();
+		expect( openDoors() ).toEqual( [ 1 ] );
+		expect(
+			swiper.wrapperEl.style.getPropertyValue( '--gslider-door-time' )
+		).toBe( '500ms' );
+		jest.advanceTimersByTime( 500 );
+		expect( onEnd ).toHaveBeenCalledTimes( 1 );
 	} );
 
 	it( 'are buttons with a name', () => {

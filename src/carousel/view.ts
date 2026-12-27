@@ -20,6 +20,7 @@ import {
 import { applyAdaptiveHeight, keepOneHeight } from './adaptiveHeight';
 import { bindThumbStrip } from './thumbStrip';
 import { ARROW_OFFSET_PROPERTY, watchArrowOffset } from './arrowPosition';
+import { CONTAINER_CLASSES, markPaginationDirection } from './olderSwiper';
 import initPlayPause from './playPause';
 import initFocusHold from './focusHold';
 import initHoverHold, { dropSwiperHoverPause } from './hoverHold';
@@ -86,6 +87,7 @@ const initCarousels = (
 
 						if ( mainSliderElement && queueElement ) {
 							const thumbsSwiper = new Swiper( queueElement, {
+								...CONTAINER_CLASSES,
 								slidesPerView: 'auto',
 								direction: 'horizontal',
 								spaceBetween: 12,
@@ -100,6 +102,7 @@ const initCarousels = (
 							} );
 
 							const newsroomSettings = {
+								...CONTAINER_CLASSES,
 								...settings,
 								slidesPerView: 1,
 								breakpoints: Object.fromEntries(
@@ -121,6 +124,7 @@ const initCarousels = (
 								newsroomSettings
 							);
 							bindBulletFocus( mainSwiper );
+							markPaginationDirection( mainSwiper );
 
 							// Bind Autoplay Countdown Progress Line for Newsroom layout
 							const newsroomProgressFill =
@@ -186,6 +190,7 @@ const initCarousels = (
 							);
 						const thumbsSwiper = thumbStrip
 							? new Swiper( thumbStrip, {
+									...CONTAINER_CLASSES,
 									slidesPerView: 'auto',
 									spaceBetween: 10,
 									watchSlidesProgress: true,
@@ -204,16 +209,18 @@ const initCarousels = (
 							const fitted = createFittedSwiper(
 								Swiper,
 								element,
-								thumbsSwiper
-									? {
-											...options,
-											thumbs: { swiper: thumbsSwiper },
-									  }
-									: options
+								{
+									...CONTAINER_CLASSES,
+									...options,
+									...( thumbsSwiper && {
+										thumbs: { swiper: thumbsSwiper },
+									} ),
+								}
 							);
 							bindThumbStrip( fitted, thumbsSwiper );
 							bindScrollbar( fitted );
 							bindBulletFocus( fitted );
+							markPaginationDirection( fitted );
 							return fitted;
 						} as unknown as SwiperConstructor;
 						registerReducedMotionSwiper(

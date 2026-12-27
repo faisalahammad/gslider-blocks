@@ -58,6 +58,8 @@ describe( 'createThumbsNav', () => {
 			direction: 'vertical',
 		} );
 		expect( swiper.params ).toEqual( {
+			// The default of our own Swiper.
+			containerModifierClass: 'swiper-',
 			slidesPerView: 'auto',
 			direction: 'vertical',
 			spaceBetween: 8,

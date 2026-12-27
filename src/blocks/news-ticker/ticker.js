@@ -14,6 +14,7 @@ import {
 	prefersReducedMotion,
 	onReducedMotionChange,
 } from '@Utils/animation-utils';
+import { CONTAINER_CLASSES } from '@Carousel/olderSwiper';
 
 /**
  * Only the headline in view can take keyboard focus.
@@ -21,7 +22,7 @@ import {
  * @param {Object} swiper Swiper instance.
  */
 const syncFocusableHeadlines = ( swiper ) => {
-	swiper.slides.forEach( ( slide, index ) => {
+	Array.from( swiper.slides ).forEach( ( slide, index ) => {
 		const link = slide.querySelector( '.gslider-news-ticker-link' );
 		if ( ! link ) {
 			return;
@@ -333,6 +334,7 @@ const initNewsTicker = ( SwiperClass, wrapper, settings ) => {
 	const baseSpeed = settings.speed;
 
 	const swiper = new SwiperClass( track, {
+		...CONTAINER_CLASSES,
 		...settings,
 		// The buttons carry their own chevron svg, so no injected icon.
 		navigation:
@@ -370,6 +372,17 @@ const initNewsTicker = ( SwiperClass, wrapper, settings ) => {
 	const onToggle = () => ( paused ? play() : pause() );
 	toggle?.addEventListener( 'click', onToggle );
 
+	const resume = () => {
+		const { autoplay } = swiper;
+		if ( autoplay && ! autoplay.resume ) {
+			// An older Swiper only has the step that ends its own pause.
+			autoplay.paused = false;
+			autoplay.run?.();
+			return;
+		}
+		autoplay?.resume();
+	};
+
 	// Hold the ticker while a headline has keyboard focus.
 	const onFocusIn = () => {
 		if ( ! paused && swiper.autoplay?.running ) {
@@ -378,7 +391,7 @@ const initNewsTicker = ( SwiperClass, wrapper, settings ) => {
 	};
 	const onFocusOut = ( event ) => {
 		if ( ! track.contains( event.relatedTarget ) && ! paused ) {
-			swiper.autoplay?.resume();
+			resume();
 		}
 	};
 	track.addEventListener( 'focusin', onFocusIn );

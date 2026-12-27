@@ -210,7 +210,8 @@ export const keepMarqueeEven = (
 			remove();
 			removeOthers();
 		} );
-		swiper.recalcSlides();
+		// An older Swiper does it in updateSlides().
+		swiper.recalcSlides?.();
 		swiper.updateSlides();
 		swiper.loopCreate( realIndex );
 		swiper.slideToLoop( realIndex, 0, false );
