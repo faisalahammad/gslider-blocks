@@ -1,4 +1,5 @@
 @use "../../../carousel/styles/caption-position";
+@use "arrow-line" as *;
 
 /*
  * The Next Up preset of the Image Slider: what no setting of the block can say.
@@ -41,6 +42,9 @@
 }
 
 @mixin styles {
+
+	// On the page they are white on white.
+	@include arrow-line("next-up", inset 0 0 0 1px rgba(17, 17, 17, 0.3), ":where(.outside)");
 
 	// Light: a setting wins.
 	.gslider-image-slider-wrapper:where(.is-preset-next-up) {
@@ -115,11 +119,6 @@
 				--gslider-next-up-start: var(--gslider-next-up-edge);
 				--gslider-next-up-lift: calc(var(--gslider-next-up-bottom) + var(--gslider-next-up-arrow) + 14px);
 			}
-		}
-
-		// On the page they are white on white.
-		> .outside :is(.swiper-button-prev, .swiper-button-next) {
-			box-shadow: inset 0 0 0 1px rgba(17, 17, 17, 0.3);
 		}
 
 		@media (forced-colors: active) {

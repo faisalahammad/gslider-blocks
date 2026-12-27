@@ -1,4 +1,10 @@
 /**
+ * External dependencies
+ */
+import { readdirSync, readFileSync } from 'fs';
+import { join, resolve } from 'path';
+
+/**
  * Internal dependencies
  */
 import attributes from '../attributes';
@@ -13,6 +19,8 @@ import {
 	registerForTest,
 	serializedBlock,
 } from '../../../test/helpers/savedContent';
+
+const STYLES = resolve( __dirname, '../styles' );
 
 const DEVICES = [ 'Desktop', 'Tablet', 'Mobile' ];
 
@@ -384,6 +392,25 @@ describe( 'The Standard preset', () => {
 			);
 		} );
 	} );
+} );
+
+it( 'prints a shadow of the arrows for the presets that draw a line there', () => {
+	const shadow = '0 4px 12px 0 #cc0000';
+	const printed = ( slug ) =>
+		styling( {
+			...applyPreset( defaults, slug ),
+			navigationArrowBoxShadowCssValue: shadow,
+		} ).includes( `--gslider-arrow-shadow: ${ shadow };` );
+	const withLine = readdirSync( STYLES )
+		.filter( ( file ) =>
+			/include arrow-line\(/.test(
+				readFileSync( join( STYLES, file ), 'utf8' )
+			)
+		)
+		.map( ( file ) => file.replace( /^_preset-|\.scss$/g, '' ) );
+	expect( withLine ).toHaveLength( 4 );
+	expect( slugs.filter( printed ).sort() ).toEqual( withLine.sort() );
+	expect( printed( DEFAULT_PRESET ) ).toBe( false );
 } );
 
 describe( 'The Classic preset', () => {

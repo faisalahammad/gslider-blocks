@@ -26,16 +26,19 @@
  *   also when it stands in a list. So the rule before it has to give a page
  *   that runs from left to right its right look.
  */
+@use "arrow-line" as *;
+
 @mixin styles {
 
-	// Light: a color or a shadow of the settings wins.
+	@include arrow-line("classic", inset 0 0 0 var(--gslider-arrow-ring));
+
+	// Light: a color of the settings wins.
 	.gslider-image-slider-wrapper:where(.is-preset-classic) {
 
 		:is(.swiper-button-prev, .swiper-button-next) {
 			--gslider-arrow-ring: 1px currentcolor;
 
 			color: inherit;
-			box-shadow: inset 0 0 0 var(--gslider-arrow-ring);
 		}
 
 		:is(.swiper-button-prev, .swiper-button-next):hover {

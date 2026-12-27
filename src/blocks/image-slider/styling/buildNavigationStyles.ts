@@ -48,12 +48,25 @@ const centerPadding = ( attributes: ImageSliderAttributes, device: Device ) => {
 };
 
 /**
+ * Presets that draw a line on their arrows. After a click the line needs much
+ * weight against some themes, and takes the shadow of the settings from a
+ * variable (styles/_arrow-line.scss).
+ */
+const LINE_PRESETS = [ 'classic', 'framed', 'horizon', 'next-up' ];
+
+/**
  * The rules of the arrows.
  *
  * @param attributes Block attributes.
  * @return CSS rules.
  */
 export const buildNavigationDesktop = ( attributes: ImageSliderAttributes ) => {
+	const arrowShadow = ( value: string ) =>
+		`box-shadow: ${ value };${
+			LINE_PRESETS.includes( attributes.presetStyle )
+				? ` --gslider-arrow-shadow: ${ value };`
+				: ''
+		}`;
 	const {
 		blockId,
 		navigationArrowSize,
@@ -320,7 +333,7 @@ export const buildNavigationDesktop = ( attributes: ImageSliderAttributes ) => {
 			}
             ${
 				navigationArrowBoxShadowCssValue
-					? `box-shadow: ${ navigationArrowBoxShadowCssValue };`
+					? arrowShadow( navigationArrowBoxShadowCssValue )
 					: ''
 			}
             ${
@@ -367,7 +380,7 @@ export const buildNavigationDesktop = ( attributes: ImageSliderAttributes ) => {
 			}
             ${
 				navigationArrowBoxShadowHoverCssValue
-					? `box-shadow: ${ navigationArrowBoxShadowHoverCssValue };`
+					? arrowShadow( navigationArrowBoxShadowHoverCssValue )
 					: ''
 			}
         }

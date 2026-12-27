@@ -5913,7 +5913,9 @@ var centerPadding = (attributes2, device) => {
   const size = centerRoom(attributes2, device);
   return verticalDevices(attributes2)[device] ? `${size} 0` : `0 ${size}`;
 };
+var LINE_PRESETS = ["classic", "framed", "horizon", "next-up"];
 var buildNavigationDesktop = (attributes2) => {
+  const arrowShadow = (value) => `box-shadow: ${value};${LINE_PRESETS.includes(attributes2.presetStyle) ? ` --gslider-arrow-shadow: ${value};` : ""}`;
   const {
     blockId,
     navigationArrowSize,
@@ -6057,7 +6059,7 @@ var buildNavigationDesktop = (attributes2) => {
 			${navigationArrowDesktopBorderCssStyle ? `border-width: ${navigationArrowDesktopBorderCssStyle};` : ""}  
 			${navigationArrowDesktopBorderRadiusCssStyle ? `border-radius: ${navigationArrowDesktopBorderRadiusCssStyle};` : ""}
             ${navigationArrowBorderColor ? `border-color: ${navigationArrowBorderColor};` : ""}
-            ${navigationArrowBoxShadowCssValue ? `box-shadow: ${navigationArrowBoxShadowCssValue};` : ""}
+            ${navigationArrowBoxShadowCssValue ? arrowShadow(navigationArrowBoxShadowCssValue) : ""}
             ${navigationArrowWidth.Desktop ? `width: ${navigationArrowWidth.Desktop}${navigationArrowWidthUnits.Desktop};` : ""}
             ${navigationArrowHeight.Desktop ? `height: ${navigationArrowHeight.Desktop}${navigationArrowHeightUnits.Desktop};` : ""}
             transition: color .3s ease-in-out, background-color .3s ease-in-out, border-color .3s ease-in-out, box-shadow .3s ease-in-out, transform .3s ease-in-out;
@@ -6076,7 +6078,7 @@ var buildNavigationDesktop = (attributes2) => {
                 ${navigationArrowHoverClassicColor ? `background: ${navigationArrowHoverClassicColor};` : ""}
             `}
             ${navigationArrowBorderHoverColor ? `border-color: ${navigationArrowBorderHoverColor};` : ""}
-            ${navigationArrowBoxShadowHoverCssValue ? `box-shadow: ${navigationArrowBoxShadowHoverCssValue};` : ""}
+            ${navigationArrowBoxShadowHoverCssValue ? arrowShadow(navigationArrowBoxShadowHoverCssValue) : ""}
         }
 
         .${blockId} .gslider-navigation-custom-icon-wrapper .swiper-button-prev svg,

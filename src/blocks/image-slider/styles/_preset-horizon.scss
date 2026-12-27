@@ -2,14 +2,14 @@
  * Preset "Horizon": what its settings in presets/presetHorizon.tsx cannot say.
  * The rules for a preset file are in `_preset-classic.scss`.
  */
+@use "arrow-line" as *;
+
 @mixin styles {
+
+	@include arrow-line("horizon", inset 0 0 0 1px currentcolor);
 
 	// Light: a color or a size of the settings wins.
 	.gslider-image-slider-wrapper:where(.is-preset-horizon) {
-
-		:is(.swiper-button-prev, .swiper-button-next) {
-			box-shadow: inset 0 0 0 1px currentcolor;
-		}
 
 		// On a picture they need a ground.
 		&:where(:not(.inside.top-right)) :is(.swiper-button-prev, .swiper-button-next) {

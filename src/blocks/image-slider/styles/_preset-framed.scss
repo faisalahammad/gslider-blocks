@@ -1,4 +1,5 @@
 @use "../../../carousel/styles/caption-position";
+@use "arrow-line" as *;
 
 /*
  * Preset "Framed": what its settings in presets/presetFramed.tsx cannot say.
@@ -8,10 +9,7 @@ $cord: "%2322281d";
 
 @mixin styles {
 
-	// Light: a shadow of the settings wins.
-	.gslider-image-slider-wrapper:where(.is-preset-framed) :is(.swiper-button-prev, .swiper-button-next) {
-		box-shadow: inset 0 -2px 0 currentcolor;
-	}
+	@include arrow-line("framed", inset 0 -2px 0 currentcolor);
 
 	// Over a picture they need a ground.
 	.gslider-image-slider-wrapper:where(.is-preset-framed.inside) :is(.swiper-button-prev, .swiper-button-next) {

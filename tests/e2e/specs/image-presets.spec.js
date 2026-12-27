@@ -209,6 +209,124 @@ test( 'the names and the pause button do not look like the buttons of a theme', 
 	expect( await looks() ).toEqual( before );
 } );
 
+/**
+ * Rules of themes for buttons and links under the pointer, in focus and after a
+ * click, in a file that loads after those of the block.
+ */
+const THEME_STATES = `
+	button:hover, button:focus, button:active {
+		color: #fff;
+		box-shadow: 0 15px 25px -7px rgba(0, 0, 0, 0.5);
+	}
+	[type="button"]:hover, [type="button"]:focus { color: #fff; }
+	[tabindex]:not([tabindex="-1"]):not([contenteditable]):focus:not(:focus-visible) {
+		box-shadow: none;
+		outline: none;
+	}
+	.wp-block-group.has-background a {
+		box-shadow: inset 0 -1px 0 #0f0f0f;
+		text-decoration: underline;
+	}
+	.has-background a:hover {
+		box-shadow: 0 3px 0 #000;
+		text-decoration: none;
+	}
+`;
+
+test( 'the controls stay as they are under the pointer and after a click', async ( {
+	page,
+} ) => {
+	const look = ( locator ) =>
+		locator.evaluate( ( element ) => {
+			const style = window.getComputedStyle( element );
+			return [ style.color, style.boxShadow, style.textDecorationLine ];
+		} );
+	const looksWith = async ( content ) => {
+		await page.goto( '/image-theme-states/' );
+		await new Slider( page, 'image-slider' ).ready();
+		await page.addStyleTag( {
+			content: `* { transition: none !important; } ${ content }`,
+		} );
+		const result = {};
+		const pause = page.locator(
+			'.gslider-image-slider-wrapper:not( [class*="is-preset-"], .has-names ) .gslider-play-pause'
+		);
+		const states = async ( name, control ) => {
+			await control.hover();
+			result[ `${ name } hover` ] = await look( control );
+			await page.mouse.down();
+			result[ `${ name } pressed` ] = await look( control );
+			await page.mouse.up();
+			result[ `${ name } clicked, hover` ] = await look( control );
+			await page.mouse.move( 0, 0 );
+			result[ `${ name } clicked` ] = await look( control );
+		};
+		await states( 'pause', pause );
+		for ( const [ index, name ] of [ 'inherited', 'chosen' ].entries() ) {
+			await states(
+				`name, ${ name }`,
+				page
+					.locator( '.has-names' )
+					.nth( index )
+					.locator( '.swiper-pagination-bullet' )
+					.nth( 1 )
+			);
+		}
+		await states(
+			'number',
+			page
+				.locator( '.is-preset-split .swiper-pagination-bullet' )
+				.nth( 2 )
+		);
+		for ( const [ name, index ] of [
+			[ 'classic', 0 ],
+			[ 'framed', 0 ],
+			[ 'classic', 1 ],
+			[ 'horizon', 0 ],
+			[ 'next-up', 0 ],
+		] ) {
+			await states(
+				`arrow, ${ name } ${ index }`,
+				page
+					.locator( `.is-preset-${ name }` )
+					.nth( index )
+					.locator( '.swiper-button-next' )
+			);
+		}
+		for ( const name of [ 'hero', 'split' ] ) {
+			const button = page
+				.locator(
+					`.is-preset-${ name } .swiper-slide-active .gslider-image-slider-button`
+				)
+				.first();
+			result[ `${ name } button` ] = await look( button );
+			await button.hover();
+			result[ `${ name } button hover` ] = await look( button );
+		}
+		// The ring of the keyboard, which is a shadow too.
+		await page.keyboard.press( 'Tab' );
+		await pause.focus();
+		result[ 'pause ring' ] = await look( pause );
+		return result;
+	};
+	const before = await looksWith( '' );
+	expect( before[ 'name, chosen hover' ][ 0 ] ).toBe( 'rgb(0, 0, 204)' );
+	expect( before[ 'pause ring' ][ 1 ] ).toContain( '0px 0px 0px 4px' );
+	for ( const name of [ 'classic', 'framed', 'horizon', 'next-up' ] ) {
+		expect( before[ `arrow, ${ name } 0 clicked` ][ 1 ] ).toContain(
+			'inset'
+		);
+	}
+	expect( before[ 'arrow, classic 1 clicked' ][ 1 ] ).toBe(
+		'rgb(204, 0, 0) 0px 4px 12px 0px'
+	);
+	expect( before[ 'number clicked' ][ 1 ] ).toContain( 'inset' );
+	expect( before[ 'hero button' ][ 2 ] ).toBe( 'underline' );
+	expect( before[ 'split button' ].slice( 1 ) ).toEqual( [ 'none', 'none' ] );
+
+	expect( await looksWith( THEME_STATES ) ).toEqual( before );
+} );
+
 for ( const dir of [ 'ltr', 'rtl' ] ) {
 	test( `coverflow: the line fills from the start of the row, ${ dir }`, async ( {
 		page,

@@ -308,6 +308,11 @@
 	&:hover {
 		background-color: rgba(17, 28, 45, 0.92);
 	}
+
+	// The ring of the keyboard is a shadow too.
+	&:not(:focus-visible) {
+		box-shadow: none;
+	}
 }
 
 @include autoplay-progress.styles(".gslider-image-slider-wrapper");

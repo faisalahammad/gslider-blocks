@@ -45,6 +45,16 @@
 
 @include slide-button.styles(".gslider-image-slider-wrapper .gslider-image-slider-button");
 
+// Some themes draw a line below each link of the text. A decoration of the
+// settings has the same weight and stands later.
+.gslider-image-slider-wrapper .gslider-image-slider-button.gslider-image-slider-button {
+	text-decoration: none;
+
+	&.gslider-image-slider-button:not(:focus-visible) {
+		box-shadow: none;
+	}
+}
+
 // Some themes take the outline away from a link that has the focus.
 .gslider-image-slider-wrapper .gslider-image-slider-button.gslider-image-slider-button.gslider-image-slider-button.gslider-image-slider-button:focus-visible {
 

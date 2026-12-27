@@ -5,9 +5,9 @@
  */
 @mixin styles {
 
-	// Two times: a theme can give the buttons under the pointer a color. The hover
-	// color of the settings still wins.
-	:where(.gslider-image-slider-wrapper.has-names > .swiper-pagination) > .swiper-pagination-bullet.swiper-pagination-bullet {
+	// Three times: a theme can give the buttons under the pointer a color. The
+	// hover color of the settings has the same weight and stands later.
+	:where(.gslider-image-slider-wrapper.has-names > .swiper-pagination) > .swiper-pagination-bullet.swiper-pagination-bullet.swiper-pagination-bullet {
 		color: inherit;
 	}
 
@@ -85,6 +85,7 @@
 		display: flex;
 		margin: 0;
 		background: none;
+		box-shadow: none;
 
 		// Inside, as a list that scrolls cuts what is around a name.
 		&:focus-visible {

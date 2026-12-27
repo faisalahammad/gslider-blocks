@@ -1,0 +1,25 @@
+/*
+ * The line that a preset draws around or below its arrows, as a shadow inside
+ * the button.
+ *
+ * Some themes take the shadow of every element away after a click, with much
+ * weight. The second rule draws it again there. The settings of the arrows
+ * cannot win against such a weight, so they also print their shadow as
+ * `--gslider-arrow-shadow`.
+ *
+ * @param {string} $preset Slug of the preset.
+ * @param {string} $line   Value of `box-shadow`.
+ * @param {string} $place  Selector of the box around the arrows, if not all of
+ *                         them have the line.
+ */
+@mixin arrow-line($preset, $line, $place: "") {
+
+	// Light: a shadow of the settings wins.
+	.gslider-image-slider-wrapper:where(.is-preset-#{$preset}) #{$place} :is(.swiper-button-prev, .swiper-button-next) {
+		box-shadow: $line;
+	}
+
+	.gslider-image-slider-wrapper.is-preset-#{$preset}.is-preset-#{$preset} #{$place} :is(.swiper-button-prev, .swiper-button-next):focus:not(:focus-visible) {
+		box-shadow: var(--gslider-arrow-shadow, #{$line});
+	}
+}

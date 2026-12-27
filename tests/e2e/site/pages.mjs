@@ -1202,6 +1202,38 @@ const PAGES = {
 			];
 		}
 	),
+	// Controls that rules of a theme for buttons and links can change.
+	'image-theme-states': [
+		'<!-- wp:group {"style":{"color":{"background":"#ffffff","text":"#28303d"}}} --><div class="wp-block-group has-text-color has-background" style="color:#28303d;background-color:#ffffff">',
+		...[
+			{},
+			{
+				paginationFractionColor: '#aa0000',
+				paginationFractionColorHover: '#0000cc',
+			},
+		].map( ( colors ) => [
+			'image-slider',
+			{
+				paginationType: 'names',
+				showCaption: allDevices( true ),
+				...colors,
+			},
+			titledSlides,
+		] ),
+		[ 'image-slider', { autoplay: true, showPlayPause: true } ],
+		preset( 'classic', titledSlides ),
+		preset( 'classic', titledSlides, {
+			navigationArrowBoxShadowCssValue: '0 4px 12px 0 #cc0000',
+		} ),
+		preset( 'framed', titledSlides ),
+		preset( 'horizon', titledSlides ),
+		preset( 'next-up', titledSlides, {
+			navigationArrowPositionType: 'outside',
+		} ),
+		preset( 'hero', BUTTONS ),
+		preset( 'split', BUTTONS ),
+		'</div><!-- /wp:group -->',
+	],
 	'image-loop-or-rewind': [
 		[
 			'image-slider',
