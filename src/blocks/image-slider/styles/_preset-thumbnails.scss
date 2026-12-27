@@ -32,6 +32,22 @@
 			text-align: start;
 		}
 
+		// The longest text sets the height of all slides. The bar of a shorter
+		// one fills it, or the arrows stand half on the bar and half below. Its
+		// text starts at the same place on every slide.
+		&.is-caption-below .gslider-image-slider-content-wrapper:has(> .gslider-image-slider-caption) {
+			min-height: 100%;
+
+			> .gslider-image-item {
+				flex: none;
+			}
+
+			> .gslider-image-slider-caption {
+				flex-grow: 1;
+				align-content: start;
+			}
+		}
+
 		> .swiper:not(.gslider-post-thumbs) {
 			border-radius: 10px;
 		}

@@ -357,6 +357,35 @@ for ( const dir of [ 'ltr', 'rtl' ] ) {
 	} );
 }
 
+for ( const width of [ 1280, 390 ] ) {
+	test( `thumbnails: the arrows stand on the bar of a short text, ${ width }px`, async ( {
+		page,
+	} ) => {
+		await page.setViewportSize( { width, height: 900 } );
+		const slider = await open(
+			page,
+			'image-thumbnails-long-caption',
+			'thumbnails'
+		);
+		const { bar, arrow } = await slider.root.evaluate( ( root ) => {
+			const box = ( selector ) => {
+				const { top, bottom } = root
+					.querySelector( selector )
+					.getBoundingClientRect();
+				return { top, bottom };
+			};
+			return {
+				bar: box(
+					'.swiper-slide-active .gslider-image-slider-caption'
+				),
+				arrow: box( '.swiper-button-next' ),
+			};
+		} );
+		expect( arrow.top ).toBeGreaterThan( bar.top );
+		expect( arrow.bottom ).toBeLessThan( bar.bottom );
+	} );
+}
+
 test.describe( 'a long caption on a touch screen', () => {
 	test.use( { viewport: { width: 390, height: 844 }, hasTouch: true } );
 

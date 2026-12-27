@@ -588,6 +588,16 @@ const PAGES = {
 			} ) )
 		)
 	),
+	// The second text is much longer than the others.
+	'image-thumbnails-long-caption': [
+		preset(
+			'thumbnails',
+			titledSlides.map( ( slide, index ) => ( {
+				...slide,
+				caption: index === 1 ? 'A long line of text. '.repeat( 12 ) : 'Short',
+			} ) )
+		),
+	],
 	// The grid of a theme, with the slider inside a cell.
 	'image-grid': [
 		'<!-- wp:html --><style>.e2e-grid { display: grid; grid-template-columns: repeat(2, 1fr); }</style><!-- /wp:html -->',
