@@ -23,6 +23,7 @@ import presetStack, { stackStyles } from './presets/presetStack';
 import presetStandard, { standardStyles } from './presets/presetStandard';
 import presetTheatre, { theatreStyles } from './presets/presetTheatre';
 import presetThumbnails, { thumbnailsStyles } from './presets/presetThumbnails';
+import presetUnfold, { unfoldStyles } from './presets/presetUnfold';
 
 /** The look of a new slider, and what the reset button of the picker sets. */
 export const DEFAULT_PRESET = 'standard';
@@ -44,6 +45,7 @@ export const presetStyles: Record< string, PresetStyles > = {
 	marquee: marqueeStyles,
 	horizon: horizonStyles,
 	'next-up': nextUpStyles,
+	unfold: unfoldStyles,
 };
 
 /** The presets in the order of the picker. The default comes first. */
@@ -63,4 +65,5 @@ export const IMAGE_SLIDER_PRESETS: Preset[] = [
 	presetMarquee,
 	presetHorizon,
 	presetNextUp,
+	presetUnfold,
 ];

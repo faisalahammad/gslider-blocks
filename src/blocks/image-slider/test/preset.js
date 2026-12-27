@@ -635,6 +635,51 @@ describe( 'The Next Up preset', () => {
 	} );
 } );
 
+describe( 'The Unfold preset', () => {
+	const markupOf = ( slug ) =>
+		serializedBlock(
+			metadata.name,
+			applyPreset(
+				{
+					...defaults,
+					images: [
+						{
+							id: 1,
+							url: 'https://example.com/1.jpg',
+							caption: 'Harbor',
+						},
+					],
+				},
+				slug
+			)
+		);
+
+	it( 'has a name on each door, and the doors are its controls', () => {
+		const { unfold } = presetStyles;
+		expect( unfold ).toMatchObject( {
+			carouselMode: 'unfold',
+			showCaption: onDevices( true ),
+			showNavigation: onDevices( false ),
+			showPagination: onDevices( false ),
+			keyboardNavigation: true,
+			infiniteLoop: false,
+			rewind: true,
+		} );
+		expect( markupOf( 'unfold' ) ).toContain(
+			'<span class="gslider-image-slider-door-name" aria-hidden="true">Harbor</span>'
+		);
+	} );
+
+	it( 'takes the doors away with the next preset', () => {
+		Object.entries( presetStyles )
+			.filter( ( [ slug ] ) => slug !== 'unfold' )
+			.forEach( ( [ slug, styles ] ) => {
+				expect( styles.carouselMode ).not.toBe( 'unfold' );
+				expect( markupOf( slug ) ).not.toMatch( /unfold|door/ );
+			} );
+	} );
+} );
+
 describe( 'presetClass', () => {
 	it.each( [
 		[ '', '' ],

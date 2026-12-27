@@ -299,6 +299,7 @@ The plugin does not track usage or send any data about the site.
 * Image Slider: New preset Marquee: a tilted ribbon of pictures that never stops, with a button to pause it.
 * Image Slider: New preset Horizon: three wide strips on top of each other that move up and down, with tall arrows beside them, for landscapes and panoramas.
 * Image Slider: New preset Next Up: a big poster with the next picture waiting in the corner. Press it and it grows.
+* Image Slider: New preset Unfold: one large picture beside narrow doors with their names. Press a door to open it.
 * Image Slider: New transition style Corner for the effect Creative. The next picture waits small in the corner.
 * Image Slider: The lightbox script now loads only on pages where a slider has the lightbox on.
 * Image Slider: A new lightbox, ZenLightbox, opens in every slider that has the lightbox on. Nothing has to be saved again.

@@ -1300,6 +1300,7 @@ export const savedCases = [
 	slider( 'preset-marquee', applyPreset( {}, 'marquee' ) ),
 	slider( 'preset-horizon', applyPreset( {}, 'horizon' ) ),
 	slider( 'preset-next-up', applyPreset( {}, 'next-up' ) ),
+	slider( 'preset-unfold', applyPreset( {}, 'unfold' ) ),
 	slider( 'preset-standard', { presetStyle: 'standard' } ),
 	// The class of the preset is the last one.
 	slider( 'preset-after-every-other-class', {

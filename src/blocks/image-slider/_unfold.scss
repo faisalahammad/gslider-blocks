@@ -50,7 +50,7 @@ $nudge: "var(--gslider-door-nudge, 0px)";
 			width: auto;
 			height: fit-content;
 			margin: auto 0;
-			padding: 0 16px;
+			padding: 0 var(--gslider-door-name-indent, 16px);
 			writing-mode: horizontal-tb;
 			transform: none;
 		}
@@ -175,7 +175,7 @@ $nudge: "var(--gslider-door-nudge, 0px)";
 				width: fit-content;
 				height: auto;
 				margin: 0 auto;
-				padding: 20px 0;
+				padding: var(--gslider-door-name-indent, 20px) 0;
 				overflow: hidden;
 				color: #fff;
 				font-size: 15px;

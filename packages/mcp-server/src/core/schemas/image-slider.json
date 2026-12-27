@@ -20,7 +20,8 @@
     "filmstrip",
     "marquee",
     "horizon",
-    "next-up"
+    "next-up",
+    "unfold"
   ],
   "allowedEffects": {
     "carouselEffect": [

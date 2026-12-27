@@ -1,0 +1,96 @@
+/*
+ * Preset "Unfold": what its settings in presets/presetUnfold.tsx cannot say.
+ * The doors themselves are in `../_unfold.scss`. The rules for a preset file
+ * are in `_preset-classic.scss`.
+ */
+@mixin -lying {
+	--gslider-door-name-indent: 20px;
+
+	> .swiper > .swiper-pagination:not(.swiper-pagination-progressbar) {
+		box-sizing: border-box;
+		padding-inline-end: 20px;
+		text-align: end;
+	}
+}
+
+@mixin styles {
+
+	// Light: a color of the settings wins. Dots, number and bar have the color of
+	// the page below the doors, and are white on the pictures.
+	.gslider-image-slider-wrapper:where(.is-preset-unfold) {
+		--swiper-pagination-bullet-inactive-opacity: 0.4;
+
+		.swiper-pagination-bullet {
+			background-color: currentcolor;
+		}
+
+		:where(.swiper) > .swiper-pagination {
+			color: #fff;
+		}
+
+		.swiper-pagination-progressbar {
+			background: rgba(127, 127, 127, 0.4);
+		}
+
+		// Swiper's own rule has two classes.
+		.swiper-pagination-progressbar .swiper-pagination-progressbar-fill {
+			background: currentcolor;
+		}
+
+		@media (forced-colors: active) {
+
+			.swiper-pagination-progressbar .swiper-pagination-progressbar-fill {
+				background: Highlight;
+			}
+		}
+	}
+
+	.gslider-image-slider-wrapper.is-preset-unfold {
+		--gslider-caption-scrim-from: rgba(10, 14, 16, 0.84);
+		--gslider-caption-scrim-to: rgba(10, 14, 16, 0.6);
+		--gslider-door-name-indent: 28px;
+
+		.gslider-image-slider-caption {
+			text-align: start;
+			text-wrap: balance;
+		}
+
+		&.has-caption-gradient .gslider-image-slider-content-wrapper .gslider-image-slider-caption::before {
+			height: 90px;
+		}
+
+		// The bar would cross the round corners at the top.
+		> .swiper-pagination-progressbar {
+			inset-block: auto -18px;
+
+			// Swiper turns it only inside `.swiper`.
+			&:dir(rtl) {
+				scale: -1 1;
+			}
+		}
+
+		> .swiper > .swiper-pagination-progressbar {
+			inset-block: auto 0;
+		}
+
+		// As strong as the rule in `_unfold.scss`, which has its own size.
+		> .swiper > .swiper-wrapper > .swiper-slide > .gslider-image-slider-door-name {
+			font-size: 17px;
+		}
+
+		// The names of lying doors start where the text of the open one does.
+		// Dots and number inside stand at the other end of the last door.
+		&.is-unfold-lying {
+
+			@include -lying;
+		}
+
+		@media (max-width: 767.98px) {
+
+			&:not(.is-unfold-standing) {
+
+				@include -lying;
+			}
+		}
+	}
+}

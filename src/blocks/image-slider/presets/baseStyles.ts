@@ -59,6 +59,8 @@ export const baseStyles = {
 	carouselVerticalDevices: allDevices( true ),
 	carouselVerticalHeight: allDevices( '' ),
 	carouselVerticalHeightUnits: allDevices( 'px' ),
+	unfoldDoors: { Desktop: 6, Tablet: 5, Mobile: 6 },
+	unfoldClosedSize: { Desktop: 86, Tablet: 66, Mobile: 58 },
 
 	/* Movement */
 	carouselEffect: 'slide',

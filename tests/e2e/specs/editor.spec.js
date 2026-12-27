@@ -1583,6 +1583,47 @@ const IMAGE_SLIDER_PRESETS = {
 			[ '.swiper-pagination', 'color', 'rgb(0, 0, 255)' ],
 		],
 	},
+	Unfold: {
+		look: [
+			[
+				'.gslider-image-slider-caption',
+				'font-size',
+				'34px',
+				'28px',
+				'26px',
+			],
+			[ '.gslider-image-slider-caption', 'text-align', 'start' ],
+			[ '.gslider-image-slider-door-name', 'font-size', '17px' ],
+			[
+				'.gslider-image-slider-door-name',
+				'writing-mode',
+				'vertical-rl',
+				'vertical-rl',
+				'horizontal-tb',
+			],
+			// Upright doors, that lie on a phone.
+			[ '.swiper-wrapper', 'flex-direction', 'row', 'row', 'column' ],
+			[ '.swiper-slide-active', 'height', '560px', '470px', '340px' ],
+			[ '.swiper-slide-active', 'border-radius', '20px', '20px', '16px' ],
+			[ '.swiper-slide-next', 'visibility', 'visible' ],
+		],
+		changes: {
+			imageCaptionColor: '#ff0000',
+			imageCaptionFontSize: sameOnAll( '20' ),
+			carouselPerColumnGap: sameOnAll( 30 ),
+			layoutHeight: sameOnAll( '400' ),
+			unfoldDoors: sameOnAll( 3 ),
+			unfoldClosedSize: sameOnAll( 50 ),
+		},
+		changed: [
+			[ '.gslider-image-slider-caption', 'color', 'rgb(255, 0, 0)' ],
+			[ '.gslider-image-slider-caption', 'font-size', '20px' ],
+			[ '.swiper-slide-active', 'margin-right', '30px' ],
+			[ '.swiper-slide-active', 'height', '400px' ],
+			[ '.swiper-slide-next', 'width', '50px' ],
+			[ '.swiper-slide:nth-child(4)', 'visibility', 'hidden' ],
+		],
+	},
 };
 
 for ( const [
@@ -1680,8 +1721,8 @@ for ( const [
 			expect( inner.x ).toBeGreaterThanOrEqual( outer.x );
 			expect( inner.y ).toBeGreaterThanOrEqual( outer.y );
 		};
-		// The arrow takes a press, the second bullet of a preset without arrows, or
-		// the button of a row that never stops.
+		// The arrow takes a press. In a preset without arrows it is a closed door,
+		// the second bullet, or the button of a row that never stops.
 		const expectPress = async ( root ) => {
 			if ( press ) {
 				const button = root.locator( press );
@@ -1695,11 +1736,15 @@ for ( const [
 			}
 			const activeImage = root.locator( '.swiper-slide-active img' );
 			const arrow = root.locator( '.swiper-button-next' );
+			const door = root.locator( '.gslider-image-slider-door:visible' );
 			const alt = await activeImage.first().getAttribute( 'alt' );
-			await ( ( await arrow.count() )
-				? arrow
-				: root.locator( '.swiper-pagination-bullet' ).nth( 1 )
-			).click( { timeout: 5000 } );
+			let control = root.locator( '.swiper-pagination-bullet' ).nth( 1 );
+			if ( await arrow.count() ) {
+				control = arrow;
+			} else if ( await door.count() ) {
+				control = door.first();
+			}
+			await control.click( { timeout: 5000 } );
 			await expect( activeImage.first() ).not.toHaveAttribute(
 				'alt',
 				alt,

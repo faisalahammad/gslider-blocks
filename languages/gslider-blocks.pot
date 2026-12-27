@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-27T02:10:26+00:00\n"
+"POT-Creation-Date: 2026-12-27T02:14:55+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.11.0\n"
 "X-Domain: gslider-blocks\n"
@@ -3768,6 +3768,7 @@ msgid "Continuous Marquee"
 msgstr ""
 
 #: src/blocks/image-slider/inspector/general/CarouselSettingsPanel.tsx:27
+#: src/blocks/image-slider/presets/presetUnfold.tsx:109
 msgid "Unfold"
 msgstr ""
 
@@ -4518,6 +4519,10 @@ msgstr ""
 
 #: src/blocks/image-slider/presets/presetThumbnails.tsx:116
 msgid "A large picture with all the others standing beside it."
+msgstr ""
+
+#: src/blocks/image-slider/presets/presetUnfold.tsx:110
+msgid "Narrow doors side by side. Press one to open it."
 msgstr ""
 
 #: src/blocks/logo-carousel/edit.js:397
