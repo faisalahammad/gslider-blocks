@@ -105,6 +105,78 @@ describe( 'Image Slider presets', () => {
 			} );
 		} );
 	} );
+
+	// A new attribute belongs to one of the two: to the look, which a preset
+	// sets, or to what stays.
+	it( 'sets every attribute of the look', () => {
+		const stays = [
+			// The slides, and what they do.
+			/^(images|imageSize|imagePosition|enableimageLinks|imageLink(Target|Rel))$/,
+			/^(showTooltip|lightbox[A-Z]\w+|enableBackgroundVideo|backgroundVideoSaveData)$/,
+			/^(enable(LazyLoad|RandomOrder|HashNavigation)|mousewheelControl)$/,
+			// The block on the page.
+			/^(blockId|blockStyle|deviceType|global(ID|Class|ZIndex|Margin\w+))$/,
+			/^(paginationDots(\w*Margin\w*)|imageTooltipPadding\w+)$/,
+			// Written by the picker, or the state of a control.
+			/(CssStyle|Switcher|Link)$/,
+			// Without a use as long as a switch of the preset is off.
+			/Gradient(Color|InputValue)$/,
+			/BackgroundImage(Position|Attachment|Repeat|Size)$/,
+			/Border(Units|Desktop|Tablet|Mobile)$/,
+			/(Desktop|Tablet|Mobile)Border$/,
+			/^(imageOverlayColor|imageLinkHover(Opacity|Lift|LiftUnits))$/,
+			/^navigationArrowsIcon(Left|Right)Image(Url|Alt|ID)$/,
+			// No code reads it.
+			/^paginationNormalDotsBorderRadius$/,
+		];
+		expect(
+			Object.keys( attributes ).filter(
+				( name ) =>
+					! keySet.includes( name ) &&
+					! stays.some( ( pattern ) => pattern.test( name ) )
+			)
+		).toEqual( [] );
+	} );
+
+	it.each( [ 'classic', 'gradient' ] )(
+		'leaves nothing of an old look, background under the pointer %s',
+		( type ) => {
+			const red = '#ff0000';
+			const shadow = `0 0 9px ${ red }`;
+			const gradient = `linear-gradient(${ red }, blue)`;
+			const old = {
+				...defaults,
+				imageHoverBackgroundType: type,
+				imageHoverClassicColor: red,
+				imageHoverGradientColor: gradient,
+				imageBoxShadowHoverCssValue: shadow,
+				imageCaptionFontFamily: 'Lora',
+				imageCaptionColorHover: red,
+				imageCaptionHoverBackgroundType: type,
+				imageCaptionHoverClassicColor: red,
+				imageCaptionHoverGradientColor: gradient,
+				imageCaptionBorderRadiusDesktopCssStyle: '9px 9px 9px 9px',
+				imageTooltipBgColor: red,
+				navigationArrowBoxShadowCssValue: shadow,
+				paginationNormalDotsBorder: 'solid',
+				paginationActiveDotsWidth: onDevices( '30' ),
+				paginationActiveDotsDesktopBorderRadiusCssStyle:
+					'9px 9px 9px 9px',
+				paginationFractionColorHover: red,
+				globalHoverBackgroundType: type,
+				globalHoverClassicColor: red,
+				globalHoverGradientColor: gradient,
+				globalHoverBackgroundImageUrl: onDevices( '/old.jpg' ),
+				globalBoxShadowCssValue: shadow,
+				globalBoxShadowHoverCssValue: shadow,
+			};
+			slugs.forEach( ( slug ) =>
+				expect( styling( applyPreset( old, slug ) ) ).toBe(
+					styling( applyPreset( defaults, slug ) )
+				)
+			);
+		}
+	);
 } );
 
 describe( 'The Standard preset', () => {
