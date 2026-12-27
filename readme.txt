@@ -294,6 +294,7 @@ The plugin does not track usage or send any data about the site.
 * Image Slider: New preset Arches: pictures in tall arches, the middle one larger with its text below it, for a wedding, a hotel or a florist.
 * Image Slider: New preset Framed: whole pictures in frames, hanging on cords at three heights like in a gallery, for an artist or a print shop.
 * Image Slider: New preset Filmstrip: a strip of film to push along, with frame numbers and a progress line, for a photo report.
+* Image Slider: New preset Marquee: a tilted ribbon of pictures that never stops, with a button to pause it.
 * Image Slider: New preset Next Up: a big poster with the next picture waiting in the corner. Press it and it grows.
 * Image Slider: New transition style Corner for the effect Creative. The next picture waits small in the corner.
 * Image Slider: The lightbox script now loads only on pages where a slider has the lightbox on.

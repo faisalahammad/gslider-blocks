@@ -540,6 +540,21 @@ describe( 'The Filmstrip preset', () => {
 	} );
 } );
 
+describe( 'The Marquee preset', () => {
+	const { marquee } = presetStyles;
+
+	it( 'never stops, but has a button that stops it', () => {
+		expect( marquee.carouselMode ).toBe( 'marquee' );
+		expect( marquee.showPlayPause ).toBe( true );
+	} );
+
+	it( 'keeps the arrows for visitors who ask for reduced motion', () => {
+		DEVICES.forEach( ( device ) =>
+			expect( marquee.showNavigation[ device ] ).toBe( true )
+		);
+	} );
+} );
+
 describe( 'The Next Up preset', () => {
 	it( 'keeps the next picture in the corner, away from the arrows', () => {
 		const { 'next-up': nextUp } = presetStyles;

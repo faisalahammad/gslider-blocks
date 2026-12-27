@@ -1364,6 +1364,37 @@ const IMAGE_SLIDER_PRESETS = {
 			[ '.gslider-image-item', 'height', '200px' ],
 		],
 	},
+	Marquee: {
+		press: '.gslider-play-pause',
+		look: [
+			[ '', 'overflow-x', 'clip' ],
+			[ '.swiper-wrapper', 'rotate', '-2.2deg' ],
+			[ '.swiper-slide', 'margin-right', '18px' ],
+			[ '.gslider-image-item', 'height', '230px', '230px', '160px' ],
+			[
+				'.gslider-image-slider-content-wrapper',
+				'border-top-left-radius',
+				'28px',
+				'28px',
+				'20px',
+			],
+			[ '.gslider-play-pause', 'width', '64px' ],
+			[ '.gslider-play-pause', 'background-color', 'rgb(22, 48, 44)' ],
+			[ '.swiper-button-next', 'color', 'rgb(255, 255, 255)' ],
+		],
+		changes: {
+			carouselPerColumnGap: sameOnAll( 40 ),
+			layoutHeight: sameOnAll( '200' ),
+			navigationArrowColor: '#ff0000',
+			globalNormalClassicColor: '#00ff00',
+		},
+		changed: [
+			[ '.swiper-slide', 'margin-right', '40px' ],
+			[ '.gslider-image-item', 'height', '200px' ],
+			[ '.swiper-button-next', 'color', 'rgb(255, 0, 0)' ],
+			[ '', 'background-color', 'rgb(0, 255, 0)' ],
+		],
+	},
 	'Next Up': {
 		look: [
 			[
@@ -1413,7 +1444,7 @@ const IMAGE_SLIDER_PRESETS = {
 
 for ( const [
 	name,
-	{ look, within, changes, changed, count = 5 },
+	{ look, within, press, changes, changed, count = 5 },
 ] of Object.entries( IMAGE_SLIDER_PRESETS ) ) {
 	test( `the preset ${ name } of the image slider is the same in the editor and on the page`, async ( {
 		page,
@@ -1506,8 +1537,19 @@ for ( const [
 			expect( inner.x ).toBeGreaterThanOrEqual( outer.x );
 			expect( inner.y ).toBeGreaterThanOrEqual( outer.y );
 		};
-		// The arrow, or the second bullet of a preset without arrows, takes a press.
+		// The arrow takes a press, the second bullet of a preset without arrows, or
+		// the button of a row that never stops.
 		const expectPress = async ( root ) => {
+			if ( press ) {
+				const button = root.locator( press );
+				const label = await button.getAttribute( 'aria-label' );
+				await button.click( { timeout: 5000 } );
+				await expect( button ).not.toHaveAttribute(
+					'aria-label',
+					label
+				);
+				return;
+			}
 			const activeImage = root.locator( '.swiper-slide-active img' );
 			const arrow = root.locator( '.swiper-button-next' );
 			const alt = await activeImage.first().getAttribute( 'alt' );

@@ -1295,6 +1295,7 @@ export const savedCases = [
 	slider( 'preset-arches', applyPreset( {}, 'arches' ) ),
 	slider( 'preset-framed', applyPreset( {}, 'framed' ) ),
 	slider( 'preset-filmstrip', applyPreset( {}, 'filmstrip' ) ),
+	slider( 'preset-marquee', applyPreset( {}, 'marquee' ) ),
 	slider( 'preset-next-up', applyPreset( {}, 'next-up' ) ),
 	slider( 'preset-standard', { presetStyle: 'standard' } ),
 	// The class of the preset is the last one.

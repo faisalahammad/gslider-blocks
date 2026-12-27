@@ -46,6 +46,8 @@ export const emptyBox = box( '' );
 export const baseStyles = {
 	/* Layout */
 	carouselMode: 'carousel',
+	marqueeSpeed: allDevices( 6000 ),
+	marqueePauseOnHover: true,
 	carouselDirection: 'horizontal',
 	carouselPerColumn: allDevices( 1 ),
 	carouselPerColumnGap: allDevices( 0 ),
