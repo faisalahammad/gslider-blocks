@@ -609,6 +609,7 @@ test( 'image-slider: no lightbox file with the lightbox off', async ( {
 
 test( 'image-lightbox: a named dialog that keeps the focus inside', async ( {
 	page,
+	browserName,
 } ) => {
 	// The images of the page are 800 pixels wide. On a screen with two pixels
 	// for each one they are sharp as they open, so "Zoom in" is disabled there.
@@ -626,9 +627,11 @@ test( 'image-lightbox: a named dialog that keeps the focus inside', async ( {
 		dialog.getByRole( 'button', { name: 'Zoom in' } )
 	).toBeEnabled();
 
+	// Safari leaves buttons out of the Tab order, unless the system says otherwise.
+	const tab = browserName === 'webkit' ? 'Alt+Tab' : 'Tab';
 	const names = new Set();
 	for ( let i = 0; i < 12; i++ ) {
-		await page.keyboard.press( 'Tab' );
+		await page.keyboard.press( tab );
 		const { inPage, name } = await page.evaluate( () => {
 			const { activeElement, body } = document;
 			return {
