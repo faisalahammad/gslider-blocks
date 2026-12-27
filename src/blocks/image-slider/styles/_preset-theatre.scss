@@ -8,6 +8,8 @@
 
 	.gslider-image-slider-wrapper.is-preset-theatre {
 		--swiper-navigation-sides-offset: 0;
+		// The usual 0.2 cannot be seen on black.
+		--swiper-pagination-bullet-inactive-opacity: 0.4;
 
 		.gslider-image-slider-caption {
 			max-width: 760px;

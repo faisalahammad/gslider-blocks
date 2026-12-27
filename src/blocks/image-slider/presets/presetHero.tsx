@@ -14,7 +14,7 @@ export const heroStyles: PresetStyles = {
 	presetStyle: 'hero',
 
 	carouselEffect: 'fade',
-	speed: allDevices( 1200 ),
+	speed: allDevices( 700 ),
 	autoplay: true,
 	autoplayDelay: allDevices( 6000 ),
 	pauseOnHover: true,

@@ -58,6 +58,9 @@ export const theatreStyles: PresetStyles = {
 	paginationFractionColor: '#96938e',
 	paginationFractionFontSize: allDevices( '13' ),
 	paginationFractionLetterSpacing: allDevices( '1' ),
+	// For an author who changes the number to dots.
+	paginationNormalDotsBgColor: '#ffffff',
+	paginationActiveDotsBgColor: '#ffffff',
 
 	globalNormalClassicColor: '#0d0d0e',
 	globalPaddingDesktop: roomPadding,

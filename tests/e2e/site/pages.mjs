@@ -790,6 +790,28 @@ const PAGES = {
 			} ) ),
 		],
 	],
+	// The text covers the middle of the picture.
+	'image-hero-lightbox': [
+		[
+			'image-slider',
+			{
+				presetStyle: 'hero',
+				carouselPerColumn: allDevices( 1 ),
+				carouselEffect: 'fade',
+				layoutHeight: allDevices( 300 ),
+				imageCaptionGradient: true,
+				imageCaptionFontSize: allDevices( '60' ),
+				imageCaptionLineHeight: allDevices( '62' ),
+				enableSlideButtons: true,
+				enableLightbox: allDevices( true ),
+				showCaption: allDevices( true ),
+			},
+			BUTTONS.map( ( slide ) => ( {
+				...slide,
+				caption: 'A headline of many words that needs four lines',
+			} ) ),
+		],
+	],
 	'image-slide-button-styled': [
 		[
 			'image-slider',

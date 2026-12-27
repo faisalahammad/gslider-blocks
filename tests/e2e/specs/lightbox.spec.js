@@ -831,3 +831,18 @@ test( 'image-random: the lightbox has the order of the slides', async ( {
 		await expectImage( page, ZENLIGHTBOX, addresses[ ( start + i ) % 6 ] );
 	}
 } );
+
+test( 'image-hero-lightbox: a press on the text opens the picture', async ( {
+	page,
+} ) => {
+	const slider = await open( page, 'image-hero-lightbox' );
+	const slide = slider.track.locator( '.swiper-slide-active' );
+	const text = await slide
+		.locator( '.gslider-image-slider-caption-text' )
+		.boundingBox();
+	const button = slide.locator( '.gslider-image-slider-button' );
+	// A trial does everything but the press, so the page stays.
+	await button.click( { trial: true } );
+	await page.mouse.click( text.x + text.width / 2, text.y + text.height / 2 );
+	await expect( page.locator( ZENLIGHTBOX.dialog ) ).toBeVisible();
+} );

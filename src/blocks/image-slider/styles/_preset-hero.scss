@@ -36,6 +36,17 @@
 			max-inline-size: 17ch;
 		}
 
+		// The text can cover the whole picture. A press on it is meant for the link
+		// or the lightbox of the picture.
+		.gslider-image-item:has(.gslider-image-link) ~ .gslider-image-slider-caption {
+			pointer-events: none;
+		}
+
+		.swiper-slide-active .gslider-image-slider-caption :is(a, button),
+		.swiper:not(.swiper-fade, .swiper-cube, .swiper-flip, .swiper-cards, .swiper-creative) .gslider-image-slider-caption :is(a, button) {
+			pointer-events: auto;
+		}
+
 		// The part of the fade above the text, 48px in the shared rule. It ends
 		// slowly: an even fade of this height begins with a line on a bright sky.
 		// Written downward, because the shared rule turns it over.
