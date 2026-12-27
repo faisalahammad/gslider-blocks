@@ -54,8 +54,8 @@ const PresetPanel = ( {
 			opened={ openPanels.general === 'presets' }
 			onToggle={ () => togglePanel( 'general', 'presets' ) }
 		>
-			{ /* No fallback for the value: a slider without a preset has none
-			     marked, and nothing is written to it. */ }
+			{ /* An older slider without a preset has none marked, and nothing is
+			     written to it. A new one gets Standard with its first images. */ }
 			<PresetSelector
 				label={ __( 'Slider Preset', 'gslider-blocks' ) }
 				help={ __(
@@ -63,7 +63,10 @@ const PresetPanel = ( {
 					'gslider-blocks'
 				) }
 				presets={ IMAGE_SLIDER_PRESETS }
-				value={ attributes.presetStyle }
+				value={
+					attributes.presetStyle ||
+					( attributes.images.length ? '' : DEFAULT_PRESET )
+				}
 				onChange={ ( value: string ) => {
 					pendingPreset.current = value;
 				} }

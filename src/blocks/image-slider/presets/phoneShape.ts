@@ -13,22 +13,27 @@ export const PHONE_SHAPE: Responsive< string > = {
 };
 
 /**
- * What a slider gets with its first pictures. The defaults of the attributes
- * have to stay as they are: posts leave them out.
+ * What a slider gets with its first pictures: the preset Standard, which is how
+ * it looks anyway, so that the picker marks it. The defaults of the attributes
+ * have to stay as they are: posts leave them out, and an older slider has no
+ * preset.
  *
  * @param attributes Block attributes.
- * @return Attributes to set, none if the slider has a preset or a size.
+ * @return Attributes to set, none if the slider has pictures or a preset. A size
+ *         that is set stays.
  */
-export const firstPicturesShape = (
+export const firstPicturesPreset = (
 	attributes: Partial< ImageSliderAttributes >
 ): Partial< ImageSliderAttributes > => {
 	const { images, presetStyle, imageAspectRatio, layoutHeight } = attributes;
+	if ( images?.length || presetStyle ) {
+		return {};
+	}
 	const isSet = ( value?: Partial< Responsive< string > > ) =>
 		Object.values( value ?? {} ).some( Boolean );
-	return images?.length ||
-		presetStyle ||
-		isSet( imageAspectRatio ) ||
-		isSet( layoutHeight )
-		? {}
-		: { imageAspectRatio: PHONE_SHAPE };
+	return {
+		presetStyle: 'standard',
+		...( ! isSet( imageAspectRatio ) &&
+			! isSet( layoutHeight ) && { imageAspectRatio: PHONE_SHAPE } ),
+	};
 };

@@ -124,7 +124,7 @@ import slideButton from './slideButton';
 import slideKey from './slideKey';
 import previewSize from './previewSize';
 import presetClass from './presetClass';
-import { firstPicturesShape } from './presets/phoneShape';
+import { firstPicturesPreset } from './presets/phoneShape';
 import { hasSlowZoom, slowZoomRest } from './slowZoom';
 import generateImageSliderStyle from './styling';
 import { progressHeightOf } from './styling/buildProgressLineStyles';
@@ -472,13 +472,13 @@ export default function Edit( {
 		if ( current.length ) {
 			__unstableMarkNextChangeAsNotPersistent();
 		}
-		setAttributes( { images: next, ...firstPicturesShape( slider ) } );
+		setAttributes( { images: next, ...firstPicturesPreset( slider ) } );
 	};
 
 	const onSelectGallery = ( selection: Media | Media[] ) => {
 		setAttributes( {
 			images: mergeGallerySelection( toSlides( selection ), images ),
-			...firstPicturesShape( stored ),
+			...firstPicturesPreset( stored ),
 		} );
 	};
 

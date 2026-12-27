@@ -12,7 +12,7 @@ import metadata from '../block.json';
 import { pageFillProperties } from '../pageFill';
 import { DEFAULT_PRESET, IMAGE_SLIDER_PRESETS, presetStyles } from '../preset';
 import presetClass from '../presetClass';
-import { firstPicturesShape } from '../presets/phoneShape';
+import { firstPicturesPreset } from '../presets/phoneShape';
 import save from '../save';
 import styling from '../styling';
 import applyPreset from './fixtures/applyPreset';
@@ -195,7 +195,7 @@ describe( 'The Standard preset', () => {
 	// them as soon as a new slider is there.
 	const newSlider = {
 		...defaults,
-		...firstPicturesShape( defaults ),
+		...firstPicturesPreset( defaults ),
 		...Object.fromEntries(
 			DEVICES.flatMap( ( device ) =>
 				[ 'navigationArrow', 'paginationNormalDots' ].map( ( part ) => [
@@ -214,18 +214,21 @@ describe( 'The Standard preset', () => {
 		} );
 	} );
 
-	it( 'gives that shape to a new slider, and to no other one', () => {
-		const shape = { imageAspectRatio: values.imageAspectRatio };
-		expect( firstPicturesShape( defaults ) ).toEqual( shape );
+	it( 'is what a slider gets with its first pictures', () => {
+		const { imageAspectRatio } = values;
+		const first = ( settings ) =>
+			firstPicturesPreset( { ...defaults, ...settings } );
+		expect( first() ).toEqual( { presetStyle, imageAspectRatio } );
+		// A size that is set stays.
 		[
-			{ images: [ { id: 1 } ] },
-			{ presetStyle: 'hero' },
 			{ layoutHeight: { Desktop: '400', Tablet: '', Mobile: '' } },
 			{ imageAspectRatio: { Desktop: '1/1', Tablet: '', Mobile: '' } },
-		].forEach( ( settings ) =>
-			expect(
-				firstPicturesShape( { ...defaults, ...settings } )
-			).toEqual( {} )
+		].forEach( ( size ) =>
+			expect( first( size ) ).toEqual( { presetStyle } )
+		);
+		// An older slider without a preset stays without one.
+		[ { images: [ { id: 1 } ] }, { presetStyle: 'hero' } ].forEach(
+			( settings ) => expect( first( settings ) ).toEqual( {} )
 		);
 	} );
 
@@ -414,9 +417,7 @@ describe( 'The Standard preset', () => {
 
 			const after = looksOf( applyPreset( before, 'standard' ) );
 			expect( after.style ).toBe( styling( fresh ) );
-			expect( after.markup.replace( ' is-preset-standard"', '"' ) ).toBe(
-				looksOf( fresh ).markup
-			);
+			expect( after.markup ).toBe( looksOf( fresh ).markup );
 		} );
 	} );
 } );

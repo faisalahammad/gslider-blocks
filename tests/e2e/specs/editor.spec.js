@@ -2181,17 +2181,20 @@ test( 'images uploaded in the empty image slider become its slides', async ( {
 		expect( id ).toBeGreaterThan( 0 );
 		expect( url ).toMatch( /^http.*\.png$/ );
 	}
-	// Set with the pictures: a phone shows them without empty room around them.
-	const phoneShape = () =>
-		page.evaluate(
-			() =>
-				window.wp.data
-					.select( 'core/block-editor' )
-					.getBlocks()
-					.find( ( { name } ) => name.endsWith( '/image-slider' ) )
-					.attributes.imageAspectRatio.Mobile
-		);
-	expect( await phoneShape() ).toBe( '4/3' );
+	// Set with the pictures: the preset Standard, whose shape on a phone leaves
+	// no empty room around them.
+	const look = () =>
+		page.evaluate( () => {
+			const { attributes } = window.wp.data
+				.select( 'core/block-editor' )
+				.getBlocks()
+				.find( ( { name } ) => name.endsWith( '/image-slider' ) );
+			return [
+				attributes.presetStyle,
+				attributes.imageAspectRatio.Mobile,
+			];
+		} );
+	expect( await look() ).toEqual( [ 'standard', '4/3' ] );
 	await expect(
 		canvas.locator( '.gslider-image-slider-wrapper img[alt^="upload-"]' )
 	).not.toHaveCount( 0 );
@@ -2199,7 +2202,7 @@ test( 'images uploaded in the empty image slider become its slides', async ( {
 	// One Undo takes back the upload, and Redo brings it again.
 	await page.evaluate( () => window.wp.data.dispatch( 'core' ).undo() );
 	await expect.poll( async () => ( await images() ).length ).toBe( 0 );
-	expect( await phoneShape() ).toBe( '' );
+	expect( await look() ).toEqual( [ '', '' ] );
 	await page.evaluate( () => window.wp.data.dispatch( 'core' ).redo() );
 	await expect.poll( async () => ( await images() ).length ).toBe( 2 );
 	// The style follows the settings, a moment later.

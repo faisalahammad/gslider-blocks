@@ -42,19 +42,23 @@ export const presetStyles: Record< string, PresetStyles > = {
 	unfold: unfoldStyles,
 };
 
-/** The presets in the order of the picker. The default comes first. */
+/**
+ * The presets in the order of the picker: the default, those that look least
+ * like any other slider, the everyday ones, then those for a special subject.
+ * Two that look alike are never side by side or one above the other.
+ */
 export const IMAGE_SLIDER_PRESETS: Preset[] = [
 	presetStandard,
-	presetClassic,
 	presetHero,
-	presetThumbnails,
-	presetGalleryGrid,
-	presetArches,
-	presetFramed,
-	presetStack,
-	presetCoverflow,
-	presetFilmstrip,
-	presetMarquee,
 	presetNextUp,
 	presetUnfold,
+	presetClassic,
+	presetThumbnails,
+	presetCoverflow,
+	presetArches,
+	presetFramed,
+	presetGalleryGrid,
+	presetStack,
+	presetMarquee,
+	presetFilmstrip,
 ];
