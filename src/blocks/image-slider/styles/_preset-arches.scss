@@ -184,6 +184,51 @@ $line: 112px;
 			}
 		}
 
+		/*
+		 * The same row before Swiper starts, or the pictures would jump: the first
+		 * one in the middle, and the last two, which Swiper moves there, before it.
+		 * Without scripts the row begins with the first one.
+		 */
+		@media (scripting: enabled) {
+
+			&.has-filled-loop > .swiper:not(.swiper-initialized, .gslider-post-thumbs) > .swiper-wrapper {
+				--gslider-arch: calc((100% - (var(--gslider-per-view, 1) - 1) * var(--gslider-gap, 0px)) / var(--gslider-per-view, 1));
+				--gslider-arch-step: calc(var(--gslider-arch) + var(--gslider-gap, 0px));
+				--gslider-arch-middle: calc((100% - var(--gslider-arch)) / 2);
+
+				// They take no room themselves. What is left of the margins is the
+				// place of the first one.
+				> .swiper-slide:last-child {
+					order: -1;
+					margin-inline: calc(var(--gslider-arch-middle) - var(--gslider-arch-step)) var(--gslider-gap, 0);
+				}
+
+				> .swiper-slide:last-child:nth-child(n + 4) {
+					margin-inline-start: calc(-1 * var(--gslider-arch-step));
+				}
+
+				> .swiper-slide:nth-last-child(2):nth-child(n + 3) {
+					order: -1;
+					margin-inline: calc(var(--gslider-arch-middle) - 2 * var(--gslider-arch-step)) calc(var(--gslider-arch-step) + var(--gslider-gap, 0px));
+				}
+
+				> .swiper-slide:first-child .gslider-image-item::before {
+					opacity: 1;
+				}
+
+				> .swiper-slide:not(:first-child) {
+
+					.gslider-image-item {
+						scale: 0.76;
+					}
+
+					.gslider-image-slider-caption {
+						opacity: 0;
+					}
+				}
+			}
+		}
+
 		$arrows: "> .swiper > .bottom-center:is(.gslider-navigation-default-icon-wrapper, .gslider-navigation-custom-icon-wrapper)";
 
 		// The box of the arrows is over the text, and over the button of a slide.

@@ -40,6 +40,10 @@ const selectorsOf = ( file ) => {
 	const found = new Map();
 	const rules = css
 		.replace( /\/\*[\s\S]*?\*\//g, '' )
+		// A brace in a quoted value begins no rule.
+		.replace( /'[^'\n]*'|"[^"\n]*"/g, ( value ) =>
+			value.replace( /[{};]/g, '_' )
+		)
 		// Not the steps of an animation, and no rule that is empty.
 		.matchAll( /(?<=^|[{};])\s*([^@{};\s\d][^{};]*)\{(?!\s*\})/g );
 	for ( const [ , list ] of rules ) {

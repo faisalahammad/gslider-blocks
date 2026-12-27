@@ -6,6 +6,13 @@
  */
 @mixin styles {
 
+	// Swiper makes a pile only with one column on each device.
+	$cards: '[data-swiper-settings*=\'"effect":"cards"\']';
+
+	@each $width in 0, 768, 1025 {
+		$cards: '#{$cards}[data-swiper-settings*=\'"#{$width}":{"slidesPerView":1,\']';
+	}
+
 	// Light: a setting wins.
 	.gslider-image-slider-wrapper:where(.is-preset-stack) {
 		// The table above the pile, and around the arrows below it.
@@ -69,13 +76,35 @@
 			padding-bottom: var(--gslider-stack-below);
 		}
 
+		// Before Swiper starts the first print lies there already, so the page does
+		// not jump.
+		&#{$cards} > .swiper:not(.swiper-initialized, .gslider-post-thumbs) {
+			width: min(470px, 70%);
+			margin-inline: auto;
+			padding: var(--gslider-stack-top) 0 0;
+
+			&:has(> :is(.bottom-left, .bottom-center, .bottom-right)) {
+				padding-bottom: var(--gslider-stack-below);
+			}
+		}
+
 		// Nothing below the pile on this device: the settings then leave no room
 		// at all, or a line at the edge has none.
 		&:not(:has(> .gslider-post-thumbs)):is(:not(:has(.swiper-button-next)), :has(> .swiper-navigation-disabled)):is(:not(:has(.swiper-pagination:not(:empty, .swiper-pagination-progressbar))), :has(> .swiper-pagination-disabled)) {
 			padding-bottom: 0;
 
-			> .swiper.swiper-cards {
+			> .swiper.swiper-cards,
+			&#{$cards} > .swiper:not(.swiper-initialized, .gslider-post-thumbs) {
 				padding-bottom: var(--gslider-stack-top);
+			}
+		}
+
+		// The number or the dots are still to come, and only a bar takes no room.
+		&#{$cards}:not([data-swiper-settings*='"type":"progressbar"'], :has(.swiper-button-next)):has(> .swiper:not(.swiper-initialized) ~ .swiper-pagination:empty) {
+			padding-bottom: var(--gslider-stack-below);
+
+			> .swiper:not(.swiper-initialized, .gslider-post-thumbs) {
+				padding-bottom: 0;
 			}
 		}
 

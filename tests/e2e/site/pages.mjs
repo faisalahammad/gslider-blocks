@@ -194,6 +194,8 @@ const PRESETS = readdirSync(
 
 const NARROW_PRESETS = [ 'unfold', 'next-up', 'coverflow', 'horizon' ];
 
+const START_PRESETS = [ 'stack', 'arches' ];
+
 const TITLES = [
 	'Morning light over the harbour',
 	'Photography',
@@ -554,6 +556,14 @@ const PAGES = {
 			titledSlides,
 		],
 	],
+	// Presets whose pictures get another size or place from Swiper, with a text
+	// below.
+	...Object.fromEntries(
+		START_PRESETS.map( ( name ) => [
+			`image-start-${ name }`,
+			[ preset( name, titledSlides ), PARAGRAPH ],
+		] )
+	),
 	// Two rows of four: one page, and one with two pictures more.
 	'image-grid-one-page': [
 		preset( 'gallery-grid', times( 8, titledSlide ) ),
