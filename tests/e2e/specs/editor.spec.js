@@ -3221,6 +3221,234 @@ test( 'a centered loop with three images is filled at both sides', async ( {
 	await expect.poll( () => row( page ) ).toBe( '2 3 1, 3 dots' );
 } );
 
+test( 'the presets Arches and Split fit into a narrow column of a wide page', async ( {
+	page,
+} ) => {
+	test.setTimeout( 90000 );
+	await page.setViewportSize( { width: 1280, height: 900 } );
+	await openEditor( page, '/wp-admin/post-new.php' );
+	// A column, a Stack and a Stack that stretches its blocks, for each preset.
+	// The last one is for a slider that is vertical on tablets only.
+	const ids = await page.evaluate( () => {
+		const { createBlock } = window.wp.blocks;
+		const { dispatch } = window.wp.data;
+		const images = [ 1, 2, 3, 4, 5 ].map( ( number ) => ( {
+			id: number,
+			url: '/wp-content/plugins/gslider-blocks/assets/images/patterns/product-1.svg',
+			alt: `Alt ${ number }`,
+			caption: `The barn in meadow ${ number }`,
+			buttonText: 'See the pictures',
+			buttonLink: '/ready/',
+		} ) );
+		const stack = { type: 'flex', orientation: 'vertical' };
+		const layouts = [
+			{ type: 'default' },
+			stack,
+			{ ...stack, justifyContent: 'stretch' },
+		];
+		return [
+			[ 'Arches', layouts ],
+			[ 'Split', [ ...layouts, { type: 'default' } ] ],
+		].map( ( [ preset, groups ] ) => {
+			const sliders = groups.map( () =>
+				createBlock( 'gslider-blocks/image-slider', { images } )
+			);
+			dispatch( 'core/block-editor' ).insertBlocks(
+				groups.map( ( layout, index ) =>
+					createBlock( 'core/columns', { isStackedOnMobile: false }, [
+						createBlock( 'core/column', { width: '320px' }, [
+							createBlock( 'core/group', { layout }, [
+								sliders[ index ],
+							] ),
+						] ),
+						createBlock( 'core/column' ),
+					] )
+				)
+			);
+			return [ preset, sliders.map( ( { clientId } ) => clientId ) ];
+		} );
+	} );
+	const settings = page.locator( '.block-editor-block-inspector' );
+	for ( const [ preset, sliders ] of ids ) {
+		for ( const id of sliders ) {
+			await page.evaluate( ( clientId ) => {
+				const { dispatch } = window.wp.data;
+				dispatch( 'core/block-editor' ).selectBlock( clientId );
+				dispatch( 'core/edit-post' ).openGeneralSidebar(
+					'edit-post/block'
+				);
+			}, id );
+			const panel = settings.getByRole( 'button', {
+				name: 'Presets',
+				exact: true,
+			} );
+			if ( ( await panel.getAttribute( 'aria-expanded' ) ) !== 'true' ) {
+				await panel.click();
+			}
+			await settings.getByText( preset, { exact: true } ).first().click();
+			await expect
+				.poll( () =>
+					page.evaluate(
+						( clientId ) =>
+							window.wp.data
+								.select( 'core/block-editor' )
+								.getBlockAttributes( clientId ).presetStyle,
+						id
+					)
+				)
+				.toBe( preset.toLowerCase() );
+		}
+	}
+
+	await page.evaluate(
+		( sliders ) => {
+			const { updateBlockAttributes } =
+				window.wp.data.dispatch( 'core/block-editor' );
+			updateBlockAttributes( sliders, {
+				speed: { Desktop: 100, Tablet: 100, Mobile: 100 },
+			} );
+			updateBlockAttributes( sliders.slice( -1 ), {
+				carouselDirection: 'vertical',
+				carouselVerticalDevices: {
+					Desktop: false,
+					Tablet: true,
+					Mobile: false,
+				},
+			} );
+		},
+		ids.flatMap( ( [ , sliders ] ) => sliders )
+	);
+
+	// What is out of the slider or on something else, for each slider.
+	const faults = ( root ) =>
+		root
+			.locator( '.gslider-image-slider-wrapper' )
+			.evaluateAll( ( wrappers ) =>
+				wrappers.map( ( wrapper ) => {
+					const box = ( selector ) =>
+						wrapper
+							.querySelector( selector )
+							?.getBoundingClientRect();
+					const frame = wrapper.getBoundingClientRect();
+					const active = '.swiper-slide-active .gslider-image-slider';
+					const text = box( `${ active }-caption-text` );
+					const found = [];
+					if ( Math.round( frame.width ) !== 320 ) {
+						found.push( `${ frame.width }px wide` );
+					}
+					const parts = {
+						text,
+						button: box( `${ active }-button` ),
+						previous: box( '.swiper-button-prev' ),
+						next: box( '.swiper-button-next' ),
+					};
+					for ( const [ name, part ] of Object.entries( parts ) ) {
+						if (
+							part &&
+							( part.left < frame.left ||
+								part.right > frame.right ||
+								part.bottom > frame.bottom )
+						) {
+							found.push( `${ name } outside` );
+						}
+					}
+					const number = box(
+						'.swiper-pagination-bullet:last-child'
+					);
+					if ( number && text && number.bottom > text.top ) {
+						found.push( 'number on the text' );
+					}
+					// Arches has no buttons, and its text no element of its own.
+					const caption = wrapper.querySelector(
+						`${ active }-caption`
+					);
+					const range = caption.ownerDocument.createRange();
+					range.selectNodeContents( caption );
+					if ( range.getBoundingClientRect().width < 100 ) {
+						found.push( 'text too narrow' );
+					}
+					return found.join( ', ' );
+				} )
+			);
+	// The image and the text on top in the middle, once the slider stands still.
+	const seen = ( slider ) =>
+		slider.evaluate( ( wrapper ) => {
+			const { swiper } = wrapper.querySelector( '.swiper' );
+			if ( swiper.animating ) {
+				return 'moving';
+			}
+			const root = wrapper.ownerDocument;
+			const slide = wrapper.querySelector( '.swiper-slide-active' );
+			slide.scrollIntoView( { block: 'center', behavior: 'instant' } );
+			const frame = wrapper.getBoundingClientRect();
+			const onTop = ( { top, height } ) =>
+				root
+					.elementFromPoint(
+						frame.left + frame.width / 2,
+						top + height / 2
+					)
+					?.closest( '.swiper-slide' );
+			const caption = slide.querySelector(
+				'.gslider-image-slider-caption'
+			);
+			const range = root.createRange();
+			range.selectNodeContents(
+				caption.querySelector( '.gslider-image-slider-caption-text' ) ??
+					caption
+			);
+			const text = range.getBoundingClientRect();
+			if (
+				text.left < frame.left ||
+				text.right > frame.right ||
+				text.bottom > frame.bottom ||
+				window.getComputedStyle( caption ).opacity !== '1'
+			) {
+				return 'the text is out of sight';
+			}
+			return [
+				onTop(
+					slide.querySelector( 'img' ).getBoundingClientRect()
+				)?.querySelector( 'img' ).alt,
+				onTop( text )?.querySelector( '.gslider-image-slider-caption' )
+					.textContent,
+			].join( ', ' );
+		} );
+	const press = async ( root ) => {
+		for ( const arches of await root
+			.locator( '.is-preset-arches' )
+			.all() ) {
+			await arches.locator( '.swiper-button-next' ).click();
+			await expect
+				.poll( () => seen( arches ) )
+				.toContain( 'Alt 2, The barn in meadow 2' );
+			await arches.locator( '.swiper-button-prev' ).click();
+			await expect
+				.poll( () => seen( arches ) )
+				.toContain( 'Alt 1, The barn in meadow 1' );
+		}
+		for ( const split of await root.locator( '.is-preset-split' ).all() ) {
+			await split.locator( '.swiper-pagination-bullet' ).last().click();
+			await expect
+				.poll( () => seen( split ) )
+				.toContain( 'Alt 5, The barn in meadow 5' );
+			await split
+				.locator( '.swiper-slide-active .gslider-image-slider-button' )
+				.click( { trial: true } );
+		}
+	};
+	const none = Array( 7 ).fill( '' );
+	const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
+	await expect.poll( () => faults( canvas ) ).toEqual( none );
+	await press( canvas );
+
+	await page.goto( `/?p=${ await publish( page ) }` );
+	await expect(
+		page.locator( '.gslider-image-slider-wrapper > .swiper-initialized' )
+	).toHaveCount( 7 );
+	await expect.poll( () => faults( page ) ).toEqual( none );
+	await press( page );
+} );
+
 test( 'an image slider gets two rows in its settings', async ( { page } ) => {
 	await openEditor( page, '/wp-admin/post-new.php' );
 	await page.evaluate( () => {
