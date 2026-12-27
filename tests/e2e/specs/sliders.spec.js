@@ -1373,6 +1373,36 @@ test( 'an image slider fits its images as saved', async ( { page } ) => {
 	}
 } );
 
+test( 'image-auto-width-long-caption: the whole text can be read', async ( {
+	page,
+} ) => {
+	await page.setViewportSize( { width: 390, height: 844 } );
+	const slider = await open(
+		page,
+		'image-auto-width-long-caption',
+		'image-slider'
+	);
+	expect(
+		await slider.track
+			.locator( '.swiper-slide-active .gslider-image-slider-caption' )
+			.evaluate( ( caption ) => {
+				const box = caption.closest(
+					'.gslider-image-slider-content-wrapper'
+				);
+				const isLong = caption.scrollHeight > caption.clientHeight;
+				caption.scrollTop = caption.scrollHeight;
+				return [
+					Math.round(
+						caption.getBoundingClientRect().top -
+							box.getBoundingClientRect().top
+					),
+					isLong,
+					caption.scrollTop > 0,
+				];
+			} )
+	).toEqual( [ 0, true, true ] );
+} );
+
 test( 'image slides have the width of their image', async ( { page } ) => {
 	const logs = [];
 	page.on( 'console', ( message ) => logs.push( message.text() ) );

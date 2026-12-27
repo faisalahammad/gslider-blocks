@@ -485,6 +485,18 @@ const PAGES = {
 	],
 	// Slides as wide as their images: a row that loops, one that is too short
 	// for it, and one with Free Drag.
+	'image-auto-width-long-caption': [
+		[
+			'image-slider',
+			{ ...NATURAL_WIDTH, showCaption: allDevices( true ) },
+			[ 'product-1', 'product-2', 'product-3' ]
+				.map( naturalSlide )
+				.map( ( slide ) => ( {
+					...slide,
+					caption: 'A caption with many words in it. '.repeat( 40 ),
+				} ) ),
+		],
+	],
 	'image-auto-width': [
 		[
 			'image-slider',
