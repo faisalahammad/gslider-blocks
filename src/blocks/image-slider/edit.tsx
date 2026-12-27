@@ -48,6 +48,7 @@ import { creativeTransition } from '@Carousel/creativeTransitions';
 import { fitLoop, fitRowsHeight, keepSwipeInOrder } from '@Carousel/fitColumns';
 import { keepFocusedSlideInView } from '@Carousel/focusScroll';
 import { columnOf } from '@Carousel/gridColumns';
+import { loopCopies, setPlaces, withLoopCopies } from '@Carousel/loopFill';
 import { COPY_CLASS } from '@Carousel/marqueeFill';
 import { keepMarqueePace } from '@Carousel/marqueePace';
 import { applyMarquee, marqueeSpeedOf } from '@Carousel/marquee';
@@ -95,6 +96,7 @@ import { captionsTrack } from './captionsFile';
 import { isSplit, splitPreviewClasses, splitProperties } from './captionSplit';
 import { bindCornerPress, keepNextInCorner } from './cornerTransition';
 import { imageUrlOn, ownsDeviceImage } from './deviceImages';
+import { fillsLoop } from './fillLoop';
 import { centersFewSlides } from './fewSlides';
 import { FREE_DRAG, usesFreeDrag } from './freeDrag';
 import keepMarqueeMoving from './keepMarqueeMoving';
@@ -330,18 +332,23 @@ export default function Edit( {
 		fillsMarquee( columnsPerDevice, shownImages.length );
 	// The copies a row of natural width needs, once it is measured.
 	const [ measuredCopies, setMeasuredCopies ] = useState( 0 );
+	// A slide that is hidden on the page stands in the row here, so the row is
+	// another one. It rewinds then.
+	const loopSets =
+		fillsLoop( attributes ) && shownImages.length === images.length
+			? loopCopies( columnsPerDevice, images.length )
+			: 0;
 	// The page repeats the slides of a marquee with too few of them.
-	const copies = runsMarquee
-		? Array.from(
-				{
-					length: Math.max(
-						marqueeCopies( columnsPerDevice, shownImages.length ),
-						isNaturalWidth ? measuredCopies : 0
-					),
-				},
-				() => shownImages
-		  ).flat()
-		: [];
+	const marqueeSets = runsMarquee
+		? Math.max(
+				marqueeCopies( columnsPerDevice, shownImages.length ),
+				isNaturalWidth ? measuredCopies : 0
+		  )
+		: 0;
+	const copies = Array.from(
+		{ length: marqueeSets || loopSets },
+		() => shownImages
+	).flat();
 	// The popover of a slide would move away with it.
 	const [ isPopoverOpen, setIsPopoverOpen ] = useState( false );
 	// A marquee stands still while its slides and settings are worked on, and
@@ -720,10 +727,13 @@ export default function Edit( {
 			swiperSettings as SwiperOptions,
 			carouselPerColumn
 		);
+		if ( loopSets ) {
+			settings = withLoopCopies( settings, images.length );
+		}
 		settings.breakpoints = fitLoop(
 			settings.breakpoints,
 			settings,
-			images.length
+			images.length * ( loopSets + 1 )
 		);
 		if ( runsMarquee ) {
 			const { [ deviceType ]: slideTime } =
@@ -820,6 +830,12 @@ export default function Edit( {
 			loopingVideosRef.current?.destroy();
 			loopingVideosRef.current = null;
 			if ( swiperInstanceRef.current ) {
+				if ( loopSets ) {
+					// The slides are the new ones by now.
+					setPlaces( swiperInstanceRef.current, ( { dataset } ) =>
+						Number( dataset.place )
+					);
+				}
 				const { el, slides } = swiperInstanceRef.current;
 				// It keeps its settings: a frame after a slide got the focus,
 				// Swiper still reads them.
@@ -1497,7 +1513,7 @@ export default function Edit( {
 						aria-label={ __( 'Image Slider', 'gslider-blocks' ) }
 						onPointerDownCapture={ pressPreview }
 						onMouseMove={
-							copies.length ? handleMouseMove : undefined
+							marqueeSets ? handleMouseMove : undefined
 						}
 						{ ...( globalID && { id: globalID } ) }
 					>
@@ -1525,6 +1541,7 @@ export default function Edit( {
 									}` }
 									key={ slideKey( item, index ) }
 									data-swiper-slide-index={ index }
+									data-place={ index }
 								>
 									<div
 										className="gslider-image-slider-content-wrapper"
@@ -2157,6 +2174,7 @@ export default function Edit( {
 									data-swiper-slide-index={
 										images.length + index
 									}
+									data-place={ images.length + index }
 									aria-hidden="true"
 									// Not `true`: React 18 leaves that out.
 									{ ...{ inert: 'true' } }

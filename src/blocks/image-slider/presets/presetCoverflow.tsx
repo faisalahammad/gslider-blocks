@@ -19,6 +19,7 @@ export const coverflowStyles: PresetStyles = {
 	carouselEffect: 'coverflow',
 	carouselPerColumn: { Desktop: 3.6, Tablet: 2.7, Mobile: 1.8 },
 	centeredSlides: true,
+	fillLoop: true,
 	speed: allDevices( 600 ),
 	autoplayProgressColor: white,
 

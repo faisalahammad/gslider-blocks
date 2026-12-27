@@ -9,6 +9,7 @@ import ResponsiveToggleControl from '@Components/responsive-toggle-control';
 import SelectControls from '@Components/select-controls';
 import SwitcherControl from '@Components/switcher-control';
 import { canCenterFewSlides } from '../../fewSlides';
+import { canFillLoop } from '../../fillLoop';
 import { canDragFreely } from '../../freeDrag';
 import { setLoop, setRewind, setStopOnLastSlide } from '../../lastSlide';
 import { isMarquee, withMarquee } from '../../marquee';
@@ -82,6 +83,7 @@ const CarouselSettingsPanel = ( {
 		infiniteLoop,
 		centeredSlides,
 		centerFewSlides,
+		fillLoop,
 		enableRandomOrder,
 		allowTouchMove,
 		freeMode,
@@ -444,6 +446,19 @@ const CarouselSettingsPanel = ( {
 					help={ loopHelp }
 					checked={ infiniteLoop }
 					onChange={ ( value ) => setAttributes( setLoop( value ) ) }
+				/>
+			) }
+			{ canFillLoop( attributes ) && (
+				<ToggleControl
+					label={ __( 'Fill the Loop', 'gslider-blocks' ) }
+					help={ __(
+						'With too few images for a loop, a centered slider repeats them, so there is one at both sides from the start. For three images and more.',
+						'gslider-blocks'
+					) }
+					checked={ fillLoop }
+					onChange={ ( value ) =>
+						setAttributes( { fillLoop: value } )
+					}
 				/>
 			) }
 			<ToggleControl

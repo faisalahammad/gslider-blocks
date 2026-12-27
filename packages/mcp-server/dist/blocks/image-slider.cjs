@@ -201,6 +201,11 @@ var settingsAttributes = {
     type: "boolean",
     default: true
   },
+  /** Repeats the images where a centred loop has too few of them. */
+  fillLoop: {
+    type: "boolean",
+    default: false
+  },
   rewind: {
     type: "boolean",
     default: false
@@ -3911,6 +3916,23 @@ var canCenterFewSlides = (attributes2) => {
 };
 var centersFewSlides = (attributes2) => attributes2.centerFewSlides === true && canCenterFewSlides(attributes2);
 
+// ../../src/carousel/loopFill.ts
+var MIN_SLIDES = 3;
+
+// ../../src/blocks/image-slider/freeDrag.ts
+var FREE_DRAG = { freeMode: { enabled: true, momentum: true } };
+var canDragFreely = ({
+  allowTouchMove,
+  carouselAutoWidth,
+  carouselEffect,
+  carouselMode,
+  carouselPerColumn
+}) => allowTouchMove && !isMarquee({ carouselMode }) && !showsSingleSlide(
+  effectToSave(carouselEffect, !!autoWidthOf(carouselAutoWidth)),
+  carouselPerColumn
+);
+var usesFreeDrag = (attributes2) => attributes2.freeMode && canDragFreely(attributes2);
+
 // ../../src/blocks/image-slider/videoFile.ts
 var FILE_URL2 = /^https?:\/\/[^\s"'<>]+$/i;
 var FILE_TYPE = /\.(mp4|m4v|webm|ogv|ogg|mov)$/i;
@@ -3939,33 +3961,6 @@ var showsPlayPause = ({
   images
 }) => showPlayPause === true && (autoplay === true || isMarquee({ carouselMode })) || hasBackgroundVideo(images);
 
-// ../../src/blocks/image-slider/presetClass.ts
-var presetClass = ({
-  presetStyle
-}) => /^[a-z0-9-]+$/.test(presetStyle ?? "") ? ` is-preset-${presetStyle}` : "";
-var presetClass_default = presetClass;
-
-// ../../src/blocks/image-slider/freeDrag.ts
-var FREE_DRAG = { freeMode: { enabled: true, momentum: true } };
-var canDragFreely = ({
-  allowTouchMove,
-  carouselAutoWidth,
-  carouselEffect,
-  carouselMode,
-  carouselPerColumn
-}) => allowTouchMove && !isMarquee({ carouselMode }) && !showsSingleSlide(
-  effectToSave(carouselEffect, !!autoWidthOf(carouselAutoWidth)),
-  carouselPerColumn
-);
-var usesFreeDrag = (attributes2) => attributes2.freeMode && canDragFreely(attributes2);
-
-// ../../src/blocks/image-slider/progressLine.ts
-var showsProgressLine = ({
-  autoplay,
-  showAutoplayProgress
-}) => autoplay === true && showAutoplayProgress === true;
-var progressLine_default = showsProgressLine;
-
 // ../../src/blocks/image-slider/slowZoom.ts
 var hasSlowZoom = ({
   kenBurnsEffect
@@ -3976,6 +3971,117 @@ var slowZoomRest = (attributes2, device) => {
   const hasOneRow = (slideRows(attributes2)?.[device] ?? 1) === 1;
   return hasOneRow && canZoomOn(carouselPerColumn, device, carouselAutoWidth) ? `scale(${Number(kenBurnsScale?.[device]) || 1.15})` : "none";
 };
+
+// ../../src/blocks/image-slider/captionPosition.ts
+var OFF_IMAGE = ["below", "split"];
+var GROUPS = [
+  // Light text on a dark bar, or dark text on whatever is behind the slider.
+  {
+    overlay: {
+      imageCaptionColor: "#ffffff",
+      imageCaptionNormalBackgroundType: "classic",
+      imageCaptionNormalClassicColor: "#00000075"
+    },
+    below: {
+      imageCaptionColor: "#1e1e1e",
+      imageCaptionNormalBackgroundType: "classic",
+      imageCaptionNormalClassicColor: "#00000000"
+    }
+  },
+  // Without Cover there is empty room between a low image and its caption.
+  {
+    overlay: { imageFit: { Desktop: "", Tablet: "", Mobile: "" } },
+    below: { imageFit: { Desktop: "cover", Tablet: "", Mobile: "" } }
+  }
+];
+var isSame = (one, other) => one && other && typeof one === "object" && typeof other === "object" ? Object.entries({ ...one, ...other }).every(
+  ([key]) => isSame(
+    one[key],
+    other[key]
+  )
+) : one === other;
+var captionPositionUpdates = (attributes2, position) => {
+  const groupOf = (value) => OFF_IMAGE.includes(value ?? "") ? "below" : "overlay";
+  const from = groupOf(attributes2.imageCaptionPosition);
+  const to = groupOf(position);
+  if (from === to) {
+    return {};
+  }
+  const untouched = GROUPS.filter(
+    (group) => Object.entries(group[from]).every(
+      ([name, value]) => isSame(attributes2[name], value)
+    )
+  );
+  return Object.assign({}, ...untouched.map((group) => group[to]));
+};
+var captionPosition_default = captionPositionUpdates;
+
+// ../../src/blocks/image-slider/unfold.ts
+var NO_DEVICE2 = { Desktop: false, Tablet: false, Mobile: false };
+var ONE = { Desktop: 1, Tablet: 1, Mobile: 1 };
+var NO_RATIO = { Desktop: "none", Tablet: "none", Mobile: "none" };
+var DOORS = { min: 2, max: 8, default: 6 };
+var CLOSED_SIZE = { min: 48, max: 160, default: 86 };
+var isUnfold = ({
+  carouselMode
+}) => carouselMode === "unfold";
+var withUnfold = (attributes2) => {
+  if (!isUnfold(attributes2)) {
+    return attributes2;
+  }
+  const { imageCaptionPosition, imageFit, infiniteLoop, rewind } = attributes2;
+  const isOffImage = imageCaptionPosition === "below" || imageCaptionPosition === "split";
+  return {
+    ...attributes2,
+    ...isOffImage && {
+      ...captionPosition_default(attributes2, ""),
+      imageCaptionPosition: ""
+    },
+    carouselPerColumn: ONE,
+    carouselAutoWidth: NO_DEVICE2,
+    carouselRows: ONE,
+    slidesPerStep: ONE,
+    centeredSlides: false,
+    centerFewSlides: false,
+    carouselEffect: "slide",
+    kenBurnsEffect: "none",
+    freeMode: false,
+    carouselDirection: "horizontal",
+    showThumbnails: NO_DEVICE2,
+    imageAspectRatio: NO_RATIO,
+    // A picture that leaves a part of its door empty is no door.
+    imageFit: imageFit?.Desktop ? imageFit : { Tablet: "", Mobile: "", ...imageFit, Desktop: "cover" },
+    infiniteLoop: false,
+    rewind: !!(infiniteLoop || rewind)
+  };
+};
+var within = (value, limits) => {
+  const number = Math.round(parseFloat(String(value)));
+  return Number.isNaN(number) ? limits.default : Math.min(limits.max, Math.max(limits.min, number));
+};
+var unfoldDoorsOf = ({ unfoldDoors }, device, count) => Math.min(within(unfoldDoors?.[device], DOORS), Math.max(1, count));
+var unfoldClosedSizeOf = ({ unfoldClosedSize }, device) => within(unfoldClosedSize?.[device], CLOSED_SIZE);
+
+// ../../src/blocks/image-slider/fillLoop.ts
+var FILL_LOOP = "has-filled-loop";
+var canFillLoop = (attributes2) => {
+  const { carouselAutoWidth, carouselEffect, centeredSlides, images } = attributes2;
+  return !!attributes2.infiniteLoop && !!centeredSlides && ["slide", "coverflow"].includes(carouselEffect) && !autoWidthOf(carouselAutoWidth) && !isVertical(attributes2) && !isMarquee(attributes2) && !isUnfold(attributes2) && !usesFreeDrag(attributes2) && !hasSlowZoom(attributes2) && !images.some(({ videoSource }) => videoSource);
+};
+var fillsLoop = (attributes2) => attributes2.fillLoop === true && canFillLoop(attributes2) && visibleSlides_default(attributes2.images).length >= MIN_SLIDES;
+
+// ../../src/blocks/image-slider/presetClass.ts
+var presetClass = ({
+  presetStyle
+}) => /^[a-z0-9-]+$/.test(presetStyle ?? "") ? ` is-preset-${presetStyle}` : "";
+var presetClass_default = presetClass;
+
+// ../../src/blocks/image-slider/progressLine.ts
+var showsProgressLine = ({
+  autoplay,
+  showAutoplayProgress
+}) => autoplay === true && showAutoplayProgress === true;
+var progressLine_default = showsProgressLine;
 
 // ../../src/carousel/linkRel.ts
 var linkRel = ({ newTab, nofollow, sponsored }) => [
@@ -4083,96 +4189,6 @@ var renderThumbnailStrip = (attributes2, slides, isVideo2) => {
 };
 var thumbnailStrip_default = renderThumbnailStrip;
 
-// ../../src/blocks/image-slider/captionPosition.ts
-var OFF_IMAGE = ["below", "split"];
-var GROUPS = [
-  // Light text on a dark bar, or dark text on whatever is behind the slider.
-  {
-    overlay: {
-      imageCaptionColor: "#ffffff",
-      imageCaptionNormalBackgroundType: "classic",
-      imageCaptionNormalClassicColor: "#00000075"
-    },
-    below: {
-      imageCaptionColor: "#1e1e1e",
-      imageCaptionNormalBackgroundType: "classic",
-      imageCaptionNormalClassicColor: "#00000000"
-    }
-  },
-  // Without Cover there is empty room between a low image and its caption.
-  {
-    overlay: { imageFit: { Desktop: "", Tablet: "", Mobile: "" } },
-    below: { imageFit: { Desktop: "cover", Tablet: "", Mobile: "" } }
-  }
-];
-var isSame = (one, other) => one && other && typeof one === "object" && typeof other === "object" ? Object.entries({ ...one, ...other }).every(
-  ([key]) => isSame(
-    one[key],
-    other[key]
-  )
-) : one === other;
-var captionPositionUpdates = (attributes2, position) => {
-  const groupOf = (value) => OFF_IMAGE.includes(value ?? "") ? "below" : "overlay";
-  const from = groupOf(attributes2.imageCaptionPosition);
-  const to = groupOf(position);
-  if (from === to) {
-    return {};
-  }
-  const untouched = GROUPS.filter(
-    (group) => Object.entries(group[from]).every(
-      ([name, value]) => isSame(attributes2[name], value)
-    )
-  );
-  return Object.assign({}, ...untouched.map((group) => group[to]));
-};
-var captionPosition_default = captionPositionUpdates;
-
-// ../../src/blocks/image-slider/unfold.ts
-var NO_DEVICE2 = { Desktop: false, Tablet: false, Mobile: false };
-var ONE = { Desktop: 1, Tablet: 1, Mobile: 1 };
-var NO_RATIO = { Desktop: "none", Tablet: "none", Mobile: "none" };
-var DOORS = { min: 2, max: 8, default: 6 };
-var CLOSED_SIZE = { min: 48, max: 160, default: 86 };
-var isUnfold = ({
-  carouselMode
-}) => carouselMode === "unfold";
-var withUnfold = (attributes2) => {
-  if (!isUnfold(attributes2)) {
-    return attributes2;
-  }
-  const { imageCaptionPosition, imageFit, infiniteLoop, rewind } = attributes2;
-  const isOffImage = imageCaptionPosition === "below" || imageCaptionPosition === "split";
-  return {
-    ...attributes2,
-    ...isOffImage && {
-      ...captionPosition_default(attributes2, ""),
-      imageCaptionPosition: ""
-    },
-    carouselPerColumn: ONE,
-    carouselAutoWidth: NO_DEVICE2,
-    carouselRows: ONE,
-    slidesPerStep: ONE,
-    centeredSlides: false,
-    centerFewSlides: false,
-    carouselEffect: "slide",
-    kenBurnsEffect: "none",
-    freeMode: false,
-    carouselDirection: "horizontal",
-    showThumbnails: NO_DEVICE2,
-    imageAspectRatio: NO_RATIO,
-    // A picture that leaves a part of its door empty is no door.
-    imageFit: imageFit?.Desktop ? imageFit : { Tablet: "", Mobile: "", ...imageFit, Desktop: "cover" },
-    infiniteLoop: false,
-    rewind: !!(infiniteLoop || rewind)
-  };
-};
-var within = (value, limits) => {
-  const number = Math.round(parseFloat(String(value)));
-  return Number.isNaN(number) ? limits.default : Math.min(limits.max, Math.max(limits.min, number));
-};
-var unfoldDoorsOf = ({ unfoldDoors }, device, count) => Math.min(within(unfoldDoors?.[device], DOORS), Math.max(1, count));
-var unfoldClosedSizeOf = ({ unfoldClosedSize }, device) => within(unfoldClosedSize?.[device], CLOSED_SIZE);
-
 // ../../src/blocks/image-slider/save.tsx
 var import_jsx_runtime6 = require("react/jsx-runtime");
 var VIDEO_ID_PATTERNS = {
@@ -4254,9 +4270,7 @@ function Save({ attributes: stored }) {
     isVideo
   );
   const blockProps = import_block_editor.useBlockProps.save({
-    className: `gslider-image-slider-wrapper ${blockId} ${navigationArrowPositionType} ${navigationArrowPosition} ${showPagination?.Desktop || showPagination?.Tablet || showPagination?.Mobile ? "has-pagination" : ""}${trimmedGlobalClass ? ` ${trimmedGlobalClass}` : ""}${captionClasses_default(attributes2)}${thumbnailStrip ? " has-thumb-strip" : ""}${hasSlowZoom(attributes2) ? " has-ken-burns" : ""}${autoWidthClasses(autoWidth)}${isMarquee(attributes2) ? " is-mode-marquee" : ""}${verticalClasses(chosen)}${hasImageOverlay(attributes2) ? " has-image-overlay" : ""}${rows ? " has-rows" : ""}${thumbnailStrip ? sideThumbsClasses(sideThumbs(attributes2)) : ""}${splitClasses(attributes2)}${centersFew ? " has-few-centered" : ""}${isUnfold(attributes2) ? " is-mode-unfold" : ""}${presetClass_default(
-      chosen
-    )}`,
+    className: `gslider-image-slider-wrapper ${blockId} ${navigationArrowPositionType} ${navigationArrowPosition} ${showPagination?.Desktop || showPagination?.Tablet || showPagination?.Mobile ? "has-pagination" : ""}${trimmedGlobalClass ? ` ${trimmedGlobalClass}` : ""}${captionClasses_default(attributes2)}${thumbnailStrip ? " has-thumb-strip" : ""}${hasSlowZoom(attributes2) ? " has-ken-burns" : ""}${autoWidthClasses(autoWidth)}${isMarquee(attributes2) ? " is-mode-marquee" : ""}${verticalClasses(chosen)}${hasImageOverlay(attributes2) ? " has-image-overlay" : ""}${rows ? " has-rows" : ""}${thumbnailStrip ? sideThumbsClasses(sideThumbs(attributes2)) : ""}${splitClasses(attributes2)}${centersFew ? " has-few-centered" : ""}${fillsLoop(attributes2) ? ` ${FILL_LOOP}` : ""}${isUnfold(attributes2) ? " is-mode-unfold" : ""}${presetClass_default(chosen)}`,
     ...globalID ? { id: globalID } : {}
   });
   const captionEnabled = {

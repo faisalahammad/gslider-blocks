@@ -3086,6 +3086,110 @@ test( 'the mouse wheel leaves a vertical image slider at its last slide', async 
 	} ).toPass( { timeout: 15000 } );
 } );
 
+test( 'a centered loop with three images is filled at both sides', async ( {
+	page,
+} ) => {
+	await openEditor( page, '/wp-admin/post-new.php' );
+	await page.evaluate( () => {
+		const { createBlock } = window.wp.blocks;
+		const { dispatch } = window.wp.data;
+		const all = ( value ) => ( {
+			Desktop: value,
+			Tablet: value,
+			Mobile: value,
+		} );
+		dispatch( 'core/block-editor' ).insertBlock(
+			createBlock( 'gslider-blocks/image-slider', {
+				images: [ 1, 2, 3 ].map( ( number ) => ( {
+					id: number,
+					url: '/wp-content/plugins/gslider-blocks/assets/images/patterns/product-1.svg',
+					alt: `Alt ${ number }`,
+				} ) ),
+				carouselPerColumn: all( 3 ),
+				centeredSlides: true,
+				enableLightbox: all( true ),
+				showPagination: all( true ),
+				speed: all( 100 ),
+			} )
+		);
+		dispatch( 'core/edit-post' ).openGeneralSidebar( 'edit-post/block' );
+	} );
+	const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
+	const settings = page.locator( '.block-editor-block-inspector' );
+	// The images in view from left to right, a copy with a "c", and the dots.
+	const row = ( root ) =>
+		root
+			.locator( '.gslider-image-slider-wrapper > .swiper-initialized' )
+			.evaluate( ( slider ) => {
+				const frame = slider.getBoundingClientRect();
+				const inView = [ ...slider.querySelectorAll( '.swiper-slide' ) ]
+					.map( ( slide ) => ( {
+						box: slide.getBoundingClientRect(),
+						name:
+							slide.querySelector( 'img' ).alt.slice( -1 ) +
+							( slide.classList.contains( 'is-marquee-copy' )
+								? 'c'
+								: '' ),
+					} ) )
+					.filter(
+						( { box } ) =>
+							box.right > frame.left + 9 &&
+							box.left < frame.right - 9
+					)
+					.sort( ( a, b ) => a.box.left - b.box.left )
+					.map( ( { name } ) => name )
+					.join( ' ' );
+				return `${ inView }, ${
+					slider.parentElement.querySelectorAll(
+						'.swiper-pagination-bullet'
+					).length
+				} dots`;
+			} );
+	const panel = settings.getByRole( 'button', {
+		name: 'Carousel Settings',
+		exact: true,
+	} );
+	if ( ( await panel.getAttribute( 'aria-expanded' ) ) !== 'true' ) {
+		await panel.click();
+	}
+	// Nothing before the first image.
+	await expect.poll( () => row( canvas ) ).toBe( '1 2, 3 dots' );
+	const toggle = settings.getByLabel( 'Fill the Loop', { exact: true } );
+	await toggle.click();
+	await expect.poll( () => row( canvas ) ).toBe( '3 1 2, 3 dots' );
+	const next = '.swiper-button-next';
+	for ( const images of [ '1 2 3', '2 3 1', '3 1 2' ] ) {
+		await canvas.locator( next ).click();
+		await expect.poll( () => row( canvas ) ).toBe( `${ images }, 3 dots` );
+	}
+
+	const link = await page.evaluate( async () => {
+		const { dispatch, select } = window.wp.data;
+		dispatch( 'core/editor' ).editPost( {
+			title: 'Filled loop',
+			status: 'publish',
+		} );
+		await dispatch( 'core/editor' ).savePost();
+		return select( 'core/editor' ).getCurrentPost().link;
+	} );
+	await page.goto( link );
+	await expect.poll( () => row( page ) ).toBe( '3 1 2, 3 dots' );
+	for ( const images of [ '1 2 3', '2 3 1' ] ) {
+		await page.locator( next ).first().click();
+		await expect.poll( () => row( page ) ).toBe( `${ images }, 3 dots` );
+	}
+	// Each image once.
+	await page
+		.locator( '.swiper-slide-active .gslider-image-item a' )
+		.first()
+		.click();
+	await expect(
+		page.getByRole( 'group', { name: 'Image 3 of 3', exact: true } )
+	).toBeVisible();
+	await page.keyboard.press( 'Escape' );
+	await expect.poll( () => row( page ) ).toBe( '2 3 1, 3 dots' );
+} );
+
 test( 'an image slider gets two rows in its settings', async ( { page } ) => {
 	await openEditor( page, '/wp-admin/post-new.php' );
 	await page.evaluate( () => {

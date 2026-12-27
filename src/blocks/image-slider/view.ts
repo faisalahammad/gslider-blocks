@@ -53,6 +53,7 @@ import {
 	letTabThrough,
 	watchFocus,
 } from './keyboard';
+import { withFilledLoop } from './fillLoop';
 import { bindImageLightbox } from './lightbox';
 import { hasLoopingVideo, initLoopingVideos } from './loopingVideos';
 import keepLoopOrder from './loopOrder';
@@ -279,6 +280,7 @@ document.addEventListener( 'DOMContentLoaded', () => {
 			};
 		}
 
+		settings = withFilledLoop( settings, swiperEl );
 		// Rewind where a loop has too few slides. fitLoop() reads the effect.
 		settings.breakpoints = fitLoop(
 			settings.breakpoints,

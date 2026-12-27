@@ -34,7 +34,7 @@
       "creative"
     ]
   },
-  "totalAttributes": 495,
+  "totalAttributes": 496,
   "slideItemSchema": {
     "type": "object",
     "properties": {
@@ -618,6 +618,10 @@
     "infiniteLoop": {
       "type": "boolean",
       "default": true
+    },
+    "fillLoop": {
+      "type": "boolean",
+      "default": false
     },
     "rewind": {
       "type": "boolean",

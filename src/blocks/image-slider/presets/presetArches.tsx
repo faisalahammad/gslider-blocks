@@ -22,6 +22,7 @@ export const archesStyles: PresetStyles = {
 	carouselPerColumn: { Desktop: 4.2, Tablet: 3, Mobile: 1.7 },
 	carouselPerColumnGap: { Desktop: 26, Tablet: 18, Mobile: 6 },
 	centeredSlides: true,
+	fillLoop: true,
 	autoplayProgressColor: olive,
 
 	imageAspectRatio: allDevices( '2/3' ),

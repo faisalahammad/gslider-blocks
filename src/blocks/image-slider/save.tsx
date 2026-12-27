@@ -14,6 +14,7 @@ import { withDeviceImages } from './deviceImages';
 import { hasImageOverlay, slideOverlayClass } from './imageOverlay';
 import { lightboxOptionsToSave } from './lightboxOptions';
 import { centersFewSlides } from './fewSlides';
+import { FILL_LOOP, fillsLoop } from './fillLoop';
 import { isMarquee, withMarquee } from './marquee';
 import { showsPlayPause } from './playPause';
 import presetClass from './presetClass';
@@ -161,9 +162,9 @@ export default function Save( { attributes: stored }: SaveProps ) {
 			thumbnailStrip ? sideThumbsClasses( sideThumbs( attributes ) ) : ''
 		}${ splitClasses( attributes ) }${
 			centersFew ? ' has-few-centered' : ''
-		}${ isUnfold( attributes ) ? ' is-mode-unfold' : '' }${ presetClass(
-			chosen
-		) }`,
+		}${ fillsLoop( attributes ) ? ` ${ FILL_LOOP }` : '' }${
+			isUnfold( attributes ) ? ' is-mode-unfold' : ''
+		}${ presetClass( chosen ) }`,
 		...( globalID ? { id: globalID } : {} ),
 	} );
 

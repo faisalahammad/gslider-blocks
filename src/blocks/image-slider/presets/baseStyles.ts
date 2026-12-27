@@ -68,6 +68,7 @@ export const baseStyles = {
 	cardsSlideShadows: true,
 	kenBurnsEffect: 'none',
 	kenBurnsScale: allDevices( 1.15 ),
+	fillLoop: false,
 	infiniteLoop: true,
 	rewind: false,
 	allowTouchMove: true,

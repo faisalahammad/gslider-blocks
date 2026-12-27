@@ -116,6 +116,11 @@ const settingsAttributes = {
 		type: 'boolean',
 		default: true,
 	},
+	/** Repeats the images where a centred loop has too few of them. */
+	fillLoop: {
+		type: 'boolean',
+		default: false,
+	},
 	rewind: {
 		type: 'boolean',
 		default: false,

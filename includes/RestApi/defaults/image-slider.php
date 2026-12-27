@@ -84,6 +84,7 @@ return [
 		'Mobile' => 3,
 	],
 	'infiniteLoop' => true,
+	'fillLoop' => false,
 	'rewind' => false,
 	'centeredSlides' => false,
 	'centerFewSlides' => false,
