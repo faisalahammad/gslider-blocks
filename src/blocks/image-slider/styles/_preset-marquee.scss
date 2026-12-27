@@ -45,7 +45,13 @@
 				height: 44px;
 				margin-inline: auto;
 				border-radius: 22px;
+			}
+
+			// Two times: many themes fill and color every button, with more weight in
+			// a group that has a background color.
+			.gslider-play-pause.gslider-play-pause {
 				background: #16302c;
+				color: #fff;
 
 				&:hover {
 					background: #2c564f;

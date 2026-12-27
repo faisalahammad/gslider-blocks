@@ -70,14 +70,20 @@
 			inset-inline: auto 160px;
 			width: 44px;
 			height: 44px;
-			background: none;
-
-			&:hover {
-				background: rgba(255, 255, 255, 0.16);
-			}
 
 			&:dir(rtl) {
 				inset-inline: 160px auto;
+			}
+		}
+
+		// Three times: many themes fill and color every button, with more weight
+		// in a group that has a background color.
+		.gslider-play-pause.gslider-play-pause.gslider-play-pause {
+			background: none;
+			color: #fff;
+
+			&:hover {
+				background: rgba(255, 255, 255, 0.16);
 			}
 		}
 

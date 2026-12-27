@@ -5,15 +5,10 @@
  */
 @mixin styles {
 
-	// Light: the hover color of the settings wins. On white, 70% has a contrast
-	// of 4.5:1 with a text color up to #3b3b3b, and of 3:1 up to #666. A browser
-	// without `color-mix()` shows every name in the full color.
-	:where(.gslider-image-slider-wrapper.has-names > .swiper-pagination) > .swiper-pagination-bullet {
+	// Two times: a theme can give the buttons under the pointer a color. The hover
+	// color of the settings still wins.
+	:where(.gslider-image-slider-wrapper.has-names > .swiper-pagination) > .swiper-pagination-bullet.swiper-pagination-bullet {
 		color: inherit;
-
-		&:where(:not(.swiper-pagination-bullet-active, :hover)) {
-			color: color-mix(in srgb, currentcolor 70%, transparent);
-		}
 	}
 
 	.gslider-image-slider-wrapper.has-names > .swiper-pagination {
@@ -30,7 +25,6 @@
 			padding: 4px 0;
 			border: 0;
 			border-radius: 0;
-			background: none;
 			opacity: 1;
 			font: inherit;
 			letter-spacing: inherit;
@@ -56,6 +50,19 @@
 		}
 	}
 
+	// Strong: many themes color a button that is not under the pointer, often in
+	// the color of the page. The names take the color of the list, where the
+	// settings print. On white, 70% has a contrast of 4.5:1 with a text color up
+	// to #3b3b3b, and of 3:1 up to #666. A browser without `color-mix()` shows
+	// every name in the full color.
+	.gslider-image-slider-wrapper.has-names.has-names > .swiper-pagination > .swiper-pagination-bullet:not(:hover) {
+		color: inherit;
+
+		&:where(:not(.swiper-pagination-bullet-active)) {
+			color: color-mix(in srgb, currentcolor 70%, transparent);
+		}
+	}
+
 	// The room of the list, before Swiper has drawn the names. Light: a preset
 	// gives its own.
 	@media (scripting: enabled) {
@@ -72,10 +79,12 @@
 		}
 	}
 
-	// Three times: the dots of a vertical slider have such a weight.
+	// Three times: the dots of a vertical slider have such a weight, and themes
+	// fill the buttons in a group with a background color.
 	.gslider-image-slider-wrapper.has-names.has-names.has-names > .swiper-pagination > .swiper-pagination-bullet {
 		display: flex;
 		margin: 0;
+		background: none;
 
 		// Inside, as a list that scrolls cuts what is around a name.
 		&:focus-visible {

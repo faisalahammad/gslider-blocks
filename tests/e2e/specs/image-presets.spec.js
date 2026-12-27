@@ -122,3 +122,83 @@ test( 'gallery-grid: no room is kept for arrows that are not there', async ( {
 	await expect( page.locator( '.swiper-button-next' ).first() ).toBeVisible();
 	expect( await roomBelow( 0 ) ).toBeGreaterThan( 50 );
 } );
+
+/** What a classic theme does to every button, also in a colored group. */
+const THEME_BUTTONS = `
+	button:not(:hover):not(:active):not(.has-text-color),
+	.has-background button:not(:hover):not(:active):not(.has-text-color) {
+		background-color: rgb(1, 2, 3);
+		color: rgb(209, 228, 221);
+	}
+	button:hover { background-color: rgb(1, 2, 3); color: rgb(209, 228, 221); }
+	button { padding: 15px 30px; border: 3px solid; }
+	* { transition: none !important; }
+`;
+
+/**
+ * Color, background, padding and border of an element.
+ *
+ * @param {Object} locator Locator of the element.
+ * @return {Promise<string[]>} Computed values.
+ */
+const lookOf = ( locator ) =>
+	locator.evaluate( ( element ) => {
+		const style = window.getComputedStyle( element );
+		return [
+			style.color,
+			style.backgroundColor,
+			style.padding,
+			style.borderInlineWidth,
+		];
+	} );
+
+test( 'the names and the pause button do not look like the buttons of a theme', async ( {
+	page,
+} ) => {
+	const looks = async () => {
+		const result = {};
+		for ( const [ index, name ] of [ 'inherited', 'chosen' ].entries() ) {
+			const names = page
+				.locator( '.is-preset-contents' )
+				.nth( index )
+				.locator( '.swiper-pagination-bullet' );
+			for ( const place of [ 0, 1 ] ) {
+				await page.mouse.move( 0, 0 );
+				result[ `${ name } ${ place }` ] = await lookOf(
+					names.nth( place )
+				);
+				await names.nth( place ).focus();
+				result[ `${ name } ${ place } focus` ] = await lookOf(
+					names.nth( place )
+				);
+				await names.nth( place ).hover();
+				result[ `${ name } ${ place } hover` ] = await lookOf(
+					names.nth( place )
+				);
+			}
+		}
+		for ( const name of [ 'hero', 'marquee' ] ) {
+			const button = page.locator(
+				`.is-preset-${ name } .gslider-play-pause`
+			);
+			await page.mouse.move( 0, 0 );
+			result[ name ] = await lookOf( button );
+			await button.hover();
+			result[ `${ name } hover` ] = await lookOf( button );
+		}
+		return result;
+	};
+	await page.goto( '/image-in-colored-group/' );
+	await new Slider( page, 'image-slider' ).ready();
+	await page.addStyleTag( {
+		content: '* { transition: none !important; }',
+	} );
+	const before = await looks();
+	expect( before[ 'inherited 0' ][ 0 ] ).toBe( 'rgb(40, 48, 61)' );
+	expect( before[ 'chosen 0' ][ 0 ] ).toBe( 'rgb(170, 0, 0)' );
+	expect( before[ 'chosen 1 hover' ][ 0 ] ).toBe( 'rgb(0, 0, 204)' );
+	expect( before.marquee[ 0 ] ).toBe( 'rgb(255, 255, 255)' );
+
+	await page.addStyleTag( { content: THEME_BUTTONS } );
+	expect( await looks() ).toEqual( before );
+} );

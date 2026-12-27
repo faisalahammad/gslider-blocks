@@ -1131,6 +1131,18 @@ const PAGES = {
 		preset( name, titledSlides ),
 		'</div><!-- /wp:group --><!-- wp:html --></div><!-- /wp:html -->',
 	] ),
+	// In a group with a background color, where themes style buttons the most.
+	'image-in-colored-group': [
+		'<!-- wp:group {"style":{"color":{"background":"#ffffff","text":"#28303d"}}} --><div class="wp-block-group has-text-color has-background" style="color:#28303d;background-color:#ffffff">',
+		preset( 'contents', titledSlides ),
+		preset( 'contents', titledSlides, {
+			paginationFractionColor: '#aa0000',
+			paginationFractionColorHover: '#0000cc',
+		} ),
+		preset( 'hero', titledSlides ),
+		preset( 'marquee', titledSlides ),
+		'</div><!-- /wp:group -->',
+	],
 	// The parent does not say how wide the slider is, and a row of a theme with a
 	// text beside it.
 	'image-unfold-in-group': [ {}, { presetStyle: 'framed' } ].flatMap(
