@@ -176,6 +176,37 @@ test( 'the open door keeps its room in a narrow column', async ( { page } ) => {
 	}
 } );
 
+test( 'the slider is as wide as its place in a vertical Group and in a flex box of a theme', async ( {
+	page,
+} ) => {
+	for ( const width of [ 1280, 390 ] ) {
+		await page.setViewportSize( { width, height: 900 } );
+		await page.goto( '/image-unfold-in-group/' );
+		await started( page, 12 );
+		const places = await page.locator( '.e2e-place' ).evaluateAll(
+			( all, wrappers ) =>
+				all.map( ( place ) => {
+					const text = place.querySelector( ':scope > span' );
+					return {
+						hasText: !! text,
+						isInside: place.scrollWidth <= place.clientWidth,
+						left:
+							place.clientWidth -
+							( text?.offsetWidth ?? 0 ) -
+							place.querySelector( wrappers ).offsetWidth,
+					};
+				} ),
+			WRAPPERS
+		);
+		expect( places ).toHaveLength( 12 );
+		for ( const { hasText, isInside, left } of places ) {
+			expect( isInside ).toBe( true );
+			// The text may keep a little more room than it needs.
+			expect( left ).toBeLessThanOrEqual( hasText ? 20 : 1 );
+		}
+	}
+} );
+
 for ( const reducedMotion of [ 'no-preference', 'reduce' ] ) {
 	test( `the focus stays in the row when its door leaves: ${ reducedMotion }`, async ( {
 		page,

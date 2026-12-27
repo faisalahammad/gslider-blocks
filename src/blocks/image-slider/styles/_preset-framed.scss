@@ -8,6 +8,12 @@ $cord: "%2322281d";
 
 @mixin styles {
 
+	// The container below says nothing about its own width, see _unfold.scss.
+	:where(.gslider-image-slider-wrapper.is-preset-framed:not(.is-layout-flex:not(.is-vertical) > *)) {
+		flex-shrink: 1;
+		width: stretch;
+	}
+
 	// Light: a shadow of the settings wins.
 	.gslider-image-slider-wrapper:where(.is-preset-framed) :is(.swiper-button-prev, .swiper-button-next) {
 		box-shadow: inset 0 -2px 0 currentcolor;

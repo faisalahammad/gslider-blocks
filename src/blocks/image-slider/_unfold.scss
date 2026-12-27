@@ -78,6 +78,15 @@ $nudge: "var(--gslider-door-nudge, 0px)";
 		}
 	}
 
+	// The doors take their size from the row, so the row says nothing about its
+	// own. Where the slider is only as wide as its content, such as in a vertical
+	// Group, it would be 0px wide. It may shrink beside others, as it cannot grow
+	// without end like the sliders in style.scss. A Row has a rule there.
+	:where(.gslider-image-slider-wrapper.is-mode-unfold:not(.is-layout-flex:not(.is-vertical) > *)) {
+		flex-shrink: 1;
+		width: stretch;
+	}
+
 	.gslider-image-slider-wrapper.is-mode-unfold {
 
 		> .swiper {

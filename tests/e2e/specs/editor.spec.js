@@ -4375,6 +4375,56 @@ test.describe( 'the slides of an image slider get another order', () => {
 		}
 	} );
 
+	for ( const [ kind, settings ] of [
+		[ 'a row of doors', { carouselMode: 'unfold' } ],
+		[ 'the preset Framed', { presetStyle: 'framed' } ],
+	] ) {
+		test( `${ kind } is as wide as a vertical Group`, async ( {
+			page,
+		} ) => {
+			await openEditor( page, '/wp-admin/post-new.php' );
+			const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
+			await addSlider( page, settings );
+			await page.evaluate( () => {
+				const { select, dispatch } = window.wp.data;
+				const [ slider ] = select( 'core/block-editor' ).getBlocks();
+				const { createBlock, cloneBlock } = window.wp.blocks;
+				dispatch( 'core/block-editor' ).replaceBlocks(
+					slider.clientId,
+					[ 'left', 'center', 'right', 'stretch' ].map(
+						( justifyContent ) =>
+							createBlock(
+								'core/group',
+								{
+									layout: {
+										type: 'flex',
+										orientation: 'vertical',
+										justifyContent,
+									},
+								},
+								[ cloneBlock( slider ) ]
+							)
+					)
+				);
+			} );
+			const sliders = canvas.locator(
+				'.wp-block-group .gslider-image-slider-wrapper'
+			);
+			await expect( sliders ).toHaveCount( 4 );
+			for ( const slider of await sliders.all() ) {
+				await expect
+					.poll( () =>
+						slider.evaluate(
+							( root ) =>
+								root.closest( '.wp-block-group' ).clientWidth -
+								root.offsetWidth
+						)
+					)
+					.toBeLessThanOrEqual( 1 );
+			}
+		} );
+	}
+
 	for ( const [ kind, mode ] of [
 		[ 'a carousel', {} ],
 		[ 'a row of doors', { carouselMode: 'unfold' } ],

@@ -1046,6 +1046,30 @@ const PAGES = {
 			carouselPerColumnGap: allDevices( 20 ),
 		} ),
 	],
+	// The parent does not say how wide the slider is, and a row of a theme with a
+	// text beside it.
+	'image-unfold-in-group': [ {}, { presetStyle: 'framed' } ].flatMap(
+		( settings ) => {
+			const slider = doors( 5, {
+				...settings,
+				...( settings.presetStyle && { carouselMode: 'carousel' } ),
+			} );
+			return [
+				...[ 'left', 'center', 'right', 'stretch' ].flatMap(
+					( justifyContent ) => [
+						`<!-- wp:group {"className":"e2e-place","layout":{"type":"flex","orientation":"vertical","justifyContent":"${ justifyContent }"}} --><div class="wp-block-group e2e-place">`,
+						slider,
+						'</div><!-- /wp:group -->',
+					]
+				),
+				'<!-- wp:html --><div class="e2e-place" style="display: flex; flex-direction: column; align-items: center;"><!-- /wp:html -->',
+				slider,
+				'<!-- wp:html --></div><div class="e2e-place" style="display: flex;"><!-- /wp:html -->',
+				slider,
+				'<!-- wp:html --><span>Text</span></div><!-- /wp:html -->',
+			];
+		}
+	),
 	'image-loop-or-rewind': [
 		[
 			'image-slider',
