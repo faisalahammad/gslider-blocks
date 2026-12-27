@@ -297,6 +297,19 @@
 
 @include play-pause.styles(".gslider-image-slider-wrapper");
 @include play-pause-saved.styles(".gslider-image-slider-wrapper");
+
+// The look of the shared rule once more, with more weight. Many themes fill and
+// color every button, some of them in the same color in a group that has a
+// background color. A preset has its own look in a later file.
+.gslider-image-slider-wrapper .gslider-play-pause.gslider-play-pause.gslider-play-pause.gslider-play-pause {
+	background-color: rgba(17, 28, 45, 0.75);
+	color: #fff;
+
+	&:hover {
+		background-color: rgba(17, 28, 45, 0.92);
+	}
+}
+
 @include autoplay-progress.styles(".gslider-image-slider-wrapper");
 @include corner-transition.styles(".gslider-image-slider-wrapper");
 // Too small to read in the corner.

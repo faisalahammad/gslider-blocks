@@ -1160,6 +1160,7 @@ const PAGES = {
 		} ),
 		preset( 'hero', titledSlides ),
 		preset( 'marquee', titledSlides ),
+		[ 'image-slider', { autoplay: true, showPlayPause: true } ],
 		'</div><!-- /wp:group -->',
 	],
 	// The parent does not say how wide the slider is, and a row of a theme with a

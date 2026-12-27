@@ -177,10 +177,12 @@ test( 'the names and the pause button do not look like the buttons of a theme', 
 				);
 			}
 		}
-		for ( const name of [ 'hero', 'marquee' ] ) {
-			const button = page.locator(
-				`.is-preset-${ name } .gslider-play-pause`
-			);
+		for ( const [ name, root ] of Object.entries( {
+			hero: '.is-preset-hero',
+			marquee: '.is-preset-marquee',
+			plain: '.gslider-image-slider-wrapper:not( [class*="is-preset-"] )',
+		} ) ) {
+			const button = page.locator( `${ root } .gslider-play-pause` );
 			await page.mouse.move( 0, 0 );
 			result[ name ] = await lookOf( button );
 			await button.hover();
@@ -198,6 +200,10 @@ test( 'the names and the pause button do not look like the buttons of a theme', 
 	expect( before[ 'chosen 0' ][ 0 ] ).toBe( 'rgb(170, 0, 0)' );
 	expect( before[ 'chosen 1 hover' ][ 0 ] ).toBe( 'rgb(0, 0, 204)' );
 	expect( before.marquee[ 0 ] ).toBe( 'rgb(255, 255, 255)' );
+	expect( before.plain.slice( 0, 2 ) ).toEqual( [
+		'rgb(255, 255, 255)',
+		'rgba(17, 28, 45, 0.75)',
+	] );
 
 	await page.addStyleTag( { content: THEME_BUTTONS } );
 	expect( await looks() ).toEqual( before );
