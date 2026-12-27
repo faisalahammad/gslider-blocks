@@ -15,7 +15,6 @@ import presetGalleryGrid, {
 	galleryGridStyles,
 } from './presets/presetGalleryGrid';
 import presetHero, { heroStyles } from './presets/presetHero';
-import presetHorizon, { horizonStyles } from './presets/presetHorizon';
 import presetMarquee, { marqueeStyles } from './presets/presetMarquee';
 import presetNextUp, { nextUpStyles } from './presets/presetNextUp';
 import presetStack, { stackStyles } from './presets/presetStack';
@@ -41,7 +40,6 @@ export const presetStyles: Record< string, PresetStyles > = {
 	coverflow: coverflowStyles,
 	filmstrip: filmstripStyles,
 	marquee: marqueeStyles,
-	horizon: horizonStyles,
 	'next-up': nextUpStyles,
 	unfold: unfoldStyles,
 };
@@ -60,7 +58,6 @@ export const IMAGE_SLIDER_PRESETS: Preset[] = [
 	presetCoverflow,
 	presetFilmstrip,
 	presetMarquee,
-	presetHorizon,
 	presetNextUp,
 	presetUnfold,
 ];

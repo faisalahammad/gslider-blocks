@@ -52,7 +52,7 @@ const centerPadding = ( attributes: ImageSliderAttributes, device: Device ) => {
  * weight against some themes, and takes the shadow of the settings from a
  * variable (styles/_arrow-line.scss).
  */
-const LINE_PRESETS = [ 'classic', 'framed', 'horizon', 'next-up' ];
+const LINE_PRESETS = [ 'classic', 'framed', 'next-up' ];
 
 /**
  * The rules of the arrows.

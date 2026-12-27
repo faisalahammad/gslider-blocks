@@ -408,7 +408,7 @@ it( 'prints a shadow of the arrows for the presets that draw a line there', () =
 			)
 		)
 		.map( ( file ) => file.replace( /^_preset-|\.scss$/g, '' ) );
-	expect( withLine ).toHaveLength( 4 );
+	expect( withLine ).toHaveLength( 3 );
 	expect( slugs.filter( printed ).sort() ).toEqual( withLine.sort() );
 	expect( printed( DEFAULT_PRESET ) ).toBe( false );
 } );
@@ -662,28 +662,6 @@ describe( 'The Marquee preset', () => {
 	it( 'keeps the arrows for visitors who ask for reduced motion', () => {
 		DEVICES.forEach( ( device ) =>
 			expect( marquee.showNavigation[ device ] ).toBe( true )
-		);
-	} );
-} );
-
-describe( 'The Horizon preset', () => {
-	const { horizon } = presetStyles;
-
-	it( 'moves up and down where the page can still be scrolled', () => {
-		expect( horizon.carouselDirection ).toBe( 'vertical' );
-		expect( horizon.carouselVerticalDevices ).toEqual( {
-			Desktop: true,
-			Tablet: true,
-			Mobile: false,
-		} );
-	} );
-
-	it( 'shows three strips on every device', () => {
-		DEVICES.forEach( ( device ) =>
-			expect(
-				horizon.carouselPerColumn[ device ] *
-					horizon.carouselRows[ device ]
-			).toBe( 3 )
 		);
 	} );
 } );

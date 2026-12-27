@@ -1297,7 +1297,6 @@ export const savedCases = [
 	slider( 'preset-coverflow', applyPreset( {}, 'coverflow' ) ),
 	slider( 'preset-filmstrip', applyPreset( {}, 'filmstrip' ) ),
 	slider( 'preset-marquee', applyPreset( {}, 'marquee' ) ),
-	slider( 'preset-horizon', applyPreset( {}, 'horizon' ) ),
 	slider( 'preset-next-up', applyPreset( {}, 'next-up' ) ),
 	slider( 'pagination-names', {
 		paginationType: 'names',

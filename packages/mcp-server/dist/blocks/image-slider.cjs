@@ -5909,7 +5909,7 @@ var centerPadding = (attributes2, device) => {
   const size = centerRoom(attributes2, device);
   return verticalDevices(attributes2)[device] ? `${size} 0` : `0 ${size}`;
 };
-var LINE_PRESETS = ["classic", "framed", "horizon", "next-up"];
+var LINE_PRESETS = ["classic", "framed", "next-up"];
 var buildNavigationDesktop = (attributes2) => {
   const arrowShadow = (value) => `box-shadow: ${value};${LINE_PRESETS.includes(attributes2.presetStyle) ? ` --gslider-arrow-shadow: ${value};` : ""}`;
   const {

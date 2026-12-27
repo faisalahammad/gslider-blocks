@@ -11,14 +11,12 @@ const WIDTHS = [ 1280, 390 ];
 
 /**
  * What has to stay in place in each preset. With six pictures Gallery Grid needs
- * no arrows, and their room goes. Horizon hides its arrows until they are in
- * place.
+ * no arrows, and their room goes.
  */
 const PRESETS = {
 	stack: [ 'slider', 'picture', 'caption', 'arrow', 'text' ],
 	arches: [ 'slider', 'picture', 'caption', 'arrow', 'text' ],
 	framed: [ 'slider', 'picture', 'caption', 'arrow', 'text' ],
-	horizon: [ 'slider', 'picture', 'caption', 'text' ],
 	'gallery-grid': [ 'picture', 'lastPicture' ],
 };
 

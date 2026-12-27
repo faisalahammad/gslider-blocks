@@ -192,13 +192,12 @@ const PRESETS = readdirSync(
 	new URL( '../../../src/blocks/image-slider/styles/', import.meta.url )
 ).flatMap( ( file ) => file.match( /^_preset-(.+)\.scss$/ )?.[ 1 ] ?? [] );
 
-const NARROW_PRESETS = [ 'unfold', 'next-up', 'coverflow', 'horizon' ];
+const NARROW_PRESETS = [ 'unfold', 'next-up', 'coverflow' ];
 
 const START_PRESETS = [
 	'stack',
 	'arches',
 	'framed',
-	'horizon',
 	'gallery-grid',
 ];
 
@@ -1217,7 +1216,6 @@ const PAGES = {
 			navigationArrowBoxShadowCssValue: '0 4px 12px 0 #cc0000',
 		} ),
 		preset( 'framed', titledSlides ),
-		preset( 'horizon', titledSlides ),
 		preset( 'next-up', titledSlides, {
 			navigationArrowPositionType: 'outside',
 		} ),

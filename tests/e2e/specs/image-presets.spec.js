@@ -4,7 +4,7 @@
  */
 const { test, expect, Slider } = require( '../slider' );
 
-const PRESETS = [ 'unfold', 'next-up', 'coverflow', 'horizon' ];
+const PRESETS = [ 'unfold', 'next-up', 'coverflow' ];
 
 const open = async ( page, slug, preset ) => {
 	await page.goto( `/${ slug }/` );
@@ -276,7 +276,6 @@ test( 'the controls stay as they are under the pointer and after a click', async
 			[ 'classic', 0 ],
 			[ 'framed', 0 ],
 			[ 'classic', 1 ],
-			[ 'horizon', 0 ],
 			[ 'next-up', 0 ],
 		] ) {
 			await states(
@@ -304,7 +303,7 @@ test( 'the controls stay as they are under the pointer and after a click', async
 	const before = await looksWith( '' );
 	expect( before[ 'name, chosen hover' ][ 0 ] ).toBe( 'rgb(0, 0, 204)' );
 	expect( before[ 'pause ring' ][ 1 ] ).toContain( '0px 0px 0px 4px' );
-	for ( const name of [ 'classic', 'framed', 'horizon', 'next-up' ] ) {
+	for ( const name of [ 'classic', 'framed', 'next-up' ] ) {
 		expect( before[ `arrow, ${ name } 0 clicked` ][ 1 ] ).toContain(
 			'inset'
 		);
