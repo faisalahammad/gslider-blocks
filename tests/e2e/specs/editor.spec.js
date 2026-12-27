@@ -1097,11 +1097,12 @@ const IMAGE_SLIDER_PRESETS = {
 			[ '.gslider-image-slider-caption', 'font-size', '14px' ],
 			[ '.gslider-image-slider-caption', 'text-align', 'center' ],
 			// The arrows are as high as the picture, and beside the number on a
-			// phone.
+			// phone. The picture of a phone is as high as the theme makes it wide,
+			// so their place is measured from the bottom.
 			[ '.swiper-button-next', 'width', '84px', '64px', '64px' ],
 			[ '.swiper-button-next', 'height', '560px', '470px', '44px' ],
 			[ '.swiper-button-next', 'right', '0px' ],
-			[ '.swiper-button-next', 'top', '280px', '235px', '502px' ],
+			[ '.swiper-button-next', 'bottom', '-186px', '-141px', '0px' ],
 			[ '.swiper-pagination', 'font-size', '13px' ],
 		],
 		changes: {
@@ -2889,7 +2890,8 @@ test( 'the slides of an image slider get the width of their image in its setting
 				images: [ 'hero-slide-1', 'product-1', 'logo-1' ].map(
 					( name, index ) => ( {
 						id: index + 1,
-						url: `/wp-content/plugins/gslider-blocks/assets/images/patterns/${ name }.svg`,
+						// The canvas of WordPress 6.6 does not load an address without a host.
+						url: `${ window.location.origin }/wp-content/plugins/gslider-blocks/assets/images/patterns/${ name }.svg`,
 						alt: `Alt ${ index + 1 }`,
 					} )
 				),
@@ -4141,6 +4143,19 @@ test.describe( 'the slides of an image slider get another order', () => {
 				)
 			);
 		await expect( slide ).toHaveCount( 1 );
+		// A slider that was just added is made anew once or twice, at its first
+		// slide. That can happen after the first press.
+		await expect( async () => {
+			const isSame = await canvas
+				.locator( '.is-mode-marquee .swiper-initialized' )
+				.first()
+				.evaluate( async ( element ) => {
+					const { swiper } = element;
+					await new Promise( ( done ) => setTimeout( done, 500 ) );
+					return element.swiper === swiper;
+				} );
+			expect( isSame ).toBe( true );
+		} ).toPass( { timeout: 15000 } );
 		for ( const order of [ '1324', '3124' ] ) {
 			await slide
 				.getByRole( 'button', { name: 'Move Left', exact: true } )
