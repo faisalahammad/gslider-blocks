@@ -322,6 +322,7 @@ export const IMAGE_SLIDER_EFFECT_OPTIONS = [
 	{ label: __( 'Cube', 'gslider-blocks' ), value: 'cube' },
 	{ label: __( 'Cards', 'gslider-blocks' ), value: 'cards' },
 	{ label: __( 'Creative', 'gslider-blocks' ), value: 'creative' },
+	{ label: __( 'Ring', 'gslider-blocks' ), value: 'ring' },
 ];
 
 export const IMAGE_SLIDER_VIDEO_SOURCE = [

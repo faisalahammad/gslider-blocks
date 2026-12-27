@@ -117,7 +117,7 @@ Every block instance returned in `blocks[i].swiperConfig` contains server-compil
 | `speed` | `integer` | `800` | Transition duration in milliseconds (`speed.Desktop`). |
 | `slidesPerView` | `number \| string` | `1` (or `'auto'`) | Number of visible slides per view (only present in `'carousel'` mode). |
 | `spaceBetween` | `integer` | `20` | Gap between slides in pixels (`carouselGap.Desktop`). |
-| `effect` | `string` | `'slide'` | Swiper transition effect (`slide`, `fade`, `coverflow`, `flip`, `cube`, `cards`, `creative`). |
+| `effect` | `string` | `'slide'` | Swiper transition effect (`slide`, `fade`, `coverflow`, `flip`, `cube`, `cards`, `creative`, `ring`). |
 | `autoplay` | `object \| false` | `false` | Autoplay configuration object (`{ delay, disableOnInteraction: false }`) or `false`. |
 | `navigation` | `boolean` | `true` | Whether previous/next arrow navigation is enabled. |
 | `pagination` | `object \| false` | `{ clickable: true, type: 'bullets' }` | Pagination bullet/fraction config, or `false` if disabled. |
@@ -126,6 +126,17 @@ Every block instance returned in `blocks[i].swiperConfig` contains server-compil
 | `autoHeight` | `boolean` | `false` | Whether slider automatically adapts its container height. |
 | `direction` | `string` | not set | `'vertical'` when the slides move up and down. |
 | `breakpoints` | `object` | | Options by screen width in pixels (`0`, `768`, `1025`). An Image Slider that is vertical on some devices only has a `direction` in each of them. |
+
+#### Image Slider with the effect `ring`
+
+`ring` is not an effect of Swiper. The Image Slider sets the slides in a circle with its own script, which is not part of the REST response. Without such a script, give Swiper `effect: 'slide'`, and the slides move as a row:
+
+```js
+const options =
+	swiperConfig.effect === 'ring'
+		? { ...swiperConfig, effect: 'slide', centeredSlides: true }
+		: swiperConfig;
+```
 
 #### Image Slider with a direction for each device
 

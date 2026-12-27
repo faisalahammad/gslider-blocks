@@ -6,6 +6,7 @@ import type { SwiperElement } from '@Carousel/types';
 import type { A11yOptions, SwiperOptions } from 'swiper/types';
 import { usesFreeDrag } from './freeDrag';
 import { isMarquee } from './marquee';
+import { columnsToFill, isRing, RING } from './ring';
 import { hasSlowZoom } from './slowZoom';
 import type { ImageSliderAttributes } from './types';
 import { isUnfold } from './unfold';
@@ -29,8 +30,8 @@ export const canFillLoop = ( attributes: ImageSliderAttributes ): boolean => {
 		attributes;
 	return (
 		!! attributes.infiniteLoop &&
-		!! centeredSlides &&
-		[ 'slide', 'coverflow' ].includes( carouselEffect ) &&
+		( !! centeredSlides || isRing( attributes ) ) &&
+		[ 'slide', 'coverflow', RING ].includes( carouselEffect ) &&
 		! autoWidthOf( carouselAutoWidth ) &&
 		! isVertical( attributes ) &&
 		! isMarquee( attributes ) &&
@@ -69,8 +70,11 @@ export const withFilledLoop = < Settings extends SwiperOptions >(
 	}
 	const slideCount = originalSlides( track ).length;
 	const times = loopCopies(
-		Object.values( settings.breakpoints ?? {} ).map(
-			( { slidesPerView } ) => slidesPerView
+		columnsToFill(
+			settings.effect,
+			Object.values( settings.breakpoints ?? {} ).map(
+				( { slidesPerView } ) => slidesPerView
+			)
 		),
 		slideCount
 	);

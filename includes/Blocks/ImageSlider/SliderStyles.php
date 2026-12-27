@@ -54,6 +54,7 @@ if ( ! class_exists( SliderStyles::class, false ) ) {
 			'is-caption-hover',
 			'is-caption-split',
 			'is-direction-vertical',
+			'is-effect-ring',
 			'is-mode-unfold',
 			'is-vertical-',
 		);

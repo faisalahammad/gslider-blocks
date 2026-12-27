@@ -79,7 +79,7 @@ describe( 'Arrows outside that are off on a device', () => {
 		] );
 	} );
 
-	it.each( [ 'classic', 'filmstrip' ] )(
+	it.each( [ 'filmstrip' ] )(
 		'keep the room while the line of the preset %s stands in it',
 		( presetStyle ) => {
 			const line = {

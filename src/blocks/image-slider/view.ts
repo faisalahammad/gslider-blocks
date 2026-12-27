@@ -73,6 +73,7 @@ import {
 	stopMarqueeForReducedMotion,
 	withRunningMarquee,
 } from './runMarquee';
+import { bindRing, withRunningRing } from './runRing';
 import { bindUnfold, isUnfoldSlider, withRunningUnfold } from './runUnfold';
 import { withSlideEffect } from './slideEffect';
 import getThumbnails from './thumbnails';
@@ -320,6 +321,7 @@ document.addEventListener( 'DOMContentLoaded', () => {
 		// It goes on looping where fitLoop() rewinds: checkMarquee() counted.
 		settings = withRunningMarquee( settings, sliderContainer );
 		settings = withRunningUnfold( settings, sliderContainer );
+		settings = withRunningRing( settings );
 
 		// Swiper moves to a slide that gets the focus, unless it knows that the
 		// slide is in view next to the active one.
@@ -375,6 +377,7 @@ document.addEventListener( 'DOMContentLoaded', () => {
 			swiper.on( 'lock unlock', markMotionless );
 		}
 		bindUnfold( swiper );
+		bindRing( swiper );
 		followDirection( swiper );
 		thumbnails?.attach( swiper );
 		keepMarqueeEven( swiper, sliderContainer );

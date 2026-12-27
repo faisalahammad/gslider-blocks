@@ -52,7 +52,45 @@ const centerPadding = ( attributes: ImageSliderAttributes, device: Device ) => {
  * weight against some themes, and takes the shadow of the settings from a
  * variable (styles/_arrow-line.scss).
  */
-const LINE_PRESETS = [ 'classic', 'framed', 'next-up' ];
+const LINE_PRESETS = [ 'orbit', 'framed', 'next-up' ];
+
+/**
+ * The size of the arrows, for the title that Orbit has between them.
+ *
+ * @param attributes Block attributes.
+ * @param device     `Desktop`, `Tablet` or `Mobile`.
+ * @return CSS rule, or nothing for another preset.
+ */
+const orbitArrows = ( attributes: ImageSliderAttributes, device: Device ) => {
+	const { blockId, presetStyle } = attributes;
+	if ( presetStyle !== 'orbit' ) {
+		return '';
+	}
+	const sizes = [
+		[
+			'width',
+			attributes.navigationArrowWidth[ device ],
+			attributes.navigationArrowWidthUnits[ device ],
+		],
+		[
+			'height',
+			attributes.navigationArrowHeight[ device ],
+			attributes.navigationArrowHeightUnits[ device ],
+		],
+		[
+			'gap',
+			attributes.navigationArrowGap[ device ],
+			attributes.navigationArrowGapUnits[ device ],
+		],
+	]
+		// A percentage would be one of something else there.
+		.filter( ( [ , value, unit ] ) => value && unit !== '%' )
+		.map(
+			( [ name, value, unit ] ) =>
+				`--gslider-orbit-arrow-${ name }: ${ value }${ unit };`
+		);
+	return sizes.length ? `.${ blockId } { ${ sizes.join( ' ' ) } }` : '';
+};
 
 /**
  * The rules of the arrows.
@@ -112,6 +150,7 @@ export const buildNavigationDesktop = ( attributes: ImageSliderAttributes ) => {
 	} = attributes;
 
 	return `
+        ${ orbitArrows( attributes, 'Desktop' ) }
         .${ blockId }.gslider-image-slider-wrapper.outside {
             ${
 				navigationArrowPosition === 'top-left' ||
@@ -468,6 +507,7 @@ export const buildNavigationTablet = ( attributes: ImageSliderAttributes ) => {
 	} = attributes;
 
 	return `
+        ${ orbitArrows( attributes, 'Tablet' ) }
             .${ blockId }.gslider-image-slider-wrapper.outside {
                 ${
 					navigationArrowPosition === 'top-left' ||
@@ -716,6 +756,7 @@ export const buildNavigationMobile = ( attributes: ImageSliderAttributes ) => {
 	} = attributes;
 
 	return `
+        ${ orbitArrows( attributes, 'Mobile' ) }
             .${ blockId }.gslider-image-slider-wrapper.outside {
                 ${
 					navigationArrowPosition === 'top-left' ||

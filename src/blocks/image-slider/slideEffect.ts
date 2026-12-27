@@ -9,6 +9,7 @@
 import { canFade, effectSettings } from '@Carousel/carouselEffect';
 import type { Responsive } from '@Utils/types';
 import type { SwiperOptions } from 'swiper/types';
+import { RING } from './ring';
 
 /** Number of columns per device, as stored or as printed. */
 type Columns = Partial< Responsive< number | string | undefined > >;
@@ -42,10 +43,12 @@ export const isSingleSlideEffect = ( effect?: string ): effect is string =>
  *
  * @param effect          Chosen effect.
  * @param hasNaturalWidth Whether the slides have their natural width on a device.
- * @return `slide` for an effect that shows one slide at a time there.
+ * @return `slide` for an effect that shows one slide at a time there, or a ring.
  */
 export const effectToSave = ( effect: string, hasNaturalWidth: boolean ) =>
-	hasNaturalWidth && isSingleSlideEffect( effect ) ? 'slide' : effect;
+	hasNaturalWidth && ( isSingleSlideEffect( effect ) || effect === RING )
+		? 'slide'
+		: effect;
 
 /**
  * Whether a device shows more than one column. The shared rule reads whole

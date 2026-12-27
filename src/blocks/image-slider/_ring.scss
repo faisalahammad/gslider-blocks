@@ -1,0 +1,55 @@
+/*
+ * The effect Ring: the slides stand in a circle, seen from a little above.
+ * runRing.ts sets each slide in its place, and says how wide a slide is and how
+ * far away the eye. The room above the front slide is there before that, or the
+ * page below would jump.
+ */
+.gslider-image-slider-wrapper.is-effect-ring > .swiper:not(.gslider-post-thumbs) {
+	box-sizing: border-box;
+	overflow: hidden;
+	padding-top: calc(100% / var(--gslider-per-view, 1) * 0.3);
+
+	// Without scripts it stays a row.
+	&.swiper-initialized {
+		perspective: var(--gslider-ring-eye);
+		perspective-origin: 50% calc(var(--gslider-ring-size) * -0.32);
+	}
+
+	&.swiper-initialized > .swiper-wrapper {
+		transform-style: preserve-3d;
+		// Its plane lies in front of the slides that are turned.
+		pointer-events: none;
+
+		> .swiper-slide {
+			pointer-events: auto;
+			transition: transform var(--gslider-ring-time, 0ms) ease-in-out, opacity var(--gslider-ring-time, 0ms) ease-in-out;
+		}
+
+		> .swiper-slide[data-gslider-behind="far"] {
+			pointer-events: none;
+		}
+
+		// The word comes when its slide is nearly in front, and does not cross the
+		// arrows on the way.
+		.gslider-image-slider-caption {
+			transition: opacity 0.3s ease calc(var(--gslider-ring-time, 0ms) * 0.7), color 0.3s ease-in-out, background-color 0.3s ease-in-out;
+
+			@media (prefers-reduced-motion: reduce) {
+				transition: none;
+			}
+		}
+
+		// The front one has the word.
+		> .swiper-slide:not(.swiper-slide-active) .gslider-image-slider-caption {
+			opacity: 0;
+			pointer-events: none;
+			transition-duration: 0.15s;
+			transition-delay: 0s;
+		}
+	}
+
+	// The first one waits in the middle.
+	&:not(.swiper-initialized) > .swiper-wrapper > .swiper-slide:first-child {
+		margin-inline-start: calc(50% - 50% / var(--gslider-per-view, 1));
+	}
+}

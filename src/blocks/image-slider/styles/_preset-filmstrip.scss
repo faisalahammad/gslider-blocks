@@ -2,7 +2,7 @@
 
 /*
  * Preset "Filmstrip": what its settings in presets/presetFilmstrip.tsx cannot
- * say. The rules for a preset file are in `_preset-classic.scss`.
+ * say. The rules for a preset file are in `_preset-orbit.scss`.
  */
 $amber: #f4ad42;
 
@@ -152,7 +152,7 @@ $amber: #f4ad42;
 
 		/*
 		 * Or in one bar with the arrows, in the middle of their height. Their
-		 * corner is left or right in every language, see `_preset-classic.scss`.
+		 * corner is left or right in every language, see `_preset-orbit.scss`.
 		 */
 		&.outside:is(.bottom-left, .bottom-right) {
 			--gslider-bar-edge: 24px;

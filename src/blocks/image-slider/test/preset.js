@@ -441,11 +441,20 @@ it( 'prints a shadow of the arrows for the presets that draw a line there', () =
 	expect( printed( DEFAULT_PRESET ) ).toBe( false );
 } );
 
-describe( 'The Classic preset', () => {
+describe( 'The Orbit preset', () => {
+	const { orbit } = presetStyles;
+
+	it( 'turns on its own only with a button that stops it', () => {
+		expect( orbit.carouselEffect ).toBe( 'ring' );
+		expect( [ orbit.autoplay, orbit.showPlayPause ] ).toEqual( [
+			true,
+			true,
+		] );
+	} );
+
 	it( 'leaves the colors to the theme', () => {
-		const style = styling( applyPreset( defaults, 'classic' ) );
-		const { imageCaptionColor, navigationArrowColor } =
-			presetStyles.classic;
+		const style = styling( applyPreset( defaults, 'orbit' ) );
+		const { imageCaptionColor, navigationArrowColor } = presetStyles.orbit;
 		expect( [ imageCaptionColor, navigationArrowColor ] ).toEqual( [
 			'',
 			'',
@@ -557,7 +566,7 @@ describe( 'The Gallery Grid preset', () => {
 			styling( { ...applyPreset( defaults, 'gallery-grid' ), images } )
 		).toContain( '--gslider-fill-last: 100%' );
 		expect(
-			styling( { ...applyPreset( defaults, 'classic' ), images } )
+			styling( { ...applyPreset( defaults, 'standard' ), images } )
 		).not.toContain( '--gslider-fill' );
 	} );
 } );

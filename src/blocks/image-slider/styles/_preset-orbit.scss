@@ -1,0 +1,190 @@
+/*
+ * The Orbit preset of the Image Slider: what no setting of the block can say.
+ *
+ * How the files of the presets work:
+ * - One file per preset, `_preset-<slug>.scss`, which the build turns into a
+ *   stylesheet of its own. It loads for sliders with the class
+ *   `is-preset-<slug>`, after style.scss and features.scss. A new file needs no
+ *   entry anywhere else.
+ * - What the sidebar can change is a value in presets/preset<Name>.tsx, not a
+ *   rule here. Where a rule gives such a property a start value, the generated
+ *   rule has to win. It stands later, so it wins with the same weight. The
+ *   heaviest selector for a start value (`.wrapper` and `.caption` are short
+ *   for the classes of the block):
+ *
+ *   wrapper, generated as `.id.wrapper`:
+ *     .wrapper:where(.is-preset-x)
+ *   arrows and pagination, generated as `.id .swiper-button-next`:
+ *     .wrapper:where(.is-preset-x) .swiper-button-next
+ *   slide, picture and caption, generated as `.id.wrapper .caption`:
+ *     .wrapper.is-preset-x .caption
+ *
+ *   Never `!important`.
+ * - With arrows outside in a corner the generated rule replaces the padding of
+ *   the wrapper. Room at another side is padding of `.swiper`.
+ * - Older browsers skip a whole rule with `:dir()`, `:has()` or `color-mix()`,
+ *   also when it stands in a list. So the rule before it has to give a page
+ *   that runs from left to right its right look.
+ */
+@use "../../../carousel/styles/caption-position";
+@use "arrow-line" as *;
+
+// The arrows, as large as the settings make them.
+$arrow: var(--gslider-orbit-arrow-width, 44px);
+$gap: var(--gslider-orbit-arrow-gap, 12px);
+// The line with the title between the arrows.
+$line: max(60px, var(--gslider-orbit-arrow-height, 44px) + 16px);
+$above: 22px;
+
+@mixin styles {
+
+	@include arrow-line("orbit", inset 0 0 0 var(--gslider-arrow-ring));
+
+	// Light: a setting wins.
+	.gslider-image-slider-wrapper:where(.is-preset-orbit) {
+
+		:is(.swiper-button-prev, .swiper-button-next) {
+			--gslider-arrow-ring: 1px currentcolor;
+
+			color: inherit;
+		}
+
+		:is(.swiper-button-prev, .swiper-button-next):hover {
+			--gslider-arrow-ring: 2px currentcolor;
+		}
+
+		@supports (color: color-mix(in srgb, red, transparent)) {
+
+			:is(.swiper-button-prev, .swiper-button-next):not(:hover) {
+				--gslider-arrow-ring: 1px color-mix(in srgb, currentcolor 30%, transparent);
+			}
+		}
+
+		// On the pictures the arrows have a ground.
+		&:where(.inside:not(.bottom-left, .bottom-center, .bottom-right)) :is(.swiper-button-prev, .swiper-button-next) {
+			--gslider-arrow-ring: 0 transparent;
+
+			background: #fff;
+			color: #16181d;
+		}
+
+		&:where(.is-caption-below, [class*="is-caption-split"]) .gslider-image-slider-content-wrapper .gslider-image-slider-caption {
+			background: none;
+			color: inherit;
+		}
+
+		// On the picture the text has a shade that starts softly. The room above
+		// and below it adds to the padding of the settings.
+		&:where(:not(.is-caption-below, [class*="is-caption-split"])) .gslider-image-slider-content-wrapper .gslider-image-slider-caption {
+			border-radius: inherit;
+			background: linear-gradient(transparent, rgba(0, 0, 0, 0.75));
+			text-wrap: balance;
+
+			&::before,
+			&::after {
+				content: "";
+				display: block;
+				height: 18px;
+			}
+
+			&::before {
+				height: 44px;
+			}
+		}
+
+		@media (forced-colors: active) {
+
+			:is(.swiper-button-prev, .swiper-button-next, .gslider-play-pause) {
+				border: 1px solid ButtonText;
+			}
+		}
+	}
+
+	.gslider-image-slider-wrapper.is-preset-orbit {
+
+		// The corners belong to the picture. A text beside it keeps away.
+		.gslider-image-slider-content-wrapper {
+			column-gap: 16px;
+			overflow: visible;
+		}
+
+		.gslider-image-slider-content-wrapper .gslider-image-item {
+			overflow: hidden;
+			border-radius: inherit;
+			// Else a tall picture stretches the shape.
+			min-height: 0;
+		}
+
+		> .swiper:not(.gslider-post-thumbs) {
+			container-type: inline-size;
+		}
+
+		// The arrows have a line of their own, also where no title stands in it.
+		&.inside:is(.bottom-left, .bottom-center, .bottom-right) > .swiper:not(.gslider-post-thumbs, .swiper-navigation-disabled):has(.swiper-button-next) .swiper-slide {
+			box-sizing: border-box;
+			align-items: flex-start;
+			padding-bottom: calc(#{$line} + #{$above});
+		}
+
+		/* The title */
+
+		@include caption-position.when-stacked {
+
+			.swiper-slide .gslider-image-slider-content-wrapper .gslider-image-slider-caption {
+				--gslider-orbit-title: max(100%, min(280px, 100cqi - 120px));
+
+				box-sizing: border-box;
+				align-content: center;
+				width: var(--gslider-orbit-title);
+				min-height: $line;
+				margin: $above calc(50% - var(--gslider-orbit-title) / 2) 0;
+				text-wrap: balance;
+			}
+
+			&.inside.bottom-center > .swiper:not(.gslider-post-thumbs, .swiper-navigation-disabled):has(.swiper-button-next) .swiper-slide .gslider-image-slider-content-wrapper .gslider-image-slider-caption {
+				--gslider-orbit-title: min(var(--gslider-orbit-room), 100cqi - 2 * #{$arrow} - 16px);
+			}
+
+			// In the line of the arrows.
+			&.inside:is(.bottom-left, .bottom-center, .bottom-right) > .swiper:not(.gslider-post-thumbs, .swiper-navigation-disabled):has(.swiper-button-next) .swiper-slide .gslider-image-slider-content-wrapper .gslider-image-slider-caption {
+				margin-bottom: calc(-1 * (#{$line} + #{$above}));
+			}
+		}
+
+		// Room for it between the arrows, less on a phone.
+		--gslider-orbit-room: 280px;
+
+		@media (max-width: 767.98px) {
+			--gslider-orbit-room: 190px;
+		}
+
+		@include caption-position.when-stacked {
+
+			&.inside.bottom-center .bottom-center:has(> .swiper-button-next) {
+
+				&::before {
+					content: "";
+					order: 1;
+					// The gap of the arrows is at both sides of it.
+					width: max(0px, min(var(--gslider-orbit-room) - 16px, 100cqi - 2 * #{$arrow} - 2 * #{$gap} - 16px));
+				}
+
+				> .swiper-button-next {
+					order: 2;
+				}
+			}
+		}
+
+		/* The button is in the corner of the front picture. */
+
+		// Three times: arrows in its corner send the button away.
+		&.is-effect-ring .gslider-play-pause.gslider-play-pause.gslider-play-pause {
+			inset-block-start: calc(100cqi / var(--gslider-per-view, 1) * 0.3 + 10px);
+			inset-inline: auto calc(50% - var(--gslider-ring-size, 100cqi / var(--gslider-per-view, 1)) / 2 + 10px);
+			width: 40px;
+			height: 40px;
+		}
+	}
+}
+
+@include styles;

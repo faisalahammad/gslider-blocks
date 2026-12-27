@@ -214,7 +214,7 @@ const PRESETS = readdirSync(
 	new URL( '../../../src/blocks/image-slider/styles/', import.meta.url )
 ).flatMap( ( file ) => file.match( /^_preset-(.+)\.scss$/ )?.[ 1 ] ?? [] );
 
-const NARROW_PRESETS = [ 'unfold', 'next-up', 'coverflow' ];
+const NARROW_PRESETS = [ 'unfold', 'next-up', 'coverflow', 'orbit' ];
 
 const START_PRESETS = [ 'stack', 'arches', 'framed', 'gallery-grid' ];
 
@@ -571,6 +571,37 @@ const PAGES = {
 		'<!-- wp:html --><style>.e2e-narrow { width: 320px; }</style><!-- /wp:html -->',
 		'<!-- wp:group {"className":"e2e-narrow"} --><div class="wp-block-group e2e-narrow">',
 		...NARROW_PRESETS.map( ( name ) => preset( name, titledSlides ) ),
+		'</div><!-- /wp:group -->',
+	],
+	// A ring with three pictures, with ten and with thirty.
+	'image-ring': [
+		'<!-- wp:group {"align":"full"} --><div class="wp-block-group alignfull">',
+		...[ 3, 10, 30 ].map( ( count ) =>
+			preset( 'orbit', times( count, titledSlide ), {
+				autoplay: false,
+				showPlayPause: false,
+			} )
+		),
+		// Only the buttons of the slides can be reached with the keyboard.
+		preset(
+			'orbit',
+			times( 10, ( ...args ) => ( {
+				...titledSlide( ...args ),
+				buttonText: 'More',
+				buttonLink: '/ready/',
+			} ) ),
+			{
+				autoplayDelay: allDevices( 60000 ),
+				enableSlideButtons: true,
+				showNavigation: allDevices( false ),
+			}
+		),
+		preset( 'orbit', times( 10, titledSlide ), {
+			autoplay: false,
+			showPlayPause: false,
+			navigationArrowWidth: allDevices( '100' ),
+			navigationArrowHeight: allDevices( '100' ),
+		} ),
 		'</div><!-- /wp:group -->',
 	],
 	// Every preset and the kinds of controls it can have, for forced colors.
@@ -1273,8 +1304,8 @@ const PAGES = {
 			titledSlides,
 		] ),
 		[ 'image-slider', { autoplay: true, showPlayPause: true } ],
-		preset( 'classic', titledSlides ),
-		preset( 'classic', titledSlides, {
+		preset( 'orbit', titledSlides ),
+		preset( 'orbit', titledSlides, {
 			navigationArrowBoxShadowCssValue: '0 4px 12px 0 #cc0000',
 		} ),
 		preset( 'framed', titledSlides ),

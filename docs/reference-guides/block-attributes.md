@@ -104,7 +104,7 @@ These attributes configure the carousel runtime across editor and frontend:
 | Attribute | Type | Default | Allowed Values / Description |
 | :--- | :---: | :---: | :--- |
 | `sliderType` | `string` | `"slider"` | `"slider"` (1 slide full focus) or `"carousel"` (multi-column grid). |
-| `carouselEffect` | `string` | `"slide"` | `"slide"`, `"fade"`, `"coverflow"`, `"flip"`, `"cube"`, `"cards"`, `"creative"`. |
+| `carouselEffect` | `string` | `"slide"` | `"slide"`, `"fade"`, `"coverflow"`, `"flip"`, `"cube"`, `"cards"`, `"creative"`, `"ring"`. |
 | `carouselPerColumn` | `object` | `{ Desktop: 3, Tablet: 2, Mobile: 1 }` | Responsive visible slides per view. |
 | `carouselGap` | `object` | `{ Desktop: 20, Tablet: 20, Mobile: 0 }` | Responsive space between slides in px. |
 | `speed` | `object` | `{ Desktop: 800, Tablet: 800, Mobile: 800 }` | Transition duration in milliseconds. |
@@ -155,7 +155,7 @@ Items stored in `images` array attribute:
 - `videoCaptionsUrl`, `videoCaptionsLang`, `videoCaptionsLabel` (*string*) and `videoCaptionsId` (*integer*): Captions file (WebVTT) of a video file.
 
 Attributes of the block that choose the look and the layout:
-- `presetStyle` (*string*): The chosen preset: `standard`, `classic`, `hero`, `thumbnails`, `gallery-grid`, `arches`, `framed`, `stack`, `coverflow`, `filmstrip`, `panorama`, `next-up` or `unfold`. The key alone does not set the values of the preset.
+- `presetStyle` (*string*): The chosen preset: `standard`, `hero`, `orbit`, `thumbnails`, `gallery-grid`, `arches`, `framed`, `stack`, `coverflow`, `filmstrip`, `panorama`, `next-up` or `unfold`. The key alone does not set the values of the preset.
 - `carouselMode` (*string*): `"carousel"`, `"marquee"` or `"unfold"`.
 - `paginationType` (*string*): `"bullets"`, `"fraction"`, `"progressbar"` or `"names"`.
 - `enableLightbox` (*object*): Turns the lightbox on for each device.

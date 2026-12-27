@@ -8,6 +8,7 @@
  */
 import { hasKeyboardFocus } from '@Carousel/focusHold';
 import type { Swiper, SwiperOptions } from 'swiper/types';
+import announceEnd from './announceEnd';
 import { doorStates } from './unfold';
 
 const DOOR_CLASS = 'gslider-image-slider-door';
@@ -90,7 +91,7 @@ export const bindUnfold = ( swiper: Swiper ) => {
 	const boxOf = ( slide: Element ) =>
 		slide.querySelector( '.gslider-image-slider-content-wrapper' );
 	let doors = 1;
-	let timer = 0;
+	let end = () => {};
 	let nudge = 0;
 
 	const countDoors = () => {
@@ -134,7 +135,7 @@ export const bindUnfold = ( swiper: Swiper ) => {
 		const duration = Number(
 			args.find( ( value ) => typeof value === 'number' ) ?? 0
 		);
-		view.clearTimeout( timer );
+		end();
 		wrapperEl.style.setProperty( '--gslider-door-time', `${ duration }ms` );
 		if ( duration > 0 ) {
 			// All doors start anew together, also in the middle of a step. Three
@@ -145,18 +146,7 @@ export const bindUnfold = ( swiper: Swiper ) => {
 				'--gslider-door-nudge',
 				`${ nudge / 1000 }px`
 			);
-			// Swiper waits for the end of a move that its row does not make.
-			// Autoplay listens for this event too, and not for transitionEnd().
-			timer = view.setTimeout(
-				() =>
-					wrapperEl.dispatchEvent(
-						new view.CustomEvent( 'transitionend', {
-							bubbles: true,
-							cancelable: true,
-						} )
-					),
-				duration
-			);
+			end = announceEnd( wrapperEl, duration );
 		}
 	};
 
@@ -265,7 +255,7 @@ export const bindUnfold = ( swiper: Swiper ) => {
 	view.addEventListener( 'resize', fit );
 	swiper.on( 'destroy', () => {
 		view.removeEventListener( 'resize', fit );
-		view.clearTimeout( timer );
+		end();
 		wrapper.removeEventListener( 'focus', keepClosed, true );
 		covers.forEach( ( cover ) => cover.remove() );
 		[

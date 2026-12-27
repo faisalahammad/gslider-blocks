@@ -1277,8 +1277,8 @@ export const savedCases = [
 		carouselEffect: 'creative',
 	} ),
 
-	slider( 'preset-classic', {
-		...applyPreset( {}, 'classic' ),
+	slider( 'preset-orbit', {
+		...applyPreset( {}, 'orbit' ),
 		...noDotCorners,
 	} ),
 	slider( 'preset-hero', {

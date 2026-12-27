@@ -7,7 +7,7 @@
   "slideField": "images",
   "presets": [
     "standard",
-    "classic",
+    "orbit",
     "hero",
     "thumbnails",
     "gallery-grid",
@@ -28,7 +28,8 @@
       "flip",
       "cube",
       "cards",
-      "creative"
+      "creative",
+      "ring"
     ]
   },
   "totalAttributes": 496,
@@ -143,7 +144,8 @@
       "flip",
       "cube",
       "cards",
-      "creative"
+      "creative",
+      "ring"
     ],
     "carouselMode": [
       "carousel",

@@ -49,7 +49,7 @@ const sharesRoom = (
 	}
 	const isLine = paginationType === 'progressbar';
 	return (
-		( [ 'classic', 'filmstrip' ].includes( presetStyle ) &&
+		( presetStyle === 'filmstrip' &&
 			isLine &&
 			/^bottom-(left|right)$/.test( position ) ) ||
 		( [ 'gallery-grid', 'stack' ].includes( presetStyle ) &&

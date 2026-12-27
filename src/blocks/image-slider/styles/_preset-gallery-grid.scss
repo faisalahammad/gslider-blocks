@@ -2,7 +2,7 @@
 
 /*
  * Preset "Gallery Grid": what its settings in presets/presetGalleryGrid.tsx
- * cannot say. The rules for a preset file are in `_preset-classic.scss`.
+ * cannot say. The rules for a preset file are in `_preset-orbit.scss`.
  */
 @mixin styles {
 
@@ -103,7 +103,7 @@
 
 		/*
 		 * The number at the other side of the arrows, whose corner is left or right
-		 * in every language. See `_preset-classic.scss`.
+		 * in every language. See `_preset-orbit.scss`.
 		 */
 		&.outside:is(.bottom-left, .bottom-center, .bottom-right) > #{$beside} {
 			inset-block: auto 0;

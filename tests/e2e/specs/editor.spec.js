@@ -1012,50 +1012,6 @@ test( 'the caption and the alt text of a slide are edited with the keyboard', as
  */
 const LIGHT_TEXT = 'rgb(250, 250, 250)';
 const IMAGE_SLIDER_PRESETS = {
-	Classic: {
-		look: [
-			[ '', '--gslider-per-view', '3', '2', '1.2' ],
-			[ '.gslider-image-item', 'aspect-ratio', '4 / 3' ],
-			[ '.gslider-image-item', 'border-radius', '6px' ],
-			[ '.gslider-image-slider-caption', 'color', LIGHT_TEXT ],
-			[ '.gslider-image-slider-caption', 'text-align', 'start' ],
-			[
-				'.gslider-image-slider-caption',
-				'font-size',
-				'17px',
-				'17px',
-				'16px',
-			],
-			[ '.swiper-button-next', 'color', LIGHT_TEXT ],
-			[ '.swiper-button-next', 'width', '44px' ],
-			// The line stands beside the arrows, in the middle of their height.
-			[ '.swiper-pagination', 'height', '2px' ],
-			[ '.swiper-pagination', 'bottom', '21px' ],
-			[ '.swiper-pagination', 'left', '0px' ],
-			[ '.swiper-pagination', 'right', '124px' ],
-			[
-				'.swiper-pagination-progressbar-fill',
-				'background-color',
-				LIGHT_TEXT,
-			],
-		],
-		changes: {
-			imageCaptionColor: '#ff0000',
-			navigationArrowColor: '#00ff00',
-			paginationProgressbarBGActiveColor: '#0000ff',
-			paginationProgressbarHeight: sameOnAll( '6' ),
-		},
-		changed: [
-			[ '.gslider-image-slider-caption', 'color', 'rgb(255, 0, 0)' ],
-			[ '.swiper-button-next', 'color', 'rgb(0, 255, 0)' ],
-			[
-				'.swiper-pagination-progressbar-fill',
-				'background-color',
-				'rgb(0, 0, 255)',
-			],
-			[ '.swiper-pagination', 'height', '6px' ],
-		],
-	},
 	Hero: {
 		look: [
 			[ '.gslider-image-slider-content-wrapper', 'z-index', '1' ],
@@ -1092,6 +1048,40 @@ const IMAGE_SLIDER_PRESETS = {
 			[ '.gslider-image-slider-button', 'color', 'rgb(0, 255, 0)' ],
 			[ '.gslider-navigation-custom-icon-wrapper', 'column-gap', '20px' ],
 			[ '.swiper-pagination', 'color', 'rgb(0, 0, 255)' ],
+		],
+	},
+	Orbit: {
+		look: [
+			[ '', '--gslider-per-view', '4', '3', '1.8' ],
+			[ '.gslider-image-item', 'aspect-ratio', '3 / 4' ],
+			[ '.gslider-image-item', 'border-radius', '14px' ],
+			[ '.swiper-wrapper', 'transform-style', 'preserve-3d' ],
+			[ '.swiper-slide-active', 'opacity', '1' ],
+			[ '.gslider-image-slider-caption', 'color', LIGHT_TEXT ],
+			[ '.gslider-image-slider-caption', 'text-align', 'center' ],
+			[
+				'.gslider-image-slider-caption',
+				'font-size',
+				'24px',
+				'22px',
+				'18px',
+			],
+			[ '.swiper-button-next', 'color', LIGHT_TEXT ],
+			[ '.swiper-button-next', 'width', '44px' ],
+		],
+		changes: {
+			imageCaptionColor: '#ff0000',
+			navigationArrowColor: '#00ff00',
+			navigationArrowGap: sameOnAll( '20' ),
+		},
+		changed: [
+			[ '.gslider-image-slider-caption', 'color', 'rgb(255, 0, 0)' ],
+			[ '.swiper-button-next', 'color', 'rgb(0, 255, 0)' ],
+			[
+				'.gslider-navigation-default-icon-wrapper',
+				'column-gap',
+				'20px',
+			],
 		],
 	},
 	Thumbnails: {
@@ -3340,7 +3330,7 @@ test( 'the preset Arches fits into a narrow column of a wide page', async ( {
 	await press( page );
 } );
 
-test( 'three presets keep their captions in a narrow column of a wide page', async ( {
+test( 'four presets keep their captions in a narrow column of a wide page', async ( {
 	page,
 } ) => {
 	await page.setViewportSize( { width: 1280, height: 900 } );
@@ -3417,7 +3407,7 @@ test( 'three presets keep their captions in a narrow column of a wide page', asy
 					return '';
 				} )
 			);
-	const none = Array( 9 ).fill( '' );
+	const none = Array( 12 ).fill( '' );
 	const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
 	await expect.poll( () => faults( canvas ) ).toEqual( none );
 

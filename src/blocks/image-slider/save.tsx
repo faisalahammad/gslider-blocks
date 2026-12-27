@@ -33,6 +33,7 @@ import {
 	isBackgroundVideo,
 	isFileVideo,
 } from './videoFile';
+import { RING, RING_CLASS } from './ring';
 import { isUnfold, withUnfold } from './unfold';
 import { isVertical, verticalClasses, withVertical } from './vertical';
 import visibleSlides from './visibleSlides';
@@ -167,7 +168,9 @@ export default function Save( { attributes: stored }: SaveProps ) {
 			centersFew ? ' has-few-centered' : ''
 		}${ fillsLoop( attributes ) ? ` ${ FILL_LOOP }` : '' }${
 			isUnfold( attributes ) ? ' is-mode-unfold' : ''
-		}${ namesClass( attributes ) }${ presetClass( chosen ) }`,
+		}${ effect === RING ? ` ${ RING_CLASS }` : '' }${ namesClass(
+			attributes
+		) }${ presetClass( chosen ) }`,
 		...( globalID ? { id: globalID } : {} ),
 	} );
 

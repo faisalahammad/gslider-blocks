@@ -25,6 +25,9 @@ export const FOCUSABLE =
 /** Attribute that keeps the tabindex an element had before it was hidden. */
 export const SAVED_TABINDEX = 'data-gslider-tabindex';
 
+/** On a slide that an effect sets behind the others. */
+export const BEHIND = 'data-gslider-behind';
+
 /** Effects that stack the slides, so only the active slide is in view. */
 const STACKED_EFFECTS = [ 'fade', 'cube', 'flip', 'cards', 'creative' ];
 
@@ -43,6 +46,9 @@ export const isInView = (
 ) => {
 	if ( STACKED_EFFECTS.includes( swiper.params.effect! ) ) {
 		return slide.classList.contains( 'swiper-slide-active' );
+	}
+	if ( slide.hasAttribute( BEHIND ) ) {
+		return false;
 	}
 	const box = slide.getBoundingClientRect();
 	const horizontal = swiper.isHorizontal();

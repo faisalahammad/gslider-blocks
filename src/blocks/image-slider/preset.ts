@@ -7,7 +7,6 @@
 
 import type { Preset, PresetStyles } from './presets/baseStyles';
 import presetArches, { archesStyles } from './presets/presetArches';
-import presetClassic, { classicStyles } from './presets/presetClassic';
 import presetCoverflow, { coverflowStyles } from './presets/presetCoverflow';
 import presetFilmstrip, { filmstripStyles } from './presets/presetFilmstrip';
 import presetFramed, { framedStyles } from './presets/presetFramed';
@@ -16,6 +15,7 @@ import presetGalleryGrid, {
 } from './presets/presetGalleryGrid';
 import presetHero, { heroStyles } from './presets/presetHero';
 import presetNextUp, { nextUpStyles } from './presets/presetNextUp';
+import presetOrbit, { orbitStyles } from './presets/presetOrbit';
 import presetPanorama, { panoramaStyles } from './presets/presetPanorama';
 import presetStack, { stackStyles } from './presets/presetStack';
 import presetStandard, { standardStyles } from './presets/presetStandard';
@@ -28,7 +28,7 @@ export const DEFAULT_PRESET = 'standard';
 /** The values of each preset by its slug. Slugs never change: posts save them. */
 export const presetStyles: Record< string, PresetStyles > = {
 	standard: standardStyles,
-	classic: classicStyles,
+	orbit: orbitStyles,
 	hero: heroStyles,
 	thumbnails: thumbnailsStyles,
 	'gallery-grid': galleryGridStyles,
@@ -50,9 +50,9 @@ export const presetStyles: Record< string, PresetStyles > = {
 export const IMAGE_SLIDER_PRESETS: Preset[] = [
 	presetStandard,
 	presetHero,
+	presetOrbit,
 	presetNextUp,
 	presetUnfold,
-	presetClassic,
 	presetThumbnails,
 	presetCoverflow,
 	presetArches,

@@ -2,7 +2,7 @@
  * Tab through all images of a slider without arrows or bullets, where the links
  * in the slides are the only way for the keyboard to get to them.
  */
-import { FOCUSABLE, hasKeyboardFocus } from '@Carousel/focusHold';
+import { BEHIND, FOCUSABLE, hasKeyboardFocus } from '@Carousel/focusHold';
 import type { SwiperElement } from '@Carousel/types';
 import type { Swiper } from 'swiper/types';
 
@@ -42,7 +42,11 @@ const isFullyInView = ( swiper: Swiper, slide: HTMLElement ) => {
 const show = ( swiper: Swiper, slide: HTMLElement ) => {
 	swiper.el.scrollLeft = 0;
 	swiper.el.scrollTop = 0;
-	if ( ! swiper.animating && isFullyInView( swiper, slide ) ) {
+	if (
+		! swiper.animating &&
+		! slide.hasAttribute( BEHIND ) &&
+		isFullyInView( swiper, slide )
+	) {
 		return;
 	}
 	const place = indexOf( swiper, slide );
@@ -146,7 +150,10 @@ const initAllSlides = (
 		if (
 			tab &&
 			swiper.params.loop &&
-			! swiperEl.contains( relatedTarget as Node | null )
+			// Also from the play/pause button.
+			! Array.from( swiper.slides ).some( ( other ) =>
+				other.contains( relatedTarget as Node | null )
+			)
 		) {
 			const edge = getStops( swiper ).at( tab.shiftKey ? -1 : 0 );
 			tab = null;
