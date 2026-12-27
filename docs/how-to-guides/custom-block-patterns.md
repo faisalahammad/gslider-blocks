@@ -14,7 +14,9 @@ patterns/
 ├── full-width-hero-slider.php          # High-impact edge-to-edge image slider
 ├── partner-brand-logo-carousel.php      # Continuous loop client logo carousel
 ├── product-showcase-carousel.php        # Multi-column eCommerce product card slider
-└── social-proof-testimonial-cards.php   # Star-rated testimonial review card carousel
+├── social-proof-testimonial-cards.php   # Star-rated testimonial review card carousel
+├── thumbnail-gallery.php                # Large picture beside six thumbnails (Image Slider preset Thumbnails)
+└── unfolding-panels.php                 # Large picture beside narrow panels (Image Slider preset Unfold)
 ```
 
 ### Registration Lifecycle

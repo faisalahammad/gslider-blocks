@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" width="1600" height="1000">
+  <defs>
+    <linearGradient id="ls5-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f86dc"/><stop offset="1" stop-color="#d7f1ff"/></linearGradient>
+    <linearGradient id="ls5-sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c6fc4"/><stop offset="0.55" stop-color="#22a5d8"/><stop offset="1" stop-color="#7fe3e0"/></linearGradient>
+    <linearGradient id="ls5-cliff" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#b9cbe0"/></linearGradient>
+    <linearGradient id="ls5-shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b4c8e2"/><stop offset="1" stop-color="#7898c4"/></linearGradient>
+    <linearGradient id="ls5-grass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fcb6b"/><stop offset="1" stop-color="#4c9a5b"/></linearGradient>
+    <linearGradient id="ls5-sand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0cd"/><stop offset="1" stop-color="#eec48c"/></linearGradient>
+  </defs>
+  <rect width="1600" height="520" fill="url(#ls5-sky)"/>
+  <path d="M150 230c10-50 70-60 95-30 25-50 110-45 120 5 50-15 85 10 85 45H110c0-15 15-25 40-20zM1130 150c10-35 55-45 75-20 20-40 90-35 100 5 40-10 65 10 65 35h-275c0-12 12-22 35-20z" fill="#ffffff" opacity=".85"/>
+  <rect y="500" width="1600" height="500" fill="url(#ls5-sea)"/>
+  <path d="M0 512h1600M120 560h220M60 620h150M420 600h140M250 690h190" fill="none" stroke="#e6f8ff" stroke-width="5" stroke-linecap="round" opacity=".5"/>
+  <path d="M1600 300c-140-10-250 20-370 10s-220 40-330 30-130 30-230 40l-20 40 26 70-30 60 40 110 260 60 654 60z" fill="url(#ls5-cliff)"/>
+  <path d="M670 380l-20 40 26 70-30 60 40 110 60 14-6-110 26-60-30-60 20-66zM960 345l-20 110 40 90-30 160 90 14 10-150-40-100 30-124zM1290 312l-30 150 50 120-20 160 110 14-20-160-50-130 40-154z" fill="url(#ls5-shade)"/>
+  <path d="M1600 270c-140-20-250 20-370 10s-220 40-330 30-150 30-250 50l24 26c90-12 120-34 226-36s210-30 330-28 230-24 370-6z" fill="url(#ls5-grass)"/>
+  <path d="M768 334l12-200h60l12 194z" fill="#ffffff"/>
+  <path d="M776 200h68l3 46h-74zM770 290h80l2 38-84 6z" fill="#e2493d"/>
+  <path d="M812 134h28l12 194-28 2z" fill="#1d3f73" opacity=".18"/>
+  <path d="M772 134v-12h76v12zM784 122V86h52v36zM778 86l32-30 32 30z" fill="#1d3f73"/>
+  <path d="M794 94h32v22h-32z" fill="#ffe48a"/>
+  <path d="M640 640c160 50 360 60 560 90s300 30 400 20v60c-300 20-420-10-620-30s-300-50-360-80z" fill="#ffffff" opacity=".75"/>
+  <path d="M1600 800c-240 20-420-10-560 20s-280 90-500 180h1060z" fill="url(#ls5-sand)"/>
+  <path d="M1600 775c-240 20-430-5-570 25s-290 90-530 200h70c220-90 360-150 490-172s320 0 540-20z" fill="#ffffff" opacity=".85"/>
+  <path d="M250 470l60-110v110zM318 470V340l74 130zM236 482h170l-26 30H262z" fill="#ffffff"/>
+</svg>

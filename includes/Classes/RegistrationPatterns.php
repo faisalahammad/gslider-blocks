@@ -370,6 +370,28 @@ if ( ! class_exists( RegistrationPatterns::class, false ) ) {
 						__( 'slider', 'gslider-blocks' ),
 					],
 				],
+				'gslider-blocks/thumbnail-gallery' => [
+					'title'       => __( 'Thumbnail Gallery', 'gslider-blocks' ),
+					'description' => __( 'A large picture with its caption, and six small pictures beside it to choose from.', 'gslider-blocks' ),
+					'keywords'    => [
+						__( 'gallery', 'gslider-blocks' ),
+						__( 'thumbnails', 'gslider-blocks' ),
+						__( 'photos', 'gslider-blocks' ),
+						__( 'slider', 'gslider-blocks' ),
+						__( 'image', 'gslider-blocks' ),
+					],
+				],
+				'gslider-blocks/unfolding-panels' => [
+					'title'       => __( 'Unfolding Panels', 'gslider-blocks' ),
+					'description' => __( 'One large picture with its title beside narrow panels with their names. Press a panel to open it.', 'gslider-blocks' ),
+					'keywords'    => [
+						__( 'panels', 'gslider-blocks' ),
+						__( 'accordion', 'gslider-blocks' ),
+						__( 'gallery', 'gslider-blocks' ),
+						__( 'slider', 'gslider-blocks' ),
+						__( 'image', 'gslider-blocks' ),
+					],
+				],
 				'gslider-blocks/woocommerce-best-sellers-carousel' => [
 					'title'       => __( 'Best Sellers Product Carousel', 'gslider-blocks' ),
 					'description' => __( 'Your store\'s best-selling products as a carousel of product cards with prices, ratings and add to cart buttons. Shows only while WooCommerce is active.', 'gslider-blocks' ),

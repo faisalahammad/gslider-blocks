@@ -183,6 +183,16 @@ class RegistrationPatternsTest {
 				'title' => 'Image Showcase Carousel',
 				'cat'   => 'gallery',
 			],
+			'gslider-blocks/thumbnail-gallery'             => [
+				'slug'  => 'image-slider',
+				'title' => 'Thumbnail Gallery',
+				'cat'   => 'gallery',
+			],
+			'gslider-blocks/unfolding-panels'              => [
+				'slug'  => 'image-slider',
+				'title' => 'Unfolding Panels',
+				'cat'   => 'gallery',
+			],
 			'gslider-blocks/social-proof-testimonial-cards' => [
 				'slug'  => 'testimonial',
 				'title' => 'Social Proof Testimonial Cards',

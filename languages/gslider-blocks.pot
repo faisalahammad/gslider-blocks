@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-27T02:59:57+00:00\n"
+"POT-Creation-Date: 2026-12-27T03:05:47+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.11.0\n"
 "X-Domain: gslider-blocks\n"
@@ -927,31 +927,35 @@ msgstr ""
 
 #: includes/Classes/RegistrationPatterns.php:355
 #: includes/Classes/RegistrationPatterns.php:370
-#: includes/Classes/RegistrationPatterns.php:467
+#: includes/Classes/RegistrationPatterns.php:380
+#: includes/Classes/RegistrationPatterns.php:391
+#: includes/Classes/RegistrationPatterns.php:489
 msgid "slider"
 msgstr ""
 
 #: includes/Classes/RegistrationPatterns.php:356
-#: includes/Classes/RegistrationPatterns.php:413
-#: includes/Classes/RegistrationPatterns.php:466
+#: includes/Classes/RegistrationPatterns.php:435
+#: includes/Classes/RegistrationPatterns.php:488
 msgid "hero"
 msgstr ""
 
 #: includes/Classes/RegistrationPatterns.php:357
 #: includes/Classes/RegistrationPatterns.php:369
-#: includes/Classes/RegistrationPatterns.php:381
-#: includes/Classes/RegistrationPatterns.php:392
-#: includes/Classes/RegistrationPatterns.php:425
-#: includes/Classes/RegistrationPatterns.php:455
+#: includes/Classes/RegistrationPatterns.php:403
+#: includes/Classes/RegistrationPatterns.php:414
+#: includes/Classes/RegistrationPatterns.php:447
+#: includes/Classes/RegistrationPatterns.php:477
 msgid "carousel"
 msgstr ""
 
 #: includes/Classes/RegistrationPatterns.php:358
-#: includes/Classes/RegistrationPatterns.php:469
+#: includes/Classes/RegistrationPatterns.php:491
 msgid "banner"
 msgstr ""
 
 #: includes/Classes/RegistrationPatterns.php:359
+#: includes/Classes/RegistrationPatterns.php:381
+#: includes/Classes/RegistrationPatterns.php:392
 #: src/blocks/image-slider/inspector/styles/ImageStylePanel.tsx:73
 msgid "image"
 msgstr ""
@@ -973,221 +977,258 @@ msgid "ecommerce"
 msgstr ""
 
 #: includes/Classes/RegistrationPatterns.php:368
-#: includes/Classes/RegistrationPatterns.php:380
+#: includes/Classes/RegistrationPatterns.php:402
 msgid "shop"
 msgstr ""
 
 #: includes/Classes/RegistrationPatterns.php:374
-msgid "Best Sellers Product Carousel"
+msgid "Thumbnail Gallery"
 msgstr ""
 
 #: includes/Classes/RegistrationPatterns.php:375
-msgid "Your store's best-selling products as a carousel of product cards with prices, ratings and add to cart buttons. Shows only while WooCommerce is active."
+msgid "A large picture with its caption, and six small pictures beside it to choose from."
 msgstr ""
 
 #: includes/Classes/RegistrationPatterns.php:377
+#: includes/Classes/RegistrationPatterns.php:390
+msgid "gallery"
+msgstr ""
+
+#: includes/Classes/RegistrationPatterns.php:378
+msgid "thumbnails"
+msgstr ""
+
+#: includes/Classes/RegistrationPatterns.php:379
+msgid "photos"
+msgstr ""
+
+#: includes/Classes/RegistrationPatterns.php:385
+msgid "Unfolding Panels"
+msgstr ""
+
+#: includes/Classes/RegistrationPatterns.php:386
+msgid "One large picture with its title beside narrow panels with their names. Press a panel to open it."
+msgstr ""
+
 #: includes/Classes/RegistrationPatterns.php:388
+msgid "panels"
+msgstr ""
+
+#: includes/Classes/RegistrationPatterns.php:389
+msgid "accordion"
+msgstr ""
+
+#: includes/Classes/RegistrationPatterns.php:396
+msgid "Best Sellers Product Carousel"
+msgstr ""
+
+#: includes/Classes/RegistrationPatterns.php:397
+msgid "Your store's best-selling products as a carousel of product cards with prices, ratings and add to cart buttons. Shows only while WooCommerce is active."
+msgstr ""
+
 #: includes/Classes/RegistrationPatterns.php:399
 #: includes/Classes/RegistrationPatterns.php:410
 #: includes/Classes/RegistrationPatterns.php:421
 #: includes/Classes/RegistrationPatterns.php:432
+#: includes/Classes/RegistrationPatterns.php:443
+#: includes/Classes/RegistrationPatterns.php:454
 msgid "woocommerce"
 msgstr ""
 
-#: includes/Classes/RegistrationPatterns.php:378
-#: includes/Classes/RegistrationPatterns.php:389
 #: includes/Classes/RegistrationPatterns.php:400
 #: includes/Classes/RegistrationPatterns.php:411
 #: includes/Classes/RegistrationPatterns.php:422
 #: includes/Classes/RegistrationPatterns.php:433
+#: includes/Classes/RegistrationPatterns.php:444
+#: includes/Classes/RegistrationPatterns.php:455
 msgid "products"
 msgstr ""
 
-#: includes/Classes/RegistrationPatterns.php:379
+#: includes/Classes/RegistrationPatterns.php:401
 msgid "best sellers"
 msgstr ""
 
-#: includes/Classes/RegistrationPatterns.php:385
+#: includes/Classes/RegistrationPatterns.php:407
 msgid "New Arrivals Product Carousel"
 msgstr ""
 
-#: includes/Classes/RegistrationPatterns.php:386
+#: includes/Classes/RegistrationPatterns.php:408
 msgid "Your newest products as a carousel of product cards with prices, ratings and add to cart buttons. Shows only while WooCommerce is active."
 msgstr ""
 
-#: includes/Classes/RegistrationPatterns.php:390
+#: includes/Classes/RegistrationPatterns.php:412
 msgid "new arrivals"
 msgstr ""
 
-#: includes/Classes/RegistrationPatterns.php:391
+#: includes/Classes/RegistrationPatterns.php:413
 msgid "latest"
 msgstr ""
 
-#: includes/Classes/RegistrationPatterns.php:396
+#: includes/Classes/RegistrationPatterns.php:418
 msgid "On Sale Now Product Carousel"
 msgstr ""
 
-#: includes/Classes/RegistrationPatterns.php:397
+#: includes/Classes/RegistrationPatterns.php:419
 msgid "Products on sale as deal cards: the discount in the badge, a countdown to the end of each sale and a bar of the stock left. Shows only while WooCommerce is active."
 msgstr ""
 
-#: includes/Classes/RegistrationPatterns.php:401
+#: includes/Classes/RegistrationPatterns.php:423
 msgid "sale"
 msgstr ""
 
-#: includes/Classes/RegistrationPatterns.php:402
+#: includes/Classes/RegistrationPatterns.php:424
 msgid "deals"
 msgstr ""
 
-#: includes/Classes/RegistrationPatterns.php:403
+#: includes/Classes/RegistrationPatterns.php:425
 msgid "countdown"
 msgstr ""
 
-#: includes/Classes/RegistrationPatterns.php:407
+#: includes/Classes/RegistrationPatterns.php:429
 msgid "Featured Product Hero"
 msgstr ""
 
-#: includes/Classes/RegistrationPatterns.php:408
+#: includes/Classes/RegistrationPatterns.php:430
 msgid "Your featured products one at a time: a large image beside the name, price, description and add to cart button, changing with a fade. Shows only while WooCommerce is active."
 msgstr ""
 
-#: includes/Classes/RegistrationPatterns.php:412
+#: includes/Classes/RegistrationPatterns.php:434
 msgid "featured"
 msgstr ""
 
-#: includes/Classes/RegistrationPatterns.php:414
+#: includes/Classes/RegistrationPatterns.php:436
 msgid "spotlight"
 msgstr ""
 
-#: includes/Classes/RegistrationPatterns.php:418
+#: includes/Classes/RegistrationPatterns.php:440
 msgid "Related Products Carousel"
 msgstr ""
 
-#: includes/Classes/RegistrationPatterns.php:419
+#: includes/Classes/RegistrationPatterns.php:441
 msgid "Products related to the product of the page, for the single product template. Without a product it shows best sellers. Shows only while WooCommerce is active."
 msgstr ""
 
-#: includes/Classes/RegistrationPatterns.php:423
+#: includes/Classes/RegistrationPatterns.php:445
 msgid "related"
 msgstr ""
 
-#: includes/Classes/RegistrationPatterns.php:424
+#: includes/Classes/RegistrationPatterns.php:446
 msgid "single product"
 msgstr ""
 
-#: includes/Classes/RegistrationPatterns.php:429
+#: includes/Classes/RegistrationPatterns.php:451
 msgid "Shop by Price Product Carousel"
 msgstr ""
 
-#: includes/Classes/RegistrationPatterns.php:430
+#: includes/Classes/RegistrationPatterns.php:452
 msgid "Products priced at 25 or less in your store currency, cheapest first, for gift guides and budget picks. Change the price range in the Products panel. Shows only while WooCommerce is active."
 msgstr ""
 
-#: includes/Classes/RegistrationPatterns.php:434
+#: includes/Classes/RegistrationPatterns.php:456
 msgid "price"
 msgstr ""
 
-#: includes/Classes/RegistrationPatterns.php:435
+#: includes/Classes/RegistrationPatterns.php:457
 msgid "budget"
 msgstr ""
 
-#: includes/Classes/RegistrationPatterns.php:436
+#: includes/Classes/RegistrationPatterns.php:458
 msgid "gifts"
 msgstr ""
 
-#: includes/Classes/RegistrationPatterns.php:440
+#: includes/Classes/RegistrationPatterns.php:462
 msgid "Social Proof Testimonial Cards"
 msgstr ""
 
-#: includes/Classes/RegistrationPatterns.php:441
+#: includes/Classes/RegistrationPatterns.php:463
 msgid "Two-column client review cards with 5-star ratings and reviewer details."
 msgstr ""
 
-#: includes/Classes/RegistrationPatterns.php:443
+#: includes/Classes/RegistrationPatterns.php:465
 msgid "testimonial"
 msgstr ""
 
-#: includes/Classes/RegistrationPatterns.php:444
+#: includes/Classes/RegistrationPatterns.php:466
 msgid "reviews"
 msgstr ""
 
-#: includes/Classes/RegistrationPatterns.php:445
+#: includes/Classes/RegistrationPatterns.php:467
 msgid "social proof"
 msgstr ""
 
-#: includes/Classes/RegistrationPatterns.php:446
+#: includes/Classes/RegistrationPatterns.php:468
 msgid "quotes"
 msgstr ""
 
-#: includes/Classes/RegistrationPatterns.php:447
+#: includes/Classes/RegistrationPatterns.php:469
 msgid "rating"
 msgstr ""
 
-#: includes/Classes/RegistrationPatterns.php:451
+#: includes/Classes/RegistrationPatterns.php:473
 msgid "Partner Brand Logo Carousel"
 msgstr ""
 
-#: includes/Classes/RegistrationPatterns.php:452
+#: includes/Classes/RegistrationPatterns.php:474
 msgid "Two-column logo carousel for trusted brands and client showcases, with autoplay off."
 msgstr ""
 
-#: includes/Classes/RegistrationPatterns.php:454
+#: includes/Classes/RegistrationPatterns.php:476
 msgid "logo"
 msgstr ""
 
-#: includes/Classes/RegistrationPatterns.php:456
+#: includes/Classes/RegistrationPatterns.php:478
 msgid "brand"
 msgstr ""
 
-#: includes/Classes/RegistrationPatterns.php:457
+#: includes/Classes/RegistrationPatterns.php:479
 msgid "partners"
 msgstr ""
 
-#: includes/Classes/RegistrationPatterns.php:458
+#: includes/Classes/RegistrationPatterns.php:480
 msgid "clients"
 msgstr ""
 
-#: includes/Classes/RegistrationPatterns.php:462
+#: includes/Classes/RegistrationPatterns.php:484
 msgid "Content Hero Slider"
 msgstr ""
 
-#: includes/Classes/RegistrationPatterns.php:463
+#: includes/Classes/RegistrationPatterns.php:485
 msgid "Single-column content slider with titles, descriptions, and call-to-action buttons, using a fade transition and autoplay."
 msgstr ""
 
-#: includes/Classes/RegistrationPatterns.php:465
+#: includes/Classes/RegistrationPatterns.php:487
 msgid "content"
 msgstr ""
 
-#: includes/Classes/RegistrationPatterns.php:468
+#: includes/Classes/RegistrationPatterns.php:490
 msgid "cta"
 msgstr ""
 
-#: includes/Classes/RegistrationPatterns.php:473
+#: includes/Classes/RegistrationPatterns.php:495
 msgid "Breaking News Ticker"
 msgstr ""
 
-#: includes/Classes/RegistrationPatterns.php:474
+#: includes/Classes/RegistrationPatterns.php:496
 msgid "Your five latest posts as a breaking-news ticker that fades from one headline to the next, with play and pause."
 msgstr ""
 
-#: includes/Classes/RegistrationPatterns.php:476
+#: includes/Classes/RegistrationPatterns.php:498
 msgid "news"
 msgstr ""
 
-#: includes/Classes/RegistrationPatterns.php:477
+#: includes/Classes/RegistrationPatterns.php:499
 msgid "ticker"
 msgstr ""
 
-#: includes/Classes/RegistrationPatterns.php:478
+#: includes/Classes/RegistrationPatterns.php:500
 msgid "breaking"
 msgstr ""
 
-#: includes/Classes/RegistrationPatterns.php:479
+#: includes/Classes/RegistrationPatterns.php:501
 msgid "headlines"
 msgstr ""
 
-#: includes/Classes/RegistrationPatterns.php:480
+#: includes/Classes/RegistrationPatterns.php:502
 msgid "posts"
 msgstr ""
 

@@ -28,3 +28,37 @@ for ( const pattern of patterns ) {
 		}
 	} );
 }
+
+test( 'thumbnail-gallery has six thumbnails that open their picture', async ( {
+	page,
+} ) => {
+	await page.goto( '/pattern-thumbnail-gallery/' );
+	const slider = await new Slider( page ).ready();
+	const thumbnails = slider.root.locator(
+		'.gslider-post-thumbs .swiper-slide'
+	);
+	await expect( thumbnails ).toHaveCount( 6 );
+
+	const first = await slider.view();
+	expect( await slider.press( thumbnails.nth( 1 ) ) ).not.toEqual( first );
+} );
+
+test( 'unfolding-panels opens the panel that is pressed', async ( {
+	page,
+} ) => {
+	await page.goto( '/pattern-unfolding-panels/' );
+	const slider = await new Slider( page ).ready();
+	const slide = slider.track.locator( '.swiper-slide' ).nth( 1 );
+	await expect( slide ).not.toHaveClass( /swiper-slide-active/ );
+
+	const closed = ( await slide.boundingBox() ).width;
+
+	await slide.getByRole( 'button' ).click();
+	await expect( slide ).toHaveClass( /swiper-slide-active/ );
+	await expect
+		.poll( async () => ( await slide.boundingBox() ).width / closed )
+		.toBeGreaterThan( 3 );
+	await expect( slide.locator( '.gslider-image-slider-caption' ) ).toHaveText(
+		'Lake'
+	);
+} );

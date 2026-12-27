@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" width="1600" height="1000">
+  <defs>
+    <linearGradient id="ls2-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f5e73"/><stop offset="0.6" stop-color="#6cc3bf"/><stop offset="1" stop-color="#e8f3d6"/></linearGradient>
+    <linearGradient id="ls2-water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe6d6"/><stop offset="0.25" stop-color="#4aa9ab"/><stop offset="1" stop-color="#073c4d"/></linearGradient>
+    <linearGradient id="ls2-far" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5aa9ab"/><stop offset="1" stop-color="#a5d8cb"/></linearGradient>
+    <linearGradient id="ls2-mid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d7480"/><stop offset="1" stop-color="#57a9a7"/></linearGradient>
+    <radialGradient id="ls2-sun"><stop offset="0" stop-color="#fffdf0" stop-opacity="1"/><stop offset="0.12" stop-color="#fffbe0" stop-opacity="0.85"/><stop offset="0.45" stop-color="#fff8d8" stop-opacity="0.25"/><stop offset="1" stop-color="#fff6d0" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="1600" height="580" fill="url(#ls2-sky)"/>
+  <circle cx="560" cy="330" r="360" fill="url(#ls2-sun)"/>
+  <path d="M0 580V420C130 380 190 300 300 330S480 450 610 440 830 290 960 310s170 120 300 110 220-110 340-90v250z" fill="url(#ls2-far)"/>
+  <path d="M0 580V480c110-50 200-60 320 10s260 60 330 70h330c120-20 180-110 330-150s200-30 290 0v170z" fill="url(#ls2-mid)"/>
+  <rect y="578" width="1600" height="422" fill="url(#ls2-water)"/>
+  <path d="M0 580c110 60 230 70 330 50s260-40 320-50zM980 580c140 70 240 130 360 140s190-20 260-40V580z" fill="#125b69" opacity=".45"/>
+  <path d="M430 640h260v7H430zM490 690h170v8H490zM400 750h290v9H400zM510 820h130v10H510zM450 900h230v11H450z" fill="#fffbe0" opacity=".5"/>
+  <path d="M640 596c60-34 120-44 175-44s120 16 165 44z" fill="#0c4350"/>
+  <path d="M700 450l11 43h-4l9 36h-5l10 41h-41l10 -41h-5l9 -36h-4zM738 394l16 63h-7l13 53h-7l14 60h-60l14 -60h-7l13 -53h-7zM782 334l22 85h-9l18 71h-10l19 80h-80l19 -80h-10l18 -71h-9zM828 374l18 71h-7l15 59h-8l16 67h-67l16 -67h-8l15 -59h-7zM872 338l22 84h-9l18 70h-10l19 79h-79l19 -79h-10l18 -70h-9zM912 420l14 54h-6l11 45h-6l12 51h-51l12 -51h-6l11 -45h-6zM944 466l10 37h-4l8 31h-4l8 35h-35l8 -35h-4l8 -31h-4z" fill="#0a3946"/>
+  <path d="M640 600h340c-40 40-90 150-150 210-20-60-40-30-60-10-50-60-90-140-130-200z" fill="#062f3c" opacity=".5"/>
+  <path d="M0 1000V860c90 10 130 60 220 80s120 40 160 60z" fill="#04222d"/>
+  <path d="M60 880l14-190M96 900l34-230M140 920l6-180M176 930l44-170M30 880L18 720" fill="none" stroke="#04222d" stroke-width="7" stroke-linecap="round"/>
+</svg>
