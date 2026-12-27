@@ -18,6 +18,50 @@ const buttonOf = ( blockId: string ) =>
 	`.${ blockId }.gslider-image-slider-wrapper .gslider-image-slider-button`;
 
 /**
+ * The colors of a button with the focus once more, with more weight. Some themes
+ * fill a link that has the focus, and a chosen text color can be lost on that
+ * fill. So both colors print as soon as one is chosen, with the colors of
+ * `src/carousel/styles/_slide-button.scss` for the other.
+ *
+ * @param attributes Block attributes.
+ * @return CSS rules, or an empty string when no color is chosen.
+ */
+const buildFocusColors = ( attributes: ImageSliderAttributes ) => {
+	const {
+		blockId,
+		imageButtonColor,
+		imageButtonBgColor,
+		imageButtonColorHover,
+		imageButtonBgColorHover,
+	} = attributes;
+	const hasHover = imageButtonColorHover || imageButtonBgColorHover;
+	if ( ! imageButtonColor && ! imageButtonBgColor && ! hasHover ) {
+		return '';
+	}
+	const focus = `${ buttonOf(
+		blockId
+	) }.gslider-image-slider-button.gslider-image-slider-button:focus`;
+	const color = imageButtonColor || '#1e1e1e';
+	const background = imageButtonBgColor || '#fff';
+
+	return `${ rule(
+		focus,
+		`color: ${ color }; background-color: ${ background };`
+	) } ${
+		hasHover
+			? rule(
+					`${ focus }:hover, ${ focus }:focus-visible`,
+					`color: ${
+						imageButtonColorHover || color
+					}; background-color: ${
+						imageButtonBgColorHover || background
+					};`
+			  )
+			: ''
+	}`;
+};
+
+/**
  * The rules of the button.
  *
  * @param attributes Block attributes.
@@ -116,7 +160,7 @@ export const buildButtonDesktop = ( attributes: ImageSliderAttributes ) => {
 		`
 	);
 
-	return `${ look } ${ hover }`;
+	return `${ look } ${ hover } ${ buildFocusColors( attributes ) }`;
 };
 
 /**

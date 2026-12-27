@@ -888,6 +888,46 @@ test.describe( 'the button of a slide', () => {
 		expect( height ).toBeGreaterThanOrEqual( 24 );
 	} );
 
+	test( 'keeps its colors with the focus in a theme that fills links', async ( {
+		page,
+		browserName,
+	} ) => {
+		const { slider, button } = await openButtons(
+			page,
+			'image-slide-button-styled'
+		);
+		const first = button( 1 ).first();
+		await page.addStyleTag( {
+			content: `
+				main a:focus:not(.one):not(.two):not(.three):not(.four) {
+					outline: 2px solid transparent;
+					background: rgba(255, 255, 255, 0.9);
+					color: rgb(255, 255, 255);
+				}
+				* { transition: none !important; }
+			`,
+		} );
+		await slider.root.evaluate( ( root ) => {
+			root.tabIndex = -1;
+			root.focus();
+		} );
+		await expect( async () => {
+			await page.keyboard.press(
+				browserName === 'webkit' ? 'Alt+Tab' : 'Tab'
+			);
+			await expect( first ).toBeFocused( { timeout: 100 } );
+		} ).toPass();
+		await expect( first ).toHaveCSS( 'color', 'rgb(0, 0, 0)' );
+		await expect( first ).toHaveCSS(
+			'background-color',
+			'rgb(255, 215, 0)'
+		);
+		await expect( first ).toHaveCSS(
+			'outline-color',
+			'rgb(255, 255, 255)'
+		);
+	} );
+
 	test( 'is reached in every slide without arrows and dots', async ( {
 		page,
 		browserName,

@@ -1,5 +1,6 @@
 @use "../../../carousel/styles/auto-width";
 @use "../../../carousel/styles/caption-position";
+@use "../../../carousel/styles/focus-ring" as *;
 @use "../../../carousel/styles/rows-pre-init";
 @use "../../../carousel/styles/slide-button";
 @use "../../../carousel/styles/thumb-strip" as *;
@@ -43,6 +44,12 @@
 }
 
 @include slide-button.styles(".gslider-image-slider-wrapper .gslider-image-slider-button");
+
+// Some themes take the outline away from a link that has the focus.
+.gslider-image-slider-wrapper .gslider-image-slider-button.gslider-image-slider-button.gslider-image-slider-button.gslider-image-slider-button:focus-visible {
+
+	@include focus-ring;
+}
 
 // It stands on the page there, which is often as white as the button.
 .gslider-image-slider-wrapper:is(.is-caption-below, .is-caption-split, .is-caption-split-beside) .gslider-image-slider-button {

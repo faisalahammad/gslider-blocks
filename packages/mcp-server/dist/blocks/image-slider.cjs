@@ -5633,6 +5633,31 @@ var buildCaptionMobile = (attributes2) => {
 // ../../src/blocks/image-slider/styling/buildButtonStyles.ts
 var rule = (selector, declarations) => declarations.trim() ? `${selector} { ${declarations} }` : "";
 var buttonOf = (blockId) => `.${blockId}.gslider-image-slider-wrapper .gslider-image-slider-button`;
+var buildFocusColors = (attributes2) => {
+  const {
+    blockId,
+    imageButtonColor,
+    imageButtonBgColor,
+    imageButtonColorHover,
+    imageButtonBgColorHover
+  } = attributes2;
+  const hasHover = imageButtonColorHover || imageButtonBgColorHover;
+  if (!imageButtonColor && !imageButtonBgColor && !hasHover) {
+    return "";
+  }
+  const focus = `${buttonOf(
+    blockId
+  )}.gslider-image-slider-button.gslider-image-slider-button:focus`;
+  const color = imageButtonColor || "#1e1e1e";
+  const background = imageButtonBgColor || "#fff";
+  return `${rule(
+    focus,
+    `color: ${color}; background-color: ${background};`
+  )} ${hasHover ? rule(
+    `${focus}:hover, ${focus}:focus-visible`,
+    `color: ${imageButtonColorHover || color}; background-color: ${imageButtonBgColorHover || background};`
+  ) : ""}`;
+};
 var buildButtonDesktop = (attributes2) => {
   const {
     blockId,
@@ -5686,7 +5711,7 @@ var buildButtonDesktop = (attributes2) => {
 		${imageButtonBgColorHover ? `background-color: ${imageButtonBgColorHover};` : ""}
 		`
   );
-  return `${look} ${hover}`;
+  return `${look} ${hover} ${buildFocusColors(attributes2)}`;
 };
 var buildButtonTablet = (attributes2) => {
   const {
