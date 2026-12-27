@@ -1,6 +1,7 @@
 import { RichText, useBlockProps } from '@wordpress/block-editor';
 import renderSVG from '@Utils/savedIcon';
 import { normalizeContentOrder } from './content-order';
+import { getReviewLinkHref } from './review-link';
 
 /**
  * Saves the Testimonial Slider block's static markup and Swiper configuration.
@@ -35,6 +36,8 @@ export default function Save( { attributes } ) {
 		showAuthorName,
 		showAuthorDesignation,
 		showReviewDate,
+		showReviewLink,
+		reviewLinkText,
 		showTestimonialTitle,
 		showTestimonialText,
 		showAuthorImage,
@@ -339,6 +342,10 @@ export default function Save( { attributes } ) {
 			<div className="swiper">
 				<div className="swiper-wrapper">
 					{ sliderItems.map( ( item ) => {
+						const reviewLinkHref =
+							showReviewLink &&
+							!! reviewLinkText?.trim() &&
+							getReviewLinkHref( item.reviewLink );
 						const renderGroupMap = {
 							quote:
 								showQuoteIcon && quoteIconAlign !== 'none' ? (
@@ -480,6 +487,18 @@ export default function Save( { attributes } ) {
 													className="gslider-testimonial-review-date"
 													value={ item.reviewDate }
 												/>
+											</div>
+										) }
+										{ reviewLinkHref && (
+											<div className="gslider-testimonial-review-link-wrapper">
+												<a
+													className="gslider-testimonial-review-link"
+													href={ reviewLinkHref }
+													target="_blank"
+													rel="noopener noreferrer"
+												>
+													{ reviewLinkText }
+												</a>
 											</div>
 										) }
 									</div>

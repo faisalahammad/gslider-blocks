@@ -143,6 +143,7 @@ var attributes = {
         authorName: "Alex Hunter",
         authorDesignation: "Software Engineer, Google",
         reviewDate: "March 2026",
+        reviewLink: "",
         authorImage: {
           url: "",
           id: "",
@@ -210,6 +211,7 @@ var attributes = {
         authorName: "Jane Smith",
         authorDesignation: "UX Designer, Google",
         reviewDate: "February 2026",
+        reviewLink: "",
         authorImage: {
           url: "",
           id: "",
@@ -277,6 +279,7 @@ var attributes = {
         authorName: "Michael Brown",
         authorDesignation: "Senior Software Engineer, Google",
         reviewDate: "January 2026",
+        reviewLink: "",
         authorImage: {
           url: "",
           id: "",
@@ -364,6 +367,10 @@ var attributes = {
         reviewDate: {
           type: "string",
           default: "March 2026"
+        },
+        reviewLink: {
+          type: "string",
+          default: ""
         },
         authorImage: {
           type: "object",
@@ -1316,6 +1323,112 @@ var attributes = {
   },
   /** End Review Date Color */
   /** End Review Date */
+  /** Start Review Link */
+  showReviewLink: {
+    type: "boolean",
+    default: false
+  },
+  reviewLinkText: {
+    type: "string",
+    default: "Read review"
+  },
+  reviewLinkFontFamily: {
+    type: "string",
+    default: ""
+  },
+  reviewLinkFontSize: {
+    type: "object",
+    default: {
+      Desktop: "14",
+      Tablet: "14",
+      Mobile: "14"
+    }
+  },
+  reviewLinkFontSizeUnits: {
+    type: "object",
+    default: {
+      Desktop: "px",
+      Tablet: "px",
+      Mobile: "px"
+    }
+  },
+  reviewLinkFontWeight: {
+    type: "string",
+    default: ""
+  },
+  reviewLinkFontStyle: {
+    type: "string",
+    default: ""
+  },
+  reviewLinkTextTransform: {
+    type: "string",
+    default: ""
+  },
+  reviewLinkTextDecoration: {
+    type: "string",
+    default: ""
+  },
+  reviewLinkLineHeight: {
+    type: "object",
+    default: {
+      Desktop: "",
+      Tablet: "",
+      Mobile: ""
+    }
+  },
+  reviewLinkLineHeightUnits: {
+    type: "object",
+    default: {
+      Desktop: "px",
+      Tablet: "px",
+      Mobile: "px"
+    }
+  },
+  reviewLinkLetterSpacing: {
+    type: "object",
+    default: {
+      Desktop: "",
+      Tablet: "",
+      Mobile: ""
+    }
+  },
+  reviewLinkLetterSpacingUnits: {
+    type: "object",
+    default: {
+      Desktop: "px",
+      Tablet: "px",
+      Mobile: "px"
+    }
+  },
+  reviewLinkWordSpacing: {
+    type: "object",
+    default: {
+      Desktop: "",
+      Tablet: "",
+      Mobile: ""
+    }
+  },
+  reviewLinkWordSpacingUnits: {
+    type: "object",
+    default: {
+      Desktop: "px",
+      Tablet: "px",
+      Mobile: "px"
+    }
+  },
+  reviewLinkColorSwitcher: {
+    type: "string",
+    default: "normal"
+  },
+  reviewLinkColor: {
+    type: "string",
+    default: ""
+  },
+  reviewLinkColorHover: {
+    type: "string",
+    default: ""
+  },
+  /** End Review Link */
   /** Start Author Image Style */
   /** Start Author Image Size */
   authorImageSize: {
@@ -4279,6 +4392,13 @@ var withIconlessVersions = (deprecated, current) => [
 ];
 var savedIcon_default = renderSavedIcon;
 
+// ../../src/blocks/testimonial/review-link.js
+var import_url = require("@wordpress/url");
+var getReviewLinkHref = (url) => {
+  const href = (0, import_url.prependHTTP)((url || "").trim());
+  return /^(https?:\/\/|\/)/i.test(href) ? href : "";
+};
+
 // ../../src/blocks/testimonial/save.js
 var import_jsx_runtime2 = require("react/jsx-runtime");
 function Save({ attributes: attributes2 }) {
@@ -4306,6 +4426,8 @@ function Save({ attributes: attributes2 }) {
     showAuthorName,
     showAuthorDesignation,
     showReviewDate,
+    showReviewLink,
+    reviewLinkText,
     showTestimonialTitle,
     showTestimonialText,
     showAuthorImage,
@@ -4576,6 +4698,7 @@ function Save({ attributes: attributes2 }) {
   return /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { ...blockProps, "data-swiper-settings": swiperSettings, children: [
     /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "swiper", children: [
       /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "swiper-wrapper", children: sliderItems.map((item) => {
+        const reviewLinkHref = showReviewLink && !!reviewLinkText?.trim() && getReviewLinkHref(item.reviewLink);
         const renderGroupMap = {
           quote: showQuoteIcon && quoteIconAlign !== "none" ? /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(
             "div",
@@ -4678,6 +4801,16 @@ function Save({ attributes: attributes2 }) {
                       tagName: reviewDateHtmlTag,
                       className: "gslider-testimonial-review-date",
                       value: item.reviewDate
+                    }
+                  ) }),
+                  reviewLinkHref && /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "gslider-testimonial-review-link-wrapper", children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+                    "a",
+                    {
+                      className: "gslider-testimonial-review-link",
+                      href: reviewLinkHref,
+                      target: "_blank",
+                      rel: "noopener noreferrer",
+                      children: reviewLinkText
                     }
                   ) })
                 ] })
@@ -4927,6 +5060,22 @@ var generateBaseSliderStyle = (attributes2) => {
     showPagination,
     paginationPositionType,
     verticalPaginationAlignment,
+    showReviewLink,
+    reviewLinkFontFamily,
+    reviewLinkFontSize,
+    reviewLinkFontSizeUnits,
+    reviewLinkFontWeight,
+    reviewLinkFontStyle,
+    reviewLinkTextTransform,
+    reviewLinkTextDecoration,
+    reviewLinkLineHeight,
+    reviewLinkLineHeightUnits,
+    reviewLinkLetterSpacing,
+    reviewLinkLetterSpacingUnits,
+    reviewLinkWordSpacing,
+    reviewLinkWordSpacingUnits,
+    reviewLinkColor,
+    reviewLinkColorHover,
     /** End Show/Hide Elements */
     /** Start Layout & Content Setting */
     direction,
@@ -5496,6 +5645,50 @@ var generateBaseSliderStyle = (attributes2) => {
     globalBoxShadowHoverCssValue
     /** End Global Box Shadow */
   } = attributes2;
+  let reviewLinkStyle = "";
+  if (showReviewLink) {
+    const selector = `.${blockId}.gslider-testimonial-wrapper .gslider-testimonial-review-link`;
+    const sized = (property, value, units, device) => value?.[device] ? `${property}: ${value[device]}${units?.[device] || "px"};` : "";
+    const plain = (property, value) => value ? `${property}: ${value};` : "";
+    const deviceCss = (device) => sized(
+      "font-size",
+      reviewLinkFontSize,
+      reviewLinkFontSizeUnits,
+      device
+    ) + sized(
+      "line-height",
+      reviewLinkLineHeight,
+      reviewLinkLineHeightUnits,
+      device
+    ) + sized(
+      "letter-spacing",
+      reviewLinkLetterSpacing,
+      reviewLinkLetterSpacingUnits,
+      device
+    ) + sized(
+      "word-spacing",
+      reviewLinkWordSpacing,
+      reviewLinkWordSpacingUnits,
+      device
+    );
+    const fontCss = plain("font-family", reviewLinkFontFamily) + plain("font-weight", reviewLinkFontWeight) + plain("font-style", reviewLinkFontStyle) + plain("text-transform", reviewLinkTextTransform) + plain("text-decoration", reviewLinkTextDecoration);
+    reviewLinkStyle = `
+            ${selector} {
+                display: inline-block;
+                margin-top: 4px;
+                ${reviewLinkColor ? `color: ${reviewLinkColor};` : ""}
+                transition: color .3s ease-in-out;
+                ${deviceCss("Desktop")}${fontCss}
+            }
+            ${reviewLinkColorHover ? `${selector}:hover, ${selector}:focus { color: ${reviewLinkColorHover}; }` : ""}
+            @media only screen and (max-width: 1024px) {
+                ${selector} { ${deviceCss("Tablet")} }
+            }
+            @media only screen and (max-width: 767px) {
+                ${selector} { ${deviceCss("Mobile")} }
+            }
+        `;
+  }
   let sliderItemColorStyle = "";
   sliderItems.forEach((item) => {
     const normalItemBackgroundType = item.normalItemBackgroundType;
@@ -7036,7 +7229,7 @@ var generateBaseSliderStyle = (attributes2) => {
             ` : ""}
         }
     `;
-  return `${baseSliderCSS} ${sliderItemColorStyle}`.replace(/\s+/g, " ").trim();
+  return `${baseSliderCSS} ${sliderItemColorStyle} ${reviewLinkStyle}`.replace(/\s+/g, " ").trim();
 };
 var styling_default = generateBaseSliderStyle;
 

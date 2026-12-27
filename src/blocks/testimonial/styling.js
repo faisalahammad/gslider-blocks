@@ -108,6 +108,22 @@ const generateBaseSliderStyle = ( attributes ) => {
 		showPagination,
 		paginationPositionType,
 		verticalPaginationAlignment,
+		showReviewLink,
+		reviewLinkFontFamily,
+		reviewLinkFontSize,
+		reviewLinkFontSizeUnits,
+		reviewLinkFontWeight,
+		reviewLinkFontStyle,
+		reviewLinkTextTransform,
+		reviewLinkTextDecoration,
+		reviewLinkLineHeight,
+		reviewLinkLineHeightUnits,
+		reviewLinkLetterSpacing,
+		reviewLinkLetterSpacingUnits,
+		reviewLinkWordSpacing,
+		reviewLinkWordSpacingUnits,
+		reviewLinkColor,
+		reviewLinkColorHover,
 		/** End Show/Hide Elements */
 
 		/** Start Layout & Content Setting */
@@ -754,6 +770,70 @@ const generateBaseSliderStyle = ( attributes ) => {
 	} = attributes;
 
 	/** Start Slider Item Color Style */
+	let reviewLinkStyle = '';
+	if ( showReviewLink ) {
+		const selector = `.${ blockId }.gslider-testimonial-wrapper .gslider-testimonial-review-link`;
+		const sized = ( property, value, units, device ) =>
+			value?.[ device ]
+				? `${ property }: ${ value[ device ] }${
+						units?.[ device ] || 'px'
+				  };`
+				: '';
+		const plain = ( property, value ) =>
+			value ? `${ property }: ${ value };` : '';
+		const deviceCss = ( device ) =>
+			sized(
+				'font-size',
+				reviewLinkFontSize,
+				reviewLinkFontSizeUnits,
+				device
+			) +
+			sized(
+				'line-height',
+				reviewLinkLineHeight,
+				reviewLinkLineHeightUnits,
+				device
+			) +
+			sized(
+				'letter-spacing',
+				reviewLinkLetterSpacing,
+				reviewLinkLetterSpacingUnits,
+				device
+			) +
+			sized(
+				'word-spacing',
+				reviewLinkWordSpacing,
+				reviewLinkWordSpacingUnits,
+				device
+			);
+		const fontCss =
+			plain( 'font-family', reviewLinkFontFamily ) +
+			plain( 'font-weight', reviewLinkFontWeight ) +
+			plain( 'font-style', reviewLinkFontStyle ) +
+			plain( 'text-transform', reviewLinkTextTransform ) +
+			plain( 'text-decoration', reviewLinkTextDecoration );
+		reviewLinkStyle = `
+            ${ selector } {
+                display: inline-block;
+                margin-top: 4px;
+                ${ reviewLinkColor ? `color: ${ reviewLinkColor };` : '' }
+                transition: color .3s ease-in-out;
+                ${ deviceCss( 'Desktop' ) }${ fontCss }
+            }
+            ${
+				reviewLinkColorHover
+					? `${ selector }:hover, ${ selector }:focus { color: ${ reviewLinkColorHover }; }`
+					: ''
+			}
+            @media only screen and (max-width: 1024px) {
+                ${ selector } { ${ deviceCss( 'Tablet' ) } }
+            }
+            @media only screen and (max-width: 767px) {
+                ${ selector } { ${ deviceCss( 'Mobile' ) } }
+            }
+        `;
+	}
+
 	let sliderItemColorStyle = '';
 	sliderItems.forEach( ( item ) => {
 		const normalItemBackgroundType = item.normalItemBackgroundType;
@@ -4485,7 +4565,7 @@ const generateBaseSliderStyle = ( attributes ) => {
     `;
 	/** End All Block Style */
 
-	return `${ baseSliderCSS } ${ sliderItemColorStyle }`
+	return `${ baseSliderCSS } ${ sliderItemColorStyle } ${ reviewLinkStyle }`
 		.replace( /\s+/g, ' ' )
 		.trim();
 };

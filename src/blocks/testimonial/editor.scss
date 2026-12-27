@@ -1,1 +1,7 @@
 // Editor-specific styles for the Testimonial block
+
+// A review link that has no address yet. The site does not show it.
+.gslider-testimonial-wrapper .gslider-testimonial-review-link:not([href]) {
+	opacity: 0.6;
+	cursor: default;
+}

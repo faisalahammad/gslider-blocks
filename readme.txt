@@ -356,6 +356,10 @@ The plugin does not track usage or send any data about the site.
 * New panel Lightbox, for each device: counter, thumbnails, zoom, captions, slideshow and fullscreen button.
 * The lightbox files load only on pages where a slider has the lightbox on.
 
+**Testimonial Slider: new setting**
+
+* Review Link: Off by default. A slide can link to the original review. The link opens in a new tab and has its own text, color and typography settings.
+
 **Fixes**
 
 * Image Slider: Sliders saved by an Author, a Contributor or a site administrator of a network show their custom arrow icons and the right pagination distance again. In the editor, their arrows and links no longer cause an error about invalid content. Nothing has to be saved again.

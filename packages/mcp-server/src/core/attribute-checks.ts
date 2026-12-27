@@ -16,7 +16,7 @@ type Attributes = Record< string, unknown >;
 const DEVICES = [ 'Desktop', 'Tablet', 'Mobile' ];
 
 /** Attributes and slide fields that hold a URL. */
-const URL_KEY = /(?:^url|Url|^link|ButtonLink)$/;
+const URL_KEY = /(?:^url|Url|^link|ButtonLink|^reviewLink)$/;
 /** The URL fields a reader follows; the others load an image or a video. */
 const LINK_KEY = /(?:^link|ButtonLink)$/;
 /** Images written into the CSS as `url(…)`, without quotes. */

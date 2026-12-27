@@ -227,6 +227,24 @@ export default function SortableItem( {
 											'gslider-blocks'
 										) }
 									/>
+									<InputControls
+										label={ __(
+											'Review Link URL',
+											'gslider-blocks'
+										) }
+										value={ item.reviewLink || '' }
+										onChangeValue={ ( value ) =>
+											handleChangeItem(
+												item.id,
+												'reviewLink',
+												value ?? ''
+											)
+										}
+										helpText={ __(
+											'Address of the original review. It shows while Show Review Link is on. A slide without an address has no link on the site.',
+											'gslider-blocks'
+										) }
+									/>
 									<ImageControl
 										label={ __(
 											'Author Image',

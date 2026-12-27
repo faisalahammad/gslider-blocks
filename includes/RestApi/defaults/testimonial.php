@@ -39,6 +39,7 @@ return [
 			'authorName' => 'Alex Hunter',
 			'authorDesignation' => 'Software Engineer, Google',
 			'reviewDate' => 'March 2026',
+			'reviewLink' => '',
 			'authorImage' => [
 				'url' => '',
 				'id' => '',
@@ -115,6 +116,7 @@ return [
 			'authorName' => 'Jane Smith',
 			'authorDesignation' => 'UX Designer, Google',
 			'reviewDate' => 'February 2026',
+			'reviewLink' => '',
 			'authorImage' => [
 				'url' => '',
 				'id' => '',
@@ -191,6 +193,7 @@ return [
 			'authorName' => 'Michael Brown',
 			'authorDesignation' => 'Senior Software Engineer, Google',
 			'reviewDate' => 'January 2026',
+			'reviewLink' => '',
 			'authorImage' => [
 				'url' => '',
 				'id' => '',
@@ -651,6 +654,56 @@ return [
 	'reviewDateColorSwitcher' => 'normal',
 	'reviewDateColor' => '',
 	'reviewDateColorHover' => '',
+	'showReviewLink' => false,
+	'reviewLinkText' => 'Read review',
+	'reviewLinkFontFamily' => '',
+	'reviewLinkFontSize' => [
+		'Desktop' => '14',
+		'Tablet' => '14',
+		'Mobile' => '14',
+	],
+	'reviewLinkFontSizeUnits' => [
+		'Desktop' => 'px',
+		'Tablet' => 'px',
+		'Mobile' => 'px',
+	],
+	'reviewLinkFontWeight' => '',
+	'reviewLinkFontStyle' => '',
+	'reviewLinkTextTransform' => '',
+	'reviewLinkTextDecoration' => '',
+	'reviewLinkLineHeight' => [
+		'Desktop' => '',
+		'Tablet' => '',
+		'Mobile' => '',
+	],
+	'reviewLinkLineHeightUnits' => [
+		'Desktop' => 'px',
+		'Tablet' => 'px',
+		'Mobile' => 'px',
+	],
+	'reviewLinkLetterSpacing' => [
+		'Desktop' => '',
+		'Tablet' => '',
+		'Mobile' => '',
+	],
+	'reviewLinkLetterSpacingUnits' => [
+		'Desktop' => 'px',
+		'Tablet' => 'px',
+		'Mobile' => 'px',
+	],
+	'reviewLinkWordSpacing' => [
+		'Desktop' => '',
+		'Tablet' => '',
+		'Mobile' => '',
+	],
+	'reviewLinkWordSpacingUnits' => [
+		'Desktop' => 'px',
+		'Tablet' => 'px',
+		'Mobile' => 'px',
+	],
+	'reviewLinkColorSwitcher' => 'normal',
+	'reviewLinkColor' => '',
+	'reviewLinkColorHover' => '',
 	'authorImageSize' => [
 		'Desktop' => '80',
 		'Tablet' => '64',

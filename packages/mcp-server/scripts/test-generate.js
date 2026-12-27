@@ -1392,6 +1392,20 @@ for ( const [ blockSlug, slide ] of urlSlides( SAFE ) ) {
 		fail( `validate missed a script URL in ${ blockSlug }: ${ report }` );
 	}
 }
+// The generator has no field for the review link, but a post can hold one. The
+// block prints web addresses and site paths only.
+const reviewed = await generate( { blockSlug: 'testimonial', slides: [ {} ] } );
+for ( const url of [ ...SCRIPT_URLS, 'mailto:a@example.com' ] ) {
+	const report = await reportOf( {
+		markup: reviewed.markup.replace(
+			'"reviewLink":""',
+			() => `"reviewLink":${ JSON.stringify( url ) }`
+		),
+	} );
+	if ( ! /reviewLink\\?" must be an http\(s\) or rel/.test( report ) ) {
+		fail( `validate missed the review link ${ url }: ${ report }` );
+	}
+}
 const styled = await generate( { blockSlug: 'base', slides: [ {} ] } );
 const styledReport = await reportOf( {
 	markup: styled.markup.replace(

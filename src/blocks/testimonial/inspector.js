@@ -122,6 +122,24 @@ const Inspector = ( {
 		showAuthorName,
 		showAuthorDesignation,
 		showReviewDate,
+		showReviewLink,
+		reviewLinkText,
+		reviewLinkFontFamily,
+		reviewLinkFontSize,
+		reviewLinkFontSizeUnits,
+		reviewLinkFontWeight,
+		reviewLinkFontStyle,
+		reviewLinkTextTransform,
+		reviewLinkTextDecoration,
+		reviewLinkLineHeight,
+		reviewLinkLineHeightUnits,
+		reviewLinkLetterSpacing,
+		reviewLinkLetterSpacingUnits,
+		reviewLinkWordSpacing,
+		reviewLinkWordSpacingUnits,
+		reviewLinkColorSwitcher,
+		reviewLinkColor,
+		reviewLinkColorHover,
 		showTestimonialTitle,
 		showTestimonialText,
 		showAuthorImage,
@@ -1084,6 +1102,7 @@ const Inspector = ( {
 	LoadGoogleFont( authorNameFontFamily );
 	LoadGoogleFont( authorDesignationFontFamily );
 	LoadGoogleFont( reviewDateFontFamily );
+	LoadGoogleFont( reviewLinkFontFamily );
 	LoadGoogleFont( testimonialTextFontFamily );
 	LoadGoogleFont( testimonialTitleFontFamily );
 	LoadGoogleFont( ratingNumberFontFamily );
@@ -1162,6 +1181,13 @@ const Inspector = ( {
 					checked={ showReviewDate }
 					onChange={ ( value ) =>
 						setAttributes( { showReviewDate: value } )
+					}
+				/>
+				<ToggleControl
+					label={ __( 'Show Review Link', 'gslider-blocks' ) }
+					checked={ showReviewLink }
+					onChange={ ( value ) =>
+						setAttributes( { showReviewLink: value } )
 					}
 				/>
 				<ToggleControl
@@ -3231,6 +3257,133 @@ const Inspector = ( {
 								setAttributes( {
 									reviewDateColorHover: value,
 								} )
+							}
+							defaultColor=""
+						/>
+					) }
+				</PanelBody>
+			) }
+
+			{ showReviewLink && (
+				<PanelBody
+					title={ __( 'Review Link', 'gslider-blocks' ) }
+					opened={ openPanels.styles === 'reviewLink' }
+					onToggle={ () => togglePanel( 'styles', 'reviewLink' ) }
+				>
+					<InputControls
+						label={ __( 'Link Text', 'gslider-blocks' ) }
+						value={ reviewLinkText }
+						onChangeValue={ ( value ) =>
+							setAttributes( { reviewLinkText: value ?? '' } )
+						}
+					/>
+					<ResponsiveTypographyControl
+						fontFamily={ reviewLinkFontFamily }
+						onChangeFontFamily={ ( value ) =>
+							setAttributes( {
+								reviewLinkFontFamily: value,
+							} )
+						}
+						fontSize={ reviewLinkFontSize }
+						onChangeFontSize={ ( value ) =>
+							setAttributes( {
+								reviewLinkFontSize: value,
+							} )
+						}
+						fontSizeUnits={ reviewLinkFontSizeUnits }
+						onChangeFontSizeUnit={ ( value ) =>
+							setAttributes( {
+								reviewLinkFontSizeUnits: value,
+							} )
+						}
+						fontWeight={ reviewLinkFontWeight }
+						onChangeFontWeight={ ( value ) =>
+							setAttributes( {
+								reviewLinkFontWeight: value,
+							} )
+						}
+						fontStyle={ reviewLinkFontStyle }
+						onChangeFontStyle={ ( value ) =>
+							setAttributes( {
+								reviewLinkFontStyle: value,
+							} )
+						}
+						textTransform={ reviewLinkTextTransform }
+						onChangeTextTransform={ ( value ) =>
+							setAttributes( {
+								reviewLinkTextTransform: value,
+							} )
+						}
+						textDecoration={ reviewLinkTextDecoration }
+						onChangeTextDecoration={ ( value ) =>
+							setAttributes( {
+								reviewLinkTextDecoration: value,
+							} )
+						}
+						lineHeight={ reviewLinkLineHeight }
+						onChangeLineHeight={ ( value ) =>
+							setAttributes( {
+								reviewLinkLineHeight: value,
+							} )
+						}
+						lineHeightUnits={ reviewLinkLineHeightUnits }
+						onChangeLineHeightUnit={ ( value ) =>
+							setAttributes( {
+								reviewLinkLineHeightUnits: value,
+							} )
+						}
+						letterSpacing={ reviewLinkLetterSpacing }
+						onChangeLetterSpacing={ ( value ) =>
+							setAttributes( {
+								reviewLinkLetterSpacing: value,
+							} )
+						}
+						letterSpacingUnits={ reviewLinkLetterSpacingUnits }
+						onChangeLetterSpacingUnit={ ( value ) =>
+							setAttributes( {
+								reviewLinkLetterSpacingUnits: value,
+							} )
+						}
+						wordSpacing={ reviewLinkWordSpacing }
+						onChangeWordSpacing={ ( value ) =>
+							setAttributes( {
+								reviewLinkWordSpacing: value,
+							} )
+						}
+						wordSpacingUnits={ reviewLinkWordSpacingUnits }
+						onChangeWordSpacingUnit={ ( value ) =>
+							setAttributes( {
+								reviewLinkWordSpacingUnits: value,
+							} )
+						}
+						deviceType={ deviceType }
+					/>
+					<SwitcherControl
+						label={ __( 'Color', 'gslider-blocks' ) }
+						options={ NORMAL_HOVER }
+						value={ reviewLinkColorSwitcher }
+						onChange={ ( value ) =>
+							setAttributes( { reviewLinkColorSwitcher: value } )
+						}
+					/>
+
+					{ reviewLinkColorSwitcher === 'normal' && (
+						<ColorControl
+							label={ __( 'Normal Color', 'gslider-blocks' ) }
+							color={ reviewLinkColor }
+							onChangeColor={ ( value ) =>
+								setAttributes( { reviewLinkColor: value } )
+							}
+							defaultColor=""
+						/>
+					) }
+
+					{ reviewLinkColorSwitcher === 'hover' && (
+						<ColorControl
+							label={ __( 'Hover Color', 'gslider-blocks' ) }
+							color={ reviewLinkColorHover }
+							onChangeColor={ ( value ) =>
+								setAttributes( { reviewLinkColorHover: value } )
 							}
 							defaultColor=""
 						/>
