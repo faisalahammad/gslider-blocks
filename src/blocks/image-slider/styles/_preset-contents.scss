@@ -25,6 +25,8 @@
 		}
 
 		> .swiper-pagination {
+			// Swiper takes its own away when it starts, which counts as a jump.
+			transform: none;
 			counter-reset: gslider-name;
 			scrollbar-width: thin;
 

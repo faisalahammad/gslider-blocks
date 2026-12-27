@@ -206,6 +206,12 @@ $cord: "%2322281d";
 						max-width: calc(94cqi - 2 * var(--gslider-frame-edge));
 						max-height: var(--gslider-framed-height);
 					}
+
+					// The same size before the picture is there, in a browser that
+					// can read the numbers. Never larger than the file.
+					img[width][height] {
+						width: min(94cqi - 2 * var(--gslider-frame-edge), var(--gslider-framed-height) * attr(width number) / attr(height number), attr(width px));
+					}
 				}
 			}
 

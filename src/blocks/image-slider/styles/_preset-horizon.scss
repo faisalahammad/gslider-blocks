@@ -232,6 +232,19 @@
 			}
 		}
 
+		// Swiper says which way the strips move, and with it where these stand.
+		@media (scripting: enabled) {
+
+			&.inside > .swiper:not(.swiper-initialized, .gslider-post-thumbs) {
+
+				> #{$count},
+				~ #{$count},
+				> .top-right:is(.gslider-navigation-default-icon-wrapper, .gslider-navigation-custom-icon-wrapper) {
+					visibility: hidden;
+				}
+			}
+		}
+
 		// Outside in a corner there is room for one arrow, not for two on top of
 		// each other.
 		.outside:is(.top-left, .top-right, .bottom-left, .bottom-right)#{$arrows} {

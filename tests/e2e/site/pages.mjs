@@ -194,7 +194,14 @@ const PRESETS = readdirSync(
 
 const NARROW_PRESETS = [ 'unfold', 'next-up', 'coverflow', 'horizon' ];
 
-const START_PRESETS = [ 'stack', 'arches' ];
+const START_PRESETS = [
+	'stack',
+	'arches',
+	'framed',
+	'horizon',
+	'gallery-grid',
+	'contents',
+];
 
 const TITLES = [
 	'Morning light over the harbour',
@@ -556,12 +563,16 @@ const PAGES = {
 			titledSlides,
 		],
 	],
-	// Presets whose pictures get another size or place from Swiper, with a text
-	// below.
+	// Presets whose pictures or arrows get another size or place from Swiper, as
+	// wide as the window and with a text below.
 	...Object.fromEntries(
 		START_PRESETS.map( ( name ) => [
 			`image-start-${ name }`,
-			[ preset( name, titledSlides ), PARAGRAPH ],
+			[
+				'<!-- wp:group {"align":"full"} --><div class="wp-block-group alignfull">',
+				preset( name, titledSlides ),
+				`${ PARAGRAPH }</div><!-- /wp:group -->`,
+			],
 		] )
 	),
 	// The numbers of the preset Split in more than one line. The test gives the

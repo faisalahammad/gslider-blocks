@@ -162,6 +162,39 @@
 				aspect-ratio: auto;
 			}
 		}
+
+		/*
+		 * Few pictures share the width as above before Swiper starts. The rows
+		 * keep the height that a picture has in a column of the settings.
+		 */
+		&:not(.is-caption-below, [class*="is-caption-split"]) > .swiper:not(.swiper-initialized, .gslider-post-thumbs) {
+			container-type: inline-size;
+
+			> .swiper-wrapper {
+				grid-auto-columns: max((100% - (var(--gslider-per-view, 1) - 1) * var(--gslider-gap, 0px)) / var(--gslider-per-view, 1), var(--gslider-fill-width, 0px));
+			}
+
+			// An odd last one takes both rows.
+			.swiper-slide:last-child:nth-child(odd) {
+				grid-row: 1 / -1;
+			}
+
+			// It only holds the height. Seen, it would count as a jump.
+			.gslider-image-slider-content-wrapper {
+				position: static;
+				visibility: hidden;
+				width: calc((100cqi - (var(--gslider-per-view, 1) - 1) * var(--gslider-gap, 0px)) / var(--gslider-per-view, 1));
+
+				> * {
+					visibility: visible;
+				}
+			}
+
+			.gslider-image-item {
+				position: absolute;
+				inset: 0;
+			}
+		}
 	}
 }
 

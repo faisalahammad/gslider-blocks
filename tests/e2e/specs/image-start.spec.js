@@ -6,17 +6,35 @@
 const { test, expect } = require( '@playwright/test' );
 
 const SCRIPT = '**/build/blocks/image-slider/view.js*';
+const PICTURES = '**/images/patterns/product-*.svg';
 const WIDTHS = [ 1280, 390 ];
 
 /**
- * The boxes a visitor sees move: the slider, the first picture, the arrow and
- * the text below.
+ * What has to stay in place in each preset. With six pictures Gallery Grid needs
+ * no arrows, and their room goes. Horizon hides its arrows until they are in
+ * place, and Contents moves its captions to the list, whose height on a phone
+ * depends on the names.
+ */
+const PRESETS = {
+	stack: [ 'slider', 'picture', 'caption', 'arrow', 'text' ],
+	arches: [ 'slider', 'picture', 'caption', 'arrow', 'text' ],
+	framed: [ 'slider', 'picture', 'caption', 'arrow', 'text' ],
+	horizon: [ 'slider', 'picture', 'caption', 'text' ],
+	'gallery-grid': [ 'picture', 'lastPicture' ],
+	contents: [ 'picture' ],
+};
+
+/**
+ * The boxes a visitor sees move.
  *
  * @param {Element} root Wrapper of the slider.
  * @return {Object} Left, top, width and height by name.
  */
 const boxes = ( root ) => {
 	const box = ( element ) => {
+		if ( ! element ) {
+			return null;
+		}
 		const { x, y, width, height } = element.getBoundingClientRect();
 		return [ x, y + window.scrollY, width, height ];
 	};
@@ -24,6 +42,9 @@ const boxes = ( root ) => {
 	return {
 		slider: box( root ),
 		picture: box( active.querySelector( '.gslider-image-item' ) ),
+		lastPicture: box(
+			[ ...root.querySelectorAll( '.gslider-image-item' ) ].pop()
+		),
 		caption: box( active.querySelector( '.gslider-image-slider-caption' ) ),
 		arrow: box( root.querySelector( '.swiper-button-next' ) ),
 		text: box( root.nextElementSibling ),
@@ -31,37 +52,42 @@ const boxes = ( root ) => {
 };
 
 /**
- * Open a page and hold the script of the slider back.
+ * Open a page and hold the script of the slider and the pictures back.
  *
  * @param {Object} page Playwright page.
  * @param {string} name Preset.
- * @return {Object} The slider, and a function that lets the script go.
+ * @return {Object} The slider, and a function that lets them go.
  */
 const openHeld = async ( page, name ) => {
 	let release;
 	const held = new Promise( ( resolve ) => {
 		release = resolve;
 	} );
-	await page.route( SCRIPT, async ( route ) => {
-		await held;
-		await route.continue();
+	for ( const files of [ SCRIPT, PICTURES ] ) {
+		await page.route( files, async ( route ) => {
+			await held;
+			await route.continue();
+		} );
+	}
+	// As WordPress prints a picture of the media library.
+	await page.route( `**/image-start-${ name }/`, async ( route ) => {
+		const response = await route.fetch();
+		const body = ( await response.text() ).replaceAll(
+			/(<img[^>]*product-\d\.svg")/g,
+			'$1 width="400" height="400"'
+		);
+		await route.fulfill( { response, body } );
 	} );
 	await page.goto( `/image-start-${ name }/`, { waitUntil: 'commit' } );
 	const root = page.locator( `.is-preset-${ name }` );
 	await root.locator( '+ p' ).waitFor();
 	await root.evaluate( ( element ) => element.scrollIntoView() );
 	// Not `fonts.ready`: in WebKit that waits for the script too.
-	await page.waitForFunction(
-		() =>
-			document.fonts.status === 'loaded' &&
-			[ ...document.querySelectorAll( '.gslider-image-item img' ) ].every(
-				( image ) => image.complete
-			)
-	);
+	await page.waitForFunction( () => document.fonts.status === 'loaded' );
 	return { root, release };
 };
 
-for ( const name of [ 'stack', 'arches' ] ) {
+for ( const [ name, parts ] of Object.entries( PRESETS ) ) {
 	for ( const width of WIDTHS ) {
 		test( `${ name }: nothing jumps at the start, ${ width }px`, async ( {
 			page,
@@ -70,39 +96,38 @@ for ( const name of [ 'stack', 'arches' ] ) {
 			await page.setViewportSize( { width, height: 900 } );
 			const { root, release } = await openHeld( page, name );
 			const before = await root.evaluate( boxes );
-			// Two frames, so no shift from before counts.
-			await page.evaluate(
-				() =>
-					new Promise( ( resolve ) =>
-						window.requestAnimationFrame( () =>
-							window.requestAnimationFrame( () => {
-								window.e2eShift = 0;
-								if (
-									window.PerformanceObserver.supportedEntryTypes.includes(
-										'layout-shift'
-									)
-								) {
-									new window.PerformanceObserver(
-										( list ) => {
-											for ( const entry of list.getEntries() ) {
-												window.e2eShift += entry.value;
-											}
-										}
-									).observe( { type: 'layout-shift' } );
-								}
-								resolve();
-							} )
-						)
-					)
-			);
+			// Only Chromium measures the score. After two frames no shift from
+			// before counts. WebKit may draw none while the pictures wait.
+			const hasScore = browserName === 'chromium';
+			if ( hasScore ) {
+				await page.evaluate( async () => {
+					for ( let frame = 0; frame < 2; frame++ ) {
+						await new Promise( window.requestAnimationFrame );
+					}
+					window.e2eShift = 0;
+					new window.PerformanceObserver( ( list ) => {
+						for ( const entry of list.getEntries() ) {
+							window.e2eShift += entry.value;
+						}
+					} ).observe( { type: 'layout-shift' } );
+				} );
+			}
 
 			release();
 			await root.locator( '.swiper-initialized' ).first().waitFor();
-			// Longer than the transition of the pictures.
-			await page.waitForTimeout( 1000 );
+			await page.waitForLoadState( 'load' );
+			await page.waitForTimeout( 500 );
+			await root.evaluate( ( element ) =>
+				Promise.all(
+					element
+						.getAnimations( { subtree: true } )
+						.map( ( { finished } ) => finished.catch( () => {} ) )
+				)
+			);
 
 			const after = await root.evaluate( boxes );
-			for ( const [ part, box ] of Object.entries( after ) ) {
+			for ( const part of parts ) {
+				const box = after[ part ];
 				box.forEach( ( value, index ) =>
 					expect(
 						Math.abs( value - before[ part ][ index ] ),
@@ -110,8 +135,7 @@ for ( const name of [ 'stack', 'arches' ] ) {
 					).toBeLessThanOrEqual( 2 )
 				);
 			}
-			// Only Chromium measures it.
-			if ( browserName === 'chromium' ) {
+			if ( hasScore ) {
 				expect(
 					await page.evaluate( () => window.e2eShift )
 				).toBeLessThan( 0.05 );
@@ -123,10 +147,8 @@ for ( const name of [ 'stack', 'arches' ] ) {
 test.describe( 'without JavaScript', () => {
 	test.use( { javaScriptEnabled: false } );
 
-	for ( const name of [ 'stack', 'arches' ] ) {
-		test( `${ name }: the first picture shows with its caption`, async ( {
-			page,
-		} ) => {
+	for ( const name of Object.keys( PRESETS ) ) {
+		test( `${ name }: the first picture shows`, async ( { page } ) => {
 			await page.goto( `/image-start-${ name }/` );
 			const root = page.locator( `.is-preset-${ name }` );
 			const slider = await root.boundingBox();
@@ -139,10 +161,16 @@ test.describe( 'without JavaScript', () => {
 			expect( picture.x + picture.width ).toBeLessThanOrEqual(
 				slider.x + slider.width
 			);
-			for ( const caption of await root
-				.locator( '.gslider-image-slider-caption' )
-				.all() ) {
-				await expect( caption ).toHaveCSS( 'opacity', '1' );
+			await expect(
+				root.locator( '.gslider-image-item' ).first()
+			).toHaveCSS( 'visibility', 'visible' );
+			// Those of Gallery Grid show on hover.
+			if ( name !== 'gallery-grid' ) {
+				for ( const caption of await root
+					.locator( '.gslider-image-slider-caption' )
+					.all() ) {
+					await expect( caption ).toHaveCSS( 'opacity', '1' );
+				}
 			}
 		} );
 	}
