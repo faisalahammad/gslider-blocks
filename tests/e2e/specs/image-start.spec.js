@@ -78,8 +78,11 @@ const openHeld = async ( page, name ) => {
 	const root = page.locator( `.is-preset-${ name }` );
 	await root.locator( '+ p' ).waitFor();
 	await root.evaluate( ( element ) => element.scrollIntoView() );
-	// Not `fonts.ready`: in WebKit that waits for the script too.
-	await page.waitForFunction( () => document.fonts.status === 'loaded' );
+	// Not `fonts.ready`, nor `fonts.status`: in WebKit the first waits for the
+	// script too, and in Firefox both do.
+	await page.waitForFunction( () =>
+		[ ...document.fonts ].every( ( { status } ) => status !== 'loading' )
+	);
 	return { root, release };
 };
 
