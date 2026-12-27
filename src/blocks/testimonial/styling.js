@@ -4,6 +4,8 @@
  * Returns Dynamic Generated CSS
  */
 
+import { preInitDeclarations } from './pre-init';
+
 const getFlexAlignment = ( alignment ) => {
 	if ( alignment === 'left' ) {
 		return 'flex-start';
@@ -1157,6 +1159,7 @@ const generateBaseSliderStyle = ( attributes ) => {
 	/** Start All Block Style */
 	const baseSliderCSS = `
         .${ blockId }.gslider-testimonial-wrapper {
+            ${ preInitDeclarations( attributes, 'Desktop' ) }
             ${ globalDesktopBackgroundNormalStyles }
             ${
 				globalMarginDesktopCssStyle
@@ -2695,6 +2698,7 @@ const generateBaseSliderStyle = ( attributes ) => {
         @media only screen and (max-width: 1024px) {
 
             .${ blockId }.gslider-testimonial-wrapper {
+                ${ preInitDeclarations( attributes, 'Tablet' ) }
                 ${ globalTabletBackgroundNormalStyles }
                 ${
 					globalMarginTabletCssStyle
@@ -3630,6 +3634,7 @@ const generateBaseSliderStyle = ( attributes ) => {
         @media only screen and (max-width: 767px) {
 
             .${ blockId }.gslider-testimonial-wrapper {
+                ${ preInitDeclarations( attributes, 'Mobile' ) }
                 ${ globalMobileBackgroundNormalStyles }
                 ${
 					globalMarginMobileCssStyle

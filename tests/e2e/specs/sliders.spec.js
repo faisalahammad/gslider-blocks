@@ -29,6 +29,8 @@ const SLIDERS = {
 	'image-thumbnails': { block: 'image-slider', shown: 1 },
 	'logo-carousel': { block: 'logo-carousel', shown: 2 },
 	testimonial: { block: 'testimonial', shown: 1 },
+	'testimonial-columns': { block: 'testimonial', shown: 3 },
+	'testimonial-vertical': { block: 'testimonial', isVertical: true },
 	'flexi-content': { block: 'flexi-content', shown: 1 },
 	'post-carousel': { block: 'post-carousel', shown: 2 },
 	'product-carousel': { block: 'product-carousel', shown: 3 },
@@ -1407,6 +1409,64 @@ test( 'an image slider with a ratio has its height before Swiper starts', async 
 		expect( slide.width / slide.height ).toBeCloseTo( 16 / 9, 1 );
 	}
 } );
+
+for ( const slug of [ 'testimonial-columns', 'testimonial-vertical' ] ) {
+	test( `${ slug }: the slides have their size before Swiper starts`, async ( {
+		page,
+	} ) => {
+		const track = page
+			.locator( '.gslider-testimonial-wrapper .swiper' )
+			.first();
+		// The slides in view, placed from the corner of the slider.
+		const layout = () =>
+			track.evaluate( ( swiper ) => {
+				const box = swiper.getBoundingClientRect();
+				return [
+					Math.round( box.height ),
+					...[ ...swiper.querySelectorAll( '.swiper-slide' ) ]
+						.map( ( slide ) => slide.getBoundingClientRect() )
+						.filter(
+							( slide ) =>
+								slide.right > box.left + 1 &&
+								slide.left < box.right - 1 &&
+								slide.bottom > box.top + 1 &&
+								slide.top < box.bottom - 1
+						)
+						.map( ( slide ) =>
+							[
+								slide.left - box.left,
+								slide.top - box.top,
+								slide.width,
+								slide.height,
+							]
+								.map( Math.round )
+								.join( ' ' )
+						)
+						.sort(),
+				];
+			} );
+
+		for ( const [ width, shown ] of [
+			[ 1280, slug === 'testimonial-columns' ? 3 : 2 ],
+			[ 820, 2 ],
+			[ 390, 1 ],
+		] ) {
+			await page.setViewportSize( { width, height: 900 } );
+
+			await page.route( /swiper-bundle\.min\.js/, ( route ) =>
+				route.abort()
+			);
+			await page.goto( `/${ slug }/` );
+			await expect( track ).not.toHaveClass( /swiper-initialized/ );
+			const before = await layout();
+			expect( before ).toHaveLength( shown + 1 );
+
+			await page.unroute( /swiper-bundle\.min\.js/ );
+			await open( page, slug, 'testimonial' );
+			expect( await layout() ).toEqual( before );
+		}
+	} );
+}
 
 test( 'an image slider fits its images as saved', async ( { page } ) => {
 	for ( const width of [ 1280, 390 ] ) {

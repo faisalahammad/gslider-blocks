@@ -4986,6 +4986,49 @@ function Save({ attributes: attributes2 }) {
   ] });
 }
 
+// ../../src/carousel/styling/mediaFrame.ts
+var preInitProperties = (perView, gap) => {
+  const columns = Math.max(1, parseFloat(String(perView)) || 1);
+  const space = parseInt(String(gap), 10) || 0;
+  return `--gslider-per-view: ${columns}; --gslider-gap: ${space}px;`;
+};
+
+// ../../src/blocks/testimonial/pre-init.js
+var DEVICES = ["Desktop", "Tablet", "Mobile"];
+var DEFAULT_HEIGHTS = { Desktop: "500", Tablet: "420", Mobile: "350" };
+var verticalHeightOf = (attributes2, device) => {
+  const { verticalHeight, verticalHeightUnits } = attributes2;
+  const larger = DEVICES.slice(0, DEVICES.indexOf(device) + 1).reverse();
+  for (const name of larger) {
+    const height = verticalHeight?.[name] || DEFAULT_HEIGHTS[name];
+    const unit = verticalHeightUnits?.[name] || "px";
+    if (Number(height) > 0 && unit !== "%") {
+      return `${height}${unit}`;
+    }
+  }
+  return "";
+};
+var preInitDeclarations = (attributes2, device) => {
+  const { sliderType, direction, carouselPerColumn, carouselPerColumnGap } = attributes2;
+  let perView = 1;
+  let gap = 0;
+  if (sliderType === "carousel") {
+    const isMobile = device === "Mobile";
+    perView = carouselPerColumn?.[device] || (isMobile ? 1 : 2);
+    gap = carouselPerColumnGap?.[device] ?? (isMobile ? 0 : 20);
+  }
+  if (direction !== "vertical") {
+    return preInitProperties(perView, gap);
+  }
+  const rows = Math.max(1, parseFloat(perView) || 1);
+  const space = parseInt(gap, 10) || 0;
+  const height = verticalHeightOf(attributes2, device);
+  return `${preInitProperties(
+    1,
+    0
+  )} --gslider-slide-flow: column; --gslider-slide-space: ${space}px;${height ? ` --gslider-slide-height: calc((${height} - ${(rows - 1) * space}px) / ${rows});` : ""}`;
+};
+
 // ../../src/blocks/testimonial/styling.js
 var getFlexAlignment = (alignment) => {
   if (alignment === "left") {
@@ -5895,6 +5938,7 @@ var generateBaseSliderStyle = (attributes2) => {
   );
   const baseSliderCSS = `
         .${blockId}.gslider-testimonial-wrapper {
+            ${preInitDeclarations(attributes2, "Desktop")}
             ${globalDesktopBackgroundNormalStyles}
             ${globalMarginDesktopCssStyle ? `margin: ${globalMarginDesktopCssStyle};` : ""} 
             ${globalPaddingDesktopCssStyle ? `padding: ${globalPaddingDesktopCssStyle};` : ""}
@@ -6521,6 +6565,7 @@ var generateBaseSliderStyle = (attributes2) => {
         @media only screen and (max-width: 1024px) {
 
             .${blockId}.gslider-testimonial-wrapper {
+                ${preInitDeclarations(attributes2, "Tablet")}
                 ${globalTabletBackgroundNormalStyles}
                 ${globalMarginTabletCssStyle ? `margin: ${globalMarginTabletCssStyle};` : ""} 
                 ${globalPaddingTabletCssStyle ? `padding: ${globalPaddingTabletCssStyle};` : ""}
@@ -6876,6 +6921,7 @@ var generateBaseSliderStyle = (attributes2) => {
         @media only screen and (max-width: 767px) {
 
             .${blockId}.gslider-testimonial-wrapper {
+                ${preInitDeclarations(attributes2, "Mobile")}
                 ${globalMobileBackgroundNormalStyles}
                 ${globalMarginMobileCssStyle ? `margin: ${globalMarginMobileCssStyle};` : ""} 
                 ${globalPaddingMobileCssStyle ? `padding: ${globalPaddingMobileCssStyle};` : ""}

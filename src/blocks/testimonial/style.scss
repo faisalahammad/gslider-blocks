@@ -1,3 +1,5 @@
+@use "../../carousel/styles/pre-init";
+
 .gslider-testimonial-wrapper {
 
 	.gslider-testimonial-content-group,
@@ -48,18 +50,24 @@
 		backface-visibility: visible !important;
 	}
 
+	// The slides have their final size before Swiper starts. pre-init.js prints
+	// the custom properties; without them each slide has the full width.
+	@include pre-init.styles;
+
 	> .swiper:not(.swiper-initialized) {
 		overflow: hidden;
 
 		> .swiper-wrapper {
 			display: flex;
-			flex-wrap: nowrap;
+			flex-flow: var(--gslider-slide-flow, row) nowrap;
 			width: 100%;
 			box-sizing: border-box;
 
 			> .swiper-slide {
 				flex-shrink: 0;
 				box-sizing: border-box;
+				height: var(--gslider-slide-height, 100%);
+				margin-bottom: var(--gslider-slide-space, 0);
 			}
 		}
 	}
