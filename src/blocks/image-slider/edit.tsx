@@ -353,10 +353,17 @@ export default function Edit( {
 	).flat();
 	// The popover of a slide would move away with it.
 	const [ isPopoverOpen, setIsPopoverOpen ] = useState( false );
+	// A picked preset shows how it moves, until something else is worked on.
+	const [ showsPreset, setShowsPreset ] = useState( false );
+	useEffect( () => {
+		if ( ! isSelected ) {
+			setShowsPreset( false );
+		}
+	}, [ isSelected ] );
 	// A marquee stands still while its slides and settings are worked on, and
 	// always for an author who asks for reduced motion.
 	const isHeld = isMarquee( attributes )
-		? isSelected || isReducedMotion
+		? ( isSelected && ! showsPreset ) || isReducedMotion
 		: autoplay && isPopoverOpen;
 	const {
 		isPaused,
@@ -1467,6 +1474,7 @@ export default function Edit( {
 					attributes={ stored }
 					setAttributes={ setAttributes }
 					onReorder={ handleReorder }
+					onChange={ setShowsPreset }
 				/>
 			) }
 
@@ -1511,7 +1519,10 @@ export default function Edit( {
 						ref={ swiperContainerRef }
 						role="region"
 						aria-label={ __( 'Image Slider', 'gslider-blocks' ) }
-						onPointerDownCapture={ pressPreview }
+						onPointerDownCapture={ () => {
+							pressPreview();
+							setShowsPreset( false );
+						} }
 						onMouseMove={
 							marqueeSets ? handleMouseMove : undefined
 						}

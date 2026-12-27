@@ -1402,33 +1402,24 @@ const IMAGE_SLIDER_PRESETS = {
 			[ '.gslider-image-item', 'height', '200px' ],
 		],
 	},
-	Marquee: {
+	Panorama: {
 		press: '.gslider-play-pause',
 		look: [
 			[ '', 'overflow-x', 'clip' ],
-			[ '.swiper-wrapper', 'rotate', '-2.2deg' ],
-			[ '.swiper-slide', 'margin-right', '18px' ],
-			[ '.gslider-image-item', 'height', '230px', '230px', '160px' ],
-			[
-				'.gslider-image-slider-content-wrapper',
-				'border-top-left-radius',
-				'28px',
-				'28px',
-				'20px',
-			],
-			[ '.gslider-play-pause', 'width', '64px' ],
-			[ '.gslider-play-pause', 'background-color', 'rgb(22, 48, 44)' ],
-			[ '.swiper-button-next', 'color', 'rgb(255, 255, 255)' ],
+			[ '.swiper-slide', 'margin-right', '6px', '4px', '3px' ],
+			[ '.gslider-image-item img', 'object-fit', 'cover' ],
+			[ '.gslider-play-pause', 'width', '44px' ],
+			[ '.gslider-play-pause', 'background-color', 'rgb(255, 255, 255)' ],
+			[ '.gslider-play-pause', 'color', 'rgb(22, 24, 29)' ],
+			[ '.swiper-button-next', 'color', 'rgb(22, 24, 29)' ],
 		],
 		changes: {
 			carouselPerColumnGap: sameOnAll( 40 ),
-			layoutHeight: sameOnAll( '200' ),
 			navigationArrowColor: '#ff0000',
 			globalNormalClassicColor: '#00ff00',
 		},
 		changed: [
 			[ '.swiper-slide', 'margin-right', '40px' ],
-			[ '.gslider-image-item', 'height', '200px' ],
 			[ '.swiper-button-next', 'color', 'rgb(255, 0, 0)' ],
 			[ '', 'background-color', 'rgb(0, 255, 0)' ],
 		],
@@ -4669,6 +4660,34 @@ test( 'an image slider becomes a marquee in its settings, held while selected', 
 	await expect.poll( () => moves( canvas ) ).toBe( true );
 	await select( true );
 	await expect.poll( () => moves( canvas ) ).toBe( false );
+
+	// A preset that is picked shows how it moves, until a setting is changed.
+	const presets = settings.getByRole( 'button', {
+		name: 'Presets',
+		exact: true,
+	} );
+	if ( ( await presets.getAttribute( 'aria-expanded' ) ) !== 'true' ) {
+		await presets.click();
+	}
+	const panorama = settings.getByRole( 'button', { name: 'Panorama' } );
+	await panorama.click();
+	await expect.poll( () => moves( canvas ) ).toBe( true );
+	await expect(
+		canvas.getByRole( 'button', { name: 'Pause carousel' } )
+	).toBeVisible();
+	await panel.click();
+	await settings.getByLabel( 'Reverse Autoplay Direction' ).click();
+	await expect.poll( () => moves( canvas ) ).toBe( false );
+
+	// A press on a slide stops it too.
+	await presets.click();
+	await panorama.click();
+	await expect.poll( () => moves( canvas ) ).toBe( true );
+	await canvas
+		.locator( '.is-mode-marquee .swiper-initialized' )
+		.click( { position: { x: 300, y: 60 } } );
+	await expect.poll( () => moves( canvas ) ).toBe( false );
+	expect( await moves( canvas ) ).toBe( false );
 
 	const { id, link } = await page.evaluate( async () => {
 		const { dispatch, select: from } = window.wp.data;

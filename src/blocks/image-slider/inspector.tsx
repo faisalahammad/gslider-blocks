@@ -37,12 +37,15 @@ import type { PanelProps, ReorderSlides } from './types';
 interface InspectorProps
 	extends Pick< PanelProps, 'attributes' | 'setAttributes' > {
 	onReorder: ReorderSlides;
+	/** Told about each change of the author, and whether it is a preset. */
+	onChange: ( isPreset: boolean ) => void;
 }
 
 const Inspector = ( {
 	attributes,
 	setAttributes,
 	onReorder,
+	onChange,
 }: InspectorProps ) => {
 	const {
 		deviceType,
@@ -56,7 +59,30 @@ const Inspector = ( {
 		showTooltip,
 	} = withRows( withMarquee( withUnfold( attributes ) ) );
 
+	// What the panels and this hook write by themselves is no change of the
+	// author, so it goes to `setAttributes` as it is.
 	useInspectorEffects( attributes, setAttributes );
+
+	const applyPreset: PanelProps[ 'setAttributes' ] = useCallback(
+		( updates ) => {
+			if ( updates.presetStyle ) {
+				onChange( true );
+			}
+			setAttributes( updates );
+		},
+		[ onChange, setAttributes ]
+	);
+	const changeSetting: PanelProps[ 'setAttributes' ] = useCallback(
+		( updates ) => {
+			onChange( false );
+			setAttributes( updates );
+		},
+		[ onChange, setAttributes ]
+	);
+	const reorder: ReorderSlides = ( ...move ) => {
+		onChange( false );
+		onReorder( ...move );
+	};
 
 	const defaultOpenPanels = {
 		general: 'presets',
@@ -84,49 +110,49 @@ const Inspector = ( {
 		<>
 			<PresetPanel
 				attributes={ attributes }
-				setAttributes={ setAttributes }
+				setAttributes={ applyPreset }
 				openPanels={ openPanels }
 				togglePanel={ togglePanel }
 			/>
 
 			<ShowHidePanel
 				attributes={ attributes }
-				setAttributes={ setAttributes }
+				setAttributes={ changeSetting }
 				openPanels={ openPanels }
 				togglePanel={ togglePanel }
 			/>
 			{ attributes.images.length > 1 && (
 				<SlidesPanel
 					images={ attributes.images }
-					onReorder={ onReorder }
+					onReorder={ reorder }
 					openPanels={ openPanels }
 					togglePanel={ togglePanel }
 				/>
 			) }
 			<LayoutContentPanel
 				attributes={ attributes }
-				setAttributes={ setAttributes }
+				setAttributes={ changeSetting }
 				openPanels={ openPanels }
 				togglePanel={ togglePanel }
 			/>
 
 			<CarouselSettingsPanel
 				attributes={ attributes }
-				setAttributes={ setAttributes }
+				setAttributes={ changeSetting }
 				openPanels={ openPanels }
 				togglePanel={ togglePanel }
 			/>
 
 			<HoverEffectPanel
 				attributes={ attributes }
-				setAttributes={ setAttributes }
+				setAttributes={ changeSetting }
 				openPanels={ openPanels }
 				togglePanel={ togglePanel }
 			/>
 			{ ! isMarquee( attributes ) && ! isUnfold( attributes ) && (
 				<CarouselEffectPanel
 					attributes={ attributes }
-					setAttributes={ setAttributes }
+					setAttributes={ changeSetting }
 					openPanels={ openPanels }
 					togglePanel={ togglePanel }
 				/>
@@ -135,7 +161,7 @@ const Inspector = ( {
 			{ showNavigation?.[ deviceType ] && (
 				<NavigationPanel
 					attributes={ attributes }
-					setAttributes={ setAttributes }
+					setAttributes={ changeSetting }
 					openPanels={ openPanels }
 					togglePanel={ togglePanel }
 				/>
@@ -144,7 +170,7 @@ const Inspector = ( {
 			{ showPagination?.[ deviceType ] && (
 				<PaginationPanel
 					attributes={ attributes }
-					setAttributes={ setAttributes }
+					setAttributes={ changeSetting }
 					openPanels={ openPanels }
 					togglePanel={ togglePanel }
 				/>
@@ -153,7 +179,7 @@ const Inspector = ( {
 			{ showThumbnails?.[ deviceType ] === true && (
 				<ThumbnailsPanel
 					attributes={ attributes }
-					setAttributes={ setAttributes }
+					setAttributes={ changeSetting }
 					openPanels={ openPanels }
 					togglePanel={ togglePanel }
 				/>
@@ -162,7 +188,7 @@ const Inspector = ( {
 			{ enableimageLinks && (
 				<LinkSettingsPanel
 					attributes={ attributes }
-					setAttributes={ setAttributes }
+					setAttributes={ changeSetting }
 					openPanels={ openPanels }
 					togglePanel={ togglePanel }
 				/>
@@ -171,7 +197,7 @@ const Inspector = ( {
 			{ enableLightbox?.[ deviceType ] === true && (
 				<LightboxPanel
 					attributes={ attributes }
-					setAttributes={ setAttributes }
+					setAttributes={ changeSetting }
 					openPanels={ openPanels }
 					togglePanel={ togglePanel }
 				/>
@@ -179,7 +205,7 @@ const Inspector = ( {
 
 			<PerformancePanel
 				attributes={ attributes }
-				setAttributes={ setAttributes }
+				setAttributes={ changeSetting }
 				openPanels={ openPanels }
 				togglePanel={ togglePanel }
 			/>
@@ -193,7 +219,7 @@ const Inspector = ( {
 		<>
 			<ImageStylePanel
 				attributes={ attributes }
-				setAttributes={ setAttributes }
+				setAttributes={ changeSetting }
 				openPanels={ openPanels }
 				togglePanel={ togglePanel }
 			/>
@@ -201,7 +227,7 @@ const Inspector = ( {
 			{ showCaption?.[ deviceType ] && (
 				<CaptionStylePanel
 					attributes={ attributes }
-					setAttributes={ setAttributes }
+					setAttributes={ changeSetting }
 					openPanels={ openPanels }
 					togglePanel={ togglePanel }
 				/>
@@ -210,7 +236,7 @@ const Inspector = ( {
 			{ enableSlideButtons && (
 				<ButtonStylePanel
 					attributes={ attributes }
-					setAttributes={ setAttributes }
+					setAttributes={ changeSetting }
 					openPanels={ openPanels }
 					togglePanel={ togglePanel }
 				/>
@@ -219,7 +245,7 @@ const Inspector = ( {
 			{ showTooltip && (
 				<TooltipStylePanel
 					attributes={ attributes }
-					setAttributes={ setAttributes }
+					setAttributes={ changeSetting }
 					openPanels={ openPanels }
 					togglePanel={ togglePanel }
 				/>
@@ -228,7 +254,7 @@ const Inspector = ( {
 			{ showNavigation?.[ deviceType ] && (
 				<NavigationStylePanel
 					attributes={ attributes }
-					setAttributes={ setAttributes }
+					setAttributes={ changeSetting }
 					openPanels={ openPanels }
 					togglePanel={ togglePanel }
 				/>
@@ -237,7 +263,7 @@ const Inspector = ( {
 			{ showPagination?.[ deviceType ] && (
 				<PaginationStylePanel
 					attributes={ attributes }
-					setAttributes={ setAttributes }
+					setAttributes={ changeSetting }
 					openPanels={ openPanels }
 					togglePanel={ togglePanel }
 				/>
@@ -246,7 +272,7 @@ const Inspector = ( {
 			{ showThumbnails?.[ deviceType ] === true && (
 				<ThumbnailsStylePanel
 					attributes={ attributes }
-					setAttributes={ setAttributes }
+					setAttributes={ changeSetting }
 					openPanels={ openPanels }
 					togglePanel={ togglePanel }
 				/>
@@ -261,21 +287,21 @@ const Inspector = ( {
 		<>
 			<LayoutPanel
 				attributes={ attributes }
-				setAttributes={ setAttributes }
+				setAttributes={ changeSetting }
 				openPanels={ openPanels }
 				togglePanel={ togglePanel }
 			/>
 
 			<BackgroundPanel
 				attributes={ attributes }
-				setAttributes={ setAttributes }
+				setAttributes={ changeSetting }
 				openPanels={ openPanels }
 				togglePanel={ togglePanel }
 			/>
 
 			<BorderShadowPanel
 				attributes={ attributes }
-				setAttributes={ setAttributes }
+				setAttributes={ changeSetting }
 				openPanels={ openPanels }
 				togglePanel={ togglePanel }
 			/>
