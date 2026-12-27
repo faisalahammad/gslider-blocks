@@ -726,6 +726,7 @@ class BlockParserTest {
 		$this->test_image_slider_missing_devices();
 		$this->test_image_slider_hidden_slides();
 		$this->test_image_slider_marquee();
+		$this->test_image_slider_unfold();
 		$this->test_post_carousel_normalization();
 		$this->test_post_carousel_host_post_context_and_restoration();
 		$this->test_product_carousel_without_woocommerce();
@@ -1323,6 +1324,36 @@ class BlockParserTest {
 		foreach ( $marquee as $name => $value ) {
 			$this->assert_true( $value === $slider['attrs'][ $name ], "image-slider: {$name} is in the attributes" );
 		}
+	}
+
+	/**
+	 * The Unfold layout has the settings save.tsx prints: one column that rewinds.
+	 *
+	 * @return void
+	 */
+	public function test_image_slider_unfold(): void {
+		$all    = static fn( $value ) => [ 'Desktop' => $value, 'Tablet' => $value, 'Mobile' => $value ];
+		$gap    = [ 'carouselPerColumnGap' => $all( 10 ) ];
+		$stored = $gap + [
+			'carouselMode'      => 'unfold',
+			'carouselPerColumn' => $all( 3 ),
+			'carouselAutoWidth' => $all( true ),
+			'carouselRows'      => $all( 2 ),
+			'slidesPerStep'     => $all( 2 ),
+			'centeredSlides'    => true,
+			'centerFewSlides'   => true,
+			'carouselEffect'    => 'cube',
+			'freeMode'          => true,
+			'carouselDirection' => 'vertical',
+			'infiniteLoop'      => true,
+		];
+		$slider = $this->normalize( $stored, 'gslider-blocks/image-slider' );
+		$plain  = $this->normalize( $gap + [ 'carouselPerColumn' => $all( 1 ), 'infiniteLoop' => false, 'rewind' => true ], 'gslider-blocks/image-slider' );
+		$this->assert_true( $plain['swiperConfig'] === $slider['swiperConfig'], 'image-slider: the Unfold layout has one column that rewinds' );
+		$this->assert_true( 'cube' === $slider['attrs']['carouselEffect'] && $all( 3 ) === $slider['attrs']['carouselPerColumn'], 'image-slider: the stored settings stay in the attributes' );
+		$this->assert_true( [ 'Desktop' => 6, 'Tablet' => 5, 'Mobile' => 6 ] === $slider['attrs']['unfoldDoors'] && [ 'Desktop' => 86, 'Tablet' => 66, 'Mobile' => 58 ] === $slider['attrs']['unfoldClosedSize'], 'image-slider: the numbers of the doors are in the attributes' );
+		$ends = $this->normalize( [ 'infiniteLoop' => false, 'rewind' => false ] + $stored, 'gslider-blocks/image-slider' )['swiperConfig'];
+		$this->assert_true( false === $ends['loop'] && empty( $ends['rewind'] ), 'image-slider: the doors end without a loop and Rewind' );
 	}
 
 	/**

@@ -9,6 +9,7 @@ import ResponsiveTypographyControl from '@Components/responsive-typography-contr
 import BackgroundControl from '@Components/background-control';
 import SelectControls from '@Components/select-controls';
 import { hasCaptionGradient } from '../../captionClasses';
+import { captionColorsToSave, withUnfold } from '../../unfold';
 import type { PanelProps } from '../../types';
 
 /**
@@ -22,11 +23,14 @@ import type { PanelProps } from '../../types';
  * @return The panel.
  */
 const CaptionStylePanel = ( {
-	attributes,
-	setAttributes,
+	attributes: stored,
+	setAttributes: save,
 	openPanels,
 	togglePanel,
 }: PanelProps ) => {
+	const attributes = withUnfold( stored );
+	const setAttributes: typeof save = ( changes ) =>
+		save( captionColorsToSave( stored, changes ) );
 	const {
 		deviceType,
 		imageCaptionFontFamily,

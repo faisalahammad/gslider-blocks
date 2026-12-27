@@ -30,6 +30,7 @@
 @use "styles/preset-arches";
 @use "styles/preset-framed";
 @use "styles/preset-next-up";
+@use "unfold";
 @include shuffle.wait(".gslider-image-slider-wrapper[data-random-order]");
 
 /*
@@ -932,6 +933,7 @@ $dots: ".swiper-pagination:not(.swiper-pagination-progressbar)";
 }
 
 @include thumb-strip-side.styles(".gslider-image-slider-wrapper.has-thumb-strip", ".gslider-post-thumbs.swiper");
+@include unfold.styles;
 
 // The presets come last, see styles/_preset-classic.scss.
 @include preset-classic.styles;

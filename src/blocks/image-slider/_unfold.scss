@@ -1,0 +1,274 @@
+@use "../../carousel/styles/focus-ring" as *;
+
+/*
+ * The Unfold layout: one open picture, and the others beside it as narrow
+ * doors.
+ * On phones the doors lie on top of each other.
+ *
+ * The numbers come from buildUnfoldStyles.ts. runUnfold.ts writes on each slide
+ * how far its door is open and how much of it is in the row, both from 0 to 1,
+ * and the sizes follow here. Without the script the first picture is open. The
+ * sizes are !important because Swiper writes its own on the slides.
+ *
+ * The media query decides on the page. The editor preview follows the chosen
+ * device: it has the class `is-unfold-lying` or `is-unfold-standing`.
+ */
+$slide: "> .swiper > .swiper-wrapper > .swiper-slide";
+$box: ".gslider-image-slider-content-wrapper.gslider-image-slider-content-wrapper";
+$name: "> .gslider-image-slider-door-name";
+$time: "var(--gslider-door-time, 0ms) ease";
+// Another size at each step, too small to see. A door that turns back or keeps
+// its aim would otherwise end sooner than the rest and leave a hole in the row.
+$nudge: "var(--gslider-door-nudge, 0px)";
+
+@mixin -lying {
+
+	> .swiper > .swiper-wrapper {
+		flex-direction: column;
+		// The same at every moment, so nothing below the slider moves.
+		height: calc(var(--gslider-unfold-height) + var(--gslider-door-others) * (var(--gslider-door-closed) + var(--gslider-unfold-gap)));
+	}
+
+	#{$slide} {
+		width: 100% !important;
+		height: calc(var(--gslider-door-open) * var(--gslider-unfold-height) + (var(--gslider-door-shown) - var(--gslider-door-open)) * var(--gslider-unfold-closed) + #{$nudge}) !important;
+		margin-inline-end: 0 !important;
+		margin-block-end: calc(var(--gslider-door-shown) * var(--gslider-unfold-gap) + #{$nudge}) !important;
+
+		#{$box} {
+			top: 50%;
+			left: 0;
+			width: 100%;
+			transform: translateY(-50%);
+		}
+
+		#{$name} {
+			top: 0;
+			right: 0;
+			bottom: 0;
+			left: 0;
+			width: auto;
+			height: fit-content;
+			margin: auto 0;
+			padding: 0 16px;
+			writing-mode: horizontal-tb;
+			transform: none;
+		}
+	}
+}
+
+@mixin styles {
+
+	// Without the numbers of a block, such as in a pattern.
+	:where(.gslider-image-slider-wrapper.is-mode-unfold) {
+		--gslider-unfold-doors: 6;
+		--gslider-unfold-closed: 86px;
+		// The build would take the unit from a plain zero, and calc() needs it.
+		--gslider-unfold-gap: calc(0 * 1px);
+		--gslider-unfold-height: clamp(250px, 50vh, 500px);
+
+		@media (max-width: 1024.98px) {
+			--gslider-unfold-doors: 5;
+			--gslider-unfold-closed: 66px;
+		}
+
+		@media (max-width: 767.98px) {
+			--gslider-unfold-doors: 6;
+			--gslider-unfold-closed: 58px;
+		}
+	}
+
+	.gslider-image-slider-wrapper.is-mode-unfold {
+
+		> .swiper {
+			overflow: hidden;
+		}
+
+		> .swiper > .swiper-wrapper {
+			// The width of the row, for the pictures inside the doors.
+			--gslider-door-row: 100%;
+			--gslider-door-others: calc(var(--gslider-door-count, var(--gslider-unfold-doors)) - 1);
+			--gslider-door-closed: var(--gslider-unfold-closed);
+			container-type: inline-size;
+			display: flex;
+			flex-wrap: nowrap;
+			gap: 0;
+			width: 100%;
+			height: var(--gslider-unfold-height);
+
+			@supports (width: 1cqw) {
+				--gslider-door-row: 100cqw;
+			}
+		}
+
+		#{$slide} {
+			--gslider-door-open: 0;
+			--gslider-door-shown: 1;
+			// In a narrow slider the closed doors leave the open one 40%. Each has
+			// this share with its gap. The gap gives way where the door would get
+			// smaller than 48px, down to a quarter of the share.
+			--gslider-door-share: calc(var(--gslider-door-row) * 0.6 / max(1, var(--gslider-door-others)));
+			--gslider-door-gap: min(var(--gslider-unfold-gap), max(var(--gslider-door-share) * 0.25, var(--gslider-door-share) - 48px));
+			--gslider-door-closed: min(var(--gslider-unfold-closed), var(--gslider-door-share) - var(--gslider-door-gap));
+			--gslider-door-opened: calc(var(--gslider-door-row) - var(--gslider-door-others) * (var(--gslider-door-closed) + var(--gslider-door-gap)));
+			position: relative;
+			flex: none;
+			box-sizing: border-box;
+			width: calc(var(--gslider-door-open) * var(--gslider-door-opened) + (var(--gslider-door-shown) - var(--gslider-door-open)) * var(--gslider-door-closed) + #{$nudge}) !important;
+			height: var(--gslider-unfold-height) !important;
+			margin-block-end: 0 !important;
+			margin-inline-end: calc(var(--gslider-door-shown) * var(--gslider-door-gap) + #{$nudge}) !important;
+			overflow: hidden;
+			border-radius: var(--gslider-unfold-radius, 0);
+			// A door is in sight at once, or the focus could not go into it, and out
+			// of sight when it has left. runUnfold.ts sets this time for the latter.
+			transition: width #{$time}, height #{$time}, margin #{$time}, visibility var(--gslider-door-hide, 0ms) ease;
+
+			&:first-child {
+				--gslider-door-open: 1;
+			}
+
+			// The picture has the size of an open door all the time.
+			#{$box} {
+				position: absolute;
+				top: 0;
+				left: 50%;
+				width: var(--gslider-door-opened);
+				height: var(--gslider-unfold-height);
+				aspect-ratio: auto;
+				transform: translateX(-50%);
+
+				@supports not (width: 1cqw) {
+					left: 0;
+					width: 100%;
+					transform: none;
+				}
+			}
+
+			// A filter, because a caption that shows on hover has an opacity.
+			.gslider-image-slider-caption {
+				filter: opacity(var(--gslider-door-open));
+				transition: filter #{$time}, opacity 0.3s ease, color 0.3s ease-in-out, background-color 0.3s ease-in-out, border-color 0.3s ease-in-out;
+			}
+
+			// A closed door is dark, so its name can be read on every picture.
+			&::after {
+				content: "";
+				position: absolute;
+				inset: 0;
+				z-index: 2;
+				background: rgba(10, 14, 16, 0.58);
+				opacity: calc(1 - var(--gslider-door-open));
+				pointer-events: none;
+				transition: opacity #{$time};
+			}
+
+			#{$name} {
+				position: absolute;
+				top: 0;
+				right: 0;
+				bottom: 0;
+				left: 0;
+				z-index: 3;
+				box-sizing: border-box;
+				display: var(--gslider-unfold-names, block);
+				width: fit-content;
+				height: auto;
+				margin: 0 auto;
+				padding: 20px 0;
+				overflow: hidden;
+				color: #fff;
+				font-size: 15px;
+				font-weight: 600;
+				line-height: 1.4;
+				text-align: start;
+				text-overflow: ellipsis;
+				white-space: nowrap;
+				// From the bottom to the top.
+				writing-mode: vertical-rl;
+				transform: rotate(180deg);
+				opacity: calc(1 - var(--gslider-door-open));
+				pointer-events: none;
+				transition: opacity #{$time};
+			}
+
+			// The button of a closed door. runUnfold.ts adds it.
+			> .gslider-image-slider-door {
+				position: absolute;
+				inset: 0;
+				z-index: 4;
+				border-radius: inherit;
+				outline: none;
+				cursor: pointer;
+
+				&[hidden] {
+					display: none;
+				}
+
+				&:focus-visible {
+
+					@include focus-ring($inset: true);
+				}
+			}
+
+			&:focus {
+				outline: none;
+			}
+
+			// The door that was opened with the keyboard.
+			&:focus-visible #{$box}::after {
+				content: "";
+				position: absolute;
+				inset: 0;
+				z-index: 2;
+				border-radius: inherit;
+				pointer-events: none;
+
+				@include focus-ring($inset: true);
+			}
+		}
+
+		// These languages run from the bottom to the top without it.
+		[dir="rtl"] & #{$slide} #{$name} {
+			transform: none;
+		}
+
+		&.is-unfold-lying {
+
+			@include -lying;
+		}
+
+		@media (max-width: 767.98px) {
+
+			&:not(.is-unfold-standing) {
+
+				@include -lying;
+			}
+		}
+
+		@media (prefers-reduced-motion: reduce) {
+
+			#{$slide},
+			#{$slide}::after,
+			#{$slide} #{$name},
+			#{$slide} .gslider-image-slider-caption {
+				transition: none;
+			}
+		}
+
+		@media (forced-colors: active) {
+
+			#{$slide} {
+
+				#{$name} {
+					background: canvas;
+					color: canvastext;
+				}
+
+				> .gslider-image-slider-door {
+					border: 1px solid buttontext;
+				}
+			}
+		}
+	}
+}

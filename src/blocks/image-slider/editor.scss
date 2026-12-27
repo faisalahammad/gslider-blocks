@@ -140,6 +140,11 @@
 		opacity: 1;
 	}
 
+	// Not on a closed door, which only opens.
+	.swiper-slide > [inert] .gslider-image-action-toolbar {
+		display: none;
+	}
+
 	// Too small to use in the corner. A press there goes to the slide.
 	&[data-transition-style="corner"] .swiper-creative .swiper-slide-active ~ .swiper-slide .gslider-image-action-toolbar:not(:focus-within) {
 		opacity: 0;

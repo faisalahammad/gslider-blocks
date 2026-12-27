@@ -237,7 +237,10 @@ var settingsAttributes = {
     type: "boolean",
     default: false
   },
-  /** `carousel`, or `marquee` for one row that never stops. */
+  /**
+   * `carousel`, `marquee` for one row that never stops, or `unfold` for one open
+   * picture beside narrow doors.
+   */
   carouselMode: {
     type: "string",
     default: "carousel"
@@ -254,6 +257,24 @@ var settingsAttributes = {
   marqueePauseOnHover: {
     type: "boolean",
     default: true
+  },
+  /** Doors in view in the Unfold layout, 2 to 8. The open one counts. */
+  unfoldDoors: {
+    type: "object",
+    default: {
+      Desktop: 6,
+      Tablet: 5,
+      Mobile: 6
+    }
+  },
+  /** Pixels of a closed door, 48 to 160. */
+  unfoldClosedSize: {
+    type: "object",
+    default: {
+      Desktop: 86,
+      Tablet: 66,
+      Mobile: 58
+    }
   },
   carouselEffect: {
     type: "string",
@@ -4062,6 +4083,96 @@ var renderThumbnailStrip = (attributes2, slides, isVideo2) => {
 };
 var thumbnailStrip_default = renderThumbnailStrip;
 
+// ../../src/blocks/image-slider/captionPosition.ts
+var OFF_IMAGE = ["below", "split"];
+var GROUPS = [
+  // Light text on a dark bar, or dark text on whatever is behind the slider.
+  {
+    overlay: {
+      imageCaptionColor: "#ffffff",
+      imageCaptionNormalBackgroundType: "classic",
+      imageCaptionNormalClassicColor: "#00000075"
+    },
+    below: {
+      imageCaptionColor: "#1e1e1e",
+      imageCaptionNormalBackgroundType: "classic",
+      imageCaptionNormalClassicColor: "#00000000"
+    }
+  },
+  // Without Cover there is empty room between a low image and its caption.
+  {
+    overlay: { imageFit: { Desktop: "", Tablet: "", Mobile: "" } },
+    below: { imageFit: { Desktop: "cover", Tablet: "", Mobile: "" } }
+  }
+];
+var isSame = (one, other) => one && other && typeof one === "object" && typeof other === "object" ? Object.entries({ ...one, ...other }).every(
+  ([key]) => isSame(
+    one[key],
+    other[key]
+  )
+) : one === other;
+var captionPositionUpdates = (attributes2, position) => {
+  const groupOf = (value) => OFF_IMAGE.includes(value ?? "") ? "below" : "overlay";
+  const from = groupOf(attributes2.imageCaptionPosition);
+  const to = groupOf(position);
+  if (from === to) {
+    return {};
+  }
+  const untouched = GROUPS.filter(
+    (group) => Object.entries(group[from]).every(
+      ([name, value]) => isSame(attributes2[name], value)
+    )
+  );
+  return Object.assign({}, ...untouched.map((group) => group[to]));
+};
+var captionPosition_default = captionPositionUpdates;
+
+// ../../src/blocks/image-slider/unfold.ts
+var NO_DEVICE2 = { Desktop: false, Tablet: false, Mobile: false };
+var ONE = { Desktop: 1, Tablet: 1, Mobile: 1 };
+var NO_RATIO = { Desktop: "none", Tablet: "none", Mobile: "none" };
+var DOORS = { min: 2, max: 8, default: 6 };
+var CLOSED_SIZE = { min: 48, max: 160, default: 86 };
+var isUnfold = ({
+  carouselMode
+}) => carouselMode === "unfold";
+var withUnfold = (attributes2) => {
+  if (!isUnfold(attributes2)) {
+    return attributes2;
+  }
+  const { imageCaptionPosition, imageFit, infiniteLoop, rewind } = attributes2;
+  const isOffImage = imageCaptionPosition === "below" || imageCaptionPosition === "split";
+  return {
+    ...attributes2,
+    ...isOffImage && {
+      ...captionPosition_default(attributes2, ""),
+      imageCaptionPosition: ""
+    },
+    carouselPerColumn: ONE,
+    carouselAutoWidth: NO_DEVICE2,
+    carouselRows: ONE,
+    slidesPerStep: ONE,
+    centeredSlides: false,
+    centerFewSlides: false,
+    carouselEffect: "slide",
+    kenBurnsEffect: "none",
+    freeMode: false,
+    carouselDirection: "horizontal",
+    showThumbnails: NO_DEVICE2,
+    imageAspectRatio: NO_RATIO,
+    // A picture that leaves a part of its door empty is no door.
+    imageFit: imageFit?.Desktop ? imageFit : { Tablet: "", Mobile: "", ...imageFit, Desktop: "cover" },
+    infiniteLoop: false,
+    rewind: !!(infiniteLoop || rewind)
+  };
+};
+var within = (value, limits) => {
+  const number = Math.round(parseFloat(String(value)));
+  return Number.isNaN(number) ? limits.default : Math.min(limits.max, Math.max(limits.min, number));
+};
+var unfoldDoorsOf = ({ unfoldDoors }, device, count) => Math.min(within(unfoldDoors?.[device], DOORS), Math.max(1, count));
+var unfoldClosedSizeOf = ({ unfoldClosedSize }, device) => within(unfoldClosedSize?.[device], CLOSED_SIZE);
+
 // ../../src/blocks/image-slider/save.tsx
 var import_jsx_runtime6 = require("react/jsx-runtime");
 var VIDEO_ID_PATTERNS = {
@@ -4070,7 +4181,8 @@ var VIDEO_ID_PATTERNS = {
 };
 var isExternalVideo = (item) => (item.videoSource === "youtube" || item.videoSource === "vimeo") && !!item.videoExternalId && VIDEO_ID_PATTERNS[item.videoSource].test(item.videoExternalId);
 var isVideo = (item) => isExternalVideo(item) || isFileVideo(item) && !isBackgroundVideo(item);
-function Save({ attributes: chosen }) {
+function Save({ attributes: stored }) {
+  const chosen = withUnfold(stored);
   const vertical = isVertical(chosen);
   const attributes2 = withRows(withVertical(withMarquee(chosen)));
   const rows = slideRows(attributes2);
@@ -4142,7 +4254,9 @@ function Save({ attributes: chosen }) {
     isVideo
   );
   const blockProps = import_block_editor.useBlockProps.save({
-    className: `gslider-image-slider-wrapper ${blockId} ${navigationArrowPositionType} ${navigationArrowPosition} ${showPagination?.Desktop || showPagination?.Tablet || showPagination?.Mobile ? "has-pagination" : ""}${trimmedGlobalClass ? ` ${trimmedGlobalClass}` : ""}${captionClasses_default(attributes2)}${thumbnailStrip ? " has-thumb-strip" : ""}${hasSlowZoom(attributes2) ? " has-ken-burns" : ""}${autoWidthClasses(autoWidth)}${isMarquee(attributes2) ? " is-mode-marquee" : ""}${verticalClasses(chosen)}${hasImageOverlay(attributes2) ? " has-image-overlay" : ""}${rows ? " has-rows" : ""}${thumbnailStrip ? sideThumbsClasses(sideThumbs(attributes2)) : ""}${splitClasses(attributes2)}${centersFew ? " has-few-centered" : ""}${presetClass_default(chosen)}`,
+    className: `gslider-image-slider-wrapper ${blockId} ${navigationArrowPositionType} ${navigationArrowPosition} ${showPagination?.Desktop || showPagination?.Tablet || showPagination?.Mobile ? "has-pagination" : ""}${trimmedGlobalClass ? ` ${trimmedGlobalClass}` : ""}${captionClasses_default(attributes2)}${thumbnailStrip ? " has-thumb-strip" : ""}${hasSlowZoom(attributes2) ? " has-ken-burns" : ""}${autoWidthClasses(autoWidth)}${isMarquee(attributes2) ? " is-mode-marquee" : ""}${verticalClasses(chosen)}${hasImageOverlay(attributes2) ? " has-image-overlay" : ""}${rows ? " has-rows" : ""}${thumbnailStrip ? sideThumbsClasses(sideThumbs(attributes2)) : ""}${splitClasses(attributes2)}${centersFew ? " has-few-centered" : ""}${isUnfold(attributes2) ? " is-mode-unfold" : ""}${presetClass_default(
+      chosen
+    )}`,
     ...globalID ? { id: globalID } : {}
   });
   const captionEnabled = {
@@ -4448,28 +4562,38 @@ function Save({ attributes: chosen }) {
       children: [
         /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: "swiper", role: "region", "aria-label": "Image Slider", children: [
           hasSlides && showsPlayPause(attributes2) && /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(PlayPauseButton_default, {}),
-          /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { className: "swiper-wrapper", children: shownImages.map((item, index) => /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { className: "swiper-wrapper", children: shownImages.map((item, index) => /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(
             "div",
             {
               className: `swiper-slide`,
               "data-hash": enableHashNavigation && cleanSlideHash(item.slideHash) || void 0,
-              children: /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: "gslider-image-slider-content-wrapper", children: [
-                /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(
-                  "div",
+              children: [
+                /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: "gslider-image-slider-content-wrapper", children: [
+                  /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(
+                    "div",
+                    {
+                      className: `gslider-image-item${slideOverlayClass(
+                        images,
+                        item
+                      )}`,
+                      "data-hover-effect": imageLinkHoverEffect,
+                      children: [
+                        renderItemMedia(item),
+                        showTooltip && item.tooltipText && /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { className: "gslider-image-tooltip", children: item.tooltipText })
+                      ]
+                    }
+                  ),
+                  renderCaption(item)
+                ] }),
+                isUnfold(attributes2) && anyCaptionEnabled && item.caption && /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
+                  "span",
                   {
-                    className: `gslider-image-item${slideOverlayClass(
-                      images,
-                      item
-                    )}`,
-                    "data-hover-effect": imageLinkHoverEffect,
-                    children: [
-                      renderItemMedia(item),
-                      showTooltip && item.tooltipText && /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { className: "gslider-image-tooltip", children: item.tooltipText })
-                    ]
+                    className: "gslider-image-slider-door-name",
+                    "aria-hidden": "true",
+                    children: item.caption
                   }
-                ),
-                renderCaption(item)
-              ] })
+                )
+              ]
             },
             slideKey_default(item, index)
           )) }),
@@ -6745,9 +6869,46 @@ var buildFramed = (attributes2, device) => attributes2.presetStyle === "framed" 
 )}; }` : "";
 var buildFramedStyles_default = buildFramed;
 
+// ../../src/blocks/image-slider/styling/buildUnfoldStyles.ts
+var unfoldProperties = (attributes2, device, count) => {
+  if (!isUnfold(attributes2)) {
+    return {};
+  }
+  const gap = parseFloat(
+    String(attributes2.carouselPerColumnGap?.[device])
+  );
+  const radius = attributes2[`imageBorderRadius${device}CssStyle`];
+  return {
+    "--gslider-unfold-doors": String(
+      unfoldDoorsOf(attributes2, device, count)
+    ),
+    "--gslider-unfold-closed": `${unfoldClosedSizeOf(
+      attributes2,
+      device
+    )}px`,
+    "--gslider-unfold-gap": `${gap > 0 ? gap : 0}px`,
+    "--gslider-unfold-height": lengthOfHeight(attributes2, device),
+    "--gslider-unfold-names": attributes2.showCaption?.[device] ? "block" : "none",
+    ...radius && { "--gslider-unfold-radius": radius }
+  };
+};
+var buildUnfold = (attributes2, device) => isUnfold(attributes2) ? `
+        .${attributes2.blockId}.gslider-image-slider-wrapper {
+            ${Object.entries(
+  unfoldProperties(
+    attributes2,
+    device,
+    visibleSlides_default(attributes2.images).length
+  )
+).map(([name, value]) => `${name}: ${value};`).join(" ")}
+        }` : "";
+var buildUnfoldStyles_default = buildUnfold;
+
 // ../../src/blocks/image-slider/styling.ts
 var generateImageSliderStyle = (chosen) => {
-  const attributes2 = withRows(withVertical(withMarquee(chosen)));
+  const attributes2 = withRows(
+    withVertical(withMarquee(withUnfold(chosen)))
+  );
   const imageSliderCSS = `
         ${buildGlobalDesktop(attributes2)}
         
@@ -6782,7 +6943,10 @@ var generateImageSliderStyle = (chosen) => {
         ${buildMarqueeStyles_default(attributes2, "Desktop")}${buildPageFillStyles_default(
     attributes2,
     "Desktop"
-  )}${buildFramedStyles_default(attributes2, "Desktop")}
+  )}${buildUnfoldStyles_default(attributes2, "Desktop")}${buildFramedStyles_default(
+    attributes2,
+    "Desktop"
+  )}
 
         @media only screen and (max-width: 1024px) {
 
@@ -6817,7 +6981,10 @@ var generateImageSliderStyle = (chosen) => {
             ${buildMarqueeStyles_default(attributes2, "Tablet")}${buildPageFillStyles_default(
     attributes2,
     "Tablet"
-  )}${buildFramedStyles_default(attributes2, "Tablet")}
+  )}${buildUnfoldStyles_default(attributes2, "Tablet")}${buildFramedStyles_default(
+    attributes2,
+    "Tablet"
+  )}
         }
         
         @media only screen and (max-width: 767px) {
@@ -6853,7 +7020,10 @@ var generateImageSliderStyle = (chosen) => {
             ${buildMarqueeStyles_default(attributes2, "Mobile")}${buildPageFillStyles_default(
     attributes2,
     "Mobile"
-  )}${buildFramedStyles_default(attributes2, "Mobile")}
+  )}${buildUnfoldStyles_default(attributes2, "Mobile")}${buildFramedStyles_default(
+    attributes2,
+    "Mobile"
+  )}
         }
 
         ${buildArrowsOffStyles_default(attributes2)}

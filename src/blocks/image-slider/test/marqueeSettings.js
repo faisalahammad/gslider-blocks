@@ -214,3 +214,85 @@ it( 'goes by the width too where the slides have their natural one', () => {
 		false
 	);
 } );
+
+describe( 'the panels of the Unfold layout', () => {
+	const unfold = {
+		carouselMode: 'unfold',
+		autoplay: true,
+		carouselPerColumn: { Desktop: 3, Tablet: 2, Mobile: 2 },
+	};
+
+	it( 'show its settings and none it leaves out', () => {
+		const text = show( CarouselSettingsPanel, unfold );
+		[
+			'Doors in View',
+			'Closed Door Size (px)',
+			'Column Gap (px)',
+			'Rewind',
+			'Touch Swipe Control',
+			'Stop Autoplay at Last Slide',
+			'Autoplay Progress Line',
+			'Transition Speed (ms)',
+		].forEach( ( label ) => expect( text ).toContain( label ) );
+		[
+			'Natural Image Width',
+			'Number of Columns',
+			'Rows',
+			'Slides per Step',
+			'Center the Active Slide',
+			'Center Few Slides',
+			'Infinite Loop',
+			'Free Drag',
+			'Marquee Speed',
+		].forEach( ( label ) => expect( text ).not.toContain( label ) );
+		expect( show( CarouselSettingsPanel ) ).not.toContain( 'Door' );
+	} );
+
+	it( 'show Rewind for a loop, and off turns both off', () => {
+		show( CarouselSettingsPanel, { ...unfold, infiniteLoop: true } );
+		expect( switchOf( 'Rewind' ).checked ).toBe( true );
+		act( () => switchOf( 'Rewind' ).click() );
+		expect( setAttributes.mock.calls ).toEqual( [
+			[ { infiniteLoop: false, rewind: false } ],
+		] );
+	} );
+
+	it( 'have no direction, ratio, thumbnails or text beside the image', () => {
+		const showCaption = { Desktop: true, Tablet: true, Mobile: true };
+		const text = show( LayoutContentPanel, {
+			...unfold,
+			showCaption,
+			carouselDirection: 'vertical',
+			imageCaptionPosition: 'below',
+			imageAspectRatio: { Desktop: '16/9', Tablet: '', Mobile: '' },
+		} );
+		[ 'Height', 'Image Fit', 'Image Position', 'Overlay on hover' ].forEach(
+			( label ) => expect( text ).toContain( label )
+		);
+		[
+			'Slide Direction',
+			'Vertical on This Device',
+			'Aspect Ratio',
+			'Below image',
+			'Beside image',
+		].forEach( ( label ) => expect( text ).not.toContain( label ) );
+		expect( show( ShowHidePanel, unfold ) ).not.toContain(
+			'Show Thumbnails'
+		);
+	} );
+
+	it( 'save the image fit of the changed device only', () => {
+		show( LayoutContentPanel, {
+			...unfold,
+			deviceType: 'Tablet',
+			imageFit: { Desktop: '', Tablet: '', Mobile: '' },
+		} );
+		const contain = [ ...container.querySelectorAll( 'button' ) ].find(
+			( button ) => button.textContent === 'Contain'
+		);
+		act( () => contain.click() );
+		expect( setAttributes ).toHaveBeenCalledWith( {
+			imageFit: { Desktop: '', Tablet: 'contain', Mobile: '' },
+		} );
+	} );
+} );

@@ -100,6 +100,16 @@ return [
 		'Mobile' => 6000,
 	],
 	'marqueePauseOnHover' => true,
+	'unfoldDoors' => [
+		'Desktop' => 6,
+		'Tablet' => 5,
+		'Mobile' => 6,
+	],
+	'unfoldClosedSize' => [
+		'Desktop' => 86,
+		'Tablet' => 66,
+		'Mobile' => 58,
+	],
 	'carouselEffect' => 'slide',
 	'carouselDirection' => 'horizontal',
 	'carouselVerticalDevices' => [

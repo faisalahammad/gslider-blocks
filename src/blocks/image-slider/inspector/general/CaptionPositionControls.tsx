@@ -7,6 +7,7 @@ import SwitcherControl from '@Components/switcher-control';
 import captionPositionUpdates from '../../captionPosition';
 import { isSplit, PANEL_WIDTH, stackReason } from '../../captionSplit';
 import { withMarquee } from '../../marquee';
+import { isUnfold, withUnfold } from '../../unfold';
 import { withVertical } from '../../vertical';
 import type { PanelProps } from '../../types';
 
@@ -16,6 +17,11 @@ const CAPTION_POSITIONS = [
 	{ label: __( 'Below image', 'gslider-blocks' ), value: 'below' },
 	{ label: __( 'Beside image', 'gslider-blocks' ), value: 'split' },
 ];
+
+// On a door there is no room below or beside the image.
+const DOOR_CAPTION_POSITIONS = CAPTION_POSITIONS.filter(
+	( { value } ) => value !== 'below' && value !== 'split'
+);
 
 // The sides change places on a right-to-left page.
 const IMAGE_SIDES = [
@@ -38,9 +44,10 @@ const STACKED_DEVICES = [
  * @return The controls, or nothing while the captions are off.
  */
 const CaptionPositionControls = ( {
-	attributes,
+	attributes: stored,
 	setAttributes,
 }: Pick< PanelProps, 'attributes' | 'setAttributes' > ) => {
+	const attributes = withUnfold( stored );
 	const {
 		deviceType,
 		showCaption,
@@ -64,12 +71,16 @@ const CaptionPositionControls = ( {
 		<>
 			<SelectControls
 				label={ __( 'Caption Position', 'gslider-blocks' ) }
-				options={ CAPTION_POSITIONS }
+				options={
+					isUnfold( attributes )
+						? DOOR_CAPTION_POSITIONS
+						: CAPTION_POSITIONS
+				}
 				value={ imageCaptionPosition }
 				onChange={ ( value: string ) =>
 					setAttributes( {
 						imageCaptionPosition: value,
-						...captionPositionUpdates( attributes, value ),
+						...captionPositionUpdates( stored, value ),
 					} )
 				}
 			/>

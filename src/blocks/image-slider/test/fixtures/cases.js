@@ -711,6 +711,17 @@ export const savedCases = [
 		infiniteLoop: false,
 		carouselPerColumn: { Desktop: 3, Tablet: 2, Mobile: 1.2 },
 	} ),
+	slider( 'unfold', {
+		carouselMode: 'unfold',
+		images: [ SLIDE.caption, SLIDE.first, SLIDE.button, SLIDE.youtube ],
+		enableSlideButtons: true,
+		showCaption: onDevices( 'Desktop', 'Mobile' ),
+		carouselPerColumn: { Desktop: 3, Tablet: 2, Mobile: 1 },
+		carouselPerColumnGap: { Desktop: 10, Tablet: 10, Mobile: 8 },
+		carouselEffect: 'coverflow',
+		showThumbnails: onDevices( ...DEVICES ),
+		layoutHeight: { Desktop: 560, Tablet: '', Mobile: 340 },
+	} ),
 	slider( 'random-order', { enableRandomOrder: true } ),
 	slider( 'random-order-lightbox', {
 		enableRandomOrder: true,

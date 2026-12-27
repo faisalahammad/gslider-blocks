@@ -351,6 +351,26 @@ foreach ( $as_author['attrs']['images'] as $index => $image ) {
 }
 gslider_slide_images_same( 'An address with &amp; in the block finds its source', $result, $service->add_file_sizes( $html, $as_author ) );
 
+// An open door: one column, and an image that covers the height.
+list( $unfold_html, $unfold ) = gslider_slide_images_saved( 'unfold' );
+$plain = $unfold;
+$plain['attrs'] = array( 'carouselMode' => 'carousel', 'imageFit' => array( 'Desktop' => 'cover' ) ) + $unfold['attrs'];
+unset( $plain['attrs']['imageAspectRatio'] );
+$doors = $sizes_of( $service->add_file_sizes( $unfold_html, $unfold ) );
+gslider_slide_images_same( 'Every door gets sizes but the picture of the video', count( $unfold['attrs']['images'] ) - 1, count( $doors ) );
+gslider_slide_images_same( 'They are those of a covered slide in one column', $sizes_of( $service->add_file_sizes( $unfold_html, $plain ) ), $doors );
+$unfold['attrs']['imageAspectRatio'] = array( 'Desktop' => '1/1', 'Tablet' => '', 'Mobile' => '' );
+gslider_slide_images_same( 'A stored ratio counts for nothing', $doors, $sizes_of( $service->add_file_sizes( $unfold_html, $unfold ) ) );
+
+// A percentage is the default height, on the devices that follow it too.
+$unfold['attrs']['layoutHeight']      = array( 'Desktop' => '', 'Tablet' => '', 'Mobile' => '' );
+$unfold['attrs']['layoutHeightUnits'] = array( 'Desktop' => 'px', 'Tablet' => 'px', 'Mobile' => 'px' );
+$default_height                       = $sizes_of( $service->add_file_sizes( $unfold_html, $unfold ) );
+$unfold['attrs']['layoutHeight']      = array( 'Desktop' => '80', 'Tablet' => '', 'Mobile' => '60' );
+$unfold['attrs']['layoutHeightUnits'] = array( 'Desktop' => '%', 'Tablet' => 'px', 'Mobile' => '%' );
+gslider_slide_images_same( 'A percentage height is the default one', $default_height, $sizes_of( $service->add_file_sizes( $unfold_html, $unfold ) ) );
+gslider_slide_images_same( 'And the image covers that height', true, false !== strpos( implode( ' ', $default_height ), 'clamp(250px, 50vh, 500px)' ) );
+
 add_filter( 'gslider_responsive_images', '__return_false' );
 gslider_slide_images_same( 'The filter leaves the sources as saved', $html, $service->add_file_sizes( $html, $block ) );
 remove_all_filters( 'gslider_responsive_images' );

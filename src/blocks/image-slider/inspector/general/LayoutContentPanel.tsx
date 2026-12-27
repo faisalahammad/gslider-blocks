@@ -9,6 +9,7 @@ import SwitcherControl from '@Components/switcher-control';
 import CaptionPositionControls from './CaptionPositionControls';
 import { isMarquee, withMarquee } from '../../marquee';
 import { imageFitDeclarations, ratioDeclarations } from '../../styling/helpers';
+import { isUnfold, withUnfold } from '../../unfold';
 import { canBeVertical, verticalDevices } from '../../vertical';
 import type { PanelProps } from '../../types';
 
@@ -96,11 +97,13 @@ const IMAGE_POSITION_OPTIONS = [
  * @return The panel.
  */
 const LayoutContentPanel = ( {
-	attributes,
+	attributes: stored,
 	setAttributes,
 	openPanels,
 	togglePanel,
 }: PanelProps ) => {
+	const attributes = withUnfold( stored );
+	const unfold = isUnfold( attributes );
 	const {
 		carouselAutoWidth,
 		carouselDirection,
@@ -129,7 +132,7 @@ const LayoutContentPanel = ( {
 				togglePanel( 'general', 'layout-content-setting' )
 			}
 		>
-			{ ! isMarquee( attributes ) && (
+			{ ! isMarquee( attributes ) && ! unfold && (
 				<>
 					<SwitcherControl
 						label={ __( 'Slide Direction', 'gslider-blocks' ) }
@@ -215,7 +218,7 @@ const LayoutContentPanel = ( {
 					) }
 				</p>
 			) }
-			{ ! isNaturalWidth && ! vertical && (
+			{ ! isNaturalWidth && ! vertical && ! unfold && (
 				<ResponsiveAlignmentControl
 					label={ __( 'Aspect Ratio', 'gslider-blocks' ) }
 					options={ IMAGE_ASPECT_RATIO_OPTIONS }
@@ -259,7 +262,13 @@ const LayoutContentPanel = ( {
 						options={ IMAGE_FIT_OPTIONS }
 						alignmentValue={ imageFit }
 						setAlignmentValue={ ( value ) =>
-							setAttributes( { imageFit: value } )
+							// Unfold shows a fit that is not saved.
+							setAttributes( {
+								imageFit: {
+									...stored.imageFit,
+									[ deviceType ]: value[ deviceType ],
+								},
+							} )
 						}
 						deviceType={ deviceType }
 						setAttributes={ setAttributes }
@@ -297,7 +306,7 @@ const LayoutContentPanel = ( {
 			) }
 
 			<CaptionPositionControls
-				attributes={ attributes }
+				attributes={ stored }
 				setAttributes={ setAttributes }
 			/>
 		</PanelBody>

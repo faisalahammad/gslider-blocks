@@ -16,6 +16,7 @@ import { hasPlayPause, setAutoplay } from '../../playPause';
 import showsProgressLine from '../../progressLine';
 import { slideRows, withRows } from '../../rows';
 import { effectToSave, showsSingleSlide } from '../../slideEffect';
+import { CLOSED_SIZE, DOORS, isUnfold, withUnfold } from '../../unfold';
 import { verticalDevices, withVertical } from '../../vertical';
 import type { PanelProps } from '../../types';
 import { hasBackgroundVideo } from '../../videoFile';
@@ -23,6 +24,7 @@ import { hasBackgroundVideo } from '../../videoFile';
 const CAROUSEL_MODE_OPTIONS = [
 	{ label: __( 'Standard Slider', 'gslider-blocks' ), value: 'carousel' },
 	{ label: __( 'Continuous Marquee', 'gslider-blocks' ), value: 'marquee' },
+	{ label: __( 'Unfold', 'gslider-blocks' ), value: 'unfold' },
 ];
 
 const ONE_ROW_NOTES = {
@@ -67,6 +69,8 @@ const CarouselSettingsPanel = ( {
 		carouselPerColumnGap,
 		carouselRows,
 		slidesPerStep,
+		unfoldDoors,
+		unfoldClosedSize,
 		speed,
 		autoplay,
 		showPlayPause,
@@ -76,7 +80,6 @@ const CarouselSettingsPanel = ( {
 		autoplayProgressColor,
 		autoplayProgressHeight,
 		infiniteLoop,
-		rewind,
 		centeredSlides,
 		centerFewSlides,
 		enableRandomOrder,
@@ -92,8 +95,10 @@ const CarouselSettingsPanel = ( {
 	const vertical = verticalDevices( attributes )[ deviceType ];
 	const hasLoopingVideo = hasBackgroundVideo( attributes.images );
 	const marquee = isMarquee( attributes );
-	const rows = slideRows( attributes );
-	const shown = withRows( withVertical( withMarquee( attributes ) ) );
+	const unfold = isUnfold( attributes );
+	const used = withUnfold( attributes );
+	const rows = slideRows( used );
+	const shown = withRows( withVertical( withMarquee( used ) ) );
 	const autoWidth = autoWidthOf( shown.carouselAutoWidth );
 	const isNaturalWidth = !! autoWidth?.[ deviceType ];
 	const isSingleSlide = showsSingleSlide(
@@ -103,7 +108,9 @@ const CarouselSettingsPanel = ( {
 
 	// The setting that keeps the slider at one row, in the order of rows.ts.
 	let oneRowNote = '';
-	if ( marquee ) {
+	if ( unfold ) {
+		oneRowNote = '';
+	} else if ( marquee ) {
 		oneRowNote = ONE_ROW_NOTES.marquee;
 	} else if ( vertical ) {
 		oneRowNote = ONE_ROW_NOTES.vertical;
@@ -112,6 +119,17 @@ const CarouselSettingsPanel = ( {
 	} else if ( isNaturalWidth ) {
 		oneRowNote = ONE_ROW_NOTES.naturalWidth;
 	}
+
+	const hasSteps =
+		! unfold &&
+		! isNaturalWidth &&
+		! shown.centeredSlides &&
+		! isSingleSlide;
+	const canCenter =
+		! marquee &&
+		! unfold &&
+		! rows &&
+		( ! isSingleSlide || centeredSlides );
 
 	let loopHelp;
 	if ( rows ) {
@@ -224,7 +242,46 @@ const CarouselSettingsPanel = ( {
 					</p>
 				</>
 			) }
-			{ ! vertical && (
+			{ unfold && (
+				<>
+					<ResponsiveRangeControl
+						min={ DOORS.min }
+						max={ DOORS.max }
+						label={ __( 'Doors in View', 'gslider-blocks' ) }
+						rangeValue={ unfoldDoors }
+						onChangeValue={ ( value ) =>
+							setAttributes( { unfoldDoors: value } )
+						}
+						deviceType={ deviceType }
+						step={ 1 }
+						resetFallbackValue={ String( DOORS.default ) }
+						isRangeUnit={ false }
+					/>
+					<ResponsiveRangeControl
+						min={ CLOSED_SIZE.min }
+						max={ CLOSED_SIZE.max }
+						label={ __(
+							'Closed Door Size (px)',
+							'gslider-blocks'
+						) }
+						rangeValue={ unfoldClosedSize }
+						onChangeValue={ ( value ) =>
+							setAttributes( { unfoldClosedSize: value } )
+						}
+						deviceType={ deviceType }
+						step={ 1 }
+						resetFallbackValue={ String( CLOSED_SIZE.default ) }
+						isRangeUnit={ false }
+					/>
+					<p className="components-base-control__help">
+						{ __(
+							'One image is open and the others are narrow doors beside it. A press on a door opens it. The number counts the open one. On phones the doors lie on top of each other, and a swipe scrolls the page.',
+							'gslider-blocks'
+						) }
+					</p>
+				</>
+			) }
+			{ ! vertical && ! unfold && (
 				<>
 					<ResponsiveToggleControl
 						label={ __( 'Natural Image Width', 'gslider-blocks' ) }
@@ -243,7 +300,7 @@ const CarouselSettingsPanel = ( {
 					</p>
 				</>
 			) }
-			{ ! isNaturalWidth && (
+			{ ! isNaturalWidth && ! unfold && (
 				<>
 					<ResponsiveRangeControl
 						min={ 1 }
@@ -270,9 +327,10 @@ const CarouselSettingsPanel = ( {
 					</p>
 				</>
 			) }
-			{ oneRowNote ? (
+			{ oneRowNote && (
 				<p className="components-base-control__help">{ oneRowNote }</p>
-			) : (
+			) }
+			{ ! oneRowNote && ! unfold && (
 				<>
 					<ResponsiveRangeControl
 						min={ 1 }
@@ -330,7 +388,7 @@ const CarouselSettingsPanel = ( {
 					</p>
 				</>
 			) }
-			{ ! isNaturalWidth && ! shown.centeredSlides && ! isSingleSlide && (
+			{ hasSteps && (
 				<>
 					<ResponsiveRangeControl
 						min={ 0 }
@@ -354,7 +412,7 @@ const CarouselSettingsPanel = ( {
 				</>
 			) }
 			{ /* Also where it is the setting that holds the rows back. */ }
-			{ ! marquee && ! rows && ( ! isSingleSlide || centeredSlides ) && (
+			{ canCenter && (
 				<ToggleControl
 					label={ __( 'Center the Active Slide', 'gslider-blocks' ) }
 					help={ __(
@@ -367,7 +425,7 @@ const CarouselSettingsPanel = ( {
 					}
 				/>
 			) }
-			{ canCenterFewSlides( attributes ) && (
+			{ ! unfold && canCenterFewSlides( attributes ) && (
 				<ToggleControl
 					label={ __( 'Center Few Slides', 'gslider-blocks' ) }
 					help={ __(
@@ -380,20 +438,28 @@ const CarouselSettingsPanel = ( {
 					}
 				/>
 			) }
-			<ToggleControl
-				label={ __( 'Infinite Loop', 'gslider-blocks' ) }
-				help={ loopHelp }
-				checked={ infiniteLoop }
-				onChange={ ( value ) => setAttributes( setLoop( value ) ) }
-			/>
+			{ ! unfold && (
+				<ToggleControl
+					label={ __( 'Infinite Loop', 'gslider-blocks' ) }
+					help={ loopHelp }
+					checked={ infiniteLoop }
+					onChange={ ( value ) => setAttributes( setLoop( value ) ) }
+				/>
+			) }
 			<ToggleControl
 				label={ __( 'Rewind', 'gslider-blocks' ) }
 				help={ __(
 					'At the last slide, Next goes back to the first one.',
 					'gslider-blocks'
 				) }
-				checked={ rewind }
-				onChange={ ( value ) => setAttributes( setRewind( value ) ) }
+				// Doors rewind in place of a loop, so off means neither.
+				checked={ used.rewind }
+				onChange={ ( value ) =>
+					setAttributes( {
+						...( unfold && { infiniteLoop: false } ),
+						...setRewind( value ),
+					} )
+				}
 			/>
 			{ ! marquee && randomOrderSwitch }
 			<ToggleControl
@@ -403,7 +469,7 @@ const CarouselSettingsPanel = ( {
 					setAttributes( { allowTouchMove: value } )
 				}
 			/>
-			{ canDragFreely( shown ) && (
+			{ ! unfold && canDragFreely( shown ) && (
 				<ToggleControl
 					label={ __( 'Free Drag', 'gslider-blocks' ) }
 					help={ __(

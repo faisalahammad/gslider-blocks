@@ -150,6 +150,28 @@ const fewCentered = ( attributes, slides ) => [
 	slides,
 ];
 
+/** A slider with narrow doors, on every device the same height. */
+const doors = ( count, attributes ) => [
+	'image-slider',
+	{
+		carouselMode: 'unfold',
+		showCaption: allDevices( true ),
+		carouselPerColumnGap: allDevices( 10 ),
+		layoutHeight: allDevices( 300 ),
+		speed: allDevices( 300 ),
+		enableimageLinks: true,
+		imageLinkTarget: '_self',
+		keyboardNavigation: true,
+		...attributes,
+	},
+	times( count, ( n ) => ( {
+		url: `${ IMAGES }/product-${ ( ( n - 1 ) % 6 ) + 1 }.svg`,
+		alt: `Image ${ n }`,
+		caption: `Caption ${ n }`,
+		link: '/ready/',
+	} ) ),
+];
+
 /** As the editor sets it up. One long caption, and one image without any. */
 const captionsBelow = ( attributes ) => [
 	'image-slider',
@@ -1012,6 +1034,17 @@ const PAGES = {
 			},
 			SLIDES[ 'image-slider' ].slice( 0, 2 )
 		),
+	],
+	'image-unfold': [ doors( 20 ), doors( 5 ), doors( 2 ), doors( 1 ) ],
+	'image-unfold-autoplay': [
+		doors( 3, { autoplay: true, autoplayDelay: allDevices( 600 ) } ),
+	],
+	// More and wider gaps than a narrow column has room for.
+	'image-unfold-narrow': [
+		doors( 8, {
+			unfoldDoors: allDevices( 8 ),
+			carouselPerColumnGap: allDevices( 20 ),
+		} ),
 	],
 	'image-loop-or-rewind': [
 		[

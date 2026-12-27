@@ -20,7 +20,13 @@ import {
 	TextControl,
 } from '@wordpress/components';
 import { useDispatch, useSelect } from '@wordpress/data';
-import { useCallback, useState, useEffect, useRef } from '@wordpress/element';
+import {
+	useCallback,
+	useState,
+	useEffect,
+	useMemo,
+	useRef,
+} from '@wordpress/element';
 import renderSVG from '@Components/icon-picker/components/icon-picker/controls/renderIcon';
 import keepArrowsAboveCaptions from '@Carousel/arrowsAboveCaptions';
 import { initAutoplayVideos } from '@Carousel/autoplayVideo';
@@ -106,6 +112,7 @@ import {
 import { hasPlayPause } from './playPause';
 import showsProgressLine from './progressLine';
 import { slideRows, withRows } from './rows';
+import { bindUnfold, withRunningUnfold } from './runUnfold';
 import showOriginal, { slideAt } from './showOriginal';
 import { effectToSave, withSlideEffect } from './slideEffect';
 import slideButton from './slideButton';
@@ -117,7 +124,9 @@ import generateImageSliderStyle from './styling';
 import { progressHeightOf } from './styling/buildProgressLineStyles';
 import { arrowRoom, thumbnailProperties } from './styling/buildThumbnailStyles';
 import { sideThumbs } from './thumbnailSide';
+import { unfoldProperties } from './styling/buildUnfoldStyles';
 import { thumbnailGapOf } from './thumbnailStrip';
+import { isUnfold, unfoldPreviewClasses, withUnfold } from './unfold';
 import { isVertical, verticalDevices, withVertical } from './vertical';
 import {
 	hasBackgroundVideo,
@@ -169,11 +178,12 @@ const isExternalVideo = ( item: SliderImage ) =>
 	!! item.videoExternalId;
 
 export default function Edit( {
-	attributes,
+	attributes: stored,
 	setAttributes,
 	clientId,
 	isSelected,
 }: EditProps ) {
+	const attributes = useMemo( () => withUnfold( stored ), [ stored ] );
 	// What a marquee or a slider with rows leaves out is not in the preview either.
 	const preview = withRows( withMarquee( attributes ) );
 	const {
@@ -250,7 +260,7 @@ export default function Edit( {
 		blockId,
 		blockPrefix: 'gslider-image-slider',
 		isSelected,
-		attributes,
+		attributes: stored,
 		setAttributes,
 	} );
 
@@ -391,7 +401,9 @@ export default function Edit( {
 			hasImageOverlay( attributes ) ? ' has-image-overlay' : ''
 		}${ rows ? ' has-rows' : '' }${
 			centersFew ? ' has-few-centered' : ''
-		}${ presetClass( attributes ) }`,
+		}${ unfoldPreviewClasses( attributes, deviceType ) }${ presetClass(
+			attributes
+		) }`,
 		...( carouselEffect === 'creative' && {
 			'data-transition-style': creativeTransitionStyle,
 		} ),
@@ -411,6 +423,7 @@ export default function Edit( {
 			...splitProperties( attributes, deviceType ),
 			...pageFillProperties( usedSettings, deviceType, images.length ),
 			...zoomProperties,
+			...unfoldProperties( attributes, deviceType, images.length ),
 		},
 	} );
 
@@ -716,8 +729,9 @@ export default function Edit( {
 		// Initialize new Swiper instance
 		swiperInstanceRef.current = new window.Swiper(
 			swiperContainerRef.current,
-			settings
+			withRunningUnfold( settings, swiperContainerRef.current )
 		);
+		bindUnfold( swiperInstanceRef.current );
 		thumbnails?.attach( swiperInstanceRef.current );
 		if ( runsMarquee ) {
 			keepMarqueePace( swiperInstanceRef.current );
@@ -839,6 +853,7 @@ export default function Edit( {
 		marqueeSpeed,
 		copies.length,
 		rowCount,
+		attributes.unfoldDoors,
 	] );
 
 	/** Another setting can change the height of the slides, and so of the rows. */
@@ -1377,7 +1392,7 @@ export default function Edit( {
 		<>
 			{ isSelected && (
 				<Inspector
-					attributes={ attributes }
+					attributes={ stored }
 					setAttributes={ setAttributes }
 					onReorder={ handleReorder }
 				/>
@@ -2049,6 +2064,16 @@ export default function Edit( {
 											/>
 										) }
 									</div>
+									{ isUnfold( attributes ) &&
+										showCaption?.[ deviceType ] &&
+										item.caption && (
+											<span
+												className="gslider-image-slider-door-name"
+												aria-hidden="true"
+											>
+												{ item.caption }
+											</span>
+										) }
 								</div>
 							) ) }
 							{ copies.map( ( item, index ) => (

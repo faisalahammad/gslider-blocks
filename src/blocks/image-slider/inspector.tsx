@@ -31,6 +31,7 @@ import PaginationStylePanel from './inspector/styles/PaginationStylePanel';
 import ThumbnailsStylePanel from './inspector/styles/ThumbnailsStylePanel';
 import { isMarquee, withMarquee } from './marquee';
 import { withRows } from './rows';
+import { isUnfold, withUnfold } from './unfold';
 import type { PanelProps, ReorderSlides } from './types';
 
 interface InspectorProps
@@ -53,7 +54,7 @@ const Inspector = ( {
 		enableLightbox,
 		enableSlideButtons,
 		showTooltip,
-	} = withRows( withMarquee( attributes ) );
+	} = withRows( withMarquee( withUnfold( attributes ) ) );
 
 	useInspectorEffects( attributes, setAttributes );
 
@@ -122,7 +123,7 @@ const Inspector = ( {
 				openPanels={ openPanels }
 				togglePanel={ togglePanel }
 			/>
-			{ ! isMarquee( attributes ) && (
+			{ ! isMarquee( attributes ) && ! isUnfold( attributes ) && (
 				<CarouselEffectPanel
 					attributes={ attributes }
 					setAttributes={ setAttributes }

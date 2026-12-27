@@ -31,6 +31,7 @@ import {
 	isBackgroundVideo,
 	isFileVideo,
 } from './videoFile';
+import { isUnfold, withUnfold } from './unfold';
 import { isVertical, verticalClasses, withVertical } from './vertical';
 import visibleSlides from './visibleSlides';
 import type { Device, SaveProps, SliderImage } from './types';
@@ -53,7 +54,8 @@ const isVideo = ( item: SliderImage ) =>
 	isExternalVideo( item ) ||
 	( isFileVideo( item ) && ! isBackgroundVideo( item ) );
 
-export default function Save( { attributes: chosen }: SaveProps ) {
+export default function Save( { attributes: stored }: SaveProps ) {
+	const chosen = withUnfold( stored );
 	const vertical = isVertical( chosen );
 	const attributes = withRows( withVertical( withMarquee( chosen ) ) );
 	const rows = slideRows( attributes );
@@ -159,7 +161,9 @@ export default function Save( { attributes: chosen }: SaveProps ) {
 			thumbnailStrip ? sideThumbsClasses( sideThumbs( attributes ) ) : ''
 		}${ splitClasses( attributes ) }${
 			centersFew ? ' has-few-centered' : ''
-		}${ presetClass( chosen ) }`,
+		}${ isUnfold( attributes ) ? ' is-mode-unfold' : '' }${ presetClass(
+			chosen
+		) }`,
 		...( globalID ? { id: globalID } : {} ),
 	} );
 
@@ -587,6 +591,16 @@ export default function Save( { attributes: chosen }: SaveProps ) {
 								</div>
 								{ renderCaption( item ) }
 							</div>
+							{ isUnfold( attributes ) &&
+								anyCaptionEnabled &&
+								item.caption && (
+									<span
+										className="gslider-image-slider-door-name"
+										aria-hidden="true"
+									>
+										{ item.caption }
+									</span>
+								) }
 						</div>
 					) ) }
 				</div>

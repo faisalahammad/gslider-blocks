@@ -126,6 +126,10 @@ if ( ! class_exists( SlideImages::class, false ) ) {
 			$images     = is_array( $attributes['images'] ?? null ) ? $attributes['images'] : [];
 			$settings   = $this->settings( $block_content );
 
+			if ( 'unfold' === ( $attributes['carouselMode'] ?? '' ) ) {
+				$attributes = $this->unfold_attributes( $attributes );
+			}
+
 			// First, because a thumbnail is a `swiper-slide` too, and an image that has a `srcset` is left alone.
 			if ( false !== strpos( $block_content, self::STRIP_CLASS ) ) {
 				$strip_breakpoints = $this->strip_breakpoints( $attributes );
@@ -170,6 +174,27 @@ if ( ! class_exists( SlideImages::class, false ) ) {
 			$args['items'] = $device_images;
 			$args['sizes'] = $this->natural_sizes( $breakpoints, $covers, $attributes, $device_images );
 			return ResponsiveImages::add_sources( $block_content, $args );
+		}
+
+		/**
+		 * Returns the attributes the Unfold layout uses, as unfold.ts does.
+		 *
+		 * An open door is nearly as wide as the slider, so the one column in its settings
+		 * is right. Its image has the height that is set, and covers the door.
+		 *
+		 * @since 1.2.5
+		 *
+		 * @param array $attributes Attributes that are not the default.
+		 * @return array
+		 */
+		private function unfold_attributes( array $attributes ): array {
+			$fit = is_array( $attributes['imageFit'] ?? null ) ? $attributes['imageFit'] : [];
+			if ( empty( $fit['Desktop'] ) ) {
+				$fit['Desktop'] = 'cover';
+			}
+			$attributes['imageFit'] = $fit;
+			unset( $attributes['imageAspectRatio'] );
+			return $attributes;
 		}
 
 		/**
@@ -298,13 +323,16 @@ if ( ! class_exists( SlideImages::class, false ) ) {
 					}
 				}
 			}
-			$boxes = [];
+			// A percentage has nothing to refer to in a row of doors: lengthOfHeight() in
+			// styling/helpers.ts takes the default height for it.
+			$is_unfold = 'unfold' === ( $attributes['carouselMode'] ?? '' );
+			$boxes     = [];
 			foreach ( self::MIN_WIDTHS as $device => $min_width ) {
 				$box = [ 'min_width' => $min_width ];
 				if ( 'cover' === $fits[ $device ] && 'auto' !== ( $per_view[ $min_width ] ?? '' ) ) {
 					if ( preg_match( '#^([1-9]\d*)/([1-9]\d*)$#', $ratios[ $device ], $sides ) ) {
 						$box['ratio'] = $sides[1] / $sides[2];
-					} elseif ( '' === $heights[ $device ] ) {
+					} elseif ( '' === $heights[ $device ] || ( $is_unfold && '%' === substr( $heights[ $device ], -1 ) ) ) {
 						$box['height'] = self::DEFAULT_HEIGHT;
 					} elseif ( preg_match( '/^\d+(\.\d+)?(px|vh|vw|em|rem)$/', $heights[ $device ] ) ) {
 						$box['height'] = $heights[ $device ];

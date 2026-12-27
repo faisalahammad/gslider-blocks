@@ -3,6 +3,7 @@ import { PanelBody, ToggleControl } from '@wordpress/components';
 import ResponsiveToggleControl from '@Components/responsive-toggle-control';
 import { isMarquee } from '../../marquee';
 import { slideRows } from '../../rows';
+import { isUnfold } from '../../unfold';
 import type { PanelProps } from '../../types';
 
 /**
@@ -33,6 +34,8 @@ const ShowHidePanel = ( {
 		showThumbnails,
 	} = attributes;
 	const rowCount = slideRows( attributes )?.[ deviceType ] ?? 1;
+	const canHaveThumbnails =
+		! isMarquee( attributes ) && ! isUnfold( attributes ) && rowCount === 1;
 
 	return (
 		<PanelBody
@@ -109,7 +112,7 @@ const ShowHidePanel = ( {
 					setAttributes( { showTooltip: value } )
 				}
 			/>
-			{ ! isMarquee( attributes ) && rowCount === 1 && (
+			{ canHaveThumbnails && (
 				<ResponsiveToggleControl
 					label={ __( 'Show Thumbnails', 'gslider-blocks' ) }
 					toggleValue={ showThumbnails }

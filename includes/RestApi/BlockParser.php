@@ -619,6 +619,10 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 				$attrs['enableSpotlight']   = false;
 			}
 
+			if ( 'gslider-blocks/image-slider' === $block_name && 'unfold' === ( $attrs['carouselMode'] ?? '' ) ) {
+				$attrs = self::unfold_settings( $attrs );
+			}
+
 			$uses_slider_type = in_array(
 				$block_name,
 				[ 'gslider-blocks/base', 'gslider-blocks/testimonial', 'gslider-blocks/flexi-content' ],
@@ -934,6 +938,41 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 				}
 			}
 			return 1 === max( $rows ) ? null : $rows;
+		}
+
+		/**
+		 * Returns the settings an Image Slider with the Unfold layout runs with.
+		 *
+		 * The rule is the one of unfold.ts: one column that rewinds, without the
+		 * settings that have no place in a row of doors.
+		 *
+		 * @since 1.2.5
+		 *
+		 * @param array $attrs Block attributes.
+		 * @return array
+		 */
+		private static function unfold_settings( array $attrs ): array {
+			$one = [
+				'Desktop' => 1,
+				'Tablet'  => 1,
+				'Mobile'  => 1,
+			];
+			return array_merge(
+				$attrs,
+				[
+					'carouselPerColumn' => $one,
+					'carouselAutoWidth' => [],
+					'carouselRows'      => $one,
+					'slidesPerStep'     => $one,
+					'centeredSlides'    => false,
+					'centerFewSlides'   => false,
+					'carouselEffect'    => 'slide',
+					'freeMode'          => false,
+					'carouselDirection' => 'horizontal',
+					'infiniteLoop'      => false,
+					'rewind'            => ! empty( $attrs['infiniteLoop'] ) || ! empty( $attrs['rewind'] ),
+				]
+			);
 		}
 
 		/**

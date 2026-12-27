@@ -67,6 +67,7 @@ import {
 	stopMarqueeForReducedMotion,
 	withRunningMarquee,
 } from './runMarquee';
+import { bindUnfold, isUnfoldSlider, withRunningUnfold } from './runUnfold';
 import { withSlideEffect } from './slideEffect';
 import getThumbnails from './thumbnails';
 import {
@@ -76,8 +77,9 @@ import {
 } from './directionByDevice';
 
 // Without arrows and bullets the links in the slides are the only way for the
-// keyboard to get to the other images.
-const reachAll = ( swiper: SwiperInstance ) => ! hasKeyboardControls( swiper );
+// keyboard to get to the other images. Doors have buttons of their own.
+const reachAll = ( swiper: SwiperInstance ) =>
+	! isUnfoldSlider( swiper.el ) && ! hasKeyboardControls( swiper );
 
 // Without the blank slides Swiper may add, and the slides of a slider inside.
 const countSlides = ( swiperEl: SwiperElement ) =>
@@ -296,6 +298,7 @@ document.addEventListener( 'DOMContentLoaded', () => {
 		const isFreeDrag = !! settings.freeMode;
 		// It goes on looping where fitLoop() rewinds: checkMarquee() counted.
 		settings = withRunningMarquee( settings, sliderContainer );
+		settings = withRunningUnfold( settings, sliderContainer );
 
 		// Swiper moves to a slide that gets the focus, unless it knows that the
 		// slide is in view next to the active one.
@@ -346,6 +349,7 @@ document.addEventListener( 'DOMContentLoaded', () => {
 			markMotionless();
 			swiper.on( 'lock unlock', markMotionless );
 		}
+		bindUnfold( swiper );
 		followDirection( swiper );
 		thumbnails?.attach( swiper );
 		keepMarqueeEven( swiper, sliderContainer );
