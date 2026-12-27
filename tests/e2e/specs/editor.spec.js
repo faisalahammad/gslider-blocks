@@ -3037,6 +3037,53 @@ test( 'few images move to the middle of an image slider in its settings', async 
 	await expect.poll( () => room( page ) ).toEqual( [ 1, 1 ] );
 } );
 
+test( 'the mouse wheel leaves a vertical image slider at its last slide', async ( {
+	page,
+} ) => {
+	await openEditor( page, '/wp-admin/post-new.php' );
+	await page.evaluate( () => {
+		const image =
+			'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+		const all = ( value ) => ( {
+			Desktop: value,
+			Tablet: value,
+			Mobile: value,
+		} );
+		const { createBlock } = window.wp.blocks;
+		window.wp.data.dispatch( 'core/block-editor' ).insertBlocks( [
+			createBlock( 'gslider-blocks/image-slider', {
+				images: [ 'Alt 1', 'Alt 2', 'Alt 3' ].map( ( alt ) => ( {
+					url: image,
+					alt,
+				} ) ),
+				carouselPerColumn: all( 1 ),
+				carouselDirection: 'vertical',
+				carouselVerticalHeight: all( '400' ),
+				infiniteLoop: false,
+				mousewheelControl: true,
+			} ),
+			createBlock( 'core/spacer', { height: '3000px' } ),
+		] );
+	} );
+	const slider = page
+		.frameLocator( 'iframe[name="editor-canvas"]' )
+		.locator( '.swiper-initialized' )
+		.first();
+	const slide = () => slider.evaluate( ( { swiper } ) => swiper.activeIndex );
+	const top = async () => ( await slider.boundingBox() ).y;
+
+	await slider.scrollIntoViewIfNeeded();
+	await slider.hover();
+	const before = await top();
+	await page.mouse.wheel( 0, 100 );
+	await expect.poll( slide ).toBe( 1 );
+	expect( await top() ).toBeCloseTo( before, 0 );
+	await expect( async () => {
+		await page.mouse.wheel( 0, 100 );
+		expect( await top() ).toBeLessThan( before - 50 );
+	} ).toPass( { timeout: 15000 } );
+} );
+
 test( 'an image slider gets two rows in its settings', async ( { page } ) => {
 	await openEditor( page, '/wp-admin/post-new.php' );
 	await page.evaluate( () => {

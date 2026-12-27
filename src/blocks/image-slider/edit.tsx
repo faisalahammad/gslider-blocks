@@ -669,7 +669,11 @@ export default function Edit( {
 			allowTouchMove: false,
 			// The mouse wheel moves the row freely too.
 			...( isFreeDrag && FREE_DRAG ),
-			mousewheel: mousewheelControl,
+			// As on the page: past the first and the last slide the canvas scrolls on.
+			mousewheel:
+				vertical && mousewheelControl
+					? { releaseOnEdges: true }
+					: mousewheelControl,
 			keyboard: keyboardNavigation
 				? {
 						enabled: true,
