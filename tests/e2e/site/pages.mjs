@@ -89,6 +89,28 @@ const BUTTONS = SLIDES[ 'image-slider' ].map( ( slide, index ) => ( {
 	buttonLink: `/ready/?button=${ index + 1 }`,
 } ) );
 
+/** An image and a text on each slide. Phones have the lightbox off. */
+const FLEXI_LIGHTBOX = [
+	'flexi-content',
+	{
+		enableSlideLightbox: {
+			Desktop: true,
+			Tablet: true,
+			Mobile: false,
+		},
+	},
+	times( 4, ( n ) => ( {
+		blocks: [
+			{
+				type: 'image',
+				url: `${ IMAGES }/product-${ n }.svg`,
+				alt: `Flexi image ${ n }`,
+			},
+			{ type: 'paragraph', text: `Flexi slide ${ n }` },
+		],
+	} ) ),
+];
+
 const IMAGE_LIGHTBOX = [
 	'image-slider',
 	{
@@ -1346,28 +1368,9 @@ const PAGES = {
 			} ) ),
 		],
 	],
-	'flexi-lightbox': [
-		[
-			'flexi-content',
-			{
-				enableSlideLightbox: {
-					Desktop: true,
-					Tablet: true,
-					Mobile: false,
-				},
-			},
-			times( 4, ( n ) => ( {
-				blocks: [
-					{
-						type: 'image',
-						url: `${ IMAGES }/product-${ n }.svg`,
-						alt: `Flexi image ${ n }`,
-					},
-					{ type: 'paragraph', text: `Flexi slide ${ n }` },
-				],
-			} ) ),
-		],
-	],
+	'flexi-lightbox': [ FLEXI_LIGHTBOX ],
+	// filters.php keeps the previous lightbox on this page too.
+	'flexi-lightbox-legacy': [ FLEXI_LIGHTBOX ],
 	// seed.php gives one of the products two more images.
 	'product-lightbox': [
 		[ 'product-carousel', { ...PRODUCTS, imageLightbox: true } ],

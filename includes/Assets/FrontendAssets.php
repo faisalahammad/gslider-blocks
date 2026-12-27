@@ -172,24 +172,25 @@ class FrontendAssets implements Registrable {
     }
 
     /**
-     * Enqueues fsLightbox only for Flexi Content sliders with the image lightbox on.
+     * Loads the lightbox only for Flexi Content sliders with the image lightbox on.
      *
-     * Keeps the script off pages where no slider uses the lightbox.
+     * Keeps its files off pages where no slider uses the lightbox.
      *
      * @since 1.2.2
      *
      * @param string|null $block_content Rendered block HTML.
      * @param array       $block         Parsed block.
-     * @return string|null Unchanged block HTML.
+     * @return string|null Block HTML, marked for the lightbox it uses.
      */
     public function enqueue_slide_lightbox( ?string $block_content, array $block ): ?string {
         $lightbox = $block['attrs']['enableSlideLightbox'] ?? [];
+        $is_on    = is_array( $lightbox ) && in_array( true, $lightbox, true );
 
-        if ( is_array( $lightbox ) && in_array( true, $lightbox, true ) ) {
-            wp_enqueue_script( 'gslider-blocks-fslightbox-script' );
+        if ( ! $this->should_load_lightbox( $is_on, $block_content, $block ) ) {
+            return $block_content;
         }
 
-        return $block_content;
+        return $this->prepare_lightbox( $block_content, $block, 'gslider-flexi-content-wrapper' );
     }
 
     /**

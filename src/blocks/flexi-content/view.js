@@ -1,31 +1,9 @@
 /* global Swiper, requestAnimationFrame, refreshFsLightbox, DOMMatrix */
+import { bindSlideLightbox, hasPreviousLightbox } from './lightbox';
+
 document.addEventListener( 'DOMContentLoaded', () => {
-	const IMAGE_URL_PATTERN = /\.(avif|bmp|gif|jpe?g|png|svg|webp)(\?.*)?$/i;
-	// Counter keeps gallery names unique when sliders are added later
+	// Counter keeps lightbox groups unique when sliders are added later
 	let lightboxCount = 0;
-
-	/**
-	 * Get the largest image source from srcset, fallback to src.
-	 * Lazy load plugins keep the real sources in data-src and data-srcset.
-	 *
-	 * @param {HTMLImageElement} img - Slide image.
-	 * @return {string} Image URL.
-	 */
-	const getLargestImageUrl = ( img ) => {
-		let largest = { url: img.dataset.src || img.src, width: 0 };
-
-		// URLs have no spaces, so each candidate is "url width", commas inside CDN URLs stay intact
-		const srcset = img.dataset.srcset || img.getAttribute( 'srcset' ) || '';
-		for ( const [ , url, width ] of srcset.matchAll(
-			/,?(\S+)\s+(\d+)w/g
-		) ) {
-			if ( Number( width ) > largest.width ) {
-				largest = { url, width: Number( width ) };
-			}
-		}
-
-		return largest.url;
-	};
 
 	/**
 	 * Get the current device, using the same breakpoints as the Swiper settings in save.js.
@@ -55,16 +33,22 @@ document.addEventListener( 'DOMContentLoaded', () => {
 			`gslider-${ type }-${ device.toLowerCase() }`
 		);
 
+	// How the lightbox stops a marquee, by slider wrapper
+	const marquees = new WeakMap();
+
 	/**
 	 * Keep marquee autoplay in sync with breakpoints and pause it on hover.
 	 * Swiper hover pause waits until the slide ends, so we stop the wrapper where it is.
 	 *
 	 * @param {HTMLElement} sliderContainer - Slider wrapper element.
 	 * @param {Object}      swiper          - Swiper instance of this slider.
+	 * @return {Object} `{ hasMotion, hold, release }`, as the lightbox needs them.
 	 */
 	const initializeMarquee = ( sliderContainer, swiper ) => {
 		let frozen = null;
 		let onResumeEnd = null;
+		// Who stopped the marquee: the mouse, the lightbox or both
+		const holds = new Set();
 
 		// swiper.translate and the transform are mirrored in RTL, setTranslate mirrors again
 		const getSign = () =>
@@ -136,17 +120,16 @@ document.addEventListener( 'DOMContentLoaded', () => {
 			}
 		} );
 
-		sliderContainer.addEventListener( 'pointerenter', ( event ) => {
-			if (
-				event.pointerType !== 'mouse' ||
-				! ( swiper.autoplay.running || onResumeEnd ) ||
-				! hasMarqueeClass(
-					sliderContainer,
-					getCurrentDevice(),
-					'marquee-pause'
-				)
-			) {
-				return;
+		const hasMotion = () =>
+			!! ( swiper.autoplay.running || onResumeEnd || frozen );
+
+		const hold = ( reason ) => {
+			if ( ! hasMotion() ) {
+				return false;
+			}
+			holds.add( reason );
+			if ( frozen ) {
+				return true;
 			}
 
 			// A pending resume already moves to the slide end, so read it first
@@ -168,6 +151,20 @@ document.addEventListener( 'DOMContentLoaded', () => {
 					Math.min( 1, Math.abs( target - current ) / step ) *
 					swiper.params.speed,
 			};
+			return true;
+		};
+
+		sliderContainer.addEventListener( 'pointerenter', ( event ) => {
+			if (
+				event.pointerType === 'mouse' &&
+				hasMarqueeClass(
+					sliderContainer,
+					getCurrentDevice(),
+					'marquee-pause'
+				)
+			) {
+				hold( 'hover' );
+			}
 		} );
 
 		// Navigation while paused moves to a new slide, so resume from there and not the old target
@@ -177,8 +174,9 @@ document.addEventListener( 'DOMContentLoaded', () => {
 			}
 		} );
 
-		sliderContainer.addEventListener( 'pointerleave', () => {
-			if ( ! frozen ) {
+		const release = ( reason ) => {
+			holds.delete( reason );
+			if ( ! frozen || holds.size ) {
 				return;
 			}
 
@@ -211,76 +209,13 @@ document.addEventListener( 'DOMContentLoaded', () => {
 				swiper.setTransition( remaining );
 				swiper.setTranslate( target );
 			}
-		} );
-	};
+		};
 
-	/**
-	 * Bind image block images in the slides to fsLightbox.
-	 * Clicks are blocked on devices where the lightbox is off.
-	 *
-	 * @param {HTMLElement} sliderContainer - Slider wrapper element.
-	 * @param {HTMLElement} swiperElement   - Swiper element of this slider.
-	 */
-	const initializeSlideLightbox = ( sliderContainer, swiperElement ) => {
-		const devices = sliderContainer.dataset.slideLightbox.split( ' ' );
-		const group = `gslider-flexi-content-${ ++lightboxCount }`;
+		sliderContainer.addEventListener( 'pointerleave', () =>
+			release( 'hover' )
+		);
 
-		sliderContainer
-			.querySelectorAll( '.swiper-slide .wp-block-image img' )
-			.forEach( ( img ) => {
-				// Images of any nested slider belong to it, core "Expand on click" has its own lightbox
-				if (
-					img.closest( '.swiper' ) !== swiperElement ||
-					img.closest( '[data-wp-interactive="core/image"]' )
-				) {
-					return;
-				}
-
-				let link = img.closest( 'a' );
-				const isCreatedLink = ! link;
-
-				if ( link ) {
-					// Keep user links to pages, only reuse links to image files
-					if (
-						! IMAGE_URL_PATTERN.test(
-							link.getAttribute( 'href' ) || ''
-						)
-					) {
-						return;
-					}
-				} else {
-					link = document.createElement( 'a' );
-					link.href = getLargestImageUrl( img );
-					// Wrap the whole picture, the img must stay its child to use the sources
-					const target =
-						img.parentElement.tagName === 'PICTURE'
-							? img.parentElement
-							: img;
-					target.parentNode.insertBefore( link, target );
-					link.appendChild( target );
-				}
-
-				link.setAttribute( 'data-fslightbox', group );
-				// Skip the fsLightbox type check request, it fails for cross origin images
-				link.setAttribute( 'data-type', 'image' );
-
-				// Capture on the link runs after Swiper drag check on .swiper, before the fsLightbox onclick
-				link.addEventListener(
-					'click',
-					( event ) => {
-						if ( devices.includes( getCurrentDevice() ) ) {
-							return;
-						}
-
-						event.stopImmediatePropagation();
-						// Links added by us have no real target, existing links keep working
-						if ( isCreatedLink ) {
-							event.preventDefault();
-						}
-					},
-					true
-				);
-			} );
+		return { hasMotion, hold, release };
 	};
 
 	/**
@@ -415,7 +350,7 @@ document.addEventListener( 'DOMContentLoaded', () => {
 			'.gslider-flexi-content-wrapper'
 		);
 
-		// Bind and refresh before Swiper init, loop mode reorders the slides in the DOM
+		// Before Swiper init, loop mode reorders the slides in the DOM
 		const lightboxSliders = [ ...sliders ].filter( ( sliderContainer ) => {
 			const swiperElement = sliderContainer.querySelector( '.swiper' );
 			return (
@@ -425,14 +360,18 @@ document.addEventListener( 'DOMContentLoaded', () => {
 			);
 		} );
 		lightboxSliders.forEach( ( sliderContainer ) =>
-			initializeSlideLightbox(
-				sliderContainer,
-				sliderContainer.querySelector( '.swiper' )
-			)
+			bindSlideLightbox( sliderContainer, {
+				group: ++lightboxCount,
+				getCurrentDevice,
+				getMarquee: () =>
+					hasMarqueeClass( sliderContainer, getCurrentDevice() )
+						? marquees.get( sliderContainer )
+						: undefined,
+			} )
 		);
-		// One refresh builds the galleries of all sliders
+		// The previous lightbox: one refresh builds the galleries of all sliders
 		if (
-			lightboxSliders.length &&
+			lightboxSliders.some( hasPreviousLightbox ) &&
 			typeof refreshFsLightbox === 'function'
 		) {
 			refreshFsLightbox();
@@ -571,7 +510,10 @@ document.addEventListener( 'DOMContentLoaded', () => {
 					}
 
 					if ( hasMarquee ) {
-						initializeMarquee( sliderContainer, swiper );
+						marquees.set(
+							sliderContainer,
+							initializeMarquee( sliderContainer, swiper )
+						);
 					}
 				}
 			} catch ( error ) {

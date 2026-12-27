@@ -8,7 +8,7 @@
  * 3. Frontend assets register Swiper CSS and deferred scripts (WP 6.3+ strategy).
  * 4. fsLightbox script is registered with defer strategy and enqueued only in admin.
  * 5. Plugin services array contains FrontendAssets::class.
- * 6. fsLightbox is enqueued for Flexi Content only when the slide lightbox is on.
+ * 6. Flexi Content loads ZenLightbox only when the slide lightbox is on.
  * 7. ZenLightbox is registered early, and loads only through enqueue_lightbox().
  * 8. The filter gslider_load_lightbox has the last word on loading the lightbox.
  * 9. Image Slider loads ZenLightbox when its markup has a lightbox link, and
@@ -279,7 +279,7 @@ class FrontendAssetsTest {
 	}
 
 	/**
-	 * Test 6: Verify Flexi Content enqueues fsLightbox only when the slide lightbox is on.
+	 * Test 6: Verify Flexi Content loads ZenLightbox only when the slide lightbox is on.
 	 *
 	 * @return void
 	 */
@@ -301,36 +301,38 @@ class FrontendAssetsTest {
 		}
 		echo "OK: enqueue_slide_lightbox hooked on render_block_gslider-blocks/flexi-content\n";
 
-		$off_blocks = [
-			[ 'attrs' => [] ],
-			[ 'attrs' => [ 'enableSlideLightbox' => [ 'Desktop' => false, 'Tablet' => false, 'Mobile' => false ] ] ],
-			[ 'attrs' => [ 'enableSlideLightbox' => 'true' ] ],
-		];
-		foreach ( $off_blocks as $block ) {
+		$html   = '<div class="gslider-flexi-content-wrapper"><img src="a.jpg"/></div>';
+		$on     = [ 'enableSlideLightbox' => [ 'Desktop' => false, 'Tablet' => false, 'Mobile' => true ] ];
+		$labels = str_replace( '<div', '<div data-gslider-lightbox-labels="' . htmlspecialchars( json_encode( LightboxLabels::labels() ), ENT_QUOTES ) . '"', $html );
+		$render = static function ( ?string $content, array $attrs ) use ( $assets ): array {
+			global $enqueued_scripts, $enqueued_styles;
 			$enqueued_scripts = [];
-			$html             = $assets->enqueue_slide_lightbox( '<div>slider</div>', $block );
+			$enqueued_styles  = [];
+			$out              = $assets->enqueue_slide_lightbox( $content, [ 'blockName' => 'gslider-blocks/flexi-content', 'attrs' => $attrs ] );
+			return [ null === $out ? null : html_entity_decode( $out ), array_merge( array_keys( $enqueued_scripts ), array_keys( $enqueued_styles ) ) ];
+		};
 
-			if ( '<div>slider</div>' !== $html ) {
-				fwrite( STDERR, "FAIL: enqueue_slide_lightbox changed the block content\n" );
-				exit( 1 );
-			}
-			if ( isset( $enqueued_scripts['gslider-blocks-fslightbox-script'] ) ) {
-				fwrite( STDERR, "FAIL: fsLightbox enqueued while the slide lightbox is off\n" );
-				exit( 1 );
-			}
+		foreach ( [ [], [ 'enableSlideLightbox' => [ 'Desktop' => false, 'Tablet' => false, 'Mobile' => false ] ], [ 'enableSlideLightbox' => 'true' ] ] as $attrs ) {
+			$this->check( [ $html, [] ] === $render( $html, $attrs ), 'With the slide lightbox off nothing loads and the markup is unchanged' );
 		}
-		echo "OK: fsLightbox is not enqueued when the slide lightbox is off\n";
+		$this->check( [ html_entity_decode( $labels ), self::ZENLIGHTBOX ] === $render( $html, $on ), 'On for any device, both ZenLightbox files load, the previous script does not, and the wrapper gets the labels' );
 
-		$enqueued_scripts = [];
-		$assets->enqueue_slide_lightbox(
-			'<div>slider</div>',
-			[ 'attrs' => [ 'enableSlideLightbox' => [ 'Desktop' => false, 'Tablet' => false, 'Mobile' => true ] ] ]
-		);
-		if ( ! isset( $enqueued_scripts['gslider-blocks-fslightbox-script'] ) ) {
-			fwrite( STDERR, "FAIL: fsLightbox not enqueued when the slide lightbox is on\n" );
-			exit( 1 );
+		add_filter( 'gslider_legacy_lightbox', '__return_true' );
+		$this->check( [ str_replace( '<div', '<div data-gslider-legacy-lightbox', $html ), [ self::VENDORED ] ] === $render( $html, $on ), 'gslider_legacy_lightbox brings back the previous one' );
+		remove_all_filters( 'gslider_legacy_lightbox' );
+
+		add_filter( 'gslider_load_lightbox', '__return_false' );
+		$this->check( [ $html, [] ] === $render( $html, $on ), 'gslider_load_lightbox keeps it off' );
+		remove_all_filters( 'gslider_load_lightbox' );
+		add_filter( 'gslider_load_lightbox', '__return_true' );
+		$this->check( [ null, self::ZENLIGHTBOX ] === $render( null, [] ), 'and loads it, where null stays null' );
+		remove_all_filters( 'gslider_load_lightbox' );
+
+		foreach ( [ 'is_rest_mock' => 'a REST response', 'is_feed_mock' => 'a feed' ] as $mock => $place ) {
+			$GLOBALS[ $mock ] = true;
+			$this->check( [ $html, [] ] === $render( $html, $on ), "In {$place} the markup is unchanged and nothing loads" );
+			$GLOBALS[ $mock ] = false;
 		}
-		echo "OK: fsLightbox is enqueued when the slide lightbox is on for any device\n";
 	}
 
 	/**
@@ -419,8 +421,7 @@ class FrontendAssetsTest {
 		$is_admin_mock = true;
 		$assets->enqueue_assets();
 		$is_admin_mock = false;
-		$assets->enqueue_slide_lightbox( '<div>slider</div>', [ 'attrs' => [ 'enableSlideLightbox' => [ 'Desktop' => true ] ] ] );
-		$this->check( [ false, false ] === $is_loaded(), 'ZenLightbox loads neither on the front end, in the admin nor for Flexi Content' );
+		$this->check( [ false, false ] === $is_loaded(), 'ZenLightbox loads neither on the front end nor in the admin' );
 
 		$assets->enqueue_lightbox();
 		$this->check( [ true, true ] === $is_loaded(), 'enqueue_lightbox() loads its script and its stylesheet' );

@@ -38,7 +38,7 @@ Build completely custom slides using any Gutenberg blocks. Ultimate flexibility 
 * Autoplay progress countdown bar with per-device visibility, top/bottom placement, height, and color controls
 * Top and bottom SVG shape dividers with 10 presets, color, height units, opacity, flip, and invert options
 * Interactive cursor follower navigation supporting icon, image, static text, and directional label modes
-* Optional per-device image lightbox (fsLightbox) for Image and Gallery blocks inside slides
+* Optional per-device image lightbox for Image and Gallery blocks inside slides
 * Native Gutenberg block transforms from Core Cover, Group, and Gallery blocks directly into slides
 * Loop, autoplay, grab cursor, touch/swipe, keyboard, and mousewheel navigation
 
@@ -302,6 +302,7 @@ The plugin does not track usage or send any data about the site.
 * Requirement: The blocks need WordPress 6.6 or later in the editor, so this is now the minimum version. Sliders already on your pages keep working.
 * Image Slider: Sliders that already have Autoplay on now show a play/pause button, without saving them again. There are two ways to switch it off. For one slider, turn off Play/Pause Button under Carousel Settings and save the page. For all sliders saved before this version, return false from the filter `gslider_runtime_play_pause`.
 * Image Slider: A new lightbox, ZenLightbox, opens in every slider that has the lightbox on, without saving it again. The filter `gslider_legacy_lightbox` brings back the previous one for now. It will be removed in a later release.
+* Flexi Content: Sliders with the image lightbox on open their images in ZenLightbox too, with the captions of the images. The same filter brings back the previous lightbox for now.
 * Image Slider: Pagination dots are easier to hit. Up to 10 dots, and dynamic dots, stand 8 pixels further apart. To get the old spacing back, set `--swiper-pagination-bullet-horizontal-gap: 4px` on the block in your own CSS.
 * Image Slider: Phones and tablets load a smaller file of each picture from the media library. The filter `gslider_responsive_images` turns it off, and `gslider_responsive_images_sizes` changes the sizes.
 * Image Slider: For visitors who ask for reduced motion, the slider no longer moves on its own and changes slides without animation.

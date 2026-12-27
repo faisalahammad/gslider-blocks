@@ -704,23 +704,23 @@ test( 'image-flexi-lightbox: each slider opens its own lightbox', async ( {
 	page,
 } ) => {
 	const slider = await open( page, 'image-flexi-lightbox' );
-	const count = async () => [
-		await page.locator( ZENLIGHTBOX.dialog ).count(),
-		await page.locator( VENDORED.dialog ).count(),
-	];
+	const count = () => page.locator( ZENLIGHTBOX.dialog ).count();
 
 	const first = await slider.view();
 	expect( await slider.swipe() ).not.toEqual( first );
-	expect( await count() ).toEqual( [ 0, 0 ] );
+	expect( await count() ).toBe( 0 );
 
 	await openLightbox( page, slider, ZENLIGHTBOX );
-	expect( await count() ).toEqual( [ 1, 0 ] );
+	expect( await count() ).toBe( 1 );
 	await closeLightbox( page, ZENLIGHTBOX );
 
 	const flexi = await new Slider( page, 'flexi-content' ).ready();
-	await linkInView( flexi ).click();
-	await expect( page.locator( VENDORED.dialog ) ).toBeVisible();
-	expect( await count() ).toEqual( [ 0, 1 ] );
+	await openLightbox( page, flexi, ZENLIGHTBOX );
+	expect( await count() ).toBe( 1 );
+	expect( await lightboxFiles( page ) ).toEqual( [
+		'zenlightbox.min.css',
+		'zenlightbox.min.js',
+	] );
 } );
 
 test( 'image-lightbox-video: a video is one of the items', async ( {
@@ -888,7 +888,7 @@ test( 'image-hero-lightbox: a press on the text opens the picture', async ( {
 } );
 
 /** The lightbox of Flexi Content. */
-const FLEXI = VENDORED;
+const FLEXI = ZENLIGHTBOX;
 
 const openFlexi = ( page, width ) =>
 	open( page, 'flexi-lightbox', width, 'load', 'flexi-content' );
@@ -932,6 +932,40 @@ test( 'flexi-lightbox: a drag that ends on an image opens nothing', async ( {
 	const first = await slider.view();
 	expect( await slider.swipe() ).not.toEqual( first );
 	await expect( page.locator( FLEXI.dialog ) ).toHaveCount( 0 );
+} );
+
+test( 'flexi-lightbox: the slider waits, then stands on the image shown last', async ( {
+	page,
+} ) => {
+	const slider = await openFlexi( page, 1280 );
+	const clicked = await openLightbox( page, slider, FLEXI );
+	const before = await slider.view();
+	const next = image(
+		( Number( clicked.match( /(\d)\.svg$/ )[ 1 ] ) % 4 ) + 1
+	);
+	await page.keyboard.press( 'ArrowRight' );
+	await expectImage( page, FLEXI, next );
+	expect( await slider.view() ).toEqual( before );
+
+	await closeLightbox( page, FLEXI );
+	const link = linkInView( slider );
+	await expect( link ).toHaveAttribute( 'href', new RegExp( `${ next }$` ) );
+	await expect( link ).toBeFocused();
+} );
+
+test( 'flexi-lightbox-legacy: the filter brings back the previous lightbox', async ( {
+	page,
+} ) => {
+	const slider = await open(
+		page,
+		'flexi-lightbox-legacy',
+		1280,
+		'load',
+		'flexi-content'
+	);
+	await openLightbox( page, slider, VENDORED );
+	await closeLightbox( page, VENDORED );
+	expect( await lightboxFiles( page ) ).toEqual( [ 'fslightbox.min.js' ] );
 } );
 
 /** The lightbox of Product Carousel. */

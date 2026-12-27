@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 add_filter(
 	'gslider_legacy_lightbox',
 	static function ( $legacy ) {
-		return $legacy || is_page( 'image-lightbox-legacy' );
+		return $legacy || is_page( array( 'image-lightbox-legacy', 'flexi-lightbox-legacy', 'product-lightbox-legacy' ) );
 	}
 );
 
