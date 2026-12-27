@@ -5425,16 +5425,14 @@ var buildArrowsOffStyles_default = buildArrowsOff;
 
 // ../../src/blocks/image-slider/styling/buildCaptionBelowStyles.ts
 var buildCaptionBelow = (attributes2, device) => {
-  const { blockId, imageCaptionPosition, presetStyle } = attributes2;
+  const { blockId, imageCaptionPosition } = attributes2;
   const size = boxSizeDeclarations(attributes2, device) || device === "Desktop" && `height: ${DEFAULT_HEIGHT};`;
   if (imageCaptionPosition !== "below" || !size || verticalDevices(attributes2)[device]) {
     return "";
   }
   const wrapper = `.${blockId}.gslider-image-slider-wrapper`;
-  const numbers = presetStyle === "split" ? `,
-        ${wrapper}.is-preset-split .swiper-pagination::before` : "";
   return `
-        ${wrapper}.is-caption-below .gslider-image-slider-content-wrapper .gslider-image-item${numbers} {
+        ${wrapper}.is-caption-below .gslider-image-slider-content-wrapper .gslider-image-item {
             ${size}
         }
 	`;
@@ -5468,8 +5466,6 @@ var buildCaptionSplit = (attributes2, device) => {
   const wrapper = `.${attributes2.blockId}.gslider-image-slider-wrapper`;
   const image = ".gslider-image-slider-content-wrapper .gslider-image-item";
   const size = imageSize(attributes2, device);
-  const numbers = attributes2.presetStyle === "split" ? `,
-        ${wrapper}.is-preset-split .swiper-pagination::before` : "";
   return `${stackReason(attributes2, device) ? "" : `
         ${wrapper}.is-caption-split {
             --gslider-caption-split-width: ${panelWidth(
@@ -5478,7 +5474,7 @@ var buildCaptionSplit = (attributes2, device) => {
   )}%;
         }`}${size ? `
         ${wrapper}.is-caption-split ${image},
-        ${wrapper}.is-caption-below ${image}${numbers} {
+        ${wrapper}.is-caption-below ${image} {
             ${size}
         }` : ""}
 	`;

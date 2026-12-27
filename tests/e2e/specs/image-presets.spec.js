@@ -272,12 +272,6 @@ test( 'the controls stay as they are under the pointer and after a click', async
 					.nth( 1 )
 			);
 		}
-		await states(
-			'number',
-			page
-				.locator( '.is-preset-split .swiper-pagination-bullet' )
-				.nth( 2 )
-		);
 		for ( const [ name, index ] of [
 			[ 'classic', 0 ],
 			[ 'framed', 0 ],
@@ -293,16 +287,14 @@ test( 'the controls stay as they are under the pointer and after a click', async
 					.locator( '.swiper-button-next' )
 			);
 		}
-		for ( const name of [ 'hero', 'split' ] ) {
-			const button = page
-				.locator(
-					`.is-preset-${ name } .swiper-slide-active .gslider-image-slider-button`
-				)
-				.first();
-			result[ `${ name } button` ] = await look( button );
-			await button.hover();
-			result[ `${ name } button hover` ] = await look( button );
-		}
+		const button = page
+			.locator(
+				'.is-preset-hero .swiper-slide-active .gslider-image-slider-button'
+			)
+			.first();
+		result[ 'hero button' ] = await look( button );
+		await button.hover();
+		result[ 'hero button hover' ] = await look( button );
 		// The ring of the keyboard, which is a shadow too.
 		await page.keyboard.press( 'Tab' );
 		await pause.focus();
@@ -320,9 +312,7 @@ test( 'the controls stay as they are under the pointer and after a click', async
 	expect( before[ 'arrow, classic 1 clicked' ][ 1 ] ).toBe(
 		'rgb(204, 0, 0) 0px 4px 12px 0px'
 	);
-	expect( before[ 'number clicked' ][ 1 ] ).toContain( 'inset' );
 	expect( before[ 'hero button' ][ 2 ] ).toBe( 'underline' );
-	expect( before[ 'split button' ].slice( 1 ) ).toEqual( [ 'none', 'none' ] );
 
 	expect( await looksWith( THEME_STATES ) ).toEqual( before );
 } );

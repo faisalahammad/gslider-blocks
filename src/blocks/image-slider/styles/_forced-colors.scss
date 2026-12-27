@@ -14,9 +14,9 @@
 	@media (forced-colors: active) {
 
 		// A ring for each dot, a full dot for the current one. The rim in the
-		// color of the page keeps it apart from a picture. Names, and the numbers
-		// of the preset Split, are text and have a line below the current one.
-		#{$wrapper}#{$wrapper}:not(.has-names, .is-preset-split) {
+		// color of the page keeps it apart from a picture. Names are text and
+		// have a line below the current one.
+		#{$wrapper}#{$wrapper}:not(.has-names) {
 
 			.swiper-pagination-bullet {
 				box-sizing: border-box;

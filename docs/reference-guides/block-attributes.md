@@ -155,7 +155,7 @@ Items stored in `images` array attribute:
 - `videoCaptionsUrl`, `videoCaptionsLang`, `videoCaptionsLabel` (*string*) and `videoCaptionsId` (*integer*): Captions file (WebVTT) of a video file.
 
 Attributes of the block that choose the look and the layout:
-- `presetStyle` (*string*): The chosen preset: `standard`, `classic`, `hero`, `theatre`, `split`, `thumbnails`, `gallery-grid`, `arches`, `framed`, `stack`, `coverflow`, `filmstrip`, `marquee`, `horizon`, `next-up` or `unfold`. The key alone does not set the values of the preset.
+- `presetStyle` (*string*): The chosen preset: `standard`, `classic`, `hero`, `theatre`, `thumbnails`, `gallery-grid`, `arches`, `framed`, `stack`, `coverflow`, `filmstrip`, `marquee`, `horizon`, `next-up` or `unfold`. The key alone does not set the values of the preset.
 - `carouselMode` (*string*): `"carousel"`, `"marquee"` or `"unfold"`.
 - `paginationType` (*string*): `"bullets"`, `"fraction"`, `"progressbar"` or `"names"`.
 - `enableLightbox` (*object*): Turns the lightbox on for each device.

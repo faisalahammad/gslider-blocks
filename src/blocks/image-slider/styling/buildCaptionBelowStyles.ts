@@ -20,7 +20,7 @@ const buildCaptionBelow = (
 	attributes: ImageSliderAttributes,
 	device: Device
 ) => {
-	const { blockId, imageCaptionPosition, presetStyle } = attributes;
+	const { blockId, imageCaptionPosition } = attributes;
 
 	const size =
 		boxSizeDeclarations( attributes, device ) ||
@@ -36,15 +36,9 @@ const buildCaptionBelow = (
 	}
 
 	const wrapper = `.${ blockId }.gslider-image-slider-wrapper`;
-	// The room above the numbers of the preset, see buildCaptionSplit().
-	const numbers =
-		presetStyle === 'split'
-			? `,
-        ${ wrapper }.is-preset-split .swiper-pagination::before`
-			: '';
 
 	return `
-        ${ wrapper }.is-caption-below .gslider-image-slider-content-wrapper .gslider-image-item${ numbers } {
+        ${ wrapper }.is-caption-below .gslider-image-slider-content-wrapper .gslider-image-item {
             ${ size }
         }
 	`;

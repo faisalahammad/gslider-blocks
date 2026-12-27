@@ -1125,53 +1125,6 @@ const IMAGE_SLIDER_PRESETS = {
 			[ '.swiper-pagination', 'font-size', '20px' ],
 		],
 	},
-	Split: {
-		look: [
-			[ '.gslider-image-slider-caption', 'font-weight', '700' ],
-			[
-				'.gslider-image-slider-caption',
-				'font-size',
-				'46px',
-				'34px',
-				'32px',
-			],
-			[
-				'.gslider-image-slider-caption',
-				'background-color',
-				'rgb(156, 58, 32)',
-			],
-			[ '.gslider-image-slider-button', 'height', '48px' ],
-			[ '.gslider-image-slider-button', 'border-radius', '0px' ],
-			// Numbers in the block of color, below the picture on a phone.
-			[ '.swiper-pagination', 'top', '30px', '20px', '0px' ],
-			[ '.swiper-pagination-bullet', 'width', '34px' ],
-			[ '.swiper-pagination-bullet', 'height', '36px' ],
-			[ '.swiper-slide-active', 'visibility', 'visible' ],
-			[ '.swiper-slide-next', 'visibility', 'hidden' ],
-		],
-		within: [
-			'.swiper-pagination-bullet',
-			'.gslider-image-slider-caption',
-		],
-		changes: {
-			imageCaptionColor: '#ff0000',
-			imageCaptionNormalClassicColor: '#00ff00',
-			imageCaptionSplitWidth: sameOnAll( 30 ),
-			imageButtonFontSize: sameOnAll( '20' ),
-			paginationNormalDotsWidth: sameOnAll( '50' ),
-		},
-		changed: [
-			[ '.gslider-image-slider-caption', 'color', 'rgb(255, 0, 0)' ],
-			[
-				'.gslider-image-slider-caption',
-				'background-color',
-				'rgb(0, 255, 0)',
-			],
-			[ '', '--gslider-caption-split-width', '30%' ],
-			[ '.gslider-image-slider-button', 'font-size', '20px' ],
-			[ '.swiper-pagination-bullet', 'width', '50px' ],
-		],
-	},
 	Thumbnails: {
 		look: [
 			[ '.gslider-image-slider-caption', 'color', 'rgb(23, 33, 43)' ],
@@ -3195,14 +3148,13 @@ test( 'a centered loop with three images is filled at both sides', async ( {
 	await expect.poll( () => row( page ) ).toBe( '2 3 1, 3 dots' );
 } );
 
-test( 'the presets Arches and Split fit into a narrow column of a wide page', async ( {
+test( 'the preset Arches fits into a narrow column of a wide page', async ( {
 	page,
 } ) => {
 	test.setTimeout( 90000 );
 	await page.setViewportSize( { width: 1280, height: 900 } );
 	await openEditor( page, '/wp-admin/post-new.php' );
-	// A column, a Stack and a Stack that stretches its blocks, for each preset.
-	// The last one is for a slider that is vertical on tablets only.
+	// A column, a Stack and a Stack that stretches its blocks.
 	const ids = await page.evaluate( () => {
 		const { createBlock } = window.wp.blocks;
 		const { dispatch } = window.wp.data;
@@ -3211,8 +3163,6 @@ test( 'the presets Arches and Split fit into a narrow column of a wide page', as
 			url: '/wp-content/plugins/gslider-blocks/assets/images/patterns/product-1.svg',
 			alt: `Alt ${ number }`,
 			caption: `The barn in meadow ${ number }`,
-			buttonText: 'See the pictures',
-			buttonLink: '/ready/',
 		} ) );
 		const stack = { type: 'flex', orientation: 'vertical' };
 		const layouts = [
@@ -3220,10 +3170,7 @@ test( 'the presets Arches and Split fit into a narrow column of a wide page', as
 			stack,
 			{ ...stack, justifyContent: 'stretch' },
 		];
-		return [
-			[ 'Arches', layouts ],
-			[ 'Split', [ ...layouts, { type: 'default' } ] ],
-		].map( ( [ preset, groups ] ) => {
+		return [ [ 'Arches', layouts ] ].map( ( [ preset, groups ] ) => {
 			const sliders = groups.map( () =>
 				createBlock( 'gslider-blocks/image-slider', { images } )
 			);
@@ -3281,14 +3228,6 @@ test( 'the presets Arches and Split fit into a narrow column of a wide page', as
 			updateBlockAttributes( sliders, {
 				speed: { Desktop: 100, Tablet: 100, Mobile: 100 },
 			} );
-			updateBlockAttributes( sliders.slice( -1 ), {
-				carouselDirection: 'vertical',
-				carouselVerticalDevices: {
-					Desktop: false,
-					Tablet: true,
-					Mobile: false,
-				},
-			} );
 		},
 		ids.flatMap( ( [ , sliders ] ) => sliders )
 	);
@@ -3312,7 +3251,6 @@ test( 'the presets Arches and Split fit into a narrow column of a wide page', as
 					}
 					const parts = {
 						text,
-						button: box( `${ active }-button` ),
 						previous: box( '.swiper-button-prev' ),
 						next: box( '.swiper-button-next' ),
 					};
@@ -3326,13 +3264,7 @@ test( 'the presets Arches and Split fit into a narrow column of a wide page', as
 							found.push( `${ name } outside` );
 						}
 					}
-					const number = box(
-						'.swiper-pagination-bullet:last-child'
-					);
-					if ( number && text && number.bottom > text.top ) {
-						found.push( 'number on the text' );
-					}
-					// Arches has no buttons, and its text no element of its own.
+					// The text of Arches has no element of its own.
 					const caption = wrapper.querySelector(
 						`${ active }-caption`
 					);
@@ -3400,17 +3332,8 @@ test( 'the presets Arches and Split fit into a narrow column of a wide page', as
 				.poll( () => seen( arches ) )
 				.toContain( 'Alt 1, The barn in meadow 1' );
 		}
-		for ( const split of await root.locator( '.is-preset-split' ).all() ) {
-			await split.locator( '.swiper-pagination-bullet' ).last().click();
-			await expect
-				.poll( () => seen( split ) )
-				.toContain( 'Alt 5, The barn in meadow 5' );
-			await split
-				.locator( '.swiper-slide-active .gslider-image-slider-button' )
-				.click( { trial: true } );
-		}
 	};
-	const none = Array( 7 ).fill( '' );
+	const none = Array( 3 ).fill( '' );
 	const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
 	await expect.poll( () => faults( canvas ) ).toEqual( none );
 	await press( canvas );
@@ -3418,7 +3341,7 @@ test( 'the presets Arches and Split fit into a narrow column of a wide page', as
 	await page.goto( `/?p=${ await publish( page ) }` );
 	await expect(
 		page.locator( '.gslider-image-slider-wrapper > .swiper-initialized' )
-	).toHaveCount( 7 );
+	).toHaveCount( 3 );
 	await expect.poll( () => faults( page ) ).toEqual( none );
 	await press( page );
 } );

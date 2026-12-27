@@ -62,13 +62,6 @@ const buildCaptionSplit = (
 	const wrapper = `.${ attributes.blockId }.gslider-image-slider-wrapper`;
 	const image = '.gslider-image-slider-content-wrapper .gslider-image-item';
 	const size = imageSize( attributes, device );
-	// The preset Split puts the numbers below the image, with a copy of the
-	// image's size above them.
-	const numbers =
-		attributes.presetStyle === 'split'
-			? `,
-        ${ wrapper }.is-preset-split .swiper-pagination::before`
-			: '';
 
 	return `${
 		stackReason( attributes, device )
@@ -84,7 +77,7 @@ const buildCaptionSplit = (
 		size
 			? `
         ${ wrapper }.is-caption-split ${ image },
-        ${ wrapper }.is-caption-below ${ image }${ numbers } {
+        ${ wrapper }.is-caption-below ${ image } {
             ${ size }
         }`
 			: ''

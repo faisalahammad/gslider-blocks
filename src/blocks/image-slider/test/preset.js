@@ -476,27 +476,6 @@ describe( 'The Theatre preset', () => {
 	} );
 } );
 
-describe( 'The Split preset', () => {
-	it( 'has room for the numbers below the picture where the text is below it', () => {
-		const numbers = '.is-preset-split .swiper-pagination::before';
-		const chosen = applyPreset( defaults, 'split' );
-		const spacer = ( current ) =>
-			styling( current ).split( numbers )[ 1 ]?.split( '}' )[ 0 ];
-		expect( spacer( chosen ) ).toContain( 'aspect-ratio: 1 / 1' );
-		expect(
-			spacer( { ...chosen, imageAspectRatio: onDevices( '3/2' ) } )
-		).toContain( 'aspect-ratio: 3 / 2' );
-		expect(
-			spacer( {
-				...chosen,
-				imageCaptionPosition: 'below',
-				imageAspectRatio: onDevices( '3/2' ),
-			} )
-		).toContain( 'aspect-ratio: 3 / 2' );
-		expect( spacer( { ...chosen, presetStyle: '' } ) ).toBeUndefined();
-	} );
-} );
-
 describe( 'The Thumbnails preset', () => {
 	it( 'has the pictures beside the large one, and below it on a phone', () => {
 		const markup = serializedBlock( metadata.name, {

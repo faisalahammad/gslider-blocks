@@ -31,8 +31,8 @@ const lostControls = ( roots ) => {
 				}
 			}
 		};
-		// Names and the numbers of Split are text.
-		if ( ! root.matches( '.has-names, .is-preset-split' ) ) {
+		// Names are text.
+		if ( ! root.matches( '.has-names' ) ) {
 			check(
 				'.swiper-pagination-bullet:not(.swiper-pagination-bullet-active)',
 				( style ) =>
@@ -97,20 +97,3 @@ for ( const colorScheme of [ 'light', 'dark' ] ) {
 			.toEqual( [] );
 	} );
 }
-
-test( 'split: the numbers do not hide the picture on a phone in forced colors', async ( {
-	page,
-	browserName,
-} ) => {
-	test.skip( browserName === 'webkit', 'It has no forced colors.' );
-	await page.setViewportSize( { width: 390, height: 900 } );
-	await page.emulateMedia( { forcedColors: 'active' } );
-	await page.goto( '/image-forced-colors/' );
-	const split = page.locator( '.is-preset-split' );
-	await expect( split.locator( '.swiper-initialized' ) ).toBeAttached();
-	// The box of the numbers is as high as the picture.
-	await expect( split.locator( '.swiper-pagination' ) ).toHaveCSS(
-		'background-color',
-		/, 0\)$/
-	);
-} );

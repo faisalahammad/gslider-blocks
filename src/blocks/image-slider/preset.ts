@@ -18,7 +18,6 @@ import presetHero, { heroStyles } from './presets/presetHero';
 import presetHorizon, { horizonStyles } from './presets/presetHorizon';
 import presetMarquee, { marqueeStyles } from './presets/presetMarquee';
 import presetNextUp, { nextUpStyles } from './presets/presetNextUp';
-import presetSplit, { splitStyles } from './presets/presetSplit';
 import presetStack, { stackStyles } from './presets/presetStack';
 import presetStandard, { standardStyles } from './presets/presetStandard';
 import presetTheatre, { theatreStyles } from './presets/presetTheatre';
@@ -34,7 +33,6 @@ export const presetStyles: Record< string, PresetStyles > = {
 	classic: classicStyles,
 	hero: heroStyles,
 	theatre: theatreStyles,
-	split: splitStyles,
 	thumbnails: thumbnailsStyles,
 	'gallery-grid': galleryGridStyles,
 	arches: archesStyles,
@@ -54,7 +52,6 @@ export const IMAGE_SLIDER_PRESETS: Preset[] = [
 	presetClassic,
 	presetHero,
 	presetTheatre,
-	presetSplit,
 	presetThumbnails,
 	presetGalleryGrid,
 	presetArches,

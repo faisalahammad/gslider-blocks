@@ -574,15 +574,6 @@ const PAGES = {
 			],
 		] )
 	),
-	// The numbers of the preset Split in more than one line. The test gives the
-	// group the width of a column.
-	'image-split-numbers': [
-		'<!-- wp:group {"className":"e2e-column"} --><div class="wp-block-group e2e-column">',
-		...[ 5, 10, 12, 20 ].map( ( count ) =>
-			preset( 'split', times( count, titledSlide ) )
-		),
-		'</div><!-- /wp:group -->',
-	],
 	// Two rows of four: one page, and one with two pictures more.
 	'image-grid-one-page': [
 		preset( 'gallery-grid', times( 8, titledSlide ) ),
@@ -1231,7 +1222,6 @@ const PAGES = {
 			navigationArrowPositionType: 'outside',
 		} ),
 		preset( 'hero', BUTTONS ),
-		preset( 'split', BUTTONS ),
 		'</div><!-- /wp:group -->',
 	],
 	'image-loop-or-rewind': [
