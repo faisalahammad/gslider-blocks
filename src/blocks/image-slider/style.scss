@@ -13,6 +13,7 @@
 @use "../../carousel/styles/pre-init";
 @use "../../carousel/styles/rows";
 @use "../../carousel/styles/shuffle";
+@use "styles/forced-colors";
 
 /*
  * What every Image Slider can need: all of version 1.2.4, and small things. It
@@ -585,3 +586,5 @@ $zoomed-image: "#{$slide-image}:not(:where(.gslider-autoplay-video-box img))";
 		}
 	}
 }
+
+@include forced-colors.styles(".gslider-image-slider-wrapper");

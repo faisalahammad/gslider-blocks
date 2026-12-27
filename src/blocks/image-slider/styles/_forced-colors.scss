@@ -1,0 +1,64 @@
+/*
+ * Colors that the visitor sets, such as a contrast theme of Windows. The
+ * browser gives every background the color of the page and draws no shadow, so
+ * a dot or a line that is nothing but a background is gone. An icon keeps the
+ * color of the settings, which can be the color of the page.
+ *
+ * The wrapper class stands more than once, as the block's own settings have up
+ * to three classes, and four for an icon under the pointer.
+ *
+ * @param {string} $wrapper Selector of the block wrapper.
+ */
+@mixin styles($wrapper) {
+
+	@media (forced-colors: active) {
+
+		// A ring for each dot, a full dot for the current one. The rim in the
+		// color of the page keeps it apart from a picture. Names, and the numbers
+		// of the preset Split, are text and have a line below the current one.
+		#{$wrapper}#{$wrapper}:not(.has-names, .is-preset-split) {
+
+			.swiper-pagination-bullet {
+				box-sizing: border-box;
+				border: 1px solid CanvasText;
+				background: Canvas;
+				opacity: 1;
+			}
+
+			.swiper-pagination-bullet-active {
+				background: CanvasText;
+				scale: 1.25;
+
+				// The ring of the keyboard focus is an outline as well.
+				&:not(:focus-visible) {
+					outline: 2px solid Canvas;
+				}
+			}
+		}
+
+		// Its ground is that of the letters of an arrow without an icon.
+		#{$wrapper}#{$wrapper}#{$wrapper} .gslider-navigation-custom-icon-wrapper :is(.swiper-button-prev, .swiper-button-next) svg {
+			background: Canvas;
+			fill: ButtonText;
+		}
+
+		// Two system colors on each other can be hard to tell apart, so the part to
+		// come has the color of the page and a line around it.
+		#{$wrapper}#{$wrapper}#{$wrapper} .swiper-pagination-progressbar {
+			outline: 1px solid CanvasText;
+			background: Canvas;
+
+			.swiper-pagination-progressbar-fill {
+				background: Highlight;
+			}
+		}
+
+		#{$wrapper}#{$wrapper}#{$wrapper} .gslider-autoplay-progress {
+			background: Canvas;
+
+			.gslider-autoplay-progress-fill {
+				background: Highlight;
+			}
+		}
+	}
+}

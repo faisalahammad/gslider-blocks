@@ -527,6 +527,33 @@ const PAGES = {
 		...NARROW_PRESETS.map( ( name ) => preset( name, titledSlides ) ),
 		'</div><!-- /wp:group -->',
 	],
+	// Every preset and the kinds of controls it can have, for forced colors.
+	'image-forced-colors': [
+		...[ 'standard', ...PRESETS ].map( ( name ) =>
+			// Two pages of the Gallery Grid, so it has arrows.
+			preset( name, times( 10, titledSlide ) )
+		),
+		...[ 'bullets', 'fraction', 'progressbar' ].map( ( paginationType ) => [
+			'image-slider',
+			{
+				paginationType,
+				autoplay: true,
+				showPlayPause: true,
+				showAutoplayProgress: true,
+				autoplayDelay: allDevices( 60000 ),
+			},
+			titledSlides,
+		] ),
+		[
+			'image-slider',
+			{
+				navigationArrowPositionType: 'outside',
+				navigationArrowPosition: 'bottom-center',
+				paginationPositionType: 'outside',
+			},
+			titledSlides,
+		],
+	],
 	// Two rows of four: one page, and one with two pictures more.
 	'image-grid-one-page': [
 		preset( 'gallery-grid', times( 8, titledSlide ) ),
