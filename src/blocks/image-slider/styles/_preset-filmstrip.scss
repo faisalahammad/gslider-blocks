@@ -1,0 +1,219 @@
+@use "../../../carousel/styles/caption-position";
+
+/*
+ * Preset "Filmstrip": what its settings in presets/presetFilmstrip.tsx cannot
+ * say. The rules for a preset file are in `_preset-classic.scss`.
+ */
+$amber: #f4ad42;
+
+@mixin styles {
+
+	.gslider-image-slider-wrapper:where(.is-preset-filmstrip) {
+		--swiper-pagination-bullet-inactive-opacity: 1;
+	}
+
+	// Over a picture they need a ground.
+	.gslider-image-slider-wrapper:where(.is-preset-filmstrip.inside) :is(.swiper-button-prev, .swiper-button-next) {
+		background: rgba(10, 10, 10, 0.6);
+	}
+
+	.gslider-image-slider-wrapper.is-preset-filmstrip {
+		$film: "> .swiper:not(.gslider-post-thumbs)";
+
+		#{$film} {
+			padding-block-start: 14px;
+			counter-reset: gslider-frame;
+		}
+
+		&:not(.wp-block) #{$film} {
+			cursor: grab;
+
+			&:active {
+				cursor: grabbing;
+			}
+		}
+
+		// The upper edge of the film with the numbers of the frame. They stand on
+		// the slide: the box inside has a padding in the settings, and draws the
+		// focus ring of a linked picture.
+		#{$film} .swiper-slide {
+			align-items: flex-start;
+			// A picture that is wider than the slider is pushed along, not cut.
+			max-width: none;
+			padding-block-start: 30px;
+			counter-increment: gslider-frame;
+
+			&::before,
+			&::after {
+				position: absolute;
+				top: 0;
+				color: $amber;
+				font-size: 13px;
+				font-weight: 600;
+				line-height: 30px;
+				letter-spacing: 0.08em;
+			}
+
+			// Twice: a browser that does not know the empty text for screen
+			// readers skips the second one.
+			&::before {
+				content: counter(gslider-frame) "\2002\25B8";
+				content: counter(gslider-frame) "\2002\25B8" / "";
+				inset-inline-start: 10px;
+			}
+
+			&::after {
+				content: counter(gslider-frame) "A";
+				content: counter(gslider-frame) "A" / "";
+				inset-inline-end: 10px;
+			}
+		}
+
+		// The corners belong to the picture. They follow the setting of the box.
+		.gslider-image-slider-content-wrapper {
+			overflow: visible;
+		}
+
+		.gslider-image-slider-content-wrapper .gslider-image-item {
+			max-width: none;
+			border-radius: inherit;
+
+			img:not(.gslider-embed-video-poster) {
+				max-width: none;
+			}
+		}
+
+		.gslider-image-slider-caption {
+			align-self: stretch;
+			text-align: start;
+		}
+
+		// One line of text. With a button it has an element of its own.
+		:is(.gslider-image-slider-caption, .gslider-image-slider-caption-text) {
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+		}
+
+		// The lower edge of the film, also under a picture without a text.
+		@include caption-position.when-stacked {
+
+			#{$film} .swiper-slide:not(:has(.gslider-image-slider-caption)) {
+				padding-block-end: 33px;
+			}
+		}
+
+		// Over a picture the text stands on a dark ground. It lies between the
+		// picture and the caption, whose own color covers it.
+		&:not(.is-caption-below, .has-caption-gradient, [class*="is-caption-split"]) {
+
+			.gslider-image-item {
+				z-index: -2;
+			}
+
+			.gslider-image-slider-caption::before {
+				content: "";
+				position: absolute;
+				inset: 0;
+				z-index: -1;
+				background: rgba(10, 10, 10, 0.75);
+				pointer-events: none;
+			}
+		}
+
+		> .swiper-vertical:not(.gslider-post-thumbs) .swiper-slide {
+			box-sizing: border-box;
+		}
+
+		// Arrows above the numbers.
+		&.inside:is(.top-left, .top-center, .top-right) #{$film} {
+			padding-block-start: 52px;
+		}
+
+		// The line, the dots or the number: below the strip on their own.
+		> .swiper-pagination {
+			position: relative;
+			inset-inline: 0;
+			top: auto;
+			margin: 20px 24px;
+			width: auto;
+		}
+
+		// The margin of the line belongs to the film, not to the page below it.
+		&::after {
+			content: "";
+			display: table;
+		}
+
+		// Where the row runs from right to left, the line fills from the right.
+		> .swiper-pagination-progressbar:dir(rtl) {
+			scale: -1 1;
+		}
+
+		/*
+		 * Or in one bar with the arrows, in the middle of their height. Their
+		 * corner is left or right in every language, see `_preset-classic.scss`.
+		 */
+		&.outside:is(.bottom-left, .bottom-right) {
+			--gslider-bar-edge: 24px;
+			--gslider-bar-arrows: 140px;
+
+			@media (max-width: 767px) {
+				--gslider-bar-edge: 12px;
+				--gslider-bar-arrows: 120px;
+			}
+
+			> .swiper-pagination {
+				position: absolute;
+				inset-block: auto 0;
+				inset-inline: var(--gslider-bar-edge) var(--gslider-bar-arrows);
+				margin: 0;
+				line-height: 68px;
+				text-align: start;
+			}
+
+			> .swiper-pagination-progressbar {
+				bottom: 33px;
+				width: auto;
+			}
+		}
+
+		&.outside.bottom-left > .swiper-pagination {
+			inset-inline: var(--gslider-bar-arrows) var(--gslider-bar-edge);
+		}
+
+		&.outside.bottom-right > .swiper-pagination:dir(rtl) {
+			inset-inline: var(--gslider-bar-arrows) var(--gslider-bar-edge);
+		}
+
+		&.outside.bottom-left > .swiper-pagination:dir(rtl) {
+			inset-inline: var(--gslider-bar-edge) var(--gslider-bar-arrows);
+		}
+
+		&.outside:not(:has(.swiper-button-next)),
+		&.outside:has(> .swiper.swiper-navigation-disabled) {
+			--gslider-bar-arrows: var(--gslider-bar-edge);
+		}
+
+		#{$film} .swiper-slide:dir(rtl)::before {
+			content: counter(gslider-frame) "\2002\25C2";
+			content: counter(gslider-frame) "\2002\25C2" / "";
+		}
+
+		@media (forced-colors: active) {
+
+			// The color of the settings stays on an icon.
+			.gslider-navigation-custom-icon-wrapper :is(.swiper-button-prev, .swiper-button-next):not(.swiper-button-lock) svg {
+				fill: ButtonText;
+			}
+
+			> .swiper-pagination-progressbar {
+				outline: 1px solid CanvasText;
+
+				.swiper-pagination-progressbar-fill {
+					background: Highlight;
+				}
+			}
+		}
+	}
+}

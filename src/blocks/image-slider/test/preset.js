@@ -525,6 +525,21 @@ describe( 'The Framed preset', () => {
 	} );
 } );
 
+describe( 'The Filmstrip preset', () => {
+	const { filmstrip } = presetStyles;
+
+	it( 'is a strip of whole pictures that is pushed along', () => {
+		expect( filmstrip.freeMode ).toBe( true );
+		DEVICES.forEach( ( device ) =>
+			expect( filmstrip.carouselAutoWidth[ device ] ).toBe( true )
+		);
+	} );
+
+	it( 'does not loop, as the frame numbers would jump', () => {
+		expect( filmstrip.infiniteLoop ).toBe( false );
+	} );
+} );
+
 describe( 'The Next Up preset', () => {
 	it( 'keeps the next picture in the corner, away from the arrows', () => {
 		const { 'next-up': nextUp } = presetStyles;

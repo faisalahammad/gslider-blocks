@@ -79,27 +79,30 @@ describe( 'Arrows outside that are off on a device', () => {
 		] );
 	} );
 
-	it( 'keep the room while the line of the Classic preset stands in it', () => {
-		const line = {
-			showNavigation: on( 'Desktop', 'Tablet' ),
-			presetStyle: 'classic',
-			navigationArrowPosition: 'bottom-right',
-			paginationType: 'progressbar',
-			paginationPositionType: 'outside',
-		};
-		expect( offRules( line ) ).toEqual( [ [ PHONE, null ] ] );
-		for ( const other of [
-			{ showPagination: on( 'Desktop', 'Tablet' ) },
-			{ presetStyle: '' },
-			{ navigationArrowPosition: 'top-right' },
-			{ paginationPositionType: 'inside' },
-			{ paginationType: 'dynamic' },
-		] ) {
-			expect( offRules( { ...line, ...other } ) ).toEqual( [
-				[ PHONE, '0' ],
-			] );
+	it.each( [ 'classic', 'filmstrip' ] )(
+		'keep the room while the line of the preset %s stands in it',
+		( presetStyle ) => {
+			const line = {
+				showNavigation: on( 'Desktop', 'Tablet' ),
+				presetStyle,
+				navigationArrowPosition: 'bottom-right',
+				paginationType: 'progressbar',
+				paginationPositionType: 'outside',
+			};
+			expect( offRules( line ) ).toEqual( [ [ PHONE, null ] ] );
+			for ( const other of [
+				{ showPagination: on( 'Desktop', 'Tablet' ) },
+				{ presetStyle: '' },
+				{ navigationArrowPosition: 'top-right' },
+				{ paginationPositionType: 'inside' },
+				{ paginationType: 'dynamic' },
+			] ) {
+				expect( offRules( { ...line, ...other } ) ).toEqual( [
+					[ PHONE, '0' ],
+				] );
+			}
 		}
-	} );
+	);
 
 	it( 'keep the room while the number of the Gallery Grid preset stands in it', () => {
 		const number = {

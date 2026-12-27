@@ -1334,6 +1334,36 @@ const IMAGE_SLIDER_PRESETS = {
 			[ '', '--gslider-framed-height', '200px' ],
 		],
 	},
+	Filmstrip: {
+		count: 9,
+		look: [
+			[ '.gslider-image-item', 'height', '380px', '310px', '270px' ],
+			[ '.gslider-image-item', 'border-radius', '3px' ],
+			[ '.swiper-slide', 'margin-right', '6px' ],
+			[ '.gslider-image-slider-caption', 'text-transform', 'uppercase' ],
+			[ '.gslider-image-slider-caption', 'white-space', 'nowrap' ],
+			[ '.gslider-image-slider-caption', 'color', 'rgb(244, 173, 66)' ],
+			[ '.swiper-pagination-progressbar', 'height', '2px' ],
+			[ '.swiper-pagination-progressbar', 'bottom', '33px' ],
+			[ '', 'background-color', 'rgb(10, 10, 10)' ],
+		],
+		changes: {
+			imageCaptionColor: '#ff0000',
+			imageCaptionFontSize: sameOnAll( '30' ),
+			navigationArrowGap: sameOnAll( '20' ),
+			globalNormalClassicColor: '#00ff00',
+			carouselPerColumnGap: sameOnAll( 40 ),
+			layoutHeight: sameOnAll( '200' ),
+		},
+		changed: [
+			[ '.gslider-image-slider-caption', 'color', 'rgb(255, 0, 0)' ],
+			[ '.gslider-image-slider-caption', 'font-size', '30px' ],
+			[ '.gslider-navigation-custom-icon-wrapper', 'column-gap', '20px' ],
+			[ '', 'background-color', 'rgb(0, 255, 0)' ],
+			[ '.swiper-slide', 'margin-right', '40px' ],
+			[ '.gslider-image-item', 'height', '200px' ],
+		],
+	},
 	'Next Up': {
 		look: [
 			[
