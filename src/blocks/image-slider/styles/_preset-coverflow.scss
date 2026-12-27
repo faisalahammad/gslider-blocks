@@ -6,14 +6,6 @@
  */
 @mixin styles {
 
-	// The slider is a container and says nothing about its own width: it takes
-	// what is there, also in a Group that stands its blocks on top of each other,
-	// and gives way to a text beside it. A Row block has a rule in `style.scss`.
-	:where(.gslider-image-slider-wrapper.is-preset-coverflow:not(.is-layout-flex:not(.is-vertical) > *)) {
-		flex-shrink: 1;
-		width: stretch;
-	}
-
 	// Light: a setting wins.
 	.gslider-image-slider-wrapper:where(.is-preset-coverflow) {
 		--swiper-pagination-bullet-inactive-opacity: 0.4;

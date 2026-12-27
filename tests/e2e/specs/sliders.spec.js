@@ -2386,6 +2386,51 @@ for ( const count of [ 1, 3 ] ) {
 	} );
 }
 
+test( 'each preset of the image slider fills a Stack and leaves room for a text in the flex row of a theme', async ( {
+	page,
+} ) => {
+	const expectRoom = async ( label ) => {
+		const places = await page
+			.locator( '.e2e-place' )
+			.evaluateAll( ( all ) =>
+				all.map( ( place ) => {
+					const widthOf = ( element ) =>
+						element.getBoundingClientRect().width;
+					const text = place.querySelector( ':scope > span' );
+					const slider = place.querySelector(
+						'.gslider-image-slider-wrapper'
+					);
+					// The row has a gap of 20px.
+					const beside = text ? widthOf( text ) + 20 : 0;
+					return [
+						place.dataset.name,
+						Math.round(
+							widthOf( place ) - beside - widthOf( slider )
+						),
+					];
+				} )
+			);
+		expect( places.length ).toBeGreaterThan( 20 );
+		for ( const [ name, left ] of places ) {
+			expect( left, `${ name } ${ label }` ).toBeGreaterThanOrEqual( 0 );
+			expect( left, `${ name } ${ label }` ).toBeLessThanOrEqual( 1 );
+		}
+	};
+	const last = page.locator( '.swiper-initialized' ).last();
+
+	for ( const width of [ 390, 1280 ] ) {
+		await page.setViewportSize( { width, height: 900 } );
+		await page.goto( '/image-presets-in-flex/' );
+		await expect( last ).toBeAttached();
+		await expectRoom( `at ${ width }px` );
+	}
+	for ( const width of [ 820, 390 ] ) {
+		await page.setViewportSize( { width, height: 900 } );
+		await page.waitForTimeout( 500 );
+		await expectRoom( `after a resize to ${ width }px` );
+	}
+} );
+
 test.describe( 'on a phone', () => {
 	test.use( { viewport: { width: 390, height: 844 }, hasTouch: true } );
 

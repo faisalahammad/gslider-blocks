@@ -5,7 +5,7 @@
  * runs each block's own save and style code, so a page holds what the editor
  * would save today. A page of an older version is read from `content/`.
  */
-import { readFileSync } from 'fs';
+import { readdirSync, readFileSync } from 'fs';
 import { handleGenerateBlock } from '../../../packages/mcp-server/dist/tools/generate-block.js';
 
 const IMAGES = '/wp-content/plugins/gslider-blocks/assets/images/patterns';
@@ -186,6 +186,11 @@ const preset = ( name, slides, attributes ) => {
 	delete settings.images;
 	return [ 'image-slider', { ...settings, ...attributes }, slides ];
 };
+
+/** Every preset that has a stylesheet. */
+const PRESETS = readdirSync(
+	new URL( '../../../src/blocks/image-slider/styles/', import.meta.url )
+).flatMap( ( file ) => file.match( /^_preset-(.+)\.scss$/ )?.[ 1 ] ?? [] );
 
 const NARROW_PRESETS = [ 'unfold', 'next-up', 'coverflow', 'horizon' ];
 
@@ -1089,6 +1094,16 @@ const PAGES = {
 			carouselPerColumnGap: allDevices( 20 ),
 		} ),
 	],
+	// Each preset in a flex row of a theme with a text beside it, and in a Stack.
+	'image-presets-in-flex': PRESETS.flatMap( ( name ) => [
+		`<!-- wp:html --><div class="e2e-place" data-name="${ name } in a row" style="display: flex; gap: 20px;"><!-- /wp:html -->`,
+		preset( name, titledSlides ),
+		'<!-- wp:html --><span>Text</span></div><!-- /wp:html -->',
+		`<!-- wp:html --><div class="e2e-place" data-name="${ name } in a Stack"><!-- /wp:html -->`,
+		'<!-- wp:group {"layout":{"type":"flex","orientation":"vertical"}} --><div class="wp-block-group">',
+		preset( name, titledSlides ),
+		'</div><!-- /wp:group --><!-- wp:html --></div><!-- /wp:html -->',
+	] ),
 	// The parent does not say how wide the slider is, and a row of a theme with a
 	// text beside it.
 	'image-unfold-in-group': [ {}, { presetStyle: 'framed' } ].flatMap(

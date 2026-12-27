@@ -369,6 +369,20 @@
 }
 
 /*
+ * A slider with a preset takes the room it finds, and leaves the others beside
+ * it theirs, also in a flex row of a theme. Some presets have a container that
+ * says nothing about its own width and would be 0px wide in a Stack.
+ *
+ * Not the sliders without a preset: they would shrink from a width that a site
+ * has set, and live sites have those. A Row has its own rules below.
+ */
+:where(.gslider-image-slider-wrapper[class*="is-preset-"]:not(.is-layout-flex:not(.is-vertical) > *)) {
+	flex-shrink: 1;
+	width: stretch;
+	min-width: 0;
+}
+
+/*
  * In a Row block nothing says how wide the slider should be. It takes the full
  * row, or half of one that does not wrap when something stands beside it. Its
  * own style element and the editor's button for a new block do not count.
