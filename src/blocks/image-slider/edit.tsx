@@ -1493,11 +1493,11 @@ export default function Edit( {
 						}
 						labels={ {
 							title: __(
-								'Upload Clients images',
+								'Add images to your slider',
 								'gslider-blocks'
 							),
 							instructions: __(
-								'Upload multiple images directly or from your media library',
+								'Upload images or choose them from your media library.',
 								'gslider-blocks'
 							),
 						} }

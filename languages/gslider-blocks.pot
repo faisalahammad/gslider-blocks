@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-27T08:55:38+00:00\n"
+"POT-Creation-Date: 2026-12-27T09:21:21+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.11.0\n"
 "X-Domain: gslider-blocks\n"
@@ -3566,11 +3566,11 @@ msgid "Edit images"
 msgstr ""
 
 #: src/blocks/image-slider/edit.tsx:1495
-msgid "Upload Clients images"
+msgid "Add images to your slider"
 msgstr ""
 
 #: src/blocks/image-slider/edit.tsx:1499
-msgid "Upload multiple images directly or from your media library"
+msgid "Upload images or choose them from your media library."
 msgstr ""
 
 #: src/blocks/image-slider/edit.tsx:1514

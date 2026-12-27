@@ -59,7 +59,7 @@ const Inspector = ( {
 	useInspectorEffects( attributes, setAttributes );
 
 	const defaultOpenPanels = {
-		general: 'show-hide-elements',
+		general: 'presets',
 		styles: 'content',
 		advanced: 'layout',
 	};

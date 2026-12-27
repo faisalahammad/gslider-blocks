@@ -1662,9 +1662,10 @@ for ( const [
 		await expect( canvas.locator( '.swiper-initialized' ) ).toHaveCount(
 			1
 		);
-		await settings
-			.getByRole( 'button', { name: 'Presets', exact: true } )
-			.click();
+		// The panel is open from the start.
+		await expect(
+			settings.getByRole( 'button', { name: 'Presets', exact: true } )
+		).toHaveAttribute( 'aria-expanded', 'true' );
 		const before = await attributes();
 		const preset = settings.getByText( name, { exact: true } );
 		await preset.click();
@@ -1752,9 +1753,10 @@ test( 'a print of the preset Stack shows the focus of its link, and keeps its ma
 	} );
 	const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
 	const settings = page.locator( '.block-editor-block-inspector' );
-	await settings
-		.getByRole( 'button', { name: 'Presets', exact: true } )
-		.click();
+	// The panel is open from the start.
+	await expect(
+		settings.getByRole( 'button', { name: 'Presets', exact: true } )
+	).toHaveAttribute( 'aria-expanded', 'true' );
 	await settings.getByText( 'Stack', { exact: true } ).click();
 	await expect( canvas.locator( '.is-preset-stack' ) ).toHaveCount( 1 );
 	await page.evaluate(
@@ -1950,6 +1952,9 @@ test( 'the thumbnails of an image slider are turned on in its settings', async (
 		name: 'Thumbnails',
 		exact: true,
 	} );
+	await settings
+		.getByRole( 'button', { name: 'Show / Hide Elements', exact: true } )
+		.click();
 	await expect( canvas.locator( '.swiper-initialized' ) ).toHaveCount( 1 );
 	await expect( strip ).toHaveCount( 0 );
 	await expect( panel ).toHaveCount( 0 );
@@ -3666,6 +3671,10 @@ test( 'the thumbnails of an image slider move beside it in the settings', async 
 		);
 
 	await expect.poll( () => place( canvas ) ).toBe( 'below' );
+	// A preset has the same name as the panel, so its list is closed first.
+	await settings
+		.getByRole( 'button', { name: 'Presets', exact: true } )
+		.click();
 	await settings
 		.getByRole( 'button', { name: 'Thumbnails', exact: true } )
 		.click();
@@ -3917,6 +3926,9 @@ test( 'a slide gets a button with the keyboard, and loses it again', async ( {
 
 	await expect( caption ).toHaveText( 'Caption 2' );
 	await expect( open ).toHaveCount( 0 );
+	await page
+		.getByRole( 'button', { name: 'Show / Hide Elements', exact: true } )
+		.click();
 	const setting = page.getByRole( 'checkbox', {
 		name: 'Enable Slide Buttons',
 	} );
