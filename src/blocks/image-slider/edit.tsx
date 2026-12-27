@@ -1018,9 +1018,7 @@ export default function Edit( {
 	const handleRemoveLink = () => {
 		if ( editingLink !== null ) {
 			const updatedimages = images.map( ( image, i ) =>
-				i === editingLink.index
-					? { ...image, link: '', tooltipText: '' }
-					: image
+				i === editingLink.index ? { ...image, link: '' } : image
 			);
 			setAttributes( { images: updatedimages } );
 			changedSlideRef.current = editingLink;
@@ -2015,21 +2013,22 @@ export default function Edit( {
 																'gslider-blocks'
 															) }
 														</Button>
-														{ item.link && (
-															<Button
-																variant="secondary"
-																isDestructive
-																onClick={
-																	handleRemoveLink
-																}
-																className="gslider-image-link-remove-button"
-															>
-																{ __(
-																	'Remove Link',
-																	'gslider-blocks'
-																) }
-															</Button>
-														) }
+														{ enableimageLinks &&
+															item.link && (
+																<Button
+																	variant="secondary"
+																	isDestructive
+																	onClick={
+																		handleRemoveLink
+																	}
+																	className="gslider-image-link-remove-button"
+																>
+																	{ __(
+																		'Remove Link',
+																		'gslider-blocks'
+																	) }
+																</Button>
+															) }
 														<Button
 															variant="tertiary"
 															onClick={ () =>

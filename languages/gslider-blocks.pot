@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-27T01:50:55+00:00\n"
+"POT-Creation-Date: 2026-12-27T02:02:59+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.11.0\n"
 "X-Domain: gslider-blocks\n"
@@ -78,7 +78,7 @@ msgstr ""
 #: includes/Admin/DashboardController.php:528
 #: includes/Blocks/ImageSlider/SliderLabels.php:91
 #: admin/src/tabs/BlocksTab.js:57
-#: src/blocks/image-slider/edit.tsx:1495
+#: src/blocks/image-slider/edit.tsx:1493
 msgid "Image Slider"
 msgstr ""
 
@@ -209,10 +209,10 @@ msgstr[1] ""
 #: src/blocks/flexi-content/edit.js:706
 #: src/blocks/flexi-content/edit.js:775
 #: src/blocks/flexi-content/edit.js:805
-#: src/blocks/image-slider/edit.tsx:2198
-#: src/blocks/image-slider/edit.tsx:2228
-#: src/blocks/image-slider/edit.tsx:2325
-#: src/blocks/image-slider/edit.tsx:2355
+#: src/blocks/image-slider/edit.tsx:2197
+#: src/blocks/image-slider/edit.tsx:2227
+#: src/blocks/image-slider/edit.tsx:2324
+#: src/blocks/image-slider/edit.tsx:2354
 #: src/blocks/logo-carousel/edit.js:841
 #: src/blocks/logo-carousel/edit.js:871
 #: src/blocks/logo-carousel/edit.js:943
@@ -239,10 +239,10 @@ msgstr ""
 #: src/blocks/flexi-content/edit.js:731
 #: src/blocks/flexi-content/edit.js:785
 #: src/blocks/flexi-content/edit.js:825
-#: src/blocks/image-slider/edit.tsx:2208
-#: src/blocks/image-slider/edit.tsx:2255
-#: src/blocks/image-slider/edit.tsx:2335
-#: src/blocks/image-slider/edit.tsx:2377
+#: src/blocks/image-slider/edit.tsx:2207
+#: src/blocks/image-slider/edit.tsx:2254
+#: src/blocks/image-slider/edit.tsx:2334
+#: src/blocks/image-slider/edit.tsx:2376
 #: src/blocks/logo-carousel/edit.js:851
 #: src/blocks/logo-carousel/edit.js:898
 #: src/blocks/logo-carousel/edit.js:953
@@ -272,13 +272,13 @@ msgid "Play video"
 msgstr ""
 
 #: includes/Blocks/ImageSlider/SliderLabels.php:135
-#: src/blocks/image-slider/edit.tsx:2420
+#: src/blocks/image-slider/edit.tsx:2419
 msgid "Slide thumbnails"
 msgstr ""
 
 #. translators: %d: number of the slide.
 #: includes/Blocks/ImageSlider/SliderLabels.php:139
-#: src/blocks/image-slider/edit.tsx:2416
+#: src/blocks/image-slider/edit.tsx:2415
 msgid "Slide %d"
 msgstr ""
 
@@ -303,14 +303,14 @@ msgstr ""
 
 #: includes/Blocks/ImageSlider/SliderLabels.php:174
 #: includes/Carousel/NavigationBuilder.php:118
-#: src/blocks/image-slider/edit.tsx:1504
+#: src/blocks/image-slider/edit.tsx:1502
 #: src/blocks/post-carousel/edit.js:699
 msgid "Pause carousel"
 msgstr ""
 
 #: includes/Blocks/ImageSlider/SliderLabels.php:175
 #: includes/Carousel/NavigationBuilder.php:119
-#: src/blocks/image-slider/edit.tsx:1508
+#: src/blocks/image-slider/edit.tsx:1506
 #: src/blocks/post-carousel/edit.js:695
 msgid "Play carousel"
 msgstr ""
@@ -1573,7 +1573,7 @@ msgstr ""
 
 #: src/blocks/base/edit.js:1041
 #: src/blocks/flexi-content/edit.js:853
-#: src/blocks/image-slider/edit.tsx:2403
+#: src/blocks/image-slider/edit.tsx:2402
 #: src/blocks/testimonial/edit.js:1338
 msgid "Slider pagination"
 msgstr ""
@@ -2964,7 +2964,7 @@ msgid "Move item"
 msgstr ""
 
 #: src/blocks/base/sortableItem.js:84
-#: src/blocks/image-slider/edit.tsx:1733
+#: src/blocks/image-slider/edit.tsx:1731
 #: src/blocks/logo-carousel/edit.js:693
 #: src/blocks/testimonial/sortableItem.js:107
 msgid "Duplicate"
@@ -2976,7 +2976,7 @@ msgid "Duplicate item"
 msgstr ""
 
 #: src/blocks/base/sortableItem.js:92
-#: src/blocks/image-slider/edit.tsx:1687
+#: src/blocks/image-slider/edit.tsx:1685
 #: src/blocks/logo-carousel/edit.js:654
 #: src/blocks/testimonial/sortableItem.js:115
 msgid "Delete"
@@ -3277,7 +3277,7 @@ msgstr ""
 #: src/blocks/image-slider/components/SlideOverlayPopover.tsx:75
 #: src/blocks/image-slider/components/SlideTextPopover.tsx:182
 #: src/blocks/image-slider/components/SlideVideoPopover.tsx:437
-#: src/blocks/image-slider/edit.tsx:2013
+#: src/blocks/image-slider/edit.tsx:2011
 #: src/blocks/logo-carousel/edit.js:786
 msgid "Save"
 msgstr ""
@@ -3287,7 +3287,7 @@ msgstr ""
 #: src/blocks/image-slider/components/SlideOverlayPopover.tsx:91
 #: src/blocks/image-slider/components/SlideTextPopover.tsx:189
 #: src/blocks/image-slider/components/SlideVideoPopover.tsx:454
-#: src/blocks/image-slider/edit.tsx:2042
+#: src/blocks/image-slider/edit.tsx:2041
 #: src/blocks/logo-carousel/edit.js:815
 msgid "Cancel"
 msgstr ""
@@ -3520,76 +3520,76 @@ msgstr ""
 msgid "Move Later"
 msgstr ""
 
-#: src/blocks/image-slider/edit.tsx:1240
+#: src/blocks/image-slider/edit.tsx:1238
 msgid "Edit images"
 msgstr ""
 
-#: src/blocks/image-slider/edit.tsx:1464
+#: src/blocks/image-slider/edit.tsx:1462
 msgid "Upload Clients images"
 msgstr ""
 
-#: src/blocks/image-slider/edit.tsx:1468
+#: src/blocks/image-slider/edit.tsx:1466
 msgid "Upload multiple images directly or from your media library"
 msgstr ""
 
-#: src/blocks/image-slider/edit.tsx:1483
+#: src/blocks/image-slider/edit.tsx:1481
 msgid "All slides are hidden, so visitors see no slider here."
 msgstr ""
 
-#: src/blocks/image-slider/edit.tsx:1614
+#: src/blocks/image-slider/edit.tsx:1612
 msgid "Hidden"
 msgstr ""
 
-#: src/blocks/image-slider/edit.tsx:1759
+#: src/blocks/image-slider/edit.tsx:1757
 msgid "Show slide"
 msgstr ""
 
-#: src/blocks/image-slider/edit.tsx:1763
+#: src/blocks/image-slider/edit.tsx:1761
 msgid "Hide slide"
 msgstr ""
 
-#: src/blocks/image-slider/edit.tsx:1782
+#: src/blocks/image-slider/edit.tsx:1780
 msgid "Edit Caption & Alt Text"
 msgstr ""
 
-#: src/blocks/image-slider/edit.tsx:1826
+#: src/blocks/image-slider/edit.tsx:1824
 msgid "Edit Button"
 msgstr ""
 
-#: src/blocks/image-slider/edit.tsx:1845
+#: src/blocks/image-slider/edit.tsx:1843
 msgid "Slide Overlay"
 msgstr ""
 
-#: src/blocks/image-slider/edit.tsx:1871
+#: src/blocks/image-slider/edit.tsx:1869
 msgid "Edit Video"
 msgstr ""
 
-#: src/blocks/image-slider/edit.tsx:1897
+#: src/blocks/image-slider/edit.tsx:1895
 msgid "Device Images (in use)"
 msgstr ""
 
-#: src/blocks/image-slider/edit.tsx:1901
+#: src/blocks/image-slider/edit.tsx:1899
 msgid "Device Images"
 msgstr ""
 
-#: src/blocks/image-slider/edit.tsx:1959
+#: src/blocks/image-slider/edit.tsx:1957
 msgid "image Link URL"
 msgstr ""
 
-#: src/blocks/image-slider/edit.tsx:1975
+#: src/blocks/image-slider/edit.tsx:1973
 msgid "Enter the URL for this image"
 msgstr ""
 
-#: src/blocks/image-slider/edit.tsx:1983
+#: src/blocks/image-slider/edit.tsx:1981
 #: src/blocks/logo-carousel/edit.js:756
 msgid "Tooltip Text"
 msgstr ""
 
-#: src/blocks/image-slider/edit.tsx:1999
+#: src/blocks/image-slider/edit.tsx:1997
 msgid "Text shown when hovering over the image"
 msgstr ""
 
-#: src/blocks/image-slider/edit.tsx:2027
+#: src/blocks/image-slider/edit.tsx:2026
 #: src/blocks/logo-carousel/edit.js:800
 msgid "Remove Link"
 msgstr ""

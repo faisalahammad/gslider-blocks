@@ -3825,6 +3825,46 @@ test.describe( 'the slides of an image slider get another order', () => {
 		} );
 	}
 
+	test( 'or lose their link, and keep the tooltip', async ( { page } ) => {
+		await openEditor( page, '/wp-admin/post-new.php' );
+		await addSlider( page, { enableimageLinks: true, showTooltip: true } );
+		const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
+		const open = ( name ) =>
+			canvas
+				.locator( '.swiper-slide-active' )
+				.getByRole( 'button', { name, exact: true } )
+				.press( 'Enter' );
+		const popover = page.locator( '.gslider-image-link-popover' );
+		const remove = popover.getByRole( 'button', { name: 'Remove Link' } );
+
+		await open( 'Edit Link & Tooltip' );
+		await remove.click();
+		await expect( popover ).toHaveCount( 0 );
+		const [ first, second ] = await imagesOfSlider( page );
+		expect( first ).toMatchObject( { link: '', tooltipText: 'Tip 1' } );
+		expect( second ).toMatchObject( {
+			link: 'https://example.com/2',
+			tooltipText: 'Tip 2',
+		} );
+
+		// With the links off there is none to remove.
+		await page.evaluate( () => {
+			const { dispatch, select } = window.wp.data;
+			const { clientId } =
+				select( 'core/block-editor' ).getSelectedBlock();
+			dispatch( 'core/block-editor' ).updateBlockAttributes( clientId, {
+				enableimageLinks: false,
+			} );
+		} );
+		await canvas
+			.locator( '.swiper-initialized' )
+			.first()
+			.evaluate( ( { swiper } ) => swiper.slideToLoop( 1, 0 ) );
+		await open( 'Edit Tooltip' );
+		await expect( popover ).toBeVisible();
+		await expect( remove ).toHaveCount( 0 );
+	} );
+
 	test( 'in a marquee, which stands still at the moved slide', async ( {
 		page,
 	} ) => {
