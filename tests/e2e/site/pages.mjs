@@ -1206,7 +1206,7 @@ const PAGES = {
 			titledSlides,
 		],
 		preset( 'hero', titledSlides ),
-		preset( 'marquee', titledSlides ),
+		preset( 'panorama', titledSlides ),
 		[ 'image-slider', { autoplay: true, showPlayPause: true } ],
 		'</div><!-- /wp:group -->',
 	],

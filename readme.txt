@@ -325,7 +325,7 @@ The plugin does not track usage or send any data about the site.
 * Stack: a pile of printed photos. Flick the top one away.
 * Coverflow: square covers turned in depth above a shiny dark floor.
 * Filmstrip: a strip of film to push along, with frame numbers.
-* Marquee: a tilted ribbon of pictures that never stops, with a pause button.
+* Panorama: a curved row of pictures that never stops, as if you stood in the middle, with a pause button.
 * Next Up: a big poster with the next picture waiting in the corner.
 * Unfold: one large picture beside narrow doors. Press a door to open it.
 * Two patterns with pictures to replace: Thumbnail Gallery and Unfolding Panels.

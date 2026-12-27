@@ -1,0 +1,174 @@
+@use "sass:list";
+@use "sass:math";
+@use "../../../carousel/styles/caption-position";
+
+/*
+ * Preset "Panorama": what its settings in presets/presetPanorama.tsx cannot
+ * say. The rules for a preset file are in `_preset-classic.scss`.
+ *
+ * The row is cut along a curve at the top and at the bottom, as if it hung in a
+ * round room. `clip-path` also keeps the pointer off what is cut away, which a
+ * mask does not. The button hangs in the dip and is part of what is cut, so the
+ * curve goes around it too. It is as large as the button: more would show a
+ * piece of a picture beside it, and so the button has no shadow around it.
+ */
+
+// How far the curve comes down in the middle, of the height of the row.
+$dip: 19%;
+
+// Twenty straight pieces are less than half a pixel off the curve.
+$pieces: 20;
+
+// The button and its distance from the curve.
+$button: 44px;
+$gap: 24px;
+
+// The circle of the button, from its top and back.
+@function -button() {
+
+	$points: ();
+	$radius: math.div($button, 2);
+
+	@for $i from 0 through 48 {
+		$angle: math.div($i, 48) * 360deg;
+		$x: math.round(math.sin($angle) * $radius * 100) * 0.01;
+		$y: math.round((1 - math.cos($angle)) * $radius * 100) * 0.01 + $gap;
+		$points: list.append($points, calc(50% + #{$x}) calc(#{100% - $dip} + #{$y}), comma);
+	}
+
+	@return list.append($points, 50% (100% - $dip), comma);
+}
+
+// $end: `curve`, `button` for a curve with the button, or `none`.
+@function -cut($end) {
+
+	$points: ();
+
+	@for $i from 0 through $pieces {
+		$x: math.div($i, $pieces);
+		$points: list.append($points, $x * 100% $dip * 4 * $x * (1 - $x), comma);
+	}
+
+	// The texts below the pictures and the button below them stay whole.
+	@if $end == none {
+
+		@return polygon(#{$points}, 100% calc(100% + 90px), 0% calc(100% + 90px));
+	}
+
+	@for $i from 0 through $pieces {
+		$x: 1 - math.div($i, $pieces);
+		$points: list.append($points, $x * 100% (100% - $dip * 4 * $x * (1 - $x)), comma);
+
+		@if $end == button and $i * 2 == $pieces {
+			$points: list.join($points, -button(), comma);
+		}
+	}
+
+	@return polygon(#{$points});
+}
+
+@mixin styles {
+
+	.gslider-image-slider-wrapper.is-preset-panorama {
+
+		&:not(.is-caption-below, .is-caption-split) > .swiper {
+			clip-path: -cut(curve);
+		}
+
+		// Over the picture the text stands above the deepest place of the curve.
+		&:not(.is-caption-below, .is-caption-split) .gslider-image-slider-caption {
+			inset-block-end: $dip;
+		}
+
+		// Texts that stand below the pictures on this device.
+		@include caption-position.when-stacked {
+
+			> .swiper {
+				clip-path: -cut(none);
+			}
+
+			// One line of texts, also with a background.
+			.gslider-image-slider-caption {
+				flex-grow: 1;
+				align-self: stretch;
+			}
+		}
+	}
+
+	.gslider-image-slider-wrapper.is-preset-panorama.is-mode-marquee {
+
+		@media (prefers-reduced-motion: no-preference) {
+
+			// The room of the slider stays inside, also without a padding.
+			display: flow-root;
+			overflow-x: clip;
+
+			// The button hangs out of the row, and a part of its room is the dip.
+			> .swiper {
+				overflow: visible;
+				margin-block-end: max(12px, 64px - 3.5%);
+			}
+
+			&:not(.is-caption-below, .is-caption-split) > .swiper {
+				clip-path: -cut(button);
+			}
+
+			&:is(.is-caption-below, .is-caption-split) > .swiper {
+				margin-block-end: 68px;
+			}
+
+			.gslider-play-pause {
+				inset-block: calc(#{100% - $dip} + #{$gap}) auto;
+				inset-inline: 0;
+				width: $button;
+				height: $button;
+				margin-inline: auto;
+				border-radius: 50%;
+			}
+
+			&:is(.is-caption-below, .is-caption-split) .gslider-play-pause {
+				inset-block-start: calc(100% + 20px);
+			}
+
+			> .swiper.swiper:not(:has(> .gslider-play-pause:not([hidden]))) {
+				margin-block-end: 0;
+			}
+
+			&:not(.is-caption-below, .is-caption-split) > .swiper.swiper:not(:has(> .gslider-play-pause:not([hidden]))) {
+				clip-path: -cut(curve);
+			}
+		}
+
+		// Many times: themes fill and color every button, with more weight in a
+		// group that has a background color.
+		.gslider-play-pause.gslider-play-pause.gslider-play-pause.gslider-play-pause {
+			background: #fff;
+			color: #16181d;
+			box-shadow: inset 0 0 0 1px rgba(22, 24, 29, 0.2);
+
+			&:hover {
+				background: #eceef1;
+			}
+
+			// Inside, as nothing around the button is in view.
+			&:focus-visible {
+				outline: 2px solid #16181d;
+				outline-offset: -5px;
+			}
+		}
+	}
+
+	// Light: a shadow of the settings wins.
+	.gslider-image-slider-wrapper:where(.is-preset-panorama) :is(.swiper-button-prev, .swiper-button-next):not(:focus-visible) {
+		box-shadow: 0 0 0 1px rgba(22, 24, 29, 0.2);
+	}
+
+	@media (forced-colors: active) {
+
+		.gslider-image-slider-wrapper.is-preset-panorama :is(.swiper-button-prev, .swiper-button-next, .gslider-play-pause) {
+			border: 1px solid ButtonText;
+		}
+	}
+}
+
+@include styles;

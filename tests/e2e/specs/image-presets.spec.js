@@ -179,7 +179,7 @@ test( 'the names and the pause button do not look like the buttons of a theme', 
 		}
 		for ( const [ name, root ] of Object.entries( {
 			hero: '.is-preset-hero',
-			marquee: '.is-preset-marquee',
+			panorama: '.is-preset-panorama',
 			plain: '.gslider-image-slider-wrapper:not( [class*="is-preset-"] )',
 		} ) ) {
 			const button = page.locator( `${ root } .gslider-play-pause` );
@@ -199,7 +199,10 @@ test( 'the names and the pause button do not look like the buttons of a theme', 
 	expect( before[ 'inherited 0' ][ 0 ] ).toBe( 'rgb(40, 48, 61)' );
 	expect( before[ 'chosen 0' ][ 0 ] ).toBe( 'rgb(170, 0, 0)' );
 	expect( before[ 'chosen 1 hover' ][ 0 ] ).toBe( 'rgb(0, 0, 204)' );
-	expect( before.marquee[ 0 ] ).toBe( 'rgb(255, 255, 255)' );
+	expect( before.panorama.slice( 0, 2 ) ).toEqual( [
+		'rgb(22, 24, 29)',
+		'rgb(255, 255, 255)',
+	] );
 	expect( before.plain.slice( 0, 2 ) ).toEqual( [
 		'rgb(255, 255, 255)',
 		'rgba(17, 28, 45, 0.75)',
@@ -207,6 +210,61 @@ test( 'the names and the pause button do not look like the buttons of a theme', 
 
 	await page.addStyleTag( { content: THEME_BUTTONS } );
 	expect( await looks() ).toEqual( before );
+} );
+
+test( 'panorama: the curve cuts off neither the button nor a text', async ( {
+	page,
+} ) => {
+	await page.goto( '/image-in-colored-group/' );
+	await new Slider( page, 'image-slider' ).ready();
+	const slider = page.locator( '.is-preset-panorama' );
+	const found = () =>
+		slider.evaluate( ( wrapper ) => {
+			wrapper.scrollIntoView( { block: 'center', behavior: 'instant' } );
+			const row = wrapper
+				.querySelector( '.swiper' )
+				.getBoundingClientRect();
+			const middle = row.left + row.width / 2;
+			const at = ( x, y ) => {
+				const element = document.elementFromPoint( x, y );
+				return (
+					[ 'gslider-play-pause', 'swiper-slide' ].find( ( name ) =>
+						element?.closest( `.${ name }` )
+					) ?? 'nothing'
+				);
+			};
+			const button = wrapper
+				.querySelector( '.gslider-play-pause' )
+				.getBoundingClientRect();
+			const y = button.top + button.height / 2;
+			const caption = document.createElement( 'div' );
+			caption.className = 'gslider-image-slider-caption';
+			caption.style.cssText = 'display: block; position: absolute;';
+			wrapper
+				.querySelector( '.gslider-image-slider-content-wrapper' )
+				.append( caption );
+			const textEnd = caption.getBoundingClientRect().bottom;
+			caption.remove();
+			return {
+				button: [ button.left + 3, middle, button.right - 3 ].map(
+					( x ) => at( x, y )
+				),
+				beside: at( button.right + 4, y ),
+				top: at( middle, row.top + 4 ),
+				middle: at( row.left + 20, row.top + row.height / 2 ),
+				textAboveCurve: textEnd <= row.top + row.height * 0.811,
+			};
+		} );
+	for ( const width of [ 1280, 390 ] ) {
+		await page.setViewportSize( { width, height: 900 } );
+		await expect.poll( found ).toEqual( {
+			button: Array( 3 ).fill( 'gslider-play-pause' ),
+			beside: 'nothing',
+			top: 'nothing',
+			middle: 'swiper-slide',
+			textAboveCurve: true,
+		} );
+	}
 } );
 
 /**

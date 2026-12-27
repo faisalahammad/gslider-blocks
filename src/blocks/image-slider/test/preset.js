@@ -652,17 +652,17 @@ describe( 'The Filmstrip preset', () => {
 	} );
 } );
 
-describe( 'The Marquee preset', () => {
-	const { marquee } = presetStyles;
+describe( 'The Panorama preset', () => {
+	const { panorama } = presetStyles;
 
 	it( 'never stops, but has a button that stops it', () => {
-		expect( marquee.carouselMode ).toBe( 'marquee' );
-		expect( marquee.showPlayPause ).toBe( true );
+		expect( panorama.carouselMode ).toBe( 'marquee' );
+		expect( panorama.showPlayPause ).toBe( true );
 	} );
 
 	it( 'keeps the arrows for visitors who ask for reduced motion', () => {
 		DEVICES.forEach( ( device ) =>
-			expect( marquee.showNavigation[ device ] ).toBe( true )
+			expect( panorama.showNavigation[ device ] ).toBe( true )
 		);
 	} );
 } );
