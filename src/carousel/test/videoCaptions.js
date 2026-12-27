@@ -108,3 +108,14 @@ it( 'puts captions at the top, but for a cue with its own place', () => {
 	putCaptionsAtTop( track );
 	expect( cues[ 0 ].line ).toBe( 0 );
 } );
+
+it( 'puts captions lower where something lies over the top', () => {
+	const track = document.createElement( 'track' );
+	const cues = [ { line: 'auto', snapToLines: true }, { line: 80 } ];
+	Object.defineProperty( track, 'track', { get: () => ( { cues } ) } );
+	putCaptionsAtTop( track, () => 14 );
+	expect( cues ).toEqual( [
+		{ line: 14, snapToLines: false },
+		{ line: 80 },
+	] );
+} );

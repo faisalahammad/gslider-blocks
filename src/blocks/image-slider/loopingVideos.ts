@@ -39,6 +39,34 @@ const mayLoad = ( { dataset }: HTMLElement, device: Device ) =>
 	( dataset.autoplayVideoSaveData === 'ignore' || ! prefersSaveData() );
 
 /**
+ * How far an arrow in the upper third reaches down, as the upper arrow of a
+ * vertical slider does.
+ *
+ * @param sliderContainer Slider wrapper.
+ * @param swiperEl        The `.swiper` element.
+ * @return Percent of the height of the slider, 0 without such an arrow.
+ */
+const arrowDepth = (
+	sliderContainer: HTMLElement,
+	swiperEl: HTMLElement
+): number => {
+	const { top, height } = swiperEl.getBoundingClientRect();
+	return Math.max(
+		0,
+		...[
+			...sliderContainer.querySelectorAll(
+				'.swiper-button-prev, .swiper-button-next'
+			),
+		].map( ( arrow ) => {
+			const box = arrow.getBoundingClientRect();
+			return box.height && box.top - top < height / 3
+				? Math.ceil( ( ( box.bottom - top ) / height ) * 100 )
+				: 0;
+		} )
+	);
+};
+
+/**
  * Play the looping videos of a slider, once for each slider. Only with the
  * play/pause button, because a visitor has to be able to stop them. Where no
  * video may load and the slides do not move either, the button is hidden.
@@ -71,7 +99,9 @@ export const initLoopingVideos = (
 						.closest( '.swiper-slide' )
 						?.querySelector( '.gslider-image-slider-caption' )
 				) {
-					putCaptionsAtTop( track );
+					putCaptionsAtTop( track, () =>
+						arrowDepth( sliderContainer, swiperEl )
+					);
 				}
 			} );
 	}

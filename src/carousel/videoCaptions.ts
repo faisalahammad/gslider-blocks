@@ -49,13 +49,23 @@ export const captionsOf = ( box: Element ) => {
  * lower end. A cue that has its own place in the file keeps it. No stylesheet
  * can move captions in every browser.
  *
- * @param track Track of the video. Its file may still have to load.
+ * @param track     Track of the video. Its file may still have to load.
+ * @param getOffset How far below the top they start, in percent of the height
+ *                  of the video. Asked when they are moved.
  */
-export const putCaptionsAtTop = ( track: HTMLTrackElement ) => {
+export const putCaptionsAtTop = (
+	track: HTMLTrackElement,
+	getOffset: () => number = () => 0
+) => {
 	const move = () => {
+		const offset = getOffset();
 		for ( const cue of [ ...( track.track.cues ?? [] ) ] as VTTCue[] ) {
 			if ( cue.line === 'auto' ) {
-				cue.line = 0;
+				// Without this the number would count lines of text.
+				if ( offset ) {
+					cue.snapToLines = false;
+				}
+				cue.line = offset;
 			}
 		}
 	};

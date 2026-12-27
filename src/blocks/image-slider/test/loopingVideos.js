@@ -97,4 +97,31 @@ describe( 'the captions of a looping video', () => {
 		'stay where they are with %s',
 		( position ) => expect( moved( position ) ).toEqual( [] )
 	);
+
+	it.each( [
+		[ 'the upper one of a vertical slider', 10, 56, 14 ],
+		[ 'one in the middle', 180, 226, 0 ],
+		[ 'one outside, above the slider', -60, -14, 0 ],
+		[ 'one that is off', 0, 0, 0 ],
+	] )( 'start below an arrow: %s', ( name, top, bottom, expected ) => {
+		moved( '' );
+		const wrapper = document.createElement( 'div' );
+		wrapper.innerHTML = `<div class="swiper">${
+			slide( CAPTION ) + BUTTON
+		}<div class="swiper-button-prev"></div></div>`;
+		const place = ( element, box ) => {
+			element.getBoundingClientRect = () => ( {
+				...box,
+				height: box.bottom - box.top,
+			} );
+		};
+		place( wrapper.firstChild, { top: 100, bottom: 520 } );
+		place( wrapper.querySelector( '.swiper-button-prev' ), {
+			top: 100 + top,
+			bottom: 100 + bottom,
+		} );
+		putCaptionsAtTop.mockClear();
+		initLoopingVideos( wrapper, wrapper.firstChild, () => 'Desktop' );
+		expect( putCaptionsAtTop.mock.calls[ 0 ][ 1 ]() ).toBe( expected );
+	} );
 } );
