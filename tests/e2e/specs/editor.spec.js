@@ -3756,6 +3756,75 @@ test.describe( 'the slides of an image slider get another order', () => {
 		}
 	} );
 
+	for ( const [ kind, mode ] of [
+		[ 'a carousel', {} ],
+		[ 'a row of doors', { carouselMode: 'unfold' } ],
+	] ) {
+		test( `${ kind } stays at a slide that is copied, deleted or gets a link`, async ( {
+			page,
+		} ) => {
+			await openEditor( page, '/wp-admin/post-new.php' );
+			await addSlider( page, { enableimageLinks: true, ...mode } );
+			const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
+			// The shown slide, of two copies the one that is shown.
+			const button = ( name ) =>
+				canvas
+					.locator( '.swiper-slide-active' )
+					.getByRole( 'button', { name, exact: true } );
+			const expectSlide = async ( order, place, label ) => {
+				await expect
+					.poll( () => altsOf( page ) )
+					.toEqual( [ ...order ].map( ( n ) => `Alt ${ n }` ) );
+				await expect( button( label ) ).toBeFocused();
+				expect(
+					await canvas
+						.locator( '.swiper-initialized' )
+						.first()
+						.evaluate( ( { swiper } ) => swiper.realIndex )
+				).toBe( place );
+			};
+
+			// A slider that was just added is made anew once or twice, at its first slide.
+			await expect( async () => {
+				await canvas
+					.locator( '.swiper-initialized' )
+					.first()
+					.evaluate( ( { swiper } ) => swiper.slideToLoop( 2, 0 ) );
+				await page.waitForTimeout( 500 );
+				expect(
+					await canvas
+						.locator( '.swiper-slide-active img' )
+						.first()
+						.getAttribute( 'alt' )
+				).toBe( 'Alt 3' );
+			} ).toPass( { timeout: 15000 } );
+			await button( 'Duplicate' ).focus();
+			await page.keyboard.press( 'Enter' );
+			await expectSlide( '12334', 3, 'Duplicate' );
+
+			await button( 'Edit Link' ).focus();
+			await page.keyboard.press( 'Enter' );
+			const popover = page.locator( '.gslider-image-link-popover' );
+			await popover
+				.getByRole( 'textbox' )
+				.first()
+				.fill( 'https://example.com/new' );
+			await popover.getByRole( 'button', { name: 'Save' } ).click();
+			await expect( popover ).toHaveCount( 0 );
+			await expectSlide( '12334', 3, 'Edit Link' );
+			expect( ( await imagesOfSlider( page ) )[ 3 ].link ).toBe(
+				'https://example.com/new'
+			);
+
+			await button( 'Delete' ).focus();
+			await page.keyboard.press( 'Enter' );
+			await expectSlide( '1234', 3, 'Delete' );
+			// The last one: the slide before it is shown.
+			await page.keyboard.press( 'Enter' );
+			await expectSlide( '123', 2, 'Delete' );
+		} );
+	}
+
 	test( 'in a marquee, which stands still at the moved slide', async ( {
 		page,
 	} ) => {

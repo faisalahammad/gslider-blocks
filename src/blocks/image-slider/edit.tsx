@@ -479,7 +479,10 @@ export default function Edit( {
 	 * The slide whose link is open. As for the texts and the video, by its
 	 * place: a slide can have no ID.
 	 */
-	const [ editingLink, setEditingLink ] = useState< number | null >( null );
+	const [ editingLink, setEditingLink ] = useState< {
+		index: number;
+		button: HTMLElement;
+	} | null >( null );
 	const [ tempLinkUrl, setTempLinkUrl ] = useState( '' );
 	const [ tempTooltipText, setTempTooltipText ] = useState( '' );
 
@@ -927,7 +930,8 @@ export default function Edit( {
 	] );
 
 	/**
-	 * Go to the slide whose texts were saved, or which was hidden, shown or moved.
+	 * Go to the slide whose settings were saved, or which was hidden, shown, moved
+	 * or copied. After a slide was deleted, to the one in its place.
 	 * The slider starts again with the new images and moves the slides, which
 	 * takes the focus away. So this has to stay below the effect that starts it.
 	 */
@@ -937,7 +941,7 @@ export default function Edit( {
 		if ( ! changed ) {
 			return;
 		}
-		const { index, moved } = changed;
+		const { index, moved, pressed } = changed;
 		// One row has started at the slide. Swiper counts more rows in columns.
 		if ( rowCount > 1 ) {
 			const swiper = swiperInstanceRef.current;
@@ -952,6 +956,12 @@ export default function Edit( {
 					'.gslider-image-move-btn'
 				);
 			button = buttons?.[ moved === 'earlier' ? 0 : buttons.length - 1 ];
+		} else if ( pressed ) {
+			button = videoButtonsRef.current
+				.get( index )
+				?.parentElement?.querySelector< HTMLElement >(
+					`.gslider-image-${ pressed }-btn`
+				);
 		} else if ( button && ! button.isConnected ) {
 			button = videoButtonsRef.current.get( index );
 		}
@@ -978,9 +988,10 @@ export default function Edit( {
 	const handleEditLink = (
 		index: number,
 		currentLink: string | undefined,
-		currentTooltip: string | undefined
+		currentTooltip: string | undefined,
+		button: HTMLElement
 	) => {
-		setEditingLink( index );
+		setEditingLink( { index, button } );
 		setTempLinkUrl( currentLink || '' );
 		setTempTooltipText( currentTooltip || '' );
 	};
@@ -988,7 +999,7 @@ export default function Edit( {
 	const handleSaveLink = () => {
 		if ( editingLink !== null ) {
 			const updatedimages = images.map( ( image, i ) =>
-				i === editingLink
+				i === editingLink.index
 					? {
 							...image,
 							link: tempLinkUrl,
@@ -997,6 +1008,7 @@ export default function Edit( {
 					: image
 			);
 			setAttributes( { images: updatedimages } );
+			changedSlideRef.current = editingLink;
 			setEditingLink( null );
 			setTempLinkUrl( '' );
 			setTempTooltipText( '' );
@@ -1006,11 +1018,12 @@ export default function Edit( {
 	const handleRemoveLink = () => {
 		if ( editingLink !== null ) {
 			const updatedimages = images.map( ( image, i ) =>
-				i === editingLink
+				i === editingLink.index
 					? { ...image, link: '', tooltipText: '' }
 					: image
 			);
 			setAttributes( { images: updatedimages } );
+			changedSlideRef.current = editingLink;
 			setEditingLink( null );
 			setTempLinkUrl( '' );
 			setTempTooltipText( '' );
@@ -1166,7 +1179,7 @@ export default function Edit( {
 		[ registry, setAttributes, __unstableMarkLastChangeAsPersistent ]
 	);
 
-	/** Save the slides in another order, from the settings or a move button */
+	/** Save the slides in another order, or after one was copied or deleted */
 	const handleReorder: ReorderSlides = useCallback(
 		( reordered, moved ) => {
 			// What is open belongs to a place, where another slide can be now.
@@ -1658,7 +1671,18 @@ export default function Edit( {
 															( _image, i ) =>
 																i !== index
 														);
-													saveSlides( updatedimages );
+													// The last slide leaves its place to the one before.
+													handleReorder(
+														updatedimages,
+														{
+															index: Math.min(
+																index,
+																updatedimages.length -
+																	1
+															),
+															pressed: 'delete',
+														}
+													);
 												} }
 												label={ __(
 													'Delete',
@@ -1697,7 +1721,14 @@ export default function Edit( {
 															index + 1
 														),
 													];
-													saveSlides( updatedimages );
+													handleReorder(
+														updatedimages,
+														{
+															index: index + 1,
+															pressed:
+																'duplicate',
+														}
+													);
 												} }
 												label={ __(
 													'Duplicate',
@@ -1760,11 +1791,14 @@ export default function Edit( {
 												<Button
 													icon={ <ToolbarLinkIcon /> }
 													className="gslider-image-action-btn gslider-image-edit-btn"
-													onClick={ () =>
+													onClick={ (
+														event: MouseEvent< HTMLElement >
+													) =>
 														handleEditLink(
 															index,
 															item.link,
-															item.tooltipText
+															item.tooltipText,
+															event.currentTarget
 														)
 													}
 													label={ linkTooltipLabel(
@@ -1910,7 +1944,7 @@ export default function Edit( {
 												/>
 											) }
 
-										{ editingLink === index && (
+										{ editingLink?.index === index && (
 											<Popover
 												position="middle center"
 												onClose={ () =>
