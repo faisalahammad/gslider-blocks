@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-27T02:02:59+00:00\n"
+"POT-Creation-Date: 2026-12-27T02:10:26+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.11.0\n"
 "X-Domain: gslider-blocks\n"
@@ -4415,6 +4415,18 @@ msgstr ""
 msgid "Three pictures in a row with their text below, in the colors of your theme."
 msgstr ""
 
+#: src/blocks/image-slider/presets/presetCoverflow.tsx:101
+#: src/blocks/post-carousel/presets/presetCoverflow.js:218
+#: src/constants/index.tsx:187
+#: src/constants/index.tsx:194
+#: src/constants/index.tsx:319
+msgid "Coverflow"
+msgstr ""
+
+#: src/blocks/image-slider/presets/presetCoverflow.tsx:102
+msgid "Square covers turned in depth above a shiny floor."
+msgstr ""
+
 #: src/blocks/image-slider/presets/presetFilmstrip.tsx:121
 msgid "Filmstrip"
 msgstr ""
@@ -5589,13 +5601,6 @@ msgstr ""
 
 #: src/blocks/post-carousel/presets/presetClassicCard.js:212
 msgid "Standard 16:9 media top card with floating category badge and bottom-aligned CTA."
-msgstr ""
-
-#: src/blocks/post-carousel/presets/presetCoverflow.js:218
-#: src/constants/index.tsx:187
-#: src/constants/index.tsx:194
-#: src/constants/index.tsx:319
-msgid "Coverflow"
 msgstr ""
 
 #: src/blocks/post-carousel/presets/presetCoverflow.js:219

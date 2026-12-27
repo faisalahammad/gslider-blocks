@@ -294,6 +294,7 @@ The plugin does not track usage or send any data about the site.
 * Image Slider: New preset Arches: pictures in tall arches, the middle one larger with its text below it, for a wedding, a hotel or a florist.
 * Image Slider: New preset Framed: whole pictures in frames, hanging on cords at three heights like in a gallery, for an artist or a print shop.
 * Image Slider: New preset Stack: a pile of printed photos on a yellow table. Flick the top one away.
+* Image Slider: New preset Coverflow: square covers turned in depth above a shiny dark floor, for albums, books or posters.
 * Image Slider: New preset Filmstrip: a strip of film to push along, with frame numbers and a progress line, for a photo report.
 * Image Slider: New preset Marquee: a tilted ribbon of pictures that never stops, with a button to pause it.
 * Image Slider: New preset Horizon: three wide strips on top of each other that move up and down, with tall arrows beside them, for landscapes and panoramas.

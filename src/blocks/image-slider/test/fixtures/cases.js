@@ -1295,6 +1295,7 @@ export const savedCases = [
 	slider( 'preset-arches', applyPreset( {}, 'arches' ) ),
 	slider( 'preset-framed', applyPreset( {}, 'framed' ) ),
 	slider( 'preset-stack', applyPreset( {}, 'stack' ) ),
+	slider( 'preset-coverflow', applyPreset( {}, 'coverflow' ) ),
 	slider( 'preset-filmstrip', applyPreset( {}, 'filmstrip' ) ),
 	slider( 'preset-marquee', applyPreset( {}, 'marquee' ) ),
 	slider( 'preset-horizon', applyPreset( {}, 'horizon' ) ),

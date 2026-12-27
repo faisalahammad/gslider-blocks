@@ -539,6 +539,25 @@ describe( 'The Stack preset', () => {
 	} );
 } );
 
+describe( 'The Coverflow preset', () => {
+	const { coverflow } = presetStyles;
+
+	it( 'has one cover in the middle and turned ones at both sides', () => {
+		expect( coverflow.carouselEffect ).toBe( 'coverflow' );
+		expect( coverflow.centeredSlides ).toBe( true );
+		Object.values( coverflow.carouselPerColumn ).forEach( ( columns ) =>
+			expect( columns ).toBeGreaterThan( 1 )
+		);
+	} );
+
+	it( 'has its own gradient behind the covers', () => {
+		expect( coverflow.globalNormalBackgroundType ).toBe( 'gradient' );
+		expect( coverflow.globalNormalGradientColor ).toMatch(
+			/^radial-gradient\(/
+		);
+	} );
+} );
+
 describe( 'The Filmstrip preset', () => {
 	const { filmstrip } = presetStyles;
 

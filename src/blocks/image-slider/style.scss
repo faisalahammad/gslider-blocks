@@ -30,6 +30,7 @@
 @use "styles/preset-arches";
 @use "styles/preset-framed";
 @use "styles/preset-stack";
+@use "styles/preset-coverflow";
 @use "styles/preset-filmstrip";
 @use "styles/preset-marquee";
 @use "styles/preset-horizon";
@@ -949,6 +950,7 @@ $dots: ".swiper-pagination:not(.swiper-pagination-progressbar)";
 @include preset-arches.styles;
 @include preset-framed.styles;
 @include preset-stack.styles;
+@include preset-coverflow.styles;
 @include preset-filmstrip.styles;
 @include preset-marquee.styles;
 @include preset-horizon.styles;

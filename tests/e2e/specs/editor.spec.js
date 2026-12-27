@@ -1391,6 +1391,59 @@ const IMAGE_SLIDER_PRESETS = {
 			[ '.swiper-pagination', 'line-height', '30px' ],
 		],
 	},
+	Coverflow: {
+		look: [
+			[
+				'',
+				'background-image',
+				'radial-gradient(at 50% 38%, rgb(53, 58, 99) 0%, rgb(20, 22, 43) 58%, rgb(11, 12, 24) 100%)',
+			],
+			[ '', 'padding-top', '46px', '46px', '34px' ],
+			// The mirror needs a cover that does not cut what is below it.
+			[ '.gslider-image-item', 'overflow', 'visible' ],
+			// Only the title of the middle cover shows.
+			[
+				'.swiper-slide-active .gslider-image-slider-caption',
+				'opacity',
+				'1',
+			],
+			[
+				'.swiper-slide:not(.swiper-slide-active) .gslider-image-slider-caption',
+				'opacity',
+				'0',
+			],
+			[
+				'.swiper-slide-active .gslider-image-slider-caption',
+				'padding-top',
+				'92px',
+				'92px',
+				'70px',
+			],
+			[ '.swiper-pagination', 'width', '210px', '210px', '160px' ],
+			[ '.swiper-button-next', 'width', '44px' ],
+		],
+		changes: {
+			globalNormalGradientColor:
+				'linear-gradient(90deg, #ff0000 0%, #0000ff 100%)',
+			imageCaptionFontSize: sameOnAll( '30' ),
+			paginationProgressbarHeight: sameOnAll( '6' ),
+			navigationArrowGap: sameOnAll( '300' ),
+		},
+		changed: [
+			[
+				'',
+				'background-image',
+				'linear-gradient(90deg, rgb(255, 0, 0) 0%, rgb(0, 0, 255) 100%)',
+			],
+			[ '.gslider-image-slider-caption', 'font-size', '30px' ],
+			[ '.swiper-pagination', 'height', '6px' ],
+			[
+				'.gslider-navigation-default-icon-wrapper',
+				'column-gap',
+				'300px',
+			],
+		],
+	},
 	Filmstrip: {
 		count: 9,
 		look: [

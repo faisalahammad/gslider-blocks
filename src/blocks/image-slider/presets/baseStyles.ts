@@ -248,6 +248,7 @@ export const baseStyles = {
 	/* Around the slider */
 	globalNormalBackgroundType: 'classic',
 	globalNormalClassicColor: '',
+	globalNormalGradientColor: '',
 	globalNormalBackgroundImageUrl: allDevices( '' ),
 	globalBorder: 'none',
 	globalPaddingUnits: allDevices( 'px' ),

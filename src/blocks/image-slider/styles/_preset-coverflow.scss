@@ -1,0 +1,220 @@
+@use "../../../carousel/styles/caption-position";
+
+/*
+ * Preset "Coverflow": what its settings in presets/presetCoverflow.tsx cannot
+ * say. The rules for a preset file are in `_preset-classic.scss`.
+ */
+@mixin styles {
+
+	// Light: a setting wins.
+	.gslider-image-slider-wrapper:where(.is-preset-coverflow) {
+		--swiper-pagination-bullet-inactive-opacity: 0.4;
+
+		// The number is on the line of the arrows, the dots are below them.
+		.swiper-pagination {
+			line-height: 44px;
+		}
+
+		&:where(:has(.bottom-center > .swiper-button-next)) .swiper-pagination-bullets {
+			line-height: 26px;
+		}
+
+		// None on the floor, and a shade that starts softly on the picture, where
+		// the text has a wide padding above it.
+		&:where(.is-caption-below, [class*="is-caption-split"]) .gslider-image-slider-content-wrapper .gslider-image-slider-caption {
+			background: none;
+		}
+
+		&:where(:not(.is-caption-below, [class*="is-caption-split"])) .gslider-image-slider-content-wrapper .gslider-image-slider-caption {
+			background: linear-gradient(transparent, rgba(0, 0, 0, 0.8));
+		}
+	}
+
+	// Also before Swiper starts, or the page below would jump. The strip of
+	// thumbnails is a Swiper too.
+	$covers: ".swiper:where(:not(.gslider-post-thumbs)):is(.swiper-coverflow, :not(.swiper-initialized))";
+
+	.gslider-image-slider-wrapper.is-preset-coverflow {
+		// The floor in front of the covers: the mirror and two lines of text.
+		--gslider-coverflow-floor: 150px;
+		// The line of the arrows, which have 44px, and what is below it.
+		--gslider-coverflow-line: 210px;
+		--gslider-coverflow-edge: 26px;
+		--gslider-coverflow-top: 46px;
+		// The covers go on to the edges.
+		overflow-x: clip;
+
+		@media (max-width: 767.98px) {
+			--gslider-coverflow-floor: 120px;
+			--gslider-coverflow-line: 160px;
+			--gslider-coverflow-top: 34px;
+		}
+
+		// The thumbnails stand below the arrows.
+		&.has-thumb-strip {
+			--gslider-coverflow-edge: calc(26px + 12px + var(--gslider-thumb-height));
+		}
+
+		/* The covers */
+
+		> #{$covers} {
+			overflow: visible;
+			padding-bottom: 64px;
+			container-type: inline-size;
+		}
+
+		> #{$covers} .swiper-slide {
+			box-sizing: border-box;
+			align-items: flex-start;
+			padding-bottom: var(--gslider-coverflow-floor);
+
+			// The shadow on a turned cover ends with it.
+			> [class*="swiper-slide-shadow"] {
+				bottom: var(--gslider-coverflow-floor);
+				height: auto;
+			}
+		}
+
+		.gslider-image-slider-content-wrapper {
+			overflow: visible;
+		}
+
+		// The mirror. A browser that does not know it shows the plain floor.
+		.gslider-image-slider-content-wrapper .gslider-image-item {
+			overflow: visible;
+			// Else a tall picture stretches the square.
+			min-height: 0;
+			-webkit-box-reflect: below 3px linear-gradient(transparent 66%, rgba(0, 0, 0, 0.34));
+		}
+
+		// In a narrow column the arrows move to its edges.
+		@container (max-width: 340px) {
+
+			.swiper-coverflow > .bottom-center:is(.gslider-navigation-default-icon-wrapper, .gslider-navigation-custom-icon-wrapper) {
+				column-gap: min(190px, 100cqi - 96px);
+			}
+		}
+
+		// Nothing below the title on this device.
+		&:is(:not(:has(.swiper-button-next)), :has(> .swiper-navigation-disabled)):is(:not(:has(.swiper-pagination:not(:empty))), :has(> .swiper-pagination-disabled)) > #{$covers} {
+			padding-bottom: 0;
+		}
+
+		// Arrows outside replace the padding of the block.
+		&.outside:has(.swiper-button-next):not(:has(> .swiper-navigation-disabled)) {
+
+			> #{$covers} {
+				padding-block: var(--gslider-coverflow-top) 90px;
+			}
+
+			&:is(.top-left, .top-center, .top-right) > #{$covers} {
+				padding-top: 0;
+			}
+
+			&:is(.bottom-left, .bottom-center, .bottom-right) {
+
+				> #{$covers} {
+					padding-bottom: 30px;
+				}
+
+				> :is(.gslider-navigation-default-icon-wrapper, .gslider-navigation-custom-icon-wrapper) {
+					margin-bottom: 26px;
+				}
+			}
+		}
+
+		/* The title */
+
+		.gslider-image-slider-content-wrapper .gslider-image-slider-caption {
+			transition: opacity 0.3s ease, color 0.3s ease-in-out, background-color 0.3s ease-in-out, border-color 0.3s ease-in-out;
+
+			@media (prefers-reduced-motion: reduce) {
+				transition: none;
+			}
+		}
+
+		&:not(.is-mode-marquee) .swiper-initialized .swiper-slide:not(.swiper-slide-active) .gslider-image-slider-caption {
+			opacity: 0;
+			pointer-events: none;
+		}
+
+		// The first cover waits in the middle, with its title. Without scripts
+		// each one has its own.
+		> .swiper:not(.swiper-initialized, .gslider-post-thumbs) > .swiper-wrapper > .swiper-slide {
+
+			&:first-child {
+				margin-inline-start: calc(50% - 50% / var(--gslider-per-view, 1));
+			}
+
+			@media (scripting: enabled) {
+
+				&:not(:first-child) .gslider-image-slider-caption {
+					opacity: 0;
+				}
+			}
+		}
+
+		@include caption-position.when-stacked {
+
+			.swiper-slide .gslider-image-slider-content-wrapper .gslider-image-slider-caption {
+				box-sizing: content-box;
+				width: 160%;
+				// It stands on the floor, which each slide has.
+				margin: 0 -30% calc(-1 * var(--gslider-coverflow-floor));
+				text-wrap: balance;
+			}
+
+			.swiper-slide .gslider-image-slider-content-wrapper .gslider-image-slider-caption:not(.has-button) {
+				height: 58px;
+				height: 2lh;
+				overflow: hidden;
+			}
+		}
+
+		// On the picture the settings leave no room below it.
+		&:not(.is-caption-below, [class*="is-caption-split"]) .gslider-image-slider-caption::after {
+			content: "";
+			display: block;
+			height: 14px;
+		}
+
+		/* The line, the number or the dots */
+
+		// Between the arrows. The settings of the block have the other places.
+		.swiper-pagination.swiper-pagination-progressbar {
+			inset: auto max(64px, 50% - var(--gslider-coverflow-line) / 2) calc(var(--gslider-coverflow-edge) + 20.5px);
+			width: auto;
+		}
+
+		> .swiper > .swiper-pagination.swiper-pagination-progressbar {
+			bottom: 20.5px;
+		}
+
+		> .swiper-pagination:not(.swiper-pagination-progressbar) {
+			padding-bottom: var(--gslider-coverflow-edge);
+			font-variant-numeric: tabular-nums;
+			// It is as wide as the slider and lies over the arrows.
+			pointer-events: none;
+
+			.swiper-pagination-bullet {
+				pointer-events: auto;
+			}
+		}
+
+		// Dots can be too many for the room between the arrows, and stand below.
+		&:has(.bottom-center > .swiper-button-next) > .swiper-pagination-bullets {
+			padding-bottom: calc(var(--gslider-coverflow-edge) - 26px);
+		}
+
+		@media (forced-colors: active) {
+
+			.swiper-pagination-progressbar {
+				background: GrayText;
+			}
+
+			.swiper-pagination-progressbar .swiper-pagination-progressbar-fill {
+				background: Highlight;
+			}
+		}
+	}
+}
