@@ -569,6 +569,28 @@ describe( 'The Marquee preset', () => {
 	} );
 } );
 
+describe( 'The Horizon preset', () => {
+	const { horizon } = presetStyles;
+
+	it( 'moves up and down where the page can still be scrolled', () => {
+		expect( horizon.carouselDirection ).toBe( 'vertical' );
+		expect( horizon.carouselVerticalDevices ).toEqual( {
+			Desktop: true,
+			Tablet: true,
+			Mobile: false,
+		} );
+	} );
+
+	it( 'shows three strips on every device', () => {
+		DEVICES.forEach( ( device ) =>
+			expect(
+				horizon.carouselPerColumn[ device ] *
+					horizon.carouselRows[ device ]
+			).toBe( 3 )
+		);
+	} );
+} );
+
 describe( 'The Next Up preset', () => {
 	it( 'keeps the next picture in the corner, away from the arrows', () => {
 		const { 'next-up': nextUp } = presetStyles;

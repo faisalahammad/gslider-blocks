@@ -134,6 +134,7 @@ export const baseStyles = {
 
 	/* Arrows */
 	navigationArrowPositionType: 'inside',
+	navigationArrowDirection: 'row',
 	navigationArrowPosition: 'center',
 	navigationArrowPositionTopOffset: allDevices( '' ),
 	navigationArrowPositionTopOffsetUnits: allDevices( '%' ),

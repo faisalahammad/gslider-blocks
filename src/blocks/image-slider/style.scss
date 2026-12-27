@@ -32,6 +32,7 @@
 @use "styles/preset-stack";
 @use "styles/preset-filmstrip";
 @use "styles/preset-marquee";
+@use "styles/preset-horizon";
 @use "styles/preset-next-up";
 @use "unfold";
 @include shuffle.wait(".gslider-image-slider-wrapper[data-random-order]");
@@ -950,4 +951,5 @@ $dots: ".swiper-pagination:not(.swiper-pagination-progressbar)";
 @include preset-stack.styles;
 @include preset-filmstrip.styles;
 @include preset-marquee.styles;
+@include preset-horizon.styles;
 @include preset-next-up.styles;

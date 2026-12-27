@@ -1452,6 +1452,39 @@ const IMAGE_SLIDER_PRESETS = {
 			[ '', 'background-color', 'rgb(0, 255, 0)' ],
 		],
 	},
+	Horizon: {
+		look: [
+			[ '.swiper', 'height', '620px', '500px', '481px' ],
+			[
+				'.gslider-image-slider-caption',
+				'font-size',
+				'31px',
+				'25px',
+				'22px',
+			],
+			[ '.gslider-image-slider-caption', 'color', 'rgb(255, 255, 255)' ],
+			[ '.swiper-button-next', 'width', '44px', '44px', '84px' ],
+			[ '.swiper-button-next', 'height', '120px', '120px', '44px' ],
+			[ '.swiper-pagination-fraction', 'color', 'rgb(20, 48, 60)' ],
+			[ '', 'background-color', 'rgb(213, 224, 229)' ],
+		],
+		changes: {
+			imageCaptionColor: '#ff0000',
+			imageCaptionFontSize: sameOnAll( '40' ),
+			navigationArrowColor: '#ff0000',
+			globalNormalClassicColor: '#00ff00',
+			carouselPerColumnGap: sameOnAll( 40 ),
+			carouselVerticalHeight: sameOnAll( '700' ),
+		},
+		changed: [
+			[ '.gslider-image-slider-caption', 'color', 'rgb(255, 0, 0)' ],
+			[ '.gslider-image-slider-caption', 'font-size', '40px' ],
+			[ '.swiper-button-next', 'color', 'rgb(255, 0, 0)' ],
+			[ '', 'background-color', 'rgb(0, 255, 0)' ],
+			[ '.swiper-slide', 'margin-bottom', '40px' ],
+			[ '.swiper', 'height', '700px' ],
+		],
+	},
 	'Next Up': {
 		look: [
 			[
