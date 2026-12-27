@@ -97,3 +97,28 @@ test( 'next-up: the number is not on the next picture in a narrow column', async
 	expect( number.x + number.width ).toBeLessThan( next.x );
 	expect( number.width ).toBeGreaterThan( number.height );
 } );
+
+test( 'gallery-grid: no room is kept for arrows that are not there', async ( {
+	page,
+} ) => {
+	await page.goto( '/image-grid-one-page/' );
+	const roomBelow = ( index ) =>
+		page
+			.locator( '.is-preset-gallery-grid' )
+			.nth( index )
+			.evaluate(
+				( root ) =>
+					root.getBoundingClientRect().bottom -
+					root.querySelector( '.swiper' ).getBoundingClientRect()
+						.bottom
+			);
+	await new Slider( page, 'image-slider' ).ready();
+	await expect.poll( () => roomBelow( 0 ) ).toBeLessThan( 1 );
+	await expect( page.locator( '.swiper-button-next' ).last() ).toBeVisible();
+	expect( await roomBelow( 1 ) ).toBeGreaterThan( 60 );
+
+	// Two columns on a phone: eight pictures are two pages.
+	await page.setViewportSize( { width: 390, height: 900 } );
+	await expect( page.locator( '.swiper-button-next' ).first() ).toBeVisible();
+	expect( await roomBelow( 0 ) ).toBeGreaterThan( 50 );
+} );

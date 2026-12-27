@@ -195,11 +195,13 @@ const TITLES = [
 	'A long walk through the old town in the rain',
 ];
 
-const titledSlides = times( 6, ( n ) => ( {
-	url: `${ IMAGES }/product-${ n }.svg`,
+const titledSlide = ( n ) => ( {
+	url: `${ IMAGES }/product-${ ( ( n - 1 ) % 6 ) + 1 }.svg`,
 	alt: `Image ${ n }`,
 	caption: TITLES[ ( n - 1 ) % 3 ],
-} ) );
+} );
+
+const titledSlides = times( 6, titledSlide );
 
 /** As the editor sets it up. One long caption, and one image without any. */
 const captionsBelow = ( attributes ) => [
@@ -519,6 +521,11 @@ const PAGES = {
 		'<!-- wp:group {"className":"e2e-narrow"} --><div class="wp-block-group e2e-narrow">',
 		...NARROW_PRESETS.map( ( name ) => preset( name, titledSlides ) ),
 		'</div><!-- /wp:group -->',
+	],
+	// Two rows of four: one page, and one with two pictures more.
+	'image-grid-one-page': [
+		preset( 'gallery-grid', times( 8, titledSlide ) ),
+		preset( 'gallery-grid', times( 10, titledSlide ) ),
 	],
 	// The grid of a theme, with the slider inside a cell.
 	'image-grid': [

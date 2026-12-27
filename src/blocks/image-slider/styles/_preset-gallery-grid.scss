@@ -100,6 +100,13 @@
 			inset-inline: 0 auto;
 		}
 
+		// All pictures fit on one page: Swiper takes the arrows and the number away,
+		// and their room goes too. Where only the arrows are off, the number has it.
+		&.outside:not(:has(> .swiper-navigation-disabled)):has(> :is(.gslider-navigation-default-icon-wrapper, .gslider-navigation-custom-icon-wrapper) > .swiper-button-lock),
+		&.outside:is(.bottom-left, .bottom-center, .bottom-right):has(> .swiper-navigation-disabled):has(> .swiper-pagination-lock:is(.swiper-pagination-fraction, .swiper-pagination-bullets)) {
+			padding-block: 0;
+		}
+
 		// The two squares stay one shape: at an end only the arrow fades.
 		.swiper-button-disabled {
 			opacity: 1;
