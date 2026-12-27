@@ -142,6 +142,12 @@
 			scrollbar-width: thin;
 		}
 
+		// The last line of such a text fades out, not cut through its letters. The
+		// room below the end of the text is that of the settings.
+		&:not(.is-caption-below, .is-caption-split, .is-caption-split-beside) .gslider-image-slider-caption {
+			mask-image: linear-gradient(#000 calc(100% - 24px), transparent);
+		}
+
 		// Tab would stop at a box that scrolls in a slide behind.
 		.swiper-slide:not(.swiper-slide-active) .gslider-image-slider-caption {
 			overflow: hidden;

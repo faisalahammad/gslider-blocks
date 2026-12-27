@@ -356,3 +356,68 @@ for ( const dir of [ 'ltr', 'rtl' ] ) {
 		expect( Math.abs( ( await room() )[ 0 ] ) ).toBeLessThan( 1 );
 	} );
 }
+
+test.describe( 'a long caption on a touch screen', () => {
+	test.use( { viewport: { width: 390, height: 844 }, hasTouch: true } );
+
+	test( 'gallery-grid: two lines, and the picture stays in sight', async ( {
+		page,
+		browserName,
+	} ) => {
+		test.skip(
+			browserName === 'firefox',
+			'Firefox has no touch screen without a hover here.'
+		);
+		const slider = await open(
+			page,
+			'image-long-captions',
+			'gallery-grid'
+		);
+		const caption = slider.root
+			.locator( '.swiper-slide-active .gslider-image-slider-caption' )
+			.first();
+		await expect( caption ).toHaveCSS( 'opacity', '1' );
+		const part = await caption.evaluate( ( box ) => {
+			const picture = box.parentElement.getBoundingClientRect().height;
+			const { paddingTop, paddingBottom, lineHeight } =
+				window.getComputedStyle( box );
+			const strip = window.getComputedStyle( box, '::after' );
+			return {
+				lines:
+					( box.clientHeight -
+						parseFloat( paddingTop ) -
+						parseFloat( paddingBottom ) ) /
+					parseFloat( lineHeight ),
+				ofPicture: box.offsetHeight / picture,
+				// What hides the third line.
+				strip: strip.paddingBottom === paddingBottom,
+				sameColor:
+					strip.backgroundColor ===
+					window.getComputedStyle( box ).backgroundColor,
+			};
+		} );
+		expect( part.lines ).toBeCloseTo( 2, 0 );
+		expect( part.ofPicture ).toBeLessThan( 0.5 );
+		expect( part ).toMatchObject( { strip: true, sameColor: true } );
+	} );
+
+	test( 'next-up: the text fades out and can be scrolled to its end', async ( {
+		page,
+	} ) => {
+		const slider = await open( page, 'image-long-captions', 'next-up' );
+		const caption = slider.root.locator(
+			'.swiper-slide-active .gslider-image-slider-caption'
+		);
+		await expect( caption ).toHaveCSS( 'mask-image', /linear-gradient/ );
+		const room = await caption.evaluate( ( box ) => {
+			box.scrollTop = box.scrollHeight;
+			const range = document.createRange();
+			range.selectNodeContents( box );
+			return (
+				box.getBoundingClientRect().bottom -
+				range.getBoundingClientRect().bottom
+			);
+		} );
+		expect( room ).toBeGreaterThan( 48 );
+	} );
+} );

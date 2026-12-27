@@ -578,6 +578,16 @@ const PAGES = {
 		preset( 'gallery-grid', times( 8, titledSlide ) ),
 		preset( 'gallery-grid', times( 10, titledSlide ) ),
 	],
+	// A line of credits, as a media library gives it.
+	'image-long-captions': [ 'next-up', 'gallery-grid' ].map( ( name ) =>
+		preset(
+			name,
+			titledSlides.map( ( slide ) => ( {
+				...slide,
+				caption: `Photo: ${ slide.caption } by A. Photographer. CC0, via the public library of the city and its archive.`,
+			} ) )
+		)
+	),
 	// The grid of a theme, with the slider inside a cell.
 	'image-grid': [
 		'<!-- wp:html --><style>.e2e-grid { display: grid; grid-template-columns: repeat(2, 1fr); }</style><!-- /wp:html -->',
