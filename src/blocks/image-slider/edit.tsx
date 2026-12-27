@@ -19,7 +19,7 @@ import {
 	Notice,
 	TextControl,
 } from '@wordpress/components';
-import { useDispatch, useSelect } from '@wordpress/data';
+import { useDispatch, useRegistry, useSelect } from '@wordpress/data';
 import {
 	useCallback,
 	useState,
@@ -265,8 +265,11 @@ export default function Edit( {
 	} );
 
 	/** Start Generate Block Style */
-	const { __unstableMarkNextChangeAsNotPersistent } =
-		useDispatch( blockEditorStore );
+	const registry = useRegistry();
+	const {
+		__unstableMarkNextChangeAsNotPersistent,
+		__unstableMarkLastChangeAsPersistent,
+	} = useDispatch( blockEditorStore );
 	useEffect( () => {
 		if ( blockId ) {
 			const css = generateImageSliderStyle( attributes );
@@ -1125,6 +1128,19 @@ export default function Edit( {
 		changedSlideRef.current = { index, button };
 	};
 
+	/**
+	 * Save the slides after one was moved, copied or deleted, as one step to undo.
+	 * WordPress joins changes in a row to the same attribute.
+	 */
+	const saveSlides = useCallback(
+		( slides: SliderImage[] ) =>
+			registry.batch( () => {
+				setAttributes( { images: slides } );
+				__unstableMarkLastChangeAsPersistent();
+			} ),
+		[ registry, setAttributes, __unstableMarkLastChangeAsPersistent ]
+	);
+
 	/** Save the slides in another order, from the settings or a move button */
 	const handleReorder: ReorderSlides = useCallback(
 		( reordered, moved ) => {
@@ -1136,9 +1152,9 @@ export default function Edit( {
 			setEditingVideo( null );
 			setEditingDeviceImages( null );
 			changedSlideRef.current = moved;
-			setAttributes( { images: reordered } );
+			saveSlides( reordered );
 		},
-		[ setAttributes ]
+		[ saveSlides ]
 	);
 
 	/**
@@ -1617,9 +1633,7 @@ export default function Edit( {
 															( _image, i ) =>
 																i !== index
 														);
-													setAttributes( {
-														images: updatedimages,
-													} );
+													saveSlides( updatedimages );
 												} }
 												label={ __(
 													'Delete',
@@ -1658,9 +1672,7 @@ export default function Edit( {
 															index + 1
 														),
 													];
-													setAttributes( {
-														images: updatedimages,
-													} );
+													saveSlides( updatedimages );
 												} }
 												label={ __(
 													'Duplicate',

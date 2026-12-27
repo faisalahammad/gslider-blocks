@@ -3236,11 +3236,14 @@ test.describe( 'the slides of an image slider get another order', () => {
 			.toEqual( [ 'Alt 4', 'Alt 1', 'Alt 2', 'Alt 3' ] );
 		await expect( shown( canvas ) ).toHaveAttribute( 'alt', 'Alt 1' );
 
-		// A drop is one step to undo.
-		for ( let i = 0; i < 3; i++ ) {
+		// A drop is one step to undo, also right after another one.
+		for ( const order of [ '4213', '4123', '1234' ] ) {
 			await page.evaluate( () =>
 				window.wp.data.dispatch( 'core/editor' ).undo()
 			);
+			await expect
+				.poll( () => altsOf( page ) )
+				.toEqual( [ ...order ].map( ( n ) => `Alt ${ n }` ) );
 		}
 		expect( await imagesOfSlider( page ) ).toEqual( before );
 		for ( let i = 0; i < 3; i++ ) {
@@ -3291,6 +3294,48 @@ test.describe( 'the slides of an image slider get another order', () => {
 			.toEqual( [ 'Alt 1', 'Alt 4', 'Alt 2', 'Alt 3' ] );
 		await expect( button( 'Move Right', 4 ) ).toBeFocused();
 		await expect( shown( canvas ) ).toHaveAttribute( 'alt', 'Alt 4' );
+	} );
+
+	test( 'and each move, copy and deletion is one step to undo', async ( {
+		page,
+	} ) => {
+		await openEditor( page, '/wp-admin/post-new.php' );
+		await addSlider( page, { infiniteLoop: false } );
+		const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
+		const expectOrder = ( order ) =>
+			expect
+				.poll( () => altsOf( page ) )
+				.toEqual( [ ...order ].map( ( n ) => `Alt ${ n }` ) );
+		// A press on the first slide with this image.
+		const steps = [
+			[ 'Duplicate', 2, '12234' ],
+			[ 'Duplicate', 3, '122334' ],
+			[ 'Delete', 1, '22334' ],
+			[ 'Delete', 4, '2233' ],
+			[ 'Move Left', 3, '2323' ],
+			[ 'Move Left', 3, '3223' ],
+		];
+		for ( const [ name, n, order ] of steps ) {
+			await canvas
+				.locator( `.swiper-slide:has( img[alt="Alt ${ n }"] )` )
+				.first()
+				.getByRole( 'button', { name, exact: true } )
+				.press( 'Enter' );
+			await expectOrder( order );
+		}
+		const orders = [ '1234', ...steps.map( ( [ , , order ] ) => order ) ];
+		for ( const order of orders.slice( 0, -1 ).reverse() ) {
+			await page.evaluate( () =>
+				window.wp.data.dispatch( 'core/editor' ).undo()
+			);
+			await expectOrder( order );
+		}
+		for ( const order of orders.slice( 1 ) ) {
+			await page.evaluate( () =>
+				window.wp.data.dispatch( 'core/editor' ).redo()
+			);
+			await expectOrder( order );
+		}
 	} );
 
 	test( 'in a marquee, which stands still at the moved slide', async ( {

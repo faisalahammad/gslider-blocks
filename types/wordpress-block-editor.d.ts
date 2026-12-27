@@ -14,6 +14,7 @@ declare module '@wordpress/block-editor' {
 
 	interface Actions {
 		__unstableMarkNextChangeAsNotPersistent: () => { type: string };
+		__unstableMarkLastChangeAsPersistent: () => { type: string };
 	}
 
 	interface Selectors {
