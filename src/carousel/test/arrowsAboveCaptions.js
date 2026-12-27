@@ -60,6 +60,15 @@ describe( 'Shared carousel: arrows above captions', () => {
 		expect( offsetOf( 'center is-caption-below', heights ) ).toBe( offset );
 	} );
 
+	it.each( [ 'is-caption-split', 'is-caption-split-beside' ] )(
+		'goes by the first row of a slider with %s',
+		( className ) => {
+			expect( offsetOf( `center ${ className }`, [ 200, 200 ] ) ).toBe(
+				'110px'
+			);
+		}
+	);
+
 	it.each( [
 		[ 'another caption position', 'center is-caption-hover' ],
 		[ 'arrows in a corner', 'top-right is-caption-below' ],

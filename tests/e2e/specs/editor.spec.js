@@ -3208,6 +3208,61 @@ test( 'an image slider gets two rows in its settings', async ( { page } ) => {
 	await expect.poll( () => layout( page ) ).toEqual( [ 1, 150 ] );
 } );
 
+test( 'the arrows of a split image slider with rows stand alike in the editor and on the page', async ( {
+	page,
+} ) => {
+	await openEditor( page, '/wp-admin/post-new.php' );
+	await page.evaluate( () => {
+		const { createBlock } = window.wp.blocks;
+		const all = ( value ) => ( {
+			Desktop: value,
+			Tablet: value,
+			Mobile: value,
+		} );
+		window.wp.data.dispatch( 'core/block-editor' ).insertBlock(
+			createBlock( 'gslider-blocks/image-slider', {
+				images: [ 1, 2, 3, 4, 5, 6 ].map( ( n ) => ( {
+					id: n,
+					url: '/wp-content/plugins/gslider-blocks/assets/images/patterns/hero-slide-1.svg',
+					alt: `Alt ${ n }`,
+					caption: `Caption ${ n }`,
+				} ) ),
+				carouselPerColumn: all( 1 ),
+				carouselRows: all( 2 ),
+				layoutHeight: all( '200' ),
+				showCaption: all( true ),
+				imageCaptionPosition: 'split',
+			} )
+		);
+		window.wp.data.dispatch( 'core/editor' ).setDeviceType( 'Tablet' );
+	} );
+	// How far the middle of the arrow is from the top of the first row, in rows.
+	const place = ( root ) =>
+		root
+			.locator( '.gslider-image-slider-wrapper' )
+			.evaluate( ( slider ) => {
+				const box = ( selector ) =>
+					slider.querySelector( selector ).getBoundingClientRect();
+				const arrow = box( '.swiper-button-next' );
+				const row = box( '.swiper-slide .gslider-image-item' );
+				return ( arrow.top + arrow.height / 2 - row.top ) / row.height;
+			} );
+	const expectFirstRow = async ( root ) => {
+		await expect( root.locator( '.swiper-initialized' ) ).toHaveCount( 1 );
+		await expect.poll( () => place( root ) ).toBeCloseTo( 0.5, 1 );
+	};
+	const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
+	await expect( canvas.locator( '.is-caption-split-beside' ) ).toHaveCount(
+		1
+	);
+	await expectFirstRow( canvas );
+
+	const post = await publish( page );
+	await page.setViewportSize( { width: 820, height: 900 } );
+	await page.goto( `/?p=${ post }` );
+	await expectFirstRow( page );
+} );
+
 test( 'the thumbnails of an image slider move beside it in the settings', async ( {
 	page,
 } ) => {
