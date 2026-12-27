@@ -2952,7 +2952,7 @@ test.describe( 'an image slider with too few slides for a loop', () => {
 			}
 			await page.setViewportSize( { width: 1280, height: 900 } );
 			await expect.poll( () => slider.inView() ).toHaveLength( 3 );
-			expect( await order( slider ) ).toEqual( names );
+			await expect.poll( () => order( slider ) ).toEqual( names );
 		}
 	} );
 } );

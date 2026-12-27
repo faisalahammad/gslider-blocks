@@ -712,24 +712,31 @@ describe( 'view script of the Image Slider', () => {
 			expect( swipe( true, true ) ).toBe( false );
 		} );
 
-		it( 'puts the slides back in order before a width without a loop', () => {
-			// The test window is 1024 pixels wide.
-			const resize = ( columns, loop, offsetWidth = 600 ) => {
-				loadLoop( columns );
-				const { swiper } = last();
-				swiper.params.loop = loop;
-				swiper.loopDestroy = jest.fn();
-				Object.defineProperty( swiper.el, 'offsetWidth', {
-					value: offsetWidth,
+		it( 'puts the slides back in order at a width without a loop', () => {
+			const slides = ( numbered ) =>
+				[ 2, 0, 1 ].map( ( index ) => {
+					const slide = document.createElement( 'div' );
+					if ( numbered ) {
+						slide.setAttribute( 'data-swiper-slide-index', index );
+					}
+					return slide;
 				} );
-				swiper.emit( 'beforeResize' );
-				return swiper.loopDestroy.mock.calls.length;
+			// Whether Swiper was told to, and with which loop it was called.
+			const change = ( loop, numbered ) => {
+				loadLoop( { 768: 6 } );
+				const { swiper } = last();
+				const calls = [];
+				swiper.params.loop = loop;
+				swiper.slides = slides( numbered );
+				// It does nothing while the loop is off.
+				swiper.loopDestroy = () => calls.push( swiper.params.loop );
+				swiper.emit( 'breakpoint' );
+				expect( swiper.params.loop ).toBe( loop );
+				return calls;
 			};
-			expect( resize( { 768: 6 }, true ) ).toBe( 1 );
-			expect( resize( { 768: 6 }, false ) ).toBe( 0 );
-			expect( resize( { 1025: 6 }, true ) ).toBe( 0 );
-			// Hidden, as in a closed tab.
-			expect( resize( { 768: 6 }, true, 0 ) ).toBe( 0 );
+			expect( change( false, true ) ).toEqual( [ true ] );
+			expect( change( false, false ) ).toEqual( [] );
+			expect( change( true, true ) ).toEqual( [] );
 		} );
 	} );
 

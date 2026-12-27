@@ -386,7 +386,6 @@ document.addEventListener( 'DOMContentLoaded', () => {
 			keepRowsHeight( swiperEl, swiper );
 		}
 		keepSwipeInOrder( swiper );
-		// Before keepLoopOrder(), which reads what this one writes.
 		keepNaturalWidthFitted( swiper );
 		keepLoopOrder( swiper );
 		keepNextInCorner( swiper );
