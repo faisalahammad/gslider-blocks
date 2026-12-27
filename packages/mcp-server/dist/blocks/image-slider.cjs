@@ -5150,20 +5150,6 @@ var buildGlobalMobile = (attributes2) => {
 };
 
 // ../../src/blocks/image-slider/styling/buildImageStyles.ts
-var boxPadding = ({ presetStyle }, padding) => {
-  if (!padding) {
-    return "";
-  }
-  const sides = padding.split(" ");
-  if (presetStyle !== "theatre" || sides.length !== 4) {
-    return `padding: ${padding};`;
-  }
-  const [top, right, bottom, left] = sides;
-  const limit = (side) => parseFloat(side) > 0 ? `min(${side}, 15%)` : side;
-  return `padding: ${top} ${limit(right)} ${bottom} ${limit(
-    left
-  )};`;
-};
 var getImageBackgroundNormalStyles = (attributes2) => {
   const {
     imageNormalBackgroundType,
@@ -5245,7 +5231,7 @@ var buildImageDesktop = (attributes2) => {
   return `
         .${blockId}.gslider-image-slider-wrapper .gslider-image-slider-content-wrapper {
             ${boxSizeDeclarations(attributes2, "Desktop")}
-            ${boxPadding(attributes2, imagePaddingDesktopCssStyle)}
+            ${imagePaddingDesktopCssStyle ? `padding: ${imagePaddingDesktopCssStyle};` : ""}
             ${imageBorder ? `border: ${imageBorder};` : ""}
 			${imageBorderDesktopCssStyle ? `border-width: ${imageBorderDesktopCssStyle};` : ""}  
 			${imageBorderRadiusDesktopCssStyle ? `border-radius: ${imageBorderRadiusDesktopCssStyle} !important;` : ""}
@@ -5306,7 +5292,7 @@ var buildImageTablet = (attributes2) => {
   return `
             .${blockId}.gslider-image-slider-wrapper .gslider-image-slider-content-wrapper {
                 ${boxSizeDeclarations(attributes2, "Tablet")}
-                ${boxPadding(attributes2, imagePaddingTabletCssStyle)}
+                ${imagePaddingTabletCssStyle ? `padding: ${imagePaddingTabletCssStyle};` : ""}
 			    ${imageBorderTabletCssStyle ? `border-width: ${imageBorderTabletCssStyle};` : ""}  
                 ${imageBorderRadiusTabletCssStyle ? `border-radius: ${imageBorderRadiusTabletCssStyle} !important;` : ""}
                 display: flex;
@@ -5350,7 +5336,7 @@ var buildImageMobile = (attributes2) => {
   return `
             .${blockId}.gslider-image-slider-wrapper .gslider-image-slider-content-wrapper {
                 ${boxSizeDeclarations(attributes2, "Mobile")}
-                ${boxPadding(attributes2, imagePaddingMobileCssStyle)}
+                ${imagePaddingMobileCssStyle ? `padding: ${imagePaddingMobileCssStyle};` : ""}
                 ${imageBorderMobileCssStyle ? `border-width: ${imageBorderMobileCssStyle};` : ""}  
                 ${imageBorderRadiusMobileCssStyle ? `border-radius: ${imageBorderRadiusMobileCssStyle} !important;` : ""}
                 display: flex;

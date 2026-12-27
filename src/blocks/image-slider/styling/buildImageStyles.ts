@@ -10,35 +10,6 @@ import {
 import type { ImageSliderAttributes, Styles } from '../types';
 
 /**
- * The room around the image. In the preset Theatre the room at the sides holds
- * the arrows. In narrow slides, as with several columns, it would leave hardly
- * anything of the image, so there it is a share of the width.
- *
- * @param attributes             Block attributes.
- * @param attributes.presetStyle
- * @param padding                Padding of one device, in the order of CSS.
- * @return Declaration, or nothing without a padding.
- */
-const boxPadding = (
-	{ presetStyle }: ImageSliderAttributes,
-	padding?: string
-): string => {
-	if ( ! padding ) {
-		return '';
-	}
-	const sides = padding.split( ' ' );
-	if ( presetStyle !== 'theatre' || sides.length !== 4 ) {
-		return `padding: ${ padding };`;
-	}
-	const [ top, right, bottom, left ] = sides;
-	const limit = ( side: string ) =>
-		parseFloat( side ) > 0 ? `min(${ side }, 15%)` : side;
-	return `padding: ${ top } ${ limit( right ) } ${ bottom } ${ limit(
-		left
-	) };`;
-};
-
-/**
  * Get image background normal styles
  *
  * @param attributes Block attributes.
@@ -159,7 +130,11 @@ export const buildImageDesktop = ( attributes: ImageSliderAttributes ) => {
 	return `
         .${ blockId }.gslider-image-slider-wrapper .gslider-image-slider-content-wrapper {
             ${ boxSizeDeclarations( attributes, 'Desktop' ) }
-            ${ boxPadding( attributes, imagePaddingDesktopCssStyle ) }
+            ${
+				imagePaddingDesktopCssStyle
+					? `padding: ${ imagePaddingDesktopCssStyle };`
+					: ''
+			}
             ${ imageBorder ? `border: ${ imageBorder };` : '' }
 			${
 				imageBorderDesktopCssStyle
@@ -276,7 +251,11 @@ export const buildImageTablet = ( attributes: ImageSliderAttributes ) => {
 	return `
             .${ blockId }.gslider-image-slider-wrapper .gslider-image-slider-content-wrapper {
                 ${ boxSizeDeclarations( attributes, 'Tablet' ) }
-                ${ boxPadding( attributes, imagePaddingTabletCssStyle ) }
+                ${
+					imagePaddingTabletCssStyle
+						? `padding: ${ imagePaddingTabletCssStyle };`
+						: ''
+				}
 			    ${
 					imageBorderTabletCssStyle
 						? `border-width: ${ imageBorderTabletCssStyle };`
@@ -350,7 +329,11 @@ export const buildImageMobile = ( attributes: ImageSliderAttributes ) => {
 	return `
             .${ blockId }.gslider-image-slider-wrapper .gslider-image-slider-content-wrapper {
                 ${ boxSizeDeclarations( attributes, 'Mobile' ) }
-                ${ boxPadding( attributes, imagePaddingMobileCssStyle ) }
+                ${
+					imagePaddingMobileCssStyle
+						? `padding: ${ imagePaddingMobileCssStyle };`
+						: ''
+				}
                 ${
 					imageBorderMobileCssStyle
 						? `border-width: ${ imageBorderMobileCssStyle };`

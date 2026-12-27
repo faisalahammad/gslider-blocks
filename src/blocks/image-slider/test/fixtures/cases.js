@@ -1285,10 +1285,6 @@ export const savedCases = [
 		...applyPreset( {}, 'hero' ),
 		...noDotCorners,
 	} ),
-	slider( 'preset-theatre', {
-		...applyPreset( {}, 'theatre' ),
-		...noDotCorners,
-	} ),
 	slider( 'preset-thumbnails', applyPreset( {}, 'thumbnails' ) ),
 	slider( 'preset-gallery-grid', applyPreset( {}, 'gallery-grid' ) ),
 	slider( 'preset-arches', applyPreset( {}, 'arches' ) ),

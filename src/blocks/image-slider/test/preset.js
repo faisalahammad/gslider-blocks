@@ -476,33 +476,6 @@ describe( 'The Hero preset', () => {
 	} );
 } );
 
-describe( 'The Theatre preset', () => {
-	it( 'shows every picture whole', () => {
-		const style = styling( applyPreset( defaults, 'theatre' ) );
-		expect( style.match( /object-fit: contain/g ) ).toHaveLength( 3 );
-		expect( style ).not.toMatch( /object-fit: cover/ );
-	} );
-
-	it( 'leaves the picture most of a narrow slide', () => {
-		const style = styling( {
-			...applyPreset( defaults, 'theatre' ),
-			imagePaddingTabletCssStyle: '0px 0px 0px 40px',
-		} );
-		expect( style ).toContain(
-			'padding: 0px min(92px, 15%) 0px min(92px, 15%);'
-		);
-		expect( style ).toContain( 'padding: 0px 0px 0px min(40px, 15%);' );
-	} );
-
-	it( 'has light dots for the dark room', () => {
-		const style = styling( {
-			...applyPreset( defaults, 'theatre' ),
-			paginationType: 'bullets',
-		} );
-		expect( style ).not.toContain( '#333333' );
-	} );
-} );
-
 describe( 'The Thumbnails preset', () => {
 	it( 'has the pictures beside the large one, and below it on a phone', () => {
 		const markup = serializedBlock( metadata.name, {
