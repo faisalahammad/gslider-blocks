@@ -1294,6 +1294,7 @@ export const savedCases = [
 	slider( 'preset-gallery-grid', applyPreset( {}, 'gallery-grid' ) ),
 	slider( 'preset-arches', applyPreset( {}, 'arches' ) ),
 	slider( 'preset-framed', applyPreset( {}, 'framed' ) ),
+	slider( 'preset-stack', applyPreset( {}, 'stack' ) ),
 	slider( 'preset-filmstrip', applyPreset( {}, 'filmstrip' ) ),
 	slider( 'preset-marquee', applyPreset( {}, 'marquee' ) ),
 	slider( 'preset-next-up', applyPreset( {}, 'next-up' ) ),

@@ -5364,7 +5364,7 @@ var sharesRoom = (attributes2, device) => {
     return false;
   }
   const isLine = paginationType === "progressbar";
-  return ["classic", "filmstrip"].includes(presetStyle) && isLine && /^bottom-(left|right)$/.test(position) || presetStyle === "gallery-grid" && !isLine && position.startsWith("bottom-");
+  return ["classic", "filmstrip"].includes(presetStyle) && isLine && /^bottom-(left|right)$/.test(position) || ["gallery-grid", "stack"].includes(presetStyle) && !isLine && position.startsWith("bottom-");
 };
 var buildArrowsOff = (attributes2) => {
   const { blockId, navigationArrowPositionType, showNavigation } = attributes2;

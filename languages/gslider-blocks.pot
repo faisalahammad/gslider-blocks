@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-27T00:48:47+00:00\n"
+"POT-Creation-Date: 2026-12-27T00:55:31+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.11.0\n"
 "X-Domain: gslider-blocks\n"
@@ -4470,6 +4470,14 @@ msgstr ""
 
 #: src/blocks/image-slider/presets/presetSplit.tsx:117
 msgid "A picture on one side, a block of color with a large sentence on the other."
+msgstr ""
+
+#: src/blocks/image-slider/presets/presetStack.tsx:119
+msgid "Stack"
+msgstr ""
+
+#: src/blocks/image-slider/presets/presetStack.tsx:120
+msgid "A pile of printed photos. Flick the top one away."
 msgstr ""
 
 #: src/blocks/image-slider/presets/presetStandard.tsx:52

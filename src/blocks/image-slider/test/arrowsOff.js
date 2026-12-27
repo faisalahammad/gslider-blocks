@@ -104,34 +104,37 @@ describe( 'Arrows outside that are off on a device', () => {
 		}
 	);
 
-	it( 'keep the room while the number of the Gallery Grid preset stands in it', () => {
-		const number = {
-			showNavigation: on( 'Desktop', 'Tablet' ),
-			presetStyle: 'gallery-grid',
-			navigationArrowPosition: 'bottom-right',
-			paginationType: 'fraction',
-			paginationPositionType: 'outside',
-		};
-		for ( const same of [
-			{},
-			{ paginationType: 'bullets' },
-			{ navigationArrowPosition: 'bottom-center' },
-		] ) {
-			expect( offRules( { ...number, ...same } ) ).toEqual( [
-				[ PHONE, null ],
-			] );
+	it.each( [ 'gallery-grid', 'stack' ] )(
+		'keep the room while the number of the preset %s stands in it',
+		( presetStyle ) => {
+			const number = {
+				showNavigation: on( 'Desktop', 'Tablet' ),
+				presetStyle,
+				navigationArrowPosition: 'bottom-right',
+				paginationType: 'fraction',
+				paginationPositionType: 'outside',
+			};
+			for ( const same of [
+				{},
+				{ paginationType: 'bullets' },
+				{ navigationArrowPosition: 'bottom-center' },
+			] ) {
+				expect( offRules( { ...number, ...same } ) ).toEqual( [
+					[ PHONE, null ],
+				] );
+			}
+			for ( const other of [
+				{ showPagination: on( 'Desktop', 'Tablet' ) },
+				{ navigationArrowPosition: 'center' },
+				{ paginationPositionType: 'inside' },
+				{ paginationType: 'progressbar' },
+			] ) {
+				expect( offRules( { ...number, ...other } ) ).toEqual( [
+					[ PHONE, '0' ],
+				] );
+			}
 		}
-		for ( const other of [
-			{ showPagination: on( 'Desktop', 'Tablet' ) },
-			{ navigationArrowPosition: 'center' },
-			{ paginationPositionType: 'inside' },
-			{ paginationType: 'progressbar' },
-		] ) {
-			expect( offRules( { ...number, ...other } ) ).toEqual( [
-				[ PHONE, '0' ],
-			] );
-		}
-	} );
+	);
 
 	it( 'leave no room beside thumbnails at a side', () => {
 		const rooms = [

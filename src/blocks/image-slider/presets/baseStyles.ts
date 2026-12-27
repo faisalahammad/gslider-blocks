@@ -63,6 +63,7 @@ export const baseStyles = {
 	/* Movement */
 	carouselEffect: 'slide',
 	creativeTransitionStyle: 'push',
+	cardsSlideShadows: true,
 	kenBurnsEffect: 'none',
 	kenBurnsScale: allDevices( 1.15 ),
 	infiniteLoop: true,
@@ -210,6 +211,7 @@ export const baseStyles = {
 	imageCaptionFontSize: allDevices( '' ),
 	imageCaptionFontSizeUnits: allDevices( 'px' ),
 	imageCaptionFontWeight: '',
+	imageCaptionFontStyle: '',
 	imageCaptionTextTransform: '',
 	imageCaptionLineHeight: allDevices( '' ),
 	imageCaptionLineHeightUnits: allDevices( 'px' ),

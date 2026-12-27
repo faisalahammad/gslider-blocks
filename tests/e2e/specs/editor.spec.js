@@ -1334,6 +1334,63 @@ const IMAGE_SLIDER_PRESETS = {
 			[ '', '--gslider-framed-height', '200px' ],
 		],
 	},
+	Stack: {
+		look: [
+			[ '', 'background-color', 'rgb(243, 205, 91)' ],
+			[ '', 'padding-bottom', '120px', '120px', '112px' ],
+			[
+				'.swiper-slide-active .gslider-image-slider-content-wrapper',
+				'padding-top',
+				'16px',
+				'16px',
+				'11px',
+			],
+			// Two lines of text, also for a short one.
+			[
+				'.gslider-image-slider-caption',
+				'height',
+				'48px',
+				'48px',
+				'42px',
+			],
+			[ '.gslider-image-slider-caption', 'font-style', 'italic' ],
+			[ '.swiper-button-next', 'width', '52px' ],
+			[
+				'.gslider-navigation-default-icon-wrapper',
+				'bottom',
+				'34px',
+				'34px',
+				'26px',
+			],
+			// The number is on the line of the arrows.
+			[ '.swiper-pagination', 'line-height', '52px' ],
+			[ '.swiper-pagination', 'padding-bottom', '34px', '34px', '26px' ],
+		],
+		changes: {
+			globalNormalClassicColor: '#ff0000',
+			imageNormalClassicColor: '#00ff00',
+			imageCaptionFontSize: sameOnAll( '15' ),
+			navigationArrowGap: sameOnAll( '120' ),
+			paginationFractionColor: '#0000ff',
+			paginationFractionLineHeight: sameOnAll( '30' ),
+		},
+		changed: [
+			[ '', 'background-color', 'rgb(255, 0, 0)' ],
+			[
+				'.gslider-image-slider-content-wrapper',
+				'background-color',
+				'rgb(0, 255, 0)',
+			],
+			[ '.gslider-image-slider-caption', 'font-size', '15px' ],
+			[
+				'.gslider-navigation-default-icon-wrapper',
+				'column-gap',
+				'120px',
+			],
+			[ '.swiper-pagination', 'color', 'rgb(0, 0, 255)' ],
+			[ '.swiper-pagination', 'line-height', '30px' ],
+		],
+	},
 	Filmstrip: {
 		count: 9,
 		look: [
@@ -1645,6 +1702,100 @@ for ( const [
 		await expectLook( page, changed );
 	} );
 }
+
+test( 'a print of the preset Stack shows the focus of its link, and keeps its margin without a text', async ( {
+	page,
+} ) => {
+	await openEditor( page, '/wp-admin/post-new.php' );
+	const block = await page.evaluate( () => {
+		const { dispatch } = window.wp.data;
+		const slider = window.wp.blocks.createBlock(
+			'gslider-blocks/image-slider',
+			{
+				images: [ 1, 2, 3 ].map( ( number ) => ( {
+					id: number,
+					url: `/wp-content/plugins/gslider-blocks/assets/images/patterns/product-${ number }.svg`,
+					alt: `Alt ${ number }`,
+					caption: `Caption ${ number }`,
+				} ) ),
+			}
+		);
+		dispatch( 'core/block-editor' ).insertBlock( slider );
+		dispatch( 'core/edit-post' ).openGeneralSidebar( 'edit-post/block' );
+		return slider.clientId;
+	} );
+	const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
+	const settings = page.locator( '.block-editor-block-inspector' );
+	await settings
+		.getByRole( 'button', { name: 'Presets', exact: true } )
+		.click();
+	await settings.getByText( 'Stack', { exact: true } ).click();
+	await expect( canvas.locator( '.is-preset-stack' ) ).toHaveCount( 1 );
+	await page.evaluate(
+		( id ) =>
+			window.wp.data
+				.dispatch( 'core/block-editor' )
+				.updateBlockAttributes( id, {
+					enableLightbox: {
+						Desktop: true,
+						Tablet: true,
+						Mobile: true,
+					},
+					showCaption: { Desktop: true, Tablet: true, Mobile: false },
+				} ),
+		block
+	);
+	// The style of the changed settings is ready.
+	await expect
+		.poll( () =>
+			page.evaluate(
+				( id ) =>
+					window.wp.data
+						.select( 'core/block-editor' )
+						.getBlockAttributes( id )
+						.blockStyle.includes( 'display: none' ),
+				block
+			)
+		)
+		.toBe( true );
+	const post = await publish( page );
+
+	for ( const [ width, margin ] of [
+		[ 1280, 0 ],
+		[ 390, 11 ],
+	] ) {
+		await page.setViewportSize( { width, height: 900 } );
+		await page.goto( `/?p=${ post }` );
+		await expect( page.locator( '.swiper-initialized' ) ).toHaveCount( 1 );
+		// A key before it, so the focus counts as one from the keyboard.
+		await page.keyboard.press( 'Tab' );
+		const print = page.locator(
+			'.swiper-slide-active .gslider-image-slider-content-wrapper'
+		);
+		await print.locator( '.gslider-image-link' ).focus();
+		const look = await print.evaluate( ( element ) => {
+			const ring = window.getComputedStyle( element, '::after' );
+			const last =
+				element.querySelector( '.gslider-image-slider-caption' )
+					?.offsetHeight > 0
+					? '.gslider-image-slider-caption'
+					: '.gslider-image-item';
+			const { offsetTop, offsetHeight } = element.querySelector( last );
+			return {
+				outline: ring.outlineStyle,
+				ringHeight: Math.round( parseFloat( ring.height ) ),
+				height: element.clientHeight,
+				margin: element.clientHeight - offsetTop - offsetHeight,
+			};
+		} );
+		expect( look ).toEqual( {
+			outline: 'solid',
+			ringHeight: look.height,
+			height: look.height,
+			margin,
+		} );
+	}
+} );
 
 test( 'the thumbnails of an image slider are turned on in its settings', async ( {
 	page,

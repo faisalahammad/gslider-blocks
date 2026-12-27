@@ -29,6 +29,7 @@
 @use "styles/preset-gallery-grid";
 @use "styles/preset-arches";
 @use "styles/preset-framed";
+@use "styles/preset-stack";
 @use "styles/preset-filmstrip";
 @use "styles/preset-marquee";
 @use "styles/preset-next-up";
@@ -946,6 +947,7 @@ $dots: ".swiper-pagination:not(.swiper-pagination-progressbar)";
 @include preset-gallery-grid.styles;
 @include preset-arches.styles;
 @include preset-framed.styles;
+@include preset-stack.styles;
 @include preset-filmstrip.styles;
 @include preset-marquee.styles;
 @include preset-next-up.styles;

@@ -1,0 +1,186 @@
+@use "../../../carousel/styles/caption-position";
+
+/*
+ * Preset "Stack": what its settings in presets/presetStack.tsx cannot say. The
+ * rules for a preset file are in `_preset-classic.scss`.
+ */
+@mixin styles {
+
+	// Light: a setting wins.
+	.gslider-image-slider-wrapper:where(.is-preset-stack) {
+		// The table above the pile, and around the arrows below it.
+		--gslider-stack-top: 64px;
+		--gslider-stack-edge: 34px;
+		--gslider-stack-below: calc(52px + 2 * var(--gslider-stack-edge));
+		// The white margin of a print, as in the settings.
+		--gslider-stack-margin: 16px;
+		--swiper-pagination-bullet-inactive-opacity: 0.45;
+
+		padding-bottom: var(--gslider-stack-below);
+
+		@media (max-width: 767.98px) {
+			--gslider-stack-top: 44px;
+			--gslider-stack-edge: 26px;
+			--gslider-stack-margin: 11px;
+		}
+
+		// Arrows inside get their place from the slider and not from the block.
+		&:where(:has(> .swiper > :is(.bottom-left, .bottom-center, .bottom-right))) {
+			padding-bottom: 0;
+		}
+
+		// The background of the text: none on the print, and a white one on the
+		// picture, where dark text needs it.
+		.gslider-image-slider-content-wrapper .gslider-image-slider-caption {
+			background: none;
+		}
+
+		&:where(:not(.is-caption-below, [class*="is-caption-split"])) .gslider-image-slider-content-wrapper .gslider-image-slider-caption {
+			background: rgba(255, 255, 255, 0.9);
+		}
+
+		// The number is on the line of the arrows, which are 52px high.
+		> .swiper-pagination:where(:not(.swiper-pagination-progressbar)) {
+			line-height: 52px;
+		}
+
+		// Inside, below the shadow of the pile.
+		> :where(.swiper) > .swiper-pagination:where(:not(.swiper-pagination-progressbar)) {
+			margin-top: 16px;
+		}
+	}
+
+	.gslider-image-slider-wrapper.is-preset-stack {
+		// The text is dark, so a gradient behind it is light.
+		--gslider-caption-scrim-from: rgba(255, 255, 255, 0.95);
+		--gslider-caption-scrim-to: rgba(255, 255, 255, 0.8);
+
+		/* The pile */
+
+		// One more class than the shared rule for cards, which has 12% at the
+		// sides. A part of the block and not of the window, for narrow columns.
+		> .swiper.swiper-cards {
+			width: min(470px, 70%);
+			margin-inline: auto;
+			padding: var(--gslider-stack-top) 0 0;
+		}
+
+		> .swiper.swiper-cards:has(> :is(.bottom-left, .bottom-center, .bottom-right)) {
+			padding-bottom: var(--gslider-stack-below);
+		}
+
+		// Nothing below the pile on this device: the settings then leave no room
+		// at all, or a line at the edge has none.
+		&:not(:has(> .gslider-post-thumbs)):is(:not(:has(.swiper-button-next)), :has(> .swiper-navigation-disabled)):is(:not(:has(.swiper-pagination:not(:empty, .swiper-pagination-progressbar))), :has(> .swiper-pagination-disabled)) {
+			padding-bottom: 0;
+
+			> .swiper.swiper-cards {
+				padding-bottom: var(--gslider-stack-top);
+			}
+		}
+
+		.swiper-cards .swiper-slide {
+			box-shadow: 0 1px 2px rgba(60, 42, 0, 0.3), 0 14px 30px -10px rgba(60, 42, 0, 0.4);
+		}
+
+		// From the fifth on they lie in one place, and their shadows would add up.
+		.swiper-cards .swiper-slide-active + * + * + * + * ~ .swiper-slide {
+			box-shadow: none;
+		}
+
+		.swiper-cards .swiper-slide:has(~ * ~ * ~ * ~ * ~ .swiper-slide-active) {
+			box-shadow: none;
+		}
+
+		> .gslider-post-thumbs {
+			margin-top: var(--gslider-stack-edge);
+		}
+
+		/* The number or the dots */
+
+		// On the table below the pile, the number on the line of the arrows.
+		> .swiper-pagination:not(.swiper-pagination-progressbar) {
+			padding-bottom: var(--gslider-stack-edge);
+			font-variant-numeric: tabular-nums;
+			// It is as wide as the slider and lies over the arrows.
+			pointer-events: none;
+
+			.swiper-pagination-bullet {
+				pointer-events: auto;
+			}
+		}
+
+		// Dots are too many for the room between the arrows, and stand below.
+		&:has(.bottom-center > .swiper-button-next) > .swiper-pagination-bullets {
+			padding-bottom: 0;
+			line-height: var(--gslider-stack-edge);
+		}
+
+		/* The print */
+
+		// The settings leave out the margin at the bottom, where the text stands.
+		// `::after` is the focus ring of a link.
+		.gslider-image-slider-content-wrapper::before {
+			content: "";
+			flex: none;
+			order: 1;
+			height: var(--gslider-stack-margin);
+		}
+
+		// Beside the text. The preview in the editor has `is-caption-split-beside`.
+		&[class*="is-caption-split"] .swiper-slide .gslider-image-slider-content-wrapper {
+			gap: 0 var(--gslider-stack-margin);
+
+			&::before {
+				content: none;
+			}
+
+			.gslider-image-item {
+				height: auto;
+				margin-bottom: var(--gslider-stack-margin);
+			}
+		}
+
+		@include caption-position.when-stacked {
+
+			// Each print is as high as the others, also without a text.
+			.swiper-slide .gslider-image-slider-content-wrapper {
+				align-self: stretch;
+				justify-content: flex-start;
+
+				&::before {
+					content: "";
+				}
+
+				.gslider-image-item {
+					margin-bottom: 0;
+				}
+			}
+
+			// A text takes the place of the margin. One that is off on this device
+			// leaves it there.
+			.gslider-image-slider-caption {
+				margin-bottom: calc(-1 * var(--gslider-stack-margin));
+			}
+
+			.gslider-image-slider-caption:not(.has-button) {
+				box-sizing: content-box;
+				align-self: stretch;
+				height: 48px;
+				height: 2lh;
+				overflow: hidden;
+				// The third line would begin in the padding.
+				mask: linear-gradient(#000 0 0) content-box;
+				align-content: safe center;
+				text-wrap: balance;
+			}
+		}
+
+		@media (forced-colors: active) {
+
+			.swiper-cards .swiper-slide {
+				border: 1px solid CanvasText;
+			}
+		}
+	}
+}

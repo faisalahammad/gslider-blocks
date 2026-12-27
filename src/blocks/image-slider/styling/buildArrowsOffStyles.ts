@@ -24,7 +24,7 @@ const PADDING_FROM: Record< Device, Device[] > = {
 /**
  * Whether the pagination stands in the room for the arrows, in one bar below
  * the slider: the progress line of the presets Classic and Filmstrip, and the
- * number or the dots of Gallery Grid.
+ * number or the dots of Gallery Grid and Stack.
  *
  * @param attributes Block attributes.
  * @param device     `Desktop`, `Tablet` or `Mobile`.
@@ -52,7 +52,7 @@ const sharesRoom = (
 		( [ 'classic', 'filmstrip' ].includes( presetStyle ) &&
 			isLine &&
 			/^bottom-(left|right)$/.test( position ) ) ||
-		( presetStyle === 'gallery-grid' &&
+		( [ 'gallery-grid', 'stack' ].includes( presetStyle ) &&
 			! isLine &&
 			position.startsWith( 'bottom-' ) )
 	);

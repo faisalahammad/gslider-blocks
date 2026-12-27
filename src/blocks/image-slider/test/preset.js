@@ -525,6 +525,20 @@ describe( 'The Framed preset', () => {
 	} );
 } );
 
+describe( 'The Stack preset', () => {
+	it( 'is a pile of cards that starts again at the end', () => {
+		expect( presetStyles.stack ).toMatchObject( {
+			carouselEffect: 'cards',
+			cardsSlideShadows: false,
+			infiniteLoop: false,
+			rewind: true,
+			carouselPerColumn: onDevices( 1 ),
+			imageCaptionPosition: 'below',
+			imageCaptionFontStyle: 'italic',
+		} );
+	} );
+} );
+
 describe( 'The Filmstrip preset', () => {
 	const { filmstrip } = presetStyles;
 
