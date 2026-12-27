@@ -6,8 +6,9 @@ import type { Swiper } from 'swiper/types';
 
 /**
  * The play/pause button of the preview in the editor, and the hold of a
- * marquee while its block is selected. A held preview is a paused one: the
- * button shows play, and a press runs it.
+ * marquee while its block is selected, or of autoplay while the popover of a
+ * slide is open. A held preview is a paused one: the button shows play, and a
+ * press runs it. After the hold it runs again, unless it was paused before.
  *
  * @param swiperRef The Swiper of the preview.
  * @param hasButton Whether the preview shows the button.
@@ -25,6 +26,7 @@ const usePausedPreview = (
 	// Swiper would also start a slider whose autoplay is off or has ended.
 	const hasStopped = useRef( false );
 	const wasPausedAtPress = useRef( false );
+	const wasPausedBeforeHold = useRef( false );
 
 	// Takes back a stop that has not happened yet.
 	const cancelStop = useRef( () => {} );
@@ -106,8 +108,9 @@ const usePausedPreview = (
 
 	useEffect( () => {
 		if ( isHeld ) {
+			wasPausedBeforeHold.current = isPaused;
 			pause();
-		} else if ( isPaused ) {
+		} else if ( isPaused && ! wasPausedBeforeHold.current ) {
 			play();
 		}
 		// eslint-disable-next-line react-hooks/exhaustive-deps

@@ -105,6 +105,16 @@ describe( 'a preview that is held while its block is selected', () => {
 		expect( isRunning() ).toBe( true );
 	} );
 
+	it( 'stays paused after the hold when it was paused before', () => {
+		press();
+		render( true, true );
+		render( true, false );
+		expect( preview.isPaused ).toBe( true );
+		expect( isRunning() ).toBe( false );
+		press();
+		expect( isRunning() ).toBe( true );
+	} );
+
 	it( 'is held again when a changed setting creates the slider again', () => {
 		render( true, true );
 		press();

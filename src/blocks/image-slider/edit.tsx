@@ -342,9 +342,13 @@ export default function Edit( {
 				() => shownImages
 		  ).flat()
 		: [];
+	// The popover of a slide would move away with it.
+	const [ isPopoverOpen, setIsPopoverOpen ] = useState( false );
 	// A marquee stands still while its slides and settings are worked on, and
 	// always for an author who asks for reduced motion.
-	const isHeld = isMarquee( attributes ) && ( isSelected || isReducedMotion );
+	const isHeld = isMarquee( attributes )
+		? isSelected || isReducedMotion
+		: autoplay && isPopoverOpen;
 	const {
 		isPaused,
 		toggle: togglePreview,
@@ -509,6 +513,18 @@ export default function Edit( {
 		index: number;
 		button: HTMLElement;
 	} | null >( null );
+
+	const hasPopover =
+		editingLink !== null ||
+		!! (
+			editingText ||
+			editingButton ||
+			editingOverlay ||
+			editingVideo ||
+			editingDeviceImages
+		);
+	// What holds the preview is needed above, before these states.
+	useEffect( () => setIsPopoverOpen( hasPopover ), [ hasPopover ] );
 
 	/** The video button of each slide. A new poster draws its slide anew */
 	const videoButtonsRef = useRef(

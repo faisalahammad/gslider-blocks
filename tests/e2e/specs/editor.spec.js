@@ -2317,6 +2317,76 @@ test( 'a video file of a slide gets captions with the keyboard', async ( {
 	} );
 } );
 
+test( 'a slide stays in place while its popover is open, though the slider plays', async ( {
+	page,
+} ) => {
+	await openEditor( page, '/wp-admin/post-new.php' );
+	await page.evaluate( () => {
+		const image =
+			'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+		const all = ( value ) => ( {
+			Desktop: value,
+			Tablet: value,
+			Mobile: value,
+		} );
+		window.wp.data.dispatch( 'core/block-editor' ).insertBlock(
+			window.wp.blocks.createBlock( 'gslider-blocks/image-slider', {
+				images: [ 'Alt 1', 'Alt 2', 'Alt 3', 'Alt 4' ].map(
+					( alt ) => ( { url: image, alt } )
+				),
+				carouselPerColumn: all( 1 ),
+				autoplay: true,
+				autoplayDelay: all( 1000 ),
+				pauseOnHover: false,
+				enableimageLinks: true,
+			} )
+		);
+	} );
+	const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
+	const slider = canvas.locator( '.swiper-initialized' ).first();
+	const state = () =>
+		slider.evaluate( ( { swiper } ) => ( {
+			slide: swiper.realIndex,
+			isMoving: swiper.animating,
+			isRunning: swiper.autoplay.running,
+		} ) );
+	const popovers = {
+		'Edit Link': '.gslider-image-link-popover',
+		'Edit Caption & Alt Text': '.gslider-slide-text-popover',
+	};
+	for ( const [ name, selector ] of Object.entries( popovers ) ) {
+		await expect
+			.poll( async () => ( await state() ).isRunning )
+			.toBe( true );
+		// Without the mouse: the slide can be on its way.
+		await slider.evaluate( ( { swiper }, label ) => {
+			swiper.slides[ swiper.activeIndex ]
+				.querySelector( `button[aria-label="${ label }"]` )
+				.click();
+		}, name );
+		const popover = page.locator( selector );
+		await expect( popover ).toBeVisible();
+		await expect
+			.poll( async () => ( await state() ).isMoving )
+			.toBe( false );
+		// It follows the slide to its place.
+		await page.waitForTimeout( 500 );
+		const { slide } = await state();
+		const { x } = await popover.boundingBox();
+		// Longer than two slides take.
+		await page.waitForTimeout( 3000 );
+		expect( await state() ).toEqual( {
+			slide,
+			isMoving: false,
+			isRunning: false,
+		} );
+		expect( ( await popover.boundingBox() ).x ).toBeCloseTo( x, 0 );
+		await page.keyboard.press( 'Escape' );
+		await expect( popover ).toHaveCount( 0 );
+	}
+	await expect.poll( async () => ( await state() ).isRunning ).toBe( true );
+} );
+
 test( 'a slide gets a tablet and a phone image with the keyboard', async ( {
 	page,
 } ) => {
