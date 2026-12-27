@@ -12,8 +12,7 @@ const WIDTHS = [ 1280, 390 ];
 /**
  * What has to stay in place in each preset. With six pictures Gallery Grid needs
  * no arrows, and their room goes. Horizon hides its arrows until they are in
- * place, and Contents moves its captions to the list, whose height on a phone
- * depends on the names.
+ * place.
  */
 const PRESETS = {
 	stack: [ 'slider', 'picture', 'caption', 'arrow', 'text' ],
@@ -21,7 +20,6 @@ const PRESETS = {
 	framed: [ 'slider', 'picture', 'caption', 'arrow', 'text' ],
 	horizon: [ 'slider', 'picture', 'caption', 'text' ],
 	'gallery-grid': [ 'picture', 'lastPicture' ],
-	contents: [ 'picture' ],
 };
 
 /**

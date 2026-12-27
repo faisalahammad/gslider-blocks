@@ -1589,37 +1589,6 @@ const IMAGE_SLIDER_PRESETS = {
 			[ '.swiper-pagination', 'color', 'rgb(0, 0, 255)' ],
 		],
 	},
-	Contents: {
-		look: [
-			[ '', 'display', 'grid', 'grid', 'block' ],
-			[ '', 'border-top-width', '1px' ],
-			[ '.swiper-pagination', 'font-size', '50px', '34px', '27px' ],
-			[ '.swiper-pagination', 'line-height', '54px', '37px', '31px' ],
-			[ '.swiper-pagination', 'position', 'static' ],
-			[
-				'.swiper-pagination-bullet-active',
-				'padding-left',
-				'22px',
-				'22px',
-				'0px',
-			],
-			[
-				'.swiper-pagination-bullet',
-				'background-color',
-				'rgba(0, 0, 0, 0)',
-			],
-		],
-		changes: {
-			paginationFractionColor: '#ff0000',
-			paginationFractionFontSize: sameOnAll( '30' ),
-			paginationOutsideOffset: sameOnAll( '40' ),
-		},
-		changed: [
-			[ '.swiper-pagination-bullet-active', 'color', 'rgb(255, 0, 0)' ],
-			[ '.swiper-pagination-bullet-active', 'font-size', '30px' ],
-			[ '', 'margin-bottom', '40px' ],
-		],
-	},
 	Unfold: {
 		look: [
 			[

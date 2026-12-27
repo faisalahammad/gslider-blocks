@@ -200,7 +200,6 @@ const START_PRESETS = [
 	'framed',
 	'horizon',
 	'gallery-grid',
-	'contents',
 ];
 
 const TITLES = [
@@ -1164,11 +1163,16 @@ const PAGES = {
 	// In a group with a background color, where themes style buttons the most.
 	'image-in-colored-group': [
 		'<!-- wp:group {"style":{"color":{"background":"#ffffff","text":"#28303d"}}} --><div class="wp-block-group has-text-color has-background" style="color:#28303d;background-color:#ffffff">',
-		preset( 'contents', titledSlides ),
-		preset( 'contents', titledSlides, {
-			paginationFractionColor: '#aa0000',
-			paginationFractionColorHover: '#0000cc',
-		} ),
+		[ 'image-slider', { paginationType: 'names' }, titledSlides ],
+		[
+			'image-slider',
+			{
+				paginationType: 'names',
+				paginationFractionColor: '#aa0000',
+				paginationFractionColorHover: '#0000cc',
+			},
+			titledSlides,
+		],
 		preset( 'hero', titledSlides ),
 		preset( 'marquee', titledSlides ),
 		[ 'image-slider', { autoplay: true, showPlayPause: true } ],

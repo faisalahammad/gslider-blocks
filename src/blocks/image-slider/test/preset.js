@@ -707,37 +707,6 @@ describe( 'The Next Up preset', () => {
 	} );
 } );
 
-describe( 'The Contents preset', () => {
-	it( 'lists the names of the slides beside a vertical slider', () => {
-		const { contents } = presetStyles;
-		expect( contents ).toMatchObject( {
-			carouselDirection: 'vertical',
-			carouselVerticalDevices: {
-				Desktop: true,
-				Tablet: true,
-				Mobile: false,
-			},
-			carouselPerColumn: onDevices( 1 ),
-			paginationType: 'names',
-			showCaption: onDevices( true ),
-			showNavigation: onDevices( false ),
-		} );
-		const block = serializedBlock(
-			metadata.name,
-			applyPreset(
-				{
-					...defaults,
-					images: [ { id: 1, url: 'https://example.com/1.jpg' } ],
-				},
-				'contents'
-			)
-		);
-		expect( block ).toContain( ' has-names is-preset-contents' );
-		// What Swiper gets is one of its own types.
-		expect( block ).toContain( '&quot;type&quot;:&quot;bullets&quot;' );
-	} );
-} );
-
 describe( 'The Unfold preset', () => {
 	const markupOf = ( slug ) =>
 		serializedBlock(

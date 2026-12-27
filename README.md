@@ -114,7 +114,7 @@ GSlider Blocks features an enterprise **23-component design system** modeled dir
 | 1 | 🎯 **Base Slider** | High-impact homepage hero sliders with headings, CTAs & custom backgrounds | ✅ Production |
 | 2 | 📝 **Flexi Content** | Full creative freedom: nest any WordPress block inside responsive slides | ✅ Production |
 | 3 | 🏢 **Logo Carousel** | Client & partner brand showcases with grayscale hover animations and links | ✅ Production |
-| 4 | 🖼️ **Image Slider** | Photos, products or artwork with 17 presets, a lightbox, a thumbnail strip, video slides, seven effects, a continuous marquee and the Unfold layout | ✅ Production |
+| 4 | 🖼️ **Image Slider** | Photos, products or artwork with 16 presets, a lightbox, a thumbnail strip, video slides, seven effects, a continuous marquee and the Unfold layout | ✅ Production |
 | 5 | ⭐ **Testimonial Carousel** | Social proof reviews with fractional star ratings, avatars & quotes | ✅ Production |
 | 6 | 📰 **Post Carousel** | Posts, pages or any custom post type from a query, as a carousel, grid or marquee, with 13 presets | ✅ Production |
 | 7 | 🗞️ **News Ticker** | The latest headlines on one line, with step, marquee, vertical and typewriter styles | ✅ Production |

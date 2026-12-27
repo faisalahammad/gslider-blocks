@@ -56,7 +56,7 @@ Display client logos, partner brands, or sponsor images in a beautiful, animated
 **4. Image Slider Block**
 Show photos, products or artwork as a slider, a carousel, a moving row or a row of doors, and start from a preset.
 
-* 17 presets: Standard, Classic, Hero, Theatre, Split, Thumbnails, Gallery Grid, Arches, Framed, Stack, Coverflow, Filmstrip, Marquee, Horizon, Next Up, Contents, and Unfold
+* 16 presets: Standard, Classic, Hero, Theatre, Split, Thumbnails, Gallery Grid, Arches, Framed, Stack, Coverflow, Filmstrip, Marquee, Horizon, Next Up, and Unfold
 * 2 patterns with pictures to replace: Thumbnail Gallery and Unfolding Panels
 * Lightbox: Opens images and videos in a full-screen overlay with zoom, captions, thumbnails, a counter, an optional slideshow and full keyboard and screen reader support, switched on per device. Custom links open where it is off
 * Video Slides: Play a video file, YouTube or Vimeo in a slide. Nothing of the video loads before a click on its play button. A video file can have captions, or play as a silent background loop, which loads when its slide comes into view
@@ -327,7 +327,6 @@ The plugin does not track usage or send any data about the site.
 * Marquee: a tilted ribbon of pictures that never stops, with a pause button.
 * Horizon: three wide strips that move up and down.
 * Next Up: a big poster with the next picture waiting in the corner.
-* Contents: a large list of names beside the picture.
 * Unfold: one large picture beside narrow doors. Press a door to open it.
 * Two patterns with pictures to replace: Thumbnail Gallery and Unfolding Panels.
 

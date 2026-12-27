@@ -34,7 +34,7 @@ GSlider Blocks provides three fast ways to insert sliders into any page, post, o
    - 🎯 **Base Slider**: Hero sliders with titles, descriptions, and CTA buttons.
    - 📝 **Flexi Content**: Nest arbitrary Gutenberg blocks inside responsive slides.
    - 🏢 **Logo Carousel**: Client/partner brand showcases with hover effects.
-   - 🖼️ **Image Slider**: Image sliders with 17 presets, a lightbox, thumbnails, video slides, captions, and links.
+   - 🖼️ **Image Slider**: Image sliders with 16 presets, a lightbox, thumbnails, video slides, captions, and links.
    - ⭐ **Testimonial Carousel**: Customer reviews with star ratings and author avatars.
 
 ### 2. Slash Command

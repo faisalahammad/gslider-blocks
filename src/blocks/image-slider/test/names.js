@@ -9,7 +9,6 @@ import definitions from '../attributes';
 import { canHaveNames, namesClass, withNames } from '../names';
 import { followNames, namesPagination } from '../namesPagination';
 import generateImageSliderStyle from '../styling';
-import applyPreset from './fixtures/applyPreset';
 
 const onDevices = ( value ) => ( {
 	Desktop: value,
@@ -204,7 +203,8 @@ describe( 'the room of the list before the start', () => {
 	const counts = ( attributes ) =>
 		[
 			...generateImageSliderStyle( {
-				...applyPreset( defaults, 'contents' ),
+				...defaults,
+				paginationType: 'names',
 				images: [ { id: 1 }, { id: 2, hidden: true }, { id: 3 } ],
 				...attributes,
 			} ).matchAll( /--gslider-names: (\d+)/g ),

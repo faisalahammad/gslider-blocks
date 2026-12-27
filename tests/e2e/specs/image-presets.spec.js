@@ -159,7 +159,7 @@ test( 'the names and the pause button do not look like the buttons of a theme', 
 		const result = {};
 		for ( const [ index, name ] of [ 'inherited', 'chosen' ].entries() ) {
 			const names = page
-				.locator( '.is-preset-contents' )
+				.locator( '.has-names' )
 				.nth( index )
 				.locator( '.swiper-pagination-bullet' );
 			for ( const place of [ 0, 1 ] ) {
