@@ -1,3 +1,4 @@
+@use "sass:math";
 @use "../../../carousel/styles/caption-position";
 
 /*
@@ -6,6 +7,44 @@
  */
 // How large the text is in a narrow column: 32px for 46px, as on phones.
 $narrow: 0.7;
+
+// Every number of the slider, from which on a rule counts.
+$number: "> .swiper > .swiper-pagination:not(.swiper-pagination-bullets-dynamic) > .swiper-pagination-bullet";
+
+/*
+ * Room above the text for more lines of numbers, up to 30 of them. On the row
+ * of the slides, as a container query does not reach the wrapper.
+ *
+ * $line: How many numbers a line has at least.
+ */
+@mixin room-for-lines($line) {
+
+	@for $more from 1 through math.ceil(math.div(30, $line)) - 1 {
+
+		&:has(#{$number}:nth-child(#{$line * $more + 1})) .swiper-wrapper {
+			--gslider-split-more-numbers: #{36px * $more};
+		}
+	}
+}
+
+/*
+ * The numbers above the text of a narrow slider. Fewer stand in a line, so each
+ * is 24px wide or more. Five numbers and less stay as they are.
+ */
+@mixin narrow-lines {
+
+	@each $line, $width in (8: "(min-width: 260px) and (max-width: 307.98px)", 6: "(max-width: 259.98px)") {
+
+		@container #{$width} {
+
+			@include room-for-lines($line);
+
+			&:has(#{$number}:nth-child(6)) #{$number} {
+				max-width: math.div(100%, $line);
+			}
+		}
+	}
+}
 
 @mixin styles {
 
@@ -240,6 +279,16 @@ $narrow: 0.7;
 					display: none;
 				}
 			}
+
+			// Ten in a line, where they would need a second one.
+			@container (min-width: 308px) and (max-width: 383.98px) {
+
+				&:has(#{$number}:nth-child(8)) #{$number} {
+					max-width: 10%;
+				}
+			}
+
+			@include narrow-lines;
 		}
 
 		/*
@@ -289,6 +338,21 @@ $narrow: 0.7;
 
 						> .swiper > .swiper-pagination .swiper-pagination-bullet {
 							max-width: 10%;
+						}
+					}
+
+					@include narrow-lines;
+				}
+
+				// Beside the image, in a panel with room for five in a line.
+				&:is(.is-caption-split-beside, .is-caption-split:not(.is-caption-split-stack-#{$device})) {
+
+					@container (min-width: 600px) and (max-width: 1039.98px) {
+
+						@include room-for-lines(5);
+
+						&:has(#{$number}:nth-child(6)) #{$number} {
+							max-width: 20%;
 						}
 					}
 				}
