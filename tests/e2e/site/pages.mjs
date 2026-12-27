@@ -1375,6 +1375,10 @@ const PAGES = {
 	'product-lightbox': [
 		[ 'product-carousel', { ...PRODUCTS, imageLightbox: true } ],
 	],
+	// filters.php keeps the previous lightbox on this page too.
+	'product-lightbox-legacy': [
+		[ 'product-carousel', { ...PRODUCTS, imageLightbox: true } ],
+	],
 	'image-lightbox-columns': [ imageColumns( false ) ],
 	'image-lightbox-columns-loop': [ imageColumns( true ) ],
 	// The thumbnails and the zoom differ between the devices, and the caption

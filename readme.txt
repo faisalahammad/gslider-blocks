@@ -303,6 +303,7 @@ The plugin does not track usage or send any data about the site.
 * Image Slider: Sliders that already have Autoplay on now show a play/pause button, without saving them again. There are two ways to switch it off. For one slider, turn off Play/Pause Button under Carousel Settings and save the page. For all sliders saved before this version, return false from the filter `gslider_runtime_play_pause`.
 * Image Slider: A new lightbox, ZenLightbox, opens in every slider that has the lightbox on, without saving it again. The filter `gslider_legacy_lightbox` brings back the previous one for now. It will be removed in a later release.
 * Flexi Content: Sliders with the image lightbox on open their images in ZenLightbox too, with the captions of the images. The same filter brings back the previous lightbox for now.
+* Product Carousel: Carousels with the image lightbox on open the images of a product in ZenLightbox too. The same filter brings back the previous lightbox for now.
 * Image Slider: Pagination dots are easier to hit. Up to 10 dots, and dynamic dots, stand 8 pixels further apart. To get the old spacing back, set `--swiper-pagination-bullet-horizontal-gap: 4px` on the block in your own CSS.
 * Image Slider: Phones and tablets load a smaller file of each picture from the media library. The filter `gslider_responsive_images` turns it off, and `gslider_responsive_images_sizes` changes the sizes.
 * Image Slider: For visitors who ask for reduced motion, the slider no longer moves on its own and changes slides without animation.

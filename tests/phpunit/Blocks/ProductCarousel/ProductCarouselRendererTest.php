@@ -1065,13 +1065,37 @@ class ProductCarouselRendererTest {
 		$this->assert_same( 4, ProductCarouselRenderer::first_view_count( array( 'peekNextProduct' => array( 'Desktop' => true ) ) ), 'A peeking card counts' );
 		$this->assert_same( 5, ProductCarouselRenderer::first_view_count( array( 'carouselPerColumn' => array( 'Desktop' => 2, 'Tablet' => 5, 'Mobile' => 1 ) ) ), 'whichever device has the most columns' );
 
-		$features = array(
-			'enableLightbox'  => 'gslider-test-lightbox',
-			'enableCountdown' => 'gslider-test-countdown',
-		);
-		$this->assert_same( array(), ProductCarouselRenderer::feature_script_handles( array(), $features ), 'No feature script loads with every feature off' );
-		$this->assert_same( array( 'gslider-test-countdown' ), ProductCarouselRenderer::feature_script_handles( array( 'enableCountdown' => true, 'enableLightbox' => false ), $features ), 'A feature script loads only when its feature is on' );
-		$this->assert_same( array( 'imageLightbox' => 'gslider-blocks-fslightbox-script' ), ProductCarouselRenderer::FEATURE_SCRIPTS, 'The image lightbox loads fsLightbox only where it is on' );
+		$handles = static function ( array $attributes, $block = null ): array {
+			$GLOBALS['enqueued_scripts'] = array();
+			$GLOBALS['enqueued_styles']  = array();
+			$html = ProductCarouselRenderer::render( $attributes, '', $block );
+			$used = array_merge( array_keys( $GLOBALS['enqueued_scripts'] ), array_keys( $GLOBALS['enqueued_styles'] ) );
+			return array(
+				array_values( preg_grep( '/lightbox/', $used ) ),
+				substr_count( $html, ' data-gslider-lightbox-labels="' ),
+				substr_count( $html, ' data-gslider-legacy-lightbox' ),
+			);
+		};
+		// The files are for a visitor's page only.
+		$GLOBALS['is_admin_mock'] = false;
+		$new = array( 'gslider-blocks-zenlightbox-script', 'gslider-blocks-zenlightbox-style' );
+		$on  = array( 'imageLightbox' => true );
+		$this->assert_same( array( array(), 0, 0 ), $handles( array() ), 'Without the image lightbox no lightbox file loads' );
+		$this->assert_same( array( $new, 1, 0 ), $handles( $on ), 'With it both ZenLightbox files load and the wrapper gets the labels' );
+		$given = array();
+		$ask   = static function ( $legacy, $html, $block ) use ( &$given ) {
+			$given = $block;
+			return true;
+		};
+		add_filter( 'gslider_legacy_lightbox', $ask, 10, 3 );
+		$this->assert_same( array( array( 'gslider-blocks-fslightbox-script' ), 0, 1 ), $handles( $on ), 'gslider_legacy_lightbox brings back the previous one' );
+		$this->assert_same( array( 'blockName' => 'gslider-blocks/product-carousel', 'attrs' => $on ), $given, 'The filter gets the name and the attributes of the block' );
+		remove_all_filters( 'gslider_legacy_lightbox' );
+		add_filter( 'gslider_load_lightbox', '__return_false' );
+		$this->assert_same( array( array(), 0, 0 ), $handles( $on ), 'gslider_load_lightbox keeps it off' );
+		remove_all_filters( 'gslider_load_lightbox' );
+		unset( $GLOBALS['is_admin_mock'] );
+		$this->assert_same( array( array(), 0, 0 ), $handles( $on ), 'The admin gets the block without them' );
 		$this->assert_same( array( true, false ), array( ProductCarouselRenderer::build_card_context( array( 'imageLightbox' => true ) )['image_lightbox'], ProductCarouselRenderer::build_card_context( array() )['image_lightbox'] ), 'The lightbox option reaches the cards' );
 	}
 

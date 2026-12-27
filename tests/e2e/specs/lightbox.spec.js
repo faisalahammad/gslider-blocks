@@ -969,7 +969,7 @@ test( 'flexi-lightbox-legacy: the filter brings back the previous lightbox', asy
 } );
 
 /** The lightbox of Product Carousel. */
-const PRODUCT = VENDORED;
+const PRODUCT = ZENLIGHTBOX;
 
 const PRODUCT_LINK = 'a[data-gslider-lightbox]';
 
@@ -1042,4 +1042,25 @@ test( 'product-lightbox: a drag that ends on an image opens nothing', async ( {
 	const first = await slider.view();
 	expect( await slider.swipe() ).not.toEqual( first );
 	await expect( page.locator( PRODUCT.dialog ) ).toHaveCount( 0 );
+} );
+
+test( 'product-lightbox-legacy: the filter brings back the previous lightbox', async ( {
+	page,
+} ) => {
+	const slider = await open(
+		page,
+		'product-lightbox-legacy',
+		1280,
+		'load',
+		'product-carousel'
+	);
+	const active = slider.track.locator(
+		`.swiper-slide-active ${ PRODUCT_LINK }`
+	);
+	const [ first ] = await pathsOf( active );
+	await active.click();
+	await expectImage( page, VENDORED, first );
+	await closeLightbox( page, VENDORED );
+	await expect( active ).toBeFocused();
+	expect( await lightboxFiles( page ) ).toEqual( [ 'fslightbox.min.js' ] );
 } );

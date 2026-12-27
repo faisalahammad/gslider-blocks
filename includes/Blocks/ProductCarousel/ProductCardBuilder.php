@@ -318,14 +318,15 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
                 ? ' tabindex="-1" aria-hidden="true"'
                 : ' aria-label="' . esc_attr( $name ) . '"';
             $image_href            = $link;
-            $lightbox              = ! empty( $context['image_lightbox'] ) && '' !== $image ? self::lightbox_sources( $product ) : array();
+            $lightbox              = ! empty( $context['image_lightbox'] ) && '' !== $image ? self::lightbox_images( $product, $name ) : array();
             if ( $lightbox ) {
                 // The image opens the photos instead of the product: a link of its own, reachable by keyboard.
-                $image_href            = $lightbox[0];
+                $image_href            = $lightbox[0]['src'];
                 $image_link_attributes = ' aria-haspopup="dialog" aria-label="' . esc_attr(
                     /* translators: %s: product name. */
                     sprintf( __( 'View larger images of %s', 'gslider-blocks' ), $name )
-                ) . '" data-gslider-lightbox="' . esc_attr( (string) wp_json_encode( $lightbox ) ) . '"';
+                ) . '" data-gslider-lightbox="' . esc_attr( (string) wp_json_encode( array_column( $lightbox, 'src' ) ) )
+                    . '" data-gslider-lightbox-alt="' . esc_attr( (string) wp_json_encode( array_column( $lightbox, 'alt' ) ) ) . '"';
             }
 
             // `first` and `last` mark the columns of WooCommerce's shop grid, which a carousel does not have.
@@ -802,25 +803,32 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
         }
 
         /**
-         * Full-size URLs of the product image and its gallery, for the image
+         * The product image and its gallery in full size, for the image
          * lightbox; each image once. A product without an image has none, so
          * its image keeps linking to the product.
          *
-         * @since 1.2.4
+         * @since 1.2.5
          *
          * @param \WC_Product $product Product.
-         * @return string[] Image URLs.
+         * @param string      $name    Product name, for an image without its own text.
+         * @return array<int, array{src: string, alt: string}> Address and alternative text of each image.
          */
-        public static function lightbox_sources( \WC_Product $product ): array {
-            $ids  = array_merge( array( (int) $product->get_image_id() ), array_map( 'intval', (array) $product->get_gallery_image_ids() ) );
-            $urls = array();
+        public static function lightbox_images( \WC_Product $product, string $name ): array {
+            $ids    = array_merge( array( (int) $product->get_image_id() ), array_map( 'intval', (array) $product->get_gallery_image_ids() ) );
+            $images = array();
             foreach ( array_unique( array_filter( $ids ) ) as $id ) {
                 $url = wp_get_attachment_image_url( $id, 'full' );
-                if ( is_string( $url ) && '' !== $url ) {
-                    $urls[] = esc_url_raw( $url );
+                $src = is_string( $url ) ? esc_url_raw( $url ) : '';
+                if ( '' === $src || isset( $images[ $src ] ) ) {
+                    continue;
                 }
+                $alt            = trim( wp_strip_all_tags( (string) get_post_meta( $id, '_wp_attachment_image_alt', true ) ) );
+                $images[ $src ] = array(
+                    'src' => $src,
+                    'alt' => '' !== $alt ? $alt : $name,
+                );
             }
-            return array_values( array_unique( $urls ) );
+            return array_values( $images );
         }
 
         /**

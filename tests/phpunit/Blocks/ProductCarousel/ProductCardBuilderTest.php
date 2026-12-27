@@ -1458,15 +1458,20 @@ class ProductCardBuilderTest {
 				'gallery_image_ids' => array( 91, 92, 91, 0 ),
 			)
 		);
+		$GLOBALS['gslider_test_post_meta'] = array( 91 => array( '_wp_attachment_image_alt' => ' A "folded" <b>shirt</b> ' ) );
 		$bare    = gslider_wc_stub_add_product( array( 'name' => 'No Photo' ) );
 		$link    = 'https://example.org/product/product-' . $product->get_id() . '/';
 
 		$this->assert_same(
-			array( 'https://example.org/wp-content/uploads/image-90-full.jpg', 'https://example.org/wp-content/uploads/image-91-full.jpg', 'https://example.org/wp-content/uploads/image-92-full.jpg' ),
-			ProductCardBuilder::lightbox_sources( $product ),
-			'The main image, then each gallery image once, full size'
+			array(
+				array( 'src' => 'https://example.org/wp-content/uploads/image-90-full.jpg', 'alt' => 'Linen & Shirt' ),
+				array( 'src' => 'https://example.org/wp-content/uploads/image-91-full.jpg', 'alt' => 'A "folded" shirt' ),
+				array( 'src' => 'https://example.org/wp-content/uploads/image-92-full.jpg', 'alt' => 'Linen & Shirt' ),
+			),
+			ProductCardBuilder::lightbox_images( $product, 'Linen & Shirt' ),
+			'The main image, then each gallery image once, full size, with its own text or the product name'
 		);
-		$this->assert_same( array(), ProductCardBuilder::lightbox_sources( $bare ), 'A product without an image has no sources' );
+		$this->assert_same( array(), ProductCardBuilder::lightbox_images( $bare, 'No Photo' ), 'A product without an image has none' );
 
 		$html = ProductCardBuilder::render_card( $product );
 		$this->assert_contains( '<a class="gslider-product-carousel-image-link" href="' . $link . '" tabindex="-1" aria-hidden="true">', $html, 'Without the option the image is the pointer-only product link' );
@@ -1474,12 +1479,15 @@ class ProductCardBuilderTest {
 		$html = ProductCardBuilder::render_card( $product, array( 'image_lightbox' => true ) );
 		$this->assert_contains( '<a class="gslider-product-carousel-image-link" href="https://example.org/wp-content/uploads/image-90-full.jpg" aria-haspopup="dialog" aria-label="View larger images of Linen &amp; Shirt" data-gslider-lightbox="', $html, 'With the option the image links to its full size, named, keyboard-reachable' );
 		$this->assert_contains( 'image-92-full.jpg&quot;]"', $html, 'The sources are an escaped JSON list' );
+		preg_match( '/data-gslider-lightbox-alt="([^"]*)"/', $html, $match );
+		$this->assert_same( array( 'Linen & Shirt', 'A "folded" shirt', 'Linen & Shirt' ), json_decode( html_entity_decode( $match[1] ?? '', ENT_QUOTES ), true ), 'So are their texts, in the same order' );
 		$this->assert_true( false === strpos( $html, 'tabindex="-1"' ), 'The lightbox link is not taken out of the tab order' );
 		$this->assert_contains( '<a class="gslider-product-carousel-name-link" href="' . $link . '">', $html, 'The name still links to the product' );
 
 		$html = ProductCardBuilder::render_card( $bare, array( 'image_lightbox' => true ) );
 		$this->assert_true( false === strpos( $html, 'data-gslider-lightbox' ), 'A product without an image keeps the product link' );
 		$this->assert_true( false === strpos( ProductCardBuilder::render_card( $product, array( 'image_lightbox' => true, 'show_image' => false ) ), 'data-gslider-lightbox' ), 'A hidden image prints no lightbox' );
+		unset( $GLOBALS['gslider_test_post_meta'] );
 	}
 
 	/**

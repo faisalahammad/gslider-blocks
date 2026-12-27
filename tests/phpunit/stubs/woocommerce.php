@@ -1513,6 +1513,20 @@ if ( ! function_exists( 'wp_get_attachment_image_url' ) ) {
 	}
 }
 
+if ( ! function_exists( 'get_post_meta' ) ) {
+	/**
+	 * Stub for WordPress get_post_meta(). Reads `$GLOBALS['gslider_test_post_meta']`.
+	 *
+	 * @param int    $post_id Post ID.
+	 * @param string $key     Meta key.
+	 * @param bool   $single  Not used: always one value.
+	 * @return mixed The value, or an empty string.
+	 */
+	function get_post_meta( $post_id, $key = '', $single = false ) {
+		return $GLOBALS['gslider_test_post_meta'][ $post_id ][ $key ] ?? '';
+	}
+}
+
 if ( ! function_exists( 'is_protected_meta' ) ) {
 	/**
 	 * Stub for WordPress is_protected_meta(): keys that start with "_", or

@@ -9,6 +9,7 @@ import bindEntrance from '@Carousel/entrance';
 import { bindAddToCart } from './cart';
 import { bindVariations } from './variations';
 import { initEmbedVideos, syncEmbedVideos } from '@Carousel/embedVideo';
+import { bindProductLightbox } from './lightbox';
 import { bindCountdowns } from './countdown';
 import { bindQuickView } from './quickView';
 import { loadRecentlyViewed } from './recentlyViewed';
@@ -199,55 +200,6 @@ export const bindShare = ( wrapper ) => {
 };
 
 /**
- * Image lightbox: an image link with `data-gslider-lightbox` opens the
- * product image and its gallery in fsLightbox (enqueued only for blocks with
- * the option on), and focus goes back to the link when it closes. Without
- * the script the link still opens the full-size image.
- *
- * @param {Element} wrapper Carousel wrapper.
- */
-export const bindLightbox = ( wrapper ) => {
-	const view = wrapper.ownerDocument.defaultView;
-	if (
-		typeof view?.FsLightbox !== 'function' ||
-		wrapper.dataset.gsliderLightbox === 'true'
-	) {
-		return;
-	}
-	wrapper.dataset.gsliderLightbox = 'true';
-	const lightboxes = new WeakMap();
-
-	wrapper.addEventListener( 'click', ( event ) => {
-		const link = event.target.closest?.( '[data-gslider-lightbox]' );
-		if ( ! link || ! wrapper.contains( link ) ) {
-			return;
-		}
-		let sources = [];
-		try {
-			sources = JSON.parse( link.dataset.gsliderLightbox || '[]' );
-		} catch ( error ) {
-			return;
-		}
-		sources = Array.isArray( sources )
-			? sources.filter( ( src ) => typeof src === 'string' && src )
-			: [];
-		if ( ! sources.length ) {
-			return;
-		}
-		event.preventDefault();
-		let lightbox = lightboxes.get( link );
-		if ( ! lightbox ) {
-			lightbox = new view.FsLightbox();
-			lightbox.props.sources = sources;
-			lightbox.props.types = sources.map( () => 'image' );
-			lightbox.props.onClose = () => link.focus();
-			lightboxes.set( link, lightbox );
-		}
-		lightbox.open();
-	} );
-};
-
-/**
  * Product videos: the shared facade loads a player only on a play click; a
  * player on a slide that left the view is paused, and the carousel's
  * autoplay stops while a video plays.
@@ -281,7 +233,7 @@ const bindParts = ( wrapper ) => {
 	bindCardLink( wrapper );
 	bindEntrance( wrapper, '.gslider-product-carousel-card' );
 	bindShare( wrapper );
-	bindLightbox( wrapper );
+	bindProductLightbox( wrapper );
 	bindVideos( wrapper );
 	bindVariations( wrapper );
 	bindCountdowns( wrapper );

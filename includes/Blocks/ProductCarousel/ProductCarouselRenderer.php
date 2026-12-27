@@ -12,6 +12,7 @@
 
 namespace GSlider\Blocks\ProductCarousel;
 
+use GSlider\Assets\FrontendAssets;
 use GSlider\Carousel\AnimationContext;
 use GSlider\Carousel\AttributeSanitizer;
 use GSlider\Carousel\CarouselEffect;
@@ -62,21 +63,6 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
          * @var float
          */
         public const PEEK = 0.25;
-
-        /**
-         * Scripts of optional features, loaded only on pages where a block has
-         * the feature on: the attribute that turns the feature on, mapped to
-         * the handle of its registered script. The carousel itself needs only
-         * the block's view script. A feature issue (lightbox, quick view,
-         * countdown, variations) registers its script and adds it here.
-         *
-         * @since 1.2.4
-         *
-         * @var array<string, string>
-         */
-        public const FEATURE_SCRIPTS = array(
-            'imageLightbox' => 'gslider-blocks-fslightbox-script',
-        );
 
         /**
          * Preset a block without a `presetStyle` attribute uses.
@@ -168,10 +154,6 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
                 }
             }
 
-            foreach ( self::feature_script_handles( $attributes, self::FEATURE_SCRIPTS ) as $handle ) {
-                wp_enqueue_script( $handle );
-            }
-
             $parts    = self::slider_parts( $attributes, $context );
             $settings = $parts['settings'];
             $layout   = array_merge( false !== ( $attributes['equalHeight'] ?? true ) ? array( 'has-equal-height' ) : array(), ! empty( $attributes['wholeCardLink'] ) ? array( 'has-card-link' ) : array(), ! empty( $attributes['salePriceFirst'] ) ? array( 'has-sale-price-first' ) : array(), 'icon' === ( $attributes['addToCartStyle'] ?? '' ) ? array( 'has-icon-button' ) : array(), ! empty( $attributes['centeredSlides'] ) && 'carousel' === $context['carousel_mode'] ? array( 'has-centered-slides' ) : array(), 'theme' === ( $attributes['cardSource'] ?? '' ) ? array( 'is-theme-card' ) : array(), self::badge_classes( $attributes ), self::image_classes( $attributes ), self::grid_classes( $attributes ), self::visibility_classes( $attributes ) );
@@ -203,6 +185,7 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
             $html .= '' !== $nav_outside ? $nav_outside . "\n" : '';
             $html .= '' !== $pagination_outside ? $pagination_outside . "\n" : '';
             $html .= '</div>' . "\n";
+            $html  = self::with_lightbox( $html, $attributes, $block );
 
             if ( ! $recent && ProductSchemaBuilder::is_enabled( $attributes ) && RequestContext::is_frontend_request() ) {
                 $html .= ProductSchemaBuilder::build( $shown, $attributes );
@@ -737,23 +720,27 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
         }
 
         /**
-         * Handles of the optional feature scripts a block needs: one per
-         * feature that is on.
+         * Loads the lightbox for a carousel whose images open in it, and marks
+         * the wrapper for the view script.
          *
-         * @since 1.2.4
+         * @since 1.2.5
          *
-         * @param array                 $attributes Block attributes.
-         * @param array<string, string> $features   Feature attribute => script handle.
-         * @return string[] Script handles.
+         * @param string         $html       Rendered carousel.
+         * @param array          $attributes Block attributes.
+         * @param \WP_Block|null $block      Block instance.
+         * @return string The carousel, unchanged without the lightbox.
          */
-        public static function feature_script_handles( array $attributes, array $features ): array {
-            $handles = array();
-            foreach ( $features as $attribute => $handle ) {
-                if ( ! empty( $attributes[ $attribute ] ) && is_string( $handle ) && '' !== $handle ) {
-                    $handles[] = $handle;
-                }
+        private static function with_lightbox( string $html, array $attributes, $block ): string {
+            $assets = FrontendAssets::getInstance();
+            $parsed = is_object( $block ) && ! empty( $block->parsed_block ) ? (array) $block->parsed_block : array(
+                'blockName' => 'gslider-blocks/product-carousel',
+                'attrs'     => $attributes,
+            );
+            // The block has no saved markup to give to the filter.
+            if ( ! $assets->should_load_lightbox( ! empty( $attributes['imageLightbox'] ), null, $parsed ) ) {
+                return $html;
             }
-            return array_values( array_unique( $handles ) );
+            return (string) $assets->prepare_lightbox( $html, $parsed, self::WRAPPER_CLASS );
         }
 
         /**
