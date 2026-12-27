@@ -3449,6 +3449,91 @@ test( 'the presets Arches and Split fit into a narrow column of a wide page', as
 	await press( page );
 } );
 
+test( 'four presets keep their captions in a narrow column of a wide page', async ( {
+	page,
+} ) => {
+	await page.setViewportSize( { width: 1280, height: 900 } );
+	await openEditor( page, '/wp-admin/post-new.php' );
+	// Each preset in a column, in a Stack and in a Stack that stretches its blocks.
+	await page.evaluate( async () => {
+		const { createBlock, cloneBlock, parse } = window.wp.blocks;
+		const [ { content } ] = await window.wp.apiFetch( {
+			path: '/wp/v2/pages?slug=image-presets-narrow&context=edit',
+		} );
+		const sliders = parse( content.raw ).find(
+			( { name } ) => name === 'core/group'
+		).innerBlocks;
+		const stack = { type: 'flex', orientation: 'vertical' };
+		window.wp.data.dispatch( 'core/block-editor' ).insertBlocks(
+			[
+				{ type: 'default' },
+				stack,
+				{ ...stack, justifyContent: 'stretch' },
+			].map( ( layout ) =>
+				createBlock( 'core/columns', { isStackedOnMobile: false }, [
+					createBlock( 'core/column', { width: '320px' }, [
+						createBlock(
+							'core/group',
+							{ layout },
+							sliders.map( ( slider ) => cloneBlock( slider ) )
+						),
+					] ),
+					createBlock( 'core/column' ),
+				] )
+			)
+		);
+	} );
+
+	// What is wrong with each slider, and nothing where all is well.
+	const faults = ( root ) =>
+		root
+			.locator( '.gslider-image-slider-wrapper' )
+			.evaluateAll( ( wrappers ) =>
+				wrappers.map( ( wrapper ) => {
+					const { offsetWidth, ownerDocument } = wrapper;
+					if ( offsetWidth !== 320 ) {
+						return `${ offsetWidth }px wide`;
+					}
+					const caption = wrapper.querySelector(
+						'.swiper-slide-active .gslider-image-slider-caption'
+					);
+					if ( ! caption ) {
+						return 'not started';
+					}
+					const range = ownerDocument.createRange();
+					range.selectNodeContents( caption );
+					for ( const line of range.getClientRects() ) {
+						for (
+							let el = caption;
+							el !== wrapper;
+							el = el.parentElement
+						) {
+							const style = window.getComputedStyle( el );
+							const edge = el.getBoundingClientRect();
+							if (
+								( style.overflowX !== 'visible' &&
+									( line.left < edge.left - 1 ||
+										line.right > edge.right + 1 ) ) ||
+								// The box of a line is higher than its letters.
+								( style.overflowY !== 'visible' &&
+									( line.top < edge.top - 4 ||
+										line.bottom > edge.bottom + 4 ) )
+							) {
+								return 'the caption is cut';
+							}
+						}
+					}
+					return '';
+				} )
+			);
+	const none = Array( 12 ).fill( '' );
+	const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
+	await expect.poll( () => faults( canvas ) ).toEqual( none );
+
+	await page.goto( `/?p=${ await publish( page ) }` );
+	await expect.poll( () => faults( page ) ).toEqual( none );
+} );
+
 test( 'an image slider gets two rows in its settings', async ( { page } ) => {
 	await openEditor( page, '/wp-admin/post-new.php' );
 	await page.evaluate( () => {

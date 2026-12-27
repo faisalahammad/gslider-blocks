@@ -43,6 +43,18 @@
 				background: Highlight;
 			}
 		}
+
+		// In a narrow column a button without a size of its own is not as large as
+		// the title of a wide door.
+		@media (min-width: 768px) {
+
+			@container (max-width: 599.98px) {
+
+				.gslider-image-slider-button {
+					font-size: 0.5em;
+				}
+			}
+		}
 	}
 
 	.gslider-image-slider-wrapper.is-preset-unfold {
@@ -76,6 +88,50 @@
 		// As strong as the rule in `_unfold.scss`, which has its own size.
 		> .swiper > .swiper-wrapper > .swiper-slide > .gslider-image-slider-door-name {
 			font-size: 17px;
+		}
+
+		/*
+		 * In a narrow column of the page the open door has 40% of it. `zoom` keeps
+		 * the size, line height and spacing of the text in proportion, whatever the
+		 * settings say. The row is the container, see `_unfold.scss`.
+		 */
+		@media (min-width: 768px) {
+
+			@container (max-width: 599.98px) {
+
+				.gslider-image-slider-caption {
+					overflow-wrap: anywhere;
+					hyphens: auto;
+					zoom: 0.76;
+				}
+
+				.gslider-image-slider-button {
+					zoom: 1.3158;
+				}
+			}
+
+			@container (max-width: 480px) {
+
+				.gslider-image-slider-caption {
+					zoom: 0.6;
+				}
+
+				.gslider-image-slider-button {
+					zoom: 1.6667;
+				}
+			}
+
+			@container (max-width: 359.98px) {
+
+				.swiper-slide .gslider-image-slider-content-wrapper .gslider-image-slider-caption {
+					padding-inline: 24px;
+					zoom: 0.5;
+				}
+
+				.gslider-image-slider-button {
+					zoom: 2;
+				}
+			}
 		}
 
 		// The names of lying doors start where the text of the open one does.

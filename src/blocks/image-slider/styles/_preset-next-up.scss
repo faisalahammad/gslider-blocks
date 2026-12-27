@@ -42,6 +42,14 @@
 
 @mixin styles {
 
+	// The slider is a container and says nothing about its own width: it takes
+	// what is there, also in a Group that stands its blocks on top of each other,
+	// and gives way to a text beside it. A Row block has a rule in `style.scss`.
+	:where(.gslider-image-slider-wrapper.is-preset-next-up:not(.is-layout-flex:not(.is-vertical) > *)) {
+		flex-shrink: 1;
+		width: stretch;
+	}
+
 	// Light: a setting wins.
 	.gslider-image-slider-wrapper:where(.is-preset-next-up) {
 		// The places of the arrows in the settings.
@@ -172,6 +180,59 @@
 
 				.gslider-image-slider-button {
 					zoom: 1.6667;
+				}
+			}
+		}
+
+		/*
+		 * In a narrow column of the page: the title at the size of a phone, and the
+		 * number above the arrows, where it has room before the small picture.
+		 */
+		> .swiper:not(.gslider-post-thumbs) {
+			container-type: inline-size;
+		}
+
+		@media (min-width: 768px) {
+
+			@container (max-width: 599.98px) {
+
+				.swiper-slide .gslider-image-slider-content-wrapper .gslider-image-slider-caption {
+					// The 48px that are left for the ring of the small picture.
+					max-height: calc(72% - 48px / 0.55);
+					zoom: 0.55;
+				}
+
+				.swiper-slide .gslider-image-slider-button {
+					zoom: 1.8182;
+				}
+			}
+
+			@container (max-width: 480px) {
+
+				.swiper:not(.swiper-navigation-disabled) > .bottom-left ~ .swiper-pagination.swiper-pagination:is(.swiper-pagination-fraction, .swiper-pagination-bullets) {
+					--gslider-next-up-start: var(--gslider-next-up-edge);
+					--gslider-next-up-lift: calc(var(--gslider-next-up-bottom) + var(--gslider-next-up-arrow) + 14px);
+				}
+			}
+
+			@container (max-width: 359.98px) {
+
+				.swiper-slide .gslider-image-slider-content-wrapper .gslider-image-slider-caption {
+					max-height: calc(72% - 48px / 0.4);
+					zoom: 0.4;
+				}
+
+				.swiper-slide .gslider-image-slider-button {
+					zoom: 2.5;
+				}
+
+				> .swiper > .swiper-pagination {
+					--gslider-next-up-edge: 18px;
+				}
+
+				.swiper > .inside.bottom-left:is(.gslider-navigation-default-icon-wrapper, .gslider-navigation-custom-icon-wrapper) {
+
+					@include -from-left(18px);
 				}
 			}
 		}

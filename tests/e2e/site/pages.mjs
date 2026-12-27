@@ -172,6 +172,35 @@ const doors = ( count, attributes ) => [
 	} ) ),
 ];
 
+/** An image slider with the settings of a preset, as its saved fixture has them. */
+const preset = ( name, slides, attributes ) => {
+	const [ , saved ] = readFileSync(
+		new URL(
+			`../../../src/blocks/image-slider/test/fixtures/save/preset-${ name }.html`,
+			import.meta.url
+		),
+		'utf8'
+	).match( /^<!-- wp:\S+ (\{.*\}) -->/ );
+	const settings = JSON.parse( saved );
+	delete settings.blockId;
+	delete settings.images;
+	return [ 'image-slider', { ...settings, ...attributes }, slides ];
+};
+
+const NARROW_PRESETS = [ 'unfold', 'next-up', 'coverflow', 'horizon' ];
+
+const TITLES = [
+	'Morning light over the harbour',
+	'Photography',
+	'A long walk through the old town in the rain',
+];
+
+const titledSlides = times( 6, ( n ) => ( {
+	url: `${ IMAGES }/product-${ n }.svg`,
+	alt: `Image ${ n }`,
+	caption: TITLES[ ( n - 1 ) % 3 ],
+} ) );
+
 /** As the editor sets it up. One long caption, and one image without any. */
 const captionsBelow = ( attributes ) => [
 	'image-slider',
@@ -483,6 +512,13 @@ const PAGES = {
 		'<!-- wp:group {"layout":{"type":"flex","flexWrap":"nowrap"}} --><div class="wp-block-group">',
 		[ 'image-slider' ],
 		`${ PARAGRAPH }</div><!-- /wp:group -->`,
+	],
+	// A narrow column of the page, in a wide window.
+	'image-presets-narrow': [
+		'<!-- wp:html --><style>.e2e-narrow { width: 320px; }</style><!-- /wp:html -->',
+		'<!-- wp:group {"className":"e2e-narrow"} --><div class="wp-block-group e2e-narrow">',
+		...NARROW_PRESETS.map( ( name ) => preset( name, titledSlides ) ),
+		'</div><!-- /wp:group -->',
 	],
 	// The grid of a theme, with the slider inside a cell.
 	'image-grid': [

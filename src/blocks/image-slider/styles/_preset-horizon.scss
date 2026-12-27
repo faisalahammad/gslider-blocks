@@ -4,6 +4,14 @@
  */
 @mixin styles {
 
+	// The slider is a container and says nothing about its own width: it takes
+	// what is there, also in a Group that stands its blocks on top of each other,
+	// and gives way to a text beside it. A Row block has a rule in `style.scss`.
+	:where(.gslider-image-slider-wrapper.is-preset-horizon:not(.is-layout-flex:not(.is-vertical) > *)) {
+		flex-shrink: 1;
+		width: stretch;
+	}
+
 	// Light: a color or a size of the settings wins.
 	.gslider-image-slider-wrapper:where(.is-preset-horizon) {
 
@@ -77,6 +85,50 @@
 		// The shared fade goes upward and covers the whole strip.
 		&.has-caption-gradient:not(.is-caption-below, [class*="is-caption-split"]) .gslider-image-slider-caption {
 			width: 100%;
+		}
+
+		/*
+		 * In a narrow column of the page, 100px wider than its strips. The text has
+		 * the width of the strip, in the size of a phone. The box goes on behind the
+		 * edge, so the fade is still dark at the end of a line. `zoom` keeps size,
+		 * line height and spacing in proportion.
+		 */
+		#{$strips} {
+			container-type: inline-size;
+		}
+
+		@media (min-width: 768px) {
+
+			@container (max-width: 499.98px) {
+
+				.gslider-image-slider-content-wrapper .gslider-image-slider-caption {
+					zoom: 0.71;
+				}
+
+				.gslider-image-slider-content-wrapper .gslider-image-slider-button {
+					zoom: 1.4085;
+				}
+
+				&:not(.is-caption-below, [class*="is-caption-split"]) .gslider-image-slider-content-wrapper .gslider-image-slider-caption {
+					width: 165%;
+					padding-inline: 4% 71%;
+
+					&:dir(rtl) {
+						padding-inline: 71% 4%;
+					}
+				}
+			}
+
+			@container (max-width: 259.98px) {
+
+				.gslider-image-slider-content-wrapper .gslider-image-slider-caption {
+					zoom: 0.58;
+				}
+
+				.gslider-image-slider-content-wrapper .gslider-image-slider-button {
+					zoom: 1.7241;
+				}
+			}
 		}
 
 		// Away from the text.
