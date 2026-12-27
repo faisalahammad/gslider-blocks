@@ -8,6 +8,7 @@ import ColorControl from '@Components/color-control';
 import ResponsiveRangeControl from '@Components/responsive-range-control';
 import ResponsiveTypographyControl from '@Components/responsive-typography-control';
 import SelectControls from '@Components/select-controls';
+import { NAMES, withNames } from '../../names';
 import type { PanelProps } from '../../types';
 
 /**
@@ -28,7 +29,6 @@ const PaginationStylePanel = ( {
 }: PanelProps ) => {
 	const {
 		deviceType,
-		paginationType,
 		paginationPositionType,
 		paginationDotsMarginUnits,
 		paginationDotsDesktopMargin,
@@ -102,6 +102,8 @@ const PaginationStylePanel = ( {
 		paginationProgressbarHeight,
 		paginationProgressbarHeightUnits,
 	} = attributes;
+	// Dots where the slider cannot have names.
+	const { paginationType } = withNames( attributes );
 
 	return (
 		<PanelBody
@@ -787,7 +789,7 @@ const PaginationStylePanel = ( {
 				</>
 			) }
 
-			{ paginationType === 'fraction' && (
+			{ ( paginationType === 'fraction' || paginationType === NAMES ) && (
 				<>
 					<ResponsiveTypographyControl
 						fontFamily={ paginationFractionFontFamily }

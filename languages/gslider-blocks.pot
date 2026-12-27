@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-27T03:18:21+00:00\n"
+"POT-Creation-Date: 2026-12-27T03:25:52+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.11.0\n"
 "X-Domain: gslider-blocks\n"
@@ -78,7 +78,7 @@ msgstr ""
 #: includes/Admin/DashboardController.php:528
 #: includes/Blocks/ImageSlider/SliderLabels.php:91
 #: admin/src/tabs/BlocksTab.js:57
-#: src/blocks/image-slider/edit.tsx:1513
+#: src/blocks/image-slider/edit.tsx:1520
 msgid "Image Slider"
 msgstr ""
 
@@ -209,10 +209,10 @@ msgstr[1] ""
 #: src/blocks/flexi-content/edit.js:706
 #: src/blocks/flexi-content/edit.js:775
 #: src/blocks/flexi-content/edit.js:805
-#: src/blocks/image-slider/edit.tsx:2219
-#: src/blocks/image-slider/edit.tsx:2249
-#: src/blocks/image-slider/edit.tsx:2346
-#: src/blocks/image-slider/edit.tsx:2376
+#: src/blocks/image-slider/edit.tsx:2226
+#: src/blocks/image-slider/edit.tsx:2256
+#: src/blocks/image-slider/edit.tsx:2353
+#: src/blocks/image-slider/edit.tsx:2383
 #: src/blocks/logo-carousel/edit.js:841
 #: src/blocks/logo-carousel/edit.js:871
 #: src/blocks/logo-carousel/edit.js:943
@@ -239,10 +239,10 @@ msgstr ""
 #: src/blocks/flexi-content/edit.js:731
 #: src/blocks/flexi-content/edit.js:785
 #: src/blocks/flexi-content/edit.js:825
-#: src/blocks/image-slider/edit.tsx:2229
-#: src/blocks/image-slider/edit.tsx:2276
-#: src/blocks/image-slider/edit.tsx:2356
-#: src/blocks/image-slider/edit.tsx:2398
+#: src/blocks/image-slider/edit.tsx:2236
+#: src/blocks/image-slider/edit.tsx:2283
+#: src/blocks/image-slider/edit.tsx:2363
+#: src/blocks/image-slider/edit.tsx:2405
 #: src/blocks/logo-carousel/edit.js:851
 #: src/blocks/logo-carousel/edit.js:898
 #: src/blocks/logo-carousel/edit.js:953
@@ -272,13 +272,13 @@ msgid "Play video"
 msgstr ""
 
 #: includes/Blocks/ImageSlider/SliderLabels.php:135
-#: src/blocks/image-slider/edit.tsx:2441
+#: src/blocks/image-slider/edit.tsx:2448
 msgid "Slide thumbnails"
 msgstr ""
 
 #. translators: %d: number of the slide.
 #: includes/Blocks/ImageSlider/SliderLabels.php:139
-#: src/blocks/image-slider/edit.tsx:2437
+#: src/blocks/image-slider/edit.tsx:2444
 msgid "Slide %d"
 msgstr ""
 
@@ -303,14 +303,14 @@ msgstr ""
 
 #: includes/Blocks/ImageSlider/SliderLabels.php:174
 #: includes/Carousel/NavigationBuilder.php:118
-#: src/blocks/image-slider/edit.tsx:1522
+#: src/blocks/image-slider/edit.tsx:1529
 #: src/blocks/post-carousel/edit.js:699
 msgid "Pause carousel"
 msgstr ""
 
 #: includes/Blocks/ImageSlider/SliderLabels.php:175
 #: includes/Carousel/NavigationBuilder.php:119
-#: src/blocks/image-slider/edit.tsx:1526
+#: src/blocks/image-slider/edit.tsx:1533
 #: src/blocks/post-carousel/edit.js:695
 msgid "Play carousel"
 msgstr ""
@@ -1614,7 +1614,7 @@ msgstr ""
 
 #: src/blocks/base/edit.js:1041
 #: src/blocks/flexi-content/edit.js:853
-#: src/blocks/image-slider/edit.tsx:2424
+#: src/blocks/image-slider/edit.tsx:2431
 #: src/blocks/testimonial/edit.js:1338
 msgid "Slider pagination"
 msgstr ""
@@ -1979,9 +1979,9 @@ msgstr ""
 #: src/blocks/flexi-content/inspector.js:2233
 #: src/blocks/image-slider/inspector/general/CarouselSettingsPanel.tsx:592
 #: src/blocks/image-slider/inspector/general/NavigationPanel.tsx:198
-#: src/blocks/image-slider/inspector/general/PaginationPanel.tsx:36
-#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:115
-#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:138
+#: src/blocks/image-slider/inspector/general/PaginationPanel.tsx:47
+#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:117
+#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:140
 #: src/blocks/logo-carousel/inspector.js:1242
 #: src/blocks/logo-carousel/inspector.js:1650
 #: src/blocks/logo-carousel/inspector.js:3166
@@ -2159,8 +2159,8 @@ msgstr ""
 #: src/blocks/base/inspector.js:4001
 #: src/blocks/flexi-content/inspector.js:1694
 #: src/blocks/flexi-content/inspector.js:2203
-#: src/blocks/image-slider/inspector/general/PaginationPanel.tsx:31
-#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:108
+#: src/blocks/image-slider/inspector/general/PaginationPanel.tsx:41
+#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:110
 #: src/blocks/logo-carousel/inspector.js:1645
 #: src/blocks/logo-carousel/inspector.js:3159
 #: src/blocks/testimonial/inspector.js:2290
@@ -2173,7 +2173,7 @@ msgstr ""
 #: src/blocks/base/inspector.js:1971
 #: src/blocks/flexi-content/inspector.js:1725
 #: src/blocks/flexi-content/inspector.js:3216
-#: src/blocks/image-slider/inspector/general/PaginationPanel.tsx:45
+#: src/blocks/image-slider/inspector/general/PaginationPanel.tsx:57
 #: src/blocks/logo-carousel/inspector.js:1659
 #: src/blocks/testimonial/inspector.js:2321
 #: src/carousel/inspector/PaginationSettingsPanel.tsx:58
@@ -2182,7 +2182,7 @@ msgstr ""
 
 #: src/blocks/base/inspector.js:1981
 #: src/blocks/flexi-content/inspector.js:1735
-#: src/blocks/image-slider/inspector/general/PaginationPanel.tsx:55
+#: src/blocks/image-slider/inspector/general/PaginationPanel.tsx:67
 #: src/blocks/logo-carousel/inspector.js:1669
 #: src/blocks/testimonial/inspector.js:2331
 #: src/carousel/inspector/PaginationSettingsPanel.tsx:68
@@ -2216,9 +2216,9 @@ msgstr ""
 #: src/blocks/image-slider/inspector/general/CarouselSettingsPanel.tsx:602
 #: src/blocks/image-slider/inspector/styles/ButtonStylePanel.tsx:136
 #: src/blocks/image-slider/inspector/styles/CaptionStylePanel.tsx:160
-#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:306
-#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:577
-#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:877
+#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:308
+#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:579
+#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:879
 #: src/blocks/logo-carousel/inspector.js:2165
 #: src/blocks/logo-carousel/inspector.js:3374
 #: src/blocks/logo-carousel/inspector.js:3685
@@ -2280,10 +2280,10 @@ msgstr ""
 #: src/blocks/image-slider/inspector/styles/ImageStylePanel.tsx:212
 #: src/blocks/image-slider/inspector/styles/NavigationStylePanel.tsx:164
 #: src/blocks/image-slider/inspector/styles/NavigationStylePanel.tsx:282
-#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:344
-#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:614
-#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:889
-#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:930
+#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:346
+#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:616
+#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:891
+#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:932
 #: src/blocks/logo-carousel/inspector.js:1958
 #: src/blocks/logo-carousel/inspector.js:2175
 #: src/blocks/logo-carousel/inspector.js:2295
@@ -2370,9 +2370,9 @@ msgstr ""
 #: src/blocks/image-slider/inspector/styles/ImageStylePanel.tsx:222
 #: src/blocks/image-slider/inspector/styles/NavigationStylePanel.tsx:175
 #: src/blocks/image-slider/inspector/styles/NavigationStylePanel.tsx:294
-#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:361
-#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:631
-#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:902
+#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:363
+#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:633
+#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:904
 #: src/blocks/logo-carousel/inspector.js:1968
 #: src/blocks/logo-carousel/inspector.js:2186
 #: src/blocks/logo-carousel/inspector.js:2307
@@ -2443,7 +2443,7 @@ msgstr ""
 #: src/blocks/flexi-content/inspector.js:2280
 #: src/blocks/flexi-content/inspector.js:3735
 #: src/blocks/image-slider/inspector/advanced/LayoutPanel.tsx:48
-#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:185
+#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:187
 #: src/blocks/logo-carousel/inspector.js:3236
 #: src/blocks/logo-carousel/inspector.js:4167
 #: src/blocks/post-carousel/inspector/styles/AuthorImageStylePanel.js:277
@@ -2501,7 +2501,7 @@ msgstr ""
 #: src/blocks/image-slider/inspector/styles/CaptionStylePanel.tsx:196
 #: src/blocks/image-slider/inspector/styles/ImageStylePanel.tsx:132
 #: src/blocks/image-slider/inspector/styles/NavigationStylePanel.tsx:186
-#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:918
+#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:920
 #: src/blocks/image-slider/inspector/styles/TooltipStylePanel.tsx:154
 #: src/blocks/logo-carousel/inspector.js:2198
 #: src/blocks/logo-carousel/inspector.js:2540
@@ -2540,8 +2540,8 @@ msgstr ""
 #: src/blocks/image-slider/inspector/styles/CaptionStylePanel.tsx:272
 #: src/blocks/image-slider/inspector/styles/ImageStylePanel.tsx:193
 #: src/blocks/image-slider/inspector/styles/NavigationStylePanel.tsx:261
-#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:317
-#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:587
+#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:319
+#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:589
 #: src/blocks/image-slider/inspector/styles/TooltipStylePanel.tsx:163
 #: src/blocks/logo-carousel/inspector.js:1939
 #: src/blocks/logo-carousel/inspector.js:2274
@@ -2586,8 +2586,8 @@ msgstr ""
 #: src/blocks/image-slider/inspector/styles/CaptionStylePanel.tsx:281
 #: src/blocks/image-slider/inspector/styles/ImageStylePanel.tsx:202
 #: src/blocks/image-slider/inspector/styles/NavigationStylePanel.tsx:270
-#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:328
-#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:598
+#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:330
+#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:600
 #: src/blocks/image-slider/inspector/styles/TooltipStylePanel.tsx:172
 #: src/blocks/logo-carousel/inspector.js:1948
 #: src/blocks/logo-carousel/inspector.js:2283
@@ -2628,8 +2628,8 @@ msgstr ""
 #: src/blocks/flexi-content/inspector.js:2503
 #: src/blocks/flexi-content/inspector.js:2813
 #: src/blocks/image-slider/inspector/styles/NavigationStylePanel.tsx:305
-#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:378
-#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:648
+#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:380
+#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:650
 #: src/blocks/logo-carousel/inspector.js:2997
 #: src/blocks/logo-carousel/inspector.js:3459
 #: src/blocks/logo-carousel/inspector.js:3769
@@ -2668,8 +2668,8 @@ msgstr ""
 #: src/blocks/image-slider/inspector/styles/CaptionStylePanel.tsx:361
 #: src/blocks/image-slider/inspector/styles/ImageStylePanel.tsx:268
 #: src/blocks/image-slider/inspector/styles/NavigationStylePanel.tsx:358
-#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:443
-#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:713
+#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:445
+#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:715
 #: src/blocks/image-slider/inspector/styles/TooltipStylePanel.tsx:225
 #: src/blocks/logo-carousel/inspector.js:2014
 #: src/blocks/logo-carousel/inspector.js:2361
@@ -2803,8 +2803,8 @@ msgstr ""
 #: src/blocks/flexi-content/inspector.js:2348
 #: src/blocks/flexi-content/inspector.js:2659
 #: src/blocks/image-slider/inspector/styles/NavigationStylePanel.tsx:101
-#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:250
-#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:521
+#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:252
+#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:523
 #: src/blocks/logo-carousel/inspector.js:2783
 #: src/blocks/logo-carousel/inspector.js:3304
 #: src/blocks/logo-carousel/inspector.js:3615
@@ -2828,9 +2828,9 @@ msgstr ""
 #: src/blocks/flexi-content/inspector.js:3167
 #: src/blocks/image-slider/inspector/general/LayoutContentPanel.tsx:237
 #: src/blocks/image-slider/inspector/styles/NavigationStylePanel.tsx:126
-#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:278
-#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:549
-#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:955
+#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:280
+#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:551
+#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:957
 #: src/blocks/logo-carousel/inspector.js:795
 #: src/blocks/logo-carousel/inspector.js:2808
 #: src/blocks/logo-carousel/inspector.js:3337
@@ -2863,7 +2863,7 @@ msgstr ""
 
 #: src/blocks/base/inspector.js:4054
 #: src/blocks/flexi-content/inspector.js:2256
-#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:161
+#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:163
 #: src/blocks/logo-carousel/inspector.js:3212
 #: src/blocks/testimonial/inspector.js:5171
 #: src/carousel/inspector/PaginationStylePanel.tsx:126
@@ -2872,7 +2872,7 @@ msgstr ""
 
 #: src/blocks/base/inspector.js:4131
 #: src/blocks/flexi-content/inspector.js:2333
-#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:238
+#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:240
 #: src/blocks/logo-carousel/inspector.js:3289
 #: src/blocks/testimonial/inspector.js:5248
 #: src/carousel/inspector/PaginationStylePanel.tsx:187
@@ -2881,7 +2881,7 @@ msgstr ""
 
 #: src/blocks/base/inspector.js:4949
 #: src/blocks/flexi-content/inspector.js:3151
-#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:943
+#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:945
 #: src/blocks/logo-carousel/inspector.js:4107
 #: src/blocks/testimonial/inspector.js:6066
 #: src/carousel/inspector/PaginationStylePanel.tsx:903
@@ -3005,7 +3005,7 @@ msgid "Move item"
 msgstr ""
 
 #: src/blocks/base/sortableItem.js:84
-#: src/blocks/image-slider/edit.tsx:1752
+#: src/blocks/image-slider/edit.tsx:1759
 #: src/blocks/logo-carousel/edit.js:693
 #: src/blocks/testimonial/sortableItem.js:107
 msgid "Duplicate"
@@ -3017,7 +3017,7 @@ msgid "Duplicate item"
 msgstr ""
 
 #: src/blocks/base/sortableItem.js:92
-#: src/blocks/image-slider/edit.tsx:1706
+#: src/blocks/image-slider/edit.tsx:1713
 #: src/blocks/logo-carousel/edit.js:654
 #: src/blocks/testimonial/sortableItem.js:115
 msgid "Delete"
@@ -3318,7 +3318,7 @@ msgstr ""
 #: src/blocks/image-slider/components/SlideOverlayPopover.tsx:75
 #: src/blocks/image-slider/components/SlideTextPopover.tsx:182
 #: src/blocks/image-slider/components/SlideVideoPopover.tsx:437
-#: src/blocks/image-slider/edit.tsx:2032
+#: src/blocks/image-slider/edit.tsx:2039
 #: src/blocks/logo-carousel/edit.js:786
 msgid "Save"
 msgstr ""
@@ -3328,7 +3328,7 @@ msgstr ""
 #: src/blocks/image-slider/components/SlideOverlayPopover.tsx:91
 #: src/blocks/image-slider/components/SlideTextPopover.tsx:189
 #: src/blocks/image-slider/components/SlideVideoPopover.tsx:454
-#: src/blocks/image-slider/edit.tsx:2062
+#: src/blocks/image-slider/edit.tsx:2069
 #: src/blocks/logo-carousel/edit.js:815
 msgid "Cancel"
 msgstr ""
@@ -3517,120 +3517,120 @@ msgstr ""
 msgid "Remove Video"
 msgstr ""
 
-#: src/blocks/image-slider/edit.tsx:171
+#: src/blocks/image-slider/edit.tsx:173
 #: src/blocks/logo-carousel/edit.js:413
 msgid "Edit Link & Tooltip"
 msgstr ""
 
-#: src/blocks/image-slider/edit.tsx:174
+#: src/blocks/image-slider/edit.tsx:176
 #: src/blocks/logo-carousel/edit.js:415
 msgid "Edit Link"
 msgstr ""
 
-#: src/blocks/image-slider/edit.tsx:176
+#: src/blocks/image-slider/edit.tsx:178
 #: src/blocks/logo-carousel/edit.js:411
 msgid "Edit Tooltip"
 msgstr ""
 
-#: src/blocks/image-slider/edit.tsx:380
+#: src/blocks/image-slider/edit.tsx:382
 #: src/blocks/logo-carousel/edit.js:595
 msgid "Move Left"
 msgstr ""
 
-#: src/blocks/image-slider/edit.tsx:381
+#: src/blocks/image-slider/edit.tsx:383
 #: src/blocks/logo-carousel/edit.js:626
 msgid "Move Right"
 msgstr ""
 
-#: src/blocks/image-slider/edit.tsx:385
+#: src/blocks/image-slider/edit.tsx:387
 #: src/blocks/image-slider/inspector/general/HoverEffectPanel.tsx:55
 #: src/blocks/logo-carousel/inspector.js:980
 #: src/blocks/post-carousel/inspector/styles/ImageStylePanel.js:38
 msgid "Move Up"
 msgstr ""
 
-#: src/blocks/image-slider/edit.tsx:386
+#: src/blocks/image-slider/edit.tsx:388
 msgid "Move Down"
 msgstr ""
 
-#: src/blocks/image-slider/edit.tsx:390
+#: src/blocks/image-slider/edit.tsx:392
 msgid "Move Earlier"
 msgstr ""
 
-#: src/blocks/image-slider/edit.tsx:391
+#: src/blocks/image-slider/edit.tsx:393
 msgid "Move Later"
 msgstr ""
 
-#: src/blocks/image-slider/edit.tsx:1258
+#: src/blocks/image-slider/edit.tsx:1265
 msgid "Edit images"
 msgstr ""
 
-#: src/blocks/image-slider/edit.tsx:1482
+#: src/blocks/image-slider/edit.tsx:1489
 msgid "Upload Clients images"
 msgstr ""
 
-#: src/blocks/image-slider/edit.tsx:1486
+#: src/blocks/image-slider/edit.tsx:1493
 msgid "Upload multiple images directly or from your media library"
 msgstr ""
 
-#: src/blocks/image-slider/edit.tsx:1501
+#: src/blocks/image-slider/edit.tsx:1508
 msgid "All slides are hidden, so visitors see no slider here."
 msgstr ""
 
-#: src/blocks/image-slider/edit.tsx:1633
+#: src/blocks/image-slider/edit.tsx:1640
 msgid "Hidden"
 msgstr ""
 
-#: src/blocks/image-slider/edit.tsx:1778
+#: src/blocks/image-slider/edit.tsx:1785
 msgid "Show slide"
 msgstr ""
 
-#: src/blocks/image-slider/edit.tsx:1782
+#: src/blocks/image-slider/edit.tsx:1789
 msgid "Hide slide"
 msgstr ""
 
-#: src/blocks/image-slider/edit.tsx:1801
+#: src/blocks/image-slider/edit.tsx:1808
 msgid "Edit Caption & Alt Text"
 msgstr ""
 
-#: src/blocks/image-slider/edit.tsx:1845
+#: src/blocks/image-slider/edit.tsx:1852
 msgid "Edit Button"
 msgstr ""
 
-#: src/blocks/image-slider/edit.tsx:1864
+#: src/blocks/image-slider/edit.tsx:1871
 msgid "Slide Overlay"
 msgstr ""
 
-#: src/blocks/image-slider/edit.tsx:1890
+#: src/blocks/image-slider/edit.tsx:1897
 msgid "Edit Video"
 msgstr ""
 
-#: src/blocks/image-slider/edit.tsx:1916
+#: src/blocks/image-slider/edit.tsx:1923
 msgid "Device Images (in use)"
 msgstr ""
 
-#: src/blocks/image-slider/edit.tsx:1920
+#: src/blocks/image-slider/edit.tsx:1927
 msgid "Device Images"
 msgstr ""
 
-#: src/blocks/image-slider/edit.tsx:1978
+#: src/blocks/image-slider/edit.tsx:1985
 msgid "image Link URL"
 msgstr ""
 
-#: src/blocks/image-slider/edit.tsx:1994
+#: src/blocks/image-slider/edit.tsx:2001
 msgid "Enter the URL for this image"
 msgstr ""
 
-#: src/blocks/image-slider/edit.tsx:2002
+#: src/blocks/image-slider/edit.tsx:2009
 #: src/blocks/logo-carousel/edit.js:756
 msgid "Tooltip Text"
 msgstr ""
 
-#: src/blocks/image-slider/edit.tsx:2018
+#: src/blocks/image-slider/edit.tsx:2025
 msgid "Text shown when hovering over the image"
 msgstr ""
 
-#: src/blocks/image-slider/edit.tsx:2047
+#: src/blocks/image-slider/edit.tsx:2054
 #: src/blocks/logo-carousel/edit.js:800
 msgid "Remove Link"
 msgstr ""
@@ -4225,6 +4225,10 @@ msgstr ""
 msgid "Relationship between current and linked document"
 msgstr ""
 
+#: src/blocks/image-slider/inspector/general/PaginationPanel.tsx:35
+msgid "Names"
+msgstr ""
+
 #: src/blocks/image-slider/inspector/general/PerformancePanel.tsx:43
 #: src/blocks/logo-carousel/inspector.js:1720
 msgid "Performance Settings"
@@ -4471,6 +4475,14 @@ msgstr ""
 
 #: src/blocks/image-slider/presets/presetClassic.tsx:93
 msgid "Three pictures in a row with their text below, in the colors of your theme."
+msgstr ""
+
+#: src/blocks/image-slider/presets/presetContents.tsx:82
+msgid "Contents"
+msgstr ""
+
+#: src/blocks/image-slider/presets/presetContents.tsx:83
+msgid "A large list of names. The picture beside it follows."
 msgstr ""
 
 #: src/blocks/image-slider/presets/presetCoverflow.tsx:102

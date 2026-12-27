@@ -2067,6 +2067,12 @@ class BlockParserTest {
 			$this->assert_true( null === $centers( $change + $few ), 'image-slider: few slides stay where they are with ' . json_encode( $change ) );
 		}
 
+		$names = $this->normalize( [ 'paginationType' => 'names', 'dynamicBullets' => true ], 'gslider-blocks/image-slider' )['swiperConfig']['pagination'];
+		$this->assert_true( 'bullets' === $names['type'] && false === $names['dynamicBullets'], 'image-slider: a list of names is made of plain bullets' );
+		foreach ( [ 'bullets', 'fraction', 'progressbar' ] as $type ) {
+			$this->assert_true( $type === $this->normalize( [ 'paginationType' => $type ], 'gslider-blocks/image-slider' )['swiperConfig']['pagination']['type'], 'image-slider: the pagination type ' . $type );
+		}
+
 		$vertical = [
 			'carouselDirection' => 'vertical',
 			'carouselPerColumn' => [ 'Desktop' => 2, 'Tablet' => 1, 'Mobile' => 1 ],

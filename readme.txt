@@ -299,6 +299,8 @@ The plugin does not track usage or send any data about the site.
 * Image Slider: New preset Marquee: a tilted ribbon of pictures that never stops, with a button to pause it.
 * Image Slider: New preset Horizon: three wide strips on top of each other that move up and down, with tall arrows beside them, for landscapes and panoramas.
 * Image Slider: New preset Next Up: a big poster with the next picture waiting in the corner. Press it and it grows.
+* Image Slider: New preset Contents: a large list of names beside the picture, for projects, courses and studios.
+* Image Slider: New pagination type Names: a list with the caption of each slide, for sliders with one slide in view.
 * Image Slider: New preset Unfold: one large picture beside narrow doors with their names. Press a door to open it.
 * Image Slider: Two new patterns, Thumbnail Gallery and Unfolding Panels, each with six pictures to replace with your own.
 * Image Slider: New transition style Corner for the effect Creative. The next picture waits small in the corner.

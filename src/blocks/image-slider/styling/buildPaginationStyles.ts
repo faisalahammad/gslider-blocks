@@ -2,8 +2,10 @@
  * Image Slider Block - rules of the pagination
  */
 
+import { NAMES } from '../names';
 import type { Device, ImageSliderAttributes, Responsive } from '../types';
 import { isVertical } from '../vertical';
+import visibleSlides from '../visibleSlides';
 
 const getPaginationPositionCss = (
 	paginationType: string,
@@ -67,6 +69,37 @@ const verticalBullets = ( attributes: ImageSliderAttributes ) =>
 		: '';
 
 /**
+ * What the text settings of the number style: the number, or the list of names.
+ *
+ * @param attributes                Block attributes.
+ * @param attributes.paginationType The type that is in use.
+ * @return Class of the pagination.
+ */
+const textClass = ( { paginationType }: ImageSliderAttributes ) =>
+	paginationType === NAMES
+		? 'swiper-pagination-bullets'
+		: 'swiper-pagination-fraction';
+
+/**
+ * The number of names on a device, so that the stylesheet can keep the room of
+ * the list free until Swiper starts.
+ *
+ * @param attributes Block attributes.
+ * @param device     `Desktop`, `Tablet` or `Mobile`.
+ * @return CSS rule, or an empty string for the other types.
+ */
+const nameCount = ( attributes: ImageSliderAttributes, device: Device ) =>
+	attributes.paginationType === NAMES
+		? `.${
+				attributes.blockId
+		  }.gslider-image-slider-wrapper { --gslider-names: ${
+				attributes.showPagination?.[ device ]
+					? visibleSlides( attributes.images || [] ).length
+					: 0
+		  }; }`
+		: '';
+
+/**
  * The rules of the pagination.
  *
  * @param attributes Block attributes.
@@ -127,7 +160,10 @@ export const buildPaginationDesktop = ( attributes: ImageSliderAttributes ) => {
 	} = attributes;
 
 	return `
-        .${ blockId } .swiper-pagination {
+        ${ nameCount(
+			attributes,
+			'Desktop'
+		) }.${ blockId } .swiper-pagination {
             ${ getPaginationPositionCss(
 				paginationType,
 				paginationProgressbarPosition,
@@ -143,7 +179,10 @@ export const buildPaginationDesktop = ( attributes: ImageSliderAttributes ) => {
 			}
         }
 
-        .${ blockId } .swiper-pagination-bullet {
+        ${
+			paginationType === NAMES
+				? ''
+				: `.${ blockId } .swiper-pagination-bullet {
             ${
 				paginationNormalDotsBgColor
 					? `background-color: ${ paginationNormalDotsBgColor };`
@@ -233,9 +272,10 @@ export const buildPaginationDesktop = ( attributes: ImageSliderAttributes ) => {
 					? `border-color: ${ paginationActiveDotsBorderHoverColor };`
 					: ''
 			}
-        }
+        }`
+		}
 
-        .${ blockId } .swiper-pagination-fraction { 
+        .${ blockId } .${ textClass( attributes ) } { 
             ${
 				paginationFractionFontFamily
 					? `font-family: ${ paginationFractionFontFamily };`
@@ -293,7 +333,11 @@ export const buildPaginationDesktop = ( attributes: ImageSliderAttributes ) => {
             transition: color .3s ease-in-out;
         }
 
-        .${ blockId } .swiper-pagination-fraction:hover {
+        .${ blockId } .${
+			paginationType === NAMES
+				? 'swiper-pagination-bullet'
+				: 'swiper-pagination-fraction'
+		}:hover {
             ${
 				paginationFractionColorHover
 					? `color: ${ paginationFractionColorHover };`
@@ -405,7 +449,10 @@ export const buildPaginationTablet = ( attributes: ImageSliderAttributes ) => {
 	} = attributes;
 
 	return `
-            .${ blockId } .swiper-pagination {
+            ${ nameCount(
+				attributes,
+				'Tablet'
+			) }.${ blockId } .swiper-pagination {
                 ${ getPaginationPositionCss(
 					paginationType,
 					paginationProgressbarPosition,
@@ -421,7 +468,10 @@ export const buildPaginationTablet = ( attributes: ImageSliderAttributes ) => {
 				}
             }
 
-            .${ blockId } .swiper-pagination-bullet {
+            ${
+				paginationType === NAMES
+					? ''
+					: `.${ blockId } .swiper-pagination-bullet {
                 ${
 					paginationNormalDotsTabletBorderCssStyle
 						? `border-width: ${ paginationNormalDotsTabletBorderCssStyle };`
@@ -465,9 +515,10 @@ export const buildPaginationTablet = ( attributes: ImageSliderAttributes ) => {
 						? `height: ${ paginationActiveDotsHeight.Tablet }${ paginationActiveDotsHeightUnits.Tablet };`
 						: ''
 				}
-            }
+            }`
+			}
 
-            .${ blockId } .swiper-pagination-fraction { 
+            .${ blockId } .${ textClass( attributes ) } { 
                 ${
 					paginationFractionFontSize.Tablet &&
 					paginationFractionFontSizeUnits.Tablet
@@ -585,7 +636,10 @@ export const buildPaginationMobile = ( attributes: ImageSliderAttributes ) => {
 	} = attributes;
 
 	return `
-            .${ blockId } .swiper-pagination {
+            ${ nameCount(
+				attributes,
+				'Mobile'
+			) }.${ blockId } .swiper-pagination {
                 ${ getPaginationPositionCss(
 					paginationType,
 					paginationProgressbarPosition,
@@ -601,7 +655,10 @@ export const buildPaginationMobile = ( attributes: ImageSliderAttributes ) => {
 				}
             }
 
-            .${ blockId } .swiper-pagination-bullet {
+            ${
+				paginationType === NAMES
+					? ''
+					: `.${ blockId } .swiper-pagination-bullet {
                 ${
 					paginationNormalDotsMobileBorderCssStyle
 						? `border-width: ${ paginationNormalDotsMobileBorderCssStyle };`
@@ -645,9 +702,10 @@ export const buildPaginationMobile = ( attributes: ImageSliderAttributes ) => {
 						? `height: ${ paginationActiveDotsHeight.Mobile }${ paginationActiveDotsHeightUnits.Mobile };`
 						: ''
 				}
-            }
+            }`
+			}
 
-            .${ blockId } .swiper-pagination-fraction { 
+            .${ blockId } .${ textClass( attributes ) } { 
                 ${
 					paginationFractionFontSize.Mobile &&
 					paginationFractionFontSizeUnits.Mobile

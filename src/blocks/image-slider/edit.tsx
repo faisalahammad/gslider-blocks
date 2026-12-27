@@ -91,6 +91,8 @@ import {
 import { useDeviceType } from '@Utils/displayType';
 import useBlockIdGenerator from '@Utils/useBlockIdGenerator';
 import nameBullets from './bulletNames';
+import { NAMES, namesClass, withNames } from './names';
+import { followNames, namesPagination } from './namesPagination';
 import captionClasses from './captionClasses';
 import { captionsTrack } from './captionsFile';
 import { isSplit, splitPreviewClasses, splitProperties } from './captionSplit';
@@ -196,7 +198,7 @@ export default function Edit( {
 	);
 	const attributes = useMemo( () => withUnfold( stored ), [ stored ] );
 	// What a marquee or a slider with rows leaves out is not in the preview either.
-	const preview = withRows( withMarquee( attributes ) );
+	const preview = withNames( withRows( withMarquee( attributes ) ) );
 	const {
 		blockId,
 		deviceType,
@@ -424,9 +426,9 @@ export default function Edit( {
 			hasImageOverlay( attributes ) ? ' has-image-overlay' : ''
 		}${ rows ? ' has-rows' : '' }${
 			centersFew ? ' has-few-centered' : ''
-		}${ unfoldPreviewClasses( attributes, deviceType ) }${ presetClass(
-			attributes
-		) }`,
+		}${ unfoldPreviewClasses( attributes, deviceType ) }${ namesClass(
+			preview
+		) }${ presetClass( attributes ) }`,
 		...( carouselEffect === 'creative' && {
 			'data-transition-style': creativeTransitionStyle,
 		} ),
@@ -708,6 +710,7 @@ export default function Edit( {
 								? hasDynamicBullets
 								: false,
 						clickable: true,
+						...( paginationType === NAMES && namesPagination ),
 						...( vertical && { progressbarOpposite: true } ),
 				  }
 				: false,
@@ -798,7 +801,11 @@ export default function Edit( {
 		// Safari scrolls to a button that gets the focus back, on top of the
 		// move of the slider to its slide.
 		keepFocusedSlideInView( swiperContainerRef.current );
-		nameBullets( swiperInstanceRef.current );
+		if ( paginationType === NAMES ) {
+			followNames( swiperInstanceRef.current );
+		} else {
+			nameBullets( swiperInstanceRef.current );
+		}
 		const unbindKenBurns = hasSlowZoom( { kenBurnsEffect } )
 			? bindKenBurns( swiperInstanceRef.current )
 			: null;

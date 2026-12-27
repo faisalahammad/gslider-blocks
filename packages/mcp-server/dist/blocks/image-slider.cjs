@@ -4070,6 +4070,26 @@ var canFillLoop = (attributes2) => {
 };
 var fillsLoop = (attributes2) => attributes2.fillLoop === true && canFillLoop(attributes2) && visibleSlides_default(attributes2.images).length >= MIN_SLIDES;
 
+// ../../src/blocks/image-slider/names.ts
+var NAMES2 = "names";
+var DEVICES6 = ["Desktop", "Tablet", "Mobile"];
+var canHaveNames = (attributes2) => !isMarquee(attributes2) && !slideRows(attributes2) && !autoWidthOf(withVertical(attributes2).carouselAutoWidth) && DEVICES6.every(
+  (device) => Number(attributes2.carouselPerColumn?.[device]) === 1
+);
+var withNames = (attributes2) => {
+  if (attributes2.paginationType !== NAMES2) {
+    return attributes2;
+  }
+  return canHaveNames(attributes2) ? {
+    ...attributes2,
+    paginationPositionType: "outside",
+    dynamicBullets: false
+  } : { ...attributes2, paginationType: "bullets" };
+};
+var namesClass = ({
+  paginationType
+}) => paginationType === NAMES2 ? " has-names" : "";
+
 // ../../src/blocks/image-slider/presetClass.ts
 var presetClass = ({
   presetStyle
@@ -4200,7 +4220,9 @@ var isVideo = (item) => isExternalVideo(item) || isFileVideo(item) && !isBackgro
 function Save({ attributes: stored }) {
   const chosen = withUnfold(stored);
   const vertical = isVertical(chosen);
-  const attributes2 = withRows(withVertical(withMarquee(chosen)));
+  const attributes2 = withNames(
+    withRows(withVertical(withMarquee(chosen)))
+  );
   const rows = slideRows(attributes2);
   const centersFew = centersFewSlides(chosen);
   const {
@@ -4270,7 +4292,7 @@ function Save({ attributes: stored }) {
     isVideo
   );
   const blockProps = import_block_editor.useBlockProps.save({
-    className: `gslider-image-slider-wrapper ${blockId} ${navigationArrowPositionType} ${navigationArrowPosition} ${showPagination?.Desktop || showPagination?.Tablet || showPagination?.Mobile ? "has-pagination" : ""}${trimmedGlobalClass ? ` ${trimmedGlobalClass}` : ""}${captionClasses_default(attributes2)}${thumbnailStrip ? " has-thumb-strip" : ""}${hasSlowZoom(attributes2) ? " has-ken-burns" : ""}${autoWidthClasses(autoWidth)}${isMarquee(attributes2) ? " is-mode-marquee" : ""}${verticalClasses(chosen)}${hasImageOverlay(attributes2) ? " has-image-overlay" : ""}${rows ? " has-rows" : ""}${thumbnailStrip ? sideThumbsClasses(sideThumbs(attributes2)) : ""}${splitClasses(attributes2)}${centersFew ? " has-few-centered" : ""}${fillsLoop(attributes2) ? ` ${FILL_LOOP}` : ""}${isUnfold(attributes2) ? " is-mode-unfold" : ""}${presetClass_default(chosen)}`,
+    className: `gslider-image-slider-wrapper ${blockId} ${navigationArrowPositionType} ${navigationArrowPosition} ${showPagination?.Desktop || showPagination?.Tablet || showPagination?.Mobile ? "has-pagination" : ""}${trimmedGlobalClass ? ` ${trimmedGlobalClass}` : ""}${captionClasses_default(attributes2)}${thumbnailStrip ? " has-thumb-strip" : ""}${hasSlowZoom(attributes2) ? " has-ken-burns" : ""}${autoWidthClasses(autoWidth)}${isMarquee(attributes2) ? " is-mode-marquee" : ""}${verticalClasses(chosen)}${hasImageOverlay(attributes2) ? " has-image-overlay" : ""}${rows ? " has-rows" : ""}${thumbnailStrip ? sideThumbsClasses(sideThumbs(attributes2)) : ""}${splitClasses(attributes2)}${centersFew ? " has-few-centered" : ""}${fillsLoop(attributes2) ? ` ${FILL_LOOP}` : ""}${isUnfold(attributes2) ? " is-mode-unfold" : ""}${namesClass(attributes2)}${presetClass_default(chosen)}`,
     ...globalID ? { id: globalID } : {}
   });
   const captionEnabled = {
@@ -4385,7 +4407,7 @@ function Save({ attributes: stored }) {
       enabled: anyPaginationEnabled,
       // Patterns keep blockId empty, so fall back to an unscoped selector.
       el: blockId ? `.${blockId} .swiper-pagination-image-slider` : ".swiper-pagination-image-slider",
-      type: paginationType,
+      type: paginationType === NAMES2 ? "bullets" : paginationType,
       dynamicBullets: paginationType === "bullets" ? dynamicBullets : false,
       clickable: true,
       // Of the bar's two places the one along the top.
@@ -5420,9 +5442,9 @@ var buildCaptionBelow = (attributes2, device) => {
 var buildCaptionBelowStyles_default = buildCaptionBelow;
 
 // ../../src/blocks/image-slider/styling/buildCaptionSplitStyles.ts
-var DEVICES6 = ["Desktop", "Tablet", "Mobile"];
+var DEVICES7 = ["Desktop", "Tablet", "Mobile"];
 var imageSize = (attributes2, device) => {
-  const larger = DEVICES6.slice(0, DEVICES6.indexOf(device)).reverse();
+  const larger = DEVICES7.slice(0, DEVICES7.indexOf(device)).reverse();
   const isStacked = !!stackReason(attributes2, device);
   const wasStacked = larger.length > 0 && !!stackReason(attributes2, larger[0]);
   if (!isStacked) {
@@ -6298,6 +6320,8 @@ var getHasPaginationCss = (blockId, showPagination, device, fallbackDevices, off
   return "";
 };
 var verticalBullets = (attributes2) => isVertical(attributes2) ? `.${attributes2.blockId}.gslider-image-slider-wrapper.is-direction-vertical .swiper-pagination-bullets.swiper-pagination-vertical, ` : "";
+var textClass = ({ paginationType }) => paginationType === NAMES2 ? "swiper-pagination-bullets" : "swiper-pagination-fraction";
+var nameCount = (attributes2, device) => attributes2.paginationType === NAMES2 ? `.${attributes2.blockId}.gslider-image-slider-wrapper { --gslider-names: ${attributes2.showPagination?.[device] ? visibleSlides_default(attributes2.images || []).length : 0}; }` : "";
 var buildPaginationDesktop = (attributes2) => {
   const {
     blockId,
@@ -6352,7 +6376,10 @@ var buildPaginationDesktop = (attributes2) => {
     paginationProgressbarHeightUnits
   } = attributes2;
   return `
-        .${blockId} .swiper-pagination {
+        ${nameCount(
+    attributes2,
+    "Desktop"
+  )}.${blockId} .swiper-pagination {
             ${getPaginationPositionCss(
     paginationType,
     paginationProgressbarPosition,
@@ -6364,7 +6391,7 @@ var buildPaginationDesktop = (attributes2) => {
             ${paginationDotsDesktopMarginCssStyle ? `margin: ${paginationDotsDesktopMarginCssStyle};` : ""}
         }
 
-        .${blockId} .swiper-pagination-bullet {
+        ${paginationType === NAMES2 ? "" : `.${blockId} .swiper-pagination-bullet {
             ${paginationNormalDotsBgColor ? `background-color: ${paginationNormalDotsBgColor};` : ""}
             ${paginationNormalDotsBorder ? `border: ${paginationNormalDotsBorder};` : ""}
 			${paginationNormalDotsDesktopBorderCssStyle ? `border-width: ${paginationNormalDotsDesktopBorderCssStyle};` : ""}   
@@ -6390,9 +6417,9 @@ var buildPaginationDesktop = (attributes2) => {
 
         .${blockId} .swiper-pagination-bullet-active:hover {
             ${paginationActiveDotsBorderHoverColor ? `border-color: ${paginationActiveDotsBorderHoverColor};` : ""}
-        }
+        }`}
 
-        .${blockId} .swiper-pagination-fraction { 
+        .${blockId} .${textClass(attributes2)} { 
             ${paginationFractionFontFamily ? `font-family: ${paginationFractionFontFamily};` : ""}
             ${paginationFractionFontSize.Desktop && paginationFractionFontSizeUnits.Desktop ? `font-size: ${paginationFractionFontSize.Desktop}${paginationFractionFontSizeUnits.Desktop};` : ""}
             ${paginationFractionFontWeight ? `font-weight: ${paginationFractionFontWeight};` : ""}
@@ -6406,7 +6433,7 @@ var buildPaginationDesktop = (attributes2) => {
             transition: color .3s ease-in-out;
         }
 
-        .${blockId} .swiper-pagination-fraction:hover {
+        .${blockId} .${paginationType === NAMES2 ? "swiper-pagination-bullet" : "swiper-pagination-fraction"}:hover {
             ${paginationFractionColorHover ? `color: ${paginationFractionColorHover};` : ""}
         }
 
@@ -6474,7 +6501,10 @@ var buildPaginationTablet = (attributes2) => {
     paginationProgressbarHeightUnits
   } = attributes2;
   return `
-            .${blockId} .swiper-pagination {
+            ${nameCount(
+    attributes2,
+    "Tablet"
+  )}.${blockId} .swiper-pagination {
                 ${getPaginationPositionCss(
     paginationType,
     paginationProgressbarPosition,
@@ -6486,7 +6516,7 @@ var buildPaginationTablet = (attributes2) => {
                 ${paginationDotsTabletMarginCssStyle ? `margin: ${paginationDotsTabletMarginCssStyle};` : ""}
             }
 
-            .${blockId} .swiper-pagination-bullet {
+            ${paginationType === NAMES2 ? "" : `.${blockId} .swiper-pagination-bullet {
                 ${paginationNormalDotsTabletBorderCssStyle ? `border-width: ${paginationNormalDotsTabletBorderCssStyle};` : ""}   
                 ${paginationNormalDotsTabletBorderRadiusCssStyle ? `border-radius: ${paginationNormalDotsTabletBorderRadiusCssStyle};` : ""}
                 ${paginationNormalDotsWidth.Tablet ? `width: ${paginationNormalDotsWidth.Tablet}${paginationNormalDotsWidthUnits.Tablet};` : ""}
@@ -6498,9 +6528,9 @@ var buildPaginationTablet = (attributes2) => {
                 ${paginationActiveDotsTabletBorderRadiusCssStyle ? `border-radius: ${paginationActiveDotsTabletBorderRadiusCssStyle};` : ""}
                 ${paginationActiveDotsWidth.Tablet ? `width: ${paginationActiveDotsWidth.Tablet}${paginationActiveDotsWidthUnits.Tablet};` : ""}
                 ${paginationActiveDotsHeight.Tablet ? `height: ${paginationActiveDotsHeight.Tablet}${paginationActiveDotsHeightUnits.Tablet};` : ""}
-            }
+            }`}
 
-            .${blockId} .swiper-pagination-fraction { 
+            .${blockId} .${textClass(attributes2)} { 
                 ${paginationFractionFontSize.Tablet && paginationFractionFontSizeUnits.Tablet ? `font-size: ${paginationFractionFontSize.Tablet}${paginationFractionFontSizeUnits.Tablet};` : ""}
                 ${paginationFractionLineHeight.Tablet && paginationFractionLineHeightUnits.Tablet ? `line-height: ${paginationFractionLineHeight.Tablet}${paginationFractionLineHeightUnits.Tablet};` : ""}
                 ${paginationFractionLetterSpacing.Tablet && paginationFractionLetterSpacingUnits.Tablet ? `letter-spacing: ${paginationFractionLetterSpacing.Tablet}${paginationFractionLetterSpacingUnits.Tablet};` : ""}
@@ -6578,7 +6608,10 @@ var buildPaginationMobile = (attributes2) => {
     paginationProgressbarHeightUnits
   } = attributes2;
   return `
-            .${blockId} .swiper-pagination {
+            ${nameCount(
+    attributes2,
+    "Mobile"
+  )}.${blockId} .swiper-pagination {
                 ${getPaginationPositionCss(
     paginationType,
     paginationProgressbarPosition,
@@ -6590,7 +6623,7 @@ var buildPaginationMobile = (attributes2) => {
                 ${paginationDotsMobileMarginCssStyle ? `margin: ${paginationDotsMobileMarginCssStyle};` : ""}
             }
 
-            .${blockId} .swiper-pagination-bullet {
+            ${paginationType === NAMES2 ? "" : `.${blockId} .swiper-pagination-bullet {
                 ${paginationNormalDotsMobileBorderCssStyle ? `border-width: ${paginationNormalDotsMobileBorderCssStyle};` : ""}   
                 ${paginationNormalDotsMobileBorderRadiusCssStyle ? `border-radius: ${paginationNormalDotsMobileBorderRadiusCssStyle};` : ""}
                 ${paginationNormalDotsWidth.Mobile ? `width: ${paginationNormalDotsWidth.Mobile}${paginationNormalDotsWidthUnits.Mobile};` : ""}
@@ -6602,9 +6635,9 @@ var buildPaginationMobile = (attributes2) => {
                 ${paginationActiveDotsMobileBorderRadiusCssStyle ? `border-radius: ${paginationActiveDotsMobileBorderRadiusCssStyle};` : ""}
                 ${paginationActiveDotsWidth.Mobile ? `width: ${paginationActiveDotsWidth.Mobile}${paginationActiveDotsWidthUnits.Mobile};` : ""}
                 ${paginationActiveDotsHeight.Mobile ? `height: ${paginationActiveDotsHeight.Mobile}${paginationActiveDotsHeightUnits.Mobile};` : ""}
-            }
+            }`}
 
-            .${blockId} .swiper-pagination-fraction { 
+            .${blockId} .${textClass(attributes2)} { 
                 ${paginationFractionFontSize.Mobile && paginationFractionFontSizeUnits.Mobile ? `font-size: ${paginationFractionFontSize.Mobile}${paginationFractionFontSizeUnits.Mobile};` : ""}
                 ${paginationFractionLineHeight.Mobile && paginationFractionLineHeightUnits.Mobile ? `line-height: ${paginationFractionLineHeight.Mobile}${paginationFractionLineHeightUnits.Mobile};` : ""}
                 ${paginationFractionLetterSpacing.Mobile && paginationFractionLetterSpacingUnits.Mobile ? `letter-spacing: ${paginationFractionLetterSpacing.Mobile}${paginationFractionLetterSpacingUnits.Mobile};` : ""}
@@ -6920,8 +6953,8 @@ var buildUnfoldStyles_default = buildUnfold;
 
 // ../../src/blocks/image-slider/styling.ts
 var generateImageSliderStyle = (chosen) => {
-  const attributes2 = withRows(
-    withVertical(withMarquee(withUnfold(chosen)))
+  const attributes2 = withNames(
+    withRows(withVertical(withMarquee(withUnfold(chosen))))
   );
   const imageSliderCSS = `
         ${buildGlobalDesktop(attributes2)}

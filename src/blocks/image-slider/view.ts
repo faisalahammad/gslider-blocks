@@ -57,6 +57,7 @@ import { withFilledLoop } from './fillLoop';
 import { bindImageLightbox } from './lightbox';
 import { hasLoopingVideo, initLoopingVideos } from './loopingVideos';
 import keepLoopOrder from './loopOrder';
+import { followNames, namesPagination } from './namesPagination';
 import { fitNaturalWidth, keepNaturalWidthFitted } from './naturalWidth';
 import randomizeOrder from './randomOrder';
 import rewindByKeyboard from './rewindKeys';
@@ -270,6 +271,13 @@ document.addEventListener( 'DOMContentLoaded', () => {
 				settings.pagination.el = paginationEl;
 			}
 		}
+		const hasNames = sliderContainer.classList.contains( 'has-names' );
+		if ( hasNames ) {
+			settings.pagination = {
+				...( settings.pagination as object ),
+				...namesPagination,
+			};
+		}
 
 		// Slides without videos keep the plain init, only pause players that exist
 		if ( sliderContainer.querySelector( '.gslider-embed-video' ) ) {
@@ -368,7 +376,11 @@ document.addEventListener( 'DOMContentLoaded', () => {
 		keepLoopOrder( swiper );
 		keepNextInCorner( swiper );
 		rewindByKeyboard( swiper, sliderContainer );
-		nameBullets( swiper );
+		if ( hasNames ) {
+			followNames( swiper );
+		} else {
+			nameBullets( swiper );
+		}
 		if ( sliderContainer.classList.contains( 'has-ken-burns' ) ) {
 			bindKenBurns( swiper );
 		}

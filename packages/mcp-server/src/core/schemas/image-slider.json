@@ -21,6 +21,7 @@
     "marquee",
     "horizon",
     "next-up",
+    "contents",
     "unfold"
   ],
   "allowedEffects": {
@@ -379,11 +380,6 @@
     "paginationProgressbarBGColorSwitcher": [
       "normal",
       "active"
-    ],
-    "paginationType": [
-      "bullets",
-      "fraction",
-      "progressbar"
     ],
     "thumbnailPosition": [
       "left",

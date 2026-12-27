@@ -16,6 +16,7 @@ import { lightboxOptionsToSave } from './lightboxOptions';
 import { centersFewSlides } from './fewSlides';
 import { FILL_LOOP, fillsLoop } from './fillLoop';
 import { isMarquee, withMarquee } from './marquee';
+import { NAMES, namesClass, withNames } from './names';
 import { showsPlayPause } from './playPause';
 import presetClass from './presetClass';
 import { FREE_DRAG, usesFreeDrag } from './freeDrag';
@@ -58,7 +59,9 @@ const isVideo = ( item: SliderImage ) =>
 export default function Save( { attributes: stored }: SaveProps ) {
 	const chosen = withUnfold( stored );
 	const vertical = isVertical( chosen );
-	const attributes = withRows( withVertical( withMarquee( chosen ) ) );
+	const attributes = withNames(
+		withRows( withVertical( withMarquee( chosen ) ) )
+	);
 	const rows = slideRows( attributes );
 	const centersFew = centersFewSlides( chosen );
 	const {
@@ -164,7 +167,7 @@ export default function Save( { attributes: stored }: SaveProps ) {
 			centersFew ? ' has-few-centered' : ''
 		}${ fillsLoop( attributes ) ? ` ${ FILL_LOOP }` : '' }${
 			isUnfold( attributes ) ? ' is-mode-unfold' : ''
-		}${ presetClass( chosen ) }`,
+		}${ namesClass( attributes ) }${ presetClass( chosen ) }`,
 		...( globalID ? { id: globalID } : {} ),
 	} );
 
@@ -333,7 +336,7 @@ export default function Save( { attributes: stored }: SaveProps ) {
 			el: blockId
 				? `.${ blockId } .swiper-pagination-image-slider`
 				: '.swiper-pagination-image-slider',
-			type: paginationType,
+			type: paginationType === NAMES ? 'bullets' : paginationType,
 			dynamicBullets:
 				paginationType === 'bullets' ? dynamicBullets : false,
 			clickable: true,

@@ -709,6 +709,10 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 
 			$pagination_type = $attrs['paginationType'] ?? 'bullets';
 			$dynamic_bullets = 'bullets' === $pagination_type && ! empty( $attrs['dynamicBullets'] );
+			if ( 'names' === $pagination_type ) {
+				// The list of names of the Image Slider is made of Swiper's bullets.
+				$pagination_type = 'bullets';
+			}
 			$is_carousel     = 'carousel' === $slider_type;
 
 			$devices     = [

@@ -8,6 +8,7 @@
 import type { Preset, PresetStyles } from './presets/baseStyles';
 import presetArches, { archesStyles } from './presets/presetArches';
 import presetClassic, { classicStyles } from './presets/presetClassic';
+import presetContents, { contentsStyles } from './presets/presetContents';
 import presetCoverflow, { coverflowStyles } from './presets/presetCoverflow';
 import presetFilmstrip, { filmstripStyles } from './presets/presetFilmstrip';
 import presetFramed, { framedStyles } from './presets/presetFramed';
@@ -45,6 +46,7 @@ export const presetStyles: Record< string, PresetStyles > = {
 	marquee: marqueeStyles,
 	horizon: horizonStyles,
 	'next-up': nextUpStyles,
+	contents: contentsStyles,
 	unfold: unfoldStyles,
 };
 
@@ -65,5 +67,6 @@ export const IMAGE_SLIDER_PRESETS: Preset[] = [
 	presetMarquee,
 	presetHorizon,
 	presetNextUp,
+	presetContents,
 	presetUnfold,
 ];

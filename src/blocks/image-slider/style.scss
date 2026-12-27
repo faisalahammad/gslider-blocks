@@ -35,6 +35,8 @@
 @use "styles/preset-marquee";
 @use "styles/preset-horizon";
 @use "styles/preset-next-up";
+@use "styles/preset-contents";
+@use "styles/names";
 @use "styles/preset-unfold";
 @use "unfold";
 @include shuffle.wait(".gslider-image-slider-wrapper[data-random-order]");
@@ -940,6 +942,7 @@ $dots: ".swiper-pagination:not(.swiper-pagination-progressbar)";
 
 @include thumb-strip-side.styles(".gslider-image-slider-wrapper.has-thumb-strip", ".gslider-post-thumbs.swiper");
 @include unfold.styles;
+@include names.styles;
 
 // The presets come last, see styles/_preset-classic.scss.
 @include preset-classic.styles;
@@ -956,4 +959,5 @@ $dots: ".swiper-pagination:not(.swiper-pagination-progressbar)";
 @include preset-marquee.styles;
 @include preset-horizon.styles;
 @include preset-next-up.styles;
+@include preset-contents.styles;
 @include preset-unfold.styles;

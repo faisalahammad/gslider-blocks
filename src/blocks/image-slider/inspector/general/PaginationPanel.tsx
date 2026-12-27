@@ -4,6 +4,7 @@ import { PanelBody, ToggleControl } from '@wordpress/components';
 import { PAGINATION_TYPE, PAGINATION_POSITION_TYPE } from '@Constants';
 import SwitcherControl from '@Components/switcher-control';
 import SelectControls from '@Components/select-controls';
+import { canHaveNames, NAMES } from '../../names';
 import { isVertical } from '../../vertical';
 import type { PanelProps } from '../../types';
 
@@ -25,6 +26,15 @@ const PaginationPanel = ( {
 }: PanelProps ) => {
 	const { paginationType, dynamicBullets, paginationPositionType } =
 		attributes;
+	const hasNames = paginationType === NAMES && canHaveNames( attributes );
+	// A slider that shows several slides at once has no list of names.
+	const types =
+		paginationType === NAMES || canHaveNames( attributes )
+			? [
+					...PAGINATION_TYPE,
+					{ label: __( 'Names', 'gslider-blocks' ), value: NAMES },
+			  ]
+			: PAGINATION_TYPE;
 
 	return (
 		<PanelBody
@@ -32,18 +42,20 @@ const PaginationPanel = ( {
 			opened={ openPanels.general === 'pagination' }
 			onToggle={ () => togglePanel( 'general', 'pagination' ) }
 		>
-			<SwitcherControl
-				label={ __( 'Position', 'gslider-blocks' ) }
-				options={ PAGINATION_POSITION_TYPE }
-				value={ paginationPositionType }
-				onChange={ ( value ) =>
-					setAttributes( { paginationPositionType: value } )
-				}
-			/>
+			{ ! hasNames && (
+				<SwitcherControl
+					label={ __( 'Position', 'gslider-blocks' ) }
+					options={ PAGINATION_POSITION_TYPE }
+					value={ paginationPositionType }
+					onChange={ ( value ) =>
+						setAttributes( { paginationPositionType: value } )
+					}
+				/>
+			) }
 
 			<SelectControls
 				label={ __( 'Type', 'gslider-blocks' ) }
-				options={ PAGINATION_TYPE }
+				options={ types }
 				value={ paginationType }
 				onChange={ ( value ) =>
 					setAttributes( { paginationType: value } )

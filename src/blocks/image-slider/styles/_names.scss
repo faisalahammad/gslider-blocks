@@ -1,0 +1,86 @@
+/*
+ * The names of the slides as the pagination: a plain list below the slider, one
+ * name per line. The text settings of the number print on the list, and the
+ * names take them over.
+ */
+@mixin styles {
+
+	// Light: the hover color of the settings wins. On white, 70% has a contrast
+	// of 4.5:1 with a text color up to #3b3b3b, and of 3:1 up to #666. A browser
+	// without `color-mix()` shows every name in the full color.
+	:where(.gslider-image-slider-wrapper.has-names > .swiper-pagination) > .swiper-pagination-bullet {
+		color: inherit;
+
+		&:where(:not(.swiper-pagination-bullet-active, :hover)) {
+			color: color-mix(in srgb, currentcolor 70%, transparent);
+		}
+	}
+
+	.gslider-image-slider-wrapper.has-names > .swiper-pagination {
+		position: static;
+		width: 100%;
+		text-align: start;
+
+		> .swiper-pagination-bullet {
+			align-items: center;
+			box-sizing: border-box;
+			width: 100%;
+			height: auto;
+			min-height: 44px;
+			padding: 4px 0;
+			border: 0;
+			border-radius: 0;
+			background: none;
+			opacity: 1;
+			font: inherit;
+			letter-spacing: inherit;
+			word-spacing: inherit;
+			text-transform: inherit;
+			text-align: start;
+
+			// The whole line takes the press.
+			&::after {
+				content: none;
+			}
+
+			> span {
+				display: -webkit-box;
+				overflow: hidden;
+				-webkit-box-orient: vertical;
+				-webkit-line-clamp: 2;
+				// A tight line height would cut the tail of a "g".
+				margin-block: -0.12em;
+				padding-block: 0.12em;
+				overflow-wrap: anywhere;
+			}
+		}
+	}
+
+	// The room of the list, before Swiper has drawn the names. Light: a preset
+	// gives its own.
+	@media (scripting: enabled) {
+
+		.gslider-image-slider-wrapper.has-names > .swiper:where(:not(.swiper-initialized)) ~ .swiper-pagination:where(:empty) {
+			min-height: calc(var(--gslider-names, 0) * 44px);
+		}
+	}
+
+	@media (forced-colors: active) {
+
+		.gslider-image-slider-wrapper.has-names > .swiper-pagination > .swiper-pagination-bullet-active > span {
+			text-decoration: underline;
+		}
+	}
+
+	// Three times: the dots of a vertical slider have such a weight.
+	.gslider-image-slider-wrapper.has-names.has-names.has-names > .swiper-pagination > .swiper-pagination-bullet {
+		display: flex;
+		margin: 0;
+
+		// Inside, as a list that scrolls cuts what is around a name.
+		&:focus-visible {
+			outline: 2px solid;
+			outline-offset: -2px;
+		}
+	}
+}
