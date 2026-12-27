@@ -195,12 +195,12 @@
 
 				.swiper-slide .gslider-image-slider-content-wrapper .gslider-image-slider-caption {
 					// The 48px that are left for the ring of the small picture.
-					max-height: calc(72% - 48px / 0.55);
-					zoom: 0.55;
+					max-height: calc(72% - 48px / 0.65);
+					zoom: 0.65;
 				}
 
 				.swiper-slide .gslider-image-slider-button {
-					zoom: 1.8182;
+					zoom: 1.5385;
 				}
 			}
 
@@ -215,12 +215,12 @@
 			@container (max-width: 359.98px) {
 
 				.swiper-slide .gslider-image-slider-content-wrapper .gslider-image-slider-caption {
-					max-height: calc(72% - 48px / 0.4);
-					zoom: 0.4;
+					max-height: calc(72% - 48px / 0.5);
+					zoom: 0.5;
 				}
 
 				.swiper-slide .gslider-image-slider-button {
-					zoom: 2.5;
+					zoom: 2;
 				}
 
 				> .swiper > .swiper-pagination {

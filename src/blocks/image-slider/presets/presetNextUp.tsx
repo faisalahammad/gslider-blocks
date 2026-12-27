@@ -33,14 +33,14 @@ export const nextUpStyles: PresetStyles = {
 	imageCaptionNormalClassicColor: '#00000000',
 	imageCaptionNormalGradientColor:
 		'linear-gradient(180deg, #080a0ccc 0%, #080a0c94 55%, #080a0c00 100%)',
-	imageCaptionFontSize: { Desktop: '80', Tablet: '60', Mobile: '36' },
+	imageCaptionFontSize: { Desktop: '48', Tablet: '40', Mobile: '30' },
 	imageCaptionFontWeight: '800',
 	imageCaptionTextTransform: 'uppercase',
-	imageCaptionLineHeight: { Desktop: '76', Tablet: '57', Mobile: '35' },
+	imageCaptionLineHeight: { Desktop: '50', Tablet: '42', Mobile: '32' },
 	imageCaptionLetterSpacing: {
-		Desktop: '-2.8',
-		Tablet: '-2.1',
-		Mobile: '-1.2',
+		Desktop: '-1.2',
+		Tablet: '-1',
+		Mobile: '-0.6',
 	},
 	imageCaptionPaddingDesktop: {
 		top: '46',

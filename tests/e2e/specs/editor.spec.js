@@ -1438,9 +1438,9 @@ const IMAGE_SLIDER_PRESETS = {
 			[
 				'.gslider-image-slider-caption',
 				'font-size',
-				'80px',
-				'60px',
-				'36px',
+				'48px',
+				'40px',
+				'30px',
 			],
 			[ '.gslider-image-slider-caption', 'top', '0px' ],
 			[ '.gslider-image-slider-caption', 'text-align', 'start' ],
