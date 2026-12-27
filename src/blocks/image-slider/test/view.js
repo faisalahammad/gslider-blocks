@@ -1757,6 +1757,23 @@ describe( 'view script of the Image Slider', () => {
 			paused = () => pause.mock.contexts;
 		} );
 
+		it( 'pauses them for an older Swiper, which does not pass itself', () => {
+			window.Swiper = function ( element, settings ) {
+				// There is no Swiper on the element yet.
+				settings.on.slideChange();
+				settings.on.resize();
+				FakeSwiper.call( this, element, settings );
+			};
+			const { videos } = loadTwo();
+			expect( created ).toHaveLength( 2 );
+			expect( paused() ).toEqual( [] );
+			const { settings, swiper } = created[ 0 ];
+			swiper.activeIndex = 1;
+			settings.on.slideChange();
+			settings.on.resize();
+			expect( paused() ).toEqual( [ videos[ 0 ], videos[ 0 ] ] );
+		} );
+
 		it( 'plays one at a time on the page', () => {
 			const { videos } = loadTwo();
 			videos[ 1 ].dispatchEvent( new window.Event( 'play' ) );

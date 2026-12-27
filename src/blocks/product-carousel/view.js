@@ -265,8 +265,10 @@ export const bindVideos = ( wrapper ) => {
 	}
 	wrapper.dataset.gsliderVideos = 'true';
 	initEmbedVideos( WRAPPER_SELECTOR );
-	swiper.on( 'slideChange', syncEmbedVideos );
-	swiper.on( 'resize', syncEmbedVideos );
+	// An older Swiper does not pass itself.
+	const sync = () => syncEmbedVideos( swiper );
+	swiper.on( 'slideChange', sync );
+	swiper.on( 'resize', sync );
 };
 
 /**

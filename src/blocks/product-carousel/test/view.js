@@ -5,8 +5,10 @@ import {
 	bindProductEvents,
 	bindCardLink,
 	bindShare,
+	bindVideos,
 	COLLECTION,
 } from '../view';
+import { syncEmbedVideos } from '@Carousel/embedVideo';
 
 jest.mock( '@Carousel/view', () => jest.fn(), { virtual: true } );
 jest.mock( '@Carousel/entrance', () => jest.fn(), { virtual: true } );
@@ -251,5 +253,24 @@ describe( 'Product Carousel share button', () => {
 		await Promise.resolve();
 		expect( writeText ).toHaveBeenCalledWith( 'https://example.org/p/' );
 		expect( status.textContent ).toBe( 'Link copied' );
+	} );
+} );
+
+describe( 'Product Carousel videos', () => {
+	it( 'are given the Swiper, which an older one does not pass itself', () => {
+		const wrapper = carousel(
+			'<div class="swiper-slide"><div class="gslider-embed-video"></div></div>'
+		);
+		const listeners = {};
+		const swiper = {
+			on: ( event, listener ) => ( listeners[ event ] = listener ),
+		};
+		wrapper.querySelector( '.swiper' ).swiper = swiper;
+		bindVideos( wrapper );
+		[ 'slideChange', 'resize' ].forEach( ( event ) => {
+			syncEmbedVideos.mockClear();
+			listeners[ event ]();
+			expect( syncEmbedVideos.mock.calls ).toEqual( [ [ swiper ] ] );
+		} );
 	} );
 } );

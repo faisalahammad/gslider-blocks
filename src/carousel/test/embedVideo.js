@@ -6,7 +6,9 @@ import {
 	parseVideo,
 	pauseAllEmbedVideos,
 	pauseEmbedVideos,
+	syncEmbedVideos,
 } from '../embedVideo';
+import { olderSwiperList } from '../../test/helpers/olderSwiperList';
 
 /*
  * The same links as tests/phpunit/Carousel/EmbedVideoBuilderTest.php, so
@@ -205,5 +207,33 @@ describe( 'Shared video facade: a video file', () => {
 			} );
 		expect( isShownAt( 1 ) ).toBe( true );
 		expect( isShownAt( 0 ) ).toBe( false );
+	} );
+
+	it( 'is paused in an older Swiper, whose autoplay goes on without it', () => {
+		document.body.innerHTML = `<div class="swiper" data-embed-autoplay-stopped="true">${ '<div class="swiper-slide"><div class="gslider-embed-video"><video></video></div></div>'.repeat(
+			2
+		) }</div>`;
+		const videos = [ ...document.querySelectorAll( 'video' ) ];
+		videos.forEach( ( video ) => ( video.pause = jest.fn() ) );
+		const slides = [ ...document.querySelectorAll( '.swiper-slide' ) ];
+		const swiper = {
+			el: document.querySelector( '.swiper' ),
+			slides: olderSwiperList( slides ),
+			activeIndex: 1,
+			slidesPerViewDynamic: () => 1,
+			params: { autoplay: { delay: 3000 } },
+			autoplay: { start: jest.fn() },
+		};
+		syncEmbedVideos( swiper );
+		expect( videos[ 0 ].pause ).toHaveBeenCalledTimes( 1 );
+		expect( videos[ 1 ].pause ).not.toHaveBeenCalled();
+		expect( swiper.autoplay.start ).not.toHaveBeenCalled();
+
+		videos[ 1 ].remove();
+		syncEmbedVideos( swiper );
+		expect( swiper.autoplay.start ).toHaveBeenCalledTimes( 1 );
+
+		pauseAllEmbedVideos( swiper );
+		expect( videos[ 0 ].pause ).toHaveBeenCalledTimes( 3 );
 	} );
 } );

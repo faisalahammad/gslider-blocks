@@ -174,7 +174,8 @@ export const pauseEmbedVideos = ( swiper: Swiper ) => {
 	const visibleCount = swiper.slidesPerViewDynamic();
 	let hasVisibleVideo = false;
 
-	swiper.slides.forEach( ( slide, index ) => {
+	// The list of an older Swiper is no array.
+	Array.from( swiper.slides ).forEach( ( slide, index ) => {
 		// Carousel mode shows more than one slide, keep those playing
 		const column = columnOf( swiper, index );
 		if (
@@ -229,7 +230,7 @@ export const syncEmbedVideos = ( swiper: Swiper ) => {
  * @param swiper - Swiper instance of this slider.
  */
 export const pauseAllEmbedVideos = ( swiper: Swiper ) => {
-	swiper.slides.forEach( pauseSlideVideos );
+	Array.from( swiper.slides ).forEach( pauseSlideVideos );
 	if ( swiper.el.dataset.embedAutoplayStopped ) {
 		delete swiper.el.dataset.embedAutoplayStopped;
 		if ( swiper.params.autoplay ) {

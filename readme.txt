@@ -367,6 +367,7 @@ The plugin does not track usage or send any data about the site.
 * Image Slider: In the editor, "Edit images" keeps duplicated slides, and Delete removes one slide also when the slides have no ID. The toolbar of a slide works with the keyboard and on narrow slides, and a click on a slide selects the block.
 * Post Carousel: Author pictures no longer load when avatars are turned off under Settings > Discussion.
 * Image Slider, Post Carousel, Product Carousel and News Ticker: Every slider starts also when a theme or another plugin loads an older version of the Swiper library.
+* Image Slider and Product Carousel: A slide video pauses when its slide leaves, also with an older version of the Swiper library.
 * Dashboard: The block switches work on sites that use SQLite.
 * Documentation: Listed the video hosts and the author picture service under External Services.
 

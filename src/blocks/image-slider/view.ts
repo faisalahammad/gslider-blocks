@@ -285,11 +285,14 @@ document.addEventListener( 'DOMContentLoaded', () => {
 
 		// Slides without videos keep the plain init, only pause players that exist
 		if ( sliderContainer.querySelector( '.gslider-embed-video' ) ) {
-			settings.on = {
-				...settings.on,
-				slideChange: syncVideos,
-				resize: syncVideos,
+			// An older Swiper does not pass itself, and there is none yet when it
+			// calls this from its constructor.
+			const sync = () => {
+				if ( swiperEl.swiper ) {
+					syncVideos( swiperEl.swiper );
+				}
 			};
+			settings.on = { ...settings.on, slideChange: sync, resize: sync };
 		}
 
 		// An older Swiper, which another script can put on the page, makes copies
