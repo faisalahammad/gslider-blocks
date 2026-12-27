@@ -137,9 +137,28 @@ Items stored in `images` array attribute:
 - `id` (*integer*): WordPress media attachment ID.
 - `url` (*string*): Media file URL.
 - `alt` (*string*): Accessibility image alt text.
+- `altDecorative` (*boolean*): Saves an empty alt, unless the image is a link or opens the lightbox.
+- `textEdited` (*boolean*): Keeps caption and alt text when the gallery is opened again.
 - `caption` (*string*): Visible slide caption.
+- `tooltipText` (*string*): Text of the tooltip.
 - `link` (*string*): Optional click-through URL.
-- `lightbox` (*boolean*): Enables full-screen popup view.
+- `hidden` (*boolean*): Leaves the slide out of the page.
+- `slideHash` (*string*): Anchor that opens the page at this slide.
+- `buttonText`, `buttonLink` (*string*): Button in the caption box.
+- `buttonTargetLink`, `buttonNofollow`, `buttonSponsored` (*boolean*): Opens the button link in a new tab, and adds these `rel` values.
+- `overlayColor` (*string*): Color over this image, instead of the color of the block.
+- `tabletImageUrl`, `mobileImageUrl` (*string*) and `tabletImageId`, `mobileImageId` (*integer*): Another image on smaller screens.
+- `videoSource` (*string*): `"file"`, `"youtube"` or `"vimeo"`. `"html5"`, or no such key, is a slide with an image only.
+- `videoExternalUrl`, `videoExternalId` (*string*): Address and ID of a YouTube or Vimeo video.
+- `videoFileUrl` (*string*), `videoFileId` (*integer*): Video file of the media library.
+- `videoPlayback` (*string*): `"background"` for a silent loop.
+- `videoCaptionsUrl`, `videoCaptionsLang`, `videoCaptionsLabel` (*string*) and `videoCaptionsId` (*integer*): Captions file (WebVTT) of a video file.
+
+Attributes of the block that choose the look and the layout:
+- `presetStyle` (*string*): The chosen preset: `standard`, `classic`, `hero`, `theatre`, `split`, `thumbnails`, `gallery-grid`, `arches`, `framed`, `stack`, `coverflow`, `filmstrip`, `marquee`, `horizon`, `next-up`, `contents` or `unfold`. The key alone does not set the values of the preset.
+- `carouselMode` (*string*): `"carousel"`, `"marquee"` or `"unfold"`.
+- `paginationType` (*string*): `"bullets"`, `"fraction"`, `"progressbar"` or `"names"`.
+- `enableLightbox` (*object*): Turns the lightbox on for each device.
 
 ### 3. Logo Carousel (`gslider-blocks/logo-carousel`)
 Items stored in `logos` array attribute:
