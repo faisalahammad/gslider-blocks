@@ -2256,10 +2256,14 @@ test( 'a video file of a slide plays as a background loop', async ( {
 	const images = await imagesOfSlider( page );
 	const stays = { Desktop: 60000, Tablet: 60000, Mobile: 60000 };
 	await update( {
-		images: images.map( ( image ) => ( {
-			...image,
-			hidden: !! image.videoPlayback,
-		} ) ),
+		// Without the hidden slide there are two, so autoplay has a button.
+		images: [
+			...images.map( ( image ) => ( {
+				...image,
+				hidden: !! image.videoPlayback,
+			} ) ),
+			{ ...images[ 0 ], alt: 'Alt 3' },
+		],
 		autoplay: true,
 		autoplayDelay: stays,
 		showPlayPause: false,
