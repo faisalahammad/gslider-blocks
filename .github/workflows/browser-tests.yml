@@ -22,19 +22,24 @@ on:
       - 'package-lock.json'
       - '.wp-env.json'
       - '.github/workflows/browser-tests.yml'
-  # By hand, before a release: every browser
+  # By hand, before a release: once for each browser. They run side by side, and
+  # all three in one run would take longer than the time limit.
   workflow_dispatch:
     inputs:
       browsers:
-        description: 'Browsers, separated by commas'
+        description: 'Browser'
         required: true
-        default: 'chromium,firefox,webkit'
+        type: choice
+        options:
+          - chromium
+          - firefox
+          - webkit
 
 permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ inputs.browsers }}
   cancel-in-progress: true
 
 env:
@@ -45,8 +50,10 @@ env:
 jobs:
   sliders:
     name: Browser Tests (${{ matrix.part }})
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # WebKit for Linux plays no video files and is slow at moving things. The one
+    # for macOS is what Safari has.
+    runs-on: ${{ inputs.browsers == 'webkit' && 'macos-latest' || 'ubuntu-latest' }}
+    timeout-minutes: ${{ github.event_name == 'pull_request' && 30 || 60 }}
     # Eight machines share the tests, a ninth uses an old WordPress. More than
     # eight save little: each needs about two minutes before its first test, and
     # GitHub runs 20 jobs at a time.

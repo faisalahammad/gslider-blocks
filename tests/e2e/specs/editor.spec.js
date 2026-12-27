@@ -358,7 +358,10 @@ test( 'an Author saves a filtered slider again', async ( { page } ) => {
 	test.skip( !! failure, `Known failure: ${ failure?.issue }` );
 
 	await signIn( page, 'e2e-author' );
-	await page.goto( '/wp-admin/edit.php?s=filtered-author-draft' );
+	// In Safari a request of WordPress that the click cuts off is an error.
+	await page.goto( '/wp-admin/edit.php?s=filtered-author-draft', {
+		waitUntil: 'networkidle',
+	} );
 	await page
 		.getByRole( 'link', { name: 'filtered-author-draft' } )
 		.first()
@@ -373,12 +376,14 @@ test( 'an Author saves a filtered slider again', async ( { page } ) => {
 	await expect( slider ).toBeVisible();
 	await expect( warning ).toHaveCount( 0 );
 
-	const saved = await page.evaluate( async () => {
+	// The next browser looks for the same draft, and saves only a change.
+	const title = `filtered-author-draft ${ Date.now() }`;
+	const saved = await page.evaluate( async ( newTitle ) => {
 		const { dispatch, select } = window.wp.data;
-		dispatch( 'core/editor' ).editPost( { title: 'Saved again' } );
+		dispatch( 'core/editor' ).editPost( { title: newTitle } );
 		await dispatch( 'core/editor' ).savePost();
 		return select( 'core/editor' ).didPostSaveRequestSucceed();
-	} );
+	}, title );
 	expect( saved, 'the post is saved' ).toBe( true );
 
 	await page.reload();
@@ -391,7 +396,7 @@ test( 'an Author saves a filtered slider again', async ( { page } ) => {
 				.select( 'core/editor' )
 				.getEditedPostAttribute( 'title' )
 		)
-	).toBe( 'Saved again' );
+	).toBe( title );
 } );
 
 test( 'an icon can be removed, and undo works for icons and shadows', async ( {

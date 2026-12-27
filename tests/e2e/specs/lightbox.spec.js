@@ -42,9 +42,9 @@ const image = ( n ) =>
 const imageAfter = ( address ) =>
 	image( ( Number( address.match( /(\d)\.svg$/ )[ 1 ] ) % 6 ) + 1 );
 
-const open = async ( page, slug, width = 1280 ) => {
+const open = async ( page, slug, width = 1280, waitUntil = 'load' ) => {
 	await page.setViewportSize( { width, height: 900 } );
-	await page.goto( `/${ slug }/` );
+	await page.goto( `/${ slug }/`, { waitUntil } );
 	// With autoplay the next slide can come in at any time, so the page itself
 	// tells which link was clicked.
 	await page.evaluate( () =>
@@ -549,7 +549,13 @@ test( 'image-lightbox-options: the thumbnails of slides that wait are small file
 	} );
 	// The slides after the first one do not get their file.
 	await page.route( /product-[2-6]\.svg\?w=1600$/, () => {} );
-	const slider = await open( page, 'image-lightbox-options' );
+	// Safari waits for those files too before the page counts as loaded.
+	const slider = await open(
+		page,
+		'image-lightbox-options',
+		1280,
+		'domcontentloaded'
+	);
 	// The thumbnail of a loaded image is the file it has.
 	await expect
 		.poll( () =>
