@@ -12,6 +12,8 @@ import { syncAllDevices } from '@Carousel/inspector/deviceIndependent';
 import ResponsiveTypographyControl from '@Components/responsive-typography-control';
 import BackgroundControl from '@Components/background-control';
 import ResponsiveSpacingControl from '@Components/responsive-spacing-control';
+import type { Responsive } from '@Carousel/types';
+import type { PanelProps } from '../../types';
 
 const LIMIT_TYPE_OPTIONS = [
 	{ label: __( 'Words', 'gslider-blocks' ), value: 'words' },
@@ -29,13 +31,13 @@ const DIVIDER_STYLE_OPTIONS = [
 /**
  * Style inspector panel for post title trimming, link attributes, underline animation, typography, color, and divider.
  *
- * @param {Object}   props               Component properties.
- * @param {Object}   props.attributes    Current block attributes.
- * @param {Function} props.setAttributes Block attribute setter callback.
- * @param {string}   props.deviceType    Active responsive viewport.
- * @param {boolean}  props.isOpen        Whether panel is expanded.
- * @param {Function} props.onToggle      Panel toggle callback.
- * @return {Element} Post title style panel element.
+ * @param props               Component properties.
+ * @param props.attributes    Current block attributes.
+ * @param props.setAttributes Block attribute setter callback.
+ * @param props.deviceType    Active responsive viewport.
+ * @param props.isOpen        Whether panel is expanded.
+ * @param props.onToggle      Panel toggle callback.
+ * @return Post title style panel element.
  */
 const TitleStylePanel = ( {
 	attributes,
@@ -43,7 +45,7 @@ const TitleStylePanel = ( {
 	deviceType,
 	isOpen,
 	onToggle,
-} ) => {
+}: PanelProps ) => {
 	const {
 		enablePostTitleLimit,
 		postTitleLimitType,
@@ -110,7 +112,7 @@ const TitleStylePanel = ( {
 									postTitleLimit,
 									value,
 									deviceType
-								),
+								) as Responsive< string >,
 							} )
 						}
 						deviceType={ deviceType }

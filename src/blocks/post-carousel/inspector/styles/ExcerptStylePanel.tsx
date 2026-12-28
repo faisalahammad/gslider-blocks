@@ -12,6 +12,8 @@ import { syncAllDevices } from '@Carousel/inspector/deviceIndependent';
 import ResponsiveTypographyControl from '@Components/responsive-typography-control';
 import ColorControl from '@Components/color-control';
 import ResponsiveSpacingControl from '@Components/responsive-spacing-control';
+import type { Responsive } from '@Carousel/types';
+import type { PanelProps } from '../../types';
 
 const EXCERPT_SOURCE_OPTIONS = [
 	{ label: __( 'Auto Fallback', 'gslider-blocks' ), value: 'auto' },
@@ -30,13 +32,13 @@ const LIMIT_TYPE_OPTIONS = [
 /**
  * Style inspector panel for post excerpt tag, source, length limit, clamp, typography, and spacing.
  *
- * @param {Object}   props               Component properties.
- * @param {Object}   props.attributes    Current block attributes.
- * @param {Function} props.setAttributes Block attribute setter callback.
- * @param {string}   props.deviceType    Active responsive viewport.
- * @param {boolean}  props.isOpen        Whether panel is expanded.
- * @param {Function} props.onToggle      Panel toggle callback.
- * @return {Element} Excerpt style panel element.
+ * @param props               Component properties.
+ * @param props.attributes    Current block attributes.
+ * @param props.setAttributes Block attribute setter callback.
+ * @param props.deviceType    Active responsive viewport.
+ * @param props.isOpen        Whether panel is expanded.
+ * @param props.onToggle      Panel toggle callback.
+ * @return Excerpt style panel element.
  */
 const ExcerptStylePanel = ( {
 	attributes,
@@ -44,7 +46,7 @@ const ExcerptStylePanel = ( {
 	deviceType,
 	isOpen,
 	onToggle,
-} ) => {
+}: PanelProps ) => {
 	const {
 		postExcerptHtmlTag,
 		postExcerptSource,
@@ -113,7 +115,7 @@ const ExcerptStylePanel = ( {
 									postExcerptLimit,
 									value,
 									deviceType
-								),
+								) as Responsive< string >,
 							} )
 						}
 						deviceType={ deviceType }

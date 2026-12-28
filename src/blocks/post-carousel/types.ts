@@ -58,6 +58,12 @@ export interface ContentOrderPanelProps extends PanelProps {
 	normalizedContentOrder: string[];
 }
 
+export interface TaxonomyStylePanelProps extends PanelProps {
+	title: string;
+	/** What the names of its attributes start with. */
+	prefix: 'postCategory' | 'postTag';
+}
+
 /** Props of a tab of the inspector. */
 export interface TabProps
 	extends Pick< PanelProps, 'attributes' | 'setAttributes' | 'deviceType' > {

@@ -8,17 +8,18 @@ import ColorControl from '@Components/color-control';
 import Select2Control from '@Components/select2-control';
 import BoxShadowSettingsControl from '@Components/box-shadow-control';
 import { BORDER_STYLES, NORMAL_HOVER } from '@Constants';
+import type { PanelProps } from '../../types';
 
 /**
  * Style inspector panel for the post card container spacing, background, border, and shadow.
  *
- * @param {Object}   props               Component properties.
- * @param {Object}   props.attributes    Current block attributes.
- * @param {Function} props.setAttributes Block attribute setter callback.
- * @param {string}   props.deviceType    Active responsive viewport.
- * @param {boolean}  props.isOpen        Whether panel is expanded.
- * @param {Function} props.onToggle      Panel toggle callback.
- * @return {Element} Post card style panel element.
+ * @param props               Component properties.
+ * @param props.attributes    Current block attributes.
+ * @param props.setAttributes Block attribute setter callback.
+ * @param props.deviceType    Active responsive viewport.
+ * @param props.isOpen        Whether panel is expanded.
+ * @param props.onToggle      Panel toggle callback.
+ * @return Post card style panel element.
  */
 const CardStylePanel = ( {
 	attributes,
@@ -26,7 +27,7 @@ const CardStylePanel = ( {
 	deviceType,
 	isOpen,
 	onToggle,
-} ) => (
+}: PanelProps ) => (
 	<PanelBody
 		title={ __( 'Post Card', 'gslider-blocks' ) }
 		opened={ isOpen }

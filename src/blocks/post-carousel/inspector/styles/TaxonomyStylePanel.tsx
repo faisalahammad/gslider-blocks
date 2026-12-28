@@ -11,19 +11,20 @@ import BackgroundControl from '@Components/background-control';
 import ResponsiveSpacingControl from '@Components/responsive-spacing-control';
 import Select2Control from '@Components/select2-control';
 import BoxShadowSettingsControl from '@Components/box-shadow-control';
+import type { TaxonomyStylePanelProps } from '../../types';
 
 /**
  * Shared style inspector panel for post categories and tags taxonomy badges.
  *
- * @param {Object}   props               Component properties.
- * @param {string}   props.title         Panel heading label ('Categories' or 'Tags').
- * @param {string}   props.prefix        Attribute prefix ('postCategory' or 'postTag').
- * @param {Object}   props.attributes    Current block attributes.
- * @param {Function} props.setAttributes Block attribute setter callback.
- * @param {string}   props.deviceType    Active responsive viewport.
- * @param {boolean}  props.isOpen        Whether panel is expanded.
- * @param {Function} props.onToggle      Panel toggle callback.
- * @return {Element} Taxonomy style panel element.
+ * @param props               Component properties.
+ * @param props.title         Panel heading label ('Categories' or 'Tags').
+ * @param props.prefix        Attribute prefix ('postCategory' or 'postTag').
+ * @param props.attributes    Current block attributes.
+ * @param props.setAttributes Block attribute setter callback.
+ * @param props.deviceType    Active responsive viewport.
+ * @param props.isOpen        Whether panel is expanded.
+ * @param props.onToggle      Panel toggle callback.
+ * @return Taxonomy style panel element.
  */
 const TaxonomyStylePanel = ( {
 	title,
@@ -33,10 +34,10 @@ const TaxonomyStylePanel = ( {
 	deviceType,
 	isOpen,
 	onToggle,
-} ) => {
-	const alignKey = `${ prefix }Align`;
-	const gapKey = `${ prefix }Gap`;
-	const gapUnitsKey = `${ prefix }GapUnits`;
+}: TaxonomyStylePanelProps ) => {
+	const alignKey = `${ prefix }Align` as const;
+	const gapKey = `${ prefix }Gap` as const;
+	const gapUnitsKey = `${ prefix }GapUnits` as const;
 
 	return (
 		<PanelBody title={ title } opened={ isOpen } onToggle={ onToggle }>
