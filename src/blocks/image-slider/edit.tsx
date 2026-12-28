@@ -94,7 +94,7 @@ import { useDeviceType } from '@Utils/displayType';
 import useBlockIdGenerator from '@Utils/useBlockIdGenerator';
 import nameBullets from './bulletNames';
 import { NAMES, namesClass, withNames } from './names';
-import { followNames, namesPagination } from './namesPagination';
+import { followNames, namesPagination, timeNames } from './namesPagination';
 import captionClasses from './captionClasses';
 import { captionsTrack } from './captionsFile';
 import { isSplit, splitPreviewClasses, splitProperties } from './captionSplit';
@@ -123,7 +123,13 @@ import { columnsToFill, isRing, RING_CLASS } from './ring';
 import { bindRing, withRunningRing } from './runRing';
 import { bindUnfold, withRunningUnfold } from './runUnfold';
 import showOriginal, { slideAt } from './showOriginal';
-import { effectToSave, withSlideEffect } from './slideEffect';
+import {
+	CURTAIN,
+	CURTAIN_CLASS,
+	curtainContent,
+	withRunningCurtain,
+} from './curtain';
+import { effectToSave, showsSingleSlide, withSlideEffect } from './slideEffect';
 import slideButton from './slideButton';
 import slideKey from './slideKey';
 import previewSize from './previewSize';
@@ -419,6 +425,11 @@ export default function Edit( {
 			  }
 			: {};
 
+	const isCurtain =
+		usedSettings.carouselEffect === CURTAIN &&
+		! autoWidth &&
+		showsSingleSlide( CURTAIN, usedSettings.carouselPerColumn );
+
 	/** Block props for container */
 	const blockProps = useBlockProps( {
 		className: `gslider-image-slider-wrapper ${ blockId } ${ navigationArrowPositionType } ${ navigationArrowPosition } ${
@@ -443,7 +454,9 @@ export default function Edit( {
 			centersFew ? ' has-few-centered' : ''
 		}${ unfoldPreviewClasses( attributes, deviceType ) }${
 			isRing( usedSettings ) && ! autoWidth ? ` ${ RING_CLASS }` : ''
-		}${ namesClass( preview ) }${ presetClass( attributes ) }`,
+		}${ isCurtain ? ` ${ CURTAIN_CLASS }` : '' }${ namesClass(
+			preview
+		) }${ presetClass( attributes ) }`,
 		...( carouselEffect === 'creative' && {
 			'data-transition-style': creativeTransitionStyle,
 		} ),
@@ -804,8 +817,10 @@ export default function Edit( {
 		// Initialize new Swiper instance
 		swiperInstanceRef.current = new window.Swiper(
 			swiperContainerRef.current,
-			withRunningRing(
-				withRunningUnfold( settings, swiperContainerRef.current )
+			withRunningCurtain(
+				withRunningRing(
+					withRunningUnfold( settings, swiperContainerRef.current )
+				)
 			)
 		);
 		bindUnfold( swiperInstanceRef.current );
@@ -833,6 +848,9 @@ export default function Edit( {
 		keepFocusedSlideInView( swiperContainerRef.current );
 		if ( paginationType === NAMES ) {
 			followNames( swiperInstanceRef.current );
+			if ( progressFillRef.current ) {
+				timeNames( swiperInstanceRef.current );
+			}
 		} else {
 			nameBullets( swiperInstanceRef.current );
 		}
@@ -1575,6 +1593,7 @@ export default function Edit( {
 									<div
 										className="gslider-image-slider-content-wrapper"
 										ref={ panelRef }
+										{ ...( isCurtain && curtainContent ) }
 									>
 										<div
 											className={ `gslider-image-item${ slideOverlayClass(
@@ -2208,7 +2227,10 @@ export default function Edit( {
 									// Not `true`: React 18 leaves that out.
 									{ ...{ inert: 'true' } }
 								>
-									<div className="gslider-image-slider-content-wrapper">
+									<div
+										className="gslider-image-slider-content-wrapper"
+										{ ...( isCurtain && curtainContent ) }
+									>
 										<div
 											className={ `gslider-image-item${ slideOverlayClass(
 												images,

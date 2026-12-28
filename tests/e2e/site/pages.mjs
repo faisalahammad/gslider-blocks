@@ -579,6 +579,22 @@ const PAGES = {
 		...NARROW_PRESETS.map( ( name ) => preset( name, titledSlides ) ),
 		'</div><!-- /wp:group -->',
 	],
+	// On a wide page, and in a narrow column of a Stack.
+	'image-hero-layouts': [
+		preset( 'hero', titledSlides ),
+		'<!-- wp:html --><style>.e2e-narrow { width: 320px; }</style><!-- /wp:html -->',
+		'<!-- wp:group {"className":"e2e-narrow","layout":{"type":"flex","orientation":"vertical"}} --><div class="wp-block-group e2e-narrow">',
+		preset( 'hero', titledSlides ),
+		preset( 'hero-classic', titledSlides ),
+		'</div><!-- /wp:group -->',
+		// Only the first slide has a caption.
+		preset(
+			'hero',
+			titledSlides.map( ( slide, index ) =>
+				index ? { ...slide, caption: '' } : slide
+			)
+		),
+	],
 	// A ring with three pictures, with ten and with thirty.
 	'image-ring': [
 		'<!-- wp:group {"align":"full"} --><div class="wp-block-group alignfull">',

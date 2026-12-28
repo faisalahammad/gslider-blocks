@@ -61,7 +61,7 @@ import { withFilledLoop } from './fillLoop';
 import { bindImageLightbox } from './lightbox';
 import { hasLoopingVideo, initLoopingVideos } from './loopingVideos';
 import keepLoopOrder from './loopOrder';
-import { followNames, namesPagination } from './namesPagination';
+import { followNames, namesPagination, timeNames } from './namesPagination';
 import { fitNaturalWidth, keepNaturalWidthFitted } from './naturalWidth';
 import randomizeOrder from './randomOrder';
 import rewindByKeyboard from './rewindKeys';
@@ -75,6 +75,7 @@ import {
 } from './runMarquee';
 import { bindRing, withRunningRing } from './runRing';
 import { bindUnfold, isUnfoldSlider, withRunningUnfold } from './runUnfold';
+import { prepareCurtain, withRunningCurtain } from './curtain';
 import { withSlideEffect } from './slideEffect';
 import getThumbnails from './thumbnails';
 import {
@@ -322,6 +323,10 @@ document.addEventListener( 'DOMContentLoaded', () => {
 		settings = withRunningMarquee( settings, sliderContainer );
 		settings = withRunningUnfold( settings, sliderContainer );
 		settings = withRunningRing( settings );
+		settings = withRunningCurtain( settings );
+		if ( settings.parallax ) {
+			prepareCurtain( swiperEl );
+		}
 
 		// Swiper moves to a slide that gets the focus, unless it knows that the
 		// slide is in view next to the active one.
@@ -406,6 +411,9 @@ document.addEventListener( 'DOMContentLoaded', () => {
 		);
 		if ( progressFill ) {
 			bindAutoplayProgress( swiper, progressFill );
+			if ( hasNames ) {
+				timeNames( swiper );
+			}
 		}
 
 		if ( swiperEl.querySelector( '[data-hash]' ) ) {

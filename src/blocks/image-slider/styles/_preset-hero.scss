@@ -1,3 +1,5 @@
+@use "hero-chapters" as chapters;
+
 /*
  * Preset "Hero": what its settings in presets/presetHero.tsx cannot say. The
  * rules for a preset file are in `_preset-orbit.scss`.
@@ -77,6 +79,31 @@
 					flex: none;
 					align-self: stretch;
 					margin-block-start: auto;
+				}
+			}
+		}
+
+		// The settings go by the window. In a narrow column of a wide one the text
+		// stands above the arrows, and is smaller by the same part for every size.
+		// The layout "Chapters" has its own rule.
+		&:not(.has-layout-chapters) {
+
+			> .swiper {
+				container-type: inline-size;
+			}
+
+			@media (min-width: 768px) {
+
+				@container (max-width: 679.98px) {
+
+					&:not([class*="is-caption-below"], [class*="is-caption-split"]) .gslider-image-slider-content-wrapper .gslider-image-slider-caption {
+						zoom: 0.7;
+						padding: 28px 28px 194px;
+					}
+
+					&:not([class*="is-caption-below"], [class*="is-caption-split"]) .gslider-image-slider-button {
+						zoom: 1.4286;
+					}
 				}
 			}
 		}
@@ -244,3 +271,4 @@
 }
 
 @include styles;
+@include chapters.styles;

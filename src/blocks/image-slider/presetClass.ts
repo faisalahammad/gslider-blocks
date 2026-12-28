@@ -1,18 +1,28 @@
 import type { ImageSliderAttributes } from './types';
 
+const isSlug = ( value?: string ) => /^[a-z0-9-]+$/.test( value ?? '' );
+
 /**
- * The class of the chosen preset, for the few rules a preset has of its own. It
- * is saved, always at the very end of the class string.
+ * The classes of the chosen preset and its layout, for the few rules they have of
+ * their own. They are saved, always at the very end of the class string.
  *
- * @param attributes             Block attributes.
- * @param attributes.presetStyle Slug, empty without a preset.
- * @return The class with a space before it, or an empty string.
+ * @param attributes              Block attributes.
+ * @param attributes.presetStyle  Slug, empty without a preset.
+ * @param attributes.presetLayout Slug, empty for a preset with one layout.
+ * @return Each class with a space before it, or an empty string.
  */
 const presetClass = ( {
 	presetStyle,
-}: Pick< ImageSliderAttributes, 'presetStyle' > ): string =>
-	/^[a-z0-9-]+$/.test( presetStyle ?? '' )
-		? ` is-preset-${ presetStyle }`
+	presetLayout,
+}: Pick< ImageSliderAttributes, 'presetStyle' > &
+	Partial< Pick< ImageSliderAttributes, 'presetLayout' > > ): string => {
+	if ( ! isSlug( presetStyle ) ) {
+		return '';
+	}
+	const layout = isSlug( presetLayout )
+		? ` has-layout-${ presetLayout }`
 		: '';
+	return `${ layout } is-preset-${ presetStyle }`;
+};
 
 export default presetClass;

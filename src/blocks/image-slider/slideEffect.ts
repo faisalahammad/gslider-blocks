@@ -9,12 +9,20 @@
 import { canFade, effectSettings } from '@Carousel/carouselEffect';
 import type { Responsive } from '@Utils/types';
 import type { SwiperOptions } from 'swiper/types';
+import { CURTAIN } from './curtain';
 import { RING } from './ring';
 
 /** Number of columns per device, as stored or as printed. */
 type Columns = Partial< Responsive< number | string | undefined > >;
 
-const SINGLE_SLIDE_EFFECTS = [ 'fade', 'flip', 'cube', 'cards', 'creative' ];
+const SINGLE_SLIDE_EFFECTS = [
+	'fade',
+	'flip',
+	'cube',
+	'cards',
+	'creative',
+	CURTAIN,
+];
 
 /**
  * Options of the effects that turn. Cards has a switch, so its options are in

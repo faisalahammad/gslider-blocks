@@ -840,3 +840,165 @@ test.describe( 'a long caption on a touch screen', () => {
 		expect( room ).toBeGreaterThan( 48 );
 	} );
 } );
+
+/**
+ * What a visitor sees of the layout Chapters.
+ *
+ * @param {Element} root Wrapper of the slider.
+ * @return {Object} Places, relative to the slider, and the parts of the lines.
+ */
+const chapters = ( root ) => {
+	const frame = root.getBoundingClientRect();
+	const box = ( element ) => {
+		const { left, right, top, bottom } = element.getBoundingClientRect();
+		return {
+			left: left - frame.left,
+			right: right - frame.left,
+			top: top - frame.top,
+			bottom: bottom - frame.top,
+		};
+	};
+	const names = [ ...root.querySelectorAll( '.swiper-pagination-bullet' ) ];
+	const range = document.createRange();
+	range.selectNodeContents(
+		root.querySelector(
+			'.swiper-slide-active .gslider-image-slider-caption'
+		)
+	);
+	return {
+		width: frame.width,
+		height: frame.height,
+		list: box( root.querySelector( '.swiper-pagination' ) ),
+		headline: box( range ),
+		controls: [ '.gslider-play-pause', '.swiper-button-next' ].map(
+			( selector ) => box( root.querySelector( selector ) )
+		),
+		done: names.map( ( name ) =>
+			parseFloat(
+				window
+					.getComputedStyle( name, '::after' )
+					.backgroundSize.split( ' ' )[ 0 ]
+			)
+		),
+		active: names.findIndex( ( name ) =>
+			name.classList.contains( 'swiper-pagination-bullet-active' )
+		),
+	};
+};
+
+const meet = ( a, b ) =>
+	a.left < b.right &&
+	a.right > b.left &&
+	a.top < b.bottom &&
+	a.bottom > b.top;
+
+const openHero = async ( page, index ) => {
+	await page.goto( '/image-hero-layouts/' );
+	const slider = new Slider( page, 'image-slider' );
+	slider.root = page.locator( '.is-preset-hero' ).nth( index );
+	slider.track = slider.root.locator( '.swiper' ).first();
+	return slider.ready();
+};
+
+test( 'hero, chapters: a name goes to its slide, and its line fills with the time', async ( {
+	page,
+} ) => {
+	await page.setViewportSize( { width: 1280, height: 900 } );
+	const { root } = await openHero( page, 0 );
+	await root.locator( '.swiper-pagination-bullet' ).nth( 2 ).click();
+	await expect
+		.poll( async () => ( await root.evaluate( chapters ) ).active )
+		.toBe( 2 );
+	await expect
+		.poll( () =>
+			root.evaluate( ( element ) => {
+				const picture = element.querySelector( '.swiper-slide-active' );
+				return Math.round(
+					picture.getBoundingClientRect().left -
+						element.getBoundingClientRect().left
+				);
+			} )
+		)
+		.toBe( 0 );
+	// The pointer on the slider can hold the autoplay.
+	await page.mouse.move( 0, 0 );
+	const { done } = await root.evaluate( chapters );
+	expect( done.slice( 0, 2 ) ).toEqual( [ 100, 100 ] );
+	expect( done.slice( 3 ) ).toEqual( [ 0, 0, 0 ] );
+	await expect
+		.poll( async () => ( await root.evaluate( chapters ) ).done[ 2 ] )
+		.toBeGreaterThan( done[ 2 ] );
+} );
+
+for ( const [ name, width, index ] of [
+	[ 'computer', 1280, 0 ],
+	[ 'phone', 390, 0 ],
+	[ 'narrow column', 1280, 1 ],
+] ) {
+	test( `hero, chapters: headline, names and controls have their own place, ${ name }`, async ( {
+		page,
+	} ) => {
+		await page.setViewportSize( { width, height: 900 } );
+		const { root } = await openHero( page, index );
+		const places = await root.evaluate( chapters );
+		expect( places.width ).toBeGreaterThan( 300 );
+		const parts = [ places.headline, places.list, ...places.controls ];
+		parts.forEach( ( part, at ) => {
+			expect( part.left ).toBeGreaterThanOrEqual( 0 );
+			expect( part.right ).toBeLessThanOrEqual( places.width );
+			expect( part.top ).toBeGreaterThanOrEqual( 0 );
+			expect( part.bottom ).toBeLessThanOrEqual( places.height );
+			parts
+				.slice( at + 1 )
+				.forEach( ( other ) =>
+					expect( meet( part, other ) ).toBe( false )
+				);
+		} );
+	} );
+}
+
+test( 'hero, chapters: a slide without a caption shows its number alone', async ( {
+	page,
+} ) => {
+	await page.setViewportSize( { width: 1280, height: 900 } );
+	const { root } = await openHero( page, 3 );
+	const names = root.locator( '.swiper-pagination-bullet' );
+	const widths = await names.evaluateAll( ( buttons ) =>
+		buttons.map(
+			( button ) =>
+				button.querySelector( 'span' ).getBoundingClientRect().width
+		)
+	);
+	expect( widths[ 0 ] ).toBeGreaterThan( 20 );
+	expect( Math.max( ...widths.slice( 1 ) ) ).toBeLessThanOrEqual( 1 );
+	// Its description is still read out.
+	await expect( names.nth( 1 ) ).toHaveAccessibleName( /\S{2,}/ );
+} );
+
+test( 'hero, classic: the headline keeps its words in a narrow column', async ( {
+	page,
+} ) => {
+	await page.setViewportSize( { width: 1280, height: 900 } );
+	const { root } = await openHero( page, 2 );
+	await expect( root ).toHaveClass( /has-layout-classic/ );
+	expect( await root.evaluate( lostWords ) ).toEqual( [] );
+	const broken = await root.evaluate( ( element ) => {
+		const text = document
+			.createTreeWalker(
+				element.querySelector(
+					'.swiper-slide-active .gslider-image-slider-caption'
+				),
+				window.NodeFilter.SHOW_TEXT
+			)
+			.nextNode();
+		return [ ...text.data.matchAll( /\S+/g ) ]
+			.filter( ( { 0: word, index } ) => {
+				const range = document.createRange();
+				range.setStart( text, index );
+				range.setEnd( text, index + word.length );
+				return range.getClientRects().length > 1;
+			} )
+			.map( ( [ word ] ) => word );
+	} );
+	expect( broken ).toEqual( [] );
+} );

@@ -7,7 +7,7 @@
  */
 import definitions from '../attributes';
 import { canHaveNames, namesClass, withNames } from '../names';
-import { followNames, namesPagination } from '../namesPagination';
+import { followNames, namesPagination, timeNames } from '../namesPagination';
 import generateImageSliderStyle from '../styling';
 
 const onDevices = ( value ) => ( {
@@ -116,6 +116,21 @@ describe( 'namesPagination', () => {
 		).toEqual( [ 'Harbor', 'A boat', 'Slide 3 of 4', 'Slide 4 of 4' ] );
 	} );
 
+	it( 'marks a name that is no caption', () => {
+		const slides = [
+			slide( '<div class="gslider-image-slider-caption">Harbor</div>' ),
+			slide( image( 'A boat' ) ),
+			slide( image( '' ) ),
+		];
+		expect(
+			slides.map( ( _, index ) => nameIn( slides, index ).className )
+		).toEqual( [
+			'swiper-pagination-bullet',
+			'swiper-pagination-bullet has-no-caption',
+			'swiper-pagination-bullet has-no-caption',
+		] );
+	} );
+
 	it( 'leaves the text of a slide button out', () => {
 		const slides = [
 			slide(
@@ -158,16 +173,25 @@ describe( 'namesPagination', () => {
 } );
 
 describe( 'followNames', () => {
-	const listWith = ( name, scrollHeight = 500 ) => {
+	const listWith = ( place, sizes = { scrollHeight: 500 } ) => {
+		const name = { top: 0, bottom: 20, left: 0, right: 20, ...place };
+		const { scrollHeight = 100, scrollWidth = 100 } = sizes;
 		const list = slide(
 			'<button class="swiper-pagination-bullet-active"></button>'
 		);
 		Object.defineProperties( list, {
 			scrollHeight: { value: scrollHeight },
 			clientHeight: { value: 100 },
+			scrollWidth: { value: scrollWidth },
+			clientWidth: { value: 100 },
 		} );
 		list.scrollBy = jest.fn();
-		list.getBoundingClientRect = () => ( { top: 0, bottom: 100 } );
+		list.getBoundingClientRect = () => ( {
+			top: 0,
+			bottom: 100,
+			left: 0,
+			right: 100,
+		} );
 		list.firstElementChild.getBoundingClientRect = () => name;
 		return list;
 	};
@@ -179,17 +203,62 @@ describe( 'followNames', () => {
 		follow( list );
 		expect( list.scrollBy ).toHaveBeenCalledWith( {
 			top: 170,
+			left: -40,
 			behavior: 'auto',
 		} );
 	} );
 
+	it( 'scrolls a row sideways', () => {
+		const list = listWith(
+			{ left: 200, right: 240 },
+			{ scrollWidth: 500 }
+		);
+		follow( list );
+		expect( list.scrollBy ).toHaveBeenCalledWith(
+			expect.objectContaining( { left: 170 } )
+		);
+	} );
+
 	it.each( [
-		[ 'the name is in view', { top: 10, bottom: 50 }, 500 ],
-		[ 'the list does not scroll', { top: 200, bottom: 240 }, 100 ],
-	] )( 'stays where it is when %s', ( _, name, scrollHeight ) => {
-		const list = listWith( name, scrollHeight );
+		[
+			'the name is in view',
+			{ top: 10, bottom: 50 },
+			{ scrollHeight: 500, scrollWidth: 500 },
+		],
+		[ 'the list does not scroll', { top: 200, bottom: 240 }, {} ],
+	] )( 'stays where it is when %s', ( _, name, sizes ) => {
+		const list = listWith( name, sizes );
 		follow( list );
 		expect( list.scrollBy ).not.toHaveBeenCalled();
+	} );
+} );
+
+describe( 'timeNames', () => {
+	it( 'gives the list the part of the time that has passed', () => {
+		const list = document.createElement( 'div' );
+		const listeners = {};
+		timeNames( {
+			pagination: { el: list },
+			on: ( name, listener ) => ( listeners[ name ] = listener ),
+		} );
+		const time = () => list.style.getPropertyValue( '--gslider-name-time' );
+		expect( time() ).toBe( '' );
+		// Swiper goes a little over both ends.
+		[
+			[ 1, '0' ],
+			[ 0.25, '0.75' ],
+			[ -0.01, '1' ],
+			[ 1.01, '0' ],
+		].forEach( ( [ left, passed ] ) => {
+			listeners.autoplayTimeLeft( null, 0, left );
+			expect( time() ).toBe( passed );
+		} );
+	} );
+
+	it( 'does nothing without a list', () => {
+		let listener;
+		timeNames( { on: ( _, given ) => ( listener = given ) } );
+		expect( () => listener( null, 0, 1 ) ).not.toThrow();
 	} );
 } );
 

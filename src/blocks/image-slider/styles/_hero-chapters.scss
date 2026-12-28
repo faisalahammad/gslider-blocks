@@ -1,0 +1,284 @@
+/*
+ * The layout "Chapters" of the preset Hero. The row of names is the pagination.
+ * It stands on the picture, or below it where the text stands below or beside
+ * the picture or where thumbnails follow.
+ */
+@mixin only-heard {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: 0;
+	padding: 0;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+@mixin fades($name, $to) {
+
+	@keyframes #{$name} {
+
+		0% {
+			mask-image: linear-gradient($to, #000 calc(100% - 72px), transparent);
+		}
+
+		2%,
+		98% {
+			mask-image: linear-gradient($to, transparent, #000 72px calc(100% - 72px), transparent);
+		}
+
+		100% {
+			mask-image: linear-gradient($to, transparent, #000 72px);
+		}
+	}
+}
+
+@mixin styles {
+
+	@include fades(gslider-chapters-more, to right);
+	@include fades(gslider-chapters-more-rtl, to left);
+
+
+	.gslider-image-slider-wrapper.has-layout-chapters.is-preset-hero {
+		container-type: inline-size;
+		--gslider-chapter-side: 56px;
+		--gslider-chapter-line: var(--gslider-autoplay-progress-height, 2px);
+
+		@media (max-width: 1024px) {
+			--gslider-chapter-side: 36px;
+		}
+
+		@media (max-width: 767px) {
+			--gslider-chapter-side: 20px;
+		}
+
+		.gslider-image-slider-caption-text {
+			max-inline-size: 18ch;
+		}
+
+		:is(.swiper-button-prev, .swiper-button-next) {
+			backdrop-filter: blur(8px);
+			box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45);
+		}
+
+		// Beside the arrows, in their size.
+		.gslider-play-pause.gslider-play-pause.gslider-play-pause {
+			inset-block: auto 146px;
+			inset-inline: auto 172px;
+			width: 48px;
+			height: 48px;
+			border-radius: 50%;
+			background: rgba(20, 24, 26, 0.32);
+			box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45);
+			backdrop-filter: blur(8px);
+
+			&:dir(rtl) {
+				inset-inline: 172px auto;
+			}
+
+			&:hover {
+				background: #fff;
+				color: #14181a;
+			}
+
+			@media (max-width: 1024px) {
+				inset-block-end: 138px;
+				inset-inline-end: 152px;
+
+				&:dir(rtl) {
+					inset-inline: 152px auto;
+				}
+			}
+		}
+
+		// A phone, and a narrow column on a computer: the controls stand at the top
+		// and the names are numbers, so the headline has the whole width.
+		@container (max-width: 639.98px) {
+
+			.gslider-play-pause.gslider-play-pause.gslider-play-pause {
+				inset-block: 16px auto;
+				inset-inline: auto 120px;
+				width: 44px;
+				height: 44px;
+
+				&:dir(rtl) {
+					inset-inline: 120px auto;
+				}
+			}
+
+			[class*="gslider-navigation-"].inside.bottom-right {
+				top: 16px;
+				right: 16px;
+				bottom: auto;
+				gap: 8px;
+
+				:is(.swiper-button-prev, .swiper-button-next) {
+					width: 44px;
+					height: 44px;
+				}
+			}
+		}
+
+		&.has-names.has-names {
+			margin-bottom: 0;
+
+			// Its time is in the line of the current name.
+			.gslider-autoplay-progress {
+				display: none;
+			}
+
+			> .swiper-pagination {
+				position: absolute;
+				inset-inline: var(--gslider-chapter-side);
+				// The settings put the row 30px below the slider, their way.
+				margin-block-end: 54px;
+				display: flex;
+				gap: 20px;
+				width: auto;
+				overflow: auto hidden;
+				counter-reset: gslider-chapter;
+				scrollbar-width: none;
+				z-index: 10;
+
+				> .swiper-pagination-bullet {
+					position: relative;
+					flex: 1 0 96px;
+					flex-direction: column;
+					align-items: flex-start;
+					justify-content: flex-start;
+					gap: 3px;
+					width: auto;
+					min-width: 0;
+					min-height: 80px;
+					padding: 16px 4px 4px 0;
+					color: inherit;
+					counter-increment: gslider-chapter;
+
+					// Room between the ring and the first letter.
+					&:focus-visible {
+						padding-inline-start: 8px;
+					}
+
+					&:not(:hover, .swiper-pagination-bullet-active) {
+						color: rgba(255, 255, 255, 0.78);
+					}
+
+					&::before {
+						content: counter(gslider-chapter, decimal-leading-zero);
+						font-size: 12px;
+						line-height: 16px;
+						font-variant-numeric: tabular-nums;
+						letter-spacing: 0.02em;
+					}
+
+					// The description of a picture is too long for a name. The number
+					// stands alone there.
+					&.has-no-caption > span {
+
+						@include only-heard;
+					}
+
+					// The line: a pale one, and on it the part of the time that is over.
+					&::after {
+						content: "";
+						position: absolute;
+						inset: 0 0 auto;
+						width: auto;
+						height: var(--gslider-chapter-line);
+						transform: none;
+						background: linear-gradient(var(--gslider-autoplay-progress-color, #fff) 0 0) no-repeat 0 0 / var(--gslider-chapter-done, 0%) 100%, rgba(255, 255, 255, 0.36);
+					}
+
+					&:dir(rtl)::after {
+						background-position: 100% 0;
+					}
+
+					&:has(~ .swiper-pagination-bullet-active) {
+						--gslider-chapter-done: 100%;
+					}
+
+					&.swiper-pagination-bullet-active {
+						--gslider-chapter-done: calc(var(--gslider-name-time, 1) * 100%);
+					}
+				}
+			}
+
+			// A row that scrolls fades out where more names follow. Without an
+			// overflow the timeline does not run, so nothing fades.
+			@supports (animation-timeline: scroll(self inline)) {
+
+				> .swiper-pagination {
+					animation: gslider-chapters-more linear both;
+					animation-timeline: scroll(self inline);
+
+					&:dir(rtl) {
+						animation-name: gslider-chapters-more-rtl;
+					}
+				}
+			}
+
+			// Numbers alone need less room.
+			> .swiper-pagination:not(:has(> .swiper-pagination-bullet:not(.has-no-caption))) > .swiper-pagination-bullet {
+				flex-basis: 40px;
+			}
+
+			&:is(.has-thumb-strip, [class*="is-caption-below"], [class*="is-caption-split"]) > .swiper-pagination {
+				position: static;
+				margin-block: 20px 16px;
+				margin-inline: var(--gslider-chapter-side);
+			}
+
+			@container (max-width: 639.98px) {
+
+				> .swiper-pagination {
+					--gslider-chapter-side: 20px;
+					margin-block-end: 44px;
+					gap: 6px;
+
+					> .swiper-pagination-bullet {
+						flex: 1 0 26px;
+						min-height: 48px;
+						padding: 14px 0 0;
+
+						> span {
+
+							@include only-heard;
+						}
+					}
+				}
+			}
+		}
+
+		// One picture has no other name to go to.
+		&:not(:has(.swiper-wrapper > :nth-child(2))) > .swiper-pagination.swiper-pagination.swiper-pagination.swiper-pagination {
+			display: none;
+		}
+
+		// The headline of a narrow column on a computer or a tablet.
+		@media (min-width: 768px) {
+
+			@container (max-width: 639.98px) {
+
+				.gslider-image-slider-content-wrapper .gslider-image-slider-caption:not([class*="split"]) {
+					// 84px 20px 92px, before the zoom.
+					padding: 152px 36px 168px;
+					zoom: 0.55;
+				}
+
+				.gslider-image-slider-button {
+					zoom: 1.8;
+				}
+			}
+		}
+
+		@media (forced-colors: active) {
+
+			> .swiper-pagination {
+				background: Canvas;
+			}
+
+			> .swiper-pagination > .swiper-pagination-bullet::after {
+				forced-color-adjust: none;
+			}
+		}
+	}
+}

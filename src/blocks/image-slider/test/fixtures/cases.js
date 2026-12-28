@@ -13,7 +13,8 @@
  * Internal dependencies
  */
 import definitions from '../../attributes';
-import applyPreset from './applyPreset';
+import { heroClassicStyles } from '../../presets/presetHero';
+import applyPreset, { applyStyles } from './applyPreset';
 
 const DEVICES = [ 'Desktop', 'Tablet', 'Mobile' ];
 
@@ -1283,6 +1284,10 @@ export const savedCases = [
 	} ),
 	slider( 'preset-hero', {
 		...applyPreset( {}, 'hero' ),
+		...noDotCorners,
+	} ),
+	slider( 'preset-hero-classic', {
+		...applyStyles( {}, heroClassicStyles ),
 		...noDotCorners,
 	} ),
 	slider( 'preset-thumbnails', applyPreset( {}, 'thumbnails' ) ),

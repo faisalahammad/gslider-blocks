@@ -8,16 +8,16 @@ const DEVICES = [ 'Desktop', 'Tablet', 'Mobile' ];
 const isBox = ( value ) => value && typeof value === 'object' && 'top' in value;
 
 /**
- * Apply a preset the way the picker does: its values replace those of the
- * block, and it writes the string of each spacing box.
+ * Apply the settings of a preset or of a layout the way the inspector does: they
+ * replace those of the block, and it writes the string of each spacing box.
  *
  * @param {Object} current Block attributes.
- * @param {string} slug    Preset slug.
- * @return {Object} Attributes after the preset.
+ * @param {Object} styles  Settings of the preset or the layout.
+ * @return {Object} Attributes after it.
  */
-const applyPreset = ( current, slug ) => {
-	const next = { ...current, ...presetStyles[ slug ] };
-	Object.entries( presetStyles[ slug ] ).forEach( ( [ name, box ] ) => {
+export const applyStyles = ( current, styles ) => {
+	const next = { ...current, ...styles };
+	Object.entries( styles ).forEach( ( [ name, box ] ) => {
 		if ( isBox( box ) ) {
 			const device = DEVICES.find( ( item ) => name.includes( item ) );
 			const { [ device ]: unit } =
@@ -30,5 +30,15 @@ const applyPreset = ( current, slug ) => {
 	} );
 	return next;
 };
+
+/**
+ * Apply a preset by its slug.
+ *
+ * @param {Object} current Block attributes.
+ * @param {string} slug    Preset slug.
+ * @return {Object} Attributes after the preset.
+ */
+const applyPreset = ( current, slug ) =>
+	applyStyles( current, presetStyles[ slug ] );
 
 export default applyPreset;

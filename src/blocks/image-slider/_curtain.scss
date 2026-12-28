@@ -1,0 +1,48 @@
+/*
+ * The effect Curtain. Swiper moves the slides, and their content the other way,
+ * so both need the same time and the same curve. See curtain.ts.
+ */
+.gslider-image-slider-wrapper.is-effect-curtain > .swiper {
+	--swiper-wrapper-transition-timing-function: cubic-bezier(0.6, 0, 0.12, 1);
+
+	> .swiper-wrapper > .swiper-slide {
+		overflow: hidden;
+
+		> [data-swiper-parallax] {
+			transition-property: transform;
+			transition-timing-function: var(--swiper-wrapper-transition-timing-function);
+		}
+	}
+
+	// Two headlines never meet at the edge of the curtain: the old one is gone
+	// first, and the new one comes when its picture is there. The color of the
+	// letters, because the fade behind them has to stay.
+	> .swiper-wrapper > .swiper-slide > [data-swiper-parallax] > .gslider-image-slider-caption {
+		transition: -webkit-text-fill-color 0.5s ease 0.55s;
+
+		> .gslider-image-slider-button-wrap {
+			transition: opacity 0.5s ease 0.55s;
+		}
+	}
+
+	> .swiper-wrapper > .swiper-slide:not(.swiper-slide-active) > [data-swiper-parallax] > .gslider-image-slider-caption {
+		-webkit-text-fill-color: transparent;
+		transition: -webkit-text-fill-color 0.18s ease;
+
+		> .gslider-image-slider-button-wrap {
+			opacity: 0;
+			transition: opacity 0.18s ease;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+
+		> .swiper-wrapper > .swiper-slide > [data-swiper-parallax] > .gslider-image-slider-caption.gslider-image-slider-caption {
+
+			&,
+			> .gslider-image-slider-button-wrap {
+				transition: none;
+			}
+		}
+	}
+}

@@ -30,6 +30,7 @@ return [
 	'deviceType' => 'Desktop',
 	'blockStyle' => '',
 	'presetStyle' => '',
+	'presetLayout' => '',
 	'images' => [],
 	'carouselPerColumn' => [
 		'Desktop' => 1,

@@ -26,6 +26,11 @@ const attributes = {
 		type: 'string',
 		default: '',
 	},
+	/** Layout of that preset. Empty for a preset that has only one. */
+	presetLayout: {
+		type: 'string',
+		default: '',
+	},
 	images: {
 		type: 'array',
 		default: [],

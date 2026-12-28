@@ -15,7 +15,7 @@ import presetClass from '../presetClass';
 import { firstPicturesPreset } from '../presets/phoneShape';
 import save from '../save';
 import styling from '../styling';
-import applyPreset from './fixtures/applyPreset';
+import applyPreset, { applyStyles } from './fixtures/applyPreset';
 import {
 	registerForTest,
 	serializedBlock,
@@ -42,6 +42,86 @@ const defaults = Object.fromEntries(
 
 const slugs = Object.keys( presetStyles );
 const keySet = Object.keys( presetStyles[ DEFAULT_PRESET ] ).sort();
+
+const withLayouts = IMAGE_SLIDER_PRESETS.filter( ( { layouts } ) => layouts );
+
+describe( 'The layouts of a preset', () => {
+	it( 'has them for Hero', () => {
+		expect( withLayouts.map( ( { value } ) => value ) ).toEqual( [
+			'hero',
+		] );
+	} );
+
+	it.each( withLayouts.map( ( preset ) => [ preset.value, preset ] ) )(
+		'names each one and starts with the first: %s',
+		( slug, { layouts, styles } ) => {
+			expect( layouts.length ).toBeGreaterThan( 1 );
+			expect( layouts[ 0 ].styles ).toBe( styles );
+			expect(
+				new Set( layouts.map( ( { value } ) => value ) ).size
+			).toBe( layouts.length );
+			layouts.forEach( ( layout ) => {
+				expect( layout.label ).toBeTruthy();
+				expect( layout.styles ).toMatchObject( {
+					presetStyle: slug,
+					presetLayout: layout.value,
+				} );
+			} );
+		}
+	);
+
+	const each = withLayouts.flatMap( ( { value, layouts } ) =>
+		layouts.map( ( layout ) => [ `${ value } ${ layout.value }`, layout ] )
+	);
+
+	it.each( each )(
+		'sets the one key set, of attributes: %s',
+		( _, { styles } ) => {
+			expect( Object.keys( styles ).sort() ).toEqual( keySet );
+			keySet.forEach( ( name ) =>
+				expect( typesOf( name ) ).toContain( typeof styles[ name ] )
+			);
+			expect( ! styles.autoplay || styles.showPlayPause ).toBe( true );
+		}
+	);
+
+	it.each( each )(
+		'gives the same result whatever came before: %s',
+		( _, { styles } ) => {
+			const alone = applyStyles( defaults, styles );
+			[
+				...each.map( ( [ , layout ] ) => layout.styles ),
+				...Object.values( presetStyles ),
+			].forEach( ( before ) =>
+				expect(
+					applyStyles( applyStyles( defaults, before ), styles )
+				).toEqual( alone )
+			);
+		}
+	);
+
+	it( 'leaves nothing of a layout for the next preset', () => {
+		each.forEach( ( [ , { styles } ] ) =>
+			expect(
+				applyPreset( applyStyles( defaults, styles ), 'orbit' )
+			).toEqual( applyPreset( defaults, 'orbit' ) )
+		);
+	} );
+
+	it( 'prints its class before the one of the preset', () => {
+		expect(
+			presetClass( { presetStyle: 'hero', presetLayout: 'classic' } )
+		).toBe( ' has-layout-classic is-preset-hero' );
+		[ undefined, '', 'a b', '"x' ].forEach( ( presetLayout ) =>
+			expect( presetClass( { presetStyle: 'hero', presetLayout } ) ).toBe(
+				' is-preset-hero'
+			)
+		);
+		expect(
+			presetClass( { presetStyle: '', presetLayout: 'classic' } )
+		).toBe( '' );
+	} );
+} );
 
 describe( 'Image Slider presets', () => {
 	it( 'lists the default preset first and marks it', () => {

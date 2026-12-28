@@ -25,6 +25,8 @@ const EFFECT_OPTIONS = {
 	cards: {},
 	// Its options are looked up by name, see view.ts.
 	creative: {},
+	// It runs as Slide, see curtain.ts.
+	curtain: {},
 };
 const EFFECTS = Object.keys( EFFECT_OPTIONS );
 
@@ -193,7 +195,7 @@ describe( 'withSlideEffect', () => {
 
 	const others = savedSettings.filter(
 		( [ , { effect } ] ) =>
-			! [ 'fade', 'cards', 'creative' ].includes( effect )
+			! [ 'fade', 'cards', 'creative', 'curtain' ].includes( effect )
 	);
 
 	it( 'finds saved sliders of both kinds', () => {

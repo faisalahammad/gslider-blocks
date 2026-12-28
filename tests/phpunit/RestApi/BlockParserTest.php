@@ -1455,6 +1455,7 @@ class BlockParserTest {
 			'cards' => [ 'cardsEffect' => [ 'slideShadows' => true ] ],
 			// The numbers are in the front-end script, the name is in the attributes.
 			'creative' => [],
+			'curtain'  => [],
 		];
 		foreach ( array_keys( $own_options ) as $effect ) {
 			$image = $this->normalize(

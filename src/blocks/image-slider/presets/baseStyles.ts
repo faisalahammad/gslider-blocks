@@ -47,6 +47,7 @@ export const emptyBox = box( '' );
  */
 export const baseStyles = {
 	/* Layout */
+	presetLayout: '',
 	carouselMode: 'carousel',
 	marqueeSpeed: allDevices( 6000 ),
 	marqueePauseOnHover: true,
@@ -370,6 +371,14 @@ export type PresetStyles = Pick<
 	keyof typeof baseStyles | 'presetStyle'
 >;
 
+/** One look of a preset that has several. */
+export interface PresetLayout {
+	/** Slug. It never changes: posts save it. */
+	value: string;
+	label: string;
+	styles: PresetStyles;
+}
+
 /** What the picker shows, and the values it sets. */
 export interface Preset {
 	value: string;
@@ -377,6 +386,8 @@ export interface Preset {
 	description: string;
 	preview: JSX.Element;
 	isDefault?: boolean;
+	/** The picker sets the first one, and the select below it any other. */
+	layouts?: PresetLayout[];
 	styles: PresetStyles;
 	/** The same values, as the picker reads them. */
 	attributes: { label: string; value: unknown }[];

@@ -29,10 +29,11 @@
       "cube",
       "cards",
       "creative",
+      "curtain",
       "ring"
     ]
   },
-  "totalAttributes": 496,
+  "totalAttributes": 497,
   "slideItemSchema": {
     "type": "object",
     "properties": {
@@ -145,6 +146,7 @@
       "cube",
       "cards",
       "creative",
+      "curtain",
       "ring"
     ],
     "carouselMode": [
@@ -404,6 +406,10 @@
       "default": ""
     },
     "presetStyle": {
+      "type": "string",
+      "default": ""
+    },
+    "presetLayout": {
       "type": "string",
       "default": ""
     },

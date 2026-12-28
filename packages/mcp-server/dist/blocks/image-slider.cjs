@@ -3172,6 +3172,11 @@ var attributes = {
     type: "string",
     default: ""
   },
+  /** Layout of that preset. Empty for a preset that has only one. */
+  presetLayout: {
+    type: "string",
+    default: ""
+  },
   images: {
     type: "array",
     default: [],
@@ -3581,6 +3586,10 @@ var captionsTrack = (item) => isCaptionsUrl(item.videoCaptionsUrl) ? /* @__PURE_
   }
 ) : null;
 
+// ../../src/blocks/image-slider/curtain.ts
+var CURTAIN = "curtain";
+var CURTAIN_CLASS = "is-effect-curtain";
+
 // ../../src/blocks/image-slider/captionSplit.ts
 var PANEL_WIDTH = { min: 20, max: 70, default: 50 };
 var isSplit = ({
@@ -3815,7 +3824,7 @@ var preInitProperties = (perView, gap) => {
 
 // ../../src/blocks/image-slider/vertical.ts
 var DEVICES5 = ["Desktop", "Tablet", "Mobile"];
-var canBeVertical = (attributes2) => attributes2.carouselEffect !== "creative" && !isRing(attributes2) && resolveCarouselDirection(attributes2) === "vertical";
+var canBeVertical = (attributes2) => attributes2.carouselEffect !== "creative" && attributes2.carouselEffect !== CURTAIN && !isRing(attributes2) && resolveCarouselDirection(attributes2) === "vertical";
 var verticalDevices = (attributes2) => {
   const vertical = canBeVertical(attributes2);
   const isOn2 = (device) => vertical && attributes2.carouselVerticalDevices?.[device] !== false;
@@ -3903,7 +3912,14 @@ var withRows = (attributes2) => {
 };
 
 // ../../src/blocks/image-slider/slideEffect.ts
-var SINGLE_SLIDE_EFFECTS = ["fade", "flip", "cube", "cards", "creative"];
+var SINGLE_SLIDE_EFFECTS = [
+  "fade",
+  "flip",
+  "cube",
+  "cards",
+  "creative",
+  CURTAIN
+];
 var isSingleSlideEffect = (effect) => SINGLE_SLIDE_EFFECTS.includes(effect);
 var effectToSave = (effect, hasNaturalWidth) => hasNaturalWidth && (isSingleSlideEffect(effect) || effect === RING) ? "slide" : effect;
 var showsMoreThanOne = (columns) => Object.values(columns ?? {}).some((count) => Number(count) > 1);
@@ -4099,9 +4115,17 @@ var namesClass = ({
 }) => paginationType === NAMES2 ? " has-names" : "";
 
 // ../../src/blocks/image-slider/presetClass.ts
+var isSlug = (value) => /^[a-z0-9-]+$/.test(value ?? "");
 var presetClass = ({
-  presetStyle
-}) => /^[a-z0-9-]+$/.test(presetStyle ?? "") ? ` is-preset-${presetStyle}` : "";
+  presetStyle,
+  presetLayout
+}) => {
+  if (!isSlug(presetStyle)) {
+    return "";
+  }
+  const layout = isSlug(presetLayout) ? ` has-layout-${presetLayout}` : "";
+  return `${layout} is-preset-${presetStyle}`;
+};
 var presetClass_default = presetClass;
 
 // ../../src/blocks/image-slider/progressLine.ts
@@ -4300,9 +4324,7 @@ function Save({ attributes: stored }) {
     isVideo
   );
   const blockProps = import_block_editor.useBlockProps.save({
-    className: `gslider-image-slider-wrapper ${blockId} ${navigationArrowPositionType} ${navigationArrowPosition} ${showPagination?.Desktop || showPagination?.Tablet || showPagination?.Mobile ? "has-pagination" : ""}${trimmedGlobalClass ? ` ${trimmedGlobalClass}` : ""}${captionClasses_default(attributes2)}${thumbnailStrip ? " has-thumb-strip" : ""}${hasSlowZoom(attributes2) ? " has-ken-burns" : ""}${autoWidthClasses(autoWidth)}${isMarquee(attributes2) ? " is-mode-marquee" : ""}${verticalClasses(chosen)}${hasImageOverlay(attributes2) ? " has-image-overlay" : ""}${rows ? " has-rows" : ""}${thumbnailStrip ? sideThumbsClasses(sideThumbs(attributes2)) : ""}${splitClasses(attributes2)}${centersFew ? " has-few-centered" : ""}${fillsLoop(attributes2) ? ` ${FILL_LOOP}` : ""}${isUnfold(attributes2) ? " is-mode-unfold" : ""}${effect === RING ? ` ${RING_CLASS}` : ""}${namesClass(
-      attributes2
-    )}${presetClass_default(chosen)}`,
+    className: `gslider-image-slider-wrapper ${blockId} ${navigationArrowPositionType} ${navigationArrowPosition} ${showPagination?.Desktop || showPagination?.Tablet || showPagination?.Mobile ? "has-pagination" : ""}${trimmedGlobalClass ? ` ${trimmedGlobalClass}` : ""}${captionClasses_default(attributes2)}${thumbnailStrip ? " has-thumb-strip" : ""}${hasSlowZoom(attributes2) ? " has-ken-burns" : ""}${autoWidthClasses(autoWidth)}${isMarquee(attributes2) ? " is-mode-marquee" : ""}${verticalClasses(chosen)}${hasImageOverlay(attributes2) ? " has-image-overlay" : ""}${rows ? " has-rows" : ""}${thumbnailStrip ? sideThumbsClasses(sideThumbs(attributes2)) : ""}${splitClasses(attributes2)}${centersFew ? " has-few-centered" : ""}${fillsLoop(attributes2) ? ` ${FILL_LOOP}` : ""}${isUnfold(attributes2) ? " is-mode-unfold" : ""}${effect === RING ? ` ${RING_CLASS}` : ""}${effect === CURTAIN ? ` ${CURTAIN_CLASS}` : ""}${namesClass(attributes2)}${presetClass_default(chosen)}`,
     ...globalID ? { id: globalID } : {}
   });
   const captionEnabled = {

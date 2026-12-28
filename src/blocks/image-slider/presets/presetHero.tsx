@@ -6,12 +6,14 @@ const noColor = '#00000000';
 const buttonPadding = { ...box( '0' ), top: '10', bottom: '10' };
 
 /**
- * One wide picture that plays on its own, with a very large line of text on a
- * dark fade. What no setting can say is in `styles/_preset-hero.scss`.
+ * The layout "Classic": one wide picture that plays on its own, with a very large
+ * line of text on a dark fade. What no setting can say is in
+ * `styles/_preset-hero.scss`.
  */
-export const heroStyles: PresetStyles = {
+export const heroClassicStyles: PresetStyles = {
 	...baseStyles,
 	presetStyle: 'hero',
+	presetLayout: 'classic',
 
 	carouselEffect: 'fade',
 	speed: allDevices( 700 ),
@@ -102,8 +104,71 @@ export const heroStyles: PresetStyles = {
 };
 
 /**
- * Picker thumbnail: one dark picture with two large lines of text, a link and
- * the line that shows the time left.
+ * The layout "Chapters": below the headline a row with the name of every picture,
+ * and a line at each that fills while the picture shows. The next picture is
+ * drawn over the one before it. More is in `styles/_hero-chapters.scss`.
+ */
+export const heroStyles: PresetStyles = {
+	...heroClassicStyles,
+	presetLayout: 'chapters',
+
+	carouselEffect: 'curtain',
+	speed: { Desktop: 1100, Tablet: 1000, Mobile: 800 },
+	autoplayProgressHeight: allDevices( 2 ),
+
+	layoutHeight: { Desktop: '680', Tablet: '560', Mobile: '' },
+	imageAspectRatio: { Desktop: '', Tablet: '', Mobile: '2/3' },
+
+	imageCaptionFontSize: { Desktop: '88', Tablet: '64', Mobile: '46' },
+	imageCaptionFontWeight: '500',
+	imageCaptionLineHeight: { Desktop: '88', Tablet: '64', Mobile: '47' },
+	imageCaptionLetterSpacing: {
+		Desktop: '-3',
+		Tablet: '-2.2',
+		Mobile: '-1.5',
+	},
+	imageCaptionPaddingDesktop: {
+		top: '96',
+		bottom: '144',
+		left: '56',
+		right: '260',
+	},
+	imageCaptionPaddingTablet: {
+		top: '88',
+		bottom: '136',
+		left: '36',
+		right: '230',
+	},
+	imageCaptionPaddingMobile: { ...box( '20' ), top: '84', bottom: '92' },
+
+	navigationArrowsIconSwitcher: false,
+	navigationArrowPositionRightOffset: {
+		Desktop: '56',
+		Tablet: '36',
+		Mobile: '16',
+	},
+	navigationArrowPositionBottomOffset: {
+		Desktop: '146',
+		Tablet: '138',
+		Mobile: '92',
+	},
+	navigationArrowGap: { Desktop: '10', Tablet: '10', Mobile: '8' },
+	navigationArrowWidth: { Desktop: '48', Tablet: '48', Mobile: '44' },
+	navigationArrowHeight: { Desktop: '48', Tablet: '48', Mobile: '44' },
+	navigationArrowSize: allDevices( '16' ),
+	navigationArrowColorHover: '#14181a',
+	navigationArrowNormalClassicColor: '#14181a52',
+	navigationArrowHoverClassicColor: '#ffffff',
+
+	paginationType: 'names',
+	paginationPositionType: 'outside',
+	paginationFractionFontSize: allDevices( '14' ),
+	paginationFractionLineHeight: allDevices( '19' ),
+};
+
+/**
+ * Picker thumbnail: one dark picture with two large lines of text, and a row of
+ * names, each with a line above it. One line is filled in part.
  *
  * @return SVG.
  */
@@ -118,14 +183,18 @@ const HeroPreview = () => (
 		<rect x="4" y="12" width="112" height="66" fill="#4a535c" />
 		<path d="M4 50 30 34l22 14 26-22 38 22v30H4z" fill="#23292e" />
 		<g fill="#ffffff">
-			<rect x="12" y="46" width="52" height="6" />
-			<rect x="12" y="55" width="38" height="6" />
-			<rect x="12" y="66" width="18" height="1.5" />
-			<rect x="4" y="76" width="37" height="2" />
+			<rect x="11" y="38" width="56" height="7" />
+			<rect x="11" y="48" width="38" height="7" />
+			<path d="M11 64h14v1.5H11z" />
+			<path d="M11 69h15v2H11z" />
+			<g opacity="0.5">
+				<path d="M25 64h8v1.5h-8zM36.5 64h22v1.5h-22zM62 64h22v1.5H62zM87.5 64h22v1.5h-22z" />
+				<path d="M36.5 69h17v2h-17zM62 69h12v2H62zM87.5 69h18v2h-18z" />
+			</g>
 		</g>
 		<g stroke="#ffffff">
-			<path d="M99 67h-9m2.5-2.5L90 67l2.5 2.5" />
-			<path d="M102 67h9m-2.5-2.5L111 67l-2.5 2.5" />
+			<circle cx="92" cy="51" r="5" />
+			<circle cx="104.5" cy="51" r="5" />
 		</g>
 	</svg>
 );
@@ -134,10 +203,22 @@ const presetHero: Preset = {
 	value: 'hero',
 	label: __( 'Hero', 'gslider-blocks' ),
 	description: __(
-		'One wide picture with a very large headline and a link. It plays on its own.',
+		'One wide picture with a very large headline. It plays on its own. Choose its layout below.',
 		'gslider-blocks'
 	),
 	preview: <HeroPreview />,
+	layouts: [
+		{
+			value: 'chapters',
+			label: __( 'Chapters', 'gslider-blocks' ),
+			styles: heroStyles,
+		},
+		{
+			value: 'classic',
+			label: __( 'Classic', 'gslider-blocks' ),
+			styles: heroClassicStyles,
+		},
+	],
 	styles: heroStyles,
 	attributes: presetAttributes( heroStyles ),
 };

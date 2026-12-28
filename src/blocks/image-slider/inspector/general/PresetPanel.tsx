@@ -3,6 +3,7 @@ import { __ } from '@wordpress/i18n';
 import { useRef } from '@wordpress/element';
 import { PanelBody } from '@wordpress/components';
 import PresetSelector from '@Components/preset-selector';
+import SelectControls from '@Components/select-controls';
 import useDerivedAttributes from '@Carousel/inspector/useDerivedAttributes';
 import { DEFAULT_PRESET, IMAGE_SLIDER_PRESETS } from '../../preset';
 import type { ImageSliderAttributes, PanelProps } from '../../types';
@@ -48,6 +49,10 @@ const PresetPanel = ( {
 		}
 	};
 
+	const layouts = IMAGE_SLIDER_PRESETS.find(
+		( { value } ) => value === attributes.presetStyle
+	)?.layouts;
+
 	return (
 		<PanelBody
 			title={ __( 'Presets', 'gslider-blocks' ) }
@@ -75,6 +80,23 @@ const PresetPanel = ( {
 				columns={ 2 }
 				defaultPresetValue={ DEFAULT_PRESET }
 			/>
+
+			{ /* The picker writes the strings of the spacing boxes after it. */ }
+			{ layouts && (
+				<SelectControls
+					label={ __( 'Layout', 'gslider-blocks' ) }
+					options={ layouts }
+					value={ attributes.presetLayout }
+					onChange={ ( value: string ) => {
+						const layout = layouts.find(
+							( item ) => item.value === value
+						);
+						if ( layout ) {
+							setAttributes( layout.styles );
+						}
+					} }
+				/>
+			) }
 		</PanelBody>
 	);
 };

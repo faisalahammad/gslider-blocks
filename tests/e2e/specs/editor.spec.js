@@ -1019,9 +1019,9 @@ const IMAGE_SLIDER_PRESETS = {
 			[
 				'.gslider-image-slider-caption',
 				'font-size',
-				'60px',
+				'88px',
+				'64px',
 				'46px',
-				'36px',
 			],
 			[ '.gslider-image-slider-button', 'font-size', '16px' ],
 			[
@@ -1029,11 +1029,12 @@ const IMAGE_SLIDER_PRESETS = {
 				'text-decoration-line',
 				'underline',
 			],
-			// The button stands beside the arrows, the number above them.
-			[ '.gslider-play-pause', 'right', '160px', '138px', '118px' ],
-			[ '.gslider-play-pause', 'bottom', '48px', '32px', '16px' ],
-			[ '.swiper-pagination', 'bottom', '100px', '84px', '27px' ],
-			[ '.gslider-autoplay-progress', 'height', '4px' ],
+			// The button stands beside the arrows, at the top on a phone.
+			[ '.gslider-play-pause', 'right', '172px', '152px', '120px' ],
+			[ '.gslider-play-pause', 'width', '48px', '48px', '44px' ],
+			// The names have the line with the time.
+			[ '.swiper-pagination', 'margin-bottom', '54px', '54px', '44px' ],
+			[ '.gslider-autoplay-progress', 'display', 'none' ],
 		],
 		changes: {
 			imageCaptionColor: '#ff0000',
@@ -1046,7 +1047,11 @@ const IMAGE_SLIDER_PRESETS = {
 			[ '.gslider-image-slider-caption', 'color', 'rgb(255, 0, 0)' ],
 			[ '.gslider-image-slider-caption', 'font-size', '30px' ],
 			[ '.gslider-image-slider-button', 'color', 'rgb(0, 255, 0)' ],
-			[ '.gslider-navigation-custom-icon-wrapper', 'column-gap', '20px' ],
+			[
+				'.gslider-navigation-default-icon-wrapper',
+				'column-gap',
+				'20px',
+			],
 			[ '.swiper-pagination', 'color', 'rgb(0, 0, 255)' ],
 		],
 	},
@@ -3328,6 +3333,79 @@ test( 'the preset Arches fits into a narrow column of a wide page', async ( {
 	).toHaveCount( 3 );
 	await expect.poll( () => faults( page ) ).toEqual( none );
 	await press( page );
+} );
+
+test( 'the preset Hero has a choice of layouts, and undo takes one back', async ( {
+	page,
+} ) => {
+	await openEditor( page, '/wp-admin/post-new.php' );
+	const id = await page.evaluate( async () => {
+		const [ { content } ] = await window.wp.apiFetch( {
+			path: '/wp/v2/pages?slug=image-hero-layouts&context=edit',
+		} );
+		const { images } = window.wp.blocks.parse( content.raw )[ 0 ]
+			.attributes;
+		const slider = window.wp.blocks.createBlock(
+			'gslider-blocks/image-slider',
+			{ images }
+		);
+		const { dispatch } = window.wp.data;
+		await dispatch( 'core/block-editor' ).insertBlock( slider );
+		dispatch( 'core/edit-post' ).openGeneralSidebar( 'edit-post/block' );
+		return slider.clientId;
+	} );
+	const chosen = () =>
+		page.evaluate( ( clientId ) => {
+			const { presetStyle, presetLayout, carouselEffect } = window.wp.data
+				.select( 'core/block-editor' )
+				.getBlockAttributes( clientId );
+			return [ presetStyle, presetLayout, carouselEffect ];
+		}, id );
+	const settings = page.locator( '.block-editor-block-inspector' );
+	const panel = settings.getByRole( 'button', {
+		name: 'Presets',
+		exact: true,
+	} );
+	if ( ( await panel.getAttribute( 'aria-expanded' ) ) !== 'true' ) {
+		await panel.click();
+	}
+	const card = ( name ) =>
+		settings
+			.locator( '.gslider-preset-selector-card' )
+			.filter( { hasText: name } );
+	const layout = settings
+		.locator( '.gslider-select-control' )
+		.filter( { hasText: 'Layout' } )
+		.locator( 'select' );
+	await expect( layout ).toHaveCount( 0 );
+
+	await card( 'Hero' ).click();
+	await expect.poll( chosen ).toEqual( [ 'hero', 'chapters', 'curtain' ] );
+	await expect( layout ).toHaveValue( 'chapters' );
+	const wrapper = page
+		.frameLocator( 'iframe[name="editor-canvas"]' )
+		.locator( '.gslider-image-slider-wrapper' );
+	await expect( wrapper ).toHaveClass( /has-layout-chapters/ );
+
+	await layout.selectOption( 'classic' );
+	await expect.poll( chosen ).toEqual( [ 'hero', 'classic', 'fade' ] );
+	await expect( wrapper ).toHaveClass( /has-layout-classic/ );
+	await page.evaluate( () =>
+		window.wp.data.dispatch( 'core/editor' ).undo()
+	);
+	await expect.poll( chosen ).toEqual( [ 'hero', 'chapters', 'curtain' ] );
+
+	await layout.selectOption( 'classic' );
+	await card( 'Orbit' ).click();
+	await expect.poll( chosen ).toEqual( [ 'orbit', '', 'ring' ] );
+	await expect( layout ).toHaveCount( 0 );
+	await card( 'Hero' ).click();
+	await expect( layout ).toHaveValue( 'chapters' );
+
+	await page.goto( `/?p=${ await publish( page ) }` );
+	await expect(
+		page.locator( '.gslider-image-slider-wrapper.has-layout-chapters' )
+	).toBeVisible();
 } );
 
 test( 'presets keep their captions in a narrow column of a wide page', async ( {

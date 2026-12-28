@@ -9,6 +9,7 @@ import { slidesPerGroup, stepsOf } from '@Carousel/slidesPerStep';
 import renderSVG from '@Utils/savedIcon';
 import captionClasses from './captionClasses';
 import { captionsData, captionsTrack } from './captionsFile';
+import { CURTAIN, CURTAIN_CLASS } from './curtain';
 import { splitClasses } from './captionSplit';
 import { withDeviceImages } from './deviceImages';
 import { hasImageOverlay, slideOverlayClass } from './imageOverlay';
@@ -168,9 +169,9 @@ export default function Save( { attributes: stored }: SaveProps ) {
 			centersFew ? ' has-few-centered' : ''
 		}${ fillsLoop( attributes ) ? ` ${ FILL_LOOP }` : '' }${
 			isUnfold( attributes ) ? ' is-mode-unfold' : ''
-		}${ effect === RING ? ` ${ RING_CLASS }` : '' }${ namesClass(
-			attributes
-		) }${ presetClass( chosen ) }`,
+		}${ effect === RING ? ` ${ RING_CLASS }` : '' }${
+			effect === CURTAIN ? ` ${ CURTAIN_CLASS }` : ''
+		}${ namesClass( attributes ) }${ presetClass( chosen ) }`,
 		...( globalID ? { id: globalID } : {} ),
 	} );
 
