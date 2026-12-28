@@ -187,6 +187,17 @@ Open one bug issue for each step, under #1536, with the step, the row and the ve
 
 Newest first. An entry is never changed afterwards. A row that nobody did is `not run`, with the reason.
 
+### 2026-12-28, version 0.1.0, commit 96d3a36, simulator
+
+A first pass in the iOS Simulator, not on a real phone. It says nothing about the feel of a gesture, the speed of a device, a real camera cutout or a spoken screen reader. The rows with real devices are still to be done.
+
+| Row | System and browser | Screen reader | Result | Steps with "no" | Issues | Not run | Remarks |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| D1, simulator only | iOS 27.3, Safari, iPhone 17 (simulator) | | `pass` for the steps that were done, after two fixes | At first: T-35, T-10 | #2164, #2169, both merged and done again | T-08 and T-15: not for an iPhone. T-09, T-12, T-17, T-20, T-23, T-26, T-29 to T-32, T-34, V-02: not tried, or only in part. Vimeo in V-05 and V-06: its player fails in the simulator, also without the lightbox | Done before #2169 and not again after it: all steps but T-10. T-33 and T-36: only in part. V-05: YouTube asks for a second tap. V-06: the frame is gone after a change and after closing; sound was not listened to. On a page enlarged with two fingers, the strip behind the bar of Safari is white |
+| D2 to D9 | | | `not run` | | | No such device at hand | |
+| S1 to S4 | | | `not run` | | | No screen reader was listened to | |
+| M1 | | | `not run` | | | Not done by hand | |
+
 ### Example: YYYY-MM-DD, version 0.1.0, commit abcdef0, name
 
 | Row | System and browser | Screen reader | Result | Steps with "no" | Issues | Not run | Remarks |
