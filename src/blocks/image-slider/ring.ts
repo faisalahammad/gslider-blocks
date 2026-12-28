@@ -88,6 +88,8 @@ export interface RingPlace {
 	opacity: number;
 	/** Behind the front half. */
 	isBehind: boolean;
+	/** Nearest to the front, also after a full turn. */
+	isFront: boolean;
 }
 
 /**
@@ -119,5 +121,6 @@ export const ringPlace = (
 		at,
 		opacity: isOut ? 0 : faint * edge,
 		isBehind: isOut || cosine < 0.6,
+		isFront: ! isOut && cosine > Math.cos( Math.PI / places ),
 	};
 };

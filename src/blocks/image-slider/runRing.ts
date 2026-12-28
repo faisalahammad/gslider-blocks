@@ -75,7 +75,7 @@ export const bindRing = ( swiper: Swiper ) => {
 		slides.forEach( ( slide, index ) => {
 			// Swiper reads its places from the other side in a right-to-left page.
 			const offset = index * ( size + gap );
-			const { at, opacity, isBehind } = ringPlace(
+			const { at, opacity, isBehind, isFront } = ringPlace(
 				( moved - offset ) / ( size + gap ),
 				count,
 				places.get( slide )
@@ -91,10 +91,10 @@ export const bindRing = ( swiper: Swiper ) => {
 			slide.style.opacity = opacity.toFixed( 3 );
 			// Tab and screen readers get the front one alone. Those next to it
 			// have no word, but can be clicked.
-			if ( isBehind || Math.abs( at ) >= 0.5 ) {
-				slide.setAttribute( BEHIND, isBehind ? 'far' : 'near' );
-			} else {
+			if ( isFront ) {
 				slide.removeAttribute( BEHIND );
+			} else {
+				slide.setAttribute( BEHIND, isBehind ? 'far' : 'near' );
 			}
 		} );
 	};

@@ -30,6 +30,7 @@ describe( 'The circle', () => {
 				at,
 				opacity: 1,
 				isBehind: false,
+				isFront: at === 0,
 			} )
 		);
 	} );
@@ -47,10 +48,21 @@ describe( 'The circle', () => {
 		expect( ringPlace( -16, 30 ).at ).toBe( 14 );
 	} );
 
+	it( 'knows the front slide after a full turn', () => {
+		[ -20, -10, 0, 10, 20 ].forEach( ( at ) => {
+			expect( ringPlace( 0, 10, at ) ).toMatchObject( {
+				at,
+				isFront: true,
+			} );
+			expect( ringPlace( 1, 10, at + 1 ).isFront ).toBe( false );
+		} );
+	} );
+
 	it( 'hides the slides that have no place in it', () => {
 		expect( ringPlace( 7, 30 ) ).toMatchObject( {
 			opacity: 0,
 			isBehind: true,
+			isFront: false,
 		} );
 		expect( ringPlace( 5, 30 ).opacity ).toBeGreaterThan( 0 );
 	} );

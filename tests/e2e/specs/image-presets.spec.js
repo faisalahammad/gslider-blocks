@@ -220,6 +220,32 @@ test( 'orbit: the button with the focus is on the front picture', async ( {
 	}
 } );
 
+test( 'orbit: the front picture can be read after a full turn', async ( {
+	page,
+} ) => {
+	await page.goto( '/image-ring/' );
+	const root = page.locator( '.is-preset-orbit' ).nth( 1 );
+	await expect( root.locator( '.swiper-initialized' ) ).toHaveCount( 1 );
+	const front = root.locator( '.swiper-slide-active' );
+	for ( const [ button, step ] of [
+		[ '.swiper-button-next', 1 ],
+		[ '.swiper-button-prev', -1 ],
+	] ) {
+		for ( let index = 1; index <= 11; index++ ) {
+			await root.locator( button ).click();
+			const at = step > 0 ? index : 11 - index;
+			await expect( front ).toHaveAttribute(
+				'data-swiper-slide-index',
+				String( at % 10 )
+			);
+			// The others are hidden when the ring stands still.
+			await expect(
+				root.locator( '.swiper-slide:not([aria-hidden])' )
+			).toHaveAttribute( 'data-swiper-slide-index', String( at % 10 ) );
+		}
+	}
+} );
+
 test( 'orbit: large arrows stay beside the title on a small phone', async ( {
 	page,
 } ) => {
