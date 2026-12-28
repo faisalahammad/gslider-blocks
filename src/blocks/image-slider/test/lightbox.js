@@ -83,6 +83,7 @@ describe( 'bindImageLightbox', () => {
 			slideshow: false,
 			idle: true,
 			scrollLock: 'contain',
+			closeOnSwipeDown: true,
 		} );
 		expect( window.matchMedia ).toHaveBeenCalledWith(
 			'(min-width: 768px)'
@@ -173,6 +174,7 @@ describe( 'bindImageLightbox', () => {
 				slideshow: false,
 				idle: true,
 				scrollLock: 'contain',
+				closeOnSwipeDown: true,
 			} );
 		} );
 

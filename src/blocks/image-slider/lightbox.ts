@@ -102,6 +102,7 @@ export const bindImageLightbox = (
 			const { caption, ...switches } = choices();
 			return {
 				...LIGHTBOX_OPTIONS,
+				closeOnSwipeDown: true,
 				...switches,
 				thumbnailsOpen: hasOpenThumbnails( sliderContainer ),
 			};

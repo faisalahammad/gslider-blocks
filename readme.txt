@@ -351,6 +351,7 @@ The plugin does not track usage or send any data about the site.
 **Image Slider: lightbox**
 
 * Zoom with buttons, a click, the wheel, two fingers, or the keyboard.
+* On a touch screen, pull the picture down to close it.
 * Video slides are part of the set. A YouTube or Vimeo player still loads only after a press on its play button.
 * Works with the keyboard and with screen readers, in the language of the site. The slider and its videos pause while it is open.
 * New panel Lightbox, for each device: counter, thumbnails, zoom, captions, slideshow and fullscreen button.

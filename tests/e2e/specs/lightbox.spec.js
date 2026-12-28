@@ -451,6 +451,52 @@ test( 'image-lightbox-columns: closed on the first image, the slider stays', asy
 	await expect( links.nth( 1 ) ).toBeFocused();
 } );
 
+test( 'image-lightbox: a finger that pulls the picture down closes it', async ( {
+	page,
+} ) => {
+	const slider = await open( page, 'image-lightbox', 390 );
+	const address = await openLightbox( page, slider, ZENLIGHTBOX );
+	const dialog = page.locator( ZENLIGHTBOX.dialog );
+	const next = imageAfter( address );
+	await dialog.locator( '.zenlightbox-arrow--next' ).click();
+	await expectImage( page, ZENLIGHTBOX, next );
+	// Pulls it down by so many pixels, and holds it there before it lets go.
+	const pull = ( distance ) =>
+		dialog
+			.locator( '.is-current .zenlightbox-image' )
+			.evaluate( async ( target, way ) => {
+				const { x, y, width, height } = target.getBoundingClientRect();
+				const send = ( type, down ) =>
+					target.dispatchEvent(
+						new window.PointerEvent( type, {
+							pointerId: 7,
+							pointerType: 'touch',
+							isPrimary: true,
+							bubbles: true,
+							cancelable: true,
+							clientX: x + width / 2,
+							clientY: y + height / 2 + down,
+						} )
+					);
+				send( 'pointerdown', 0 );
+				for ( let step = 1; step <= 10; step++ ) {
+					send( 'pointermove', ( way * step ) / 10 );
+				}
+				await new Promise( ( done ) => setTimeout( done, 150 ) );
+				send( 'pointermove', way );
+				send( 'pointerup', way );
+			}, distance );
+	await pull( 40 );
+	await expectImage( page, ZENLIGHTBOX, next );
+	await pull( 400 );
+	await expect( dialog ).toHaveCount( 0 );
+	const link = linkInView( slider );
+	await expect( link ).toBeFocused();
+	expect(
+		await link.evaluate( ( { href } ) => new URL( href ).pathname )
+	).toBe( next );
+} );
+
 for ( const [ width, height, isOpen ] of [
 	[ 1280, 900, true ],
 	[ 390, 800, false ],
