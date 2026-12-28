@@ -53,3 +53,49 @@ export interface Preset {
 	/** The same values as a list, for the picker. */
 	attributes: { label: string; value: unknown }[];
 }
+
+/** What the page prints on a carousel that the browser fills in. */
+export interface ClientSettings {
+	source?: string;
+	/** Address of the cards route. */
+	url?: string;
+	/** The block's card settings, signed by the server. */
+	settings?: string;
+	signature?: string;
+	/** Address of the Store API cart. */
+	cart?: string;
+	/** The product of the page. */
+	exclude?: number;
+}
+
+/** Fills a carousel, then starts it. */
+export type ClientLoader = (
+	wrapper: HTMLElement,
+	onReady: ( filled: HTMLElement ) => void
+) => Promise< void >;
+
+/** What the Store API adds to the cart. */
+export interface CartItem {
+	/** Product or variation ID. */
+	id: number;
+	quantity?: number;
+	variation?: { attribute: string; value: string }[];
+}
+
+/** What is read of the Store API cart. */
+export interface StoreCart {
+	items?: { id?: number }[];
+}
+
+export interface Variation {
+	id: number;
+	buyable: boolean;
+	/** An empty value means any. */
+	attributes?: ChosenValues;
+	/** HTML. */
+	price: string;
+	image: { src: string; srcset: string } | null;
+}
+
+/** Values by attribute key, such as `attribute_pa_color`. */
+export type ChosenValues = Record< string, string >;

@@ -10,17 +10,19 @@
  * classic cart widgets to refresh their fragments.
  */
 
+import type { CartItem } from './types';
+
 /** Nonce of the last Store API response, kept for the next request. */
 let nonce = '';
 
 /**
  * Store API request with the visitor's cookies.
  *
- * @param {string} url     Request URL.
- * @param {Object} options Fetch options.
- * @return {Promise<Response>} Response.
+ * @param url     Request URL.
+ * @param options Fetch options.
+ * @return Response.
  */
-const send = ( url, options = {} ) =>
+const send = ( url: string, options: RequestInit = {} ) =>
 	fetch( url, {
 		credentials: 'same-origin',
 		...options,
@@ -30,9 +32,9 @@ const send = ( url, options = {} ) =>
 /**
  * Keeps the nonce a response returns.
  *
- * @param {Response} response Store API response.
+ * @param response Store API response.
  */
-const keepNonce = ( response ) => {
+const keepNonce = ( response: Response ) => {
 	const next = response.headers?.get?.( 'Nonce' );
 	if ( next ) {
 		nonce = next;
@@ -42,10 +44,10 @@ const keepNonce = ( response ) => {
 /**
  * Plain text of a Store API message, which may hold HTML entities.
  *
- * @param {string} message Message.
- * @return {string} Text.
+ * @param message Message.
+ * @return Text.
  */
-const plain = ( message ) => {
+const plain = ( message?: string ) => {
 	if ( ! message ) {
 		return '';
 	}
@@ -59,10 +61,10 @@ const plain = ( message ) => {
 /**
  * Fetches a fresh nonce from the cart route.
  *
- * @param {string} root Store API root, ending with a slash.
- * @return {Promise<string>} Nonce.
+ * @param root Store API root, ending with a slash.
+ * @return Nonce.
  */
-export const fetchNonce = async ( root ) => {
+export const fetchNonce = async ( root: string ) => {
 	nonce = '';
 	keepNonce( await send( `${ root }cart` ) );
 	return nonce;
@@ -71,14 +73,17 @@ export const fetchNonce = async ( root ) => {
 /**
  * Adds a product to the cart.
  *
- * @param {string} root             Store API root, ending with a slash.
- * @param {Object} item             Item.
- * @param {number} item.id          Product or variation ID.
- * @param {number} item.quantity    Quantity.
- * @param {Array}  [item.variation] Variation attributes, `{ attribute, value }`.
- * @return {Promise<Object>} The cart the Store API returns.
+ * @param root           Store API root, ending with a slash.
+ * @param item           Item.
+ * @param item.id        Product or variation ID.
+ * @param item.quantity  Quantity.
+ * @param item.variation Variation attributes, `{ attribute, value }`.
+ * @return The cart the Store API returns.
  */
-export const addToCart = async ( root, { id, quantity = 1, variation } ) => {
+export const addToCart = async (
+	root: string,
+	{ id, quantity = 1, variation }: CartItem
+) => {
 	const post = () =>
 		send( `${ root }cart/add-item`, {
 			method: 'POST',
@@ -105,7 +110,9 @@ export const addToCart = async ( root, { id, quantity = 1, variation } ) => {
 	keepNonce( response );
 
 	if ( ! response.ok ) {
-		const error = new Error( plain( data?.message ) );
+		const error: Error & { code?: string } = new Error(
+			plain( data?.message )
+		);
 		error.code = data?.code || '';
 		throw error;
 	}
@@ -115,10 +122,10 @@ export const addToCart = async ( root, { id, quantity = 1, variation } ) => {
 /**
  * Tells the page the cart changed, as WooCommerce's own buttons do.
  *
- * @param {Document} doc Document.
+ * @param doc Document.
  */
-export const announceCartChange = ( doc ) => {
-	const view = doc.defaultView;
+export const announceCartChange = ( doc: Document ) => {
+	const view = doc.defaultView!;
 	doc.body?.dispatchEvent(
 		new view.CustomEvent( 'wc-blocks_added_to_cart', {
 			bubbles: true,
@@ -135,11 +142,11 @@ export const announceCartChange = ( doc ) => {
 /**
  * A quantity kept within a field's minimum, maximum and step.
  *
- * @param {HTMLInputElement} input Quantity field.
- * @param {number}           value Wanted quantity.
- * @return {number} Allowed quantity.
+ * @param input Quantity field.
+ * @param value Wanted quantity.
+ * @return Allowed quantity.
  */
-export const quantityOf = ( input, value ) => {
+export const quantityOf = ( input: HTMLInputElement, value: number ) => {
 	const min = Math.max( 1, parseInt( input.min, 10 ) || 1 );
 	const max = parseInt( input.max, 10 ) || Infinity;
 	const step = Math.max( 1, parseInt( input.step, 10 ) || 1 );
@@ -152,10 +159,10 @@ export const quantityOf = ( input, value ) => {
  * Show the quantity fields under a root. They work only through this
  * module, so the page prints them hidden.
  *
- * @param {Element} root Element that holds the fields.
+ * @param root Element that holds the fields.
  */
-export const showQuantityFields = ( root ) => {
-	root.querySelectorAll(
+export const showQuantityFields = ( root: Element ) => {
+	root.querySelectorAll< HTMLElement >(
 		'.gslider-product-carousel-quantity[hidden]'
 	).forEach( ( field ) => {
 		field.hidden = false;
@@ -169,9 +176,9 @@ export const showQuantityFields = ( root ) => {
  * the button. Focus stays on the button. Clicks are handled on the wrapper,
  * so content added later, such as the quick view, works too.
  *
- * @param {Element} wrapper Carousel wrapper.
+ * @param wrapper Carousel wrapper.
  */
-export const bindAddToCart = ( wrapper ) => {
+export const bindAddToCart = ( wrapper: HTMLElement ) => {
 	if ( wrapper.dataset.gsliderCart === 'true' ) {
 		return;
 	}
@@ -180,7 +187,7 @@ export const bindAddToCart = ( wrapper ) => {
 	showQuantityFields( wrapper );
 
 	wrapper.addEventListener( 'click', ( event ) => {
-		const step = event.target.closest?.(
+		const step = ( event.target as Element ).closest?.(
 			'.gslider-product-carousel-quantity-minus, .gslider-product-carousel-quantity-plus'
 		);
 		const input = step?.parentElement?.querySelector( 'input' );
@@ -188,7 +195,7 @@ export const bindAddToCart = ( wrapper ) => {
 			return;
 		}
 		const by = parseInt( input.step, 10 ) || 1;
-		const down = step.classList.contains(
+		const down = step!.classList.contains(
 			'gslider-product-carousel-quantity-minus'
 		);
 		input.value = String(
@@ -201,28 +208,35 @@ export const bindAddToCart = ( wrapper ) => {
 
 	wrapper.addEventListener( 'change', ( event ) => {
 		if (
-			event.target.matches?.( '.gslider-product-carousel-quantity-input' )
+			( event.target as Element ).matches?.(
+				'.gslider-product-carousel-quantity-input'
+			)
 		) {
-			event.target.value = String(
-				quantityOf( event.target, parseInt( event.target.value, 10 ) )
+			( event.target as HTMLInputElement ).value = String(
+				quantityOf(
+					event.target as HTMLInputElement,
+					parseInt( ( event.target as HTMLInputElement ).value, 10 )
+				)
 			);
 		}
 	} );
 
 	// "Buy now": add with the card's add to cart data, then open the checkout.
 	wrapper.addEventListener( 'click', async ( event ) => {
-		const buyNow = event.target.closest?.( '[data-gslider-buy-now]' );
-		const main = buyNow?.parentElement?.querySelector(
+		const buyNow = ( event.target as Element ).closest?.< HTMLElement >(
+			'[data-gslider-buy-now]'
+		);
+		const main = buyNow?.parentElement?.querySelector< HTMLElement >(
 			'[data-gslider-add-to-cart]'
 		);
 		if ( ! buyNow || ! main || buyNow.classList.contains( 'loading' ) ) {
 			return;
 		}
 		event.preventDefault();
-		const status = buyNow.parentElement.querySelector(
+		const status = buyNow.parentElement!.querySelector(
 			'.gslider-product-carousel-cart-message'
 		);
-		const input = buyNow.parentElement.querySelector(
+		const input = buyNow.parentElement!.querySelector< HTMLInputElement >(
 			'.gslider-product-carousel-quantity-input'
 		);
 		buyNow.classList.add( 'loading' );
@@ -232,8 +246,8 @@ export const bindAddToCart = ( wrapper ) => {
 			status.classList.remove( 'is-error' );
 		}
 		try {
-			await addToCart( main.dataset.storeApi, {
-				id: parseInt( main.dataset.product_id, 10 ),
+			await addToCart( main.dataset.storeApi!, {
+				id: parseInt( main.dataset.product_id!, 10 ),
 				quantity: input
 					? quantityOf( input, parseInt( input.value, 10 ) )
 					: 1,
@@ -242,12 +256,13 @@ export const bindAddToCart = ( wrapper ) => {
 					: undefined,
 			} );
 			announceCartChange( buyNow.ownerDocument );
-			buyNow.ownerDocument.defaultView.location.assign(
-				buyNow.dataset.checkoutUrl
+			buyNow.ownerDocument.defaultView!.location.assign(
+				buyNow.dataset.checkoutUrl!
 			);
 		} catch ( error ) {
 			if ( status ) {
-				status.textContent = error.message || main.dataset.errorText;
+				status.textContent =
+					( error as Error ).message || main.dataset.errorText!;
 				status.classList.add( 'is-error' );
 			}
 		} finally {
@@ -257,7 +272,9 @@ export const bindAddToCart = ( wrapper ) => {
 	} );
 
 	wrapper.addEventListener( 'click', async ( event ) => {
-		const button = event.target.closest?.( '[data-gslider-add-to-cart]' );
+		const button = ( event.target as Element ).closest?.< HTMLElement >(
+			'[data-gslider-add-to-cart]'
+		);
 		if ( ! button || ! wrapper.contains( button ) ) {
 			return;
 		}
@@ -269,7 +286,7 @@ export const bindAddToCart = ( wrapper ) => {
 		const status = button.parentElement?.querySelector(
 			'.gslider-product-carousel-cart-message'
 		);
-		const say = ( text, isError = false ) => {
+		const say = ( text?: string, isError = false ) => {
 			if ( status ) {
 				status.textContent = text || '';
 				status.classList.toggle( 'is-error', isError );
@@ -282,14 +299,15 @@ export const bindAddToCart = ( wrapper ) => {
 		say( button.dataset.addingText );
 
 		try {
-			const input = button.parentElement?.querySelector(
-				'.gslider-product-carousel-quantity-input'
-			);
-			await addToCart( button.dataset.storeApi, {
-				id: parseInt( button.dataset.product_id, 10 ),
+			const input =
+				button.parentElement?.querySelector< HTMLInputElement >(
+					'.gslider-product-carousel-quantity-input'
+				);
+			await addToCart( button.dataset.storeApi!, {
+				id: parseInt( button.dataset.product_id!, 10 ),
 				quantity: input
 					? quantityOf( input, parseInt( input.value, 10 ) )
-					: parseInt( button.dataset.quantity, 10 ) || 1,
+					: parseInt( button.dataset.quantity!, 10 ) || 1,
 				variation: button.dataset.variation
 					? JSON.parse( button.dataset.variation )
 					: undefined,
@@ -299,12 +317,12 @@ export const bindAddToCart = ( wrapper ) => {
 			announceCartChange( doc );
 
 			if ( button.dataset.cartRedirect === 'true' ) {
-				doc.defaultView.location.assign( button.dataset.cartUrl );
+				doc.defaultView!.location.assign( button.dataset.cartUrl! );
 				return;
 			}
 			if (
 				button.dataset.cartUrl &&
-				! button.parentElement.querySelector( '.added_to_cart' )
+				! button.parentElement!.querySelector( '.added_to_cart' )
 			) {
 				const link = doc.createElement( 'a' );
 				link.className = 'added_to_cart wc-forward';
@@ -313,7 +331,7 @@ export const bindAddToCart = ( wrapper ) => {
 				button.after( link );
 			}
 		} catch ( error ) {
-			say( error.message || button.dataset.errorText, true );
+			say( ( error as Error ).message || button.dataset.errorText, true );
 		} finally {
 			button.classList.remove( 'loading' );
 			button.removeAttribute( 'aria-busy' );

@@ -58,7 +58,7 @@ const currentTranslate = ( swiper: Swiper ) => {
  */
 const getMotionControl = (
 	swiperEl: SwiperElement,
-	isMarquee: boolean
+	isMarquee?: boolean
 ): MotionControl => {
 	if ( controls.has( swiperEl ) ) {
 		return controls.get( swiperEl )!;

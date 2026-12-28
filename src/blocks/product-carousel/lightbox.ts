@@ -12,6 +12,7 @@ import {
 } from '@Carousel/lightbox';
 import { defaultLightboxOptions, keepSlide } from '@Carousel/lightboxSlide';
 import getMotionControl from '@Carousel/motionControl';
+import type { SwiperElement } from '@Carousel/types';
 /* eslint-enable import/no-unresolved */
 
 const LINK_SELECTOR = 'a[data-gslider-lightbox]';
@@ -19,10 +20,10 @@ const LINK_SELECTOR = 'a[data-gslider-lightbox]';
 /**
  * A list of texts from an attribute.
  *
- * @param {string|undefined} json Value of the attribute.
- * @return {Array} The list; empty when it is not one.
+ * @param json Value of the attribute.
+ * @return The list; empty when it is not one.
  */
-const readList = ( json ) => {
+const readList = ( json?: string ): string[] => {
 	try {
 		const list = JSON.parse( json || '[]' );
 		return Array.isArray( list ) ? list : [];
@@ -31,15 +32,15 @@ const readList = ( json ) => {
 	}
 };
 
-const isText = ( value ) => typeof value === 'string' && value !== '';
+const isText = ( value?: string ) => typeof value === 'string' && value !== '';
 
 /**
  * The images of a product, for the lightbox.
  *
- * @param {HTMLElement} link Image link of its card.
- * @return {Object[]} One entry per image, each opened by the link.
+ * @param link Image link of its card.
+ * @return One entry per image, each opened by the link.
  */
-export const productEntries = ( link ) => {
+export const productEntries = ( link: HTMLElement ) => {
 	const image = link.querySelector( 'img' );
 	const texts = readList( link.dataset.gsliderLightboxAlt );
 	return readList( link.dataset.gsliderLightbox )
@@ -64,14 +65,22 @@ export const productEntries = ( link ) => {
 /**
  * The previous lightbox, one for each link, built at its first click.
  *
- * @param {HTMLElement} wrapper    Carousel wrapper.
- * @param {Function}    FsLightbox Its constructor.
+ * @param wrapper    Carousel wrapper.
+ * @param FsLightbox Its constructor.
  */
-const bindPreviousLightbox = ( wrapper, FsLightbox ) => {
-	const lightboxes = new WeakMap();
+const bindPreviousLightbox = (
+	wrapper: HTMLElement,
+	FsLightbox: NonNullable< Window[ 'FsLightbox' ] >
+) => {
+	const lightboxes = new WeakMap<
+		HTMLElement,
+		InstanceType< typeof FsLightbox >
+	>();
 
 	wrapper.addEventListener( 'click', ( event ) => {
-		const link = event.target.closest?.( LINK_SELECTOR );
+		const link = ( event.target as Element ).closest?.< HTMLElement >(
+			LINK_SELECTOR
+		);
 		if ( ! link || ! wrapper.contains( link ) ) {
 			return;
 		}
@@ -98,10 +107,10 @@ const bound = new WeakSet();
 /**
  * Open the images of the products in the lightbox. The cards may come later.
  *
- * @param {HTMLElement} wrapper Carousel wrapper.
+ * @param wrapper Carousel wrapper.
  */
-export const bindProductLightbox = ( wrapper ) => {
-	const view = wrapper.ownerDocument.defaultView;
+export const bindProductLightbox = ( wrapper: HTMLElement ) => {
+	const view = wrapper.ownerDocument.defaultView!;
 
 	// Where its filter asks for it, and on a page from a cache that has the
 	// script of that lightbox only.
@@ -116,7 +125,7 @@ export const bindProductLightbox = ( wrapper ) => {
 		}
 		return;
 	}
-	const swiperEl = wrapper.querySelector( '.swiper' );
+	const swiperEl = wrapper.querySelector< SwiperElement >( '.swiper' );
 	if ( ! swiperEl ) {
 		return;
 	}

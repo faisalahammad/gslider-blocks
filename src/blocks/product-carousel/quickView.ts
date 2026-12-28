@@ -16,15 +16,15 @@ import { bindVariations } from './variations';
 import { showQuantityFields } from './cart';
 
 /** Loaded quick views, by address: each product loads once per page. */
-const loaded = new Map();
+const loaded = new Map< string, Promise< string > >();
 
 /**
  * Load a product's quick view HTML.
  *
- * @param {string} url Quick view route address.
- * @return {Promise<string>} The HTML.
+ * @param url Quick view route address.
+ * @return The HTML.
  */
-export const loadQuickView = ( url ) => {
+export const loadQuickView = ( url: string ) => {
 	if ( ! loaded.has( url ) ) {
 		const request = window
 			.fetch( url, {
@@ -45,15 +45,15 @@ export const loadQuickView = ( url ) => {
 			} );
 		loaded.set( url, request );
 	}
-	return loaded.get( url );
+	return loaded.get( url )!;
 };
 
 /**
  * Show one gallery image in the main image's place.
  *
- * @param {HTMLElement} thumb Thumbnail button.
+ * @param thumb Thumbnail button.
  */
-const showImage = ( thumb ) => {
+const showImage = ( thumb: HTMLElement ) => {
 	const gallery = thumb.closest(
 		'.gslider-product-carousel-quick-view-gallery'
 	);
@@ -63,13 +63,13 @@ const showImage = ( thumb ) => {
 	if ( ! image ) {
 		return;
 	}
-	image.setAttribute( 'src', thumb.dataset.src );
+	image.setAttribute( 'src', thumb.dataset.src! );
 	if ( thumb.dataset.srcset ) {
 		image.setAttribute( 'srcset', thumb.dataset.srcset );
 	} else {
 		image.removeAttribute( 'srcset' );
 	}
-	gallery
+	gallery!
 		.querySelectorAll( '.gslider-product-carousel-quick-view-thumb' )
 		.forEach( ( item ) =>
 			item.setAttribute(
@@ -83,12 +83,12 @@ const showImage = ( thumb ) => {
  * Bind the quick view buttons of a carousel. Without native dialogs the
  * buttons stay hidden and the cards keep their links.
  *
- * @param {HTMLElement} wrapper Carousel wrapper.
+ * @param wrapper Carousel wrapper.
  */
-export const bindQuickView = ( wrapper ) => {
+export const bindQuickView = ( wrapper: HTMLElement ) => {
 	const doc = wrapper.ownerDocument;
 	const view = doc.defaultView;
-	const buttons = wrapper.querySelectorAll(
+	const buttons = wrapper.querySelectorAll< HTMLElement >(
 		'[data-gslider-quick-view][hidden]'
 	);
 	if (
@@ -103,12 +103,12 @@ export const bindQuickView = ( wrapper ) => {
 		button.hidden = false;
 	} );
 
-	const swiperEl = wrapper.querySelector( '.swiper' );
-	let dialog;
-	let body;
-	let opener;
+	const swiperEl = wrapper.querySelector< HTMLElement >( '.swiper' );
+	let dialog: HTMLDialogElement;
+	let body: HTMLElement;
+	let opener: HTMLElement | null;
 
-	const build = ( texts ) => {
+	const build = ( texts: DOMStringMap ) => {
 		dialog = doc.createElement( 'dialog' );
 		dialog.className = 'gslider-product-carousel-quick-view';
 		const close = doc.createElement( 'button' );
@@ -130,7 +130,7 @@ export const bindQuickView = ( wrapper ) => {
 			}
 		} );
 		body.addEventListener( 'click', ( event ) => {
-			const thumb = event.target.closest?.(
+			const thumb = ( event.target as Element ).closest?.< HTMLElement >(
 				'.gslider-product-carousel-quick-view-thumb'
 			);
 			if ( thumb ) {
@@ -147,7 +147,7 @@ export const bindQuickView = ( wrapper ) => {
 		} );
 	};
 
-	const message = ( text, link ) => {
+	const message = ( text: string, link?: HTMLElement ) => {
 		const paragraph = doc.createElement( 'p' );
 		paragraph.className = 'gslider-product-carousel-quick-view-status';
 		paragraph.setAttribute( 'role', 'status' );
@@ -159,7 +159,9 @@ export const bindQuickView = ( wrapper ) => {
 	};
 
 	wrapper.addEventListener( 'click', async ( event ) => {
-		const button = event.target.closest?.( '[data-gslider-quick-view]' );
+		const button = ( event.target as Element ).closest?.< HTMLElement >(
+			'[data-gslider-quick-view]'
+		);
 		if ( ! button || ! wrapper.contains( button ) ) {
 			return;
 		}
@@ -182,7 +184,7 @@ export const bindQuickView = ( wrapper ) => {
 		dialog.showModal();
 
 		try {
-			const html = await loadQuickView( texts.quickViewUrl );
+			const html = await loadQuickView( texts.quickViewUrl! );
 			if ( ! dialog.open || opener !== button ) {
 				return;
 			}

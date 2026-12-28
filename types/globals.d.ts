@@ -24,6 +24,16 @@ interface Window {
 	Swiper?: import('../src/utils/animation-utils').SwiperConstructor;
 	/** The script `assets/js/zenlightbox.min.js`, where it is loaded. */
 	ZenLightbox?: import('../src/carousel/lightbox').LightboxLibrary;
+	/** The lightbox that came before it, where it is loaded. */
+	FsLightbox?: new () => {
+		props: { sources: string[]; types: string[]; onClose: () => void };
+		open: () => void;
+	};
+	/** Where the theme or a plugin loads it. */
+	jQuery?: ( element: Element ) => {
+		on: ( events: string, listener: () => void ) => void;
+		trigger: ( event: string ) => void;
+	};
 	/** Printed by `includes/Assets/AdminAssets.php`, in the editor only. */
 	GSliderBlocksData?: {
 		pluginUrl?: string;

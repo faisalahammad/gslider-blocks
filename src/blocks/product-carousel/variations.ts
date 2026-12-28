@@ -6,13 +6,15 @@
  * again, or clearing a choice, puts the card back.
  */
 
+import type { ChosenValues, Variation } from './types';
+
 /**
  * Variations of a chooser.
  *
- * @param {Element} chooser Chooser element.
- * @return {Array} Variations.
+ * @param chooser Chooser element.
+ * @return Variations.
  */
-const variationsOf = ( chooser ) => {
+const variationsOf = ( chooser: HTMLElement ): Variation[] => {
 	try {
 		return JSON.parse( chooser.dataset.variations || '[]' );
 	} catch ( error ) {
@@ -24,11 +26,11 @@ const variationsOf = ( chooser ) => {
  * Whether a variation fits the chosen values; an empty variation value
  * means "any".
  *
- * @param {Object} variation Variation.
- * @param {Object} chosen    Chosen values by attribute key.
- * @return {boolean} Whether it fits.
+ * @param variation Variation.
+ * @param chosen    Chosen values by attribute key.
+ * @return Whether it fits.
  */
-const fits = ( variation, chosen ) =>
+const fits = ( variation: Variation, chosen: ChosenValues ) =>
 	Object.entries( chosen ).every(
 		( [ key, value ] ) =>
 			! value ||
@@ -39,12 +41,16 @@ const fits = ( variation, chosen ) =>
 /**
  * The buyable variation of a full choice, or null.
  *
- * @param {Array}    variations Variations.
- * @param {Object}   chosen     Chosen values by attribute key.
- * @param {string[]} keys       Attribute keys.
- * @return {Object|null} Variation.
+ * @param variations Variations.
+ * @param chosen     Chosen values by attribute key.
+ * @param keys       Attribute keys.
+ * @return Variation.
  */
-export const matchVariation = ( variations, chosen, keys ) =>
+export const matchVariation = (
+	variations: Variation[],
+	chosen: ChosenValues,
+	keys: string[]
+) =>
 	keys.every( ( key ) => chosen[ key ] )
 		? variations.find(
 				( variation ) => variation.buyable && fits( variation, chosen )
@@ -55,13 +61,18 @@ export const matchVariation = ( variations, chosen, keys ) =>
  * Whether a value can still lead to a buyable variation, with the other
  * attributes as chosen.
  *
- * @param {Array}  variations Variations.
- * @param {Object} chosen     Chosen values by attribute key.
- * @param {string} key        Attribute key.
- * @param {string} value      Value.
- * @return {boolean} Whether it can.
+ * @param variations Variations.
+ * @param chosen     Chosen values by attribute key.
+ * @param key        Attribute key.
+ * @param value      Value.
+ * @return Whether it can.
  */
-export const isAvailable = ( variations, chosen, key, value ) =>
+export const isAvailable = (
+	variations: Variation[],
+	chosen: ChosenValues,
+	key: string,
+	value: string
+) =>
 	variations.some(
 		( variation ) =>
 			variation.buyable &&
@@ -71,17 +82,21 @@ export const isAvailable = ( variations, chosen, key, value ) =>
 /**
  * Starts the choosers of a carousel.
  *
- * @param {Element} wrapper Carousel wrapper.
+ * @param wrapper Carousel wrapper.
  */
-export const bindVariations = ( wrapper ) => {
+export const bindVariations = ( wrapper: HTMLElement ) => {
 	wrapper
-		.querySelectorAll( '.gslider-product-carousel-variations[hidden]' )
+		.querySelectorAll< HTMLElement >(
+			'.gslider-product-carousel-variations[hidden]'
+		)
 		.forEach( ( chooser ) => {
 			// A card, or the quick view, which has the same parts.
 			const card = chooser.closest(
 				'.gslider-product-carousel-card, .gslider-product-carousel-quick-view-product'
 			);
-			const button = card?.querySelector( '[data-gslider-variable]' );
+			const button = card?.querySelector< HTMLElement >(
+				'[data-gslider-variable]'
+			);
 			if ( ! card || ! button ) {
 				return;
 			}
@@ -89,10 +104,12 @@ export const bindVariations = ( wrapper ) => {
 
 			const variations = variationsOf( chooser );
 			const groups = [
-				...chooser.querySelectorAll( '[data-attribute]' ),
+				...chooser.querySelectorAll< HTMLElement >(
+					'[data-attribute]'
+				),
 			];
-			const keys = groups.map( ( group ) => group.dataset.attribute );
-			const chosen = {};
+			const keys = groups.map( ( group ) => group.dataset.attribute! );
+			const chosen: ChosenValues = {};
 			const price = card.querySelector(
 				'.gslider-product-carousel-price .price'
 			);
@@ -110,9 +127,11 @@ export const bindVariations = ( wrapper ) => {
 
 			const update = () => {
 				groups.forEach( ( group ) => {
-					const key = group.dataset.attribute;
+					const key = group.dataset.attribute!;
 					group
-						.querySelectorAll( '[data-value], option[value]' )
+						.querySelectorAll<
+							HTMLButtonElement | HTMLOptionElement
+						>( '[data-value], option[value]' )
 						.forEach( ( item ) => {
 							const value = item.dataset.value ?? item.value;
 							if ( ! value ) {
@@ -135,7 +154,9 @@ export const bindVariations = ( wrapper ) => {
 				} );
 
 				const match = matchVariation( variations, chosen, keys );
-				const buyNow = card.querySelector( '[data-gslider-buy-now]' );
+				const buyNow = card.querySelector< HTMLElement >(
+					'[data-gslider-buy-now]'
+				);
 				if ( buyNow ) {
 					buyNow.hidden = ! match;
 				}
@@ -190,25 +211,30 @@ export const bindVariations = ( wrapper ) => {
 			};
 
 			chooser.addEventListener( 'click', ( event ) => {
-				const swatch = event.target.closest(
+				const swatch = (
+					event.target as Element
+				 ).closest< HTMLButtonElement >(
 					'.gslider-product-carousel-swatch'
 				);
 				if ( ! swatch || swatch.disabled ) {
 					return;
 				}
 				const key =
-					swatch.closest( '[data-attribute]' ).dataset.attribute;
+					swatch.closest< HTMLElement >( '[data-attribute]' )!.dataset
+						.attribute!;
 				chosen[ key ] =
 					chosen[ key ] === swatch.dataset.value
 						? ''
-						: swatch.dataset.value;
+						: swatch.dataset.value!;
 				update();
 			} );
 			chooser.addEventListener( 'change', ( event ) => {
-				const select = event.target.closest( 'select' );
+				const select = ( event.target as Element ).closest( 'select' );
 				if ( select ) {
 					chosen[
-						select.closest( '[data-attribute]' ).dataset.attribute
+						select.closest< HTMLElement >(
+							'[data-attribute]'
+						)!.dataset.attribute!
 					] = select.value;
 					update();
 				}

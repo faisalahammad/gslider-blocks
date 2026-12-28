@@ -9,6 +9,8 @@
  */
 
 import { clientSettings, fetchCards } from './clientProducts';
+import type { SwiperElement } from '@Carousel/types';
+import type { ClientLoader, StoreCart } from './types';
 
 /** Events that say the cart changed: WooCommerce Blocks, then classic jQuery. */
 const BLOCK_EVENTS = [
@@ -22,10 +24,10 @@ const JQUERY_EVENTS =
  * The product IDs of a Store API cart, in cart order. A variation keeps its
  * own ID; the cards route shows it as its product.
  *
- * @param {Object} cart Store API cart.
- * @return {number[]} Positive, unique IDs.
+ * @param cart Store API cart.
+ * @return Positive, unique IDs.
  */
-export const readCartIds = ( cart ) => [
+export const readCartIds = ( cart?: StoreCart | null ) => [
 	...new Set(
 		( Array.isArray( cart?.items ) ? cart.items : [] )
 			.map( ( item ) => Number( item?.id ) )
@@ -36,11 +38,11 @@ export const readCartIds = ( cart ) => [
 /**
  * Read the visitor's cart. The request carries the cart session cookie.
  *
- * @param {Window} view Window.
- * @param {string} url  Store API cart address.
- * @return {Promise<number[]>} Product IDs, or none.
+ * @param view Window.
+ * @param url  Store API cart address.
+ * @return Product IDs, or none.
  */
-const cartIds = async ( view, url ) => {
+const cartIds = async ( view: Window, url?: string ) => {
 	if ( ! url ) {
 		return [];
 	}
@@ -58,12 +60,12 @@ const cartIds = async ( view, url ) => {
 /**
  * Fill an "In the cart" carousel and keep it in step with the cart.
  *
- * @param {HTMLElement} wrapper Carousel wrapper with `data-client-products`.
- * @param {Function}    onReady Starts a carousel and binds its parts.
- * @return {Promise<void>} Resolves once the first fill is done.
+ * @param wrapper Carousel wrapper with `data-client-products`.
+ * @param onReady Starts a carousel and binds its parts.
+ * @return Resolves once the first fill is done.
  */
-export const loadInCart = async ( wrapper, onReady ) => {
-	const view = wrapper.ownerDocument.defaultView;
+export const loadInCart: ClientLoader = async ( wrapper, onReady ) => {
+	const view = wrapper.ownerDocument.defaultView!;
 	const data = clientSettings( wrapper );
 	// The page's own copy: the fallback products, before Swiper or any binding touched it.
 	const pristine = wrapper.cloneNode( true );
@@ -83,14 +85,16 @@ export const loadInCart = async ( wrapper, onReady ) => {
 			return;
 		}
 
-		const fresh = pristine.cloneNode( true );
+		const fresh = pristine.cloneNode( true ) as HTMLElement;
 		if ( html ) {
-			fresh.querySelector( '.swiper-wrapper' ).innerHTML = html;
+			fresh.querySelector( '.swiper-wrapper' )!.innerHTML = html;
 		}
 		const filled = !! fresh.querySelector( '.swiper-slide' );
 		fresh.hidden = ! filled;
 
-		current.querySelector( '.swiper' )?.swiper?.destroy( true, true );
+		current
+			.querySelector< SwiperElement >( '.swiper' )
+			?.swiper?.destroy( true, true );
 		current.replaceWith( fresh );
 		current = fresh;
 		if ( filled ) {
@@ -98,7 +102,7 @@ export const loadInCart = async ( wrapper, onReady ) => {
 		}
 	};
 
-	let timer;
+	let timer: number | undefined;
 	const update = () => {
 		view.clearTimeout( timer );
 		timer = view.setTimeout( render, 300 );

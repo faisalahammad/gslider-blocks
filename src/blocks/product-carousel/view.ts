@@ -15,6 +15,8 @@ import { bindQuickView } from './quickView';
 import { loadRecentlyViewed } from './recentlyViewed';
 import { loadInCart } from './inCart';
 import { clientSettings } from './clientProducts';
+import type { SwiperElement } from '@Carousel/types';
+import type { ClientLoader } from './types';
 
 const WRAPPER_SELECTOR = '.gslider-product-carousel-wrapper';
 
@@ -33,10 +35,10 @@ const PRODUCT_LINK_SELECTOR =
  * Dispatch an event the way WooCommerce's blocks do: on the document body,
  * bubbling and cancelable, with the data in `detail`.
  *
- * @param {string} name   Event name.
- * @param {Object} detail Event data.
+ * @param name   Event name.
+ * @param detail Event data.
  */
-const dispatchWooCommerceEvent = ( name, detail ) => {
+const dispatchWooCommerceEvent = ( name: string, detail: object ) => {
 	if ( typeof window.CustomEvent !== 'function' || ! document.body ) {
 		return;
 	}
@@ -53,10 +55,10 @@ const dispatchWooCommerceEvent = ( name, detail ) => {
  * Product ID of a card, read from the `post-{ID}` class that WooCommerce's
  * wc_get_product_class() gives it.
  *
- * @param {Element} card Card element.
- * @return {number} Product ID, or 0.
+ * @param card Card element.
+ * @return Product ID, or 0.
  */
-const productIdOf = ( card ) => {
+const productIdOf = ( card?: Element | null ) => {
 	const match = /(?:^|\s)post-(\d+)(?:\s|$)/.exec( card?.className || '' );
 	return match ? parseInt( match[ 1 ], 10 ) : 0;
 };
@@ -69,9 +71,9 @@ const productIdOf = ( card ) => {
  * block prints no carousel without a WooCommerce version that has these
  * events, so they never fire there.
  *
- * @param {Element} wrapper Carousel wrapper.
+ * @param wrapper Carousel wrapper.
  */
-export const bindProductEvents = ( wrapper ) => {
+export const bindProductEvents = ( wrapper: HTMLElement ) => {
 	if (
 		wrapper.dataset.gsliderProductEvents === 'true' ||
 		! wrapper.querySelector( '.gslider-product-carousel-card' )
@@ -85,7 +87,9 @@ export const bindProductEvents = ( wrapper ) => {
 	} );
 
 	wrapper.addEventListener( 'click', ( event ) => {
-		const link = event.target.closest?.( PRODUCT_LINK_SELECTOR );
+		const link = ( event.target as Element ).closest?.(
+			PRODUCT_LINK_SELECTOR
+		);
 		const productId = productIdOf(
 			link?.closest( '.gslider-product-carousel-card' )
 		);
@@ -110,9 +114,9 @@ const OWN_CLICK_SELECTOR =
  * cannot, such as a card without a name, whose image link is held inside
  * the image box. No element or tab stop is added.
  *
- * @param {Element} wrapper Carousel wrapper.
+ * @param wrapper Carousel wrapper.
  */
-export const bindCardLink = ( wrapper ) => {
+export const bindCardLink = ( wrapper: HTMLElement ) => {
 	if (
 		! wrapper.classList.contains( 'has-card-link' ) ||
 		wrapper.dataset.gsliderCardLink === 'true'
@@ -122,13 +126,15 @@ export const bindCardLink = ( wrapper ) => {
 	wrapper.dataset.gsliderCardLink = 'true';
 
 	wrapper.addEventListener( 'click', ( event ) => {
-		const card = event.target.closest?.( '.gslider-product-carousel-card' );
+		const card = ( event.target as Element ).closest?.(
+			'.gslider-product-carousel-card'
+		);
 		if (
 			! card ||
 			! wrapper.contains( card ) ||
 			event.defaultPrevented ||
 			event.button !== 0 ||
-			event.target.closest( OWN_CLICK_SELECTOR ) ||
+			( event.target as Element ).closest( OWN_CLICK_SELECTOR ) ||
 			// Selecting text is not a click on the card.
 			String( card.ownerDocument.defaultView?.getSelection?.() || '' ) !==
 				''
@@ -136,8 +142,12 @@ export const bindCardLink = ( wrapper ) => {
 			return;
 		}
 		const link =
-			card.querySelector( '.gslider-product-carousel-name-link' ) ||
-			card.querySelector( '.gslider-product-carousel-image-link' );
+			card.querySelector< HTMLAnchorElement >(
+				'.gslider-product-carousel-name-link'
+			) ||
+			card.querySelector< HTMLAnchorElement >(
+				'.gslider-product-carousel-image-link'
+			);
 		if ( ! link ) {
 			return;
 		}
@@ -158,14 +168,14 @@ export const bindCardLink = ( wrapper ) => {
  * of the product link, announced as "Link copied". A button stays hidden
  * when the browser has neither.
  *
- * @param {Element} wrapper Carousel wrapper.
+ * @param wrapper Carousel wrapper.
  */
-export const bindShare = ( wrapper ) => {
+export const bindShare = ( wrapper: HTMLElement ) => {
 	const view = wrapper.ownerDocument.defaultView;
 	const nav = view?.navigator;
 	const canShare = typeof nav?.share === 'function';
 	const canCopy = typeof nav?.clipboard?.writeText === 'function';
-	const buttons = wrapper.querySelectorAll(
+	const buttons = wrapper.querySelectorAll< HTMLElement >(
 		'.gslider-product-carousel-share-button'
 	);
 	if ( ! buttons.length || ( ! canShare && ! canCopy ) ) {
@@ -189,7 +199,7 @@ export const bindShare = ( wrapper ) => {
 				);
 				return;
 			}
-			nav.clipboard.writeText( url ).then( () => {
+			nav.clipboard.writeText( url! ).then( () => {
 				if ( status ) {
 					status.textContent = '';
 					status.textContent = button.dataset.copiedText || '';
@@ -204,10 +214,10 @@ export const bindShare = ( wrapper ) => {
  * player on a slide that left the view is paused, and the carousel's
  * autoplay stops while a video plays.
  *
- * @param {Element} wrapper Carousel wrapper.
+ * @param wrapper Carousel wrapper.
  */
-export const bindVideos = ( wrapper ) => {
-	const swiper = wrapper.querySelector( '.swiper' )?.swiper;
+export const bindVideos = ( wrapper: HTMLElement ) => {
+	const swiper = wrapper.querySelector< SwiperElement >( '.swiper' )?.swiper;
 	if (
 		! swiper ||
 		! wrapper.querySelector( '.gslider-embed-video' ) ||
@@ -226,9 +236,9 @@ export const bindVideos = ( wrapper ) => {
 /**
  * Bind every part of one started carousel.
  *
- * @param {Element} wrapper Carousel wrapper.
+ * @param wrapper Carousel wrapper.
  */
-const bindParts = ( wrapper ) => {
+const bindParts = ( wrapper: HTMLElement ) => {
 	bindProductEvents( wrapper );
 	bindCardLink( wrapper );
 	bindEntrance( wrapper, '.gslider-product-carousel-card' );
@@ -245,7 +255,7 @@ const bindParts = ( wrapper ) => {
 const CLIENT = '[data-client-products]';
 
 /** How each source the browser fills in is loaded. */
-const CLIENT_LOADERS = {
+const CLIENT_LOADERS: Record< string, ClientLoader > = {
 	recently_viewed: loadRecentlyViewed,
 	in_cart: loadInCart,
 };
@@ -253,9 +263,9 @@ const CLIENT_LOADERS = {
 /**
  * Start a filled carousel and bind its parts.
  *
- * @param {Element} filled Carousel wrapper.
+ * @param filled Carousel wrapper.
  */
-const startFilled = ( filled ) => {
+const startFilled = ( filled: HTMLElement ) => {
 	filled.dataset.clientProductsReady = 'true';
 	initCarousels( `${ WRAPPER_SELECTOR }[data-client-products-ready]` );
 	bindParts( filled );
@@ -264,12 +274,14 @@ const startFilled = ( filled ) => {
 document.addEventListener( 'DOMContentLoaded', () => {
 	initCarousels( `${ WRAPPER_SELECTOR }:not(${ CLIENT })` );
 	document
-		.querySelectorAll( `${ WRAPPER_SELECTOR }:not(${ CLIENT })` )
+		.querySelectorAll< HTMLElement >(
+			`${ WRAPPER_SELECTOR }:not(${ CLIENT })`
+		)
 		.forEach( bindParts );
 	document
-		.querySelectorAll( `${ WRAPPER_SELECTOR }${ CLIENT }` )
+		.querySelectorAll< HTMLElement >( `${ WRAPPER_SELECTOR }${ CLIENT }` )
 		.forEach( ( wrapper ) => {
-			const load = CLIENT_LOADERS[ clientSettings( wrapper ).source ];
+			const load = CLIENT_LOADERS[ clientSettings( wrapper ).source! ];
 			if ( load ) {
 				load( wrapper, startFilled );
 			}

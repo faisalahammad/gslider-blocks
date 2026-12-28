@@ -8,6 +8,7 @@
  */
 
 import { clientSettings, fetchCards } from './clientProducts';
+import type { ClientLoader } from './types';
 
 /** Local storage key, as RecentlyViewed::STORAGE_KEY. */
 export const STORAGE_KEY = 'gslider_recently_viewed';
@@ -18,10 +19,10 @@ const MAX_REMEMBERED = 30;
 /**
  * The product IDs this browser remembers, most recent first.
  *
- * @param {Storage|undefined} storage Local storage.
- * @return {number[]} Positive, unique IDs.
+ * @param storage Local storage.
+ * @return Positive, unique IDs.
  */
-export const readHistory = ( storage ) => {
+export const readHistory = ( storage?: Storage ) => {
 	try {
 		const list = JSON.parse( storage?.getItem( STORAGE_KEY ) || '[]' );
 		if ( ! Array.isArray( list ) ) {
@@ -45,13 +46,13 @@ export const readHistory = ( storage ) => {
  * history, or when the request fails, the fallback products the page
  * printed stay; without those the block stays hidden.
  *
- * @param {HTMLElement} wrapper Carousel wrapper with `data-client-products`.
- * @param {Function}    onReady Starts the carousel and binds its parts.
- * @return {Promise<void>} Resolves once the carousel is filled or left hidden.
+ * @param wrapper Carousel wrapper with `data-client-products`.
+ * @param onReady Starts the carousel and binds its parts.
+ * @return Resolves once the carousel is filled or left hidden.
  */
-export const loadRecentlyViewed = async ( wrapper, onReady ) => {
+export const loadRecentlyViewed: ClientLoader = async ( wrapper, onReady ) => {
 	const data = clientSettings( wrapper );
-	const view = wrapper.ownerDocument.defaultView;
+	const view = wrapper.ownerDocument.defaultView!;
 	let storage;
 	try {
 		storage = view.localStorage;
@@ -64,7 +65,7 @@ export const loadRecentlyViewed = async ( wrapper, onReady ) => {
 
 	const html = await fetchCards( view, data, ids );
 	if ( html ) {
-		wrapper.querySelector( '.swiper-wrapper' ).innerHTML = html;
+		wrapper.querySelector( '.swiper-wrapper' )!.innerHTML = html;
 	}
 
 	if ( wrapper.querySelector( '.swiper-slide' ) ) {
