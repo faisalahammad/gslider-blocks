@@ -6,7 +6,12 @@ import type {
 	Responsive,
 	StoreProduct,
 } from '@Utils/types';
-import type { AnchorHTMLAttributes, MouseEvent, RefObject } from 'react';
+import type {
+	AnchorHTMLAttributes,
+	MouseEvent,
+	ReactNode,
+	RefObject,
+} from 'react';
 import type { SwiperOptions } from 'swiper/types';
 import type attributes from './attributes';
 import type { cardParts } from './components/ProductPreview';
@@ -403,4 +408,113 @@ export interface ProductPreviewProps {
 	isWaiting?: boolean;
 	/** Gets the number of cards shown. */
 	onCount?: ( count: number ) => void;
+}
+
+/** Props of every panel of the inspector. */
+export interface PanelProps {
+	attributes: ProductCarouselAttributes;
+	setAttributes: SetAttributes;
+	isOpen: boolean;
+	onToggle: () => void;
+}
+
+/** Props of a panel with settings for each device. */
+export interface DevicePanelProps extends PanelProps {
+	/** Active responsive viewport. */
+	deviceType: Device;
+}
+
+export interface ShowHidePanelProps extends DevicePanelProps {
+	/** Whether the theme's card prints each product. */
+	themeCard?: boolean;
+}
+
+/** Props of a group of controls inside a panel. */
+export type ControlsProps = Pick< PanelProps, 'attributes' | 'setAttributes' >;
+
+export interface FilterGroupProps {
+	title: string;
+	/** Number of its settings in use. */
+	count: number;
+	children: ReactNode;
+}
+
+interface TermRecord {
+	id: number;
+	name: string;
+	parent: number;
+	count: number;
+}
+
+export interface User {
+	id: number;
+	name?: string;
+}
+
+/** What the Products panel reads of the `core` store. */
+export interface CoreSelectors {
+	getEntityRecords: (
+		kind: string,
+		name: string,
+		query: Record< string, string | number >
+	) => TermRecord[] | null;
+	getUsers: ( query: Record< string, string | number > ) => User[] | null;
+	canUser: ( action: string, resource: string ) => boolean | undefined;
+}
+
+export interface BrandPickerProps {
+	value: number[];
+	/** Whether brands are the source. */
+	isSource: boolean;
+	setAttributes: SetAttributes;
+}
+
+export interface TaxonomyTermPickerProps {
+	taxonomy: string;
+	value: number[];
+	setAttributes: SetAttributes;
+}
+
+export interface ProductPickerProps {
+	pickedIds: number[];
+	onChange: ( ids: number[] ) => void;
+	label: string;
+	placeholder: string;
+	/** Whether several products can be picked. */
+	isMulti?: boolean;
+}
+
+export interface ProductOption {
+	value: number;
+	label: string;
+}
+
+/** A global product attribute of the Store API. */
+export interface StoreAttribute {
+	id: number;
+	name: string;
+	taxonomy: string;
+}
+
+/** A term of a global product attribute. */
+export interface StoreAttributeTerm {
+	id: number;
+	name: string;
+	count: number;
+}
+
+export interface AttributeFilterProps {
+	/** Attribute taxonomy, such as pa_color; empty for none. */
+	attribute: string;
+	terms: number[];
+	match: string;
+	setAttributes: SetAttributes;
+}
+
+export interface SkuFieldProps {
+	/** SKUs, comma separated. */
+	value: string;
+	/** The SKUs as the block reads them. */
+	skus: string[];
+	setAttributes: SetAttributes;
 }

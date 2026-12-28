@@ -36,9 +36,25 @@ import ContentOrderControl from '@Components/content-order-control';
 import { useSkuLookup } from '@Utils/hooks/useSkuLookup';
 import FilterGroup from './FilterGroup';
 import { countActiveSettings, readSourceKind } from './activeFilters';
+import type {
+	AttributeFilterProps,
+	BrandPickerProps,
+	ControlsProps,
+	CoreSelectors,
+	DevicePanelProps,
+	Product,
+	ProductOption,
+	ProductPickerProps,
+	Responsive,
+	SkuFieldProps,
+	StoreAttribute,
+	StoreAttributeTerm,
+	TaxonomyTermPickerProps,
+	User,
+} from '../types';
 
 /** Shared fallback so the user list stays the same array until it loads. */
-const NO_USERS = [];
+const NO_USERS: User[] = [];
 
 const PRODUCT_SOURCE_OPTIONS = [
 	{ value: 'latest', label: __( 'Latest', 'gslider-blocks' ) },
@@ -95,7 +111,7 @@ const FEATURED_FIRST_OPTIONS = [
 ];
 
 /** Help under the order control, for the orders that need one. */
-const ORDER_HELP = {
+const ORDER_HELP: Record< string, string > = {
 	rand: __(
 		'The order is chosen when the page is rendered; on a cached page it changes only when the cache is rebuilt. The editor shows the newest products.',
 		'gslider-blocks'
@@ -128,7 +144,7 @@ const PRODUCT_ORDER_OPTIONS = [
 ];
 
 /** Label of the product picker of the related, upsell and cross-sell sources. */
-const PRODUCT_PICKER_LABELS = {
+const PRODUCT_PICKER_LABELS: Record< string, string > = {
 	related: __( 'Related To', 'gslider-blocks' ),
 	upsells: __( 'Upsells Of', 'gslider-blocks' ),
 	cross_sells: __( 'Cross-sells Of', 'gslider-blocks' ),
@@ -153,13 +169,17 @@ const ATTRIBUTE_MATCH_OPTIONS = [
 /**
  * Brand picker, rendered only when the store has the brand taxonomy.
  *
- * @param {Object}   props               Component props.
- * @param {number[]} props.value         Chosen brand IDs.
- * @param {boolean}  props.isSource      Whether brands are the source.
- * @param {Function} props.setAttributes Attribute setter.
- * @return {Element} Control.
+ * @param props               Component props.
+ * @param props.value         Chosen brand IDs.
+ * @param props.isSource      Whether brands are the source.
+ * @param props.setAttributes Attribute setter.
+ * @return Control.
  */
-const BrandPicker = ( { value, isSource, setAttributes } ) => {
+const BrandPicker = ( {
+	value,
+	isSource,
+	setAttributes,
+}: BrandPickerProps ) => {
 	const options = useTermOptions( 'product_brand' );
 	return (
 		<Select2Control
@@ -185,13 +205,17 @@ const BrandPicker = ( { value, isSource, setAttributes } ) => {
 /**
  * Terms of another product taxonomy.
  *
- * @param {Object}   props               Component props.
- * @param {string}   props.taxonomy      Taxonomy slug.
- * @param {number[]} props.value         Chosen term IDs.
- * @param {Function} props.setAttributes Attribute setter.
- * @return {Element} Control.
+ * @param props               Component props.
+ * @param props.taxonomy      Taxonomy slug.
+ * @param props.value         Chosen term IDs.
+ * @param props.setAttributes Attribute setter.
+ * @return Control.
  */
-const TaxonomyTermPicker = ( { taxonomy, value, setAttributes } ) => {
+const TaxonomyTermPicker = ( {
+	taxonomy,
+	value,
+	setAttributes,
+}: TaxonomyTermPickerProps ) => {
 	const options = useTermOptions( taxonomy );
 	return (
 		<Select2Control
@@ -269,14 +293,17 @@ const AUTHOR_FILTER_OPTIONS = [
  * custom field comparison. The custom field shows only to users who can edit
  * posts, as GSlider's REST rules read it only for them.
  *
- * @param {Object}   props               Component props.
- * @param {Object}   props.attributes    Block attributes.
- * @param {Function} props.setAttributes Attribute setter.
- * @return {Element} Controls.
+ * @param props               Component props.
+ * @param props.attributes    Block attributes.
+ * @param props.setAttributes Attribute setter.
+ * @return Controls.
  */
-const AuthorAndFieldFilters = ( { attributes, setAttributes } ) => {
+const AuthorAndFieldFilters = ( {
+	attributes,
+	setAttributes,
+}: ControlsProps ) => {
 	const { users, canEditPosts } = useSelect( ( select ) => {
-		const core = select( 'core' );
+		const core = select( 'core' ) as CoreSelectors;
 		return {
 			users:
 				core.getUsers( {
@@ -392,10 +419,10 @@ const LAST_DAYS = [ 7, 14, 30, 60, 90, 180, 365 ];
 /**
  * Options of the last days control.
  *
- * @param {number} days Saved count.
- * @return {Array} Options.
+ * @param days Saved count.
+ * @return Options.
  */
-const lastDaysOptions = ( days ) =>
+const lastDaysOptions = ( days: number ) =>
 	[ ...new Set( [ ...LAST_DAYS, days ] ) ]
 		.sort( ( a, b ) => a - b )
 		.map( ( count ) => ( {
@@ -410,10 +437,10 @@ const lastDaysOptions = ( days ) =>
 /**
  * Help under a date field: the format, or that the date is not read.
  *
- * @param {string} value Typed date.
- * @return {string} Help text.
+ * @param value Typed date.
+ * @return Help text.
  */
-const dateHelp = ( value ) =>
+const dateHelp = ( value: string ) =>
 	value && ! readDate( value )
 		? __(
 				'Not a date, so it does not filter. Use the year, month and day, such as 2026–12–31.',
@@ -422,7 +449,7 @@ const dateHelp = ( value ) =>
 		: __( 'Year–month–day, such as 2026–12–31.', 'gslider-blocks' );
 
 /** WooCommerce's product types, each with its switch. */
-const PRODUCT_TYPE_LABELS = {
+const PRODUCT_TYPE_LABELS: Record< string, string > = {
 	simple: __( 'Simple Products', 'gslider-blocks' ),
 	variable: __( 'Variable Products', 'gslider-blocks' ),
 	grouped: __( 'Grouped Products', 'gslider-blocks' ),
@@ -438,12 +465,12 @@ const FLAG_FILTER_OPTIONS = [
 /**
  * Product type switches, and the downloadable and virtual filters.
  *
- * @param {Object}   props               Component props.
- * @param {Object}   props.attributes    Block attributes.
- * @param {Function} props.setAttributes Attribute setter.
- * @return {Element} Controls.
+ * @param props               Component props.
+ * @param props.attributes    Block attributes.
+ * @param props.setAttributes Attribute setter.
+ * @return Controls.
  */
-const ProductTypeFilters = ( { attributes, setAttributes } ) => {
+const ProductTypeFilters = ( { attributes, setAttributes }: ControlsProps ) => {
 	const hidden = Array.isArray( attributes.hiddenProductTypes )
 		? attributes.hiddenProductTypes
 		: [];
@@ -503,7 +530,7 @@ const SALE_FILTER_OPTIONS = [
 ];
 
 /** What each source shows, under the source control. */
-const SOURCE_HELP = {
+const SOURCE_HELP: Record< string, string > = {
 	latest: __( 'The newest products of the shop.', 'gslider-blocks' ),
 	featured: __(
 		'Products marked as featured in WooCommerce.',
@@ -564,19 +591,23 @@ const SEARCH_DELAY = 300;
 /**
  * Options of a product taxonomy, with the parent's name before a child term.
  *
- * @param {string} taxonomy Taxonomy slug.
- * @return {Array<{value: number, label: string}>} Term options.
+ * @param taxonomy Taxonomy slug.
+ * @return Term options.
  */
-export const useTermOptions = ( taxonomy ) => {
+export const useTermOptions = ( taxonomy: string ) => {
 	const terms = useSelect(
 		( select ) =>
-			select( 'core' ).getEntityRecords( 'taxonomy', taxonomy, {
-				per_page: -1,
-				orderby: 'name',
-				order: 'asc',
-				_fields: 'id,name,parent,count',
-				context: 'view',
-			} ),
+			( select( 'core' ) as CoreSelectors ).getEntityRecords(
+				'taxonomy',
+				taxonomy,
+				{
+					per_page: -1,
+					orderby: 'name',
+					order: 'asc',
+					_fields: 'id,name,parent,count',
+					context: 'view',
+				}
+			),
 		[ taxonomy ]
 	);
 
@@ -604,23 +635,23 @@ export const useTermOptions = ( taxonomy ) => {
 /**
  * Plain text name of a Store API product.
  *
- * @param {Object} product Store API product.
- * @return {string} Name.
+ * @param product Store API product.
+ * @return Name.
  */
-const productLabel = ( product ) =>
+const productLabel = ( product: Partial< Product > ) =>
 	decodeEntities( String( product.name || '' ).replace( /<[^>]*>/g, '' ) );
 
 /**
  * Product picker: a search box that asks the Store API, and the picked
  * products in the order they were picked.
  *
- * @param {Object}   props             Component props.
- * @param {number[]} props.pickedIds   Picked product IDs.
- * @param {Function} props.onChange    Called with the picked IDs.
- * @param {string}   props.label       Label of the list.
- * @param {string}   props.placeholder Text of the empty list.
- * @param {boolean}  props.isMulti     Whether several products can be picked.
- * @return {Element} Controls.
+ * @param props             Component props.
+ * @param props.pickedIds   Picked product IDs.
+ * @param props.onChange    Called with the picked IDs.
+ * @param props.label       Label of the list.
+ * @param props.placeholder Text of the empty list.
+ * @param props.isMulti     Whether several products can be picked.
+ * @return Controls.
  */
 const ProductPicker = ( {
 	pickedIds,
@@ -628,17 +659,17 @@ const ProductPicker = ( {
 	label,
 	placeholder,
 	isMulti = true,
-} ) => {
+}: ProductPickerProps ) => {
 	const [ search, setSearch ] = useState( '' );
-	const [ found, setFound ] = useState( [] );
-	const [ labels, setLabels ] = useState( {} );
-	const requested = useRef( new Set() );
+	const [ found, setFound ] = useState< Product[] >( [] );
+	const [ labels, setLabels ] = useState< Record< number, string > >( {} );
+	const requested = useRef( new Set< number >() );
 
 	// Products matching the search, or the newest ones before anything is typed.
 	useEffect( () => {
 		let active = true;
 		const timer = setTimeout( () => {
-			apiFetch( {
+			apiFetch< Product[] >( {
 				path: addQueryArgs( STORE_PRODUCTS_PATH, {
 					catalog_visibility: 'catalog',
 					per_page: 20,
@@ -675,7 +706,7 @@ const ProductPicker = ( {
 			return;
 		}
 		missing.forEach( ( id ) => requested.current.add( id ) );
-		apiFetch( {
+		apiFetch< Product[] >( {
 			path: addQueryArgs( STORE_PRODUCTS_PATH, {
 				catalog_visibility: 'catalog',
 				include: missing,
@@ -683,7 +714,7 @@ const ProductPicker = ( {
 			} ),
 		} )
 			.then( ( products ) => {
-				const next = {};
+				const next: Record< number, string > = {};
 				( Array.isArray( products ) ? products : [] ).forEach(
 					( product ) => {
 						next[ product.id ] = productLabel( product );
@@ -711,8 +742,8 @@ const ProductPicker = ( {
 
 	const options = useMemo( () => {
 		const seen = new Set();
-		const list = [];
-		const add = ( id, name ) => {
+		const list: ProductOption[] = [];
+		const add = ( id: number, name: string ) => {
 			if ( ! seen.has( id ) ) {
 				seen.add( id );
 				list.push( { value: id, label: name } );
@@ -737,7 +768,7 @@ const ProductPicker = ( {
 			<InputControls
 				label={ __( 'Find Products', 'gslider-blocks' ) }
 				value={ search }
-				onChangeValue={ setSearch }
+				onChangeValue={ setSearch as ( value?: string ) => void }
 				helpText={ __(
 					'Type part of a product name; the matches appear in the list below.',
 					'gslider-blocks'
@@ -746,15 +777,19 @@ const ProductPicker = ( {
 			<Select2Control
 				label={ label }
 				options={ options }
-				value={ isMulti ? pickedIds : pickedIds[ 0 ] ?? null }
-				onChange={ ( picked ) => {
+				value={
+					( isMulti ? pickedIds : pickedIds[ 0 ] ?? null ) as number[]
+				}
+				onChange={ ( picked: number[] ) => {
 					if ( isMulti ) {
 						onChange( picked );
 					} else {
-						onChange( picked ? [ picked ] : [] );
+						onChange(
+							picked ? [ picked as unknown as number ] : []
+						);
 					}
 				} }
-				isMulti={ isMulti }
+				isMulti={ isMulti as true }
 				isClearable
 				placeholder={ placeholder }
 			/>
@@ -790,16 +825,23 @@ const ProductPicker = ( {
  * product needs any or all of them. Read from the Store API, which lists
  * the attributes and terms without a WooCommerce capability.
  *
- * @param {Object}   props               Component props.
- * @param {string}   props.attribute     Attribute taxonomy, such as pa_color; empty for none.
- * @param {number[]} props.terms         Chosen term IDs.
- * @param {string}   props.match         any or all.
- * @param {Function} props.setAttributes Attribute setter.
- * @return {Element} Controls.
+ * @param props               Component props.
+ * @param props.attribute     Attribute taxonomy, such as pa_color; empty for none.
+ * @param props.terms         Chosen term IDs.
+ * @param props.match         any or all.
+ * @param props.setAttributes Attribute setter.
+ * @return Controls.
  */
-const AttributeFilter = ( { attribute, terms, match, setAttributes } ) => {
-	const [ attributeList, setAttributeList ] = useState( [] );
-	const [ termList, setTermList ] = useState( [] );
+const AttributeFilter = ( {
+	attribute,
+	terms,
+	match,
+	setAttributes,
+}: AttributeFilterProps ) => {
+	const [ attributeList, setAttributeList ] = useState< StoreAttribute[] >(
+		[]
+	);
+	const [ termList, setTermList ] = useState< StoreAttributeTerm[] >( [] );
 	const current = attributeList.find(
 		( item ) => item.taxonomy === attribute
 	);
@@ -807,7 +849,7 @@ const AttributeFilter = ( { attribute, terms, match, setAttributes } ) => {
 
 	useEffect( () => {
 		let active = true;
-		apiFetch( { path: STORE_ATTRIBUTES_PATH } )
+		apiFetch< StoreAttribute[] >( { path: STORE_ATTRIBUTES_PATH } )
 			.then( ( list ) => {
 				if ( active && Array.isArray( list ) ) {
 					setAttributeList( list );
@@ -825,7 +867,9 @@ const AttributeFilter = ( { attribute, terms, match, setAttributes } ) => {
 			return;
 		}
 		let active = true;
-		apiFetch( { path: `${ STORE_ATTRIBUTES_PATH }/${ currentId }/terms` } )
+		apiFetch< StoreAttributeTerm[] >( {
+			path: `${ STORE_ATTRIBUTES_PATH }/${ currentId }/terms`,
+		} )
 			.then( ( list ) => {
 				if ( active && Array.isArray( list ) ) {
 					setTermList( list );
@@ -921,13 +965,13 @@ const AttributeFilter = ( { attribute, terms, match, setAttributes } ) => {
  * SKU list: products in the order their SKUs are entered, with the SKUs the
  * shop does not show listed under the field.
  *
- * @param {Object}   props               Component props.
- * @param {string}   props.value         SKUs, comma separated.
- * @param {string[]} props.skus          The SKUs as the block reads them.
- * @param {Function} props.setAttributes Attribute setter.
- * @return {Element} Controls.
+ * @param props               Component props.
+ * @param props.value         SKUs, comma separated.
+ * @param props.skus          The SKUs as the block reads them.
+ * @param props.setAttributes Attribute setter.
+ * @return Controls.
  */
-const SkuField = ( { value, skus, setAttributes } ) => {
+const SkuField = ( { value, skus, setAttributes }: SkuFieldProps ) => {
 	const { unknown, isLoading } = useSkuLookup( skus );
 	return (
 		<>
@@ -968,13 +1012,13 @@ const SkuField = ( { value, skus, setAttributes } ) => {
  * on the server by GSlider\Query\ProductQueryBuilder and in the editor
  * preview by getProductQueryArgs(), so both show the same products.
  *
- * @param {Object}   props               Component properties.
- * @param {Object}   props.attributes    Block attributes.
- * @param {Function} props.setAttributes Attribute setter.
- * @param {string}   props.deviceType    Active preview device.
- * @param {boolean}  props.isOpen        Whether the panel is open.
- * @param {Function} props.onToggle      Panel toggle callback.
- * @return {Element} Panel.
+ * @param props               Component properties.
+ * @param props.attributes    Block attributes.
+ * @param props.setAttributes Attribute setter.
+ * @param props.deviceType    Active preview device.
+ * @param props.isOpen        Whether the panel is open.
+ * @param props.onToggle      Panel toggle callback.
+ * @return Panel.
  */
 const ProductsPanel = ( {
 	attributes,
@@ -982,7 +1026,7 @@ const ProductsPanel = ( {
 	deviceType,
 	isOpen,
 	onToggle,
-} ) => {
+}: DevicePanelProps ) => {
 	const {
 		productsPerPage,
 		offset,
@@ -1248,7 +1292,7 @@ const ProductsPanel = ( {
 								productsPerPage,
 								value,
 								deviceType
-							),
+							) as Responsive< string | number >,
 						} )
 					}
 					deviceType={ deviceType }
@@ -1650,7 +1694,7 @@ const ProductsPanel = ( {
 									offset,
 									value,
 									deviceType
-								),
+								) as Responsive< string | number >,
 							} )
 						}
 						deviceType={ deviceType }

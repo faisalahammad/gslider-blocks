@@ -5,21 +5,27 @@ import { PanelBody } from '@wordpress/components';
 import PresetSelector from '@Components/preset-selector';
 import useDerivedAttributes from '@Carousel/inspector/useDerivedAttributes';
 import { DEFAULT_PRESET, PRODUCT_CAROUSEL_PRESETS } from '../preset';
+import type { PanelProps, ProductCarouselAttributes } from '../types';
 
 /**
  * Preset picker of the Product Carousel, as in Post Carousel: thumbnails,
  * names and descriptions, the default marked. Every preset sets the same
  * keys, so choosing one after another leaves nothing of the first behind.
  *
- * @param {Object}   props               Component properties.
- * @param {Object}   props.attributes    Current block attributes.
- * @param {Function} props.setAttributes Block attribute setter callback.
- * @param {boolean}  props.isOpen        Whether panel is expanded.
- * @param {Function} props.onToggle      Panel toggle callback.
- * @return {Element} Preset panel element.
+ * @param props               Component properties.
+ * @param props.attributes    Current block attributes.
+ * @param props.setAttributes Block attribute setter callback.
+ * @param props.isOpen        Whether panel is expanded.
+ * @param props.onToggle      Panel toggle callback.
+ * @return Preset panel element.
  */
-const PresetPanel = ( { attributes, setAttributes, isOpen, onToggle } ) => {
-	const pendingPreset = useRef( null );
+const PresetPanel = ( {
+	attributes,
+	setAttributes,
+	isOpen,
+	onToggle,
+}: PanelProps ) => {
+	const pendingPreset = useRef< string | null >( null );
 	const setDerivedAttributes = useDerivedAttributes(
 		attributes,
 		setAttributes
@@ -30,9 +36,9 @@ const PresetPanel = ( { attributes, setAttributes, isOpen, onToggle } ) => {
 	 * overrides second. Hold the slug so both land in one change, which makes
 	 * a preset a single undo step.
 	 *
-	 * @param {string} value Selected preset slug.
+	 * @param value Selected preset slug.
 	 */
-	const handlePresetChange = ( value ) => {
+	const handlePresetChange = ( value: string ) => {
 		pendingPreset.current = value;
 	};
 
@@ -40,9 +46,11 @@ const PresetPanel = ( { attributes, setAttributes, isOpen, onToggle } ) => {
 	 * Store what PresetSelector writes: the preset values as one edit, and
 	 * its synced `*CssStyle` strings as derived values outside the history.
 	 *
-	 * @param {Object} updates Attribute updates emitted by PresetSelector.
+	 * @param updates Attribute updates emitted by PresetSelector.
 	 */
-	const applyPresetAttributes = ( updates ) => {
+	const applyPresetAttributes = (
+		updates: Partial< ProductCarouselAttributes >
+	) => {
 		const keys = Object.keys( updates );
 		if ( keys.every( ( key ) => key.endsWith( 'CssStyle' ) ) ) {
 			setDerivedAttributes( updates );

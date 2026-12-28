@@ -2,20 +2,26 @@
 import { __ } from '@wordpress/i18n';
 import { PanelBody, ToggleControl } from '@wordpress/components';
 import { DEVICE_LABELS } from '../components/deviceVisibility';
+import type { Device, PanelProps } from '../types';
 
 /**
  * Advanced panel that hides the whole block on chosen devices. The page
  * hides it with CSS at the plugin breakpoints; the editor keeps showing it
  * with a note, so it can still be edited.
  *
- * @param {Object}   props               Component properties.
- * @param {Object}   props.attributes    Current block attributes.
- * @param {Function} props.setAttributes Block attribute setter callback.
- * @param {boolean}  props.isOpen        Whether panel is expanded.
- * @param {Function} props.onToggle      Panel toggle callback.
- * @return {Element} Panel element.
+ * @param props               Component properties.
+ * @param props.attributes    Current block attributes.
+ * @param props.setAttributes Block attribute setter callback.
+ * @param props.isOpen        Whether panel is expanded.
+ * @param props.onToggle      Panel toggle callback.
+ * @return Panel element.
  */
-const VisibilityPanel = ( { attributes, setAttributes, isOpen, onToggle } ) => {
+const VisibilityPanel = ( {
+	attributes,
+	setAttributes,
+	isOpen,
+	onToggle,
+}: PanelProps ) => {
 	const hidden = attributes.hideOnDevice || {};
 	return (
 		<PanelBody
@@ -28,7 +34,7 @@ const VisibilityPanel = ( { attributes, setAttributes, isOpen, onToggle } ) => {
 					key={ device }
 					__nextHasNoMarginBottom
 					label={ label }
-					checked={ hidden[ device ] === true }
+					checked={ hidden[ device as Device ] === true }
 					onChange={ ( value ) =>
 						setAttributes( {
 							hideOnDevice: { ...hidden, [ device ]: value },

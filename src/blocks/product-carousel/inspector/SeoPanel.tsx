@@ -1,18 +1,24 @@
 import { __ } from '@wordpress/i18n';
 import { PanelBody, ToggleControl } from '@wordpress/components';
+import type { PanelProps } from '../types';
 
 /**
  * Inspector panel for image loading and the optional ItemList structured
  * data, built like Post Carousel's Performance & SEO panel.
  *
- * @param {Object}   props               Component properties.
- * @param {Object}   props.attributes    Current block attributes.
- * @param {Function} props.setAttributes Block attribute setter callback.
- * @param {boolean}  props.isOpen        Whether panel is expanded.
- * @param {Function} props.onToggle      Panel toggle callback.
- * @return {Element} SEO settings panel element.
+ * @param props               Component properties.
+ * @param props.attributes    Current block attributes.
+ * @param props.setAttributes Block attribute setter callback.
+ * @param props.isOpen        Whether panel is expanded.
+ * @param props.onToggle      Panel toggle callback.
+ * @return SEO settings panel element.
  */
-const SeoPanel = ( { attributes, setAttributes, isOpen, onToggle } ) => (
+const SeoPanel = ( {
+	attributes,
+	setAttributes,
+	isOpen,
+	onToggle,
+}: PanelProps ) => (
 	<PanelBody
 		title={ __( 'Performance & SEO', 'gslider-blocks' ) }
 		opened={ isOpen }

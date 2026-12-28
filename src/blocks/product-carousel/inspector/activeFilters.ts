@@ -15,14 +15,15 @@ import {
 	parseProductQueryOptions,
 } from '../../../utils/getProductQueryArgs';
 import { VARIATION_CARD_SOURCES } from '../components/variationCards';
+import type { ProductCarouselAttributes } from '../types';
 
 /**
  * What kind of list a source makes, which decides the controls it shows.
  *
- * @param {string} source Product source.
- * @return {Object} Flags of the source.
+ * @param source Product source.
+ * @return Flags of the source.
  */
-export const readSourceKind = ( source ) => {
+export const readSourceKind = ( source: string ) => {
 	const isPicked = source === 'picked';
 	// Sources each visitor's browser fills in.
 	const isRecent = source === 'recently_viewed' || source === 'in_cart';
@@ -44,27 +45,30 @@ export const readSourceKind = ( source ) => {
 /**
  * Whether a text attribute holds more than white space.
  *
- * @param {*} value Attribute value.
- * @return {boolean} Whether it is filled in.
+ * @param value Attribute value.
+ * @return Whether it is filled in.
  */
-const hasText = ( value ) =>
+const hasText = ( value: unknown ) =>
 	typeof value === 'string' ? value.trim() !== '' : Boolean( value );
 
 /**
  * Whether an array attribute holds anything.
  *
- * @param {*} value Attribute value.
- * @return {boolean} Whether it has items.
+ * @param value Attribute value.
+ * @return Whether it has items.
  */
-const hasItems = ( value ) => Array.isArray( value ) && value.length > 0;
+const hasItems = ( value: unknown ) =>
+	Array.isArray( value ) && value.length > 0;
 
 /**
  * Number of settings in use in each group of the Products panel.
  *
- * @param {Object} attributes Block attributes.
- * @return {{filters: number, exclude: number, more: number}} Counts per group.
+ * @param attributes Block attributes.
+ * @return Counts per group.
  */
-export const countActiveSettings = ( attributes = {} ) => {
+export const countActiveSettings = (
+	attributes = {} as ProductCarouselAttributes
+) => {
 	const options = parseProductQueryOptions( attributes );
 	const { source } = options;
 	const {
@@ -124,7 +128,7 @@ export const countActiveSettings = ( attributes = {} ) => {
 		hasText( attributes.carouselLabel ),
 	];
 
-	const count = ( list ) => list.filter( Boolean ).length;
+	const count = ( list: boolean[] ) => list.filter( Boolean ).length;
 	return {
 		filters: count( filters ),
 		exclude: count( exclude ),

@@ -4,19 +4,20 @@
 import { _x, sprintf } from '@wordpress/i18n';
 import { useInstanceId } from '@wordpress/compose';
 import { useState } from '@wordpress/element';
+import type { FilterGroupProps } from '../types';
 
 /**
  * A group of settings inside a panel: a button that shows or hides them, with
  * the number of its settings in use in its name. It starts open when one of
  * its settings is in use. The settings mount only while the group is open.
  *
- * @param {Object}  props          Component props.
- * @param {string}  props.title    Group name.
- * @param {number}  props.count    Number of its settings in use.
- * @param {Element} props.children Settings of the group.
- * @return {Element} Group.
+ * @param props          Component props.
+ * @param props.title    Group name.
+ * @param props.count    Number of its settings in use.
+ * @param props.children Settings of the group.
+ * @return Group.
  */
-const FilterGroup = ( { title, count, children } ) => {
+const FilterGroup = ( { title, count, children }: FilterGroupProps ) => {
 	const [ isOpen, setIsOpen ] = useState( count > 0 );
 	const id = useInstanceId( FilterGroup, 'gslider-product-carousel-group' );
 

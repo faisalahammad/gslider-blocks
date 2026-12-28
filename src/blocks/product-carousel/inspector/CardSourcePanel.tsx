@@ -2,6 +2,7 @@
 import { __ } from '@wordpress/i18n';
 import { PanelBody } from '@wordpress/components';
 import SwitcherControl from '@Components/switcher-control';
+import type { PanelProps } from '../types';
 
 /** Which card the carousel prints. */
 const SOURCES = [
@@ -13,14 +14,19 @@ const SOURCES = [
  * General panel that chooses the card: the block's own card, or the theme's
  * shop card (WooCommerce's loop template, with what other plugins add).
  *
- * @param {Object}   props               Component properties.
- * @param {Object}   props.attributes    Current block attributes.
- * @param {Function} props.setAttributes Block attribute setter callback.
- * @param {boolean}  props.isOpen        Whether panel is expanded.
- * @param {Function} props.onToggle      Panel toggle callback.
- * @return {Element} Panel element.
+ * @param props               Component properties.
+ * @param props.attributes    Current block attributes.
+ * @param props.setAttributes Block attribute setter callback.
+ * @param props.isOpen        Whether panel is expanded.
+ * @param props.onToggle      Panel toggle callback.
+ * @return Panel element.
  */
-const CardSourcePanel = ( { attributes, setAttributes, isOpen, onToggle } ) => (
+const CardSourcePanel = ( {
+	attributes,
+	setAttributes,
+	isOpen,
+	onToggle,
+}: PanelProps ) => (
 	<PanelBody
 		title={ __( 'Card Source', 'gslider-blocks' ) }
 		opened={ isOpen }

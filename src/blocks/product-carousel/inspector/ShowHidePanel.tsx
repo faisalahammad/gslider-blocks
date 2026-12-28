@@ -5,6 +5,7 @@ import ResponsiveToggleControl from '@Components/responsive-toggle-control';
 import ContentOrderControl from '@Components/content-order-control';
 import { normalizeElementOrder } from '../content-order';
 import { keepsPagination } from '../components/wayToMove';
+import type { ShowHidePanelProps } from '../types';
 
 /** Parts of the card body, for the order control. */
 const ORDER_ITEMS = [
@@ -109,21 +110,21 @@ const TOGGLE_ITEMS = [
 		key: 'showAddToCart',
 		label: __( 'Show Add to Cart Button', 'gslider-blocks' ),
 	},
-];
+] as const;
 
 /**
  * Inspector panel for showing the carousel's arrows and pagination and the
  * card's image, sale badge, name and price per device, as in Post Carousel.
  * The sale badge sits on the image, so it shows only where the image does.
  *
- * @param {Object}   props               Component properties.
- * @param {Object}   props.attributes    Current block attributes.
- * @param {Function} props.setAttributes Block attribute setter callback.
- * @param {string}   props.deviceType    Active responsive viewport.
- * @param {boolean}  props.themeCard     Whether the theme's card prints each product.
- * @param {boolean}  props.isOpen        Whether panel is expanded.
- * @param {Function} props.onToggle      Panel toggle callback.
- * @return {Element} Show/Hide panel element.
+ * @param props               Component properties.
+ * @param props.attributes    Current block attributes.
+ * @param props.setAttributes Block attribute setter callback.
+ * @param props.deviceType    Active responsive viewport.
+ * @param props.themeCard     Whether the theme's card prints each product.
+ * @param props.isOpen        Whether panel is expanded.
+ * @param props.onToggle      Panel toggle callback.
+ * @return Show/Hide panel element.
  */
 const ShowHidePanel = ( {
 	attributes,
@@ -132,7 +133,7 @@ const ShowHidePanel = ( {
 	themeCard = false,
 	isOpen,
 	onToggle,
-} ) => (
+}: ShowHidePanelProps ) => (
 	<PanelBody
 		title={ __( 'Show / Hide Elements', 'gslider-blocks' ) }
 		opened={ isOpen }
