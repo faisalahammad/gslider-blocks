@@ -1,7 +1,8 @@
 import type { ShadowValues } from '@Components/box-shadow-control';
 import type { CarouselAttributes, GlobalAttributes } from '@Carousel/types';
-import type { AttributeValue, Device } from '@Utils/types';
-import type { ReactNode } from 'react';
+import type { AttributeValue, Device, Responsive } from '@Utils/types';
+import type { PostRecord } from '@Utils/postHelpers';
+import type { ReactNode, RefObject } from 'react';
 import type attributes from './attributes';
 
 export type { Device };
@@ -70,3 +71,73 @@ export type LabelAttribute =
 	| 'NormalClassicColor'
 	| 'Border'
 	| 'BoxShadowCssValue';
+
+export interface EmptyPostsStateProps {
+	hasActiveFilters?: boolean;
+	onResetFilters?: () => void;
+}
+
+export interface SkeletonLoaderProps {
+	postLayoutMode?: string;
+	columns?: number;
+	gap?: string | number;
+	heroHeight?: number;
+	newsroomWidth?: number;
+}
+
+export interface NewsroomQueueProps {
+	posts: PostRecord[] | null;
+	/** The element of the queue's own Swiper. */
+	queueRef: RefObject< HTMLDivElement >;
+	onSelectIndex: ( index: number ) => void;
+	/** -1 where Swiper marks the active slide itself. */
+	activeIndex?: number;
+	showReadingTime?: boolean;
+	/** `newsroom` or `thumbs`. */
+	variant?: string;
+}
+
+export interface PostCardProps {
+	post: PostRecord;
+	attributes: PostCarouselAttributes;
+	activeLayoutMode: string;
+	isGridLayout: boolean;
+	isEqualHeight: boolean;
+	isCardClickable: boolean;
+	hasEntranceAnimation: boolean;
+	/** Card parts in the stored order. */
+	normalizedContentOrder: string[];
+}
+
+/** What the canvas hands to the Swiper of the preview. */
+export interface EditorSliderProps {
+	attributes: PostCarouselAttributes;
+	posts: PostRecord[] | null;
+	/** Whether the carousel holds still. */
+	isHeld: boolean;
+	/** Gets the top offset of centered arrows. */
+	setArrowOffset: ( offset: string ) => void;
+	activeLayoutMode: string;
+	activeCarouselMode: string;
+	activeCarouselEffect: string;
+	/** `horizontal` or `vertical`. */
+	activeCarouselDirection: string;
+	isGridLayout: boolean;
+	isSpotlightActive: boolean;
+	/** Whether the Desktop preview shows the grid of the mobile-only mode. */
+	isMobileOnlyDesktop: boolean;
+	isEqualHeight: boolean;
+	hasThumbStrip: boolean;
+	hasEntranceAnimation: boolean;
+	canShowNavigation: boolean;
+	canShowPagination: boolean;
+	canShowAutoplayProgress: boolean;
+	/** `numbers`, `lines`, `scrollbar` or empty. */
+	paginationStyle: string;
+}
+
+/** A setting of the card tilt: one number, or one for each device. */
+export type TiltValue =
+	| number
+	| Partial< Responsive< string | number > >
+	| undefined;

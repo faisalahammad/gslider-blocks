@@ -1,16 +1,18 @@
+import type { SkeletonLoaderProps } from '../types';
+
 /**
  * SkeletonLoader Component for Post Carousel.
  *
  * Renders an adaptive shimmer placeholder matching the geometry of the selected
  * layout mode (classic, horizontal, hero, newsroom, timeline).
  *
- * @param {Object} props                 Block skeleton properties.
- * @param {string} props.postLayoutMode  Active post layout mode archetype.
- * @param {number} props.columns         Number of columns to display in grid modes.
- * @param {number} props.gap             Gap between columns in pixels.
- * @param {number} [props.heroHeight]    Optional height for hero mode in pixels.
- * @param {number} [props.newsroomWidth] Optional main width percentage for newsroom mode.
- * @return {Element} Rendered layout-aware skeleton shimmer element.
+ * @param props                Block skeleton properties.
+ * @param props.postLayoutMode Active post layout mode archetype.
+ * @param props.columns        Number of columns to display in grid modes.
+ * @param props.gap            Gap between columns in pixels.
+ * @param props.heroHeight     Optional height for hero mode in pixels.
+ * @param props.newsroomWidth  Optional main width percentage for newsroom mode.
+ * @return Rendered layout-aware skeleton shimmer element.
  */
 export default function SkeletonLoader( {
 	postLayoutMode = 'classic',
@@ -18,7 +20,7 @@ export default function SkeletonLoader( {
 	gap = 20,
 	heroHeight = 420,
 	newsroomWidth = 65,
-} ) {
+}: SkeletonLoaderProps ) {
 	const safeColumns = Math.max(
 		1,
 		Math.min( 6, Math.round( Number( columns ) || 3 ) )

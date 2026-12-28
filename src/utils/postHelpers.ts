@@ -26,9 +26,12 @@ interface Author {
 export interface PostRecord {
 	id: number;
 	date?: string;
+	/** Without a time zone. */
+	date_gmt?: string;
 	title?: { rendered?: string };
 	excerpt?: { rendered?: string };
-	content?: { rendered?: string };
+	/** `raw` is only in an answer for the editor. */
+	content?: { raw?: string; rendered?: string };
 	comments_count?: number;
 	comment_count?: number;
 	_embedded?: {

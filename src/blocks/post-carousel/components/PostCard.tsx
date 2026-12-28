@@ -24,20 +24,22 @@ import {
 	getCommentCount,
 	decodeHtmlEntities,
 } from '@Utils/postHelpers';
+import type { ElementType, ReactElement, ReactNode } from 'react';
+import type { PostCardProps } from '../types';
 
 /**
  * A post card: a slide of the carousel, or a tile of an Overlay Grid page.
  *
- * @param {Object}   props                        Component properties.
- * @param {Object}   props.post                   Post from the REST API.
- * @param {Object}   props.attributes             Block attributes.
- * @param {string}   props.activeLayoutMode       Layout mode of the block.
- * @param {boolean}  props.isGridLayout           Whether the layout is the Overlay Grid.
- * @param {boolean}  props.isEqualHeight          Whether the cards share one height.
- * @param {boolean}  props.isCardClickable        Whether the whole card is a link.
- * @param {boolean}  props.hasEntranceAnimation   Whether the cards animate in.
- * @param {string[]} props.normalizedContentOrder Card parts in the stored order.
- * @return {Element} The card.
+ * @param props                        Component properties.
+ * @param props.post                   Post from the REST API.
+ * @param props.attributes             Block attributes.
+ * @param props.activeLayoutMode       Layout mode of the block.
+ * @param props.isGridLayout           Whether the layout is the Overlay Grid.
+ * @param props.isEqualHeight          Whether the cards share one height.
+ * @param props.isCardClickable        Whether the whole card is a link.
+ * @param props.hasEntranceAnimation   Whether the cards animate in.
+ * @param props.normalizedContentOrder Card parts in the stored order.
+ * @return The card.
  */
 const PostCard = ( {
 	post,
@@ -48,7 +50,7 @@ const PostCard = ( {
 	isCardClickable,
 	hasEntranceAnimation,
 	normalizedContentOrder,
-} ) => {
+}: PostCardProps ) => {
 	const {
 		deviceType,
 		showFeaturedImage,
@@ -119,8 +121,8 @@ const PostCard = ( {
 	const canShowAvatar =
 		areAvatarsEnabled( post ) && ( showMetaAvatar?.[ deviceType ] ?? true );
 	const formattedDate = getSiteFormattedDate( post );
-	const TagName = postTitleHtmlTag || 'h3';
-	const ExcerptTagName = postExcerptHtmlTag || 'p';
+	const TagName = ( postTitleHtmlTag || 'h3' ) as ElementType;
+	const ExcerptTagName = ( postExcerptHtmlTag || 'p' ) as ElementType;
 
 	const renderTaxonomies = () => {
 		if ( ! showTaxonomy?.[ deviceType ] ) {
@@ -141,7 +143,10 @@ const PostCard = ( {
 
 		const maxCount = Math.min(
 			5,
-			Math.max( 1, parseInt( taxonomyMaxCount, 10 ) || 2 )
+			Math.max(
+				1,
+				parseInt( taxonomyMaxCount as unknown as string, 10 ) || 2
+			)
 		);
 		const visibleCats = categories.slice( 0, maxCount );
 		const catOverflow = categories.length - visibleCats.length;
@@ -314,7 +319,7 @@ const PostCard = ( {
 					}${ enableCardTilt ? ' gslider-has-tilt' : '' }` }
 				>
 					{ ( () => {
-						const renderGroupMap = {
+						const renderGroupMap: Record< string, ReactNode > = {
 							thumbnail: hasRenderedThumbnail ? (
 								<div
 									key="thumbnail"
@@ -500,7 +505,7 @@ const PostCard = ( {
 											return null;
 										}
 
-										const metaItems = [];
+										const metaItems: ReactElement[] = [];
 
 										if ( canShowAuthor ) {
 											metaItems.push(
@@ -655,13 +660,14 @@ const PostCard = ( {
 											return null;
 										}
 
-										const sepMap = {
-											bullet: '•',
-											pipe: '|',
-											slash: '/',
-											dash: '—',
-											none: '',
-										};
+										const sepMap: Record< string, string > =
+											{
+												bullet: '•',
+												pipe: '|',
+												slash: '/',
+												dash: '—',
+												none: '',
+											};
 										const sepChar =
 											sepMap[
 												metaSeparator || 'bullet'
@@ -678,7 +684,7 @@ const PostCard = ( {
 														sepChar !== ''
 															? cloneElement(
 																	item,
-																	null,
+																	null!,
 																	<span
 																		className="gslider-meta-sep"
 																		aria-hidden="true"
@@ -739,7 +745,7 @@ const PostCard = ( {
 																readMoreButtonIconImageUrl
 															}
 															alt={
-																readMoreButtonIconImageAlt
+																readMoreButtonIconImageAlt!
 															}
 														/>
 													</span>
@@ -778,8 +784,8 @@ const PostCard = ( {
 						};
 
 						const thumbnailEl = renderGroupMap.thumbnail;
-						const beforeThumb = [];
-						const afterThumb = [];
+						const beforeThumb: ReactNode[] = [];
+						const afterThumb: ReactNode[] = [];
 						let seenThumb = ! thumbnailEl;
 
 						normalizedContentOrder.forEach( ( groupKey ) => {

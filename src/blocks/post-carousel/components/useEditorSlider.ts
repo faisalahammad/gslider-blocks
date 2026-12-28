@@ -25,6 +25,8 @@ import {
 } from '@Utils/animation-utils';
 import { IMAGE_SELECTOR } from '../classNames';
 import { gridPageSize } from '../gridPages';
+import type { Swiper, SwiperOptions, PaginationOptions } from 'swiper/types';
+import type { Device, EditorSliderProps, TiltValue } from '../types';
 
 /**
  * Above this many slides the bullets switch to dynamic bullets; mirrors
@@ -34,11 +36,11 @@ const MANY_SLIDES = 8;
 
 /**
  * Return the number of preview slides the newsroom queue asks for.
- * @param {boolean} isDesktop  Whether the current device is the desktop one.
- * @param {string}  deviceType The device the editor is previewing.
- * @return {number|string} The slide count, or 'auto' where none is fixed.
+ * @param isDesktop  Whether the current device is the desktop one.
+ * @param deviceType The device the editor is previewing.
+ * @return The slide count, or 'auto' where none is fixed.
  */
-const desktopThumbsPerView = ( isDesktop, deviceType ) => {
+const desktopThumbsPerView = ( isDesktop: boolean, deviceType: Device ) => {
 	if ( isDesktop ) {
 		return 4;
 	}
@@ -51,26 +53,26 @@ const desktopThumbsPerView = ( isDesktop, deviceType ) => {
 /**
  * Runs the Swiper of the editor preview.
  *
- * @param {Object}   props                         Values from edit.js.
- * @param {Object}   props.attributes              Block attributes.
- * @param {Object[]} props.posts                   Posts the preview shows.
- * @param {boolean}  props.isHeld                  Whether the carousel holds still.
- * @param {Function} props.setArrowOffset          Receives the top offset of centred arrows.
- * @param {string}   props.activeLayoutMode        Layout mode of the block.
- * @param {string}   props.activeCarouselMode      Carousel mode of the block.
- * @param {string}   props.activeCarouselEffect    Transition effect.
- * @param {string}   props.activeCarouselDirection 'horizontal' or 'vertical'.
- * @param {boolean}  props.isGridLayout            Whether the layout is the Overlay Grid.
- * @param {boolean}  props.isSpotlightActive       Whether the centre slide is the spotlight.
- * @param {boolean}  props.isMobileOnlyDesktop     Whether the Desktop preview shows the grid of the mobile-only mode.
- * @param {boolean}  props.isEqualHeight           Whether the cards share one height.
- * @param {boolean}  props.hasThumbStrip           Whether a thumbnail strip drives the carousel.
- * @param {boolean}  props.hasEntranceAnimation    Whether the cards animate in.
- * @param {boolean}  props.canShowNavigation       Whether the arrows show on this device.
- * @param {boolean}  props.canShowPagination       Whether the pagination shows on this device.
- * @param {boolean}  props.canShowAutoplayProgress Whether the autoplay progress line shows.
- * @param {string}   props.paginationStyle         'numbers', 'lines', 'scrollbar' or empty.
- * @return {Object} The refs for the canvas, and the active story of the Newsroom queue with its setter.
+ * @param props                         Values from edit.js.
+ * @param props.attributes              Block attributes.
+ * @param props.posts                   Posts the preview shows.
+ * @param props.isHeld                  Whether the carousel holds still.
+ * @param props.setArrowOffset          Receives the top offset of centred arrows.
+ * @param props.activeLayoutMode        Layout mode of the block.
+ * @param props.activeCarouselMode      Carousel mode of the block.
+ * @param props.activeCarouselEffect    Transition effect.
+ * @param props.activeCarouselDirection 'horizontal' or 'vertical'.
+ * @param props.isGridLayout            Whether the layout is the Overlay Grid.
+ * @param props.isSpotlightActive       Whether the centre slide is the spotlight.
+ * @param props.isMobileOnlyDesktop     Whether the Desktop preview shows the grid of the mobile-only mode.
+ * @param props.isEqualHeight           Whether the cards share one height.
+ * @param props.hasThumbStrip           Whether a thumbnail strip drives the carousel.
+ * @param props.hasEntranceAnimation    Whether the cards animate in.
+ * @param props.canShowNavigation       Whether the arrows show on this device.
+ * @param props.canShowPagination       Whether the pagination shows on this device.
+ * @param props.canShowAutoplayProgress Whether the autoplay progress line shows.
+ * @param props.paginationStyle         'numbers', 'lines', 'scrollbar' or empty.
+ * @return The refs for the canvas, and the active story of the Newsroom queue with its setter.
  */
 const useEditorSlider = ( {
 	attributes,
@@ -91,7 +93,7 @@ const useEditorSlider = ( {
 	canShowPagination,
 	canShowAutoplayProgress,
 	paginationStyle,
-} ) => {
+}: EditorSliderProps ) => {
 	const {
 		blockId,
 		blockStyle,
@@ -150,8 +152,8 @@ const useEditorSlider = ( {
 	} = attributes;
 
 	/** Refs for vanilla JS Swiper */
-	const swiperContainerRef = useRef( null );
-	const swiperInstanceRef = useRef( null );
+	const swiperContainerRef = useRef< HTMLDivElement >( null );
+	const swiperInstanceRef = useRef< Swiper | null >( null );
 	// Read by the Swiper setup, which also runs while the carousel is held.
 	const isHeldRef = useRef( isHeld );
 	isHeldRef.current = isHeld;
@@ -160,17 +162,17 @@ const useEditorSlider = ( {
 	useEffect( () => {
 		holdWhileEditing( swiperInstanceRef.current, isHeld );
 	}, [ isHeld ] );
-	const autoplayProgressFillRef = useRef( null );
-	const queueContainerRef = useRef( null );
-	const thumbStripRef = useRef( null );
-	const thumbsSwiperRef = useRef( null );
+	const autoplayProgressFillRef = useRef< HTMLSpanElement >( null );
+	const queueContainerRef = useRef< HTMLDivElement >( null );
+	const thumbStripRef = useRef< HTMLDivElement >( null );
+	const thumbsSwiperRef = useRef< Swiper | null >( null );
 	const [ activeQueueIndex, setActiveQueueIndex ] = useState( 0 );
 
 	/** Refs for navigation buttons */
-	const prevRef = useRef( null );
-	const nextRef = useRef( null );
-	const paginationInsideRef = useRef( null );
-	const paginationOutsideRef = useRef( null );
+	const prevRef = useRef< HTMLDivElement >( null );
+	const nextRef = useRef< HTMLDivElement >( null );
+	const paginationInsideRef = useRef< HTMLDivElement >( null );
+	const paginationOutsideRef = useRef< HTMLDivElement >( null );
 
 	/**
 	 * Vanilla JS Swiper initialization
@@ -220,7 +222,9 @@ const useEditorSlider = ( {
 		resetSwiper();
 
 		// Build Swiper settings based on the current reduced-motion state
-		const createSwiperSettings = ( reduceMotion ) => {
+		const createSwiperSettings = (
+			reduceMotion: boolean
+		): SwiperOptions => {
 			if ( activeCarouselMode === 'marquee' ) {
 				const effectiveMarqueeSpeed = marqueeSpeed || 6000;
 				return {
@@ -241,8 +245,9 @@ const useEditorSlider = ( {
 						: false,
 					breakpoints: {
 						0: {
-							slidesPerView:
-								carouselPerColumn?.[ deviceType ] || 1,
+							slidesPerView: ( carouselPerColumn?.[
+								deviceType
+							] || 1 ) as number,
 							spaceBetween:
 								carouselPerColumnGap?.[ deviceType ] ?? 0,
 							speed: reduceMotion ? 0 : effectiveMarqueeSpeed,
@@ -251,8 +256,9 @@ const useEditorSlider = ( {
 							pagination: false,
 						},
 						768: {
-							slidesPerView:
-								carouselPerColumn?.[ deviceType ] || 2,
+							slidesPerView: ( carouselPerColumn?.[
+								deviceType
+							] || 2 ) as number,
 							spaceBetween:
 								carouselPerColumnGap?.[ deviceType ] ?? 20,
 							speed: reduceMotion ? 0 : effectiveMarqueeSpeed,
@@ -261,8 +267,9 @@ const useEditorSlider = ( {
 							pagination: false,
 						},
 						1025: {
-							slidesPerView:
-								carouselPerColumn?.[ deviceType ] || 3,
+							slidesPerView: ( carouselPerColumn?.[
+								deviceType
+							] || 3 ) as number,
 							spaceBetween:
 								carouselPerColumnGap?.[ deviceType ] ?? 20,
 							speed: reduceMotion ? 0 : effectiveMarqueeSpeed,
@@ -281,7 +288,7 @@ const useEditorSlider = ( {
 				isGridLayout || isSpotlightActive || centeredSlides
 					? null
 					: stepsOf( attributes.slidesPerStep );
-			const stepFor = ( perView ) =>
+			const stepFor = ( perView: string | number ) =>
 				steps
 					? {
 							slidesPerGroup: slidesPerGroup(
@@ -314,7 +321,8 @@ const useEditorSlider = ( {
 					0: {
 						slidesPerView: isGridLayout
 							? 1
-							: carouselPerColumn?.[ deviceType ] || 1,
+							: ( ( carouselPerColumn?.[ deviceType ] ||
+									1 ) as number ),
 						spaceBetween: carouselPerColumnGap?.[ deviceType ] ?? 0,
 						...stepFor( carouselPerColumn?.[ deviceType ] || 1 ),
 						...gridFor( rows, deviceType ),
@@ -322,7 +330,8 @@ const useEditorSlider = ( {
 					768: {
 						slidesPerView: isGridLayout
 							? 1
-							: carouselPerColumn?.[ deviceType ] || 2,
+							: ( ( carouselPerColumn?.[ deviceType ] ||
+									2 ) as number ),
 						spaceBetween:
 							carouselPerColumnGap?.[ deviceType ] ?? 20,
 						...stepFor( carouselPerColumn?.[ deviceType ] || 2 ),
@@ -331,7 +340,8 @@ const useEditorSlider = ( {
 					1025: {
 						slidesPerView: isGridLayout
 							? 1
-							: carouselPerColumn?.[ deviceType ] || 3,
+							: ( ( carouselPerColumn?.[ deviceType ] ||
+									3 ) as number ),
 						spaceBetween:
 							carouselPerColumnGap?.[ deviceType ] ?? 20,
 						...stepFor( carouselPerColumn?.[ deviceType ] || 3 ),
@@ -342,7 +352,8 @@ const useEditorSlider = ( {
 				autoplay:
 					! reduceMotion && autoplay
 						? {
-								delay: autoplayDelay?.[ deviceType ] || 5000,
+								delay: ( autoplayDelay?.[ deviceType ] ||
+									5000 ) as number,
 								pauseOnMouseEnter:
 									pauseOnHover ||
 									enableCardTilt ||
@@ -352,7 +363,9 @@ const useEditorSlider = ( {
 								reverseDirection,
 						  }
 						: false,
-				speed: reduceMotion ? 0 : speed?.[ deviceType ] || 800,
+				speed: reduceMotion
+					? 0
+					: ( ( speed?.[ deviceType ] || 800 ) as number ),
 				// Adaptive height (adaptiveHeight.ts); one height with reduced motion.
 				...( ! reduceMotion &&
 				! rows &&
@@ -399,8 +412,8 @@ const useEditorSlider = ( {
 								...( paginationStyle === 'numbers'
 									? {
 											renderBullet: (
-												index,
-												className
+												index: number,
+												className: string
 											) =>
 												numberedBullet(
 													index,
@@ -412,9 +425,9 @@ const useEditorSlider = ( {
 									paginationPositionType === 'outside'
 										? paginationOutsideRef.current
 										: paginationInsideRef.current,
-								type: paginationStyle
+								type: ( paginationStyle
 									? 'bullets'
-									: paginationType,
+									: paginationType ) as PaginationOptions[ 'type' ],
 								// A long carousel gets dynamic bullets even with the setting off.
 								dynamicBullets:
 									! paginationStyle &&
@@ -441,7 +454,7 @@ const useEditorSlider = ( {
 		};
 
 		// Helper to initialize Swiper with thumbs in newsroom mode or standard swiper
-		const initSwiperInstance = ( reduceMotion ) => {
+		const initSwiperInstance = ( reduceMotion: boolean ) => {
 			if ( isMobileOnlyDesktop ) {
 				return null;
 			}
@@ -451,7 +464,7 @@ const useEditorSlider = ( {
 				queueContainerRef.current
 			) {
 				const isDesktop = deviceType === 'Desktop';
-				const thumbsSwiper = new window.Swiper(
+				const thumbsSwiper = new window.Swiper!(
 					queueContainerRef.current,
 					{
 						slidesPerView: desktopThumbsPerView(
@@ -484,8 +497,8 @@ const useEditorSlider = ( {
 					},
 				};
 
-				const mainSwiper = new window.Swiper(
-					swiperContainerRef.current,
+				const mainSwiper = new window.Swiper!(
+					swiperContainerRef.current!,
 					newsroomSettings
 				);
 				mainSwiper.on( 'slideChange', () => {
@@ -517,7 +530,7 @@ const useEditorSlider = ( {
 			// The thumbnail strip drives the carousel through Swiper Thumbs.
 			const stripSwiper =
 				hasThumbStrip && thumbStripRef.current
-					? new window.Swiper( thumbStripRef.current, {
+					? new window.Swiper!( thumbStripRef.current, {
 							slidesPerView: 'auto',
 							spaceBetween: 10,
 							watchSlidesProgress: true,
@@ -527,8 +540,8 @@ const useEditorSlider = ( {
 			thumbsSwiperRef.current = stripSwiper;
 			const standardSettings = createSwiperSettings( reduceMotion );
 			const standardSwiper = createFittedSwiper(
-				window.Swiper,
-				swiperContainerRef.current,
+				window.Swiper!,
+				swiperContainerRef.current!,
 				stripSwiper
 					? { ...standardSettings, thumbs: { swiper: stripSwiper } }
 					: standardSettings,
@@ -578,10 +591,10 @@ const useEditorSlider = ( {
 				swiperInstanceRef.current = nextSwiper;
 				holdWhileEditing( nextSwiper, isHeldRef.current );
 				if ( typeof activeIndex === 'number' && activeIndex > 0 ) {
-					if ( nextSwiper.params?.loop ) {
-						nextSwiper.slideToLoop( activeIndex, 0, false );
+					if ( nextSwiper!.params?.loop ) {
+						nextSwiper!.slideToLoop( activeIndex, 0, false );
 					} else {
-						nextSwiper.slideTo( activeIndex, 0, false );
+						nextSwiper!.slideTo( activeIndex, 0, false );
 					}
 				}
 			}
@@ -589,7 +602,7 @@ const useEditorSlider = ( {
 
 		// Initialize Card Tilt & Entrance Animations in editor
 		if ( swiperContainerRef.current ) {
-			const wrapper = swiperContainerRef.current.closest(
+			const wrapper = swiperContainerRef.current.closest< HTMLElement >(
 				'.gslider-post-carousel-wrapper'
 			);
 			if ( wrapper ) {
@@ -597,11 +610,14 @@ const useEditorSlider = ( {
 					/**
 					 * Serialize responsive tilt configuration objects cleanly for data attributes.
 					 *
-					 * @param {Object|number|undefined} val      Tilt setting value or responsive map.
-					 * @param {number}                  fallback Fallback numeric value per breakpoint.
-					 * @return {string} Serialized tilt value or JSON string.
+					 * @param val      Tilt setting value or responsive map.
+					 * @param fallback Fallback numeric value per breakpoint.
+					 * @return Serialized tilt value or JSON string.
 					 */
-					const serializeTilt = ( val, fallback ) =>
+					const serializeTilt = (
+						val: TiltValue,
+						fallback: number
+					) =>
 						typeof val === 'object' || val === undefined
 							? JSON.stringify( {
 									Desktop: val?.Desktop ?? fallback,
@@ -630,7 +646,7 @@ const useEditorSlider = ( {
 
 				if ( hasEntranceAnimation ) {
 					// Reset inline styles on cards before initializing to trigger replay
-					const cards = wrapper.querySelectorAll(
+					const cards = wrapper.querySelectorAll< HTMLElement >(
 						'.gslider-has-entrance-anim'
 					);
 					cards.forEach( ( card ) => {
@@ -761,7 +777,7 @@ const useEditorSlider = ( {
 	// the watcher observes (content order, arrow position), so the offset is
 	// also read again after every attribute change.
 	useEffect( () => {
-		const wrapper = swiperContainerRef.current?.closest(
+		const wrapper = swiperContainerRef.current?.closest< HTMLElement >(
 			'.gslider-post-carousel-wrapper'
 		);
 		if ( wrapper ) {

@@ -7,14 +7,16 @@ import {
 	calculateReadingTime,
 } from '@Utils/postHelpers';
 import ThumbnailStrip from '@Carousel/ThumbnailStrip';
+import type { PostRecord } from '@Utils/postHelpers';
+import type { NewsroomQueueProps } from '../types';
 
 /**
  * Calculates estimated reading time for a post in minutes.
  *
- * @param {Object} post Post object from WordPress REST API.
- * @return {string} Formatted localized reading time or date string.
+ * @param post Post object from WordPress REST API.
+ * @return Formatted localized reading time or date string.
  */
-const getReadingTime = ( post ) => {
+const getReadingTime = ( post: PostRecord ) => {
 	const rawContent = post?.content?.rendered || '';
 	if ( ! rawContent ) {
 		return getSiteFormattedDate( post ) || '';
@@ -35,14 +37,14 @@ const getReadingTime = ( post ) => {
  * Renders the story playlist aside track in Gutenberg editor and
  * coordinates with Swiper Thumbs.
  *
- * @param {Object}   props                 Component props.
- * @param {Array}    props.posts           Queried post items.
- * @param {Object}   props.queueRef        React ref for the queue Swiper container.
- * @param {Function} props.onSelectIndex   Click callback to navigate the main slider.
- * @param {number}   props.activeIndex     Active slide index.
- * @param {boolean}  props.showReadingTime Whether reading time is enabled.
- * @param {string}   props.variant         `newsroom` (headline list) or `thumbs` (thumbnail strip under a one-post carousel).
- * @return {JSX.Element} Rendered aside element.
+ * @param props                 Component props.
+ * @param props.posts           Queried post items.
+ * @param props.queueRef        React ref for the queue Swiper container.
+ * @param props.onSelectIndex   Click callback to navigate the main slider.
+ * @param props.activeIndex     Active slide index.
+ * @param props.showReadingTime Whether reading time is enabled.
+ * @param props.variant         `newsroom` (headline list) or `thumbs` (thumbnail strip under a one-post carousel).
+ * @return Rendered aside element.
  */
 export default function NewsroomQueue( {
 	posts,
@@ -51,7 +53,7 @@ export default function NewsroomQueue( {
 	activeIndex = 0,
 	showReadingTime = true,
 	variant = 'newsroom',
-} ) {
+}: NewsroomQueueProps ) {
 	if ( ! posts || posts.length === 0 ) {
 		return null;
 	}

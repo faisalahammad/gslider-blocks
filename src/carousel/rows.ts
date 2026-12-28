@@ -60,4 +60,6 @@ export const carouselRowsOf = (
  * @return Settings to spread into the breakpoint.
  */
 export const gridFor = ( rows: Rows | null, device: string ) =>
-	rows ? { grid: { rows: rows[ device ] ?? 1, fill: 'column' } } : {};
+	rows
+		? { grid: { rows: rows[ device ] ?? 1, fill: 'column' as const } }
+		: {};
