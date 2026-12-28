@@ -5,18 +5,20 @@
  * unit tests can load it.
  */
 
+import type { Device, ProductCarouselAttributes } from '../types';
+
 /**
  * A rule, or nothing when it has no declarations.
  *
- * @param {string} selector     Selector list.
- * @param {string} declarations Declarations.
- * @return {string} CSS rule or an empty string.
+ * @param selector     Selector list.
+ * @param declarations Declarations.
+ * @return CSS rule or an empty string.
  */
-const rule = ( selector, declarations ) =>
+const rule = ( selector: string, declarations: string ) =>
 	declarations.trim() ? `${ selector } { ${ declarations.trim() } }` : '';
 
 /** Content positions, with the card's flex direction for each. */
-const CONTENT_DIRECTIONS = {
+const CONTENT_DIRECTIONS: Record< string, string > = {
 	below: 'column',
 	above: 'column-reverse',
 	left: 'row-reverse',
@@ -29,10 +31,10 @@ const CONTENT_DIRECTIONS = {
  * marquee or autoplay) and the button is not turned off. Mirrors the
  * renderer's `show_play_pause`.
  *
- * @param {Object} attributes Block attributes.
- * @return {boolean} True when the button shows.
+ * @param attributes Block attributes.
+ * @return True when the button shows.
  */
-export const showsPlayPause = ( attributes ) =>
+export const showsPlayPause = ( attributes: ProductCarouselAttributes ) =>
 	( attributes.carouselMode === 'marquee' ||
 		Boolean( attributes.autoplay ) ) &&
 	attributes.showPlayPause !== false;
@@ -48,10 +50,10 @@ const THEME_BASE = 'var(--wp--preset--color--base, #ffffff)';
  * background colour, so the text colours chosen for the card stay readable.
  * Without one it is the theme's base colour, or white.
  *
- * @param {Object} attributes Block attributes.
- * @return {string} CSS colour.
+ * @param attributes Block attributes.
+ * @return CSS colour.
  */
-export const contentPanelColor = ( attributes ) =>
+export const contentPanelColor = ( attributes: ProductCarouselAttributes ) =>
 	( attributes.productCardNormalBackgroundType || 'classic' ) === 'classic' &&
 	attributes.productCardNormalClassicColor
 		? attributes.productCardNormalClassicColor
@@ -72,27 +74,31 @@ export const contentPanelColor = ( attributes ) =>
  * under an image. On a device that hides the image it stays in the card's flow. The selectors use child combinators only: the
  * style generator drops sibling ones.
  *
- * @param {Object} attributes Block attributes.
- * @param {string} device     `Desktop`, `Tablet` or `Mobile`.
- * @param {string} wrapper    Wrapper selector.
- * @return {string} CSS rules.
+ * @param attributes Block attributes.
+ * @param device     `Desktop`, `Tablet` or `Mobile`.
+ * @param wrapper    Wrapper selector.
+ * @return CSS rules.
  */
-export const buildContentPositionStyles = ( attributes, device, wrapper ) => {
-	const positionOf = ( each ) =>
+export const buildContentPositionStyles = (
+	attributes: ProductCarouselAttributes,
+	device: Device,
+	wrapper: string
+) => {
+	const positionOf = ( each: Device ) =>
 		CONTENT_DIRECTIONS[ attributes.contentPosition?.[ each ] ]
 			? attributes.contentPosition[ each ]
 			: 'below';
 	// Buttons over the image: only below the image, and only with the image shown.
-	const actionsOverOn = ( each ) =>
+	const actionsOverOn = ( each: Device ) =>
 		attributes.actionsOverImage?.[ each ] === true &&
 		positionOf( each ) === 'below' &&
 		attributes.showProductImage?.[ each ] !== false;
-	const fullWidthOn = ( each ) =>
+	const fullWidthOn = ( each: Device ) =>
 		attributes.actionsFullWidth?.[ each ] === true;
 	// Full-width buttons in the card's flow, not over the image.
-	const fullBelowOn = ( each ) =>
+	const fullBelowOn = ( each: Device ) =>
 		fullWidthOn( each ) && ! actionsOverOn( each );
-	const devices = [ 'Desktop', 'Tablet', 'Mobile' ];
+	const devices: Device[] = [ 'Desktop', 'Tablet', 'Mobile' ];
 	const layoutChanged = devices.some(
 		( each ) => positionOf( each ) !== 'below' || actionsOverOn( each )
 	);
@@ -120,10 +126,10 @@ export const buildContentPositionStyles = ( attributes, device, wrapper ) => {
 			: '';
 	const slide = attributes.actionsOverImageMotion === 'slide';
 	const floating = attributes.actionsOverImageStyle === 'floating';
-	const keepClear = ( each ) =>
+	const keepClear = ( each: Device ) =>
 		showsPlayPause( attributes ) &&
 		UNDER_PLAY_PAUSE.includes( positionOf( each ) );
-	const fade = ( height ) =>
+	const fade = ( height: string ) =>
 		`background: ${ panel }; background: linear-gradient(to bottom, color-mix(in srgb, ${ panel } 0%, transparent) 0, color-mix(in srgb, ${ panel } 92%, transparent) ${ height });`;
 
 	/* Over the image, the content can sit on a fade in the card's colour in
@@ -156,7 +162,7 @@ export const buildContentPositionStyles = ( attributes, device, wrapper ) => {
 	/**
 	 * The card, the image and the body for the content position.
 	 *
-	 * @return {string[]} CSS rules.
+	 * @return CSS rules.
 	 */
 	function buildLayoutRules() {
 		return [
@@ -257,10 +263,10 @@ export const buildContentPositionStyles = ( attributes, device, wrapper ) => {
 	 * The fade behind the content over the image, with room above the text for
 	 * the photo to darken in.
 	 *
-	 * @return {string[]} Declarations.
+	 * @return Declarations.
 	 */
 	function overFadeSurface() {
-		const mix = ( opacity ) =>
+		const mix = ( opacity: number ) =>
 			`color-mix(in srgb, ${ panel } ${ opacity }%, transparent)`;
 		return [
 			'margin: 0;',
@@ -281,10 +287,10 @@ export const buildContentPositionStyles = ( attributes, device, wrapper ) => {
 	 * What the buttons over the image sit on: the photo itself when they
 	 * float, a full-width bar, or a panel that fades in from the photo.
 	 *
-	 * @param {boolean} fullWidth Whether each button takes a whole line.
-	 * @return {string} Declarations.
+	 * @param fullWidth Whether each button takes a whole line.
+	 * @return Declarations.
 	 */
-	function overSurface( fullWidth ) {
+	function overSurface( fullWidth: boolean ) {
 		if ( floating ) {
 			return 'gap: 8px; padding: 12px; background: none;';
 		}
@@ -296,7 +302,7 @@ export const buildContentPositionStyles = ( attributes, device, wrapper ) => {
 	/**
 	 * The buttons row: over the image, or full width in the card's flow.
 	 *
-	 * @return {string} CSS rules.
+	 * @return CSS rules.
 	 */
 	function buildActionsRules() {
 		const fullWidth = fullWidthOn( device );

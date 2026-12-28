@@ -3677,7 +3677,7 @@ var verticalHeightProperty = (attributes2, device, layout = {}) => {
 };
 var verticalHeight_default = verticalHeightProperty;
 
-// ../../src/blocks/product-carousel/styling/buildContentPositionStyles.js
+// ../../src/blocks/product-carousel/styling/buildContentPositionStyles.ts
 var rule = (selector, declarations) => declarations.trim() ? `${selector} { ${declarations.trim()} }` : "";
 var CONTENT_DIRECTIONS = {
   below: "column",
@@ -3902,7 +3902,7 @@ var buildContentPositionStyles = (attributes2, device, wrapper) => {
   }
 };
 
-// ../../src/blocks/product-carousel/styling/buildCardStyles.js
+// ../../src/blocks/product-carousel/styling/buildCardStyles.ts
 var TOGGLED_PARTS = [
   ["showProductImage", ".gslider-product-carousel-image"],
   ["showProductName", ".gslider-product-carousel-name"],
@@ -4578,13 +4578,15 @@ var buildCardDeviceStyles = (attributes2, device, wrapper) => {
   ].filter(Boolean).join(" ");
 };
 
-// ../../src/blocks/product-carousel/styling/buildStartStyles.js
+// ../../src/blocks/product-carousel/styling/buildStartStyles.ts
 var MIN_CARD_WIDTH = 200;
 var PEEK = 0.25;
 var DEFAULT_COLUMNS2 = { Desktop: 3, Tablet: 2, Mobile: 1 };
 var DEFAULT_GAP = 10;
 var startColumns = (attributes2, device) => {
-  const raw = parseFloat(attributes2.carouselPerColumn?.[device]);
+  const raw = parseFloat(
+    attributes2.carouselPerColumn?.[device]
+  );
   let columns = Number.isFinite(raw) ? Math.max(1, raw) : DEFAULT_COLUMNS2[device];
   if (attributes2.peekNextProduct?.[device]) {
     columns += PEEK;
@@ -4592,7 +4594,10 @@ var startColumns = (attributes2, device) => {
   return Math.round(columns * 100) / 100;
 };
 var startGap = (attributes2, device) => {
-  const raw = parseInt(attributes2.carouselPerColumnGap?.[device], 10);
+  const raw = parseInt(
+    attributes2.carouselPerColumnGap?.[device],
+    10
+  );
   return Number.isFinite(raw) ? raw : DEFAULT_GAP;
 };
 var startPagination = (attributes2, device) => {
@@ -4685,7 +4690,7 @@ var buildCardHoverStyles = (attributes2, card) => {
 };
 var buildCardHoverStyles_default = buildCardHoverStyles;
 
-// ../../src/blocks/product-carousel/styling.js
+// ../../src/blocks/product-carousel/styling.ts
 var DEFAULT_GAP2 = { Desktop: 20, Tablet: 20, Mobile: 0 };
 var WRAPPER_CLASS = "gslider-product-carousel-wrapper";
 var DEVICES2 = {

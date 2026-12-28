@@ -8,6 +8,8 @@
  * properties set here.
  */
 
+import type { Device, ProductCarouselAttributes } from '../types';
+
 /** Narrowest card before a column is dropped, as fitColumns.ts. */
 const MIN_CARD_WIDTH = 200;
 
@@ -24,12 +26,17 @@ const DEFAULT_GAP = 10;
  * Columns Swiper shows on a device, as SwiperSettingsBuilder::slides_per_view()
  * and ProductCarouselRenderer::swiper_attributes() compute them.
  *
- * @param {Object} attributes Block attributes.
- * @param {string} device     `Desktop`, `Tablet` or `Mobile`.
- * @return {number} Columns.
+ * @param attributes Block attributes.
+ * @param device     `Desktop`, `Tablet` or `Mobile`.
+ * @return Columns.
  */
-export const startColumns = ( attributes, device ) => {
-	const raw = parseFloat( attributes.carouselPerColumn?.[ device ] );
+export const startColumns = (
+	attributes: ProductCarouselAttributes,
+	device: Device
+) => {
+	const raw = parseFloat(
+		attributes.carouselPerColumn?.[ device ] as string
+	);
 	let columns = Number.isFinite( raw )
 		? Math.max( 1, raw )
 		: DEFAULT_COLUMNS[ device ];
@@ -42,12 +49,18 @@ export const startColumns = ( attributes, device ) => {
 /**
  * Gap Swiper uses on a device, in pixels.
  *
- * @param {Object} attributes Block attributes.
- * @param {string} device     `Desktop`, `Tablet` or `Mobile`.
- * @return {number} Gap.
+ * @param attributes Block attributes.
+ * @param device     `Desktop`, `Tablet` or `Mobile`.
+ * @return Gap.
  */
-export const startGap = ( attributes, device ) => {
-	const raw = parseInt( attributes.carouselPerColumnGap?.[ device ], 10 );
+export const startGap = (
+	attributes: ProductCarouselAttributes,
+	device: Device
+) => {
+	const raw = parseInt(
+		attributes.carouselPerColumnGap?.[ device ] as string,
+		10
+	);
 	return Number.isFinite( raw ) ? raw : DEFAULT_GAP;
 };
 
@@ -56,11 +69,14 @@ export const startGap = ( attributes, device ) => {
  * started carousel gives it (style.scss): bullets or a fraction, shown on
  * the device, outside the marquee and the desktop grid.
  *
- * @param {Object} attributes Block attributes.
- * @param {string} device     `Desktop`, `Tablet` or `Mobile`.
- * @return {number} 1 or 0.
+ * @param attributes Block attributes.
+ * @param device     `Desktop`, `Tablet` or `Mobile`.
+ * @return 1 or 0.
  */
-export const startPagination = ( attributes, device ) => {
+export const startPagination = (
+	attributes: ProductCarouselAttributes,
+	device: Device
+) => {
 	const mode = attributes.carouselMode || 'carousel';
 	if (
 		mode === 'marquee' ||
@@ -78,12 +94,16 @@ export const startPagination = ( attributes, device ) => {
  * card: there the container is the screen, and fitColumns.ts leaves the
  * Mobile columns as they are.
  *
- * @param {Object} attributes Block attributes.
- * @param {string} device     `Desktop`, `Tablet` or `Mobile`.
- * @param {string} wrapper    Wrapper selector.
- * @return {string} CSS rule.
+ * @param attributes Block attributes.
+ * @param device     `Desktop`, `Tablet` or `Mobile`.
+ * @param wrapper    Wrapper selector.
+ * @return CSS rule.
  */
-export const buildStartStyles = ( attributes, device, wrapper ) => `
+export const buildStartStyles = (
+	attributes: ProductCarouselAttributes,
+	device: Device,
+	wrapper: string
+) => `
         ${ wrapper } {
             --gslider-start-pagination: ${ startPagination(
 				attributes,

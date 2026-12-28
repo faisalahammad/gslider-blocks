@@ -1,7 +1,9 @@
 import type { ShadowValues } from '@Components/box-shadow-control';
 import type { CarouselAttributes, GlobalAttributes } from '@Carousel/types';
-import type { AttributeValue } from '@Utils/types';
+import type { AttributeValue, Device } from '@Utils/types';
 import type attributes from './attributes';
+
+export type { Device };
 
 /** What the controls save where the default does not tell it. */
 interface SavedValues {

@@ -7,6 +7,7 @@
 
 /* eslint-disable import/no-unresolved */
 import { buildContentPositionStyles } from './buildContentPositionStyles';
+import type { Device, ProductCarouselAttributes } from '../types';
 
 /** Card parts that can be hidden per device. */
 const TOGGLED_PARTS = [
@@ -47,7 +48,7 @@ const TOGGLED_PARTS = [
 	[ 'showBestSellerBadge', '.gslider-product-carousel-badge.is-best-seller' ],
 	[ 'showTopRatedBadge', '.gslider-product-carousel-badge.is-top-rated' ],
 	[ 'showCustomBadge', '.gslider-product-carousel-badge.is-custom' ],
-];
+] as const;
 
 /** The exact screen range of each device, so a hidden part stays on the others. */
 const DEVICE_MEDIA = {
@@ -57,7 +58,7 @@ const DEVICE_MEDIA = {
 };
 
 /** Aspect ratios of the image; `original` keeps each photo's own shape. */
-const IMAGE_RATIOS = {
+const IMAGE_RATIOS: Record< string, string > = {
 	'1/1': '1 / 1',
 	'5/4': '5 / 4',
 	'4/5': '4 / 5',
@@ -70,26 +71,26 @@ const IMAGE_RATIOS = {
 /**
  * A line clamp of 1 to 10 lines, when the limit type is `lines`.
  *
- * @param {string} type  Limit type.
- * @param {*}      lines Lines for the device.
- * @return {string} Declaration or an empty string.
+ * @param type  Limit type.
+ * @param lines Lines for the device.
+ * @return Declaration or an empty string.
  */
-const lineClamp = ( type, lines ) =>
+const lineClamp = ( type: string, lines: string | number ) =>
 	type === 'lines' && lines
 		? `-webkit-line-clamp: ${ Math.min(
 				10,
-				Math.max( 1, parseInt( lines, 10 ) || 2 )
+				Math.max( 1, parseInt( lines as string, 10 ) || 2 )
 		  ) };`
 		: '';
 
 /**
  * A declaration when the value is set.
  *
- * @param {string} property CSS property.
- * @param {*}      value    Value, skipped when empty.
- * @return {string} Declaration or an empty string.
+ * @param property CSS property.
+ * @param value    Value, skipped when empty.
+ * @return Declaration or an empty string.
  */
-const declare = ( property, value ) =>
+const declare = ( property: string, value: unknown ) =>
 	value !== undefined && value !== null && value !== ''
 		? `${ property }: ${ value };`
 		: '';
@@ -97,23 +98,26 @@ const declare = ( property, value ) =>
 /**
  * A rule, or nothing when it has no declarations.
  *
- * @param {string} selector     Selector list.
- * @param {string} declarations Declarations.
- * @return {string} CSS rule or an empty string.
+ * @param selector     Selector list.
+ * @param declarations Declarations.
+ * @return CSS rule or an empty string.
  */
-const rule = ( selector, declarations ) =>
+const rule = ( selector: string, declarations: string ) =>
 	declarations.trim() ? `${ selector } { ${ declarations.trim() } }` : '';
 
 /**
  * Whether a per-device toggle is on; a missing value means on.
  *
- * @param {Object} attributes Block attributes.
- * @param {string} key        Toggle attribute.
- * @param {string} device     `Desktop`, `Tablet` or `Mobile`.
- * @return {boolean} True when the part shows.
+ * @param attributes Block attributes.
+ * @param key        Toggle attribute.
+ * @param device     `Desktop`, `Tablet` or `Mobile`.
+ * @return True when the part shows.
  */
-const isShown = ( attributes, key, device ) =>
-	attributes[ key ]?.[ device ] !== false;
+const isShown = (
+	attributes: ProductCarouselAttributes,
+	key: ( typeof TOGGLED_PARTS )[ number ][ 0 ],
+	device: Device
+) => attributes[ key ]?.[ device ] !== false;
 
 /**
  * The rule that hides the parts turned off on one device.
@@ -122,12 +126,16 @@ const isShown = ( attributes, key, device ) =>
  * part that shows gets no display rule, so the preset's layout decides, and
  * the quick view dialog keeps its price and buttons.
  *
- * @param {Object} attributes Block attributes.
- * @param {string} device     `Desktop`, `Tablet` or `Mobile`.
- * @param {string} wrapper    Wrapper selector.
- * @return {string} CSS rule or an empty string.
+ * @param attributes Block attributes.
+ * @param device     `Desktop`, `Tablet` or `Mobile`.
+ * @param wrapper    Wrapper selector.
+ * @return CSS rule or an empty string.
  */
-const buildHiddenPartsRule = ( attributes, device, wrapper ) => {
+const buildHiddenPartsRule = (
+	attributes: ProductCarouselAttributes,
+	device: Device,
+	wrapper: string
+) => {
 	const card = `${ wrapper } .gslider-product-carousel-card`;
 	const hidden = TOGGLED_PARTS.filter(
 		( [ key ] ) => ! isShown( attributes, key, device )
@@ -138,7 +146,7 @@ const buildHiddenPartsRule = ( attributes, device, wrapper ) => {
 	if (
 		attributes.quickViewStyle === 'icon' &&
 		isShown( attributes, 'showProductImage', device ) &&
-		Object.keys( DEVICE_MEDIA ).some(
+		( Object.keys( DEVICE_MEDIA ) as Device[] ).some(
 			( each ) => ! isShown( attributes, 'showProductImage', each )
 		)
 	) {
@@ -165,11 +173,14 @@ const buildHiddenPartsRule = ( attributes, device, wrapper ) => {
  * Card rules that do not change per device: colours, backgrounds, borders
  * and shadows, normal and hover. Also which parts are hidden on which device.
  *
- * @param {Object} attributes Block attributes.
- * @param {string} wrapper    Wrapper selector.
- * @return {string} CSS rules.
+ * @param attributes Block attributes.
+ * @param wrapper    Wrapper selector.
+ * @return CSS rules.
  */
-export const buildCardStyles = ( attributes, wrapper ) => {
+export const buildCardStyles = (
+	attributes: ProductCarouselAttributes,
+	wrapper: string
+) => {
 	const card = `${ wrapper } .gslider-product-carousel-card`;
 	const border = attributes.productCardBorder;
 	const nameLink = `${ wrapper } .gslider-product-carousel-name-link`;
@@ -182,7 +193,7 @@ export const buildCardStyles = ( attributes, wrapper ) => {
 	/**
 	 * Get product card background normal styles
 	 *
-	 * @return {string} Declaration or an empty string.
+	 * @return Declaration or an empty string.
 	 */
 	const getProductCardBackgroundNormalStyles = () => {
 		const bgType = attributes.productCardNormalBackgroundType;
@@ -210,7 +221,7 @@ export const buildCardStyles = ( attributes, wrapper ) => {
 	/**
 	 * Get product card background hover styles
 	 *
-	 * @return {string} Declaration or an empty string.
+	 * @return Declaration or an empty string.
 	 */
 	const getProductCardBackgroundHoverStyles = () => {
 		const bgType = attributes.productCardHoverBackgroundType;
@@ -514,7 +525,7 @@ export const buildCardStyles = ( attributes, wrapper ) => {
 				),
 			].join( ' ' )
 		),
-		...Object.keys( DEVICE_MEDIA ).map( ( device ) =>
+		...( Object.keys( DEVICE_MEDIA ) as Device[] ).map( ( device ) =>
 			buildHiddenPartsRule( attributes, device, wrapper )
 		),
 	]
@@ -525,12 +536,16 @@ export const buildCardStyles = ( attributes, wrapper ) => {
 /**
  * Card rules for one device: shown parts, alignment, spacing, radius and type.
  *
- * @param {Object} attributes Block attributes.
- * @param {string} device     `Desktop`, `Tablet` or `Mobile`.
- * @param {string} wrapper    Wrapper selector.
- * @return {string} CSS rules.
+ * @param attributes Block attributes.
+ * @param device     `Desktop`, `Tablet` or `Mobile`.
+ * @param wrapper    Wrapper selector.
+ * @return CSS rules.
  */
-export const buildCardDeviceStyles = ( attributes, device, wrapper ) => {
+export const buildCardDeviceStyles = (
+	attributes: ProductCarouselAttributes,
+	device: Device,
+	wrapper: string
+) => {
 	/* Family, weight, style, transform and decoration are set once, on Desktop; sizes and spacing per device. */
 	const isDesktop = device === 'Desktop';
 
@@ -1151,10 +1166,10 @@ export const buildCardDeviceStyles = ( attributes, device, wrapper ) => {
 		/* Where the quantity is off, Market's button has room for its text
 		   (style.scss reads these two). */
 		attributes.addToCartStyle === 'icon' &&
-		[ 'Desktop', 'Tablet', 'Mobile' ].some( ( each ) =>
+		( [ 'Desktop', 'Tablet', 'Mobile' ] as const ).some( ( each ) =>
 			isShown( attributes, 'showQuantity', each )
 		) &&
-		[ 'Desktop', 'Tablet', 'Mobile' ].some(
+		( [ 'Desktop', 'Tablet', 'Mobile' ] as const ).some(
 			( each ) => ! isShown( attributes, 'showQuantity', each )
 		)
 			? rule(

@@ -19,6 +19,7 @@ import {
 } from './styling/buildCardStyles';
 import buildStartStyles from './styling/buildStartStyles';
 import buildCardHoverStyles from '@Carousel/styling/buildCardHoverStyles';
+import type { Device, ProductCarouselAttributes } from './types';
 
 /** Default space between cards per device, as SwiperSettingsBuilder reads it. */
 const DEFAULT_GAP = { Desktop: 20, Tablet: 20, Mobile: 0 };
@@ -34,11 +35,11 @@ const DEVICES = {
 /**
  * A declaration when the value is set.
  *
- * @param {string} property CSS property.
- * @param {*}      value    Value, skipped when empty.
- * @return {string} Declaration or an empty string.
+ * @param property CSS property.
+ * @param value    Value, skipped when empty.
+ * @return Declaration or an empty string.
  */
-const declare = ( property, value ) =>
+const declare = ( property: string, value: unknown ) =>
 	value !== undefined && value !== null && value !== ''
 		? `${ property }: ${ value };`
 		: '';
@@ -46,11 +47,14 @@ const declare = ( property, value ) =>
 /**
  * Get global background normal styles
  *
- * @param {Object} attributes Block attributes.
- * @param {string} device     `Desktop`, `Tablet` or `Mobile`.
- * @return {string} Declarations.
+ * @param attributes Block attributes.
+ * @param device     `Desktop`, `Tablet` or `Mobile`.
+ * @return Declarations.
  */
-const getGlobalBackgroundNormalStyles = ( attributes, device ) => {
+const getGlobalBackgroundNormalStyles = (
+	attributes: ProductCarouselAttributes,
+	device: Device
+) => {
 	const bgType = attributes.globalNormalBackgroundType;
 	const bgColor = attributes.globalNormalClassicColor;
 	const bgGradient = attributes.globalNormalGradientColor;
@@ -85,7 +89,9 @@ const getGlobalBackgroundNormalStyles = ( attributes, device ) => {
 	// The `background` shorthand would remove that image.
 	const colorProperty =
 		! bgImageUrl && largerImageUrl ? 'background-color' : 'background';
-	let styles = bgColor ? { [ colorProperty ]: bgColor } : {};
+	let styles: Record< string, string | undefined > = bgColor
+		? { [ colorProperty ]: bgColor }
+		: {};
 
 	if ( bgImageUrl ) {
 		styles = {
@@ -108,11 +114,14 @@ const getGlobalBackgroundNormalStyles = ( attributes, device ) => {
 /**
  * Get global background hover styles
  *
- * @param {Object} attributes Block attributes.
- * @param {string} device     `Desktop`, `Tablet` or `Mobile`.
- * @return {string} Declarations.
+ * @param attributes Block attributes.
+ * @param device     `Desktop`, `Tablet` or `Mobile`.
+ * @return Declarations.
  */
-const getGlobalBackgroundHoverStyles = ( attributes, device ) => {
+const getGlobalBackgroundHoverStyles = (
+	attributes: ProductCarouselAttributes,
+	device: Device
+) => {
 	const bgType = attributes.globalHoverBackgroundType;
 	const bgColor = attributes.globalHoverClassicColor;
 	const bgGradient = attributes.globalHoverGradientColor;
@@ -138,7 +147,9 @@ const getGlobalBackgroundHoverStyles = ( attributes, device ) => {
 		return '';
 	}
 
-	let styles = bgColor ? { background: bgColor } : {};
+	let styles: Record< string, string | undefined > = bgColor
+		? { background: bgColor }
+		: {};
 
 	if ( bgImageUrl ) {
 		styles = {
@@ -161,12 +172,16 @@ const getGlobalBackgroundHoverStyles = ( attributes, device ) => {
 /**
  * Wrapper rules that change per device.
  *
- * @param {Object} attributes Block attributes.
- * @param {string} device     `Desktop`, `Tablet` or `Mobile`.
- * @param {string} wrapper    Wrapper selector.
- * @return {string} CSS rules.
+ * @param attributes Block attributes.
+ * @param device     `Desktop`, `Tablet` or `Mobile`.
+ * @param wrapper    Wrapper selector.
+ * @return CSS rules.
  */
-const deviceRules = ( attributes, device, wrapper ) => {
+const deviceRules = (
+	attributes: ProductCarouselAttributes,
+	device: Device,
+	wrapper: string
+) => {
 	const globalMarginCssStyle = {
 		Desktop: attributes.globalMarginDesktopCssStyle,
 		Tablet: attributes.globalMarginTabletCssStyle,
@@ -206,8 +221,8 @@ const deviceRules = ( attributes, device, wrapper ) => {
 				Math.max(
 					0,
 					parseFloat(
-						attributes.carouselPerColumnGap?.[ device ] ??
-							DEFAULT_GAP[ device ]
+						( attributes.carouselPerColumnGap?.[ device ] ??
+							DEFAULT_GAP[ device ] ) as string
 					) / 2 || 0
 				)
 			) }px;
@@ -218,10 +233,12 @@ const deviceRules = ( attributes, device, wrapper ) => {
 /**
  * Generate the block CSS.
  *
- * @param {Object} attributes Block attributes.
- * @return {string} Minified CSS string.
+ * @param attributes Block attributes.
+ * @return Minified CSS string.
  */
-const generateProductCarouselStyle = ( attributes ) => {
+const generateProductCarouselStyle = (
+	attributes: ProductCarouselAttributes
+) => {
 	const {
 		blockId,
 		globalBorder,
@@ -262,7 +279,7 @@ const generateProductCarouselStyle = ( attributes ) => {
         ${ buildCardDeviceStyles( attributes, 'Desktop', wrapper ) }
         ${ buildNavigationStyles( attributes, 'Desktop', WRAPPER_CLASS ) }
         ${ buildPaginationStyles( attributes, 'Desktop', WRAPPER_CLASS ) }
-        ${ Object.entries( DEVICES )
+        ${ ( Object.entries( DEVICES ) as [ Device, string ][] )
 			.map(
 				( [ device, maxWidth ] ) =>
 					`@media only screen and (max-width: ${ maxWidth }) { ${ deviceRules(
