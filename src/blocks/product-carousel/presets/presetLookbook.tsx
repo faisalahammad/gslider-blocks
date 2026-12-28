@@ -10,7 +10,7 @@ import type { Preset, PresetStyles } from '../types';
  * card.
  *
  * It starts from the shared base values, so it sets every key of the shared
- * preset key set. The caption is 88% white (buildContentPositionStyles.js):
+ * preset key set. The caption is 88% white (buildContentPositionStyles.ts):
  * on a black photo, the darkest case, the text #15171a is still 13.6:1 and
  * the details #50575e 5.6:1. The button is white on #15171a (18:1).
  */

@@ -205,12 +205,6 @@ const onAnyDevice = ( toggle: Responsive< boolean >, missing = true ) =>
 		  );
 
 /**
- * The card parts that print; styling.js hides them per device.
- *
- * @param attributes Block attributes.
- * @return ProductCard props.
- */
-/**
  * The video of a product in the preview: a link read like the server reads
  * it, or a media library ID, which the preview shows as a file video.
  *
@@ -222,6 +216,12 @@ const editorVideo = ( value: string ) =>
 		? { type: 'file', id: String( value ) }
 		: parseVideo( value );
 
+/**
+ * The card parts that print; styling.ts hides them per device.
+ *
+ * @param attributes Block attributes.
+ * @return ProductCard props.
+ */
 export const cardParts = ( attributes: ProductCarouselAttributes ) => ( {
 	showImage: onAnyDevice( attributes.showProductImage ),
 	showName: onAnyDevice( attributes.showProductName ),

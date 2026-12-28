@@ -532,7 +532,7 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 		 * Default attribute values for a GSlider block.
 		 *
 		 * Read from includes/RestApi/defaults/<slug>.php, which
-		 * `npm run defaults:generate` writes from that block's attributes.js.
+		 * `npm run defaults:generate` writes from that block's attributes file.
 		 * Each file is loaded at most once per request.
 		 *
 		 * @since 1.1.9
@@ -596,7 +596,7 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 		 * Extracts and normalizes Swiper.js configuration from block attributes.
 		 *
 		 * Gutenberg omits attributes that are still at their default, so the raw
-		 * block comment is merged with that block's attributes.js defaults first.
+		 * block comment is merged with that block's attribute defaults first.
 		 * Stored values win. Image Slider and Logo Carousel have no sliderType
 		 * and always use carouselEffect.
 		 *
@@ -1003,7 +1003,7 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 		}
 
 		/**
-		 * Fills omitted Swiper attributes with that block's attributes.js defaults.
+		 * Fills omitted Swiper attributes with that block's attribute defaults.
 		 *
 		 * Only the attributes in SWIPER_ATTRIBUTES are filled. A stored value,
 		 * including numeric 0 and boolean false, is left as stored. A stored

@@ -4,7 +4,7 @@
  *
  * Builds Swiper from the block's attributes for the device the editor
  * shows, and builds it again when a setting changes. Holds the refs of the
- * elements Swiper works on; edit.js puts them on the canvas.
+ * elements Swiper works on; edit.tsx puts them on the canvas.
  */
 import { useEffect, useRef, useState } from '@wordpress/element';
 import createFittedSwiper from '@Carousel/fitColumns';
@@ -53,7 +53,7 @@ const desktopThumbsPerView = ( isDesktop: boolean, deviceType: Device ) => {
 /**
  * Runs the Swiper of the editor preview.
  *
- * @param props                         Values from edit.js.
+ * @param props                         Values from edit.tsx.
  * @param props.attributes              Block attributes.
  * @param props.posts                   Posts the preview shows.
  * @param props.isHeld                  Whether the carousel holds still.

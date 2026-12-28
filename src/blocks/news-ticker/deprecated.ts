@@ -9,7 +9,8 @@ import type { NewsTickerAttributes } from './types';
  * removed or changes its shape: the old `attributes`, a `save` that returns
  * null, and a `migrate` function that returns the new attributes.
  *
- * No version of the block has been released yet, so the list is empty.
+ * No released attribute has been renamed, removed or reshaped so far, so the
+ * list is empty.
  */
 const deprecated: BlockDeprecation< NewsTickerAttributes >[] = [];
 

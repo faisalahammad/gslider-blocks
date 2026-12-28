@@ -289,7 +289,7 @@ document.addEventListener( 'wc-blocks_viewed_product', ( event ) => {
 
 ## Adding to the cart
 
-The card's add to cart button for products WooCommerce would add by AJAX (a buyable simple product, with **Enable AJAX add to cart buttons on archives** on) is handled by the block's cart module, `src/blocks/product-carousel/cart.js`, instead of WooCommerce's `add-to-cart.js`.
+The card's add to cart button for products WooCommerce would add by AJAX (a buyable simple product, with **Enable AJAX add to cart buttons on archives** on) is handled by the block's cart module, `src/blocks/product-carousel/cart.ts`, instead of WooCommerce's `add-to-cart.js`.
 
 - **Cached pages:** the module adds through the Store API (`POST /wc/store/v1/cart/add-item`). It fetches a nonce from `GET /wc/store/v1/cart` at the first click, reuses the nonce each response returns, and fetches a fresh one once when the Store API rejects it. The page HTML carries no nonce and nothing about the visitor, so a page from a full-page cache works.
 - **After an add:** it dispatches WooCommerce's documented `wc-blocks_added_to_cart` event on `document.body`, so Mini-Cart and Cart blocks refresh. When jQuery is on the page, it also triggers `wc_fragment_refresh`, so classic cart widgets refresh.
@@ -353,7 +353,7 @@ The editor shows the products from the Store API (`getProductQueryArgs.ts`), in 
   - the arrows, the pagination and the play/pause button.
   
   All of it comes from `ProductCarouselRenderer::slider_parts()` and `WrapperBuilder::classes()`, the same code that prints the page.
-- **Start:** `useEditorSlider.js` starts Swiper on the cards with the page's helpers (`createFittedSwiper`, the pagination styles, adaptive height, reduced motion).
+- **Start:** `useEditorSlider.ts` starts Swiper on the cards with the page's helpers (`createFittedSwiper`, the pagination styles, adaptive height, reduced motion).
 - **Devices:** Swiper reads its breakpoints from the editor's window, not the canvas, so every breakpoint gets the values of the device the editor previews.
 - **Rebuilds:** a change to the products, the settings or the previewed device rebuilds the slider on a new element.
 - **Autoplay:** it holds while the block is selected and runs when it is not, as in the Post Carousel editor.
@@ -366,21 +366,21 @@ The page prints each card with WooCommerce's PHP functions; the editor draws it 
 - **Random order** is previewed newest first (`getProductQueryArgs.ts`). The page picks at random each time it is rendered, and random order is never cached.
 - **PHP filters** that change the card, such as `woocommerce_sale_flash` for the sale badge or `woocommerce_product_get_image`, change only the page. The editor shows WooCommerce's default output.
 - **Price markup:** the Store API's `price_html` has no `<bdi>` wrapper and no `translate="no"` on the currency symbol; `get_price_html()` on the page has both. The price, the currency and the screen-reader text are the same.
-- **Card classes:** `wc_get_product_class()` on the page adds `featured`, `shipping-taxable`, `downloadable` and `virtual` where they apply. The Store API does not return these, so the editor's card lacks them (`ProductCard.js`). Theme styles that target them show only on the page.
+- **Card classes:** `wc_get_product_class()` on the page adds `featured`, `shipping-taxable`, `downloadable` and `virtual` where they apply. The Store API does not return these, so the editor's card lacks them (`ProductCard.tsx`). Theme styles that target them show only on the page.
 - **Images:** the page's `<img>` has `width` and `height`, and WooCommerce's placeholder has a `srcset`. The Store API returns neither, so the editor's images have no size attributes and the placeholder has a single file.
 
 ## Assets and weight
 
-Measured on the build of 1.2.4. Sizes are minified, then compressed with gzip level 9.
+Measured on the build of 1.2.5. 1 KB is 1,000 bytes. Sizes are minified, then compressed with gzip level 9.
 
 | File | When it loads | Size | gzip |
 | --- | --- | --- | --- |
-| `build/blocks/product-carousel/view.js` | Pages with the block | 37.4 KB | 12.0 KB |
-| `build/blocks/product-carousel/style-index.css` | Pages with the block | 127.3 KB | 12.9 KB |
-| `assets/js/swiper-bundle.min.js`, `assets/css/swiper-bundle.min.css`, `assets/css/swiper-arrows.css` | Pages with any GSlider slider, once per page | 155.5 KB, 14.6 KB, 6.3 KB | 44.9 KB, 3.0 KB, 2.7 KB |
-| `assets/js/zenlightbox.min.js`, `assets/css/zenlightbox.min.css` | Only with **Image Lightbox** on | 77.7 KB, 28.5 KB | 29.8 KB, 4.6 KB |
+| `build/blocks/product-carousel/view.js` | Pages with the block | 44.9 KB | 14.7 KB |
+| `build/blocks/product-carousel/style-index.css` | Pages with the block | 144.5 KB | 14.5 KB |
+| `assets/js/swiper-bundle.min.js`, `assets/css/swiper-bundle.min.css`, `assets/css/swiper-arrows.css` | Pages with any GSlider slider, once per page | 155.5 KB, 14.6 KB, 6.2 KB | 44.8 KB, 2.9 KB, 2.7 KB |
+| `assets/js/zenlightbox.min.js`, `assets/css/zenlightbox.min.css` | Only with **Image Lightbox** on | 80.1 KB, 29.3 KB | 30.8 KB, 4.8 KB |
 | Inline script that remembers the product | Only on product pages, and only once a Recently viewed block has rendered | about 0.3 KB | — |
-| `build/blocks/product-carousel/index.js` | The block editor only | 720.6 KB | 172.9 KB |
+| `build/blocks/product-carousel/index.js` | The block editor only | 723.1 KB | 172.5 KB |
 
 **Loaded only when used:**
 - the quick view's content comes from `GET gslider/v1/quick-view/<id>` when its button is clicked;

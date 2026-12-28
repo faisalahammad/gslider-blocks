@@ -5,9 +5,8 @@
 }
 
 /*
- * Product preview. The carousel itself (columns, arrows, pagination) comes
- * with the front-end renderer; until then the canvas lists the cards in a
- * grid so every product of the query can be checked.
+ * Product preview without the page's slider: while the cards load, and after
+ * a failed request, they sit in a grid so every product of the query shows.
  */
 .gslider-product-carousel-preview {
 	display: grid;

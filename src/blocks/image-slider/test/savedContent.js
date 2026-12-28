@@ -19,12 +19,12 @@
  *
  * How to add a deprecation:
  *
- * a) Before save.js changes, copy every file of fixtures/save to
+ * a) Before save.tsx changes, copy every file of fixtures/save to
  *    fixtures/content as `<label>-<case>.html`, with `savedWith` set to the last
  *    version that prints the old markup. Set `expects` to `deprecated` for these
  *    and for each older entry that still says `current`. The copy may come in
  *    an earlier pull request, with `current`. The change to `deprecated` belongs
- *    to the pull request that changes save.js.
+ *    to the pull request that changes save.tsx.
  * b) Add the new version at the front of `versions` in the deprecated file. When
  *    the change gives an attribute another type, the version gets a copy of the
  *    attributes it needs. The copy without icons is added by itself.

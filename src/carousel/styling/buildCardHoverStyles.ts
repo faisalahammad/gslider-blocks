@@ -7,7 +7,7 @@
  * a card also shows its hover state while a link or button inside it has
  * focus (`:focus-within`; StyleGenerator drops `:has()` from block styles),
  * and nothing moves for people who ask for reduced motion.
- * Post Carousel keeps its own builder (`buildCardMediaStyles.js`) for now.
+ * Post Carousel keeps its own builder (`buildCardMediaStyles.ts`) for now.
  */
 
 import type { CardHoverAttributes } from '../types';

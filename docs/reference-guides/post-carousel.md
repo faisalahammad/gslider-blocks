@@ -4,7 +4,7 @@
 > Type: **dynamic** (server-rendered via `render.php`, `save()` returns `null`)
 > Attributes: **964** (as extracted into the MCP schema)
 
-The Post Carousel shows posts (or any public post type) in a Swiper slider. The editor fetches posts through the WordPress core data store and the frontend renders them with `WP_Query` in PHP. The block ships 9 layout presets, 8 layout modes, 3 carousel modes, SEO schema, block transforms, a headless REST serializer and MCP server support.
+The Post Carousel shows posts (or any public post type) in a Swiper slider. The editor fetches posts through the WordPress core data store and the frontend renders them with `WP_Query` in PHP. The block ships 13 layout presets, 8 layout modes, 3 carousel modes, SEO schema, block transforms, a headless REST serializer and MCP server support.
 
 ---
 
@@ -15,44 +15,44 @@ The Post Carousel shows posts (or any public post type) in a Swiper slider. The 
 | File / folder | Purpose |
 | :--- | :--- |
 | `block.json` | Metadata, `apiVersion: 3`, `supports.align: [wide, full]`, `render: file:./render.php`, Swiper script/style dependencies |
-| `index.js` | `registerBlockType` with `attributes`, `edit`, `save`, `icon`, `transforms`, `deprecated` |
-| `attributes.js` | Merges `layoutAttributes`, `carouselAttributes`, `elementAttributes`, `globalAttributes`, the shared `queryAttributes` and `animationAttributes` |
-| `attributes/layoutAttributes.js` | Layout mode, preset, hero/newsroom/horizontal/overlay/timeline/spotlight settings |
+| `index.ts` | `registerBlockType` with `attributes`, `edit`, `save`, `icon`, `transforms`, `deprecated` |
+| `attributes.ts` | Merges `layoutAttributes`, `carouselAttributes`, `elementAttributes`, `globalAttributes`, the shared `queryAttributes` and `animationAttributes` |
+| `attributes/layoutAttributes.ts` | Layout mode, preset, hero/newsroom/horizontal/overlay/timeline/spotlight settings |
 | `src/carousel/attributes/carouselAttributes.ts` (shared) | Swiper settings, carousel mode, marquee, autoplay progress, navigation and pagination styling |
-| `attributes/elementAttributes.js` | Card, image, title, excerpt, taxonomy, author, date, read-more styling (the largest of the four) |
+| `attributes/elementAttributes.ts` | Card, image, title, excerpt, taxonomy, author, date, read-more styling (the largest of the four) |
 | `src/carousel/attributes/globalAttributes.ts` (shared) | Mandatory defaults (`blockId`, `deviceType`, `blockStyle`, `globalID`, `globalClass`, `globalCustomCSS`, z-index, wrapper spacing/background/border) |
-| `edit.js` | Editor component: block ID, block style, post fetching, toolbar, wrapper classes, skeleton/empty states, arrows and pagination markup. Puts the card and the slider hook below together |
-| `components/PostCard.js` | The markup of one post card in the editor preview, as `CardMarkupBuilder::render_card()` prints it on the page |
-| `components/useEditorSlider.js` | The Swiper of the editor preview: its refs, the effect that builds and destroys it, the hold while the block is selected, the refit of a vertical carousel and the arrow offset |
-| `save.js` | Returns `null` (dynamic block) |
+| `edit.tsx` | Editor component: block ID, block style, post fetching, toolbar, wrapper classes, skeleton/empty states, arrows and pagination markup. Puts the card and the slider hook below together |
+| `components/PostCard.tsx` | The markup of one post card in the editor preview, as `CardMarkupBuilder::render_card()` prints it on the page |
+| `components/useEditorSlider.ts` | The Swiper of the editor preview: its refs, the effect that builds and destroys it, the hold while the block is selected, the refit of a vertical carousel and the arrow offset |
+| `save.ts` | Returns `null` (dynamic block) |
 | `render.php` | Thin bootstrap → `PostCarouselRenderer::render()` |
-| `view.js` | Frontend entry: calls `initCarousels()` from `src/carousel/view.ts` (Swiper init, newsroom thumbs sync, autoplay progress line, animations, reduced motion, keyboard focus, see §4.4) |
-| `src/carousel/fitColumns.ts` | `createFittedSwiper()`: caps the column count by the container width and turns loop off where there are too few slides. Used by `view.js` and `components/useEditorSlider.js` (see §4.1) |
-| `gridPages.js` | `GridSwiperWrapper` and `groupGridPages()`: group the editor's cards into Overlay Grid pages of five, like `PostCarouselRenderer::render_grid_pages()` |
+| `view.ts` | Frontend entry: calls `initCarousels()` from `src/carousel/view.ts` (Swiper init, newsroom thumbs sync, autoplay progress line, animations, reduced motion, keyboard focus, see §4.4) |
+| `src/carousel/fitColumns.ts` | `createFittedSwiper()`: caps the column count by the container width and turns loop off where there are too few slides. Used by `view.ts` and `components/useEditorSlider.ts` (see §4.1) |
+| `gridPages.tsx` | `GridSwiperWrapper` and `groupGridPages()`: group the editor's cards into Overlay Grid pages of five, like `PostCarouselRenderer::render_grid_pages()` |
 | `src/carousel/carouselEffect.ts` | `resolveCarouselEffect()`: the transition effect the editor's Swiper runs with; fade, cube, flip and cards only where one post shows at a time (see §4.2) |
-| `slideLayout.js` | `slideLayout()`: what the card layout fixes about a slide (`paged` for the Overlay Grid, `stage` for the Newsroom Stage). The block passes it to the shared rules in `carouselEffect.ts`, the shared panels and the shared style builders, which never read `postLayoutMode` themselves. Mirrors `PostCarouselRenderer::slide_layout()` |
-| `src/carousel/ThumbnailStrip.tsx`, `src/carousel/styles/_thumb-strip.scss` | The editor's thumbnail strip from items `{ key, image, label, meta }` (`components/NewsroomQueue.js` maps posts to items), and the strip styles as the `thumb-strip` mixin, included under `.gslider-post-carousel-wrapper.has-thumb-strip` |
-| `styling.js` + `styling/*` | Builds the `blockStyle` CSS string (Desktop + Tablet ≤1024px + Mobile ≤767px) |
-| `inspector.js` + `inspector/*` | Sidebar: General / Styles / Advanced tabs |
-| `preset.js` + `presets/*` | 9 presets (attribute override objects + selector metadata) |
-| `content-order.js` | Default card element order + `normalizeContentOrder()` |
-| `transforms.js` | Transforms to/from `core/latest-posts` and from `core/query` |
+| `slideLayout.ts` | `slideLayout()`: what the card layout fixes about a slide (`paged` for the Overlay Grid, `stage` for the Newsroom Stage). The block passes it to the shared rules in `carouselEffect.ts`, the shared panels and the shared style builders, which never read `postLayoutMode` themselves. Mirrors `PostCarouselRenderer::slide_layout()` |
+| `src/carousel/ThumbnailStrip.tsx`, `src/carousel/styles/_thumb-strip.scss` | The editor's thumbnail strip from items `{ key, image, label, meta }` (`components/NewsroomQueue.tsx` maps posts to items), and the strip styles as the `thumb-strip` mixin, included under `.gslider-post-carousel-wrapper.has-thumb-strip` |
+| `styling.ts` + `styling/*` | Builds the `blockStyle` CSS string (Desktop + Tablet ≤1024px + Mobile ≤767px) |
+| `inspector.tsx` + `inspector/*` | Sidebar: General / Styles / Advanced tabs |
+| `preset.ts` + `presets/*` | 13 presets, listed in §3.2 (attribute override objects + selector metadata) |
+| `content-order.ts` | Default card element order + `normalizeContentOrder()` |
+| `transforms.ts` | Transforms to/from `core/latest-posts` and from `core/query` |
 | `components/` | `PostCard`, `useEditorSlider`, `SkeletonLoader`, `EmptyPostsState`, `NewsroomQueue` (editor only) |
 | `style.scss` + `styles/*` | Frontend styles per layout (`_card-base`, `_card-defaults`, `_card-classic`, `_card-overlay`, `_card-horizontal`, `_card-hero`, `_card-minimal`, `_spotlight`, `_card-newsroom`, `_card-timeline`, `_card-grid`, `_vertical-cards`). The shared partials in `src/carousel/styles/` (`_navigation-pagination`, `_play-pause`, `_thumb-strip`, `_vertical`) are mixins included with this block's wrapper |
-| `classNames.js` | `WRAPPER_CLASS` and `PAGINATION_CLASS`, passed to the shared style builders and used in the editor markup |
+| `classNames.ts` | `WRAPPER_CLASS` and `PAGINATION_CLASS`, passed to the shared style builders and used in the editor markup |
 | `editor.scss` | Editor-only styles |
-| `icon.js` | Block icon |
-| `deprecated.js` | Empty list. The block is rendered in PHP, so only a renamed, removed or reshaped attribute of a released version needs an entry |
+| `icon.tsx` | Block icon |
+| `deprecated.ts` | Empty list. The block is rendered in PHP, so only a renamed, removed or reshaped attribute of a released version needs an entry |
 
 ### 1.2 Inspector panels — `inspector/`
 
 Panels and helpers that any carousel block can use live in `src/carousel/inspector/` (alias `@Carousel/inspector/…`): `CarouselSettingsPanel`, `NavigationSettingsPanel`, `PaginationSettingsPanel`, `NavStylePanel`, `PaginationStylePanel`, `AdvancedTab`, `useDerivedAttributes`, `buildPresetUpdates` and `deviceIndependent`. The tabs below import them from there; the order of the panels is unchanged.
 
-- **General tab** (`inspector/general/GeneralTab.js`), panels in display order: **Presets & Layout** (`LayoutModePanel`: preset picker, Card Layout select, layout-specific options), **Query Settings** (shared `@Components/query-settings-panel`), **Show / Hide Elements** (`ShowHidePanel`), **Content Order** (`ContentOrderPanel`), **Post Meta** (`MetaSettingsPanel`), **Card Settings** (`LayoutContentPanel`: height, vertical alignment, title tag, equal height, clickable card), **Read More Button** (`ReadMoreSettingsPanel`), **Carousel Settings** (`CarouselSettingsPanel`: mode, effect, columns, gap, loop, autoplay), **Navigation** (`NavigationSettingsPanel`), **Pagination** (`PaginationSettingsPanel`), **Performance & SEO** (`PerformanceSeoPanel`).
-- **Styles tab** (`inspector/styles/StylesTab.js`): `CardStylePanel`, `ImageStylePanel`, `TitleStylePanel`, `ExcerptStylePanel`, `TaxonomyStylePanel` (categories + tags), `AuthorImageStylePanel`, `AuthorNameStylePanel`, `PostDateStylePanel`, `ReadMoreStylePanel`, `NavStylePanel`, `PaginationStylePanel`.
+- **General tab** (`inspector/general/GeneralTab.tsx`), panels in display order: **Presets & Layout** (`LayoutModePanel`: preset picker, Card Layout select, layout-specific options), **Query Settings** (shared `@Components/query-settings-panel`), **Show / Hide Elements** (`ShowHidePanel`), **Content Order** (`ContentOrderPanel`), **Post Meta** (`MetaSettingsPanel`), **Card Settings** (`LayoutContentPanel`: height, vertical alignment, title tag, equal height, clickable card), **Read More Button** (`ReadMoreSettingsPanel`), **Carousel Settings** (`CarouselSettingsPanel`: mode, effect, columns, gap, loop, autoplay), **Navigation** (`NavigationSettingsPanel`), **Pagination** (`PaginationSettingsPanel`), **Performance & SEO** (`PerformanceSeoPanel`).
+- **Styles tab** (`inspector/styles/StylesTab.tsx`): `CardStylePanel`, `ImageStylePanel`, `TitleStylePanel`, `ExcerptStylePanel`, `TaxonomyStylePanel` (categories + tags), `AuthorImageStylePanel`, `AuthorNameStylePanel`, `PostDateStylePanel`, `ReadMoreStylePanel`, `NavStylePanel`, `PaginationStylePanel`.
 - **Advanced tab** (shared `AdvancedTab.tsx`): three panels, **Layout** (margin, padding, z-index, CSS ID, CSS classes), **Background**, **Border and Shadow**. There is no custom CSS control.
 - The style panels use the controls in `src/components/` directly (`ResponsiveTypographyControl`, `ResponsiveSpacingControl`, `ColorControl`, `BackgroundControl`, `BoxShadowSettingsControl`, `Select2Control`, `SwitcherControl`), with each attribute name written out, the same way as the older blocks.
-- `useInspectorEffects.js`: loads Google Fonts, generates SVG icons, and keeps the `*CssStyle` spacing strings in sync with their box values for 20 spacing specs.
+- `useInspectorEffects.ts`: loads Google Fonts, generates SVG icons, and keeps the `*CssStyle` spacing strings in sync with their box values for 20 spacing specs.
 - `useDerivedAttributes.ts`: setter for attributes computed from others (`blockStyle`, `*CssStyle`, icon markup, `deviceType`). It skips unchanged values and marks the write as non-persistent, so it adds no undo level and does not mark the post as edited.
 - `buildPresetUpdates.ts`: the attribute updates that apply a preset, shared by the editor and the Card Layout select. It takes the block's presets as its third argument.
 - `deviceIndependent.ts`: `toAllDevices()` / `syncAllDevices()` for values the server reads once per request (see §5).
@@ -90,7 +90,7 @@ Shared helpers used: `GSlider\Utils\Helper::build_tax_query()`, `build_author_qu
 
 ## 2. Rendering pipeline
 
-### 2.1 Editor (`edit.js`, `components/PostCard.js`, `components/useEditorSlider.js`)
+### 2.1 Editor (`edit.tsx`, `components/PostCard.tsx`, `components/useEditorSlider.ts`)
 
 1. `useBlockIdGenerator` with `blockPrefix: 'gslider-post-carousel'` and `excludeKeys: [ 'deviceType' ]`, so switching the preview device does not issue a new ID.
 2. A block without a `blockId` was just inserted: the values of its preset are written once to every attribute that still holds its schema default. A new block therefore looks like its preset before any control is touched, and one Undo removes it.
@@ -101,7 +101,7 @@ Shared helpers used: `GSlider\Utils\Helper::build_tax_query()`, `build_author_qu
    - loading → `SkeletonLoader` (layout-aware shimmer)
    - zero posts → `EmptyPostsState` with a **Reset filters** action when filters are active
    - posts → Swiper markup (`.gslider-newsroom-main swiper` for newsroom, otherwise `.swiper`), one `PostCard` per post
-7. `useEditorSlider()` holds the refs of the slider and returns them to `edit.js`, which puts them on the markup. Swiper is created in a `useEffect` on the container ref, through `createFittedSwiper()` for every layout but newsroom, and destroyed with `destroy(true, true)` (also the thumbs instance for newsroom) before every re-init and on unmount.
+7. `useEditorSlider()` holds the refs of the slider and returns them to `edit.tsx`, which puts them on the markup. Swiper is created in a `useEffect` on the container ref, through `createFittedSwiper()` for every layout but newsroom, and destroyed with `destroy(true, true)` (also the thumbs instance for newsroom) before every re-init and on unmount.
 8. Block toolbar (`BlockControls group="other"`): **Card Preset** dropdown and a **− / count / +** posts-per-page stepper (1–30).
 
 ### 2.2 Frontend (`render.php` → `PostCarouselRenderer::render()`)
@@ -117,7 +117,7 @@ Shared helpers used: `GSlider\Utils\Helper::build_tax_query()`, `build_author_qu
 
 **Wrapper classes:** `gslider-post-carousel-wrapper`, `{blockId}`, `is-layout-{mode}`, `is-preset-{preset}`, `is-mode-{carouselMode}`, nav position classes, `has-autoplay-progress`, `hero-align-*`, `queue-position-*`, `is-spotlight`, `gslider-card-hover-*`, `has-pagination`, `has-equal-height`, plus the user's `globalClass`.
 
-### 2.3 Frontend script (`view.js`)
+### 2.3 Frontend script (`view.ts`)
 
 - Runs on `DOMContentLoaded`, once per wrapper (`data-swiper-initialized` guard; the guard is removed again if init throws).
 - `applyReducedMotionSwiperSettings()` turns off autoplay and speed when `prefers-reduced-motion` is set and follows live changes.
@@ -126,15 +126,15 @@ Shared helpers used: `GSlider\Utils\Helper::build_tax_query()`, `build_author_qu
 - Autoplay progress line: `autoplayTimeLeft` updates `.gslider-autoplay-progress-fill` with `scaleX(1 - progress)`.
 - Then `applyStaggerDelays()`, `initEntranceAnimations()` and `initCardTilt()` from `@Utils/animation-utils`.
 
-### 2.4 Styles (`styling.js`)
+### 2.4 Styles (`styling.ts`)
 
 `generatePostCarouselStyle()` combines builders from `styling/` and the shared `src/carousel/styling/`:
 
-- `buildGlobalStyles.js`: wrapper, content wrapper, desktop grid
-- `buildCardMediaStyles.js`: card, image wrapper, image tag, badge overlay, card hover animation
+- `buildGlobalStyles.ts`: wrapper, content wrapper, desktop grid
+- `buildCardMediaStyles.ts`: card, image wrapper, image tag, badge overlay, card hover animation
 - `buildNavPaginationStyles.ts` (shared): arrows, bullets, fraction, progress bar; takes the wrapper class (`WRAPPER_CLASS`)
-- `buildTypographyStyles.js`: title, excerpt
-- `buildMetaReadmoreStyles.js`: taxonomy, author image and name, date, read-more, per-device visibility
+- `buildTypographyStyles.ts`: title, excerpt
+- `buildMetaReadmoreStyles.ts`: taxonomy, author image and name, date, read-more, per-device visibility
 - `styleHelpers.ts` (shared): helpers also used by News Ticker
 
 Output is Desktop rules + `@media (max-width:1024px)` Tablet + `@media (max-width:767px)` Mobile, minified into `blockStyle` and printed by `StyleGenerator.php`.
@@ -156,7 +156,7 @@ Mode-specific attributes:
 | horizontal | `horizontalMediaWidth` (45), `horizontalMediaPosition` (`left` \| `right`) |
 | newsroom | `newsroomMainWidth` (65), `newsroomQueuePosition` (`right` \| `left`) |
 | timeline | `timelineStemColor`, `timelineStemThickness` (2), `timelineDotSize` (16), `timelineDotColor`, `timelineDatePosition` (`above` \| `below`). The rail shows the post date, so the meta row leaves the date out unless `dateFormat` is `relative` |
-| grid | `gridTileGap` (16 / 12 / 10 px), `gridPageShape` (`1-4` default, `1-3`, `1-2`, `2`; every preset sets `1-4`). Each slide is a page of posts in that shape: one large tile with four small ones (two rows), with three small ones stacked beside it (three rows, 2:1 page), with two small ones, or two large tiles of equal width; the wrapper carries `is-grid-shape-{shape}`. In the default shape, a page holds up to five posts: one large tile (two rows high) and four small ones. Pages carry `has-{n}-posts`, so a last page with one to four posts has no empty cells. Below a 680px wide slide (container query, so also in the content column) the large tile sits on top and the small tiles go two by two. Small tiles show the categories, title (three lines at most) and date only. Columns, marquee, the desktop grid mode and spotlight do not apply: the server and the editor show one page per view, and fade is always allowed. Tiles use the overlay surface and its scrim settings. Switching to the grid (preset picker, toolbar or Card Layout select) rounds a post count that would leave one tile on the last page (6, 11, 16, 21, 26) up to a full page (`gridPostCountUpdates()` in `gridPages.js`); hand-picked posts are left alone |
+| grid | `gridTileGap` (16 / 12 / 10 px), `gridPageShape` (`1-4` default, `1-3`, `1-2`, `2`; every preset sets `1-4`). Each slide is a page of posts in that shape: one large tile with four small ones (two rows), with three small ones stacked beside it (three rows, 2:1 page), with two small ones, or two large tiles of equal width; the wrapper carries `is-grid-shape-{shape}`. In the default shape, a page holds up to five posts: one large tile (two rows high) and four small ones. Pages carry `has-{n}-posts`, so a last page with one to four posts has no empty cells. Below a 680px wide slide (container query, so also in the content column) the large tile sits on top and the small tiles go two by two. Small tiles show the categories, title (three lines at most) and date only. Columns, marquee, the desktop grid mode and spotlight do not apply: the server and the editor show one page per view, and fade is always allowed. Tiles use the overlay surface and its scrim settings. Switching to the grid (preset picker, toolbar or Card Layout select) rounds a post count that would leave one tile on the last page (6, 11, 16, 21, 26) up to a full page (`gridPostCountUpdates()` in `gridPages.tsx`); hand-picked posts are left alone |
 | any (spotlight) | `enableSpotlight` (false), `spotlightScaleSide` (0.92), `spotlightOpacitySide` (0.65). Spotlight sets `centeredSlides` and allows fractional `slidesPerView` |
 
 **Switching the layout by hand.** Presets are designed for one of two surfaces: the card itself (`classic`, `horizontal`, `minimal`, `newsroom`, `timeline`) or the photo under a dark scrim (`overlay`, `hero`, `grid`). The Card Layout select writes only `postLayoutMode` when the surface stays the same, so custom colours survive. When the change crosses surfaces it also applies the preset designed for the chosen layout, in the same edit, because the previous colours would be unreadable.
@@ -243,7 +243,7 @@ The option list is `CARD_CAROUSEL_EFFECT_OPTIONS` in `src/constants/index.tsx`. 
 
 ### 4.4 Keyboard and screen readers
 
-These rules live in the shared front-end code in `src/carousel/`, so every block that starts its carousels with `initCarousels()` gets them. News Ticker has its own runtime (`ticker.js`), which already holds on focus and lets only the headline in view take focus.
+These rules live in the shared front-end code in `src/carousel/`, so every block that starts its carousels with `initCarousels()` gets them. News Ticker has its own runtime (`ticker.ts`), which already holds on focus and lets only the headline in view take focus.
 
 - **Pause on focus:** autoplay, and the marquee, stop while keyboard focus is inside the block (`focusHold.ts`). They start again when focus leaves, unless the visitor pressed the pause button. Pressing play starts them at once, even while focus stays on the button. Only focus the browser shows as keyboard focus (`:focus-visible`) holds them, so a mouse click on an arrow does not. The marquee stops where it is instead of finishing its current slide. The play/pause button and the focus hold share one control per carousel (`motionControl.ts`), so neither restarts motion the other still holds. Under reduced motion nothing moves, so nothing is held.
 - **Tab order:** the play/pause button comes before the slides. Links and buttons in slides that are less than half in view get `tabindex="-1"`. Their own value is kept in `data-gslider-tabindex` and put back when the slide comes into view: after each transition, on resize, and when keyboard focus stops a marquee. With the `fade`, `cube`, `flip` and `cards` effects, only the active slide counts as in view. Slides are not made `inert`, so a card that peeks in at the edge stays clickable with the mouse and readable by a screen reader, and nothing shifts. An element the markup already keeps out of the tab order, such as the image link next to a linked title, stays out.
@@ -319,7 +319,7 @@ For the full list with types and defaults, see `packages/mcp-server/src/core/sch
 
 ---
 
-## 9. Transforms (`transforms.js`)
+## 9. Transforms (`transforms.ts`)
 
 | Direction | Block | Mapping |
 | :--- | :--- | :--- |
@@ -350,7 +350,7 @@ For the full list with types and defaults, see `packages/mcp-server/src/core/sch
 ## 12. Working on the block
 
 - **Generated CSS is stored.** `blockStyle` is saved with the post and regenerated only when the block is edited. A fix that has to reach blocks that already exist belongs in the static stylesheet.
-- **One default, every place.** A default can live in the attribute schema, an inspector fallback, `edit.js`, a `styling/` fallback, the PHP render context, a `var( --x, fallback )` in SCSS and every preset. Change them together.
+- **One default, every place.** A default can live in the attribute schema, an inspector fallback, `edit.tsx`, a `styling/` fallback, the PHP render context, a `var( --x, fallback )` in SCSS and every preset. Change them together.
 - **Keep `setAttributes( { key: value } )` inside a control** that has `options={ … }`: the MCP schema extractor reads the attribute's allowed values from it.
 - After changing attributes, presets or `styling/`, run `npm run mcp:build && npm run defaults:generate && npm run mcp:test`, in that order, and commit what they change.
 - For any visible change follow the `gslider-block-audit` skill: preview pages from `scripts/audit/preview.js`, measured at 1440, 820 and 390px, at wide alignment and in the content column, left-to-right and right-to-left.

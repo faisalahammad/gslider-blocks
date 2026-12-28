@@ -45,7 +45,7 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
          */
         private const NAME_TAGS = array( 'h2', 'h3', 'h4', 'h5', 'h6', 'p', 'div', 'span' );
 
-        /** Eye icon of the quick view button; ProductCard.js draws the same one. */
+        /** Eye icon of the quick view button; ProductCard.tsx draws the same one. */
         private const QUICK_VIEW_ICON = '<svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24"><path fill="currentColor" d="M12 5c-5 0-8.6 3.6-10 7 1.4 3.4 5 7 10 7s8.6-3.6 10-7c-1.4-3.4-5-7-10-7zm0 11.5a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9zm0-2.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/></svg>';
 
         /** Transitions of the hover image. */
@@ -53,7 +53,7 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
 
         /**
          * Parts of the card body in their default order. The `cardElementOrder`
-         * attribute changes it; content-order.js holds the same list.
+         * attribute changes it; content-order.ts holds the same list.
          *
          * @since 1.2.4
          *
@@ -64,7 +64,7 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
         /**
          * A complete order of the card parts: unknown and repeated keys are
          * dropped and missing ones are added at the end, in their default
-         * order. Mirrors normalizeElementOrder() in content-order.js.
+         * order. Mirrors normalizeElementOrder() in content-order.ts.
          *
          * @since 1.2.4
          *
@@ -120,7 +120,7 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
          *   off; `quick_view_style` `text` (default) or `icon`, a round button in
          *   the top corner of the image. With `image_on_every_device` false
          *   (default true) the text button prints too, for the devices that hide
-         *   the image; styling.js shows one of the two.
+         *   the image; styling.ts shows one of the two.
          * - `show_stock`, `show_stock_bar`: whether WooCommerce's stock text and a
          *   sold / available bar print, default false.
          * - `badge_content`: `text` (default), `percentage` or `both` on the sale badge.
@@ -369,7 +369,7 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
                 }
                 if ( $quick_on_image ) {
                     $html .= '            ' . $quick . "\n"; // Escaped by render_quick_view_button().
-                    // A device that hides the image shows the text button; styling.js picks one.
+                    // A device that hides the image shows the text button; styling.ts picks one.
                     $quick = self::shows( $context, 'image_on_every_device' ) ? '' : self::render_quick_view_button( $product, $quick_text, $name );
                 }
                 $html .= '        </div>' . "\n";
@@ -599,7 +599,7 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
 
         /**
          * Hands WooCommerce's AJAX add to cart button to the block's cart module
-         * (`cart.js`), which adds through the Store API with a nonce it fetches
+         * (`cart.ts`), which adds through the Store API with a nonce it fetches
          * at click time, so it works on a cached page. The page carries no nonce
          * and nothing about the visitor: only the Store API address, the cart
          * address, the store's redirect setting and the button's messages.

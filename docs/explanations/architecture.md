@@ -107,6 +107,7 @@ flowchart TD
   - `style.scss` & `editor.scss` (Frontend & editor stylesheets)
   - `deprecated.js` (Historical schema migrations)
   - `icon.js` (SVG block icon)
+- **File endings:** Image Slider, News Ticker, Post Carousel and Product Carousel are TypeScript: the same names, ending in `.ts`, or in `.tsx` with JSX, and the types in `types.ts`. Base, Flexi Content, Flexi Content Item, Logo Carousel and Testimonial are JavaScript.
 - **Rule:** *Never place block-specific styles, scripts, or view logic in global files. If it belongs to a block, keep it in that block's folder.*
 
 ### 3. Dynamic CSS Pipeline Principle (The `blockStyle` Engine)

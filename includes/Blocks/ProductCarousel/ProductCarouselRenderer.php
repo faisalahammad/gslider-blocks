@@ -492,7 +492,7 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
         /**
          * The context the card builder reads: which card parts print.
          *
-         * A part prints when it shows on at least one device; styling.js
+         * A part prints when it shows on at least one device; styling.ts
          * hides it on the devices where it is off, as in Post Carousel. A
          * missing toggle means the part shows.
          *

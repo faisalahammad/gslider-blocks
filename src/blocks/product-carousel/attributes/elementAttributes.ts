@@ -6,7 +6,7 @@ import { DEFAULT_PRODUCT_ELEMENT_ORDER } from '../content-order';
  * show on each device, the card layout, and the styles of the card, the
  * name, the price and the sale badge.
  *
- * Read by `styling.js` (styles) and by the PHP renderer (which parts print).
+ * Read by `styling.ts` (styles) and by the PHP renderer (which parts print).
  * Colours left empty follow the theme; the sale badge has its own colours,
  * so its text meets 4.5:1 contrast (white on #b32d2e is 6.1:1).
  */

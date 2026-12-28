@@ -83,7 +83,7 @@ This prints two URLs: `<name>.html` (wide alignment) and `<name>-narrow.html` (c
 
 | Option | Use |
 | :--- | :--- |
-| `--preset <slug>` | A key of `presetStyles` in the block's `preset.js`. Leave out for the bare defaults. |
+| `--preset <slug>` | A key of `presetStyles` in the block's `preset.ts` (`preset.js` in Testimonial). Leave out for the bare defaults. |
 | `--overrides '<json>'` | Attribute values applied after the preset: a layout mode, a separator, a feature toggle, a per-device value. |
 | `--source <dir>` | Read attributes, presets, generated CSS and the stylesheet from another tree, for example a worktree with a fix. |
 | `--name <name>` | Output name. Use a prefix per state, for example `base-…` for `main` and `fix-…` for a branch. |
@@ -126,7 +126,7 @@ Rules for measuring:
 2. Open the page, load the script with `await import( '/wp-content/uploads/gslider-audit/audit.js' )` (run `preview.js` once for any block to copy it there), and call `measure()` or `scan()` with full page URLs.
 3. To compare states, use one page per state, or switch the installed plugin's branch and rebuild.
 
-**A new dynamic block** works with `preview.js` once it has `attributes.js`, `styling.js`, a `render` entry in `block.json`, and a wrapper class of the form `gslider-<block>-wrapper`. Presets need a `presetStyles` export in `preset.js`.
+**A new dynamic block** works with `preview.js` once it has `attributes`, `styling` (both `.ts` or `.js`), a `render` entry in `block.json`, and a wrapper class of the form `gslider-<block>-wrapper`. Presets need a `presetStyles` export in `preset.ts` or `preset.js`.
 
 ---
 

@@ -72,8 +72,8 @@ reviews:
         - Design System Controls (Rule 8): Blocks must exclusively use approved `@Components/*` controls. Raw `@wordpress/components` input controls inside block inspectors are forbidden.
         - Build Verification:
           * If block source files are changed: remind the author to run `npm run build` locally to confirm it compiles. Do not ask for `build/` to be committed (it is gitignored); the "build" CI job is the source of truth.
-          * If MCP build inputs (`styling.js`, `attributes.js`, `save.js`, `deprecated.js`, `block.json`, `preset.js`, `inspector.js`) are changed: remind the author to run `npm run mcp:build` and commit the bundle and schemas. Do not judge whether `packages/mcp-server/dist/` was committed (it is path-filtered); the "Block Build & MCP Drift Check" CI job is the source of truth.
-          * If `attributes.js` is changed: remind the author to run `npm run defaults:generate` and commit any updated defaults in `includes/RestApi/defaults/`. Also verify if a `deprecated.js` migration is needed to prevent live block invalidation, and run `npm run mcp:test` to verify zero schema drift.
+          * If MCP build inputs (`block.json`, or `styling`, `attributes`, `save`, `deprecated`, `preset`, `inspector` and the files they import, in `.js`, `.ts` or `.tsx`) are changed: remind the author to run `npm run mcp:build` and commit the bundle and schemas. Do not judge whether `packages/mcp-server/dist/` was committed (it is path-filtered); the "Block Build & MCP Drift Check" CI job is the source of truth.
+          * If `attributes.js` or `attributes.ts`, or a file in `attributes/`, is changed: remind the author to run `npm run defaults:generate` and commit any updated defaults in `includes/RestApi/defaults/`. Also verify if a migration in `deprecated.js`, `deprecated.ts` or `deprecated.tsx` is needed to prevent live block invalidation, and run `npm run mcp:test` to verify zero schema drift.
 
     # 4. Block Styles and Metadata Build Verification
     - path: "src/blocks/**/style.scss"

@@ -93,7 +93,8 @@ When developing or modifying code in this repository, reference the dedicated wo
 
 1. **Strict Block Directory Structure**: Every block in `src/blocks/<slug>/` MUST contain:
    - `block.json`, `index.js`, `attributes.js`, `edit.js`, `save.js`, `styling.js`, `view.js`, `inspector.js`, `style.scss`, `editor.scss`, `deprecated.js`, `icon.js`.
-   - A file converted to TypeScript keeps its name and ends in `.ts`, or `.tsx` when it holds JSX.
+   - Image Slider, News Ticker, Post Carousel and Product Carousel are TypeScript: the files have the same names and end in `.ts`, or in `.tsx` when they hold JSX, and the types are in `types.ts`. Base, Flexi Content, Flexi Content Item, Logo Carousel and Testimonial are JavaScript.
+   - Where a rule names a file of every block, such as `edit.js`, it means the TypeScript file too. The built files are always `index.js` and `view.js`.
 2. **Standardized Attribute Schemas**: Every `attributes.js` file must strictly follow the existing blocks' attribute conventions:
    - **Spacing**: 8-key pattern (`<prefix>PaddingUnits`, `<prefix>PaddingDesktop`, `<prefix>PaddingDesktopCssStyle`, `<prefix>PaddingTablet`, `<prefix>PaddingTabletCssStyle`, `<prefix>PaddingMobile`, `<prefix>PaddingMobileCssStyle`, `<prefix>PaddingLink`).
    - **Typography**: 13-key pattern (`<prefix>FontFamily`, `<prefix>FontSize`, `<prefix>FontSizeUnits`, `<prefix>FontWeight`, `<prefix>FontStyle`, `<prefix>TextTransform`, `<prefix>TextDecoration`, `<prefix>LineHeight`, `<prefix>LineHeightUnits`, `<prefix>LetterSpacing`, `<prefix>LetterSpacingUnits`, `<prefix>WordSpacing`, `<prefix>WordSpacingUnits`).
@@ -151,7 +152,7 @@ When developing or modifying code in this repository, reference the dedicated wo
       - `scripts/sync-zenlightbox.mjs`: Copies the two built files of `packages/zenlightbox/` to `assets/`. With `--check` it writes nothing and fails when they differ.
       - `scripts/audit/`: Block audit tooling. `preview.js` builds read-only preview pages of a dynamic block from a source tree; `browser/audit.js` measures a page in the browser. See the `gslider-block-audit` skill.
     - `types/components/`: The types of `src/components/`, which TypeScript code reads instead of that folder's JavaScript.
-      - One `.d.ts` file per import path: `@Components/color-control` is typed by `types/components/color-control.d.ts`.
+      - One `.d.ts` file per import path: `@Components/color-control` is typed by `types/components/color-control/index.d.ts`.
       - Write the file when the first `.ts` or `.tsx` file imports the component, from what the component does with each prop. Nothing checks it against the component: change both together.
 12. **Branch Preservation Rule (Zero Branch Deletion)**:
     - Feature, bugfix, and chore branches MUST NEVER be deleted after PR merge (neither locally nor remotely).

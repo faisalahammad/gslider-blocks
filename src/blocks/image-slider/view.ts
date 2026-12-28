@@ -107,7 +107,7 @@ const countSlides = ( swiperEl: SwiperElement ) =>
 
 document.addEventListener( 'DOMContentLoaded', () => {
 	/**
-	 * Get the current device, using the same breakpoints as the Swiper settings in save.js.
+	 * Get the current device, using the same breakpoints as the Swiper settings in save.tsx.
 	 *
 	 * @return Desktop, Tablet or Mobile.
 	 */

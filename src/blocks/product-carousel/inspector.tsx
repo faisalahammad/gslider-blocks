@@ -6,8 +6,8 @@
  * (wrapper spacing, background, border, shadow, ID and class) come from the
  * shared carousel inspector, with every carousel mode, effect, direction
  * and the thumbnail strip; the autoplay progress line is left out. The
- * Products panel picks what the block shows; the card panels are added by
- * the issues that add those settings.
+ * Products panel picks what the block shows; the card panels hold the
+ * settings of its parts.
  */
 
 import { __ } from '@wordpress/i18n';

@@ -121,7 +121,7 @@
 			height: auto;
 		}
 
-		// Hover effects using CSS variables from inspector.js
+		// Hover effects using CSS variables from inspector.tsx
 		&[data-hover-effect="opacity"]:hover {
 			opacity: var(--hover-opacity, 0.8);
 		}

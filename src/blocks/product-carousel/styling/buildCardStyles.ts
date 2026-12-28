@@ -1,7 +1,7 @@
 /**
  * Product Carousel card styles: which card parts show on each device, the
  * card box, the name, the price and the sale badge. Every value comes from
- * the block attributes (`attributes/elementAttributes.js`); a value left
+ * the block attributes (`attributes/elementAttributes.ts`); a value left
  * empty adds no rule, so the theme decides.
  */
 

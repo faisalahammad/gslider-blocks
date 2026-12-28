@@ -1055,7 +1055,7 @@ const QuickViewButton = ( {
  * @param props.descriptionLimit     Most words or characters.
  * @param props.showReadMore         Whether the "Read more" link shows.
  * @param props.readMoreText         Custom link text, or empty.
- * @param props.elementOrder         Order of the body parts (content-order.js).
+ * @param props.elementOrder         Order of the body parts (content-order.ts).
  * @param props.imageLightbox        Whether the image opens a lightbox.
  * @param props.video                The product video, `{ type, id }`, or null.
  * @return Slide.
@@ -1232,7 +1232,7 @@ const ProductCard = ( {
 	// The icon sits on the image; without an image the button keeps its text.
 	const quickViewOnImage =
 		showQuickView && showImage && quickViewStyle === 'icon';
-	// A device that hides the image shows the text button; styling.js picks one.
+	// A device that hides the image shows the text button; styling.ts picks one.
 	const quickViewInRow =
 		showQuickView && ( ! quickViewOnImage || ! imageOnEveryDevice );
 

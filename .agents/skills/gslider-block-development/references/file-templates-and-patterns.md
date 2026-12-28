@@ -2,6 +2,8 @@
 
 Every block in **GSlider Blocks** is constructed from exactly 12 standard files. This document provides the complete, production-ready blueprint and common patterns for each file.
 
+The templates are JavaScript. Image Slider, News Ticker, Post Carousel and Product Carousel are TypeScript: the same names, ending in `.ts`, or in `.tsx` with JSX, and the types in `types.ts`. Base, Flexi Content, Flexi Content Item, Logo Carousel and Testimonial are JavaScript.
+
 ---
 
 ## 📑 12-File Blueprint Index

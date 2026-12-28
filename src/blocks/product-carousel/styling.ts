@@ -2,9 +2,9 @@
  * Product Carousel Block - Style Generation
  * Builds the block CSS for Desktop, Tablet and Mobile from its attributes.
  *
- * The wrapper rules (Advanced tab) follow News Ticker's `styling.js`. The
+ * The wrapper rules (Advanced tab) follow News Ticker's `styling.ts`. The
  * arrow and pagination rules come from the shared carousel style builders,
- * as in Post Carousel. The card rules come from `styling/buildCardStyles.js`.
+ * as in Post Carousel. The card rules come from `styling/buildCardStyles.ts`.
  */
 
 /* eslint-disable import/no-unresolved */

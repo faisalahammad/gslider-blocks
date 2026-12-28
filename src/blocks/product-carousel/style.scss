@@ -5,7 +5,7 @@
  *
  * The arrows, pagination, pause button, carousel modes, vertical direction
  * and thumbnail strip come from the shared carousel styles, as in Post
- * Carousel. Card colours, type and spacing come from styling.js; the rules
+ * Carousel. Card colours, type and spacing come from styling.ts; the rules
  * here only lay the cards out.
  */
 
@@ -285,7 +285,7 @@ $pagination: ".swiper-pagination-product-carousel";
 	 * Content beside the image needs room for both. In a card this narrow, such
 	 * as two cards in a theme's content column, it goes below the image. Only
 	 * a device with the content on a side names its slides this way
-	 * (buildContentPositionStyles.js), and those rules are more specific.
+	 * (buildContentPositionStyles.ts), and those rules are more specific.
 	 */
 	@container gslider-pc-side (max-width: 280px) {
 
@@ -331,7 +331,7 @@ $pagination: ".swiper-pagination-product-carousel";
 		}
 
 		/*
-		 * Adding to the cart (cart.js sets `loading` on the add to cart and
+		 * Adding to the cart (cart.ts sets `loading` on the add to cart and
 		 * Buy now buttons): the label fades and a ring in the text colour
 		 * sits over its centre. Only the text fades, not the focus ring, and
 		 * nothing changes the button's size, so the card does not move. The
@@ -858,7 +858,7 @@ $pagination: ".swiper-pagination-product-carousel";
 	}
 
 	/*
-	 * The View cart link cart.js adds after a product is added: in the colour
+	 * The View cart link cart.ts adds after a product is added: in the colour
 	 * of the card's small text, not of the theme's body link, bold and
 	 * underlined so it reads as a link. Inline, it sits on the button's text
 	 * line (baseline to baseline) without making the row taller; WooCommerce
@@ -1545,7 +1545,7 @@ $pagination: ".swiper-pagination-product-carousel";
 
 	/*
 	 * Before the carousel script runs, and without JavaScript, the slides
-	 * already take the width Swiper gives them (styling/buildStartStyles.js
+	 * already take the width Swiper gives them (styling/buildStartStyles.ts
 	 * sets the columns, gap and narrowest card per device), so nothing moves
 	 * when the carousel starts. `.swiper` is a size container only until
 	 * then: `--gslider-start-count` is the column count fitColumns.ts keeps
