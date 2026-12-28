@@ -10,9 +10,10 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-	.zenlightbox .zenlightbox-media {
-		transition: transform var(--zenlightbox-duration)
-			var(--zenlightbox-easing);
+	.zenlightbox:not(.is-dismissing) .zenlightbox-media {
+		transition: var(--zenlightbox-duration) var(--zenlightbox-easing);
+		/* `translate` is for a pull that does not close. */
+		transition-property: transform, translate;
 	}
 }
 

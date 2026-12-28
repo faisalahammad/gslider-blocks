@@ -63,6 +63,8 @@ Hold the phone upright unless a step says otherwise. Page: `index`.
 | T-08 | Phone | Android only: go back with the gesture or the button of the phone | The lightbox closes, and the page is still there |
 | T-09 | Phone | iPhone and iPad only: swipe in from the left edge of the screen | Remark: what happens, and whether the lightbox still works afterwards |
 | T-10 | Phone | Close. Make the page larger with two fingers, then open the lightbox | The X can be reached, and it closes |
+| T-35 | Phone | Press "Open with captions". Pull the image down a little and hold it, then let go. Pull it down half the screen and let go | The image goes with the finger and comes back. The second time the lightbox closes, and the page is not loaded again |
+| T-36 | Phone | The same with a zoomed image, and with a finger on the long caption of the second image | The image moves inside its frame and the caption scrolls. Nothing closes |
 
 ### Captions, thumbnails and other controls
 

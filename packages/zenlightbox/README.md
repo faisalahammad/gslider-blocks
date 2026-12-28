@@ -426,6 +426,7 @@ A value of another type or outside its range counts as missing, and one warning 
 | `icons` | `Partial<Record<IconName, Icon>>` | the drawings of the library | | Other drawings, by name |
 | `shortcuts` | `boolean` | `true` | | The keys `+`, `=`, `-` and `0` of the zoom, and Space for the slideshow |
 | `closeOnBackdrop` | `boolean` | `true` | | A click beside the item closes |
+| `closeOnSwipeDown` | `boolean` | `false` | | On a touch screen, one finger that pulls a fitted item down closes |
 | `scrollLock` | `'contain' \| 'root'` | `'contain'` | | How the page behind is kept still. `contain` writes nothing outside the dialog, `root` also hides the overflow of `<html>` |
 | `returnFocus` | `'opener' \| 'current'` | `'opener'` | | Where focus goes at close: to the element that opened, or to the `opener` of the item shown last |
 | `focusFallback` | `HTMLElement \| null` | `null` | | Gets focus when that element is gone |
@@ -622,6 +623,8 @@ The script sets these. Your stylesheet can read them, and should not set them:
 | `--zenlightbox-zoom-scale` | none | The zoom ratio |
 | `--zenlightbox-zoom-x` | none | How far a zoomed image was moved sideways |
 | `--zenlightbox-zoom-y` | none | How far it was moved up or down |
+| `--zenlightbox-dismiss-offset` | none | With `closeOnSwipeDown`: how far the item is pulled down |
+| `--zenlightbox-dismiss-progress` | none | The same as a part of the stage height, 0 to 1. Fades the backdrop |
 | `--zenlightbox-scrollbar-width` | none | On `<html>` with `scrollLock: 'root'`: the space that the scrollbar took |
 
 <!-- /reference:script-properties -->
@@ -658,7 +661,7 @@ A property on `:root` or `body` changes nothing, because the default on the dial
 
 They tell what goes on, and your stylesheet can answer to them.
 
-- **On the dialog:** `is-opening`, `is-open`, `is-closing`, `is-dragging`, `is-single`, `is-zoomed`, `is-zooming`, `has-caption`, `has-caption-row`, `has-tight-player`, `has-thumbnails`, `is-playing`, `is-idle`, `is-forward` and `is-backward`.
+- **On the dialog:** `is-opening`, `is-open`, `is-closing`, `is-dragging`, `is-dismissing`, `is-single`, `is-zoomed`, `is-zooming`, `has-caption`, `has-caption-row`, `has-tight-player`, `has-thumbnails`, `is-playing`, `is-idle`, `is-forward` and `is-backward`.
 - **On a slide:** `is-current`, `is-loading`, `is-loaded`, `is-error`, `is-video-playing`, `is-entering` and `is-leaving`.
 
 With them you can give a change a motion of your own. Keep it inside the media query, for visitors who asked for less motion:

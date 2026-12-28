@@ -732,6 +732,7 @@ const OPTION_KEYS = [
 	'icons',
 	'shortcuts',
 	'closeOnBackdrop',
+	'closeOnSwipeDown',
 	'scrollLock',
 	'returnFocus',
 	'focusFallback',

@@ -37,7 +37,7 @@ const many = Array.from( { length: 300 }, ( _, index ) => {
 } );
 
 for ( const [ id, options ] of [
-	[ 'open-captions', { items: captioned } ],
+	[ 'open-captions', { items: captioned, closeOnSwipeDown: true } ],
 	[ 'open-idle', { items: captioned, idle: true } ],
 	[ 'open', {} ],
 	[ 'open-slideshow', { slideshow: true } ],

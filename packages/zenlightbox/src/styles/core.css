@@ -89,7 +89,10 @@ dialog.zenlightbox[open] {
 	max-block-size: none;
 	margin: 0;
 	background: var(--zenlightbox-backdrop-color);
-	opacity: var(--zenlightbox-backdrop-opacity);
+	opacity: calc(
+		var(--zenlightbox-backdrop-opacity) *
+			(1 - var(--zenlightbox-dismiss-progress, 0))
+	);
 }
 
 /*
@@ -187,6 +190,20 @@ dialog.zenlightbox[open] {
 .zenlightbox .zenlightbox-media {
 	z-index: auto;
 	container-type: normal;
+}
+
+/*
+ * The script sets the offset while a finger pulls the item down. An item that a
+ * long caption has moved up goes on from there.
+ */
+.zenlightbox[style*="dismiss-offset"]
+	.is-current
+	> :is(.zenlightbox-media, .zenlightbox-error) {
+	translate: 0
+		calc(
+			var(--zenlightbox-dismiss-offset) +
+				min(var(--zenlightbox-caption-cover, 0px) / 2, 50cqb - 50%)
+		);
 }
 
 .zenlightbox .zenlightbox-image {
@@ -686,6 +703,7 @@ dialog.zenlightbox[open] {
 .zenlightbox
 	:is(
 		.zenlightbox-wrapper,
+		.zenlightbox-backdrop,
 		.zenlightbox-stage,
 		.zenlightbox-media,
 		.zenlightbox-image,
@@ -715,6 +733,19 @@ dialog.zenlightbox[open] {
 
 	.zenlightbox .zenlightbox-image {
 		transition: opacity var(--zenlightbox-duration)
+			var(--zenlightbox-easing);
+	}
+}
+
+/* The way back of an item that was not pulled far enough. */
+@media (prefers-reduced-motion: no-preference) {
+	.zenlightbox:not(.is-dismissing) .zenlightbox-backdrop {
+		transition: opacity var(--zenlightbox-duration)
+			var(--zenlightbox-easing);
+	}
+
+	.zenlightbox:not(.is-dismissing) .zenlightbox-media {
+		transition: translate var(--zenlightbox-duration)
 			var(--zenlightbox-easing);
 	}
 }

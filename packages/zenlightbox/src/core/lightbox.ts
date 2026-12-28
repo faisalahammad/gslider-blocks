@@ -1,4 +1,5 @@
 import { createAnnouncer, positionLabel, type Announcer } from './announce.js';
+import { createDismissGesture } from './dismiss.js';
 import { documentBody, documentRoot } from './dom.js';
 import { createEmitter, EVENT_NAMES } from './events.js';
 import { renderElement } from './element.js';
@@ -55,6 +56,7 @@ interface Session {
 	readonly modules: ModuleSession;
 	readonly shell: Shell;
 	readonly announcer: Announcer;
+	readonly dismiss: ReturnType< typeof createDismissGesture > | null;
 	/** The element given to open(). */
 	readonly opener: HTMLElement | null;
 	/** What had focus before. */
@@ -244,6 +246,7 @@ export function createCore( options?: ZenLightboxOptions ) {
 		const item = items[ index ]!;
 		// A listener may move on, or close this one and open the next.
 		const announcer = session?.announcer;
+		session?.dismiss?.cancel();
 		// The modules hear of the list with this move, and its `settle` follows.
 		untold = null;
 		emitter.emit( 'change', { index, previousIndex, item, cause } );
@@ -435,6 +438,18 @@ export function createCore( options?: ZenLightboxOptions ) {
 						.classList.contains( 'is-error' ),
 				} ),
 			} );
+			const dismiss = settings.closeOnSwipeDown
+				? createDismissGesture( {
+						dialog,
+						stage: stage.element,
+						signal,
+						canTake: () =>
+							session?.state === 'open' &&
+							! dialog.matches( '.is-zoomed, .is-dragging' ),
+						holdDrag: stage.holdDrag,
+						close: () => startClose( 'swipe' ),
+				  } )
+				: null;
 			backdrop.after( stage.element );
 			fitArrows( built, stage, settings.loop );
 			const listen = (
@@ -583,6 +598,7 @@ export function createCore( options?: ZenLightboxOptions ) {
 							media,
 							modules: started,
 							announcer,
+							dismiss,
 							opener,
 							previous,
 							controller,

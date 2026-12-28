@@ -168,6 +168,7 @@ document.addEventListener( 'DOMContentLoaded', () => {
 				items,
 				className: 'demo-theme',
 				scrollLock: 'root',
+				closeOnSwipeDown: true,
 				...options,
 			} )
 		);

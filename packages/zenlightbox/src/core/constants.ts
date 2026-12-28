@@ -62,6 +62,14 @@ export const TAP_SLOP = 10;
 export const DOUBLE_TAP_MS = 300;
 export const DOUBLE_TAP_DISTANCE = 30;
 
+/** How far a finger goes until it is clear whose drag it is, in CSS pixels. */
+export const DISMISS_SLOP = 10;
+/** The part of the stage height after which a pull down closes. */
+export const DISMISS_PART = 0.25;
+/** A pull that is shorter closes when it is this fast, in CSS pixels and ms. */
+export const DISMISS_FLICK_SPEED = 0.5;
+export const DISMISS_FLICK_DISTANCE = 40;
+
 /** A pan that ends faster than this goes on, in CSS pixels for each ms. */
 export const GLIDE_MIN_SPEED = 0.3;
 /** What is left of its speed after each frame of a sixtieth of a second. */

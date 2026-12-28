@@ -28,6 +28,7 @@ The first version.
 - A list given to `setItems()` reaches every module, also from a `settle` listener.
 - Zoom with buttons, a click, keys, the mouse wheel and a trackpad pinch.
 - On a touch screen: two fingers zoom, one finger moves a zoomed image, and a double tap zooms in and back.
+- With `closeOnSwipeDown`, one finger that pulls a fitted item down closes the lightbox.
 - A toolbar with buttons of your own, and icons that can be replaced.
 
 ### Accessibility

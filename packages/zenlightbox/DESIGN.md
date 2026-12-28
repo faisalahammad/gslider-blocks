@@ -97,7 +97,6 @@ These wait. Their names are listed under [Names held for later versions](#names-
 | What waits | Issue |
 | :--- | :--- |
 | Checking, packing and publishing the package on npm, and a procedure for moving it to its own repository | #1629 to #1632 |
-| Closing with a swipe down | #1633 |
 | Opening from, and closing to, the place of the image on the page | #1634, #1635, #1636 |
 | The open item in the page address | #1637, #1638, #1639 |
 | A checked link helper, a download button and a share button | #1640, #1641, #1642 |
@@ -297,6 +296,7 @@ Options of the core:
 | `dir` | `'auto' \| 'ltr' \| 'rtl'` | `'auto'` | `auto`: taken from the page | #1556 |
 | `on` | `Partial<{ [K in keyof ZenLightboxEventMap]: ( event: ZenLightboxEvent<K> ) => void }>` | `{}` | The same as calling `on()` for each entry | #1552 |
 | `closeOnBackdrop` | `boolean` | `true` | A click on the empty stage closes | #1557 |
+| `closeOnSwipeDown` | `boolean` | `false` | One finger that pulls a fitted item down closes, see [Closing with a pull](#closing-with-a-pull) | #1633 |
 | `returnFocus` | `'opener' \| 'current'` | `'opener'` | Where focus goes on close, see [Focus](#focus) | #1558 |
 | `focusFallback` | `HTMLElement \| null` | `null` | Gets focus when the chosen element is gone or cannot take it | #1558 |
 | `scrollLock` | `'contain' \| 'root'` | `'contain'` | `contain` writes nothing outside the dialog. `root` is a switch for a site where that is not enough | #1559 |
@@ -440,7 +440,7 @@ interface ZenLightboxEvent<K extends keyof ZenLightboxEventMap> {
 }
 
 type ChangeCause = 'api' | 'button' | 'key' | 'drag' | 'thumbnail' | 'slideshow';
-type CloseCause = 'api' | 'button' | 'escape' | 'backdrop';
+type CloseCause = 'api' | 'button' | 'escape' | 'backdrop' | 'swipe';
 type ErrorReason = 'invalid' | 'unsupported' | 'network' | 'timeout';
 ```
 
@@ -795,7 +795,6 @@ These names are planned and must not be used for anything else. None of them exi
 
 | Issue | Names |
 | :--- | :--- |
-| #1633 | option `closeOnSwipeDown`; close cause `swipe`; class `is-dismissing`; properties `--zenlightbox-dismiss-offset`, `--zenlightbox-dismiss-progress` |
 | #1634 | option `openFromOpener`; classes `is-from-opener`, `zenlightbox-transition-image`; properties `--zenlightbox-transition-left`, `--zenlightbox-transition-top`, `--zenlightbox-transition-width`, `--zenlightbox-transition-height` |
 | #1636 | option `viewTransition`; transition name `zenlightbox-opener`. Only if that issue adopts them |
 | #1637 | field `group` of the second argument of `open()` and of the detail of `beforeopen` and `open` |
@@ -916,7 +915,7 @@ packages/zenlightbox/
   "dependencies": {},
   "peerDependencies": { "swiper": ">=14" },
   "peerDependenciesMeta": { "swiper": { "optional": true } },
-  "sizeBudget": { "dist/zenlightbox.min.js": 30000, "dist/zenlightbox.min.css": 4750 },
+  "sizeBudget": { "dist/zenlightbox.min.js": 31000, "dist/zenlightbox.min.css": 4750 },
   "scripts": {
     "build": "node scripts/build.mjs",
     "typecheck": "tsc --noEmit && tsc --noEmit --project tests",
@@ -987,10 +986,10 @@ All of them are development dependencies. None reaches `dist/`.
 
 ### Size limits
 
-| File | Measured on 2026-12-25, gzip | Limit, gzip |
+| File | Measured on 2026-12-28, gzip | Limit, gzip |
 | :--- | :--- | :--- |
-| `dist/zenlightbox.min.js` | 29,914 bytes | 30,000 bytes |
-| `dist/zenlightbox.min.css` | 4,641 bytes | 4,750 bytes |
+| `dist/zenlightbox.min.js` | 30,691 bytes | 31,000 bytes |
+| `dist/zenlightbox.min.css` | 4,741 bytes | 4,750 bytes |
 
 Each limit is the measured size plus about 2 %. The field `sizeBudget` in `package.json` is what counts, and `npm run size` compares the build with it. A pull request that adds a feature and goes over a limit raises it there, changes this table, and gives both values, the measured size and the reason under the heading "Size limit" in its text. The measurement has every module of version 1 in it, with the whole touch zoom (#1579 to #1581).
 
@@ -1114,6 +1113,17 @@ What it sets (#1562 checks each against the documentation of the engine or its r
 - `capabilities`: `loop`, `rtl` and `mouseDrag` are true. `touchZoom` is false.
 - The direction is read from the stage at mount, so `dir` is on the dialog before. A change of direction needs a new open.
 - Classes that start with `zenlightbox-engine-` and the attribute `data-swiper-slide-index`, whose name cannot be changed, are private to the engine. No style rule and no test selects them.
+
+### Closing with a pull
+
+With `closeOnSwipeDown` one finger, or a pen, pulls the current item down. `src/core/dismiss.ts` holds it.
+
+- **One drag, one owner.** The direction is read once, after 10 pixels: steeper than 45 degrees and down is a pull, everything else stays with the engine. That is the line the engine draws itself, after 5 pixels. When the engine began first, the pull stands down. While it runs, the engine's drag is off.
+- **What it leaves alone:** a zoomed image, a second finger, a mouse, and a press that begins on a control, a video, a player, an element of the page or `.zenlightbox-no-drag`.
+- **What closes:** a pull over more than a quarter of the stage, or a flick of at least 40 pixels that is faster than 0.5 pixels for each ms. A quarter is more than a hand moves by accident, and a flick needs a way of its own, or a trembling tap would close.
+- **What gives the item back:** a shorter pull, `pointercancel`, a second finger, a change of the item, and a `beforeclose` listener that cancels.
+- It is made before the engine and the modules, so it hears each pointer first: a pinch that begins amid a pull finds the drag as it would have been.
+- The close button, Escape and the backdrop do the same without a gesture.
 
 ### Zoom controller
 
@@ -1276,6 +1286,7 @@ Any other class on an element of the dialog is a state class, a token of the opt
 | `is-open` | dialog | Open, and the opening animation is over | #1557 |
 | `is-closing` | dialog | From `close()` until the dialog is removed | #1557 |
 | `is-dragging` | dialog | The visitor drags the track | #1561 |
+| `is-dismissing` | dialog | A finger pulls the item down | #1633 |
 | `is-single` | dialog | The list has one item | #1565 |
 | `has-caption` | dialog | The current item has a caption to show | #1570 |
 | `has-caption-row` | dialog | An item of the list has a caption: the row of one line under the stage is kept | #1752 |
@@ -1386,6 +1397,8 @@ Five more are written by the script and are not meant for themes:
 | `--zenlightbox-media-ratio` | `.zenlightbox-media` | Aspect ratio from the item's `width` and `height` | #1563 |
 | `--zenlightbox-media-width` | `.zenlightbox-media` | The item's `width` in pixels: no image is drawn wider. Both are set only when the item has `width` and `height`, or for an SVG file without a size | #1563 |
 | `--zenlightbox-caption-cover` | `.zenlightbox-slide` | How far a long caption reaches over the stage, in pixels. Only on a slide that is no image or shows an error | #1752 |
+| `--zenlightbox-dismiss-offset` | dialog | How far the item is pulled down, in pixels | #1633 |
+| `--zenlightbox-dismiss-progress` | dialog | The same as a part of the stage height, 0 to 1 | #1633 |
 | `--zenlightbox-zoom-scale` | `.zenlightbox-media` | Zoom ratio | #1575 |
 | `--zenlightbox-zoom-x` | `.zenlightbox-media` | Horizontal offset | #1575 |
 | `--zenlightbox-zoom-y` | `.zenlightbox-media` | Vertical offset | #1575 |
@@ -1733,7 +1746,7 @@ The icons are drawn for this project.
 | 2026-12-25 | A Vimeo address is read by a list of shapes | Showcase and album addresses give the right video. The shapes are the ones in Vimeo's oEmbed documentation, with `/ondemand/`, and `/showcase/`, today's name of an album, and `/manage/videos/`, the address an author sees in their own account | The first path part that is all digits, which reads the wrong number from showcase and album addresses | Followed, #1587 |
 | 2026-12-25 | The YouTube player gets no scripting parameter | The library exchanges no messages with a frame | A parameter that allows it | Open, #1588 |
 | 2026-12-25 | A player frame gets `sandbox` only for a provider that works under it | Nobody has checked yet whether they do | Always; never | Open, #1588 |
-| 2026-12-25 | The size limits are the measured size plus about 2 %: 30,000 and 4,750 bytes. The first was 29,900 until #1756. The second was 4,200 until #1752 and 4,300 until #1754 | The first plan of 15,360 and 3,072 bytes was made before any build existed. The script without a single module has 19,177 bytes, so the plan would cost features | The first plan; a round of savings, which found 126 bytes in the source; a second minifier, which saves 1,312 bytes and is one more tool in the build | Decided, #1604 |
+| 2026-12-25 | The size limits are the measured size plus about 2 %: 31,000 and 4,750 bytes. The first was 29,900 until #1756 and 30,000 until #1633. The second was 4,200 until #1752 and 4,300 until #1754 | The first plan of 15,360 and 3,072 bytes was made before any build existed. The script without a single module has 19,177 bytes, so the plan would cost features | The first plan; a round of savings, which found 126 bytes in the source; a second minifier, which saves 1,312 bytes and is one more tool in the build | Decided, #1604 |
 | 2026-12-25 | Security reports go to private channels: e-mail and the private reporting form of the repository | A report, its fix and its notice stay in one private place | E-mail only | Open, #1610 |
 | 2026-12-25 | The npm package contains the source maps | They help a developer who debugs | No maps, which makes the package smaller | Open, #1629 |
 | 2026-12-25 | The first publish on npm is version `0.1.0` | One path for every release | A placeholder version before it | Open, #1631 |

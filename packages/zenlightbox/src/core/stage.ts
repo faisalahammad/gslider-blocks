@@ -232,6 +232,10 @@ export function createStage( options: StageOptions ) {
 		}
 	}
 
+	/** Something else follows the pointer. One item stays where it is after. */
+	const holdDrag = ( isHeld: boolean ) =>
+		void attempt( () => engine?.setDragEnabled( ! isHeld && canDrag ) );
+
 	build( options.count );
 	const { signal } = options;
 	// Safari scrolls the page when a drag from here passes the edge.
@@ -265,6 +269,8 @@ export function createStage( options: StageOptions ) {
 
 		/** The size of the stage has changed. */
 		update,
+
+		holdDrag,
 
 		get index() {
 			return index;

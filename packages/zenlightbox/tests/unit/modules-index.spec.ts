@@ -66,6 +66,7 @@ const PUBLIC_OPTIONS: Record< keyof ZenLightboxOptions, true > = {
 	icons: true,
 	shortcuts: true,
 	closeOnBackdrop: true,
+	closeOnSwipeDown: true,
 	scrollLock: true,
 	returnFocus: true,
 	focusFallback: true,

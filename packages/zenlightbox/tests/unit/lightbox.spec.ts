@@ -1445,8 +1445,12 @@ export function types( lightbox: ZenLightboxInstance ) {
 		focusFallback: document.querySelector< HTMLElement >( 'main' ),
 		on: {
 			beforeclose: ( event ) => {
-				const cause: 'api' | 'button' | 'escape' | 'backdrop' =
-					event.detail.cause;
+				const cause:
+					| 'api'
+					| 'button'
+					| 'escape'
+					| 'backdrop'
+					| 'swipe' = event.detail.cause;
 				return cause;
 			},
 			destroy: ( event ) => event.detail,

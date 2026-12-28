@@ -123,6 +123,7 @@ export const CORE_OPTIONS = {
 	icons: { type: 'object', read: readIcons },
 	shortcuts: { type: 'boolean', default: true },
 	closeOnBackdrop: { type: 'boolean', default: true },
+	closeOnSwipeDown: { type: 'boolean', default: false },
 	scrollLock: {
 		type: 'enum',
 		values: [ 'contain', 'root' ],

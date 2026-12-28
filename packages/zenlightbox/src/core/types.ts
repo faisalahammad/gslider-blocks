@@ -72,7 +72,7 @@ export type ChangeCause =
 	| 'slideshow';
 
 /** What closes the lightbox. The back gesture of Android is `escape`. */
-export type CloseCause = 'api' | 'button' | 'escape' | 'backdrop';
+export type CloseCause = 'api' | 'button' | 'escape' | 'backdrop' | 'swipe';
 
 /** What a listener receives. */
 export interface ZenLightboxEvent< K extends keyof ZenLightboxEventMap > {
@@ -264,6 +264,11 @@ export interface ZenLightboxOptions {
 	shortcuts?: boolean;
 	/** A click on the dark background closes. True by default. */
 	closeOnBackdrop?: boolean;
+	/**
+	 * On a touch screen, one finger that pulls a fitted item down closes. False
+	 * by default.
+	 */
+	closeOnSwipeDown?: boolean;
 	/**
 	 * How the page behind is kept from scrolling. `contain`, the default,
 	 * writes nothing outside the dialog. `root` also hides the overflow of
