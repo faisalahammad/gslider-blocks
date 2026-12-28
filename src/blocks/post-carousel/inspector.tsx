@@ -7,6 +7,7 @@ import GeneralTab from './inspector/general/GeneralTab';
 import StylesTab from './inspector/styles/StylesTab';
 import AdvancedTab from '@Carousel/inspector/AdvancedTab';
 import './editor.scss';
+import type { InspectorProps, OpenPanels, Tab } from './types';
 
 const DEFAULT_OPEN_PANELS = {
 	general: 'layout-presets',
@@ -17,20 +18,21 @@ const DEFAULT_OPEN_PANELS = {
 /**
  * Post Carousel block inspector orchestrating General, Styles, and Advanced sidebar tabs.
  *
- * @param {Object}   props               Component properties.
- * @param {Object}   props.attributes    Current block attributes.
- * @param {Function} props.setAttributes Block attribute setter callback.
- * @return {Element} Inspector sidebar tabs container.
+ * @param props               Component properties.
+ * @param props.attributes    Current block attributes.
+ * @param props.setAttributes Block attribute setter callback.
+ * @return Inspector sidebar tabs container.
  */
-const Inspector = ( { attributes, setAttributes } ) => {
+const Inspector = ( { attributes, setAttributes }: InspectorProps ) => {
 	const { deviceType, contentOrder } = attributes;
 
 	useInspectorEffects( attributes, setAttributes );
 
 	const normalizedContentOrder = normalizeContentOrder( contentOrder );
-	const [ openPanels, setOpenPanels ] = useState( DEFAULT_OPEN_PANELS );
+	const [ openPanels, setOpenPanels ] =
+		useState< OpenPanels >( DEFAULT_OPEN_PANELS );
 
-	const togglePanel = useCallback( ( tabName, panelKey ) => {
+	const togglePanel = useCallback( ( tabName: Tab, panelKey: string ) => {
 		setOpenPanels( ( prev ) => ( {
 			...prev,
 			[ tabName ]: prev[ tabName ] === panelKey ? null : panelKey,

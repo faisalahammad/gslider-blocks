@@ -43,10 +43,18 @@ export type SetAttributes = (
 	attributes: Partial< PostCarouselAttributes >
 ) => void;
 
-/** Props of a panel of the inspector. */
-export interface PanelProps {
+export interface InspectorProps {
 	attributes: PostCarouselAttributes;
 	setAttributes: SetAttributes;
+}
+
+export type Tab = 'general' | 'styles' | 'advanced';
+
+/** The open panel of each tab, if any. */
+export type OpenPanels = Record< Tab, string | null >;
+
+/** Props of a panel of the inspector. */
+export interface PanelProps extends InspectorProps {
 	/** Previewed device. */
 	deviceType: Device;
 	isOpen: boolean;
@@ -65,8 +73,9 @@ export interface TaxonomyStylePanelProps extends PanelProps {
 }
 
 /** Props of a tab of the inspector. */
-export interface TabProps
-	extends Pick< PanelProps, 'attributes' | 'setAttributes' | 'deviceType' > {
+export interface TabProps extends InspectorProps {
+	/** Previewed device. */
+	deviceType: Device;
 	/** The open panel, if any. */
 	openPanel: string | null;
 	onTogglePanel: ( panel: string ) => void;

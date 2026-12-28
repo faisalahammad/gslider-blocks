@@ -7,17 +7,18 @@ import SwitcherControl from '@Components/switcher-control';
 import ColorControl from '@Components/color-control';
 import ResponsiveSpacingControl from '@Components/responsive-spacing-control';
 import { NORMAL_HOVER } from '@Constants';
+import type { PanelProps } from '../../types';
 
 /**
  * Style inspector panel for post author name visibility, typography, colors, and spacing.
  *
- * @param {Object}   props               Component properties.
- * @param {Object}   props.attributes    Current block attributes.
- * @param {Function} props.setAttributes Block attribute setter callback.
- * @param {string}   props.deviceType    Active responsive viewport.
- * @param {boolean}  props.isOpen        Whether panel is expanded.
- * @param {Function} props.onToggle      Panel toggle callback.
- * @return {Element} Author name style panel element.
+ * @param props               Component properties.
+ * @param props.attributes    Current block attributes.
+ * @param props.setAttributes Block attribute setter callback.
+ * @param props.deviceType    Active responsive viewport.
+ * @param props.isOpen        Whether panel is expanded.
+ * @param props.onToggle      Panel toggle callback.
+ * @return Author name style panel element.
  */
 const AuthorNameStylePanel = ( {
 	attributes,
@@ -25,7 +26,7 @@ const AuthorNameStylePanel = ( {
 	deviceType,
 	isOpen,
 	onToggle,
-} ) => {
+}: PanelProps ) => {
 	const { showMetaAuthor } = attributes;
 
 	return (

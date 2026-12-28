@@ -16,6 +16,7 @@ import ColorControl from '@Components/color-control';
 import BackgroundControl from '@Components/background-control';
 import ResponsiveSpacingControl from '@Components/responsive-spacing-control';
 import BoxShadowSettingsControl from '@Components/box-shadow-control';
+import type { TabProps } from '../../types';
 
 const BUTTON_HOVER_ANIMATIONS = [
 	{ label: __( 'None', 'gslider-blocks' ), value: 'none' },
@@ -61,13 +62,13 @@ const UNIT_BOUNDS_PX_200 = { px: { min: 0, max: 200, step: 1 } };
 /**
  * Style inspector panels for Read More button typography, dimensions, animation, colors, and icon.
  *
- * @param {Object}   props               Component properties.
- * @param {Object}   props.attributes    Current block attributes.
- * @param {Function} props.setAttributes Block attribute setter callback.
- * @param {string}   props.deviceType    Active responsive viewport.
- * @param {string}   props.openPanel     Currently expanded style panel key.
- * @param {Function} props.onTogglePanel Accordion toggle callback for panel key.
- * @return {Element} Read More button and icon style panels.
+ * @param props               Component properties.
+ * @param props.attributes    Current block attributes.
+ * @param props.setAttributes Block attribute setter callback.
+ * @param props.deviceType    Active responsive viewport.
+ * @param props.openPanel     Currently expanded style panel key.
+ * @param props.onTogglePanel Accordion toggle callback for panel key.
+ * @return Read More button and icon style panels.
  */
 const ReadMoreStylePanel = ( {
 	attributes,
@@ -75,7 +76,7 @@ const ReadMoreStylePanel = ( {
 	deviceType,
 	openPanel,
 	onTogglePanel,
-} ) => {
+}: TabProps ) => {
 	const {
 		readMoreButtonWidth,
 		readMoreButtonAlign,

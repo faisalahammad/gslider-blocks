@@ -10,17 +10,18 @@ import PostDateStylePanel from './PostDateStylePanel';
 import ReadMoreStylePanel from './ReadMoreStylePanel';
 import NavStylePanel from '@Carousel/inspector/NavStylePanel';
 import PaginationStylePanel from '@Carousel/inspector/PaginationStylePanel';
+import type { TabProps } from '../../types';
 
 /**
  * Renders the Styles inspector tab with all modular card, typography, and carousel chrome panels.
  *
- * @param {Object}   props               Component properties.
- * @param {Object}   props.attributes    Current block attributes.
- * @param {Function} props.setAttributes Block attribute setter callback.
- * @param {string}   props.deviceType    Active responsive viewport.
- * @param {string}   props.openPanel     Currently expanded style panel key.
- * @param {Function} props.onTogglePanel Accordion toggle callback for panel key.
- * @return {Element} Styles inspector tab content.
+ * @param props               Component properties.
+ * @param props.attributes    Current block attributes.
+ * @param props.setAttributes Block attribute setter callback.
+ * @param props.deviceType    Active responsive viewport.
+ * @param props.openPanel     Currently expanded style panel key.
+ * @param props.onTogglePanel Accordion toggle callback for panel key.
+ * @return Styles inspector tab content.
  */
 const StylesTab = ( {
 	attributes,
@@ -28,7 +29,7 @@ const StylesTab = ( {
 	deviceType,
 	openPanel,
 	onTogglePanel,
-} ) => {
+}: TabProps ) => {
 	const {
 		showFeaturedImage,
 		showTaxonomy,

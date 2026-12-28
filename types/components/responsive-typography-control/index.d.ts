@@ -30,6 +30,8 @@ interface ResponsiveTypographyControlProps {
 	wordSpacingUnits: Responsive< string >;
 	onChangeWordSpacingUnit: ( units: Responsive< string > ) => void;
 	deviceType: Device;
+	/** Not used by the control. */
+	onChangeDeviceType?: ( device: Device ) => void;
 }
 
 export default function ResponsiveTypographyControl(

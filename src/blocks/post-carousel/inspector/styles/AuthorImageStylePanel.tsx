@@ -8,6 +8,7 @@ import ResponsiveSpacingControl from '@Components/responsive-spacing-control';
 import ColorControl from '@Components/color-control';
 import Select2Control from '@Components/select2-control';
 import { BORDER_STYLES, NORMAL_HOVER } from '@Constants';
+import type { PanelProps } from '../../types';
 
 const PX_SIZE_FALLBACKS = { Desktop: '80', Tablet: '64', Mobile: '56' };
 const REL_SIZE_FALLBACKS = { Desktop: '5', Tablet: '4', Mobile: '3.5' };
@@ -15,13 +16,13 @@ const REL_SIZE_FALLBACKS = { Desktop: '5', Tablet: '4', Mobile: '3.5' };
 /**
  * Style inspector panel for post author avatar visibility, size, border, and spacing.
  *
- * @param {Object}   props               Component properties.
- * @param {Object}   props.attributes    Current block attributes.
- * @param {Function} props.setAttributes Block attribute setter callback.
- * @param {string}   props.deviceType    Active responsive viewport.
- * @param {boolean}  props.isOpen        Whether panel is expanded.
- * @param {Function} props.onToggle      Panel toggle callback.
- * @return {Element} Author image style panel element.
+ * @param props               Component properties.
+ * @param props.attributes    Current block attributes.
+ * @param props.setAttributes Block attribute setter callback.
+ * @param props.deviceType    Active responsive viewport.
+ * @param props.isOpen        Whether panel is expanded.
+ * @param props.onToggle      Panel toggle callback.
+ * @return Author image style panel element.
  */
 const AuthorImageStylePanel = ( {
 	attributes,
@@ -29,7 +30,7 @@ const AuthorImageStylePanel = ( {
 	deviceType,
 	isOpen,
 	onToggle,
-} ) => {
+}: PanelProps ) => {
 	const { showMetaAvatar, authorImageSize, authorImageSizeUnits } =
 		attributes;
 
