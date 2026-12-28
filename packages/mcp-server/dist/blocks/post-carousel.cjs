@@ -308,7 +308,7 @@ var animationAttributes = {
   }
 };
 
-// ../../src/blocks/post-carousel/attributes/layoutAttributes.js
+// ../../src/blocks/post-carousel/attributes/layoutAttributes.ts
 var layoutAttributes = {
   blockId: {
     type: "string",
@@ -1806,7 +1806,7 @@ var carouselAttributes = {
 };
 var carouselAttributes_default = carouselAttributes;
 
-// ../../src/blocks/post-carousel/attributes/elementAttributes.js
+// ../../src/blocks/post-carousel/attributes/elementAttributes.ts
 var elementAttributes = {
   /** Start Post Card Margin */
   postCardMarginUnits: {
@@ -5917,7 +5917,7 @@ var globalAttributes = {
 };
 var globalAttributes_default = globalAttributes;
 
-// ../../src/blocks/post-carousel/attributes.js
+// ../../src/blocks/post-carousel/attributes.ts
 var attributes = {
   ...layoutAttributes_default,
   ...carouselAttributes_default,
@@ -5978,7 +5978,7 @@ var verticalHeightProperty = (attributes2, device, layout = {}) => {
 };
 var verticalHeight_default = verticalHeightProperty;
 
-// ../../src/blocks/post-carousel/slideLayout.js
+// ../../src/blocks/post-carousel/slideLayout.ts
 var slideLayout = (attributes2 = {}) => ({
   paged: attributes2.postLayoutMode === "grid",
   stage: attributes2.postLayoutMode === "newsroom"
@@ -7431,7 +7431,7 @@ var buildPaginationStyleColors = (attributes2) => {
   return "";
 };
 
-// ../../src/blocks/post-carousel/classNames.js
+// ../../src/blocks/post-carousel/classNames.ts
 var WRAPPER_CLASS = "gslider-post-carousel-wrapper";
 
 // ../../src/blocks/post-carousel/styling/buildTypographyStyles.js

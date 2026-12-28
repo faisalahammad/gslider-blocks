@@ -2,6 +2,8 @@ import { Children } from '@wordpress/element';
 
 import { parsePostIds } from '@Utils/getPostQueryArgs';
 import { toAllDevices } from '@Carousel/inspector/deviceIndependent';
+import type { ReactElement } from 'react';
+import type { GridSwiperWrapperProps, PostCarouselAttributes } from './types';
 
 /**
  * Overlay Grid pages for the editor canvas.
@@ -15,15 +17,20 @@ import { toAllDevices } from '@Carousel/inspector/deviceIndependent';
  * Overlay Grid page shapes and the posts each page holds, as in
  * PostCarouselRenderer::GRID_PAGE_SIZES.
  */
-export const GRID_PAGE_SIZES = { '1-4': 5, '1-3': 4, '1-2': 3, 2: 2 };
+export const GRID_PAGE_SIZES: Record< string, number > = {
+	'1-4': 5,
+	'1-3': 4,
+	'1-2': 3,
+	2: 2,
+};
 
 /**
  * Posts on one Overlay Grid page for a shape; an unknown shape counts as 1-4.
  *
- * @param {string} shape The `gridPageShape` attribute.
- * @return {number} Posts on one page.
+ * @param shape The `gridPageShape` attribute.
+ * @return Posts on one page.
  */
-export const gridPageSize = ( shape ) => GRID_PAGE_SIZES[ shape ] || 5;
+export const gridPageSize = ( shape: string ) => GRID_PAGE_SIZES[ shape ] || 5;
 
 /** Most posts the block queries. */
 const MAX_POSTS = 30;
@@ -38,16 +45,18 @@ const MAX_POSTS = 30;
  * becomes 10). Other counts, and hand-picked posts (counted by the picks),
  * stay as they are.
  *
- * @param {Object} attributes Current block attributes.
- * @return {Object} `{ postsPerPage }` to merge into the edit, or an empty object.
+ * @param attributes Current block attributes.
+ * @return `{ postsPerPage }` to merge into the edit, or an empty object.
  */
-export const gridPostCountUpdates = ( attributes = {} ) => {
+export const gridPostCountUpdates = (
+	attributes: Partial< PostCarouselAttributes > = {}
+) => {
 	const { postsPerPage, includePosts, useRelatedPostsQuery, gridPageShape } =
 		attributes;
 	if ( ! useRelatedPostsQuery && parsePostIds( includePosts ).length > 0 ) {
 		return {};
 	}
-	const size = gridPageSize( gridPageShape );
+	const size = gridPageSize( gridPageShape! );
 	const count =
 		Number(
 			typeof postsPerPage === 'object' && postsPerPage !== null
@@ -65,12 +74,12 @@ export const gridPostCountUpdates = ( attributes = {} ) => {
 /**
  * Group rendered cards into Overlay Grid pages.
  *
- * @param {Element[]} cards    One rendered card per post.
- * @param {number}    pageSize Posts on one page.
- * @return {Element[]} One slide element per page.
+ * @param cards    One rendered card per post.
+ * @param pageSize Posts on one page.
+ * @return One slide element per page.
  */
-export const groupGridPages = ( cards, pageSize = 5 ) => {
-	const pages = [];
+export const groupGridPages = ( cards: ReactElement[], pageSize = 5 ) => {
+	const pages: ReactElement[] = [];
 	for ( let index = 0; index < cards.length; index += pageSize ) {
 		const page = cards.slice( index, index + pageSize );
 		pages.push(
@@ -89,16 +98,23 @@ export const groupGridPages = ( cards, pageSize = 5 ) => {
  * The `.swiper-wrapper` of the editor canvas. With the Overlay Grid layout
  * its cards are grouped into pages; otherwise they are its slides.
  *
- * @param {Object}  props              Component properties.
- * @param {boolean} props.isGridLayout Whether the block uses the Overlay Grid layout.
- * @param {number}  props.pageSize     Posts on one Overlay Grid page.
- * @param {Element} props.children     One rendered card per post.
- * @return {Element} The swiper wrapper element.
+ * @param props              Component properties.
+ * @param props.isGridLayout Whether the block uses the Overlay Grid layout.
+ * @param props.pageSize     Posts on one Overlay Grid page.
+ * @param props.children     One rendered card per post.
+ * @return The swiper wrapper element.
  */
-const GridSwiperWrapper = ( { isGridLayout, pageSize, children } ) => (
+const GridSwiperWrapper = ( {
+	isGridLayout,
+	pageSize,
+	children,
+}: GridSwiperWrapperProps ) => (
 	<div className="swiper-wrapper">
 		{ isGridLayout
-			? groupGridPages( Children.toArray( children ), pageSize )
+			? groupGridPages(
+					Children.toArray( children ) as ReactElement[],
+					pageSize
+			  )
 			: children }
 	</div>
 );

@@ -12,10 +12,10 @@ export const DEFAULT_POST_CAROUSEL_CONTENT_ORDER = [
  * Normalize saved contentOrder array while ensuring all default items
  * are present and duplicate keys are filtered out.
  *
- * @param {string[]} order
- * @return {string[]}
+ * @param order
+ * @return
  */
-export const normalizeContentOrder = ( order ) => {
+export const normalizeContentOrder = ( order: string[] ) => {
 	if ( ! Array.isArray( order ) || order.length === 0 ) {
 		return [ ...DEFAULT_POST_CAROUSEL_CONTENT_ORDER ];
 	}
