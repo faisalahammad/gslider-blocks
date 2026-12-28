@@ -432,6 +432,18 @@ export const matchSkus = ( skus: string[], found: StoreProduct[] ) => {
 };
 
 /**
+ * The chosen order, cleaned: an unknown one is the default. The query falls
+ * back to the date on its own while a custom field order has no key.
+ *
+ * @param value Raw order.
+ * @return Order.
+ */
+export const readProductOrderBy = ( value: unknown ) => {
+	const orderBy = sanitizeKey( value ?? 'date' );
+	return PRODUCT_ORDER_BY.includes( orderBy ) ? orderBy : 'date';
+};
+
+/**
  * Parse the query attributes; a missing attribute means its default.
  * Mirrors ProductQueryBuilder::parse_query_options().
  *
@@ -441,7 +453,7 @@ export const matchSkus = ( skus: string[], found: StoreProduct[] ) => {
 export const parseProductQueryOptions = ( attributes: Attributes = {} ) => {
 	const source = sanitizeKey( attributes.productSource ?? 'latest' );
 	const orderMetaKey = readMetaKey( attributes.orderMetaKey );
-	let orderBy = sanitizeKey( attributes.orderBy ?? 'date' );
+	let orderBy = readProductOrderBy( attributes.orderBy );
 	// A custom field order needs a key it may read; without one, newest first.
 	if ( orderBy === 'meta_value_num' && ! orderMetaKey ) {
 		orderBy = 'date';
@@ -481,7 +493,7 @@ export const parseProductQueryOptions = ( attributes: Attributes = {} ) => {
 			0,
 			Math.min( MAX_OFFSET, readDesktopInt( attributes, 'offset', 0 ) )
 		),
-		orderBy: PRODUCT_ORDER_BY.includes( orderBy ) ? orderBy : 'date',
+		orderBy,
 		orderMetaKey: orderBy === 'meta_value_num' ? orderMetaKey : '',
 		featuredFirst: notEmpty( attributes.featuredFirst ),
 		order: [ 'asc', 'desc' ].includes( order ) ? order : 'desc',

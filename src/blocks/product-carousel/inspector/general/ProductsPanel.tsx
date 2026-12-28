@@ -27,6 +27,7 @@ import {
 	countTermFilters,
 	readDate,
 	readMetaFilter,
+	readProductOrderBy,
 	PRODUCT_TYPES,
 } from '@Utils/getProductQueryArgs';
 import { META_COMPARE_OPTIONS } from '@Constants/query-constants';
@@ -134,6 +135,21 @@ const ORDER_HELP: Record< string, string > = {
 	),
 	meta_value_num: __(
 		'Products without the field do not show. A key that starts with an underscore is not read.',
+		'gslider-blocks'
+	),
+};
+
+/**
+ * Help of the custom field order while it has no key it may read: the query
+ * sorts by date then, in the chosen sort order.
+ */
+const NO_ORDER_KEY_HELP: Record< string, string > = {
+	desc: __(
+		'Until a key is entered, the newest products show first. A key that starts with an underscore is not read.',
+		'gslider-blocks'
+	),
+	asc: __(
+		'Until a key is entered, the oldest products show first. A key that starts with an underscore is not read.',
 		'gslider-blocks'
 	),
 };
@@ -1043,7 +1059,7 @@ const ProductsPanel = ( {
 	} = attributes;
 	const {
 		source,
-		orderBy,
+		orderMetaKey,
 		order,
 		relatedProduct,
 		relatedFallback,
@@ -1055,6 +1071,13 @@ const ProductsPanel = ( {
 		taxonomyTerms,
 		skus,
 	} = parseProductQueryOptions( attributes );
+	// The stored choice, not the date the query uses while the key is empty:
+	// the key field shows only for this order.
+	const orderBy = readProductOrderBy( attributes.orderBy );
+	const orderHelp =
+		orderBy === 'meta_value_num' && ! orderMetaKey
+			? NO_ORDER_KEY_HELP[ order ]
+			: ORDER_HELP[ orderBy ];
 	const { hasBrands, others } = useProductTaxonomies();
 	const taxonomyOptions = [
 		{ value: '', label: __( 'None', 'gslider-blocks' ) },
@@ -1324,9 +1347,9 @@ const ProductsPanel = ( {
 							}
 						/>
 					) }
-					{ ORDER_HELP[ orderBy ] && (
+					{ orderHelp && (
 						<p className="components-base-control__help">
-							{ ORDER_HELP[ orderBy ] }
+							{ orderHelp }
 						</p>
 					) }
 					{ orderBy !== 'rand' &&
