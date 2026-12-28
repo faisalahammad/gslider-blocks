@@ -11,6 +11,7 @@ import captionClasses from './captionClasses';
 import { captionsData, captionsTrack } from './captionsFile';
 import { CURTAIN, CURTAIN_CLASS } from './curtain';
 import { RISE, RISE_CLASS } from './rise';
+import { SLICES, SLICES_CLASS } from './slices';
 import { splitClasses } from './captionSplit';
 import { withDeviceImages } from './deviceImages';
 import { hasImageOverlay, slideOverlayClass } from './imageOverlay';
@@ -176,6 +177,10 @@ export default function Save( { attributes: stored }: SaveProps ) {
 		}${ effect === CURTAIN ? ` ${ CURTAIN_CLASS }` : '' }${
 			effect === RISE && showsSingleSlide( RISE, carouselPerColumn )
 				? ` ${ RISE_CLASS }`
+				: ''
+		}${
+			effect === SLICES && showsSingleSlide( SLICES, carouselPerColumn )
+				? ` ${ SLICES_CLASS }`
 				: ''
 		}${ namesClass( attributes ) }${ presetClass( chosen ) }`,
 		...( globalID ? { id: globalID } : {} ),

@@ -231,6 +231,62 @@ export const heroNotchStyles: PresetStyles = {
 };
 
 /**
+ * The layout "Slices": the picture hangs over a few upright panels, and the next
+ * one is pushed up through them. The text stands on the wide panel, the buttons
+ * on the narrow one. More is in `styles/_hero-slices.scss`.
+ */
+export const heroSlicesStyles: PresetStyles = {
+	...sharedStyles,
+	presetLayout: 'slices',
+
+	carouselEffect: 'slices',
+	speed: { Desktop: 1200, Tablet: 1100, Mobile: 950 },
+	showAutoplayProgress: false,
+	autoplayProgressColor: '',
+	kenBurnsEffect: 'none',
+
+	layoutHeight: { Desktop: '620', Tablet: '560', Mobile: '' },
+	imageAspectRatio: { Desktop: '', Tablet: '', Mobile: '2/3' },
+	globalNormalClassicColor: '',
+
+	imageCaptionFontSize: { Desktop: '34', Tablet: '29', Mobile: '23' },
+	imageCaptionFontWeight: '500',
+	imageCaptionLineHeight: { Desktop: '40', Tablet: '34', Mobile: '27' },
+	imageCaptionLetterSpacing: {
+		Desktop: '-1',
+		Tablet: '-0.8',
+		Mobile: '-0.6',
+	},
+	imageCaptionPaddingDesktop: { ...box( '32' ), top: '24', bottom: '60' },
+	imageCaptionPaddingTablet: { ...box( '26' ), top: '24', bottom: '60' },
+	imageCaptionPaddingMobile: { ...box( '18' ), bottom: '46' },
+
+	imageButtonFontSize: allDevices( '15' ),
+	imageButtonFontWeight: '600',
+
+	navigationArrowDirection: 'column',
+	navigationArrowPositionRightOffset: {
+		Desktop: '24',
+		Tablet: '20',
+		Mobile: '12',
+	},
+	navigationArrowPositionBottomOffset: {
+		Desktop: '24',
+		Tablet: '24',
+		Mobile: '14',
+	},
+	navigationArrowGap: { Desktop: '8', Tablet: '8', Mobile: '6' },
+	navigationArrowWidth: { Desktop: '48', Tablet: '48', Mobile: '44' },
+	navigationArrowHeight: { Desktop: '48', Tablet: '48', Mobile: '44' },
+	navigationArrowSize: allDevices( '18' ),
+	navigationArrowColor: '#15181b',
+	navigationArrowNormalClassicColor: '#ffffff',
+	navigationArrowHoverClassicColor: '#e4e6e8',
+
+	paginationFractionFontSize: allDevices( '13' ),
+};
+
+/**
  * Picker thumbnail: one dark picture with two large lines of text, and a row of
  * names, each with a line above it. One line is filled in part.
  *
@@ -281,6 +337,11 @@ const presetHero: Preset = {
 			value: 'notch',
 			label: __( 'Notch', 'gslider-blocks' ),
 			styles: heroNotchStyles,
+		},
+		{
+			value: 'slices',
+			label: __( 'Slices', 'gslider-blocks' ),
+			styles: heroSlicesStyles,
 		},
 	],
 	styles: heroStyles,

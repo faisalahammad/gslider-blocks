@@ -1070,6 +1070,208 @@ test( 'hero, notch: the next picture rises in its frame, and the text changes in
 } );
 
 /**
+ * What shows of the pictures of the layout Slices.
+ *
+ * @param {Element} root Wrapper of the slider.
+ * @return {Object} The pictures in view, the tops of the panels of each, and faults.
+ */
+const slices = ( root ) => {
+	const track = root.querySelector( ':scope > .swiper' );
+	const frame = track.getBoundingClientRect();
+	const faults = [];
+	const shown = Array.from( track.swiper.slides ).filter(
+		( slide ) => window.getComputedStyle( slide ).visibility !== 'hidden'
+	);
+	const tops = shown.map( ( slide ) => {
+		const box = slide.getBoundingClientRect();
+		if ( Math.abs( box.left - frame.left ) > 1 ) {
+			faults.push( 'a slide is not in its place' );
+		}
+		return ( slide.style.clipPath.match( /M[^Z]*Z/g ) ?? [] ).map(
+			( part ) => Number( part.match( /-?[\d.]+/g )[ 1 ] )
+		);
+	} );
+	const text = track.swiper.slides[ track.swiper.activeIndex ].querySelector(
+		'.gslider-image-slider-caption'
+	);
+	const words = document.createRange();
+	words.selectNodeContents( text );
+	const wide =
+		text.closest( '.gslider-image-slider-caption' ).getBoundingClientRect()
+			.width / frame.width;
+	if ( wide > 0.57 ) {
+		faults.push( 'the text is wider than its panel' );
+	}
+	const button = track
+		.querySelector( '.swiper-button-next' )
+		.getBoundingClientRect();
+	if ( words.getBoundingClientRect().right > button.left ) {
+		faults.push( 'the text runs under the buttons' );
+	}
+	return {
+		pictures: shown.map( ( slide ) => slide.querySelector( 'img' ).alt ),
+		tops,
+		faults,
+	};
+};
+
+const openSlices = async ( page, index ) => {
+	await page.goto( '/image-hero-slices/' );
+	const slider = new Slider( page, 'image-slider' );
+	slider.root = page.locator( '.has-layout-slices' ).nth( index );
+	slider.track = slider.root.locator( '.swiper' ).first();
+	slider.next = slider.root.locator( '.swiper-button-next' );
+	slider.prev = slider.root.locator( '.swiper-button-prev' );
+	await slider.ready();
+	await slider.root.locator( '.gslider-play-pause' ).click();
+	// Rests with this picture alone, in all of its panels.
+	const rests = async ( number ) => {
+		await expect
+			.poll( () => slider.root.evaluate( slices ) )
+			.toMatchObject( {
+				pictures: [ `Image ${ number + 1 }` ],
+				faults: [],
+			} );
+		await slider.settle();
+		const { tops } = await slider.root.evaluate( slices );
+		expect( tops ).toHaveLength( 1 );
+		expect( tops[ 0 ].every( ( top ) => top === 0 ) ).toBe( true );
+		return tops[ 0 ].length;
+	};
+	const swipe = async ( by ) => {
+		const box = await slider.track.boundingBox();
+		const x = box.x + box.width / 2;
+		await page.mouse.move( x, box.y + 200 );
+		await page.mouse.down();
+		for ( const part of [ 0.25, 0.5, 0.75, 1 ] ) {
+			await page.mouse.move( x + by * part, box.y + 200 );
+		}
+		await page.mouse.up();
+	};
+	return { slider, rests, swipe };
+};
+
+for ( const [ name, width, index, panels ] of [
+	[ '1280px', 1280, 0, 4 ],
+	[ '820px', 820, 0, 4 ],
+	[ '390px', 390, 0, 3 ],
+	[ 'narrow column', 1280, 2, 3 ],
+] ) {
+	test( `hero, slices: one picture over the panels, and the text on the wide one, ${ name }`, async ( {
+		page,
+	} ) => {
+		await page.setViewportSize( { width, height: 900 } );
+		const { slider, rests, swipe } = await openSlices( page, index );
+		expect( await rests( 0 ) ).toBe( panels );
+		await slider.next.click();
+		await rests( 1 );
+		await slider.prev.click();
+		await rests( 0 );
+		await slider.prev.click();
+		await rests( 5 );
+		await swipe( -120 );
+		await rests( 0 );
+		expect( await slider.root.evaluate( lostWords ) ).toEqual( [] );
+		expect(
+			await page.evaluate(
+				() => document.documentElement.scrollWidth - window.innerWidth
+			)
+		).toBeLessThanOrEqual( 0 );
+	} );
+}
+
+test( 'hero, slices: the panels change one after another, and a finger takes them where they are', async ( {
+	page,
+} ) => {
+	await page.setViewportSize( { width: 1280, height: 900 } );
+	const { slider, rests } = await openSlices( page, 0 );
+	await rests( 0 );
+	await slider.root.evaluate( ( root ) =>
+		root.querySelector( '.swiper' ).swiper.slideNext( 6000 )
+	);
+	await page.waitForTimeout( 1500 );
+	const before = await slider.root.evaluate( slices );
+	expect( before.pictures ).toHaveLength( 2 );
+	const coming = before.tops.at( -1 );
+	coming
+		.slice( 1 )
+		.forEach( ( top, index ) =>
+			expect( top ).toBeGreaterThan( coming[ index ] )
+		);
+	const box = await slider.track.boundingBox();
+	const x = box.x + box.width / 2;
+	await page.mouse.move( x, box.y + 200 );
+	await page.mouse.down();
+	await page.mouse.move( x - 8, box.y + 200 );
+	await page.mouse.move( x - 12, box.y + 200 );
+	const taken = await slider.root.evaluate( slices );
+	expect( taken.pictures ).toEqual( before.pictures );
+	expect( Math.abs( taken.tops.at( -1 )[ 0 ] - coming[ 0 ] ) ).toBeLessThan(
+		120
+	);
+	await page.mouse.up();
+	await rests( 1 );
+} );
+
+test( 'hero, slices: a short touch does not stop the move', async ( {
+	page,
+} ) => {
+	const { slider, rests } = await openSlices( page, 0 );
+	await slider.next.click();
+	await page.waitForTimeout( 200 );
+	const box = await slider.track.boundingBox();
+	await page.mouse.move( box.x + box.width / 2, box.y + 100 );
+	await page.mouse.down();
+	await page.mouse.up();
+	await rests( 1 );
+} );
+
+test( 'hero, slices: without a loop it ends at both sides', async ( {
+	page,
+} ) => {
+	const { slider, rests } = await openSlices( page, 1 );
+	await rests( 0 );
+	await expect( slider.prev ).toHaveClass( /swiper-button-disabled/ );
+	// Straight to the last one, not through the others.
+	await slider.root.evaluate( ( root ) =>
+		root.querySelector( '.swiper' ).swiper.slideTo( 5 )
+	);
+	await rests( 5 );
+	await expect( slider.next ).toHaveClass( /swiper-button-disabled/ );
+	await slider.prev.click();
+	await rests( 4 );
+} );
+
+test( 'hero, slices: nothing moves with reduced motion', async ( { page } ) => {
+	await page.emulateMedia( { reducedMotion: 'reduce' } );
+	await page.goto( '/image-hero-slices/' );
+	const root = page.locator( '.has-layout-slices' ).first();
+	await expect( root.locator( '.swiper-initialized' ).first() ).toBeVisible();
+	await root.locator( '.swiper-button-next' ).click();
+	const { pictures, tops } = await root.evaluate( slices );
+	expect( pictures ).toEqual( [ 'Image 2' ] );
+	expect( tops[ 0 ].every( ( top ) => top === 0 ) ).toBe( true );
+} );
+
+test( 'hero, slices: the panels stand before the script runs', async ( {
+	browser,
+} ) => {
+	const context = await browser.newContext( {
+		javaScriptEnabled: false,
+	} );
+	const page = await context.newPage();
+	await page.goto( '/image-hero-slices/' );
+	const slides = page
+		.locator( '.has-layout-slices' )
+		.first()
+		.locator( '.swiper-slide' );
+	await expect( slides.first() ).toBeVisible();
+	await expect( slides.nth( 1 ) ).toBeHidden();
+	await expect( slides.first() ).toHaveCSS( 'mask-image', /gradient/ );
+	await context.close();
+} );
+
+/**
  * What shows of the pictures of the layout Lineup, from the left to the right.
  *
  * @param {Element} root Wrapper of the slider.

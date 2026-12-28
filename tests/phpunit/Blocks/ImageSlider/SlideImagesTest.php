@@ -163,7 +163,7 @@ $with_effect = static function ( string $effect, string $tablet ) use ( $service
 	);
 	return $sizes_of( $service->add_file_sizes( $html, array( 'attrs' => array( 'images' => array( array( 'id' => 11, 'url' => $old_url ) ) ) ) ) );
 };
-foreach ( array( 'fade', 'flip', 'cube', 'cards', 'creative', 'curtain', 'rise' ) as $effect ) {
+foreach ( array( 'fade', 'flip', 'cube', 'cards', 'creative', 'curtain', 'rise', 'slices' ) as $effect ) {
 	gslider_slide_images_same( "{$effect}: a slide is as wide as the slider", array( '100vw' ), $with_effect( $effect, '1' ) );
 	gslider_slide_images_same( "{$effect}: it slides with one and a half columns on tablets", array( '(min-width: 1025px) 100vw, (min-width: 768px) calc((100vw - 10px) / 1.5), 100vw' ), $with_effect( $effect, '1.5' ) );
 	gslider_slide_images_same( "{$effect}: it slides with two columns on tablets", array( '(min-width: 1025px) 100vw, (min-width: 768px) calc((100vw - 20px) / 2), 100vw' ), $with_effect( $effect, '2' ) );

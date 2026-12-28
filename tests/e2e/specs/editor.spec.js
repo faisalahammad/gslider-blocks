@@ -3395,6 +3395,23 @@ test( 'the presets Hero and Coverflow have a choice of layouts, and undo takes o
 	);
 	await expect.poll( chosen ).toEqual( [ 'hero', 'chapters', 'curtain' ] );
 
+	await layout.selectOption( 'slices' );
+	await expect.poll( chosen ).toEqual( [ 'hero', 'slices', 'slices' ] );
+	await expect( wrapper ).toHaveClass( /is-effect-slices/ );
+	await expect
+		.poll( () =>
+			wrapper.evaluate(
+				( element ) =>
+					element.querySelector( '.swiper-slide-active' ).style
+						.clipPath
+			)
+		)
+		.toMatch( /^path\(/ );
+	await page.evaluate( () =>
+		window.wp.data.dispatch( 'core/editor' ).undo()
+	);
+	await expect.poll( chosen ).toEqual( [ 'hero', 'chapters', 'curtain' ] );
+
 	await card( 'Coverflow' ).click();
 	await expect
 		.poll( chosen )

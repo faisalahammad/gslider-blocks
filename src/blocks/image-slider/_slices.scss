@@ -1,0 +1,96 @@
+/*
+ * The effect Slices: the slides lie on top of each other, and runSlices.ts cuts
+ * each to its parts of the panels. The measures are those of slices.ts.
+ */
+.gslider-image-slider-wrapper.is-effect-slices > .swiper:not(.gslider-post-thumbs) {
+	container-type: inline-size;
+
+	// The widths of the wide and the narrow panel, for the text and the controls.
+	> * {
+		--gslider-slices-gap: 8px;
+		--gslider-slices-wide: calc((100cqi - 24px) * 0.44);
+		--gslider-slices-middle: calc((100cqi - 24px) * 0.28);
+		--gslider-slices-narrow: calc((100cqi - 24px) * 0.105);
+	}
+
+	@container (max-width: 999.98px) {
+
+		> * {
+			--gslider-slices-wide: calc((100cqi - 24px) * 0.46);
+			--gslider-slices-middle: calc((100cqi - 24px) * 0.26);
+			--gslider-slices-narrow: calc((100cqi - 24px) * 0.115);
+		}
+	}
+
+	@container (max-width: 599.98px) {
+
+		> * {
+			--gslider-slices-gap: 5px;
+			--gslider-slices-wide: calc((100cqi - 10px) * 0.56);
+			--gslider-slices-middle: calc((100cqi - 10px) * 0.25);
+			--gslider-slices-narrow: calc((100cqi - 10px) * 0.19);
+		}
+	}
+
+	> .swiper-wrapper {
+		display: grid;
+		grid-template-columns: 100%;
+
+		> .swiper-slide {
+			grid-area: 1 / 1;
+			width: 100%;
+			margin: 0;
+		}
+	}
+
+	// The panels stand before the slider runs, and without scripts.
+	&:not(.swiper-initialized) > .swiper-wrapper > .swiper-slide {
+		$wide: var(--gslider-slices-wide);
+		$middle: calc(#{$wide} + var(--gslider-slices-gap));
+		$narrow: calc(100% - var(--gslider-slices-narrow));
+
+		--gslider-slices-to: right;
+		mask-image: linear-gradient(to var(--gslider-slices-to), #000 $wide, transparent 0 $middle, #000 0 calc($middle + var(--gslider-slices-middle)), transparent 0 calc($middle + var(--gslider-slices-middle) + var(--gslider-slices-gap)), #000 0 calc($narrow - var(--gslider-slices-gap)), transparent 0 $narrow, #000 0);
+
+		&:dir(rtl) {
+			--gslider-slices-to: left;
+		}
+
+		&:not(:first-child) {
+			visibility: hidden;
+		}
+	}
+}
+
+// The text on the picture stands on the wide panel.
+.gslider-image-slider-wrapper.is-effect-slices:not([class*="is-caption-below"], [class*="is-caption-split"]) > .swiper > .swiper-wrapper .gslider-image-slider-content-wrapper .gslider-image-slider-caption {
+	align-self: flex-start;
+	inset-inline: 0 auto;
+	width: var(--gslider-slices-wide);
+	max-width: 100%;
+
+	// The fade above it would reach the next panel.
+	&::before {
+		inset-inline: 0;
+	}
+}
+
+// Below or beside it, the old text is gone before the new one comes.
+.gslider-image-slider-wrapper.is-effect-slices:is([class*="is-caption-below"], [class*="is-caption-split"]) > .swiper.swiper-initialized > .swiper-wrapper {
+
+	.gslider-image-slider-caption {
+		transition: opacity 0.4s ease 0.35s;
+	}
+
+	> .swiper-slide:not(.swiper-slide-active) .gslider-image-slider-caption {
+		opacity: 0;
+		transition: opacity 0.15s ease;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+
+		> .swiper-slide .gslider-image-slider-caption {
+			transition: none;
+		}
+	}
+}

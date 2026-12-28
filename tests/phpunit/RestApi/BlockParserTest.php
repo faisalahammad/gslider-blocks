@@ -1457,6 +1457,7 @@ class BlockParserTest {
 			'creative' => [],
 			'curtain'  => [],
 			'rise'     => [],
+			'slices'   => [],
 		];
 		foreach ( array_keys( $own_options ) as $effect ) {
 			$image = $this->normalize(
@@ -2099,7 +2100,7 @@ class BlockParserTest {
 		$this->assert_true( [ 'auto', 1.0, 2.0 ] === array_column( $config['breakpoints'], 'slidesPerView' ) && [] === array_column( $config['breakpoints'], 'grid' ), 'image-slider: natural width on the horizontal device, no rows on the others' );
 		$config = $this->normalize( [ 'carouselRows' => [ 'Desktop' => 2, 'Tablet' => 2, 'Mobile' => 2 ], 'carouselAutoWidth' => [] ] + $by_device, 'gslider-blocks/image-slider' )['swiperConfig'];
 		$this->assert_true( 'vertical' === $config['direction'] && [ 2, 1, 1 ] === array_column( array_column( $config['breakpoints'], 'grid' ), 'rows' ), 'image-slider: rows on the horizontal device' );
-		foreach ( [ [ 'carouselVerticalDevices' => [ 'Desktop' => false, 'Tablet' => false, 'Mobile' => false ] ], [ 'carouselEffect' => 'coverflow' ], [ 'carouselEffect' => 'creative' ], [ 'carouselEffect' => 'lineup' ], [ 'carouselEffect' => 'ring' ], [ 'carouselMode' => 'marquee' ], [ 'carouselDirection' => 'up' ] ] as $change ) {
+		foreach ( [ [ 'carouselVerticalDevices' => [ 'Desktop' => false, 'Tablet' => false, 'Mobile' => false ] ], [ 'carouselEffect' => 'coverflow' ], [ 'carouselEffect' => 'creative' ], [ 'carouselEffect' => 'lineup' ], [ 'carouselEffect' => 'ring' ], [ 'carouselEffect' => 'slices' ], [ 'carouselMode' => 'marquee' ], [ 'carouselDirection' => 'up' ] ] as $change ) {
 			$config = $this->normalize( $change + $vertical, 'gslider-blocks/image-slider' )['swiperConfig'];
 			$this->assert_true( ! isset( $config['direction'] ) && ! isset( $config['touchReleaseOnEdges'] ) && true === $config['mousewheel'] && true === $config['pagination']['dynamicBullets'] && ! isset( $config['pagination']['progressbarOpposite'] ), 'image-slider: horizontal with ' . json_encode( $change ) );
 		}

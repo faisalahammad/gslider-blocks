@@ -596,6 +596,15 @@ const PAGES = {
 		),
 		preset( 'hero-notch', titledSlides ),
 	],
+	// With a loop, without one, and in a narrow column.
+	'image-hero-slices': [
+		preset( 'hero-slices', titledSlides ),
+		preset( 'hero-slices', titledSlides, { infiniteLoop: false } ),
+		'<!-- wp:html --><style>.e2e-narrow { width: 320px; }</style><!-- /wp:html -->',
+		'<!-- wp:group {"className":"e2e-narrow"} --><div class="wp-block-group e2e-narrow">',
+		preset( 'hero-slices', titledSlides ),
+		'</div><!-- /wp:group -->',
+	],
 	// As wide as the window, without a loop, with three pictures, in a narrow column.
 	'image-lineup': [
 		'<!-- wp:group {"align":"full"} --><div class="wp-block-group alignfull">',

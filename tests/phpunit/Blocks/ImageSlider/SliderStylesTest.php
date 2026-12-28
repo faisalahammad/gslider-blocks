@@ -276,6 +276,7 @@ class SliderStylesTest {
 			array( array( 'preset-next-up' ), $this->slider( 'is-preset-next-up' ), 'A preset' ),
 			array( array( 'features', 'preset-hero' ), $this->slider( 'is-preset-hero has-rows' ), 'A preset with a feature' ),
 			array( array( 'features' ), $this->slider( 'is-effect-lineup' ), 'The effect Lineup' ),
+			array( array( 'features', 'preset-hero' ), $this->slider( 'is-effect-slices has-layout-slices is-preset-hero' ), 'The layout Slices of a preset' ),
 			array( array( 'features', 'preset-coverflow' ), $this->slider( 'is-effect-lineup has-layout-lineup is-preset-coverflow' ), 'The layout Lineup of a preset' ),
 		);
 		foreach ( $cases as list( $expected, $html, $message ) ) {

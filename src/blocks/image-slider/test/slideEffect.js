@@ -29,6 +29,8 @@ const EFFECT_OPTIONS = {
 	curtain: {},
 	// It runs as Creative, see rise.ts.
 	rise: {},
+	// It draws itself, see runSlices.ts.
+	slices: {},
 };
 const EFFECTS = Object.keys( EFFECT_OPTIONS );
 
@@ -197,9 +199,14 @@ describe( 'withSlideEffect', () => {
 
 	const others = savedSettings.filter(
 		( [ , { effect } ] ) =>
-			! [ 'fade', 'cards', 'creative', 'curtain', 'rise' ].includes(
-				effect
-			)
+			! [
+				'fade',
+				'cards',
+				'creative',
+				'curtain',
+				'rise',
+				'slices',
+			].includes( effect )
 	);
 
 	it( 'finds saved sliders of both kinds', () => {

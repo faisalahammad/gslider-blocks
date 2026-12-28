@@ -1,5 +1,70 @@
 @use "hero-chapters" as chapters;
 @use "hero-notch" as notch;
+@use "hero-slices" as slices;
+
+// A headline over the picture, with a fade behind it.
+@mixin text-on-picture {
+	--gslider-caption-scrim-from: rgba(6, 10, 12, 0.88);
+	--gslider-caption-scrim-to: rgba(6, 10, 12, 0.62);
+
+	.gslider-image-slider-caption {
+		text-align: start;
+		text-wrap: balance;
+	}
+
+	// The text can cover the whole picture. A press on it is meant for the link
+	// or the lightbox of the picture.
+	.gslider-image-item:has(.gslider-image-link) ~ .gslider-image-slider-caption {
+		pointer-events: none;
+	}
+
+	.swiper-slide-active .gslider-image-slider-caption :is(a, button),
+	.swiper:not(.swiper-fade, .swiper-cube, .swiper-flip, .swiper-cards, .swiper-creative) .gslider-image-slider-caption :is(a, button) {
+		pointer-events: auto;
+	}
+
+	// A text that is higher than the picture makes the picture higher. All the
+	// slides follow it. A vertical slider needs the height of its settings.
+	&:not([class*="is-caption-below"], [class*="is-caption-split"]) > .swiper:not(.swiper-vertical) > .swiper-wrapper > .swiper-slide {
+		display: flex;
+		flex-direction: column;
+		height: auto;
+
+		> .gslider-image-slider-content-wrapper {
+			flex: 1 0 auto;
+			// Where it cannot grow, the first lines are the ones that stay.
+			justify-content: flex-start;
+			min-height: min-content;
+
+			// A phone has a ratio in place of a height, which keeps to its size with
+			// `min-content`, and with `hidden`.
+			@media (max-width: 767px) {
+				overflow: clip;
+				min-height: auto;
+			}
+
+			> .gslider-image-item {
+				position: absolute;
+				inset: 0;
+			}
+
+			> .gslider-image-slider-caption {
+				position: relative;
+				flex: none;
+				align-self: stretch;
+				margin-block-start: auto;
+			}
+		}
+	}
+
+	// The part of the fade above the text, 48px in the shared rule. It ends
+	// slowly: an even fade of this height begins with a line on a bright sky.
+	// Written downward, because the shared rule turns it over.
+	&.has-caption-gradient .gslider-image-slider-content-wrapper .gslider-image-slider-caption::before {
+		height: 220px;
+		background: linear-gradient(var(--gslider-caption-scrim-to), rgba(6, 10, 12, 0.47) 20%, rgba(6, 10, 12, 0.29) 42%, rgba(6, 10, 12, 0.13) 64%, rgba(6, 10, 12, 0.04) 83%, transparent) padding-box;
+	}
+}
 
 /*
  * Preset "Hero": what its settings in presets/presetHero.tsx cannot say. The
@@ -8,7 +73,7 @@
 @mixin styles {
 
 	// Light: a color or a size of the settings wins.
-	.gslider-image-slider-wrapper:where(.is-preset-hero:not(.has-layout-notch)) {
+	.gslider-image-slider-wrapper:where(.is-preset-hero:not(.has-layout-notch, .has-layout-slices)) {
 
 		:is(.swiper-button-prev, .swiper-button-next):hover {
 			background: rgba(255, 255, 255, 0.16);
@@ -26,71 +91,17 @@
 		}
 	}
 
-	// "Notch" has no text on the picture, and rules of its own.
+	// The text on the picture. "Notch" has none there.
 	.gslider-image-slider-wrapper.is-preset-hero:where(:not(.has-layout-notch)) {
-		--gslider-caption-scrim-from: rgba(6, 10, 12, 0.88);
-		--gslider-caption-scrim-to: rgba(6, 10, 12, 0.62);
 
-		.gslider-image-slider-caption {
-			text-align: start;
-			text-wrap: balance;
-		}
+		@include text-on-picture;
+	}
+
+	// The controls and the headline. "Notch" and "Slices" have rules of their own.
+	.gslider-image-slider-wrapper.is-preset-hero:where(:not(.has-layout-notch, .has-layout-slices)) {
 
 		.gslider-image-slider-caption-text {
 			max-inline-size: 17ch;
-		}
-
-		// The text can cover the whole picture. A press on it is meant for the link
-		// or the lightbox of the picture.
-		.gslider-image-item:has(.gslider-image-link) ~ .gslider-image-slider-caption {
-			pointer-events: none;
-		}
-
-		.swiper-slide-active .gslider-image-slider-caption :is(a, button),
-		.swiper:not(.swiper-fade, .swiper-cube, .swiper-flip, .swiper-cards, .swiper-creative) .gslider-image-slider-caption :is(a, button) {
-			pointer-events: auto;
-		}
-
-		// A text that is higher than the picture makes the picture higher. All the
-		// slides follow it. A vertical slider needs the height of its settings.
-		&:not([class*="is-caption-below"], [class*="is-caption-split"]) > .swiper:not(.swiper-vertical) > .swiper-wrapper > .swiper-slide {
-			display: flex;
-			flex-direction: column;
-			height: auto;
-
-			> .gslider-image-slider-content-wrapper {
-				flex: 1 0 auto;
-				// Where it cannot grow, the first lines are the ones that stay.
-				justify-content: flex-start;
-				min-height: min-content;
-
-				// A phone has a ratio in place of a height, which keeps to its size with
-				// `min-content`, and with `hidden`.
-				@media (max-width: 767px) {
-					overflow: clip;
-					min-height: auto;
-				}
-
-				> .gslider-image-item {
-					position: absolute;
-					inset: 0;
-				}
-
-				> .gslider-image-slider-caption {
-					position: relative;
-					flex: none;
-					align-self: stretch;
-					margin-block-start: auto;
-				}
-			}
-		}
-
-		// The part of the fade above the text, 48px in the shared rule. It ends
-		// slowly: an even fade of this height begins with a line on a bright sky.
-		// Written downward, because the shared rule turns it over.
-		&.has-caption-gradient .gslider-image-slider-content-wrapper .gslider-image-slider-caption::before {
-			height: 220px;
-			background: linear-gradient(var(--gslider-caption-scrim-to), rgba(6, 10, 12, 0.47) 20%, rgba(6, 10, 12, 0.29) 42%, rgba(6, 10, 12, 0.13) 64%, rgba(6, 10, 12, 0.04) 83%, transparent) padding-box;
 		}
 
 		.gslider-autoplay-progress {
@@ -250,3 +261,4 @@
 @include styles;
 @include chapters.styles;
 @include notch.styles;
+@include slices.styles;

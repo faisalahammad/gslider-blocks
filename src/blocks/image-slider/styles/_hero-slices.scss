@@ -1,0 +1,103 @@
+/*
+ * The layout "Slices" of the preset Hero: the text and the number stand on the
+ * wide panel, the buttons on the narrow one. The panels are in `_slices.scss`.
+ */
+@mixin styles {
+
+	// Light: a color or a size of the settings wins.
+	.gslider-image-slider-wrapper:where(.is-preset-hero.has-layout-slices) {
+
+		.gslider-image-slider-button {
+			line-height: 24px;
+			letter-spacing: 0;
+			text-underline-offset: 6px;
+
+			&:is(:hover, :focus-visible) {
+				text-decoration-thickness: 2px;
+			}
+		}
+	}
+
+	.gslider-image-slider-wrapper.is-preset-hero.has-layout-slices.is-effect-slices > .swiper {
+		--gslider-slices-button: 48px;
+		--gslider-slices-edge: 24px;
+
+		@media (max-width: 767px) {
+			--gslider-slices-button: 44px;
+			--gslider-slices-edge: 14px;
+		}
+
+		// In the middle of the narrow panel.
+		> [class*="gslider-navigation-"].inside.bottom-right.bottom-right {
+			inset-inline: auto 0;
+			inset-block: auto var(--gslider-slices-edge);
+			width: var(--gslider-slices-narrow);
+		}
+
+		> .gslider-play-pause.gslider-play-pause.gslider-play-pause.gslider-play-pause {
+			inset-block: var(--gslider-slices-edge) auto;
+			inset-inline: auto calc((var(--gslider-slices-narrow) - var(--gslider-slices-button)) / 2);
+			width: var(--gslider-slices-button);
+			height: var(--gslider-slices-button);
+			background: #fff;
+			color: #15181b;
+
+			&:hover {
+				background: #e4e6e8;
+			}
+		}
+
+		// They stay visible on a white picture.
+		:is(.swiper-button-prev, .swiper-button-next, .gslider-play-pause.gslider-play-pause.gslider-play-pause.gslider-play-pause):not(:focus-visible) {
+			box-shadow: 0 0 0 1px rgba(13, 16, 19, 0.1);
+		}
+
+		// The line below the text.
+		> .swiper-pagination:is(.swiper-pagination-fraction, .swiper-pagination-bullets) {
+			inset-block: auto 24px;
+			inset-inline: 32px auto;
+			width: calc(var(--gslider-slices-wide) - 64px);
+			line-height: 20px;
+			text-align: start;
+			transform: none;
+			font-variant-numeric: tabular-nums;
+			pointer-events: none;
+
+			> * {
+				pointer-events: auto;
+			}
+
+			// The space of the text goes by the device.
+			@media (max-width: 1024px) {
+				inset-inline: 26px auto;
+				width: calc(var(--gslider-slices-wide) - 52px);
+			}
+
+			@media (max-width: 767px) {
+				inset-block-end: 16px;
+				inset-inline: 18px auto;
+				width: calc(var(--gslider-slices-wide) - 36px);
+			}
+		}
+	}
+
+	.gslider-image-slider-wrapper.is-preset-hero.has-layout-slices {
+
+		// One picture has nothing to wait for.
+		&:not(:has(.swiper-wrapper > :nth-child(2))) > .swiper {
+
+			> .gslider-play-pause,
+			> .gslider-autoplay-progress,
+			> .swiper-pagination.swiper-pagination.swiper-pagination {
+				display: none;
+			}
+		}
+
+		@media (forced-colors: active) {
+
+			.swiper-pagination-fraction {
+				background: Canvas;
+			}
+		}
+	}
+}

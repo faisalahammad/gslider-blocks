@@ -14,7 +14,7 @@
  */
 import definitions from '../../attributes';
 import { coverflowLineupStyles } from '../../presets/presetCoverflow';
-import { heroNotchStyles } from '../../presets/presetHero';
+import { heroNotchStyles, heroSlicesStyles } from '../../presets/presetHero';
 import applyPreset, { applyStyles } from './applyPreset';
 
 const DEVICES = [ 'Desktop', 'Tablet', 'Mobile' ];
@@ -1289,6 +1289,10 @@ export const savedCases = [
 	} ),
 	slider( 'preset-hero-notch', {
 		...applyStyles( {}, heroNotchStyles ),
+		...noDotCorners,
+	} ),
+	slider( 'preset-hero-slices', {
+		...applyStyles( {}, heroSlicesStyles ),
 		...noDotCorners,
 	} ),
 	slider( 'preset-thumbnails', applyPreset( {}, 'thumbnails' ) ),

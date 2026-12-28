@@ -58,6 +58,7 @@ if ( ! class_exists( SliderStyles::class, false ) ) {
 			'is-effect-lineup',
 			'is-effect-ring',
 			'is-effect-rise',
+			'is-effect-slices',
 			'is-mode-unfold',
 			'is-vertical-',
 		);
