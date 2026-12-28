@@ -4,17 +4,18 @@ import { PanelBody } from '@wordpress/components';
 import ColorControl from '@Components/color-control';
 import ResponsiveRangeControl from '@Components/responsive-range-control';
 import ResponsiveTypographyControl from '@Components/responsive-typography-control';
+import type { DevicePanelProps } from '../types';
 
 /**
  * Style panel for the stock status text and the stock bar.
  *
- * @param {Object}   props               Component properties.
- * @param {Object}   props.attributes    Current block attributes.
- * @param {Function} props.setAttributes Block attribute setter callback.
- * @param {string}   props.deviceType    Active responsive viewport.
- * @param {boolean}  props.isOpen        Whether panel is expanded.
- * @param {Function} props.onToggle      Panel toggle callback.
- * @return {Element} Stock style panel element.
+ * @param props               Component properties.
+ * @param props.attributes    Current block attributes.
+ * @param props.setAttributes Block attribute setter callback.
+ * @param props.deviceType    Active responsive viewport.
+ * @param props.isOpen        Whether panel is expanded.
+ * @param props.onToggle      Panel toggle callback.
+ * @return Stock style panel element.
  */
 const StockStylePanel = ( {
 	attributes,
@@ -22,7 +23,7 @@ const StockStylePanel = ( {
 	deviceType,
 	isOpen,
 	onToggle,
-} ) => (
+}: DevicePanelProps ) => (
 	<PanelBody
 		title={ __( 'Stock', 'gslider-blocks' ) }
 		opened={ isOpen }

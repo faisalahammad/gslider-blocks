@@ -53,18 +53,26 @@ import {
 	SaleBadgeStylePanel,
 	OutOfStockBadgeStylePanel,
 } from './inspector/TextStylePanels';
+import type {
+	ControlsProps,
+	OpenPanels,
+	ProductCarouselAttributes,
+} from './types';
 
-const ICON_KEYS = [ 'navigationArrowsIconLeft', 'navigationArrowsIconRight' ];
+const ICON_KEYS: ( keyof ProductCarouselAttributes )[] = [
+	'navigationArrowsIconLeft',
+	'navigationArrowsIconRight',
+];
 
 /**
  * Product Carousel inspector.
  *
- * @param {Object}   props               Component properties.
- * @param {Object}   props.attributes    Block attributes.
- * @param {Function} props.setAttributes Attribute setter.
- * @return {Element} Inspector tabs.
+ * @param props               Component properties.
+ * @param props.attributes    Block attributes.
+ * @param props.setAttributes Attribute setter.
+ * @return Inspector tabs.
  */
-const Inspector = ( { attributes, setAttributes } ) => {
+const Inspector = ( { attributes, setAttributes }: ControlsProps ) => {
 	const { deviceType, showNavigation, showPagination } = attributes;
 	useIconMarkup( attributes, setAttributes, ICON_KEYS );
 
@@ -79,14 +87,16 @@ const Inspector = ( { attributes, setAttributes } ) => {
 			? 'navigation-style'
 			: 'pagination-style';
 	}
-	const [ chosenPanels, setChosenPanels ] = useState( {} );
+	const [ chosenPanels, setChosenPanels ] = useState< Partial< OpenPanels > >(
+		{}
+	);
 	const openPanels = {
 		general: themeCard ? 'products' : 'presets',
 		styles: firstStylePanel,
 		advanced: 'visibility',
 		...chosenPanels,
 	};
-	const togglePanel = ( tabName, panelKey ) =>
+	const togglePanel = ( tabName: keyof OpenPanels, panelKey: string ) =>
 		setChosenPanels( {
 			...chosenPanels,
 			[ tabName ]: openPanels[ tabName ] === panelKey ? null : panelKey,

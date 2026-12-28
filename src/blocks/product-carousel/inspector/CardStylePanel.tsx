@@ -10,6 +10,7 @@ import BackgroundControl from '@Components/background-control';
 import SwitcherControl from '@Components/switcher-control';
 import ColorControl from '@Components/color-control';
 import BoxShadowSettingsControl from '@Components/box-shadow-control';
+import type { DevicePanelProps } from '../types';
 
 /** Where the name, price and button sit, relative to the image. */
 const CONTENT_POSITIONS = [
@@ -54,13 +55,13 @@ const ACTIONS_STYLES = [
  * Style panel for the product card: equal heights, text alignment, padding,
  * background, border and shadow. Built like Post Carousel's card panel.
  *
- * @param {Object}   props               Component properties.
- * @param {Object}   props.attributes    Current block attributes.
- * @param {Function} props.setAttributes Block attribute setter callback.
- * @param {string}   props.deviceType    Active responsive viewport.
- * @param {boolean}  props.isOpen        Whether panel is expanded.
- * @param {Function} props.onToggle      Panel toggle callback.
- * @return {Element} Card style panel element.
+ * @param props               Component properties.
+ * @param props.attributes    Current block attributes.
+ * @param props.setAttributes Block attribute setter callback.
+ * @param props.deviceType    Active responsive viewport.
+ * @param props.isOpen        Whether panel is expanded.
+ * @param props.onToggle      Panel toggle callback.
+ * @return Card style panel element.
  */
 const CardStylePanel = ( {
 	attributes,
@@ -68,7 +69,7 @@ const CardStylePanel = ( {
 	deviceType,
 	isOpen,
 	onToggle,
-} ) => (
+}: DevicePanelProps ) => (
 	<PanelBody
 		title={ __( 'Product Card', 'gslider-blocks' ) }
 		opened={ isOpen }

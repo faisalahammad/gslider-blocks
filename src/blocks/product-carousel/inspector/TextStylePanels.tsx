@@ -8,6 +8,7 @@ import Select2Control from '@Components/select2-control';
 import ResponsiveTypographyControl from '@Components/responsive-typography-control';
 import ResponsiveSpacingControl from '@Components/responsive-spacing-control';
 import { NORMAL_HOVER } from '@Constants';
+import type { DevicePanelProps } from '../types';
 
 /** Sale badge corners; left and right mirror on right-to-left sites. */
 const BADGE_POSITIONS = [
@@ -31,21 +32,15 @@ const BADGE_SHAPES = [
 ];
 
 /**
- * Shared props of the text style panels.
- *
- * @typedef {Object} StylePanelProps
- * @property {Object}   attributes    Current block attributes.
- * @property {Function} setAttributes Block attribute setter callback.
- * @property {string}   deviceType    Active responsive viewport.
- * @property {boolean}  isOpen        Whether panel is expanded.
- * @property {Function} onToggle      Panel toggle callback.
- */
-
-/**
  * Style panel for the product name: typography and normal / hover colour.
  *
- * @param {StylePanelProps} props Component properties.
- * @return {Element} Name style panel element.
+ * @param props               Component properties.
+ * @param props.attributes
+ * @param props.setAttributes
+ * @param props.deviceType
+ * @param props.isOpen
+ * @param props.onToggle
+ * @return Name style panel element.
  */
 export const NameStylePanel = ( {
 	attributes,
@@ -53,7 +48,7 @@ export const NameStylePanel = ( {
 	deviceType,
 	isOpen,
 	onToggle,
-} ) => (
+}: DevicePanelProps ) => (
 	<PanelBody
 		title={ __( 'Product Name', 'gslider-blocks' ) }
 		opened={ isOpen }
@@ -151,8 +146,13 @@ export const NameStylePanel = ( {
  * Style panel for the price: typography, price colour and the colour of the
  * crossed-out regular price.
  *
- * @param {StylePanelProps} props Component properties.
- * @return {Element} Price style panel element.
+ * @param props               Component properties.
+ * @param props.attributes
+ * @param props.setAttributes
+ * @param props.deviceType
+ * @param props.isOpen
+ * @param props.onToggle
+ * @return Price style panel element.
  */
 export const PriceStylePanel = ( {
 	attributes,
@@ -160,7 +160,7 @@ export const PriceStylePanel = ( {
 	deviceType,
 	isOpen,
 	onToggle,
-} ) => (
+}: DevicePanelProps ) => (
 	<PanelBody
 		title={ __( 'Price', 'gslider-blocks' ) }
 		opened={ isOpen }
@@ -279,8 +279,13 @@ export const PriceStylePanel = ( {
 /**
  * Style panel for the sale badge: text and background colour, and radius.
  *
- * @param {StylePanelProps} props Component properties.
- * @return {Element} Sale badge style panel element.
+ * @param props               Component properties.
+ * @param props.attributes
+ * @param props.setAttributes
+ * @param props.deviceType
+ * @param props.isOpen
+ * @param props.onToggle
+ * @return Sale badge style panel element.
  */
 export const SaleBadgeStylePanel = ( {
 	attributes,
@@ -288,7 +293,7 @@ export const SaleBadgeStylePanel = ( {
 	deviceType,
 	isOpen,
 	onToggle,
-} ) => (
+}: DevicePanelProps ) => (
 	<PanelBody
 		title={ __( 'Sale Badge', 'gslider-blocks' ) }
 		opened={ isOpen }
@@ -450,13 +455,13 @@ export const SaleBadgeStylePanel = ( {
  * dimmed images. The badge shows instead of the sale badge on sold-out
  * products when "Show Out of Stock Badge" is on.
  *
- * @param {Object}   props               Component properties.
- * @param {Object}   props.attributes    Current block attributes.
- * @param {Function} props.setAttributes Block attribute setter callback.
- * @param {string}   props.deviceType    Active responsive viewport.
- * @param {boolean}  props.isOpen        Whether panel is expanded.
- * @param {Function} props.onToggle      Panel toggle callback.
- * @return {Element} Out-of-stock badge style panel element.
+ * @param props               Component properties.
+ * @param props.attributes    Current block attributes.
+ * @param props.setAttributes Block attribute setter callback.
+ * @param props.deviceType    Active responsive viewport.
+ * @param props.isOpen        Whether panel is expanded.
+ * @param props.onToggle      Panel toggle callback.
+ * @return Out-of-stock badge style panel element.
  */
 export const OutOfStockBadgeStylePanel = ( {
 	attributes,
@@ -464,7 +469,7 @@ export const OutOfStockBadgeStylePanel = ( {
 	deviceType,
 	isOpen,
 	onToggle,
-} ) => (
+}: DevicePanelProps ) => (
 	<PanelBody
 		title={ __( 'Out of Stock Badge', 'gslider-blocks' ) }
 		opened={ isOpen }

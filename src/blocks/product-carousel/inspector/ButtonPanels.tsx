@@ -8,6 +8,7 @@ import ColorControl from '@Components/color-control';
 import ResponsiveSpacingControl from '@Components/responsive-spacing-control';
 import Select2Control from '@Components/select2-control';
 import { BORDER_STYLES, NORMAL_HOVER } from '@Constants';
+import type { DevicePanelProps, PanelProps } from '../types';
 
 /** How the add to cart button is drawn. */
 const ADD_TO_CART_STYLES = [
@@ -24,19 +25,19 @@ const QUICK_VIEW_STYLES = [
 /**
  * General panel for the add to cart button: its text.
  *
- * @param {Object}   props               Component properties.
- * @param {Object}   props.attributes    Current block attributes.
- * @param {Function} props.setAttributes Block attribute setter callback.
- * @param {boolean}  props.isOpen        Whether panel is expanded.
- * @param {Function} props.onToggle      Panel toggle callback.
- * @return {Element} Button panel element.
+ * @param props               Component properties.
+ * @param props.attributes    Current block attributes.
+ * @param props.setAttributes Block attribute setter callback.
+ * @param props.isOpen        Whether panel is expanded.
+ * @param props.onToggle      Panel toggle callback.
+ * @return Button panel element.
  */
 export const ButtonPanel = ( {
 	attributes,
 	setAttributes,
 	isOpen,
 	onToggle,
-} ) => (
+}: PanelProps ) => (
 	<PanelBody
 		title={ __( 'Add to Cart Button', 'gslider-blocks' ) }
 		opened={ isOpen }
@@ -102,13 +103,13 @@ export const ButtonPanel = ( {
  * Style panel for the add to cart button: typography, text and background
  * colours (normal / hover), padding and border.
  *
- * @param {Object}   props               Component properties.
- * @param {Object}   props.attributes    Current block attributes.
- * @param {Function} props.setAttributes Block attribute setter callback.
- * @param {string}   props.deviceType    Active responsive viewport.
- * @param {boolean}  props.isOpen        Whether panel is expanded.
- * @param {Function} props.onToggle      Panel toggle callback.
- * @return {Element} Button style panel element.
+ * @param props               Component properties.
+ * @param props.attributes    Current block attributes.
+ * @param props.setAttributes Block attribute setter callback.
+ * @param props.deviceType    Active responsive viewport.
+ * @param props.isOpen        Whether panel is expanded.
+ * @param props.onToggle      Panel toggle callback.
+ * @return Button style panel element.
  */
 export const ButtonStylePanel = ( {
 	attributes,
@@ -116,7 +117,7 @@ export const ButtonStylePanel = ( {
 	deviceType,
 	isOpen,
 	onToggle,
-} ) => (
+}: DevicePanelProps ) => (
 	<PanelBody
 		title={ __( 'Add to Cart Button', 'gslider-blocks' ) }
 		opened={ isOpen }

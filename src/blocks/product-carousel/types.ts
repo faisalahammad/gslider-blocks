@@ -557,3 +557,8 @@ export interface BadgeNumberProps extends ControlsProps {
 	badgeKey: string;
 	deviceType: Device;
 }
+
+type Tab = 'general' | 'styles' | 'advanced';
+
+/** The open panel of each tab, `null` for none. */
+export type OpenPanels = Record< Tab, string | null >;
