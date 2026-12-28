@@ -6,6 +6,7 @@
  * 3. `src/components/` uses neither blocks nor the shared slider code.
  * 4. The ZenLightbox package and the plugin source stay apart: neither
  *    imports the other, and the library names nothing of the plugin.
+ * 5. Only `src/carousel/lightbox.ts` reads the global `ZenLightbox`.
  *
  * KNOWN_DEBT lists the places that break a rule today. Fix one, remove it
  * from the list. Never add to the list: move the code to a shared folder.
@@ -181,6 +182,35 @@ const targetsOf = ( file, text = read( file ) ) => {
 	};
 };
 
+/**
+ * Tells whether code reads `ZenLightbox` as a property: after a dot, in
+ * brackets or in a destructuring. Comments go out first, and so does the text
+ * of every string that is not the name itself; code in a template stays.
+ *
+ * @param {string} text JS or TS code.
+ * @return {boolean} True when the code reads the property.
+ */
+const usesLightboxGlobal = ( text ) => {
+	const code = text.replace( COMMENT_OR_STRING, ( token ) => {
+		if ( token.startsWith( '/' ) ) {
+			return ' ';
+		}
+		if ( token.slice( 1, -1 ) === 'ZenLightbox' ) {
+			return '"ZenLightbox"';
+		}
+		return token.startsWith( '`' )
+			? `"" ${ ( token.match( /\$\{[^}]*\}/g ) || [] ).join( ' ' ) }`
+			: '""';
+	} );
+	return [
+		/\.\s*ZenLightbox\b/,
+		// An array after a keyword is no access: `return [ 'ZenLightbox' ]`.
+		/(?:[\w$)\]]|\?\.)(?<!\b(?:return|case|of|in))\s*\[\s*"ZenLightbox"\s*\]/,
+		// A pattern is followed by `=`; an object, a type and an import are not.
+		/\{(?:(?:[^{}]|\{[^{}]*\})*,)?\s*"?ZenLightbox"?(?=\s*[:,}=])(?:[^{}]|\{[^{}]*\})*\}(?:\s*:[^=;]+)?\s*=(?![=>])/,
+	].some( ( pattern ) => pattern.test( code ) );
+};
+
 const isRelative = ( target ) => /^\.\.?(\/|$)/.test( target );
 
 /**
@@ -261,6 +291,66 @@ describe( 'code boundaries', () => {
 				)
 			)
 		).toEqual( [] );
+	} );
+
+	it( 'the pattern finds the lightbox global in each form', () => {
+		[
+			'window.ZenLightbox;',
+			'const library = view?.ZenLightbox;',
+			'window\n\t.ZenLightbox.createLightbox();',
+			"window[ 'ZenLightbox' ];",
+			'view?.[ "ZenLightbox" ];',
+			'const { ZenLightbox } = window;',
+			'const { ZenLightbox: library } = window;',
+			'const { ZenLightbox = null } = window;',
+			'const {\n\tSwiper,\n\tZenLightbox,\n} = window;',
+			"const url = 'https://a.b'; window.ZenLightbox;",
+			"window [ 'ZenLightbox' ];",
+			"window\n[ 'ZenLightbox' ];",
+			"window /* the page */ [ 'ZenLightbox' ];",
+			"const { 'ZenLightbox': library } = window;",
+			'const { ZenLightbox = {}, Swiper } = window;',
+			'const { ZenLightbox }: Window = window;',
+			'/* library */ window.ZenLightbox;',
+			'const text = `${ window.ZenLightbox }`;',
+		].forEach( ( code ) =>
+			expect( [ code, usesLightboxGlobal( code ) ] ).toEqual( [
+				code,
+				true,
+			] )
+		);
+		[
+			'// window.ZenLightbox',
+			'/* const { ZenLightbox } = window; */',
+			"/**\n * window[ 'ZenLightbox' ]\n */",
+			'open(); // Not through window.ZenLightbox.',
+			"import a from './ZenLightbox';",
+			"import a from '../vendor/ZenLightbox/index';",
+			"const names = [ 'ZenLightbox' ];",
+			'window.ZenLightboxOptions;',
+			'const library = getLightboxLibrary( window );',
+			'/*\nwindow.ZenLightbox\n*/',
+			"import library from './vendor.ZenLightbox';",
+			"const message = 'window.ZenLightbox';",
+			'const message = `window.ZenLightbox`;',
+			"return [ 'ZenLightbox' ];",
+			'const options = { ZenLightbox: createLibrary };',
+			'type Page = { ZenLightbox: Library };',
+			"import { ZenLightbox, open } from './vendor';",
+		].forEach( ( code ) =>
+			expect( [ code, usesLightboxGlobal( code ) ] ).toEqual( [
+				code,
+				false,
+			] )
+		);
+	} );
+
+	it( 'only the shared lightbox code reads the lightbox global', () => {
+		expect(
+			filesIn( 'src', {
+				extensions: /\.([cm]?[jt]s|[jt]sx)$/,
+			} ).filter( ( file ) => usesLightboxGlobal( read( file ) ) )
+		).toEqual( [ 'src/carousel/lightbox.ts' ] );
 	} );
 
 	it( 'the list of known debt holds only what is still broken', () => {
