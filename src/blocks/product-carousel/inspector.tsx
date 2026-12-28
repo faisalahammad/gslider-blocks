@@ -230,22 +230,9 @@ const Inspector = ( { attributes, setAttributes }: ControlsProps ) => {
 							togglePanel( 'general', 'carousel-settings' )
 						}
 						progressLine={ false }
-					>
-						<ResponsiveToggleControl
-							label={ __(
-								'Show Part of the Next Product',
-								'gslider-blocks'
-							) }
-							toggleValue={ attributes.peekNextProduct }
-							setToggleValue={ ( value ) =>
-								setAttributes( { peekNextProduct: value } )
-							}
-							deviceType={ deviceType }
-							setAttributes={ setAttributes }
-						/>
-						{ /* The card layouts of the other presets have no large form. */ }
-						{ attributes.presetStyle === 'mosaic' &&
-							attributes.carouselMode === 'mobile-only' && (
+						mobileCarouselControls={
+							// The card layouts of the other presets have no large form.
+							attributes.presetStyle === 'mosaic' && (
 								<ToggleControl
 									__nextHasNoMarginBottom
 									label={ __(
@@ -263,7 +250,21 @@ const Inspector = ( { attributes, setAttributes }: ControlsProps ) => {
 										} )
 									}
 								/>
+							)
+						}
+					>
+						<ResponsiveToggleControl
+							label={ __(
+								'Show Part of the Next Product',
+								'gslider-blocks'
 							) }
+							toggleValue={ attributes.peekNextProduct }
+							setToggleValue={ ( value ) =>
+								setAttributes( { peekNextProduct: value } )
+							}
+							deviceType={ deviceType }
+							setAttributes={ setAttributes }
+						/>
 					</CarouselSettingsPanel>
 					{ showNavigation?.[ deviceType ] && (
 						<NavigationSettingsPanel

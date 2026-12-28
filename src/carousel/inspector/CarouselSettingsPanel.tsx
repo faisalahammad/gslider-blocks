@@ -20,6 +20,7 @@ interface Props extends PanelProps {
 	progressLine?: boolean;
 	layout?: SlideLayout;
 	allowRows?: boolean;
+	mobileCarouselControls?: ReactNode;
 	children?: ReactNode;
 }
 
@@ -102,19 +103,21 @@ const AUTOPLAY_PROGRESS_POSITION_OPTIONS = [
 /**
  * Inspector panel for Swiper columns, gap, interaction, loop, autoplay, and transition speed.
  *
- * @param props               Component properties.
- * @param props.attributes    Current block attributes.
- * @param props.setAttributes Block attribute setter callback.
- * @param props.deviceType    Active responsive viewport.
- * @param props.isOpen        Whether panel is expanded.
- * @param props.onToggle      Panel toggle callback.
- * @param props.progressLine  Whether the block offers the autoplay progress line.
- * @param props.layout        What the block's layout fixes (see carouselEffect.ts).
- *                            A `paged` layout shows one fixed grid per slide and
- *                            has no carousel mode, columns, step or rows.
- * @param props.allowRows     Whether the block's layout can show more than one row.
- * @param props.children      Extra controls for the Standard Carousel,
- *                            printed after the transition speed.
+ * @param props                        Component properties.
+ * @param props.attributes             Current block attributes.
+ * @param props.setAttributes          Block attribute setter callback.
+ * @param props.deviceType             Active responsive viewport.
+ * @param props.isOpen                 Whether panel is expanded.
+ * @param props.onToggle               Panel toggle callback.
+ * @param props.progressLine           Whether the block offers the autoplay progress line.
+ * @param props.layout                 What the block's layout fixes (see carouselEffect.ts).
+ *                                     A `paged` layout shows one fixed grid per slide and
+ *                                     has no carousel mode, columns, step or rows.
+ * @param props.allowRows              Whether the block's layout can show more than one row.
+ * @param props.mobileCarouselControls Extra controls for the Desktop Grid /
+ *                                     Mobile Carousel, printed after its other controls.
+ * @param props.children               Extra controls for the Standard Carousel,
+ *                                     printed after the transition speed.
  * @return Carousel settings panel element.
  */
 const CarouselSettingsPanel = ( {
@@ -126,6 +129,7 @@ const CarouselSettingsPanel = ( {
 	progressLine = true,
 	layout = {},
 	allowRows = true,
+	mobileCarouselControls = null,
 	children = null,
 }: Props ) => {
 	const {
@@ -407,6 +411,7 @@ const CarouselSettingsPanel = ( {
 							setAttributes( { allowTouchMove: value } )
 						}
 					/>
+					{ mobileCarouselControls }
 				</>
 			) }
 
