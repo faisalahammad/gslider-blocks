@@ -18,6 +18,7 @@ import { hasPlayPause, setAutoplay } from '../../playPause';
 import showsProgressLine from '../../progressLine';
 import { slideRows, withRows } from '../../rows';
 import { effectToSave, showsSingleSlide } from '../../slideEffect';
+import { isTaper, withTaper } from '../../taper';
 import { CLOSED_SIZE, DOORS, isUnfold, withUnfold } from '../../unfold';
 import { verticalDevices, withVertical } from '../../vertical';
 import type { PanelProps } from '../../types';
@@ -105,10 +106,13 @@ const CarouselSettingsPanel = ( {
 	const unfold = isUnfold( attributes );
 	const used = withUnfold( attributes );
 	const rows = slideRows( used );
-	const shown = withMosaic( withRows( withVertical( withMarquee( used ) ) ) );
+	const shown = withTaper(
+		withMosaic( withRows( withVertical( withMarquee( used ) ) ) )
+	);
 	const autoWidth = autoWidthOf( shown.carouselAutoWidth );
 	const isNaturalWidth = !! autoWidth?.[ deviceType ];
 	const mosaic = isMosaic( shown ) && ! autoWidth;
+	const taper = isTaper( shown ) && ! autoWidth;
 	const isSingleSlide = showsSingleSlide(
 		effectToSave( shown.carouselEffect, !! autoWidth ),
 		carouselPerColumn
@@ -133,6 +137,7 @@ const CarouselSettingsPanel = ( {
 	const hasSteps =
 		! unfold &&
 		! isNaturalWidth &&
+		! taper &&
 		! shown.centeredSlides &&
 		! isSingleSlide;
 	const canCenter =
@@ -140,7 +145,24 @@ const CarouselSettingsPanel = ( {
 		! unfold &&
 		! rows &&
 		! mosaic &&
+		! taper &&
 		( ! isSingleSlide || centeredSlides );
+
+	let columnsHelp: string = __(
+		'A decimal shows a part of the next slide: 1.2 is one slide and a fifth of the next one.',
+		'gslider-blocks'
+	);
+	if ( mosaic ) {
+		columnsHelp = __(
+			'The effect Mosaic takes whole columns, up to 6. A narrow slider has fewer: 3 below 960 pixels and 2 below 600. The gap is 4% of the width at most.',
+			'gslider-blocks'
+		);
+	} else if ( taper ) {
+		columnsHelp = __(
+			'The effect Taper takes whole columns, up to 7. A narrow slider has fewer: 5 below 960 pixels and 3 below 600. The gap is 3% of the width at most.',
+			'gslider-blocks'
+		);
+	}
 
 	let loopHelp;
 	if ( rows ) {
@@ -336,15 +358,7 @@ const CarouselSettingsPanel = ( {
 						isRangeUnit={ false }
 					/>
 					<p className="components-base-control__help">
-						{ mosaic
-							? __(
-									'The effect Mosaic takes whole columns, up to 6. A narrow slider has fewer: 3 below 960 pixels and 2 below 600. The gap is 4% of the width at most.',
-									'gslider-blocks'
-							  )
-							: __(
-									'A decimal shows a part of the next slide: 1.2 is one slide and a fifth of the next one.',
-									'gslider-blocks'
-							  ) }
+						{ columnsHelp }
 					</p>
 				</>
 			) }
@@ -503,7 +517,7 @@ const CarouselSettingsPanel = ( {
 					setAttributes( { allowTouchMove: value } )
 				}
 			/>
-			{ ! unfold && ! mosaic && canDragFreely( shown ) && (
+			{ ! unfold && ! mosaic && ! taper && canDragFreely( shown ) && (
 				<ToggleControl
 					label={ __( 'Free Drag', 'gslider-blocks' ) }
 					help={ __(

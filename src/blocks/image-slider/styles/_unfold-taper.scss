@@ -1,0 +1,206 @@
+@use "arrow-line" as *;
+
+/*
+ * The layouts "Taper" and "Steps" of the preset Unfold: what their settings in
+ * presets/presetUnfold.tsx cannot say. `_taper.scss` makes the row. In Taper
+ * the pictures hang from one line, and the text, the number and the arrows are
+ * below the small ones. In Steps they stand on one line, and the rest is above
+ * them.
+ * The rules for a preset file are in `_preset-orbit.scss`.
+ */
+// With its unit, for `calc()`.
+$none: 0 * 1px;
+$layouts: ".is-preset-unfold:is(.has-layout-taper, .has-layout-steps)";
+$arrows: ":is(.gslider-navigation-default-icon-wrapper, .gslider-navigation-custom-icon-wrapper)";
+$corner: ":is(.has-layout-taper:has(.bottom-right > .swiper-button-next), .has-layout-steps:has(.top-right > .swiper-button-next))";
+
+@mixin styles {
+
+	@include arrow-line("unfold.has-layout-taper", inset 0 0 0 var(--gslider-arrow-ring));
+	@include arrow-line("unfold.has-layout-steps", inset 0 0 0 var(--gslider-arrow-ring));
+
+	// Light: a setting wins.
+	.gslider-image-slider-wrapper:where(#{$layouts}) {
+		--swiper-pagination-color: currentcolor;
+		--swiper-pagination-bullet-inactive-color: currentcolor;
+		--swiper-pagination-bullet-inactive-opacity: 0.3;
+
+		:is(.swiper-button-prev, .swiper-button-next) {
+			--gslider-arrow-ring: 1px currentcolor;
+
+			color: inherit;
+			transition: background-color 0.2s, opacity 0.3s;
+		}
+
+		:is(.swiper-button-prev, .swiper-button-next):hover {
+			--gslider-arrow-ring: 2px currentcolor;
+		}
+
+		.swiper-pagination-progressbar {
+			background: rgba(128, 128, 128, 0.35);
+		}
+
+		.swiper-pagination-current {
+			font-weight: 600;
+		}
+
+		@supports (color: color-mix(in srgb, red, transparent)) {
+
+			:is(.swiper-button-prev, .swiper-button-next):not(:hover) {
+				--gslider-arrow-ring: 1px color-mix(in srgb, currentcolor 30%, transparent);
+			}
+
+			.swiper-pagination-progressbar {
+				background: color-mix(in srgb, currentcolor 16%, transparent);
+			}
+		}
+
+		// On the pictures the arrows have a ground, and where one passes below them.
+		&:where([data-taper="small"], :not(#{$corner})) :is(.swiper-button-prev, .swiper-button-next) {
+			background: #fff;
+			color: #16181d;
+		}
+
+		&:where(.is-caption-below, [class*="is-caption-split"]) .gslider-image-slider-content-wrapper .gslider-image-slider-caption {
+			background: none;
+			color: inherit;
+		}
+
+		&:where(:not(.is-caption-below, [class*="is-caption-split"])) .gslider-image-slider-content-wrapper .gslider-image-slider-caption {
+			background: none;
+			color: #fff;
+		}
+	}
+
+	.gslider-image-slider-wrapper#{$layouts} {
+		// The upper edge of the row, and its end, in the box of the block.
+		--gslider-taper-corner-top: var(--gslider-taper-top, #{$none});
+		--gslider-taper-corner-end: var(--gslider-taper-side, #{$none});
+		--gslider-taper-row: calc(var(--gslider-taper-corner-top) + var(--gslider-taper-height, #{$none}));
+		// The place of the arrows: from the top, and how much of them is above it.
+		--gslider-taper-line: var(--gslider-taper-row);
+		--gslider-taper-rise: -100%;
+		// Beside the arrows.
+		--gslider-taper-arrows: #{$none};
+
+		&#{$corner}:not(:has(> .swiper-navigation-disabled)) {
+			--gslider-taper-arrows: 122px;
+		}
+
+		// The line of the number and the arrows, and room before it.
+		&:has(.swiper-button-next, .swiper-pagination-fraction) {
+			--gslider-taper-controls: 58px;
+		}
+
+		.gslider-image-slider-content-wrapper .gslider-image-slider-caption {
+			text-align: start;
+			text-wrap: balance;
+		}
+
+		// On the picture it keeps away from the edges, and has a ground there.
+		&:not(.is-caption-below, .is-caption-split) .gslider-image-slider-content-wrapper .gslider-image-slider-caption {
+			inset: auto 24px 20px;
+			isolation: isolate;
+			width: auto;
+
+			&::after {
+				content: "";
+				position: absolute;
+				inset: -24px -24px -20px;
+				z-index: -1;
+				border-radius: 0 0 4px 4px;
+				background: linear-gradient(transparent, rgba(0, 0, 0, 0.75));
+			}
+		}
+
+		&.has-layout-taper #{$arrows}.bottom-right,
+		&.has-layout-steps #{$arrows}.top-right {
+			inset-block: var(--gslider-taper-line) auto !important;
+			inset-inline: auto var(--gslider-taper-corner-end) !important;
+			translate: 0 var(--gslider-taper-rise);
+		}
+
+		// Two arrows, and above or below them the number.
+		.swiper-pagination.swiper-pagination-fraction {
+			position: absolute !important;
+			inset-block: var(--gslider-taper-line) auto !important;
+			inset-inline: auto calc(var(--gslider-taper-corner-end) + var(--gslider-taper-arrows)) !important;
+			z-index: 2;
+			width: auto;
+			min-height: 0;
+			margin: 0;
+			padding: 0;
+			line-height: 48px;
+			text-align: end;
+			font-variant-numeric: tabular-nums;
+			white-space: nowrap;
+			transform: none;
+			translate: 0 var(--gslider-taper-rise);
+		}
+
+		&[data-taper="small"] .swiper-pagination.swiper-pagination-fraction {
+			inset-inline: auto var(--gslider-taper-corner-end) !important;
+			line-height: 28px;
+			transition: opacity 0.2s;
+		}
+
+		&[data-taper="small"]#{$corner} .swiper-pagination.swiper-pagination-fraction {
+			margin-block-start: -52px;
+		}
+
+		// A picture passes there.
+		&[data-taper="small"]:has(.is-taper-moving) .swiper-pagination.swiper-pagination-fraction {
+			opacity: 0;
+		}
+
+		&.has-layout-steps {
+			--gslider-taper-edge: bottom;
+			--gslider-taper-text-start: #{$none};
+			--gslider-taper-line: var(--gslider-taper-corner-top);
+			--gslider-taper-rise: 0;
+
+			// The text beside the arrows and the number has all the height.
+			&:has(.swiper-button-next, .swiper-pagination-fraction) > .swiper > .swiper-wrapper {
+
+				@container (min-width: 960px) {
+					--gslider-taper-controls: #{$none};
+					--gslider-taper-text-end: 190px;
+				}
+			}
+
+			&[data-taper="medium"] {
+				--gslider-taper-line: calc(var(--gslider-taper-corner-top) + 0.38 * var(--gslider-taper-height, #{$none}) - 20px);
+				--gslider-taper-rise: -100%;
+			}
+
+			&[data-taper="small"]#{$corner} .swiper-pagination.swiper-pagination-fraction {
+				margin-block-start: 52px;
+			}
+		}
+
+		// Their place comes from the row, which is measured first.
+		@media (scripting: enabled) {
+
+			&:not([data-taper]) :is(#{$arrows}, .swiper-pagination-fraction) {
+				visibility: hidden;
+			}
+		}
+
+		// Where the row runs from right to left, the line fills from the right.
+		// Swiper sees to that only inside `.swiper`.
+		> .swiper-pagination-progressbar:dir(rtl) {
+			scale: -1 1;
+		}
+
+		@media (forced-colors: active) {
+
+			.swiper-pagination-progressbar {
+				background: GrayText;
+			}
+
+			.swiper-pagination-progressbar .swiper-pagination-progressbar-fill {
+				background: Highlight;
+			}
+		}
+	}
+}

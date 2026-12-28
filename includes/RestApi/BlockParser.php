@@ -647,7 +647,7 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 			}
 
 			// The Image Slider moves up and down as in vertical.ts. Slides of natural width stand side by side, so not there.
-			$is_vertical_image_slider = 'gslider-blocks/image-slider' === $block_name && class_exists( CarouselEffect::class ) && ! in_array( $carousel_effect, [ 'creative', 'curtain', 'lineup', 'mosaic', 'ring', 'rise', 'slices' ], true ) && 'vertical' === CarouselEffect::resolve_direction( $attrs );
+			$is_vertical_image_slider = 'gslider-blocks/image-slider' === $block_name && class_exists( CarouselEffect::class ) && ! in_array( $carousel_effect, [ 'creative', 'curtain', 'lineup', 'mosaic', 'ring', 'rise', 'slices', 'taper' ], true ) && 'vertical' === CarouselEffect::resolve_direction( $attrs );
 			$vertical_devices         = [];
 			if ( $is_vertical_image_slider ) {
 				$chosen = is_array( $attrs['carouselVerticalDevices'] ?? null ) ? $attrs['carouselVerticalDevices'] : [];
@@ -695,6 +695,18 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 						$attrs['rewind']         = ! empty( $attrs['rewind'] ) || ! empty( $attrs['infiniteLoop'] );
 						$attrs['infiniteLoop']   = false;
 						$attrs['centeredSlides'] = true;
+					}
+				}
+
+				// Such a row moves one slide, and its front one is at the start, as in taper.ts.
+				if ( 'taper' === $effect && 'marquee' !== ( $attrs['carouselMode'] ?? '' ) ) {
+					if ( in_array( true, $auto_width, true ) ) {
+						$effect = 'slide';
+					} else {
+						$attrs['centeredSlides']  = false;
+						$attrs['centerFewSlides'] = false;
+						$attrs['freeMode']        = false;
+						$attrs['slidesPerStep']   = [];
 					}
 				}
 			}

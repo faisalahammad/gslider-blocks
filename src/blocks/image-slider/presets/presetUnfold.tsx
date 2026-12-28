@@ -2,14 +2,18 @@ import { __ } from '@wordpress/i18n';
 import { allDevices, baseStyles, box, presetAttributes } from './baseStyles';
 import type { Preset, PresetStyles } from './baseStyles';
 
+const square = box( '0' );
+const round = box( '50' );
+
 /**
- * One large picture with its text, and the others beside it as narrow doors
- * with their names. The doors are the controls. What no setting can say is in
- * `styles/_preset-unfold.scss`.
+ * The layout "Doors": one large picture with its text, and the others beside it
+ * as narrow doors with their names. The doors are the controls. What no setting
+ * can say is in `styles/_preset-unfold.scss`.
  */
 export const unfoldStyles: PresetStyles = {
 	...baseStyles,
 	presetStyle: 'unfold',
+	presetLayout: 'doors',
 
 	carouselMode: 'unfold',
 	carouselPerColumnGap: { Desktop: 10, Tablet: 10, Mobile: 8 },
@@ -69,6 +73,87 @@ export const unfoldStyles: PresetStyles = {
 };
 
 /**
+ * The layout "Taper": the front picture is large, and each one after it is
+ * narrower and lower. They hang from one line, and the title, the number and the
+ * arrows are in the room below the small ones. No color is set: they take the one
+ * of the page. What no setting can say is in `styles/_unfold-taper.scss`.
+ */
+export const unfoldTaperStyles: PresetStyles = {
+	...baseStyles,
+	presetStyle: 'unfold',
+	presetLayout: 'taper',
+
+	carouselEffect: 'taper',
+	carouselPerColumn: { Desktop: 5, Tablet: 4, Mobile: 3 },
+	carouselPerColumnGap: { Desktop: 12, Tablet: 10, Mobile: 8 },
+	fillLoop: true,
+	speed: allDevices( 900 ),
+	autoplayProgressColor: '',
+
+	imageAspectRatio: { Desktop: '4/3', Tablet: '3/4', Mobile: '2/3' },
+	imageFit: allDevices( 'cover' ),
+	imageBorderRadiusDesktop: box( '4' ),
+	imageBorderRadiusTablet: box( '4' ),
+	imageBorderRadiusMobile: box( '4' ),
+	imageLinkHoverEffect: 'scale',
+	imageLinkTransitionDuration: allDevices( 500 ),
+
+	showCaption: allDevices( true ),
+	imageCaptionPosition: 'below',
+	imageCaptionFontSize: { Desktop: '28', Tablet: '24', Mobile: '20' },
+	imageCaptionFontWeight: '600',
+	imageCaptionLineHeight: { Desktop: '34', Tablet: '29', Mobile: '25' },
+	imageCaptionLetterSpacing: {
+		Desktop: '-0.6',
+		Tablet: '-0.5',
+		Mobile: '-0.4',
+	},
+	imageCaptionColor: '',
+	imageCaptionNormalClassicColor: '',
+	imageCaptionPaddingDesktop: square,
+	imageCaptionPaddingTablet: square,
+	imageCaptionPaddingMobile: square,
+
+	navigationArrowsIconSwitcher: true,
+	navigationArrowsIconLeft: 'arrow-left-long',
+	navigationArrowsIconRight: 'arrow-right-long',
+	navigationArrowPosition: 'bottom-right',
+	navigationArrowPositionRightOffset: allDevices( '0' ),
+	navigationArrowPositionRightOffsetUnits: allDevices( 'px' ),
+	navigationArrowPositionBottomOffset: allDevices( '0' ),
+	navigationArrowPositionBottomOffsetUnits: allDevices( 'px' ),
+	navigationArrowGap: allDevices( '8' ),
+	navigationArrowWidth: { Desktop: '48', Tablet: '48', Mobile: '44' },
+	navigationArrowHeight: { Desktop: '48', Tablet: '48', Mobile: '44' },
+	navigationArrowSize: allDevices( '18' ),
+	navigationArrowColor: '',
+	navigationArrowNormalClassicColor: '',
+	navigationArrowHoverClassicColor: '',
+	navigationArrowDesktopBorderRadius: round,
+	navigationArrowTabletBorderRadius: round,
+	navigationArrowMobileBorderRadius: round,
+
+	paginationType: 'fraction',
+	paginationFractionFontSize: allDevices( '15' ),
+	paginationNormalDotsBgColor: '',
+};
+
+/**
+ * The layout "Steps": the same row, standing on one line, with the title and the
+ * arrows above the small pictures.
+ */
+export const unfoldStepsStyles: PresetStyles = {
+	...unfoldTaperStyles,
+	presetLayout: 'steps',
+
+	navigationArrowPosition: 'top-right',
+	navigationArrowPositionTopOffset: allDevices( '0' ),
+	navigationArrowPositionTopOffsetUnits: allDevices( 'px' ),
+	navigationArrowPositionBottomOffset: allDevices( '' ),
+	navigationArrowPositionBottomOffsetUnits: allDevices( '%' ),
+};
+
+/**
  * Picker thumbnail: five upright doors. The second one is wide, with a picture
  * and a line of text. The others are dark, with a short upright line each.
  *
@@ -108,10 +193,27 @@ const presetUnfold: Preset = {
 	value: 'unfold',
 	label: __( 'Unfold', 'gslider-blocks' ),
 	description: __(
-		'Narrow doors side by side. Press one to open it.',
+		'One large picture, and the next ones narrow beside it. Choose the layout below.',
 		'gslider-blocks'
 	),
 	preview: <UnfoldPreview />,
+	layouts: [
+		{
+			value: 'doors',
+			label: __( 'Doors', 'gslider-blocks' ),
+			styles: unfoldStyles,
+		},
+		{
+			value: 'taper',
+			label: __( 'Taper', 'gslider-blocks' ),
+			styles: unfoldTaperStyles,
+		},
+		{
+			value: 'steps',
+			label: __( 'Steps', 'gslider-blocks' ),
+			styles: unfoldStepsStyles,
+		},
+	],
 	styles: unfoldStyles,
 	attributes: presetAttributes( unfoldStyles ),
 };

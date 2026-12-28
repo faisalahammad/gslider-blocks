@@ -1,3 +1,7 @@
+@use "unfold-taper" as taper;
+
+$doors: ":not(.has-layout-taper, .has-layout-steps)";
+
 /*
  * Preset "Unfold": what its settings in presets/presetUnfold.tsx cannot say.
  * The doors themselves are in `../_unfold.scss`. The rules for a preset file
@@ -17,7 +21,7 @@
 
 	// Light: a color of the settings wins. Dots, number and bar have the color of
 	// the page below the doors, and are white on the pictures.
-	.gslider-image-slider-wrapper:where(.is-preset-unfold) {
+	.gslider-image-slider-wrapper:where(.is-preset-unfold#{$doors}) {
 		--swiper-pagination-bullet-inactive-opacity: 0.4;
 
 		.swiper-pagination-bullet {
@@ -57,7 +61,8 @@
 		}
 	}
 
-	.gslider-image-slider-wrapper.is-preset-unfold {
+	// "Taper" and "Steps" have rules of their own.
+	.gslider-image-slider-wrapper.is-preset-unfold:where(#{$doors}) {
 		--gslider-caption-scrim-from: rgba(10, 14, 16, 0.84);
 		--gslider-caption-scrim-to: rgba(10, 14, 16, 0.6);
 		--gslider-door-name-indent: 28px;
@@ -174,3 +179,4 @@
 }
 
 @include styles;
+@include taper.styles;

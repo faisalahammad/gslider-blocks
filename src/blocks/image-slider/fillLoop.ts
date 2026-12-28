@@ -9,6 +9,7 @@ import { isLineup, LINEUP } from './lineup';
 import { isMarquee } from './marquee';
 import { columnsToFill, isRing, RING } from './ring';
 import { hasSlowZoom } from './slowZoom';
+import { isTaper, TAPER } from './taper';
 import type { ImageSliderAttributes } from './types';
 import { isUnfold } from './unfold';
 import { isVertical } from './vertical';
@@ -18,10 +19,10 @@ import visibleSlides from './visibleSlides';
 export const FILL_LOOP = 'has-filled-loop';
 
 /**
- * Whether the images can be repeated for the loop. Only in a centred row: any
- * other one is full without a loop too. A slide that plays, or that zooms while
- * it is in the middle, cannot change places with its copy. With Free Drag the
- * row rests between two places.
+ * Whether the images can be repeated for the loop. Only in a centred row, or in
+ * one with a front picture: any other one is full without a loop too. A slide
+ * that plays, or that zooms while it is in the middle, cannot change places with
+ * its copy. With Free Drag the row rests between two places.
  *
  * @param attributes Block attributes.
  * @return True where the setting has an effect.
@@ -33,8 +34,11 @@ export const canFillLoop = ( attributes: ImageSliderAttributes ): boolean => {
 		!! attributes.infiniteLoop &&
 		( !! centeredSlides ||
 			isRing( attributes ) ||
-			isLineup( attributes ) ) &&
-		[ 'slide', 'coverflow', RING, LINEUP ].includes( carouselEffect ) &&
+			isLineup( attributes ) ||
+			isTaper( attributes ) ) &&
+		[ 'slide', 'coverflow', RING, LINEUP, TAPER ].includes(
+			carouselEffect
+		) &&
 		! autoWidthOf( carouselAutoWidth ) &&
 		! isVertical( attributes ) &&
 		! isMarquee( attributes ) &&

@@ -221,6 +221,7 @@ describe( 'withSlideEffect', () => {
 			'lineup',
 			'mosaic',
 			'ring',
+			'taper',
 		] ).toContain( settings.effect );
 		expect( withSlideEffect( settings ) ).toBe( settings );
 	} );

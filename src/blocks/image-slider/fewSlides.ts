@@ -3,6 +3,7 @@ import { isMarquee } from './marquee';
 import { withMosaic } from './mosaic';
 import { slideRows } from './rows';
 import { effectToSave, showsSingleSlide } from './slideEffect';
+import { TAPER } from './taper';
 import type { ImageSliderAttributes } from './types';
 import { withVertical } from './vertical';
 
@@ -19,18 +20,17 @@ export const canCenterFewSlides = (
 ): boolean => {
 	const { carouselEffect, carouselPerColumn, centeredSlides, infiniteLoop } =
 		withMosaic( attributes );
+	const effect = effectToSave(
+		carouselEffect,
+		!! autoWidthOf( withVertical( attributes ).carouselAutoWidth )
+	);
 	return (
 		! infiniteLoop &&
 		! centeredSlides &&
 		! isMarquee( attributes ) &&
 		! slideRows( attributes ) &&
-		! showsSingleSlide(
-			effectToSave(
-				carouselEffect,
-				!! autoWidthOf( withVertical( attributes ).carouselAutoWidth )
-			),
-			carouselPerColumn
-		)
+		effect !== TAPER &&
+		! showsSingleSlide( effect, carouselPerColumn )
 	);
 };
 

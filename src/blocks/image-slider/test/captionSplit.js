@@ -26,6 +26,7 @@ describe( 'stackReason', () => {
 			[ 'natural-width', '', 'natural-width' ],
 		],
 		[ { carouselEffect: 'lineup' }, [ 'lineup', 'lineup', 'lineup' ] ],
+		[ { carouselEffect: 'taper' }, [ 'taper', 'taper', 'taper' ] ],
 		[ { carouselEffect: 'mosaic' }, [ 'mosaic', 'mosaic', 'mosaic' ] ],
 	] )(
 		'tells why the text is below the image with %j',

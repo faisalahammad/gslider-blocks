@@ -1,0 +1,303 @@
+@use "sass:list";
+@use "sass:math";
+
+/*
+ * The effect Taper: the front slide is large, and each one after it is narrower
+ * and lower. runTaper.ts sets them in their places and cuts them. A slide keeps
+ * the size of the front one all the time, so a move changes no layout.
+ *
+ * All slides lie in one cell of a grid.
+ */
+// With its unit, for `calc()`.
+$none: 0 * 1px;
+$text: ".gslider-image-slider-caption";
+$box: ".gslider-image-slider-content-wrapper";
+$media: ".gslider-image-item > :first-child";
+
+// The same numbers as in taper.ts.
+$heights: 0.62, 0.41, 0.275, 0.19, 0.14, 0.11;
+$narrower: 0.51;
+
+@mixin measures {
+	--gslider-taper-most: 7;
+	--gslider-taper-columns: min(var(--gslider-per-view, 1), var(--gslider-taper-most));
+	--gslider-taper-space: var(--gslider-taper-gap, min(var(--gslider-gap, #{$none}), 3cqi));
+	--gslider-taper-share: 56.8cqi;
+	--gslider-taper-pictures: calc(100cqi - (var(--gslider-taper-columns) - 1) * var(--gslider-taper-space));
+	--gslider-taper-large: var(--gslider-taper-front, var(--gslider-taper-share));
+
+	@container (max-width: 959.98px) {
+		--gslider-taper-most: 5;
+		--gslider-taper-share: 55.4cqi;
+	}
+
+	@container (max-width: 599.98px) {
+		--gslider-taper-most: 3;
+		--gslider-taper-share: calc(100cqi - max(29cqi, 104px));
+	}
+}
+
+@mixin row {
+
+	> .swiper-wrapper {
+
+		@include measures;
+
+		display: grid;
+		grid-template: auto / 100%;
+		align-items: start;
+		justify-items: start;
+		height: auto;
+
+		> .swiper-slide {
+			grid-area: 1 / 1;
+			display: block;
+			width: var(--gslider-taper-large) !important;
+			height: auto;
+			margin: 0 !important;
+		}
+	}
+
+	// The settings of the frame are for one picture, and this is a row of them.
+	#{$box} {
+		align-items: flex-start;
+		width: 100%;
+		padding: 0;
+		border: 0;
+		background: none;
+		box-shadow: none !important;
+		overflow: visible;
+	}
+
+	.gslider-image-item {
+		display: block;
+		width: 100%;
+		max-height: none;
+		margin: 0;
+		border-radius: inherit;
+		overflow: hidden;
+		transform-origin: center var(--gslider-taper-edge, top);
+	}
+
+	#{$media} {
+		display: block;
+		width: 100%;
+		max-width: none;
+		height: 100%;
+		max-height: none;
+		margin: 0;
+
+		:is(img, picture) {
+			display: block;
+			width: 100%;
+			max-width: none;
+			height: 100%;
+			max-height: none;
+		}
+	}
+
+	.gslider-image-item > img:first-child,
+	#{$media} img {
+		object-fit: cover;
+	}
+}
+
+// With the text beside the front picture, and below the row where it is narrow.
+@mixin beside {
+
+	#{$box} {
+		position: relative;
+		display: block;
+		height: auto;
+		aspect-ratio: auto;
+	}
+
+	// A picture with its height or its ratio of the settings, and as high as the
+	// text needs it.
+	.gslider-image-item {
+		min-height: 460px;
+	}
+
+	#{$text} {
+		position: absolute;
+		inset-block: var(--gslider-taper-text-start, calc(62% + 20px)) auto;
+		inset-inline: calc(100% + var(--gslider-taper-space)) auto;
+		box-sizing: border-box;
+		width: calc(100cqi - var(--gslider-taper-large) - var(--gslider-taper-space) - var(--gslider-taper-text-end, #{$none}));
+		max-height: calc(38% - 20px - var(--gslider-taper-controls, #{$none}));
+		margin: 0;
+		// A very long text scrolls.
+		overflow: hidden auto;
+		scrollbar-width: thin;
+		text-align: start;
+	}
+
+	// Nothing stands above it.
+	> .swiper-wrapper > .swiper-slide:only-child #{$text} {
+		inset-block: auto 0;
+		max-height: 100%;
+	}
+
+	@container (max-width: 599.98px) {
+
+		.gslider-image-item {
+			min-height: calc(1.35 * var(--gslider-taper-large));
+		}
+
+		> .swiper-wrapper > .swiper-slide #{$text} {
+			position: static;
+			width: 100cqi;
+			max-height: none;
+			margin-block-start: 16px;
+			overflow: visible;
+		}
+	}
+}
+
+// With the text on the picture its box has the size of the settings.
+.gslider-image-slider-wrapper.is-effect-taper:not(.is-caption-below, .is-caption-split) > .swiper:not(.gslider-post-thumbs) .gslider-image-item {
+	height: 100%;
+}
+
+.gslider-image-slider-wrapper.is-effect-taper > .swiper:not(.gslider-post-thumbs) {
+	container-type: inline-size;
+	// The slides are larger than what shows. With `hidden` the browser could
+	// scroll to the rest of them, as for the keyboard focus.
+	overflow: clip;
+}
+
+.gslider-image-slider-wrapper.is-effect-taper > .swiper:not(.gslider-post-thumbs).swiper-initialized {
+
+	@include row;
+
+	> .swiper-wrapper {
+		// Its box is larger than what shows of it, and lies over the next ones.
+		> .swiper-slide {
+			pointer-events: none;
+		}
+
+		#{$box}::after {
+			inset-block: 0 auto;
+			height: var(--gslider-taper-height);
+		}
+
+		.gslider-image-item {
+			// The box around it can be hidden.
+			visibility: visible;
+			pointer-events: auto;
+		}
+
+		#{$text} {
+			pointer-events: none;
+		}
+
+		> .swiper-slide-active #{$text} {
+			pointer-events: auto;
+		}
+
+		// A press on any other slide brings it to the front.
+		> .swiper-slide:not(.swiper-slide-active) {
+			cursor: pointer;
+
+			#{$box} {
+				visibility: hidden;
+			}
+
+			.gslider-image-item > * {
+				pointer-events: none;
+			}
+		}
+
+		&.is-taper-moving .gslider-image-item {
+			will-change: translate, scale, clip-path;
+		}
+
+		// The picture would leave its place and close the gaps, so the image
+		// grows inside it.
+		.gslider-image-item:is([data-hover-effect="scale"], [data-hover-effect="both"]) {
+			transform: none !important;
+
+			> :first-child {
+				transition: transform var(--transition-duration, 300ms) cubic-bezier(0.2, 0.7, 0.2, 1);
+			}
+		}
+
+		@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+
+			&:not(.is-taper-moving) > .swiper-slide .gslider-image-item:is([data-hover-effect="scale"], [data-hover-effect="both"]):hover > :first-child:not(.gslider-embed-video) {
+				transform: scale(var(--hover-scale, 1.05));
+			}
+
+			// A press there does nothing.
+			&:not(.is-taper-moving) > .swiper-slide-active .gslider-image-item:is([data-hover-effect="scale"], [data-hover-effect="both"]):hover > :first-child:not(.gslider-image-link) {
+				transform: none;
+			}
+		}
+	}
+}
+
+.gslider-image-slider-wrapper.is-effect-taper:is(.is-caption-below, .is-caption-split) > .swiper:not(.gslider-post-thumbs).swiper-initialized {
+
+	@include beside;
+}
+
+// The row stands before the slider runs. Without scripts it is an even one.
+@media (scripting: enabled) {
+
+	.gslider-image-slider-wrapper.is-effect-taper > .swiper:not(.gslider-post-thumbs, .swiper-initialized) {
+
+		@include row;
+
+		> .swiper-wrapper > .swiper-slide:not(:first-child) {
+
+			#{$box},
+			#{$text} {
+				visibility: hidden;
+			}
+		}
+
+		// The sum of the widths of all but the front one, and what they share.
+		@supports (width: calc(1px * pow(2, 2))) {
+
+			> .swiper-wrapper {
+				--gslider-taper-sum: max(0.01, (1 - pow(#{$narrower}, var(--gslider-taper-columns) - 1)) / #{1 - $narrower} - 0.5 * clamp(0, var(--gslider-taper-columns) - 2, 1) * pow(#{$narrower}, var(--gslider-taper-columns) - 2));
+				--gslider-taper-large: max(var(--gslider-taper-share), clamp(0, var(--gslider-taper-columns) - 1, 1) * var(--gslider-taper-pictures) / (1 + #{list.nth($heights, 1)} * var(--gslider-taper-sum)));
+
+				@for $few from 6 through 1 {
+
+					&:not(:has(> :nth-child(#{$few + 1}))) {
+						--gslider-taper-columns: min(var(--gslider-per-view, 1), var(--gslider-taper-most), #{$few});
+					}
+				}
+			}
+
+			@for $place from 1 through 6 {
+				$height: list.nth($heights, $place);
+				$before: math.div(1 - math.pow($narrower, $place - 1), 1 - $narrower);
+				$last: if($place == 1, 0, 0.5);
+
+				> .swiper-wrapper > .swiper-slide:nth-child(#{$place + 1}) {
+					--gslider-taper-part: calc((var(--gslider-taper-pictures) - var(--gslider-taper-large)) / var(--gslider-taper-sum));
+					--gslider-taper-width: calc(#{math.pow($narrower, $place - 1)} * (1 - #{$last} * clamp(0, #{$place + 2} - var(--gslider-taper-columns), 1)) * var(--gslider-taper-part));
+					--gslider-taper-cut: calc(max(#{$none}, var(--gslider-taper-large) - var(--gslider-taper-width) / #{$height}) / 2);
+
+					position: relative;
+					inset-inline-start: calc(var(--gslider-taper-large) + #{$place} * var(--gslider-taper-space) + #{$before} * var(--gslider-taper-part) + clamp(0, #{$place + 1} - var(--gslider-taper-columns), 1) * 200cqi);
+
+					.gslider-image-item {
+						position: relative;
+						inset-inline-start: calc((var(--gslider-taper-width) - var(--gslider-taper-large)) / 2);
+						visibility: visible;
+						scale: #{$height};
+						clip-path: inset(0 var(--gslider-taper-cut));
+					}
+				}
+			}
+		}
+	}
+
+	.gslider-image-slider-wrapper.is-effect-taper:is(.is-caption-below, .is-caption-split) > .swiper:not(.gslider-post-thumbs, .swiper-initialized) {
+
+		@include beside;
+	}
+}

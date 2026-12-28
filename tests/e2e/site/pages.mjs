@@ -643,6 +643,22 @@ const PAGES = {
 			imageCaptionPosition: '',
 		} ),
 	],
+	// As wide as the window, in both layouts and without a loop, in a narrow
+	// column, with three pictures that are repeated, with two and with one.
+	'image-taper': [
+		'<!-- wp:group {"align":"full"} --><div class="wp-block-group alignfull">',
+		preset( 'unfold-taper', titledSlides ),
+		preset( 'unfold-steps', titledSlides ),
+		preset( 'unfold-taper', titledSlides, { infiniteLoop: false } ),
+		'</div><!-- /wp:group -->',
+		'<!-- wp:html --><style>.e2e-narrow { width: 320px; }</style><!-- /wp:html -->',
+		'<!-- wp:group {"className":"e2e-narrow"} --><div class="wp-block-group e2e-narrow">',
+		preset( 'unfold-steps', titledSlides ),
+		'</div><!-- /wp:group -->',
+		preset( 'unfold-taper', times( 3, titledSlide ) ),
+		preset( 'unfold-taper', times( 2, titledSlide ) ),
+		preset( 'unfold-steps', times( 1, titledSlide ) ),
+	],
 	// A ring with three pictures, with ten and with thirty.
 	'image-ring': [
 		'<!-- wp:group {"align":"full"} --><div class="wp-block-group alignfull">',

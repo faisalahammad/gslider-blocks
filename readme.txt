@@ -63,7 +63,7 @@ Show photos, products or artwork as a slider, a carousel, a moving row or a row 
 * Thumbnails: A strip of small images below or beside the slider, for each device
 * Images: Aspect ratio, fit, position and overlay for each device, another image for tablets or phones on any slide, and the size of the file to load
 * Captions: Over the image, on hover, below it or beside it, with a gradient behind the text and a button for each slide
-* Effects: Slide, Coverflow, Fade, Flip, Cube, Cards, Ring, Lineup, Mosaic, Curtain, Rise, Slices, and Creative with five transition styles, plus a slow zoom
+* Effects: Slide, Coverflow, Fade, Flip, Cube, Cards, Ring, Lineup, Mosaic, Taper, Curtain, Rise, Slices, and Creative with five transition styles, plus a slow zoom
 * Layout: Columns with a decimal place, up to three rows, vertical direction, natural image width, Continuous Marquee, and Unfold, where a press on a narrow door opens its image
 * Movement: Infinite Loop or Rewind, Fill the Loop for a centered slider with few images, Center Few Slides, Slides per Step, Free Drag, and Random Order
 * Pagination: Dots, a number, a progress bar, or the names of the slides
@@ -327,12 +327,12 @@ The plugin does not track usage or send any data about the site.
 * Filmstrip: a strip of film to push along, with frame numbers.
 * Panorama: a curved row of pictures that never stops, as if you stood in the middle, with a pause button.
 * Next Up: a big poster with the next picture waiting in the corner.
-* Unfold: one large picture beside narrow doors. Press a door to open it.
+* Unfold: one large picture, and the next ones narrow beside it. It has three layouts: Doors, where a press on a narrow door opens it, Taper, with each picture smaller than the one before it and the title below them, and Steps, with the title above them.
 * Two patterns with pictures to replace: Thumbnail Gallery and Unfolding Panels.
 
 **Image Slider: new settings**
 
-* Carousel Effect: Fade, Flip, Cube, Cards, Curtain, Rise, Slices, and Creative with five transition styles, for one column. Ring sets the slides in a circle that turns. Lineup stands them on one line, the front one large. Mosaic makes one wall of them, and the front one grows in it. Slow Zoom moves slowly into or out of the image.
+* Carousel Effect: Fade, Flip, Cube, Cards, Curtain, Rise, Slices, and Creative with five transition styles, for one column. Ring sets the slides in a circle that turns. Lineup stands them on one line, the front one large. Mosaic makes one wall of them, and the front one grows in it. Taper makes each slide smaller than the one before it. Slow Zoom moves slowly into or out of the image.
 * Carousel Mode: Continuous Marquee moves the images as one row that never stops. Unfold opens one image between narrow doors.
 * Layout: Rows, Natural Image Width, a decimal Number of Columns, Center the Active Slide, Center Few Slides, and Slide Direction for a vertical slider.
 * Movement: Rewind, Slides per Step, Free Drag, Fill the Loop, and Random Order.

@@ -108,6 +108,11 @@ const CaptionPositionControls = ( {
 									'The text is in the corner beside the image in front: the effect Mosaic has a place for it there. Image Side and Panel Width are not used here.',
 									'gslider-blocks'
 								) }
+							{ reason === 'taper' &&
+								__(
+									'The text is beside the image in front, or below the row on a narrow slider: the effect Taper has a place for it there. Image Side and Panel Width are not used here.',
+									'gslider-blocks'
+								) }
 							{ reason === 'natural-width' &&
 								__(
 									'The text is below the image on this device: with Natural Image Width a slide is as wide as its image. Image Side and Panel Width are not used here.',

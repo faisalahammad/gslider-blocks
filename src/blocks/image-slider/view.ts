@@ -76,6 +76,7 @@ import {
 import { bindLineup, withRunningLineup } from './runLineup';
 import { bindMosaic, withRunningMosaic } from './runMosaic';
 import { bindRing, withRunningRing } from './runRing';
+import { bindTaper, withRunningTaper } from './runTaper';
 import { bindUnfold, isUnfoldSlider, withRunningUnfold } from './runUnfold';
 import { prepareCurtain, withRunningCurtain } from './curtain';
 import fitNotch from './notch';
@@ -330,6 +331,7 @@ document.addEventListener( 'DOMContentLoaded', () => {
 		settings = withRunningRing( settings );
 		settings = withRunningLineup( settings );
 		settings = withRunningMosaic( settings );
+		settings = withRunningTaper( settings );
 		settings = withRunningSlices( settings );
 		settings = withRunningCurtain( settings );
 		if ( settings.parallax ) {
@@ -399,6 +401,7 @@ document.addEventListener( 'DOMContentLoaded', () => {
 		bindRing( swiper );
 		bindLineup( swiper );
 		bindMosaic( swiper );
+		bindTaper( swiper );
 		bindSlices( swiper );
 		bindRise( swiper );
 		followDirection( swiper );

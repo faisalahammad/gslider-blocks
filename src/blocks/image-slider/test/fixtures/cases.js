@@ -15,6 +15,10 @@
 import definitions from '../../attributes';
 import { coverflowLineupStyles } from '../../presets/presetCoverflow';
 import { galleryGridMosaicStyles } from '../../presets/presetGalleryGrid';
+import {
+	unfoldStepsStyles,
+	unfoldTaperStyles,
+} from '../../presets/presetUnfold';
 import { heroNotchStyles, heroSlicesStyles } from '../../presets/presetHero';
 import applyPreset, { applyStyles } from './applyPreset';
 
@@ -1318,6 +1322,8 @@ export const savedCases = [
 		showCaption: onDevices( true ),
 	} ),
 	slider( 'preset-unfold', applyPreset( {}, 'unfold' ) ),
+	slider( 'preset-unfold-taper', applyStyles( {}, unfoldTaperStyles ) ),
+	slider( 'preset-unfold-steps', applyStyles( {}, unfoldStepsStyles ) ),
 	slider( 'preset-standard', { presetStyle: 'standard' } ),
 	// The class of the preset is the last one.
 	slider( 'preset-after-every-other-class', {

@@ -5,6 +5,7 @@ import { isMosaic } from './mosaic';
 import { isRing } from './ring';
 import { RISE } from './rise';
 import { SLICES } from './slices';
+import { isTaper } from './taper';
 import { resolveByDevice } from '@Carousel/styling/mediaFrame';
 import type { Device, ImageSliderAttributes, Responsive } from './types';
 
@@ -36,6 +37,7 @@ export const canBeVertical = ( attributes: DirectionAttributes ): boolean =>
 	! isRing( attributes ) &&
 	! isLineup( attributes ) &&
 	! isMosaic( attributes ) &&
+	! isTaper( attributes ) &&
 	resolveCarouselDirection( attributes ) === 'vertical';
 
 /**

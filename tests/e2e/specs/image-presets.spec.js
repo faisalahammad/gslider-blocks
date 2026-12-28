@@ -1918,3 +1918,349 @@ test( 'gallery grid, mosaic: nothing moves with reduced motion', async ( {
 		faults: [],
 	} );
 } );
+
+/**
+ * What shows of the pictures of the layouts Taper and Steps.
+ *
+ * @param {Element} root Wrapper of the slider.
+ * @return {Object} The front one, and the faults of the row.
+ */
+const taper = ( root ) => {
+	const { swiper } = root.querySelector( '.swiper' );
+	const frame = root.querySelector( '.swiper-wrapper' );
+	const { left, top, width } = frame.getBoundingClientRect();
+	const gap = parseFloat(
+		frame.style.getPropertyValue( '--gslider-taper-gap' )
+	);
+	const pictures = Array.from( swiper.slides, ( slide ) => {
+		const item = slide.querySelector( '.gslider-image-item' );
+		const style = window.getComputedStyle( item );
+		const box = item.getBoundingClientRect();
+		const [ , side = 0 ] =
+			style.clipPath.match( /^inset\(0(?:px)? ([\d.]+)px/ ) ?? [];
+		const cut = side * ( parseFloat( style.scale ) || 1 );
+		return {
+			slide,
+			isShown: style.visibility === 'visible',
+			left: box.left + cut - left,
+			right: box.right - cut - left,
+			top: box.top - top,
+			bottom: box.bottom - top,
+		};
+	} )
+		.filter( ( { isShown } ) => isShown )
+		.sort( ( one, other ) => one.left - other.left );
+	const faults = [];
+	const check = ( isRight, fault ) => isRight || faults.push( fault );
+	const isNear = ( one, other ) => Math.abs( one - other ) < 1.5;
+	const [ front ] = pictures;
+	const isSteps = root.classList.contains( 'has-layout-steps' );
+	pictures.slice( 1 ).forEach( ( one, index ) => {
+		const before = pictures[ index ];
+		check( isNear( one.left - before.right, gap ), 'gap' );
+		check(
+			one.bottom - one.top < before.bottom - before.top,
+			'not lower than the one before'
+		);
+		check(
+			isSteps
+				? isNear( one.bottom, front.bottom )
+				: isNear( one.top, front.top ),
+			'not on one line'
+		);
+	} );
+	check( isNear( front.left, 0 ), 'start' );
+	const isIn = ( box ) => ( one ) =>
+		box.left - left < one.right - 1 &&
+		box.right - left > one.left + 1 &&
+		box.top - top < one.bottom - 1 &&
+		box.bottom - top > one.top + 1;
+	const texts = Array.from(
+		root.querySelectorAll( '.gslider-image-slider-caption' )
+	).filter( ( text ) => {
+		const { opacity, visibility } = window.getComputedStyle( text );
+		return visibility === 'visible' && opacity !== '0';
+	} );
+	check( texts.length === 1, 'one title' );
+	const boxes = [
+		// None in the middle of a move.
+		...texts,
+		...root.querySelectorAll(
+			'.swiper-button-prev, .swiper-button-next, .swiper-pagination-fraction'
+		),
+	].map( ( element ) => element.getBoundingClientRect() );
+	boxes.forEach( ( box, index ) => {
+		check( ! pictures.some( isIn( box ) ), `on a picture: ${ index }` );
+		check(
+			box.width === 0 || box.right - left <= width + 1,
+			`outside: ${ index }`
+		);
+		boxes
+			.slice( index + 1 )
+			.forEach( ( other ) =>
+				check(
+					box.width === 0 ||
+						other.width === 0 ||
+						box.right <= other.left + 1 ||
+						other.right <= box.left + 1 ||
+						box.bottom <= other.top + 1 ||
+						other.bottom <= box.top + 1,
+					`on each other: ${ index }`
+				)
+			);
+	} );
+	return {
+		front: swiper.realIndex,
+		isInFront: front.slide === swiper.slides[ swiper.activeIndex ],
+		// Swiper takes no press on a slide of a loop before this.
+		isMoving: swiper.animating,
+		columns: pictures.length,
+		isFull: isNear( pictures[ pictures.length - 1 ].right, width ),
+		readable: Array.from( swiper.slides ).filter(
+			( slide ) => ! slide.hasAttribute( 'data-gslider-behind' )
+		).length,
+		// The middle of each picture in the window.
+		middles: pictures.map( ( one ) => [
+			left + ( one.left + one.right ) / 2,
+			top + ( one.top + one.bottom ) / 2,
+		] ),
+		edges: pictures.map( ( one ) => [
+			Math.round( one.left ),
+			Math.round( one.right ),
+			Math.round( one.top ),
+			Math.round( one.bottom ),
+		] ),
+		faults: [ ...new Set( faults ) ],
+	};
+};
+
+const openTaper = async ( page, index ) => {
+	await page.goto( '/image-taper/' );
+	const slider = new Slider( page, 'image-slider' );
+	slider.root = page.locator( '.is-effect-taper' ).nth( index );
+	slider.track = slider.root.locator( '.swiper' ).first();
+	slider.next = slider.root.locator( '.swiper-button-next' );
+	slider.prev = slider.root.locator( '.swiper-button-prev' );
+	await slider.ready();
+	// Rests with the picture of this number in front.
+	const rests = async ( front ) => {
+		await expect( slider.root.locator( '.is-taper-moving' ) ).toHaveCount(
+			0
+		);
+		await expect
+			.poll( () => slider.root.evaluate( taper ) )
+			.toMatchObject( {
+				front,
+				isInFront: true,
+				isMoving: false,
+				readable: 1,
+				faults: [],
+			} );
+		return slider.root.evaluate( taper );
+	};
+	return { slider, rests };
+};
+
+for ( const [ name, width, index, columns ] of [
+	[ 'taper, 1280px', 1280, 0, 5 ],
+	[ 'taper, 820px', 820, 0, 4 ],
+	[ 'taper, 390px', 390, 0, 3 ],
+	[ 'steps, 1280px', 1280, 1, 5 ],
+	[ 'steps, 820px', 820, 1, 4 ],
+	[ 'steps, 390px', 390, 1, 3 ],
+	[ 'steps, narrow column', 1280, 3, 3 ],
+	[ 'taper, three pictures that are repeated', 1280, 4, 3 ],
+] ) {
+	test( `unfold, ${ name }: the row is full and goes around`, async ( {
+		page,
+	} ) => {
+		await page.setViewportSize( { width, height: 900 } );
+		const { slider, rests } = await openTaper( page, index );
+		const count = index === 4 ? 3 : 6;
+		for ( let front = 0; front <= count; front++ ) {
+			expect( await rests( front % count ) ).toMatchObject( {
+				columns,
+				isFull: true,
+			} );
+			expect( await slider.root.evaluate( lostWords ) ).toEqual( [] );
+			await slider.next.click();
+		}
+		await rests( 1 );
+		await slider.prev.click();
+		await rests( 0 );
+		await slider.prev.click();
+		await rests( count - 1 );
+		expect(
+			await page.evaluate(
+				() => document.documentElement.scrollWidth - window.innerWidth
+			)
+		).toBeLessThanOrEqual( 0 );
+	} );
+}
+
+test( 'unfold, taper: a press on a picture and a swipe go to the right one', async ( {
+	page,
+} ) => {
+	await page.setViewportSize( { width: 1280, height: 900 } );
+	const { slider, rests } = await openTaper( page, 0 );
+	let { middles } = await rests( 0 );
+	for ( const [ place, front ] of [
+		[ 1, 1 ],
+		[ 3, 4 ],
+		[ 2, 0 ],
+	] ) {
+		await page.mouse.click( ...middles[ place ] );
+		( { middles } = await rests( front ) );
+	}
+
+	const swipe = async ( by ) => {
+		const box = await slider.track.boundingBox();
+		const x = box.x + 400;
+		const y = box.y + 200;
+		await page.mouse.move( x, y );
+		await page.mouse.down();
+		for ( const part of [ 0.25, 0.5, 0.75, 1 ] ) {
+			await page.mouse.move( x + by * part, y );
+		}
+		await page.mouse.up();
+	};
+	await swipe( -300 );
+	await rests( 1 );
+	await swipe( 300 );
+	await rests( 0 );
+} );
+
+test( 'unfold, taper: without a loop the row ends with its last picture', async ( {
+	page,
+} ) => {
+	await page.setViewportSize( { width: 1280, height: 900 } );
+	const { slider, rests } = await openTaper( page, 2 );
+	await rests( 0 );
+	await expect( slider.prev ).toHaveClass( /swiper-button-disabled/ );
+	for ( const front of [ 1, 2, 3, 4, 5 ] ) {
+		await slider.next.click();
+		expect( ( await rests( front ) ).columns ).toBe(
+			Math.min( 5, 6 - front )
+		);
+	}
+	await expect( slider.next ).toHaveClass( /swiper-button-disabled/ );
+} );
+
+test( 'unfold, taper: two pictures fill the row, and one stands beside its title', async ( {
+	page,
+} ) => {
+	await page.setViewportSize( { width: 1280, height: 900 } );
+	const { rests } = await openTaper( page, 5 );
+	expect( await rests( 0 ) ).toMatchObject( { columns: 2, isFull: true } );
+	const one = page.locator( '.is-effect-taper' ).nth( 6 );
+	expect( await one.evaluate( taper ) ).toMatchObject( {
+		columns: 1,
+		faults: [],
+	} );
+} );
+
+test( 'unfold, taper: a finger takes the pictures where they are', async ( {
+	page,
+} ) => {
+	await page.setViewportSize( { width: 1280, height: 900 } );
+	const { slider, rests } = await openTaper( page, 0 );
+	await rests( 0 );
+	await slider.root.evaluate( ( root ) =>
+		root.querySelector( '.swiper' ).swiper.slideNext( 6000 )
+	);
+	await page.waitForTimeout( 2000 );
+	const box = await slider.track.boundingBox();
+	const x = box.x + 300;
+	await page.mouse.move( x, box.y + 200 );
+	const before = await slider.root.evaluate( taper );
+	expect( before.faults ).not.toContain( 'gap' );
+	await page.mouse.down();
+	await page.mouse.move( x - 8, box.y + 200 );
+	await page.mouse.move( x - 12, box.y + 200 );
+	const taken = await slider.root.evaluate( taper );
+	expect( taken.faults ).not.toContain( 'gap' );
+	taken.edges
+		.flat()
+		.forEach( ( edge, index ) =>
+			expect(
+				Math.abs( edge - before.edges.flat()[ index ] )
+			).toBeLessThan( 120 )
+		);
+	await page.mouse.up();
+	await rests( 1 );
+} );
+
+test( 'unfold, taper: the row stands before the slider runs', async ( {
+	page,
+} ) => {
+	for ( const width of [ 1280, 820, 390 ] ) {
+		await page.setViewportSize( { width, height: 900 } );
+		let start;
+		const held = new Promise( ( resolve ) => ( start = resolve ) );
+		await page.route( /image-slider\/view\.js/, async ( route ) => {
+			await held;
+			await route.continue();
+		} );
+		await page.goto( '/image-taper/', { waitUntil: 'commit' } );
+		const places = ( root ) => [
+			root.getBoundingClientRect().height,
+			...[ ...root.querySelectorAll( '.gslider-image-item' ) ]
+				.filter(
+					( item ) =>
+						window.getComputedStyle( item ).visibility === 'visible'
+				)
+				.map( ( item ) => item.getBoundingClientRect() )
+				.filter(
+					( { left, right } ) =>
+						( left + right ) / 2 < window.innerWidth
+				)
+				.sort( ( one, other ) => other.height - one.height )
+				.flatMap( ( box ) => [
+					( box.left + box.right ) / 2,
+					box.top + window.scrollY,
+					box.height,
+				] ),
+		];
+		for ( const index of [ 0, 1 ] ) {
+			const root = page.locator( '.is-effect-taper' ).nth( index );
+			await expect( root.locator( 'img' ).first() ).toBeVisible();
+			await expect( root.locator( '.swiper' ).first() ).not.toHaveClass(
+				/swiper-initialized/
+			);
+		}
+		const all = () =>
+			page.evaluate(
+				( read ) =>
+					[ ...document.querySelectorAll( '.is-effect-taper' ) ]
+						.slice( 0, 2 )
+						// eslint-disable-next-line no-eval
+						.flatMap( ( 0, window.eval )( read ) ),
+				`(${ places })`
+			);
+		const before = await all();
+		expect( before.length ).toBeGreaterThan( 18 );
+		start();
+		await expect(
+			page.locator( '.is-effect-taper > .swiper-initialized' ).nth( 1 )
+		).toBeVisible();
+		const after = await all();
+		expect( after ).toHaveLength( before.length );
+		after.forEach( ( value, index ) =>
+			expect( Math.abs( value - before[ index ] ) ).toBeLessThan( 2 )
+		);
+		await page.unrouteAll( { behavior: 'wait' } );
+	}
+} );
+
+test( 'unfold, taper: nothing moves with reduced motion', async ( {
+	page,
+} ) => {
+	await page.emulateMedia( { reducedMotion: 'reduce' } );
+	const { slider } = await openTaper( page, 0 );
+	await slider.next.click();
+	expect( await slider.root.evaluate( taper ) ).toMatchObject( {
+		front: 1,
+		isInFront: true,
+		faults: [],
+	} );
+} );

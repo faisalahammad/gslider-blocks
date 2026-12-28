@@ -122,9 +122,11 @@ import { slideRows, withRows } from './rows';
 import { columnsToFill, isRing, RING_CLASS } from './ring';
 import { isLineup, LINEUP_CLASS } from './lineup';
 import { isMosaic, MOSAIC_CLASS, withMosaic } from './mosaic';
+import { isTaper, TAPER_CLASS, withTaper } from './taper';
 import { bindLineup, withRunningLineup } from './runLineup';
 import { bindMosaic, withRunningMosaic } from './runMosaic';
 import { bindRing, withRunningRing } from './runRing';
+import { bindTaper, withRunningTaper } from './runTaper';
 import { bindUnfold, withRunningUnfold } from './runUnfold';
 import showOriginal, { slideAt } from './showOriginal';
 import {
@@ -225,7 +227,7 @@ export default function Edit( {
 	const attributes = useMemo( () => withUnfold( stored ), [ stored ] );
 	// What a marquee or a slider with rows leaves out is not in the preview either.
 	const preview = withNames(
-		withMosaic( withRows( withMarquee( attributes ) ) )
+		withTaper( withMosaic( withRows( withMarquee( attributes ) ) ) )
 	);
 	const {
 		blockId,
@@ -485,6 +487,8 @@ export default function Edit( {
 			isLineup( usedSettings ) && ! autoWidth ? ` ${ LINEUP_CLASS }` : ''
 		}${
 			isMosaic( usedSettings ) && ! autoWidth ? ` ${ MOSAIC_CLASS }` : ''
+		}${
+			isTaper( usedSettings ) && ! autoWidth ? ` ${ TAPER_CLASS }` : ''
 		}${ isCurtain ? ` ${ CURTAIN_CLASS }` : '' }${
 			isRise ? ` ${ RISE_CLASS }` : ''
 		}${ isSlices ? ` ${ SLICES_CLASS }` : '' }${ namesClass(
@@ -791,7 +795,8 @@ export default function Edit( {
 				hasSlowZoom( { kenBurnsEffect } ) ||
 				isRing( { carouselEffect } ) ||
 				isLineup( { carouselEffect } ) ||
-				isMosaic( { carouselEffect } ),
+				isMosaic( { carouselEffect } ) ||
+				isTaper( { carouselEffect } ),
 			...( vertical && { direction: 'vertical' } ),
 		};
 
@@ -844,12 +849,13 @@ export default function Edit( {
 			settings.thumbs = { swiper: thumbnails.swiper };
 		}
 
-		// As on the page. The whole ring, line or wall
+		// As on the page. A whole ring, line, wall or row
 		// would move.
 		if (
 			isRing( { carouselEffect } ) ||
 			isLineup( { carouselEffect } ) ||
 			isMosaic( { carouselEffect } ) ||
+			isTaper( { carouselEffect } ) ||
 			carouselEffect === SLICES
 		) {
 			applyReducedMotionSwiperSettings( settings );
@@ -862,7 +868,9 @@ export default function Edit( {
 					withRunningLineup(
 						withRunningRing(
 							withRunningUnfold(
-								withRunningSlices( settings ),
+								withRunningSlices(
+									withRunningTaper( settings )
+								),
 								swiperContainerRef.current
 							)
 						)
@@ -883,6 +891,7 @@ export default function Edit( {
 		bindRing( swiperInstanceRef.current );
 		bindLineup( swiperInstanceRef.current );
 		bindMosaic( swiperInstanceRef.current );
+		bindTaper( swiperInstanceRef.current );
 		bindSlices( swiperInstanceRef.current );
 		bindRise( swiperInstanceRef.current );
 		thumbnails?.attach( swiperInstanceRef.current );

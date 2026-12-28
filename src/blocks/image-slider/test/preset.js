@@ -46,11 +46,12 @@ const keySet = Object.keys( presetStyles[ DEFAULT_PRESET ] ).sort();
 const withLayouts = IMAGE_SLIDER_PRESETS.filter( ( { layouts } ) => layouts );
 
 describe( 'The layouts of a preset', () => {
-	it( 'has them for Hero, Coverflow and Gallery Grid', () => {
+	it( 'has them for Hero, Coverflow, Gallery Grid and Unfold', () => {
 		expect( withLayouts.map( ( { value } ) => value ).sort() ).toEqual( [
 			'coverflow',
 			'gallery-grid',
 			'hero',
+			'unfold',
 		] );
 	} );
 
@@ -518,7 +519,9 @@ it( 'prints a shadow of the arrows for the looks that draw a line there', () => 
 			)
 		)
 		.map( ( file ) => file.replace( /^_(preset-)?|\.scss$/g, '' ) );
-	expect( withLine ).toHaveLength( 5 );
+	expect( withLine ).toHaveLength( 6 );
+	// Two layouts in one file.
+	withLine.push( 'unfold-steps' );
 	// The file of a layout has the name of its preset and its own.
 	const looks = [
 		...Object.entries( presetStyles ),
@@ -596,6 +599,37 @@ describe( 'The Thumbnails preset', () => {
 			' is-thumbs-left-desktop is-thumbs-left-tablet'
 		);
 		expect( markup ).not.toContain( 'is-thumbs-left-mobile' );
+	} );
+} );
+
+describe( 'The layouts of the Unfold preset', () => {
+	const [ doors, taper, steps ] = IMAGE_SLIDER_PRESETS.find(
+		( { value } ) => value === 'unfold'
+	).layouts.map( ( { styles } ) => styles );
+
+	it( 'has its doors in the first layout alone', () => {
+		// From one to the others and back.
+		const there = applyStyles( applyStyles( defaults, doors ), taper );
+		expect( there ).toMatchObject( {
+			carouselMode: 'carousel',
+			carouselEffect: 'taper',
+			infiniteLoop: true,
+			imageCaptionGradient: false,
+		} );
+		expect( applyStyles( applyStyles( there, steps ), doors ) ).toEqual(
+			applyStyles( defaults, doors )
+		);
+	} );
+
+	it.each( [
+		[ 'Taper', taper ],
+		[ 'Steps', steps ],
+	] )( 'leaves the colors of the layout %s to the theme', ( _, styles ) => {
+		const style = styling( applyStyles( defaults, styles ) );
+		expect( style ).not.toMatch( /swiper-button-next \{[^}]*[ ;]color:/ );
+		expect( style ).not.toMatch(
+			/gslider-image-slider-caption \{[^}]*[ ;]color:/
+		);
 	} );
 } );
 

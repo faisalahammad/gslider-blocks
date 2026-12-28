@@ -1499,7 +1499,7 @@ class BlockParserTest {
 		$this->assert_true( 'cards' === $post['effect'] && ! array_key_exists( 'cardsEffect', $post ), 'post-carousel cards stays as it was' );
 		$post = $this->normalize( [ 'carouselEffect' => 'creative', 'carouselPerColumn' => $one_column ], 'gslider-blocks/post-carousel' )['swiperConfig'];
 		$this->assert_true( 'slide' === $post['effect'], 'post-carousel has no creative effect' );
-		foreach ( [ 'coverflow', 'lineup', 'mosaic', 'ring', 'other' ] as $effect ) {
+		foreach ( [ 'coverflow', 'lineup', 'mosaic', 'ring', 'taper', 'other' ] as $effect ) {
 			$image = $this->normalize( [ 'carouselEffect' => $effect, 'carouselPerColumn' => [ 'Desktop' => 3, 'Tablet' => 2, 'Mobile' => 1 ] ], 'gslider-blocks/image-slider' )['swiperConfig'];
 			$this->assert_true( $effect === $image['effect'] && 3.0 === $image['breakpoints'][1025]['slidesPerView'], "image-slider {$effect} stays as it is stored" );
 		}
@@ -1508,6 +1508,11 @@ class BlockParserTest {
 		$this->assert_true( 'mosaic' === $image['effect'] && false === $image['loop'] && true === $image['rewind'] && true === $image['centeredSlides'] && ! isset( $image['centerInsufficientSlides'] ), 'image-slider mosaic rewinds in place of a loop, and centers the active slide' );
 		$image = $this->normalize( [ 'carouselAutoWidth' => [ 'Desktop' => true, 'Tablet' => false, 'Mobile' => false ] ] + $mosaic, 'gslider-blocks/image-slider' )['swiperConfig'];
 		$this->assert_true( 'slide' === $image['effect'] && true === $image['loop'] && empty( $image['centeredSlides'] ), 'image-slider mosaic slides with images of natural width' );
+		$taper = [ 'carouselEffect' => 'taper', 'infiniteLoop' => true, 'centeredSlides' => true, 'freeMode' => true, 'slidesPerStep' => [ 'Desktop' => 3, 'Tablet' => 2, 'Mobile' => 1 ], 'carouselPerColumn' => [ 'Desktop' => 5, 'Tablet' => 4, 'Mobile' => 3 ] ];
+		$image = $this->normalize( $taper, 'gslider-blocks/image-slider' )['swiperConfig'];
+		$this->assert_true( 'taper' === $image['effect'] && true === $image['loop'] && empty( $image['centeredSlides'] ) && ! isset( $image['freeMode'] ) && [] === array_filter( array_column( $image['breakpoints'], 'slidesPerGroup' ), static fn( $group ) => 1 !== $group ), 'image-slider taper moves one slide, and its front one is at the start' );
+		$image = $this->normalize( [ 'carouselAutoWidth' => [ 'Desktop' => true, 'Tablet' => false, 'Mobile' => false ] ] + $taper, 'gslider-blocks/image-slider' )['swiperConfig'];
+		$this->assert_true( 'slide' === $image['effect'], 'image-slider taper slides with images of natural width' );
 
 		$grid = $this->normalize(
 			[
@@ -2105,7 +2110,7 @@ class BlockParserTest {
 		$this->assert_true( [ 'auto', 1.0, 2.0 ] === array_column( $config['breakpoints'], 'slidesPerView' ) && [] === array_column( $config['breakpoints'], 'grid' ), 'image-slider: natural width on the horizontal device, no rows on the others' );
 		$config = $this->normalize( [ 'carouselRows' => [ 'Desktop' => 2, 'Tablet' => 2, 'Mobile' => 2 ], 'carouselAutoWidth' => [] ] + $by_device, 'gslider-blocks/image-slider' )['swiperConfig'];
 		$this->assert_true( 'vertical' === $config['direction'] && [ 2, 1, 1 ] === array_column( array_column( $config['breakpoints'], 'grid' ), 'rows' ), 'image-slider: rows on the horizontal device' );
-		foreach ( [ [ 'carouselVerticalDevices' => [ 'Desktop' => false, 'Tablet' => false, 'Mobile' => false ] ], [ 'carouselEffect' => 'coverflow' ], [ 'carouselEffect' => 'creative' ], [ 'carouselEffect' => 'lineup' ], [ 'carouselEffect' => 'mosaic' ], [ 'carouselEffect' => 'ring' ], [ 'carouselEffect' => 'slices' ], [ 'carouselMode' => 'marquee' ], [ 'carouselDirection' => 'up' ] ] as $change ) {
+		foreach ( [ [ 'carouselVerticalDevices' => [ 'Desktop' => false, 'Tablet' => false, 'Mobile' => false ] ], [ 'carouselEffect' => 'coverflow' ], [ 'carouselEffect' => 'creative' ], [ 'carouselEffect' => 'lineup' ], [ 'carouselEffect' => 'mosaic' ], [ 'carouselEffect' => 'ring' ], [ 'carouselEffect' => 'slices' ], [ 'carouselEffect' => 'taper' ], [ 'carouselMode' => 'marquee' ], [ 'carouselDirection' => 'up' ] ] as $change ) {
 			$config = $this->normalize( $change + $vertical, 'gslider-blocks/image-slider' )['swiperConfig'];
 			$this->assert_true( ! isset( $config['direction'] ) && ! isset( $config['touchReleaseOnEdges'] ) && true === $config['mousewheel'] && true === $config['pagination']['dynamicBullets'] && ! isset( $config['pagination']['progressbarOpposite'] ), 'image-slider: horizontal with ' . json_encode( $change ) );
 		}

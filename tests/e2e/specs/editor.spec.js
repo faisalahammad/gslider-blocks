@@ -3335,7 +3335,7 @@ test( 'the preset Arches fits into a narrow column of a wide page', async ( {
 	await press( page );
 } );
 
-test( 'the presets Hero, Coverflow and Gallery Grid have a choice of layouts, and undo takes one back', async ( {
+test( 'the presets Hero, Coverflow, Gallery Grid and Unfold have a choice of layouts, and undo takes one back', async ( {
 	page,
 } ) => {
 	await openEditor( page, '/wp-admin/post-new.php' );
@@ -3474,6 +3474,28 @@ test( 'the presets Hero, Coverflow and Gallery Grid have a choice of layouts, an
 	await expect.poll( chosen ).toEqual( [ 'gallery-grid', 'grid', 'slide' ] );
 	await expect( wrapper ).not.toHaveClass( /is-effect-mosaic/ );
 	await expect( wrapper ).toHaveClass( /has-rows/ );
+
+	await card( 'Unfold' ).click();
+	await expect.poll( chosen ).toEqual( [ 'unfold', 'doors', 'slide' ] );
+	await expect( wrapper ).toHaveClass( /is-mode-unfold/ );
+	for ( const name of [ 'taper', 'steps' ] ) {
+		await layout.selectOption( name );
+		await expect.poll( chosen ).toEqual( [ 'unfold', name, 'taper' ] );
+		await expect( wrapper ).toHaveClass( /is-effect-taper/ );
+		await expect( wrapper ).not.toHaveClass( /is-mode-unfold/ );
+		// The second picture is lower and cut to a part.
+		await expect
+			.poll( () =>
+				wrapper.evaluate( ( element ) => {
+					const { swiper } = element.querySelector( '.swiper' );
+					const { clipPath, scale } = swiper.slides[
+						swiper.activeIndex + 1
+					].querySelector( '.gslider-image-item' ).style;
+					return [ scale, /^inset\(0(px)? 0/.test( clipPath ) ];
+				} )
+			)
+			.toEqual( [ '0.62', false ] );
+	}
 
 	await card( 'Hero' ).click();
 	await layout.selectOption( 'notch' );

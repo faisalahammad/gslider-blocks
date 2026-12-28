@@ -34,7 +34,8 @@
       "slices",
       "ring",
       "lineup",
-      "mosaic"
+      "mosaic",
+      "taper"
     ]
   },
   "totalAttributes": 497,
@@ -155,7 +156,8 @@
       "slices",
       "ring",
       "lineup",
-      "mosaic"
+      "mosaic",
+      "taper"
     ],
     "carouselMode": [
       "carousel",

@@ -328,6 +328,7 @@ export const IMAGE_SLIDER_EFFECT_OPTIONS = [
 	{ label: __( 'Ring', 'gslider-blocks' ), value: 'ring' },
 	{ label: __( 'Lineup', 'gslider-blocks' ), value: 'lineup' },
 	{ label: __( 'Mosaic', 'gslider-blocks' ), value: 'mosaic' },
+	{ label: __( 'Taper', 'gslider-blocks' ), value: 'taper' },
 ];
 
 export const IMAGE_SLIDER_VIDEO_SOURCE = [

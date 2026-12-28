@@ -60,6 +60,7 @@ if ( ! class_exists( SliderStyles::class, false ) ) {
 			'is-effect-ring',
 			'is-effect-rise',
 			'is-effect-slices',
+			'is-effect-taper',
 			'is-mode-unfold',
 			'is-vertical-',
 		);

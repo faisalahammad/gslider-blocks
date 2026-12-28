@@ -15,6 +15,7 @@ import { MOSAIC } from './mosaic';
 import { RING } from './ring';
 import { RISE } from './rise';
 import { SLICES } from './slices';
+import { TAPER } from './taper';
 
 /** Number of columns per device, as stored or as printed. */
 type Columns = Partial< Responsive< number | string | undefined > >;
@@ -58,12 +59,12 @@ export const isSingleSlideEffect = ( effect?: string ): effect is string =>
  * @param effect          Chosen effect.
  * @param hasNaturalWidth Whether the slides have their natural width on a device.
  * @return `slide` for an effect that shows one slide at a time there, a ring, a
- *         line-up or a mosaic.
+ *         line-up, a mosaic or a taper.
  */
 export const effectToSave = ( effect: string, hasNaturalWidth: boolean ) =>
 	hasNaturalWidth &&
 	( isSingleSlideEffect( effect ) ||
-		[ RING, LINEUP, MOSAIC ].includes( effect ) )
+		[ RING, LINEUP, MOSAIC, TAPER ].includes( effect ) )
 		? 'slide'
 		: effect;
 
