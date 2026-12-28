@@ -55,6 +55,7 @@ if ( ! class_exists( SliderStyles::class, false ) ) {
 			'is-caption-split',
 			'is-direction-vertical',
 			'is-effect-curtain',
+			'is-effect-lineup',
 			'is-effect-ring',
 			'is-effect-rise',
 			'is-mode-unfold',

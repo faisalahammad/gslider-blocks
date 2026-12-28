@@ -120,6 +120,8 @@ import { hasPlayPause } from './playPause';
 import showsProgressLine from './progressLine';
 import { slideRows, withRows } from './rows';
 import { columnsToFill, isRing, RING_CLASS } from './ring';
+import { isLineup, LINEUP_CLASS } from './lineup';
+import { bindLineup, withRunningLineup } from './runLineup';
 import { bindRing, withRunningRing } from './runRing';
 import { bindUnfold, withRunningUnfold } from './runUnfold';
 import showOriginal, { slideAt } from './showOriginal';
@@ -462,6 +464,8 @@ export default function Edit( {
 			centersFew ? ' has-few-centered' : ''
 		}${ unfoldPreviewClasses( attributes, deviceType ) }${
 			isRing( usedSettings ) && ! autoWidth ? ` ${ RING_CLASS }` : ''
+		}${
+			isLineup( usedSettings ) && ! autoWidth ? ` ${ LINEUP_CLASS }` : ''
 		}${ isCurtain ? ` ${ CURTAIN_CLASS }` : '' }${
 			isRise ? ` ${ RISE_CLASS }` : ''
 		}${ namesClass( preview ) }${ presetClass( attributes ) }`,
@@ -764,7 +768,8 @@ export default function Edit( {
 			// Tells the slow zoom which slides are in view, as on the page.
 			watchSlidesProgress:
 				hasSlowZoom( { kenBurnsEffect } ) ||
-				isRing( { carouselEffect } ),
+				isRing( { carouselEffect } ) ||
+				isLineup( { carouselEffect } ),
 			...( vertical && { direction: 'vertical' } ),
 		};
 
@@ -817,16 +822,22 @@ export default function Edit( {
 			settings.thumbs = { swiper: thumbnails.swiper };
 		}
 
-		// As on the page. The whole ring would turn.
-		if ( isRing( { carouselEffect } ) ) {
+		// As on the page. The whole ring or line would
+		// move.
+		if ( isRing( { carouselEffect } ) || isLineup( { carouselEffect } ) ) {
 			applyReducedMotionSwiperSettings( settings );
 		}
 
 		// Initialize new Swiper instance
 		const running = withRunningRise(
 			withRunningCurtain(
-				withRunningRing(
-					withRunningUnfold( settings, swiperContainerRef.current )
+				withRunningLineup(
+					withRunningRing(
+						withRunningUnfold(
+							settings,
+							swiperContainerRef.current
+						)
+					)
 				)
 			)
 		);
@@ -841,6 +852,7 @@ export default function Edit( {
 		);
 		bindUnfold( swiperInstanceRef.current );
 		bindRing( swiperInstanceRef.current );
+		bindLineup( swiperInstanceRef.current );
 		thumbnails?.attach( swiperInstanceRef.current );
 		if ( runsMarquee ) {
 			keepMarqueePace( swiperInstanceRef.current );

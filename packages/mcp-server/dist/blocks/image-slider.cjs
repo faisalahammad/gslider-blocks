@@ -3594,6 +3594,15 @@ var CURTAIN_CLASS = "is-effect-curtain";
 var RISE = "rise";
 var RISE_CLASS = "is-effect-rise";
 
+// ../../src/blocks/image-slider/lineup.ts
+var LINEUP = "lineup";
+var LINEUP_CLASS = "is-effect-lineup";
+var FIRST = 0.12;
+var LAST = 1 - FIRST;
+var isLineup = ({
+  carouselEffect
+}) => carouselEffect === LINEUP;
+
 // ../../src/blocks/image-slider/captionSplit.ts
 var PANEL_WIDTH = { min: 20, max: 70, default: 50 };
 var isSplit = ({
@@ -3601,10 +3610,14 @@ var isSplit = ({
 }) => imageCaptionPosition === "split";
 var stackReason = ({
   carouselAutoWidth,
+  carouselEffect,
   imageCaptionSplitStack
 }, device) => {
   if (carouselAutoWidth?.[device] === true) {
     return "natural-width";
+  }
+  if (isLineup({ carouselEffect })) {
+    return "lineup";
   }
   return device === "Mobile" || device === "Tablet" && imageCaptionSplitStack === "tablet" ? "chosen" : "";
 };
@@ -3828,7 +3841,7 @@ var preInitProperties = (perView, gap) => {
 
 // ../../src/blocks/image-slider/vertical.ts
 var DEVICES5 = ["Desktop", "Tablet", "Mobile"];
-var canBeVertical = (attributes2) => attributes2.carouselEffect !== "creative" && attributes2.carouselEffect !== CURTAIN && attributes2.carouselEffect !== RISE && !isRing(attributes2) && resolveCarouselDirection(attributes2) === "vertical";
+var canBeVertical = (attributes2) => attributes2.carouselEffect !== "creative" && attributes2.carouselEffect !== CURTAIN && attributes2.carouselEffect !== RISE && !isRing(attributes2) && !isLineup(attributes2) && resolveCarouselDirection(attributes2) === "vertical";
 var verticalDevices = (attributes2) => {
   const vertical = canBeVertical(attributes2);
   const isOn2 = (device) => vertical && attributes2.carouselVerticalDevices?.[device] !== false;
@@ -3926,7 +3939,7 @@ var SINGLE_SLIDE_EFFECTS = [
   RISE
 ];
 var isSingleSlideEffect = (effect) => SINGLE_SLIDE_EFFECTS.includes(effect);
-var effectToSave = (effect, hasNaturalWidth) => hasNaturalWidth && (isSingleSlideEffect(effect) || effect === RING) ? "slide" : effect;
+var effectToSave = (effect, hasNaturalWidth) => hasNaturalWidth && (isSingleSlideEffect(effect) || effect === RING || effect === LINEUP) ? "slide" : effect;
 var showsMoreThanOne = (columns) => Object.values(columns ?? {}).some((count) => Number(count) > 1);
 var showsSingleSlide = (effect, columns) => isSingleSlideEffect(effect) && !showsMoreThanOne(columns) && canFade({
   carouselPerColumn: columns
@@ -4095,7 +4108,7 @@ var unfoldClosedSizeOf = ({ unfoldClosedSize }, device) => within(unfoldClosedSi
 var FILL_LOOP = "has-filled-loop";
 var canFillLoop = (attributes2) => {
   const { carouselAutoWidth, carouselEffect, centeredSlides, images } = attributes2;
-  return !!attributes2.infiniteLoop && (!!centeredSlides || isRing(attributes2)) && ["slide", "coverflow", RING].includes(carouselEffect) && !autoWidthOf(carouselAutoWidth) && !isVertical(attributes2) && !isMarquee(attributes2) && !isUnfold(attributes2) && !usesFreeDrag(attributes2) && !hasSlowZoom(attributes2) && !images.some(({ videoSource }) => videoSource);
+  return !!attributes2.infiniteLoop && (!!centeredSlides || isRing(attributes2) || isLineup(attributes2)) && ["slide", "coverflow", RING, LINEUP].includes(carouselEffect) && !autoWidthOf(carouselAutoWidth) && !isVertical(attributes2) && !isMarquee(attributes2) && !isUnfold(attributes2) && !usesFreeDrag(attributes2) && !hasSlowZoom(attributes2) && !images.some(({ videoSource }) => videoSource);
 };
 var fillsLoop = (attributes2) => attributes2.fillLoop === true && canFillLoop(attributes2) && visibleSlides_default(attributes2.images).length >= MIN_SLIDES;
 
@@ -4329,7 +4342,7 @@ function Save({ attributes: stored }) {
     isVideo
   );
   const blockProps = import_block_editor.useBlockProps.save({
-    className: `gslider-image-slider-wrapper ${blockId} ${navigationArrowPositionType} ${navigationArrowPosition} ${showPagination?.Desktop || showPagination?.Tablet || showPagination?.Mobile ? "has-pagination" : ""}${trimmedGlobalClass ? ` ${trimmedGlobalClass}` : ""}${captionClasses_default(attributes2)}${thumbnailStrip ? " has-thumb-strip" : ""}${hasSlowZoom(attributes2) ? " has-ken-burns" : ""}${autoWidthClasses(autoWidth)}${isMarquee(attributes2) ? " is-mode-marquee" : ""}${verticalClasses(chosen)}${hasImageOverlay(attributes2) ? " has-image-overlay" : ""}${rows ? " has-rows" : ""}${thumbnailStrip ? sideThumbsClasses(sideThumbs(attributes2)) : ""}${splitClasses(attributes2)}${centersFew ? " has-few-centered" : ""}${fillsLoop(attributes2) ? ` ${FILL_LOOP}` : ""}${isUnfold(attributes2) ? " is-mode-unfold" : ""}${effect === RING ? ` ${RING_CLASS}` : ""}${effect === CURTAIN ? ` ${CURTAIN_CLASS}` : ""}${effect === RISE && showsSingleSlide(RISE, carouselPerColumn) ? ` ${RISE_CLASS}` : ""}${namesClass(attributes2)}${presetClass_default(chosen)}`,
+    className: `gslider-image-slider-wrapper ${blockId} ${navigationArrowPositionType} ${navigationArrowPosition} ${showPagination?.Desktop || showPagination?.Tablet || showPagination?.Mobile ? "has-pagination" : ""}${trimmedGlobalClass ? ` ${trimmedGlobalClass}` : ""}${captionClasses_default(attributes2)}${thumbnailStrip ? " has-thumb-strip" : ""}${hasSlowZoom(attributes2) ? " has-ken-burns" : ""}${autoWidthClasses(autoWidth)}${isMarquee(attributes2) ? " is-mode-marquee" : ""}${verticalClasses(chosen)}${hasImageOverlay(attributes2) ? " has-image-overlay" : ""}${rows ? " has-rows" : ""}${thumbnailStrip ? sideThumbsClasses(sideThumbs(attributes2)) : ""}${splitClasses(attributes2)}${centersFew ? " has-few-centered" : ""}${fillsLoop(attributes2) ? ` ${FILL_LOOP}` : ""}${isUnfold(attributes2) ? " is-mode-unfold" : ""}${effect === RING ? ` ${RING_CLASS}` : ""}${effect === LINEUP ? ` ${LINEUP_CLASS}` : ""}${effect === CURTAIN ? ` ${CURTAIN_CLASS}` : ""}${effect === RISE && showsSingleSlide(RISE, carouselPerColumn) ? ` ${RISE_CLASS}` : ""}${namesClass(attributes2)}${presetClass_default(chosen)}`,
     ...globalID ? { id: globalID } : {}
   });
   const captionEnabled = {
@@ -5960,7 +5973,7 @@ var orbitArrows = (attributes2, device) => {
   return sizes.length ? `.${blockId} { ${sizes.join(" ")} }` : "";
 };
 var buildNavigationDesktop = (attributes2) => {
-  const arrowShadow = (value) => `box-shadow: ${value};${LINE_PRESETS.includes(attributes2.presetStyle) ? ` --gslider-arrow-shadow: ${value};` : ""}`;
+  const arrowShadow = (value) => `box-shadow: ${value};${LINE_PRESETS.includes(attributes2.presetStyle) || attributes2.presetStyle === "coverflow" && attributes2.presetLayout === "lineup" ? ` --gslider-arrow-shadow: ${value};` : ""}`;
   const {
     blockId,
     navigationArrowSize,

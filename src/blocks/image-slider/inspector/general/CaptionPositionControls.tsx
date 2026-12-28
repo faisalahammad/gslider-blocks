@@ -98,15 +98,21 @@ const CaptionPositionControls = ( {
 					/>
 					{ reason ? (
 						<p className="components-base-control__help">
-							{ reason === 'natural-width'
-								? __(
-										'The text is below the image on this device: with Natural Image Width a slide is as wide as its image. Image Side and Panel Width are not used here.',
-										'gslider-blocks'
-								  )
-								: __(
-										'The text is below the image on this device. Image Side and Panel Width are used on wider screens.',
-										'gslider-blocks'
-								  ) }
+							{ reason === 'lineup' &&
+								__(
+									'The text is below the image: the effect Lineup has no room beside it. Image Side and Panel Width are not used here.',
+									'gslider-blocks'
+								) }
+							{ reason === 'natural-width' &&
+								__(
+									'The text is below the image on this device: with Natural Image Width a slide is as wide as its image. Image Side and Panel Width are not used here.',
+									'gslider-blocks'
+								) }
+							{ reason === 'chosen' &&
+								__(
+									'The text is below the image on this device. Image Side and Panel Width are used on wider screens.',
+									'gslider-blocks'
+								) }
 						</p>
 					) : (
 						<ResponsiveRangeControl

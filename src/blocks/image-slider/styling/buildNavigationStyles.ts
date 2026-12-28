@@ -101,7 +101,9 @@ const orbitArrows = ( attributes: ImageSliderAttributes, device: Device ) => {
 export const buildNavigationDesktop = ( attributes: ImageSliderAttributes ) => {
 	const arrowShadow = ( value: string ) =>
 		`box-shadow: ${ value };${
-			LINE_PRESETS.includes( attributes.presetStyle )
+			LINE_PRESETS.includes( attributes.presetStyle ) ||
+			( attributes.presetStyle === 'coverflow' &&
+				attributes.presetLayout === 'lineup' )
 				? ` --gslider-arrow-shadow: ${ value };`
 				: ''
 		}`;

@@ -73,6 +73,7 @@ import {
 	stopMarqueeForReducedMotion,
 	withRunningMarquee,
 } from './runMarquee';
+import { bindLineup, withRunningLineup } from './runLineup';
 import { bindRing, withRunningRing } from './runRing';
 import { bindUnfold, isUnfoldSlider, withRunningUnfold } from './runUnfold';
 import { prepareCurtain, withRunningCurtain } from './curtain';
@@ -325,6 +326,7 @@ document.addEventListener( 'DOMContentLoaded', () => {
 		settings = withRunningMarquee( settings, sliderContainer );
 		settings = withRunningUnfold( settings, sliderContainer );
 		settings = withRunningRing( settings );
+		settings = withRunningLineup( settings );
 		settings = withRunningCurtain( settings );
 		if ( settings.parallax ) {
 			prepareCurtain( swiperEl );
@@ -391,6 +393,7 @@ document.addEventListener( 'DOMContentLoaded', () => {
 		fitNotch( swiperEl );
 		bindUnfold( swiper );
 		bindRing( swiper );
+		bindLineup( swiper );
 		followDirection( swiper );
 		thumbnails?.attach( swiper );
 		keepMarqueeEven( swiper, sliderContainer );

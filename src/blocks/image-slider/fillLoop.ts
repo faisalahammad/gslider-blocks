@@ -5,6 +5,7 @@ import { fillMarquee, originalSlides } from '@Carousel/marqueeFill';
 import type { SwiperElement } from '@Carousel/types';
 import type { A11yOptions, SwiperOptions } from 'swiper/types';
 import { usesFreeDrag } from './freeDrag';
+import { isLineup, LINEUP } from './lineup';
 import { isMarquee } from './marquee';
 import { columnsToFill, isRing, RING } from './ring';
 import { hasSlowZoom } from './slowZoom';
@@ -30,8 +31,10 @@ export const canFillLoop = ( attributes: ImageSliderAttributes ): boolean => {
 		attributes;
 	return (
 		!! attributes.infiniteLoop &&
-		( !! centeredSlides || isRing( attributes ) ) &&
-		[ 'slide', 'coverflow', RING ].includes( carouselEffect ) &&
+		( !! centeredSlides ||
+			isRing( attributes ) ||
+			isLineup( attributes ) ) &&
+		[ 'slide', 'coverflow', RING, LINEUP ].includes( carouselEffect ) &&
 		! autoWidthOf( carouselAutoWidth ) &&
 		! isVertical( attributes ) &&
 		! isMarquee( attributes ) &&

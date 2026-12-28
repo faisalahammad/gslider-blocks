@@ -3335,7 +3335,7 @@ test( 'the preset Arches fits into a narrow column of a wide page', async ( {
 	await press( page );
 } );
 
-test( 'the preset Hero has a choice of layouts, and undo takes one back', async ( {
+test( 'the presets Hero and Coverflow have a choice of layouts, and undo takes one back', async ( {
 	page,
 } ) => {
 	await openEditor( page, '/wp-admin/post-new.php' );
@@ -3395,6 +3395,37 @@ test( 'the preset Hero has a choice of layouts, and undo takes one back', async 
 	);
 	await expect.poll( chosen ).toEqual( [ 'hero', 'chapters', 'curtain' ] );
 
+	await card( 'Coverflow' ).click();
+	await expect
+		.poll( chosen )
+		.toEqual( [ 'coverflow', 'mirror', 'coverflow' ] );
+	await expect( layout ).toHaveValue( 'mirror' );
+	await layout.selectOption( 'lineup' );
+	await expect.poll( chosen ).toEqual( [ 'coverflow', 'lineup', 'lineup' ] );
+	await expect( wrapper ).toHaveClass( /is-effect-lineup/ );
+	// The first two pictures stand on the line, the second one lower.
+	await expect
+		.poll( () =>
+			wrapper.evaluate( ( element ) => {
+				const active = element.querySelector( '.swiper-slide-active' );
+				return [ active, active.nextElementSibling ].map( ( slide ) =>
+					slide.style.getPropertyValue( '--gslider-lineup-cut' )
+				);
+			} )
+		)
+		.toEqual( [
+			expect.stringMatching( /^inset\(0(\.0+)?% 0/ ),
+			expect.stringMatching( /^inset\(20(\.0+)?% 31/ ),
+		] );
+	await page.evaluate( () =>
+		window.wp.data.dispatch( 'core/editor' ).undo()
+	);
+	await expect
+		.poll( chosen )
+		.toEqual( [ 'coverflow', 'mirror', 'coverflow' ] );
+	await expect( wrapper ).not.toHaveClass( /is-effect-lineup/ );
+
+	await card( 'Hero' ).click();
 	await layout.selectOption( 'notch' );
 	await card( 'Orbit' ).click();
 	await expect.poll( chosen ).toEqual( [ 'orbit', '', 'ring' ] );

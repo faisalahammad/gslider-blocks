@@ -25,6 +25,7 @@ describe( 'stackReason', () => {
 			{ carouselAutoWidth: { Desktop: true, Mobile: true } },
 			[ 'natural-width', '', 'natural-width' ],
 		],
+		[ { carouselEffect: 'lineup' }, [ 'lineup', 'lineup', 'lineup' ] ],
 	] )(
 		'tells why the text is below the image with %j',
 		( extra, reasons ) => {

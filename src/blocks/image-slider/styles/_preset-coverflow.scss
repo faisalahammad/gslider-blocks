@@ -1,4 +1,5 @@
 @use "../../../carousel/styles/caption-position";
+@use "coverflow-lineup" as lineup;
 
 /*
  * Preset "Coverflow": what its settings in presets/presetCoverflow.tsx cannot
@@ -7,7 +8,7 @@
 @mixin styles {
 
 	// Light: a setting wins.
-	.gslider-image-slider-wrapper:where(.is-preset-coverflow) {
+	.gslider-image-slider-wrapper:where(.is-preset-coverflow:not(.has-layout-lineup)) {
 		--swiper-pagination-bullet-inactive-opacity: 0.4;
 
 		// The number is on the line of the arrows, the dots are below them.
@@ -34,7 +35,8 @@
 	// thumbnails is a Swiper too.
 	$covers: ".swiper:where(:not(.gslider-post-thumbs)):is(.swiper-coverflow, :not(.swiper-initialized))";
 
-	.gslider-image-slider-wrapper.is-preset-coverflow {
+	// "Lineup" has no floor and no mirror, and rules of its own.
+	.gslider-image-slider-wrapper.is-preset-coverflow:where(:not(.has-layout-lineup)) {
 		// The floor in front of the covers: the mirror and two lines of text.
 		--gslider-coverflow-floor: 150px;
 		// The line of the arrows, which have 44px, and what is below it.
@@ -253,3 +255,4 @@
 }
 
 @include styles;
+@include lineup.styles;

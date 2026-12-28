@@ -36,6 +36,7 @@ import {
 	isFileVideo,
 } from './videoFile';
 import { RING, RING_CLASS } from './ring';
+import { LINEUP, LINEUP_CLASS } from './lineup';
 import { isUnfold, withUnfold } from './unfold';
 import { isVertical, verticalClasses, withVertical } from './vertical';
 import visibleSlides from './visibleSlides';
@@ -171,8 +172,8 @@ export default function Save( { attributes: stored }: SaveProps ) {
 		}${ fillsLoop( attributes ) ? ` ${ FILL_LOOP }` : '' }${
 			isUnfold( attributes ) ? ' is-mode-unfold' : ''
 		}${ effect === RING ? ` ${ RING_CLASS }` : '' }${
-			effect === CURTAIN ? ` ${ CURTAIN_CLASS }` : ''
-		}${
+			effect === LINEUP ? ` ${ LINEUP_CLASS }` : ''
+		}${ effect === CURTAIN ? ` ${ CURTAIN_CLASS }` : '' }${
 			effect === RISE && showsSingleSlide( RISE, carouselPerColumn )
 				? ` ${ RISE_CLASS }`
 				: ''

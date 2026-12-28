@@ -1,3 +1,4 @@
+import { LINEUP, LINEUP_SLIDES } from './lineup';
 import type { ImageSliderAttributes } from './types';
 
 /** The effect that sets the slides in a circle. */
@@ -51,7 +52,12 @@ export const isRing = ( {
 export const columnsToFill = < Column >(
 	effect: string | undefined,
 	columns: Column[]
-): ( Column | number )[] => ( effect === RING ? [ FULL_RING ] : columns );
+): ( Column | number )[] => {
+	if ( effect === LINEUP ) {
+		return [ LINEUP_SLIDES ];
+	}
+	return effect === RING ? [ FULL_RING ] : columns;
+};
 
 /**
  * How many places the circle has.

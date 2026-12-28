@@ -208,7 +208,9 @@ describe( 'withSlideEffect', () => {
 	} );
 
 	it.each( others )( 'changes nothing for %s', ( file, settings ) => {
-		expect( [ 'slide', 'coverflow', 'ring' ] ).toContain( settings.effect );
+		expect( [ 'slide', 'coverflow', 'lineup', 'ring' ] ).toContain(
+			settings.effect
+		);
 		expect( withSlideEffect( settings ) ).toBe( settings );
 	} );
 } );

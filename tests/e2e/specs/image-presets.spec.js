@@ -1068,3 +1068,293 @@ test( 'hero, notch: the next picture rises in its frame, and the text changes in
 		.toMatchObject( { isInFrame: true, frames: 1, texts: 1 } );
 	expect( ( await look() ).text ).not.toBe( text );
 } );
+
+/**
+ * What shows of the pictures of the layout Lineup, from the left to the right.
+ *
+ * @param {Element} root Wrapper of the slider.
+ * @return {Object} The front one, and the faults of the line.
+ */
+const lineup = ( root ) => {
+	const { swiper } = root.querySelector( '.swiper' );
+	const frame = root.querySelector( '.swiper' ).getBoundingClientRect();
+	const pictures = Array.from( swiper.slides, ( slide ) => {
+		const item = slide.querySelector( '.gslider-image-item' );
+		const box = item.getBoundingClientRect();
+		const cut = window
+			.getComputedStyle( item )
+			.clipPath.match( /^inset\(([^)]*?)(?: round .*)?\)$/ )[ 1 ]
+			.split( ' ' )
+			.map( ( part ) => parseFloat( part ) / 100 );
+		const [ top, right = top, bottom = top, left = right ] = cut;
+		return {
+			slide,
+			left: box.left + left * box.width - frame.left,
+			right: box.right - right * box.width - frame.left,
+			height: ( 1 - top - bottom ) * box.height,
+			floor: box.bottom - bottom * box.height,
+			whole: box.height,
+		};
+	} ).sort( ( one, other ) => one.left - other.left );
+	const at = pictures.findIndex( ( { slide } ) =>
+		slide.classList.contains( 'swiper-slide-active' )
+	);
+	const front = pictures[ at ];
+	const gap = swiper.params.spaceBetween;
+	const text = front.slide
+		.querySelector( '.gslider-image-slider-caption' )
+		.getBoundingClientRect();
+	const faults = [];
+	const check = ( isRight, fault ) => isRight || faults.push( fault );
+	pictures.forEach( ( picture, index ) => {
+		const next = pictures[ index + 1 ];
+		check( Math.abs( picture.floor - front.floor ) < 1, 'floor' );
+		if ( next ) {
+			check( Math.abs( next.left - picture.right - gap ) < 1.5, 'gap' );
+			check(
+				index < at
+					? next.height > picture.height - 1
+					: next.height < picture.height + 1,
+				'heights'
+			);
+		}
+	} );
+	check( Math.abs( front.height - front.whole ) < 1, 'front is cut' );
+	[ at - 1, at + 1 ].forEach( ( index ) =>
+		check(
+			! pictures[ index ] ||
+				pictures[ index ].height < front.height * 0.9,
+			'front is not the highest'
+		)
+	);
+	check(
+		front.left >= -1 && front.right <= frame.width + 1,
+		'front is outside'
+	);
+	check( Math.abs( text.left - frame.left - front.left ) < 1.5, 'title' );
+	check( text.right <= frame.right + 1, 'title is outside' );
+	check(
+		pictures.every(
+			( { slide } ) =>
+				slide === front.slide ||
+				window.getComputedStyle(
+					slide.querySelector( '.gslider-image-slider-caption' )
+				).opacity === '0'
+		),
+		'more than one title'
+	);
+	return {
+		front: swiper.realIndex,
+		image: front.slide.querySelector( 'img' ).alt,
+		left: Math.round( front.left ),
+		// Pictures that a visitor sees at each side.
+		before: pictures.slice( 0, at ).filter( ( { right } ) => right > 1 )
+			.length,
+		after: pictures
+			.slice( at + 1 )
+			.filter( ( { left } ) => left < frame.width - 1 ).length,
+		// The middle of what shows of each picture, in the window.
+		middles: Object.fromEntries(
+			pictures
+				.filter(
+					( { left, right } ) => right > 1 && left < frame.width
+				)
+				.map( ( { slide, left, right, floor } ) => [
+					slide.querySelector( 'img' ).alt,
+					[
+						frame.left +
+							( Math.max( left, 0 ) +
+								Math.min( right, frame.width ) ) /
+								2,
+						floor - 40,
+					],
+				] )
+		),
+		faults: [ ...new Set( faults ) ],
+	};
+};
+
+const openLineup = async ( page, index ) => {
+	await page.goto( '/image-lineup/' );
+	const slider = new Slider( page, 'image-slider' );
+	slider.root = page.locator( '.has-layout-lineup' ).nth( index );
+	slider.track = slider.root.locator( '.swiper' ).first();
+	slider.next = slider.root.locator( '.swiper-button-next' );
+	slider.prev = slider.root.locator( '.swiper-button-prev' );
+	await slider.ready();
+	// Rests with the picture of this number in front.
+	const rests = async ( front ) => {
+		await expect
+			.poll( () => slider.root.evaluate( lineup ) )
+			.toMatchObject( {
+				front,
+				image: `Image ${ front + 1 }`,
+				faults: [],
+			} );
+		await slider.settle();
+		const line = await slider.root.evaluate( lineup );
+		expect( line ).toMatchObject( { front, faults: [] } );
+		return line;
+	};
+	return { slider, rests };
+};
+
+for ( const [ name, width, index ] of [
+	[ '1280px', 1280, 0 ],
+	[ '820px', 820, 0 ],
+	[ '390px', 390, 0 ],
+	[ 'narrow column', 1280, 3 ],
+] ) {
+	test( `coverflow, lineup: the pictures stand on one line and the title at the front one, ${ name }`, async ( {
+		page,
+	} ) => {
+		await page.setViewportSize( { width, height: 900 } );
+		const { slider, rests } = await openLineup( page, index );
+		const { left } = await rests( 0 );
+		for ( const front of [ 1, 2, 3 ] ) {
+			await slider.next.click();
+			const line = await rests( front );
+			expect( line.left ).toBe( left );
+			expect( line.before ).toBeGreaterThan( 0 );
+			expect( line.after ).toBeGreaterThan( 0 );
+			expect( await slider.root.evaluate( lostWords ) ).toEqual( [] );
+		}
+		expect(
+			await page.evaluate(
+				() => document.documentElement.scrollWidth - window.innerWidth
+			)
+		).toBeLessThanOrEqual( 0 );
+	} );
+}
+
+test( 'coverflow, lineup: arrows, a press on a picture and a swipe go to the right one', async ( {
+	page,
+} ) => {
+	await page.setViewportSize( { width: 1280, height: 900 } );
+	const { slider, rests } = await openLineup( page, 0 );
+	await rests( 0 );
+	await slider.prev.click();
+	await rests( 5 );
+	await slider.next.click();
+	await rests( 0 );
+
+	const press = async ( number ) => {
+		const { middles } = await slider.root.evaluate( lineup );
+		await page.mouse.click( ...middles[ `Image ${ number + 1 }` ] );
+	};
+	await press( 1 );
+	await rests( 1 );
+	await press( 3 );
+	await rests( 3 );
+	await press( 2 );
+	await rests( 2 );
+
+	const swipe = async ( by ) => {
+		const box = await slider.track.boundingBox();
+		const x = box.x + box.width / 2;
+		const y = box.y + 200;
+		await page.mouse.move( x, y );
+		await page.mouse.down();
+		for ( const part of [ 0.25, 0.5, 0.75, 1 ] ) {
+			await page.mouse.move( x + by * part, y );
+		}
+		await page.mouse.up();
+	};
+	await swipe( -300 );
+	await rests( 3 );
+	await swipe( 300 );
+	await rests( 2 );
+} );
+
+test( 'coverflow, lineup: three pictures fill a loop', async ( { page } ) => {
+	await page.setViewportSize( { width: 1280, height: 900 } );
+	const { slider, rests } = await openLineup( page, 2 );
+	for ( const front of [ 0, 1, 2, 0 ] ) {
+		const { before, after } = await rests( front );
+		expect( before ).toBeGreaterThan( 0 );
+		expect( after ).toBeGreaterThan( 0 );
+		await slider.next.click();
+	}
+} );
+
+for ( const width of [ 1280, 390 ] ) {
+	test( `coverflow, lineup: without a loop the first and the last one come to the front, ${ width }px`, async ( {
+		page,
+	} ) => {
+		await page.setViewportSize( { width, height: 900 } );
+		const { slider, rests } = await openLineup( page, 1 );
+		const first = await rests( 0 );
+		expect( first.before ).toBe( 0 );
+		await expect( slider.prev ).toHaveClass( /swiper-button-disabled/ );
+		for ( const front of [ 1, 2, 3, 4, 5 ] ) {
+			await slider.next.click();
+			await rests( front );
+		}
+		const last = await rests( 5 );
+		expect( last.after ).toBe( 0 );
+		expect( last.left ).toBeGreaterThan( first.left );
+		await expect( slider.next ).toHaveClass( /swiper-button-disabled/ );
+		await slider.prev.click();
+		await rests( 4 );
+	} );
+}
+
+for ( const [ name, index ] of [
+	[ 'with copies', 0 ],
+	[ 'without a loop', 1 ],
+] ) {
+	test( `coverflow, lineup: a finger takes the pictures where they are, ${ name }`, async ( {
+		page,
+	} ) => {
+		await page.setViewportSize( { width: 1280, height: 900 } );
+		const { slider, rests } = await openLineup( page, index );
+		await rests( 0 );
+		// The second picture on its way to the front.
+		const place = () =>
+			slider.root.evaluate( ( root ) => {
+				const item = root.querySelector(
+					'.swiper-slide-active .gslider-image-item'
+				);
+				const { left } = item.getBoundingClientRect();
+				const { visibility } = window.getComputedStyle( item );
+				return {
+					left,
+					visibility,
+					alt: item.querySelector( 'img' ).alt,
+				};
+			} );
+		await slider.root.evaluate( ( root ) =>
+			root.querySelector( '.swiper' ).swiper.slideNext( 6000 )
+		);
+		await page.waitForTimeout( 2000 );
+		const before = await place();
+		expect( before ).toMatchObject( {
+			alt: 'Image 2',
+			visibility: 'visible',
+		} );
+		const box = await slider.track.boundingBox();
+		const x = box.x + box.width / 2;
+		await page.mouse.move( x, box.y + 200 );
+		await page.mouse.down();
+		await page.mouse.move( x - 8, box.y + 200 );
+		await page.mouse.move( x - 12, box.y + 200 );
+		const taken = await place();
+		expect( taken.alt ).toBe( 'Image 2' );
+		// It has far more than this to go.
+		expect( Math.abs( taken.left - before.left ) ).toBeLessThan( 90 );
+		await page.mouse.up();
+		await rests( 1 );
+	} );
+}
+
+test( 'coverflow, lineup: nothing moves with reduced motion', async ( {
+	page,
+} ) => {
+	await page.emulateMedia( { reducedMotion: 'reduce' } );
+	const { slider } = await openLineup( page, 0 );
+	await slider.next.click();
+	expect( await slider.root.evaluate( lineup ) ).toMatchObject( {
+		front: 1,
+		faults: [],
+	} );
+} );

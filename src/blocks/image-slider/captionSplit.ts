@@ -1,3 +1,4 @@
+import { isLineup } from './lineup';
 import type { Device, ImageSliderAttributes } from './types';
 
 /** The attributes the split layout depends on. */
@@ -8,6 +9,7 @@ type SplitAttributes = Pick<
 	| 'imageCaptionSplitStack'
 	| 'imageCaptionSplitWidth'
 	| 'carouselAutoWidth'
+	| 'carouselEffect'
 >;
 
 /** The panel width in percent of the slide: its limits, and without a value. */
@@ -30,12 +32,14 @@ export const isSplit = ( {
  * place of this rule in the block.
  *
  * A slide of natural width is as wide as its image, which leaves no room beside
- * it. Everything else works with both places: several columns or rows, a
- * marquee, a vertical slider, every effect and the thumbnails.
+ * it. The effect Lineup cuts each image to its place on the line, so the text
+ * is below the row. Everything else works with both places: several columns or
+ * rows, a marquee, a vertical slider, any other effect and the thumbnails.
  *
  * @param attributes                        Block attributes, after withMarquee()
  *                                          and withVertical().
  * @param attributes.carouselAutoWidth
+ * @param attributes.carouselEffect
  * @param attributes.imageCaptionSplitStack
  * @param device                            `Desktop`, `Tablet` or `Mobile`.
  * @return The reason, or an empty string where they stand side by side.
@@ -43,12 +47,19 @@ export const isSplit = ( {
 export const stackReason = (
 	{
 		carouselAutoWidth,
+		carouselEffect,
 		imageCaptionSplitStack,
-	}: Pick< SplitAttributes, 'carouselAutoWidth' | 'imageCaptionSplitStack' >,
+	}: Pick<
+		SplitAttributes,
+		'carouselAutoWidth' | 'carouselEffect' | 'imageCaptionSplitStack'
+	>,
 	device: Device
-): '' | 'natural-width' | 'chosen' => {
+): '' | 'natural-width' | 'lineup' | 'chosen' => {
 	if ( carouselAutoWidth?.[ device ] === true ) {
 		return 'natural-width';
+	}
+	if ( isLineup( { carouselEffect } ) ) {
+		return 'lineup';
 	}
 	return device === 'Mobile' ||
 		( device === 'Tablet' && imageCaptionSplitStack === 'tablet' )

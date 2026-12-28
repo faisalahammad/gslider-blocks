@@ -10,6 +10,7 @@ import { canFade, effectSettings } from '@Carousel/carouselEffect';
 import type { Responsive } from '@Utils/types';
 import type { SwiperOptions } from 'swiper/types';
 import { CURTAIN } from './curtain';
+import { LINEUP } from './lineup';
 import { RING } from './ring';
 import { RISE } from './rise';
 
@@ -53,10 +54,12 @@ export const isSingleSlideEffect = ( effect?: string ): effect is string =>
  *
  * @param effect          Chosen effect.
  * @param hasNaturalWidth Whether the slides have their natural width on a device.
- * @return `slide` for an effect that shows one slide at a time there, or a ring.
+ * @return `slide` for an effect that shows one slide at a time there, a ring or a
+ *         line-up.
  */
 export const effectToSave = ( effect: string, hasNaturalWidth: boolean ) =>
-	hasNaturalWidth && ( isSingleSlideEffect( effect ) || effect === RING )
+	hasNaturalWidth &&
+	( isSingleSlideEffect( effect ) || effect === RING || effect === LINEUP )
 		? 'slide'
 		: effect;
 

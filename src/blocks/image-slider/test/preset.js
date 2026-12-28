@@ -46,8 +46,9 @@ const keySet = Object.keys( presetStyles[ DEFAULT_PRESET ] ).sort();
 const withLayouts = IMAGE_SLIDER_PRESETS.filter( ( { layouts } ) => layouts );
 
 describe( 'The layouts of a preset', () => {
-	it( 'has them for Hero', () => {
-		expect( withLayouts.map( ( { value } ) => value ) ).toEqual( [
+	it( 'has them for Hero and Coverflow', () => {
+		expect( withLayouts.map( ( { value } ) => value ).sort() ).toEqual( [
+			'coverflow',
 			'hero',
 		] );
 	} );
@@ -502,11 +503,11 @@ describe( 'The Standard preset', () => {
 	} );
 } );
 
-it( 'prints a shadow of the arrows for the presets that draw a line there', () => {
+it( 'prints a shadow of the arrows for the looks that draw a line there', () => {
 	const shadow = '0 4px 12px 0 #cc0000';
-	const printed = ( slug ) =>
+	const printed = ( styles ) =>
 		styling( {
-			...applyPreset( defaults, slug ),
+			...applyStyles( defaults, styles ),
 			navigationArrowBoxShadowCssValue: shadow,
 		} ).includes( `--gslider-arrow-shadow: ${ shadow };` );
 	const withLine = readdirSync( STYLES )
@@ -515,10 +516,25 @@ it( 'prints a shadow of the arrows for the presets that draw a line there', () =
 				readFileSync( join( STYLES, file ), 'utf8' )
 			)
 		)
-		.map( ( file ) => file.replace( /^_preset-|\.scss$/g, '' ) );
-	expect( withLine ).toHaveLength( 3 );
-	expect( slugs.filter( printed ).sort() ).toEqual( withLine.sort() );
-	expect( printed( DEFAULT_PRESET ) ).toBe( false );
+		.map( ( file ) => file.replace( /^_(preset-)?|\.scss$/g, '' ) );
+	expect( withLine ).toHaveLength( 4 );
+	// The file of a layout has the name of its preset and its own.
+	const looks = [
+		...Object.entries( presetStyles ),
+		...withLayouts.flatMap( ( { value, layouts } ) =>
+			layouts.map( ( layout ) => [
+				`${ value }-${ layout.value }`,
+				layout.styles,
+			] )
+		),
+	];
+	expect(
+		looks
+			.filter( ( [ , styles ] ) => printed( styles ) )
+			.map( ( [ name ] ) => name )
+			.sort()
+	).toEqual( withLine.sort() );
+	expect( printed( presetStyles[ DEFAULT_PRESET ] ) ).toBe( false );
 } );
 
 describe( 'The Orbit preset', () => {
@@ -722,6 +738,18 @@ describe( 'The Coverflow preset', () => {
 		expect( coverflow.globalNormalBackgroundType ).toBe( 'gradient' );
 		expect( coverflow.globalNormalGradientColor ).toMatch(
 			/^radial-gradient\(/
+		);
+	} );
+
+	it( 'leaves the colors of the layout Lineup to the theme', () => {
+		const { styles } = IMAGE_SLIDER_PRESETS.find(
+			( { value } ) => value === 'coverflow'
+		).layouts.find( ( { value } ) => value === 'lineup' );
+		expect( styles.carouselEffect ).toBe( 'lineup' );
+		const style = styling( applyStyles( defaults, styles ) );
+		expect( style ).not.toMatch( /swiper-button-next \{[^}]*[ ;]color:/ );
+		expect( style ).not.toMatch(
+			/gslider-image-slider-caption \{[^}]*[ ;]color:/
 		);
 	} );
 } );

@@ -13,6 +13,7 @@
  * Internal dependencies
  */
 import definitions from '../../attributes';
+import { coverflowLineupStyles } from '../../presets/presetCoverflow';
 import { heroNotchStyles } from '../../presets/presetHero';
 import applyPreset, { applyStyles } from './applyPreset';
 
@@ -1296,6 +1297,10 @@ export const savedCases = [
 	slider( 'preset-framed', applyPreset( {}, 'framed' ) ),
 	slider( 'preset-stack', applyPreset( {}, 'stack' ) ),
 	slider( 'preset-coverflow', applyPreset( {}, 'coverflow' ) ),
+	slider(
+		'preset-coverflow-lineup',
+		applyStyles( {}, coverflowLineupStyles )
+	),
 	slider( 'preset-filmstrip', applyPreset( {}, 'filmstrip' ) ),
 	slider( 'preset-panorama', applyPreset( {}, 'panorama' ) ),
 	slider( 'preset-next-up', applyPreset( {}, 'next-up' ) ),

@@ -1,0 +1,168 @@
+/*
+ * The effect Lineup: the slides stand on one line, the front one large and
+ * the others lower and narrower. runLineup.ts sets each slide in its place
+ * and says how much of it shows. A slide keeps the size of the front one all
+ * the time, so a move changes no layout.
+ */
+$loop: '[data-swiper-settings*=\'"loop":true\']:has(.swiper-slide:nth-child(3))';
+
+.gslider-image-slider-wrapper.is-effect-lineup > .swiper:not(.gslider-post-thumbs) {
+	overflow: hidden;
+
+	// They all stand on the line, whatever their proportions.
+	.gslider-image-slider-content-wrapper {
+		justify-content: flex-end;
+	}
+
+	.gslider-image-item {
+		clip-path: var(--gslider-lineup-cut, none);
+
+		> * {
+			translate: 0 var(--gslider-lineup-shift, 0);
+		}
+	}
+
+	&.swiper-initialized > .swiper-wrapper {
+		$move: var(--gslider-lineup-time, 0ms) cubic-bezier(0.6, 0, 0.18, 1);
+
+		> .swiper-slide {
+			transition: transform #{$move};
+			// Its box is larger than what shows of it, and lies over the next ones.
+			pointer-events: none;
+		}
+
+		.gslider-image-item {
+			// The box around it can be hidden.
+			visibility: visible;
+			transition: clip-path #{$move}, transform var(--transition-duration, 300ms) ease;
+			pointer-events: auto;
+
+			> * {
+				transition: translate #{$move}, transform var(--transition-duration, 300ms) ease;
+			}
+		}
+
+		// Its place at the other end of the row.
+		> .is-lineup-moved,
+		> .is-lineup-moved .gslider-image-item,
+		> .is-lineup-moved .gslider-image-item > * {
+			transition: none;
+		}
+
+		> .swiper-slide-active {
+			z-index: 1;
+		}
+
+		// The border, the ground and the shadow of the settings are as large as
+		// the front slide, so they come when it is open.
+		.gslider-image-slider-content-wrapper {
+			transition: visibility 0s, border-color 0.3s ease, background-color 0.3s ease, box-shadow 0.3s ease;
+			transition-delay: var(--gslider-lineup-time, 0ms);
+		}
+
+		// A press on any other slide brings it to the front.
+		> .swiper-slide:not(.swiper-slide-active) {
+			cursor: pointer;
+
+			.gslider-image-slider-content-wrapper {
+				visibility: hidden;
+				border-color: transparent;
+				background-color: transparent;
+				box-shadow: none !important;
+				transition-delay: 0s;
+			}
+
+			.gslider-image-item > * {
+				pointer-events: none;
+			}
+		}
+
+		// The front one has the word. The old one is gone before the new one comes.
+		.gslider-image-slider-caption {
+			transition: visibility 0.18s, opacity 0.4s ease calc(var(--gslider-lineup-time, 0ms) * 0.5), translate 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--gslider-lineup-time, 0ms) * 0.5), color 0.3s ease-in-out, background-color 0.3s ease-in-out;
+		}
+
+		> .swiper-slide-active .gslider-image-slider-caption {
+			visibility: visible;
+			pointer-events: auto;
+		}
+
+		> .swiper-slide:not(.swiper-slide-active) .gslider-image-slider-caption {
+			visibility: hidden;
+			opacity: 0;
+			translate: 0 14px;
+			transition-duration: 0.18s;
+			transition-delay: 0s;
+		}
+
+		@media (prefers-reduced-motion: reduce) {
+
+			> .swiper-slide .gslider-image-slider-caption {
+				translate: none;
+				transition: none;
+			}
+		}
+	}
+
+	// The line stands before the slider runs. Without scripts it stays a row.
+	@media (scripting: enabled) {
+
+		&:not(.swiper-initialized) > .swiper-wrapper > .swiper-slide {
+
+			&:first-child {
+				margin-inline-start: calc((100% - 100% / var(--gslider-per-view, 1)) * var(--gslider-lineup-front, 0.12));
+			}
+
+			&:only-child {
+				margin-inline-start: calc((100% - 100% / var(--gslider-per-view, 1)) * 0.5);
+			}
+
+			&:nth-child(2) {
+				--gslider-lineup-cut: inset(20% 31% 0%);
+				--gslider-lineup-shift: 10%;
+
+				transform: translateX(-31%);
+			}
+
+			&:nth-child(3) {
+				--gslider-lineup-cut: inset(43% 36.5% 0%);
+				--gslider-lineup-shift: 21.5%;
+
+				transform: translateX(-98.5%);
+			}
+
+			&:nth-child(4) {
+				--gslider-lineup-cut: inset(63% 40% 0%);
+				--gslider-lineup-shift: 31.5%;
+
+				transform: translateX(-175%);
+			}
+
+			&:nth-child(n + 5) {
+				visibility: hidden;
+			}
+
+			&:not(:first-child) {
+
+				.gslider-image-slider-content-wrapper,
+				.gslider-image-slider-caption {
+					visibility: hidden;
+				}
+
+				&:nth-child(-n + 4) .gslider-image-item {
+					visibility: visible;
+				}
+			}
+		}
+	}
+}
+
+// On the image the caption has a ground, which must not leave it.
+.gslider-image-slider-wrapper.is-effect-lineup:not(.is-caption-below, .is-caption-split) > .swiper.swiper-initialized > .swiper-wrapper > .swiper-slide:not(.swiper-slide-active) .gslider-image-slider-caption {
+	translate: none;
+}
+
+// A loop has slides before the first one. lineupFront() has the same shares.
+.gslider-image-slider-wrapper.is-effect-lineup:is(.has-filled-loop, #{$loop}) {
+	--gslider-lineup-front: 0.45;
+}

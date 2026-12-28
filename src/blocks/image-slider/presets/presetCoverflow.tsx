@@ -8,13 +8,14 @@ const captionPadding = { ...flat, top: '92' };
 const roomPadding = { ...flat, top: '46', bottom: '26' };
 
 /**
- * Square covers turned in depth, mirrored in a dark floor. Only the middle one
- * has its title, above a progress line between two arrows. What no setting can
- * say is in `styles/_preset-coverflow.scss`.
+ * The layout "Mirror": square covers turned in depth, mirrored in a dark floor.
+ * Only the middle one has its title, above a progress line between two arrows.
+ * What no setting can say is in `styles/_preset-coverflow.scss`.
  */
 export const coverflowStyles: PresetStyles = {
 	...baseStyles,
 	presetStyle: 'coverflow',
+	presetLayout: 'mirror',
 
 	carouselEffect: 'coverflow',
 	carouselPerColumn: { Desktop: 3.6, Tablet: 2.7, Mobile: 1.8 },
@@ -69,6 +70,72 @@ export const coverflowStyles: PresetStyles = {
 };
 
 /**
+ * The layout "Lineup": the pictures stand on one line like the houses of a street,
+ * the front one large and the others lower and narrower. The title is below the
+ * front one, and a line and the arrows are at the bottom. No color is set: they
+ * take the one of the page. What no setting can say is in
+ * `styles/_coverflow-lineup.scss`.
+ */
+export const coverflowLineupStyles: PresetStyles = {
+	...baseStyles,
+	presetStyle: 'coverflow',
+	presetLayout: 'lineup',
+
+	carouselEffect: 'lineup',
+	carouselPerColumn: { Desktop: 1.9, Tablet: 1.7, Mobile: 1.5 },
+	carouselPerColumnGap: { Desktop: 10, Tablet: 8, Mobile: 6 },
+	centeredSlides: true,
+	fillLoop: true,
+	speed: { Desktop: 1000, Tablet: 900, Mobile: 750 },
+	autoplayProgressColor: '',
+
+	imageAspectRatio: { Desktop: '4/3', Tablet: '1/1', Mobile: '2/3' },
+	imageFit: allDevices( 'cover' ),
+	imageBorderRadiusDesktop: box( '14' ),
+	imageBorderRadiusTablet: box( '12' ),
+	imageBorderRadiusMobile: box( '10' ),
+
+	showCaption: allDevices( true ),
+	imageCaptionPosition: 'below',
+	imageCaptionFontSize: { Desktop: '26', Tablet: '24', Mobile: '20' },
+	imageCaptionFontWeight: '600',
+	imageCaptionLineHeight: { Desktop: '32', Tablet: '30', Mobile: '26' },
+	imageCaptionLetterSpacing: {
+		Desktop: '-0.4',
+		Tablet: '-0.3',
+		Mobile: '-0.2',
+	},
+	imageCaptionColor: '',
+	imageCaptionNormalClassicColor: '',
+	imageCaptionPaddingDesktop: { ...flat, top: '22' },
+	imageCaptionPaddingTablet: { ...flat, top: '18' },
+	imageCaptionPaddingMobile: { ...flat, top: '16' },
+
+	// At the end of the line.
+	navigationArrowPosition: 'bottom-right',
+	navigationArrowPositionRightOffset: {
+		Desktop: '40',
+		Tablet: '28',
+		Mobile: '16',
+	},
+	navigationArrowPositionRightOffsetUnits: allDevices( 'px' ),
+	navigationArrowPositionBottomOffset: allDevices( '0' ),
+	navigationArrowPositionBottomOffsetUnits: allDevices( 'px' ),
+	navigationArrowGap: allDevices( '8' ),
+	navigationArrowWidth: allDevices( '46' ),
+	navigationArrowHeight: allDevices( '46' ),
+	navigationArrowSize: allDevices( '15' ),
+	navigationArrowColor: '',
+	navigationArrowNormalClassicColor: '',
+	navigationArrowHoverClassicColor: '',
+
+	paginationType: 'progressbar',
+	paginationOutsideOffset: allDevices( '0' ),
+	paginationProgressbarHeight: allDevices( '3' ),
+	paginationNormalDotsBgColor: '',
+};
+
+/**
  * Picker thumbnail: a bright square between two slanted ones at each side, a
  * faint mirror below them, and a thin line at the bottom.
  *
@@ -101,10 +168,22 @@ const presetCoverflow: Preset = {
 	value: 'coverflow',
 	label: __( 'Coverflow', 'gslider-blocks' ),
 	description: __(
-		'Square covers turned in depth above a shiny floor.',
+		'One picture in front and the others beside it. Choose its layout below.',
 		'gslider-blocks'
 	),
 	preview: <CoverflowPreview />,
+	layouts: [
+		{
+			value: 'mirror',
+			label: __( 'Mirror', 'gslider-blocks' ),
+			styles: coverflowStyles,
+		},
+		{
+			value: 'lineup',
+			label: __( 'Lineup', 'gslider-blocks' ),
+			styles: coverflowLineupStyles,
+		},
+	],
 	styles: coverflowStyles,
 	attributes: presetAttributes( coverflowStyles ),
 };

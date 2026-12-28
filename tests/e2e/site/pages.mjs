@@ -596,6 +596,18 @@ const PAGES = {
 		),
 		preset( 'hero-notch', titledSlides ),
 	],
+	// As wide as the window, without a loop, with three pictures, in a narrow column.
+	'image-lineup': [
+		'<!-- wp:group {"align":"full"} --><div class="wp-block-group alignfull">',
+		preset( 'coverflow-lineup', titledSlides ),
+		preset( 'coverflow-lineup', titledSlides, { infiniteLoop: false } ),
+		preset( 'coverflow-lineup', times( 3, titledSlide ) ),
+		'</div><!-- /wp:group -->',
+		'<!-- wp:html --><style>.e2e-narrow { width: 320px; }</style><!-- /wp:html -->',
+		'<!-- wp:group {"className":"e2e-narrow"} --><div class="wp-block-group e2e-narrow">',
+		preset( 'coverflow-lineup', titledSlides ),
+		'</div><!-- /wp:group -->',
+	],
 	// A ring with three pictures, with ten and with thirty.
 	'image-ring': [
 		'<!-- wp:group {"align":"full"} --><div class="wp-block-group alignfull">',
