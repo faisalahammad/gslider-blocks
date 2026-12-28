@@ -37,16 +37,21 @@ import {
 	buildCategoryStyles,
 	buildTagStyles,
 } from './styling/buildMetaReadmoreStyles';
+import type { Device, PostCarouselAttributes } from './types';
 
 /**
  * Build responsive breakpoint block rules for Tablet or Mobile.
  *
- * @param {Object} attributes Block attributes.
- * @param {string} device     Target breakpoint ('Tablet' or 'Mobile').
- * @param {string} maxWidth   CSS max-width threshold (e.g. '1024px' or '767px').
- * @return {string} Media query CSS block.
+ * @param attributes Block attributes.
+ * @param device     Target breakpoint ('Tablet' or 'Mobile').
+ * @param maxWidth   CSS max-width threshold (e.g. '1024px' or '767px').
+ * @return Media query CSS block.
  */
-const buildResponsiveBreakpoint = ( attributes, device, maxWidth ) => `
+const buildResponsiveBreakpoint = (
+	attributes: PostCarouselAttributes,
+	device: Device,
+	maxWidth: string
+) => `
     @media only screen and (max-width: ${ maxWidth }) {
         ${ buildGlobalResponsive( attributes, device ) }
         ${ buildCardResponsive( attributes, device ) }
@@ -77,10 +82,10 @@ const buildResponsiveBreakpoint = ( attributes, device, maxWidth ) => `
 /**
  * Generate block styles from attributes.
  *
- * @param {Object} attributes Block attributes.
- * @return {string} Minified CSS string.
+ * @param attributes Block attributes.
+ * @return Minified CSS string.
  */
-const generatePostCarouselStyle = ( attributes ) => {
+const generatePostCarouselStyle = ( attributes: PostCarouselAttributes ) => {
 	const postCarouselCSS = `
         ${ buildGlobalDesktop( attributes ) }
         ${ buildCardDesktop( attributes ) }

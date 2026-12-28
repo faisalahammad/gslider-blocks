@@ -4,15 +4,19 @@
 
 import verticalHeightProperty from '@Carousel/styling/verticalHeight';
 import slideLayout from '../slideLayout';
+import type { Device, PostCarouselAttributes } from '../types';
 
 /**
  * Get global background normal styles
  *
- * @param {Object} attributes Block attributes.
- * @param {string} device     `Desktop`, `Tablet` or `Mobile`.
- * @return {string} Declarations.
+ * @param attributes Block attributes.
+ * @param device     `Desktop`, `Tablet` or `Mobile`.
+ * @return Declarations.
  */
-const getGlobalBackgroundNormalStyles = ( attributes, device ) => {
+const getGlobalBackgroundNormalStyles = (
+	attributes: PostCarouselAttributes,
+	device: Device
+) => {
 	const bgType = attributes.globalNormalBackgroundType;
 	const bgColor = attributes.globalNormalClassicColor;
 	const bgGradient = attributes.globalNormalGradientColor;
@@ -47,7 +51,9 @@ const getGlobalBackgroundNormalStyles = ( attributes, device ) => {
 	// The `background` shorthand would remove that image.
 	const colorProperty =
 		! bgImageUrl && largerImageUrl ? 'background-color' : 'background';
-	let styles = bgColor ? { [ colorProperty ]: bgColor } : {};
+	let styles: Record< string, string | undefined > = bgColor
+		? { [ colorProperty ]: bgColor }
+		: {};
 
 	if ( bgImageUrl ) {
 		styles = {
@@ -70,11 +76,14 @@ const getGlobalBackgroundNormalStyles = ( attributes, device ) => {
 /**
  * Get global background hover styles
  *
- * @param {Object} attributes Block attributes.
- * @param {string} device     `Desktop`, `Tablet` or `Mobile`.
- * @return {string} Declarations.
+ * @param attributes Block attributes.
+ * @param device     `Desktop`, `Tablet` or `Mobile`.
+ * @return Declarations.
  */
-const getGlobalBackgroundHoverStyles = ( attributes, device ) => {
+const getGlobalBackgroundHoverStyles = (
+	attributes: PostCarouselAttributes,
+	device: Device
+) => {
 	const bgType = attributes.globalHoverBackgroundType;
 	const bgColor = attributes.globalHoverClassicColor;
 	const bgGradient = attributes.globalHoverGradientColor;
@@ -109,7 +118,9 @@ const getGlobalBackgroundHoverStyles = ( attributes, device ) => {
 	// The `background` shorthand would remove that image.
 	const colorProperty =
 		! bgImageUrl && largerImageUrl ? 'background-color' : 'background';
-	let styles = bgColor ? { [ colorProperty ]: bgColor } : {};
+	let styles: Record< string, string | undefined > = bgColor
+		? { [ colorProperty ]: bgColor }
+		: {};
 
 	if ( bgImageUrl ) {
 		styles = {
@@ -132,10 +143,10 @@ const getGlobalBackgroundHoverStyles = ( attributes, device ) => {
 /**
  * Build desktop wrapper, wrapper:hover, and .swiper-slide CSS rules.
  *
- * @param {Object} attributes Block attributes.
- * @return {string} Desktop CSS string.
+ * @param attributes Block attributes.
+ * @return Desktop CSS string.
  */
-export const buildGlobalDesktop = ( attributes ) => {
+export const buildGlobalDesktop = ( attributes: PostCarouselAttributes ) => {
 	const {
 		blockId,
 		globalMarginDesktopCssStyle,
@@ -237,11 +248,14 @@ export const buildGlobalDesktop = ( attributes ) => {
 /**
  * Build responsive wrapper CSS rules for Tablet or Mobile breakpoints.
  *
- * @param {Object} attributes Block attributes.
- * @param {string} device     Target device breakpoint ('Tablet' or 'Mobile').
- * @return {string} Responsive CSS string.
+ * @param attributes Block attributes.
+ * @param device     Target device breakpoint ('Tablet' or 'Mobile').
+ * @return Responsive CSS string.
  */
-export const buildGlobalResponsive = ( attributes, device ) => {
+export const buildGlobalResponsive = (
+	attributes: PostCarouselAttributes,
+	device: Device
+) => {
 	const { blockId, globalZIndex } = attributes;
 	const margin = {
 		Desktop: attributes.globalMarginDesktopCssStyle,
@@ -294,11 +308,14 @@ export const buildGlobalResponsive = ( attributes, device ) => {
 /**
  * Build .gslider-post-carousel-content-wrapper CSS rules for any breakpoint.
  *
- * @param {Object} attributes Block attributes.
- * @param {string} device     Target device breakpoint.
- * @return {string} CSS string.
+ * @param attributes Block attributes.
+ * @param device     Target device breakpoint.
+ * @return CSS string.
  */
-export const buildContentWrapperStyles = ( attributes, device ) => {
+export const buildContentWrapperStyles = (
+	attributes: PostCarouselAttributes,
+	device: Device
+) => {
 	const {
 		blockId,
 		layoutHeight,

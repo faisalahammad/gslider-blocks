@@ -5985,7 +5985,7 @@ var slideLayout = (attributes2 = {}) => ({
 });
 var slideLayout_default = slideLayout;
 
-// ../../src/blocks/post-carousel/styling/buildGlobalStyles.js
+// ../../src/blocks/post-carousel/styling/buildGlobalStyles.ts
 var getGlobalBackgroundNormalStyles = (attributes2, device) => {
   const bgType = attributes2.globalNormalBackgroundType;
   const bgColor = attributes2.globalNormalClassicColor;
@@ -6354,7 +6354,7 @@ var buildNavArrowBorderRadius = (attributes2, device) => {
   return "border-radius: 50px 50px 50px 50px;";
 };
 
-// ../../src/blocks/post-carousel/styling/buildCardMediaStyles.js
+// ../../src/blocks/post-carousel/styling/buildCardMediaStyles.ts
 var getImageBackgroundNormalStyles = (attributes2) => {
   const bgType = attributes2.imageNormalBackgroundType;
   const bgColor = attributes2.imageNormalClassicColor;
@@ -6527,35 +6527,59 @@ var buildCardDesktop = (attributes2) => {
   };
   const safeMediaWidth = Math.min(
     60,
-    Math.max(30, parseInt(horizontalMediaWidth, 10) || 45)
+    Math.max(
+      30,
+      parseInt(horizontalMediaWidth, 10) || 45
+    )
   );
   const safeScrimHeight = Math.min(
     100,
-    Math.max(40, parseInt(overlayScrimHeight, 10) || 75)
+    Math.max(
+      40,
+      parseInt(overlayScrimHeight, 10) || 75
+    )
   );
   const safeHeroHeightDesktop = Math.min(
     1200,
-    Math.max(200, parseInt(heroHeightDesktop, 10) || 520)
+    Math.max(
+      200,
+      parseInt(heroHeightDesktop, 10) || 520
+    )
   );
   const safeHeroHeightTablet = Math.min(
     1200,
-    Math.max(200, parseInt(heroHeightTablet, 10) || 420)
+    Math.max(
+      200,
+      parseInt(heroHeightTablet, 10) || 420
+    )
   );
   const safeHeroHeightMobile = Math.min(
     1200,
-    Math.max(200, parseInt(heroHeightMobile, 10) || 400)
+    Math.max(
+      200,
+      parseInt(heroHeightMobile, 10) || 400
+    )
   );
   const safeNewsroomMainWidth = Math.min(
     80,
-    Math.max(50, parseInt(newsroomMainWidth, 10) || 65)
+    Math.max(
+      50,
+      parseInt(newsroomMainWidth, 10) || 65
+    )
   );
   const safeStemThickness = Math.min(
     10,
-    Math.max(1, parseInt(timelineStemThickness, 10) || 2)
+    Math.max(
+      1,
+      parseInt(timelineStemThickness, 10) || 2
+    )
   );
   const safeDotSize = Math.min(
     48,
-    Math.max(8, parseInt(timelineDotSize, 10) || 16)
+    Math.max(
+      8,
+      parseInt(timelineDotSize, 10) || 16
+    )
   );
   const sanitizeTimelineColor = (val, fallback) => {
     if (typeof val !== "string" || val.trim() === "") {
@@ -6569,7 +6593,9 @@ var buildCardDesktop = (attributes2) => {
   };
   const safeStemColor = sanitizeTimelineColor(timelineStemColor, "#e2e8f0");
   const safeDotColor = sanitizeTimelineColor(timelineDotColor, "#007cba");
-  const rawSpotlightScale = parseFloat(spotlightScaleSide);
+  const rawSpotlightScale = parseFloat(
+    spotlightScaleSide
+  );
   const safeSpotlightScale = Number(
     Math.min(
       0.98,
@@ -6579,7 +6605,9 @@ var buildCardDesktop = (attributes2) => {
       )
     ).toFixed(2)
   );
-  const rawSpotlightOpacity = parseFloat(spotlightOpacitySide);
+  const rawSpotlightOpacity = parseFloat(
+    spotlightOpacitySide
+  );
   const safeSpotlightOpacity = Number(
     Math.min(
       1,
@@ -7434,7 +7462,7 @@ var buildPaginationStyleColors = (attributes2) => {
 // ../../src/blocks/post-carousel/classNames.ts
 var WRAPPER_CLASS = "gslider-post-carousel-wrapper";
 
-// ../../src/blocks/post-carousel/styling/buildTypographyStyles.js
+// ../../src/blocks/post-carousel/styling/buildTypographyStyles.ts
 var getPostTitleTypographyStyles = (attributes2, device) => {
   const isDesktop = device === "Desktop";
   return `
@@ -7668,7 +7696,7 @@ var buildExcerptStyles = (attributes2, device) => {
 	`;
 };
 
-// ../../src/blocks/post-carousel/styling/buildMetaReadmoreStyles.js
+// ../../src/blocks/post-carousel/styling/buildMetaReadmoreStyles.ts
 var getPostCategoryTypographyStyles = (attributes2, device) => {
   const isDesktop = device === "Desktop";
   return `
@@ -8511,7 +8539,7 @@ var buildReadMoreStyles = (attributes2, device) => {
 	`;
 };
 
-// ../../src/blocks/post-carousel/styling.js
+// ../../src/blocks/post-carousel/styling.ts
 var buildResponsiveBreakpoint = (attributes2, device, maxWidth) => `
     @media only screen and (max-width: ${maxWidth}) {
         ${buildGlobalResponsive(attributes2, device)}

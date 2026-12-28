@@ -6,14 +6,17 @@ import {
 	buildBadgeOverlayPositionStyles,
 	buildPostCardBackgroundStyles,
 } from '@Carousel/styling/styleHelpers';
+import type { Device, PostCarouselAttributes } from '../types';
 
 /**
  * Get image background normal styles
  *
- * @param {Object} attributes Block attributes.
- * @return {string} Declaration or an empty string.
+ * @param attributes Block attributes.
+ * @return Declaration or an empty string.
  */
-const getImageBackgroundNormalStyles = ( attributes ) => {
+const getImageBackgroundNormalStyles = (
+	attributes: PostCarouselAttributes
+) => {
 	const bgType = attributes.imageNormalBackgroundType;
 	const bgColor = attributes.imageNormalClassicColor;
 	const bgGradient = attributes.imageNormalGradientColor;
@@ -37,10 +40,12 @@ const getImageBackgroundNormalStyles = ( attributes ) => {
 /**
  * Get image background hover styles
  *
- * @param {Object} attributes Block attributes.
- * @return {string} Declaration or an empty string.
+ * @param attributes Block attributes.
+ * @return Declaration or an empty string.
  */
-const getImageBackgroundHoverStyles = ( attributes ) => {
+const getImageBackgroundHoverStyles = (
+	attributes: PostCarouselAttributes
+) => {
 	const bgType = attributes.imageHoverBackgroundType;
 	const bgColor = attributes.imageHoverClassicColor;
 	const bgGradient = attributes.imageHoverGradientColor;
@@ -65,10 +70,10 @@ const getImageBackgroundHoverStyles = ( attributes ) => {
  * Check whether the active layout renders the featured image as a full-bleed
  * background (`position: absolute; inset: 0`) inside the card.
  *
- * @param {string} postLayoutMode Active post layout archetype slug.
- * @return {boolean} True for `overlay`, `hero` and `grid` layouts.
+ * @param postLayoutMode Active post layout archetype slug.
+ * @return True for `overlay`, `hero` and `grid` layouts.
  */
-const isFullBleedImageLayout = ( postLayoutMode ) =>
+const isFullBleedImageLayout = ( postLayoutMode: string ) =>
 	postLayoutMode === 'overlay' ||
 	postLayoutMode === 'hero' ||
 	postLayoutMode === 'grid';
@@ -77,17 +82,17 @@ const isFullBleedImageLayout = ( postLayoutMode ) =>
  * Build image wrapper positioning rules for image hover pseudo-element effects
  * without overriding full-bleed `position: absolute` layouts.
  *
- * @param {string}  blockId            Scoped block identifier.
- * @param {string}  postLayoutMode     Active post layout archetype slug.
- * @param {boolean} withOverflowHidden Whether to append `overflow: hidden;`.
- * @return {string} Scoped CSS rule or empty string when unnecessary.
+ * @param blockId            Scoped block identifier.
+ * @param postLayoutMode     Active post layout archetype slug.
+ * @param withOverflowHidden Whether to append `overflow: hidden;`.
+ * @return Scoped CSS rule or empty string when unnecessary.
  */
 const getHoverEffectImageWrapperRule = (
-	blockId,
-	postLayoutMode,
-	withOverflowHidden
+	blockId: string,
+	postLayoutMode: string,
+	withOverflowHidden: boolean
 ) => {
-	const declarations = [];
+	const declarations: string[] = [];
 	if ( ! isFullBleedImageLayout( postLayoutMode ) ) {
 		declarations.push( 'position: relative;' );
 	}
@@ -104,10 +109,10 @@ const getHoverEffectImageWrapperRule = (
 /**
  * Build Desktop card hover preset CSS rules.
  *
- * @param {Object} attributes Block attributes.
- * @return {string} CSS string for active hover animation preset.
+ * @param attributes Block attributes.
+ * @return CSS string for active hover animation preset.
  */
-const buildCardHoverPreset = ( attributes ) => {
+const buildCardHoverPreset = ( attributes: PostCarouselAttributes ) => {
 	const { blockId, cardHoverAnimation, cardHoverAnimationDuration } =
 		attributes;
 
@@ -177,11 +182,11 @@ const buildCardHoverPreset = ( attributes ) => {
  * run straight over the curve; it starts and ends one corner radius in,
  * using the two corners of the edge it sits on.
  *
- * @param {string} blockId Block ID class.
- * @param {string} radius  Card border radius, "top-left top-right bottom-right bottom-left".
- * @return {string} CSS rules, or an empty string without a four-value radius.
+ * @param blockId Block ID class.
+ * @param radius  Card border radius, "top-left top-right bottom-right bottom-left".
+ * @return CSS rules, or an empty string without a four-value radius.
  */
-const buildProgressInset = ( blockId, radius ) => {
+const buildProgressInset = ( blockId: string, radius: string ) => {
 	const corners = String( radius || '' )
 		.trim()
 		.split( /\s+/ );
@@ -204,10 +209,10 @@ const buildProgressInset = ( blockId, radius ) => {
 /**
  * Build Desktop Post Card CSS rules.
  *
- * @param {Object} attributes Block attributes.
- * @return {string} Desktop CSS string.
+ * @param attributes Block attributes.
+ * @return Desktop CSS string.
  */
-export const buildCardDesktop = ( attributes ) => {
+export const buildCardDesktop = ( attributes: PostCarouselAttributes ) => {
 	const {
 		blockId,
 		equalHeight,
@@ -249,12 +254,12 @@ export const buildCardDesktop = ( attributes ) => {
 	/**
 	 * Overlay Grid tile gap of one device, clamped to 0–48px.
 	 *
-	 * @param {string} device   Desktop, Tablet or Mobile.
-	 * @param {number} fallback Gap when none is stored.
-	 * @return {number} Gap in pixels.
+	 * @param device   Desktop, Tablet or Mobile.
+	 * @param fallback Gap when none is stored.
+	 * @return Gap in pixels.
 	 */
-	const gridGap = ( device, fallback ) => {
-		const value = parseInt( gridTileGap?.[ device ], 10 );
+	const gridGap = ( device: Device, fallback: number ) => {
+		const value = parseInt( gridTileGap?.[ device ] as string, 10 );
 		return Math.min(
 			48,
 			Math.max( 0, Number.isNaN( value ) ? fallback : value )
@@ -262,37 +267,61 @@ export const buildCardDesktop = ( attributes ) => {
 	};
 	const safeMediaWidth = Math.min(
 		60,
-		Math.max( 30, parseInt( horizontalMediaWidth, 10 ) || 45 )
+		Math.max(
+			30,
+			parseInt( horizontalMediaWidth as unknown as string, 10 ) || 45
+		)
 	);
 	const safeScrimHeight = Math.min(
 		100,
-		Math.max( 40, parseInt( overlayScrimHeight, 10 ) || 75 )
+		Math.max(
+			40,
+			parseInt( overlayScrimHeight as unknown as string, 10 ) || 75
+		)
 	);
 	const safeHeroHeightDesktop = Math.min(
 		1200,
-		Math.max( 200, parseInt( heroHeightDesktop, 10 ) || 520 )
+		Math.max(
+			200,
+			parseInt( heroHeightDesktop as unknown as string, 10 ) || 520
+		)
 	);
 	const safeHeroHeightTablet = Math.min(
 		1200,
-		Math.max( 200, parseInt( heroHeightTablet, 10 ) || 420 )
+		Math.max(
+			200,
+			parseInt( heroHeightTablet as unknown as string, 10 ) || 420
+		)
 	);
 	const safeHeroHeightMobile = Math.min(
 		1200,
-		Math.max( 200, parseInt( heroHeightMobile, 10 ) || 400 )
+		Math.max(
+			200,
+			parseInt( heroHeightMobile as unknown as string, 10 ) || 400
+		)
 	);
 	const safeNewsroomMainWidth = Math.min(
 		80,
-		Math.max( 50, parseInt( newsroomMainWidth, 10 ) || 65 )
+		Math.max(
+			50,
+			parseInt( newsroomMainWidth as unknown as string, 10 ) || 65
+		)
 	);
 	const safeStemThickness = Math.min(
 		10,
-		Math.max( 1, parseInt( timelineStemThickness, 10 ) || 2 )
+		Math.max(
+			1,
+			parseInt( timelineStemThickness as unknown as string, 10 ) || 2
+		)
 	);
 	const safeDotSize = Math.min(
 		48,
-		Math.max( 8, parseInt( timelineDotSize, 10 ) || 16 )
+		Math.max(
+			8,
+			parseInt( timelineDotSize as unknown as string, 10 ) || 16
+		)
 	);
-	const sanitizeTimelineColor = ( val, fallback ) => {
+	const sanitizeTimelineColor = ( val: string, fallback: string ) => {
 		if ( typeof val !== 'string' || val.trim() === '' ) {
 			return fallback;
 		}
@@ -304,7 +333,9 @@ export const buildCardDesktop = ( attributes ) => {
 	};
 	const safeStemColor = sanitizeTimelineColor( timelineStemColor, '#e2e8f0' );
 	const safeDotColor = sanitizeTimelineColor( timelineDotColor, '#007cba' );
-	const rawSpotlightScale = parseFloat( spotlightScaleSide );
+	const rawSpotlightScale = parseFloat(
+		spotlightScaleSide as unknown as string
+	);
 	const safeSpotlightScale = Number(
 		Math.min(
 			0.98,
@@ -314,7 +345,9 @@ export const buildCardDesktop = ( attributes ) => {
 			)
 		).toFixed( 2 )
 	);
-	const rawSpotlightOpacity = parseFloat( spotlightOpacitySide );
+	const rawSpotlightOpacity = parseFloat(
+		spotlightOpacitySide as unknown as string
+	);
 	const safeSpotlightOpacity = Number(
 		Math.min(
 			1.0,
@@ -430,11 +463,14 @@ export const buildCardDesktop = ( attributes ) => {
 /**
  * Build responsive Post Card CSS rules for Tablet or Mobile breakpoints.
  *
- * @param {Object} attributes Block attributes.
- * @param {string} device     Target device breakpoint ('Tablet' or 'Mobile').
- * @return {string} Responsive CSS string.
+ * @param attributes Block attributes.
+ * @param device     Target device breakpoint ('Tablet' or 'Mobile').
+ * @return Responsive CSS string.
  */
-export const buildCardResponsive = ( attributes, device ) => {
+export const buildCardResponsive = (
+	attributes: PostCarouselAttributes,
+	device: Device
+) => {
 	const {
 		blockId,
 		cardHoverLift,
@@ -489,10 +525,12 @@ export const buildCardResponsive = ( attributes, device ) => {
 /**
  * Build Desktop featured image container, badge overlay, and hover rules.
  *
- * @param {Object} attributes Block attributes.
- * @return {string} Desktop CSS string.
+ * @param attributes Block attributes.
+ * @return Desktop CSS string.
  */
-export const buildImageWrapperDesktop = ( attributes ) => {
+export const buildImageWrapperDesktop = (
+	attributes: PostCarouselAttributes
+) => {
 	const {
 		blockId,
 		postLayoutMode = 'classic',
@@ -631,11 +669,14 @@ export const buildImageWrapperDesktop = ( attributes ) => {
 /**
  * Build responsive badge overlay rules for Tablet or Mobile breakpoints.
  *
- * @param {Object} attributes Block attributes.
- * @param {string} device     Target device breakpoint ('Tablet' or 'Mobile').
- * @return {string} Responsive CSS string.
+ * @param attributes Block attributes.
+ * @param device     Target device breakpoint ('Tablet' or 'Mobile').
+ * @return Responsive CSS string.
  */
-export const buildBadgeOverlayResponsive = ( attributes, device ) => {
+export const buildBadgeOverlayResponsive = (
+	attributes: PostCarouselAttributes,
+	device: Device
+) => {
 	const {
 		blockId,
 		enableTaxonomyBadgeOverlay,
@@ -664,11 +705,14 @@ export const buildBadgeOverlayResponsive = ( attributes, device ) => {
 /**
  * Build responsive featured image container rules for Tablet or Mobile breakpoints.
  *
- * @param {Object} attributes Block attributes.
- * @param {string} device     Target device breakpoint ('Tablet' or 'Mobile').
- * @return {string} Responsive CSS string.
+ * @param attributes Block attributes.
+ * @param device     Target device breakpoint ('Tablet' or 'Mobile').
+ * @return Responsive CSS string.
  */
-export const buildImageWrapperResponsive = ( attributes, device ) => {
+export const buildImageWrapperResponsive = (
+	attributes: PostCarouselAttributes,
+	device: Device
+) => {
 	const { blockId, showFeaturedImage, imageHeight, imageHeightUnits } =
 		attributes;
 	const margin = {
@@ -715,10 +759,10 @@ export const buildImageWrapperResponsive = ( attributes, device ) => {
 /**
  * Build Desktop featured image tag rules and hover effect pseudo-elements.
  *
- * @param {Object} attributes Block attributes.
- * @return {string} Desktop CSS string.
+ * @param attributes Block attributes.
+ * @return Desktop CSS string.
  */
-export const buildImageTagDesktop = ( attributes ) => {
+export const buildImageTagDesktop = ( attributes: PostCarouselAttributes ) => {
 	const {
 		blockId,
 		postLayoutMode = 'classic',
@@ -918,11 +962,14 @@ export const buildImageTagDesktop = ( attributes ) => {
 /**
  * Build responsive featured image tag rules for Tablet or Mobile breakpoints.
  *
- * @param {Object} attributes Block attributes.
- * @param {string} device     Target device breakpoint ('Tablet' or 'Mobile').
- * @return {string} Responsive CSS string.
+ * @param attributes Block attributes.
+ * @param device     Target device breakpoint ('Tablet' or 'Mobile').
+ * @return Responsive CSS string.
  */
-export const buildImageTagResponsive = ( attributes, device ) => {
+export const buildImageTagResponsive = (
+	attributes: PostCarouselAttributes,
+	device: Device
+) => {
 	const {
 		blockId,
 		imageMaxWidth,

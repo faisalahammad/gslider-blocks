@@ -6,15 +6,19 @@ import {
 	buildTitleColorStyles,
 	toTextAlign,
 } from '@Carousel/styling/styleHelpers';
+import type { Device, PostCarouselAttributes } from '../types';
 
 /**
  * Get post title typography styles
  *
- * @param {Object} attributes Block attributes.
- * @param {string} device     `Desktop`, `Tablet` or `Mobile`.
- * @return {string} Declarations.
+ * @param attributes Block attributes.
+ * @param device     `Desktop`, `Tablet` or `Mobile`.
+ * @return Declarations.
  */
-const getPostTitleTypographyStyles = ( attributes, device ) => {
+const getPostTitleTypographyStyles = (
+	attributes: PostCarouselAttributes,
+	device: Device
+) => {
 	const isDesktop = device === 'Desktop';
 
 	return `
@@ -73,11 +77,14 @@ const getPostTitleTypographyStyles = ( attributes, device ) => {
 /**
  * Get post excerpt typography styles
  *
- * @param {Object} attributes Block attributes.
- * @param {string} device     `Desktop`, `Tablet` or `Mobile`.
- * @return {string} Declarations.
+ * @param attributes Block attributes.
+ * @param device     `Desktop`, `Tablet` or `Mobile`.
+ * @return Declarations.
  */
-const getPostExcerptTypographyStyles = ( attributes, device ) => {
+const getPostExcerptTypographyStyles = (
+	attributes: PostCarouselAttributes,
+	device: Device
+) => {
 	const isDesktop = device === 'Desktop';
 
 	return `
@@ -136,10 +143,10 @@ const getPostExcerptTypographyStyles = ( attributes, device ) => {
 /**
  * Resolve the inline-end margin of the Post Title divider from alignment.
  *
- * @param {string} align Title alignment keyword.
- * @return {string} Margin value ('0' or 'auto').
+ * @param align Title alignment keyword.
+ * @return Margin value ('0' or 'auto').
  */
-const getDividerMarginRight = ( align ) => {
+const getDividerMarginRight = ( align: string ) => {
 	if ( align === 'center' ) {
 		return 'auto';
 	}
@@ -149,11 +156,14 @@ const getDividerMarginRight = ( align ) => {
 /**
  * Build Post Title hover underline animation CSS rules.
  *
- * @param {Object} attributes Block attributes.
- * @param {string} device     Target device breakpoint.
- * @return {string} CSS string.
+ * @param attributes Block attributes.
+ * @param device     Target device breakpoint.
+ * @return CSS string.
  */
-const buildTitleUnderlineAnim = ( attributes, device ) => {
+const buildTitleUnderlineAnim = (
+	attributes: PostCarouselAttributes,
+	device: Device
+) => {
 	const {
 		blockId,
 		enablePostTitleHoverUnderlineAnim,
@@ -217,11 +227,14 @@ const buildTitleUnderlineAnim = ( attributes, device ) => {
 /**
  * Build Post Title divider pseudo-element CSS rules.
  *
- * @param {Object} attributes Block attributes.
- * @param {string} device     Target device breakpoint.
- * @return {string} CSS string.
+ * @param attributes Block attributes.
+ * @param device     Target device breakpoint.
+ * @return CSS string.
  */
-const buildTitleDivider = ( attributes, device ) => {
+const buildTitleDivider = (
+	attributes: PostCarouselAttributes,
+	device: Device
+) => {
 	const {
 		blockId,
 		showPostTitleDivider,
@@ -309,11 +322,14 @@ const buildTitleDivider = ( attributes, device ) => {
 /**
  * Build Post Title CSS rules for Desktop or Tablet/Mobile breakpoints.
  *
- * @param {Object} attributes Block attributes.
- * @param {string} device     Target device breakpoint.
- * @return {string} CSS string.
+ * @param attributes Block attributes.
+ * @param device     Target device breakpoint.
+ * @return CSS string.
  */
-export const buildTitleStyles = ( attributes, device ) => {
+export const buildTitleStyles = (
+	attributes: PostCarouselAttributes,
+	device: Device
+) => {
 	const { blockId, postTitleAlign } = attributes;
 	const margin = {
 		Desktop: attributes.postTitleDesktopMarginCssStyle,
@@ -372,11 +388,14 @@ export const buildTitleStyles = ( attributes, device ) => {
 /**
  * Build Post Excerpt CSS rules for Desktop or Tablet/Mobile breakpoints.
  *
- * @param {Object} attributes Block attributes.
- * @param {string} device     Target device breakpoint.
- * @return {string} CSS string.
+ * @param attributes Block attributes.
+ * @param device     Target device breakpoint.
+ * @return CSS string.
  */
-export const buildExcerptStyles = ( attributes, device ) => {
+export const buildExcerptStyles = (
+	attributes: PostCarouselAttributes,
+	device: Device
+) => {
 	const {
 		blockId,
 		postExcerptAlign,

@@ -7,15 +7,19 @@ import {
 	buildReadMoreIconHoverTransform,
 	toTextAlign,
 } from '@Carousel/styling/styleHelpers';
+import type { Device, LabelAttribute, PostCarouselAttributes } from '../types';
 
 /**
  * Get post category typography styles
  *
- * @param {Object} attributes Block attributes.
- * @param {string} device     `Desktop`, `Tablet` or `Mobile`.
- * @return {string} Declarations.
+ * @param attributes Block attributes.
+ * @param device     `Desktop`, `Tablet` or `Mobile`.
+ * @return Declarations.
  */
-const getPostCategoryTypographyStyles = ( attributes, device ) => {
+const getPostCategoryTypographyStyles = (
+	attributes: PostCarouselAttributes,
+	device: Device
+) => {
 	const isDesktop = device === 'Desktop';
 
 	return `
@@ -74,10 +78,12 @@ const getPostCategoryTypographyStyles = ( attributes, device ) => {
 /**
  * Get post category background normal styles
  *
- * @param {Object} attributes Block attributes.
- * @return {string} Declaration or an empty string.
+ * @param attributes Block attributes.
+ * @return Declaration or an empty string.
  */
-const getPostCategoryBackgroundNormalStyles = ( attributes ) => {
+const getPostCategoryBackgroundNormalStyles = (
+	attributes: PostCarouselAttributes
+) => {
 	const bgType = attributes.postCategoryNormalBackgroundType;
 	const bgColor = attributes.postCategoryNormalClassicColor;
 	const bgGradient = attributes.postCategoryNormalGradientColor;
@@ -103,10 +109,12 @@ const getPostCategoryBackgroundNormalStyles = ( attributes ) => {
 /**
  * Get post category background hover styles
  *
- * @param {Object} attributes Block attributes.
- * @return {string} Declaration or an empty string.
+ * @param attributes Block attributes.
+ * @return Declaration or an empty string.
  */
-const getPostCategoryBackgroundHoverStyles = ( attributes ) => {
+const getPostCategoryBackgroundHoverStyles = (
+	attributes: PostCarouselAttributes
+) => {
 	const bgType = attributes.postCategoryHoverBackgroundType;
 	const bgColor = attributes.postCategoryHoverClassicColor;
 	const bgGradient = attributes.postCategoryHoverGradientColor;
@@ -131,11 +139,14 @@ const getPostCategoryBackgroundHoverStyles = ( attributes ) => {
 /**
  * Get post tag typography styles
  *
- * @param {Object} attributes Block attributes.
- * @param {string} device     `Desktop`, `Tablet` or `Mobile`.
- * @return {string} Declarations.
+ * @param attributes Block attributes.
+ * @param device     `Desktop`, `Tablet` or `Mobile`.
+ * @return Declarations.
  */
-const getPostTagTypographyStyles = ( attributes, device ) => {
+const getPostTagTypographyStyles = (
+	attributes: PostCarouselAttributes,
+	device: Device
+) => {
 	const isDesktop = device === 'Desktop';
 
 	return `
@@ -194,10 +205,12 @@ const getPostTagTypographyStyles = ( attributes, device ) => {
 /**
  * Get post tag background normal styles
  *
- * @param {Object} attributes Block attributes.
- * @return {string} Declaration or an empty string.
+ * @param attributes Block attributes.
+ * @return Declaration or an empty string.
  */
-const getPostTagBackgroundNormalStyles = ( attributes ) => {
+const getPostTagBackgroundNormalStyles = (
+	attributes: PostCarouselAttributes
+) => {
 	const bgType = attributes.postTagNormalBackgroundType;
 	const bgColor = attributes.postTagNormalClassicColor;
 	const bgGradient = attributes.postTagNormalGradientColor;
@@ -222,10 +235,12 @@ const getPostTagBackgroundNormalStyles = ( attributes ) => {
 /**
  * Get post tag background hover styles
  *
- * @param {Object} attributes Block attributes.
- * @return {string} Declaration or an empty string.
+ * @param attributes Block attributes.
+ * @return Declaration or an empty string.
  */
-const getPostTagBackgroundHoverStyles = ( attributes ) => {
+const getPostTagBackgroundHoverStyles = (
+	attributes: PostCarouselAttributes
+) => {
 	const bgType = attributes.postTagHoverBackgroundType;
 	const bgColor = attributes.postTagHoverClassicColor;
 	const bgGradient = attributes.postTagHoverGradientColor;
@@ -249,11 +264,14 @@ const getPostTagBackgroundHoverStyles = ( attributes ) => {
 /**
  * Get author name typography styles
  *
- * @param {Object} attributes Block attributes.
- * @param {string} device     `Desktop`, `Tablet` or `Mobile`.
- * @return {string} Declarations.
+ * @param attributes Block attributes.
+ * @param device     `Desktop`, `Tablet` or `Mobile`.
+ * @return Declarations.
  */
-const getAuthorNameTypographyStyles = ( attributes, device ) => {
+const getAuthorNameTypographyStyles = (
+	attributes: PostCarouselAttributes,
+	device: Device
+) => {
 	const isDesktop = device === 'Desktop';
 
 	return `
@@ -312,11 +330,14 @@ const getAuthorNameTypographyStyles = ( attributes, device ) => {
 /**
  * Get post date typography styles
  *
- * @param {Object} attributes Block attributes.
- * @param {string} device     `Desktop`, `Tablet` or `Mobile`.
- * @return {string} Declarations.
+ * @param attributes Block attributes.
+ * @param device     `Desktop`, `Tablet` or `Mobile`.
+ * @return Declarations.
  */
-const getPostDateTypographyStyles = ( attributes, device ) => {
+const getPostDateTypographyStyles = (
+	attributes: PostCarouselAttributes,
+	device: Device
+) => {
 	const isDesktop = device === 'Desktop';
 
 	return `
@@ -375,14 +396,14 @@ const getPostDateTypographyStyles = ( attributes, device ) => {
 /**
  * Get read more button typography styles
  *
- * @param {Object}  attributes              Block attributes.
- * @param {string}  device                  `Desktop`, `Tablet` or `Mobile`.
- * @param {boolean} textDecorationImportant Whether text-decoration gets !important.
- * @return {string} Declarations.
+ * @param attributes              Block attributes.
+ * @param device                  `Desktop`, `Tablet` or `Mobile`.
+ * @param textDecorationImportant Whether text-decoration gets !important.
+ * @return Declarations.
  */
 const getReadMoreButtonTypographyStyles = (
-	attributes,
-	device,
+	attributes: PostCarouselAttributes,
+	device: Device,
 	textDecorationImportant = false
 ) => {
 	const isDesktop = device === 'Desktop';
@@ -445,10 +466,12 @@ const getReadMoreButtonTypographyStyles = (
 /**
  * Get read more button background normal styles
  *
- * @param {Object} attributes Block attributes.
- * @return {string} Declaration or an empty string.
+ * @param attributes Block attributes.
+ * @return Declaration or an empty string.
  */
-const getReadMoreButtonBackgroundNormalStyles = ( attributes ) => {
+const getReadMoreButtonBackgroundNormalStyles = (
+	attributes: PostCarouselAttributes
+) => {
 	const bgType = attributes.readMoreButtonNormalBackgroundType;
 	const bgColor = attributes.readMoreButtonNormalClassicColor;
 	const bgGradient = attributes.readMoreButtonNormalGradientColor;
@@ -473,10 +496,12 @@ const getReadMoreButtonBackgroundNormalStyles = ( attributes ) => {
 /**
  * Get read more button background hover styles
  *
- * @param {Object} attributes Block attributes.
- * @return {string} Declaration or an empty string.
+ * @param attributes Block attributes.
+ * @return Declaration or an empty string.
  */
-const getReadMoreButtonBackgroundHoverStyles = ( attributes ) => {
+const getReadMoreButtonBackgroundHoverStyles = (
+	attributes: PostCarouselAttributes
+) => {
 	const bgType = attributes.readMoreButtonHoverBackgroundType;
 	const bgColor = attributes.readMoreButtonHoverClassicColor;
 	const bgGradient = attributes.readMoreButtonHoverGradientColor;
@@ -501,10 +526,12 @@ const getReadMoreButtonBackgroundHoverStyles = ( attributes ) => {
 /**
  * Get read more button icon background normal styles
  *
- * @param {Object} attributes Block attributes.
- * @return {string} Declaration or an empty string.
+ * @param attributes Block attributes.
+ * @return Declaration or an empty string.
  */
-const getReadMoreButtonIconBackgroundNormalStyles = ( attributes ) => {
+const getReadMoreButtonIconBackgroundNormalStyles = (
+	attributes: PostCarouselAttributes
+) => {
 	const bgType = attributes.readMoreButtonIconNormalBackgroundType;
 	const bgColor = attributes.readMoreButtonIconNormalClassicColor;
 	const bgGradient = attributes.readMoreButtonIconNormalGradientColor;
@@ -529,10 +556,12 @@ const getReadMoreButtonIconBackgroundNormalStyles = ( attributes ) => {
 /**
  * Get read more button icon background hover styles
  *
- * @param {Object} attributes Block attributes.
- * @return {string} Declaration or an empty string.
+ * @param attributes Block attributes.
+ * @return Declaration or an empty string.
  */
-const getReadMoreButtonIconBackgroundHoverStyles = ( attributes ) => {
+const getReadMoreButtonIconBackgroundHoverStyles = (
+	attributes: PostCarouselAttributes
+) => {
 	const bgType = attributes.readMoreButtonIconHoverBackgroundType;
 	const bgColor = attributes.readMoreButtonIconHoverClassicColor;
 	const bgGradient = attributes.readMoreButtonIconHoverGradientColor;
@@ -557,11 +586,14 @@ const getReadMoreButtonIconBackgroundHoverStyles = ( attributes ) => {
 /**
  * Build responsive show/hide display rules for card elements.
  *
- * @param {Object} attributes Block attributes.
- * @param {string} device     Target device breakpoint.
- * @return {string} CSS string.
+ * @param attributes Block attributes.
+ * @param device     Target device breakpoint.
+ * @return CSS string.
  */
-export const buildElementVisibilityStyles = ( attributes, device ) => {
+export const buildElementVisibilityStyles = (
+	attributes: PostCarouselAttributes,
+	device: Device
+) => {
 	const {
 		blockId,
 		showPostTitle,
@@ -605,15 +637,20 @@ export const buildElementVisibilityStyles = ( attributes, device ) => {
  * where a chip without a look of its own reads as a plain label. A chip with a
  * background, border or shadow, or a margin the user set, stays where it is.
  *
- * @param {Object} attributes Block attributes.
- * @param {string} prefix     `postCategory` or `postTag`.
- * @param {string} device     Target device breakpoint.
- * @return {string} CSS declarations.
+ * @param attributes Block attributes.
+ * @param prefix     `postCategory` or `postTag`.
+ * @param device     Target device breakpoint.
+ * @return CSS declarations.
  */
-const buildLabelAlignment = ( attributes, prefix, device ) => {
-	const get = ( name ) => attributes[ `${ prefix }${ name }` ];
+const buildLabelAlignment = (
+	attributes: PostCarouselAttributes,
+	prefix: 'postCategory' | 'postTag',
+	device: Device
+) => {
+	const get = ( name: LabelAttribute ) =>
+		attributes[ `${ prefix }${ name }` ];
 	// A margin set for a wider screen also applies on this one.
-	const widths = [ 'Desktop', 'Tablet', 'Mobile' ];
+	const widths: Device[] = [ 'Desktop', 'Tablet', 'Mobile' ];
 	const hasOwnMargin = widths
 		.slice( 0, widths.indexOf( device ) + 1 )
 		.some( ( each ) => get( `${ each }MarginCssStyle` ) );
@@ -642,11 +679,14 @@ const buildLabelAlignment = ( attributes, prefix, device ) => {
  * stays together in the middle beside the photo. On phones the text is under
  * the photo and starts at the top.
  *
- * @param {Object} attributes Block attributes.
- * @param {string} device     Target device breakpoint.
- * @return {string} CSS string.
+ * @param attributes Block attributes.
+ * @param device     Target device breakpoint.
+ * @return CSS string.
  */
-export const buildCardFooterStyles = ( attributes, device ) => {
+export const buildCardFooterStyles = (
+	attributes: PostCarouselAttributes,
+	device: Device
+) => {
 	const {
 		blockId,
 		postLayoutMode,
@@ -655,11 +695,11 @@ export const buildCardFooterStyles = ( attributes, device ) => {
 		desktopGridColumns,
 	} = attributes;
 	// The desktop grid of the mobile-only mode has a column count of its own.
-	const columnsOn = ( each ) =>
+	const columnsOn = ( each: Device ) =>
 		carouselMode === 'mobile-only' && each === 'Desktop'
 			? desktopGridColumns ?? 3
 			: carouselPerColumn?.[ each ];
-	const isSingle = ( each ) =>
+	const isSingle = ( each: Device ) =>
 		each !== 'Mobile' && Number( columnsOn( each ) ) === 1;
 	if (
 		postLayoutMode !== 'horizontal' ||
@@ -677,11 +717,14 @@ export const buildCardFooterStyles = ( attributes, device ) => {
 /**
  * Build CSS rules for the categories container and its chips.
  *
- * @param {Object} attributes Block attributes.
- * @param {string} device     Target device breakpoint.
- * @return {string} CSS string.
+ * @param attributes Block attributes.
+ * @param device     Target device breakpoint.
+ * @return CSS string.
  */
-export const buildCategoryStyles = ( attributes, device ) => {
+export const buildCategoryStyles = (
+	attributes: PostCarouselAttributes,
+	device: Device
+) => {
 	const { blockId, showTaxonomy } = attributes;
 	const isDesktop = device === 'Desktop';
 	const align = attributes.postCategoryAlign?.[ device ];
@@ -803,11 +846,14 @@ export const buildCategoryStyles = ( attributes, device ) => {
 /**
  * Build CSS rules for the tags container and its chips.
  *
- * @param {Object} attributes Block attributes.
- * @param {string} device     Target device breakpoint.
- * @return {string} CSS string.
+ * @param attributes Block attributes.
+ * @param device     Target device breakpoint.
+ * @return CSS string.
  */
-export const buildTagStyles = ( attributes, device ) => {
+export const buildTagStyles = (
+	attributes: PostCarouselAttributes,
+	device: Device
+) => {
 	const { blockId, showTaxonomy } = attributes;
 	const isDesktop = device === 'Desktop';
 	const align = attributes.postTagAlign?.[ device ];
@@ -929,11 +975,14 @@ export const buildTagStyles = ( attributes, device ) => {
 /**
  * Build Author Avatar image CSS rules.
  *
- * @param {Object} attributes Block attributes.
- * @param {string} device     Target device breakpoint.
- * @return {string} CSS string.
+ * @param attributes Block attributes.
+ * @param device     Target device breakpoint.
+ * @return CSS string.
  */
-export const buildAuthorImageStyles = ( attributes, device ) => {
+export const buildAuthorImageStyles = (
+	attributes: PostCarouselAttributes,
+	device: Device
+) => {
 	const {
 		blockId,
 		authorImageSize,
@@ -1020,11 +1069,14 @@ export const buildAuthorImageStyles = ( attributes, device ) => {
 /**
  * Build Author Name CSS rules.
  *
- * @param {Object} attributes Block attributes.
- * @param {string} device     Target device breakpoint.
- * @return {string} CSS string.
+ * @param attributes Block attributes.
+ * @param device     Target device breakpoint.
+ * @return CSS string.
  */
-export const buildAuthorNameStyles = ( attributes, device ) => {
+export const buildAuthorNameStyles = (
+	attributes: PostCarouselAttributes,
+	device: Device
+) => {
 	const { blockId, authorNameColor, authorNameColorHover } = attributes;
 	const isDesktop = device === 'Desktop';
 	const margin = {
@@ -1069,11 +1121,14 @@ export const buildAuthorNameStyles = ( attributes, device ) => {
 /**
  * Build Post Date CSS rules.
  *
- * @param {Object} attributes Block attributes.
- * @param {string} device     Target device breakpoint.
- * @return {string} CSS string.
+ * @param attributes Block attributes.
+ * @param device     Target device breakpoint.
+ * @return CSS string.
  */
-export const buildPostDateStyles = ( attributes, device ) => {
+export const buildPostDateStyles = (
+	attributes: PostCarouselAttributes,
+	device: Device
+) => {
 	const { blockId, postDateColor, postDateColorHover } = attributes;
 	const isDesktop = device === 'Desktop';
 	const margin = {
@@ -1113,10 +1168,10 @@ export const buildPostDateStyles = ( attributes, device ) => {
 /**
  * Resolve Read More button hover transform/animation declaration on Desktop.
  *
- * @param {string} animation Active hover animation key.
- * @return {string} CSS rule declaration.
+ * @param animation Active hover animation key.
+ * @return CSS rule declaration.
  */
-const buildReadMoreHoverAnimRule = ( animation ) => {
+const buildReadMoreHoverAnimRule = ( animation: string ) => {
 	switch ( animation ) {
 		case 'grow':
 			return 'transform: scale(1.05);';
@@ -1136,11 +1191,14 @@ const buildReadMoreHoverAnimRule = ( animation ) => {
 /**
  * Build Read More Button and Icon CSS rules.
  *
- * @param {Object} attributes Block attributes.
- * @param {string} device     Target device breakpoint.
- * @return {string} CSS string.
+ * @param attributes Block attributes.
+ * @param device     Target device breakpoint.
+ * @return CSS string.
  */
-export const buildReadMoreStyles = ( attributes, device ) => {
+export const buildReadMoreStyles = (
+	attributes: PostCarouselAttributes,
+	device: Device
+) => {
 	const {
 		blockId,
 		showReadMoreButton,

@@ -4,6 +4,8 @@ import type { AttributeValue, Device } from '@Utils/types';
 import type { ReactNode } from 'react';
 import type attributes from './attributes';
 
+export type { Device };
+
 /** What the controls save where the default does not tell it. */
 interface SavedValues {
 	deviceType: Device;
@@ -43,3 +45,12 @@ export interface GridSwiperWrapperProps {
 	/** One rendered card per post. */
 	children: ReactNode;
 }
+
+/** What decides the place of the category and tag labels, without the prefix. */
+export type LabelAttribute =
+	| `${ Device }MarginCssStyle`
+	| `Item${ Device }PaddingCssStyle`
+	| 'NormalBackgroundType'
+	| 'NormalClassicColor'
+	| 'Border'
+	| 'BoxShadowCssValue';
