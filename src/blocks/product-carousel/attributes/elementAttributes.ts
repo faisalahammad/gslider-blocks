@@ -233,7 +233,7 @@ const elementAttributes = {
 		type: 'object',
 		default: { Desktop: false, Tablet: false, Mobile: true },
 	},
-	/* Order of the parts of the card body (content-order.js). */
+	/* Order of the parts of the card body (content-order.ts). */
 	cardElementOrder: {
 		type: 'array',
 		default: [ ...DEFAULT_PRODUCT_ELEMENT_ORDER ],

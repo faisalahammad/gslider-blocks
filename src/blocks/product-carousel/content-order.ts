@@ -20,10 +20,10 @@ export const DEFAULT_PRODUCT_ELEMENT_ORDER = [
  * and missing ones are added at the end, in their default order. Mirrors
  * ProductCardBuilder::element_order().
  *
- * @param {*} order Stored order.
- * @return {string[]} Every card part, once.
+ * @param order Stored order.
+ * @return Every card part, once.
  */
-export const normalizeElementOrder = ( order ) => {
+export const normalizeElementOrder = ( order: unknown ): string[] => {
 	const known = Array.isArray( order )
 		? order.filter(
 				( key, index ) =>

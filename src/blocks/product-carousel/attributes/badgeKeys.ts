@@ -33,15 +33,16 @@ const BADGE_KEYS = [
 		className: 'custom',
 		background: '#1e1e1e',
 	},
-];
+] as const;
 
 /**
  * Attribute prefix of a badge, such as `newBadge`.
  *
- * @param {string} name Badge name, such as `NewBadge`.
- * @return {string} Prefix.
+ * @param name Badge name, such as `NewBadge`.
+ * @return Prefix.
  */
-export const badgePrefix = ( name ) =>
-	name.charAt( 0 ).toLowerCase() + name.slice( 1 );
+export const badgePrefix = < Name extends string >( name: Name ) =>
+	( name.charAt( 0 ).toLowerCase() +
+		name.slice( 1 ) ) as Uncapitalize< Name >;
 
 export default BADGE_KEYS;

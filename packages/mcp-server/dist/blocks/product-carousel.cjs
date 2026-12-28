@@ -1634,7 +1634,7 @@ var globalAttributes = {
 };
 var globalAttributes_default = globalAttributes;
 
-// ../../src/blocks/product-carousel/attributes/queryAttributes.js
+// ../../src/blocks/product-carousel/attributes/queryAttributes.ts
 var queryAttributes = {
   /** latest, featured, on_sale, best_selling, top_rated, related, upsells, cross_sells, category, tag, brand, taxonomy, picked, sku or recently_viewed. */
   productSource: {
@@ -1868,7 +1868,7 @@ var queryAttributes = {
 };
 var queryAttributes_default = queryAttributes;
 
-// ../../src/blocks/product-carousel/attributes/carouselLayoutAttributes.js
+// ../../src/blocks/product-carousel/attributes/carouselLayoutAttributes.ts
 var carouselLayoutAttributes = {
   // Phones swipe and use the bullets, so arrows are off there by default.
   showNavigation: {
@@ -1938,7 +1938,7 @@ var carouselLayoutAttributes = {
 };
 var carouselLayoutAttributes_default = carouselLayoutAttributes;
 
-// ../../src/blocks/product-carousel/content-order.js
+// ../../src/blocks/product-carousel/content-order.ts
 var DEFAULT_PRODUCT_ELEMENT_ORDER = [
   "terms",
   "name",
@@ -1950,7 +1950,7 @@ var DEFAULT_PRODUCT_ELEMENT_ORDER = [
   "button"
 ];
 
-// ../../src/blocks/product-carousel/attributes/elementAttributes.js
+// ../../src/blocks/product-carousel/attributes/elementAttributes.ts
 var elementAttributes = {
   /** Show / hide per device */
   showProductImage: {
@@ -2168,7 +2168,7 @@ var elementAttributes = {
     type: "object",
     default: { Desktop: false, Tablet: false, Mobile: true }
   },
-  /* Order of the parts of the card body (content-order.js). */
+  /* Order of the parts of the card body (content-order.ts). */
   cardElementOrder: {
     type: "array",
     default: [...DEFAULT_PRODUCT_ELEMENT_ORDER]
@@ -2936,7 +2936,7 @@ var elementAttributes = {
 };
 var elementAttributes_default = elementAttributes;
 
-// ../../src/blocks/product-carousel/attributes/presetAttributes.js
+// ../../src/blocks/product-carousel/attributes/presetAttributes.ts
 var presetAttributes = {
   presetStyle: {
     type: "string",
@@ -3085,7 +3085,7 @@ var animationAttributes = {
   }
 };
 
-// ../../src/blocks/product-carousel/attributes.js
+// ../../src/blocks/product-carousel/attributes.ts
 var { enableSchemaMarkup, ...globalAttributes2 } = globalAttributes_default;
 var attributes = {
   blockId: { type: "string", default: "" },
