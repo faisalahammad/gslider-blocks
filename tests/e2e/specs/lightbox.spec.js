@@ -933,6 +933,24 @@ test( 'image-hero-lightbox: a press on the text opens the picture', async ( {
 	await expect( page.locator( ZENLIGHTBOX.dialog ) ).toBeVisible();
 } );
 
+test( 'image-next-up-lightbox: a press beside the text opens the picture', async ( {
+	page,
+} ) => {
+	const slider = await open( page, 'image-next-up-lightbox' );
+	const slide = slider.track.locator( '.swiper-slide-active' );
+	const text = await slide
+		.locator( '.gslider-image-slider-caption-text' )
+		.boundingBox();
+	const button = slide.locator( '.gslider-image-slider-button' );
+	await button.click( { trial: true } );
+	const box = await slide
+		.locator( '.gslider-image-slider-caption' )
+		.boundingBox();
+	// In the box of the text, at its far end.
+	await page.mouse.click( box.x + box.width * 0.8, text.y + text.height / 2 );
+	await expect( page.locator( ZENLIGHTBOX.dialog ) ).toBeVisible();
+} );
+
 /** The lightbox of Flexi Content. */
 const FLEXI = ZENLIGHTBOX;
 

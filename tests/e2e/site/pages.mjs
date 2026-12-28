@@ -1015,6 +1015,16 @@ const PAGES = {
 		],
 	],
 	// The text covers the middle of the picture.
+	'image-next-up-lightbox': [
+		preset(
+			'next-up',
+			BUTTONS.map( ( slide ) => ( { ...slide, caption: 'A headline' } ) ),
+			{
+				enableSlideButtons: true,
+				enableLightbox: allDevices( true ),
+			}
+		),
+	],
 	'image-hero-lightbox': [
 		[
 			'image-slider',

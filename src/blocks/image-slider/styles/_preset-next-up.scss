@@ -148,6 +148,16 @@
 			mask-image: linear-gradient(#000 calc(100% - 24px), transparent);
 		}
 
+		// The box is higher than most texts. A press on it is meant for the link or
+		// the lightbox of the picture.
+		.gslider-image-item:has(.gslider-image-link) ~ .gslider-image-slider-caption {
+			pointer-events: none;
+		}
+
+		.swiper-slide-active .gslider-image-slider-caption :is(a, button) {
+			pointer-events: auto;
+		}
+
 		// Tab would stop at a box that scrolls in a slide behind.
 		.swiper-slide:not(.swiper-slide-active) .gslider-image-slider-caption {
 			overflow: hidden;
