@@ -2,7 +2,7 @@
 /**
  * Default attribute values for the gslider-blocks/news-ticker block.
  *
- * GENERATED FILE. DO NOT EDIT BY HAND. Edit src/blocks/news-ticker/attributes.js,
+ * GENERATED FILE. DO NOT EDIT BY HAND. Edit src/blocks/news-ticker/attributes.ts,
  * then run `npm run mcp:build` and `npm run defaults:generate`
  * (`npm run build` runs the second one too).
  *
@@ -14,7 +14,7 @@
  *
  * How it is made: scripts/generate-block-defaults.js reads
  * packages/mcp-server/src/core/schemas/news-ticker.json, which is extracted from
- * attributes.js, and writes each attribute's `default`. Attributes without a
+ * attributes.ts, and writes each attribute's `default`. Attributes without a
  * default are left out. tests/phpunit/RestApi/BlockParserTest.php fails if this file and the
  * schema disagree.
  *

@@ -567,7 +567,7 @@ var globalAttributes = {
 };
 var globalAttributes_default = globalAttributes;
 
-// ../../src/blocks/news-ticker/attributes.js
+// ../../src/blocks/news-ticker/attributes.ts
 var { enableSchemaMarkup, ...globalAttributes2 } = globalAttributes_default;
 var attributes = {
   blockId: { type: "string", default: "" },
@@ -756,7 +756,7 @@ function save() {
   return null;
 }
 
-// ../../src/blocks/news-ticker/styling.js
+// ../../src/blocks/news-ticker/styling.ts
 var declare = (property, value) => value !== void 0 && value !== null && value !== "" ? `${property}: ${value};` : "";
 var generateNewsTickerStyle = (attributes2) => {
   const {

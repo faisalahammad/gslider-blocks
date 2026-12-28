@@ -3,14 +3,17 @@
  * Builds the block CSS for Desktop, Tablet and Mobile from its attributes.
  */
 
+import type { Device } from '@Carousel/types';
+import type { NewsTickerAttributes, Styles } from './types';
+
 /**
  * A declaration when the value is set.
  *
- * @param {string} property CSS property.
- * @param {*}      value    Value, skipped when empty.
- * @return {string} Declaration or an empty string.
+ * @param property CSS property.
+ * @param value    Value, skipped when empty.
+ * @return Declaration or an empty string.
  */
-const declare = ( property, value ) =>
+const declare = ( property: string, value: string | number | undefined ) =>
 	value !== undefined && value !== null && value !== ''
 		? `${ property }: ${ value };`
 		: '';
@@ -18,10 +21,10 @@ const declare = ( property, value ) =>
 /**
  * Generate the block CSS.
  *
- * @param {Object} attributes Block attributes.
- * @return {string} Minified CSS string.
+ * @param attributes Block attributes.
+ * @return Minified CSS string.
  */
-const generateNewsTickerStyle = ( attributes ) => {
+const generateNewsTickerStyle = ( attributes: NewsTickerAttributes ) => {
 	const {
 		blockId,
 
@@ -135,10 +138,10 @@ const generateNewsTickerStyle = ( attributes ) => {
 	/**
 	 * Get global background normal styles
 	 *
-	 * @param {string} device `Desktop`, `Tablet` or `Mobile`.
-	 * @return {Object} CSS properties and values.
+	 * @param device `Desktop`, `Tablet` or `Mobile`.
+	 * @return CSS properties and values.
 	 */
-	const getGlobalBackgroundNormalStyles = ( device ) => {
+	const getGlobalBackgroundNormalStyles = ( device: Device ) => {
 		const bgType = globalNormalBackgroundType;
 		const bgColor = globalNormalClassicColor;
 		const bgGradient = globalNormalGradientColor;
@@ -169,7 +172,7 @@ const generateNewsTickerStyle = ( attributes ) => {
 		// The `background` shorthand would remove that image.
 		const colorProperty =
 			! bgImageUrl && largerImageUrl ? 'background-color' : 'background';
-		let styles = bgColor ? { [ colorProperty ]: bgColor } : {};
+		let styles: Styles = bgColor ? { [ colorProperty ]: bgColor } : {};
 
 		if ( bgImageUrl ) {
 			styles = {
@@ -192,10 +195,10 @@ const generateNewsTickerStyle = ( attributes ) => {
 	/**
 	 * Get global background hover styles
 	 *
-	 * @param {string} device `Desktop`, `Tablet` or `Mobile`.
-	 * @return {Object} CSS properties and values.
+	 * @param device `Desktop`, `Tablet` or `Mobile`.
+	 * @return CSS properties and values.
 	 */
-	const getGlobalBackgroundHoverStyles = ( device ) => {
+	const getGlobalBackgroundHoverStyles = ( device: Device ) => {
 		const bgType = globalHoverBackgroundType;
 		const bgColor = globalHoverClassicColor;
 		const bgGradient = globalHoverGradientColor;
@@ -219,7 +222,7 @@ const generateNewsTickerStyle = ( attributes ) => {
 			return {};
 		}
 
-		let styles = bgColor ? { background: bgColor } : {};
+		let styles: Styles = bgColor ? { background: bgColor } : {};
 
 		if ( bgImageUrl ) {
 			styles = {
@@ -242,10 +245,10 @@ const generateNewsTickerStyle = ( attributes ) => {
 	/**
 	 * Convert object to string
 	 *
-	 * @param {Object} styleObj CSS properties and values.
-	 * @return {string} Declarations.
+	 * @param styleObj CSS properties and values.
+	 * @return Declarations.
 	 */
-	const backgroundStyleObjectToString = ( styleObj ) =>
+	const backgroundStyleObjectToString = ( styleObj: Styles ) =>
 		Object.entries( styleObj )
 			.map( ( [ key, value ] ) => `${ key }: ${ value };` )
 			.join( ' ' );

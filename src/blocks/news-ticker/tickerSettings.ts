@@ -5,19 +5,33 @@
  * the front end and the REST API; keep the two in step.
  */
 
-const EFFECTS = [ 'slide', 'fade' ];
+import type { Device, PerDevice } from '@Carousel/types';
+import type { NewsTickerAttributes } from './types';
 
-const STYLES = [ 'step', 'marquee', 'vertical', 'typewriter' ];
+const EFFECTS: Array< string | undefined > = [ 'slide', 'fade' ];
 
-const BREAKPOINTS = { 0: 'Mobile', 768: 'Tablet', 1025: 'Desktop' };
+const STYLES: Array< string | undefined > = [
+	'step',
+	'marquee',
+	'vertical',
+	'typewriter',
+];
+
+const BREAKPOINTS: Record< number, Device > = {
+	0: 'Mobile',
+	768: 'Tablet',
+	1025: 'Desktop',
+};
 
 /**
  * The effect the ticker changes headlines with; anything unknown slides.
  *
- * @param {Object} attributes Block attributes.
- * @return {string} `slide` or `fade`.
+ * @param attributes Block attributes.
+ * @return `slide` or `fade`.
  */
-export const resolveTickerEffect = ( attributes = {} ) =>
+export const resolveTickerEffect = (
+	attributes: Partial< NewsTickerAttributes > = {}
+) =>
 	EFFECTS.includes( attributes.tickerEffect )
 		? attributes.tickerEffect
 		: 'slide';
@@ -25,24 +39,32 @@ export const resolveTickerEffect = ( attributes = {} ) =>
 /**
  * The ticker style; anything unknown is `step`.
  *
- * @param {Object} attributes Block attributes.
- * @return {string} `step`, `marquee`, `vertical` or `typewriter`.
+ * @param attributes Block attributes.
+ * @return `step`, `marquee`, `vertical` or `typewriter`.
  */
-export const resolveTickerStyle = ( attributes = {} ) =>
+export const resolveTickerStyle = (
+	attributes: Partial< NewsTickerAttributes > = {}
+) =>
 	STYLES.includes( attributes.tickerStyle ) ? attributes.tickerStyle : 'step';
 
 /**
  * A responsive whole number, clamped, with a fallback for each device.
  *
- * @param {Object} value    Responsive attribute.
- * @param {number} fallback Value for a missing device.
- * @param {number} min      Smallest allowed value.
- * @param {number} max      Largest allowed value.
- * @param {string} device   `Desktop`, `Tablet` or `Mobile`.
- * @return {number} Clamped value.
+ * @param value    Responsive attribute.
+ * @param fallback Value for a missing device.
+ * @param min      Smallest allowed value.
+ * @param max      Largest allowed value.
+ * @param device   `Desktop`, `Tablet` or `Mobile`.
+ * @return Clamped value.
  */
-const responsiveInt = ( value, fallback, min, max, device ) => {
-	const raw = parseInt( value?.[ device ], 10 );
+const responsiveInt = (
+	value: PerDevice | undefined,
+	fallback: number,
+	min: number,
+	max: number,
+	device: Device
+) => {
+	const raw = parseInt( value?.[ device ] as string, 10 );
 	return Math.max(
 		min,
 		Math.min( max, Number.isNaN( raw ) ? fallback : raw )
@@ -52,15 +74,23 @@ const responsiveInt = ( value, fallback, min, max, device ) => {
 /**
  * Build the Swiper settings for a set of block attributes.
  *
- * @param {Object} attributes Block attributes.
- * @param {number} postCount  Number of headlines.
- * @return {Object} Swiper settings.
+ * @param attributes Block attributes.
+ * @param postCount  Number of headlines.
+ * @return Swiper settings.
  */
-const buildTickerSettings = ( attributes = {}, postCount = 0 ) => {
+const buildTickerSettings = (
+	attributes: Partial< NewsTickerAttributes > = {},
+	postCount = 0
+) => {
 	const style = resolveTickerStyle( attributes );
-	const perDevice = ( value, fallback, min, max ) =>
+	const perDevice = (
+		value: PerDevice | undefined,
+		fallback: number,
+		min: number,
+		max: number
+	) =>
 		Object.fromEntries(
-			[ 'Desktop', 'Tablet', 'Mobile' ].map( ( device ) => [
+			( [ 'Desktop', 'Tablet', 'Mobile' ] as const ).map( ( device ) => [
 				device,
 				responsiveInt( value, fallback, min, max, device ),
 			] )
@@ -82,9 +112,9 @@ const buildTickerSettings = ( attributes = {}, postCount = 0 ) => {
 	const effect =
 		style === 'vertical' ? 'slide' : resolveTickerEffect( attributes );
 	const autoplay = attributes.autoplay !== false && postCount > 1;
-	const delay = ( device ) =>
+	const delay = ( device: Device ) =>
 		responsiveInt( attributes.autoplayDelay, 4000, 1000, 30000, device );
-	const speed = ( device ) =>
+	const speed = ( device: Device ) =>
 		responsiveInt( attributes.speed, 600, 0, 5000, device );
 
 	return {

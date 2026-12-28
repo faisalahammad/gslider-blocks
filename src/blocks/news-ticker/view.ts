@@ -8,7 +8,7 @@ import initNewsTicker from './ticker';
 
 document.addEventListener( 'DOMContentLoaded', () => {
 	document
-		.querySelectorAll( '.gslider-news-ticker-wrapper' )
+		.querySelectorAll< HTMLElement >( '.gslider-news-ticker-wrapper' )
 		.forEach( ( wrapper ) => {
 			if ( wrapper.dataset.tickerInitialized === 'true' ) {
 				return;

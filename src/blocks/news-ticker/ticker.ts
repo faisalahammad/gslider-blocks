@@ -13,15 +13,24 @@
 import {
 	prefersReducedMotion,
 	onReducedMotionChange,
+	type SwiperConstructor,
 } from '@Utils/animation-utils';
 import { CONTAINER_CLASSES } from '@Carousel/olderSwiper';
+import type { Swiper } from 'swiper/types';
+import type {
+	Headline,
+	MarqueeSettings,
+	OlderAutoplay,
+	TickerSettings,
+	TypewriterSettings,
+} from './types';
 
 /**
  * Only the headline in view can take keyboard focus.
  *
- * @param {Object} swiper Swiper instance.
+ * @param swiper Swiper instance.
  */
-const syncFocusableHeadlines = ( swiper ) => {
+const syncFocusableHeadlines = ( swiper: Swiper ) => {
 	Array.from( swiper.slides ).forEach( ( slide, index ) => {
 		const link = slide.querySelector( '.gslider-news-ticker-link' );
 		if ( ! link ) {
@@ -38,10 +47,10 @@ const syncFocusableHeadlines = ( swiper ) => {
 /**
  * Breakpoint widths of the per-device settings.
  *
- * @param {Window} view Window of the ticker.
- * @return {string} `Desktop`, `Tablet` or `Mobile`.
+ * @param view Window of the ticker.
+ * @return `Desktop`, `Tablet` or `Mobile`.
  */
-const currentDevice = ( view ) => {
+const currentDevice = ( view: Window ) => {
 	if ( view.matchMedia( '(min-width: 1025px)' ).matches ) {
 		return 'Desktop';
 	}
@@ -59,22 +68,28 @@ const currentDevice = ( view ) => {
  * hover (when enabled), while a headline has keyboard focus, and with the
  * play/pause button. Its duration follows the speed in pixels per second.
  *
- * @param {HTMLElement} wrapper  The `.gslider-news-ticker-wrapper`.
- * @param {HTMLElement} track    The `.gslider-news-ticker-track`.
- * @param {Object}      settings Marquee settings (see tickerSettings.js).
- * @return {Function} Stops the marquee and removes the copy and listeners.
+ * @param wrapper  The `.gslider-news-ticker-wrapper`.
+ * @param track    The `.gslider-news-ticker-track`.
+ * @param settings Marquee settings (see tickerSettings.ts).
+ * @return Stops the marquee and removes the copy and listeners.
  */
-const initMarquee = ( wrapper, track, settings ) => {
-	const line = track.querySelector( '.swiper-wrapper' );
+const initMarquee = (
+	wrapper: HTMLElement,
+	track: HTMLElement,
+	settings: MarqueeSettings
+) => {
+	const line = track.querySelector< HTMLElement >( '.swiper-wrapper' );
 	if ( ! line ) {
 		return () => {};
 	}
-	const toggle = wrapper.querySelector( '.gslider-news-ticker-toggle' );
-	const view = wrapper.ownerDocument.defaultView;
+	const toggle = wrapper.querySelector< HTMLElement >(
+		'.gslider-news-ticker-toggle'
+	);
+	const view = wrapper.ownerDocument.defaultView!;
 
 	const originals = Array.from( line.children );
 	originals.forEach( ( item ) => {
-		const copy = item.cloneNode( true );
+		const copy = item.cloneNode( true ) as Element;
 		copy.classList.add( 'is-marquee-copy' );
 		copy.setAttribute( 'aria-hidden', 'true' );
 		copy.querySelectorAll( 'a, button' ).forEach( ( el ) =>
@@ -105,7 +120,7 @@ const initMarquee = ( wrapper, track, settings ) => {
 		wrapper.classList.toggle( 'is-paused', paused );
 		toggle?.setAttribute(
 			'aria-label',
-			paused ? toggle.dataset.labelPlay : toggle.dataset.labelPause
+			( paused ? toggle.dataset.labelPlay : toggle.dataset.labelPause )!
 		);
 	};
 	const onToggle = () => {
@@ -114,7 +129,7 @@ const initMarquee = ( wrapper, track, settings ) => {
 	};
 	toggle?.addEventListener( 'click', onToggle );
 
-	const applyReducedMotion = ( reduceMotion ) => {
+	const applyReducedMotion = ( reduceMotion: boolean ) => {
 		if ( reduceMotion ) {
 			paused = true;
 			render();
@@ -148,12 +163,16 @@ const initMarquee = ( wrapper, track, settings ) => {
  * ticker does not interrupt. Pausing stops the typing where it is. Under
  * reduced motion the ticker starts paused and shows whole headlines.
  *
- * @param {HTMLElement} wrapper  The `.gslider-news-ticker-wrapper`.
- * @param {HTMLElement} track    The `.gslider-news-ticker-track`.
- * @param {Object}      settings Typewriter settings (see tickerSettings.js).
- * @return {Function} Stops the typewriter and restores the headlines.
+ * @param wrapper  The `.gslider-news-ticker-wrapper`.
+ * @param track    The `.gslider-news-ticker-track`.
+ * @param settings Typewriter settings (see tickerSettings.ts).
+ * @return Stops the typewriter and restores the headlines.
  */
-const initTypewriter = ( wrapper, track, settings ) => {
+const initTypewriter = (
+	wrapper: HTMLElement,
+	track: HTMLElement,
+	settings: TypewriterSettings
+) => {
 	const headlines = Array.from(
 		track.querySelectorAll( '.gslider-news-ticker-item' )
 	)
@@ -164,13 +183,15 @@ const initTypewriter = ( wrapper, track, settings ) => {
 					?.textContent || '',
 			typed: item.querySelector( '.gslider-news-ticker-typed' ),
 		} ) )
-		.filter( ( { typed } ) => typed );
+		.filter( ( { typed } ) => typed ) as Headline[];
 	if ( ! headlines.length ) {
 		return () => {};
 	}
 
-	const view = wrapper.ownerDocument.defaultView;
-	const toggle = wrapper.querySelector( '.gslider-news-ticker-toggle' );
+	const view = wrapper.ownerDocument.defaultView!;
+	const toggle = wrapper.querySelector< HTMLElement >(
+		'.gslider-news-ticker-toggle'
+	);
 	const prevEl = wrapper.querySelector( '.gslider-news-ticker-prev' );
 	const nextEl = wrapper.querySelector( '.gslider-news-ticker-next' );
 
@@ -178,13 +199,13 @@ const initTypewriter = ( wrapper, track, settings ) => {
 	const device = () => currentDevice( view );
 	let index = 0;
 	let letters = 0;
-	let timer = null;
+	let timer: number | null = null;
 	let paused = false;
 	let hovered = false;
 	let focused = false;
 
 	const stopTimer = () => {
-		view.clearTimeout( timer );
+		view.clearTimeout( timer! );
 		timer = null;
 	};
 	const isHeld = () => paused || hovered || focused;
@@ -194,7 +215,7 @@ const initTypewriter = ( wrapper, track, settings ) => {
 		track.setAttribute( 'aria-live', paused ? 'polite' : 'off' );
 		toggle?.setAttribute(
 			'aria-label',
-			paused ? toggle.dataset.labelPlay : toggle.dataset.labelPause
+			( paused ? toggle.dataset.labelPlay : toggle.dataset.labelPause )!
 		);
 	};
 
@@ -215,13 +236,16 @@ const initTypewriter = ( wrapper, track, settings ) => {
 			return;
 		}
 		current.item.classList.remove( 'is-typing' );
-		timer = view.setTimeout( () => {
-			// eslint-disable-next-line no-use-before-define
-			show( index + 1, true );
-		}, settings.delay?.[ device() ] || 4000 );
+		timer = view.setTimeout(
+			() => {
+				// eslint-disable-next-line no-use-before-define
+				show( index + 1, true );
+			},
+			settings.delay?.[ device() ] || 4000
+		);
 	};
 
-	const show = ( next, type ) => {
+	const show = ( next: number, type: boolean ) => {
 		stopTimer();
 		headlines[ index ].item.classList.remove( 'is-active', 'is-typing' );
 		index = ( next + headlines.length ) % headlines.length;
@@ -262,8 +286,8 @@ const initTypewriter = ( wrapper, track, settings ) => {
 		focused = true;
 		stopTimer();
 	};
-	const onFocusOut = ( event ) => {
-		if ( ! track.contains( event.relatedTarget ) ) {
+	const onFocusOut = ( event: FocusEvent ) => {
+		if ( ! track.contains( event.relatedTarget as Node | null ) ) {
 			focused = false;
 			resume();
 		}
@@ -277,7 +301,7 @@ const initTypewriter = ( wrapper, track, settings ) => {
 	track.addEventListener( 'focusin', onFocusIn );
 	track.addEventListener( 'focusout', onFocusOut );
 
-	const applyReducedMotion = ( reduceMotion ) => {
+	const applyReducedMotion = ( reduceMotion: boolean ) => {
 		if ( reduceMotion && ! paused ) {
 			paused = true;
 			render();
@@ -311,13 +335,19 @@ const initTypewriter = ( wrapper, track, settings ) => {
 /**
  * Start a ticker.
  *
- * @param {Function}    SwiperClass Swiper constructor.
- * @param {HTMLElement} wrapper     The `.gslider-news-ticker-wrapper`.
- * @param {Object}      settings    Swiper settings (see tickerSettings.js).
- * @return {Function} Stops the ticker and removes its listeners.
+ * @param SwiperClass Swiper constructor.
+ * @param wrapper     The `.gslider-news-ticker-wrapper`.
+ * @param settings    Swiper settings (see tickerSettings.ts).
+ * @return Stops the ticker and removes its listeners.
  */
-const initNewsTicker = ( SwiperClass, wrapper, settings ) => {
-	const track = wrapper.querySelector( '.gslider-news-ticker-track' );
+const initNewsTicker = (
+	SwiperClass: SwiperConstructor | undefined,
+	wrapper: HTMLElement,
+	settings: TickerSettings
+) => {
+	const track = wrapper.querySelector< HTMLElement >(
+		'.gslider-news-ticker-track'
+	);
 	if ( track && wrapper.classList.contains( 'is-style-marquee' ) ) {
 		return initMarquee( wrapper, track, settings );
 	}
@@ -328,9 +358,15 @@ const initNewsTicker = ( SwiperClass, wrapper, settings ) => {
 		return () => {};
 	}
 
-	const prevEl = wrapper.querySelector( '.gslider-news-ticker-prev' );
-	const nextEl = wrapper.querySelector( '.gslider-news-ticker-next' );
-	const toggle = wrapper.querySelector( '.gslider-news-ticker-toggle' );
+	const prevEl = wrapper.querySelector< HTMLElement >(
+		'.gslider-news-ticker-prev'
+	);
+	const nextEl = wrapper.querySelector< HTMLElement >(
+		'.gslider-news-ticker-next'
+	);
+	const toggle = wrapper.querySelector< HTMLElement >(
+		'.gslider-news-ticker-toggle'
+	);
 	const baseSpeed = settings.speed;
 
 	const swiper = new SwiperClass( track, {
@@ -351,7 +387,7 @@ const initNewsTicker = ( SwiperClass, wrapper, settings ) => {
 		wrapper.classList.toggle( 'is-paused', paused );
 		toggle?.setAttribute(
 			'aria-label',
-			paused ? toggle.dataset.labelPlay : toggle.dataset.labelPause
+			( paused ? toggle.dataset.labelPlay : toggle.dataset.labelPause )!
 		);
 	};
 	const pause = () => {
@@ -377,7 +413,7 @@ const initNewsTicker = ( SwiperClass, wrapper, settings ) => {
 		if ( autoplay && ! autoplay.resume ) {
 			// An older Swiper only has the step that ends its own pause.
 			autoplay.paused = false;
-			autoplay.run?.();
+			( autoplay as OlderAutoplay ).run?.();
 			return;
 		}
 		autoplay?.resume();
@@ -389,8 +425,11 @@ const initNewsTicker = ( SwiperClass, wrapper, settings ) => {
 			swiper.autoplay.pause();
 		}
 	};
-	const onFocusOut = ( event ) => {
-		if ( ! track.contains( event.relatedTarget ) && ! paused ) {
+	const onFocusOut = ( event: FocusEvent ) => {
+		if (
+			! track.contains( event.relatedTarget as Node | null ) &&
+			! paused
+		) {
 			resume();
 		}
 	};
@@ -400,7 +439,7 @@ const initNewsTicker = ( SwiperClass, wrapper, settings ) => {
 	syncFocusableHeadlines( swiper );
 	swiper.on( 'slideChange', () => syncFocusableHeadlines( swiper ) );
 
-	const applyReducedMotion = ( reduceMotion ) => {
+	const applyReducedMotion = ( reduceMotion: boolean ) => {
 		swiper.params.speed = reduceMotion ? 0 : baseSpeed;
 		if ( reduceMotion ) {
 			pause();
