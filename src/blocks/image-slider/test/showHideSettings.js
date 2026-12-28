@@ -84,3 +84,19 @@ it.each( [ 'marquee', 'unfold' ] )(
 		);
 	}
 );
+
+it( 'says that a marquee has no navigation and no pagination', () => {
+	const text = show( { carouselMode: 'marquee' } );
+	expect( text ).toContain( 'has no navigation and no pagination' );
+	expect( text ).not.toContain( 'Show Navigation' );
+	expect( text ).not.toContain( 'Show Pagination' );
+} );
+
+it.each( [ 'carousel', 'unfold' ] )(
+	'offers navigation and pagination in the mode %s',
+	( carouselMode ) => {
+		const text = show( { carouselMode } );
+		expect( text ).toContain( 'Show Navigation' );
+		expect( text ).toContain( 'Show Pagination' );
+	}
+);

@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-28T13:34:08+00:00\n"
+"POT-Creation-Date: 2026-12-28T14:00:56+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.11.0\n"
 "X-Domain: gslider-blocks\n"
@@ -956,7 +956,7 @@ msgstr ""
 #: includes/Classes/RegistrationPatterns.php:359
 #: includes/Classes/RegistrationPatterns.php:381
 #: includes/Classes/RegistrationPatterns.php:392
-#: src/blocks/image-slider/inspector/styles/ImageStylePanel.tsx:73
+#: src/blocks/image-slider/inspector/styles/ImageStylePanel.tsx:75
 msgid "image"
 msgstr ""
 
@@ -1621,7 +1621,7 @@ msgstr ""
 
 #: src/blocks/base/inspector.js:976
 #: src/blocks/flexi-content/inspector.js:600
-#: src/blocks/image-slider/inspector/general/ShowHidePanel.tsx:52
+#: src/blocks/image-slider/inspector/general/ShowHidePanel.tsx:53
 #: src/blocks/logo-carousel/inspector.js:731
 #: src/blocks/post-carousel/inspector/general/ShowHidePanel.js:42
 #: src/blocks/product-carousel/inspector/ShowHidePanel.js:137
@@ -1648,7 +1648,7 @@ msgstr ""
 
 #: src/blocks/base/inspector.js:1011
 #: src/blocks/flexi-content/inspector.js:607
-#: src/blocks/image-slider/inspector/general/ShowHidePanel.tsx:66
+#: src/blocks/image-slider/inspector/general/ShowHidePanel.tsx:76
 #: src/blocks/logo-carousel/inspector.js:747
 #: src/blocks/post-carousel/inspector/general/ShowHidePanel.js:7
 #: src/blocks/product-carousel/inspector/ShowHidePanel.js:45
@@ -1658,7 +1658,7 @@ msgstr ""
 
 #: src/blocks/base/inspector.js:1020
 #: src/blocks/flexi-content/inspector.js:616
-#: src/blocks/image-slider/inspector/general/ShowHidePanel.tsx:75
+#: src/blocks/image-slider/inspector/general/ShowHidePanel.tsx:85
 #: src/blocks/logo-carousel/inspector.js:756
 #: src/blocks/post-carousel/inspector/general/ShowHidePanel.js:8
 #: src/blocks/product-carousel/inspector/ShowHidePanel.js:46
@@ -1678,7 +1678,7 @@ msgstr ""
 
 #: src/blocks/base/inspector.js:1071
 #: src/blocks/flexi-content/inspector.js:657
-#: src/blocks/image-slider/inspector/general/LayoutContentPanel.tsx:129
+#: src/blocks/image-slider/inspector/general/LayoutContentPanel.tsx:130
 #: src/blocks/logo-carousel/inspector.js:788
 #: src/blocks/testimonial/inspector.js:1283
 msgid "Layout & Content Setting"
@@ -1698,7 +1698,7 @@ msgstr ""
 
 #: src/blocks/base/inspector.js:1114
 #: src/blocks/flexi-content/inspector.js:754
-#: src/blocks/image-slider/inspector/styles/ImageStylePanel.tsx:78
+#: src/blocks/image-slider/inspector/styles/ImageStylePanel.tsx:82
 #: src/blocks/logo-carousel/inspector.js:1753
 #: src/blocks/post-carousel/inspector/styles/ImageStylePanel.js:138
 #: src/blocks/testimonial/inspector.js:1381
@@ -1707,7 +1707,7 @@ msgstr ""
 
 #: src/blocks/base/inspector.js:1138
 #: src/blocks/flexi-content/inspector.js:779
-#: src/blocks/image-slider/inspector/general/LayoutContentPanel.tsx:291
+#: src/blocks/image-slider/inspector/general/LayoutContentPanel.tsx:294
 #: src/blocks/logo-carousel/inspector.js:816
 #: src/blocks/post-carousel/inspector/general/LayoutContentPanel.js:64
 #: src/blocks/testimonial/inspector.js:1406
@@ -2121,7 +2121,7 @@ msgstr ""
 #: src/blocks/image-slider/inspector/general/NavigationPanel.tsx:517
 #: src/blocks/image-slider/inspector/styles/ButtonStylePanel.tsx:191
 #: src/blocks/image-slider/inspector/styles/CaptionStylePanel.tsx:414
-#: src/blocks/image-slider/inspector/styles/ImageStylePanel.tsx:95
+#: src/blocks/image-slider/inspector/styles/ImageStylePanel.tsx:99
 #: src/blocks/image-slider/inspector/styles/TooltipStylePanel.tsx:278
 #: src/blocks/logo-carousel/inspector.js:1611
 #: src/blocks/logo-carousel/inspector.js:1770
@@ -2278,7 +2278,7 @@ msgstr ""
 #: src/blocks/image-slider/inspector/advanced/BorderShadowPanel.tsx:75
 #: src/blocks/image-slider/inspector/styles/CaptionStylePanel.tsx:172
 #: src/blocks/image-slider/inspector/styles/CaptionStylePanel.tsx:293
-#: src/blocks/image-slider/inspector/styles/ImageStylePanel.tsx:212
+#: src/blocks/image-slider/inspector/styles/ImageStylePanel.tsx:226
 #: src/blocks/image-slider/inspector/styles/NavigationStylePanel.tsx:164
 #: src/blocks/image-slider/inspector/styles/NavigationStylePanel.tsx:282
 #: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:346
@@ -2369,7 +2369,7 @@ msgstr ""
 #: src/blocks/image-slider/inspector/advanced/BorderShadowPanel.tsx:85
 #: src/blocks/image-slider/inspector/styles/CaptionStylePanel.tsx:183
 #: src/blocks/image-slider/inspector/styles/CaptionStylePanel.tsx:305
-#: src/blocks/image-slider/inspector/styles/ImageStylePanel.tsx:222
+#: src/blocks/image-slider/inspector/styles/ImageStylePanel.tsx:236
 #: src/blocks/image-slider/inspector/styles/NavigationStylePanel.tsx:175
 #: src/blocks/image-slider/inspector/styles/NavigationStylePanel.tsx:294
 #: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:363
@@ -2502,7 +2502,7 @@ msgstr ""
 #: src/blocks/image-slider/inspector/styles/ButtonStylePanel.tsx:159
 #: src/blocks/image-slider/inspector/styles/ButtonStylePanel.tsx:180
 #: src/blocks/image-slider/inspector/styles/CaptionStylePanel.tsx:196
-#: src/blocks/image-slider/inspector/styles/ImageStylePanel.tsx:132
+#: src/blocks/image-slider/inspector/styles/ImageStylePanel.tsx:142
 #: src/blocks/image-slider/inspector/styles/NavigationStylePanel.tsx:186
 #: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:920
 #: src/blocks/image-slider/inspector/styles/TooltipStylePanel.tsx:154
@@ -2541,7 +2541,7 @@ msgstr ""
 #: src/blocks/flexi-content/inspector.js:3999
 #: src/blocks/image-slider/inspector/advanced/BorderShadowPanel.tsx:56
 #: src/blocks/image-slider/inspector/styles/CaptionStylePanel.tsx:272
-#: src/blocks/image-slider/inspector/styles/ImageStylePanel.tsx:193
+#: src/blocks/image-slider/inspector/styles/ImageStylePanel.tsx:207
 #: src/blocks/image-slider/inspector/styles/NavigationStylePanel.tsx:261
 #: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:319
 #: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:589
@@ -2587,7 +2587,7 @@ msgstr ""
 #: src/blocks/flexi-content/inspector.js:4008
 #: src/blocks/image-slider/inspector/advanced/BorderShadowPanel.tsx:65
 #: src/blocks/image-slider/inspector/styles/CaptionStylePanel.tsx:281
-#: src/blocks/image-slider/inspector/styles/ImageStylePanel.tsx:202
+#: src/blocks/image-slider/inspector/styles/ImageStylePanel.tsx:216
 #: src/blocks/image-slider/inspector/styles/NavigationStylePanel.tsx:270
 #: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:330
 #: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:600
@@ -2669,7 +2669,7 @@ msgstr ""
 #: src/blocks/image-slider/inspector/advanced/BorderShadowPanel.tsx:131
 #: src/blocks/image-slider/inspector/styles/ButtonStylePanel.tsx:240
 #: src/blocks/image-slider/inspector/styles/CaptionStylePanel.tsx:361
-#: src/blocks/image-slider/inspector/styles/ImageStylePanel.tsx:268
+#: src/blocks/image-slider/inspector/styles/ImageStylePanel.tsx:299
 #: src/blocks/image-slider/inspector/styles/NavigationStylePanel.tsx:358
 #: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:445
 #: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:715
@@ -2711,7 +2711,7 @@ msgstr ""
 #: src/blocks/flexi-content/inspector.js:2150
 #: src/blocks/flexi-content/inspector.js:4117
 #: src/blocks/image-slider/inspector/advanced/BorderShadowPanel.tsx:174
-#: src/blocks/image-slider/inspector/styles/ImageStylePanel.tsx:311
+#: src/blocks/image-slider/inspector/styles/ImageStylePanel.tsx:344
 #: src/blocks/image-slider/inspector/styles/NavigationStylePanel.tsx:411
 #: src/blocks/logo-carousel/inspector.js:2057
 #: src/blocks/logo-carousel/inspector.js:3106
@@ -2738,7 +2738,7 @@ msgstr ""
 #: src/blocks/flexi-content/inspector.js:2162
 #: src/blocks/flexi-content/inspector.js:4129
 #: src/blocks/image-slider/inspector/advanced/BorderShadowPanel.tsx:186
-#: src/blocks/image-slider/inspector/styles/ImageStylePanel.tsx:321
+#: src/blocks/image-slider/inspector/styles/ImageStylePanel.tsx:356
 #: src/blocks/image-slider/inspector/styles/NavigationStylePanel.tsx:423
 #: src/blocks/logo-carousel/inspector.js:2067
 #: src/blocks/logo-carousel/inspector.js:3118
@@ -2764,7 +2764,7 @@ msgstr ""
 #: src/blocks/flexi-content/inspector.js:2181
 #: src/blocks/flexi-content/inspector.js:4142
 #: src/blocks/image-slider/inspector/advanced/BorderShadowPanel.tsx:199
-#: src/blocks/image-slider/inspector/styles/ImageStylePanel.tsx:334
+#: src/blocks/image-slider/inspector/styles/ImageStylePanel.tsx:371
 #: src/blocks/image-slider/inspector/styles/NavigationStylePanel.tsx:440
 #: src/blocks/logo-carousel/inspector.js:2080
 #: src/blocks/logo-carousel/inspector.js:3137
@@ -2829,7 +2829,7 @@ msgstr ""
 #: src/blocks/flexi-content/inspector.js:2381
 #: src/blocks/flexi-content/inspector.js:2692
 #: src/blocks/flexi-content/inspector.js:3167
-#: src/blocks/image-slider/inspector/general/LayoutContentPanel.tsx:237
+#: src/blocks/image-slider/inspector/general/LayoutContentPanel.tsx:238
 #: src/blocks/image-slider/inspector/styles/NavigationStylePanel.tsx:126
 #: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:280
 #: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:551
@@ -2982,7 +2982,7 @@ msgstr ""
 #: src/blocks/flexi-content/inspector.js:4037
 #: src/blocks/image-slider/inspector/advanced/BorderShadowPanel.tsx:94
 #: src/blocks/image-slider/inspector/styles/CaptionStylePanel.tsx:316
-#: src/blocks/image-slider/inspector/styles/ImageStylePanel.tsx:231
+#: src/blocks/image-slider/inspector/styles/ImageStylePanel.tsx:247
 #: src/blocks/image-slider/inspector/styles/TooltipStylePanel.tsx:180
 #: src/blocks/logo-carousel/inspector.js:1977
 #: src/blocks/logo-carousel/inspector.js:2318
@@ -3107,7 +3107,7 @@ msgid "Slider Direction"
 msgstr ""
 
 #: src/blocks/flexi-content/inspector.js:675
-#: src/blocks/image-slider/inspector/general/LayoutContentPanel.tsx:190
+#: src/blocks/image-slider/inspector/general/LayoutContentPanel.tsx:191
 #: src/blocks/testimonial/inspector.js:1301
 msgid "Slider Height"
 msgstr ""
@@ -4124,9 +4124,9 @@ msgstr ""
 msgid "Full Size"
 msgstr ""
 
-#: src/blocks/image-slider/inspector/general/LayoutContentPanel.tsx:17
-#: src/blocks/image-slider/inspector/general/LayoutContentPanel.tsx:30
-#: src/blocks/image-slider/inspector/general/LayoutContentPanel.tsx:49
+#: src/blocks/image-slider/inspector/general/LayoutContentPanel.tsx:18
+#: src/blocks/image-slider/inspector/general/LayoutContentPanel.tsx:31
+#: src/blocks/image-slider/inspector/general/LayoutContentPanel.tsx:50
 #: src/components/preset-selector/index.js:301
 #: src/components/responsive-background-image-control/index.js:220
 #: src/components/responsive-background-image-control/index.js:259
@@ -4141,11 +4141,11 @@ msgstr ""
 msgid "Default"
 msgstr ""
 
-#: src/blocks/image-slider/inspector/general/LayoutContentPanel.tsx:18
+#: src/blocks/image-slider/inspector/general/LayoutContentPanel.tsx:19
 msgid "Fixed height"
 msgstr ""
 
-#: src/blocks/image-slider/inspector/general/LayoutContentPanel.tsx:31
+#: src/blocks/image-slider/inspector/general/LayoutContentPanel.tsx:32
 #: src/blocks/post-carousel/inspector/styles/ImageStylePanel.js:15
 #: src/blocks/product-carousel/inspector/ImageStylePanel.js:26
 #: src/components/image-control/index.js:171
@@ -4154,7 +4154,7 @@ msgstr ""
 msgid "Cover"
 msgstr ""
 
-#: src/blocks/image-slider/inspector/general/LayoutContentPanel.tsx:32
+#: src/blocks/image-slider/inspector/general/LayoutContentPanel.tsx:33
 #: src/blocks/post-carousel/inspector/styles/ImageStylePanel.js:16
 #: src/blocks/product-carousel/inspector/ImageStylePanel.js:27
 #: src/components/image-control/index.js:167
@@ -4163,79 +4163,79 @@ msgstr ""
 msgid "Contain"
 msgstr ""
 
-#: src/blocks/image-slider/inspector/general/LayoutContentPanel.tsx:51
+#: src/blocks/image-slider/inspector/general/LayoutContentPanel.tsx:52
 msgid "Top left"
 msgstr ""
 
-#: src/blocks/image-slider/inspector/general/LayoutContentPanel.tsx:55
+#: src/blocks/image-slider/inspector/general/LayoutContentPanel.tsx:56
 msgid "Top center"
 msgstr ""
 
-#: src/blocks/image-slider/inspector/general/LayoutContentPanel.tsx:59
+#: src/blocks/image-slider/inspector/general/LayoutContentPanel.tsx:60
 msgid "Top right"
 msgstr ""
 
-#: src/blocks/image-slider/inspector/general/LayoutContentPanel.tsx:63
+#: src/blocks/image-slider/inspector/general/LayoutContentPanel.tsx:64
 msgid "Center left"
 msgstr ""
 
-#: src/blocks/image-slider/inspector/general/LayoutContentPanel.tsx:67
+#: src/blocks/image-slider/inspector/general/LayoutContentPanel.tsx:68
 #: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:89
 #: src/blocks/post-carousel/inspector/styles/ImageStylePanel.js:22
 msgid "Center"
 msgstr ""
 
-#: src/blocks/image-slider/inspector/general/LayoutContentPanel.tsx:71
+#: src/blocks/image-slider/inspector/general/LayoutContentPanel.tsx:72
 msgid "Center right"
 msgstr ""
 
-#: src/blocks/image-slider/inspector/general/LayoutContentPanel.tsx:75
+#: src/blocks/image-slider/inspector/general/LayoutContentPanel.tsx:76
 msgid "Bottom left"
 msgstr ""
 
-#: src/blocks/image-slider/inspector/general/LayoutContentPanel.tsx:79
+#: src/blocks/image-slider/inspector/general/LayoutContentPanel.tsx:80
 msgid "Bottom center"
 msgstr ""
 
-#: src/blocks/image-slider/inspector/general/LayoutContentPanel.tsx:83
+#: src/blocks/image-slider/inspector/general/LayoutContentPanel.tsx:84
 msgid "Bottom right"
 msgstr ""
 
-#: src/blocks/image-slider/inspector/general/LayoutContentPanel.tsx:138
+#: src/blocks/image-slider/inspector/general/LayoutContentPanel.tsx:139
 #: src/carousel/inspector/CarouselSettingsPanel.tsx:418
 msgid "Slide Direction"
 msgstr ""
 
-#: src/blocks/image-slider/inspector/general/LayoutContentPanel.tsx:157
+#: src/blocks/image-slider/inspector/general/LayoutContentPanel.tsx:158
 msgid "Vertical on This Device"
 msgstr ""
 
-#: src/blocks/image-slider/inspector/general/LayoutContentPanel.tsx:174
+#: src/blocks/image-slider/inspector/general/LayoutContentPanel.tsx:175
 msgid "Where this is off, the slider is horizontal. It starts off on phones: a swipe on a vertical slider moves the slides, not the page."
 msgstr ""
 
-#: src/blocks/image-slider/inspector/general/LayoutContentPanel.tsx:178
+#: src/blocks/image-slider/inspector/general/LayoutContentPanel.tsx:179
 msgid "The slider stays horizontal with the chosen Effect Type. Choose Slide or Fade under Carousel Effect."
 msgstr ""
 
-#: src/blocks/image-slider/inspector/general/LayoutContentPanel.tsx:205
+#: src/blocks/image-slider/inspector/general/LayoutContentPanel.tsx:206
 msgid "The height of the whole slider, for example in px or vh. The slides in view share it. Leave it empty to keep the height of a horizontal slide."
 msgstr ""
 
-#: src/blocks/image-slider/inspector/general/LayoutContentPanel.tsx:215
+#: src/blocks/image-slider/inspector/general/LayoutContentPanel.tsx:216
 msgid "With Natural Image Width the height decides the size of each image. Aspect Ratio, Image Fit and the alignment are not used."
 msgstr ""
 
-#: src/blocks/image-slider/inspector/general/LayoutContentPanel.tsx:223
+#: src/blocks/image-slider/inspector/general/LayoutContentPanel.tsx:224
 #: src/blocks/product-carousel/inspector/ImageStylePanel.js:55
 msgid "Aspect Ratio"
 msgstr ""
 
-#: src/blocks/image-slider/inspector/general/LayoutContentPanel.tsx:261
+#: src/blocks/image-slider/inspector/general/LayoutContentPanel.tsx:263
 msgid "Image Fit"
 msgstr ""
 
-#: src/blocks/image-slider/inspector/general/LayoutContentPanel.tsx:279
+#: src/blocks/image-slider/inspector/general/LayoutContentPanel.tsx:282
 msgid "Image Position"
 msgstr ""
 
@@ -4359,49 +4359,53 @@ msgstr ""
 msgid "A preset replaces the layout and style settings it covers. Images, links and captions are kept."
 msgstr ""
 
-#: src/blocks/image-slider/inspector/general/ShowHidePanel.tsx:39
+#: src/blocks/image-slider/inspector/general/ShowHidePanel.tsx:40
 msgid "Thumbnails work in the Carousel Mode Standard Slider only."
 msgstr ""
 
-#: src/blocks/image-slider/inspector/general/ShowHidePanel.tsx:44
+#: src/blocks/image-slider/inspector/general/ShowHidePanel.tsx:45
 msgid "Thumbnails need one row on this device. Set Rows to 1 under Carousel Settings."
 msgstr ""
 
-#: src/blocks/image-slider/inspector/general/ShowHidePanel.tsx:57
+#: src/blocks/image-slider/inspector/general/ShowHidePanel.tsx:58
 #: src/blocks/logo-carousel/inspector.js:738
 msgid "Show Caption"
 msgstr ""
 
-#: src/blocks/image-slider/inspector/general/ShowHidePanel.tsx:84
-msgid "Enable image Links"
-msgstr ""
-
-#: src/blocks/image-slider/inspector/general/ShowHidePanel.tsx:85
-msgid "Allow images to be clickable with custom URLs"
-msgstr ""
-
-#: src/blocks/image-slider/inspector/general/ShowHidePanel.tsx:95
-msgid "Enable Slide Buttons"
+#: src/blocks/image-slider/inspector/general/ShowHidePanel.tsx:68
+msgid "A Continuous Marquee has no navigation and no pagination. Choose the Carousel Mode Standard Slider to show them."
 msgstr ""
 
 #: src/blocks/image-slider/inspector/general/ShowHidePanel.tsx:96
+msgid "Enable image Links"
+msgstr ""
+
+#: src/blocks/image-slider/inspector/general/ShowHidePanel.tsx:97
+msgid "Allow images to be clickable with custom URLs"
+msgstr ""
+
+#: src/blocks/image-slider/inspector/general/ShowHidePanel.tsx:107
+msgid "Enable Slide Buttons"
+msgstr ""
+
+#: src/blocks/image-slider/inspector/general/ShowHidePanel.tsx:108
 msgid "Give each slide a button with its own text and link. It is shown with the caption."
 msgstr ""
 
-#: src/blocks/image-slider/inspector/general/ShowHidePanel.tsx:106
+#: src/blocks/image-slider/inspector/general/ShowHidePanel.tsx:118
 msgid "Enable Lightbox"
 msgstr ""
 
-#: src/blocks/image-slider/inspector/general/ShowHidePanel.tsx:115
+#: src/blocks/image-slider/inspector/general/ShowHidePanel.tsx:127
 #: src/blocks/logo-carousel/inspector.js:776
 msgid "Enable Tooltip"
 msgstr ""
 
-#: src/blocks/image-slider/inspector/general/ShowHidePanel.tsx:116
+#: src/blocks/image-slider/inspector/general/ShowHidePanel.tsx:128
 msgid "Show custom tooltip text when hovering over images"
 msgstr ""
 
-#: src/blocks/image-slider/inspector/general/ShowHidePanel.tsx:131
+#: src/blocks/image-slider/inspector/general/ShowHidePanel.tsx:143
 msgid "Show Thumbnails"
 msgstr ""
 
@@ -4511,11 +4515,15 @@ msgstr ""
 msgid "Text Color"
 msgstr ""
 
-#: src/blocks/image-slider/inspector/styles/ImageStylePanel.tsx:350
+#: src/blocks/image-slider/inspector/styles/ImageStylePanel.tsx:291
+msgid "Max Width, Padding, Background Color, Border and Box Shadow are not used with the chosen Effect Type: Mosaic and Taper cut the images to the places of the layout."
+msgstr ""
+
+#: src/blocks/image-slider/inspector/styles/ImageStylePanel.tsx:389
 msgid "Image Overlay"
 msgstr ""
 
-#: src/blocks/image-slider/inspector/styles/ImageStylePanel.tsx:360
+#: src/blocks/image-slider/inspector/styles/ImageStylePanel.tsx:399
 msgid "Overlay Color"
 msgstr ""
 

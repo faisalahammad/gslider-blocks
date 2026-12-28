@@ -58,6 +58,8 @@ const Inspector = ( {
 		enableSlideButtons,
 		showTooltip,
 	} = withRows( withMarquee( withUnfold( attributes ) ) );
+	// The styles of a marquee hide both.
+	const hasArrowsAndPagination = ! isMarquee( attributes );
 
 	// What the panels and this hook write by themselves is no change of the
 	// author, so it goes to `setAttributes` as it is.
@@ -158,7 +160,7 @@ const Inspector = ( {
 				/>
 			) }
 
-			{ showNavigation?.[ deviceType ] && (
+			{ hasArrowsAndPagination && showNavigation?.[ deviceType ] && (
 				<NavigationPanel
 					attributes={ attributes }
 					setAttributes={ changeSetting }
@@ -167,7 +169,7 @@ const Inspector = ( {
 				/>
 			) }
 
-			{ showPagination?.[ deviceType ] && (
+			{ hasArrowsAndPagination && showPagination?.[ deviceType ] && (
 				<PaginationPanel
 					attributes={ attributes }
 					setAttributes={ changeSetting }
@@ -251,7 +253,7 @@ const Inspector = ( {
 				/>
 			) }
 
-			{ showNavigation?.[ deviceType ] && (
+			{ hasArrowsAndPagination && showNavigation?.[ deviceType ] && (
 				<NavigationStylePanel
 					attributes={ attributes }
 					setAttributes={ changeSetting }
@@ -260,7 +262,7 @@ const Inspector = ( {
 				/>
 			) }
 
-			{ showPagination?.[ deviceType ] && (
+			{ hasArrowsAndPagination && showPagination?.[ deviceType ] && (
 				<PaginationStylePanel
 					attributes={ attributes }
 					setAttributes={ changeSetting }

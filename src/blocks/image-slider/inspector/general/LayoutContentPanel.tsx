@@ -7,6 +7,7 @@ import ResponsiveAlignmentControl from '@Components/responsive-alignment-control
 import ResponsiveToggleControl from '@Components/responsive-toggle-control';
 import SwitcherControl from '@Components/switcher-control';
 import CaptionPositionControls from './CaptionPositionControls';
+import { hasImageFrame } from '../../imageFrame';
 import { isMarquee, withMarquee } from '../../marquee';
 import { imageFitDeclarations, ratioDeclarations } from '../../styling/helpers';
 import { isUnfold, withUnfold } from '../../unfold';
@@ -257,22 +258,24 @@ const LayoutContentPanel = ( {
 
 			{ ! isNaturalWidth && (
 				<>
-					<ResponsiveAlignmentControl
-						label={ __( 'Image Fit', 'gslider-blocks' ) }
-						options={ IMAGE_FIT_OPTIONS }
-						alignmentValue={ imageFit }
-						setAlignmentValue={ ( value ) =>
-							// Unfold shows a fit that is not saved.
-							setAttributes( {
-								imageFit: {
-									...stored.imageFit,
-									[ deviceType ]: value[ deviceType ],
-								},
-							} )
-						}
-						deviceType={ deviceType }
-						setAttributes={ setAttributes }
-					/>
+					{ hasImageFrame( stored ) && (
+						<ResponsiveAlignmentControl
+							label={ __( 'Image Fit', 'gslider-blocks' ) }
+							options={ IMAGE_FIT_OPTIONS }
+							alignmentValue={ imageFit }
+							setAlignmentValue={ ( value ) =>
+								// Unfold shows a fit that is not saved.
+								setAttributes( {
+									imageFit: {
+										...stored.imageFit,
+										[ deviceType ]: value[ deviceType ],
+									},
+								} )
+							}
+							deviceType={ deviceType }
+							setAttributes={ setAttributes }
+						/>
+					) }
 
 					{ hasFit ? (
 						<ResponsiveAlignmentControl

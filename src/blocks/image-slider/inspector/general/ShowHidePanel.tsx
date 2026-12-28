@@ -35,7 +35,8 @@ const ShowHidePanel = ( {
 	} = attributes;
 	const rowCount = slideRows( attributes )?.[ deviceType ] ?? 1;
 	let noThumbnailsNote = '';
-	if ( isMarquee( attributes ) || isUnfold( attributes ) ) {
+	const marquee = isMarquee( attributes );
+	if ( marquee || isUnfold( attributes ) ) {
 		noThumbnailsNote = __(
 			'Thumbnails work in the Carousel Mode Standard Slider only.',
 			'gslider-blocks'
@@ -62,24 +63,35 @@ const ShowHidePanel = ( {
 				deviceType={ deviceType }
 				setAttributes={ setAttributes }
 			/>
-			<ResponsiveToggleControl
-				label={ __( 'Show Navigation', 'gslider-blocks' ) }
-				toggleValue={ showNavigation }
-				setToggleValue={ ( value ) =>
-					setAttributes( { showNavigation: value } )
-				}
-				deviceType={ deviceType }
-				setAttributes={ setAttributes }
-			/>
-			<ResponsiveToggleControl
-				label={ __( 'Show Pagination', 'gslider-blocks' ) }
-				toggleValue={ showPagination }
-				setToggleValue={ ( value ) =>
-					setAttributes( { showPagination: value } )
-				}
-				deviceType={ deviceType }
-				setAttributes={ setAttributes }
-			/>
+			{ marquee ? (
+				<p className="components-base-control__help">
+					{ __(
+						'A Continuous Marquee has no navigation and no pagination. Choose the Carousel Mode Standard Slider to show them.',
+						'gslider-blocks'
+					) }
+				</p>
+			) : (
+				<>
+					<ResponsiveToggleControl
+						label={ __( 'Show Navigation', 'gslider-blocks' ) }
+						toggleValue={ showNavigation }
+						setToggleValue={ ( value ) =>
+							setAttributes( { showNavigation: value } )
+						}
+						deviceType={ deviceType }
+						setAttributes={ setAttributes }
+					/>
+					<ResponsiveToggleControl
+						label={ __( 'Show Pagination', 'gslider-blocks' ) }
+						toggleValue={ showPagination }
+						setToggleValue={ ( value ) =>
+							setAttributes( { showPagination: value } )
+						}
+						deviceType={ deviceType }
+						setAttributes={ setAttributes }
+					/>
+				</>
+			) }
 			<ToggleControl
 				label={ __( 'Enable image Links', 'gslider-blocks' ) }
 				help={ __(

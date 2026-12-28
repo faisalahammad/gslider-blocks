@@ -10,6 +10,7 @@ import BoxShadowSettingsControl from '@Components/box-shadow-control';
 import BackgroundControl from '@Components/background-control';
 import SelectControls from '@Components/select-controls';
 import ResponsiveToggleControl from '@Components/responsive-toggle-control';
+import { hasImageFrame } from '../../imageFrame';
 import type { PanelProps } from '../../types';
 
 /**
@@ -67,6 +68,7 @@ const ImageStylePanel = ( {
 		showImageOverlay,
 		imageOverlayColor,
 	} = attributes;
+	const hasFrame = hasImageFrame( attributes );
 
 	return (
 		<PanelBody
@@ -74,195 +76,224 @@ const ImageStylePanel = ( {
 			opened={ openPanels.styles === 'content' }
 			onToggle={ () => togglePanel( 'styles', 'content' ) }
 		>
-			<ResponsiveRangeControl
-				label={ __( 'Max Width', 'gslider-blocks' ) }
-				rangeValue={ imageMaxWidth }
-				onChangeValue={ ( value ) =>
-					setAttributes( { imageMaxWidth: value } )
-				}
-				onUnitChange={ ( value ) =>
-					setAttributes( { imageMaxWidthUnits: value } )
-				}
-				deviceType={ deviceType }
-				units={ imageMaxWidthUnits }
-				resetFallbackValue={ '' }
-				unitBounds={ {
-					px: { min: 0, max: 1000, step: 1 },
-				} }
-			/>
+			{ hasFrame ? (
+				<>
+					<ResponsiveRangeControl
+						label={ __( 'Max Width', 'gslider-blocks' ) }
+						rangeValue={ imageMaxWidth }
+						onChangeValue={ ( value ) =>
+							setAttributes( { imageMaxWidth: value } )
+						}
+						onUnitChange={ ( value ) =>
+							setAttributes( { imageMaxWidthUnits: value } )
+						}
+						deviceType={ deviceType }
+						units={ imageMaxWidthUnits }
+						resetFallbackValue={ '' }
+						unitBounds={ {
+							px: { min: 0, max: 1000, step: 1 },
+						} }
+					/>
 
-			<ResponsiveSpacingControl
-				label={ __( 'Padding', 'gslider-blocks' ) }
-				deviceType={ deviceType }
-				onChangeDeviceType={ ( value ) =>
-					setAttributes( { deviceType: value } )
-				}
-				units={ imagePaddingUnits }
-				onChangeUnits={ ( value ) =>
-					setAttributes( { imagePaddingUnits: value } )
-				}
-				desktopSpacing={ imagePaddingDesktop }
-				onChangeDesktopSpacing={ ( value ) =>
-					setAttributes( { imagePaddingDesktop: value } )
-				}
-				desktopSpacingStyle={ ( value ) =>
-					setAttributes( { imagePaddingDesktopCssStyle: value } )
-				}
-				tabletSpacing={ imagePaddingTablet }
-				onChangeTabletSpacing={ ( value ) =>
-					setAttributes( { imagePaddingTablet: value } )
-				}
-				tabletSpacingStyle={ ( value ) =>
-					setAttributes( { imagePaddingTabletCssStyle: value } )
-				}
-				mobileSpacing={ imagePaddingMobile }
-				onChangeMobileSpacing={ ( value ) =>
-					setAttributes( { imagePaddingMobile: value } )
-				}
-				mobileSpacingStyle={ ( value ) =>
-					setAttributes( { imagePaddingMobileCssStyle: value } )
-				}
-				isLinked={ imagePaddingLink }
-				onChangeLink={ ( value ) =>
-					setAttributes( { imagePaddingLink: value } )
-				}
-			/>
+					<ResponsiveSpacingControl
+						label={ __( 'Padding', 'gslider-blocks' ) }
+						deviceType={ deviceType }
+						onChangeDeviceType={ ( value ) =>
+							setAttributes( { deviceType: value } )
+						}
+						units={ imagePaddingUnits }
+						onChangeUnits={ ( value ) =>
+							setAttributes( { imagePaddingUnits: value } )
+						}
+						desktopSpacing={ imagePaddingDesktop }
+						onChangeDesktopSpacing={ ( value ) =>
+							setAttributes( { imagePaddingDesktop: value } )
+						}
+						desktopSpacingStyle={ ( value ) =>
+							setAttributes( {
+								imagePaddingDesktopCssStyle: value,
+							} )
+						}
+						tabletSpacing={ imagePaddingTablet }
+						onChangeTabletSpacing={ ( value ) =>
+							setAttributes( { imagePaddingTablet: value } )
+						}
+						tabletSpacingStyle={ ( value ) =>
+							setAttributes( {
+								imagePaddingTabletCssStyle: value,
+							} )
+						}
+						mobileSpacing={ imagePaddingMobile }
+						onChangeMobileSpacing={ ( value ) =>
+							setAttributes( { imagePaddingMobile: value } )
+						}
+						mobileSpacingStyle={ ( value ) =>
+							setAttributes( {
+								imagePaddingMobileCssStyle: value,
+							} )
+						}
+						isLinked={ imagePaddingLink }
+						onChangeLink={ ( value ) =>
+							setAttributes( { imagePaddingLink: value } )
+						}
+					/>
 
-			<BackgroundControl
-				label={ __( 'Background Color', 'gslider-blocks' ) }
-				deviceType={ deviceType }
-				normalBackgroundType={ imageNormalBackgroundType }
-				setNormalBackgroundType={ ( value ) =>
-					setAttributes( { imageNormalBackgroundType: value } )
-				}
-				normalClassicColor={ imageNormalClassicColor }
-				setNormalClassicColor={ ( value ) =>
-					setAttributes( { imageNormalClassicColor: value } )
-				}
-				normalGradientColor={ imageNormalGradientColor }
-				setNormalGradientColor={ ( value ) =>
-					setAttributes( { imageNormalGradientColor: value } )
-				}
-				normalCustomGradientSwitcher={
-					imageNormalCustomGradientSwitcher
-				}
-				setNormalCustomGradientSwitcher={ ( value ) =>
-					setAttributes( {
-						imageNormalCustomGradientSwitcher: value,
-					} )
-				}
-				normalCustomGradientInputValue={
-					imageNormalCustomGradientInputValue
-				}
-				setNormalCustomGradientInputValue={ ( value ) =>
-					setAttributes( {
-						imageNormalCustomGradientInputValue: value,
-					} )
-				}
-				hoverBackgroundType={ imageHoverBackgroundType }
-				setHoverBackgroundType={ ( value ) =>
-					setAttributes( { imageHoverBackgroundType: value } )
-				}
-				hoverClassicColor={ imageHoverClassicColor }
-				setHoverClassicColor={ ( value ) =>
-					setAttributes( { imageHoverClassicColor: value } )
-				}
-				hoverGradientColor={ imageHoverGradientColor }
-				setHoverGradientColor={ ( value ) =>
-					setAttributes( { imageHoverGradientColor: value } )
-				}
-				hoverCustomGradientSwitcher={ imageHoverCustomGradientSwitcher }
-				setHoverCustomGradientSwitcher={ ( value ) =>
-					setAttributes( {
-						imageHoverCustomGradientSwitcher: value,
-					} )
-				}
-				hoverCustomGradientInputValue={
-					imageHoverCustomGradientInputValue
-				}
-				setHoverCustomGradientInputValue={ ( value ) =>
-					setAttributes( {
-						imageHoverCustomGradientInputValue: value,
-					} )
-				}
-				setAttributes={ setAttributes }
-				isBackgroundImage={ false }
-			/>
+					<BackgroundControl
+						label={ __( 'Background Color', 'gslider-blocks' ) }
+						deviceType={ deviceType }
+						normalBackgroundType={ imageNormalBackgroundType }
+						setNormalBackgroundType={ ( value ) =>
+							setAttributes( {
+								imageNormalBackgroundType: value,
+							} )
+						}
+						normalClassicColor={ imageNormalClassicColor }
+						setNormalClassicColor={ ( value ) =>
+							setAttributes( { imageNormalClassicColor: value } )
+						}
+						normalGradientColor={ imageNormalGradientColor }
+						setNormalGradientColor={ ( value ) =>
+							setAttributes( { imageNormalGradientColor: value } )
+						}
+						normalCustomGradientSwitcher={
+							imageNormalCustomGradientSwitcher
+						}
+						setNormalCustomGradientSwitcher={ ( value ) =>
+							setAttributes( {
+								imageNormalCustomGradientSwitcher: value,
+							} )
+						}
+						normalCustomGradientInputValue={
+							imageNormalCustomGradientInputValue
+						}
+						setNormalCustomGradientInputValue={ ( value ) =>
+							setAttributes( {
+								imageNormalCustomGradientInputValue: value,
+							} )
+						}
+						hoverBackgroundType={ imageHoverBackgroundType }
+						setHoverBackgroundType={ ( value ) =>
+							setAttributes( { imageHoverBackgroundType: value } )
+						}
+						hoverClassicColor={ imageHoverClassicColor }
+						setHoverClassicColor={ ( value ) =>
+							setAttributes( { imageHoverClassicColor: value } )
+						}
+						hoverGradientColor={ imageHoverGradientColor }
+						setHoverGradientColor={ ( value ) =>
+							setAttributes( { imageHoverGradientColor: value } )
+						}
+						hoverCustomGradientSwitcher={
+							imageHoverCustomGradientSwitcher
+						}
+						setHoverCustomGradientSwitcher={ ( value ) =>
+							setAttributes( {
+								imageHoverCustomGradientSwitcher: value,
+							} )
+						}
+						hoverCustomGradientInputValue={
+							imageHoverCustomGradientInputValue
+						}
+						setHoverCustomGradientInputValue={ ( value ) =>
+							setAttributes( {
+								imageHoverCustomGradientInputValue: value,
+							} )
+						}
+						setAttributes={ setAttributes }
+						isBackgroundImage={ false }
+					/>
 
-			<SelectControls
-				label={ __( 'Border Style', 'gslider-blocks' ) }
-				options={ BORDER_STYLES }
-				value={ imageBorder }
-				onChange={ ( value ) =>
-					setAttributes( { imageBorder: value } )
-				}
-			/>
+					<SelectControls
+						label={ __( 'Border Style', 'gslider-blocks' ) }
+						options={ BORDER_STYLES }
+						value={ imageBorder }
+						onChange={ ( value ) =>
+							setAttributes( { imageBorder: value } )
+						}
+					/>
 
-			<SwitcherControl
-				label={ __( 'Border Color', 'gslider-blocks' ) }
-				options={ NORMAL_HOVER }
-				value={ imageBorderColorSwitcher }
-				onChange={ ( value ) =>
-					setAttributes( { imageBorderColorSwitcher: value } )
-				}
-			/>
+					<SwitcherControl
+						label={ __( 'Border Color', 'gslider-blocks' ) }
+						options={ NORMAL_HOVER }
+						value={ imageBorderColorSwitcher }
+						onChange={ ( value ) =>
+							setAttributes( { imageBorderColorSwitcher: value } )
+						}
+					/>
 
-			{ imageBorderColorSwitcher === 'normal' && (
-				<ColorControl
-					label={ __( 'Normal Color', 'gslider-blocks' ) }
-					color={ imageBorderColor }
-					onChangeColor={ ( value ) =>
-						setAttributes( { imageBorderColor: value } )
-					}
-				/>
+					{ imageBorderColorSwitcher === 'normal' && (
+						<ColorControl
+							label={ __( 'Normal Color', 'gslider-blocks' ) }
+							color={ imageBorderColor }
+							onChangeColor={ ( value ) =>
+								setAttributes( { imageBorderColor: value } )
+							}
+						/>
+					) }
+
+					{ imageBorderColorSwitcher === 'hover' && (
+						<ColorControl
+							label={ __( 'Hover Color', 'gslider-blocks' ) }
+							color={ imageBorderHoverColor }
+							onChangeColor={ ( value ) =>
+								setAttributes( {
+									imageBorderHoverColor: value,
+								} )
+							}
+						/>
+					) }
+
+					<ResponsiveSpacingControl
+						label={ __( 'Border', 'gslider-blocks' ) }
+						deviceType={ deviceType }
+						onChangeDeviceType={ ( value ) =>
+							setAttributes( { deviceType: value } )
+						}
+						units={ imageBorderUnits }
+						onChangeUnits={ ( value ) =>
+							setAttributes( { imageBorderUnits: value } )
+						}
+						desktopSpacing={ imageBorderDesktop }
+						onChangeDesktopSpacing={ ( value ) =>
+							setAttributes( { imageBorderDesktop: value } )
+						}
+						desktopSpacingStyle={ ( value ) =>
+							setAttributes( {
+								imageBorderDesktopCssStyle: value,
+							} )
+						}
+						tabletSpacing={ imageBorderTablet }
+						onChangeTabletSpacing={ ( value ) =>
+							setAttributes( { imageBorderTablet: value } )
+						}
+						tabletSpacingStyle={ ( value ) =>
+							setAttributes( {
+								imageBorderTabletCssStyle: value,
+							} )
+						}
+						mobileSpacing={ imageBorderMobile }
+						onChangeMobileSpacing={ ( value ) =>
+							setAttributes( { imageBorderMobile: value } )
+						}
+						mobileSpacingStyle={ ( value ) =>
+							setAttributes( {
+								imageBorderMobileCssStyle: value,
+							} )
+						}
+						isLinked={ imageBorderLink }
+						onChangeLink={ ( value ) =>
+							setAttributes( { imageBorderLink: value } )
+						}
+					/>
+				</>
+			) : (
+				<p className="components-base-control__help">
+					{ __(
+						'Max Width, Padding, Background Color, Border and Box Shadow are not used with the chosen Effect Type: Mosaic and Taper cut the images to the places of the layout.',
+						'gslider-blocks'
+					) }
+				</p>
 			) }
-
-			{ imageBorderColorSwitcher === 'hover' && (
-				<ColorControl
-					label={ __( 'Hover Color', 'gslider-blocks' ) }
-					color={ imageBorderHoverColor }
-					onChangeColor={ ( value ) =>
-						setAttributes( { imageBorderHoverColor: value } )
-					}
-				/>
-			) }
-
-			<ResponsiveSpacingControl
-				label={ __( 'Border', 'gslider-blocks' ) }
-				deviceType={ deviceType }
-				onChangeDeviceType={ ( value ) =>
-					setAttributes( { deviceType: value } )
-				}
-				units={ imageBorderUnits }
-				onChangeUnits={ ( value ) =>
-					setAttributes( { imageBorderUnits: value } )
-				}
-				desktopSpacing={ imageBorderDesktop }
-				onChangeDesktopSpacing={ ( value ) =>
-					setAttributes( { imageBorderDesktop: value } )
-				}
-				desktopSpacingStyle={ ( value ) =>
-					setAttributes( { imageBorderDesktopCssStyle: value } )
-				}
-				tabletSpacing={ imageBorderTablet }
-				onChangeTabletSpacing={ ( value ) =>
-					setAttributes( { imageBorderTablet: value } )
-				}
-				tabletSpacingStyle={ ( value ) =>
-					setAttributes( { imageBorderTabletCssStyle: value } )
-				}
-				mobileSpacing={ imageBorderMobile }
-				onChangeMobileSpacing={ ( value ) =>
-					setAttributes( { imageBorderMobile: value } )
-				}
-				mobileSpacingStyle={ ( value ) =>
-					setAttributes( { imageBorderMobileCssStyle: value } )
-				}
-				isLinked={ imageBorderLink }
-				onChangeLink={ ( value ) =>
-					setAttributes( { imageBorderLink: value } )
-				}
-			/>
 
 			<ResponsiveSpacingControl
 				label={ __( 'Border Radius', 'gslider-blocks' ) }
@@ -307,43 +338,51 @@ const ImageStylePanel = ( {
 				}
 			/>
 
-			<SwitcherControl
-				label={ __( 'Box Shadow', 'gslider-blocks' ) }
-				options={ NORMAL_HOVER }
-				value={ imageBoxShadowValuesSwitcher }
-				onChange={ ( value ) =>
-					setAttributes( { imageBoxShadowValuesSwitcher: value } )
-				}
-			/>
+			{ hasFrame && (
+				<>
+					<SwitcherControl
+						label={ __( 'Box Shadow', 'gslider-blocks' ) }
+						options={ NORMAL_HOVER }
+						value={ imageBoxShadowValuesSwitcher }
+						onChange={ ( value ) =>
+							setAttributes( {
+								imageBoxShadowValuesSwitcher: value,
+							} )
+						}
+					/>
 
-			{ imageBoxShadowValuesSwitcher === 'normal' && (
-				<BoxShadowSettingsControl
-					label={ __( 'Normal Shadow', 'gslider-blocks' ) }
-					onBoxShadowChange={ ( value ) =>
-						setAttributes( { imageBoxShadowValues: value } )
-					}
-					initialShadowValue={ imageBoxShadowValues }
-					onBoxShadowStyleChange={ ( value ) =>
-						setAttributes( { imageBoxShadowCssValue: value } )
-					}
-				/>
-			) }
+					{ imageBoxShadowValuesSwitcher === 'normal' && (
+						<BoxShadowSettingsControl
+							label={ __( 'Normal Shadow', 'gslider-blocks' ) }
+							onBoxShadowChange={ ( value ) =>
+								setAttributes( { imageBoxShadowValues: value } )
+							}
+							initialShadowValue={ imageBoxShadowValues }
+							onBoxShadowStyleChange={ ( value ) =>
+								setAttributes( {
+									imageBoxShadowCssValue: value,
+								} )
+							}
+						/>
+					) }
 
-			{ imageBoxShadowValuesSwitcher === 'hover' && (
-				<BoxShadowSettingsControl
-					label={ __( 'Hover Shadow', 'gslider-blocks' ) }
-					onBoxShadowChange={ ( value ) =>
-						setAttributes( {
-							imageBoxShadowHoverValues: value,
-						} )
-					}
-					initialShadowValue={ imageBoxShadowHoverValues }
-					onBoxShadowStyleChange={ ( value ) =>
-						setAttributes( {
-							imageBoxShadowHoverCssValue: value,
-						} )
-					}
-				/>
+					{ imageBoxShadowValuesSwitcher === 'hover' && (
+						<BoxShadowSettingsControl
+							label={ __( 'Hover Shadow', 'gslider-blocks' ) }
+							onBoxShadowChange={ ( value ) =>
+								setAttributes( {
+									imageBoxShadowHoverValues: value,
+								} )
+							}
+							initialShadowValue={ imageBoxShadowHoverValues }
+							onBoxShadowStyleChange={ ( value ) =>
+								setAttributes( {
+									imageBoxShadowHoverCssValue: value,
+								} )
+							}
+						/>
+					) }
+				</>
 			) }
 
 			<ResponsiveToggleControl
