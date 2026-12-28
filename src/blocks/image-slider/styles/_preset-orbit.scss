@@ -126,6 +126,15 @@ $above: 22px;
 			padding-bottom: calc(#{$line} + #{$above});
 		}
 
+		// Their box is over the title, and over the button of a slide.
+		> .swiper > :is(.bottom-left, .bottom-center, .bottom-right):is(.gslider-navigation-default-icon-wrapper, .gslider-navigation-custom-icon-wrapper) {
+			pointer-events: none;
+
+			> :is(.swiper-button-prev, .swiper-button-next):not(.swiper-button-disabled) {
+				pointer-events: auto;
+			}
+		}
+
 		/* The title */
 
 		@include caption-position.when-stacked {

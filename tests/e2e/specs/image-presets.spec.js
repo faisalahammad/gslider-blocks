@@ -220,6 +220,32 @@ test( 'orbit: the button with the focus is on the front picture', async ( {
 	}
 } );
 
+test( 'orbit: the whole button of a slide can be pressed', async ( {
+	page,
+} ) => {
+	const slider = await open( page, 'image-ring-buttons', 'orbit' );
+	await slider.root
+		.locator( '.gslider-image-slider-button' )
+		.first()
+		.scrollIntoViewIfNeeded();
+	const reached = await slider.root
+		.locator( '.swiper-slide-active .gslider-image-slider-button' )
+		.evaluate( ( button ) => {
+			const { x, y, width, height } = button.getBoundingClientRect();
+			return [ 0.1, 0.5, 0.9 ].map( ( part ) =>
+				button.contains(
+					document.elementFromPoint(
+						x + width * part,
+						y + height / 2
+					)
+				)
+			);
+		} );
+	expect( reached ).toEqual( [ true, true, true ] );
+	const next = slider.root.locator( '.swiper-button-next' );
+	await next.click( { trial: true } );
+} );
+
 test( 'orbit: the front picture can be read after a full turn', async ( {
 	page,
 } ) => {

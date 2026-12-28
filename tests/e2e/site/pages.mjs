@@ -1015,6 +1015,11 @@ const PAGES = {
 		],
 	],
 	// The text covers the middle of the picture.
+	'image-ring-buttons': [
+		preset( 'orbit', [ ...BUTTONS, ...BUTTONS ], {
+			enableSlideButtons: true,
+		} ),
+	],
 	'image-next-up-lightbox': [
 		preset(
 			'next-up',
