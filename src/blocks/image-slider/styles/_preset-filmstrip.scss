@@ -21,6 +21,7 @@ $amber: #f4ad42;
 		$film: "> .swiper:not(.gslider-post-thumbs)";
 
 		#{$film} {
+			container-type: inline-size;
 			padding-block-start: 14px;
 			counter-reset: gslider-frame;
 		}
@@ -97,6 +98,11 @@ $amber: #f4ad42;
 
 		// The lower edge of the film, also under a picture without a text.
 		@include caption-position.when-stacked {
+
+			// A picture can be wider than the slider, its text is not.
+			.gslider-image-slider-content-wrapper .gslider-image-slider-caption {
+				min-width: min(100%, 100cqi);
+			}
 
 			#{$film} .swiper-slide:not(:has(.gslider-image-slider-caption)) {
 				padding-block-end: 33px;

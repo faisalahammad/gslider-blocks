@@ -304,6 +304,36 @@ test( 'orbit: nothing turns with reduced motion', async ( { page } ) => {
 	expect( [ ring.number, ring.centered ] ).toEqual( [ 1, true ] );
 } );
 
+test( 'filmstrip: a long title ends in the slider on a phone', async ( {
+	page,
+} ) => {
+	await page.setViewportSize( { width: 390, height: 900 } );
+	// A picture that is wider than the slider.
+	await page.route( '**/*.svg', ( route ) =>
+		route.fulfill( {
+			contentType: 'image/svg+xml',
+			body: '<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="900"/>',
+		} )
+	);
+	const slider = await open(
+		page,
+		'image-filmstrip-long-caption',
+		'filmstrip'
+	);
+	const [ picture, caption, track ] = await Promise.all(
+		[
+			slider.root.locator( '.gslider-image-item' ).first(),
+			slider.root.locator( '.gslider-image-slider-caption' ).first(),
+			slider.track,
+		].map( ( element ) => element.boundingBox() )
+	);
+	expect( picture.width ).toBeGreaterThan( track.width );
+	expect( caption.width ).toBeGreaterThan( track.width / 2 );
+	expect( caption.x + caption.width ).toBeLessThanOrEqual(
+		track.x + track.width + 1
+	);
+} );
+
 for ( const width of [ 390, 820 ] ) {
 	test( `texts and pictures of an unusual size, ${ width }px`, async ( {
 		page,
