@@ -1443,6 +1443,11 @@ for ( const [ name, width, index ] of [
 			expect( line.left ).toBe( left );
 			expect( line.before ).toBeGreaterThan( 0 );
 			expect( line.after ).toBeGreaterThan( 0 );
+			await expect(
+				slider.root.locator(
+					'.swiper-slide-active .gslider-image-slider-caption'
+				)
+			).toHaveCSS( 'opacity', '1' );
 			expect( await slider.root.evaluate( lostWords ) ).toEqual( [] );
 		}
 		expect(
@@ -1502,6 +1507,32 @@ test( 'coverflow, lineup: three pictures fill a loop', async ( { page } ) => {
 		await slider.next.click();
 	}
 } );
+
+for ( const [ count, index ] of [
+	[ 3, 4 ],
+	[ 4, 5 ],
+] ) {
+	test( `coverflow, lineup: ${ count } pictures that are not repeated stand in their place before the script runs`, async ( {
+		page,
+	} ) => {
+		await page.setViewportSize( { width: 1280, height: 900 } );
+		const root = page.locator( '.has-layout-lineup' ).nth( index );
+		const script = /\/image-slider\/view\.js/;
+		await page.route( script, ( route ) => route.abort() );
+		await page.goto( '/image-lineup/' );
+		const lefts = [
+			( await root.locator( '.swiper-slide' ).first().boundingBox() ).x,
+		];
+		await page.unroute( script );
+		await page.goto( '/image-lineup/' );
+		const front = root.locator(
+			'.swiper-initialized .swiper-slide-active'
+		);
+		await expect( front ).toBeVisible();
+		lefts.push( ( await front.boundingBox() ).x );
+		expect( Math.abs( lefts[ 0 ] - lefts[ 1 ] ) ).toBeLessThan( 4 );
+	} );
+}
 
 for ( const width of [ 1280, 390 ] ) {
 	test( `coverflow, lineup: without a loop the first and the last one come to the front, ${ width }px`, async ( {

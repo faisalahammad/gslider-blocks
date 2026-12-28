@@ -616,6 +616,13 @@ const PAGES = {
 		'<!-- wp:group {"className":"e2e-narrow"} --><div class="wp-block-group e2e-narrow">',
 		preset( 'coverflow-lineup', titledSlides ),
 		'</div><!-- /wp:group -->',
+		// Three and four pictures that are not repeated for the loop.
+		preset( 'coverflow-lineup', times( 3, titledSlide ), {
+			fillLoop: false,
+		} ),
+		preset( 'coverflow-lineup', times( 4, titledSlide ), {
+			fillLoop: false,
+		} ),
 	],
 	// As wide as the window, with a loop in the settings and three pictures, with
 	// one, in a narrow column.

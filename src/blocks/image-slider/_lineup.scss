@@ -4,7 +4,12 @@
  * and says how much of it shows. A slide keeps the size of the front one all
  * the time, so a move changes no layout.
  */
-$loop: '[data-swiper-settings*=\'"loop":true\']:has(.swiper-slide:nth-child(3))';
+// The number of slides that canLoop() asks for in the columns of this effect:
+// one more with a centered slide.
+$centered: '[data-swiper-settings*=\'"centeredSlides":true\']';
+$many: ":has(.swiper-slide:nth-child(4))";
+$loop: '[data-swiper-settings*=\'"loop":true\']';
+$loop: "#{$loop}:has(.swiper-slide:nth-child(3)):not(#{$centered}:not(#{$many}))";
 
 .gslider-image-slider-wrapper.is-effect-lineup > .swiper:not(.gslider-post-thumbs) {
 	overflow: hidden;
