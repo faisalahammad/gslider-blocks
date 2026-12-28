@@ -1,12 +1,13 @@
 import { DEFAULT_PRODUCT_ELEMENT_ORDER } from '../content-order';
+import type { ProductCarouselAttributes, Responsive } from '../types';
 
 /**
  * The same value for Desktop, Tablet and Mobile.
  *
- * @param {*} value Value.
- * @return {Object} Responsive value.
+ * @param value Value.
+ * @return Responsive value.
  */
-export const allDevices = ( value ) => ( {
+export const allDevices = < Value >( value: Value ): Responsive< Value > => ( {
 	Desktop: value,
 	Tablet: value,
 	Mobile: value,
@@ -15,10 +16,10 @@ export const allDevices = ( value ) => ( {
 /**
  * A spacing box with the same value on every side.
  *
- * @param {string} value Value in the box's units.
- * @return {Object} Spacing box.
+ * @param value Value in the box's units.
+ * @return Spacing box.
  */
-export const box = ( value ) => ( {
+export const box = ( value: string ) => ( {
 	top: value,
 	right: value,
 	bottom: value,
@@ -243,4 +244,4 @@ export const baseStyles = {
 	outOfStockBadgeLineHeight: allDevices( '' ),
 	outOfStockBadgeColor: '#ffffff',
 	outOfStockBadgeBackgroundColor: '#1e1e1e',
-};
+} satisfies Partial< ProductCarouselAttributes >;

@@ -1,5 +1,6 @@
 import { __ } from '@wordpress/i18n';
 import { baseStyles, allDevices, box, emptyBox } from './baseStyles';
+import type { Preset, PresetStyles } from '../types';
 
 /**
  * Launch: for a new arrival or a campaign. One product at a time, changing
@@ -14,7 +15,7 @@ import { baseStyles, allDevices, box, emptyBox } from './baseStyles';
  * 12.6:1, the description and the crossed-out price #3a4d66 6.9:1 and the
  * star 4.3:1; the button is white on #10233c, 15.8:1, on hover 8.9:1.
  */
-export const launchStyles = {
+export const launchStyles: PresetStyles = {
 	...baseStyles,
 	presetStyle: 'launch',
 
@@ -114,7 +115,7 @@ export const launchStyles = {
  * Picker thumbnail: one wide blue card with a photo on its left side, a
  * large name, two text lines, the price and a round-ended button.
  *
- * @return {Element} SVG.
+ * @return SVG.
  */
 const LaunchPreview = () => (
 	<svg
@@ -140,7 +141,7 @@ const LaunchPreview = () => (
 	</svg>
 );
 
-const presetLaunch = {
+const presetLaunch: Preset = {
 	value: 'launch',
 	label: __( 'Launch', 'gslider-blocks' ),
 	description: __(

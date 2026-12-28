@@ -1,5 +1,6 @@
 import { __ } from '@wordpress/i18n';
 import { baseStyles, allDevices, box, emptyBox } from './baseStyles';
+import type { Preset, PresetStyles } from '../types';
 
 /**
  * Studio: the block default. No card around the product: a tall photo with
@@ -15,7 +16,7 @@ import { baseStyles, allDevices, box, emptyBox } from './baseStyles';
  * photo brings its own background: the button is white on #15171a (18:1),
  * on hover on #c92420 (5.6:1), as is the sale badge.
  */
-export const studioStyles = {
+export const studioStyles: PresetStyles = {
 	...baseStyles,
 	presetStyle: 'studio',
 
@@ -118,7 +119,7 @@ export const studioStyles = {
  * Picker thumbnail: two tall photos without a card; the first is pointed at,
  * with the badge, the quick view icon and the button on it.
  *
- * @return {Element} SVG.
+ * @return SVG.
  */
 const StudioPreview = () => (
 	<svg
@@ -141,7 +142,7 @@ const StudioPreview = () => (
 	</svg>
 );
 
-const presetStudio = {
+const presetStudio: Preset = {
 	value: 'studio',
 	label: __( 'Studio', 'gslider-blocks' ),
 	description: __(

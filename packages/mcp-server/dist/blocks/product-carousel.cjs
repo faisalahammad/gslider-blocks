@@ -4876,10 +4876,10 @@ var styling_default = generateProductCarouselStyle;
 var deprecated = [];
 var deprecated_default = deprecated;
 
-// ../../src/blocks/product-carousel/presets/presetStudio.js
+// ../../src/blocks/product-carousel/presets/presetStudio.tsx
 var import_i18n = require("@wordpress/i18n");
 
-// ../../src/blocks/product-carousel/presets/baseStyles.js
+// ../../src/blocks/product-carousel/presets/baseStyles.ts
 var allDevices = (value) => ({
   Desktop: value,
   Tablet: value,
@@ -5089,7 +5089,7 @@ var baseStyles = {
   outOfStockBadgeBackgroundColor: "#1e1e1e"
 };
 
-// ../../src/blocks/product-carousel/presets/presetStudio.js
+// ../../src/blocks/product-carousel/presets/presetStudio.tsx
 var import_jsx_runtime = require("react/jsx-runtime");
 var studioStyles = {
   ...baseStyles,
@@ -5218,7 +5218,7 @@ var presetStudio = {
 };
 var presetStudio_default = presetStudio;
 
-// ../../src/blocks/product-carousel/presets/presetRunway.js
+// ../../src/blocks/product-carousel/presets/presetRunway.tsx
 var import_i18n2 = require("@wordpress/i18n");
 var import_jsx_runtime2 = require("react/jsx-runtime");
 var runwayStyles = {
@@ -5319,7 +5319,7 @@ var presetRunway = {
 };
 var presetRunway_default = presetRunway;
 
-// ../../src/blocks/product-carousel/presets/presetLookbook.js
+// ../../src/blocks/product-carousel/presets/presetLookbook.tsx
 var import_i18n3 = require("@wordpress/i18n");
 var import_jsx_runtime3 = require("react/jsx-runtime");
 var lookbookStyles = {
@@ -5442,7 +5442,7 @@ var presetLookbook = {
 };
 var presetLookbook_default = presetLookbook;
 
-// ../../src/blocks/product-carousel/presets/presetBigSale.js
+// ../../src/blocks/product-carousel/presets/presetBigSale.tsx
 var import_i18n4 = require("@wordpress/i18n");
 var import_jsx_runtime4 = require("react/jsx-runtime");
 var bigSaleStyles = {
@@ -5585,7 +5585,7 @@ var presetBigSale = {
 };
 var presetBigSale_default = presetBigSale;
 
-// ../../src/blocks/product-carousel/presets/presetSpec.js
+// ../../src/blocks/product-carousel/presets/presetSpec.tsx
 var import_i18n5 = require("@wordpress/i18n");
 var import_jsx_runtime5 = require("react/jsx-runtime");
 var specStyles = {
@@ -5765,7 +5765,7 @@ var presetSpec = {
 };
 var presetSpec_default = presetSpec;
 
-// ../../src/blocks/product-carousel/presets/presetMarket.js
+// ../../src/blocks/product-carousel/presets/presetMarket.tsx
 var import_i18n6 = require("@wordpress/i18n");
 var import_jsx_runtime6 = require("react/jsx-runtime");
 var marketStyles = {
@@ -5959,7 +5959,7 @@ var presetMarket = {
 };
 var presetMarket_default = presetMarket;
 
-// ../../src/blocks/product-carousel/presets/presetNoir.js
+// ../../src/blocks/product-carousel/presets/presetNoir.tsx
 var import_i18n7 = require("@wordpress/i18n");
 var import_jsx_runtime7 = require("react/jsx-runtime");
 var noirStyles = {
@@ -6117,7 +6117,7 @@ var presetNoir = {
 };
 var presetNoir_default = presetNoir;
 
-// ../../src/blocks/product-carousel/presets/presetCandy.js
+// ../../src/blocks/product-carousel/presets/presetCandy.tsx
 var import_i18n8 = require("@wordpress/i18n");
 var import_jsx_runtime8 = require("react/jsx-runtime");
 var candyStyles = {
@@ -6245,7 +6245,7 @@ var presetCandy = {
 };
 var presetCandy_default = presetCandy;
 
-// ../../src/blocks/product-carousel/presets/presetLaunch.js
+// ../../src/blocks/product-carousel/presets/presetLaunch.tsx
 var import_i18n9 = require("@wordpress/i18n");
 var import_jsx_runtime9 = require("react/jsx-runtime");
 var launchStyles = {
@@ -6381,7 +6381,7 @@ var presetLaunch = {
 };
 var presetLaunch_default = presetLaunch;
 
-// ../../src/blocks/product-carousel/presets/presetStage.js
+// ../../src/blocks/product-carousel/presets/presetStage.tsx
 var import_i18n10 = require("@wordpress/i18n");
 var import_jsx_runtime10 = require("react/jsx-runtime");
 var stageStyles = {
@@ -6493,7 +6493,7 @@ var presetStage = {
 };
 var presetStage_default = presetStage;
 
-// ../../src/blocks/product-carousel/presets/presetMosaic.js
+// ../../src/blocks/product-carousel/presets/presetMosaic.tsx
 var import_i18n11 = require("@wordpress/i18n");
 var import_jsx_runtime11 = require("react/jsx-runtime");
 var mosaicStyles = {
@@ -6648,7 +6648,7 @@ var presetMosaic = {
 };
 var presetMosaic_default = presetMosaic;
 
-// ../../src/blocks/product-carousel/presets/presetJournal.js
+// ../../src/blocks/product-carousel/presets/presetJournal.tsx
 var import_i18n12 = require("@wordpress/i18n");
 var import_jsx_runtime12 = require("react/jsx-runtime");
 var journalStyles = {
@@ -6796,7 +6796,7 @@ var presetJournal = {
 };
 var presetJournal_default = presetJournal;
 
-// ../../src/blocks/product-carousel/presets/presetTicker.js
+// ../../src/blocks/product-carousel/presets/presetTicker.tsx
 var import_i18n13 = require("@wordpress/i18n");
 var import_jsx_runtime13 = require("react/jsx-runtime");
 var tickerStyles = {
@@ -6895,7 +6895,7 @@ var presetTicker = {
 };
 var presetTicker_default = presetTicker;
 
-// ../../src/blocks/product-carousel/preset.js
+// ../../src/blocks/product-carousel/preset.ts
 var PRODUCT_CAROUSEL_PRESETS = [
   presetStudio_default,
   presetRunway_default,

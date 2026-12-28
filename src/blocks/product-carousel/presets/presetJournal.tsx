@@ -1,5 +1,6 @@
 import { __ } from '@wordpress/i18n';
 import { baseStyles, allDevices, box, emptyBox } from './baseStyles';
+import type { Preset, PresetStyles } from '../types';
 
 /**
  * Journal: a page of a magazine. A tall photo fills one half of a warm card;
@@ -12,7 +13,7 @@ import { baseStyles, allDevices, box, emptyBox } from './baseStyles';
  * only its underline and an arrow (style.scss). In a narrow card the text
  * goes below the photo, as on phones.
  */
-export const journalStyles = {
+export const journalStyles: PresetStyles = {
 	...baseStyles,
 	presetStyle: 'journal',
 
@@ -113,7 +114,7 @@ export const journalStyles = {
  * Picker thumbnail: a tall photo beside a large name, lines of text and an
  * underlined link.
  *
- * @return {Element} SVG.
+ * @return SVG.
  */
 const JournalPreview = () => (
 	<svg
@@ -147,7 +148,7 @@ const JournalPreview = () => (
 	</svg>
 );
 
-const presetJournal = {
+const presetJournal: Preset = {
 	value: 'journal',
 	label: __( 'Journal', 'gslider-blocks' ),
 	description: __(

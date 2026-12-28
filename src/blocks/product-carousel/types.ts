@@ -1,9 +1,10 @@
 import type { ShadowValues } from '@Components/box-shadow-control';
 import type { CarouselAttributes, GlobalAttributes } from '@Carousel/types';
-import type { AttributeValue, Device } from '@Utils/types';
+import type { AttributeValue, Device, Responsive } from '@Utils/types';
 import type attributes from './attributes';
+import type { baseStyles } from './presets/baseStyles';
 
-export type { Device };
+export type { Device, Responsive };
 
 /** What the controls save where the default does not tell it. */
 interface SavedValues {
@@ -34,3 +35,21 @@ export type ProductCarouselAttributes = {
 		? CarouselAttributes[ Name ]
 		: AttributeValue< ( typeof attributes )[ Name ] >;
 };
+
+/** The keys of a preset, all of them, with the slug. */
+export type PresetStyles = Pick<
+	ProductCarouselAttributes,
+	keyof typeof baseStyles | 'presetStyle'
+>;
+
+export interface Preset {
+	value: string;
+	label: string;
+	description: string;
+	isDefault?: boolean;
+	/** The thumbnail. */
+	preview: JSX.Element;
+	styles: PresetStyles;
+	/** The same values as a list, for the picker. */
+	attributes: { label: string; value: unknown }[];
+}

@@ -1,5 +1,6 @@
 import { __ } from '@wordpress/i18n';
 import { baseStyles, allDevices, box, emptyBox } from './baseStyles';
+import type { Preset, PresetStyles } from '../types';
 
 /**
  * Market: for groceries, pharmacies and other shops where people buy several
@@ -13,7 +14,7 @@ import { baseStyles, allDevices, box, emptyBox } from './baseStyles';
  * (9.9:1). A product without a quantity field, such as one with options,
  * shows its button's text across the card (style.scss).
  */
-export const marketStyles = {
+export const marketStyles: PresetStyles = {
 	...baseStyles,
 	presetStyle: 'market',
 
@@ -100,7 +101,7 @@ export const marketStyles = {
  * Picker thumbnail: three small cards with a product on a pale tile, the
  * price, the name, a quantity field and a yellow button.
  *
- * @return {Element} SVG.
+ * @return SVG.
  */
 const MarketPreview = () => (
 	<svg
@@ -187,7 +188,7 @@ const MarketPreview = () => (
 	</svg>
 );
 
-const presetMarket = {
+const presetMarket: Preset = {
 	value: 'market',
 	label: __( 'Market', 'gslider-blocks' ),
 	description: __(

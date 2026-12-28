@@ -1,6 +1,7 @@
 import { __ } from '@wordpress/i18n';
 import { allDevices, emptyBox, box } from './baseStyles';
 import { studioStyles } from './presetStudio';
+import type { Preset, PresetStyles } from '../types';
 
 /**
  * Runway: for fashion. Tall 2:3 photos side by side with only a hairline
@@ -14,7 +15,7 @@ import { studioStyles } from './presetStudio';
  * the arrows and the sale badge are #15171a on white (18:1), and the bar and
  * the arrows turn the two around on hover, so any photo keeps them readable.
  */
-export const runwayStyles = {
+export const runwayStyles: PresetStyles = {
 	...studioStyles,
 	presetStyle: 'runway',
 
@@ -73,7 +74,7 @@ export const runwayStyles = {
  * Picker thumbnail: tall photos from edge to edge; the second is pointed at,
  * with the bar over its bottom edge.
  *
- * @return {Element} SVG.
+ * @return SVG.
  */
 const RunwayPreview = () => (
 	<svg
@@ -104,7 +105,7 @@ const RunwayPreview = () => (
 	</svg>
 );
 
-const presetRunway = {
+const presetRunway: Preset = {
 	value: 'runway',
 	label: __( 'Runway', 'gslider-blocks' ),
 	description: __(

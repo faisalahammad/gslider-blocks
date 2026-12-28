@@ -1,5 +1,6 @@
 import { __ } from '@wordpress/i18n';
 import { baseStyles, allDevices, box, emptyBox } from './baseStyles';
+import type { Preset, PresetStyles } from '../types';
 
 /**
  * Mosaic: a grid on desktops in which the first product takes the place of
@@ -14,7 +15,7 @@ import { baseStyles, allDevices, box, emptyBox } from './baseStyles';
  * (9.8:1), on hover on #1c2f1a (14.3:1). The bar takes the card's colour, so
  * changing the card's colour changes both.
  */
-export const mosaicStyles = {
+export const mosaicStyles: PresetStyles = {
 	...baseStyles,
 	presetStyle: 'mosaic',
 
@@ -101,7 +102,7 @@ export const mosaicStyles = {
 /**
  * Picker thumbnail: a large card with a bar on it beside four small cards.
  *
- * @return {Element} SVG.
+ * @return SVG.
  */
 const MosaicPreview = () => (
 	<svg
@@ -154,7 +155,7 @@ const MosaicPreview = () => (
 	</svg>
 );
 
-const presetMosaic = {
+const presetMosaic: Preset = {
 	value: 'mosaic',
 	label: __( 'Mosaic', 'gslider-blocks' ),
 	description: __(

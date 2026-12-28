@@ -1,5 +1,6 @@
 import { __ } from '@wordpress/i18n';
 import { baseStyles, allDevices, box, emptyBox } from './baseStyles';
+import type { Preset, PresetStyles } from '../types';
 
 /**
  * Stage: the product in the middle stands alone, with a tall photo and its
@@ -13,7 +14,7 @@ import { baseStyles, allDevices, box, emptyBox } from './baseStyles';
  * on hover on #162d9c (11.1:1). What steps back is in style.scss: it needs
  * centred slides, so with them off every product shows in full.
  */
-export const stageStyles = {
+export const stageStyles: PresetStyles = {
 	...baseStyles,
 	presetStyle: 'stage',
 
@@ -92,7 +93,7 @@ export const stageStyles = {
  * Picker thumbnail: a large photo in the middle with a name and a button
  * under it, between two smaller, faded photos.
  *
- * @return {Element} SVG.
+ * @return SVG.
  */
 const StagePreview = () => (
 	<svg
@@ -116,7 +117,7 @@ const StagePreview = () => (
 	</svg>
 );
 
-const presetStage = {
+const presetStage: Preset = {
 	value: 'stage',
 	label: __( 'Stage', 'gslider-blocks' ),
 	description: __(

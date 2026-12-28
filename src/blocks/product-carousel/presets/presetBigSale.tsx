@@ -1,5 +1,6 @@
 import { __ } from '@wordpress/i18n';
 import { baseStyles, allDevices, box, emptyBox } from './baseStyles';
+import type { Preset, PresetStyles } from '../types';
 
 /**
  * Big Sale: for campaigns. The discount is the largest thing on the card, in
@@ -15,7 +16,7 @@ import { baseStyles, allDevices, box, emptyBox } from './baseStyles';
  * The countdown and the bar show only for sales with an end date and products
  * that track their stock.
  */
-export const bigSaleStyles = {
+export const bigSaleStyles: PresetStyles = {
 	...baseStyles,
 	presetStyle: 'big-sale',
 
@@ -114,7 +115,7 @@ export const bigSaleStyles = {
  * Picker thumbnail: a card with a large discount in the corner of the photo,
  * a red price, four dark countdown boxes, a stock bar and a dark button.
  *
- * @return {Element} SVG.
+ * @return SVG.
  */
 const BigSalePreview = () => (
 	<svg
@@ -150,7 +151,7 @@ const BigSalePreview = () => (
 	</svg>
 );
 
-const presetBigSale = {
+const presetBigSale: Preset = {
 	value: 'big-sale',
 	label: __( 'Big Sale', 'gslider-blocks' ),
 	description: __(

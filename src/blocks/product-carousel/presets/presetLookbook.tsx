@@ -1,5 +1,6 @@
 import { __ } from '@wordpress/i18n';
 import { baseStyles, allDevices, box, emptyBox } from './baseStyles';
+import type { Preset, PresetStyles } from '../types';
 
 /**
  * Lookbook: the photo is the whole card. The name and the price stand on a
@@ -13,7 +14,7 @@ import { baseStyles, allDevices, box, emptyBox } from './baseStyles';
  * on a black photo, the darkest case, the text #15171a is still 13.6:1 and
  * the details #50575e 5.6:1. The button is white on #15171a (18:1).
  */
-export const lookbookStyles = {
+export const lookbookStyles: PresetStyles = {
 	...baseStyles,
 	presetStyle: 'lookbook',
 
@@ -82,7 +83,7 @@ export const lookbookStyles = {
  * Picker thumbnail: two photos that fill their cards, each with a white
  * caption that holds the name, the price and a round button.
  *
- * @return {Element} SVG.
+ * @return SVG.
  */
 const LookbookPreview = () => (
 	<svg
@@ -121,7 +122,7 @@ const LookbookPreview = () => (
 	</svg>
 );
 
-const presetLookbook = {
+const presetLookbook: Preset = {
 	value: 'lookbook',
 	label: __( 'Lookbook', 'gslider-blocks' ),
 	description: __(

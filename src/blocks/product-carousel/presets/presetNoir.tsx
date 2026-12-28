@@ -1,5 +1,6 @@
 import { __ } from '@wordpress/i18n';
 import { baseStyles, allDevices, box, emptyBox } from './baseStyles';
+import type { Preset, PresetStyles } from '../types';
 
 /**
  * Noir: for premium shops. The whole photo stands free, whatever its
@@ -12,7 +13,7 @@ import { baseStyles, allDevices, box, emptyBox } from './baseStyles';
  * The button is #0e1b18 on the gold, on hover on #f1ece0. The card brings
  * its own background, so it stands on a dark or a light section.
  */
-export const noirStyles = {
+export const noirStyles: PresetStyles = {
 	...baseStyles,
 	presetStyle: 'noir',
 
@@ -113,7 +114,7 @@ export const noirStyles = {
  * Picker thumbnail: two photos on dark panels with a gold category, a light
  * name, and the price beside a gold button; a thin progress bar under them.
  *
- * @return {Element} SVG.
+ * @return SVG.
  */
 const NoirPreview = () => (
 	<svg
@@ -157,7 +158,7 @@ const NoirPreview = () => (
 	</svg>
 );
 
-const presetNoir = {
+const presetNoir: Preset = {
 	value: 'noir',
 	label: __( 'Noir', 'gslider-blocks' ),
 	description: __(

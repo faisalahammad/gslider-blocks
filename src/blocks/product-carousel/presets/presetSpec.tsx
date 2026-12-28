@@ -1,5 +1,6 @@
 import { __ } from '@wordpress/i18n';
 import { baseStyles, allDevices, box, emptyBox } from './baseStyles';
+import type { Preset, PresetStyles } from '../types';
 
 /**
  * Spec: for electronics, tools and parts, where buyers compare. Each card has
@@ -12,7 +13,7 @@ import { baseStyles, allDevices, box, emptyBox } from './baseStyles';
  * card brings its own background, so it stands on a section of any colour.
  * A product without a brand, weight or SKU shows no row for it.
  */
-export const specStyles = {
+export const specStyles: PresetStyles = {
 	...baseStyles,
 	presetStyle: 'spec',
 
@@ -122,7 +123,7 @@ export const specStyles = {
  * Picker thumbnail: a card with the name, the stock status, three rows of
  * details, and the price beside a green button.
  *
- * @return {Element} SVG.
+ * @return SVG.
  */
 const SpecPreview = () => (
 	<svg
@@ -177,7 +178,7 @@ const SpecPreview = () => (
 	</svg>
 );
 
-const presetSpec = {
+const presetSpec: Preset = {
 	value: 'spec',
 	label: __( 'Spec', 'gslider-blocks' ),
 	description: __(

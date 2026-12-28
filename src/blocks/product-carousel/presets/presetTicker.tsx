@@ -1,5 +1,6 @@
 import { __ } from '@wordpress/i18n';
 import { baseStyles, allDevices, box, emptyBox } from './baseStyles';
+import type { Preset, PresetStyles } from '../types';
 
 /**
  * Ticker: one slim line of products that keeps moving, for the top of a shop
@@ -13,7 +14,7 @@ import { baseStyles, allDevices, box, emptyBox } from './baseStyles';
  * colour of the section the block is in. The product under the pointer turns
  * to white text on #15171a (17.9:1).
  */
-export const tickerStyles = {
+export const tickerStyles: PresetStyles = {
 	...baseStyles,
 	presetStyle: 'ticker',
 
@@ -81,7 +82,7 @@ export const tickerStyles = {
  * Picker thumbnail: a line of small photos with text between two thin lines,
  * running out of both edges, and the pause button at its end.
  *
- * @return {Element} SVG.
+ * @return SVG.
  */
 const TickerPreview = () => (
 	<svg
@@ -106,7 +107,7 @@ const TickerPreview = () => (
 	</svg>
 );
 
-const presetTicker = {
+const presetTicker: Preset = {
 	value: 'ticker',
 	label: __( 'Ticker', 'gslider-blocks' ),
 	description: __(

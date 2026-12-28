@@ -1,5 +1,6 @@
 import { __ } from '@wordpress/i18n';
 import { baseStyles, allDevices, box, emptyBox } from './baseStyles';
+import type { Preset, PresetStyles } from '../types';
 
 /**
  * Candy: for gifts, kids and accessories. Every card has its own soft colour,
@@ -12,7 +13,7 @@ import { baseStyles, allDevices, box, emptyBox } from './baseStyles';
  * multiplied with the card (see style.scss), so a white or light backdrop
  * takes the card's colour.
  */
-export const candyStyles = {
+export const candyStyles: PresetStyles = {
 	...baseStyles,
 	presetStyle: 'candy',
 
@@ -91,7 +92,7 @@ export const candyStyles = {
  * Picker thumbnail: two cards in their own colours, each with a product, two
  * lines of text and a round button with a plus.
  *
- * @return {Element} SVG.
+ * @return SVG.
  */
 const CandyPreview = () => (
 	<svg
@@ -127,7 +128,7 @@ const CandyPreview = () => (
 	</svg>
 );
 
-const presetCandy = {
+const presetCandy: Preset = {
 	value: 'candy',
 	label: __( 'Candy', 'gslider-blocks' ),
 	description: __(
