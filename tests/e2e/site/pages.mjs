@@ -759,15 +759,6 @@ const PAGES = {
 				} ) )
 			)
 	),
-	'image-filmstrip-long-caption': [
-		preset(
-			'filmstrip',
-			titledSlides.map( ( slide ) => ( {
-				...slide,
-				caption: 'A long line of text. '.repeat( 6 ),
-			} ) )
-		),
-	],
 	// The second text is much longer than the others.
 	'image-thumbnails-long-caption': [
 		preset(

@@ -79,31 +79,6 @@ describe( 'Arrows outside that are off on a device', () => {
 		] );
 	} );
 
-	it.each( [ 'filmstrip' ] )(
-		'keep the room while the line of the preset %s stands in it',
-		( presetStyle ) => {
-			const line = {
-				showNavigation: on( 'Desktop', 'Tablet' ),
-				presetStyle,
-				navigationArrowPosition: 'bottom-right',
-				paginationType: 'progressbar',
-				paginationPositionType: 'outside',
-			};
-			expect( offRules( line ) ).toEqual( [ [ PHONE, null ] ] );
-			for ( const other of [
-				{ showPagination: on( 'Desktop', 'Tablet' ) },
-				{ presetStyle: '' },
-				{ navigationArrowPosition: 'top-right' },
-				{ paginationPositionType: 'inside' },
-				{ paginationType: 'dynamic' },
-			] ) {
-				expect( offRules( { ...line, ...other } ) ).toEqual( [
-					[ PHONE, '0' ],
-				] );
-			}
-		}
-	);
-
 	it.each( [ 'gallery-grid', 'stack' ] )(
 		'keep the room while the number of the preset %s stands in it',
 		( presetStyle ) => {

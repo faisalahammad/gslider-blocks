@@ -1314,7 +1314,6 @@ export const savedCases = [
 		'preset-coverflow-lineup',
 		applyStyles( {}, coverflowLineupStyles )
 	),
-	slider( 'preset-filmstrip', applyPreset( {}, 'filmstrip' ) ),
 	slider( 'preset-panorama', applyPreset( {}, 'panorama' ) ),
 	slider( 'preset-next-up', applyPreset( {}, 'next-up' ) ),
 	slider( 'pagination-names', {

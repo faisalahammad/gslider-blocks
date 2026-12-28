@@ -56,7 +56,7 @@ Display client logos, partner brands, or sponsor images in a beautiful, animated
 **4. Image Slider Block**
 Show photos, products or artwork as a slider, a carousel, a moving row or a row of doors, and start from a preset.
 
-* 13 presets: Standard, Hero, Orbit, Next Up, Unfold, Thumbnails, Coverflow, Arches, Framed, Gallery Grid, Stack, Panorama, and Filmstrip
+* 12 presets: Standard, Hero, Orbit, Next Up, Unfold, Thumbnails, Coverflow, Arches, Framed, Gallery Grid, Stack, and Panorama
 * 2 patterns with pictures to replace: Thumbnail Gallery and Unfolding Panels
 * Lightbox: Opens images and videos in a full-screen overlay with zoom, captions, thumbnails, a counter, an optional slideshow and full keyboard and screen reader support, switched on per device. Custom links open where it is off
 * Video Slides: Play a video file, YouTube or Vimeo in a slide. Nothing of the video loads before a click on its play button. A video file can have captions, or play as a silent background loop, which loads when its slide comes into view
@@ -324,7 +324,6 @@ The plugin does not track usage or send any data about the site.
 * Framed: whole pictures in frames, hanging on cords.
 * Stack: a pile of printed photos. Flick the top one away.
 * Coverflow: one picture in front and the others beside it. It has two layouts: Mirror, with square covers turned in depth above a shiny dark floor, and Lineup, with pictures of different heights on one line that open as they come to the front.
-* Filmstrip: a strip of film to push along, with frame numbers.
 * Panorama: a curved row of pictures that never stops, as if you stood in the middle, with a pause button.
 * Next Up: a big poster with the next picture waiting in the corner.
 * Unfold: one large picture, and the next ones narrow beside it. It has three layouts: Doors, where a press on a narrow door opens it, Taper, with each picture smaller than the one before it and the title below them, and Steps, with the title above them.

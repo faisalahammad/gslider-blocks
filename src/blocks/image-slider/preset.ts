@@ -8,7 +8,6 @@
 import type { Preset, PresetStyles } from './presets/baseStyles';
 import presetArches, { archesStyles } from './presets/presetArches';
 import presetCoverflow, { coverflowStyles } from './presets/presetCoverflow';
-import presetFilmstrip, { filmstripStyles } from './presets/presetFilmstrip';
 import presetFramed, { framedStyles } from './presets/presetFramed';
 import presetGalleryGrid, {
 	galleryGridStyles,
@@ -36,7 +35,6 @@ export const presetStyles: Record< string, PresetStyles > = {
 	framed: framedStyles,
 	stack: stackStyles,
 	coverflow: coverflowStyles,
-	filmstrip: filmstripStyles,
 	panorama: panoramaStyles,
 	'next-up': nextUpStyles,
 	unfold: unfoldStyles,
@@ -60,5 +58,4 @@ export const IMAGE_SLIDER_PRESETS: Preset[] = [
 	presetGalleryGrid,
 	presetStack,
 	presetPanorama,
-	presetFilmstrip,
 ];

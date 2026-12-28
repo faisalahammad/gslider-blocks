@@ -23,8 +23,7 @@ const PADDING_FROM: Record< Device, Device[] > = {
 
 /**
  * Whether the pagination stands in the room for the arrows, in one bar below
- * the slider: the progress line of the presets Classic and Filmstrip, and the
- * number or the dots of Gallery Grid and Stack.
+ * the slider: the number or the dots of the presets Gallery Grid and Stack.
  *
  * @param attributes Block attributes.
  * @param device     `Desktop`, `Tablet` or `Mobile`.
@@ -47,14 +46,10 @@ const sharesRoom = (
 	) {
 		return false;
 	}
-	const isLine = paginationType === 'progressbar';
 	return (
-		( presetStyle === 'filmstrip' &&
-			isLine &&
-			/^bottom-(left|right)$/.test( position ) ) ||
-		( [ 'gallery-grid', 'stack' ].includes( presetStyle ) &&
-			! isLine &&
-			position.startsWith( 'bottom-' ) )
+		[ 'gallery-grid', 'stack' ].includes( presetStyle ) &&
+		paginationType !== 'progressbar' &&
+		position.startsWith( 'bottom-' )
 	);
 };
 
