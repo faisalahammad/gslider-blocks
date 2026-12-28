@@ -2,7 +2,7 @@
  * News Ticker Block - Save Component
  * Returns null because this is a dynamic block rendered in PHP (render.php).
  *
- * @return {null} Nothing is saved.
+ * @return Nothing is saved.
  */
 export default function save() {
 	return null;

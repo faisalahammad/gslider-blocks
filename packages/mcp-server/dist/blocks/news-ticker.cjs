@@ -751,7 +751,7 @@ var attributes = {
 };
 var attributes_default = attributes;
 
-// ../../src/blocks/news-ticker/save.js
+// ../../src/blocks/news-ticker/save.ts
 function save() {
   return null;
 }
@@ -1095,7 +1095,7 @@ var generateNewsTickerStyle = (attributes2) => {
 };
 var styling_default = generateNewsTickerStyle;
 
-// ../../src/blocks/news-ticker/deprecated.js
+// ../../src/blocks/news-ticker/deprecated.ts
 var deprecated = [];
 var deprecated_default = deprecated;
 

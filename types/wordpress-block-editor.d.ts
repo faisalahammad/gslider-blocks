@@ -9,7 +9,7 @@ declare module '@wordpress/block-editor' {
 		HTMLAttributes,
 		ReactElement,
 		ReactNode,
-		RefAttributes,
+		RefCallback,
 	} from 'react';
 
 	interface Actions {
@@ -79,7 +79,9 @@ declare module '@wordpress/block-editor' {
 	export const useBlockProps: {
 		(
 			props?: HTMLAttributes< HTMLElement >
-		): HTMLAttributes< HTMLElement > & RefAttributes< HTMLDivElement >;
+		): HTMLAttributes< HTMLElement > & {
+			ref: RefCallback< HTMLDivElement >;
+		};
 		/** For save(), without the parts of the editor. */
 		save: (
 			props?: HTMLAttributes< HTMLElement >

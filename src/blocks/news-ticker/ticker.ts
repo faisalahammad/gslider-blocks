@@ -1,7 +1,7 @@
 /**
  * Starts one News Ticker: its Swiper (or the marquee or typewriter), the previous / next
  * buttons and the play/pause button. Used by view.js on the page and by
- * edit.js in the editor.
+ * edit.tsx in the editor.
  *
  * A ticker that moves on its own must be pausable by keyboard, mouse and
  * touch (WCAG 2.2.2). The play/pause button stops it until it is pressed

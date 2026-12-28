@@ -43,9 +43,15 @@ interface GlobalSavedValues {
 	globalHoverBackgroundImageUrl: Responsive< string | null >;
 }
 
-/** The attributes of the Advanced tab, which every block has. */
+/**
+ * The attributes of the Advanced tab, which every block has. The switch for the
+ * schema markup is not in the tab, and not every block has it.
+ */
 export type GlobalAttributes = {
-	[ Name in keyof typeof globalAttributes ]: Name extends keyof GlobalSavedValues
+	[ Name in Exclude<
+		keyof typeof globalAttributes,
+		'enableSchemaMarkup'
+	> ]: Name extends keyof GlobalSavedValues
 		? GlobalSavedValues[ Name ]
 		: AttributeValue< ( typeof globalAttributes )[ Name ] >;
 } & { deviceType: Device };

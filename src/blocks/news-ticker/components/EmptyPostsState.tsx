@@ -1,5 +1,6 @@
 import { __ } from '@wordpress/i18n';
 import { Button } from '@wordpress/components';
+import type { EmptyPostsStateProps } from '../types';
 
 /**
  * EmptyPostsState Component for News Ticker.
@@ -7,15 +8,15 @@ import { Button } from '@wordpress/components';
  * Renders an actionable empty query state in the Gutenberg editor canvas with a
  * 1-click "Reset Query Filters" CTA when query parameters yield zero results.
  *
- * @param {Object}   props                  Component props.
- * @param {boolean}  props.hasActiveFilters Whether any query filters (categories, tags, authors, search, etc.) are active.
- * @param {Function} props.onResetFilters   Callback to clear query restrictions.
- * @return {Element} Rendered empty state element.
+ * @param props                  Component props.
+ * @param props.hasActiveFilters Whether any query filters (categories, tags, authors, search, etc.) are active.
+ * @param props.onResetFilters   Callback to clear query restrictions.
+ * @return Rendered empty state element.
  */
 export default function EmptyPostsState( {
 	hasActiveFilters = false,
 	onResetFilters,
-} ) {
+}: EmptyPostsStateProps ) {
 	return (
 		<div className="gslider-empty-posts-state" role="status">
 			<div className="gslider-empty-icon" aria-hidden="true">

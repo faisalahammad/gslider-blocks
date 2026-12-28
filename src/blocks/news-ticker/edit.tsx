@@ -28,6 +28,15 @@ import buildTickerSettings, {
 	resolveTickerStyle,
 } from './tickerSettings';
 import initNewsTicker from './ticker';
+import type { PostRecord } from '@Utils/postHelpers';
+import type {
+	CoreSelectors,
+	Device,
+	EditProps,
+	EditorSelectors,
+	NewsTickerAttributes,
+	TickerPost,
+} from './types';
 
 /** Editor-only attributes that must not make useBlockIdGenerator issue a new ID. */
 const BLOCK_ID_EXCLUDE_KEYS = [ 'deviceType' ];
@@ -36,10 +45,10 @@ const BLOCK_ID_EXCLUDE_KEYS = [ 'deviceType' ];
  * Fallback for missing editor data. One shared array keeps the useSelect
  * result stable; a new [] on every call makes it re-render and warn.
  */
-const NO_ITEMS = [];
+const NO_ITEMS: never[] = [];
 
 /** Headlines shown in the inserter preview. */
-const PREVIEW_POSTS = [
+const PREVIEW_POSTS: TickerPost[] = [
 	{
 		id: 1,
 		title: __( 'Markets rally as the new season opens', 'gslider-blocks' ),
@@ -63,10 +72,10 @@ const Chevron = () => (
 /**
  * Whether any query filter narrows the posts.
  *
- * @param {Object} attributes Block attributes.
- * @return {boolean} True when a filter is set.
+ * @param attributes Block attributes.
+ * @return True when a filter is set.
  */
-const hasQueryFilters = ( attributes ) =>
+const hasQueryFilters = ( attributes: NewsTickerAttributes ) =>
 	Boolean(
 		attributes.categories?.length ||
 			attributes.tags?.length ||
@@ -86,19 +95,19 @@ const hasQueryFilters = ( attributes ) =>
 /**
  * Edit component.
  *
- * @param {Object}   props               Block props.
- * @param {Object}   props.attributes    Block attributes.
- * @param {Function} props.setAttributes Attribute setter.
- * @param {string}   props.clientId      Block client ID.
- * @param {boolean}  props.isSelected    Whether the block is selected.
- * @return {Element} Editor markup.
+ * @param props               Block props.
+ * @param props.attributes    Block attributes.
+ * @param props.setAttributes Attribute setter.
+ * @param props.clientId      Block client ID.
+ * @param props.isSelected    Whether the block is selected.
+ * @return Editor markup.
  */
 export default function Edit( {
 	attributes,
 	setAttributes,
 	clientId,
 	isSelected,
-} ) {
+}: EditProps ) {
 	const {
 		blockId,
 		preview,
@@ -131,7 +140,7 @@ export default function Edit( {
 		attributes,
 		setAttributes
 	);
-	const deviceType = useDeviceType();
+	const deviceType = useDeviceType() as Device;
 	useEffect( () => {
 		setDerivedAttributes( { deviceType } );
 	}, [ deviceType, setDerivedAttributes ] );
@@ -149,10 +158,12 @@ export default function Edit( {
 
 	const { currentPostId, taxonomies, postCategories, postTags, currentType } =
 		useSelect( ( select ) => {
-			const editor = select( 'core/editor' ) || {};
+			const editor = ( select( 'core/editor' ) || {} ) as EditorSelectors;
 			return {
 				currentPostId: editor.getCurrentPostId?.() ?? null,
-				taxonomies: select( 'core' ).getTaxonomies?.() || NO_ITEMS,
+				taxonomies:
+					( select( 'core' ) as CoreSelectors ).getTaxonomies?.() ||
+					NO_ITEMS,
 				postCategories:
 					editor.getEditedPostAttribute?.( 'categories' ) || NO_ITEMS,
 				postTags: editor.getEditedPostAttribute?.( 'tags' ) || NO_ITEMS,
@@ -173,7 +184,7 @@ export default function Edit( {
 		queryArgs,
 		useRelatedPostsQuery && currentType ? currentType : postType
 	);
-	const posts = preview ? PREVIEW_POSTS : queriedPosts;
+	const posts: TickerPost[] | null = preview ? PREVIEW_POSTS : queriedPosts;
 	const postCount = posts?.length || 0;
 
 	const label =
@@ -204,8 +215,8 @@ export default function Edit( {
 		...( globalID ? { id: globalID } : {} ),
 	} );
 
-	const wrapperRef = useRef( null );
-	const panelRef = useRef( null );
+	const wrapperRef = useRef< HTMLDivElement >( null );
+	const panelRef = useRef< HTMLDivElement >( null );
 	SwitchToBlockSettings( panelRef );
 	const mergedRef = useMergeRefs( [ blockProps.ref, wrapperRef, panelRef ] );
 
@@ -280,10 +291,13 @@ export default function Edit( {
 					aria-label={ label }
 				>
 					<div className="swiper-wrapper">
-						{ posts.map( ( post ) => {
+						{ posts!.map( ( post ) => {
 							const title =
 								decodeHtmlEntities(
-									post.title?.rendered ?? post.title ?? ''
+									( ( post.title as PostRecord[ 'title' ] )
+										?.rendered ??
+										post.title ??
+										'' ) as string
 								).replace( /<[^>]*>/g, '' ) ||
 								__( '(no title)', 'gslider-blocks' );
 							return (
@@ -320,7 +334,9 @@ export default function Edit( {
 												className="gslider-news-ticker-date"
 												dateTime={ post.date }
 											>
-												{ getSiteFormattedDate( post ) }
+												{ getSiteFormattedDate(
+													post as PostRecord
+												) }
 											</time>
 										</>
 									) }

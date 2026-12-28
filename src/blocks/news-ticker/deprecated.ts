@@ -1,3 +1,6 @@
+import type { BlockDeprecation } from '@wordpress/blocks';
+import type { NewsTickerAttributes } from './types';
+
 /**
  * Deprecated versions of the News Ticker block.
  *
@@ -8,6 +11,6 @@
  *
  * No version of the block has been released yet, so the list is empty.
  */
-const deprecated = [];
+const deprecated: BlockDeprecation< NewsTickerAttributes >[] = [];
 
 export default deprecated;

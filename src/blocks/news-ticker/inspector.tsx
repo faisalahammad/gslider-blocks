@@ -18,6 +18,14 @@ import AdvancedTab from '@Carousel/inspector/AdvancedTab';
 import ResponsiveTypographyControl from '@Components/responsive-typography-control';
 import ResponsiveSpacingControl from '@Components/responsive-spacing-control';
 import { NORMAL_HOVER } from '@Constants';
+import type { Responsive } from '@Carousel/types';
+import type {
+	InspectorProps,
+	NewsTickerAttributes,
+	OpenPanels,
+	PanelProps,
+	Tab,
+} from './types';
 
 const STYLE_OPTIONS = [
 	{ label: __( 'Step', 'gslider-blocks' ), value: 'step' },
@@ -26,7 +34,7 @@ const STYLE_OPTIONS = [
 	{ label: __( 'Typewriter', 'gslider-blocks' ), value: 'typewriter' },
 ];
 
-const STYLE_HELP = {
+const STYLE_HELP: Record< string, string > = {
 	step: __( 'One headline at a time, sliding or fading.', 'gslider-blocks' ),
 	marquee: __(
 		'All headlines run as one continuous line. Hovering, keyboard focus and the play/pause button stop it.',
@@ -50,7 +58,7 @@ const PLAY_PAUSE_HELP = __(
 );
 
 /** Query keys the server reads once per request, from the Desktop value. */
-const DEVICE_INDEPENDENT_QUERY_KEYS = [ 'postsPerPage', 'offset' ];
+const DEVICE_INDEPENDENT_QUERY_KEYS = [ 'postsPerPage', 'offset' ] as const;
 
 const DEFAULT_OPEN_PANELS = {
 	general: 'content',
@@ -61,13 +69,13 @@ const DEFAULT_OPEN_PANELS = {
 /**
  * General tab: query, content and playback.
  *
- * @param {Object}   props               Component properties.
- * @param {Object}   props.attributes    Block attributes.
- * @param {Function} props.setAttributes Attribute setter.
- * @param {string}   props.deviceType    Previewed device.
- * @param {string}   props.openPanel     Open panel key.
- * @param {Function} props.onTogglePanel Panel toggle callback.
- * @return {Element} Tab content.
+ * @param props               Component properties.
+ * @param props.attributes    Block attributes.
+ * @param props.setAttributes Attribute setter.
+ * @param props.deviceType    Previewed device.
+ * @param props.openPanel     Open panel key.
+ * @param props.onTogglePanel Panel toggle callback.
+ * @return Tab content.
  */
 const GeneralTab = ( {
 	attributes,
@@ -75,7 +83,7 @@ const GeneralTab = ( {
 	deviceType,
 	openPanel,
 	onTogglePanel,
-} ) => {
+}: PanelProps ) => {
 	const {
 		showLabel,
 		labelText,
@@ -102,7 +110,7 @@ const GeneralTab = ( {
 	// The marquee and the typewriter always move.
 	const moves = isMarquee || isTypewriter || autoplay !== false;
 
-	const setQueryAttributes = ( updates ) => {
+	const setQueryAttributes = ( updates: Partial< NewsTickerAttributes > ) => {
 		const next = { ...updates };
 		DEVICE_INDEPENDENT_QUERY_KEYS.forEach( ( key ) => {
 			if ( next[ key ] && typeof next[ key ] === 'object' ) {
@@ -110,7 +118,7 @@ const GeneralTab = ( {
 					attributes[ key ],
 					next[ key ],
 					deviceType
-				);
+				) as Responsive< string | number >;
 			}
 		} );
 		setAttributes( next );
@@ -315,13 +323,13 @@ const GeneralTab = ( {
 /**
  * Styles tab: label, headline, date and buttons.
  *
- * @param {Object}   props               Component properties.
- * @param {Object}   props.attributes    Block attributes.
- * @param {Function} props.setAttributes Attribute setter.
- * @param {string}   props.deviceType    Previewed device.
- * @param {string}   props.openPanel     Open panel key.
- * @param {Function} props.onTogglePanel Panel toggle callback.
- * @return {Element} Tab content.
+ * @param props               Component properties.
+ * @param props.attributes    Block attributes.
+ * @param props.setAttributes Attribute setter.
+ * @param props.deviceType    Previewed device.
+ * @param props.openPanel     Open panel key.
+ * @param props.onTogglePanel Panel toggle callback.
+ * @return Tab content.
  */
 const StylesTab = ( {
 	attributes,
@@ -329,7 +337,7 @@ const StylesTab = ( {
 	deviceType,
 	openPanel,
 	onTogglePanel,
-} ) => (
+}: PanelProps ) => (
 	<>
 		<PanelBody
 			title={ __( 'Label', 'gslider-blocks' ) }
@@ -671,15 +679,16 @@ const StylesTab = ( {
 /**
  * News Ticker inspector.
  *
- * @param {Object}   props               Component properties.
- * @param {Object}   props.attributes    Block attributes.
- * @param {Function} props.setAttributes Attribute setter.
- * @return {Element} Inspector tabs.
+ * @param props               Component properties.
+ * @param props.attributes    Block attributes.
+ * @param props.setAttributes Attribute setter.
+ * @return Inspector tabs.
  */
-const Inspector = ( { attributes, setAttributes } ) => {
+const Inspector = ( { attributes, setAttributes }: InspectorProps ) => {
 	const { deviceType } = attributes;
-	const [ openPanels, setOpenPanels ] = useState( DEFAULT_OPEN_PANELS );
-	const togglePanel = useCallback( ( tabName, panelKey ) => {
+	const [ openPanels, setOpenPanels ] =
+		useState< OpenPanels >( DEFAULT_OPEN_PANELS );
+	const togglePanel = useCallback( ( tabName: Tab, panelKey: string ) => {
 		setOpenPanels( ( prev ) => ( {
 			...prev,
 			[ tabName ]: prev[ tabName ] === panelKey ? null : panelKey,
