@@ -8,16 +8,25 @@ import { useEffect, useMemo, useState } from '@wordpress/element';
 import apiFetch from '@wordpress/api-fetch';
 import { addQueryArgs } from '@wordpress/url';
 import { expandVariations, showsVariationCards } from './variationCards';
+import type {
+	LoadedVariations,
+	Product,
+	ProductCarouselAttributes,
+} from '../types';
 
 /**
  * The products for the preview cards.
  *
- * @param {Array}  products   Previewed Store API products.
- * @param {Object} attributes Block attributes.
- * @param {number} limit      Most cards.
- * @return {Array} Products, with variations where they show as cards.
+ * @param products   Previewed Store API products.
+ * @param attributes Block attributes.
+ * @param limit      Most cards.
+ * @return Products, with variations where they show as cards.
  */
-export const useVariationCards = ( products, attributes, limit ) => {
+export const useVariationCards = (
+	products: Product[],
+	attributes: ProductCarouselAttributes,
+	limit: number
+) => {
 	const on = showsVariationCards( attributes );
 	const parents = useMemo(
 		() =>
@@ -29,14 +38,17 @@ export const useVariationCards = ( products, attributes, limit ) => {
 		[ on, products ]
 	);
 	const key = parents.join( ',' );
-	const [ variations, setVariations ] = useState( { key: '', list: [] } );
+	const [ variations, setVariations ] = useState< LoadedVariations >( {
+		key: '',
+		list: [],
+	} );
 
 	useEffect( () => {
 		if ( ! key ) {
 			return undefined;
 		}
 		let active = true;
-		apiFetch( {
+		apiFetch< Product[] >( {
 			path: addQueryArgs( '/wc/store/v1/products', {
 				type: 'variation',
 				parent: key.split( ',' ).map( Number ),

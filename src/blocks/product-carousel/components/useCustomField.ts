@@ -11,17 +11,18 @@
 import apiFetch from '@wordpress/api-fetch';
 import { useEffect, useState } from '@wordpress/element';
 import { addQueryArgs } from '@wordpress/url';
+import type { MetaRow, MetaRows, Product } from '../types';
 
 /** Responses kept for the editor session. */
-const cache = new Map();
+const cache = new Map< string, MetaRow[] >();
 
 /**
  * Whether a meta key may show: not empty and not protected.
  *
- * @param {string} key Meta key.
- * @return {boolean} Whether it is public.
+ * @param key Meta key.
+ * @return Whether it is public.
  */
-export const isPublicKey = ( key ) => {
+export const isPublicKey = ( key: string ) => {
 	const trimmed = String( key || '' ).trim();
 	return (
 		trimmed !== '' &&
@@ -35,10 +36,10 @@ export const isPublicKey = ( key ) => {
  * Plain text of a meta value, as ProductCardBuilder::custom_field_value()
  * reads it: text and numbers only.
  *
- * @param {*} value Meta value.
- * @return {string} Text.
+ * @param value Meta value.
+ * @return Text.
  */
-const plainValue = ( value ) =>
+const plainValue = ( value: unknown ) =>
 	typeof value === 'string' || typeof value === 'number'
 		? String( value )
 				.replace( /<(script|style)[^>]*?>[\s\S]*?<\/\1>/gi, '' )
@@ -49,12 +50,16 @@ const plainValue = ( value ) =>
 /**
  * Values of one custom field for the preview products, by product ID.
  *
- * @param {string}  key      Meta key.
- * @param {Array}   products Store API products.
- * @param {boolean} enabled  Whether the line shows.
- * @return {Object} Values by product ID.
+ * @param key      Meta key.
+ * @param products Store API products.
+ * @param enabled  Whether the line shows.
+ * @return Values by product ID.
  */
-export const useCustomField = ( key, products, enabled ) => {
+export const useCustomField = (
+	key: string,
+	products: Product[],
+	enabled: boolean
+) => {
 	const trimmed = String( key || '' ).trim();
 	const ids = products.map( ( product ) => product.id );
 	const path =
@@ -65,18 +70,21 @@ export const useCustomField = ( key, products, enabled ) => {
 					_fields: 'id,meta_data',
 			  } )
 			: null;
-	const [ state, setState ] = useState( { path: null, rows: [] } );
+	const [ state, setState ] = useState< MetaRows >( {
+		path: null,
+		rows: [],
+	} );
 
 	useEffect( () => {
 		if ( ! path ) {
 			return;
 		}
 		if ( cache.has( path ) ) {
-			setState( { path, rows: cache.get( path ) } );
+			setState( { path, rows: cache.get( path )! } );
 			return;
 		}
 		let active = true;
-		apiFetch( { path } )
+		apiFetch< MetaRow[] >( { path } )
 			.then( ( rows ) => {
 				const list = Array.isArray( rows ) ? rows : [];
 				cache.set( path, list );

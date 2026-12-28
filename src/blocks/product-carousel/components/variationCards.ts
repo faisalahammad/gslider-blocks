@@ -4,6 +4,8 @@
  * its own card, for the sources where that makes sense.
  */
 
+import type { Product, ProductCarouselAttributes } from '../types';
+
 /** Sources whose products can show as variations, as ProductVariationCards::SOURCES. */
 export const VARIATION_CARD_SOURCES = [
 	'category',
@@ -18,10 +20,10 @@ export const VARIATION_CARD_SOURCES = [
 /**
  * The chosen mode, or `off`.
  *
- * @param {Object} attributes Block attributes.
- * @return {string} `off`, `variations` or `both`.
+ * @param attributes Block attributes.
+ * @return `off`, `variations` or `both`.
  */
-export const variationMode = ( attributes ) =>
+export const variationMode = ( attributes: ProductCarouselAttributes ) =>
 	[ 'variations', 'both' ].includes( attributes?.variationCards )
 		? attributes.variationCards
 		: 'off';
@@ -29,10 +31,10 @@ export const variationMode = ( attributes ) =>
 /**
  * Whether variations show as cards for these attributes.
  *
- * @param {Object} attributes Block attributes.
- * @return {boolean} True when they do.
+ * @param attributes Block attributes.
+ * @return True when they do.
  */
-export const showsVariationCards = ( attributes ) =>
+export const showsVariationCards = ( attributes: ProductCarouselAttributes ) =>
 	variationMode( attributes ) !== 'off' &&
 	VARIATION_CARD_SOURCES.includes( attributes?.productSource || 'latest' );
 
@@ -40,11 +42,11 @@ export const showsVariationCards = ( attributes ) =>
  * A variation's name as the page shows it: WooCommerce's own title
  * ("Hoodie - Red, No"), or the product's name and the values after a dash.
  *
- * @param {Object} product Parent product.
- * @param {Object} item    Store API variation.
- * @return {string} Name.
+ * @param product Parent product.
+ * @param item    Store API variation.
+ * @return Name.
  */
-export const variationName = ( product, item ) => {
+export const variationName = ( product: Product, item: Product ) => {
 	if ( String( item.name || '' ).includes( ' - ' ) ) {
 		return item.name;
 	}
@@ -61,17 +63,22 @@ export const variationName = ( product, item ) => {
  * A variation is named "Product – Blue"; a variable product without a
  * variation to show keeps its own card.
  *
- * @param {Array}  products   Store API products.
- * @param {Array}  variations Store API variations of those products.
- * @param {Object} attributes Block attributes.
- * @param {number} limit      Most cards.
- * @return {Array} Products for the cards.
+ * @param products   Store API products.
+ * @param variations Store API variations of those products.
+ * @param attributes Block attributes.
+ * @param limit      Most cards.
+ * @return Products for the cards.
  */
-export const expandVariations = ( products, variations, attributes, limit ) => {
+export const expandVariations = (
+	products: Product[],
+	variations: Product[],
+	attributes: ProductCarouselAttributes,
+	limit: number
+) => {
 	const mode = variationMode( attributes );
 	const onSale = attributes?.productSource === 'on_sale';
 	const hideSoldOut = Boolean( attributes?.hideOutOfStock );
-	const cards = [];
+	const cards: Product[] = [];
 	products.forEach( ( product ) => {
 		if ( product.type !== 'variable' ) {
 			cards.push( product );

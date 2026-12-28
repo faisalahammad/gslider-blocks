@@ -7,6 +7,7 @@
 
 /* eslint-disable import/no-unresolved */
 import { decodeEntities } from '@wordpress/html-entities';
+import type { Product } from '../types';
 
 /** Ellipsis added when text was cut. */
 export const ELLIPSIS = '…';
@@ -15,10 +16,10 @@ export const ELLIPSIS = '…';
  * Plain text of description HTML: no script or style content, no tags,
  * entities decoded, whitespace collapsed.
  *
- * @param {string} html Description HTML from the Store API.
- * @return {string} Plain text.
+ * @param html Description HTML from the Store API.
+ * @return Plain text.
  */
-const plain = ( html ) =>
+const plain = ( html?: string ) =>
 	decodeEntities(
 		String( html || '' )
 			.replace( /<(script|style)[^>]*?>[\s\S]*?<\/\1>/gi, '' )
@@ -30,32 +31,37 @@ const plain = ( html ) =>
 /**
  * The plain description of a product.
  *
- * @param {Object} product Store API product.
- * @param {string} source  `short` (falls back to the full one) or `full`.
- * @return {string} Plain text.
+ * @param product Store API product.
+ * @param source  `short` (falls back to the full one) or `full`.
+ * @return Plain text.
  */
-export const descriptionText = ( product, source = 'short' ) =>
+export const descriptionText = ( product: Product, source = 'short' ) =>
 	( source === 'full' ? '' : plain( product.short_description ) ) ||
 	plain( product.description );
 
 /**
  * Cut text with the ellipsis, without trailing spaces or punctuation.
  *
- * @param {string} cut Cut text.
- * @return {string} Text.
+ * @param cut Cut text.
+ * @return Text.
  */
-const finish = ( cut ) => cut.replace( /[\s,;:.\-–—]+$/u, '' ) + ELLIPSIS;
+const finish = ( cut: string ) =>
+	cut.replace( /[\s,;:.\-–—]+$/u, '' ) + ELLIPSIS;
 
 /**
  * Cuts text to a number of words or characters.
  *
- * @param {string} text  Plain text.
- * @param {string} type  `words` or `characters`; anything else keeps the text.
- * @param {number} limit Most words or characters, at least 1.
- * @return {string} Text.
+ * @param text  Plain text.
+ * @param type  `words` or `characters`; anything else keeps the text.
+ * @param limit Most words or characters, at least 1.
+ * @return Text.
  */
-export const cutDescription = ( text, type, limit ) => {
-	const most = Math.max( 1, parseInt( limit, 10 ) || 1 );
+export const cutDescription = (
+	text: string,
+	type: string,
+	limit: string | number
+) => {
+	const most = Math.max( 1, parseInt( limit as string, 10 ) || 1 );
 	if ( type === 'words' ) {
 		const words = text.split( /\s+/u ).filter( Boolean );
 		return words.length <= most

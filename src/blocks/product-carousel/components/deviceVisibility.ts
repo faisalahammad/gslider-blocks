@@ -4,6 +4,7 @@
  */
 
 import { __, sprintf } from '@wordpress/i18n';
+import type { Device, ProductCarouselAttributes } from '../types';
 
 /** Toggle labels by device. */
 export const DEVICE_LABELS = {
@@ -22,11 +23,14 @@ const DEVICE_NAMES = {
 /**
  * The editor note when the block is hidden on the previewed device.
  *
- * @param {Object} attributes Block attributes.
- * @param {string} device     `Desktop`, `Tablet` or `Mobile`.
- * @return {string} The note, or an empty string when the block shows.
+ * @param attributes Block attributes.
+ * @param device     `Desktop`, `Tablet` or `Mobile`.
+ * @return The note, or an empty string when the block shows.
  */
-export const hiddenNote = ( attributes, device ) =>
+export const hiddenNote = (
+	attributes: ProductCarouselAttributes,
+	device: Device
+) =>
 	attributes?.hideOnDevice?.[ device ] === true && DEVICE_NAMES[ device ]
 		? sprintf(
 				/* translators: %s: device name, such as "mobile". */

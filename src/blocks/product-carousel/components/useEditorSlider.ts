@@ -24,6 +24,14 @@ import {
 	applyReducedMotionSwiperSettings,
 	prefersReducedMotion,
 } from '@Utils/animation-utils';
+import type { NavigationOptions, Swiper, SwiperOptions } from 'swiper/types';
+import type {
+	Device,
+	EditorSwiperProps,
+	ProductCarouselAttributes,
+	SliderParts,
+	SliderShell,
+} from '../types';
 
 /** REST path of the slider the page builds (ProductSliderPreview). */
 export const SLIDER_PATH = '/gslider/v1/product-carousel-slider';
@@ -47,11 +55,14 @@ const DEVICE_BREAKPOINTS = { Desktop: '1025', Tablet: '768', Mobile: '0' };
  * previews; so every breakpoint gets the previewed device's values, as
  * the Post Carousel editor does.
  *
- * @param {Object} settings   Swiper settings from the server.
- * @param {string} deviceType Previewed device.
- * @return {Object} Settings for the editor.
+ * @param settings   Swiper settings from the server.
+ * @param deviceType Previewed device.
+ * @return Settings for the editor.
  */
-export const previewSettings = ( settings, deviceType ) => {
+export const previewSettings = (
+	settings: SwiperOptions,
+	deviceType: Device
+) => {
 	const breakpoints = settings?.breakpoints || {};
 	const chosen =
 		breakpoints[ DEVICE_BREAKPOINTS[ deviceType ] ] ||
@@ -77,30 +88,32 @@ export const previewSettings = ( settings, deviceType ) => {
  * preview gets the grid from the `editor-device-desktop` class instead, and
  * no Swiper runs, as in the Post Carousel editor.
  *
- * @param {Object} attributes Block attributes.
- * @param {string} deviceType Previewed device.
- * @return {boolean} True for the grid.
+ * @param attributes Block attributes.
+ * @param deviceType Previewed device.
+ * @return True for the grid.
  */
-export const showsEditorDesktopGrid = ( attributes, deviceType ) =>
-	attributes?.carouselMode === 'mobile-only' && deviceType === 'Desktop';
+export const showsEditorDesktopGrid = (
+	attributes: ProductCarouselAttributes,
+	deviceType: Device
+) => attributes?.carouselMode === 'mobile-only' && deviceType === 'Desktop';
 
 /**
  * Swiper finds a selector in its own document, the editor's, not the
  * canvas: give it the elements of the block instead.
  *
- * @param {Object}      settings Swiper settings.
- * @param {HTMLElement} wrapper  Block wrapper.
- * @return {Object} Settings with elements.
+ * @param settings Swiper settings.
+ * @param wrapper  Block wrapper.
+ * @return Settings with elements.
  */
-const withElements = ( settings, wrapper ) => {
-	const find = ( selector ) => {
+const withElements = ( settings: SwiperOptions, wrapper: HTMLElement ) => {
+	const find = ( selector: NavigationOptions[ 'nextEl' ] ) => {
 		if ( typeof selector !== 'string' ) {
 			return selector;
 		}
 		// The selectors start with the block ID, which is the wrapper itself.
 		const inner = selector.replace( /^\.\S*\s+/, '' );
 		try {
-			return wrapper.querySelector( inner ) || null;
+			return wrapper.querySelector< HTMLElement >( inner ) || null;
 		} catch ( error ) {
 			return null;
 		}
@@ -113,7 +126,7 @@ const withElements = ( settings, wrapper ) => {
 			prevEl: find( next.navigation.prevEl ),
 		};
 	}
-	[ 'pagination', 'scrollbar' ].forEach( ( key ) => {
+	( [ 'pagination', 'scrollbar' ] as const ).forEach( ( key ) => {
 		if ( next[ key ] && typeof next[ key ] === 'object' ) {
 			next[ key ] = { ...next[ key ], el: find( next[ key ].el ) };
 		}
@@ -124,12 +137,16 @@ const withElements = ( settings, wrapper ) => {
 /**
  * Inserts server markup and returns the nodes it added.
  *
- * @param {HTMLElement} parent   Element to add to.
- * @param {string}      position `afterbegin` or `beforeend`.
- * @param {string}      html     Markup from the server.
- * @return {Node[]} Added nodes.
+ * @param parent   Element to add to.
+ * @param position `afterbegin` or `beforeend`.
+ * @param html     Markup from the server.
+ * @return Added nodes.
  */
-const insert = ( parent, position, html ) => {
+const insert = (
+	parent: HTMLElement,
+	position: InsertPosition,
+	html: string
+) => {
 	if ( ! html ) {
 		return [];
 	}
@@ -142,14 +159,17 @@ const insert = ( parent, position, html ) => {
  * The slider the page builds around the cards, from the server: Swiper
  * settings, wrapper classes, arrows, pagination and the play/pause button.
  *
- * @param {Object} attributes Block attributes.
- * @param {number} count      Number of cards shown.
- * @return {{shell: Object|null, isWaiting: boolean}} Slider parts, null
+ * @param attributes Block attributes.
+ * @param count      Number of cards shown.
+ * @return Slider parts, null
  *   without any, and whether the first answer is still to come.
  */
-export const useSliderShell = ( attributes, count ) => {
+export const useSliderShell = (
+	attributes: ProductCarouselAttributes,
+	count: number
+) => {
 	// Undefined until the first answer, null after a failed request.
-	const [ shell, setShell ] = useState();
+	const [ shell, setShell ] = useState< SliderShell | null >();
 	// The generated CSS and the editor device do not change the slider.
 	const { blockStyle, deviceType, ...rest } = attributes;
 	const key = JSON.stringify( rest ) + '|' + count;
@@ -166,7 +186,7 @@ export const useSliderShell = ( attributes, count ) => {
 			( shell && shell.presetStyle !== attributes.presetStyle );
 		const timer = setTimeout(
 			() => {
-				apiFetch( {
+				apiFetch< SliderParts >( {
 					path: SLIDER_PATH,
 					method: 'POST',
 					data: { attributes: rest, count },
@@ -210,11 +230,14 @@ export const useSliderShell = ( attributes, count ) => {
  * once instead of showing the new cards in the old slider first. Without a
  * slider, before the first one or after a failed request, nothing waits.
  *
- * @param {Object}      attributes Block attributes.
- * @param {Object|null} shell      Slider parts from useSliderShell().
- * @return {Object} Attributes to show.
+ * @param attributes Block attributes.
+ * @param shell      Slider parts from useSliderShell().
+ * @return Attributes to show.
  */
-export const useShownAttributes = ( attributes, shell ) => {
+export const useShownAttributes = (
+	attributes: ProductCarouselAttributes,
+	shell: SliderShell | null
+) => {
 	const shown = useRef( attributes );
 	if ( ! shell || shell.presetStyle === attributes.presetStyle ) {
 		shown.current = attributes;
@@ -227,12 +250,12 @@ export const useShownAttributes = ( attributes, shell ) => {
  * it before the preview changes. While the block is selected the autoplay
  * holds, as in the Post Carousel editor.
  *
- * @param {Object}  args            Arguments.
- * @param {Object}  args.swiperRef  Ref of the `.swiper` element.
- * @param {Object}  args.shell      Slider parts from useSliderShell().
- * @param {string}  args.deviceType Previewed device.
- * @param {boolean} args.isHeld     Whether the autoplay holds.
- * @param {string}  args.rebuildKey Changes when the slides change.
+ * @param args            Arguments.
+ * @param args.swiperRef  Ref of the `.swiper` element.
+ * @param args.shell      Slider parts from useSliderShell().
+ * @param args.deviceType Previewed device.
+ * @param args.isHeld     Whether the autoplay holds.
+ * @param args.rebuildKey Changes when the slides change.
  */
 export const useEditorSwiper = ( {
 	swiperRef,
@@ -240,8 +263,8 @@ export const useEditorSwiper = ( {
 	deviceType,
 	isHeld,
 	rebuildKey,
-} ) => {
-	const swiperInstance = useRef( null );
+}: EditorSwiperProps ) => {
+	const swiperInstance = useRef< Swiper | null >( null );
 	const isHeldRef = useRef( isHeld );
 	isHeldRef.current = isHeld;
 
@@ -295,7 +318,9 @@ export const useEditorSwiper = ( {
 		holdWhileEditing( swiper, isHeldRef.current );
 
 		// The play/pause button runs or holds the preview.
-		const button = wrapper.querySelector( '.gslider-play-pause' );
+		const button = wrapper.querySelector< HTMLElement >(
+			'.gslider-play-pause'
+		);
 		const onPress = () => {
 			if ( ! swiper?.autoplay ) {
 				return;
@@ -303,9 +328,11 @@ export const useEditorSwiper = ( {
 			const running = swiper.autoplay.running;
 			holdWhileEditing( swiper, running );
 			wrapper.classList.toggle( 'is-paused', running );
-			button.setAttribute(
+			button!.setAttribute(
 				'aria-label',
-				running ? button.dataset.labelPlay : button.dataset.labelPause
+				( running
+					? button!.dataset.labelPlay
+					: button!.dataset.labelPause )!
 			);
 		};
 		button?.addEventListener( 'click', onPress );

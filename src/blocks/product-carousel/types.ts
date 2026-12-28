@@ -1,6 +1,13 @@
 import type { ShadowValues } from '@Components/box-shadow-control';
 import type { CarouselAttributes, GlobalAttributes } from '@Carousel/types';
-import type { AttributeValue, Device, Responsive } from '@Utils/types';
+import type {
+	AttributeValue,
+	Device,
+	Responsive,
+	StoreProduct,
+} from '@Utils/types';
+import type { RefObject } from 'react';
+import type { SwiperOptions } from 'swiper/types';
 import type attributes from './attributes';
 import type { baseStyles } from './presets/baseStyles';
 
@@ -99,3 +106,146 @@ export interface Variation {
 
 /** Values by attribute key, such as `attribute_pa_color`. */
 export type ChosenValues = Record< string, string >;
+
+/** A category, a tag or a brand of a product. */
+interface ProductTerm {
+	id: number;
+	name: string;
+	slug: string;
+	link?: string;
+}
+
+interface ProductImage {
+	src: string;
+	srcset?: string;
+	sizes?: string;
+	thumbnail?: string;
+	thumbnail_srcset?: string;
+	thumbnail_sizes?: string;
+	alt?: string;
+}
+
+interface ProductAttribute {
+	/** 0 for an attribute of this product only. */
+	id: number;
+	name: string;
+	has_variations: boolean;
+	terms?: { slug: string; name: string }[];
+}
+
+/** What the card reads of a product, or of a variation, of the Store API. */
+export interface Product extends StoreProduct {
+	name: string;
+	type?: string;
+	/** The values of a variation, such as `Color: Blue, Size: S`. */
+	variation?: string;
+	permalink?: string;
+	short_description?: string;
+	description?: string;
+	on_sale?: boolean;
+	prices?: StoreProduct[ 'prices' ] & {
+		regular_price?: string;
+		sale_price?: string;
+	};
+	price_html?: string;
+	average_rating: string;
+	review_count: number;
+	images?: ProductImage[];
+	categories?: ProductTerm[];
+	tags?: ProductTerm[];
+	brands?: ProductTerm[];
+	attributes?: ProductAttribute[];
+	variations?: { id: number }[];
+	is_purchasable?: boolean;
+	is_in_stock?: boolean;
+	is_on_backorder?: boolean;
+	sold_individually?: boolean;
+	stock_availability?: { text?: string; class?: string };
+	add_to_cart?: {
+		text?: string;
+		description?: string;
+		minimum?: number;
+		maximum?: number;
+		multiple_of?: number;
+	};
+	weight?: string;
+	dimensions?: Record< string, string >;
+	formatted_weight?: string;
+	formatted_dimensions?: string;
+}
+
+/** A badge beside the sale badge. */
+export interface BadgeItem {
+	key: string;
+	className: string;
+	text: string;
+	/** Corner of the image. */
+	position: string;
+}
+
+export interface BadgeSettings {
+	items: BadgeItem[];
+	newDays: number;
+	bestSellerCount: number;
+	topRatedMin: number;
+	customCategories: number[];
+	customTags: number[];
+}
+
+/** IDs of the products that earn a badge, `null` until they are known. */
+export interface BadgeData {
+	fresh: Set< number > | null;
+	featured: Set< number > | null;
+	bestSellers: Set< number > | null;
+}
+
+/** A product of the REST API of WooCommerce, with its custom fields. */
+export interface MetaRow {
+	id: number;
+	meta_data?: { key: string; value: unknown }[];
+}
+
+/** The rows of the last answer, with the request they answer. */
+export interface MetaRows {
+	path: string | null;
+	rows: MetaRow[];
+}
+
+/** The variations of the last answer, with the IDs of their products. */
+export interface LoadedVariations {
+	key: string;
+	list: Product[];
+}
+
+/** What the server answers about the slider around the cards. */
+export interface SliderParts {
+	settings?: SwiperOptions;
+	/** Classes of the wrapper. */
+	classes?: string[];
+	regionLabel?: string;
+	/** Markup, empty for a part that is off. */
+	navInside: string;
+	navOutside: string;
+	paginationInside: string;
+	paginationOutside: string;
+	playPause: string;
+}
+
+export interface SliderShell extends SliderParts {
+	/** Another one for each answer. */
+	version: number;
+	/** The preset the slider was built for. */
+	presetStyle: string;
+}
+
+export interface EditorSwiperProps {
+	/** The `.swiper` element. */
+	swiperRef: RefObject< HTMLElement >;
+	shell: SliderShell | null;
+	/** Previewed device. */
+	deviceType: Device;
+	/** Whether the autoplay holds. */
+	isHeld: boolean;
+	/** Changes when the slides change. */
+	rebuildKey: string;
+}

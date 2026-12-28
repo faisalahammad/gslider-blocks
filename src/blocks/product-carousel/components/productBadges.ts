@@ -17,6 +17,13 @@ import { useEffect, useMemo, useState } from '@wordpress/element';
 import { addQueryArgs } from '@wordpress/url';
 import { STORE_PRODUCTS_PATH } from '@Utils/getProductQueryArgs';
 import BADGE_KEYS, { badgePrefix } from '../attributes/badgeKeys';
+import type {
+	BadgeData,
+	BadgeSettings,
+	Product,
+	ProductCarouselAttributes,
+	Responsive,
+} from '../types';
 
 /** Corners a badge can sit in. */
 export const BADGE_POSITIONS = [
@@ -49,26 +56,33 @@ export { badgePrefix };
 /**
  * Whether a per-device toggle is on for any device.
  *
- * @param {Object} toggle Responsive toggle.
- * @return {boolean} Whether it shows anywhere.
+ * @param toggle Responsive toggle.
+ * @return Whether it shows anywhere.
  */
-const onAnyDevice = ( toggle ) =>
+const onAnyDevice = ( toggle: Responsive< boolean > ) =>
 	!! toggle &&
 	typeof toggle === 'object' &&
-	[ 'Desktop', 'Tablet', 'Mobile' ].some( ( device ) => !! toggle[ device ] );
+	( [ 'Desktop', 'Tablet', 'Mobile' ] as const ).some(
+		( device ) => !! toggle[ device ]
+	);
 
 /**
  * A number setting from the Desktop key, kept within its range.
  *
- * @param {*}      raw      Stored responsive map or number.
- * @param {number} fallback Default.
- * @param {number} min      Lowest value.
- * @param {number} max      Highest value.
- * @return {number} Number.
+ * @param raw      Stored responsive map or number.
+ * @param fallback Default.
+ * @param min      Lowest value.
+ * @param max      Highest value.
+ * @return Number.
  */
-const readNumber = ( raw, fallback, min, max ) => {
+const readNumber = (
+	raw: Responsive< string | number > | number,
+	fallback: number,
+	min: number,
+	max: number
+) => {
 	const value = parseFloat(
-		raw && typeof raw === 'object' ? raw.Desktop : raw
+		( raw && typeof raw === 'object' ? raw.Desktop : raw ) as string
 	);
 	return Number.isFinite( value )
 		? Math.min( max, Math.max( min, value ) )
@@ -78,10 +92,10 @@ const readNumber = ( raw, fallback, min, max ) => {
 /**
  * Plain text of a badge, without tags.
  *
- * @param {*} text Stored text.
- * @return {string} Text.
+ * @param text Stored text.
+ * @return Text.
  */
-const plainText = ( text ) =>
+const plainText = ( text: string ) =>
 	String( text || '' )
 		// As wp_strip_all_tags(): script and style content goes too.
 		.replace( /<(script|style)[^>]*?>[\s\S]*?<\/\1>/gi, '' )
@@ -91,10 +105,10 @@ const plainText = ( text ) =>
 /**
  * Badge settings of a block, as ProductBadges::parse() reads them.
  *
- * @param {Object} attributes Block attributes.
- * @return {Object|null} Settings, or null when no badge is on.
+ * @param attributes Block attributes.
+ * @return Settings, or null when no badge is on.
  */
-export const parseBadges = ( attributes ) => {
+export const parseBadges = ( attributes: ProductCarouselAttributes ) => {
 	const items = BADGES.filter( ( { name } ) =>
 		onAnyDevice( attributes[ `show${ name }` ] )
 	)
@@ -116,9 +130,9 @@ export const parseBadges = ( attributes ) => {
 	if ( ! items.length ) {
 		return null;
 	}
-	const ids = ( list ) =>
+	const ids = ( list: number[] ) =>
 		( Array.isArray( list ) ? list : [] )
-			.map( ( id ) => parseInt( id, 10 ) )
+			.map( ( id ) => parseInt( id as unknown as string, 10 ) )
 			.filter( ( id ) => id > 0 );
 
 	return {
@@ -137,19 +151,19 @@ export const parseBadges = ( attributes ) => {
 };
 
 /** ID lists kept for the editor session. */
-const cache = new Map();
+const cache = new Map< string, Set< number > >();
 
 /**
  * IDs of the products a Store API request returns.
  *
- * @param {Object|null} args Query arguments, or null for no request.
- * @return {Set<number>|null} IDs, or null while loading.
+ * @param args Query arguments, or null for no request.
+ * @return IDs, or null while loading.
  */
-const useProductIds = ( args ) => {
+const useProductIds = ( args: Record< string, unknown > | null ) => {
 	const path = args
 		? addQueryArgs( STORE_PRODUCTS_PATH, { ...args, _fields: 'id' } )
 		: null;
-	const [ ids, setIds ] = useState( () => cache.get( path ) || null );
+	const [ ids, setIds ] = useState( () => cache.get( path! ) || null );
 
 	useEffect( () => {
 		if ( ! path ) {
@@ -157,12 +171,12 @@ const useProductIds = ( args ) => {
 			return;
 		}
 		if ( cache.has( path ) ) {
-			setIds( cache.get( path ) );
+			setIds( cache.get( path )! );
 			return;
 		}
 		let active = true;
 		setIds( null );
-		apiFetch( { path } )
+		apiFetch< Product[] >( { path } )
 			.then( ( products ) => {
 				const list = new Set(
 					( Array.isArray( products ) ? products : [] ).map(
@@ -187,12 +201,15 @@ const useProductIds = ( args ) => {
  * The data the New, Featured and Best seller badges need, for the products
  * of the preview: one Store API request each, only for badges that are on.
  *
- * @param {Object|null} settings Settings from parseBadges().
- * @param {Array}       products Store API products of the preview.
- * @return {Object} Sets of matching product IDs.
+ * @param settings Settings from parseBadges().
+ * @param products Store API products of the preview.
+ * @return Sets of matching product IDs.
  */
-export const useBadgeData = ( settings, products ) => {
-	const on = ( key ) =>
+export const useBadgeData = (
+	settings: BadgeSettings | null,
+	products: Product[]
+) => {
+	const on = ( key: string ) =>
 		!! settings?.items.some( ( item ) => item.key === key );
 	const include = products.map( ( product ) => product.id ).join( ',' );
 	const perPage = Math.max( 1, products.length );
@@ -229,7 +246,7 @@ export const useBadgeData = ( settings, products ) => {
 				? {
 						orderby: 'popularity',
 						order: 'desc',
-						per_page: settings.bestSellerCount,
+						per_page: settings!.bestSellerCount,
 				  }
 				: null
 		),
@@ -239,13 +256,18 @@ export const useBadgeData = ( settings, products ) => {
 /**
  * Whether a product meets one badge's rule.
  *
- * @param {Object} product  Store API product.
- * @param {string} key      Badge key.
- * @param {Object} settings Settings from parseBadges().
- * @param {Object} data     Data from useBadgeData().
- * @return {boolean} Whether the product earns the badge.
+ * @param product  Store API product.
+ * @param key      Badge key.
+ * @param settings Settings from parseBadges().
+ * @param data     Data from useBadgeData().
+ * @return Whether the product earns the badge.
  */
-const earns = ( product, key, settings, data ) => {
+const earns = (
+	product: Product,
+	key: string,
+	settings: BadgeSettings,
+	data: BadgeData
+) => {
 	switch ( key ) {
 		case 'new':
 			return !! data.fresh?.has( product.id );
@@ -274,12 +296,16 @@ const earns = ( product, key, settings, data ) => {
 /**
  * The badges a product earns, in stacking order.
  *
- * @param {Object}      product  Store API product.
- * @param {Object|null} settings Settings from parseBadges().
- * @param {Object}      data     Data from useBadgeData().
- * @return {Array<{key: string, className: string, text: string, position: string}>} Badges.
+ * @param product  Store API product.
+ * @param settings Settings from parseBadges().
+ * @param data     Data from useBadgeData().
+ * @return Badges.
  */
-export const badgesFor = ( product, settings, data ) =>
+export const badgesFor = (
+	product: Product,
+	settings: BadgeSettings | null,
+	data: BadgeData
+) =>
 	settings
 		? settings.items.filter( ( item ) =>
 				earns( product, item.key, settings, data )
