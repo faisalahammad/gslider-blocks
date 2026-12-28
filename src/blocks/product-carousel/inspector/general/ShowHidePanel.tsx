@@ -3,9 +3,9 @@ import { __ } from '@wordpress/i18n';
 import { PanelBody } from '@wordpress/components';
 import ResponsiveToggleControl from '@Components/responsive-toggle-control';
 import ContentOrderControl from '@Components/content-order-control';
-import { normalizeElementOrder } from '../content-order';
-import { keepsPagination } from '../components/wayToMove';
-import type { ShowHidePanelProps } from '../types';
+import { normalizeElementOrder } from '../../content-order';
+import { keepsPagination } from '../../components/wayToMove';
+import type { ShowHidePanelProps } from '../../types';
 
 /** Parts of the card body, for the order control. */
 const ORDER_ITEMS = [

@@ -3,8 +3,8 @@ import { __ } from '@wordpress/i18n';
 import { PanelBody } from '@wordpress/components';
 import InputControls from '@Components/input-control';
 import Select2Control from '@Components/select2-control';
-import { SHARE_NETWORKS } from '../components/shareNetworks';
-import type { PanelProps } from '../types';
+import { SHARE_NETWORKS } from '../../components/shareNetworks';
+import type { PanelProps } from '../../types';
 
 /**
  * General panel for the share button: its text and the network links. The

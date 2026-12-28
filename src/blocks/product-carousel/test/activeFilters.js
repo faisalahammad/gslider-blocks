@@ -4,7 +4,7 @@
 import {
 	countActiveSettings,
 	readSourceKind,
-} from '../inspector/activeFilters';
+} from '../inspector/general/activeFilters';
 
 const none = { filters: 0, exclude: 0, more: 0 };
 

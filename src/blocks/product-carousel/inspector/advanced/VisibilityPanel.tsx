@@ -1,8 +1,8 @@
 /* eslint-disable import/no-unresolved */
 import { __ } from '@wordpress/i18n';
 import { PanelBody, ToggleControl } from '@wordpress/components';
-import { DEVICE_LABELS } from '../components/deviceVisibility';
-import type { Device, PanelProps } from '../types';
+import { DEVICE_LABELS } from '../../components/deviceVisibility';
+import type { Device, PanelProps } from '../../types';
 
 /**
  * Advanced panel that hides the whole block on chosen devices. The page

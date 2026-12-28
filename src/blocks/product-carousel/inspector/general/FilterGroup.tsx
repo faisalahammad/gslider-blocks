@@ -4,7 +4,7 @@
 import { _x, sprintf } from '@wordpress/i18n';
 import { useInstanceId } from '@wordpress/compose';
 import { useState } from '@wordpress/element';
-import type { FilterGroupProps } from '../types';
+import type { FilterGroupProps } from '../../types';
 
 /**
  * A group of settings inside a panel: a button that shows or hides them, with

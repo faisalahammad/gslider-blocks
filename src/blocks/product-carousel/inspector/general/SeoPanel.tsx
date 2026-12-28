@@ -1,6 +1,6 @@
 import { __ } from '@wordpress/i18n';
 import { PanelBody, ToggleControl } from '@wordpress/components';
-import type { PanelProps } from '../types';
+import type { PanelProps } from '../../types';
 
 /**
  * Inspector panel for image loading and the optional ItemList structured

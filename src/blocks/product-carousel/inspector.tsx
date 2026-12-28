@@ -22,37 +22,38 @@ import NavStylePanel from '@Carousel/inspector/NavStylePanel';
 import PaginationStylePanel from '@Carousel/inspector/PaginationStylePanel';
 import useIconMarkup from '@Carousel/inspector/useIconMarkup';
 import ResponsiveToggleControl from '@Components/responsive-toggle-control';
-import ProductsPanel from './inspector/ProductsPanel';
-import ShowHidePanel from './inspector/ShowHidePanel';
-import PresetPanel from './inspector/PresetPanel';
-import EmptyResultPanel from './inspector/EmptyResultPanel';
-import SeoPanel from './inspector/SeoPanel';
+import ProductsPanel from './inspector/general/ProductsPanel';
+import ShowHidePanel from './inspector/general/ShowHidePanel';
+import PresetPanel from './inspector/general/PresetPanel';
+import EmptyResultPanel from './inspector/general/EmptyResultPanel';
+import SeoPanel from './inspector/general/SeoPanel';
 import AnimationControl from '@Components/animation-control';
-import CardStylePanel from './inspector/CardStylePanel';
-import { ButtonPanel, ButtonStylePanel } from './inspector/ButtonPanels';
-import { RatingPanel, RatingStylePanel } from './inspector/RatingPanels';
-import StockStylePanel from './inspector/StockStylePanel';
-import { BadgesPanel, BadgesStylePanel } from './inspector/BadgePanels';
-import { TermsPanel, TermsStylePanel } from './inspector/TermPanels';
-import NamePanel from './inspector/NamePanel';
-import SharePanel from './inspector/SharePanel';
-import CardSourcePanel from './inspector/CardSourcePanel';
-import VisibilityPanel from './inspector/VisibilityPanel';
-import CountdownStylePanel from './inspector/CountdownPanels';
-import ImagePanel from './inspector/ImagePanel';
-import { MetaPanel, MetaStylePanel } from './inspector/MetaPanels';
-import ImageStylePanel from './inspector/ImageStylePanel';
-import {
-	DescriptionPanel,
-	DescriptionStylePanel,
-	ReadMoreStylePanel,
-} from './inspector/DescriptionPanels';
-import {
-	NameStylePanel,
-	PriceStylePanel,
-	SaleBadgeStylePanel,
-	OutOfStockBadgeStylePanel,
-} from './inspector/TextStylePanels';
+import CardStylePanel from './inspector/styles/CardStylePanel';
+import ButtonPanel from './inspector/general/ButtonPanel';
+import ButtonStylePanel from './inspector/styles/ButtonStylePanel';
+import RatingPanel from './inspector/general/RatingPanel';
+import RatingStylePanel from './inspector/styles/RatingStylePanel';
+import StockStylePanel from './inspector/styles/StockStylePanel';
+import BadgesPanel from './inspector/general/BadgesPanel';
+import BadgesStylePanel from './inspector/styles/BadgesStylePanel';
+import TermsPanel from './inspector/general/TermsPanel';
+import TermsStylePanel from './inspector/styles/TermsStylePanel';
+import NamePanel from './inspector/general/NamePanel';
+import SharePanel from './inspector/general/SharePanel';
+import CardSourcePanel from './inspector/general/CardSourcePanel';
+import VisibilityPanel from './inspector/advanced/VisibilityPanel';
+import CountdownStylePanel from './inspector/styles/CountdownStylePanel';
+import ImagePanel from './inspector/general/ImagePanel';
+import MetaPanel from './inspector/general/MetaPanel';
+import MetaStylePanel from './inspector/styles/MetaStylePanel';
+import ImageStylePanel from './inspector/styles/ImageStylePanel';
+import DescriptionPanel from './inspector/general/DescriptionPanel';
+import DescriptionStylePanel from './inspector/styles/DescriptionStylePanel';
+import ReadMoreStylePanel from './inspector/styles/ReadMoreStylePanel';
+import NameStylePanel from './inspector/styles/NameStylePanel';
+import PriceStylePanel from './inspector/styles/PriceStylePanel';
+import SaleBadgeStylePanel from './inspector/styles/SaleBadgeStylePanel';
+import OutOfStockBadgeStylePanel from './inspector/styles/OutOfStockBadgeStylePanel';
 import type {
 	ControlsProps,
 	OpenPanels,

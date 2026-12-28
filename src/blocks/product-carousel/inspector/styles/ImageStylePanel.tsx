@@ -8,7 +8,7 @@ import Select2Control from '@Components/select2-control';
 import SwitcherControl from '@Components/switcher-control';
 import ResponsiveSpacingControl from '@Components/responsive-spacing-control';
 import { BORDER_STYLES, NORMAL_HOVER } from '@Constants';
-import type { DevicePanelProps } from '../types';
+import type { DevicePanelProps } from '../../types';
 
 /** Aspect ratios of the image. */
 const RATIOS = [

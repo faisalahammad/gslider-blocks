@@ -31,7 +31,7 @@ import {
 } from '@Utils/getProductQueryArgs';
 import { META_COMPARE_OPTIONS } from '@Constants/query-constants';
 import { useProductTaxonomies } from '@Utils/hooks/useProductTaxonomies';
-import { VARIATION_CARD_SOURCES } from '../components/variationCards';
+import { VARIATION_CARD_SOURCES } from '../../components/variationCards';
 import ContentOrderControl from '@Components/content-order-control';
 import { useSkuLookup } from '@Utils/hooks/useSkuLookup';
 import FilterGroup from './FilterGroup';
@@ -51,7 +51,7 @@ import type {
 	StoreAttributeTerm,
 	TaxonomyTermPickerProps,
 	User,
-} from '../types';
+} from '../../types';
 
 /** Shared fallback so the user list stays the same array until it loads. */
 const NO_USERS: User[] = [];

@@ -5,7 +5,7 @@ import HtmlTagControl from '@Components/html-tag-control';
 import ResponsiveRangeControl from '@Components/responsive-range-control';
 import SwitcherControl from '@Components/switcher-control';
 import { syncAllDevices } from '@Carousel/inspector/deviceIndependent';
-import type { DevicePanelProps, Limit, Responsive } from '../types';
+import type { DevicePanelProps, Limit, Responsive } from '../../types';
 
 /** Tags the name can use; the card itself is not a heading level of its own. */
 const NAME_TAGS = [

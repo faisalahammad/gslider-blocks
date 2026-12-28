@@ -2,7 +2,7 @@
 import { __ } from '@wordpress/i18n';
 import { PanelBody } from '@wordpress/components';
 import InputControls from '@Components/input-control';
-import type { PanelProps } from '../types';
+import type { PanelProps } from '../../types';
 
 /**
  * Inspector panel for the message printed when no product matches.

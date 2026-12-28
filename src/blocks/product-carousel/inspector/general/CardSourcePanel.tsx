@@ -2,7 +2,7 @@
 import { __ } from '@wordpress/i18n';
 import { PanelBody } from '@wordpress/components';
 import SwitcherControl from '@Components/switcher-control';
-import type { PanelProps } from '../types';
+import type { PanelProps } from '../../types';
 
 /** Which card the carousel prints. */
 const SOURCES = [

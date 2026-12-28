@@ -4,8 +4,8 @@ import { useRef } from '@wordpress/element';
 import { PanelBody } from '@wordpress/components';
 import PresetSelector from '@Components/preset-selector';
 import useDerivedAttributes from '@Carousel/inspector/useDerivedAttributes';
-import { DEFAULT_PRESET, PRODUCT_CAROUSEL_PRESETS } from '../preset';
-import type { PanelProps, ProductCarouselAttributes } from '../types';
+import { DEFAULT_PRESET, PRODUCT_CAROUSEL_PRESETS } from '../../preset';
+import type { PanelProps, ProductCarouselAttributes } from '../../types';
 
 /**
  * Preset picker of the Product Carousel, as in Post Carousel: thumbnails,

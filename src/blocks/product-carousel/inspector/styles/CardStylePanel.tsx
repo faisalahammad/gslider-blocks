@@ -10,7 +10,7 @@ import BackgroundControl from '@Components/background-control';
 import SwitcherControl from '@Components/switcher-control';
 import ColorControl from '@Components/color-control';
 import BoxShadowSettingsControl from '@Components/box-shadow-control';
-import type { DevicePanelProps } from '../types';
+import type { DevicePanelProps } from '../../types';
 
 /** Where the name, price and button sit, relative to the image. */
 const CONTENT_POSITIONS = [

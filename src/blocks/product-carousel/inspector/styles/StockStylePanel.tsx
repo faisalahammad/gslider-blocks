@@ -4,7 +4,7 @@ import { PanelBody } from '@wordpress/components';
 import ColorControl from '@Components/color-control';
 import ResponsiveRangeControl from '@Components/responsive-range-control';
 import ResponsiveTypographyControl from '@Components/responsive-typography-control';
-import type { DevicePanelProps } from '../types';
+import type { DevicePanelProps } from '../../types';
 
 /**
  * Style panel for the stock status text and the stock bar.

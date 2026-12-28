@@ -1,23 +1,21 @@
 /* eslint-disable import/no-unresolved */
-import { __, sprintf } from '@wordpress/i18n';
+import { __ } from '@wordpress/i18n';
 import { PanelBody } from '@wordpress/components';
 import { Fragment } from '@wordpress/element';
-import ColorControl from '@Components/color-control';
 import InputControls from '@Components/input-control';
 import ResponsiveRangeControl from '@Components/responsive-range-control';
 import ResponsiveToggleControl from '@Components/responsive-toggle-control';
 import Select2Control from '@Components/select2-control';
 import { syncAllDevices } from '@Carousel/inspector/deviceIndependent';
-import BADGES, { badgePrefix } from '../attributes/badgeKeys';
+import BADGES, { badgePrefix } from '../../attributes/badgeKeys';
 import { useTermOptions } from './ProductsPanel';
+import { LABELS, isOn } from '../badges';
 import type {
 	BadgeNumberSetting,
 	BadgeNumberProps,
 	ControlsProps,
 	DevicePanelProps,
-	PanelProps,
-	Responsive,
-} from '../types';
+} from '../../types';
 
 /** Corners of a badge. */
 const POSITIONS = [
@@ -26,57 +24,6 @@ const POSITIONS = [
 	{ label: __( 'Bottom Left', 'gslider-blocks' ), value: 'bottom-left' },
 	{ label: __( 'Bottom Right', 'gslider-blocks' ), value: 'bottom-right' },
 ];
-
-/** Names and rules of the badges, as the panels show them. */
-const LABELS = {
-	new: {
-		title: __( 'New Badge', 'gslider-blocks' ),
-		help: __(
-			'Shown on products published in the last days set below.',
-			'gslider-blocks'
-		),
-	},
-	featured: {
-		title: __( 'Featured Badge', 'gslider-blocks' ),
-		help: __(
-			'Shown on products marked as featured in WooCommerce.',
-			'gslider-blocks'
-		),
-	},
-	best_seller: {
-		title: __( 'Best Seller Badge', 'gslider-blocks' ),
-		help: __(
-			'Shown on the shop’s most sold products that have at least one sale.',
-			'gslider-blocks'
-		),
-	},
-	top_rated: {
-		title: __( 'Top Rated Badge', 'gslider-blocks' ),
-		help: __(
-			'Shown on reviewed products rated at or above the minimum, when star ratings are on in WooCommerce.',
-			'gslider-blocks'
-		),
-	},
-	custom: {
-		title: __( 'Custom Badge', 'gslider-blocks' ),
-		help: __(
-			'Your text, shown on products in any of the chosen categories or tags.',
-			'gslider-blocks'
-		),
-	},
-};
-
-/**
- * Whether a per-device toggle is on for any device.
- *
- * @param toggle Responsive toggle.
- * @return Whether it shows anywhere.
- */
-const isOn = ( toggle: Responsive< boolean > ) =>
-	!! toggle &&
-	( [ 'Desktop', 'Tablet', 'Mobile' ] as const ).some(
-		( device ) => !! toggle[ device ]
-	);
 
 /**
  * The number setting of a badge (days, count or minimum rating).
@@ -198,7 +145,7 @@ const CustomBadgeTerms = ( { attributes, setAttributes }: ControlsProps ) => {
  * @param props.onToggle      Panel toggle callback.
  * @return Panel.
  */
-export const BadgesPanel = ( {
+const BadgesPanel = ( {
 	attributes,
 	setAttributes,
 	deviceType,
@@ -282,74 +229,4 @@ export const BadgesPanel = ( {
 	</PanelBody>
 );
 
-/**
- * Style panel for the badges that are on: text and background colours.
- *
- * @param props               Component properties.
- * @param props.attributes    Block attributes.
- * @param props.setAttributes Attribute setter.
- * @param props.isOpen        Whether the panel is open.
- * @param props.onToggle      Panel toggle callback.
- * @return Panel.
- */
-export const BadgesStylePanel = ( {
-	attributes,
-	setAttributes,
-	isOpen,
-	onToggle,
-}: PanelProps ) => {
-	const shown = BADGES.filter( ( { name } ) =>
-		isOn( attributes[ `show${ name }` ] )
-	);
-	return (
-		<PanelBody
-			title={ __( 'Product Badges', 'gslider-blocks' ) }
-			opened={ isOpen }
-			onToggle={ onToggle }
-		>
-			{ ! shown.length && (
-				<p className="components-base-control__help">
-					{ __(
-						'Turn a badge on in the Product Badges settings to style it.',
-						'gslider-blocks'
-					) }
-				</p>
-			) }
-			{ shown.map( ( { key, name, background } ) => {
-				const prefix = badgePrefix( name );
-				return (
-					<Fragment key={ key }>
-						<ColorControl
-							label={ sprintf(
-								/* translators: %s: badge name, such as "New Badge". */
-								__( '%s: Text Color', 'gslider-blocks' ),
-								LABELS[ key ].title
-							) }
-							color={ attributes[ `${ prefix }Color` ] }
-							onChangeColor={ ( value ) =>
-								setAttributes( {
-									[ `${ prefix }Color` ]: value,
-								} )
-							}
-							defaultColor="#ffffff"
-						/>
-						<ColorControl
-							label={ sprintf(
-								/* translators: %s: badge name, such as "New Badge". */
-								__( '%s: Background Color', 'gslider-blocks' ),
-								LABELS[ key ].title
-							) }
-							color={ attributes[ `${ prefix }BackgroundColor` ] }
-							onChangeColor={ ( value ) =>
-								setAttributes( {
-									[ `${ prefix }BackgroundColor` ]: value,
-								} )
-							}
-							defaultColor={ background }
-						/>
-					</Fragment>
-				);
-			} ) }
-		</PanelBody>
-	);
-};
+export default BadgesPanel;

@@ -13,9 +13,9 @@ import {
 	PRODUCT_LIST_SOURCES,
 	PRODUCT_TYPES,
 	parseProductQueryOptions,
-} from '../../../utils/getProductQueryArgs';
-import { VARIATION_CARD_SOURCES } from '../components/variationCards';
-import type { ProductCarouselAttributes } from '../types';
+} from '../../../../utils/getProductQueryArgs';
+import { VARIATION_CARD_SOURCES } from '../../components/variationCards';
+import type { ProductCarouselAttributes } from '../../types';
 
 /**
  * What kind of list a source makes, which decides the controls it shows.

@@ -4,7 +4,7 @@ import { PanelBody } from '@wordpress/components';
 import ColorControl from '@Components/color-control';
 import SwitcherControl from '@Components/switcher-control';
 import ResponsiveTypographyControl from '@Components/responsive-typography-control';
-import type { DevicePanelProps } from '../types';
+import type { DevicePanelProps } from '../../types';
 
 /** Countdown looks. */
 const STYLES = [

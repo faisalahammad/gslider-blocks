@@ -10,7 +10,7 @@ import type {
 	ImageSizeOption,
 	NamedImageSize,
 	PanelProps,
-} from '../types';
+} from '../../types';
 
 /** Image movement on hover and keyboard focus. */
 const ZOOM_EFFECTS = [
