@@ -76,6 +76,8 @@ import {
 import { bindRing, withRunningRing } from './runRing';
 import { bindUnfold, isUnfoldSlider, withRunningUnfold } from './runUnfold';
 import { prepareCurtain, withRunningCurtain } from './curtain';
+import fitNotch from './notch';
+import { prepareRise, withRunningRise } from './rise';
 import { withSlideEffect } from './slideEffect';
 import getThumbnails from './thumbnails';
 import {
@@ -327,6 +329,11 @@ document.addEventListener( 'DOMContentLoaded', () => {
 		if ( settings.parallax ) {
 			prepareCurtain( swiperEl );
 		}
+		const running = withRunningRise( settings );
+		if ( running !== settings ) {
+			prepareRise( swiperEl, true );
+			settings = running;
+		}
 
 		// Swiper moves to a slide that gets the focus, unless it knows that the
 		// slide is in view next to the active one.
@@ -381,6 +388,7 @@ document.addEventListener( 'DOMContentLoaded', () => {
 			markMotionless();
 			swiper.on( 'lock unlock', markMotionless );
 		}
+		fitNotch( swiperEl );
 		bindUnfold( swiper );
 		bindRing( swiper );
 		followDirection( swiper );

@@ -255,6 +255,20 @@ describe( 'timeNames', () => {
 		} );
 	} );
 
+	it( 'takes the time away when autoplay stops', () => {
+		const list = document.createElement( 'div' );
+		const listeners = {};
+		timeNames( {
+			pagination: { el: list },
+			on: ( name, listener ) => ( listeners[ name ] = listener ),
+		} );
+		listeners.autoplayTimeLeft( null, 0, 0.6 );
+		listeners.autoplayStop();
+		expect( list.style.getPropertyValue( '--gslider-name-time' ) ).toBe(
+			''
+		);
+	} );
+
 	it( 'does nothing without a list', () => {
 		let listener;
 		timeNames( { on: ( _, given ) => ( listener = given ) } );

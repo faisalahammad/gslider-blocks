@@ -110,15 +110,15 @@ describe( 'The layouts of a preset', () => {
 
 	it( 'prints its class before the one of the preset', () => {
 		expect(
-			presetClass( { presetStyle: 'hero', presetLayout: 'classic' } )
-		).toBe( ' has-layout-classic is-preset-hero' );
+			presetClass( { presetStyle: 'hero', presetLayout: 'notch' } )
+		).toBe( ' has-layout-notch is-preset-hero' );
 		[ undefined, '', 'a b', '"x' ].forEach( ( presetLayout ) =>
 			expect( presetClass( { presetStyle: 'hero', presetLayout } ) ).toBe(
 				' is-preset-hero'
 			)
 		);
 		expect(
-			presetClass( { presetStyle: '', presetLayout: 'classic' } )
+			presetClass( { presetStyle: '', presetLayout: 'notch' } )
 		).toBe( '' );
 	} );
 } );
@@ -227,7 +227,7 @@ describe( 'Image Slider presets', () => {
 		).toEqual( [] );
 	} );
 
-	it.each( [ 'classic', 'gradient' ] )(
+	it.each( [ 'notch', 'gradient' ] )(
 		'leaves nothing of an old look, background under the pointer %s',
 		( type ) => {
 			const red = '#ff0000';

@@ -1456,6 +1456,7 @@ class BlockParserTest {
 			// The numbers are in the front-end script, the name is in the attributes.
 			'creative' => [],
 			'curtain'  => [],
+			'rise'     => [],
 		];
 		foreach ( array_keys( $own_options ) as $effect ) {
 			$image = $this->normalize(

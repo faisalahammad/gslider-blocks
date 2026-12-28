@@ -1,0 +1,50 @@
+/*
+ * The effect Rise. Swiper stacks the slides and moves the pictures in them. See
+ * rise.ts.
+ */
+
+// The slow zoom, in a property of its own: Swiper moves the picture with
+// `transform`.
+@keyframes gslider-rise-zoom {
+
+	0% {
+		scale: var(--gslider-ken-burns-from, 1);
+	}
+
+	100% {
+		scale: var(--gslider-ken-burns-to, 1.15);
+	}
+}
+
+.gslider-image-slider-wrapper.is-effect-rise > .swiper.swiper-creative {
+
+	.gslider-image-item {
+		overflow: hidden;
+
+		> [data-swiper-parallax-y] {
+			transition-property: transform;
+			transition-timing-function: cubic-bezier(0.7, 0, 0.16, 1);
+		}
+	}
+
+	// The texts stand in one place. The old one is gone before the new one comes.
+	.gslider-image-slider-caption {
+		transition: opacity 0.45s ease 0.45s;
+	}
+
+	.swiper-slide:not(.swiper-slide-active) .gslider-image-slider-caption {
+		opacity: 0;
+		transition: opacity 0.2s ease;
+	}
+
+	.is-ken-burns-active .gslider-image-item img {
+		animation-name: gslider-rise-zoom;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+
+		.swiper-slide .gslider-image-slider-content-wrapper .gslider-image-slider-caption {
+			transition: none;
+		}
+	}
+}

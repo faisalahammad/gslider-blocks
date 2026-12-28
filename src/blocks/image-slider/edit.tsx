@@ -126,9 +126,12 @@ import showOriginal, { slideAt } from './showOriginal';
 import {
 	CURTAIN,
 	CURTAIN_CLASS,
+	clearCurtain,
 	curtainContent,
 	withRunningCurtain,
 } from './curtain';
+import fitNotch from './notch';
+import { prepareRise, RISE, RISE_CLASS, withRunningRise } from './rise';
 import { effectToSave, showsSingleSlide, withSlideEffect } from './slideEffect';
 import slideButton from './slideButton';
 import slideKey from './slideKey';
@@ -430,6 +433,11 @@ export default function Edit( {
 		! autoWidth &&
 		showsSingleSlide( CURTAIN, usedSettings.carouselPerColumn );
 
+	const isRise =
+		usedSettings.carouselEffect === RISE &&
+		! autoWidth &&
+		showsSingleSlide( RISE, usedSettings.carouselPerColumn );
+
 	/** Block props for container */
 	const blockProps = useBlockProps( {
 		className: `gslider-image-slider-wrapper ${ blockId } ${ navigationArrowPositionType } ${ navigationArrowPosition } ${
@@ -454,9 +462,9 @@ export default function Edit( {
 			centersFew ? ' has-few-centered' : ''
 		}${ unfoldPreviewClasses( attributes, deviceType ) }${
 			isRing( usedSettings ) && ! autoWidth ? ` ${ RING_CLASS }` : ''
-		}${ isCurtain ? ` ${ CURTAIN_CLASS }` : '' }${ namesClass(
-			preview
-		) }${ presetClass( attributes ) }`,
+		}${ isCurtain ? ` ${ CURTAIN_CLASS }` : '' }${
+			isRise ? ` ${ RISE_CLASS }` : ''
+		}${ namesClass( preview ) }${ presetClass( attributes ) }`,
 		...( carouselEffect === 'creative' && {
 			'data-transition-style': creativeTransitionStyle,
 		} ),
@@ -815,13 +823,21 @@ export default function Edit( {
 		}
 
 		// Initialize new Swiper instance
-		swiperInstanceRef.current = new window.Swiper(
-			swiperContainerRef.current,
+		const running = withRunningRise(
 			withRunningCurtain(
 				withRunningRing(
 					withRunningUnfold( settings, swiperContainerRef.current )
 				)
 			)
+		);
+		clearCurtain( swiperContainerRef.current );
+		prepareRise(
+			swiperContainerRef.current,
+			( settings.effect as string | undefined ) === RISE
+		);
+		swiperInstanceRef.current = new window.Swiper(
+			swiperContainerRef.current,
+			running
 		);
 		bindUnfold( swiperInstanceRef.current );
 		bindRing( swiperInstanceRef.current );
@@ -986,6 +1002,15 @@ export default function Edit( {
 	useEffect( () => {
 		loopingVideosRef.current?.sync();
 	}, [ showsButton, playsLoops ] );
+
+	/** The corner of the layout Notch follows its texts. */
+	useEffect(
+		() =>
+			swiperContainerRef.current
+				? fitNotch( swiperContainerRef.current )
+				: undefined,
+		[ images, attributes.presetLayout, showCaption, enableSlideButtons ]
+	);
 
 	/** Starts again when there are other images or arrows to look at. */
 	useEffect( () => {

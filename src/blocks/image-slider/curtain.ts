@@ -45,3 +45,20 @@ export const prepareCurtain = ( swiperEl: HTMLElement ) =>
 				content.setAttribute( name, value )
 			)
 		);
+
+/**
+ * Put the content back in its place. Swiper leaves it moved when the slider ends,
+ * and the editor keeps the elements for the next slider. Call it before that one
+ * starts.
+ *
+ * @param swiperEl The `.swiper` element.
+ */
+export const clearCurtain = ( swiperEl: HTMLElement ) =>
+	swiperEl
+		.querySelectorAll< HTMLElement >(
+			'.gslider-image-slider-content-wrapper'
+		)
+		.forEach( ( { style } ) => {
+			style.removeProperty( 'transform' );
+			style.removeProperty( 'transition-duration' );
+		} );

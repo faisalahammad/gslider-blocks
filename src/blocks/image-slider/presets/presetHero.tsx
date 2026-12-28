@@ -4,16 +4,16 @@ import type { Preset, PresetStyles } from './baseStyles';
 
 const noColor = '#00000000';
 const buttonPadding = { ...box( '0' ), top: '10', bottom: '10' };
+const notchPadding = { ...box( '4' ), top: '30', bottom: '18' };
+const notchButton = { top: '12', bottom: '12', left: '24', right: '24' };
 
 /**
- * The layout "Classic": one wide picture that plays on its own, with a very large
- * line of text on a dark fade. What no setting can say is in
- * `styles/_preset-hero.scss`.
+ * What the layouts share: a wide picture that plays on its own, with a very large
+ * line of text and a link.
  */
-export const heroClassicStyles: PresetStyles = {
+const sharedStyles: PresetStyles = {
 	...baseStyles,
 	presetStyle: 'hero',
-	presetLayout: 'classic',
 
 	carouselEffect: 'fade',
 	speed: allDevices( 700 ),
@@ -109,7 +109,7 @@ export const heroClassicStyles: PresetStyles = {
  * drawn over the one before it. More is in `styles/_hero-chapters.scss`.
  */
 export const heroStyles: PresetStyles = {
-	...heroClassicStyles,
+	...sharedStyles,
 	presetLayout: 'chapters',
 
 	carouselEffect: 'curtain',
@@ -167,6 +167,70 @@ export const heroStyles: PresetStyles = {
 };
 
 /**
+ * The layout "Notch": the text stands in a corner that is cut out of the picture,
+ * and the arrows in the one across from it. So the text is on the page itself and
+ * has its color. The next picture rises from below. The shape of the picture is
+ * in `styles/_hero-notch.scss`.
+ */
+export const heroNotchStyles: PresetStyles = {
+	...sharedStyles,
+	presetLayout: 'notch',
+
+	carouselEffect: 'rise',
+	speed: { Desktop: 1000, Tablet: 900, Mobile: 750 },
+	autoplayProgressColor: '',
+	autoplayProgressHeight: allDevices( 2 ),
+	kenBurnsEffect: 'none',
+
+	layoutHeight: { Desktop: '680', Tablet: '540', Mobile: '' },
+	imageAspectRatio: { Desktop: '', Tablet: '', Mobile: '2/3' },
+	globalNormalClassicColor: '',
+
+	imageCaptionGradient: false,
+	imageCaptionColor: '',
+	imageCaptionFontSize: { Desktop: '62', Tablet: '42', Mobile: '38' },
+	imageCaptionFontWeight: '500',
+	imageCaptionLineHeight: { Desktop: '62', Tablet: '43', Mobile: '39' },
+	imageCaptionLetterSpacing: {
+		Desktop: '-2.2',
+		Tablet: '-1.4',
+		Mobile: '-1.2',
+	},
+	imageCaptionPaddingDesktop: notchPadding,
+	imageCaptionPaddingTablet: notchPadding,
+	imageCaptionPaddingMobile: { ...notchPadding, top: '22' },
+
+	imageButtonFontSize: allDevices( '15' ),
+	imageButtonTextDecoration: 'none',
+	imageButtonBgColor: '#14181a',
+	imageButtonBgColorHover: '#3a4247',
+	imageButtonPaddingDesktop: notchButton,
+	imageButtonPaddingTablet: notchButton,
+	imageButtonPaddingMobile: notchButton,
+
+	navigationArrowsIconSwitcher: false,
+	navigationArrowPosition: 'top-right',
+	navigationArrowPositionTopOffset: allDevices( '0' ),
+	navigationArrowPositionTopOffsetUnits: allDevices( 'px' ),
+	navigationArrowPositionRightOffset: allDevices( '0' ),
+	navigationArrowPositionBottomOffset: allDevices( '' ),
+	navigationArrowPositionBottomOffsetUnits: allDevices( '%' ),
+	navigationArrowGap: allDevices( '8' ),
+	navigationArrowWidth: allDevices( '48' ),
+	navigationArrowHeight: allDevices( '48' ),
+	navigationArrowSize: allDevices( '16' ),
+	navigationArrowColor: '',
+	navigationArrowColorHover: '#ffffff',
+	navigationArrowNormalClassicColor: noColor,
+	navigationArrowHoverClassicColor: '#14181a',
+
+	paginationFractionColor: '',
+	paginationFractionFontSize: allDevices( '14' ),
+	paginationNormalDotsBgColor: '',
+	paginationActiveDotsBgColor: '',
+};
+
+/**
  * Picker thumbnail: one dark picture with two large lines of text, and a row of
  * names, each with a line above it. One line is filled in part.
  *
@@ -214,9 +278,9 @@ const presetHero: Preset = {
 			styles: heroStyles,
 		},
 		{
-			value: 'classic',
-			label: __( 'Classic', 'gslider-blocks' ),
-			styles: heroClassicStyles,
+			value: 'notch',
+			label: __( 'Notch', 'gslider-blocks' ),
+			styles: heroNotchStyles,
 		},
 	],
 	styles: heroStyles,

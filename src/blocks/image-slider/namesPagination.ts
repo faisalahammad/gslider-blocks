@@ -112,7 +112,7 @@ export const followNames = ( swiper: Swiper ) => {
 
 /**
  * Give the list the part of the time that has passed, for a line that fills at
- * the current name. Without autoplay the list never gets it.
+ * the current name. Without autoplay the list has none, and the line is full.
  *
  * @param swiper Swiper instance.
  */
@@ -126,5 +126,13 @@ export const timeNames = ( swiper: Swiper ) => {
 				'--gslider-name-time',
 				String( Math.min( 1, Math.max( 0, 1 - left ) ) )
 			)
+	);
+	// The time stands still from here, and the next name would take it over.
+	swiper.on(
+		'autoplayStop',
+		() =>
+			(
+				swiper.pagination?.el as HTMLElement | undefined
+			 )?.style.removeProperty( '--gslider-name-time' )
 	);
 };

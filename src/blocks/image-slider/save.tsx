@@ -10,6 +10,7 @@ import renderSVG from '@Utils/savedIcon';
 import captionClasses from './captionClasses';
 import { captionsData, captionsTrack } from './captionsFile';
 import { CURTAIN, CURTAIN_CLASS } from './curtain';
+import { RISE, RISE_CLASS } from './rise';
 import { splitClasses } from './captionSplit';
 import { withDeviceImages } from './deviceImages';
 import { hasImageOverlay, slideOverlayClass } from './imageOverlay';
@@ -23,7 +24,7 @@ import presetClass from './presetClass';
 import { FREE_DRAG, usesFreeDrag } from './freeDrag';
 import showsProgressLine from './progressLine';
 import { slideRows, withRows } from './rows';
-import { effectToSave } from './slideEffect';
+import { effectToSave, showsSingleSlide } from './slideEffect';
 import { hasSlowZoom } from './slowZoom';
 import slideButton from './slideButton';
 import slideKey from './slideKey';
@@ -171,6 +172,10 @@ export default function Save( { attributes: stored }: SaveProps ) {
 			isUnfold( attributes ) ? ' is-mode-unfold' : ''
 		}${ effect === RING ? ` ${ RING_CLASS }` : '' }${
 			effect === CURTAIN ? ` ${ CURTAIN_CLASS }` : ''
+		}${
+			effect === RISE && showsSingleSlide( RISE, carouselPerColumn )
+				? ` ${ RISE_CLASS }`
+				: ''
 		}${ namesClass( attributes ) }${ presetClass( chosen ) }`,
 		...( globalID ? { id: globalID } : {} ),
 	} );

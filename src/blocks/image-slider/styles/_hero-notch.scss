@@ -1,0 +1,366 @@
+@use "sass:list";
+
+// The custom properties go from the general case to the special ones.
+/* stylelint-disable no-descending-specificity */
+
+/*
+ * The layout "Notch" of the preset Hero. Two corners are cut out of the
+ * picture: one for the text, and one for the arrows. They are real holes, so
+ * the page shows there, whatever its background is.
+ *
+ * A mask makes the shape: seven rectangles, six discs for the outer corners and
+ * two pieces for the inner ones. Without a text or without arrows both sizes of
+ * its corner are 0, and the picture is a plain one with round corners.
+ */
+$r: var(--gslider-notch-radius);
+// The corner of the text.
+$w: var(--gslider-notch-width);
+$h: var(--gslider-notch-height);
+// The corner of the arrows.
+$a: var(--gslider-notch-arrows);
+$b: var(--gslider-notch-arrows-height);
+
+// With its unit, which `calc()` needs. The linter takes it away from a plain 0.
+$none: calc(0 * 1px);
+
+$full: linear-gradient(#000 0 0);
+$disc: radial-gradient(closest-side, #000 calc(100% - 0.5px), transparent);
+
+// The place of a layer from the other side: `calc(100% - x)` leaves x there.
+@mixin shape($side) {
+	$is-start: $side == left;
+	// From the side of the text, and from the one across from it.
+	$near: if($is-start, 0, 100%);
+	$far: if($is-start, 100%, 0);
+	$layers: (
+		$full calc(100% - $a - 2 * $r) calc(100% - $h - $r) $r 0,
+		$full calc(100% - $a) calc(100% - $h - 2 * $r) 0 $r,
+		$full calc(100% - $r) calc(100% - $h - max($b, $r) - $r) 0 max($b, $r),
+		$full 100% calc(100% - $h - $b - 2 * $r) 0 calc($b + $r),
+		$full calc(100% - $r) calc(100% - max($h, $r) - $b - $r) $far calc($b + $r),
+		$full calc(100% - $w) calc(100% - $b - 2 * $r) $far calc($b + $r),
+		$full calc(100% - $w - 2 * $r) calc(100% - $b - $r) if($is-start, calc(100% - $r), $r) calc($b + $r),
+		$disc calc(2 * $r) calc(2 * $r) 0 0,
+		$disc calc(2 * $r) calc(2 * $r) calc(100% - $a) 0,
+		$disc calc(2 * $r) calc(2 * $r) 100% $b,
+		$disc calc(2 * $r) calc(2 * $r) $near calc(100% - $h),
+		$disc calc(2 * $r) calc(2 * $r) if($is-start, $w, calc(100% - $w)) 100%,
+		$disc calc(2 * $r) calc(2 * $r) $far 100%,
+		radial-gradient(circle $r at $near 100%, transparent calc(100% - 0.5px), #000) $r $r if($is-start, calc($w - $r), calc(100% - $w + $r)) calc(100% - $h + $r),
+		radial-gradient(circle $r at 100% 0, transparent calc(100% - 0.5px), #000) $r $r calc(100% - $a + $r) calc($b - $r)
+	);
+	$images: ();
+	$sizes: ();
+	$places: ();
+
+	@each $image, $width, $height, $x, $y in $layers {
+		$images: list.append($images, $image, comma);
+		$sizes: list.append($sizes, $width $height, comma);
+		$places: list.append($places, $x $y, comma);
+	}
+
+	mask-image: $images;
+	mask-size: $sizes;
+	mask-position: $places;
+	mask-repeat: no-repeat;
+}
+
+// Set by notch.ts.
+$text: var(--gslider-notch-text, 170px);
+$nav: var(--gslider-notch-nav, 0px);
+$nav-height: var(--gslider-notch-nav-height, 0px);
+
+@mixin styles {
+
+	@keyframes gslider-notch-more {
+
+		0%,
+		90% {
+			mask-image: linear-gradient(#000 calc(100% - 64px), transparent);
+		}
+
+		100% {
+			mask-image: linear-gradient(#000 100%, transparent);
+		}
+	}
+
+	// Light: a color of the settings wins.
+	.gslider-image-slider-wrapper:where(.is-preset-hero.has-layout-notch) {
+
+		:is(.swiper-button-prev, .swiper-button-next) {
+			color: inherit;
+			box-shadow: inset 0 0 0 1px currentcolor;
+
+			@supports (color: color-mix(in srgb, red, transparent)) {
+				box-shadow: inset 0 0 0 1px color-mix(in srgb, currentcolor 32%, transparent);
+			}
+		}
+
+		.swiper-pagination-fraction {
+			color: inherit;
+		}
+
+		.swiper-pagination-bullet {
+			background: currentcolor;
+		}
+
+		.gslider-autoplay-progress-fill {
+			background-color: var(--gslider-autoplay-progress-color, currentcolor);
+		}
+
+		.gslider-image-slider-button {
+			line-height: 20px;
+			letter-spacing: 0;
+			border-radius: 99px;
+			// Its edge on a dark page.
+			box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.24);
+		}
+
+		.gslider-image-slider-content-wrapper .gslider-image-slider-caption {
+			color: inherit;
+			background: none;
+		}
+	}
+
+	.gslider-image-slider-wrapper.is-preset-hero.has-layout-notch {
+
+		.gslider-image-slider-caption {
+			text-align: start;
+			text-wrap: balance;
+		}
+
+		.gslider-image-item {
+			border-radius: 32px;
+		}
+
+		// Another effect, or several columns: the text stands on the picture.
+		&:not(.is-effect-rise, [class*="is-caption-below"], [class*="is-caption-split"]) .gslider-image-slider-content-wrapper .gslider-image-slider-caption {
+			padding: 72px 28px 32px;
+			border-radius: 0 0 32px 32px;
+			background: linear-gradient(transparent, rgba(6, 10, 12, 0.8));
+			color: #fff;
+		}
+
+		&:not(.is-effect-rise) {
+
+			:is(.swiper-button-prev, .swiper-button-next) {
+				background: #fff;
+				color: #14181a;
+			}
+
+			.swiper-pagination-fraction {
+				color: #fff;
+			}
+		}
+	}
+
+	.gslider-image-slider-wrapper.is-preset-hero.has-layout-notch.is-effect-rise {
+
+		> .swiper:not(.gslider-post-thumbs) {
+			container-type: inline-size;
+
+			&:has(> .top-right .swiper-button-next) {
+				--gslider-notch-nav: 104px;
+				--gslider-notch-nav-height: 48px;
+			}
+
+			> * {
+				--gslider-notch-radius: 32px;
+				--gslider-notch-room: 47cqi;
+				--gslider-notch-width: #{$none};
+				--gslider-notch-line: #{$none};
+				--gslider-notch-height: #{$none};
+				// With arrows 14px of room beside and below them.
+				--gslider-notch-arrows: calc(#{$nav} + min(#{$nav} * 99, 14px));
+				--gslider-notch-arrows-height: calc(#{$nav-height} + min(#{$nav-height} * 99, 14px));
+			}
+
+			@container (max-width: 639.98px) {
+
+				> * {
+					--gslider-notch-radius: 26px;
+					--gslider-notch-room: calc(100cqi - 52px);
+				}
+			}
+		}
+
+		.gslider-play-pause.gslider-play-pause.gslider-play-pause {
+			inset-block: 0 auto;
+			inset-inline: auto calc(#{$nav} + min(#{$nav} * 99, 8px));
+			width: 48px;
+			height: 48px;
+			background: none;
+			color: inherit;
+			box-shadow: inset 0 0 0 1px currentcolor;
+
+			@supports (color: color-mix(in srgb, red, transparent)) {
+				box-shadow: inset 0 0 0 1px color-mix(in srgb, currentcolor 32%, transparent);
+			}
+
+			&:dir(rtl) {
+				inset-inline: calc(#{$nav} + min(#{$nav} * 99, 8px)) auto;
+			}
+
+			&:hover {
+				background: #14181a;
+				color: #fff;
+			}
+		}
+
+		&:not([class*="is-caption-below"], [class*="is-caption-split"]) {
+
+			// The line with the time and the number, below the text.
+			> .swiper:has(> .gslider-autoplay-progress, > .swiper-pagination:not(.swiper-pagination-progressbar)) > * {
+				--gslider-notch-line: 40px;
+			}
+
+			> .swiper:has(.gslider-image-slider-caption) > * {
+				--gslider-notch-width: var(--gslider-notch-room);
+				--gslider-notch-height: calc(#{$text} + var(--gslider-notch-line));
+			}
+
+			// Pictures without a text have a small corner for the line.
+			> .swiper:not(:has(.gslider-image-slider-caption)):has(> .gslider-autoplay-progress, > .swiper-pagination:not(.swiper-pagination-progressbar)) > * {
+				--gslider-notch-height: 56px;
+				--gslider-notch-width: min(100cqi - 52px, 320px);
+			}
+
+			.gslider-image-slider-content-wrapper .gslider-image-slider-caption {
+				inset-block: auto var(--gslider-notch-line);
+				inset-inline: 0 auto;
+				width: calc($w - 20px);
+				// A long text scrolls, and leaves a part of the picture.
+				max-height: calc(64% - var(--gslider-notch-line));
+				overflow: hidden auto;
+				scrollbar-width: thin;
+
+				// Its end fades while more follows.
+				@supports (animation-timeline: scroll(self)) {
+					animation: gslider-notch-more linear both;
+					animation-timeline: scroll(self);
+				}
+			}
+
+			// Tab would stop at a box that scrolls in a slide behind.
+			.swiper-slide:not(.swiper-slide-active) .gslider-image-slider-caption {
+				overflow: hidden;
+			}
+
+			.gslider-autoplay-progress {
+				inset-block: auto 18px;
+				inset-inline: 4px auto;
+				width: calc($w - 100px);
+				background: rgba(128, 128, 128, 0.35);
+			}
+
+			.swiper-pagination:is(.swiper-pagination-fraction, .swiper-pagination-bullets) {
+				inset-block: auto 8px;
+				inset-inline: 4px auto;
+				width: calc($w - 28px);
+				transform: none;
+				text-align: end;
+				line-height: 20px;
+				font-variant-numeric: tabular-nums;
+				pointer-events: none;
+
+				> * {
+					pointer-events: auto;
+				}
+			}
+
+			// Dots can take the whole line, so the time goes below them.
+			.swiper-pagination.swiper-pagination-bullets {
+				text-align: start;
+
+				~ .gslider-autoplay-progress {
+					inset-block-end: 2px;
+					width: calc($w - 32px);
+				}
+			}
+		}
+
+		// The text stands below or beside the picture, and the number under it.
+		&:is([class*="is-caption-below"], [class*="is-caption-split"]) .swiper-pagination-fraction {
+			padding-block-end: 8px;
+			text-align: start;
+			text-indent: 4px;
+		}
+
+		&[class*="is-caption-below"] .gslider-image-slider-content-wrapper .gslider-image-slider-caption {
+			align-self: stretch;
+		}
+
+		.gslider-image-item {
+			border-radius: 0;
+
+			@include shape(left);
+
+			&:dir(rtl) {
+
+				@include shape(right);
+			}
+		}
+
+		// One picture has nothing to wait for.
+		&:not(:has(.swiper-wrapper > :nth-child(2))) > .swiper {
+
+			> .gslider-play-pause,
+			> .gslider-autoplay-progress,
+			> .swiper-pagination.swiper-pagination.swiper-pagination {
+				display: none;
+			}
+
+			> * {
+				--gslider-notch-line: #{$none};
+			}
+		}
+
+		// The button that stops the slider stands beside the arrows.
+		&:has(.swiper-wrapper > :nth-child(2)) > .swiper:has(> .gslider-play-pause:not([hidden])) > * {
+			--gslider-notch-arrows: calc(#{$nav} + min(#{$nav} * 99, 8px) + 62px);
+			--gslider-notch-arrows-height: calc(max(#{$nav-height}, 48px) + 14px);
+		}
+
+		// The headline of a narrow column on a computer or a tablet.
+		@media (min-width: 768px) {
+
+			> .swiper:not(.gslider-post-thumbs) {
+
+				@container (max-width: 639.98px) {
+
+					.gslider-image-slider-caption {
+						zoom: 0.62;
+					}
+
+					.gslider-image-slider-button {
+						zoom: 1.6129;
+					}
+				}
+			}
+		}
+
+		// `zoom` makes a length smaller, and leaves a part of the picture alone.
+		&:not([class*="is-caption-below"], [class*="is-caption-split"]) > .swiper:not(.gslider-post-thumbs) {
+
+			@media (min-width: 768px) {
+
+				@container (max-width: 639.98px) {
+
+					.gslider-image-slider-content-wrapper .gslider-image-slider-caption {
+						inset-block-end: calc(var(--gslider-notch-line) / 0.62);
+						width: calc(($w - 20px) / 0.62);
+						max-height: calc(64% - var(--gslider-notch-line) / 0.62);
+					}
+				}
+			}
+		}
+
+		@media (forced-colors: active) {
+
+			.gslider-autoplay-progress-fill {
+				forced-color-adjust: none;
+				background: CanvasText;
+			}
+		}
+	}
+}

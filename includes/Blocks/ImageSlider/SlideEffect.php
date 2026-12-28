@@ -33,7 +33,7 @@ if ( ! class_exists( SlideEffect::class, false ) ) {
 		 *
 		 * @var string[]
 		 */
-		private const SINGLE_SLIDE_EFFECTS = [ 'fade', 'flip', 'cube', 'cards', 'creative', 'curtain' ];
+		private const SINGLE_SLIDE_EFFECTS = [ 'fade', 'flip', 'cube', 'cards', 'creative', 'curtain', 'rise' ];
 
 		/**
 		 * Resolves the effect the slider runs with.

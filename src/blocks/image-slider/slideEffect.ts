@@ -11,6 +11,7 @@ import type { Responsive } from '@Utils/types';
 import type { SwiperOptions } from 'swiper/types';
 import { CURTAIN } from './curtain';
 import { RING } from './ring';
+import { RISE } from './rise';
 
 /** Number of columns per device, as stored or as printed. */
 type Columns = Partial< Responsive< number | string | undefined > >;
@@ -22,6 +23,7 @@ const SINGLE_SLIDE_EFFECTS = [
 	'cards',
 	'creative',
 	CURTAIN,
+	RISE,
 ];
 
 /**

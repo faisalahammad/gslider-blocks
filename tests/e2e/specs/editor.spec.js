@@ -3387,15 +3387,15 @@ test( 'the preset Hero has a choice of layouts, and undo takes one back', async 
 		.locator( '.gslider-image-slider-wrapper' );
 	await expect( wrapper ).toHaveClass( /has-layout-chapters/ );
 
-	await layout.selectOption( 'classic' );
-	await expect.poll( chosen ).toEqual( [ 'hero', 'classic', 'fade' ] );
-	await expect( wrapper ).toHaveClass( /has-layout-classic/ );
+	await layout.selectOption( 'notch' );
+	await expect.poll( chosen ).toEqual( [ 'hero', 'notch', 'rise' ] );
+	await expect( wrapper ).toHaveClass( /has-layout-notch/ );
 	await page.evaluate( () =>
 		window.wp.data.dispatch( 'core/editor' ).undo()
 	);
 	await expect.poll( chosen ).toEqual( [ 'hero', 'chapters', 'curtain' ] );
 
-	await layout.selectOption( 'classic' );
+	await layout.selectOption( 'notch' );
 	await card( 'Orbit' ).click();
 	await expect.poll( chosen ).toEqual( [ 'orbit', '', 'ring' ] );
 	await expect( layout ).toHaveCount( 0 );

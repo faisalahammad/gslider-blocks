@@ -1,6 +1,7 @@
 import { resolveCarouselDirection } from '@Carousel/carouselEffect';
 import { CURTAIN } from './curtain';
 import { isRing } from './ring';
+import { RISE } from './rise';
 import { resolveByDevice } from '@Carousel/styling/mediaFrame';
 import type { Device, ImageSliderAttributes, Responsive } from './types';
 
@@ -27,6 +28,7 @@ type DirectionAttributes = Partial<
 export const canBeVertical = ( attributes: DirectionAttributes ): boolean =>
 	attributes.carouselEffect !== 'creative' &&
 	attributes.carouselEffect !== CURTAIN &&
+	attributes.carouselEffect !== RISE &&
 	! isRing( attributes ) &&
 	resolveCarouselDirection( attributes ) === 'vertical';
 

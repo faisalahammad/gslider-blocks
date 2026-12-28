@@ -159,7 +159,7 @@
 					}
 
 					&:not(:hover, .swiper-pagination-bullet-active) {
-						color: rgba(255, 255, 255, 0.78);
+						color: color-mix(in srgb, currentcolor 78%, transparent);
 					}
 
 					&::before {

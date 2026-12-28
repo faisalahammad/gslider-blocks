@@ -1,7 +1,7 @@
 /**
  * Internal dependencies
  */
-import { prepareCurtain, withRunningCurtain } from '../curtain';
+import { clearCurtain, prepareCurtain, withRunningCurtain } from '../curtain';
 import { isVertical } from '../vertical';
 
 const onDevices = ( value ) => ( {
@@ -33,6 +33,16 @@ describe( 'The effect Curtain', () => {
 		expect(
 			slider.querySelectorAll( '[data-swiper-parallax="72%"]' )
 		).toHaveLength( 3 );
+	} );
+
+	it( 'puts the content back for the next slider', () => {
+		const slider = document.createElement( 'div' );
+		slider.innerHTML =
+			'<div class="gslider-image-slider-content-wrapper" style="color: red; transform: translate3d(72%, 0px, 0px); transition-duration: 0ms;"></div>';
+		clearCurtain( slider );
+		expect( slider.firstChild.getAttribute( 'style' ) ).toBe(
+			'color: red;'
+		);
 	} );
 
 	it( 'does not go up and down', () => {

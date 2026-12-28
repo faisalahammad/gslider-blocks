@@ -892,6 +892,40 @@ const meet = ( a, b ) =>
 	a.top < b.bottom &&
 	a.bottom > b.top;
 
+/**
+ * Whether everything of the layout Notch has its place.
+ *
+ * @param {Element} root Wrapper of the slider.
+ * @return {Object} True for each part that is where it belongs.
+ */
+const notch = ( root ) => {
+	const box = ( selector ) =>
+		root.querySelector( selector ).getBoundingClientRect();
+	const read = ( name ) =>
+		parseFloat(
+			root
+				.querySelector( '.swiper' )
+				.style.getPropertyValue( `--gslider-notch-${ name }` )
+		);
+	const frame = box( '.swiper-slide-active .gslider-image-item' );
+	const text = box( '.swiper-slide-active .gslider-image-slider-caption' );
+	const button = box( '.gslider-play-pause' );
+	const next = box( '.swiper-button-next' );
+	return {
+		text:
+			text.height <= read( 'text' ) &&
+			Math.abs( frame.bottom - 40 - text.bottom ) < 2 &&
+			text.left >= frame.left &&
+			text.right < frame.right - 50,
+		controls:
+			Math.abs( next.right - frame.right ) < 2 &&
+			Math.abs( next.top - frame.top ) < 2 &&
+			button.right < frame.right - read( 'nav' ),
+		// The text leaves a part of the picture above it.
+		picture: text.top > frame.top + next.height + 30,
+	};
+};
+
 const openHero = async ( page, index ) => {
 	await page.goto( '/image-hero-layouts/' );
 	const slider = new Slider( page, 'image-slider' );
@@ -975,30 +1009,62 @@ test( 'hero, chapters: a slide without a caption shows its number alone', async 
 	await expect( names.nth( 1 ) ).toHaveAccessibleName( /\S{2,}/ );
 } );
 
-test( 'hero, classic: the headline keeps its words in a narrow column', async ( {
+for ( const [ name, width, index ] of [
+	[ 'computer', 1280, 4 ],
+	[ 'phone', 390, 4 ],
+	[ 'narrow column', 1280, 2 ],
+] ) {
+	test( `hero, notch: the text and the controls stand in the corners, ${ name }`, async ( {
+		page,
+	} ) => {
+		await page.setViewportSize( { width, height: 900 } );
+		const { root } = await openHero( page, index );
+		await expect( root ).toHaveClass( /has-layout-notch/ );
+		expect( await root.evaluate( lostWords ) ).toEqual( [] );
+		await expect
+			.poll( () => root.evaluate( notch ) )
+			.toEqual( { text: true, controls: true, picture: true } );
+	} );
+}
+
+test( 'hero, notch: the next picture rises in its frame, and the text changes in its place', async ( {
 	page,
 } ) => {
 	await page.setViewportSize( { width: 1280, height: 900 } );
-	const { root } = await openHero( page, 2 );
-	await expect( root ).toHaveClass( /has-layout-classic/ );
-	expect( await root.evaluate( lostWords ) ).toEqual( [] );
-	const broken = await root.evaluate( ( element ) => {
-		const text = document
-			.createTreeWalker(
-				element.querySelector(
-					'.swiper-slide-active .gslider-image-slider-caption'
-				),
-				window.NodeFilter.SHOW_TEXT
-			)
-			.nextNode();
-		return [ ...text.data.matchAll( /\S+/g ) ]
-			.filter( ( { 0: word, index } ) => {
-				const range = document.createRange();
-				range.setStart( text, index );
-				range.setEnd( text, index + word.length );
-				return range.getClientRects().length > 1;
-			} )
-			.map( ( [ word ] ) => word );
-	} );
-	expect( broken ).toEqual( [] );
+	const slider = await openHero( page, 4 );
+	const { root } = slider;
+	const look = () =>
+		root.evaluate( ( element ) => {
+			const { slides, activeIndex } =
+				element.querySelector( '.swiper' ).swiper;
+			const top = ( node ) =>
+				Math.round( node.getBoundingClientRect().top );
+			const active = slides[ activeIndex ];
+			const frame = active.querySelector( '.gslider-image-item' );
+			return {
+				text: active.querySelector( '.gslider-image-slider-caption' )
+					.textContent,
+				isInFrame: top( frame.firstElementChild ) === top( frame ),
+				// The frames never move, and only one text shows.
+				frames: new Set( Array.from( slides, top ) ).size,
+				texts: Array.from( slides ).filter(
+					( slide ) =>
+						window.getComputedStyle(
+							slide.querySelector(
+								'.gslider-image-slider-caption'
+							)
+						).opacity !== '0'
+				).length,
+			};
+		} );
+	await root.locator( '.gslider-play-pause' ).click();
+	await expect
+		.poll( look )
+		.toMatchObject( { isInFrame: true, frames: 1, texts: 1 } );
+	const { text } = await look();
+	await root.locator( '.swiper-button-next' ).click();
+	await expect
+		.poll( look )
+		.toMatchObject( { isInFrame: true, frames: 1, texts: 1 } );
+	expect( ( await look() ).text ).not.toBe( text );
 } );

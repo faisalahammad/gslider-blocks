@@ -313,7 +313,7 @@ export const OBJECT_FIT_OPTIONS = [
 	{ label: __( 'Scale-down', 'gslider-blocks' ), value: 'scale-down' },
 ];
 
-/** Fade, Flip, Cube, Cards, Creative and Curtain need one column on every device, see slideEffect.ts of the block. */
+/** Fade, Flip, Cube, Cards, Creative, Curtain and Rise need one column on every device, see slideEffect.ts of the block. */
 export const IMAGE_SLIDER_EFFECT_OPTIONS = [
 	{ label: __( 'Slide', 'gslider-blocks' ), value: 'slide' },
 	{ label: __( 'Coverflow', 'gslider-blocks' ), value: 'coverflow' },
@@ -323,6 +323,7 @@ export const IMAGE_SLIDER_EFFECT_OPTIONS = [
 	{ label: __( 'Cards', 'gslider-blocks' ), value: 'cards' },
 	{ label: __( 'Creative', 'gslider-blocks' ), value: 'creative' },
 	{ label: __( 'Curtain', 'gslider-blocks' ), value: 'curtain' },
+	{ label: __( 'Rise', 'gslider-blocks' ), value: 'rise' },
 	{ label: __( 'Ring', 'gslider-blocks' ), value: 'ring' },
 ];
 
