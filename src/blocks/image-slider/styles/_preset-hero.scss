@@ -47,6 +47,40 @@
 			pointer-events: auto;
 		}
 
+		// A text that is higher than the picture makes the picture higher. All the
+		// slides follow it. A vertical slider needs the height of its settings.
+		&:not([class*="is-caption-below"], [class*="is-caption-split"]) > .swiper:not(.swiper-vertical) > .swiper-wrapper > .swiper-slide {
+			display: flex;
+			flex-direction: column;
+			height: auto;
+
+			> .gslider-image-slider-content-wrapper {
+				flex: 1 0 auto;
+				// Where it cannot grow, the first lines are the ones that stay.
+				justify-content: flex-start;
+				min-height: min-content;
+
+				// A phone has a ratio in place of a height, which keeps to its size with
+				// `min-content`, and with `hidden`.
+				@media (max-width: 767px) {
+					overflow: clip;
+					min-height: auto;
+				}
+
+				> .gslider-image-item {
+					position: absolute;
+					inset: 0;
+				}
+
+				> .gslider-image-slider-caption {
+					position: relative;
+					flex: none;
+					align-self: stretch;
+					margin-block-start: auto;
+				}
+			}
+		}
+
 		// The part of the fade above the text, 48px in the shared rule. It ends
 		// slowly: an even fade of this height begins with a line on a bright sky.
 		// Written downward, because the shared rule turns it over.

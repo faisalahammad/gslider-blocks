@@ -65,10 +65,32 @@
 		.gslider-image-slider-caption {
 			text-align: start;
 			text-wrap: balance;
+			// A text that is too long for the door scrolls there.
+			max-height: 100%;
+			overflow: hidden auto;
+			scrollbar-width: thin;
 		}
 
-		&.has-caption-gradient .gslider-image-slider-content-wrapper .gslider-image-slider-caption::before {
-			height: 90px;
+		// A box that scrolls cuts off the fade above it. So the fade is in a border
+		// at the top, and the text ends below it.
+		&.has-caption-gradient .gslider-image-slider-content-wrapper .gslider-image-slider-caption {
+			border-top: 90px solid transparent;
+			background:
+				linear-gradient(to top, var(--gslider-caption-scrim-from), var(--gslider-caption-scrim-to)) padding-box no-repeat,
+				linear-gradient(to top, var(--gslider-caption-scrim-to), transparent) 0 0 / 100% 90px border-box no-repeat;
+
+			&::before {
+				content: none;
+			}
+		}
+
+		// A press on the text is meant for the link or the lightbox of the picture.
+		.gslider-image-item:has(.gslider-image-link) ~ .gslider-image-slider-caption {
+			pointer-events: none;
+
+			:is(a, button) {
+				pointer-events: auto;
+			}
 		}
 
 		// The bar would cross the round corners at the top.

@@ -30,6 +30,8 @@ $line: 112px;
 
 		.gslider-image-slider-content-wrapper .gslider-image-item {
 			overflow: visible;
+			// A tall picture would make the arch as high as itself.
+			min-height: 0;
 			// The shape is a setting of the box.
 			border-radius: inherit;
 			// They grow and shrink on one ground line.

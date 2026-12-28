@@ -658,6 +658,21 @@ const PAGES = {
 			} ) )
 		)
 	),
+	// One text that is higher than the picture, and one word without a break.
+	'image-odd-content': [ 'hero', 'unfold', 'framed', 'arches' ].map(
+		( name ) =>
+			preset(
+				name,
+				titledSlides.map( ( slide, index ) => ( {
+					...slide,
+					...[
+						{},
+						{ caption: 'First ' + 'a long line of text '.repeat( 18 ) },
+						{ caption: 'Uninterrupted'.repeat( 4 ) },
+					][ index ],
+				} ) )
+			)
+	),
 	// The second text is much longer than the others.
 	'image-thumbnails-long-caption': [
 		preset(

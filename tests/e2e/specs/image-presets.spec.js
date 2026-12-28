@@ -278,6 +278,72 @@ test( 'orbit: nothing turns with reduced motion', async ( { page } ) => {
 	expect( [ ring.number, ring.centered ] ).toEqual( [ 1, true ] );
 } );
 
+for ( const width of [ 390, 820 ] ) {
+	test( `texts and pictures of an unusual size, ${ width }px`, async ( {
+		page,
+	} ) => {
+		await page.setViewportSize( { width, height: 900 } );
+		// One picture three times as high as wide.
+		await page.route( '**/product-4.svg', ( route ) =>
+			route.fulfill( {
+				contentType: 'image/svg+xml',
+				body: '<svg xmlns="http://www.w3.org/2000/svg" width="500" height="1500"/>',
+			} )
+		);
+		const hero = await open( page, 'image-odd-content', 'hero' );
+		// Goes to a slide, and reads which part of its text is outside its box.
+		const outside = async ( slider, index, box ) => {
+			await slider.track.evaluate(
+				( { swiper }, to ) => swiper.slideTo( to, 0 ),
+				index
+			);
+			return slider.root.evaluate( ( root, selector ) => {
+				const slide = root.querySelector( '.swiper-slide-active' );
+				const range = document.createRange();
+				range.selectNodeContents(
+					slide.querySelector( '.gslider-image-slider-caption' )
+				);
+				const text = range.getBoundingClientRect();
+				const edge = slide
+					.querySelector( selector )
+					.getBoundingClientRect();
+				return {
+					top: Math.max( 0, Math.round( edge.top - text.top ) ),
+					bottom: Math.max(
+						0,
+						Math.round( text.bottom - edge.bottom )
+					),
+					end: Math.max( 0, Math.round( text.right - edge.right ) ),
+				};
+			}, box );
+		};
+		const picture = '.gslider-image-slider-content-wrapper';
+		const inside = { top: 0, bottom: 0, end: 0 };
+		expect( await outside( hero, 1, picture ) ).toEqual( inside );
+		expect( await outside( hero, 2, picture ) ).toEqual( inside );
+
+		const unfold = await open( page, 'image-odd-content', 'unfold' );
+		// It begins at the top, and the rest can be scrolled to.
+		expect( ( await outside( unfold, 1, picture ) ).top ).toBe( 0 );
+		await expect(
+			unfold.root.locator(
+				'.swiper-slide-active .gslider-image-slider-caption'
+			)
+		).toHaveCSS( 'overflow-y', 'auto' );
+
+		const framed = await open( page, 'image-odd-content', 'framed' );
+		expect(
+			( await outside( framed, 2, '.gslider-image-slider-caption' ) ).end
+		).toBe( 0 );
+
+		const arches = await open( page, 'image-odd-content', 'arches' );
+		const heights = await arches.track
+			.locator( '.gslider-image-item' )
+			.evaluateAll( ( items ) => items.map( ( el ) => el.offsetHeight ) );
+		expect( new Set( heights ).size ).toBe( 1 );
+	} );
+}
+
 test( 'gallery-grid: no room is kept for arrows that are not there', async ( {
 	page,
 } ) => {
