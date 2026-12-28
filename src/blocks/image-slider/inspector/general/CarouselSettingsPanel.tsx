@@ -13,6 +13,7 @@ import { canFillLoop } from '../../fillLoop';
 import { canDragFreely } from '../../freeDrag';
 import { setLoop, setRewind, setStopOnLastSlide } from '../../lastSlide';
 import { isMarquee, withMarquee } from '../../marquee';
+import { isMosaic, withMosaic } from '../../mosaic';
 import { hasPlayPause, setAutoplay } from '../../playPause';
 import showsProgressLine from '../../progressLine';
 import { slideRows, withRows } from '../../rows';
@@ -30,6 +31,10 @@ const CAROUSEL_MODE_OPTIONS = [
 
 const ONE_ROW_NOTES = {
 	marquee: __( 'Rows: a marquee always has one row.', 'gslider-blocks' ),
+	mosaic: __(
+		'Rows: the effect Mosaic has two images in each column.',
+		'gslider-blocks'
+	),
 	vertical: __(
 		'Rows: a vertical slider always has one row. Slide Direction is under Layout & Content Setting.',
 		'gslider-blocks'
@@ -100,9 +105,10 @@ const CarouselSettingsPanel = ( {
 	const unfold = isUnfold( attributes );
 	const used = withUnfold( attributes );
 	const rows = slideRows( used );
-	const shown = withRows( withVertical( withMarquee( used ) ) );
+	const shown = withMosaic( withRows( withVertical( withMarquee( used ) ) ) );
 	const autoWidth = autoWidthOf( shown.carouselAutoWidth );
 	const isNaturalWidth = !! autoWidth?.[ deviceType ];
+	const mosaic = isMosaic( shown ) && ! autoWidth;
 	const isSingleSlide = showsSingleSlide(
 		effectToSave( shown.carouselEffect, !! autoWidth ),
 		carouselPerColumn
@@ -114,6 +120,8 @@ const CarouselSettingsPanel = ( {
 		oneRowNote = '';
 	} else if ( marquee ) {
 		oneRowNote = ONE_ROW_NOTES.marquee;
+	} else if ( mosaic ) {
+		oneRowNote = ONE_ROW_NOTES.mosaic;
 	} else if ( vertical ) {
 		oneRowNote = ONE_ROW_NOTES.vertical;
 	} else if ( centeredSlides ) {
@@ -131,12 +139,18 @@ const CarouselSettingsPanel = ( {
 		! marquee &&
 		! unfold &&
 		! rows &&
+		! mosaic &&
 		( ! isSingleSlide || centeredSlides );
 
 	let loopHelp;
 	if ( rows ) {
 		loopHelp = __(
 			'With more than one row the slider rewinds instead: at the last slide, Next goes back to the first one.',
+			'gslider-blocks'
+		);
+	} else if ( mosaic ) {
+		loopHelp = __(
+			'The effect Mosaic is a wall with a first and a last image, so the slider rewinds instead: at the last slide, Next goes back to the first one.',
 			'gslider-blocks'
 		);
 	} else if ( isNaturalWidth ) {
@@ -322,10 +336,15 @@ const CarouselSettingsPanel = ( {
 						isRangeUnit={ false }
 					/>
 					<p className="components-base-control__help">
-						{ __(
-							'A decimal shows a part of the next slide: 1.2 is one slide and a fifth of the next one.',
-							'gslider-blocks'
-						) }
+						{ mosaic
+							? __(
+									'The effect Mosaic takes whole columns, up to 6. A narrow slider has fewer: 3 below 960 pixels and 2 below 600. The gap is 4% of the width at most.',
+									'gslider-blocks'
+							  )
+							: __(
+									'A decimal shows a part of the next slide: 1.2 is one slide and a fifth of the next one.',
+									'gslider-blocks'
+							  ) }
 					</p>
 				</>
 			) }
@@ -484,7 +503,7 @@ const CarouselSettingsPanel = ( {
 					setAttributes( { allowTouchMove: value } )
 				}
 			/>
-			{ ! unfold && canDragFreely( shown ) && (
+			{ ! unfold && ! mosaic && canDragFreely( shown ) && (
 				<ToggleControl
 					label={ __( 'Free Drag', 'gslider-blocks' ) }
 					help={ __(

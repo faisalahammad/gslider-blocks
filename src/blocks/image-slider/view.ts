@@ -74,6 +74,7 @@ import {
 	withRunningMarquee,
 } from './runMarquee';
 import { bindLineup, withRunningLineup } from './runLineup';
+import { bindMosaic, withRunningMosaic } from './runMosaic';
 import { bindRing, withRunningRing } from './runRing';
 import { bindUnfold, isUnfoldSlider, withRunningUnfold } from './runUnfold';
 import { prepareCurtain, withRunningCurtain } from './curtain';
@@ -328,6 +329,7 @@ document.addEventListener( 'DOMContentLoaded', () => {
 		settings = withRunningUnfold( settings, sliderContainer );
 		settings = withRunningRing( settings );
 		settings = withRunningLineup( settings );
+		settings = withRunningMosaic( settings );
 		settings = withRunningSlices( settings );
 		settings = withRunningCurtain( settings );
 		if ( settings.parallax ) {
@@ -396,6 +398,7 @@ document.addEventListener( 'DOMContentLoaded', () => {
 		bindUnfold( swiper );
 		bindRing( swiper );
 		bindLineup( swiper );
+		bindMosaic( swiper );
 		bindSlices( swiper );
 		bindRise( swiper );
 		followDirection( swiper );

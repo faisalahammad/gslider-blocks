@@ -33,7 +33,8 @@
       "rise",
       "slices",
       "ring",
-      "lineup"
+      "lineup",
+      "mosaic"
     ]
   },
   "totalAttributes": 497,
@@ -153,7 +154,8 @@
       "rise",
       "slices",
       "ring",
-      "lineup"
+      "lineup",
+      "mosaic"
     ],
     "carouselMode": [
       "carousel",

@@ -121,7 +121,9 @@ import showsProgressLine from './progressLine';
 import { slideRows, withRows } from './rows';
 import { columnsToFill, isRing, RING_CLASS } from './ring';
 import { isLineup, LINEUP_CLASS } from './lineup';
+import { isMosaic, MOSAIC_CLASS, withMosaic } from './mosaic';
 import { bindLineup, withRunningLineup } from './runLineup';
+import { bindMosaic, withRunningMosaic } from './runMosaic';
 import { bindRing, withRunningRing } from './runRing';
 import { bindUnfold, withRunningUnfold } from './runUnfold';
 import showOriginal, { slideAt } from './showOriginal';
@@ -222,7 +224,9 @@ export default function Edit( {
 	);
 	const attributes = useMemo( () => withUnfold( stored ), [ stored ] );
 	// What a marquee or a slider with rows leaves out is not in the preview either.
-	const preview = withNames( withRows( withMarquee( attributes ) ) );
+	const preview = withNames(
+		withMosaic( withRows( withMarquee( attributes ) ) )
+	);
 	const {
 		blockId,
 		deviceType,
@@ -479,6 +483,8 @@ export default function Edit( {
 			isRing( usedSettings ) && ! autoWidth ? ` ${ RING_CLASS }` : ''
 		}${
 			isLineup( usedSettings ) && ! autoWidth ? ` ${ LINEUP_CLASS }` : ''
+		}${
+			isMosaic( usedSettings ) && ! autoWidth ? ` ${ MOSAIC_CLASS }` : ''
 		}${ isCurtain ? ` ${ CURTAIN_CLASS }` : '' }${
 			isRise ? ` ${ RISE_CLASS }` : ''
 		}${ isSlices ? ` ${ SLICES_CLASS }` : '' }${ namesClass(
@@ -784,7 +790,8 @@ export default function Edit( {
 			watchSlidesProgress:
 				hasSlowZoom( { kenBurnsEffect } ) ||
 				isRing( { carouselEffect } ) ||
-				isLineup( { carouselEffect } ),
+				isLineup( { carouselEffect } ) ||
+				isMosaic( { carouselEffect } ),
 			...( vertical && { direction: 'vertical' } ),
 		};
 
@@ -837,11 +844,12 @@ export default function Edit( {
 			settings.thumbs = { swiper: thumbnails.swiper };
 		}
 
-		// As on the page. The whole ring or line would
-		// move.
+		// As on the page. The whole ring, line or wall
+		// would move.
 		if (
 			isRing( { carouselEffect } ) ||
 			isLineup( { carouselEffect } ) ||
+			isMosaic( { carouselEffect } ) ||
 			carouselEffect === SLICES
 		) {
 			applyReducedMotionSwiperSettings( settings );
@@ -850,11 +858,13 @@ export default function Edit( {
 		// Initialize new Swiper instance
 		const running = withRunningRise(
 			withRunningCurtain(
-				withRunningLineup(
-					withRunningRing(
-						withRunningUnfold(
-							withRunningSlices( settings ),
-							swiperContainerRef.current
+				withRunningMosaic(
+					withRunningLineup(
+						withRunningRing(
+							withRunningUnfold(
+								withRunningSlices( settings ),
+								swiperContainerRef.current
+							)
 						)
 					)
 				)
@@ -872,6 +882,7 @@ export default function Edit( {
 		bindUnfold( swiperInstanceRef.current );
 		bindRing( swiperInstanceRef.current );
 		bindLineup( swiperInstanceRef.current );
+		bindMosaic( swiperInstanceRef.current );
 		bindSlices( swiperInstanceRef.current );
 		bindRise( swiperInstanceRef.current );
 		thumbnails?.attach( swiperInstanceRef.current );

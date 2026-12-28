@@ -56,6 +56,7 @@ if ( ! class_exists( SliderStyles::class, false ) ) {
 			'is-direction-vertical',
 			'is-effect-curtain',
 			'is-effect-lineup',
+			'is-effect-mosaic',
 			'is-effect-ring',
 			'is-effect-rise',
 			'is-effect-slices',

@@ -103,7 +103,9 @@ export const buildNavigationDesktop = ( attributes: ImageSliderAttributes ) => {
 		`box-shadow: ${ value };${
 			LINE_PRESETS.includes( attributes.presetStyle ) ||
 			( attributes.presetStyle === 'coverflow' &&
-				attributes.presetLayout === 'lineup' )
+				attributes.presetLayout === 'lineup' ) ||
+			( attributes.presetStyle === 'gallery-grid' &&
+				attributes.presetLayout === 'mosaic' )
 				? ` --gslider-arrow-shadow: ${ value };`
 				: ''
 		}`;

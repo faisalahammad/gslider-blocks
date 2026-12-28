@@ -1,4 +1,5 @@
 @use "../../../carousel/styles/caption-position";
+@use "gallery-grid-mosaic" as mosaic;
 
 /*
  * Preset "Gallery Grid": what its settings in presets/presetGalleryGrid.tsx
@@ -7,7 +8,7 @@
 @mixin styles {
 
 	// Light: the number and the arrows of the settings win.
-	.gslider-image-slider-wrapper:where(.is-preset-gallery-grid) {
+	.gslider-image-slider-wrapper:where(.is-preset-gallery-grid:not(.has-layout-mosaic)) {
 
 		.swiper-pagination-fraction {
 			font-variant-numeric: tabular-nums;
@@ -25,7 +26,8 @@
 		}
 	}
 
-	.gslider-image-slider-wrapper.is-preset-gallery-grid {
+	// "Mosaic" has rules of its own.
+	.gslider-image-slider-wrapper.is-preset-gallery-grid:where(:not(.has-layout-mosaic)) {
 
 		.gslider-image-slider-caption {
 			align-self: stretch;
@@ -222,3 +224,4 @@
 }
 
 @include styles;
+@include mosaic.styles;

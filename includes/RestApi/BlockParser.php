@@ -647,7 +647,7 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 			}
 
 			// The Image Slider moves up and down as in vertical.ts. Slides of natural width stand side by side, so not there.
-			$is_vertical_image_slider = 'gslider-blocks/image-slider' === $block_name && class_exists( CarouselEffect::class ) && ! in_array( $carousel_effect, [ 'creative', 'curtain', 'lineup', 'ring', 'rise', 'slices' ], true ) && 'vertical' === CarouselEffect::resolve_direction( $attrs );
+			$is_vertical_image_slider = 'gslider-blocks/image-slider' === $block_name && class_exists( CarouselEffect::class ) && ! in_array( $carousel_effect, [ 'creative', 'curtain', 'lineup', 'mosaic', 'ring', 'rise', 'slices' ], true ) && 'vertical' === CarouselEffect::resolve_direction( $attrs );
 			$vertical_devices         = [];
 			if ( $is_vertical_image_slider ) {
 				$chosen = is_array( $attrs['carouselVerticalDevices'] ?? null ) ? $attrs['carouselVerticalDevices'] : [];
@@ -686,6 +686,17 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 				}
 				$is_single_slide = SlideEffect::shows_single_slide( $effect, $columns );
 				$effect          = SlideEffect::resolve( $effect, $columns );
+
+				// A wall has a first and a last picture, as in mosaic.ts. Images of natural width slide.
+				if ( 'mosaic' === $effect && 'marquee' !== ( $attrs['carouselMode'] ?? '' ) ) {
+					if ( in_array( true, $auto_width, true ) ) {
+						$effect = 'slide';
+					} else {
+						$attrs['rewind']         = ! empty( $attrs['rewind'] ) || ! empty( $attrs['infiniteLoop'] );
+						$attrs['infiniteLoop']   = false;
+						$attrs['centeredSlides'] = true;
+					}
+				}
 			}
 
 			$per_column     = is_array( $attrs['carouselPerColumn'] ?? null ) ? $attrs['carouselPerColumn'] : [];

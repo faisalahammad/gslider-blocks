@@ -617,6 +617,25 @@ const PAGES = {
 		preset( 'coverflow-lineup', titledSlides ),
 		'</div><!-- /wp:group -->',
 	],
+	// As wide as the window, with a loop in the settings and three pictures, with
+	// one, in a narrow column.
+	'image-mosaic': [
+		'<!-- wp:group {"align":"full"} --><div class="wp-block-group alignfull">',
+		preset( 'gallery-grid-mosaic', times( 9, titledSlide ) ),
+		preset( 'gallery-grid-mosaic', times( 3, titledSlide ), {
+			infiniteLoop: true,
+		} ),
+		preset( 'gallery-grid-mosaic', times( 1, titledSlide ) ),
+		'</div><!-- /wp:group -->',
+		'<!-- wp:html --><style>.e2e-narrow { width: 320px; }</style><!-- /wp:html -->',
+		'<!-- wp:group {"className":"e2e-narrow"} --><div class="wp-block-group e2e-narrow">',
+		preset( 'gallery-grid-mosaic', times( 9, titledSlide ) ),
+		'</div><!-- /wp:group -->',
+		// With the title on the picture, and the last one alone in its column.
+		preset( 'gallery-grid-mosaic', times( 3, titledSlide ), {
+			imageCaptionPosition: '',
+		} ),
+	],
 	// A ring with three pictures, with ten and with thirty.
 	'image-ring': [
 		'<!-- wp:group {"align":"full"} --><div class="wp-block-group alignfull">',

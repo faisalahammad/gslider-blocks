@@ -4,17 +4,19 @@ import type { Preset, PresetStyles } from './baseStyles';
 
 const black = '#0b0b0b';
 const square = box( '0' );
+const round = box( '50' );
 const captionPadding = { top: '10', bottom: '10', left: '12', right: '12' };
 
 /**
- * Two rows of square pictures in black and white, almost touching, that turn
- * like the pages of a book. What no setting can say is in
+ * The layout "Grid": two rows of square pictures in black and white, almost
+ * touching, that turn like the pages of a book. What no setting can say is in
  * `styles/_preset-gallery-grid.scss`, and the page with few pictures in
  * `pageFill.ts`.
  */
 export const galleryGridStyles: PresetStyles = {
 	...baseStyles,
 	presetStyle: 'gallery-grid',
+	presetLayout: 'grid',
 
 	carouselPerColumn: { Desktop: 4, Tablet: 3, Mobile: 2 },
 	carouselPerColumnGap: allDevices( 4 ),
@@ -73,6 +75,74 @@ export const galleryGridStyles: PresetStyles = {
 };
 
 /**
+ * The layout "Mosaic": one wall of pictures, two in each column. The front one is
+ * large, and its title stands in the corner beside it. The number and the arrows
+ * are below the wall. No color is set: they take the one of the page. What no
+ * setting can say is in `styles/_gallery-grid-mosaic.scss`.
+ */
+export const galleryGridMosaicStyles: PresetStyles = {
+	...baseStyles,
+	presetStyle: 'gallery-grid',
+	presetLayout: 'mosaic',
+
+	carouselEffect: 'mosaic',
+	carouselPerColumn: { Desktop: 4, Tablet: 3, Mobile: 2 },
+	carouselPerColumnGap: { Desktop: 12, Tablet: 10, Mobile: 8 },
+	centeredSlides: true,
+	infiniteLoop: false,
+	speed: allDevices( 960 ),
+	autoplayProgressColor: '',
+
+	imageAspectRatio: { Desktop: '4/3', Tablet: '1/1', Mobile: '3/4' },
+	imageFit: allDevices( 'cover' ),
+	imageBorderRadiusDesktop: box( '3' ),
+	imageBorderRadiusTablet: box( '3' ),
+	imageBorderRadiusMobile: box( '3' ),
+	imageLinkHoverEffect: 'scale',
+	imageLinkTransitionDuration: allDevices( 500 ),
+
+	showCaption: allDevices( true ),
+	imageCaptionPosition: 'below',
+	imageCaptionFontSize: { Desktop: '26', Tablet: '24', Mobile: '20' },
+	imageCaptionFontWeight: '600',
+	imageCaptionLineHeight: { Desktop: '31', Tablet: '29', Mobile: '24' },
+	imageCaptionLetterSpacing: {
+		Desktop: '-0.6',
+		Tablet: '-0.5',
+		Mobile: '-0.4',
+	},
+	imageCaptionColor: '',
+	imageCaptionNormalClassicColor: '',
+	imageCaptionPaddingDesktop: square,
+	imageCaptionPaddingTablet: square,
+	imageCaptionPaddingMobile: square,
+
+	navigationArrowsIconSwitcher: true,
+	navigationArrowsIconLeft: 'arrow-left-long',
+	navigationArrowsIconRight: 'arrow-right-long',
+	navigationArrowPosition: 'bottom-right',
+	navigationArrowPositionRightOffset: allDevices( '0' ),
+	navigationArrowPositionRightOffsetUnits: allDevices( 'px' ),
+	navigationArrowPositionBottomOffset: allDevices( '0' ),
+	navigationArrowPositionBottomOffsetUnits: allDevices( 'px' ),
+	navigationArrowGap: allDevices( '8' ),
+	navigationArrowWidth: allDevices( '48' ),
+	navigationArrowHeight: allDevices( '48' ),
+	navigationArrowSize: allDevices( '18' ),
+	navigationArrowColor: '',
+	navigationArrowNormalClassicColor: '',
+	navigationArrowHoverClassicColor: '',
+	navigationArrowDesktopBorderRadius: round,
+	navigationArrowTabletBorderRadius: round,
+	navigationArrowMobileBorderRadius: round,
+
+	paginationType: 'fraction',
+	paginationOutsideOffset: allDevices( '0' ),
+	paginationFractionFontSize: allDevices( '15' ),
+	paginationNormalDotsBgColor: '',
+};
+
+/**
  * Picker thumbnail: two rows of four gray squares, one of them in color, with
  * the number of the page and two black arrows below.
  *
@@ -112,10 +182,22 @@ const presetGalleryGrid: Preset = {
 	value: 'gallery-grid',
 	label: __( 'Gallery Grid', 'gslider-blocks' ),
 	description: __(
-		'Two rows of black and white squares that turn page by page.',
+		'Many pictures at once, close together. Choose the layout below.',
 		'gslider-blocks'
 	),
 	preview: <GalleryGridPreview />,
+	layouts: [
+		{
+			value: 'grid',
+			label: __( 'Grid', 'gslider-blocks' ),
+			styles: galleryGridStyles,
+		},
+		{
+			value: 'mosaic',
+			label: __( 'Mosaic', 'gslider-blocks' ),
+			styles: galleryGridMosaicStyles,
+		},
+	],
 	styles: galleryGridStyles,
 	attributes: presetAttributes( galleryGridStyles ),
 };

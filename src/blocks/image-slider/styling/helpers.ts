@@ -11,6 +11,7 @@ import {
 } from '@Carousel/styling/mediaFrame';
 import { hasDeviceImage } from '../deviceImages';
 import { centersFewSlides } from '../fewSlides';
+import { isMosaic } from '../mosaic';
 import { slideRows } from '../rows';
 import type { Device, ImageSliderAttributes, Responsive } from '../types';
 import { isVertical, verticalDevices } from '../vertical';
@@ -178,7 +179,8 @@ const verticalHeightDeclaration = (
  * follows from the width, or whose slides have their natural width: those need
  * the gap. The values are the ones save.js gives Swiper. A vertical slider needs
  * both for its height, and one with rows needs them and the number of rows. Few
- * slides need them to stand in the middle from the start.
+ * slides need them to stand in the middle from the start, and a mosaic to stand
+ * at all.
  *
  * @param attributes Block attributes.
  * @param device     `Desktop`, `Tablet` or `Mobile`.
@@ -199,6 +201,7 @@ const preInitDeclarations = (
 		! autoWidthOf( attributes.carouselAutoWidth ) &&
 		! vertical &&
 		! rows &&
+		! isMosaic( attributes ) &&
 		! centersFewSlides( attributes )
 	) {
 		return '';

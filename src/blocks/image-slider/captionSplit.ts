@@ -1,4 +1,5 @@
 import { isLineup } from './lineup';
+import { isMosaic } from './mosaic';
 import type { Device, ImageSliderAttributes } from './types';
 
 /** The attributes the split layout depends on. */
@@ -32,8 +33,8 @@ export const isSplit = ( {
  * place of this rule in the block.
  *
  * A slide of natural width is as wide as its image, which leaves no room beside
- * it. The effect Lineup cuts each image to its place on the line, so the text
- * is below the row. Everything else works with both places: several columns or
+ * it. The effects Lineup and Mosaic cut each image to its place, so the text
+ * is below it. Everything else works with both places: several columns or
  * rows, a marquee, a vertical slider, any other effect and the thumbnails.
  *
  * @param attributes                        Block attributes, after withMarquee()
@@ -54,12 +55,15 @@ export const stackReason = (
 		'carouselAutoWidth' | 'carouselEffect' | 'imageCaptionSplitStack'
 	>,
 	device: Device
-): '' | 'natural-width' | 'lineup' | 'chosen' => {
+): '' | 'natural-width' | 'lineup' | 'mosaic' | 'chosen' => {
 	if ( carouselAutoWidth?.[ device ] === true ) {
 		return 'natural-width';
 	}
 	if ( isLineup( { carouselEffect } ) ) {
 		return 'lineup';
+	}
+	if ( isMosaic( { carouselEffect } ) ) {
+		return 'mosaic';
 	}
 	return device === 'Mobile' ||
 		( device === 'Tablet' && imageCaptionSplitStack === 'tablet' )

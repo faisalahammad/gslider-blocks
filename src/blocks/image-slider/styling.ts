@@ -51,6 +51,7 @@ import buildThumbnails from './styling/buildThumbnailStyles';
 import buildFramed from './styling/buildFramedStyles';
 import buildUnfold from './styling/buildUnfoldStyles';
 import { withMarquee } from './marquee';
+import { withMosaic } from './mosaic';
 import { withNames } from './names';
 import { withRows } from './rows';
 import type { ImageSliderAttributes } from './types';
@@ -64,7 +65,9 @@ import { withVertical } from './vertical';
  */
 const generateImageSliderStyle = ( chosen: ImageSliderAttributes ) => {
 	const attributes = withNames(
-		withRows( withVertical( withMarquee( withUnfold( chosen ) ) ) )
+		withMosaic(
+			withRows( withVertical( withMarquee( withUnfold( chosen ) ) ) )
+		)
 	);
 	/** Start All Block Style */
 	const imageSliderCSS = `

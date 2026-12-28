@@ -38,6 +38,7 @@ import {
 } from './videoFile';
 import { RING, RING_CLASS } from './ring';
 import { LINEUP, LINEUP_CLASS } from './lineup';
+import { MOSAIC, MOSAIC_CLASS, withMosaic } from './mosaic';
 import { isUnfold, withUnfold } from './unfold';
 import { isVertical, verticalClasses, withVertical } from './vertical';
 import visibleSlides from './visibleSlides';
@@ -65,7 +66,7 @@ export default function Save( { attributes: stored }: SaveProps ) {
 	const chosen = withUnfold( stored );
 	const vertical = isVertical( chosen );
 	const attributes = withNames(
-		withRows( withVertical( withMarquee( chosen ) ) )
+		withMosaic( withRows( withVertical( withMarquee( chosen ) ) ) )
 	);
 	const rows = slideRows( attributes );
 	const centersFew = centersFewSlides( chosen );
@@ -174,7 +175,9 @@ export default function Save( { attributes: stored }: SaveProps ) {
 			isUnfold( attributes ) ? ' is-mode-unfold' : ''
 		}${ effect === RING ? ` ${ RING_CLASS }` : '' }${
 			effect === LINEUP ? ` ${ LINEUP_CLASS }` : ''
-		}${ effect === CURTAIN ? ` ${ CURTAIN_CLASS }` : '' }${
+		}${ effect === MOSAIC ? ` ${ MOSAIC_CLASS }` : '' }${
+			effect === CURTAIN ? ` ${ CURTAIN_CLASS }` : ''
+		}${
 			effect === RISE && showsSingleSlide( RISE, carouselPerColumn )
 				? ` ${ RISE_CLASS }`
 				: ''

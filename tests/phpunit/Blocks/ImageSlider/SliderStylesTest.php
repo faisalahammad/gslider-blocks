@@ -278,6 +278,7 @@ class SliderStylesTest {
 			array( array( 'features' ), $this->slider( 'is-effect-lineup' ), 'The effect Lineup' ),
 			array( array( 'features', 'preset-hero' ), $this->slider( 'is-effect-slices has-layout-slices is-preset-hero' ), 'The layout Slices of a preset' ),
 			array( array( 'features', 'preset-coverflow' ), $this->slider( 'is-effect-lineup has-layout-lineup is-preset-coverflow' ), 'The layout Lineup of a preset' ),
+			array( array( 'features', 'preset-gallery-grid' ), $this->slider( 'is-effect-mosaic has-layout-mosaic is-preset-gallery-grid' ), 'The layout Mosaic of a preset' ),
 		);
 		foreach ( $cases as list( $expected, $html, $message ) ) {
 			$this->assert_same( $expected, SliderStyles::names_for( $html ), $message );

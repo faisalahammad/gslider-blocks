@@ -3335,7 +3335,7 @@ test( 'the preset Arches fits into a narrow column of a wide page', async ( {
 	await press( page );
 } );
 
-test( 'the presets Hero and Coverflow have a choice of layouts, and undo takes one back', async ( {
+test( 'the presets Hero, Coverflow and Gallery Grid have a choice of layouts, and undo takes one back', async ( {
 	page,
 } ) => {
 	await openEditor( page, '/wp-admin/post-new.php' );
@@ -3441,6 +3441,39 @@ test( 'the presets Hero and Coverflow have a choice of layouts, and undo takes o
 		.poll( chosen )
 		.toEqual( [ 'coverflow', 'mirror', 'coverflow' ] );
 	await expect( wrapper ).not.toHaveClass( /is-effect-lineup/ );
+
+	await card( 'Gallery Grid' ).click();
+	await expect.poll( chosen ).toEqual( [ 'gallery-grid', 'grid', 'slide' ] );
+	await expect( wrapper ).toHaveClass( /has-rows/ );
+	await layout.selectOption( 'mosaic' );
+	await expect
+		.poll( chosen )
+		.toEqual( [ 'gallery-grid', 'mosaic', 'mosaic' ] );
+	await expect( wrapper ).toHaveClass( /is-effect-mosaic/ );
+	await expect( wrapper ).not.toHaveClass( /has-rows/ );
+	// The first picture is large, and the second one below it is cut to a part.
+	await expect
+		.poll( () =>
+			wrapper.evaluate( ( element ) =>
+				[ ...element.querySelectorAll( '.swiper-slide' ) ]
+					.slice( 0, 2 )
+					.map(
+						( slide ) =>
+							slide.querySelector( '.gslider-image-item' ).style
+								.clipPath
+					)
+			)
+		)
+		.toEqual( [
+			expect.stringMatching( /^inset\(0px round/ ),
+			expect.stringMatching( /^inset\((?!0px round)/ ),
+		] );
+	await page.evaluate( () =>
+		window.wp.data.dispatch( 'core/editor' ).undo()
+	);
+	await expect.poll( chosen ).toEqual( [ 'gallery-grid', 'grid', 'slide' ] );
+	await expect( wrapper ).not.toHaveClass( /is-effect-mosaic/ );
+	await expect( wrapper ).toHaveClass( /has-rows/ );
 
 	await card( 'Hero' ).click();
 	await layout.selectOption( 'notch' );

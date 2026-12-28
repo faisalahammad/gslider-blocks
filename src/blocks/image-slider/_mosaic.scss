@@ -1,0 +1,393 @@
+@use "sass:math";
+
+/*
+ * The effect Mosaic: one wall of pictures in columns, two in each. The front
+ * one makes its column wide and its own half high. runMosaic.ts sets the
+ * pictures in their places. A slide keeps the size of the front one all the
+ * time, so a move changes no layout.
+ *
+ * All slides lie in one cell of a grid, which is as high as the front picture
+ * and the highest text below it.
+ */
+// With its unit, for `calc()`.
+$none: 0 * 1px;
+$text: ".gslider-image-slider-caption";
+$box: ".gslider-image-slider-content-wrapper";
+$media: ".gslider-image-item > :first-child";
+
+// The same numbers as in mosaic.ts, for the time before the slider runs.
+@mixin measures {
+	--gslider-mosaic-chosen: var(--gslider-mosaic-columns, min(var(--gslider-per-view, 1), 6));
+	--gslider-mosaic-used: var(--gslider-mosaic-chosen);
+	--gslider-mosaic-space: var(--gslider-mosaic-gap, min(var(--gslider-gap, #{$none}), 4cqi));
+	--gslider-mosaic-foot: 172px;
+	--gslider-mosaic-side: 20px;
+	// The front one in a wall with enough pictures. Its height comes from this.
+	--gslider-mosaic-full: calc(100cqi - (var(--gslider-mosaic-chosen) - 1) * (max(31.8cqi - 4.15cqi * var(--gslider-mosaic-chosen), 9cqi) + var(--gslider-mosaic-space)));
+	// A column without the front, on average.
+	--gslider-mosaic-small: max(31.8cqi - 4.15cqi * var(--gslider-mosaic-used), 9cqi);
+	--gslider-mosaic-large: var(--gslider-mosaic-front, calc(100cqi - (var(--gslider-mosaic-used) - 1) * (var(--gslider-mosaic-small) + var(--gslider-mosaic-space))));
+	--gslider-mosaic-beside: var(--gslider-mosaic-text, calc(var(--gslider-mosaic-large) - var(--gslider-mosaic-small) - var(--gslider-mosaic-space)));
+
+	@container (max-width: 959.98px) {
+		--gslider-mosaic-chosen: var(--gslider-mosaic-columns, min(var(--gslider-per-view, 1), 3));
+		--gslider-mosaic-foot: 158px;
+		--gslider-mosaic-side: 18px;
+	}
+
+	@container (max-width: 599.98px) {
+		--gslider-mosaic-chosen: var(--gslider-mosaic-columns, min(var(--gslider-per-view, 1), 2));
+		--gslider-mosaic-foot: 120px;
+		--gslider-mosaic-side: 14px;
+	}
+
+	// Few pictures, in one, two or three columns.
+	@each $columns, $share in (3 22cqi, 2 30cqi, 1 30cqi) {
+
+		&:not(:has(> :nth-child(#{2 * $columns + 1}))) {
+			--gslider-mosaic-few: clamp(0, var(--gslider-mosaic-chosen) - #{$columns}, 1);
+			--gslider-mosaic-used: min(var(--gslider-mosaic-chosen), #{$columns});
+			--gslider-mosaic-small: calc((1 - var(--gslider-mosaic-few)) * (31.8cqi - 4.15cqi * var(--gslider-mosaic-used)) + var(--gslider-mosaic-few) * #{$share});
+		}
+	}
+}
+
+// Both before and after the start.
+@mixin wall {
+
+	> .swiper-wrapper {
+
+		@include measures;
+
+		display: grid;
+		grid-template: auto / 100%;
+		align-items: start;
+		justify-items: start;
+		height: auto;
+
+		> .swiper-slide {
+			grid-area: 1 / 1;
+			display: block;
+			width: var(--gslider-mosaic-large) !important;
+			height: auto;
+			margin: 0 !important;
+			// The place of the picture below the front one.
+			padding-block-end: calc(var(--gslider-mosaic-space) + var(--gslider-mosaic-foot));
+
+			// Alone in its column.
+			&:last-child:nth-child(odd) {
+				padding-block-end: 0;
+			}
+		}
+	}
+
+	// The settings of the frame are for one picture, and this is a wall.
+	#{$box} {
+		align-items: flex-start;
+		width: var(--gslider-mosaic-full);
+		padding: 0;
+		border: 0;
+		background: none;
+		box-shadow: none !important;
+		overflow: visible;
+	}
+
+	.gslider-image-item {
+		display: block;
+		width: 100%;
+		max-height: none;
+		margin: 0;
+		border-radius: inherit;
+		overflow: visible;
+	}
+
+	#{$media} {
+		position: absolute;
+		display: block;
+		max-width: none;
+		max-height: none;
+		margin: 0;
+
+		:is(img, picture) {
+			display: block;
+			width: 100%;
+			max-width: none;
+			height: 100%;
+			max-height: none;
+		}
+	}
+
+	.gslider-image-item > img:first-child,
+	#{$media} img {
+		object-fit: cover;
+	}
+
+	#{$text} {
+		inset-inline: 0 auto;
+		width: var(--gslider-mosaic-large);
+	}
+}
+
+// With the text in the corner beside the front picture.
+@mixin corner {
+
+	> .swiper-wrapper > .swiper-slide {
+		padding-block-end: 0;
+
+		// Alone in its column it has the whole width for its text.
+		&:last-child:nth-child(odd) {
+			--gslider-mosaic-foot: #{$none};
+
+			#{$text} {
+				width: 100%;
+			}
+		}
+
+		&:last-child:nth-child(odd):not(:has(#{$text})) #{$box} {
+			row-gap: 0;
+		}
+	}
+
+	#{$box} {
+		display: grid;
+		grid-template: auto minmax(var(--gslider-mosaic-foot), auto) / 100%;
+		row-gap: var(--gslider-mosaic-space);
+		align-items: start;
+		justify-content: start;
+		justify-items: start;
+		width: var(--gslider-mosaic-large);
+		height: auto;
+		aspect-ratio: auto;
+	}
+
+	// The height or the ratio of the settings.
+	.gslider-image-item {
+		width: var(--gslider-mosaic-full);
+	}
+
+	// A very long text scrolls.
+	#{$text} {
+		box-sizing: border-box;
+		width: calc(var(--gslider-mosaic-beside) - var(--gslider-mosaic-side));
+		max-height: 264px;
+		// No half line at the end.
+		max-height: round(down, 264px, 1lh);
+		overflow: hidden auto;
+		scrollbar-width: thin;
+		text-align: start;
+	}
+}
+
+// With the text on the picture its box has the size of the settings.
+.gslider-image-slider-wrapper.is-effect-mosaic:not(.is-caption-below, .is-caption-split) > .swiper:not(.gslider-post-thumbs) .gslider-image-item {
+	height: 100%;
+}
+
+.gslider-image-slider-wrapper.is-effect-mosaic > .swiper:not(.gslider-post-thumbs) {
+	container-type: inline-size;
+	// The slides are larger than what shows. With `hidden` the browser could
+	// scroll to the rest of them, as for the keyboard focus.
+	overflow: clip;
+}
+
+.gslider-image-slider-wrapper.is-effect-mosaic > .swiper:not(.gslider-post-thumbs).swiper-initialized {
+
+	@include wall;
+
+	> .swiper-wrapper {
+		// Its box is larger than what shows of it, and lies over the next ones.
+		> .swiper-slide {
+			pointer-events: none;
+		}
+
+		#{$box}::after {
+			inset-block: 0 auto;
+			inset-inline: 0 auto;
+			width: var(--gslider-mosaic-large);
+			height: var(--gslider-mosaic-height);
+		}
+
+		.gslider-image-item {
+			// The box around it can be hidden.
+			visibility: visible;
+			pointer-events: auto;
+
+			// More of the image can show than in front.
+			&::after {
+				inset: -200cqi;
+			}
+		}
+
+		#{$media} {
+			inset: var(--gslider-mosaic-media, 0);
+			width: var(--gslider-mosaic-media-width, 100%);
+			height: var(--gslider-mosaic-media-height, 100%);
+		}
+
+		#{$text} {
+			pointer-events: none;
+		}
+
+		> .swiper-slide-active #{$text} {
+			pointer-events: auto;
+		}
+
+		// A press on any other slide brings it to the front.
+		> .swiper-slide:not(.swiper-slide-active) {
+			cursor: pointer;
+
+			#{$box} {
+				visibility: hidden;
+			}
+
+			.gslider-image-item > * {
+				pointer-events: none;
+			}
+		}
+
+		&.is-mosaic-moving .gslider-image-item {
+			will-change: translate, scale, clip-path;
+		}
+
+		// The picture would leave its place and close the gaps, so the image
+		// grows inside it.
+		.gslider-image-item:is([data-hover-effect="scale"], [data-hover-effect="both"]) {
+			transform: none !important;
+
+			> :first-child {
+				transform-origin: var(--gslider-mosaic-origin, center);
+				transition: transform var(--transition-duration, 300ms) cubic-bezier(0.2, 0.7, 0.2, 1);
+			}
+		}
+
+		@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+
+			&:not(.is-mosaic-moving) > .swiper-slide .gslider-image-item:is([data-hover-effect="scale"], [data-hover-effect="both"]):hover > :first-child:not(.gslider-embed-video) {
+				transform: scale(var(--hover-scale, 1.05));
+			}
+
+			// A press there does nothing.
+			&:not(.is-mosaic-moving) > .swiper-slide-active .gslider-image-item:is([data-hover-effect="scale"], [data-hover-effect="both"]):hover > :first-child:not(.gslider-image-link) {
+				transform: none;
+			}
+		}
+	}
+}
+
+// After it is measured.
+.gslider-image-slider-wrapper.is-effect-mosaic > .swiper:not(.gslider-post-thumbs).swiper-initialized > .swiper-wrapper > .swiper-slide[style*="--gslider-mosaic-height"] .gslider-image-item.gslider-image-item {
+	width: var(--gslider-mosaic-large);
+	height: var(--gslider-mosaic-height);
+	aspect-ratio: auto;
+}
+
+// The text on the picture stands at the end of this box.
+.gslider-image-slider-wrapper.is-effect-mosaic:not(.is-caption-below, .is-caption-split) > .swiper:not(.gslider-post-thumbs).swiper-initialized > .swiper-wrapper > .swiper-slide[style*="--gslider-mosaic-height"] #{$box} {
+	height: var(--gslider-mosaic-height);
+	aspect-ratio: auto;
+}
+
+.gslider-image-slider-wrapper.is-effect-mosaic:is(.is-caption-below, .is-caption-split) > .swiper:not(.gslider-post-thumbs).swiper-initialized {
+
+	@include corner;
+}
+
+// The wall stands before the slider runs. Without scripts it stays a row.
+@media (scripting: enabled) {
+
+	.gslider-image-slider-wrapper.is-effect-mosaic > .swiper:not(.gslider-post-thumbs, .swiper-initialized) {
+
+		@include wall;
+
+		> .swiper-wrapper {
+			// The columns without the front share the rest, see mosaic.ts.
+			// The divisor is the sum of their weights.
+			--gslider-mosaic-more: (var(--gslider-mosaic-used) - 2);
+			--gslider-mosaic-share: calc(var(--gslider-mosaic-small) * (var(--gslider-mosaic-used) - 1) / (1 + var(--gslider-mosaic-more) * (0.7463 - (var(--gslider-mosaic-more) - 1) * (0.07555 - 0.00848 * (var(--gslider-mosaic-more) - 2)))));
+
+			> .swiper-slide {
+				position: relative;
+				align-self: stretch;
+
+				&:not(:first-child) {
+
+					#{$box} {
+						position: static;
+						visibility: hidden;
+					}
+
+					#{$media} {
+						visibility: visible;
+					}
+				}
+
+				&:nth-child(n + 3) .gslider-image-item {
+					position: static;
+				}
+
+				&:nth-child(n + 13) {
+					display: none;
+				}
+			}
+		}
+
+		#{$media} {
+			inset-block: 0 auto;
+			inset-inline: 0 auto;
+			width: var(--gslider-mosaic-large);
+			height: 100%;
+			border-radius: inherit;
+			overflow: hidden;
+		}
+
+		> .swiper-wrapper > .swiper-slide:nth-child(2) #{$media} {
+			inset-block-start: calc(100% + var(--gslider-mosaic-space));
+			height: var(--gslider-mosaic-foot);
+		}
+
+		$widths: 0;
+
+		@for $column from 1 through 5 {
+			$weight: math.div(1, 1 + 0.34 * ($column - 1));
+			$is-odd: $column % 2 == 1;
+			$upper: if($is-odd, 0.4, 0.58);
+
+			> .swiper-wrapper > .swiper-slide:is(:nth-child(#{2 * $column + 1}), :nth-child(#{2 * $column + 2})) #{$media} {
+				inset-inline-start: calc(var(--gslider-mosaic-large) + #{$column} * var(--gslider-mosaic-space) + #{$widths} * var(--gslider-mosaic-share) + (1 - clamp(0, var(--gslider-mosaic-used) - #{$column}, 1)) * 200cqi);
+				width: calc(#{$weight} * var(--gslider-mosaic-share));
+			}
+
+			// Which one is the upper one changes from column to column.
+			> .swiper-wrapper > .swiper-slide:nth-child(#{2 * $column + if($is-odd, 2, 1)}) #{$media} {
+				height: calc(#{$upper} * (100% - var(--gslider-mosaic-space)));
+			}
+
+			> .swiper-wrapper > .swiper-slide:nth-child(#{2 * $column + if($is-odd, 1, 2)}) #{$media} {
+				inset-block-start: calc(#{$upper} * (100% - var(--gslider-mosaic-space)) + var(--gslider-mosaic-space));
+				height: calc(#{1 - $upper} * (100% - var(--gslider-mosaic-space)));
+			}
+
+			$widths: $widths + $weight;
+		}
+
+		> .swiper-wrapper > .swiper-slide:last-child:nth-child(odd):not(:first-child) #{$media} {
+			inset-block-start: 0;
+			height: 100%;
+		}
+	}
+
+	.gslider-image-slider-wrapper.is-effect-mosaic:is(.is-caption-below, .is-caption-split) > .swiper:not(.gslider-post-thumbs, .swiper-initialized) {
+
+		@include corner;
+
+		// It gives the front one the corner.
+		> .swiper-wrapper:has(> :first-child #{$text}) > .swiper-slide:nth-child(2) #{$media} {
+			inset-inline-start: calc(var(--gslider-mosaic-large) - var(--gslider-mosaic-small));
+			width: var(--gslider-mosaic-small);
+		}
+
+		#{$text} {
+			translate: 0 calc(0px - var(--gslider-mosaic-trim, 0px));
+		}
+	}
+}

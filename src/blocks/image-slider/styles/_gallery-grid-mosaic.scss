@@ -1,0 +1,215 @@
+@use "arrow-line" as *;
+
+/*
+ * The layout "Mosaic" of the preset Gallery Grid: what its settings in
+ * presets/presetGalleryGrid.tsx cannot say. `_mosaic.scss` makes the wall. The
+ * rules for a preset file are in `_preset-orbit.scss`.
+ */
+// With its unit, for `calc()`.
+$none: 0 * 1px;
+$mosaic: ".is-preset-gallery-grid.has-layout-mosaic";
+
+@mixin styles {
+
+	@include arrow-line("gallery-grid.has-layout-mosaic", inset 0 0 0 var(--gslider-arrow-ring));
+
+	// Light: a setting wins.
+	.gslider-image-slider-wrapper:where(#{$mosaic}) {
+		--swiper-pagination-color: currentcolor;
+		--swiper-pagination-bullet-inactive-color: currentcolor;
+		--swiper-pagination-bullet-inactive-opacity: 0.3;
+
+		:is(.swiper-button-prev, .swiper-button-next) {
+			--gslider-arrow-ring: 1px currentcolor;
+
+			color: inherit;
+			transition: background-color 0.2s, opacity 0.3s;
+		}
+
+		:is(.swiper-button-prev, .swiper-button-next):hover {
+			--gslider-arrow-ring: 2px currentcolor;
+		}
+
+		.swiper-pagination-progressbar {
+			background: rgba(128, 128, 128, 0.35);
+		}
+
+		.swiper-pagination:not(.swiper-pagination-progressbar) {
+			line-height: 48px;
+		}
+
+		.swiper-pagination-current {
+			font-weight: 600;
+		}
+
+		@supports (color: color-mix(in srgb, red, transparent)) {
+
+			:is(.swiper-button-prev, .swiper-button-next):not(:hover) {
+				--gslider-arrow-ring: 1px color-mix(in srgb, currentcolor 30%, transparent);
+			}
+
+			.swiper-pagination-progressbar {
+				background: color-mix(in srgb, currentcolor 16%, transparent);
+			}
+
+			.swiper-pagination-fraction {
+				color: color-mix(in srgb, currentcolor 66%, transparent);
+			}
+
+			.swiper-pagination-current {
+				color: var(--gslider-mosaic-ink, currentcolor);
+			}
+		}
+
+		// On the pictures the arrows have a ground.
+		&:where(.inside:not(.bottom-left, .bottom-center, .bottom-right)) :is(.swiper-button-prev, .swiper-button-next) {
+			--gslider-arrow-ring: 0 transparent;
+
+			background: #fff;
+			color: #16181d;
+		}
+
+		&:where(.is-caption-below, [class*="is-caption-split"]) .gslider-image-slider-content-wrapper .gslider-image-slider-caption {
+			background: none;
+			color: inherit;
+		}
+
+		&:where(:not(.is-caption-below, [class*="is-caption-split"])) .gslider-image-slider-content-wrapper .gslider-image-slider-caption {
+			background: none;
+			color: #fff;
+		}
+	}
+
+	.gslider-image-slider-wrapper#{$mosaic} {
+		// The start of the text beside the top of the next picture.
+		--gslider-mosaic-trim: 0.22em;
+		// Room for two arrows, whose corner is left or right in every language.
+		--gslider-mosaic-left: #{$none};
+		--gslider-mosaic-right: #{$none};
+
+		&:is(.bottom-right, :has(.bottom-right > .swiper-button-next)):has(.swiper-button-next):not(:has(> .swiper-navigation-disabled)) {
+			--gslider-mosaic-right: 124px;
+		}
+
+		&:is(.bottom-left, :has(.bottom-left > .swiper-button-next)):has(.swiper-button-next):not(:has(> .swiper-navigation-disabled)) {
+			--gslider-mosaic-left: 124px;
+		}
+
+		// The line of the number and the arrows.
+		> .swiper:not(.gslider-post-thumbs) {
+			padding-bottom: 64px;
+
+			// Swiper takes the arrows and the number away.
+			&:has(> .swiper-wrapper > .swiper-slide:only-child) {
+				padding-bottom: 0;
+			}
+		}
+
+		.gslider-image-slider-content-wrapper .gslider-image-slider-caption {
+			text-align: start;
+			text-wrap: balance;
+		}
+
+		// On the picture it keeps away from the edges, and has a ground there.
+		&:not(.is-caption-below, .is-caption-split) .gslider-image-slider-content-wrapper .gslider-image-slider-caption {
+			inset-block: auto 20px;
+			inset-inline: 24px auto;
+			isolation: isolate;
+			width: calc(var(--gslider-mosaic-large) - 48px);
+
+			&::after {
+				content: "";
+				position: absolute;
+				inset: -24px -24px -20px;
+				z-index: -1;
+				border-radius: 0 0 3px 3px;
+				background: linear-gradient(transparent, rgba(0, 0, 0, 0.75));
+			}
+		}
+
+		// The thumbnails stand below the arrows, or at a side.
+		&.has-thumb-strip > .swiper-pagination {
+			--gslider-mosaic-below: calc(12px + var(--gslider-thumb-height));
+		}
+
+		&:is(.is-thumbs-left, .is-thumbs-right) > .swiper-pagination {
+			--gslider-mosaic-below: #{$none};
+		}
+
+		@media (min-width: 768px) and (max-width: 1024.98px) {
+
+			&:is(.is-thumbs-left-tablet, .is-thumbs-right-tablet) > .swiper-pagination {
+				--gslider-mosaic-below: #{$none};
+			}
+		}
+
+		@media (min-width: 1025px) {
+
+			&:is(.is-thumbs-left-desktop, .is-thumbs-right-desktop) > .swiper-pagination {
+				--gslider-mosaic-below: #{$none};
+			}
+		}
+
+		.swiper-pagination.swiper-pagination-progressbar {
+			inset: auto var(--gslider-mosaic-right) calc(var(--gslider-mosaic-below, #{$none}) + 22.5px) var(--gslider-mosaic-left);
+			width: auto;
+		}
+
+		// Where the row runs from right to left, the line fills from the right.
+		// Swiper sees to that only inside `.swiper`.
+		> .swiper-pagination-progressbar:dir(rtl) {
+			scale: -1 1;
+		}
+
+		// The number or the dots at the other side of the arrows.
+		.swiper-pagination.swiper-pagination-fraction,
+		&:not(.has-names) > .swiper-pagination.swiper-pagination-bullets,
+		> .swiper > .swiper-pagination:not(.swiper-pagination-progressbar) {
+			position: absolute !important;
+			inset: auto var(--gslider-mosaic-right) var(--gslider-mosaic-below, 0) var(--gslider-mosaic-left) !important;
+			width: auto;
+			min-height: 0;
+			margin: 0;
+			padding: 0;
+			line-height: 48px;
+			text-align: start;
+			font-variant-numeric: tabular-nums;
+			transform: none;
+		}
+
+		// Many dots stand in up to three rows, and not on the pictures.
+		.swiper-pagination.swiper-pagination-bullets:not(.swiper-pagination-bullets-dynamic, .has-names > *) {
+			display: flex;
+			flex-wrap: wrap;
+			align-content: center;
+			align-items: center;
+			row-gap: 6px;
+			height: 48px;
+			line-height: 16px;
+		}
+
+		$number: ".swiper-pagination:not(.swiper-pagination-progressbar)";
+
+		&:is(.bottom-left, :has(.bottom-left > .swiper-button-next)):not(.has-names) #{$number},
+		&:is(.bottom-right, :has(.bottom-right > .swiper-button-next)):not(.has-names) #{$number}:dir(rtl) {
+			justify-content: flex-end;
+			text-align: end;
+		}
+
+		&:is(.bottom-left, :has(.bottom-left > .swiper-button-next)):not(.has-names) #{$number}:dir(rtl) {
+			justify-content: flex-start;
+			text-align: start;
+		}
+
+		@media (forced-colors: active) {
+
+			.swiper-pagination-progressbar {
+				background: GrayText;
+			}
+
+			.swiper-pagination-progressbar .swiper-pagination-progressbar-fill {
+				background: Highlight;
+			}
+		}
+	}
+}

@@ -46,9 +46,10 @@ const keySet = Object.keys( presetStyles[ DEFAULT_PRESET ] ).sort();
 const withLayouts = IMAGE_SLIDER_PRESETS.filter( ( { layouts } ) => layouts );
 
 describe( 'The layouts of a preset', () => {
-	it( 'has them for Hero and Coverflow', () => {
+	it( 'has them for Hero, Coverflow and Gallery Grid', () => {
 		expect( withLayouts.map( ( { value } ) => value ).sort() ).toEqual( [
 			'coverflow',
+			'gallery-grid',
 			'hero',
 		] );
 	} );
@@ -517,7 +518,7 @@ it( 'prints a shadow of the arrows for the looks that draw a line there', () => 
 			)
 		)
 		.map( ( file ) => file.replace( /^_(preset-)?|\.scss$/g, '' ) );
-	expect( withLine ).toHaveLength( 4 );
+	expect( withLine ).toHaveLength( 5 );
 	// The file of a layout has the name of its preset and its own.
 	const looks = [
 		...Object.entries( presetStyles ),
@@ -599,6 +600,35 @@ describe( 'The Thumbnails preset', () => {
 } );
 
 describe( 'The Gallery Grid preset', () => {
+	it( 'has the lightbox, the rows and the gray in the layout Grid alone', () => {
+		const [ grid, mosaic ] = IMAGE_SLIDER_PRESETS.find(
+			( { value } ) => value === 'gallery-grid'
+		).layouts.map( ( { styles } ) => styles );
+		// From one to the other and back.
+		const there = applyStyles( applyStyles( defaults, grid ), mosaic );
+		expect( there ).toMatchObject( {
+			carouselEffect: 'mosaic',
+			carouselRows: { Desktop: 1, Tablet: 1, Mobile: 1 },
+			enableLightbox: { Desktop: false, Tablet: false, Mobile: false },
+			imageLinkHoverEffect: 'scale',
+			imageCaptionPosition: 'below',
+		} );
+		expect( applyStyles( there, grid ) ).toEqual(
+			applyStyles( defaults, grid )
+		);
+	} );
+
+	it( 'leaves the colors of the layout Mosaic to the theme', () => {
+		const { styles } = IMAGE_SLIDER_PRESETS.find(
+			( { value } ) => value === 'gallery-grid'
+		).layouts.find( ( { value } ) => value === 'mosaic' );
+		const style = styling( applyStyles( defaults, styles ) );
+		expect( style ).not.toMatch( /swiper-button-next \{[^}]*[ ;]color:/ );
+		expect( style ).not.toMatch(
+			/gslider-image-slider-caption \{[^}]*[ ;]color:/
+		);
+	} );
+
 	const fill = ( count, values = {} ) =>
 		DEVICES.map( ( device ) => {
 			const properties = pageFillProperties(

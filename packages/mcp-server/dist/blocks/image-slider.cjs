@@ -3607,6 +3607,21 @@ var isLineup = ({
   carouselEffect
 }) => carouselEffect === LINEUP;
 
+// ../../src/blocks/image-slider/mosaic.ts
+var MOSAIC = "mosaic";
+var MOSAIC_CLASS = "is-effect-mosaic";
+var isMosaic = ({
+  carouselEffect
+}) => carouselEffect === MOSAIC;
+var withMosaic = (attributes2) => isMosaic(attributes2) && !autoWidthOf(attributes2.carouselAutoWidth) ? {
+  ...attributes2,
+  centeredSlides: true,
+  centerFewSlides: false,
+  freeMode: false,
+  infiniteLoop: false,
+  rewind: !!(attributes2.infiniteLoop || attributes2.rewind)
+} : attributes2;
+
 // ../../src/blocks/image-slider/captionSplit.ts
 var PANEL_WIDTH = { min: 20, max: 70, default: 50 };
 var isSplit = ({
@@ -3622,6 +3637,9 @@ var stackReason = ({
   }
   if (isLineup({ carouselEffect })) {
     return "lineup";
+  }
+  if (isMosaic({ carouselEffect })) {
+    return "mosaic";
   }
   return device === "Mobile" || device === "Tablet" && imageCaptionSplitStack === "tablet" ? "chosen" : "";
 };
@@ -3845,7 +3863,7 @@ var preInitProperties = (perView, gap) => {
 
 // ../../src/blocks/image-slider/vertical.ts
 var DEVICES5 = ["Desktop", "Tablet", "Mobile"];
-var canBeVertical = (attributes2) => attributes2.carouselEffect !== "creative" && attributes2.carouselEffect !== CURTAIN && attributes2.carouselEffect !== RISE && attributes2.carouselEffect !== SLICES && !isRing(attributes2) && !isLineup(attributes2) && resolveCarouselDirection(attributes2) === "vertical";
+var canBeVertical = (attributes2) => attributes2.carouselEffect !== "creative" && attributes2.carouselEffect !== CURTAIN && attributes2.carouselEffect !== RISE && attributes2.carouselEffect !== SLICES && !isRing(attributes2) && !isLineup(attributes2) && !isMosaic(attributes2) && resolveCarouselDirection(attributes2) === "vertical";
 var verticalDevices = (attributes2) => {
   const vertical = canBeVertical(attributes2);
   const isOn2 = (device) => vertical && attributes2.carouselVerticalDevices?.[device] !== false;
@@ -3944,7 +3962,7 @@ var SINGLE_SLIDE_EFFECTS = [
   SLICES
 ];
 var isSingleSlideEffect = (effect) => SINGLE_SLIDE_EFFECTS.includes(effect);
-var effectToSave = (effect, hasNaturalWidth) => hasNaturalWidth && (isSingleSlideEffect(effect) || effect === RING || effect === LINEUP) ? "slide" : effect;
+var effectToSave = (effect, hasNaturalWidth) => hasNaturalWidth && (isSingleSlideEffect(effect) || [RING, LINEUP, MOSAIC].includes(effect)) ? "slide" : effect;
 var showsMoreThanOne = (columns) => Object.values(columns ?? {}).some((count) => Number(count) > 1);
 var showsSingleSlide = (effect, columns) => isSingleSlideEffect(effect) && !showsMoreThanOne(columns) && canFade({
   carouselPerColumn: columns
@@ -3952,7 +3970,7 @@ var showsSingleSlide = (effect, columns) => isSingleSlideEffect(effect) && !show
 
 // ../../src/blocks/image-slider/fewSlides.ts
 var canCenterFewSlides = (attributes2) => {
-  const { carouselEffect, carouselPerColumn, centeredSlides, infiniteLoop } = attributes2;
+  const { carouselEffect, carouselPerColumn, centeredSlides, infiniteLoop } = withMosaic(attributes2);
   return !infiniteLoop && !centeredSlides && !isMarquee(attributes2) && !slideRows(attributes2) && !showsSingleSlide(
     effectToSave(
       carouselEffect,
@@ -4276,7 +4294,7 @@ function Save({ attributes: stored }) {
   const chosen = withUnfold(stored);
   const vertical = isVertical(chosen);
   const attributes2 = withNames(
-    withRows(withVertical(withMarquee(chosen)))
+    withMosaic(withRows(withVertical(withMarquee(chosen))))
   );
   const rows = slideRows(attributes2);
   const centersFew = centersFewSlides(chosen);
@@ -4347,7 +4365,7 @@ function Save({ attributes: stored }) {
     isVideo
   );
   const blockProps = import_block_editor.useBlockProps.save({
-    className: `gslider-image-slider-wrapper ${blockId} ${navigationArrowPositionType} ${navigationArrowPosition} ${showPagination?.Desktop || showPagination?.Tablet || showPagination?.Mobile ? "has-pagination" : ""}${trimmedGlobalClass ? ` ${trimmedGlobalClass}` : ""}${captionClasses_default(attributes2)}${thumbnailStrip ? " has-thumb-strip" : ""}${hasSlowZoom(attributes2) ? " has-ken-burns" : ""}${autoWidthClasses(autoWidth)}${isMarquee(attributes2) ? " is-mode-marquee" : ""}${verticalClasses(chosen)}${hasImageOverlay(attributes2) ? " has-image-overlay" : ""}${rows ? " has-rows" : ""}${thumbnailStrip ? sideThumbsClasses(sideThumbs(attributes2)) : ""}${splitClasses(attributes2)}${centersFew ? " has-few-centered" : ""}${fillsLoop(attributes2) ? ` ${FILL_LOOP}` : ""}${isUnfold(attributes2) ? " is-mode-unfold" : ""}${effect === RING ? ` ${RING_CLASS}` : ""}${effect === LINEUP ? ` ${LINEUP_CLASS}` : ""}${effect === CURTAIN ? ` ${CURTAIN_CLASS}` : ""}${effect === RISE && showsSingleSlide(RISE, carouselPerColumn) ? ` ${RISE_CLASS}` : ""}${effect === SLICES && showsSingleSlide(SLICES, carouselPerColumn) ? ` ${SLICES_CLASS}` : ""}${namesClass(attributes2)}${presetClass_default(chosen)}`,
+    className: `gslider-image-slider-wrapper ${blockId} ${navigationArrowPositionType} ${navigationArrowPosition} ${showPagination?.Desktop || showPagination?.Tablet || showPagination?.Mobile ? "has-pagination" : ""}${trimmedGlobalClass ? ` ${trimmedGlobalClass}` : ""}${captionClasses_default(attributes2)}${thumbnailStrip ? " has-thumb-strip" : ""}${hasSlowZoom(attributes2) ? " has-ken-burns" : ""}${autoWidthClasses(autoWidth)}${isMarquee(attributes2) ? " is-mode-marquee" : ""}${verticalClasses(chosen)}${hasImageOverlay(attributes2) ? " has-image-overlay" : ""}${rows ? " has-rows" : ""}${thumbnailStrip ? sideThumbsClasses(sideThumbs(attributes2)) : ""}${splitClasses(attributes2)}${centersFew ? " has-few-centered" : ""}${fillsLoop(attributes2) ? ` ${FILL_LOOP}` : ""}${isUnfold(attributes2) ? " is-mode-unfold" : ""}${effect === RING ? ` ${RING_CLASS}` : ""}${effect === LINEUP ? ` ${LINEUP_CLASS}` : ""}${effect === MOSAIC ? ` ${MOSAIC_CLASS}` : ""}${effect === CURTAIN ? ` ${CURTAIN_CLASS}` : ""}${effect === RISE && showsSingleSlide(RISE, carouselPerColumn) ? ` ${RISE_CLASS}` : ""}${effect === SLICES && showsSingleSlide(SLICES, carouselPerColumn) ? ` ${SLICES_CLASS}` : ""}${namesClass(attributes2)}${presetClass_default(chosen)}`,
     ...globalID ? { id: globalID } : {}
   });
   const captionEnabled = {
@@ -4926,7 +4944,7 @@ var preInitDeclarations = (attributes2, device) => {
   );
   const vertical = isVertical(attributes2);
   const rows = slideRows(attributes2);
-  if (!hasRatio && !autoWidthOf(attributes2.carouselAutoWidth) && !vertical && !rows && !centersFewSlides(attributes2)) {
+  if (!hasRatio && !autoWidthOf(attributes2.carouselAutoWidth) && !vertical && !rows && !isMosaic(attributes2) && !centersFewSlides(attributes2)) {
     return "";
   }
   const [perView, gap] = device === "Mobile" ? [
@@ -5978,7 +5996,7 @@ var orbitArrows = (attributes2, device) => {
   return sizes.length ? `.${blockId} { ${sizes.join(" ")} }` : "";
 };
 var buildNavigationDesktop = (attributes2) => {
-  const arrowShadow = (value) => `box-shadow: ${value};${LINE_PRESETS.includes(attributes2.presetStyle) || attributes2.presetStyle === "coverflow" && attributes2.presetLayout === "lineup" ? ` --gslider-arrow-shadow: ${value};` : ""}`;
+  const arrowShadow = (value) => `box-shadow: ${value};${LINE_PRESETS.includes(attributes2.presetStyle) || attributes2.presetStyle === "coverflow" && attributes2.presetLayout === "lineup" || attributes2.presetStyle === "gallery-grid" && attributes2.presetLayout === "mosaic" ? ` --gslider-arrow-shadow: ${value};` : ""}`;
   const {
     blockId,
     navigationArrowSize,
@@ -7047,7 +7065,9 @@ var buildUnfoldStyles_default = buildUnfold;
 // ../../src/blocks/image-slider/styling.ts
 var generateImageSliderStyle = (chosen) => {
   const attributes2 = withNames(
-    withRows(withVertical(withMarquee(withUnfold(chosen))))
+    withMosaic(
+      withRows(withVertical(withMarquee(withUnfold(chosen))))
+    )
   );
   const imageSliderCSS = `
         ${buildGlobalDesktop(attributes2)}

@@ -11,6 +11,7 @@ import type { Responsive } from '@Utils/types';
 import type { SwiperOptions } from 'swiper/types';
 import { CURTAIN } from './curtain';
 import { LINEUP } from './lineup';
+import { MOSAIC } from './mosaic';
 import { RING } from './ring';
 import { RISE } from './rise';
 import { SLICES } from './slices';
@@ -56,12 +57,13 @@ export const isSingleSlideEffect = ( effect?: string ): effect is string =>
  *
  * @param effect          Chosen effect.
  * @param hasNaturalWidth Whether the slides have their natural width on a device.
- * @return `slide` for an effect that shows one slide at a time there, a ring or a
- *         line-up.
+ * @return `slide` for an effect that shows one slide at a time there, a ring, a
+ *         line-up or a mosaic.
  */
 export const effectToSave = ( effect: string, hasNaturalWidth: boolean ) =>
 	hasNaturalWidth &&
-	( isSingleSlideEffect( effect ) || effect === RING || effect === LINEUP )
+	( isSingleSlideEffect( effect ) ||
+		[ RING, LINEUP, MOSAIC ].includes( effect ) )
 		? 'slide'
 		: effect;
 

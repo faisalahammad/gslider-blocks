@@ -1,5 +1,6 @@
 import { autoWidthOf } from '@Carousel/autoWidth';
 import { isMarquee } from './marquee';
+import { withMosaic } from './mosaic';
 import { slideRows } from './rows';
 import { effectToSave, showsSingleSlide } from './slideEffect';
 import type { ImageSliderAttributes } from './types';
@@ -17,7 +18,7 @@ export const canCenterFewSlides = (
 	attributes: ImageSliderAttributes
 ): boolean => {
 	const { carouselEffect, carouselPerColumn, centeredSlides, infiniteLoop } =
-		attributes;
+		withMosaic( attributes );
 	return (
 		! infiniteLoop &&
 		! centeredSlides &&

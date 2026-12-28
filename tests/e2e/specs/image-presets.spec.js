@@ -1584,3 +1584,306 @@ test( 'coverflow, lineup: nothing moves with reduced motion', async ( {
 		faults: [],
 	} );
 } );
+
+/**
+ * What shows of the pictures of the layout Mosaic.
+ *
+ * @param {Element} root Wrapper of the slider.
+ * @return {Object} The front one, and the faults of the wall.
+ */
+const mosaic = ( root ) => {
+	const { swiper } = root.querySelector( '.swiper' );
+	const frame = root.querySelector( '.swiper-wrapper' );
+	const { left, top, width, height } = frame.getBoundingClientRect();
+	const { spaceBetween } = swiper.params;
+	const pictures = Array.from( swiper.slides, ( slide ) => {
+		const item = slide.querySelector( '.gslider-image-item' );
+		const style = window.getComputedStyle( item );
+		const box = item.getBoundingClientRect();
+		const scale = parseFloat( style.scale ) || 1;
+		// Out of sight it can have none.
+		const [ , sides = '0px' ] =
+			style.clipPath.match( /^inset\(([^)]*?)(?: round .*)?\)$/ ) ?? [];
+		const cut = sides
+			.split( ' ' )
+			.map( ( part ) => parseFloat( part ) * scale );
+		const [ above, after = above, below = above, before = after ] = cut;
+		return {
+			isShown: style.visibility === 'visible',
+			left: box.left + before - left,
+			right: box.right - after - left,
+			top: box.top + above - top,
+			bottom: box.bottom - below - top,
+		};
+	} );
+	const front = pictures[ swiper.activeIndex ];
+	const seen = pictures.filter( ( { isShown } ) => isShown );
+	const faults = [];
+	const check = ( isRight, fault ) => isRight || faults.push( fault );
+	const isNear = ( one, other ) => Math.abs( one - other ) < 1.5;
+	const area = ( one ) => ( one.right - one.left ) * ( one.bottom - one.top );
+	seen.forEach( ( one, index ) => {
+		check( area( one ) <= area( front ) + 1, 'front is not the largest' );
+		seen.slice( index + 1 ).forEach( ( other ) => {
+			const away = Math.max(
+				other.left - one.right,
+				one.left - other.right,
+				other.top - one.bottom,
+				one.top - other.bottom
+			);
+			check( away > spaceBetween - 1, 'gap' );
+		} );
+	} );
+	check(
+		isNear( Math.min( ...seen.map( ( one ) => one.left ) ), 0 ),
+		'start'
+	);
+	check(
+		isNear( Math.max( ...seen.map( ( one ) => one.right ) ), width ),
+		'end'
+	);
+	const texts = Array.from(
+		root.querySelectorAll( '.gslider-image-slider-caption' )
+	).filter( ( text ) => {
+		const { opacity, visibility } = window.getComputedStyle( text );
+		return visibility === 'visible' && opacity !== '0';
+	} );
+	check( texts.length === 1, 'one title' );
+	const text = texts[ 0 ]?.getBoundingClientRect();
+	check( text && isNear( text.left - left, front.left ), 'title' );
+	check(
+		! text ||
+			seen.every(
+				( one ) =>
+					text.left - left >= one.right ||
+					text.right - left <= one.left ||
+					text.top - top + 8 >= one.bottom ||
+					text.bottom - top - 8 <= one.top
+			),
+		'title on a picture'
+	);
+	check(
+		! text || ( text.top >= top - 8 && text.bottom <= top + height + 8 ),
+		'title is outside'
+	);
+	return {
+		front: swiper.activeIndex,
+		columns: new Set( seen.map( ( one ) => Math.round( one.right ) ) ).size,
+		readable: Array.from( swiper.slides ).filter(
+			( slide ) => ! slide.hasAttribute( 'data-gslider-behind' )
+		).length,
+		// The middle of each picture in the window.
+		middles: pictures.map( ( one ) => [
+			left + ( one.left + one.right ) / 2,
+			top + ( one.top + one.bottom ) / 2,
+		] ),
+		edges: pictures.map( ( one ) => [
+			one.left,
+			one.top,
+			one.right,
+			one.bottom,
+		] ),
+		faults: [ ...new Set( faults ) ],
+	};
+};
+
+const openMosaic = async ( page, index ) => {
+	await page.goto( '/image-mosaic/' );
+	const slider = new Slider( page, 'image-slider' );
+	slider.root = page.locator( '.has-layout-mosaic' ).nth( index );
+	slider.track = slider.root.locator( '.swiper' ).first();
+	slider.next = slider.root.locator( '.swiper-button-next' );
+	slider.prev = slider.root.locator( '.swiper-button-prev' );
+	await slider.ready();
+	// Rests with the picture of this number in front.
+	const rests = async ( front ) => {
+		await expect( slider.root.locator( '.is-mosaic-moving' ) ).toHaveCount(
+			0
+		);
+		await expect
+			.poll( () => slider.root.evaluate( mosaic ) )
+			.toMatchObject( { front, readable: 1, faults: [] } );
+		return slider.root.evaluate( mosaic );
+	};
+	return { slider, rests };
+};
+
+for ( const [ name, width, index, columns ] of [
+	[ '1280px', 1280, 0, 4 ],
+	[ '820px', 820, 0, 3 ],
+	[ '390px', 390, 0, 2 ],
+	[ 'narrow column', 1280, 3, 2 ],
+] ) {
+	test( `gallery grid, mosaic: the wall is full and the title in its corner, ${ name }`, async ( {
+		page,
+	} ) => {
+		await page.setViewportSize( { width, height: 900 } );
+		const { slider, rests } = await openMosaic( page, index );
+		expect( ( await rests( 0 ) ).columns ).toBe( columns );
+		await expect( slider.prev ).toHaveClass( /swiper-button-disabled/ );
+		for ( const front of [ 1, 2, 3, 4, 5, 6, 7, 8 ] ) {
+			await slider.next.click();
+			expect( ( await rests( front ) ).columns ).toBe( columns );
+			expect( await slider.root.evaluate( lostWords ) ).toEqual( [] );
+		}
+		await expect( slider.next ).toHaveClass( /swiper-button-disabled/ );
+		expect(
+			await page.evaluate(
+				() => document.documentElement.scrollWidth - window.innerWidth
+			)
+		).toBeLessThanOrEqual( 0 );
+	} );
+}
+
+test( 'gallery grid, mosaic: a press on a picture and a swipe go to the right one', async ( {
+	page,
+} ) => {
+	await page.setViewportSize( { width: 1280, height: 900 } );
+	const { slider, rests } = await openMosaic( page, 0 );
+	let { middles } = await rests( 0 );
+	for ( const front of [ 1, 4, 3, 0 ] ) {
+		await page.mouse.click( ...middles[ front ] );
+		( { middles } = await rests( front ) );
+	}
+
+	const swipe = async ( by ) => {
+		const box = await slider.track.boundingBox();
+		const x = box.x + box.width / 2;
+		const y = box.y + 200;
+		await page.mouse.move( x, y );
+		await page.mouse.down();
+		for ( const part of [ 0.25, 0.5, 0.75, 1 ] ) {
+			await page.mouse.move( x + by * part, y );
+		}
+		await page.mouse.up();
+	};
+	await swipe( -300 );
+	await rests( 1 );
+	await swipe( 300 );
+	await rests( 0 );
+} );
+
+test( 'gallery grid, mosaic: three pictures rewind in place of a loop, and one stands alone', async ( {
+	page,
+} ) => {
+	await page.setViewportSize( { width: 1280, height: 900 } );
+	const { slider, rests } = await openMosaic( page, 1 );
+	for ( const front of [ 0, 1, 2, 0 ] ) {
+		expect( ( await rests( front ) ).columns ).toBe( 2 );
+		await slider.next.click();
+	}
+	const one = page.locator( '.has-layout-mosaic' ).nth( 2 );
+	expect( await one.evaluate( mosaic ) ).toMatchObject( {
+		columns: 1,
+		faults: [],
+	} );
+} );
+
+test( 'gallery grid, mosaic: a title on the picture stands at its lower edge', async ( {
+	page,
+} ) => {
+	for ( const width of [ 1280, 390 ] ) {
+		await page.setViewportSize( { width, height: 900 } );
+		const { slider } = await openMosaic( page, 4 );
+		for ( const front of [ 0, 1, 2 ] ) {
+			await slider.root.evaluate(
+				( root, index ) =>
+					root.querySelector( '.swiper' ).swiper.slideTo( index, 0 ),
+				front
+			);
+			await expect
+				.poll( () =>
+					slider.root.evaluate( ( root, index ) => {
+						const { swiper } = root.querySelector( '.swiper' );
+						const { top, height } = swiper.slides[ index ]
+							.querySelector( '.gslider-image-item' )
+							.getBoundingClientRect();
+						const text = swiper.slides[ index ]
+							.querySelector( '.gslider-image-slider-caption' )
+							.getBoundingClientRect();
+						return Math.round( top + height - text.bottom );
+					}, front )
+				)
+				.toBe( 20 );
+		}
+	}
+} );
+
+test( 'gallery grid, mosaic: a finger takes the pictures where they are', async ( {
+	page,
+} ) => {
+	await page.setViewportSize( { width: 1280, height: 900 } );
+	const { slider, rests } = await openMosaic( page, 0 );
+	await rests( 0 );
+	await slider.root.evaluate( ( root ) =>
+		root.querySelector( '.swiper' ).swiper.slideNext( 6000 )
+	);
+	await page.waitForTimeout( 2000 );
+	const before = await slider.root.evaluate( mosaic );
+	expect( before.faults ).not.toContain( 'gap' );
+	const box = await slider.track.boundingBox();
+	const x = box.x + box.width / 2;
+	await page.mouse.move( x, box.y + 200 );
+	await page.mouse.down();
+	await page.mouse.move( x - 8, box.y + 200 );
+	await page.mouse.move( x - 12, box.y + 200 );
+	const taken = await slider.root.evaluate( mosaic );
+	expect( taken.faults ).not.toContain( 'gap' );
+	taken.edges
+		.flat()
+		.forEach( ( edge, index ) =>
+			expect(
+				Math.abs( edge - before.edges.flat()[ index ] )
+			).toBeLessThan( 120 )
+		);
+	await page.mouse.up();
+	await rests( 1 );
+} );
+
+test( 'gallery grid, mosaic: the wall stands before the slider runs', async ( {
+	page,
+} ) => {
+	await page.setViewportSize( { width: 1280, height: 900 } );
+	let start;
+	const held = new Promise( ( resolve ) => ( start = resolve ) );
+	await page.route( /image-slider\/view\.js/, async ( route ) => {
+		await held;
+		await route.continue();
+	} );
+	await page.goto( '/image-mosaic/', { waitUntil: 'commit' } );
+	const root = page.locator( '.has-layout-mosaic' ).first();
+	const track = root.locator( '.swiper' ).first();
+	const places = ( selector ) =>
+		root.evaluate(
+			( element, name ) => [
+				Math.round( element.getBoundingClientRect().height / 2 ),
+				...[ ...element.querySelectorAll( name ) ]
+					.slice( 0, 1 )
+					.map( ( item ) => {
+						const { width, height } = item.getBoundingClientRect();
+						return [ width, height ].map( ( size ) =>
+							Math.round( size / 2 )
+						);
+					} ),
+			],
+			selector
+		);
+	await expect( root.locator( 'img' ).first() ).toBeVisible();
+	await expect( track ).not.toHaveClass( /swiper-initialized/ );
+	const before = await places( '.gslider-image-item > *' );
+	start();
+	await expect( track ).toHaveClass( /swiper-initialized/ );
+	expect( await places( '.gslider-image-item' ) ).toEqual( before );
+} );
+
+test( 'gallery grid, mosaic: nothing moves with reduced motion', async ( {
+	page,
+} ) => {
+	await page.emulateMedia( { reducedMotion: 'reduce' } );
+	const { slider } = await openMosaic( page, 0 );
+	await slider.next.click();
+	expect( await slider.root.evaluate( mosaic ) ).toMatchObject( {
+		front: 1,
+		faults: [],
+	} );
+} );
