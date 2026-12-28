@@ -33,7 +33,7 @@ var block_default = {
   $schema: "https://schemas.wp.org/trunk/block.json",
   apiVersion: 3,
   name: "gslider-blocks/news-ticker",
-  version: "1.2.4",
+  version: "1.2.5",
   title: "News Ticker",
   category: "gslider-blocks",
   description: "Show the latest headlines one at a time on a single line, after a label such as Breaking News.",

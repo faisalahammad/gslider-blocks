@@ -33,7 +33,7 @@ var block_default = {
   $schema: "https://schemas.wp.org/trunk/block.json",
   apiVersion: 3,
   name: "gslider-blocks/product-carousel",
-  version: "1.2.4",
+  version: "1.2.5",
   title: "Product Carousel",
   category: "gslider-blocks",
   description: "Show WooCommerce products in a carousel: the latest, featured, on sale, from a category or tag, or picked by hand.",

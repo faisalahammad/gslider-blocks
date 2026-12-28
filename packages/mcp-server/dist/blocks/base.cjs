@@ -33,7 +33,7 @@ var block_default = {
   $schema: "https://schemas.wp.org/trunk/block.json",
   apiVersion: 3,
   name: "gslider-blocks/base",
-  version: "1.2.4",
+  version: "1.2.5",
   title: "Base",
   category: "gslider-blocks",
   description: "Display fixed content in a sliding or carousel layout.",

@@ -3,7 +3,7 @@ Contributors: noruzzaman
 Tags: slider, carousel, post carousel, logo carousel, gutenberg
 Requires at least: 6.6
 Tested up to: 7.2
-Stable tag: 1.2.4
+Stable tag: 1.2.5
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -295,7 +295,7 @@ The plugin does not track usage or send any data about the site.
 
 == Changelog ==
 
-= 1.2.5 – Unreleased =
+= 1.2.5 – December 28, 2026 =
 
 **What changes on your site with the update**
 
@@ -380,6 +380,8 @@ The plugin does not track usage or send any data about the site.
 
 * The focus ring of the Image Slider is set with `:focus-visible` and the wrapper class twice, on `.swiper-button-prev`, `.swiper-button-next` and `.swiper-pagination-bullet`, and for a slide link on `.gslider-image-slider-content-wrapper::after`. Site CSS for this focus has to be at least as specific.
 * The REST API reports the columns and gaps an Image Slider shows when its stored setting leaves out a device.
+* MCP Server: Released @gslider/mcp-server 1.3.0, which knows the new settings and presets of the Image Slider.
+* Props: Heartfelt thanks to all community contributors who helped shape this release: @faisalahammad, @harryhawwy69.
 
 = 1.2.4 – December 24, 2026 =
 * New Block: Product Carousel shows the products of your WooCommerce store in a carousel. Every feature is free.

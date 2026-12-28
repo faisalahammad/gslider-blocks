@@ -33,7 +33,7 @@ var block_default = {
   $schema: "https://schemas.wp.org/trunk/block.json",
   apiVersion: 3,
   name: "gslider-blocks/image-slider",
-  version: "1.2.4",
+  version: "1.2.5",
   title: "Image Slider",
   category: "gslider-blocks",
   description: "Versatile image slider with captions, lightbox, and advanced interactive effects.",

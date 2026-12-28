@@ -33,7 +33,7 @@ var block_default = {
   $schema: "https://schemas.wp.org/trunk/block.json",
   apiVersion: 3,
   name: "gslider-blocks/logo-carousel",
-  version: "1.2.4",
+  version: "1.2.5",
   title: "Logo Carousel",
   category: "gslider-blocks",
   description: "Scrollable carousel for client/brand logos.",
