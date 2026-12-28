@@ -188,6 +188,10 @@ const attributes = {
 	controlsColor: { type: 'string', default: '' },
 	controlsColorHover: { type: 'string', default: '' },
 
+	/** Query */
+	useRelatedPostsQuery: { type: 'boolean', default: false },
+	relatedPostsTaxonomy: { type: 'string', default: 'category' },
+
 	...globalAttributes,
 	...queryAttributes,
 };

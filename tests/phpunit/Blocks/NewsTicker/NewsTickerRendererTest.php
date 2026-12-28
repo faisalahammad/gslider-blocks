@@ -11,6 +11,7 @@
  * 6. The wrapper carries the block ID, effect class, sanitized custom classes and ID.
  * 7. The marquee runs at a clamped speed with play/pause and no previous / next; the vertical style slides up; an unknown style steps.
  * 8. The typewriter types into a span hidden from assistive technology while the full title names the link, at a clamped speed and delay.
+ * 9. With related posts on, the query asks for posts that share a category, a tag or either with the current post, and leaves that post out; the default settings change no query.
  *
  * @package GSlider\Tests\Blocks
  */
@@ -99,6 +100,48 @@ if ( ! function_exists( 'get_the_ID' ) ) {
 	 */
 	function get_the_ID() {
 		return (int) $GLOBALS['gslider_test_current_page_id'];
+	}
+}
+
+if ( ! function_exists( 'get_post_type' ) ) {
+	/**
+	 * Stub for WordPress get_post_type().
+	 *
+	 * @param mixed $post Post ID or object.
+	 * @return string Post type slug.
+	 */
+	function get_post_type( $post = null ) {
+		unset( $post );
+		return 'post';
+	}
+}
+
+if ( ! function_exists( 'wp_get_post_categories' ) ) {
+	/**
+	 * Stub for WordPress wp_get_post_categories().
+	 *
+	 * @param int   $post_id Post ID.
+	 * @param array $args    Query arguments.
+	 * @return int[] Category IDs.
+	 */
+	function wp_get_post_categories( $post_id = 0, $args = array() ) {
+		unset( $args );
+		return $GLOBALS['gslider_test_related_cats'][ $post_id ] ?? array();
+	}
+}
+
+if ( ! function_exists( 'wp_get_post_terms' ) ) {
+	/**
+	 * Stub for WordPress wp_get_post_terms().
+	 *
+	 * @param int    $post_id  Post ID.
+	 * @param string $taxonomy Taxonomy slug.
+	 * @param array  $args     Query arguments.
+	 * @return int[] Tag IDs.
+	 */
+	function wp_get_post_terms( $post_id = 0, $taxonomy = 'post_tag', $args = array() ) {
+		unset( $taxonomy, $args );
+		return $GLOBALS['gslider_test_related_tags'][ $post_id ] ?? array();
 	}
 }
 
@@ -293,6 +336,7 @@ class NewsTickerRendererTest {
 		$this->test_wrapper();
 		$this->test_styles();
 		$this->test_typewriter();
+		$this->test_related_posts();
 
 		echo "\nAll NewsTickerRenderer unit tests passed successfully!\n";
 	}
@@ -510,6 +554,74 @@ class NewsTickerRendererTest {
 
 		$html = NewsTickerRenderer::render( array() );
 		$this->assert_true( false === strpos( $html, 'gslider-news-ticker-typed' ), 'Other styles print the title directly' );
+	}
+
+	/**
+	 * Related posts share a category or a tag with the post that holds the ticker.
+	 *
+	 * @return void
+	 */
+	public function test_related_posts(): void {
+		$this->seed( array( 'One', 'Two' ) );
+		$GLOBALS['gslider_test_current_page_id'] = 500;
+		$GLOBALS['gslider_test_related_cats']    = array( 500 => array( 10, 20 ) );
+		$GLOBALS['gslider_test_related_tags']    = array( 500 => array( 30 ) );
+
+		$query_for  = static function ( array $attributes ): array {
+			$GLOBALS['gslider_test_last_query_args'] = null;
+			NewsTickerRenderer::render( $attributes );
+			return (array) $GLOBALS['gslider_test_last_query_args'];
+		};
+		$categories = array(
+			'taxonomy' => 'category',
+			'field'    => 'term_id',
+			'terms'    => array( 10, 20 ),
+			'operator' => 'IN',
+		);
+		$tags       = array(
+			'taxonomy' => 'post_tag',
+			'field'    => 'term_id',
+			'terms'    => array( 30 ),
+			'operator' => 'IN',
+		);
+
+		$query = $query_for( array( 'useRelatedPostsQuery' => true ) );
+		$this->assert_same( array( $categories ), $query['tax_query'] ?? null, 'Related posts share a category by default, the value that is not saved' );
+		$this->assert_same( array( 500 ), $query['post__not_in'] ?? null, 'The current post is not its own related post' );
+
+		$query = $query_for(
+			array(
+				'useRelatedPostsQuery' => true,
+				'relatedPostsTaxonomy' => 'post_tag',
+			)
+		);
+		$this->assert_same( array( $tags ), $query['tax_query'] ?? null, 'Related posts can share a tag' );
+
+		$query = $query_for(
+			array(
+				'useRelatedPostsQuery' => true,
+				'relatedPostsTaxonomy' => 'both',
+			)
+		);
+		$this->assert_same( array( $categories, $tags, 'relation' => 'OR' ), $query['tax_query'] ?? null, 'Related posts can share a category or a tag' );
+
+		$defaults = require ABSPATH . 'includes/RestApi/defaults/news-ticker.php';
+		$this->assert_same( false, $defaults['useRelatedPostsQuery'] ?? null, 'Related posts are off by default' );
+		$this->assert_same( 'category', $defaults['relatedPostsTaxonomy'] ?? null, 'The default taxonomy is the category' );
+		$this->assert_same(
+			$query_for( array() ),
+			$query_for(
+				array(
+					'useRelatedPostsQuery' => $defaults['useRelatedPostsQuery'],
+					'relatedPostsTaxonomy' => $defaults['relatedPostsTaxonomy'],
+				)
+			),
+			'A ticker saved without the settings runs the same query'
+		);
+
+		$GLOBALS['gslider_test_current_page_id'] = 0;
+		$GLOBALS['gslider_test_related_cats']    = array();
+		$GLOBALS['gslider_test_related_tags']    = array();
 	}
 
 	/**

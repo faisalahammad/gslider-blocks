@@ -18,10 +18,6 @@ export type NewsTickerAttributes = {
 	[ Name in keyof typeof attributes ]: Name extends keyof GlobalAttributes
 		? GlobalAttributes[ Name ]
 		: AttributeValue< ( typeof attributes )[ Name ] >;
-} & {
-	/** The query panel sets these two. The block does not define them, so they are not saved. */
-	useRelatedPostsQuery?: boolean;
-	relatedPostsTaxonomy?: string;
 };
 
 export type SetAttributes = (

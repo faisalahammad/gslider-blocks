@@ -13,7 +13,7 @@
       "fade"
     ]
   },
-  "totalAttributes": 163,
+  "totalAttributes": 165,
   "slideItemSchema": {
     "type": "dynamicQuery",
     "source": "WP_Query",
@@ -502,6 +502,14 @@
     "controlsColorHover": {
       "type": "string",
       "default": ""
+    },
+    "useRelatedPostsQuery": {
+      "type": "boolean",
+      "default": false
+    },
+    "relatedPostsTaxonomy": {
+      "type": "string",
+      "default": "category"
     },
     "globalMarginUnits": {
       "type": "object",

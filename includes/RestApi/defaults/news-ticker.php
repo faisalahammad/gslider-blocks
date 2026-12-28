@@ -233,6 +233,8 @@ return [
 	'controlsColorSwitcher' => 'normal',
 	'controlsColor' => '',
 	'controlsColorHover' => '',
+	'useRelatedPostsQuery' => false,
+	'relatedPostsTaxonomy' => 'category',
 	'globalMarginUnits' => [
 		'Desktop' => 'px',
 		'Tablet' => 'px',
