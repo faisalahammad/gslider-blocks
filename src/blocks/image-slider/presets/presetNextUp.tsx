@@ -14,6 +14,7 @@ export const nextUpStyles: PresetStyles = {
 	presetStyle: 'next-up',
 
 	carouselEffect: 'creative',
+	textEntrance: 'rise',
 	creativeTransitionStyle: 'corner',
 	speed: allDevices( 850 ),
 

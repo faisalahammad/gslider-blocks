@@ -137,6 +137,8 @@ return [
 		'Tablet' => 1.15,
 		'Mobile' => 1.15,
 	],
+	'textEntrance' => 'none',
+	'textEntranceSpeed' => 'normal',
 	'mousewheelControl' => false,
 	'keyboardNavigation' => false,
 	'enableHashNavigation' => false,

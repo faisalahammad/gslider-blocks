@@ -356,6 +356,35 @@ const PAGES = {
 			},
 		],
 	],
+	// One slider for each entrance of the text, and one whose letters join.
+	'image-text-entrance': [
+		'rise',
+		'lift',
+		'focus',
+		'gather',
+		'side',
+		'turn',
+		'lift',
+	].map( ( textEntrance, index ) => [
+		'image-slider',
+		{
+			carouselPerColumn: allDevices( 1 ),
+			carouselEffect: index % 2 ? 'slide' : 'fade',
+			showCaption: allDevices( true ),
+			enableSlideButtons: true,
+			textEntrance,
+		},
+		times( 3, ( n ) => ( {
+			url: `${ IMAGES }/hero-slide-${ n }.svg`,
+			alt: `Image ${ n }`,
+			caption:
+				index === 6
+					? 'বৃষ্টির পরে পুরোনো শহরের রাস্তা'
+					: `AVA walks through the old town after the rain, picture ${ n }`,
+			buttonText: 'See the story',
+			buttonLink: `#story-${ n }`,
+		} ) ),
+	] ),
 	// The image of the active slide zooms slowly.
 	'image-ken-burns': [
 		[

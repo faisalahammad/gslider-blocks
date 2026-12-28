@@ -26,6 +26,7 @@ const sharedStyles: PresetStyles = {
 	autoplayProgressHeight: allDevices( 4 ),
 	kenBurnsEffect: 'in',
 	kenBurnsScale: allDevices( 1.1 ),
+	textEntrance: 'rise',
 
 	layoutHeight: { Desktop: '640', Tablet: '520', Mobile: '' },
 	imageAspectRatio: { Desktop: '', Tablet: '', Mobile: '3/4' },

@@ -338,6 +338,19 @@ var settingsAttributes = {
       Mobile: 1.15
     }
   },
+  /**
+   * How the title and the button of a slide come in: `none`, `rise`, `lift`,
+   * `focus`, `gather`, `side` or `turn`.
+   */
+  textEntrance: {
+    type: "string",
+    default: "none"
+  },
+  /** `slow`, `normal` or `fast`. */
+  textEntranceSpeed: {
+    type: "string",
+    default: "normal"
+  },
   mousewheelControl: {
     type: "boolean",
     default: false
@@ -4194,6 +4207,36 @@ var showsProgressLine = ({
 }) => autoplay === true && showAutoplayProgress === true;
 var progressLine_default = showsProgressLine;
 
+// ../../src/carousel/textEntrance.ts
+var ENTRANCE_UNITS = {
+  rise: "line",
+  lift: "letter",
+  focus: "word",
+  gather: "letter",
+  side: "line",
+  turn: "word"
+};
+
+// ../../src/blocks/image-slider/textEntrance.ts
+var ONE_TEXT = ["coverflow", RING, LINEUP];
+var offersTextEntrance = (attributes2) => {
+  const {
+    carouselAutoWidth,
+    carouselEffect,
+    carouselPerColumn,
+    imageCaptionPosition
+  } = attributes2;
+  return !isMarquee(attributes2) && !isUnfold(attributes2) && !slideRows(withVertical(attributes2)) && !autoWidthOf(carouselAutoWidth) && imageCaptionPosition !== "hover" && ![MOSAIC, TAPER].includes(carouselEffect) && (ONE_TEXT.includes(carouselEffect) || Object.values(carouselPerColumn ?? {}).some(
+    (columns) => Number(columns) < 2
+  ));
+};
+var textEntranceOf = (attributes2) => Object.keys(ENTRANCE_UNITS).includes(attributes2.textEntrance) && offersTextEntrance(attributes2) ? attributes2.textEntrance : "";
+var textEntranceClasses = (attributes2) => {
+  const entrance = textEntranceOf(attributes2);
+  const { textEntranceSpeed } = attributes2;
+  return entrance ? ` has-text-entrance is-text-${entrance}${["slow", "fast"].includes(textEntranceSpeed) ? ` is-text-${textEntranceSpeed}` : ""}` : "";
+};
+
 // ../../src/carousel/linkRel.ts
 var linkRel = ({ newTab, nofollow, sponsored }) => [
   nofollow && "nofollow",
@@ -4385,7 +4428,7 @@ function Save({ attributes: stored }) {
     isVideo
   );
   const blockProps = import_block_editor.useBlockProps.save({
-    className: `gslider-image-slider-wrapper ${blockId} ${navigationArrowPositionType} ${navigationArrowPosition} ${showPagination?.Desktop || showPagination?.Tablet || showPagination?.Mobile ? "has-pagination" : ""}${trimmedGlobalClass ? ` ${trimmedGlobalClass}` : ""}${captionClasses_default(attributes2)}${thumbnailStrip ? " has-thumb-strip" : ""}${hasSlowZoom(attributes2) ? " has-ken-burns" : ""}${autoWidthClasses(autoWidth)}${isMarquee(attributes2) ? " is-mode-marquee" : ""}${verticalClasses(chosen)}${hasImageOverlay(attributes2) ? " has-image-overlay" : ""}${rows ? " has-rows" : ""}${thumbnailStrip ? sideThumbsClasses(sideThumbs(attributes2)) : ""}${splitClasses(attributes2)}${centersFew ? " has-few-centered" : ""}${fillsLoop(attributes2) ? ` ${FILL_LOOP}` : ""}${isUnfold(attributes2) ? " is-mode-unfold" : ""}${effect === RING ? ` ${RING_CLASS}` : ""}${effect === LINEUP ? ` ${LINEUP_CLASS}` : ""}${effect === MOSAIC ? ` ${MOSAIC_CLASS}` : ""}${effect === TAPER ? ` ${TAPER_CLASS}` : ""}${effect === CURTAIN ? ` ${CURTAIN_CLASS}` : ""}${effect === RISE && showsSingleSlide(RISE, carouselPerColumn) ? ` ${RISE_CLASS}` : ""}${effect === SLICES && showsSingleSlide(SLICES, carouselPerColumn) ? ` ${SLICES_CLASS}` : ""}${namesClass(attributes2)}${presetClass_default(chosen)}`,
+    className: `gslider-image-slider-wrapper ${blockId} ${navigationArrowPositionType} ${navigationArrowPosition} ${showPagination?.Desktop || showPagination?.Tablet || showPagination?.Mobile ? "has-pagination" : ""}${trimmedGlobalClass ? ` ${trimmedGlobalClass}` : ""}${captionClasses_default(attributes2)}${thumbnailStrip ? " has-thumb-strip" : ""}${hasSlowZoom(attributes2) ? " has-ken-burns" : ""}${textEntranceClasses(chosen)}${autoWidthClasses(autoWidth)}${isMarquee(attributes2) ? " is-mode-marquee" : ""}${verticalClasses(chosen)}${hasImageOverlay(attributes2) ? " has-image-overlay" : ""}${rows ? " has-rows" : ""}${thumbnailStrip ? sideThumbsClasses(sideThumbs(attributes2)) : ""}${splitClasses(attributes2)}${centersFew ? " has-few-centered" : ""}${fillsLoop(attributes2) ? ` ${FILL_LOOP}` : ""}${isUnfold(attributes2) ? " is-mode-unfold" : ""}${effect === RING ? ` ${RING_CLASS}` : ""}${effect === LINEUP ? ` ${LINEUP_CLASS}` : ""}${effect === MOSAIC ? ` ${MOSAIC_CLASS}` : ""}${effect === TAPER ? ` ${TAPER_CLASS}` : ""}${effect === CURTAIN ? ` ${CURTAIN_CLASS}` : ""}${effect === RISE && showsSingleSlide(RISE, carouselPerColumn) ? ` ${RISE_CLASS}` : ""}${effect === SLICES && showsSingleSlide(SLICES, carouselPerColumn) ? ` ${SLICES_CLASS}` : ""}${namesClass(attributes2)}${presetClass_default(chosen)}`,
     ...globalID ? { id: globalID } : {}
   });
   const captionEnabled = {

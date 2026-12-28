@@ -9,6 +9,7 @@ import initFocusHold from '@Carousel/focusHold';
 import { keepFocusedSlideInView } from '@Carousel/focusScroll';
 import initHoverHold from '@Carousel/hoverHold';
 import bindKenBurns from '@Carousel/kenBurns';
+import bindTextEntrance from '@Carousel/textEntrance';
 import hasKeyboardControls from '@Carousel/keyboardControls';
 import { rowsInView } from '@Carousel/gridColumns';
 import { applyA11yLabels, readLabels } from '@Carousel/labels';
@@ -83,6 +84,7 @@ import fitNotch from './notch';
 import { bindRise, prepareRise, withRunningRise } from './rise';
 import { bindSlices, withRunningSlices } from './runSlices';
 import { withSlideEffect } from './slideEffect';
+import { entranceOptions, savedEntrance } from './textEntrance';
 import getThumbnails from './thumbnails';
 import {
 	allowPageScroll,
@@ -325,6 +327,7 @@ document.addEventListener( 'DOMContentLoaded', () => {
 
 		// A running marquee sets a free mode of its own.
 		const isFreeDrag = !! settings.freeMode;
+		const chosenEffect = settings.effect as string | undefined;
 		// It goes on looping where fitLoop() rewinds: checkMarquee() counted.
 		settings = withRunningMarquee( settings, sliderContainer );
 		settings = withRunningUnfold( settings, sliderContainer );
@@ -426,6 +429,13 @@ document.addEventListener( 'DOMContentLoaded', () => {
 		}
 		if ( sliderContainer.classList.contains( 'has-ken-burns' ) ) {
 			bindKenBurns( swiper );
+		}
+		const entrance = savedEntrance( sliderContainer );
+		if ( entrance ) {
+			bindTextEntrance(
+				swiper,
+				entranceOptions( entrance, chosenEffect )
+			);
 		}
 		const progressFill = swiperEl.querySelector< HTMLElement >(
 			'.gslider-autoplay-progress-fill'

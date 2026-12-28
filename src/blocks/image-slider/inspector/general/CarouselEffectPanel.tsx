@@ -3,11 +3,13 @@ import { __ } from '@wordpress/i18n';
 import { PanelBody, ToggleControl } from '@wordpress/components';
 import { IMAGE_SLIDER_EFFECT_OPTIONS } from '@Constants';
 import SelectControls from '@Components/select-controls';
+import SwitcherControl from '@Components/switcher-control';
 import ResponsiveRangeControl from '@Components/responsive-range-control';
 import { autoWidthOf } from '@Carousel/autoWidth';
 import { isSingleSlideEffect, showsSingleSlide } from '../../slideEffect';
 import { canZoomOn, hasSlowZoom, playPauseForZoom } from '../../slowZoom';
 import { slideRows } from '../../rows';
+import { offersTextEntrance, textEntranceOf } from '../../textEntrance';
 import { withVertical } from '../../vertical';
 import type { PanelProps } from '../../types';
 
@@ -26,8 +28,25 @@ const SLOW_ZOOM_OPTIONS = [
 	{ label: __( 'Zoom Out', 'gslider-blocks' ), value: 'out' },
 ];
 
+const TEXT_ENTRANCE_OPTIONS = [
+	{ label: __( 'None', 'gslider-blocks' ), value: 'none' },
+	{ label: __( 'Rise', 'gslider-blocks' ), value: 'rise' },
+	{ label: __( 'Lift', 'gslider-blocks' ), value: 'lift' },
+	{ label: __( 'Focus', 'gslider-blocks' ), value: 'focus' },
+	{ label: __( 'Gather', 'gslider-blocks' ), value: 'gather' },
+	{ label: __( 'From the Side', 'gslider-blocks' ), value: 'side' },
+	{ label: __( 'Turn', 'gslider-blocks' ), value: 'turn' },
+];
+
+const TEXT_ENTRANCE_SPEED_OPTIONS = [
+	{ label: __( 'Slow', 'gslider-blocks' ), value: 'slow' },
+	{ label: __( 'Normal', 'gslider-blocks' ), value: 'normal' },
+	{ label: __( 'Fast', 'gslider-blocks' ), value: 'fast' },
+];
+
 /**
- * General tab: the effect between two slides, and the slow zoom of the active one.
+ * General tab: the effect between two slides, the slow zoom of the active one,
+ * and how its text comes in.
  *
  * @param props               Component properties.
  * @param props.attributes    Block attributes.
@@ -51,6 +70,10 @@ const CarouselEffectPanel = ( {
 		deviceType,
 		kenBurnsEffect,
 		kenBurnsScale,
+		showCaption,
+		enableSlideButtons,
+		textEntrance,
+		textEntranceSpeed,
 	} = withVertical( attributes );
 	const hasNaturalWidth = !! autoWidthOf( carouselAutoWidth );
 	// Rows slide, so the notes and options of another effect are not for them.
@@ -159,6 +182,36 @@ const CarouselEffectPanel = ( {
 						<p className="components-base-control__help">
 							{ __(
 								'The zoom runs only where fewer than two slides show. This device shows two or more.',
+								'gslider-blocks'
+							) }
+						</p>
+					) }
+				</>
+			) }
+			{ offersTextEntrance( attributes ) && (
+				<SelectControls
+					label={ __( 'Text Entrance', 'gslider-blocks' ) }
+					options={ TEXT_ENTRANCE_OPTIONS }
+					value={ textEntrance }
+					onChange={ ( value ) =>
+						setAttributes( { textEntrance: value } )
+					}
+				/>
+			) }
+			{ textEntranceOf( attributes ) && (
+				<>
+					<SwitcherControl
+						label={ __( 'Entrance Speed', 'gslider-blocks' ) }
+						options={ TEXT_ENTRANCE_SPEED_OPTIONS }
+						value={ textEntranceSpeed }
+						onChange={ ( value ) =>
+							setAttributes( { textEntranceSpeed: value } )
+						}
+					/>
+					{ ! showCaption?.[ deviceType ] && ! enableSlideButtons && (
+						<p className="components-base-control__help">
+							{ __(
+								'It moves the caption and the button of a slide. Turn one of them on in Show / Hide Elements.',
 								'gslider-blocks'
 							) }
 						</p>

@@ -3747,6 +3747,78 @@ test( 'the arrows of a split image slider with rows stand alike in the editor an
 	await expectFirstRow( page );
 } );
 
+test( 'an image slider plays its text entrance when it is chosen, not while a caption is typed', async ( {
+	page,
+} ) => {
+	await openEditor( page, '/wp-admin/post-new.php' );
+	await page.evaluate( () => {
+		const { createBlock } = window.wp.blocks;
+		const all = ( value ) => ( {
+			Desktop: value,
+			Tablet: value,
+			Mobile: value,
+		} );
+		const { dispatch } = window.wp.data;
+		const block = createBlock( 'gslider-blocks/image-slider', {
+			images: [ 1, 2, 3 ].map( ( n ) => ( {
+				id: n,
+				url: '/wp-content/plugins/gslider-blocks/assets/images/patterns/hero-slide-1.svg',
+				alt: '',
+				caption: `Caption ${ n }`,
+			} ) ),
+			carouselPerColumn: all( 1 ),
+			showCaption: all( true ),
+		} );
+		dispatch( 'core/block-editor' ).insertBlock( block );
+		dispatch( 'core/block-editor' ).selectBlock( block.clientId );
+	} );
+	const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
+	await expect( canvas.locator( '.swiper-initialized' ) ).toHaveCount( 1 );
+	const body = canvas.locator( 'body' );
+	await body.evaluate( ( { ownerDocument } ) => {
+		ownerDocument.played = 0;
+		ownerDocument.addEventListener( 'animationstart', ( event ) => {
+			if ( event.animationName.startsWith( 'gslider-text-' ) ) {
+				ownerDocument.played++;
+			}
+		} );
+	} );
+	const played = () =>
+		body.evaluate( ( { ownerDocument } ) => ownerDocument.played );
+
+	const change = ( values ) =>
+		page.evaluate( ( attributes ) => {
+			const { dispatch, select } = window.wp.data;
+			const [ block ] = select( 'core/block-editor' ).getBlocks();
+			dispatch( 'core/block-editor' ).updateBlockAttributes(
+				block.clientId,
+				attributes
+			);
+		}, values );
+	await change( { textEntrance: 'lift' } );
+	// One for each letter of "Caption 1".
+	await expect.poll( played ).toBeGreaterThanOrEqual( 8 );
+	await expect( canvas.locator( '.gslider-text-split' ) ).toHaveCount( 0 );
+
+	const before = await played();
+	await page.evaluate( () => {
+		const { dispatch, select } = window.wp.data;
+		const [ { clientId, attributes } ] =
+			select( 'core/block-editor' ).getBlocks();
+		dispatch( 'core/block-editor' ).updateBlockAttributes( clientId, {
+			images: attributes.images.map( ( image ) => ( {
+				...image,
+				caption: `${ image.caption } typed`,
+			} ) ),
+		} );
+	} );
+	await expect(
+		canvas.locator( '.swiper-slide-active', { hasText: '1 typed' } )
+	).toHaveCount( 1 );
+	await page.waitForTimeout( 600 );
+	expect( await played() ).toBe( before );
+} );
+
 test( 'the thumbnails of an image slider move beside it in the settings', async ( {
 	page,
 } ) => {

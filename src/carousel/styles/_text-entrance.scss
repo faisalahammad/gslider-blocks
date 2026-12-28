@@ -1,0 +1,268 @@
+/*
+ * The text and the button of a slide come in (src/carousel/textEntrance.ts).
+ * Include the mixin at the top level of the stylesheet.
+ *
+ * It runs only in a wrapper with the class `has-text-entrance` and one of
+ * `is-text-rise`, `is-text-lift`, `is-text-focus`, `is-text-gather`,
+ * `is-text-side` and `is-text-turn`. `is-text-slow` and `is-text-fast` change
+ * the speed.
+ *
+ * @param {string} $wrapper Selector of the block wrapper.
+ * @param {string} $text    Selector of the elements with the text.
+ * @param {string} $button  Selector of what comes in after the text.
+ */
+@mixin styles($wrapper, $text, $button) {
+	$ease: cubic-bezier(0.16, 1, 0.3, 1);
+	$on: "#{$wrapper}.has-text-entrance";
+	$entering: ".is-text-entering";
+
+	@keyframes gslider-text-rise {
+
+		0% {
+			transform: translateY(150%);
+		}
+	}
+
+	@keyframes gslider-text-focus {
+
+		0% {
+			opacity: 0;
+			filter: blur(14px);
+			transform: translateY(0.15em);
+		}
+	}
+
+	@keyframes gslider-text-gather {
+
+		0% {
+			opacity: 0;
+			filter: blur(6px);
+			// Never mirrored: these letters always go from left to right.
+			translate: calc(var(--from-middle) * 0.26em) 0;
+		}
+
+		45% {
+			filter: blur(0);
+		}
+	}
+
+	@keyframes gslider-text-side {
+
+		0% {
+			opacity: 0;
+			filter: blur(8px);
+			transform: translateX(max(-150px, -20vw));
+		}
+
+		50% {
+			filter: blur(0);
+		}
+	}
+
+	@keyframes gslider-text-turn {
+
+		0% {
+			opacity: 0;
+			transform: translateY(0.35em) rotateX(-92deg);
+		}
+
+		35% {
+			opacity: 1;
+		}
+	}
+
+	@keyframes gslider-text-button {
+
+		0% {
+			opacity: 0;
+			transform: translateY(16px);
+		}
+	}
+
+	// Not the opacity: the box of the text can have a color of its own.
+	@keyframes gslider-text-whole {
+
+		0% {
+			-webkit-text-fill-color: transparent;
+		}
+	}
+
+	@keyframes gslider-text-give-up {
+
+		100% {
+			-webkit-text-fill-color: currentcolor;
+			opacity: 1;
+		}
+	}
+
+	#{$on} {
+		--gslider-text-speed: 1;
+
+		&.is-text-slow {
+			--gslider-text-speed: 1.5;
+		}
+
+		&.is-text-fast {
+			--gslider-text-speed: 0.65;
+		}
+	}
+
+	#{$on} {
+
+		// The lines have margins, which must not collapse.
+		.gslider-text-split {
+			display: flex;
+			flex-direction: column;
+		}
+
+		.is-by-line > .gslider-text-line > .gslider-text-part {
+			display: block;
+		}
+
+		.gslider-text-line {
+			white-space: nowrap;
+			text-indent: 0;
+		}
+
+		:is(.gslider-text-word, .gslider-text-split:not(.is-by-line) .gslider-text-part) {
+			display: inline-block;
+		}
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+
+		#{$on} .is-text-entrance-on .swiper-slide:not(.is-text-shown) {
+
+			#{$text} {
+				-webkit-text-fill-color: transparent;
+				text-shadow: none;
+			}
+
+			#{$button} {
+				opacity: 0;
+			}
+		}
+
+		// The same before the script runs. Without it the text shows after a while.
+		@media (scripting: enabled) {
+
+			#{$on} > .swiper:not(.swiper-initialized) {
+
+				#{$text} {
+					-webkit-text-fill-color: transparent;
+					animation: gslider-text-give-up 0s 4s forwards;
+				}
+
+				#{$button} {
+					opacity: 0;
+					animation: gslider-text-give-up 0s 4s forwards;
+				}
+			}
+		}
+
+		#{$on} #{$entering} {
+
+			.gslider-text-part {
+				animation: gslider-text-rise calc(var(--time) * var(--gslider-text-speed)) $ease calc(var(--gslider-text-wait) + var(--i) * var(--step) * var(--gslider-text-speed)) backwards;
+			}
+
+			#{$button} {
+				animation: gslider-text-button calc(0.7s * var(--gslider-text-speed)) $ease calc(var(--gslider-text-wait) + (0.25s + var(--gslider-text-parts) * var(--step)) * var(--gslider-text-speed)) backwards;
+			}
+
+			&.is-text-whole #{$text} {
+				animation: gslider-text-whole calc(0.8s * var(--gslider-text-speed)) ease-out var(--gslider-text-wait) backwards;
+			}
+		}
+
+		// The edge the parts come from. Unlike `clip-path` it also keeps them from
+		// making the box around the text scroll.
+		#{$on}:is(.is-text-rise, .is-text-lift, .is-text-turn) #{$entering} .gslider-text-line {
+			margin: -0.12em -0.1em -0.22em;
+			padding: 0.12em 0.1em 0.22em;
+			overflow: clip;
+		}
+
+		#{$on}.is-text-rise #{$entering} {
+			--time: 1s;
+			--step: 0.12s;
+		}
+
+		#{$on}.is-text-lift #{$entering} {
+			--time: 0.95s;
+			--step: 0.03s;
+		}
+
+		#{$on}.is-text-focus #{$entering} {
+			--time: 1.1s;
+			--step: 0.09s;
+
+			.gslider-text-part {
+				animation-name: gslider-text-focus;
+			}
+		}
+
+		#{$on}.is-text-gather #{$entering} {
+			--time: 1.5s;
+			--step: 0.035s;
+
+			.gslider-text-part {
+				animation-name: gslider-text-gather;
+				animation-delay: calc(var(--gslider-text-wait) + var(--distance) * var(--step) * var(--gslider-text-speed));
+			}
+
+			#{$button} {
+				animation-delay: calc(var(--gslider-text-wait) + 0.9s * var(--gslider-text-speed));
+			}
+		}
+
+		#{$on}.is-text-side #{$entering} {
+			--time: 1.2s;
+			--step: 0.2s;
+
+			.gslider-text-part,
+			#{$button} {
+				animation-name: gslider-text-side;
+			}
+		}
+
+		#{$on}.is-text-turn #{$entering} {
+			--time: 1.05s;
+			--step: 0.1s;
+
+			.gslider-text-line {
+				perspective: 700px;
+				perspective-origin: 20% 0;
+			}
+
+			.gslider-text-part {
+				transform-origin: 50% 100%;
+				animation-name: gslider-text-turn;
+			}
+		}
+
+		// Few words and whole lines need more time between them.
+		#{$on}:is(.is-text-lift, .is-text-gather) #{$entering}:has(.is-by-word, .is-by-line) {
+			--step: 0.09s;
+		}
+
+		#{$on}.is-text-gather #{$entering} :is(.is-by-word, .is-by-line) .gslider-text-part {
+			animation-name: gslider-text-focus;
+			animation-delay: calc(var(--gslider-text-wait) + var(--i) * var(--step) * var(--gslider-text-speed));
+		}
+	}
+
+	@media print {
+
+		#{$on} .is-text-entrance-on .swiper-slide:not(.is-text-shown) {
+
+			#{$text} {
+				-webkit-text-fill-color: currentcolor;
+			}
+
+			#{$button} {
+				opacity: 1;
+			}
+		}
+	}
+}

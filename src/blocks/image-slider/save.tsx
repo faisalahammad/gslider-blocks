@@ -27,6 +27,7 @@ import showsProgressLine from './progressLine';
 import { slideRows, withRows } from './rows';
 import { effectToSave, showsSingleSlide } from './slideEffect';
 import { hasSlowZoom } from './slowZoom';
+import { textEntranceClasses } from './textEntrance';
 import slideButton from './slideButton';
 import slideKey from './slideKey';
 import { sideThumbs, sideThumbsClasses } from './thumbnailSide';
@@ -166,7 +167,7 @@ export default function Save( { attributes: stored }: SaveProps ) {
 			thumbnailStrip ? ' has-thumb-strip' : ''
 		}${
 			hasSlowZoom( attributes ) ? ' has-ken-burns' : ''
-		}${ autoWidthClasses( autoWidth ) }${
+		}${ textEntranceClasses( chosen ) }${ autoWidthClasses( autoWidth ) }${
 			isMarquee( attributes ) ? ' is-mode-marquee' : ''
 		}${ verticalClasses( chosen ) }${
 			hasImageOverlay( attributes ) ? ' has-image-overlay' : ''

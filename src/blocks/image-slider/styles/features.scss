@@ -3,6 +3,7 @@
 @use "../../../carousel/styles/focus-ring" as *;
 @use "../../../carousel/styles/rows-pre-init";
 @use "../../../carousel/styles/slide-button";
+@use "../../../carousel/styles/text-entrance";
 @use "../../../carousel/styles/thumb-strip" as *;
 @use "../../../carousel/styles/thumb-strip-buttons" as *;
 @use "../../../carousel/styles/thumb-strip-side";
@@ -396,4 +397,18 @@ $dots: ".swiper-pagination:not(.swiper-pagination-progressbar)";
 
 @include thumb-strip-side.styles(".gslider-image-slider-wrapper.has-thumb-strip", ".gslider-post-thumbs.swiper");
 @include unfold.styles;
+@include text-entrance.styles(
+	".gslider-image-slider-wrapper",
+	":is(.gslider-image-slider-caption:not(.has-button), .gslider-image-slider-caption-text)",
+	".gslider-image-slider-button-wrap"
+);
+
+// The boxes of the texts behind would be empty.
+@media (prefers-reduced-motion: no-preference) {
+
+	.gslider-image-slider-wrapper.has-text-entrance .swiper-coverflow.is-text-entrance-on .swiper-slide:not(.is-text-shown) .gslider-image-slider-caption {
+		opacity: 0;
+	}
+}
+
 @include names.styles;

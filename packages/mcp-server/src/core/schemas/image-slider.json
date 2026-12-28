@@ -37,7 +37,7 @@
       "taper"
     ]
   },
-  "totalAttributes": 497,
+  "totalAttributes": 499,
   "slideItemSchema": {
     "type": "object",
     "properties": {
@@ -389,6 +389,20 @@
     "paginationProgressbarBGColorSwitcher": [
       "normal",
       "active"
+    ],
+    "textEntrance": [
+      "none",
+      "rise",
+      "lift",
+      "focus",
+      "gather",
+      "side",
+      "turn"
+    ],
+    "textEntranceSpeed": [
+      "slow",
+      "normal",
+      "fast"
     ],
     "thumbnailPosition": [
       "left",
@@ -751,6 +765,14 @@
         "Tablet": 1.15,
         "Mobile": 1.15
       }
+    },
+    "textEntrance": {
+      "type": "string",
+      "default": "none"
+    },
+    "textEntranceSpeed": {
+      "type": "string",
+      "default": "normal"
     },
     "mousewheelControl": {
       "type": "boolean",

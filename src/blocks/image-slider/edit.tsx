@@ -36,6 +36,7 @@ import {
 	perViewFor,
 } from '@Carousel/autoWidth';
 import bindKenBurns from '@Carousel/kenBurns';
+import bindTextEntrance from '@Carousel/textEntrance';
 import { resolveAlt } from '@Carousel/imageAlt';
 import bindAutoplayProgress from '@Carousel/autoplayProgress';
 import PlayPauseButton from '@Carousel/PlayPauseButton';
@@ -153,6 +154,11 @@ import previewSize from './previewSize';
 import presetClass from './presetClass';
 import { firstPicturesPreset } from './presets/phoneShape';
 import { hasSlowZoom, slowZoomRest } from './slowZoom';
+import {
+	entranceOptions,
+	textEntranceClasses,
+	textEntranceOf,
+} from './textEntrance';
 import generateImageSliderStyle from './styling';
 import { progressHeightOf } from './styling/buildProgressLineStyles';
 import { arrowRoom, thumbnailProperties } from './styling/buildThumbnailStyles';
@@ -250,6 +256,7 @@ export default function Edit( {
 		cardsSlideShadows,
 		creativeTransitionStyle,
 		kenBurnsEffect,
+		textEntranceSpeed,
 		mousewheelControl,
 		keyboardNavigation,
 		enableHashNavigation,
@@ -434,6 +441,9 @@ export default function Edit( {
 		};
 	}
 
+	const entrance = textEntranceOf( attributes );
+	const playedEntranceRef = useRef( { key: '', time: 0 } );
+
 	const zoomProperties: Record< string, string > =
 		preview.kenBurnsEffect === 'out'
 			? {
@@ -473,7 +483,9 @@ export default function Edit( {
 				: captionClasses( attributes )
 		}${ hasThumbnailStrip ? ' has-thumb-strip' : '' }${
 			thumbnailSide && ` is-thumbs-${ thumbnailSide }`
-		}${ hasSlowZoom( preview ) ? ' has-ken-burns' : '' }${
+		}${
+			hasSlowZoom( preview ) ? ' has-ken-burns' : ''
+		}${ textEntranceClasses( attributes ) }${
 			isNaturalWidth ? ' is-auto-width' : ''
 		}${ vertical ? ' is-direction-vertical' : '' }${
 			isPaused ? ' is-paused' : ''
@@ -926,6 +938,20 @@ export default function Edit( {
 		const unbindKenBurns = hasSlowZoom( { kenBurnsEffect } )
 			? bindKenBurns( swiperInstanceRef.current )
 			: null;
+		// Again after a change to the entrance, but not with every letter of a
+		// text somebody types. One change can create the slider twice, so what has
+		// just begun begins once more.
+		const played = playedEntranceRef.current;
+		const key = `${ entrance } ${ textEntranceSpeed } ${ deviceType }`;
+		if ( played.key !== key ) {
+			playedEntranceRef.current = { key, time: Date.now() };
+		}
+		if ( entrance ) {
+			bindTextEntrance( swiperInstanceRef.current, {
+				...entranceOptions( entrance, carouselEffect ),
+				skipFirst: played.key === key && Date.now() - played.time > 500,
+			} );
+		}
 		const unbindProgress = progressFillRef.current
 			? bindAutoplayProgress(
 					swiperInstanceRef.current,
@@ -993,6 +1019,8 @@ export default function Edit( {
 		cardsSlideShadows,
 		creativeTransitionStyle,
 		kenBurnsEffect,
+		entrance,
+		textEntranceSpeed,
 		carouselAutoWidth,
 		carouselPerColumn,
 		carouselPerColumnGap,

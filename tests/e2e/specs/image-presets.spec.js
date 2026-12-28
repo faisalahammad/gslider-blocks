@@ -901,7 +901,12 @@ const openHero = async ( page, index ) => {
 	const slider = new Slider( page, 'image-slider' );
 	slider.root = page.locator( '.is-preset-hero' ).nth( index );
 	slider.track = slider.root.locator( '.swiper' ).first();
-	return slider.ready();
+	await slider.ready();
+	// The headline comes in first, and has its place after that.
+	await slider.root.scrollIntoViewIfNeeded();
+	await expect( slider.root.locator( '.is-text-shown' ) ).toHaveCount( 1 );
+	await expect( slider.root.locator( '.is-text-entering' ) ).toHaveCount( 0 );
+	return slider;
 };
 
 test( 'hero, chapters: a name goes to its slide, and its line fills with the time', async ( {

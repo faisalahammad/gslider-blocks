@@ -254,6 +254,19 @@ const settingsAttributes = {
 			Mobile: 1.15,
 		},
 	},
+	/**
+	 * How the title and the button of a slide come in: `none`, `rise`, `lift`,
+	 * `focus`, `gather`, `side` or `turn`.
+	 */
+	textEntrance: {
+		type: 'string',
+		default: 'none',
+	},
+	/** `slow`, `normal` or `fast`. */
+	textEntranceSpeed: {
+		type: 'string',
+		default: 'normal',
+	},
 	mousewheelControl: {
 		type: 'boolean',
 		default: false,

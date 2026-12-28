@@ -48,6 +48,7 @@ if ( ! class_exists( SliderStyles::class, false ) ) {
 			'has-few-centered',
 			'has-names',
 			'has-rows',
+			'has-text-entrance',
 			'has-thumb-strip',
 			'is-auto-width',
 			'is-caption-below',
