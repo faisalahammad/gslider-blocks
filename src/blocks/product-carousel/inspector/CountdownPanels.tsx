@@ -4,6 +4,7 @@ import { PanelBody } from '@wordpress/components';
 import ColorControl from '@Components/color-control';
 import SwitcherControl from '@Components/switcher-control';
 import ResponsiveTypographyControl from '@Components/responsive-typography-control';
+import type { DevicePanelProps } from '../types';
 
 /** Countdown looks. */
 const STYLES = [
@@ -16,13 +17,13 @@ const STYLES = [
  * countdown is turned on per device in Show / Hide Elements and shows only on
  * products whose sale has an end date.
  *
- * @param {Object}   props               Component properties.
- * @param {Object}   props.attributes    Current block attributes.
- * @param {Function} props.setAttributes Block attribute setter callback.
- * @param {string}   props.deviceType    Active responsive viewport.
- * @param {boolean}  props.isOpen        Whether panel is expanded.
- * @param {Function} props.onToggle      Panel toggle callback.
- * @return {Element} Panel element.
+ * @param props               Component properties.
+ * @param props.attributes    Current block attributes.
+ * @param props.setAttributes Block attribute setter callback.
+ * @param props.deviceType    Active responsive viewport.
+ * @param props.isOpen        Whether panel is expanded.
+ * @param props.onToggle      Panel toggle callback.
+ * @return Panel element.
  */
 const CountdownStylePanel = ( {
 	attributes,
@@ -30,7 +31,7 @@ const CountdownStylePanel = ( {
 	deviceType,
 	isOpen,
 	onToggle,
-} ) => (
+}: DevicePanelProps ) => (
 	<PanelBody
 		title={ __( 'Sale Countdown', 'gslider-blocks' ) }
 		opened={ isOpen }

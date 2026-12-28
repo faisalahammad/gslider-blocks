@@ -4,6 +4,7 @@ import { PanelBody, ToggleControl } from '@wordpress/components';
 import ColorControl from '@Components/color-control';
 import Select2Control from '@Components/select2-control';
 import ResponsiveRangeControl from '@Components/responsive-range-control';
+import type { DevicePanelProps, PanelProps } from '../types';
 
 /** How the rating is drawn. */
 const RATING_STYLES = [
@@ -18,19 +19,19 @@ const RATING_STYLES = [
  * General panel for the star rating: its style, the review count, empty
  * stars and its place.
  *
- * @param {Object}   props               Component properties.
- * @param {Object}   props.attributes    Current block attributes.
- * @param {Function} props.setAttributes Block attribute setter callback.
- * @param {boolean}  props.isOpen        Whether panel is expanded.
- * @param {Function} props.onToggle      Panel toggle callback.
- * @return {Element} Rating panel element.
+ * @param props               Component properties.
+ * @param props.attributes    Current block attributes.
+ * @param props.setAttributes Block attribute setter callback.
+ * @param props.isOpen        Whether panel is expanded.
+ * @param props.onToggle      Panel toggle callback.
+ * @return Rating panel element.
  */
 export const RatingPanel = ( {
 	attributes,
 	setAttributes,
 	isOpen,
 	onToggle,
-} ) => (
+}: PanelProps ) => (
 	<PanelBody
 		title={ __( 'Rating', 'gslider-blocks' ) }
 		opened={ isOpen }
@@ -97,13 +98,13 @@ export const RatingPanel = ( {
 /**
  * Style panel for the stars: colour and size.
  *
- * @param {Object}   props               Component properties.
- * @param {Object}   props.attributes    Current block attributes.
- * @param {Function} props.setAttributes Block attribute setter callback.
- * @param {string}   props.deviceType    Active responsive viewport.
- * @param {boolean}  props.isOpen        Whether panel is expanded.
- * @param {Function} props.onToggle      Panel toggle callback.
- * @return {Element} Rating style panel element.
+ * @param props               Component properties.
+ * @param props.attributes    Current block attributes.
+ * @param props.setAttributes Block attribute setter callback.
+ * @param props.deviceType    Active responsive viewport.
+ * @param props.isOpen        Whether panel is expanded.
+ * @param props.onToggle      Panel toggle callback.
+ * @return Rating style panel element.
  */
 export const RatingStylePanel = ( {
 	attributes,
@@ -111,7 +112,7 @@ export const RatingStylePanel = ( {
 	deviceType,
 	isOpen,
 	onToggle,
-} ) => (
+}: DevicePanelProps ) => (
 	<PanelBody
 		title={ __( 'Rating', 'gslider-blocks' ) }
 		opened={ isOpen }

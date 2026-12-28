@@ -6,6 +6,7 @@ import InputControls from '@Components/input-control';
 import Select2Control from '@Components/select2-control';
 import { META_FIELDS } from '../components/metaFields';
 import ResponsiveTypographyControl from '@Components/responsive-typography-control';
+import type { DevicePanelProps, PanelProps } from '../types';
 
 /** How the details are laid out. */
 const META_STYLES = [
@@ -17,19 +18,19 @@ const META_STYLES = [
  * General panel for the product details: the label of each line. The lines
  * are turned on per device in Show / Hide Elements.
  *
- * @param {Object}   props               Component properties.
- * @param {Object}   props.attributes    Current block attributes.
- * @param {Function} props.setAttributes Block attribute setter callback.
- * @param {boolean}  props.isOpen        Whether panel is expanded.
- * @param {Function} props.onToggle      Panel toggle callback.
- * @return {Element} Panel element.
+ * @param props               Component properties.
+ * @param props.attributes    Current block attributes.
+ * @param props.setAttributes Block attribute setter callback.
+ * @param props.isOpen        Whether panel is expanded.
+ * @param props.onToggle      Panel toggle callback.
+ * @return Panel element.
  */
 export const MetaPanel = ( {
 	attributes,
 	setAttributes,
 	isOpen,
 	onToggle,
-} ) => (
+}: PanelProps ) => (
 	<PanelBody
 		title={ __( 'Product Details', 'gslider-blocks' ) }
 		opened={ isOpen }
@@ -83,13 +84,13 @@ export const MetaPanel = ( {
 /**
  * Style panel for the product details: type, value and label colours.
  *
- * @param {Object}   props               Component properties.
- * @param {Object}   props.attributes    Current block attributes.
- * @param {Function} props.setAttributes Block attribute setter callback.
- * @param {string}   props.deviceType    Active responsive viewport.
- * @param {boolean}  props.isOpen        Whether panel is expanded.
- * @param {Function} props.onToggle      Panel toggle callback.
- * @return {Element} Panel element.
+ * @param props               Component properties.
+ * @param props.attributes    Current block attributes.
+ * @param props.setAttributes Block attribute setter callback.
+ * @param props.deviceType    Active responsive viewport.
+ * @param props.isOpen        Whether panel is expanded.
+ * @param props.onToggle      Panel toggle callback.
+ * @return Panel element.
  */
 export const MetaStylePanel = ( {
 	attributes,
@@ -97,7 +98,7 @@ export const MetaStylePanel = ( {
 	deviceType,
 	isOpen,
 	onToggle,
-} ) => (
+}: DevicePanelProps ) => (
 	<PanelBody
 		title={ __( 'Product Details', 'gslider-blocks' ) }
 		opened={ isOpen }

@@ -10,4 +10,4 @@ export const META_FIELDS = [
 	{ key: 'brand', label: __( 'Brand:', 'gslider-blocks' ) },
 	{ key: 'weight', label: __( 'Weight:', 'gslider-blocks' ) },
 	{ key: 'dimensions', label: __( 'Dimensions:', 'gslider-blocks' ) },
-];
+] as const;

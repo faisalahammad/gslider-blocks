@@ -5,6 +5,7 @@ import HtmlTagControl from '@Components/html-tag-control';
 import ResponsiveRangeControl from '@Components/responsive-range-control';
 import SwitcherControl from '@Components/switcher-control';
 import { syncAllDevices } from '@Carousel/inspector/deviceIndependent';
+import type { DevicePanelProps, Limit, Responsive } from '../types';
 
 /** Tags the name can use; the card itself is not a heading level of its own. */
 const NAME_TAGS = [
@@ -26,7 +27,7 @@ const LIMIT_TYPES = [
 ];
 
 /** Range and default of each limit type. */
-const LIMITS = {
+const LIMITS: Record< string, Limit > = {
 	lines: {
 		label: __( 'Most Lines', 'gslider-blocks' ),
 		max: 10,
@@ -48,13 +49,13 @@ const LIMITS = {
  * General panel for the product name: its tag and a limit for long names.
  * A cut name keeps its full text for screen readers.
  *
- * @param {Object}   props               Component properties.
- * @param {Object}   props.attributes    Current block attributes.
- * @param {Function} props.setAttributes Block attribute setter callback.
- * @param {string}   props.deviceType    Active responsive viewport.
- * @param {boolean}  props.isOpen        Whether panel is expanded.
- * @param {Function} props.onToggle      Panel toggle callback.
- * @return {Element} Panel element.
+ * @param props               Component properties.
+ * @param props.attributes    Current block attributes.
+ * @param props.setAttributes Block attribute setter callback.
+ * @param props.deviceType    Active responsive viewport.
+ * @param props.isOpen        Whether panel is expanded.
+ * @param props.onToggle      Panel toggle callback.
+ * @return Panel element.
  */
 const NamePanel = ( {
 	attributes,
@@ -62,7 +63,7 @@ const NamePanel = ( {
 	deviceType,
 	isOpen,
 	onToggle,
-} ) => {
+}: DevicePanelProps ) => {
 	const type = LIMITS[ attributes.productNameLimitType ]
 		? attributes.productNameLimitType
 		: 'none';
@@ -94,7 +95,7 @@ const NamePanel = ( {
 										undefined,
 										{ Desktop: LIMITS[ value ].fallback },
 										'Desktop'
-									),
+									) as Responsive< string | number >,
 							  }
 							: {} ),
 					} )
@@ -114,7 +115,7 @@ const NamePanel = ( {
 								attributes.productNameLimit,
 								value,
 								deviceType
-							),
+							) as Responsive< string | number >,
 						} )
 					}
 					deviceType={ deviceType }

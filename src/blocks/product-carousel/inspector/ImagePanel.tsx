@@ -5,6 +5,12 @@ import { useSelect } from '@wordpress/data';
 import Select2Control from '@Components/select2-control';
 import InputControls from '@Components/input-control';
 import ColorControl from '@Components/color-control';
+import type {
+	BlockEditorSelectors,
+	ImageSizeOption,
+	NamedImageSize,
+	PanelProps,
+} from '../types';
 
 /** Image movement on hover and keyboard focus. */
 const ZOOM_EFFECTS = [
@@ -42,11 +48,11 @@ const HOVER_EFFECTS = [
  * Image size choices: WooCommerce's, then the sizes the editor offers, each
  * once. The server checks the choice against the registered sizes.
  *
- * @param {Array} sizes Editor image sizes, `{ slug, name }`.
- * @return {Array<{label: string, value: string}>} Options.
+ * @param sizes Editor image sizes, `{ slug, name }`.
+ * @return Options.
  */
-const sizeOptions = ( sizes ) => {
-	const options = [
+const sizeOptions = ( sizes?: NamedImageSize[] ) => {
+	const options: ImageSizeOption[] = [
 		{
 			label: __( 'WooCommerce Thumbnail', 'gslider-blocks' ),
 			value: 'woocommerce_thumbnail',
@@ -67,16 +73,24 @@ const sizeOptions = ( sizes ) => {
 /**
  * General panel for the product image: its size and the second image on hover.
  *
- * @param {Object}   props               Component properties.
- * @param {Object}   props.attributes    Current block attributes.
- * @param {Function} props.setAttributes Block attribute setter callback.
- * @param {boolean}  props.isOpen        Whether panel is expanded.
- * @param {Function} props.onToggle      Panel toggle callback.
- * @return {Element} Panel element.
+ * @param props               Component properties.
+ * @param props.attributes    Current block attributes.
+ * @param props.setAttributes Block attribute setter callback.
+ * @param props.isOpen        Whether panel is expanded.
+ * @param props.onToggle      Panel toggle callback.
+ * @return Panel element.
  */
-const ImagePanel = ( { attributes, setAttributes, isOpen, onToggle } ) => {
+const ImagePanel = ( {
+	attributes,
+	setAttributes,
+	isOpen,
+	onToggle,
+}: PanelProps ) => {
 	const sizes = useSelect(
-		( select ) => select( 'core/block-editor' ).getSettings().imageSizes,
+		( select ) =>
+			(
+				select( 'core/block-editor' ) as BlockEditorSelectors
+			 ).getSettings().imageSizes,
 		[]
 	);
 	return (

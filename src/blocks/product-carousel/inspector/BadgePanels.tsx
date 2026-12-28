@@ -10,6 +10,14 @@ import Select2Control from '@Components/select2-control';
 import { syncAllDevices } from '@Carousel/inspector/deviceIndependent';
 import BADGES, { badgePrefix } from '../attributes/badgeKeys';
 import { useTermOptions } from './ProductsPanel';
+import type {
+	BadgeNumberSetting,
+	BadgeNumberProps,
+	ControlsProps,
+	DevicePanelProps,
+	PanelProps,
+	Responsive,
+} from '../types';
 
 /** Corners of a badge. */
 const POSITIONS = [
@@ -61,50 +69,59 @@ const LABELS = {
 /**
  * Whether a per-device toggle is on for any device.
  *
- * @param {Object} toggle Responsive toggle.
- * @return {boolean} Whether it shows anywhere.
+ * @param toggle Responsive toggle.
+ * @return Whether it shows anywhere.
  */
-const isOn = ( toggle ) =>
+const isOn = ( toggle: Responsive< boolean > ) =>
 	!! toggle &&
-	[ 'Desktop', 'Tablet', 'Mobile' ].some( ( device ) => !! toggle[ device ] );
+	( [ 'Desktop', 'Tablet', 'Mobile' ] as const ).some(
+		( device ) => !! toggle[ device ]
+	);
 
 /**
  * The number setting of a badge (days, count or minimum rating).
  *
- * @param {Object}   props               Component properties.
- * @param {string}   props.badgeKey      Badge key.
- * @param {Object}   props.attributes    Block attributes.
- * @param {Function} props.setAttributes Attribute setter.
- * @param {string}   props.deviceType    Active preview device.
- * @return {Element|null} Control.
+ * @param props               Component properties.
+ * @param props.badgeKey      Badge key.
+ * @param props.attributes    Block attributes.
+ * @param props.setAttributes Attribute setter.
+ * @param props.deviceType    Active preview device.
+ * @return Control.
  */
-const BadgeNumber = ( { badgeKey, attributes, setAttributes, deviceType } ) => {
-	const setting = {
-		new: {
-			key: 'newBadgeDays',
-			label: __( 'Published in the Last (days)', 'gslider-blocks' ),
-			min: 1,
-			max: 365,
-			step: 1,
-			fallback: '30',
-		},
-		best_seller: {
-			key: 'bestSellerBadgeCount',
-			label: __( 'Top Sellers Counted', 'gslider-blocks' ),
-			min: 1,
-			max: 100,
-			step: 1,
-			fallback: '10',
-		},
-		top_rated: {
-			key: 'topRatedBadgeMin',
-			label: __( 'Minimum Rating', 'gslider-blocks' ),
-			min: 1,
-			max: 5,
-			step: 0.1,
-			fallback: '4',
-		},
-	}[ badgeKey ];
+const BadgeNumber = ( {
+	badgeKey,
+	attributes,
+	setAttributes,
+	deviceType,
+}: BadgeNumberProps ) => {
+	const setting = (
+		{
+			new: {
+				key: 'newBadgeDays',
+				label: __( 'Published in the Last (days)', 'gslider-blocks' ),
+				min: 1,
+				max: 365,
+				step: 1,
+				fallback: '30',
+			},
+			best_seller: {
+				key: 'bestSellerBadgeCount',
+				label: __( 'Top Sellers Counted', 'gslider-blocks' ),
+				min: 1,
+				max: 100,
+				step: 1,
+				fallback: '10',
+			},
+			top_rated: {
+				key: 'topRatedBadgeMin',
+				label: __( 'Minimum Rating', 'gslider-blocks' ),
+				min: 1,
+				max: 5,
+				step: 0.1,
+				fallback: '4',
+			},
+		} as Record< string, BadgeNumberSetting >
+	 )[ badgeKey ];
 	if ( ! setting ) {
 		return null;
 	}
@@ -134,12 +151,12 @@ const BadgeNumber = ( { badgeKey, attributes, setAttributes, deviceType } ) => {
 /**
  * The categories and tags of the custom badge.
  *
- * @param {Object}   props               Component properties.
- * @param {Object}   props.attributes    Block attributes.
- * @param {Function} props.setAttributes Attribute setter.
- * @return {Element} Controls.
+ * @param props               Component properties.
+ * @param props.attributes    Block attributes.
+ * @param props.setAttributes Attribute setter.
+ * @return Controls.
  */
-const CustomBadgeTerms = ( { attributes, setAttributes } ) => {
+const CustomBadgeTerms = ( { attributes, setAttributes }: ControlsProps ) => {
 	const categoryOptions = useTermOptions( 'product_cat' );
 	const tagOptions = useTermOptions( 'product_tag' );
 	return (
@@ -173,13 +190,13 @@ const CustomBadgeTerms = ( { attributes, setAttributes } ) => {
  * badges: where each shows, its text, corner and rule. Read on the server by
  * GSlider\Blocks\ProductCarousel\ProductBadges.
  *
- * @param {Object}   props               Component properties.
- * @param {Object}   props.attributes    Block attributes.
- * @param {Function} props.setAttributes Attribute setter.
- * @param {string}   props.deviceType    Active preview device.
- * @param {boolean}  props.isOpen        Whether the panel is open.
- * @param {Function} props.onToggle      Panel toggle callback.
- * @return {Element} Panel.
+ * @param props               Component properties.
+ * @param props.attributes    Block attributes.
+ * @param props.setAttributes Attribute setter.
+ * @param props.deviceType    Active preview device.
+ * @param props.isOpen        Whether the panel is open.
+ * @param props.onToggle      Panel toggle callback.
+ * @return Panel.
  */
 export const BadgesPanel = ( {
 	attributes,
@@ -187,7 +204,7 @@ export const BadgesPanel = ( {
 	deviceType,
 	isOpen,
 	onToggle,
-} ) => (
+}: DevicePanelProps ) => (
 	<PanelBody
 		title={ __( 'Product Badges', 'gslider-blocks' ) }
 		opened={ isOpen }
@@ -268,19 +285,19 @@ export const BadgesPanel = ( {
 /**
  * Style panel for the badges that are on: text and background colours.
  *
- * @param {Object}   props               Component properties.
- * @param {Object}   props.attributes    Block attributes.
- * @param {Function} props.setAttributes Attribute setter.
- * @param {boolean}  props.isOpen        Whether the panel is open.
- * @param {Function} props.onToggle      Panel toggle callback.
- * @return {Element} Panel.
+ * @param props               Component properties.
+ * @param props.attributes    Block attributes.
+ * @param props.setAttributes Attribute setter.
+ * @param props.isOpen        Whether the panel is open.
+ * @param props.onToggle      Panel toggle callback.
+ * @return Panel.
  */
 export const BadgesStylePanel = ( {
 	attributes,
 	setAttributes,
 	isOpen,
 	onToggle,
-} ) => {
+}: PanelProps ) => {
 	const shown = BADGES.filter( ( { name } ) =>
 		isOn( attributes[ `show${ name }` ] )
 	);

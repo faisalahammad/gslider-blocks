@@ -4,19 +4,25 @@ import { PanelBody } from '@wordpress/components';
 import InputControls from '@Components/input-control';
 import Select2Control from '@Components/select2-control';
 import { SHARE_NETWORKS } from '../components/shareNetworks';
+import type { PanelProps } from '../types';
 
 /**
  * General panel for the share button: its text and the network links. The
  * button is turned on per device in Show / Hide Elements.
  *
- * @param {Object}   props               Component properties.
- * @param {Object}   props.attributes    Current block attributes.
- * @param {Function} props.setAttributes Block attribute setter callback.
- * @param {boolean}  props.isOpen        Whether panel is expanded.
- * @param {Function} props.onToggle      Panel toggle callback.
- * @return {Element} Panel element.
+ * @param props               Component properties.
+ * @param props.attributes    Current block attributes.
+ * @param props.setAttributes Block attribute setter callback.
+ * @param props.isOpen        Whether panel is expanded.
+ * @param props.onToggle      Panel toggle callback.
+ * @return Panel element.
  */
-const SharePanel = ( { attributes, setAttributes, isOpen, onToggle } ) => (
+const SharePanel = ( {
+	attributes,
+	setAttributes,
+	isOpen,
+	onToggle,
+}: PanelProps ) => (
 	<PanelBody
 		title={ __( 'Share', 'gslider-blocks' ) }
 		opened={ isOpen }

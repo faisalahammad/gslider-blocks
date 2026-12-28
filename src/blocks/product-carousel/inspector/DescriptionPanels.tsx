@@ -8,6 +8,7 @@ import SwitcherControl from '@Components/switcher-control';
 import { syncAllDevices } from '@Carousel/inspector/deviceIndependent';
 import ResponsiveTypographyControl from '@Components/responsive-typography-control';
 import { NORMAL_HOVER } from '@Constants';
+import type { Limit, DevicePanelProps, Responsive } from '../types';
 
 /** Where the text comes from. */
 const SOURCES = [
@@ -23,7 +24,7 @@ const LIMIT_TYPES = [
 ];
 
 /** Range and default of each limit type. */
-const LIMITS = {
+const LIMITS: Record< string, Limit > = {
 	words: {
 		label: __( 'Most Words', 'gslider-blocks' ),
 		max: 200,
@@ -45,13 +46,13 @@ const LIMITS = {
  * General panel for the description: source, limit and "Read more" link.
  * The description is turned on per device in Show / Hide Elements.
  *
- * @param {Object}   props               Component properties.
- * @param {Object}   props.attributes    Current block attributes.
- * @param {Function} props.setAttributes Block attribute setter callback.
- * @param {string}   props.deviceType    Active responsive viewport.
- * @param {boolean}  props.isOpen        Whether panel is expanded.
- * @param {Function} props.onToggle      Panel toggle callback.
- * @return {Element} Panel element.
+ * @param props               Component properties.
+ * @param props.attributes    Current block attributes.
+ * @param props.setAttributes Block attribute setter callback.
+ * @param props.deviceType    Active responsive viewport.
+ * @param props.isOpen        Whether panel is expanded.
+ * @param props.onToggle      Panel toggle callback.
+ * @return Panel element.
  */
 export const DescriptionPanel = ( {
 	attributes,
@@ -59,7 +60,7 @@ export const DescriptionPanel = ( {
 	deviceType,
 	isOpen,
 	onToggle,
-} ) => {
+}: DevicePanelProps ) => {
 	const type = LIMITS[ attributes.productDescriptionLimitType ]
 		? attributes.productDescriptionLimitType
 		: 'words';
@@ -94,7 +95,7 @@ export const DescriptionPanel = ( {
 							undefined,
 							{ Desktop: Number( LIMITS[ value ].fallback ) },
 							'Desktop'
-						),
+						) as Responsive< string | number >,
 					} )
 				}
 			/>
@@ -107,7 +108,7 @@ export const DescriptionPanel = ( {
 							attributes.productDescriptionLimit,
 							value,
 							deviceType
-						),
+						) as Responsive< string | number >,
 					} )
 				}
 				deviceType={ deviceType }
@@ -145,13 +146,13 @@ export const DescriptionPanel = ( {
 /**
  * Style panel for the description text and the "Read more" link.
  *
- * @param {Object}   props               Component properties.
- * @param {Object}   props.attributes    Current block attributes.
- * @param {Function} props.setAttributes Block attribute setter callback.
- * @param {string}   props.deviceType    Active responsive viewport.
- * @param {boolean}  props.isOpen        Whether panel is expanded.
- * @param {Function} props.onToggle      Panel toggle callback.
- * @return {Element} Panel element.
+ * @param props               Component properties.
+ * @param props.attributes    Current block attributes.
+ * @param props.setAttributes Block attribute setter callback.
+ * @param props.deviceType    Active responsive viewport.
+ * @param props.isOpen        Whether panel is expanded.
+ * @param props.onToggle      Panel toggle callback.
+ * @return Panel element.
  */
 export const DescriptionStylePanel = ( {
 	attributes,
@@ -159,7 +160,7 @@ export const DescriptionStylePanel = ( {
 	deviceType,
 	isOpen,
 	onToggle,
-} ) => (
+}: DevicePanelProps ) => (
 	<PanelBody
 		title={ __( 'Description', 'gslider-blocks' ) }
 		opened={ isOpen }
@@ -236,13 +237,13 @@ export const DescriptionStylePanel = ( {
 /**
  * Style panel for the "Read more" link: type and colours.
  *
- * @param {Object}   props               Component properties.
- * @param {Object}   props.attributes    Current block attributes.
- * @param {Function} props.setAttributes Block attribute setter callback.
- * @param {string}   props.deviceType    Active responsive viewport.
- * @param {boolean}  props.isOpen        Whether panel is expanded.
- * @param {Function} props.onToggle      Panel toggle callback.
- * @return {Element} Panel element.
+ * @param props               Component properties.
+ * @param props.attributes    Current block attributes.
+ * @param props.setAttributes Block attribute setter callback.
+ * @param props.deviceType    Active responsive viewport.
+ * @param props.isOpen        Whether panel is expanded.
+ * @param props.onToggle      Panel toggle callback.
+ * @return Panel element.
  */
 export const ReadMoreStylePanel = ( {
 	attributes,
@@ -250,7 +251,7 @@ export const ReadMoreStylePanel = ( {
 	deviceType,
 	isOpen,
 	onToggle,
-} ) => (
+}: DevicePanelProps ) => (
 	<PanelBody
 		title={ __( 'Read More Link', 'gslider-blocks' ) }
 		opened={ isOpen }

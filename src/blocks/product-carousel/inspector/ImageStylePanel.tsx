@@ -8,6 +8,7 @@ import Select2Control from '@Components/select2-control';
 import SwitcherControl from '@Components/switcher-control';
 import ResponsiveSpacingControl from '@Components/responsive-spacing-control';
 import { BORDER_STYLES, NORMAL_HOVER } from '@Constants';
+import type { DevicePanelProps } from '../types';
 
 /** Aspect ratios of the image. */
 const RATIOS = [
@@ -31,13 +32,13 @@ const FITS = [
  * Style panel for the product image: shape, fit, height, border and the
  * placeholder for products without an image.
  *
- * @param {Object}   props               Component properties.
- * @param {Object}   props.attributes    Current block attributes.
- * @param {Function} props.setAttributes Block attribute setter callback.
- * @param {string}   props.deviceType    Active responsive viewport.
- * @param {boolean}  props.isOpen        Whether panel is expanded.
- * @param {Function} props.onToggle      Panel toggle callback.
- * @return {Element} Panel element.
+ * @param props               Component properties.
+ * @param props.attributes    Current block attributes.
+ * @param props.setAttributes Block attribute setter callback.
+ * @param props.deviceType    Active responsive viewport.
+ * @param props.isOpen        Whether panel is expanded.
+ * @param props.onToggle      Panel toggle callback.
+ * @return Panel element.
  */
 const ImageStylePanel = ( {
 	attributes,
@@ -45,7 +46,7 @@ const ImageStylePanel = ( {
 	deviceType,
 	isOpen,
 	onToggle,
-} ) => (
+}: DevicePanelProps ) => (
 	<PanelBody
 		title={ __( 'Product Image', 'gslider-blocks' ) }
 		opened={ isOpen }

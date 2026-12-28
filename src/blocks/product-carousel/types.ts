@@ -518,3 +518,42 @@ export interface SkuFieldProps {
 	skus: string[];
 	setAttributes: SetAttributes;
 }
+
+/** An image size that the site has. */
+export interface NamedImageSize {
+	slug: string;
+	name?: string;
+}
+
+/** One entry of the list of image sizes. */
+export interface ImageSizeOption {
+	label: string;
+	value: string;
+}
+
+/** What the Product Image panel reads of the block editor store. */
+export interface BlockEditorSelectors {
+	getSettings: () => { imageSizes?: NamedImageSize[] };
+}
+
+/** Range and default of a way to limit a text. */
+export interface Limit {
+	label: string;
+	max: number;
+	fallback: string | number;
+}
+
+/** The number that a badge's rule uses. */
+export interface BadgeNumberSetting {
+	key: 'newBadgeDays' | 'bestSellerBadgeCount' | 'topRatedBadgeMin';
+	label: string;
+	min: number;
+	max: number;
+	step: number;
+	fallback: string;
+}
+
+export interface BadgeNumberProps extends ControlsProps {
+	badgeKey: string;
+	deviceType: Device;
+}
