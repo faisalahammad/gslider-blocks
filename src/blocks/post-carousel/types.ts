@@ -1,7 +1,12 @@
 import type { ShadowValues } from '@Components/box-shadow-control';
 import type { Sides } from '@Components/responsive-spacing-control';
 import type { CarouselAttributes, GlobalAttributes } from '@Carousel/types';
-import type { AttributeValue, Device, Responsive } from '@Utils/types';
+import type {
+	AttributeValue,
+	Device,
+	Responsive,
+	Taxonomy,
+} from '@Utils/types';
 import type { PostRecord } from '@Utils/postHelpers';
 import type { ReactNode, RefObject } from 'react';
 import type attributes from './attributes';
@@ -46,6 +51,28 @@ export type SetAttributes = (
 export interface InspectorProps {
 	attributes: PostCarouselAttributes;
 	setAttributes: SetAttributes;
+}
+
+export interface EditProps extends InspectorProps {
+	clientId: string;
+	isSelected: boolean;
+}
+
+/** What the play/pause button of the preview chose; `null` follows the selection. */
+export type PreviewChoice = 'play' | 'pause' | null;
+
+/** Selectors of the store `core/editor`, which the site editor may not have. */
+export interface EditorSelectors {
+	getCurrentPostId?: () => string | number | null;
+	getEditedPostAttribute?: (
+		name: 'categories' | 'tags'
+	) => number[] | undefined;
+	getCurrentPostType?: () => string | null;
+}
+
+/** Selectors of the store `core`. */
+export interface CoreSelectors {
+	getTaxonomies?: () => Taxonomy[] | null;
 }
 
 export type Tab = 'general' | 'styles' | 'advanced';
@@ -163,7 +190,8 @@ export interface PostCardProps {
 	isGridLayout: boolean;
 	isEqualHeight: boolean;
 	isCardClickable: boolean;
-	hasEntranceAnimation: boolean;
+	/** An empty string where no animation is saved. */
+	hasEntranceAnimation: string | boolean;
 	/** Card parts in the stored order. */
 	normalizedContentOrder: string[];
 }
@@ -187,7 +215,8 @@ export interface EditorSliderProps {
 	isMobileOnlyDesktop: boolean;
 	isEqualHeight: boolean;
 	hasThumbStrip: boolean;
-	hasEntranceAnimation: boolean;
+	/** An empty string where no animation is saved. */
+	hasEntranceAnimation: string | boolean;
 	canShowNavigation: boolean;
 	canShowPagination: boolean;
 	canShowAutoplayProgress: boolean;

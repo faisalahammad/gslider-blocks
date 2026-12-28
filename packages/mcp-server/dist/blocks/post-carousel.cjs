@@ -5928,7 +5928,7 @@ var attributes = {
 };
 var attributes_default = attributes;
 
-// ../../src/blocks/post-carousel/save.js
+// ../../src/blocks/post-carousel/save.ts
 function save() {
   return null;
 }
@@ -8598,7 +8598,7 @@ var generatePostCarouselStyle = (attributes2) => {
 };
 var styling_default = generatePostCarouselStyle;
 
-// ../../src/blocks/post-carousel/deprecated.js
+// ../../src/blocks/post-carousel/deprecated.ts
 var deprecated = [];
 var deprecated_default = deprecated;
 

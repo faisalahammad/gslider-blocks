@@ -1,12 +1,61 @@
 import { createBlock } from '@wordpress/blocks';
+import type { Responsive } from '@Utils/types';
+import type { PostCarouselAttributes } from './types';
+
+/** A category as `core/latest-posts` saves it. */
+interface Term {
+	id: string | number;
+}
+
+/** Attributes of `core/latest-posts`. */
+type LatestPostsAttributes = {
+	anchor?: string;
+	postsToShow?: number;
+	categories?: Term[];
+	selectedAuthor?: number;
+	displayPostDate?: boolean;
+	displayAuthor?: boolean;
+	displayFeaturedImage?: boolean;
+	displayPostContent?: boolean;
+	displayPostContentRadio?: string;
+	excerptLength?: number;
+	order?: string;
+	orderBy?: string;
+};
+
+/** Term IDs by taxonomy slug. */
+type TermsByTaxonomy = Record< string, number[] >;
+
+/** The two shapes of `taxQuery`: nested, or the taxonomies at the top level. */
+type TaxQuery =
+	| { include?: TermsByTaxonomy; exclude?: TermsByTaxonomy }
+	| TermsByTaxonomy;
+
+/** Attributes of `core/query` that the carousel reads. */
+interface QueryLoopAttributes {
+	anchor?: string;
+	query?: {
+		perPage?: number;
+		offset?: number;
+		postType?: string;
+		order?: string;
+		orderBy?: string;
+		author?: string;
+		search?: string;
+		exclude?: number[];
+		sticky?: string;
+		excludeCurrent?: boolean;
+		taxQuery?: TaxQuery;
+	};
+}
 
 /**
  * Wrap a single scalar value into the block's responsive object shape.
  *
- * @param {*} value Value shared across all breakpoints.
- * @return {Object} Responsive object keyed by breakpoint.
+ * @param value Value shared across all breakpoints.
+ * @return Responsive object keyed by breakpoint.
  */
-const toResponsive = ( value ) => ( {
+const toResponsive = < Value >( value: Value ) => ( {
 	Desktop: value,
 	Tablet: value,
 	Mobile: value,
@@ -16,8 +65,6 @@ const toResponsive = ( value ) => ( {
  * Highest post count the carousel queries. The same cap is applied by the
  * PHP renderer and the editor query helper, so converted blocks keep
  * displaying the exact count the carousel renders.
- *
- * @type {number}
  */
 const MAX_POSTS_PER_PAGE = 30;
 
@@ -28,20 +75,20 @@ const MAX_POSTS_PER_PAGE = 30;
  * use "on if visible anywhere" so content never silently disappears, while
  * numeric settings fall back to the Desktop value where "any" makes no sense.
  *
- * @param {Object} value Responsive object keyed by breakpoint.
- * @return {boolean} True when any breakpoint is truthy.
+ * @param value Responsive object keyed by breakpoint.
+ * @return True when any breakpoint is truthy.
  */
-const isAnyBreakpoint = ( value ) =>
+const isAnyBreakpoint = ( value: Responsive< boolean > | undefined ) =>
 	!! value && Object.values( value ).some( Boolean );
 
 /**
  * Keep only positive integer IDs, dropping NaN and garbage values so invalid
  * entries never reach the block attributes or the server-side query.
  *
- * @param {Array} ids Candidate ID list.
- * @return {number[]} Positive integer IDs.
+ * @param ids Candidate ID list.
+ * @return Positive integer IDs.
  */
-const toPositiveIds = ( ids ) =>
+const toPositiveIds = ( ids: unknown ): number[] =>
 	( Array.isArray( ids ) ? ids : [] ).filter(
 		( id ) => Number.isInteger( id ) && id > 0
 	);
@@ -50,10 +97,10 @@ const toPositiveIds = ( ids ) =>
  * Extract positive term IDs from the `core/latest-posts` categories shape
  * (an array of `{ id }` objects).
  *
- * @param {Array} terms Category objects from the core block.
- * @return {number[]} Plain term ID array as stored by the carousel.
+ * @param terms Category objects from the core block.
+ * @return Plain term ID array as stored by the carousel.
  */
-const toTermIds = ( terms ) =>
+const toTermIds = ( terms: Term[] | undefined ) =>
 	toPositiveIds(
 		( Array.isArray( terms ) ? terms : [] ).map( ( term ) => term?.id )
 	);
@@ -62,10 +109,10 @@ const toTermIds = ( terms ) =>
  * Parse a core query author value into the carousel's author ID array.
  * Core stores the author as a string, possibly a comma separated list.
  *
- * @param {string} author Author value from `core/query`.
- * @return {number[]} Positive author IDs.
+ * @param author Author value from `core/query`.
+ * @return Positive author IDs.
  */
-const toAuthorIds = ( author ) =>
+const toAuthorIds = ( author: string | undefined ) =>
 	toPositiveIds(
 		String( author || '' )
 			.split( ',' )
@@ -76,11 +123,12 @@ const toAuthorIds = ( author ) =>
  * Convert the carousel's term ID array back into the `core/latest-posts`
  * categories shape (an array of `{ id }` objects).
  *
- * @param {Array} ids Term IDs stored by the carousel.
- * @return {Object[]} Category objects expected by the core block.
+ * @param ids Term IDs stored by the carousel.
+ * @return Category objects expected by the core block.
  */
-const toLatestPostsCategories = ( ids ) =>
-	( Array.isArray( ids ) ? ids : [] ).map( ( id ) => ( { id } ) );
+const toLatestPostsCategories = (
+	ids: PostCarouselAttributes[ 'categories' ] | undefined
+) => ( Array.isArray( ids ) ? ids : [] ).map( ( id ) => ( { id } ) );
 
 /**
  * Transform that converts a native `core/latest-posts` block into a Post
@@ -91,20 +139,20 @@ const toLatestPostsCategories = ( ids ) =>
  * The excerpt length only applies when core is set to show excerpt content;
  * the "full post" mode has no carousel equivalent and falls back to excerpts.
  *
- * @param {Object}  [attributes={}]                      The latest-posts block's own attributes.
- * @param {string}  [attributes.anchor]                  Optional HTML anchor carried over as `globalID`.
- * @param {number}  [attributes.postsToShow]             Number of posts to display.
- * @param {Array}   [attributes.categories]              Category filter as `{ id }` objects.
- * @param {number}  [attributes.selectedAuthor]          Author filter as a single ID.
- * @param {boolean} [attributes.displayPostDate]         Whether the post date shows.
- * @param {boolean} [attributes.displayAuthor]           Whether the author shows.
- * @param {boolean} [attributes.displayFeaturedImage]    Whether the featured image shows.
- * @param {boolean} [attributes.displayPostContent]      Whether post content shows.
- * @param {string}  [attributes.displayPostContentRadio] `excerpt` or `full_post`.
- * @param {number}  [attributes.excerptLength]           Excerpt length in words.
- * @param {string}  [attributes.order]                   Query order, `asc` or `desc`.
- * @param {string}  [attributes.orderBy]                 Query orderby field.
- * @return {Object} The transformed Post Carousel block.
+ * @param attributes                         The latest-posts block's own attributes.
+ * @param attributes.anchor                  Optional HTML anchor carried over as `globalID`.
+ * @param attributes.postsToShow             Number of posts to display.
+ * @param attributes.categories              Category filter as `{ id }` objects.
+ * @param attributes.selectedAuthor          Author filter as a single ID.
+ * @param attributes.displayPostDate         Whether the post date shows.
+ * @param attributes.displayAuthor           Whether the author shows.
+ * @param attributes.displayFeaturedImage    Whether the featured image shows.
+ * @param attributes.displayPostContent      Whether post content shows.
+ * @param attributes.displayPostContentRadio `excerpt` or `full_post`.
+ * @param attributes.excerptLength           Excerpt length in words.
+ * @param attributes.order                   Query order, `asc` or `desc`.
+ * @param attributes.orderBy                 Query orderby field.
+ * @return The transformed Post Carousel block.
  */
 const toPostCarouselFromLatestPosts = ( {
 	anchor,
@@ -119,14 +167,14 @@ const toPostCarouselFromLatestPosts = ( {
 	excerptLength,
 	order,
 	orderBy,
-} = {} ) => {
+}: LatestPostsAttributes = {} ) => {
 	const showExcerpt = !! displayPostContent;
 
-	const carouselAttributes = {
+	const carouselAttributes: Partial< PostCarouselAttributes > = {
 		globalID: anchor || '',
 		postsPerPage: toResponsive(
-			Number.isFinite( postsToShow ) && postsToShow > 0
-				? Math.min( postsToShow, MAX_POSTS_PER_PAGE )
+			Number.isFinite( postsToShow ) && postsToShow! > 0
+				? Math.min( postsToShow!, MAX_POSTS_PER_PAGE )
 				: 6
 		),
 		categories: toTermIds( categories ),
@@ -143,7 +191,7 @@ const toPostCarouselFromLatestPosts = ( {
 		carouselAttributes.enablePostExcerptLimit = true;
 		carouselAttributes.postExcerptLimit = toResponsive(
 			String(
-				Number.isFinite( excerptLength ) && excerptLength > 0
+				Number.isFinite( excerptLength ) && excerptLength! > 0
 					? excerptLength
 					: 20
 			)
@@ -162,19 +210,23 @@ const toPostCarouselFromLatestPosts = ( {
  * appears in both lists because the carousel stores a single filter type per
  * taxonomy.
  *
- * @param {Object} taxQuery Raw taxQuery value from the query block.
- * @return {Object} Picker per taxonomy slug plus the union slug list.
+ * @param taxQuery Raw taxQuery value from the query block.
+ * @return Picker per taxonomy slug plus the union slug list.
  */
-const toTaxonomyFilters = ( taxQuery ) => {
+const toTaxonomyFilters = ( taxQuery: TaxQuery | undefined ) => {
 	const rawTaxQuery =
 		taxQuery && 'object' === typeof taxQuery ? taxQuery : {};
 	const isNested = Object.keys( rawTaxQuery ).every(
 		( key ) => 'include' === key || 'exclude' === key
 	);
-	const includeTerms = isNested ? rawTaxQuery.include || {} : rawTaxQuery;
-	const excludeTerms = isNested ? rawTaxQuery.exclude || {} : {};
+	const includeTerms = (
+		isNested ? rawTaxQuery.include || {} : rawTaxQuery
+	) as TermsByTaxonomy;
+	const excludeTerms = (
+		isNested ? rawTaxQuery.exclude || {} : {}
+	) as TermsByTaxonomy;
 
-	const pickTerms = ( taxSlug ) => {
+	const pickTerms = ( taxSlug: string ) => {
 		const included = toPositiveIds( includeTerms[ taxSlug ] );
 		if ( included.length > 0 ) {
 			return { ids: included, type: 'include' };
@@ -207,12 +259,15 @@ const toTaxonomyFilters = ( taxQuery ) => {
  * category or tag terms, carrying an include or exclude filter type; any
  * other taxonomy goes into taxonomyQuery.
  *
- * @param {Object} [attributes={}]     The query block's own attributes.
- * @param {string} [attributes.anchor] Optional HTML anchor carried over as `globalID`.
- * @param {Object} [attributes.query]  Query parameters of the Query Loop.
- * @return {Object} The transformed Post Carousel block.
+ * @param attributes        The query block's own attributes.
+ * @param attributes.anchor Optional HTML anchor carried over as `globalID`.
+ * @param attributes.query  Query parameters of the Query Loop.
+ * @return The transformed Post Carousel block.
  */
-const toPostCarouselFromQuery = ( { anchor, query } = {} ) => {
+const toPostCarouselFromQuery = ( {
+	anchor,
+	query,
+}: QueryLoopAttributes = {} ) => {
 	const {
 		perPage,
 		offset,
@@ -233,8 +288,8 @@ const toPostCarouselFromQuery = ( { anchor, query } = {} ) => {
 
 	// Every taxonomy beyond category and tag keeps its filter in the generic
 	// taxonomyQuery map consumed by the renderer's tax_query builder.
-	const taxonomyQuery = {};
-	const taxonomyFilterTypes = {};
+	const taxonomyQuery: Record< string, number[] > = {};
+	const taxonomyFilterTypes: Record< string, string > = {};
 	taxonomies.forEach( ( taxSlug ) => {
 		if ( 'category' === taxSlug || 'post_tag' === taxSlug ) {
 			return;
@@ -250,12 +305,12 @@ const toPostCarouselFromQuery = ( { anchor, query } = {} ) => {
 		globalID: anchor || '',
 		postType: postType || 'post',
 		postsPerPage: toResponsive(
-			Number.isFinite( perPage ) && perPage > 0
-				? Math.min( perPage, MAX_POSTS_PER_PAGE )
+			Number.isFinite( perPage ) && perPage! > 0
+				? Math.min( perPage!, MAX_POSTS_PER_PAGE )
 				: 6
 		),
 		offset: toResponsive(
-			Number.isFinite( offset ) && offset > 0 ? offset : 0
+			Number.isFinite( offset ) && offset! > 0 ? offset : 0
 		),
 		categories: category.ids,
 		categoryFilterType: category.type,
@@ -284,22 +339,22 @@ const toPostCarouselFromQuery = ( { anchor, query } = {} ) => {
  * author filter falls back to its first author because core accepts a
  * single include-only author.
  *
- * @param {Object}  [attributes={}]                     The carousel's own attributes.
- * @param {string}  [attributes.globalID]               Custom anchor ID carried over as `anchor`.
- * @param {Object}  [attributes.postsPerPage]           Responsive post count.
- * @param {Array}   [attributes.categories]             Term ID filter array.
- * @param {string}  [attributes.categoryFilterType]     `include` or `exclude` category filter.
- * @param {Array}   [attributes.authors]                Author ID filter array.
- * @param {string}  [attributes.authorFilterType]       `include` or `exclude` author filter.
- * @param {Object}  [attributes.showFeaturedImage]      Responsive featured image toggle.
- * @param {Object}  [attributes.showExcerpt]            Responsive excerpt toggle.
- * @param {Object}  [attributes.showMetaAuthor]         Responsive author toggle.
- * @param {Object}  [attributes.showMetaDate]           Responsive date toggle.
- * @param {boolean} [attributes.enablePostExcerptLimit] Whether the excerpt word limit applies.
- * @param {Object}  [attributes.postExcerptLimit]       Responsive excerpt word limit.
- * @param {string}  [attributes.order]                  Query order, `asc` or `desc`.
- * @param {string}  [attributes.orderBy]                Query orderby field.
- * @return {Object} The transformed `core/latest-posts` block.
+ * @param attributes                        The carousel's own attributes.
+ * @param attributes.globalID               Custom anchor ID carried over as `anchor`.
+ * @param attributes.postsPerPage           Responsive post count.
+ * @param attributes.categories             Term ID filter array.
+ * @param attributes.categoryFilterType     `include` or `exclude` category filter.
+ * @param attributes.authors                Author ID filter array.
+ * @param attributes.authorFilterType       `include` or `exclude` author filter.
+ * @param attributes.showFeaturedImage      Responsive featured image toggle.
+ * @param attributes.showExcerpt            Responsive excerpt toggle.
+ * @param attributes.showMetaAuthor         Responsive author toggle.
+ * @param attributes.showMetaDate           Responsive date toggle.
+ * @param attributes.enablePostExcerptLimit Whether the excerpt word limit applies.
+ * @param attributes.postExcerptLimit       Responsive excerpt word limit.
+ * @param attributes.order                  Query order, `asc` or `desc`.
+ * @param attributes.orderBy                Query orderby field.
+ * @return The transformed `core/latest-posts` block.
  */
 const toLatestPosts = ( {
 	globalID,
@@ -316,12 +371,12 @@ const toLatestPosts = ( {
 	postExcerptLimit,
 	order,
 	orderBy,
-} = {} ) => {
+}: Partial< PostCarouselAttributes > = {} ) => {
 	// postsPerPage values can arrive as numeric strings, for example from the
 	// shared query panel's reset fallback, so parse like the excerpt limit.
-	const desktopCount = parseInt( postsPerPage?.Desktop, 10 );
+	const desktopCount = parseInt( postsPerPage?.Desktop as string, 10 );
 
-	const coreAttributes = {
+	const coreAttributes: LatestPostsAttributes = {
 		postsToShow:
 			Number.isFinite( desktopCount ) && desktopCount > 0
 				? desktopCount
@@ -350,7 +405,7 @@ const toLatestPosts = ( {
 	}
 
 	if ( enablePostExcerptLimit ) {
-		const limit = parseInt( postExcerptLimit?.Desktop, 10 );
+		const limit = parseInt( postExcerptLimit?.Desktop as string, 10 );
 		coreAttributes.excerptLength =
 			Number.isFinite( limit ) && limit > 0 ? limit : 55;
 	}
@@ -381,7 +436,8 @@ const transforms = {
 			blocks: [ 'core/latest-posts' ],
 			// core/latest-posts only queries posts, so hide the transform
 			// when the carousel filters a custom post type.
-			isMatch: ( { postType } ) => ! postType || 'post' === postType,
+			isMatch: ( { postType }: PostCarouselAttributes ) =>
+				! postType || 'post' === postType,
 			transform: toLatestPosts,
 		},
 	],

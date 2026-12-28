@@ -40,12 +40,21 @@ import buildPresetUpdates from '@Carousel/inspector/buildPresetUpdates';
 import useDerivedAttributes from '@Carousel/inspector/useDerivedAttributes';
 import usePostQuery from '@Utils/hooks/usePostQuery';
 import { getPostQueryArgs, parsePostIds } from '@Utils/getPostQueryArgs';
+import type { CSSProperties } from 'react';
+import type {
+	CoreSelectors,
+	Device,
+	EditProps,
+	EditorSelectors,
+	PostCarouselAttributes,
+	PreviewChoice,
+} from './types';
 
 /**
  * Fallback for missing editor data. One shared array keeps the useSelect
  * result stable; a new [] on every call makes it re-render and warn.
  */
-const NO_ITEMS = [];
+const NO_ITEMS: never[] = [];
 
 /**
  * Render the content of one custom navigation arrow.
@@ -53,15 +62,20 @@ const NO_ITEMS = [];
  * Mirrors NavigationBuilder::render_arrow_button(): each arrow resolves its
  * own icon or image, so mixing an icon with an image renders one pair.
  *
- * @param {string} align    Arrow source, 'icon' or 'image'.
- * @param {string} icon     Icon slug used when the source is an icon.
- * @param {string} imageUrl Image URL used when the source is an image.
- * @param {string} imageAlt Image alternative text.
- * @return {Element|null} Arrow content, or null when nothing is set.
+ * @param align    Arrow source, 'icon' or 'image'.
+ * @param icon     Icon slug used when the source is an icon.
+ * @param imageUrl Image URL used when the source is an image.
+ * @param imageAlt Image alternative text.
+ * @return Arrow content, or null when nothing is set.
  */
-const renderCustomArrowIcon = ( align, icon, imageUrl, imageAlt ) => {
+const renderCustomArrowIcon = (
+	align: string,
+	icon: string,
+	imageUrl: string | null,
+	imageAlt: string | null
+) => {
 	if ( align === 'image' ) {
-		return imageUrl ? <img src={ imageUrl } alt={ imageAlt } /> : null;
+		return imageUrl ? <img src={ imageUrl } alt={ imageAlt! } /> : null;
 	}
 	return renderSVG( icon );
 };
@@ -69,12 +83,12 @@ const renderCustomArrowIcon = ( align, icon, imageUrl, imageAlt ) => {
 /**
  * Order-insensitive comparison of two attribute values.
  *
- * @param {*} a First value.
- * @param {*} b Second value.
- * @return {boolean} True when both hold the same data.
+ * @param a First value.
+ * @param b Second value.
+ * @return True when both hold the same data.
  */
-const isSameValue = ( a, b ) => {
-	const normalize = ( value ) =>
+const isSameValue = ( a: unknown, b: unknown ) => {
+	const normalize = ( value: unknown ) =>
 		JSON.stringify(
 			value && typeof value === 'object' && ! Array.isArray( value )
 				? Object.fromEntries( Object.entries( value ).sort() )
@@ -92,11 +106,14 @@ const BLOCK_ID_EXCLUDE_KEYS = [ 'deviceType' ];
 /**
  * Return the hero height the current device asks for, its own default
  * standing in where the attribute has none.
- * @param {string} deviceType The device the editor is previewing.
- * @param {Object} attributes The block's attributes.
- * @return {number} The height in pixels.
+ * @param deviceType The device the editor is previewing.
+ * @param attributes The block's attributes.
+ * @return The height in pixels.
  */
-const heroHeightFor = ( deviceType, attributes ) => {
+const heroHeightFor = (
+	deviceType: Device,
+	attributes: PostCarouselAttributes
+) => {
 	if ( deviceType === 'Mobile' ) {
 		return attributes?.heroHeightMobile ?? 400;
 	}
@@ -109,19 +126,19 @@ const heroHeightFor = ( deviceType, attributes ) => {
 /**
  * Post Carousel Gutenberg editor component.
  *
- * @param {Object}   props               Block editor component props.
- * @param {Object}   props.attributes    Current block attributes.
- * @param {Function} props.setAttributes Attribute setter callback.
- * @param {string}   props.clientId      Unique block client ID.
- * @param {boolean}  props.isSelected    Whether the block is selected in the editor.
- * @return {Element} Rendered block editor element.
+ * @param props               Block editor component props.
+ * @param props.attributes    Current block attributes.
+ * @param props.setAttributes Attribute setter callback.
+ * @param props.clientId      Unique block client ID.
+ * @param props.isSelected    Whether the block is selected in the editor.
+ * @return Rendered block editor element.
  */
 export default function Edit( {
 	attributes,
 	setAttributes,
 	clientId,
 	isSelected,
-} ) {
+}: EditProps ) {
 	const {
 		blockId,
 		blockStyle,
@@ -221,8 +238,13 @@ export default function Edit( {
 			Object.fromEntries(
 				Object.entries( updates ).filter( ( [ key ] ) =>
 					isSameValue(
-						attributes[ key ],
-						blockAttributes[ key ]?.default
+						( attributes as Record< string, unknown > )[ key ],
+						(
+							blockAttributes as Record<
+								string,
+								{ default?: unknown }
+							>
+						 )[ key ]?.default
 					)
 				)
 			)
@@ -283,7 +305,7 @@ export default function Edit( {
 		? paginationType
 		: '';
 	// Swiper takes the slot of the chosen position; the other stays an empty pagination.
-	const paginationClassName = ( position ) =>
+	const paginationClassName = ( position: 'inside' | 'outside' ) =>
 		paginationStyle === 'scrollbar' &&
 		position ===
 			( paginationPositionType === 'outside' ? 'outside' : 'inside' )
@@ -305,7 +327,8 @@ export default function Edit( {
 	// A selected carousel holds still while its settings change. Its
 	// play/pause button plays or pauses the preview until the selection
 	// changes ('play' or 'pause'; null follows the selection).
-	const [ previewChoice, setPreviewChoice ] = useState( null );
+	const [ previewChoice, setPreviewChoice ] =
+		useState< PreviewChoice >( null );
 	const isHeld =
 		previewChoice === 'pause' ||
 		( previewChoice !== 'play' && Boolean( isSelected ) );
@@ -359,7 +382,7 @@ export default function Edit( {
 		}${ trimmedGlobalClass ? ` ${ trimmedGlobalClass }` : '' }`,
 		...( globalID && { id: globalID } ),
 		...( arrowOffset && {
-			style: { [ ARROW_OFFSET_PROPERTY ]: arrowOffset },
+			style: { [ ARROW_OFFSET_PROPERTY ]: arrowOffset } as CSSProperties,
 		} ),
 		'data-animation-settings': hasEntranceAnimation
 			? JSON.stringify( {
@@ -432,8 +455,8 @@ export default function Edit( {
 		currentPostType,
 	} = useSelect( ( select ) => {
 		const { getCurrentPostId, getEditedPostAttribute, getCurrentPostType } =
-			select( 'core/editor' ) || {};
-		const { getTaxonomies } = select( 'core' );
+			( select( 'core/editor' ) || {} ) as EditorSelectors;
+		const { getTaxonomies } = select( 'core' ) as CoreSelectors;
 		return {
 			currentPostId: getCurrentPostId ? getCurrentPostId() : null,
 			taxonomies: getTaxonomies ? getTaxonomies() || NO_ITEMS : NO_ITEMS,
@@ -465,7 +488,7 @@ export default function Edit( {
 	const { posts, isLoading } = usePostQuery( queryArgs, resolvedPostType );
 
 	// The play/pause choice read when the button is pressed.
-	const pressedChoiceRef = useRef( null );
+	const pressedChoiceRef = useRef< PreviewChoice >( null );
 
 	// Selecting or deselecting the block ends the button's choice.
 	useEffect( () => {
@@ -473,7 +496,7 @@ export default function Edit( {
 	}, [ isSelected ] );
 
 	/** Ref for panel settings focus management */
-	const panelRef = useRef( null );
+	const panelRef = useRef< HTMLDivElement >( null );
 	SwitchToBlockSettings( panelRef );
 	const mergedBlockRef = useMergeRefs( [ blockProps.ref, panelRef ] );
 
@@ -516,7 +539,7 @@ export default function Edit( {
 		Math.round( Number( carouselPerColumn?.[ deviceType ] ) || 3 )
 	);
 
-	const handleSelectPreset = ( presetSlug ) => {
+	const handleSelectPreset = ( presetSlug: string ) => {
 		const updates = buildPresetUpdates(
 			presetSlug,
 			attributes,
@@ -543,7 +566,7 @@ export default function Edit( {
 		! attributes?.useRelatedPostsQuery &&
 		parsePostIds( attributes?.includePosts ).length > 0;
 
-	const handleUpdatePostCount = ( delta ) => {
+	const handleUpdatePostCount = ( delta: number ) => {
 		const newCount = Math.max(
 			1,
 			Math.min( 30, currentPostCount + delta )

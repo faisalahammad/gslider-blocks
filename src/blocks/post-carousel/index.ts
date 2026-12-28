@@ -12,6 +12,7 @@ import attributes from './attributes';
 import icon from './icon';
 import transforms from './transforms';
 import deprecated from './deprecated';
+import type { BlockConfiguration } from '@wordpress/blocks';
 
 registerBlockType( metadata.name, {
 	attributes,
@@ -20,4 +21,4 @@ registerBlockType( metadata.name, {
 	icon,
 	transforms,
 	deprecated,
-} );
+} as unknown as BlockConfiguration );

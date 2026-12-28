@@ -52,7 +52,10 @@ declare module '@wordpress/block-editor' {
 		onSelect: ( media: Media | Media[] ) => void;
 	}
 
-	export const BlockControls: ComponentType< { children: ReactNode } >;
+	export const BlockControls: ComponentType< {
+		children: ReactNode;
+		group?: string;
+	} >;
 
 	export const MediaPlaceholder: ComponentType<
 		MediaProps & {
@@ -78,7 +81,9 @@ declare module '@wordpress/block-editor' {
 
 	export const useBlockProps: {
 		(
-			props?: HTMLAttributes< HTMLElement >
+			props?: HTMLAttributes< HTMLElement > & {
+				[ data: `data-${ string }` ]: string | undefined;
+			}
 		): HTMLAttributes< HTMLElement > & {
 			ref: RefCallback< HTMLDivElement >;
 		};
