@@ -3104,7 +3104,7 @@ var attributes = {
 };
 var attributes_default = attributes;
 
-// ../../src/blocks/product-carousel/save.js
+// ../../src/blocks/product-carousel/save.ts
 function save() {
   return null;
 }
@@ -4872,7 +4872,7 @@ var generateProductCarouselStyle = (attributes2) => {
 };
 var styling_default = generateProductCarouselStyle;
 
-// ../../src/blocks/product-carousel/deprecated.js
+// ../../src/blocks/product-carousel/deprecated.ts
 var deprecated = [];
 var deprecated_default = deprecated;
 

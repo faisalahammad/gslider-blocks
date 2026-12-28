@@ -1,3 +1,6 @@
+import type { BlockDeprecation } from '@wordpress/blocks';
+import type { ProductCarouselAttributes } from './types';
+
 /**
  * Deprecated versions of the Product Carousel block.
  *
@@ -8,6 +11,6 @@
  *
  * No version of the block has been released yet, so the list is empty.
  */
-const deprecated = [];
+const deprecated: BlockDeprecation< ProductCarouselAttributes >[] = [];
 
 export default deprecated;

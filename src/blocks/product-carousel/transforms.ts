@@ -15,6 +15,15 @@ import {
 	getBlockVariations,
 } from '@wordpress/blocks';
 import carouselAttributes from '@Carousel/attributes/carouselAttributes';
+import type {
+	CollectionAttributes,
+	CollectionQuery,
+	LegacyGridAttributes,
+	PostCarouselAttributes,
+	ProductCarouselAttributes,
+	SavedIds,
+} from './types';
+import type { BlockVariation } from '@wordpress/blocks';
 
 /** Most products the carousel shows, as ProductQueryBuilder::MAX_PRODUCTS. */
 const MAX_PRODUCTS = 30;
@@ -31,7 +40,7 @@ const ORDERS = [
 ];
 
 /** The direction each order takes when the block gives none. */
-const ORDER_DIRECTIONS = {
+const ORDER_DIRECTIONS: Record< string, string > = {
 	date: 'desc',
 	title: 'asc',
 	rand: 'desc',
@@ -44,7 +53,7 @@ const ORDER_DIRECTIONS = {
 const COLLECTION = 'woocommerce/product-collection';
 
 /** Product Collection collections and the carousel source of each. */
-const COLLECTION_SOURCES = {
+const COLLECTION_SOURCES: Record< string, string > = {
 	featured: 'featured',
 	'on-sale': 'on_sale',
 	'best-sellers': 'best_selling',
@@ -60,7 +69,7 @@ const COLLECTION_SOURCES = {
 };
 
 /** Older WooCommerce product grid blocks and the carousel source of each. */
-const LEGACY_SOURCES = {
+const LEGACY_SOURCES: Record< string, string > = {
 	'woocommerce/product-new': 'latest',
 	'woocommerce/product-on-sale': 'on_sale',
 	'woocommerce/product-best-sellers': 'best_selling',
@@ -73,10 +82,10 @@ const LEGACY_SOURCES = {
 /**
  * The same value on every device.
  *
- * @param {*} value Value.
- * @return {Object} `{ Desktop, Tablet, Mobile }`.
+ * @param value Value.
+ * @return `{ Desktop, Tablet, Mobile }`.
  */
-const everyDevice = ( value ) => ( {
+const everyDevice = < Value >( value: Value ) => ( {
 	Desktop: value,
 	Tablet: value,
 	Mobile: value,
@@ -85,10 +94,10 @@ const everyDevice = ( value ) => ( {
 /**
  * Positive whole-number IDs, from numbers, numeric strings or `{ id }` objects.
  *
- * @param {Array} list Candidate IDs.
- * @return {number[]} IDs.
+ * @param list Candidate IDs.
+ * @return IDs.
  */
-export const toIds = ( list ) =>
+export const toIds = ( list?: SavedIds ) =>
 	( Array.isArray( list ) ? list : [] )
 		.map( ( item ) =>
 			Number( item && typeof item === 'object' ? item.id : item )
@@ -98,10 +107,10 @@ export const toIds = ( list ) =>
 /**
  * A product count the carousel can show.
  *
- * @param {*} value Count.
- * @return {number|undefined} 1–30, or undefined for nothing usable.
+ * @param value Count.
+ * @return 1–30, or undefined for nothing usable.
  */
-const toCount = ( value ) => {
+const toCount = ( value: unknown ) => {
 	const count = Math.floor( Number( value ) );
 	return count > 0 ? Math.min( MAX_PRODUCTS, count ) : undefined;
 };
@@ -110,10 +119,10 @@ const toCount = ( value ) => {
  * Columns per device from a desktop column count: at most two on tablets
  * and one on phones, as the carousel's defaults.
  *
- * @param {*} columns Desktop columns.
- * @return {Object|undefined} Columns per device.
+ * @param columns Desktop columns.
+ * @return Columns per device.
  */
-const toColumns = ( columns ) => {
+const toColumns = ( columns: unknown ) => {
 	const desktop = Math.floor( Number( columns ) );
 	if ( ! ( desktop > 0 ) ) {
 		return undefined;
@@ -127,11 +136,11 @@ const toColumns = ( columns ) => {
  * theirs, the older blocks' price orders become price with their direction,
  * others are dropped.
  *
- * @param {string} orderBy WooCommerce or WordPress order.
- * @param {string} order   `asc` or `desc`.
- * @return {Object} `orderBy` and `order`, or nothing.
+ * @param orderBy WooCommerce or WordPress order.
+ * @param order   `asc` or `desc`.
+ * @return `orderBy` and `order`, or nothing.
  */
-const toOrder = ( orderBy, order ) => {
+const toOrder = ( orderBy?: string, order?: string ) => {
 	// The older product blocks name the price order with its direction.
 	if ( orderBy === 'price_asc' || orderBy === 'price_desc' ) {
 		return { orderBy: 'price', order: orderBy.slice( 6 ) };
@@ -140,7 +149,7 @@ const toOrder = ( orderBy, order ) => {
 	if ( orderBy === 'sales' ) {
 		return toOrder( 'popularity', order );
 	}
-	if ( ! ORDERS.includes( orderBy ) ) {
+	if ( ! ORDERS.includes( orderBy! ) ) {
 		return {};
 	}
 	const direction = String( order || '' ).toLowerCase();
@@ -149,17 +158,17 @@ const toOrder = ( orderBy, order ) => {
 		order:
 			direction === 'asc' || direction === 'desc'
 				? direction
-				: ORDER_DIRECTIONS[ orderBy ],
+				: ORDER_DIRECTIONS[ orderBy! ],
 	};
 };
 
 /**
  * Drop undefined values.
  *
- * @param {Object} attributes Attributes.
- * @return {Object} Attributes with values.
+ * @param attributes Attributes.
+ * @return Attributes with values.
  */
-const defined = ( attributes ) =>
+const defined = ( attributes: Record< string, unknown > ) =>
 	Object.fromEntries(
 		Object.entries( attributes ).filter(
 			( [ , value ] ) => value !== undefined
@@ -169,10 +178,12 @@ const defined = ( attributes ) =>
 /**
  * Carousel attributes from a WooCommerce Product Collection block.
  *
- * @param {Object} attributes Product Collection attributes.
- * @return {Object} Product Carousel attributes.
+ * @param attributes Product Collection attributes.
+ * @return Product Carousel attributes.
  */
-export const fromProductCollection = ( attributes = {} ) => {
+export const fromProductCollection = (
+	attributes: CollectionAttributes = {}
+) => {
 	const query = attributes.query || {};
 	const taxQuery = query.taxQuery || {};
 	const categories = toIds( taxQuery.product_cat );
@@ -236,11 +247,14 @@ export const fromProductCollection = ( attributes = {} ) => {
 /**
  * Carousel attributes from an older WooCommerce product grid block.
  *
- * @param {string} name       Block name.
- * @param {Object} attributes Block attributes.
- * @return {Object} Product Carousel attributes.
+ * @param name       Block name.
+ * @param attributes Block attributes.
+ * @return Product Carousel attributes.
  */
-export const fromLegacyGrid = ( name, attributes = {} ) => {
+export const fromLegacyGrid = (
+	name: string,
+	attributes: LegacyGridAttributes = {}
+) => {
 	const source = LEGACY_SOURCES[ name ] || 'latest';
 	const picked = toIds( attributes.products );
 	const categories = toIds( attributes.categories );
@@ -249,7 +263,7 @@ export const fromLegacyGrid = ( name, attributes = {} ) => {
 	const rows = Number( attributes.rows ) || 3;
 	const shown = attributes.contentVisibility || {};
 	const stock = attributes.stockStatus;
-	const toggle = ( key ) =>
+	const toggle = ( key: string ) =>
 		shown[ key ] === false ? everyDevice( false ) : undefined;
 
 	return defined( {
@@ -287,18 +301,22 @@ export const fromLegacyGrid = ( name, attributes = {} ) => {
  * Carousel attributes from a Post Carousel that shows products: its query
  * and every carousel setting both blocks share.
  *
- * @param {Object} attributes Post Carousel attributes.
- * @return {Object} Product Carousel attributes.
+ * @param attributes Post Carousel attributes.
+ * @return Product Carousel attributes.
  */
-export const fromPostCarousel = ( attributes = {} ) => {
+export const fromPostCarousel = ( attributes: PostCarouselAttributes = {} ) => {
 	const shared = Object.fromEntries(
-		Object.keys( carouselAttributes )
+		(
+			Object.keys(
+				carouselAttributes
+			) as ( keyof PostCarouselAttributes )[]
+		 )
 			.filter( ( key ) => attributes[ key ] !== undefined )
 			.map( ( key ) => [ key, attributes[ key ] ] )
 	);
 	const taxonomies = attributes.taxonomyQuery || {};
 	const types = attributes.taxonomyFilterTypes || {};
-	const included = ( slug ) =>
+	const included = ( slug: string ) =>
 		types[ slug ] === 'exclude' ? [] : toIds( taxonomies[ slug ] );
 	const categories = included( 'product_cat' );
 	const tags = included( 'product_tag' );
@@ -323,7 +341,7 @@ export const fromPostCarousel = ( attributes = {} ) => {
 			source === 'picked'
 				? undefined
 				: toCount( attributes.postsPerPage?.Desktop ) &&
-				  everyDevice( toCount( attributes.postsPerPage.Desktop ) ),
+				  everyDevice( toCount( attributes.postsPerPage!.Desktop ) ),
 		offset:
 			source !== 'picked' && Number( attributes.offset?.Desktop ) > 0
 				? attributes.offset
@@ -340,7 +358,7 @@ export const fromPostCarousel = ( attributes = {} ) => {
 };
 
 /** Carousel source and the Product Collection collection of each. */
-const SOURCE_COLLECTIONS = {
+const SOURCE_COLLECTIONS: Record< string, string > = {
 	latest: 'product-catalog',
 	featured: 'featured',
 	on_sale: 'on-sale',
@@ -359,10 +377,12 @@ const SOURCE_COLLECTIONS = {
  * WooCommerce registers for the source, with its product template, then
  * the carousel's count, order, terms and hand-picked products.
  *
- * @param {Object} attributes Product Carousel attributes.
- * @return {Object} Product Collection block.
+ * @param attributes Product Carousel attributes.
+ * @return Product Collection block.
  */
-export const toProductCollection = ( attributes = {} ) => {
+export const toProductCollection = (
+	attributes = {} as ProductCarouselAttributes
+) => {
 	const source = attributes.productSource || 'latest';
 	const name = `${ COLLECTION }/${
 		SOURCE_COLLECTIONS[ source ] || 'product-catalog'
@@ -370,9 +390,9 @@ export const toProductCollection = ( attributes = {} ) => {
 	const variation =
 		( getBlockVariations( COLLECTION ) || [] ).find(
 			( item ) => item.name === name
-		) || {};
+		) || ( {} as Partial< BlockVariation > );
 	const base = variation.attributes || {};
-	const query = { ...( base.query || {} ) };
+	const query: CollectionQuery = { ...( base.query || {} ) };
 
 	const count = toCount( attributes.productsPerPage?.Desktop );
 	const picked = String( attributes.includeProducts || '' )
@@ -429,7 +449,11 @@ export const toProductCollection = ( attributes = {} ) => {
 				: {} ),
 			...( attributes.globalID ? { anchor: attributes.globalID } : {} ),
 		},
-		createBlocksFromInnerBlocksTemplate( variation.innerBlocks || [] )
+		createBlocksFromInnerBlocksTemplate(
+			( variation.innerBlocks || [] ) as Parameters<
+				typeof createBlocksFromInnerBlocksTemplate
+			>[ 0 ]
+		)
 	);
 };
 
@@ -438,7 +462,7 @@ const transforms = {
 		{
 			type: 'block',
 			blocks: [ COLLECTION ],
-			transform: ( attributes ) =>
+			transform: ( attributes: CollectionAttributes ) =>
 				createBlock(
 					'gslider-blocks/product-carousel',
 					fromProductCollection( attributes )
@@ -447,7 +471,7 @@ const transforms = {
 		...Object.keys( LEGACY_SOURCES ).map( ( name ) => ( {
 			type: 'block',
 			blocks: [ name ],
-			transform: ( attributes ) =>
+			transform: ( attributes: LegacyGridAttributes ) =>
 				createBlock(
 					'gslider-blocks/product-carousel',
 					fromLegacyGrid( name, attributes )
@@ -456,8 +480,9 @@ const transforms = {
 		{
 			type: 'block',
 			blocks: [ 'gslider-blocks/post-carousel' ],
-			isMatch: ( attributes ) => attributes?.postType === 'product',
-			transform: ( attributes ) =>
+			isMatch: ( attributes: PostCarouselAttributes ) =>
+				attributes?.postType === 'product',
+			transform: ( attributes: PostCarouselAttributes ) =>
 				createBlock(
 					'gslider-blocks/product-carousel',
 					fromPostCarousel( attributes )

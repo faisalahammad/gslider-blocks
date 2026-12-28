@@ -39,6 +39,13 @@ interface Window {
 		pluginUrl?: string;
 		iconsUrl?: string;
 		iconsVersion?: string;
+		/** From `WooCommerceSupport::editor_status()`. */
+		wooCommerce?: {
+			active?: boolean;
+			supported?: boolean;
+			version?: string;
+			minVersion?: string;
+		};
 	};
 	/** Shared by the block bundles, see `src/utils/iconLibrary.ts`. */
 	gsliderSavedIcons?: import('../src/utils/types').IconLibraryState;

@@ -562,3 +562,77 @@ type Tab = 'general' | 'styles' | 'advanced';
 
 /** The open panel of each tab, `null` for none. */
 export type OpenPanels = Record< Tab, string | null >;
+
+/** What the editor reads of the definition of an attribute. */
+export interface AttributeDefinition {
+	default?: unknown;
+}
+
+export interface EditProps {
+	attributes: ProductCarouselAttributes;
+	setAttributes: SetAttributes;
+	clientId: string;
+	isSelected: boolean;
+	/** The post being edited. */
+	context?: { postType?: string; postId?: string | number };
+}
+
+/** What the server says about WooCommerce. */
+export interface WooCommerceStatus {
+	active: boolean;
+	supported: boolean;
+	version: string;
+	minVersion: string;
+}
+
+/** The ways a list of products or terms is saved in a block. */
+export type SavedIds = ( number | string | { id?: number | string } )[];
+
+interface ProductOrder {
+	orderBy?: string;
+	order?: string;
+}
+
+/** The query of WooCommerce's Product Collection block. */
+export interface CollectionQuery extends ProductOrder {
+	perPage?: number;
+	offset?: number;
+	featured?: boolean;
+	taxQuery?: { product_cat?: SavedIds; product_tag?: SavedIds };
+	woocommerceOnSale?: boolean;
+	woocommerceHandPickedProducts?: SavedIds;
+	woocommerceStockStatus?: string[];
+}
+
+/** What a transform reads of the Product Collection block. */
+export interface CollectionAttributes {
+	query?: CollectionQuery;
+	collection?: string;
+	displayLayout?: { type?: string; columns?: number };
+	anchor?: string;
+}
+
+/** What a transform reads of WooCommerce's older product grids. */
+export interface LegacyGridAttributes {
+	products?: SavedIds;
+	categories?: SavedIds;
+	tags?: SavedIds;
+	columns?: number;
+	rows?: number;
+	/** The parts that are switched off are `false`. */
+	contentVisibility?: Record< string, boolean >;
+	stockStatus?: string[];
+	orderby?: string;
+}
+
+/** What a transform reads of the Post Carousel, with the shared settings. */
+export interface PostCarouselAttributes extends ProductOrder {
+	postType?: string;
+	taxonomyQuery?: Record< string, SavedIds >;
+	taxonomyFilterTypes?: Record< string, string >;
+	includePosts?: string;
+	postsPerPage?: Responsive< number | string >;
+	offset?: Responsive< number | string >;
+	globalID?: string;
+	globalClass?: string;
+}

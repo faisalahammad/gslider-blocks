@@ -27,16 +27,23 @@ import {
 	useSliderShell,
 } from './components/useEditorSlider';
 import { hiddenNote } from './components/deviceVisibility';
+import type {
+	AttributeDefinition,
+	Device,
+	EditProps,
+	ProductCarouselAttributes,
+	WooCommerceStatus,
+} from './types';
 
 /**
  * Order-insensitive comparison of two attribute values, as in Post Carousel.
  *
- * @param {*} a First value.
- * @param {*} b Second value.
- * @return {boolean} True when both hold the same data.
+ * @param a First value.
+ * @param b Second value.
+ * @return True when both hold the same data.
  */
-const isSameValue = ( a, b ) => {
-	const normalize = ( value ) =>
+const isSameValue = ( a: unknown, b: unknown ) => {
+	const normalize = ( value: unknown ) =>
 		JSON.stringify(
 			value && typeof value === 'object' && ! Array.isArray( value )
 				? Object.fromEntries( Object.entries( value ).sort() )
@@ -50,10 +57,10 @@ const isSameValue = ( a, b ) => {
  * images, as
  * ProductCarouselRenderer::badge_classes() prints them on the page.
  *
- * @param {Object} attributes Block attributes.
- * @return {string[]} Classes.
+ * @param attributes Block attributes.
+ * @return Classes.
  */
-export const badgeClasses = ( attributes ) =>
+export const badgeClasses = ( attributes: ProductCarouselAttributes ) =>
 	[
 		[ 'top-left', 'top-right', 'bottom-left', 'bottom-right' ].includes(
 			attributes.saleBadgePosition
@@ -77,10 +84,10 @@ export const badgeClasses = ( attributes ) =>
  * Wrapper classes for the image hover effect and colour mode, as
  * ProductCarouselRenderer::image_classes() prints them on the page.
  *
- * @param {Object} attributes Block attributes.
- * @return {string[]} Classes.
+ * @param attributes Block attributes.
+ * @return Classes.
  */
-export const imageClasses = ( attributes ) =>
+export const imageClasses = ( attributes: ProductCarouselAttributes ) =>
 	[
 		[ 'zoom-in', 'zoom-out', 'fade' ].includes( attributes.imageHoverZoom )
 			? `has-image-${ attributes.imageHoverZoom }`
@@ -96,11 +103,14 @@ export const imageClasses = ( attributes ) =>
  * Wrapper classes for the desktop grid with a large first product, as
  * ProductCarouselRenderer::grid_classes() prints them on the page.
  *
- * @param {Object} attributes Block attributes.
- * @return {string[]} Classes.
+ * @param attributes Block attributes.
+ * @return Classes.
  */
-export const gridClasses = ( attributes ) => {
-	const columns = parseInt( attributes.desktopGridColumns ?? 3, 10 );
+export const gridClasses = ( attributes: ProductCarouselAttributes ) => {
+	const columns = parseInt(
+		( attributes.desktopGridColumns ?? 3 ) as unknown as string,
+		10
+	);
 	if (
 		! attributes.largeFirstProduct ||
 		attributes.carouselMode !== 'mobile-only' ||
@@ -119,7 +129,7 @@ const BLOCK_ID_EXCLUDE_KEYS = [ 'deviceType' ];
 /**
  * What the server says about WooCommerce (see `WooCommerceSupport::editor_status()`).
  *
- * @return {{active: boolean, supported: boolean, version: string, minVersion: string}} Status.
+ * @return Status.
  */
 export const getWooCommerceStatus = () => {
 	const status = window.GSliderBlocksData?.wooCommerce || {};
@@ -134,10 +144,10 @@ export const getWooCommerceStatus = () => {
 /**
  * The notice for a site whose WooCommerce the block cannot use.
  *
- * @param {Object} status Status from getWooCommerceStatus().
- * @return {string} Notice text.
+ * @param status Status from getWooCommerceStatus().
+ * @return Notice text.
  */
-export const getWooCommerceNotice = ( status ) => {
+export const getWooCommerceNotice = ( status: WooCommerceStatus ) => {
 	if ( ! status.active ) {
 		return __(
 			'Product Carousel shows products from WooCommerce. Install and activate WooCommerce to use it. Until then, nothing shows on the page.',
@@ -158,13 +168,13 @@ export const getWooCommerceNotice = ( status ) => {
 /**
  * Edit component.
  *
- * @param {Object}   props               Block props.
- * @param {Object}   props.attributes    Block attributes.
- * @param {Function} props.setAttributes Attribute setter.
- * @param {string}   props.clientId      Block client ID.
- * @param {boolean}  props.isSelected    Whether the block is selected.
- * @param {Object}   props.context       Block context: the post being edited.
- * @return {Element} Editor markup.
+ * @param props               Block props.
+ * @param props.attributes    Block attributes.
+ * @param props.setAttributes Attribute setter.
+ * @param props.clientId      Block client ID.
+ * @param props.isSelected    Whether the block is selected.
+ * @param props.context       Block context: the post being edited.
+ * @return Editor markup.
  */
 export default function Edit( {
 	attributes,
@@ -172,7 +182,7 @@ export default function Edit( {
 	clientId,
 	isSelected,
 	context,
-} ) {
+}: EditProps ) {
 	const { blockId, presetStyle } = attributes;
 
 	useBlockIdGenerator( {
@@ -208,8 +218,13 @@ export default function Edit( {
 			Object.fromEntries(
 				Object.entries( updates ).filter( ( [ key ] ) =>
 					isSameValue(
-						attributes[ key ],
-						blockAttributes[ key ]?.default
+						attributes[ key as keyof ProductCarouselAttributes ],
+						(
+							blockAttributes as Record<
+								string,
+								AttributeDefinition | undefined
+							>
+						 )[ key ]?.default
 					)
 				)
 			)
@@ -217,7 +232,7 @@ export default function Edit( {
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [] );
 
-	const deviceType = useDeviceType();
+	const deviceType = useDeviceType() as Device;
 	useEffect( () => {
 		setDerivedAttributes( { deviceType } );
 	}, [ deviceType, setDerivedAttributes ] );
