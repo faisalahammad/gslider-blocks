@@ -78,7 +78,7 @@ import { bindRing, withRunningRing } from './runRing';
 import { bindUnfold, isUnfoldSlider, withRunningUnfold } from './runUnfold';
 import { prepareCurtain, withRunningCurtain } from './curtain';
 import fitNotch from './notch';
-import { prepareRise, withRunningRise } from './rise';
+import { bindRise, prepareRise, withRunningRise } from './rise';
 import { bindSlices, withRunningSlices } from './runSlices';
 import { withSlideEffect } from './slideEffect';
 import getThumbnails from './thumbnails';
@@ -397,6 +397,7 @@ document.addEventListener( 'DOMContentLoaded', () => {
 		bindRing( swiper );
 		bindLineup( swiper );
 		bindSlices( swiper );
+		bindRise( swiper );
 		followDirection( swiper );
 		thumbnails?.attach( swiper );
 		keepMarqueeEven( swiper, sliderContainer );

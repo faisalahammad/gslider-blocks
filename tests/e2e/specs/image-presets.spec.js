@@ -1067,6 +1067,30 @@ test( 'hero, notch: the next picture rises in its frame, and the text changes in
 		.poll( look )
 		.toMatchObject( { isInFrame: true, frames: 1, texts: 1 } );
 	expect( ( await look() ).text ).not.toBe( text );
+
+	// Every press takes it one further, and not the first one alone.
+	const at = () =>
+		root.evaluate(
+			( element ) => element.querySelector( '.swiper' ).swiper.realIndex
+		);
+	await expect.poll( at ).toBe( 1 );
+	for ( const [ button, index ] of [
+		[ 'next', 2 ],
+		[ 'next', 3 ],
+		[ 'prev', 2 ],
+	] ) {
+		// A loop takes no press while it moves.
+		await expect
+			.poll( () =>
+				root.evaluate(
+					( element ) =>
+						element.querySelector( '.swiper' ).swiper.animating
+				)
+			)
+			.toBe( false );
+		await root.locator( `.swiper-button-${ button }` ).click();
+		await expect.poll( at ).toBe( index );
+	}
 } );
 
 /**

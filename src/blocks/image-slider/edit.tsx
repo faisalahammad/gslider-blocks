@@ -133,7 +133,13 @@ import {
 	withRunningCurtain,
 } from './curtain';
 import fitNotch from './notch';
-import { prepareRise, RISE, RISE_CLASS, withRunningRise } from './rise';
+import {
+	bindRise,
+	prepareRise,
+	RISE,
+	RISE_CLASS,
+	withRunningRise,
+} from './rise';
 import { bindSlices, withRunningSlices } from './runSlices';
 import { SLICES, SLICES_CLASS } from './slices';
 import { effectToSave, showsSingleSlide, withSlideEffect } from './slideEffect';
@@ -867,6 +873,7 @@ export default function Edit( {
 		bindRing( swiperInstanceRef.current );
 		bindLineup( swiperInstanceRef.current );
 		bindSlices( swiperInstanceRef.current );
+		bindRise( swiperInstanceRef.current );
 		thumbnails?.attach( swiperInstanceRef.current );
 		if ( runsMarquee ) {
 			keepMarqueePace( swiperInstanceRef.current );

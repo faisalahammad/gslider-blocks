@@ -6,7 +6,8 @@
  * below and pushes the one before it out. The text changes in its place. Swiper
  * moves the pictures, also with a finger.
  */
-import type { SwiperOptions } from 'swiper/types';
+import type { Swiper, SwiperOptions } from 'swiper/types';
+import announceEnd from './announceEnd';
 
 export const RISE = 'rise';
 
@@ -59,3 +60,26 @@ export const prepareRise = ( swiperEl: HTMLElement, isOn: boolean ) =>
 			picture.style.removeProperty( 'transform' );
 			picture.style.removeProperty( 'transition-duration' );
 		} );
+
+/**
+ * Tell Swiper when a move has ended. It waits for the slides, which stay where
+ * they are here, and until then a loop takes no further step. Call it right after
+ * the Swiper is created. It ends with the Swiper.
+ *
+ * @param swiper Swiper with the settings of withRunningRise().
+ */
+export const bindRise = ( swiper: Swiper ) => {
+	if ( ! swiper.el.closest( `.${ RISE_CLASS }` ) ) {
+		return;
+	}
+	let end = () => {};
+	// An older Swiper does not pass itself first.
+	swiper.on( 'setTransition', ( ...args: unknown[] ) => {
+		end();
+		end = announceEnd(
+			swiper.wrapperEl,
+			Number( args.find( ( value ) => typeof value === 'number' ) ?? 0 )
+		);
+	} );
+	swiper.on( 'destroy', () => end() );
+};
