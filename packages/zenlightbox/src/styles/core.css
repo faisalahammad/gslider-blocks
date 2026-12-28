@@ -69,11 +69,13 @@ dialog.zenlightbox[open] {
 		"thumbnails" auto / minmax(0, 1fr);
 	gap: 0;
 	box-sizing: border-box;
-	inline-size: 100%;
+	/* The script sets the three of the view on a page enlarged with two fingers. */
+	inline-size: var(--zenlightbox-view-width, 100%);
 	max-inline-size: none;
-	block-size: 100%;
+	block-size: var(--zenlightbox-view-height, 100%);
 	max-block-size: none;
-	margin: 0;
+	margin: 0 auto;
+	translate: var(--zenlightbox-view-offset, none);
 	/*
 	 * Safari on iOS paints the strip behind its bar in the color of what touches
 	 * the edge above it: a light gray for the white text of a caption.
@@ -93,6 +95,8 @@ dialog.zenlightbox[open] {
 	max-block-size: none;
 	margin: 0;
 	background: var(--zenlightbox-backdrop-color);
+	/* What is left of the window beside an enlarged view. */
+	box-shadow: 0 0 0 100vmax var(--zenlightbox-backdrop-color);
 	opacity: calc(
 		var(--zenlightbox-backdrop-opacity) *
 			(1 - var(--zenlightbox-dismiss-progress, 0))

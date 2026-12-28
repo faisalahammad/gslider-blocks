@@ -41,6 +41,7 @@ import {
 	type Stage,
 } from './stage.js';
 import { createToolbar } from './toolbar.js';
+import { keepInView } from './visibleArea.js';
 import type {
 	ChangeCause,
 	CloseCause,
@@ -543,6 +544,7 @@ export function createCore( options?: ZenLightboxOptions ) {
 			holdFocus( dialog, signal );
 			const body = documentBody()!;
 			body.append( dialog );
+			keepInView( dialog, signal );
 			dialog.showModal();
 			// Chrome starts on the first button, where Enter would close.
 			moveFocus( dialog, hasRing );

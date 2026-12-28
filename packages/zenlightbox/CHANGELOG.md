@@ -19,6 +19,7 @@ The first version.
 - Moves with arrows, keys, swipe and mouse drag.
 - Needs Swiper 14 or later. With an older one that the page already has, the counter, the caption and focus still follow the item shown.
 - Only the item changes from one to the next: toolbar, arrows and stage keep their place, whatever the caption is.
+- On a page that a visitor made larger with two fingers, everything stays on the part that is seen.
 - A quiet look: an opaque dark ground, buttons without a face in one line with the close button, and a caption as wide as its text that fades out where more of it follows.
 - A loading state, and an error state with a button to try again. A bad item keeps its place.
 

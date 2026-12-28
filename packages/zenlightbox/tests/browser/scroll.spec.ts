@@ -580,6 +580,57 @@ test.describe( 'on a phone', () => {
 		expect( await zoom(), 'the same without it' ).toBeGreaterThan( 1 );
 	} );
 
+	test( 'it fits the part that is seen of an enlarged page', async ( {
+		page,
+		browserName,
+	} ) => {
+		test.skip( browserName !== 'chromium', 'a finger needs DevTools' );
+		await touch( page, ( step ) => [
+			[ 200, 300 - step * 6 ],
+			[ 200, 340 + step * 6 ],
+		] );
+		// Moves it to the right and down.
+		await touch( page, ( step ) => [ [ 300 - step * 12, 500 - step * 12 ] ] );
+		const view = () =>
+			page.evaluate( () => {
+				const { scale, offsetLeft, offsetTop, width, height } =
+					window.visualViewport!;
+				return {
+					scale,
+					x: Math.round( offsetLeft ),
+					y: Math.round( offsetTop ),
+					width: Math.round( width ),
+					height: Math.round( height ),
+				};
+			} );
+		const { scale, ...seen } = await view();
+		expect( scale ).toBeGreaterThan( 1 );
+		expect( seen.x + seen.y ).toBeGreaterThan( 0 );
+		await open( page );
+		await expect( page.locator( '.is-open' ) ).toBeVisible();
+		const boxOf = ( selector: string ) =>
+			page.evaluate( ( name ) => {
+				const box = document
+					.querySelector( name )!
+					.getBoundingClientRect();
+				return {
+					x: Math.round( box.x ),
+					y: Math.round( box.y ),
+					width: Math.round( box.width ),
+					height: Math.round( box.height ),
+				};
+			}, selector );
+		const { scale: after, ...now } = await view();
+		expect( after ).toBe( scale );
+		expect( await boxOf( '.zenlightbox-wrapper' ) ).toEqual( now );
+		const close = await boxOf( '.zenlightbox-close' );
+		expect( close.x ).toBeGreaterThanOrEqual( now.x );
+		expect( close.y ).toBeGreaterThanOrEqual( now.y );
+		expect( close.x + close.width ).toBeLessThanOrEqual(
+			now.x + now.width
+		);
+	} );
+
 	test( 'the lightbox fills the screen', async ( { page } ) => {
 		await open( page );
 		expect( await page.locator( 'dialog' ).boundingBox() ).toEqual( {

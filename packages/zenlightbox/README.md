@@ -625,6 +625,9 @@ The script sets these. Your stylesheet can read them, and should not set them:
 | `--zenlightbox-zoom-y` | none | How far it was moved up or down |
 | `--zenlightbox-dismiss-offset` | none | With `closeOnSwipeDown`: how far the item is pulled down |
 | `--zenlightbox-dismiss-progress` | none | The same as a part of the stage height, 0 to 1. Fades the backdrop |
+| `--zenlightbox-view-offset` | none | On a page enlarged with two fingers: where the part that is seen begins |
+| `--zenlightbox-view-width` | none | Width of that part |
+| `--zenlightbox-view-height` | none | Height of that part |
 | `--zenlightbox-scrollbar-width` | none | On `<html>` with `scrollLock: 'root'`: the space that the scrollbar took |
 
 <!-- /reference:script-properties -->

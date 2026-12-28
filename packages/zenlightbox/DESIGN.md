@@ -915,7 +915,7 @@ packages/zenlightbox/
   "dependencies": {},
   "peerDependencies": { "swiper": ">=14" },
   "peerDependenciesMeta": { "swiper": { "optional": true } },
-  "sizeBudget": { "dist/zenlightbox.min.js": 31000, "dist/zenlightbox.min.css": 4750 },
+  "sizeBudget": { "dist/zenlightbox.min.js": 31000, "dist/zenlightbox.min.css": 4900 },
   "scripts": {
     "build": "node scripts/build.mjs",
     "typecheck": "tsc --noEmit && tsc --noEmit --project tests",
@@ -988,8 +988,8 @@ All of them are development dependencies. None reaches `dist/`.
 
 | File | Measured on 2026-12-28, gzip | Limit, gzip |
 | :--- | :--- | :--- |
-| `dist/zenlightbox.min.js` | 30,691 bytes | 31,000 bytes |
-| `dist/zenlightbox.min.css` | 4,741 bytes | 4,750 bytes |
+| `dist/zenlightbox.min.js` | 30,869 bytes | 31,000 bytes |
+| `dist/zenlightbox.min.css` | 4,801 bytes | 4,900 bytes |
 
 Each limit is the measured size plus about 2 %. The field `sizeBudget` in `package.json` is what counts, and `npm run size` compares the build with it. A pull request that adds a feature and goes over a limit raises it there, changes this table, and gives both values, the measured size and the reason under the heading "Size limit" in its text. The measurement has every module of version 1 in it, with the whole touch zoom (#1579 to #1581).
 
@@ -1397,6 +1397,9 @@ Five more are written by the script and are not meant for themes:
 | `--zenlightbox-media-ratio` | `.zenlightbox-media` | Aspect ratio from the item's `width` and `height` | #1563 |
 | `--zenlightbox-media-width` | `.zenlightbox-media` | The item's `width` in pixels: no image is drawn wider. Both are set only when the item has `width` and `height`, or for an SVG file without a size | #1563 |
 | `--zenlightbox-caption-cover` | `.zenlightbox-slide` | How far a long caption reaches over the stage, in pixels. Only on a slide that is no image or shows an error | #1752 |
+| `--zenlightbox-view-offset` | dialog | Where the part of the window that is seen begins, from the middle and the top. Only while the page is enlarged with two fingers, like the next two | #2169 |
+| `--zenlightbox-view-width` | dialog | Width of that part, in pixels | #2169 |
+| `--zenlightbox-view-height` | dialog | Height of that part, in pixels | #2169 |
 | `--zenlightbox-dismiss-offset` | dialog | How far the item is pulled down, in pixels | #1633 |
 | `--zenlightbox-dismiss-progress` | dialog | The same as a part of the stage height, 0 to 1 | #1633 |
 | `--zenlightbox-zoom-scale` | `.zenlightbox-media` | Zoom ratio | #1575 |
@@ -1405,7 +1408,7 @@ Five more are written by the script and are not meant for themes:
 
 ### Layout
 
-- The dialog fills the viewport. The stage takes the space that the toolbar, the caption row and the thumbnail row leave, so no control lies over a video or a player.
+- The dialog fills the viewport, or the part that is seen on a page enlarged with two fingers. The stage takes the space that the toolbar, the caption row and the thumbnail row leave, so no control lies over a video or a player.
 - **Only the item changes.** Toolbar, arrows and stage keep their place from one item to the next. When any item of the list has a caption, a row of one line is kept for all of them; without a caption in the list there is none. A longer caption grows upwards from the row over an image, up to its largest height. An item of another type, and the message of an error, keep clear of it: their slide is shorter by `--zenlightbox-caption-cover`. (Not by a padding, after which Firefox keeps the old container units.) They stay in the middle of the stage where they are clear of it there. While an image is zoomed the caption has the height of the row and scrolls. In a window lower than 480 pixels the stage of a YouTube or Vimeo player without a caption reaches over the empty row (`has-tight-player`), because a player needs 200 pixels; the arrows stay where they were. Opening or closing the row of thumbnails moves them. The counter is as wide as its longest text.
 - **The bar.** The counter stands at the start, the buttons at the end, and the close button follows them in one line, in the tree and in the Tab order too. Between them a press reaches the background. Up to 480 pixels of width the buttons stand without a gap.
 - **Faces.** A button in the bar has none at rest: nothing but the background is behind it. One that can lie over the item has `--zenlightbox-overlay-background`, and the caption the ground of the lightbox.
@@ -1746,7 +1749,7 @@ The icons are drawn for this project.
 | 2026-12-25 | A Vimeo address is read by a list of shapes | Showcase and album addresses give the right video. The shapes are the ones in Vimeo's oEmbed documentation, with `/ondemand/`, and `/showcase/`, today's name of an album, and `/manage/videos/`, the address an author sees in their own account | The first path part that is all digits, which reads the wrong number from showcase and album addresses | Followed, #1587 |
 | 2026-12-25 | The YouTube player gets no scripting parameter | The library exchanges no messages with a frame | A parameter that allows it | Open, #1588 |
 | 2026-12-25 | A player frame gets `sandbox` only for a provider that works under it | Nobody has checked yet whether they do | Always; never | Open, #1588 |
-| 2026-12-25 | The size limits are the measured size plus about 2 %: 31,000 and 4,750 bytes. The first was 29,900 until #1756 and 30,000 until #1633. The second was 4,200 until #1752 and 4,300 until #1754 | The first plan of 15,360 and 3,072 bytes was made before any build existed. The script without a single module has 19,177 bytes, so the plan would cost features | The first plan; a round of savings, which found 126 bytes in the source; a second minifier, which saves 1,312 bytes and is one more tool in the build | Decided, #1604 |
+| 2026-12-25 | The size limits are the measured size plus about 2 %: 31,000 and 4,900 bytes. The first was 29,900 until #1756 and 30,000 until #1633. The second was 4,200 until #1752, 4,300 until #1754 and 4,750 until #2169 | The first plan of 15,360 and 3,072 bytes was made before any build existed. The script without a single module has 19,177 bytes, so the plan would cost features | The first plan; a round of savings, which found 126 bytes in the source; a second minifier, which saves 1,312 bytes and is one more tool in the build | Decided, #1604 |
 | 2026-12-25 | Security reports go to private channels: e-mail and the private reporting form of the repository | A report, its fix and its notice stay in one private place | E-mail only | Open, #1610 |
 | 2026-12-25 | The npm package contains the source maps | They help a developer who debugs | No maps, which makes the package smaller | Open, #1629 |
 | 2026-12-25 | The first publish on npm is version `0.1.0` | One path for every release | A placeholder version before it | Open, #1631 |
