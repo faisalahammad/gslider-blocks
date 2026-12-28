@@ -6,9 +6,10 @@ import type {
 	Responsive,
 	StoreProduct,
 } from '@Utils/types';
-import type { RefObject } from 'react';
+import type { AnchorHTMLAttributes, MouseEvent, RefObject } from 'react';
 import type { SwiperOptions } from 'swiper/types';
 import type attributes from './attributes';
+import type { cardParts } from './components/ProductPreview';
 import type { baseStyles } from './presets/baseStyles';
 
 export type { Device, Responsive };
@@ -248,4 +249,158 @@ export interface EditorSwiperProps {
 	isHeld: boolean;
 	/** Changes when the slides change. */
 	rebuildKey: string;
+}
+
+/** The line of the custom field. */
+export interface CustomField {
+	label: string;
+	value: string;
+}
+
+/** One line of the product details. */
+export interface MetaItem {
+	key: string;
+	label: string;
+	value: string;
+	/** Label of the custom field. */
+	custom?: string;
+}
+
+/** The categories or the tags of a card. */
+export interface TermGroup {
+	className: string;
+	terms: ProductTerm[];
+	/** Most terms shown. */
+	max: string | number;
+	/** Text for the number of terms left out. */
+	more: ( count: number ) => string;
+}
+
+export type ImageLinkProps = AnchorHTMLAttributes< HTMLAnchorElement > & {
+	[ data: `data-${ string }` ]: string;
+};
+
+type CardParts = ReturnType< typeof cardParts >;
+
+export type ProductCardProps = Partial<
+	Omit< CardParts, 'metaShown' | 'metaLabels' >
+> & {
+	product: Product;
+	/** Which details show, and their labels, by key. */
+	metaShown?: Record< string, boolean >;
+	metaLabels?: Record< string, string >;
+	customField?: CustomField | null;
+	badges?: BadgeItem[];
+	video?: { type: string; id: string } | null;
+	lazyLoad?: boolean;
+	/** Which of the four card colors it takes, 0 for none. */
+	colorNumber?: number;
+	slideClass?: string;
+};
+
+/** Props of a part of the card. */
+export interface CardPartProps {
+	product: Product;
+}
+
+type LinkClick = ( event: MouseEvent ) => void;
+
+export interface ProductImageProps extends CardPartProps {
+	lazyLoad: boolean;
+	size: string;
+	placeholderUrl: string;
+}
+
+export interface NameTextProps {
+	name: string;
+	type: string;
+	limit: string | number;
+}
+
+export interface ProductDescriptionProps extends CardPartProps {
+	source: string;
+	limitType: string;
+	limit: string | number;
+	showReadMore: boolean;
+	readMoreText: string;
+	link: string;
+	name: string;
+	onClick: LinkClick;
+}
+
+export interface ProductMetaProps extends CardPartProps {
+	shown: Record< string, boolean >;
+	labels: Record< string, string >;
+	customField: CustomField | null;
+	isTable: boolean;
+}
+
+export interface ProductTermsProps extends CardPartProps {
+	showCategories: boolean;
+	showTags: boolean;
+	categoryMax: string | number;
+	tagMax: string | number;
+	linked: boolean;
+	onClick: LinkClick;
+}
+
+export interface ProductRatingProps extends CardPartProps {
+	showReviewCount: boolean;
+	showEmptyRating: boolean;
+	shownOnHover?: boolean;
+	isCompact?: boolean;
+}
+
+export interface ProductStockProps extends CardPartProps {
+	showLabel: boolean;
+	showBar: boolean;
+}
+
+export interface AddToCartButtonProps extends CardPartProps {
+	buttonText: string;
+}
+
+export interface QuantityFieldProps extends CardPartProps {
+	name: string;
+}
+
+export interface ShareAreaProps {
+	name: string;
+	link: string;
+	text: string;
+	networks: string[];
+	onClick: LinkClick;
+}
+
+export interface QuickViewButtonProps {
+	text: string;
+	name: string;
+	isIcon: boolean;
+	onClick: LinkClick;
+}
+
+export interface LoadingCardsProps {
+	count: number;
+	/** Space between the cards in pixels. */
+	gap: number;
+	/** Narrowest card in pixels, 0 to show them all. */
+	minWidth: number;
+}
+
+export type SetAttributes = (
+	attributes: Partial< ProductCarouselAttributes >
+) => void;
+
+export interface ProductPreviewProps {
+	attributes: ProductCarouselAttributes;
+	setAttributes: SetAttributes;
+	/** 0 when the post is not a product. */
+	currentProductId: number;
+	isSelected?: boolean;
+	deviceType?: Device;
+	shell: SliderShell | null;
+	/** Whether the first slider is still to come. */
+	isWaiting?: boolean;
+	/** Gets the number of cards shown. */
+	onCount?: ( count: number ) => void;
 }

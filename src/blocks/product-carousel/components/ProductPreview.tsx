@@ -31,12 +31,19 @@ import {
 	useBadgeData,
 	badgesFor,
 } from './productBadges';
+import type {
+	LoadingCardsProps,
+	Product,
+	ProductCarouselAttributes,
+	ProductPreviewProps,
+	Responsive,
+} from '../types';
 
 /**
  * What the page shows in place of the editor's latest products, for the
  * sources the Store API cannot preview.
  */
-const PREVIEW_NOTES = {
+const PREVIEW_NOTES: Record< string, string > = {
 	upsells: __(
 		'The editor shows the latest products. On the page, this shows the upsells of the product, in the order set on it.',
 		'gslider-blocks'
@@ -61,11 +68,11 @@ const MAX_PLACEHOLDERS = 6;
 /**
  * What to tell the author when the query shows no product.
  *
- * @param {string}  source        Product source.
- * @param {boolean} nothingChosen Whether the source has no category, tag or product chosen.
- * @return {{title: string, description: string}} Message.
+ * @param source        Product source.
+ * @param nothingChosen Whether the source has no category, tag or product chosen.
+ * @return Message.
  */
-const emptyMessage = ( source, nothingChosen ) => {
+const emptyMessage = ( source: string, nothingChosen: boolean ) => {
 	switch ( nothingChosen || source === 'latest' ? source : '' ) {
 		case 'category':
 			return {
@@ -150,13 +157,13 @@ const emptyMessage = ( source, nothingChosen ) => {
  * the columns of the slider, so little moves when it takes their place. As
  * many cards show as fit at their narrowest; the others wrap out of sight.
  *
- * @param {Object} props          Component props.
- * @param {number} props.count    Number of cards.
- * @param {number} props.gap      Space between the cards in pixels.
- * @param {number} props.minWidth Narrowest card in pixels, 0 to show them all.
- * @return {Element} Placeholder cards.
+ * @param props          Component props.
+ * @param props.count    Number of cards.
+ * @param props.gap      Space between the cards in pixels.
+ * @param props.minWidth Narrowest card in pixels, 0 to show them all.
+ * @return Placeholder cards.
  */
-const LoadingCards = ( { count, gap, minWidth } ) => (
+const LoadingCards = ( { count, gap, minWidth }: LoadingCardsProps ) => (
 	<div
 		className="gslider-product-carousel-preview is-loading"
 		style={ {
@@ -186,36 +193,36 @@ const LoadingCards = ( { count, gap, minWidth } ) => (
  * ProductCarouselRenderer::build_card_context() decides for the front end.
  * A missing toggle means its default: shown, unless `missing` says otherwise.
  *
- * @param {Object}  toggle  Per-device map.
- * @param {boolean} missing Value of a missing toggle.
- * @return {boolean} True when the part prints.
+ * @param toggle  Per-device map.
+ * @param missing Value of a missing toggle.
+ * @return True when the part prints.
  */
-const onAnyDevice = ( toggle, missing = true ) =>
+const onAnyDevice = ( toggle: Responsive< boolean >, missing = true ) =>
 	! toggle || typeof toggle !== 'object'
 		? missing
-		: [ 'Desktop', 'Tablet', 'Mobile' ].some(
+		: ( [ 'Desktop', 'Tablet', 'Mobile' ] as const ).some(
 				( device ) => !! toggle[ device ]
 		  );
 
 /**
  * The card parts that print; styling.js hides them per device.
  *
- * @param {Object} attributes Block attributes.
- * @return {Object} ProductCard props.
+ * @param attributes Block attributes.
+ * @return ProductCard props.
  */
 /**
  * The video of a product in the preview: a link read like the server reads
  * it, or a media library ID, which the preview shows as a file video.
  *
- * @param {string} value Value of the video field.
- * @return {Object|null} `{ type, id }` or null.
+ * @param value Value of the video field.
+ * @return `{ type, id }` or null.
  */
-const editorVideo = ( value ) =>
+const editorVideo = ( value: string ) =>
 	/^\d+$/.test( String( value || '' ) )
 		? { type: 'file', id: String( value ) }
 		: parseVideo( value );
 
-export const cardParts = ( attributes ) => ( {
+export const cardParts = ( attributes: ProductCarouselAttributes ) => ( {
 	showImage: onAnyDevice( attributes.showProductImage ),
 	showName: onAnyDevice( attributes.showProductName ),
 	showPrice: onAnyDevice( attributes.showProductPrice ),
@@ -262,7 +269,7 @@ export const cardParts = ( attributes ) => ( {
 	showQuickView: onAnyDevice( attributes.showQuickView, false ),
 	quickViewText: attributes.quickViewText || '',
 	quickViewStyle: attributes.quickViewStyle || 'text',
-	imageOnEveryDevice: [ 'Desktop', 'Tablet', 'Mobile' ].every(
+	imageOnEveryDevice: ( [ 'Desktop', 'Tablet', 'Mobile' ] as const ).every(
 		( device ) => attributes.showProductImage?.[ device ] !== false
 	),
 	shareText: attributes.shareButtonText || '',
@@ -301,16 +308,16 @@ export const cardParts = ( attributes ) => ( {
  * with the block's query attributes. The front end renders the same
  * products in PHP.
  *
- * @param {Object}   props                  Component props.
- * @param {Object}   props.attributes       Block attributes.
- * @param {Function} props.setAttributes    Attribute setter.
- * @param {number}   props.currentProductId ID of the product being edited, 0 when it is not a product.
- * @param {boolean}  props.isSelected       Whether the block is selected; its autoplay holds.
- * @param {string}   props.deviceType       Device the editor previews.
- * @param {Object}   props.shell            The page's slider around the cards, or null until it loads.
- * @param {boolean}  props.isWaiting        Whether the first slider is still to come.
- * @param {Function} props.onCount          Receives the number of cards shown.
- * @return {Element} Preview.
+ * @param props                  Component props.
+ * @param props.attributes       Block attributes.
+ * @param props.setAttributes    Attribute setter.
+ * @param props.currentProductId ID of the product being edited, 0 when it is not a product.
+ * @param props.isSelected       Whether the block is selected; its autoplay holds.
+ * @param props.deviceType       Device the editor previews.
+ * @param props.shell            The page's slider around the cards, or null until it loads.
+ * @param props.isWaiting        Whether the first slider is still to come.
+ * @param props.onCount          Receives the number of cards shown.
+ * @return Preview.
  */
 const ProductPreview = ( {
 	attributes,
@@ -321,7 +328,7 @@ const ProductPreview = ( {
 	shell,
 	isWaiting = false,
 	onCount,
-} ) => {
+}: ProductPreviewProps ) => {
 	const productTaxonomies = useProductTaxonomies();
 	// Brands and another taxonomy count once the store's taxonomies are known.
 	const taxonomies = productTaxonomies.isResolved ? productTaxonomies : null;
@@ -337,7 +344,7 @@ const ProductPreview = ( {
 	const isLoading = skuLookup.isLoading || query.isLoading;
 	// The cap counts cards; picked and SKU lists show every product they find.
 	const products = useVariationCards(
-		keepWithImage( query.products, attributes ),
+		keepWithImage( query.products, attributes ) as Product[],
 		attributes,
 		source === 'picked' || source === 'sku' ? MAX_PRODUCTS : count
 	);
@@ -360,7 +367,7 @@ const ProductPreview = ( {
 		onCount?.( cardCount );
 	}, [ cardCount, onCount ] );
 	const sliderShell = hasCards ? shell : null;
-	const swiperRef = useRef( null );
+	const swiperRef = useRef< HTMLDivElement >( null );
 	const rebuildKey = products.map( ( product ) => product.id ).join( ',' );
 	// The desktop grid of the "Desktop Grid / Mobile Carousel" mode: no Swiper.
 	const desktopGrid = showsEditorDesktopGrid( attributes, deviceType );

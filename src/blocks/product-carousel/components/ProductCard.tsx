@@ -11,6 +11,27 @@ import {
 	DEFAULT_PRODUCT_ELEMENT_ORDER,
 	normalizeElementOrder,
 } from '../content-order';
+import type { ElementType, MouseEvent, ReactNode } from 'react';
+import type {
+	AddToCartButtonProps,
+	BadgeItem,
+	CardPartProps,
+	ImageLinkProps,
+	MetaItem,
+	NameTextProps,
+	Product,
+	ProductCardProps,
+	ProductDescriptionProps,
+	ProductImageProps,
+	ProductMetaProps,
+	ProductRatingProps,
+	ProductStockProps,
+	ProductTermsProps,
+	QuantityFieldProps,
+	QuickViewButtonProps,
+	ShareAreaProps,
+	TermGroup,
+} from '../types';
 
 /** Tags the product name may use, as ProductCardBuilder::NAME_TAGS. */
 const NAME_TAGS = [ 'h2', 'h3', 'h4', 'h5', 'h6', 'p', 'div', 'span' ];
@@ -21,16 +42,16 @@ const HOVER_EFFECTS = [ 'fade', 'slide', 'zoom', 'flip' ];
 /**
  * Links in the canvas select the block instead of leaving the editor.
  *
- * @param {Event} event Click event.
+ * @param event Click event.
  */
-const stay = ( event ) => event.preventDefault();
+const stay = ( event: MouseEvent ) => event.preventDefault();
 
 /**
  * Plain text of a Store API name: entities decoded, tags removed, as the
  * PHP card prints the name through wp_strip_all_tags().
  *
- * @param {string} name Store API product name.
- * @return {string} Name text.
+ * @param name Store API product name.
+ * @return Name text.
  */
 const nameText = ( name = '' ) =>
 	decodeEntities( String( name ).replace( /<[^>]*>/g, '' ) ).trim();
@@ -42,10 +63,10 @@ const nameText = ( name = '' ) =>
  * `virtual` are not in the Store API response; `first` and `last` are left
  * out on the front end too.
  *
- * @param {Object} product Store API product.
- * @return {string[]} Class names.
+ * @param product Store API product.
+ * @return Class names.
  */
-export const productClasses = ( product ) => {
+export const productClasses = ( product: Product ) => {
 	let stock = 'outofstock';
 	if ( product.is_on_backorder ) {
 		stock = 'onbackorder';
@@ -77,14 +98,19 @@ export const productClasses = ( product ) => {
  * The product image the PHP card prints with WC_Product::get_image(): the
  * chosen size, the chosen placeholder, or WooCommerce's placeholder.
  *
- * @param {Object}  props                Component props.
- * @param {Object}  props.product        Store API product.
- * @param {boolean} props.lazyLoad       Whether the image loads lazily.
- * @param {string}  props.size           Image size slug.
- * @param {string}  props.placeholderUrl Chosen placeholder, or empty.
- * @return {Element|null} Image.
+ * @param props                Component props.
+ * @param props.product        Store API product.
+ * @param props.lazyLoad       Whether the image loads lazily.
+ * @param props.size           Image size slug.
+ * @param props.placeholderUrl Chosen placeholder, or empty.
+ * @return Image.
  */
-const ProductImage = ( { product, lazyLoad, size, placeholderUrl } ) => {
+const ProductImage = ( {
+	product,
+	lazyLoad,
+	size,
+	placeholderUrl,
+}: ProductImageProps ) => {
 	const image = product.images?.[ 0 ];
 	if ( image ) {
 		// The Store API gives the thumbnail and the full image; other sizes use
@@ -146,12 +172,16 @@ const ProductImage = ( { product, lazyLoad, size, placeholderUrl } ) => {
  * shows that pair's discount as "Up to"; the page uses the largest
  * discount of all variations or children.
  *
- * @param {Object} product Store API product.
- * @param {string} content `text`, `percentage` or `both`.
- * @param {string} custom  Custom text for "Sale!", or empty.
- * @return {string} Badge text.
+ * @param product Store API product.
+ * @param content `text`, `percentage` or `both`.
+ * @param custom  Custom text for "Sale!", or empty.
+ * @return Badge text.
  */
-export const saleBadgeText = ( product, content = 'text', custom = '' ) => {
+export const saleBadgeText = (
+	product: Product,
+	content = 'text',
+	custom = ''
+) => {
 	const sale =
 		String( custom || '' )
 			.replace( /<[^>]*>/g, '' )
@@ -159,8 +189,8 @@ export const saleBadgeText = ( product, content = 'text', custom = '' ) => {
 	if ( content !== 'percentage' && content !== 'both' ) {
 		return sale;
 	}
-	const regular = parseFloat( product.prices?.regular_price ) || 0;
-	const price = parseFloat( product.prices?.sale_price ) || 0;
+	const regular = parseFloat( product.prices?.regular_price as string ) || 0;
+	const price = parseFloat( product.prices?.sale_price as string ) || 0;
 	const percent =
 		regular > 0 && price < regular
 			? Math.round( ( ( regular - price ) / regular ) * 100 )
@@ -168,7 +198,7 @@ export const saleBadgeText = ( product, content = 'text', custom = '' ) => {
 	if ( percent <= 0 ) {
 		return sale;
 	}
-	const text = [ 'variable', 'grouped' ].includes( product.type )
+	const text = [ 'variable', 'grouped' ].includes( product.type! )
 		? /* translators: %d: discount in percent. */
 		  sprintf( __( 'Up to -%d%%', 'gslider-blocks' ), percent )
 		: /* translators: %d: discount in percent. */
@@ -180,13 +210,13 @@ export const saleBadgeText = ( product, content = 'text', custom = '' ) => {
  * The product name, cut to words or characters when asked, with the full
  * name kept for screen readers, as ProductCardBuilder::name_html() prints it.
  *
- * @param {Object} props       Component properties.
- * @param {string} props.name  Plain name.
- * @param {string} props.type  Limit type.
- * @param {number} props.limit Most words or characters.
- * @return {Element|string} Name.
+ * @param props       Component properties.
+ * @param props.name  Plain name.
+ * @param props.type  Limit type.
+ * @param props.limit Most words or characters.
+ * @return Name.
  */
-const NameText = ( { name, type, limit } ) => {
+const NameText = ( { name, type, limit }: NameTextProps ) => {
 	if ( type !== 'words' && type !== 'characters' ) {
 		return name;
 	}
@@ -206,17 +236,17 @@ const NameText = ( { name, type, limit } ) => {
  * The description and "Read more" link, as
  * ProductCardBuilder::render_description() prints them.
  *
- * @param {Object}   props              Component properties.
- * @param {Object}   props.product      Store API product.
- * @param {string}   props.source       `short` or `full`.
- * @param {string}   props.limitType    `words`, `characters` or `lines`.
- * @param {number}   props.limit        Most words or characters.
- * @param {boolean}  props.showReadMore Whether the link shows.
- * @param {string}   props.readMoreText Custom link text, or empty.
- * @param {string}   props.link         Product URL.
- * @param {string}   props.name         Plain product name.
- * @param {Function} props.onClick      Link click handler.
- * @return {Element|null} Description.
+ * @param props              Component properties.
+ * @param props.product      Store API product.
+ * @param props.source       `short` or `full`.
+ * @param props.limitType    `words`, `characters` or `lines`.
+ * @param props.limit        Most words or characters.
+ * @param props.showReadMore Whether the link shows.
+ * @param props.readMoreText Custom link text, or empty.
+ * @param props.link         Product URL.
+ * @param props.name         Plain product name.
+ * @param props.onClick      Link click handler.
+ * @return Description.
  */
 const ProductDescription = ( {
 	product,
@@ -228,7 +258,7 @@ const ProductDescription = ( {
 	link,
 	name,
 	onClick,
-} ) => {
+}: ProductDescriptionProps ) => {
 	const text = descriptionText( product, source );
 	if ( ! text ) {
 		return null;
@@ -265,11 +295,11 @@ const ProductDescription = ( {
  * The value of one product detail from the Store API product, as
  * ProductCardBuilder::meta_value() reads it.
  *
- * @param {Object} product Store API product.
- * @param {string} key     `sku`, `brand`, `weight` or `dimensions`.
- * @return {string} Plain text.
+ * @param product Store API product.
+ * @param key     `sku`, `brand`, `weight` or `dimensions`.
+ * @return Plain text.
  */
-const metaValue = ( product, key ) => {
+const metaValue = ( product: Product, key: string ) => {
 	switch ( key ) {
 		case 'sku':
 			return String( product.sku || '' ).trim();
@@ -297,16 +327,22 @@ const metaValue = ( product, key ) => {
  * SKU, brand, weight and dimensions, as ProductCardBuilder::render_meta()
  * prints them.
  *
- * @param {Object}  props             Component properties.
- * @param {Object}  props.product     Store API product.
- * @param {Object}  props.shown       Which details show, by key.
- * @param {Object}  props.labels      Custom labels, by key.
- * @param {Object}  props.customField The custom field line: `{ label, value }`, or null.
- * @param {boolean} props.isTable     Whether the details are the rows of a table.
- * @return {Element|null} Details.
+ * @param props             Component properties.
+ * @param props.product     Store API product.
+ * @param props.shown       Which details show, by key.
+ * @param props.labels      Custom labels, by key.
+ * @param props.customField The custom field line: `{ label, value }`, or null.
+ * @param props.isTable     Whether the details are the rows of a table.
+ * @return Details.
  */
-const ProductMeta = ( { product, shown, labels, customField, isTable } ) => {
-	const items = META_FIELDS.filter( ( { key } ) => shown[ key ] )
+const ProductMeta = ( {
+	product,
+	shown,
+	labels,
+	customField,
+	isTable,
+}: ProductMetaProps ) => {
+	const items: MetaItem[] = META_FIELDS.filter( ( { key } ) => shown[ key ] )
 		.map( ( field ) => ( {
 			...field,
 			value: metaValue( product, field.key ),
@@ -361,15 +397,15 @@ const ProductMeta = ( { product, shown, labels, customField, isTable } ) => {
  * Category and tag labels, as ProductCardBuilder::render_terms() prints
  * them: the first terms, linked or plain, and how many are left out.
  *
- * @param {Object}   props                Component properties.
- * @param {Object}   props.product        Store API product.
- * @param {boolean}  props.showCategories Whether categories show.
- * @param {boolean}  props.showTags       Whether tags show.
- * @param {number}   props.categoryMax    Most categories.
- * @param {number}   props.tagMax         Most tags.
- * @param {boolean}  props.linked         Whether terms are links.
- * @param {Function} props.onClick        Link click handler.
- * @return {Element|null} Labels.
+ * @param props                Component properties.
+ * @param props.product        Store API product.
+ * @param props.showCategories Whether categories show.
+ * @param props.showTags       Whether tags show.
+ * @param props.categoryMax    Most categories.
+ * @param props.tagMax         Most tags.
+ * @param props.linked         Whether terms are links.
+ * @param props.onClick        Link click handler.
+ * @return Labels.
  */
 const ProductTerms = ( {
 	product,
@@ -379,13 +415,13 @@ const ProductTerms = ( {
 	tagMax,
 	linked,
 	onClick,
-} ) => {
+}: ProductTermsProps ) => {
 	const groups = [
 		showCategories && {
 			className: 'categories',
 			terms: product.categories || [],
 			max: categoryMax,
-			more: ( count ) =>
+			more: ( count: number ) =>
 				sprintf(
 					/* translators: %d: number of categories not shown. */
 					_n(
@@ -401,7 +437,7 @@ const ProductTerms = ( {
 			className: 'tags',
 			terms: product.tags || [],
 			max: tagMax,
-			more: ( count ) =>
+			more: ( count: number ) =>
 				sprintf(
 					/* translators: %d: number of tags not shown. */
 					_n(
@@ -413,7 +449,7 @@ const ProductTerms = ( {
 					count
 				),
 		},
-	].filter( ( group ) => group && group.terms.length );
+	].filter( ( group ) => group && group.terms.length ) as TermGroup[];
 	if ( ! groups.length ) {
 		return null;
 	}
@@ -422,7 +458,10 @@ const ProductTerms = ( {
 			{ groups.map( ( { className, terms, max, more } ) => {
 				const shown = terms.slice(
 					0,
-					Math.min( 10, Math.max( 1, parseInt( max, 10 ) || 2 ) )
+					Math.min(
+						10,
+						Math.max( 1, parseInt( max as string, 10 ) || 2 )
+					)
 				);
 				const left = terms.length - shown.length;
 				return (
@@ -468,7 +507,7 @@ const ProductTerms = ( {
  * Whether the store shows star ratings (reviews and ratings both on), as
  * WooCommerce tells its blocks; assumed on when the setting is missing.
  *
- * @return {boolean} True when ratings show.
+ * @return True when ratings show.
  */
 const ratingsEnabled = () =>
 	typeof window === 'undefined' ||
@@ -479,11 +518,11 @@ const ratingsEnabled = () =>
  * render_rating(): the store has ratings on, and the product has a rating or
  * unrated products show empty stars.
  *
- * @param {Object}  product         Store API product.
- * @param {boolean} showEmptyRating Whether unrated products show empty stars.
- * @return {boolean} True when the rating prints.
+ * @param product         Store API product.
+ * @param showEmptyRating Whether unrated products show empty stars.
+ * @return True when the rating prints.
  */
-const ratingPrints = ( product, showEmptyRating ) =>
+const ratingPrints = ( product: Product, showEmptyRating: boolean ) =>
 	ratingsEnabled() &&
 	( ( parseFloat( product.average_rating ) || 0 ) > 0 || showEmptyRating );
 
@@ -492,13 +531,13 @@ const ratingPrints = ( product, showEmptyRating ) =>
  * with WooCommerce's text alternative, an optional review count, or empty
  * stars for a product without reviews when asked.
  *
- * @param {Object}  props                 Component props.
- * @param {Object}  props.product         Store API product.
- * @param {boolean} props.showReviewCount Whether the review count shows.
- * @param {boolean} props.showEmptyRating Whether unrated products show empty stars.
- * @param {boolean} props.shownOnHover    Whether it waits for hover, in the price's place.
- * @param {boolean} props.isCompact       Whether one star and the number show in place of the stars.
- * @return {Element|null} Rating.
+ * @param props                 Component props.
+ * @param props.product         Store API product.
+ * @param props.showReviewCount Whether the review count shows.
+ * @param props.showEmptyRating Whether unrated products show empty stars.
+ * @param props.shownOnHover    Whether it waits for hover, in the price's place.
+ * @param props.isCompact       Whether one star and the number show in place of the stars.
+ * @return Rating.
  */
 const ProductRating = ( {
 	product,
@@ -506,9 +545,10 @@ const ProductRating = ( {
 	showEmptyRating,
 	shownOnHover = false,
 	isCompact = false,
-} ) => {
+}: ProductRatingProps ) => {
 	const average = parseFloat( product.average_rating ) || 0;
-	const count = parseInt( product.review_count, 10 ) || 0;
+	const count =
+		parseInt( product.review_count as unknown as string, 10 ) || 0;
 	if ( ! ratingPrints( product, showEmptyRating ) ) {
 		return null;
 	}
@@ -556,7 +596,7 @@ const ProductRating = ( {
 								count,
 								'gslider-blocks'
 							),
-							count
+							count as unknown as string
 						) }
 					</span>
 				</span>
@@ -577,13 +617,13 @@ const ProductRating = ( {
  * note when WooCommerce has one (its `stock_availability` text is empty for
  * backorders allowed without a notice), as the PHP card does.
  *
- * @param {Object}  props           Component props.
- * @param {Object}  props.product   Store API product.
- * @param {boolean} props.showLabel Whether the stock text shows.
- * @param {boolean} props.showBar   Whether the stock bar shows.
- * @return {Element|null} Stock.
+ * @param props           Component props.
+ * @param props.product   Store API product.
+ * @param props.showLabel Whether the stock text shows.
+ * @param props.showBar   Whether the stock bar shows.
+ * @return Stock.
  */
-const ProductStock = ( { product, showLabel, showBar } ) => {
+const ProductStock = ( { product, showLabel, showBar }: ProductStockProps ) => {
 	const availability = product.stock_availability || {};
 	const label = showLabel && availability.text ? availability.text : '';
 	const backorder =
@@ -636,12 +676,12 @@ const ProductStock = ( { product, showLabel, showBar } ) => {
  * text and starts the accessible name, as on the front end. The link never
  * leaves the editor.
  *
- * @param {Object} props            Component props.
- * @param {Object} props.product    Store API product.
- * @param {string} props.buttonText Custom text, or empty.
- * @return {Element} Button.
+ * @param props            Component props.
+ * @param props.product    Store API product.
+ * @param props.buttonText Custom text, or empty.
+ * @return Button.
  */
-const AddToCartButton = ( { product, buttonText } ) => {
+const AddToCartButton = ( { product, buttonText }: AddToCartButtonProps ) => {
 	const custom = String( buttonText || '' ).trim();
 	const buyable = product.is_purchasable && product.is_in_stock;
 	const text = custom || decodeEntities( product.add_to_cart?.text || '' );
@@ -674,10 +714,10 @@ const AddToCartButton = ( { product, buttonText } ) => {
  * Whether a product gets the variation chooser, as on the page: a buyable
  * variable product with one or two attributes and at most 30 variations.
  *
- * @param {Object} product Store API product.
- * @return {boolean} True when the chooser shows.
+ * @param product Store API product.
+ * @return True when the chooser shows.
  */
-const hasVariationChooser = ( product ) => {
+const hasVariationChooser = ( product: Product ) => {
 	const attributes = ( product.attributes || [] ).filter(
 		( attribute ) => attribute.has_variations
 	);
@@ -696,11 +736,11 @@ const hasVariationChooser = ( product ) => {
  * Store API's attributes: buttons per attribute, a select past six values.
  * The editor shows it without choosing.
  *
- * @param {Object} props         Component properties.
- * @param {Object} props.product Store API product.
- * @return {Element|null} Choice.
+ * @param props         Component properties.
+ * @param props.product Store API product.
+ * @return Choice.
  */
-const VariationChooser = ( { product } ) => {
+const VariationChooser = ( { product }: CardPartProps ) => {
 	if ( ! hasVariationChooser( product ) ) {
 		return null;
 	}
@@ -767,14 +807,17 @@ const VariationChooser = ( { product } ) => {
  * The quantity field, as ProductCardBuilder::render_quantity() prints it,
  * with the Store API's minimum, maximum and step.
  *
- * @param {Object} props         Component properties.
- * @param {Object} props.product Store API product.
- * @param {string} props.name    Plain product name.
- * @return {Element} Field.
+ * @param props         Component properties.
+ * @param props.product Store API product.
+ * @param props.name    Plain product name.
+ * @return Field.
  */
-const QuantityField = ( { product, name } ) => {
+const QuantityField = ( { product, name }: QuantityFieldProps ) => {
 	const limits = product.add_to_cart || {};
-	const min = Math.max( 1, parseInt( limits.minimum, 10 ) || 1 );
+	const min = Math.max(
+		1,
+		parseInt( limits.minimum as unknown as string, 10 ) || 1
+	);
 	return (
 		<div className="gslider-product-carousel-quantity">
 			<button
@@ -794,8 +837,13 @@ const QuantityField = ( { product, name } ) => {
 				inputMode="numeric"
 				defaultValue={ min }
 				min={ min }
-				max={ parseInt( limits.maximum, 10 ) || undefined }
-				step={ parseInt( limits.multiple_of, 10 ) || 1 }
+				max={
+					parseInt( limits.maximum as unknown as string, 10 ) ||
+					undefined
+				}
+				step={
+					parseInt( limits.multiple_of as unknown as string, 10 ) || 1
+				}
 				aria-label={ sprintf(
 					/* translators: %s: product name. */
 					__( 'Quantity of %s', 'gslider-blocks' ),
@@ -821,15 +869,21 @@ const QuantityField = ( { product, name } ) => {
  * The share area, as ProductCardBuilder::render_share() prints it. The
  * editor shows the button the page reveals with its script.
  *
- * @param {Object}   props          Component properties.
- * @param {string}   props.name     Plain product name.
- * @param {string}   props.link     Product URL (the editor does not follow it).
- * @param {string}   props.text     Custom button text, or empty.
- * @param {Array}    props.networks Chosen network links.
- * @param {Function} props.onClick  Link click handler.
- * @return {Element} Share area.
+ * @param props          Component properties.
+ * @param props.name     Plain product name.
+ * @param props.link     Product URL (the editor does not follow it).
+ * @param props.text     Custom button text, or empty.
+ * @param props.networks Chosen network links.
+ * @param props.onClick  Link click handler.
+ * @return Share area.
  */
-const ShareArea = ( { name, link, text, networks, onClick } ) => {
+const ShareArea = ( {
+	name,
+	link,
+	text,
+	networks,
+	onClick,
+}: ShareAreaProps ) => {
 	const label =
 		String( text || '' )
 			.replace( /<[^>]*>/g, '' )
@@ -880,14 +934,19 @@ const ShareArea = ( { name, link, text, networks, onClick } ) => {
  * The quick view button, as ProductCardBuilder::render_quick_view_button()
  * prints it: a text button, or a round icon button in the image's corner.
  *
- * @param {Object}   props         Component properties.
- * @param {string}   props.text    Custom button text, or empty.
- * @param {string}   props.name    Plain product name.
- * @param {boolean}  props.isIcon  Whether the button is the icon.
- * @param {Function} props.onClick Click handler.
- * @return {Element} Button.
+ * @param props         Component properties.
+ * @param props.text    Custom button text, or empty.
+ * @param props.name    Plain product name.
+ * @param props.isIcon  Whether the button is the icon.
+ * @param props.onClick Click handler.
+ * @return Button.
  */
-const QuickViewButton = ( { text, name, isIcon, onClick } ) => {
+const QuickViewButton = ( {
+	text,
+	name,
+	isIcon,
+	onClick,
+}: QuickViewButtonProps ) => {
 	const label =
 		String( text || '' )
 			.replace( /<[^>]*>/g, '' )
@@ -936,70 +995,70 @@ const QuickViewButton = ( { text, name, isIcon, onClick } ) => {
  * filters only change the front end, so for those the preview is an
  * approximation.
  *
- * @param {Object}  props                      Component props.
- * @param {Object}  props.product              Store API product.
- * @param {string}  props.nameTag              Tag of the product name.
- * @param {string}  props.hoverEffect          `none`, `fade`, `slide`, `zoom` or `flip`.
- * @param {string}  props.imageSize            Image size slug.
- * @param {string}  props.placeholderUrl       Chosen placeholder, or empty for the store's.
- * @param {string}  props.nameLimitType        `none`, `lines`, `words` or `characters`.
- * @param {number}  props.nameLimit            Most lines, words or characters.
- * @param {boolean} props.showImage            Whether the image (and the sale badge on it) shows.
- * @param {boolean} props.showName             Whether the name shows.
- * @param {boolean} props.showPrice            Whether the price shows.
- * @param {boolean} props.showBadge            Whether the sale badge shows.
- * @param {boolean} props.showButton           Whether the add to cart button shows.
- * @param {string}  props.buttonText           Custom button text, or empty.
- * @param {boolean} props.showRating           Whether the star rating shows.
- * @param {boolean} props.showReviewCount      Whether the review count shows.
- * @param {boolean} props.showEmptyRating      Whether unrated products show empty stars.
- * @param {boolean} props.swapPriceWithRating  Whether the rating takes the price's place on hover.
- * @param {string}  props.ratingStyle          `stars`, or `compact` for one star and the number.
- * @param {boolean} props.ratingBesideLabels   Whether the rating shares the line of the category and tag labels.
- * @param {boolean} props.priceBesideName      Whether the price stands at the end of the name's line.
- * @param {boolean} props.priceBesideButton    Whether the price stands before the buttons, on their line.
- * @param {string}  props.metaStyle            `inline` or `table`.
- * @param {boolean} props.showStock            Whether the stock text shows.
- * @param {boolean} props.showShare            Whether the share area shows.
- * @param {boolean} props.showQuantity         Whether the quantity field shows.
- * @param {boolean} props.showVariations       Whether the variation choice shows.
- * @param {boolean} props.showBuyNow           Whether the Buy now button shows.
- * @param {string}  props.buyNowText           Custom Buy now text, or empty.
- * @param {boolean} props.showQuickView        Whether the quick view button shows.
- * @param {string}  props.quickViewText        Custom quick view text, or empty.
- * @param {string}  props.quickViewStyle       `text`, or `icon` for a round button on the image.
- * @param {boolean} props.imageOnEveryDevice   Whether no device hides the image.
- * @param {string}  props.shareText            Custom share button text, or empty.
- * @param {Array}   props.shareNetworks        Chosen share network links.
- * @param {Object}  props.metaShown            Which details show: `{ sku, brand, weight, dimensions }`.
- * @param {Object}  props.metaLabels           Custom labels of the details, by key.
- * @param {Object}  props.customField          The custom field line, `{ label, value }`, or null.
- * @param {boolean} props.showStockBar         Whether the stock bar shows.
- * @param {string}  props.badgeContent         `text`, `percentage` or `both` on the sale badge.
- * @param {string}  props.badgeText            Custom sale badge text, or empty.
- * @param {boolean} props.showOutOfStockBadge  Whether sold-out products show the out-of-stock badge.
- * @param {string}  props.outOfStockText       Custom out-of-stock badge text, or empty.
- * @param {string}  props.salePosition         Corner of the sale badge.
- * @param {string}  props.outOfStockPosition   Corner of the out-of-stock badge.
- * @param {Array}   props.badges               Other badges the product earns, from badgesFor().
- * @param {boolean} props.showCategories       Whether the category label shows.
- * @param {boolean} props.showTags             Whether the tag label shows.
- * @param {number}  props.categoryMax          Most categories shown.
- * @param {number}  props.tagMax               Most tags shown.
- * @param {boolean} props.termLinks            Whether terms link to their archives.
- * @param {boolean} props.lazyLoad             Whether the image loads lazily.
- * @param {number}  props.colorNumber          Which of the four card colours it takes, 0 for none.
- * @param {string}  props.slideClass           Class of the outer element.
- * @param {boolean} props.showDescription      Whether the description shows.
- * @param {string}  props.descriptionSource    `short` or `full`.
- * @param {string}  props.descriptionLimitType `words`, `characters` or `lines`.
- * @param {number}  props.descriptionLimit     Most words or characters.
- * @param {boolean} props.showReadMore         Whether the "Read more" link shows.
- * @param {string}  props.readMoreText         Custom link text, or empty.
- * @param {Array}   props.elementOrder         Order of the body parts (content-order.js).
- * @param {boolean} props.imageLightbox        Whether the image opens a lightbox.
- * @param {Object}  props.video                The product video, `{ type, id }`, or null.
- * @return {Element} Slide.
+ * @param props                      Component props.
+ * @param props.product              Store API product.
+ * @param props.nameTag              Tag of the product name.
+ * @param props.hoverEffect          `none`, `fade`, `slide`, `zoom` or `flip`.
+ * @param props.imageSize            Image size slug.
+ * @param props.placeholderUrl       Chosen placeholder, or empty for the store's.
+ * @param props.nameLimitType        `none`, `lines`, `words` or `characters`.
+ * @param props.nameLimit            Most lines, words or characters.
+ * @param props.showImage            Whether the image (and the sale badge on it) shows.
+ * @param props.showName             Whether the name shows.
+ * @param props.showPrice            Whether the price shows.
+ * @param props.showBadge            Whether the sale badge shows.
+ * @param props.showButton           Whether the add to cart button shows.
+ * @param props.buttonText           Custom button text, or empty.
+ * @param props.showRating           Whether the star rating shows.
+ * @param props.showReviewCount      Whether the review count shows.
+ * @param props.showEmptyRating      Whether unrated products show empty stars.
+ * @param props.swapPriceWithRating  Whether the rating takes the price's place on hover.
+ * @param props.ratingStyle          `stars`, or `compact` for one star and the number.
+ * @param props.ratingBesideLabels   Whether the rating shares the line of the category and tag labels.
+ * @param props.priceBesideName      Whether the price stands at the end of the name's line.
+ * @param props.priceBesideButton    Whether the price stands before the buttons, on their line.
+ * @param props.metaStyle            `inline` or `table`.
+ * @param props.showStock            Whether the stock text shows.
+ * @param props.showShare            Whether the share area shows.
+ * @param props.showQuantity         Whether the quantity field shows.
+ * @param props.showVariations       Whether the variation choice shows.
+ * @param props.showBuyNow           Whether the Buy now button shows.
+ * @param props.buyNowText           Custom Buy now text, or empty.
+ * @param props.showQuickView        Whether the quick view button shows.
+ * @param props.quickViewText        Custom quick view text, or empty.
+ * @param props.quickViewStyle       `text`, or `icon` for a round button on the image.
+ * @param props.imageOnEveryDevice   Whether no device hides the image.
+ * @param props.shareText            Custom share button text, or empty.
+ * @param props.shareNetworks        Chosen share network links.
+ * @param props.metaShown            Which details show: `{ sku, brand, weight, dimensions }`.
+ * @param props.metaLabels           Custom labels of the details, by key.
+ * @param props.customField          The custom field line, `{ label, value }`, or null.
+ * @param props.showStockBar         Whether the stock bar shows.
+ * @param props.badgeContent         `text`, `percentage` or `both` on the sale badge.
+ * @param props.badgeText            Custom sale badge text, or empty.
+ * @param props.showOutOfStockBadge  Whether sold-out products show the out-of-stock badge.
+ * @param props.outOfStockText       Custom out-of-stock badge text, or empty.
+ * @param props.salePosition         Corner of the sale badge.
+ * @param props.outOfStockPosition   Corner of the out-of-stock badge.
+ * @param props.badges               Other badges the product earns, from badgesFor().
+ * @param props.showCategories       Whether the category label shows.
+ * @param props.showTags             Whether the tag label shows.
+ * @param props.categoryMax          Most categories shown.
+ * @param props.tagMax               Most tags shown.
+ * @param props.termLinks            Whether terms link to their archives.
+ * @param props.lazyLoad             Whether the image loads lazily.
+ * @param props.colorNumber          Which of the four card colours it takes, 0 for none.
+ * @param props.slideClass           Class of the outer element.
+ * @param props.showDescription      Whether the description shows.
+ * @param props.descriptionSource    `short` or `full`.
+ * @param props.descriptionLimitType `words`, `characters` or `lines`.
+ * @param props.descriptionLimit     Most words or characters.
+ * @param props.showReadMore         Whether the "Read more" link shows.
+ * @param props.readMoreText         Custom link text, or empty.
+ * @param props.elementOrder         Order of the body parts (content-order.js).
+ * @param props.imageLightbox        Whether the image opens a lightbox.
+ * @param props.video                The product video, `{ type, id }`, or null.
+ * @return Slide.
  */
 const ProductCard = ( {
 	product,
@@ -1064,16 +1123,18 @@ const ProductCard = ( {
 	lazyLoad = true,
 	colorNumber = 0,
 	slideClass = 'swiper-slide',
-} ) => {
+}: ProductCardProps ) => {
 	const name = nameText( product.name );
 	// The Store API lists the main image first, then the gallery.
 	const hoverImage = HOVER_EFFECTS.includes( hoverEffect )
 		? product.images?.[ 1 ]
 		: null;
 	const link = product.permalink || '#';
-	const NameTag = NAME_TAGS.includes( String( nameTag ).toLowerCase() )
-		? String( nameTag ).toLowerCase()
-		: 'h3';
+	const NameTag = (
+		NAME_TAGS.includes( String( nameTag ).toLowerCase() )
+			? String( nameTag ).toLowerCase()
+			: 'h3'
+	) as ElementType;
 
 	// One link per card: with the name linked, the image link is a pointer-only duplicate.
 	// The sale or out-of-stock badge; other badges in its corner stack under it.
@@ -1099,7 +1160,7 @@ const ProductCard = ( {
 			),
 		};
 	}
-	const stacks = {};
+	const stacks: Record< string, BadgeItem[] > = {};
 	badges
 		.filter( ( item ) => item.key !== 'top_rated' || ratingsEnabled() )
 		.forEach( ( item ) => {
@@ -1119,7 +1180,7 @@ const ProductCard = ( {
 				),
 		  ]
 		: [];
-	let imageLinkProps = showName
+	let imageLinkProps: ImageLinkProps = showName
 		? { tabIndex: -1, 'aria-hidden': true }
 		: { 'aria-label': name };
 	if ( lightboxSources.length ) {
@@ -1146,8 +1207,8 @@ const ProductCard = ( {
 		ratingPrints( product, showEmptyRating );
 
 	const hasTerms =
-		( showCategories && product.categories?.length > 0 ) ||
-		( showTags && product.tags?.length > 0 );
+		( showCategories && ( product.categories?.length as number ) > 0 ) ||
+		( showTags && ( product.tags?.length as number ) > 0 );
 	const terms = (
 		<ProductTerms
 			product={ product }
@@ -1268,7 +1329,7 @@ const ProductCard = ( {
 		priceBesideButton && ! priceIsBesideName && actionsElement && price;
 
 	// The parts of the body, printed in the order the block sets.
-	const parts = {
+	const parts: Record< string, ReactNode > = {
 		// The rating beside the labels takes their place in the order. The
 		// line is the same on a card with only one of the two.
 		terms:

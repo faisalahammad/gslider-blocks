@@ -47,6 +47,8 @@ interface Window {
 interface WooCommerceSettings {
 	currency?: { minorUnit?: number };
 	CURRENCY?: { minorUnit?: number };
+	placeholderImgSrc?: string;
+	reviewRatingsEnabled?: boolean;
 }
 
 declare const wp: Window[ 'wp' ];
