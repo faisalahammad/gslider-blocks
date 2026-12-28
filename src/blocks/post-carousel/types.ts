@@ -1,4 +1,5 @@
 import type { ShadowValues } from '@Components/box-shadow-control';
+import type { Sides } from '@Components/responsive-spacing-control';
 import type { CarouselAttributes, GlobalAttributes } from '@Carousel/types';
 import type { AttributeValue, Device, Responsive } from '@Utils/types';
 import type { PostRecord } from '@Utils/postHelpers';
@@ -37,6 +38,49 @@ export type PostCarouselAttributes = {
 		? CarouselAttributes[ Name ]
 		: AttributeValue< ( typeof attributes )[ Name ] >;
 };
+
+export type SetAttributes = (
+	attributes: Partial< PostCarouselAttributes >
+) => void;
+
+/** Props of a panel of the inspector. */
+export interface PanelProps {
+	attributes: PostCarouselAttributes;
+	setAttributes: SetAttributes;
+	/** Previewed device. */
+	deviceType: Device;
+	isOpen: boolean;
+	onToggle: () => void;
+}
+
+export interface ContentOrderPanelProps extends PanelProps {
+	/** Card parts in the stored order. */
+	normalizedContentOrder: string[];
+}
+
+/** Props of a tab of the inspector. */
+export interface TabProps
+	extends Pick< PanelProps, 'attributes' | 'setAttributes' | 'deviceType' > {
+	/** The open panel, if any. */
+	openPanel: string | null;
+	onTogglePanel: ( panel: string ) => void;
+}
+
+export interface GeneralTabProps extends TabProps {
+	/** Card parts in the stored order. */
+	normalizedContentOrder: string[];
+}
+
+/** The attributes the spacing controls save, by name: four sides, or units. */
+export type SpacingValues = Record<
+	string,
+	( Partial< Sides > & Partial< Responsive< string > > ) | undefined
+>;
+
+export type HeroHeight =
+	| 'heroHeightDesktop'
+	| 'heroHeightTablet'
+	| 'heroHeightMobile';
 
 export interface GridSwiperWrapperProps {
 	/** Whether the block uses the Overlay Grid layout. */

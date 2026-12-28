@@ -4,15 +4,25 @@ import LoadGoogleFont from '@Utils/loadGoogleFont';
 import { useDeviceType } from '@Utils/displayType';
 import useDerivedAttributes from '@Carousel/inspector/useDerivedAttributes';
 import useIconMarkup from '@Carousel/inspector/useIconMarkup';
+import type { Sides } from '@Components/responsive-spacing-control';
+import type {
+	Device,
+	PostCarouselAttributes,
+	SetAttributes,
+	SpacingValues,
+} from '../types';
 
 /**
  * Formats responsive spacing object and unit into a CSS shorthand string.
  *
- * @param {Object} spacing Top, right, bottom, and left spacing values.
- * @param {string} units   CSS unit suffix (e.g. 'px', 'rem').
- * @return {string} Formatted shorthand CSS value or empty string.
+ * @param spacing Top, right, bottom, and left spacing values.
+ * @param units   CSS unit suffix (e.g. 'px', 'rem').
+ * @return Formatted shorthand CSS value or empty string.
  */
-const spacingFormat = ( spacing, units ) => {
+const spacingFormat = (
+	spacing: Partial< Sides > | undefined,
+	units: string | undefined
+) => {
 	if ( ! spacing ) {
 		return '';
 	}
@@ -21,7 +31,7 @@ const spacingFormat = ( spacing, units ) => {
 		: '';
 };
 
-const ICON_KEYS = [
+const ICON_KEYS: ( keyof PostCarouselAttributes )[] = [
 	'readMoreButtonIcon',
 	'navigationArrowsIconLeft',
 	'navigationArrowsIconRight',
@@ -150,16 +160,16 @@ const SPACING_SYNC_SPECS = [
 	},
 ];
 
-const BREAKPOINTS = [ 'Desktop', 'Tablet', 'Mobile' ];
+const BREAKPOINTS: Device[] = [ 'Desktop', 'Tablet', 'Mobile' ];
 
 /**
  * Computes formatted CSS strings across Desktop, Tablet, and Mobile for all synced spacing groups.
  *
- * @param {Object} attributes Block attributes object.
- * @return {Object} Map of CSS style attribute updates.
+ * @param attributes Block attributes object.
+ * @return Map of CSS style attribute updates.
  */
-const buildSyncedSpacingAttributes = ( attributes ) => {
-	const updates = {};
+const buildSyncedSpacingAttributes = ( attributes: SpacingValues ) => {
+	const updates: Record< string, string > = {};
 
 	SPACING_SYNC_SPECS.forEach(
 		( { cssPrefix, cssSuffix, suffixFirst, unitsKey } ) => {
@@ -183,11 +193,13 @@ const buildSyncedSpacingAttributes = ( attributes ) => {
 /**
  * Runs Post Carousel Inspector side effects: device sync, Google Fonts, spacing CSS, and SVG HTML.
  *
- * @param {Object}   attributes    Current block attributes.
- * @param {Function} setAttributes Block attribute setter callback.
- * @return {void}
+ * @param attributes    Current block attributes.
+ * @param setAttributes Block attribute setter callback.
  */
-const useInspectorEffects = ( attributes, setAttributes ) => {
+const useInspectorEffects = (
+	attributes: PostCarouselAttributes,
+	setAttributes: SetAttributes
+) => {
 	const {
 		postTitleFontFamily,
 		postExcerptFontFamily,
@@ -199,7 +211,7 @@ const useInspectorEffects = ( attributes, setAttributes ) => {
 		paginationFractionFontFamily,
 	} = attributes;
 
-	const currentDeviceType = useDeviceType();
+	const currentDeviceType = useDeviceType() as Device;
 	const setDerivedAttributes = useDerivedAttributes(
 		attributes,
 		setAttributes
@@ -222,18 +234,22 @@ const useInspectorEffects = ( attributes, setAttributes ) => {
 		( { cssPrefix, cssSuffix, suffixFirst, unitsKey } ) => [
 			...BREAKPOINTS.map(
 				( bp ) =>
-					attributes[
+					( attributes as unknown as SpacingValues )[
 						suffixFirst
 							? `${ cssPrefix }${ bp }`
 							: `${ cssPrefix }${ bp }${ cssSuffix }`
 					]
 			),
-			attributes[ unitsKey ],
+			( attributes as unknown as SpacingValues )[ unitsKey ],
 		]
 	);
 
 	useEffect( () => {
-		setDerivedAttributes( buildSyncedSpacingAttributes( attributes ) );
+		setDerivedAttributes(
+			buildSyncedSpacingAttributes(
+				attributes as unknown as SpacingValues
+			)
+		);
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, spacingDeps );
 

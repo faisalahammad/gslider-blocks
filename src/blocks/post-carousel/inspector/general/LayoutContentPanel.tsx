@@ -5,17 +5,18 @@ import { VERTICAL_ALIGN, HTML_TAGS } from '@Constants';
 import ResponsiveRangeControl from '@Components/responsive-range-control';
 import ResponsiveAlignmentControl from '@Components/responsive-alignment-control';
 import HtmlTagControl from '@Components/html-tag-control';
+import type { PanelProps } from '../../types';
 
 /**
  * Inspector panel for slider layout height, vertical alignment, and title HTML tag.
  *
- * @param {Object}   props               Component properties.
- * @param {Object}   props.attributes    Current block attributes.
- * @param {Function} props.setAttributes Block attribute setter callback.
- * @param {string}   props.deviceType    Active responsive viewport.
- * @param {boolean}  props.isOpen        Whether panel is expanded.
- * @param {Function} props.onToggle      Panel toggle callback.
- * @return {Element} Layout and content settings panel element.
+ * @param props               Component properties.
+ * @param props.attributes    Current block attributes.
+ * @param props.setAttributes Block attribute setter callback.
+ * @param props.deviceType    Active responsive viewport.
+ * @param props.isOpen        Whether panel is expanded.
+ * @param props.onToggle      Panel toggle callback.
+ * @return Layout and content settings panel element.
  */
 const LayoutContentPanel = ( {
 	attributes,
@@ -23,7 +24,7 @@ const LayoutContentPanel = ( {
 	deviceType,
 	isOpen,
 	onToggle,
-} ) => {
+}: PanelProps ) => {
 	const {
 		layoutHeight,
 		layoutHeightUnits,

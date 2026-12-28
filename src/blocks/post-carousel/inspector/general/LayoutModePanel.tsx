@@ -13,6 +13,7 @@ import { POST_CAROUSEL_PRESETS } from '../../preset';
 import buildPresetUpdates from '@Carousel/inspector/buildPresetUpdates';
 import { gridPostCountUpdates } from '../../gridPages';
 import useDerivedAttributes from '@Carousel/inspector/useDerivedAttributes';
+import type { HeroHeight, PanelProps, PresetStyles } from '../../types';
 
 const LAYOUT_MODE_OPTIONS = [
 	{ label: __( 'Classic', 'gslider-blocks' ), value: 'classic' },
@@ -47,7 +48,7 @@ const PHOTO_SURFACE_LAYOUTS = [ 'overlay', 'hero', 'grid' ];
  * The preset designed for each layout, applied when a layout change moves
  * the text between the card surface and the photo.
  */
-const LAYOUT_PRESETS = {
+const LAYOUT_PRESETS: Record< string, string > = {
 	classic: 'classic-card',
 	overlay: 'modern-overlay',
 	horizontal: 'editorial-split',
@@ -101,13 +102,18 @@ const DEFAULT_OVERLAY_SCRIM =
 /**
  * Clamp numeric integer input within inclusive bounds.
  *
- * @param {string|number} raw      Raw input value.
- * @param {number}        min      Minimum allowed value.
- * @param {number}        max      Maximum allowed value.
- * @param {number}        fallback Default fallback value.
- * @return {number} Clamped integer value.
+ * @param raw      Raw input value.
+ * @param min      Minimum allowed value.
+ * @param max      Maximum allowed value.
+ * @param fallback Default fallback value.
+ * @return Clamped integer value.
  */
-const clampNumber = ( raw, min, max, fallback ) => {
+const clampNumber = (
+	raw: string,
+	min: number,
+	max: number,
+	fallback: number
+) => {
 	const parsed = parseInt( raw, 10 );
 	if ( Number.isNaN( parsed ) ) {
 		return fallback;
@@ -118,13 +124,18 @@ const clampNumber = ( raw, min, max, fallback ) => {
 /**
  * Clamp floating-point input within inclusive bounds.
  *
- * @param {string|number} raw      Raw input value.
- * @param {number}        min      Minimum allowed value.
- * @param {number}        max      Maximum allowed value.
- * @param {number}        fallback Default fallback value.
- * @return {number} Clamped two-decimal float value.
+ * @param raw      Raw input value.
+ * @param min      Minimum allowed value.
+ * @param max      Maximum allowed value.
+ * @param fallback Default fallback value.
+ * @return Clamped two-decimal float value.
  */
-const clampFloat = ( raw, min, max, fallback ) => {
+const clampFloat = (
+	raw: string,
+	min: number,
+	max: number,
+	fallback: number
+) => {
 	const parsed = parseFloat( raw );
 	if ( Number.isNaN( parsed ) ) {
 		return fallback;
@@ -135,13 +146,13 @@ const clampFloat = ( raw, min, max, fallback ) => {
 /**
  * Inspector panel for curated card layout presets and contextual archetype controls.
  *
- * @param {Object}   props               Component properties.
- * @param {Object}   props.attributes    Current block attributes.
- * @param {Function} props.setAttributes Block attribute setter callback.
- * @param {boolean}  props.isOpen        Whether panel is expanded.
- * @param {Function} props.onToggle      Panel toggle callback.
- * @param {string}   props.deviceType    Active responsive viewport.
- * @return {Element} Layout & Presets inspector panel.
+ * @param props               Component properties.
+ * @param props.attributes    Current block attributes.
+ * @param props.setAttributes Block attribute setter callback.
+ * @param props.isOpen        Whether panel is expanded.
+ * @param props.onToggle      Panel toggle callback.
+ * @param props.deviceType    Active responsive viewport.
+ * @return Layout & Presets inspector panel.
  */
 const LayoutModePanel = ( {
 	attributes,
@@ -149,12 +160,12 @@ const LayoutModePanel = ( {
 	isOpen,
 	onToggle,
 	deviceType = 'Desktop',
-} ) => {
+}: PanelProps ) => {
 	const setDerivedAttributes = useDerivedAttributes(
 		attributes,
 		setAttributes
 	);
-	const pendingPreset = useRef( null );
+	const pendingPreset = useRef< string | null >( null );
 	const {
 		presetStyle = 'classic-card',
 		postLayoutMode = 'classic',
@@ -292,9 +303,9 @@ const LayoutModePanel = ( {
 		);
 	}, [ timelineDotSize ] );
 
-	const handleScrimHeightChange = ( raw ) => {
-		setScrimHeightDraft( raw );
-		const parsed = parseInt( raw, 10 );
+	const handleScrimHeightChange = ( raw: string | undefined ) => {
+		setScrimHeightDraft( raw! );
+		const parsed = parseInt( raw!, 10 );
 		if ( ! Number.isNaN( parsed ) && parsed >= 40 && parsed <= 100 ) {
 			setAttributes( { overlayScrimHeight: parsed } );
 		}
@@ -308,9 +319,9 @@ const LayoutModePanel = ( {
 		}
 	};
 
-	const handleMediaWidthChange = ( raw ) => {
-		setMediaWidthDraft( raw );
-		const parsed = parseInt( raw, 10 );
+	const handleMediaWidthChange = ( raw: string | undefined ) => {
+		setMediaWidthDraft( raw! );
+		const parsed = parseInt( raw!, 10 );
 		if ( ! Number.isNaN( parsed ) && parsed >= 30 && parsed <= 60 ) {
 			setAttributes( { horizontalMediaWidth: parsed } );
 		}
@@ -324,7 +335,11 @@ const LayoutModePanel = ( {
 		}
 	};
 
-	const handleHeroHeightChange = ( raw, setter, key ) => {
+	const handleHeroHeightChange = (
+		raw: string,
+		setter: ( draft: string ) => void,
+		key: HeroHeight
+	) => {
 		setter( raw );
 		const parsed = parseInt( raw, 10 );
 		if ( ! Number.isNaN( parsed ) && parsed >= 200 && parsed <= 1200 ) {
@@ -332,7 +347,13 @@ const LayoutModePanel = ( {
 		}
 	};
 
-	const commitHeroHeight = ( draft, setter, key, fallback, currentVal ) => {
+	const commitHeroHeight = (
+		draft: string,
+		setter: ( draft: string ) => void,
+		key: HeroHeight,
+		fallback: number,
+		currentVal: number
+	) => {
 		const clamped = clampNumber( draft, 200, 1200, fallback );
 		setter( String( clamped ) );
 		if ( clamped !== currentVal ) {
@@ -340,9 +361,9 @@ const LayoutModePanel = ( {
 		}
 	};
 
-	const handleSpotlightScaleChange = ( raw ) => {
-		setSpotlightScaleDraft( raw );
-		const parsed = parseFloat( raw );
+	const handleSpotlightScaleChange = ( raw: string | undefined ) => {
+		setSpotlightScaleDraft( raw! );
+		const parsed = parseFloat( raw! );
 		if ( ! Number.isNaN( parsed ) && parsed >= 0.8 && parsed <= 0.98 ) {
 			setAttributes( {
 				spotlightScaleSide: Number( parsed.toFixed( 2 ) ),
@@ -358,9 +379,9 @@ const LayoutModePanel = ( {
 		}
 	};
 
-	const handleSpotlightOpacityChange = ( raw ) => {
-		setSpotlightOpacityDraft( raw );
-		const parsed = parseFloat( raw );
+	const handleSpotlightOpacityChange = ( raw: string | undefined ) => {
+		setSpotlightOpacityDraft( raw! );
+		const parsed = parseFloat( raw! );
 		if ( ! Number.isNaN( parsed ) && parsed >= 0.3 && parsed <= 1.0 ) {
 			setAttributes( {
 				spotlightOpacitySide: Number( parsed.toFixed( 2 ) ),
@@ -381,9 +402,9 @@ const LayoutModePanel = ( {
 	 * overrides second. Hold the slug so both land in one change, which makes
 	 * a preset a single undo step.
 	 *
-	 * @param {string} value Selected preset slug.
+	 * @param value Selected preset slug.
 	 */
-	const handlePresetChange = ( value ) => {
+	const handlePresetChange = ( value: string ) => {
 		pendingPreset.current = value;
 	};
 
@@ -391,9 +412,9 @@ const LayoutModePanel = ( {
 	 * Store what PresetSelector writes: the preset overrides as one edit, and
 	 * its synced `*CssStyle` strings as derived values outside the history.
 	 *
-	 * @param {Object} updates Attribute updates emitted by PresetSelector.
+	 * @param updates Attribute updates emitted by PresetSelector.
 	 */
-	const applyPresetAttributes = ( updates ) => {
+	const applyPresetAttributes = ( updates: PresetStyles ) => {
 		const keys = Object.keys( updates );
 		if ( keys.every( ( key ) => key.endsWith( 'CssStyle' ) ) ) {
 			setDerivedAttributes( updates );
@@ -417,10 +438,10 @@ const LayoutModePanel = ( {
 	 * text between the card surface and the photo also needs the preset
 	 * designed for the chosen layout.
 	 *
-	 * @param {string} value Selected layout mode.
-	 * @return {Object} The preset's attribute updates, or none when the surface stays.
+	 * @param value Selected layout mode.
+	 * @return The preset's attribute updates, or none when the surface stays.
 	 */
-	const getSurfacePresetUpdates = ( value ) => {
+	const getSurfacePresetUpdates = ( value: string ) => {
 		const changesSurface =
 			PHOTO_SURFACE_LAYOUTS.includes( value ) !==
 			PHOTO_SURFACE_LAYOUTS.includes( postLayoutMode );
@@ -502,7 +523,7 @@ const LayoutModePanel = ( {
 							value={ heroDesktopDraft }
 							onChangeValue={ ( raw ) =>
 								handleHeroHeightChange(
-									raw,
+									raw!,
 									setHeroDesktopDraft,
 									'heroHeightDesktop'
 								)
@@ -533,7 +554,7 @@ const LayoutModePanel = ( {
 							value={ heroTabletDraft }
 							onChangeValue={ ( raw ) =>
 								handleHeroHeightChange(
-									raw,
+									raw!,
 									setHeroTabletDraft,
 									'heroHeightTablet'
 								)
@@ -564,7 +585,7 @@ const LayoutModePanel = ( {
 							value={ heroMobileDraft }
 							onChangeValue={ ( raw ) =>
 								handleHeroHeightChange(
-									raw,
+									raw!,
 									setHeroMobileDraft,
 									'heroHeightMobile'
 								)
@@ -708,8 +729,8 @@ const LayoutModePanel = ( {
 							) }
 							value={ newsroomWidthDraft }
 							onChangeValue={ ( raw ) => {
-								setNewsroomWidthDraft( raw );
-								const parsed = parseInt( raw, 10 );
+								setNewsroomWidthDraft( raw! );
+								const parsed = parseInt( raw!, 10 );
 								if (
 									! Number.isNaN( parsed ) &&
 									parsed >= 50 &&
@@ -777,8 +798,8 @@ const LayoutModePanel = ( {
 							) }
 							value={ timelineThicknessDraft }
 							onChangeValue={ ( raw ) => {
-								setTimelineThicknessDraft( raw );
-								const parsed = parseInt( raw, 10 );
+								setTimelineThicknessDraft( raw! );
+								const parsed = parseInt( raw!, 10 );
 								if (
 									! Number.isNaN( parsed ) &&
 									parsed >= 1 &&
@@ -819,8 +840,8 @@ const LayoutModePanel = ( {
 							) }
 							value={ timelineDotSizeDraft }
 							onChangeValue={ ( raw ) => {
-								setTimelineDotSizeDraft( raw );
-								const parsed = parseInt( raw, 10 );
+								setTimelineDotSizeDraft( raw! );
+								const parsed = parseInt( raw!, 10 );
 								if (
 									! Number.isNaN( parsed ) &&
 									parsed >= 8 &&

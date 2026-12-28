@@ -5,6 +5,7 @@ import ContentOrderControl from '@Components/content-order-control';
 import Select2Control from '@Components/select2-control';
 import SwitcherControl from '@Components/switcher-control';
 import ResponsiveRangeControl from '@Components/responsive-range-control';
+import type { ContentOrderPanelProps } from '../../types';
 
 const CONTENT_ORDER_ITEMS = [
 	{
@@ -85,14 +86,14 @@ const BADGE_OFFSET_BOUNDS = {
 /**
  * Inspector panel for card content ordering and taxonomy badge overlay placement.
  *
- * @param {Object}   props                        Component properties.
- * @param {Object}   props.attributes             Current block attributes.
- * @param {Function} props.setAttributes          Block attribute setter callback.
- * @param {string}   props.deviceType             Active responsive viewport.
- * @param {string[]} props.normalizedContentOrder Normalized card element order keys.
- * @param {boolean}  props.isOpen                 Whether panel is expanded.
- * @param {Function} props.onToggle               Panel toggle callback.
- * @return {Element} Content order panel element.
+ * @param props                        Component properties.
+ * @param props.attributes             Current block attributes.
+ * @param props.setAttributes          Block attribute setter callback.
+ * @param props.deviceType             Active responsive viewport.
+ * @param props.normalizedContentOrder Normalized card element order keys.
+ * @param props.isOpen                 Whether panel is expanded.
+ * @param props.onToggle               Panel toggle callback.
+ * @return Content order panel element.
  */
 const ContentOrderPanel = ( {
 	attributes,
@@ -101,7 +102,7 @@ const ContentOrderPanel = ( {
 	normalizedContentOrder,
 	isOpen,
 	onToggle,
-} ) => {
+}: ContentOrderPanelProps ) => {
 	const {
 		postTaxonomyDisplay,
 		taxonomyMaxCount,
@@ -153,7 +154,10 @@ const ContentOrderPanel = ( {
 						options={ TAXONOMY_MAX_OPTIONS }
 						onChange={ ( value ) =>
 							setAttributes( {
-								taxonomyMaxCount: parseInt( value, 10 ),
+								taxonomyMaxCount: parseInt(
+									value as string,
+									10
+								),
 							} )
 						}
 					/>

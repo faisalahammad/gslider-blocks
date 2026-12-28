@@ -2,6 +2,7 @@
 import { __ } from '@wordpress/i18n';
 import { PanelBody, ToggleControl } from '@wordpress/components';
 import SelectControls from '@Components/select-controls';
+import type { PanelProps } from '../../types';
 
 const META_SEPARATOR_OPTIONS = [
 	{ label: __( 'Bullet ( • )', 'gslider-blocks' ), value: 'bullet' },
@@ -22,19 +23,19 @@ const DATE_FORMAT_OPTIONS = [
 /**
  * Inspector panel for editorial metadata settings: reading time, comment count, relative date, and separators.
  *
- * @param {Object}   props               Component properties.
- * @param {Object}   props.attributes    Current block attributes.
- * @param {Function} props.setAttributes Block attribute setter callback.
- * @param {boolean}  props.isOpen        Whether panel is expanded.
- * @param {Function} props.onToggle      Panel toggle callback.
- * @return {Element} Meta settings panel element.
+ * @param props               Component properties.
+ * @param props.attributes    Current block attributes.
+ * @param props.setAttributes Block attribute setter callback.
+ * @param props.isOpen        Whether panel is expanded.
+ * @param props.onToggle      Panel toggle callback.
+ * @return Meta settings panel element.
  */
 const MetaSettingsPanel = ( {
 	attributes,
 	setAttributes,
 	isOpen,
 	onToggle,
-} ) => {
+}: Omit< PanelProps, 'deviceType' > ) => {
 	const { showReadingTime, showCommentCount, dateFormat, metaSeparator } =
 		attributes;
 

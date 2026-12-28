@@ -2,6 +2,7 @@
 import { __ } from '@wordpress/i18n';
 import { PanelBody } from '@wordpress/components';
 import ResponsiveToggleControl from '@Components/responsive-toggle-control';
+import type { PanelProps } from '../../types';
 
 const TOGGLE_ITEMS = [
 	{ key: 'showNavigation', label: __( 'Show Navigation', 'gslider-blocks' ) },
@@ -18,18 +19,18 @@ const TOGGLE_ITEMS = [
 		key: 'showReadMoreButton',
 		label: __( 'Show Read More Button', 'gslider-blocks' ),
 	},
-];
+] as const;
 
 /**
  * Inspector panel for toggling post card and slider element visibility per device.
  *
- * @param {Object}   props               Component properties.
- * @param {Object}   props.attributes    Current block attributes.
- * @param {Function} props.setAttributes Block attribute setter callback.
- * @param {string}   props.deviceType    Active responsive viewport.
- * @param {boolean}  props.isOpen        Whether panel is expanded.
- * @param {Function} props.onToggle      Panel toggle callback.
- * @return {Element} Show/Hide panel element.
+ * @param props               Component properties.
+ * @param props.attributes    Current block attributes.
+ * @param props.setAttributes Block attribute setter callback.
+ * @param props.deviceType    Active responsive viewport.
+ * @param props.isOpen        Whether panel is expanded.
+ * @param props.onToggle      Panel toggle callback.
+ * @return Show/Hide panel element.
  */
 const ShowHidePanel = ( {
 	attributes,
@@ -37,7 +38,7 @@ const ShowHidePanel = ( {
 	deviceType,
 	isOpen,
 	onToggle,
-} ) => (
+}: PanelProps ) => (
 	<PanelBody
 		title={ __( 'Show / Hide Elements', 'gslider-blocks' ) }
 		opened={ isOpen }

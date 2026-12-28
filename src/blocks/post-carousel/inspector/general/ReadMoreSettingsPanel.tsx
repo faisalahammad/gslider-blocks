@@ -7,6 +7,7 @@ import SwitcherControl from '@Components/switcher-control';
 import UrlControl from '@Components/url-control';
 import IconPicker from '@Components/icon-picker';
 import ImageControl from '@Components/image-control';
+import type { PanelProps } from '../../types';
 
 const LINK_TYPE_OPTIONS = [
 	{ label: __( 'Post Permalink', 'gslider-blocks' ), value: 'post' },
@@ -16,19 +17,19 @@ const LINK_TYPE_OPTIONS = [
 /**
  * General inspector panel for Read More button text, link behavior, and icon source.
  *
- * @param {Object}   props               Component properties.
- * @param {Object}   props.attributes    Current block attributes.
- * @param {Function} props.setAttributes Block attribute setter callback.
- * @param {boolean}  props.isOpen        Whether panel is expanded.
- * @param {Function} props.onToggle      Panel toggle callback.
- * @return {Element} Read More settings panel element.
+ * @param props               Component properties.
+ * @param props.attributes    Current block attributes.
+ * @param props.setAttributes Block attribute setter callback.
+ * @param props.isOpen        Whether panel is expanded.
+ * @param props.onToggle      Panel toggle callback.
+ * @return Read More settings panel element.
  */
 const ReadMoreSettingsPanel = ( {
 	attributes,
 	setAttributes,
 	isOpen,
 	onToggle,
-} ) => {
+}: Omit< PanelProps, 'deviceType' > ) => {
 	const {
 		readMoreButtonText,
 		readMoreButtonLinkType,

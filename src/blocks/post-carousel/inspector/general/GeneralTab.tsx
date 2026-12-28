@@ -14,20 +14,22 @@ import PaginationSettingsPanel from '@Carousel/inspector/PaginationSettingsPanel
 import PerformanceSeoPanel from './PerformanceSeoPanel';
 import { syncAllDevices } from '@Carousel/inspector/deviceIndependent';
 import slideLayout from '../../slideLayout';
+import type { Responsive } from '@Carousel/types';
+import type { GeneralTabProps, PostCarouselAttributes } from '../../types';
 
-const DEVICE_INDEPENDENT_QUERY_KEYS = [ 'postsPerPage', 'offset' ];
+const DEVICE_INDEPENDENT_QUERY_KEYS = [ 'postsPerPage', 'offset' ] as const;
 
 /**
  * Renders the General inspector tab with all modular configuration panels.
  *
- * @param {Object}   props                        Component properties.
- * @param {Object}   props.attributes             Current block attributes.
- * @param {Function} props.setAttributes          Block attribute setter callback.
- * @param {string}   props.deviceType             Active responsive viewport.
- * @param {string[]} props.normalizedContentOrder Normalized post element order array.
- * @param {string}   props.openPanel              Currently expanded general panel key.
- * @param {Function} props.onTogglePanel          Accordion toggle callback for panel key.
- * @return {Element} General inspector tab content.
+ * @param props                        Component properties.
+ * @param props.attributes             Current block attributes.
+ * @param props.setAttributes          Block attribute setter callback.
+ * @param props.deviceType             Active responsive viewport.
+ * @param props.normalizedContentOrder Normalized post element order array.
+ * @param props.openPanel              Currently expanded general panel key.
+ * @param props.onTogglePanel          Accordion toggle callback for panel key.
+ * @return General inspector tab content.
  */
 const GeneralTab = ( {
 	attributes,
@@ -36,7 +38,7 @@ const GeneralTab = ( {
 	normalizedContentOrder,
 	openPanel,
 	onTogglePanel,
-} ) => {
+}: GeneralTabProps ) => {
 	const { showReadMoreButton, showNavigation, showPagination } = attributes;
 	const layout = slideLayout( attributes );
 
@@ -44,9 +46,11 @@ const GeneralTab = ( {
 	 * Store the post count and offset on every breakpoint: the server runs
 	 * the query once and only reads the Desktop key.
 	 *
-	 * @param {Object} updates Attribute updates emitted by the query panel.
+	 * @param updates Attribute updates emitted by the query panel.
 	 */
-	const setQueryAttributes = ( updates ) => {
+	const setQueryAttributes = (
+		updates: Partial< PostCarouselAttributes >
+	) => {
 		const next = { ...updates };
 		DEVICE_INDEPENDENT_QUERY_KEYS.forEach( ( key ) => {
 			if ( next[ key ] && typeof next[ key ] === 'object' ) {
@@ -54,7 +58,7 @@ const GeneralTab = ( {
 					attributes[ key ],
 					next[ key ],
 					deviceType
-				);
+				) as Responsive< string | number >;
 			}
 		} );
 		setAttributes( next );
