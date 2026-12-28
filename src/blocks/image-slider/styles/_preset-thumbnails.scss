@@ -49,7 +49,16 @@
 		}
 
 		> .swiper:not(.gslider-post-thumbs) {
+			container-type: inline-size;
 			border-radius: 10px;
+		}
+
+		// In a narrow column the arrows stand below the text, not beside it.
+		@container (max-width: 249.98px) {
+
+			&.is-caption-below .gslider-image-slider-content-wrapper .gslider-image-slider-caption {
+				padding: 14px 14px 64px;
+			}
 		}
 
 		// Room for the arrows where no slide has a text.

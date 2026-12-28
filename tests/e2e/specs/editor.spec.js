@@ -3330,13 +3330,13 @@ test( 'the preset Arches fits into a narrow column of a wide page', async ( {
 	await press( page );
 } );
 
-test( 'four presets keep their captions in a narrow column of a wide page', async ( {
+test( 'presets keep their captions in a narrow column of a wide page', async ( {
 	page,
 } ) => {
 	await page.setViewportSize( { width: 1280, height: 900 } );
 	await openEditor( page, '/wp-admin/post-new.php' );
 	// Each preset in a column, in a Stack and in a Stack that stretches its blocks.
-	await page.evaluate( async () => {
+	const count = await page.evaluate( async () => {
 		const { createBlock, cloneBlock, parse } = window.wp.blocks;
 		const [ { content } ] = await window.wp.apiFetch( {
 			path: '/wp/v2/pages?slug=image-presets-narrow&context=edit',
@@ -3363,7 +3363,9 @@ test( 'four presets keep their captions in a narrow column of a wide page', asyn
 				] )
 			)
 		);
+		return 3 * sliders.length;
 	} );
+	expect( count ).toBeGreaterThan( 0 );
 
 	// What is wrong with each slider, and nothing where all is well.
 	const faults = ( root ) =>
@@ -3407,7 +3409,7 @@ test( 'four presets keep their captions in a narrow column of a wide page', asyn
 					return '';
 				} )
 			);
-	const none = Array( 12 ).fill( '' );
+	const none = Array( count ).fill( '' );
 	const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
 	await expect.poll( () => faults( canvas ) ).toEqual( none );
 

@@ -84,6 +84,36 @@ for ( const preset of PRESETS ) {
 	} );
 }
 
+test( 'thumbnails: no word is broken in a narrow column', async ( {
+	page,
+} ) => {
+	const slider = await open( page, 'image-presets-narrow', 'thumbnails' );
+	const caption = slider.root.locator( '.gslider-image-slider-caption' );
+	const broken = await caption.first().evaluate( ( { firstChild } ) =>
+		[ ...firstChild.data.matchAll( /\S+/g ) ]
+			.filter( ( { index, 0: word } ) => {
+				const range = document.createRange();
+				range.setStart( firstChild, index );
+				range.setEnd( firstChild, index + word.length );
+				return range.getClientRects().length > 1;
+			} )
+			.map( ( [ word ] ) => word )
+	);
+	expect( broken ).toEqual( [] );
+	// The arrows stand below the text.
+	const [ box, arrow ] = await Promise.all( [
+		caption.first().evaluate( ( { firstChild } ) => {
+			const range = document.createRange();
+			range.selectNodeContents( firstChild );
+			return range.getBoundingClientRect().bottom;
+		} ),
+		slider.root
+			.locator( '.swiper-button-next' )
+			.evaluate( ( next ) => next.getBoundingClientRect().top ),
+	] );
+	expect( arrow ).toBeGreaterThanOrEqual( box );
+} );
+
 test( 'next-up: the number is not on the next picture in a narrow column', async ( {
 	page,
 } ) => {

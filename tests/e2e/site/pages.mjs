@@ -214,7 +214,13 @@ const PRESETS = readdirSync(
 	new URL( '../../../src/blocks/image-slider/styles/', import.meta.url )
 ).flatMap( ( file ) => file.match( /^_preset-(.+)\.scss$/ )?.[ 1 ] ?? [] );
 
-const NARROW_PRESETS = [ 'unfold', 'next-up', 'coverflow', 'orbit' ];
+const NARROW_PRESETS = [
+	'unfold',
+	'next-up',
+	'coverflow',
+	'orbit',
+	'thumbnails',
+];
 
 const START_PRESETS = [ 'stack', 'arches', 'framed', 'gallery-grid' ];
 
