@@ -97,6 +97,8 @@ export const heroStyles: PresetStyles = {
 	paginationPositionType: 'inside',
 	paginationFractionColor: '#ffffff',
 	paginationFractionFontSize: allDevices( '15' ),
+	paginationNormalDotsBgColor: '#ffffff',
+	paginationActiveDotsBgColor: '#ffffff',
 };
 
 /**

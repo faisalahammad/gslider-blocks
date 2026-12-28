@@ -153,6 +153,35 @@
 			}
 		}
 
+		// Dots stand where the number stands, in the room before the button.
+		.swiper-pagination-bullets:not(.swiper-pagination-bullets-dynamic) {
+			--swiper-pagination-bullet-inactive-opacity: 0.5;
+			inset-block: auto 104px;
+			inset-inline: 56px;
+			width: auto;
+			text-align: end;
+
+			&:dir(rtl) {
+				text-align: start;
+			}
+
+			@media (max-width: 1024px) {
+				inset-block-end: 88px;
+				inset-inline: 36px;
+			}
+
+			@media (max-width: 767px) {
+				inset-block-end: 28px;
+				inset-inline: 16px 170px;
+				text-align: start;
+
+				&:dir(rtl) {
+					inset-inline: 170px 16px;
+					text-align: end;
+				}
+			}
+		}
+
 		// Everything in one line: the number at the left, the arrows at the right.
 		@media (max-width: 767px) {
 
