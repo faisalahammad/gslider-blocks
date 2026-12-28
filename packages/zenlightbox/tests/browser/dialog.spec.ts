@@ -257,10 +257,10 @@ for ( const [ name, content ] of Object.entries( THEMES ) ) {
 			 ).lightbox.zoomTo( 1.4 )
 		);
 		for ( const [ side, x, y, turn ] of [
-			[ 'up', 1196, 816, [ 1, 0 ] ],
-			[ 'left', 1164, 848, [ 0, -1 ] ],
-			[ 'down', 1196, 848, [ -1, 0 ] ],
-			[ 'right', 1228, 848, [ 0, 1 ] ],
+			[ 'up', 1196, 812, [ 1, 0 ] ],
+			[ 'left', 1164, 844, [ 0, -1 ] ],
+			[ 'down', 1196, 844, [ -1, 0 ] ],
+			[ 'right', 1228, 844, [ 0, 1 ] ],
 		] as const ) {
 			const pan = page.locator( `.zenlightbox-pan-button--${ side }` );
 			expect( await pan.boundingBox() ).toEqual( {

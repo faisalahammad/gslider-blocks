@@ -111,7 +111,8 @@ test( 'a list without a caption keeps no row for one', async ( {
 		await tool( page, 'thumbnails' ).click();
 	}
 	const stage = await boxOf( page, '.zenlightbox-stage' );
-	expect( stage.y + stage.height ).toBeCloseTo( 800, 0 );
+	// The frame ends 4px above the edge, for the bar of Safari on iOS.
+	expect( stage.y + stage.height ).toBeCloseTo( 796, 0 );
 } );
 
 test( 'a long caption covers no video, element or message', async ( {

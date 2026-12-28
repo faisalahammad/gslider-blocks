@@ -343,7 +343,7 @@ const STATES = {
 			await hasClass( page, 'is-idle' );
 			await expect(
 				dialog( page ).locator( '.zenlightbox-toolbar' )
-			).toHaveCSS( 'opacity', '0' );
+			).toHaveCSS( 'opacity', '0.01' );
 		},
 	},
 	'video file': {

@@ -185,7 +185,8 @@ test( 'the image fits the smaller stage', async ( { page } ) => {
 		} )
 		.toBe( true );
 	const { y, height } = ( await row( page ).boundingBox() )!;
-	expect( y + height ).toBeCloseTo( 500, 0 );
+	// The frame ends 4px above the edge, for the bar of Safari on iOS.
+	expect( y + height ).toBeCloseTo( 496, 0 );
 } );
 
 test( 'a long list asks for the thumbnails near the current one', async ( {

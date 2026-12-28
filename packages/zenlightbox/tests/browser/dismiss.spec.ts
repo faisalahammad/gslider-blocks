@@ -250,3 +250,90 @@ test( 'nothing moves without the option', async ( { page } ) => {
 	await send( page, 'up', end );
 	await expect( dialog( page ) ).toBeVisible();
 } );
+
+for ( const how of [ 'swipe', 'button', 'key' ] as const ) {
+	test( `the link of the last item, closed by ${ how }`, async ( { page } ) => {
+		await page.evaluate( () => {
+			const links = [ 1, 2 ].map( ( number ) => {
+				const link = document.createElement( 'a' );
+				link.href = `/tests/fixtures/grid-${ number }.png`;
+				link.id = `ring-${ number }`;
+				link.textContent = link.id;
+				return link;
+			} );
+			document.body.append( ...links );
+			const lightbox = window.ZenLightbox.createLightbox( {
+				items: links.map( ( opener ) => ( { src: opener.href, opener } ) ),
+				returnFocus: 'current',
+				closeOnSwipeDown: true,
+			} );
+			links[ 0 ]!.addEventListener( 'click', ( event ) => {
+				event.preventDefault();
+				lightbox.open( 0, { opener: links[ 0 ]! } );
+			} );
+			Object.assign( window, { lightbox } );
+		} );
+		await page.locator( '#ring-1' ).click();
+		await opened( page );
+		await page.evaluate( () =>
+			( window as unknown as Lab ).lightbox.next()
+		);
+		await expect( page.locator( '.is-current' ) ).toHaveClass(
+			/is-loaded/
+		);
+		if ( how === 'swipe' ) {
+			await send( page, 'up', await pull( page, [ 0, 260 ] ) );
+		} else if ( how === 'button' ) {
+			await page.locator( '.zenlightbox-close' ).click();
+		} else {
+			await page.locator( '.zenlightbox-close' ).focus();
+			await page.keyboard.press( 'Enter' );
+		}
+		await expect( dialog( page ) ).toHaveCount( 0 );
+		const link = page.locator( '#ring-2' );
+		await expect( link ).toBeFocused();
+		// A ring only for the keyboard: a slider behind stands still for it.
+		expect(
+			await link.evaluate( ( node ) => node.matches( ':focus-visible' ) )
+		).toBe( how === 'key' );
+	} );
+}
+
+test( 'a blur handler of the opener that sends focus on has the last word', async ( {
+	page,
+} ) => {
+	await page.evaluate( () => {
+		const field = document.createElement( 'input' );
+		field.id = 'field';
+		const link = document.createElement( 'a' );
+		link.href = '/tests/fixtures/grid-1.png';
+		link.id = 'opener';
+		link.textContent = 'opener';
+		document.body.append( link, field );
+		const lightbox = window.ZenLightbox.createLightbox( {
+			items: [ { src: link.href } ],
+		} );
+		Object.assign( window, { lightbox } );
+		link.addEventListener( 'click', ( event ) => {
+			event.preventDefault();
+			lightbox.open( 0, { opener: link } );
+		} );
+	} );
+	await page.locator( '#opener' ).click();
+	await opened( page );
+	await page.evaluate( () => {
+		const link = document.querySelector< HTMLElement >( '#opener' )!;
+		// As Safari has it after a swipe: the browser gives focus back with a ring.
+		Object.assign( link, {
+			matches: ( selector: string ) =>
+				selector === ':focus-visible' ||
+				Element.prototype.matches.call( link, selector ),
+		} );
+		link.addEventListener( 'blur', () =>
+			document.querySelector< HTMLElement >( '#field' )!.focus()
+		);
+	} );
+	await page.locator( '.zenlightbox-close' ).click();
+	await expect( dialog( page ) ).toHaveCount( 0 );
+	await expect( page.locator( '#field' ) ).toBeFocused();
+} );

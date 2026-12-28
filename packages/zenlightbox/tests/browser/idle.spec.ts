@@ -37,8 +37,9 @@ test.beforeEach( async ( { page } ) => {
 async function fade( page: Page ) {
 	await page.clock.runFor( DELAY );
 	await expect( dialog( page ) ).toHaveClass( /is-idle/ );
-	await expect( toolbar( page ) ).toHaveCSS( 'opacity', '0' );
-	await expect( next( page ) ).toHaveCSS( 'opacity', '0' );
+	// Not 0, or a tap on a control only wakes them on an iPhone.
+	await expect( toolbar( page ) ).toHaveCSS( 'opacity', '0.01' );
+	await expect( next( page ) ).toHaveCSS( 'opacity', '0.01' );
 }
 
 test( 'fades the controls, and a mouse move brings them back', async ( {

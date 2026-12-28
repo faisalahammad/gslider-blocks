@@ -74,7 +74,11 @@ dialog.zenlightbox[open] {
 	block-size: 100%;
 	max-block-size: none;
 	margin: 0;
-	padding: 0;
+	/*
+	 * Safari on iOS paints the strip behind its bar in the color of what touches
+	 * the edge above it: a light gray for the white text of a caption.
+	 */
+	padding: 0 0 4px;
 	transform: none;
 	/* A touch on it moves neither the page nor its zoom. */
 	touch-action: none;
@@ -775,7 +779,11 @@ dialog.zenlightbox[open] {
 				.zenlightbox-thumbnails,
 				.zenlightbox-pan
 			) {
-			opacity: var(--zenlightbox-idle-opacity);
+			/*
+			 * Never 0: Safari on an iPhone takes a tap that brings back something
+			 * hidden for a hover, and presses nothing.
+			 */
+			opacity: max(var(--zenlightbox-idle-opacity), 0.01);
 		}
 	}
 }

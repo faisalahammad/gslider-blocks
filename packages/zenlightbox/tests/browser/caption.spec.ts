@@ -56,7 +56,8 @@ for ( const width of [ 1280, 320 ] ) {
 		expect( box.x + box.width / 2 ).toBeCloseTo( width / 2, 0 );
 		expect( box.width ).toBeLessThanOrEqual( Math.min( width, 600 ) );
 		expect( box.height ).toBeCloseTo( 640 * 0.3, 0 );
-		expect( box.y + box.height ).toBeCloseTo( 640, 0 );
+		// The frame ends 4px above the edge, for the bar of Safari on iOS.
+		expect( box.y + box.height ).toBeCloseTo( 636, 0 );
 	} );
 }
 

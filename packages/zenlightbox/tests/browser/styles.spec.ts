@@ -46,9 +46,10 @@ test( 'the dialog fills the window', async ( { page } ) => {
 	const rows = await page
 		.locator( '.zenlightbox-wrapper' )
 		.evaluate( ( node ) => getComputedStyle( node ).gridTemplateRows );
-	// The toolbar with the button, the stage with the rest, two empty rows.
+	// The toolbar with the button, the stage with the rest, two empty rows. The last
+	// 4px are free, for the bar of Safari on iOS.
 	expect( rows.replace( /\[.*?\]\s*/g, '' ).trim() ).toBe(
-		'60px 840px 0px 0px'
+		'60px 836px 0px 0px'
 	);
 } );
 

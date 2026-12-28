@@ -63,12 +63,16 @@ export async function scan( page: Page, state: string ) {
 }
 
 async function scanPart( page: Page, state: string, selector: string ) {
+	// Faded controls are almost clear on purpose. The same texts are scanned in
+	// every other state.
+	const isFaded = await page.locator( '.zenlightbox.is-idle' ).count();
+	const off = Object.keys( SWITCHED_OFF );
 	const { passes, violations, incomplete } = await new AxeBuilder( { page } )
 		.include( selector )
 		// The page in a player is the provider's. The frame itself is scanned.
 		.options( { iframes: false } )
 		.withTags( TAGS )
-		.disableRules( Object.keys( SWITCHED_OFF ) )
+		.disableRules( isFaded ? [ ...off, 'color-contrast' ] : off )
 		// Without it the engine opens a second page to put the frames together.
 		.setLegacyMode()
 		.analyze();

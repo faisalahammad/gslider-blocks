@@ -6,6 +6,7 @@ import { renderElement } from './element.js';
 import {
 	focusedElement,
 	hasFocusRing,
+	hasKeyboardFocus,
 	holdFocus,
 	isSupported,
 	moveFocus,
@@ -70,6 +71,8 @@ interface Session {
 	state: 'open' | 'asking' | 'closing' | 'ending';
 	/** Ends the wait for the running fade. */
 	stopWaiting: () => void;
+	/** What closes it. */
+	cause?: CloseCause;
 	/** Whether the list is empty from the end of this open on. */
 	isEmptied: boolean;
 }
@@ -137,6 +140,10 @@ export function createCore( options?: ZenLightboxOptions ) {
 		// taken away and somebody went on, or another dialog lies above.
 		const focused = dialog.open ? focusedElement() : null;
 		const holder = dialog.contains( focused ) ? null : focused;
+		// Safari takes a swipe for the keyboard, and draws the ring on the page.
+		const isPointer =
+			[ 'swipe', 'backdrop', 'button' ].includes( current.cause! ) &&
+			! ( focused && hasKeyboardFocus( focused ) );
 		// The teardowns find the engine and the tree as they were.
 		current.media.clear();
 		current.modules.stop();
@@ -151,7 +158,8 @@ export function createCore( options?: ZenLightboxOptions ) {
 			settings.returnFocus === 'current' ? shown.item.opener : null;
 		returnFocus(
 			holder ? [ holder ] : [ own ?? opener, settings.focusFallback ],
-			previous
+			previous,
+			isPointer ? false : undefined
 		);
 		session = null;
 		if ( current.isEmptied ) {
@@ -197,6 +205,7 @@ export function createCore( options?: ZenLightboxOptions ) {
 			return false;
 		}
 		current.state = 'closing';
+		current.cause = cause;
 		current.stopWaiting();
 		current.dialog.classList.remove( 'is-opening', 'is-open' );
 		current.dialog.classList.add( 'is-closing' );
