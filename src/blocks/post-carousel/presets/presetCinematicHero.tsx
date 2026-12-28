@@ -1,7 +1,8 @@
 import { __ } from '@wordpress/i18n';
 import { DEFAULT_POST_CAROUSEL_CONTENT_ORDER } from '../content-order';
+import type { Preset, PresetStyles } from '../types';
 
-export const cinematicHeroStyles = {
+export const cinematicHeroStyles: PresetStyles = {
 	postLayoutMode: 'hero',
 	presetStyle: 'cinematic-hero',
 	enableSpotlight: false,
@@ -250,7 +251,7 @@ const CinematicHeroPreview = () => (
 	</svg>
 );
 
-const presetCinematicHero = {
+const presetCinematicHero: Preset = {
 	value: 'cinematic-hero',
 	label: __( 'Cinematic Hero', 'gslider-blocks' ),
 	description: __(

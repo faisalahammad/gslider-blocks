@@ -1,7 +1,8 @@
 import { __ } from '@wordpress/i18n';
 import { DEFAULT_POST_CAROUSEL_CONTENT_ORDER } from '../content-order';
+import type { Preset, PresetStyles } from '../types';
 
-export const newsroomStageStyles = {
+export const newsroomStageStyles: PresetStyles = {
 	postLayoutMode: 'newsroom',
 	presetStyle: 'newsroom-stage',
 	newsroomMainWidth: 65,
@@ -314,7 +315,7 @@ const NewsroomStagePreview = () => (
 	</svg>
 );
 
-const presetNewsroomStage = {
+const presetNewsroomStage: Preset = {
 	value: 'newsroom-stage',
 	label: __( 'Newsroom Stage', 'gslider-blocks' ),
 	description: __(

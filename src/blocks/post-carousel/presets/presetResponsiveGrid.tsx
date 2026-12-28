@@ -1,9 +1,10 @@
 import { __ } from '@wordpress/i18n';
 import { DEFAULT_POST_CAROUSEL_CONTENT_ORDER } from '../content-order';
+import type { Preset, PresetStyles } from '../types';
 
-export const modernOverlayStyles = {
-	postLayoutMode: 'overlay',
-	presetStyle: 'modern-overlay',
+export const responsiveGridStyles: PresetStyles = {
+	postLayoutMode: 'classic',
+	presetStyle: 'responsive-grid',
 	enableSpotlight: false,
 	spotlightScaleSide: 0.92,
 	spotlightOpacitySide: 0.65,
@@ -15,9 +16,6 @@ export const modernOverlayStyles = {
 	newsroomQueuePosition: 'right',
 	horizontalMediaWidth: 45,
 	horizontalMediaPosition: 'left',
-	equalHeight: true,
-	contentOrder: [ ...DEFAULT_POST_CAROUSEL_CONTENT_ORDER ],
-	enableTaxonomyBadgeOverlay: true,
 	overlayGradientScrim:
 		'linear-gradient(to top, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.64) 50%, rgba(0, 0, 0, 0.55) 88%, rgba(0, 0, 0, 0.2) 100%)',
 	overlayScrimHeight: 75,
@@ -49,7 +47,7 @@ export const modernOverlayStyles = {
 		Mobile: 800,
 	},
 	infiniteLoop: true,
-	carouselMode: 'carousel',
+	carouselMode: 'mobile-only',
 	marqueeSpeed: 6000,
 	autoplay: false,
 	autoplayDelay: {
@@ -60,32 +58,35 @@ export const modernOverlayStyles = {
 	pauseOnHover: true,
 	showAutoplayProgress: false,
 	paginationType: 'bullets',
+	equalHeight: true,
+	contentOrder: [ ...DEFAULT_POST_CAROUSEL_CONTENT_ORDER ],
+	enableTaxonomyBadgeOverlay: true,
 	imageHeight: {
 		Desktop: '',
 		Tablet: '',
 		Mobile: '',
 	},
 	postCardNormalBackgroundType: 'classic',
-	postCardNormalClassicColor: '',
+	postCardNormalClassicColor: '#ffffff',
 	postCardPaddingDesktop: {
-		top: '',
-		right: '',
-		bottom: '',
-		left: '',
+		top: '16',
+		right: '16',
+		bottom: '16',
+		left: '16',
 	},
-	postCardBorder: 'none',
+	postCardBorder: 'solid',
 	postCardBorderDesktop: {
-		top: '',
-		right: '',
-		bottom: '',
-		left: '',
+		top: '1',
+		right: '1',
+		bottom: '1',
+		left: '1',
 	},
-	postCardBorderColor: '',
+	postCardBorderColor: '#e2e8f0',
 	postCardBorderRadiusDesktop: {
-		top: '14',
-		right: '14',
-		bottom: '14',
-		left: '14',
+		top: '16',
+		right: '16',
+		bottom: '16',
+		left: '16',
 	},
 	postCardBoxShadowCssValue: '',
 	postCardBoxShadowHoverCssValue: '',
@@ -107,8 +108,8 @@ export const modernOverlayStyles = {
 		Mobile: 'px',
 	},
 	postTitleNormalBackgroundType: 'classic',
-	postTitleNormalClassicColor: '#ffffff',
-	postTitleHoverClassicColor: '#e2e8f0',
+	postTitleNormalClassicColor: '#0f172a',
+	postTitleHoverClassicColor: '#6d28d9',
 	postTitleDesktopMargin: {
 		top: '',
 		right: '',
@@ -120,7 +121,7 @@ export const modernOverlayStyles = {
 		Tablet: '16',
 		Mobile: '16',
 	},
-	postExcerptColor: 'rgba(255, 255, 255, 0.88)',
+	postExcerptColor: '#45464d',
 	postExcerptLineHeight: {
 		Desktop: '',
 		Tablet: '',
@@ -137,10 +138,10 @@ export const modernOverlayStyles = {
 		bottom: '',
 		left: '',
 	},
-	authorNameColor: '#ffffff',
-	postDateColor: 'rgba(255, 255, 255, 0.8)',
-	postCategoryColor: '',
-	postCategoryColorHover: '',
+	authorNameColor: '#0f172a',
+	postDateColor: '#45464d',
+	postCategoryColor: '#6d28d9',
+	postCategoryColorHover: '#5b21b6',
 	postCategoryFontSize: {
 		Desktop: '13',
 		Tablet: '13',
@@ -154,14 +155,14 @@ export const modernOverlayStyles = {
 		Mobile: '',
 	},
 	readMoreButtonWidth: 'inline',
-	readMoreButtonColor: '#111c2d',
-	readMoreButtonColorHover: '#111c2d',
-	readMoreButtonIconColor: '#111c2d',
-	readMoreButtonIconColorHover: '#111c2d',
+	readMoreButtonColor: '#ffffff',
+	readMoreButtonColorHover: '#ffffff',
+	readMoreButtonIconColor: '#ffffff',
+	readMoreButtonIconColorHover: '#ffffff',
 	readMoreButtonNormalBackgroundType: 'classic',
-	readMoreButtonNormalClassicColor: '#ffffff',
+	readMoreButtonNormalClassicColor: '#6d28d9',
 	readMoreButtonHoverBackgroundType: 'classic',
-	readMoreButtonHoverClassicColor: '#e2e8f0',
+	readMoreButtonHoverClassicColor: '#5b21b6',
 	readMoreButtonTextDecoration: 'none',
 	readMoreButtonDesktopPadding: {
 		top: '',
@@ -180,7 +181,7 @@ export const modernOverlayStyles = {
 	readMoreButtonHoverAnimation: 'none',
 };
 
-const ModernOverlayPreview = () => (
+const ResponsiveGridPreview = () => (
 	<svg
 		viewBox="0 0 120 90"
 		width="120"
@@ -188,63 +189,95 @@ const ModernOverlayPreview = () => (
 		fill="none"
 		aria-hidden="true"
 	>
-		<defs>
-			<linearGradient
-				id="gsliderPresetOverlayScrim"
-				x1="60"
-				y1="26"
-				x2="60"
-				y2="84"
-				gradientUnits="userSpaceOnUse"
-			>
-				<stop offset="0%" stopColor="#0f172a" stopOpacity="0.15" />
-				<stop offset="100%" stopColor="#0f172a" stopOpacity="0.92" />
-			</linearGradient>
-		</defs>
-		<rect x="10" y="6" width="100" height="78" rx="7" fill="#93c5fd" />
-		<rect
-			x="10"
-			y="6"
-			width="100"
-			height="78"
-			rx="7"
-			fill="url(#gsliderPresetOverlayScrim)"
-		/>
-		<rect
-			x="18"
-			y="14"
-			width="24"
-			height="7"
-			rx="3.5"
-			fill="#ffffff"
-			fillOpacity="0.35"
-		/>
-		<rect x="18" y="48" width="76" height="6" rx="3" fill="#ffffff" />
-		<rect
-			x="18"
-			y="58"
-			width="84"
-			height="4"
-			rx="2"
-			fill="#e2e8f0"
-			fillOpacity="0.85"
-		/>
-		<rect x="18" y="68" width="32" height="6" rx="3" fill="#38bdf8" />
+		{ [ 8, 44, 80 ].map( ( x ) => (
+			<g key={ x }>
+				<rect
+					x={ x }
+					y="8"
+					width="32"
+					height="34"
+					rx="4"
+					fill="#ffffff"
+					stroke="#e2e8f0"
+				/>
+				<rect
+					x={ x + 3 }
+					y="11"
+					width="26"
+					height="14"
+					rx="2"
+					fill="#ede9fe"
+				/>
+				<rect
+					x={ x + 3 }
+					y="29"
+					width="22"
+					height="3.5"
+					rx="1.75"
+					fill="#0f172a"
+				/>
+				<rect
+					x={ x + 3 }
+					y="35"
+					width="12"
+					height="3.5"
+					rx="1.75"
+					fill="#6d28d9"
+				/>
+			</g>
+		) ) }
+		{ [ 8, 44, 80 ].map( ( x ) => (
+			<g key={ x }>
+				<rect
+					x={ x }
+					y="48"
+					width="32"
+					height="34"
+					rx="4"
+					fill="#ffffff"
+					stroke="#e2e8f0"
+				/>
+				<rect
+					x={ x + 3 }
+					y="51"
+					width="26"
+					height="14"
+					rx="2"
+					fill="#ddd6fe"
+				/>
+				<rect
+					x={ x + 3 }
+					y="69"
+					width="22"
+					height="3.5"
+					rx="1.75"
+					fill="#0f172a"
+				/>
+				<rect
+					x={ x + 3 }
+					y="75"
+					width="12"
+					height="3.5"
+					rx="1.75"
+					fill="#6d28d9"
+				/>
+			</g>
+		) ) }
 	</svg>
 );
 
-const presetModernOverlay = {
-	value: 'modern-overlay',
-	label: __( 'Modern Overlay', 'gslider-blocks' ),
+const presetResponsiveGrid: Preset = {
+	value: 'responsive-grid',
+	label: __( 'Responsive Grid', 'gslider-blocks' ),
 	description: __(
-		'Full-bleed media background with bottom dark gradient scrim, frosted glass pills, and crisp white text.',
+		'Your latest posts in a card grid on desktop that turns into a swipeable carousel on tablets and phones.',
 		'gslider-blocks'
 	),
-	preview: <ModernOverlayPreview />,
-	styles: modernOverlayStyles,
-	attributes: Object.entries( modernOverlayStyles ).map(
+	preview: <ResponsiveGridPreview />,
+	styles: responsiveGridStyles,
+	attributes: Object.entries( responsiveGridStyles ).map(
 		( [ label, value ] ) => ( { label, value } )
 	),
 };
 
-export default presetModernOverlay;
+export default presetResponsiveGrid;

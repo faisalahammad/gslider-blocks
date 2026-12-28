@@ -1,9 +1,10 @@
 import { __ } from '@wordpress/i18n';
 import { DEFAULT_POST_CAROUSEL_CONTENT_ORDER } from '../content-order';
+import type { Preset, PresetStyles } from '../types';
 
-export const marqueeRowStyles = {
-	postLayoutMode: 'classic',
-	presetStyle: 'marquee-row',
+export const modernOverlayStyles: PresetStyles = {
+	postLayoutMode: 'overlay',
+	presetStyle: 'modern-overlay',
 	enableSpotlight: false,
 	spotlightScaleSide: 0.92,
 	spotlightOpacitySide: 0.65,
@@ -15,6 +16,9 @@ export const marqueeRowStyles = {
 	newsroomQueuePosition: 'right',
 	horizontalMediaWidth: 45,
 	horizontalMediaPosition: 'left',
+	equalHeight: true,
+	contentOrder: [ ...DEFAULT_POST_CAROUSEL_CONTENT_ORDER ],
+	enableTaxonomyBadgeOverlay: true,
 	overlayGradientScrim:
 		'linear-gradient(to top, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.64) 50%, rgba(0, 0, 0, 0.55) 88%, rgba(0, 0, 0, 0.2) 100%)',
 	overlayScrimHeight: 75,
@@ -30,14 +34,14 @@ export const marqueeRowStyles = {
 	},
 	gridPageShape: '1-4',
 	carouselPerColumn: {
-		Desktop: 4,
-		Tablet: 3,
-		Mobile: 1,
+		Desktop: 3,
+		Tablet: 2,
+		Mobile: 1.2,
 	},
 	carouselPerColumnGap: {
-		Desktop: 16,
-		Tablet: 14,
-		Mobile: 12,
+		Desktop: 24,
+		Tablet: 20,
+		Mobile: 16,
 	},
 	carouselEffect: 'slide',
 	speed: {
@@ -46,8 +50,8 @@ export const marqueeRowStyles = {
 		Mobile: 800,
 	},
 	infiniteLoop: true,
-	carouselMode: 'marquee',
-	marqueeSpeed: 7000,
+	carouselMode: 'carousel',
+	marqueeSpeed: 6000,
 	autoplay: false,
 	autoplayDelay: {
 		Desktop: 5000,
@@ -57,43 +61,40 @@ export const marqueeRowStyles = {
 	pauseOnHover: true,
 	showAutoplayProgress: false,
 	paginationType: 'bullets',
-	equalHeight: true,
-	contentOrder: [ ...DEFAULT_POST_CAROUSEL_CONTENT_ORDER ],
-	enableTaxonomyBadgeOverlay: true,
 	imageHeight: {
-		Desktop: '150',
-		Tablet: '140',
-		Mobile: '170',
+		Desktop: '',
+		Tablet: '',
+		Mobile: '',
 	},
 	postCardNormalBackgroundType: 'classic',
-	postCardNormalClassicColor: '#f8fafc',
+	postCardNormalClassicColor: '',
 	postCardPaddingDesktop: {
-		top: '16',
-		right: '16',
-		bottom: '16',
-		left: '16',
+		top: '',
+		right: '',
+		bottom: '',
+		left: '',
 	},
-	postCardBorder: 'solid',
+	postCardBorder: 'none',
 	postCardBorderDesktop: {
-		top: '1',
-		right: '1',
-		bottom: '1',
-		left: '1',
+		top: '',
+		right: '',
+		bottom: '',
+		left: '',
 	},
-	postCardBorderColor: '#e2e8f0',
+	postCardBorderColor: '',
 	postCardBorderRadiusDesktop: {
-		top: '16',
-		right: '16',
-		bottom: '16',
-		left: '16',
+		top: '14',
+		right: '14',
+		bottom: '14',
+		left: '14',
 	},
 	postCardBoxShadowCssValue: '',
 	postCardBoxShadowHoverCssValue: '',
 	postTitleFontFamily: '',
 	postTitleFontSize: {
-		Desktop: '16',
-		Tablet: '16',
-		Mobile: '17',
+		Desktop: '18',
+		Tablet: '18',
+		Mobile: '18',
 	},
 	postTitleFontWeight: '600',
 	postTitleLineHeight: {
@@ -107,8 +108,8 @@ export const marqueeRowStyles = {
 		Mobile: 'px',
 	},
 	postTitleNormalBackgroundType: 'classic',
-	postTitleNormalClassicColor: '#0f172a',
-	postTitleHoverClassicColor: '#0f766e',
+	postTitleNormalClassicColor: '#ffffff',
+	postTitleHoverClassicColor: '#e2e8f0',
 	postTitleDesktopMargin: {
 		top: '',
 		right: '',
@@ -120,7 +121,7 @@ export const marqueeRowStyles = {
 		Tablet: '16',
 		Mobile: '16',
 	},
-	postExcerptColor: '#45464d',
+	postExcerptColor: 'rgba(255, 255, 255, 0.88)',
 	postExcerptLineHeight: {
 		Desktop: '',
 		Tablet: '',
@@ -137,8 +138,8 @@ export const marqueeRowStyles = {
 		bottom: '',
 		left: '',
 	},
-	authorNameColor: '#111c2d',
-	postDateColor: '#45464d',
+	authorNameColor: '#ffffff',
+	postDateColor: 'rgba(255, 255, 255, 0.8)',
 	postCategoryColor: '',
 	postCategoryColorHover: '',
 	postCategoryFontSize: {
@@ -154,14 +155,14 @@ export const marqueeRowStyles = {
 		Mobile: '',
 	},
 	readMoreButtonWidth: 'inline',
-	readMoreButtonColor: '#ffffff',
-	readMoreButtonColorHover: '#ffffff',
-	readMoreButtonIconColor: '#ffffff',
-	readMoreButtonIconColorHover: '#ffffff',
+	readMoreButtonColor: '#111c2d',
+	readMoreButtonColorHover: '#111c2d',
+	readMoreButtonIconColor: '#111c2d',
+	readMoreButtonIconColorHover: '#111c2d',
 	readMoreButtonNormalBackgroundType: 'classic',
-	readMoreButtonNormalClassicColor: '#0f766e',
+	readMoreButtonNormalClassicColor: '#ffffff',
 	readMoreButtonHoverBackgroundType: 'classic',
-	readMoreButtonHoverClassicColor: '#115e59',
+	readMoreButtonHoverClassicColor: '#e2e8f0',
 	readMoreButtonTextDecoration: 'none',
 	readMoreButtonDesktopPadding: {
 		top: '',
@@ -180,7 +181,7 @@ export const marqueeRowStyles = {
 	readMoreButtonHoverAnimation: 'none',
 };
 
-const MarqueeRowPreview = () => (
+const ModernOverlayPreview = () => (
 	<svg
 		viewBox="0 0 120 90"
 		width="120"
@@ -188,82 +189,63 @@ const MarqueeRowPreview = () => (
 		fill="none"
 		aria-hidden="true"
 	>
+		<defs>
+			<linearGradient
+				id="gsliderPresetOverlayScrim"
+				x1="60"
+				y1="26"
+				x2="60"
+				y2="84"
+				gradientUnits="userSpaceOnUse"
+			>
+				<stop offset="0%" stopColor="#0f172a" stopOpacity="0.15" />
+				<stop offset="100%" stopColor="#0f172a" stopOpacity="0.92" />
+			</linearGradient>
+		</defs>
+		<rect x="10" y="6" width="100" height="78" rx="7" fill="#93c5fd" />
 		<rect
-			x="-14"
-			y="20"
-			width="30"
-			height="50"
-			rx="4"
-			fill="#f8fafc"
-			stroke="#e2e8f0"
+			x="10"
+			y="6"
+			width="100"
+			height="78"
+			rx="7"
+			fill="url(#gsliderPresetOverlayScrim)"
 		/>
-		<rect x="-11" y="23" width="24" height="14" rx="2" fill="#ccfbf1" />
 		<rect
-			x="20"
-			y="20"
-			width="30"
-			height="50"
-			rx="4"
-			fill="#f8fafc"
-			stroke="#e2e8f0"
+			x="18"
+			y="14"
+			width="24"
+			height="7"
+			rx="3.5"
+			fill="#ffffff"
+			fillOpacity="0.35"
 		/>
-		<rect x="23" y="23" width="24" height="14" rx="2" fill="#99f6e4" />
-		<rect x="23" y="41" width="22" height="3.5" rx="1.75" fill="#0f172a" />
-		<rect x="23" y="47" width="16" height="3" rx="1.5" fill="#94a3b8" />
-		<rect x="23" y="59" width="14" height="5" rx="2.5" fill="#0f766e" />
+		<rect x="18" y="48" width="76" height="6" rx="3" fill="#ffffff" />
 		<rect
-			x="54"
-			y="20"
-			width="30"
-			height="50"
-			rx="4"
-			fill="#f8fafc"
-			stroke="#e2e8f0"
+			x="18"
+			y="58"
+			width="84"
+			height="4"
+			rx="2"
+			fill="#e2e8f0"
+			fillOpacity="0.85"
 		/>
-		<rect x="57" y="23" width="24" height="14" rx="2" fill="#ccfbf1" />
-		<rect x="57" y="41" width="22" height="3.5" rx="1.75" fill="#0f172a" />
-		<rect x="57" y="47" width="16" height="3" rx="1.5" fill="#94a3b8" />
-		<rect x="57" y="59" width="14" height="5" rx="2.5" fill="#0f766e" />
-		<rect
-			x="88"
-			y="20"
-			width="30"
-			height="50"
-			rx="4"
-			fill="#f8fafc"
-			stroke="#e2e8f0"
-		/>
-		<rect x="91" y="23" width="24" height="14" rx="2" fill="#99f6e4" />
-		<rect x="91" y="41" width="22" height="3.5" rx="1.75" fill="#0f172a" />
-		<rect x="91" y="47" width="16" height="3" rx="1.5" fill="#94a3b8" />
-		<path
-			d="M40 80 H80"
-			stroke="#0f766e"
-			strokeWidth="2"
-			strokeLinecap="round"
-		/>
-		<path
-			d="M74 76 L80 80 L74 84"
-			stroke="#0f766e"
-			strokeWidth="2"
-			strokeLinecap="round"
-			strokeLinejoin="round"
-		/>
+		<rect x="18" y="68" width="32" height="6" rx="3" fill="#38bdf8" />
 	</svg>
 );
 
-const presetMarqueeRow = {
-	value: 'marquee-row',
-	label: __( 'Marquee Row', 'gslider-blocks' ),
+const presetModernOverlay: Preset = {
+	value: 'modern-overlay',
+	label: __( 'Modern Overlay', 'gslider-blocks' ),
 	description: __(
-		'A row of compact cards that keeps scrolling on its own. It stops under the mouse and with its pause button.',
+		'Full-bleed media background with bottom dark gradient scrim, frosted glass pills, and crisp white text.',
 		'gslider-blocks'
 	),
-	preview: <MarqueeRowPreview />,
-	styles: marqueeRowStyles,
-	attributes: Object.entries( marqueeRowStyles ).map(
+	preview: <ModernOverlayPreview />,
+	styles: modernOverlayStyles,
+	attributes: Object.entries( modernOverlayStyles ).map(
 		( [ label, value ] ) => ( { label, value } )
 	),
 };
 
-export default presetMarqueeRow;
+export default presetModernOverlay;

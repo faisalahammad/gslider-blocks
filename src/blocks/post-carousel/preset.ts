@@ -31,13 +31,14 @@ import presetCoverflow, { coverflowStyles } from './presets/presetCoverflow';
 import presetResponsiveGrid, {
 	responsiveGridStyles,
 } from './presets/presetResponsiveGrid';
+import type { Preset, PresetStyles } from './types';
 
 /**
  * Post Carousel Block — Preset Styles Data Object
  *
  * Maps preset slugs to their attribute override objects (used by MCP schema extraction).
  */
-export const presetStyles = {
+export const presetStyles: Record< string, PresetStyles > = {
 	'classic-card': classicCardStyles,
 	'cinematic-hero': cinematicHeroStyles,
 	'modern-overlay': modernOverlayStyles,
@@ -62,7 +63,7 @@ export const presetStyles = {
  * look-alike presets never sit next to or above each other. Everything else
  * looks presets up by slug, so the order only affects what users see.
  */
-export const POST_CAROUSEL_PRESETS = [
+export const POST_CAROUSEL_PRESETS: Preset[] = [
 	presetClassicCard,
 	presetCinematicHero,
 	presetModernOverlay,

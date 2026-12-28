@@ -1,9 +1,10 @@
 import { __ } from '@wordpress/i18n';
 import { DEFAULT_POST_CAROUSEL_CONTENT_ORDER } from '../content-order';
+import type { Preset, PresetStyles } from '../types';
 
-export const classicCardStyles = {
-	postLayoutMode: 'classic',
-	presetStyle: 'classic-card',
+export const minimalTypoStyles: PresetStyles = {
+	postLayoutMode: 'minimal',
+	presetStyle: 'minimal-typo',
 	enableSpotlight: false,
 	spotlightScaleSide: 0.92,
 	spotlightOpacitySide: 0.65,
@@ -59,43 +60,43 @@ export const classicCardStyles = {
 	paginationType: 'bullets',
 	equalHeight: true,
 	contentOrder: [ ...DEFAULT_POST_CAROUSEL_CONTENT_ORDER ],
-	enableTaxonomyBadgeOverlay: true,
+	enableTaxonomyBadgeOverlay: false,
 	imageHeight: {
-		Desktop: '',
+		Desktop: '200',
 		Tablet: '',
 		Mobile: '',
 	},
 	postCardNormalBackgroundType: 'classic',
-	postCardNormalClassicColor: '#ffffff',
+	postCardNormalClassicColor: 'transparent',
 	postCardPaddingDesktop: {
-		top: '16',
-		right: '16',
-		bottom: '16',
-		left: '16',
+		top: '0',
+		right: '0',
+		bottom: '20',
+		left: '0',
 	},
 	postCardBorder: 'solid',
 	postCardBorderDesktop: {
-		top: '1',
-		right: '1',
+		top: '0',
+		right: '0',
 		bottom: '1',
-		left: '1',
+		left: '0',
 	},
-	postCardBorderColor: '#e2e8f0',
+	postCardBorderColor: '#e5e7eb',
 	postCardBorderRadiusDesktop: {
-		top: '16',
-		right: '16',
-		bottom: '16',
-		left: '16',
+		top: '0',
+		right: '0',
+		bottom: '0',
+		left: '0',
 	},
-	postCardBoxShadowCssValue: '',
-	postCardBoxShadowHoverCssValue: '',
-	postTitleFontFamily: '',
+	postCardBoxShadowCssValue: 'none',
+	postCardBoxShadowHoverCssValue: 'none',
+	postTitleFontFamily: 'Georgia, "Times New Roman", serif',
 	postTitleFontSize: {
-		Desktop: '18',
-		Tablet: '18',
-		Mobile: '18',
+		Desktop: '',
+		Tablet: '',
+		Mobile: '',
 	},
-	postTitleFontWeight: '600',
+	postTitleFontWeight: '700',
 	postTitleLineHeight: {
 		Desktop: '',
 		Tablet: '',
@@ -108,7 +109,7 @@ export const classicCardStyles = {
 	},
 	postTitleNormalBackgroundType: 'classic',
 	postTitleNormalClassicColor: '#111c2d',
-	postTitleHoverClassicColor: '#000000',
+	postTitleHoverClassicColor: '#007cba',
 	postTitleDesktopMargin: {
 		top: '',
 		right: '',
@@ -120,7 +121,7 @@ export const classicCardStyles = {
 		Tablet: '16',
 		Mobile: '16',
 	},
-	postExcerptColor: '#45464d',
+	postExcerptColor: '#475569',
 	postExcerptLineHeight: {
 		Desktop: '',
 		Tablet: '',
@@ -137,50 +138,50 @@ export const classicCardStyles = {
 		bottom: '',
 		left: '',
 	},
-	authorNameColor: '#111c2d',
-	postDateColor: '#45464d',
-	postCategoryColor: '',
-	postCategoryColorHover: '',
+	authorNameColor: '#1e293b',
+	postDateColor: '#64748b',
+	postCategoryColor: '#007cba',
+	postCategoryColorHover: '#005a87',
 	postCategoryFontSize: {
-		Desktop: '13',
-		Tablet: '13',
-		Mobile: '13',
+		Desktop: '12',
+		Tablet: '12',
+		Mobile: '12',
 	},
-	postCategoryFontWeight: '',
-	postCategoryTextTransform: '',
+	postCategoryFontWeight: '700',
+	postCategoryTextTransform: 'uppercase',
 	postCategoryLetterSpacing: {
-		Desktop: '',
-		Tablet: '',
-		Mobile: '',
+		Desktop: '1.4',
+		Tablet: '1.4',
+		Mobile: '1.4',
 	},
 	readMoreButtonWidth: 'inline',
-	readMoreButtonColor: '#ffffff',
-	readMoreButtonColorHover: '#ffffff',
-	readMoreButtonIconColor: '#ffffff',
-	readMoreButtonIconColorHover: '#ffffff',
+	readMoreButtonColor: '#111c2d',
+	readMoreButtonColorHover: '#007cba',
+	readMoreButtonIconColor: '#111c2d',
+	readMoreButtonIconColorHover: '#007cba',
 	readMoreButtonNormalBackgroundType: 'classic',
-	readMoreButtonNormalClassicColor: '#111c2d',
+	readMoreButtonNormalClassicColor: 'transparent',
 	readMoreButtonHoverBackgroundType: 'classic',
-	readMoreButtonHoverClassicColor: '#000000',
-	readMoreButtonTextDecoration: 'none',
+	readMoreButtonHoverClassicColor: 'transparent',
+	readMoreButtonTextDecoration: 'underline',
 	readMoreButtonDesktopPadding: {
-		top: '',
-		right: '',
-		bottom: '',
-		left: '',
+		top: '0',
+		right: '0',
+		bottom: '4',
+		left: '0',
 	},
 	readMoreButtonDesktopBorderRadius: {
-		top: '8',
-		right: '8',
-		bottom: '8',
-		left: '8',
+		top: '0',
+		right: '0',
+		bottom: '0',
+		left: '0',
 	},
-	readMoreButtonBoxShadowCssValue: '',
-	readMoreButtonBoxShadowHoverCssValue: '',
+	readMoreButtonBoxShadowCssValue: 'none',
+	readMoreButtonBoxShadowHoverCssValue: 'none',
 	readMoreButtonHoverAnimation: 'none',
 };
 
-const ClassicCardPreview = () => (
+const MinimalTypoPreview = () => (
 	<svg
 		viewBox="0 0 120 90"
 		width="120"
@@ -193,32 +194,48 @@ const ClassicCardPreview = () => (
 			y="6"
 			width="100"
 			height="78"
-			rx="6"
+			rx="4"
 			fill="#ffffff"
-			stroke="#cbd5e1"
+			stroke="#e2e8f0"
+			strokeWidth="1"
+		/>
+		<rect x="18" y="12" width="84" height="24" rx="2" fill="#e2e8f0" />
+		<rect x="18" y="41" width="28" height="3.5" rx="1.75" fill="#007cba" />
+		<rect x="18" y="48" width="84" height="5" rx="2" fill="#0f172a" />
+		<rect x="18" y="56" width="62" height="5" rx="2" fill="#0f172a" />
+		<rect x="18" y="65" width="80" height="3" rx="1.5" fill="#94a3b8" />
+		<rect x="18" y="72" width="26" height="3" rx="1.5" fill="#111c2d" />
+		<line
+			x1="18"
+			y1="77"
+			x2="44"
+			y2="77"
+			stroke="#007cba"
 			strokeWidth="1.5"
 		/>
-		<rect x="16" y="12" width="88" height="34" rx="4" fill="#dbeafe" />
-		<rect x="20" y="16" width="22" height="6" rx="3" fill="#007cba" />
-		<rect x="16" y="52" width="76" height="6" rx="3" fill="#334155" />
-		<rect x="16" y="62" width="88" height="4" rx="2" fill="#94a3b8" />
-		<rect x="16" y="72" width="32" height="6" rx="3" fill="#007cba" />
+		<line
+			x1="18"
+			y1="81"
+			x2="102"
+			y2="81"
+			stroke="#cbd5e1"
+			strokeWidth="1"
+		/>
 	</svg>
 );
 
-const presetClassicCard = {
-	value: 'classic-card',
-	label: __( 'Classic Card', 'gslider-blocks' ),
+const presetMinimalTypo: Preset = {
+	value: 'minimal-typo',
+	label: __( 'Minimal Typographic', 'gslider-blocks' ),
 	description: __(
-		'Standard 16:9 media top card with floating category badge and bottom-aligned CTA.',
+		'Clean editorial layout with uppercase eyebrow labels, serif headline contrast, hairline bottom border, and underline link CTA.',
 		'gslider-blocks'
 	),
-	isDefault: true,
-	preview: <ClassicCardPreview />,
-	styles: classicCardStyles,
-	attributes: Object.entries( classicCardStyles ).map(
+	preview: <MinimalTypoPreview />,
+	styles: minimalTypoStyles,
+	attributes: Object.entries( minimalTypoStyles ).map(
 		( [ label, value ] ) => ( { label, value } )
 	),
 };
 
-export default presetClassicCard;
+export default presetMinimalTypo;

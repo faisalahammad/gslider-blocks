@@ -1,19 +1,20 @@
 import { __ } from '@wordpress/i18n';
 import { DEFAULT_POST_CAROUSEL_CONTENT_ORDER } from '../content-order';
+import type { Preset, PresetStyles } from '../types';
 
-export const coverflowStyles = {
-	postLayoutMode: 'classic',
-	presetStyle: 'coverflow',
-	enableSpotlight: true,
-	spotlightScaleSide: 0.96,
-	spotlightOpacitySide: 0.8,
+export const splitHeroStyles: PresetStyles = {
+	postLayoutMode: 'horizontal',
+	presetStyle: 'split-hero',
+	enableSpotlight: false,
+	spotlightScaleSide: 0.92,
+	spotlightOpacitySide: 0.65,
 	heroHeightDesktop: 520,
 	heroHeightTablet: 420,
 	heroHeightMobile: 400,
 	heroContentAlignment: 'bottom-left',
 	newsroomMainWidth: 65,
 	newsroomQueuePosition: 'right',
-	horizontalMediaWidth: 45,
+	horizontalMediaWidth: 50,
 	horizontalMediaPosition: 'left',
 	overlayGradientScrim:
 		'linear-gradient(to top, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.64) 50%, rgba(0, 0, 0, 0.55) 88%, rgba(0, 0, 0, 0.2) 100%)',
@@ -30,8 +31,8 @@ export const coverflowStyles = {
 	},
 	gridPageShape: '1-4',
 	carouselPerColumn: {
-		Desktop: 3,
-		Tablet: 2,
+		Desktop: 1,
+		Tablet: 1,
 		Mobile: 1,
 	},
 	carouselPerColumnGap: {
@@ -39,7 +40,7 @@ export const coverflowStyles = {
 		Tablet: 20,
 		Mobile: 16,
 	},
-	carouselEffect: 'coverflow',
+	carouselEffect: 'fade',
 	speed: {
 		Desktop: 800,
 		Tablet: 800,
@@ -59,7 +60,7 @@ export const coverflowStyles = {
 	paginationType: 'bullets',
 	equalHeight: true,
 	contentOrder: [ ...DEFAULT_POST_CAROUSEL_CONTENT_ORDER ],
-	enableTaxonomyBadgeOverlay: true,
+	enableTaxonomyBadgeOverlay: false,
 	imageHeight: {
 		Desktop: '',
 		Tablet: '',
@@ -68,10 +69,10 @@ export const coverflowStyles = {
 	postCardNormalBackgroundType: 'classic',
 	postCardNormalClassicColor: '#ffffff',
 	postCardPaddingDesktop: {
-		top: '16',
-		right: '16',
-		bottom: '16',
-		left: '16',
+		top: '',
+		right: '',
+		bottom: '',
+		left: '',
 	},
 	postCardBorder: 'solid',
 	postCardBorderDesktop: {
@@ -80,20 +81,20 @@ export const coverflowStyles = {
 		bottom: '1',
 		left: '1',
 	},
-	postCardBorderColor: '#f1e5d1',
+	postCardBorderColor: '#e2e8f0',
 	postCardBorderRadiusDesktop: {
-		top: '16',
-		right: '16',
-		bottom: '16',
-		left: '16',
+		top: '20',
+		right: '20',
+		bottom: '20',
+		left: '20',
 	},
 	postCardBoxShadowCssValue: '',
 	postCardBoxShadowHoverCssValue: '',
 	postTitleFontFamily: '',
 	postTitleFontSize: {
-		Desktop: '19',
-		Tablet: '18',
-		Mobile: '18',
+		Desktop: '32',
+		Tablet: '26',
+		Mobile: '22',
 	},
 	postTitleFontWeight: '600',
 	postTitleLineHeight: {
@@ -107,8 +108,8 @@ export const coverflowStyles = {
 		Mobile: 'px',
 	},
 	postTitleNormalBackgroundType: 'classic',
-	postTitleNormalClassicColor: '#1c1917',
-	postTitleHoverClassicColor: '#b45309',
+	postTitleNormalClassicColor: '#0f172a',
+	postTitleHoverClassicColor: '#1d4ed8',
 	postTitleDesktopMargin: {
 		top: '',
 		right: '',
@@ -116,11 +117,11 @@ export const coverflowStyles = {
 		left: '',
 	},
 	postExcerptFontSize: {
-		Desktop: '16',
+		Desktop: '17',
 		Tablet: '16',
 		Mobile: '16',
 	},
-	postExcerptColor: '#57534e',
+	postExcerptColor: '#475569',
 	postExcerptLineHeight: {
 		Desktop: '',
 		Tablet: '',
@@ -137,17 +138,17 @@ export const coverflowStyles = {
 		bottom: '',
 		left: '',
 	},
-	authorNameColor: '#1c1917',
-	postDateColor: '#57534e',
-	postCategoryColor: '',
-	postCategoryColorHover: '',
+	authorNameColor: '#0f172a',
+	postDateColor: '#475569',
+	postCategoryColor: '#1d4ed8',
+	postCategoryColorHover: '#1e40af',
 	postCategoryFontSize: {
 		Desktop: '13',
 		Tablet: '13',
 		Mobile: '13',
 	},
-	postCategoryFontWeight: '',
-	postCategoryTextTransform: '',
+	postCategoryFontWeight: '600',
+	postCategoryTextTransform: 'uppercase',
 	postCategoryLetterSpacing: {
 		Desktop: '',
 		Tablet: '',
@@ -159,9 +160,9 @@ export const coverflowStyles = {
 	readMoreButtonIconColor: '#ffffff',
 	readMoreButtonIconColorHover: '#ffffff',
 	readMoreButtonNormalBackgroundType: 'classic',
-	readMoreButtonNormalClassicColor: '#b45309',
+	readMoreButtonNormalClassicColor: '#1d4ed8',
 	readMoreButtonHoverBackgroundType: 'classic',
-	readMoreButtonHoverClassicColor: '#92400e',
+	readMoreButtonHoverClassicColor: '#1e40af',
 	readMoreButtonTextDecoration: 'none',
 	readMoreButtonDesktopPadding: {
 		top: '',
@@ -180,7 +181,7 @@ export const coverflowStyles = {
 	readMoreButtonHoverAnimation: 'none',
 };
 
-const CoverflowPreview = () => (
+const SplitHeroPreview = () => (
 	<svg
 		viewBox="0 0 120 90"
 		width="120"
@@ -188,43 +189,38 @@ const CoverflowPreview = () => (
 		fill="none"
 		aria-hidden="true"
 	>
-		<path d="M6 22 L30 16 L30 74 L6 68 Z" fill="#fffbeb" stroke="#f1e5d1" />
-		<path d="M9 25 L27 21 L27 36 L9 38 Z" fill="#fde68a" />
-		<path
-			d="M114 22 L90 16 L90 74 L114 68 Z"
-			fill="#fffbeb"
-			stroke="#f1e5d1"
-		/>
-		<path d="M111 25 L93 21 L93 36 L111 38 Z" fill="#fde68a" />
 		<rect
-			x="34"
-			y="8"
-			width="52"
-			height="74"
-			rx="6"
+			x="6"
+			y="10"
+			width="108"
+			height="70"
+			rx="8"
 			fill="#ffffff"
-			stroke="#b45309"
+			stroke="#e2e8f0"
 			strokeWidth="1.5"
 		/>
-		<rect x="39" y="13" width="42" height="26" rx="3" fill="#fcd34d" />
-		<rect x="39" y="45" width="38" height="5" rx="2" fill="#1c1917" />
-		<rect x="39" y="54" width="32" height="3.5" rx="1.75" fill="#a8a29e" />
-		<rect x="39" y="68" width="24" height="7" rx="3.5" fill="#b45309" />
+		<rect x="6" y="10" width="54" height="70" rx="8" fill="#bfdbfe" />
+		<rect x="68" y="20" width="22" height="4" rx="2" fill="#1d4ed8" />
+		<rect x="68" y="29" width="40" height="7" rx="2" fill="#0f172a" />
+		<rect x="68" y="39" width="30" height="7" rx="2" fill="#0f172a" />
+		<rect x="68" y="51" width="40" height="3.5" rx="1.75" fill="#94a3b8" />
+		<rect x="68" y="57" width="34" height="3.5" rx="1.75" fill="#94a3b8" />
+		<rect x="68" y="66" width="24" height="7" rx="3.5" fill="#1d4ed8" />
 	</svg>
 );
 
-const presetCoverflow = {
-	value: 'coverflow',
-	label: __( 'Coverflow', 'gslider-blocks' ),
+const presetSplitHero: Preset = {
+	value: 'split-hero',
+	label: __( 'Split Hero', 'gslider-blocks' ),
 	description: __(
-		'Three cards with the middle one in front and the side cards turned away in 3D. On phones one card shows.',
+		'One large story at a time: the image on one half and a big headline with the excerpt on the other. On phones the image sits above the text.',
 		'gslider-blocks'
 	),
-	preview: <CoverflowPreview />,
-	styles: coverflowStyles,
-	attributes: Object.entries( coverflowStyles ).map(
+	preview: <SplitHeroPreview />,
+	styles: splitHeroStyles,
+	attributes: Object.entries( splitHeroStyles ).map(
 		( [ label, value ] ) => ( { label, value } )
 	),
 };
 
-export default presetCoverflow;
+export default presetSplitHero;

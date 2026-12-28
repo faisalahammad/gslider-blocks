@@ -1,9 +1,10 @@
 import { __ } from '@wordpress/i18n';
 import { DEFAULT_POST_CAROUSEL_CONTENT_ORDER } from '../content-order';
+import type { Preset, PresetStyles } from '../types';
 
-export const responsiveGridStyles = {
-	postLayoutMode: 'classic',
-	presetStyle: 'responsive-grid',
+export const editorialSplitStyles: PresetStyles = {
+	postLayoutMode: 'horizontal',
+	presetStyle: 'editorial-split',
 	enableSpotlight: false,
 	spotlightScaleSide: 0.92,
 	spotlightOpacitySide: 0.65,
@@ -14,7 +15,7 @@ export const responsiveGridStyles = {
 	newsroomMainWidth: 65,
 	newsroomQueuePosition: 'right',
 	horizontalMediaWidth: 45,
-	horizontalMediaPosition: 'left',
+	horizontalMediaPosition: 'right',
 	overlayGradientScrim:
 		'linear-gradient(to top, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.64) 50%, rgba(0, 0, 0, 0.55) 88%, rgba(0, 0, 0, 0.2) 100%)',
 	overlayScrimHeight: 75,
@@ -30,8 +31,8 @@ export const responsiveGridStyles = {
 	},
 	gridPageShape: '1-4',
 	carouselPerColumn: {
-		Desktop: 3,
-		Tablet: 2,
+		Desktop: 2,
+		Tablet: 1,
 		Mobile: 1.2,
 	},
 	carouselPerColumnGap: {
@@ -46,7 +47,7 @@ export const responsiveGridStyles = {
 		Mobile: 800,
 	},
 	infiniteLoop: true,
-	carouselMode: 'mobile-only',
+	carouselMode: 'carousel',
 	marqueeSpeed: 6000,
 	autoplay: false,
 	autoplayDelay: {
@@ -59,19 +60,19 @@ export const responsiveGridStyles = {
 	paginationType: 'bullets',
 	equalHeight: true,
 	contentOrder: [ ...DEFAULT_POST_CAROUSEL_CONTENT_ORDER ],
-	enableTaxonomyBadgeOverlay: true,
+	enableTaxonomyBadgeOverlay: false,
 	imageHeight: {
 		Desktop: '',
 		Tablet: '',
 		Mobile: '',
 	},
 	postCardNormalBackgroundType: 'classic',
-	postCardNormalClassicColor: '#ffffff',
+	postCardNormalClassicColor: '#fffbf7',
 	postCardPaddingDesktop: {
-		top: '16',
-		right: '16',
-		bottom: '16',
-		left: '16',
+		top: '',
+		right: '',
+		bottom: '',
+		left: '',
 	},
 	postCardBorder: 'solid',
 	postCardBorderDesktop: {
@@ -80,12 +81,12 @@ export const responsiveGridStyles = {
 		bottom: '1',
 		left: '1',
 	},
-	postCardBorderColor: '#e2e8f0',
+	postCardBorderColor: '#eaded3',
 	postCardBorderRadiusDesktop: {
-		top: '16',
-		right: '16',
-		bottom: '16',
-		left: '16',
+		top: '12',
+		right: '12',
+		bottom: '12',
+		left: '12',
 	},
 	postCardBoxShadowCssValue: '',
 	postCardBoxShadowHoverCssValue: '',
@@ -107,8 +108,8 @@ export const responsiveGridStyles = {
 		Mobile: 'px',
 	},
 	postTitleNormalBackgroundType: 'classic',
-	postTitleNormalClassicColor: '#0f172a',
-	postTitleHoverClassicColor: '#6d28d9',
+	postTitleNormalClassicColor: '#1c1917',
+	postTitleHoverClassicColor: '#9f1239',
 	postTitleDesktopMargin: {
 		top: '',
 		right: '',
@@ -120,7 +121,7 @@ export const responsiveGridStyles = {
 		Tablet: '16',
 		Mobile: '16',
 	},
-	postExcerptColor: '#45464d',
+	postExcerptColor: '#57534e',
 	postExcerptLineHeight: {
 		Desktop: '',
 		Tablet: '',
@@ -137,17 +138,17 @@ export const responsiveGridStyles = {
 		bottom: '',
 		left: '',
 	},
-	authorNameColor: '#0f172a',
-	postDateColor: '#45464d',
-	postCategoryColor: '#6d28d9',
-	postCategoryColorHover: '#5b21b6',
+	authorNameColor: '#1c1917',
+	postDateColor: '#57534e',
+	postCategoryColor: '#9f1239',
+	postCategoryColorHover: '#881337',
 	postCategoryFontSize: {
 		Desktop: '13',
 		Tablet: '13',
 		Mobile: '13',
 	},
-	postCategoryFontWeight: '',
-	postCategoryTextTransform: '',
+	postCategoryFontWeight: '600',
+	postCategoryTextTransform: 'uppercase',
 	postCategoryLetterSpacing: {
 		Desktop: '',
 		Tablet: '',
@@ -159,9 +160,9 @@ export const responsiveGridStyles = {
 	readMoreButtonIconColor: '#ffffff',
 	readMoreButtonIconColorHover: '#ffffff',
 	readMoreButtonNormalBackgroundType: 'classic',
-	readMoreButtonNormalClassicColor: '#6d28d9',
+	readMoreButtonNormalClassicColor: '#9f1239',
 	readMoreButtonHoverBackgroundType: 'classic',
-	readMoreButtonHoverClassicColor: '#5b21b6',
+	readMoreButtonHoverClassicColor: '#881337',
 	readMoreButtonTextDecoration: 'none',
 	readMoreButtonDesktopPadding: {
 		top: '',
@@ -180,7 +181,7 @@ export const responsiveGridStyles = {
 	readMoreButtonHoverAnimation: 'none',
 };
 
-const ResponsiveGridPreview = () => (
+const EditorialSplitPreview = () => (
 	<svg
 		viewBox="0 0 120 90"
 		width="120"
@@ -188,95 +189,37 @@ const ResponsiveGridPreview = () => (
 		fill="none"
 		aria-hidden="true"
 	>
-		{ [ 8, 44, 80 ].map( ( x ) => (
-			<g key={ x }>
-				<rect
-					x={ x }
-					y="8"
-					width="32"
-					height="34"
-					rx="4"
-					fill="#ffffff"
-					stroke="#e2e8f0"
-				/>
-				<rect
-					x={ x + 3 }
-					y="11"
-					width="26"
-					height="14"
-					rx="2"
-					fill="#ede9fe"
-				/>
-				<rect
-					x={ x + 3 }
-					y="29"
-					width="22"
-					height="3.5"
-					rx="1.75"
-					fill="#0f172a"
-				/>
-				<rect
-					x={ x + 3 }
-					y="35"
-					width="12"
-					height="3.5"
-					rx="1.75"
-					fill="#6d28d9"
-				/>
-			</g>
-		) ) }
-		{ [ 8, 44, 80 ].map( ( x ) => (
-			<g key={ x }>
-				<rect
-					x={ x }
-					y="48"
-					width="32"
-					height="34"
-					rx="4"
-					fill="#ffffff"
-					stroke="#e2e8f0"
-				/>
-				<rect
-					x={ x + 3 }
-					y="51"
-					width="26"
-					height="14"
-					rx="2"
-					fill="#ddd6fe"
-				/>
-				<rect
-					x={ x + 3 }
-					y="69"
-					width="22"
-					height="3.5"
-					rx="1.75"
-					fill="#0f172a"
-				/>
-				<rect
-					x={ x + 3 }
-					y="75"
-					width="12"
-					height="3.5"
-					rx="1.75"
-					fill="#6d28d9"
-				/>
-			</g>
-		) ) }
+		<rect
+			x="8"
+			y="12"
+			width="104"
+			height="66"
+			rx="6"
+			fill="#fffbf7"
+			stroke="#eaded3"
+			strokeWidth="1.5"
+		/>
+		<rect x="66" y="18" width="40" height="54" rx="4" fill="#fde2e7" />
+		<rect x="14" y="20" width="24" height="4" rx="2" fill="#9f1239" />
+		<rect x="14" y="30" width="44" height="6" rx="3" fill="#1c1917" />
+		<rect x="14" y="40" width="46" height="4" rx="2" fill="#a8a29e" />
+		<rect x="14" y="48" width="38" height="4" rx="2" fill="#a8a29e" />
+		<rect x="14" y="60" width="28" height="6" rx="3" fill="#9f1239" />
 	</svg>
 );
 
-const presetResponsiveGrid = {
-	value: 'responsive-grid',
-	label: __( 'Responsive Grid', 'gslider-blocks' ),
+const presetEditorialSplit: Preset = {
+	value: 'editorial-split',
+	label: __( 'Editorial Split', 'gslider-blocks' ),
 	description: __(
-		'Your latest posts in a card grid on desktop that turns into a swipeable carousel on tablets and phones.',
+		'Side-by-side 2-column horizontal split with hairline border and automatic mobile stack.',
 		'gslider-blocks'
 	),
-	preview: <ResponsiveGridPreview />,
-	styles: responsiveGridStyles,
-	attributes: Object.entries( responsiveGridStyles ).map(
+	preview: <EditorialSplitPreview />,
+	styles: editorialSplitStyles,
+	attributes: Object.entries( editorialSplitStyles ).map(
 		( [ label, value ] ) => ( { label, value } )
 	),
 };
 
-export default presetResponsiveGrid;
+export default presetEditorialSplit;

@@ -1,7 +1,8 @@
 import { __ } from '@wordpress/i18n';
 import { DEFAULT_POST_CAROUSEL_CONTENT_ORDER } from '../content-order';
+import type { Preset, PresetStyles } from '../types';
 
-export const changelogTimelineStyles = {
+export const changelogTimelineStyles: PresetStyles = {
 	postLayoutMode: 'timeline',
 	presetStyle: 'changelog-timeline',
 	enableSpotlight: false,
@@ -277,7 +278,7 @@ const ChangelogTimelinePreview = () => (
 	</svg>
 );
 
-const presetChangelogTimeline = {
+const presetChangelogTimeline: Preset = {
 	value: 'changelog-timeline',
 	label: __( 'Changelog Timeline', 'gslider-blocks' ),
 	description: __(

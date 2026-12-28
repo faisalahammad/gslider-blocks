@@ -1,9 +1,10 @@
 import { __ } from '@wordpress/i18n';
 import { DEFAULT_POST_CAROUSEL_CONTENT_ORDER } from '../content-order';
+import type { Preset, PresetStyles } from '../types';
 
-export const editorialSplitStyles = {
-	postLayoutMode: 'horizontal',
-	presetStyle: 'editorial-split',
+export const marqueeRowStyles: PresetStyles = {
+	postLayoutMode: 'classic',
+	presetStyle: 'marquee-row',
 	enableSpotlight: false,
 	spotlightScaleSide: 0.92,
 	spotlightOpacitySide: 0.65,
@@ -14,7 +15,7 @@ export const editorialSplitStyles = {
 	newsroomMainWidth: 65,
 	newsroomQueuePosition: 'right',
 	horizontalMediaWidth: 45,
-	horizontalMediaPosition: 'right',
+	horizontalMediaPosition: 'left',
 	overlayGradientScrim:
 		'linear-gradient(to top, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.64) 50%, rgba(0, 0, 0, 0.55) 88%, rgba(0, 0, 0, 0.2) 100%)',
 	overlayScrimHeight: 75,
@@ -30,14 +31,14 @@ export const editorialSplitStyles = {
 	},
 	gridPageShape: '1-4',
 	carouselPerColumn: {
-		Desktop: 2,
-		Tablet: 1,
-		Mobile: 1.2,
+		Desktop: 4,
+		Tablet: 3,
+		Mobile: 1,
 	},
 	carouselPerColumnGap: {
-		Desktop: 24,
-		Tablet: 20,
-		Mobile: 16,
+		Desktop: 16,
+		Tablet: 14,
+		Mobile: 12,
 	},
 	carouselEffect: 'slide',
 	speed: {
@@ -46,8 +47,8 @@ export const editorialSplitStyles = {
 		Mobile: 800,
 	},
 	infiniteLoop: true,
-	carouselMode: 'carousel',
-	marqueeSpeed: 6000,
+	carouselMode: 'marquee',
+	marqueeSpeed: 7000,
 	autoplay: false,
 	autoplayDelay: {
 		Desktop: 5000,
@@ -59,19 +60,19 @@ export const editorialSplitStyles = {
 	paginationType: 'bullets',
 	equalHeight: true,
 	contentOrder: [ ...DEFAULT_POST_CAROUSEL_CONTENT_ORDER ],
-	enableTaxonomyBadgeOverlay: false,
+	enableTaxonomyBadgeOverlay: true,
 	imageHeight: {
-		Desktop: '',
-		Tablet: '',
-		Mobile: '',
+		Desktop: '150',
+		Tablet: '140',
+		Mobile: '170',
 	},
 	postCardNormalBackgroundType: 'classic',
-	postCardNormalClassicColor: '#fffbf7',
+	postCardNormalClassicColor: '#f8fafc',
 	postCardPaddingDesktop: {
-		top: '',
-		right: '',
-		bottom: '',
-		left: '',
+		top: '16',
+		right: '16',
+		bottom: '16',
+		left: '16',
 	},
 	postCardBorder: 'solid',
 	postCardBorderDesktop: {
@@ -80,20 +81,20 @@ export const editorialSplitStyles = {
 		bottom: '1',
 		left: '1',
 	},
-	postCardBorderColor: '#eaded3',
+	postCardBorderColor: '#e2e8f0',
 	postCardBorderRadiusDesktop: {
-		top: '12',
-		right: '12',
-		bottom: '12',
-		left: '12',
+		top: '16',
+		right: '16',
+		bottom: '16',
+		left: '16',
 	},
 	postCardBoxShadowCssValue: '',
 	postCardBoxShadowHoverCssValue: '',
 	postTitleFontFamily: '',
 	postTitleFontSize: {
-		Desktop: '18',
-		Tablet: '18',
-		Mobile: '18',
+		Desktop: '16',
+		Tablet: '16',
+		Mobile: '17',
 	},
 	postTitleFontWeight: '600',
 	postTitleLineHeight: {
@@ -107,8 +108,8 @@ export const editorialSplitStyles = {
 		Mobile: 'px',
 	},
 	postTitleNormalBackgroundType: 'classic',
-	postTitleNormalClassicColor: '#1c1917',
-	postTitleHoverClassicColor: '#9f1239',
+	postTitleNormalClassicColor: '#0f172a',
+	postTitleHoverClassicColor: '#0f766e',
 	postTitleDesktopMargin: {
 		top: '',
 		right: '',
@@ -120,7 +121,7 @@ export const editorialSplitStyles = {
 		Tablet: '16',
 		Mobile: '16',
 	},
-	postExcerptColor: '#57534e',
+	postExcerptColor: '#45464d',
 	postExcerptLineHeight: {
 		Desktop: '',
 		Tablet: '',
@@ -137,17 +138,17 @@ export const editorialSplitStyles = {
 		bottom: '',
 		left: '',
 	},
-	authorNameColor: '#1c1917',
-	postDateColor: '#57534e',
-	postCategoryColor: '#9f1239',
-	postCategoryColorHover: '#881337',
+	authorNameColor: '#111c2d',
+	postDateColor: '#45464d',
+	postCategoryColor: '',
+	postCategoryColorHover: '',
 	postCategoryFontSize: {
 		Desktop: '13',
 		Tablet: '13',
 		Mobile: '13',
 	},
-	postCategoryFontWeight: '600',
-	postCategoryTextTransform: 'uppercase',
+	postCategoryFontWeight: '',
+	postCategoryTextTransform: '',
 	postCategoryLetterSpacing: {
 		Desktop: '',
 		Tablet: '',
@@ -159,9 +160,9 @@ export const editorialSplitStyles = {
 	readMoreButtonIconColor: '#ffffff',
 	readMoreButtonIconColorHover: '#ffffff',
 	readMoreButtonNormalBackgroundType: 'classic',
-	readMoreButtonNormalClassicColor: '#9f1239',
+	readMoreButtonNormalClassicColor: '#0f766e',
 	readMoreButtonHoverBackgroundType: 'classic',
-	readMoreButtonHoverClassicColor: '#881337',
+	readMoreButtonHoverClassicColor: '#115e59',
 	readMoreButtonTextDecoration: 'none',
 	readMoreButtonDesktopPadding: {
 		top: '',
@@ -180,7 +181,7 @@ export const editorialSplitStyles = {
 	readMoreButtonHoverAnimation: 'none',
 };
 
-const EditorialSplitPreview = () => (
+const MarqueeRowPreview = () => (
 	<svg
 		viewBox="0 0 120 90"
 		width="120"
@@ -189,36 +190,81 @@ const EditorialSplitPreview = () => (
 		aria-hidden="true"
 	>
 		<rect
-			x="8"
-			y="12"
-			width="104"
-			height="66"
-			rx="6"
-			fill="#fffbf7"
-			stroke="#eaded3"
-			strokeWidth="1.5"
+			x="-14"
+			y="20"
+			width="30"
+			height="50"
+			rx="4"
+			fill="#f8fafc"
+			stroke="#e2e8f0"
 		/>
-		<rect x="66" y="18" width="40" height="54" rx="4" fill="#fde2e7" />
-		<rect x="14" y="20" width="24" height="4" rx="2" fill="#9f1239" />
-		<rect x="14" y="30" width="44" height="6" rx="3" fill="#1c1917" />
-		<rect x="14" y="40" width="46" height="4" rx="2" fill="#a8a29e" />
-		<rect x="14" y="48" width="38" height="4" rx="2" fill="#a8a29e" />
-		<rect x="14" y="60" width="28" height="6" rx="3" fill="#9f1239" />
+		<rect x="-11" y="23" width="24" height="14" rx="2" fill="#ccfbf1" />
+		<rect
+			x="20"
+			y="20"
+			width="30"
+			height="50"
+			rx="4"
+			fill="#f8fafc"
+			stroke="#e2e8f0"
+		/>
+		<rect x="23" y="23" width="24" height="14" rx="2" fill="#99f6e4" />
+		<rect x="23" y="41" width="22" height="3.5" rx="1.75" fill="#0f172a" />
+		<rect x="23" y="47" width="16" height="3" rx="1.5" fill="#94a3b8" />
+		<rect x="23" y="59" width="14" height="5" rx="2.5" fill="#0f766e" />
+		<rect
+			x="54"
+			y="20"
+			width="30"
+			height="50"
+			rx="4"
+			fill="#f8fafc"
+			stroke="#e2e8f0"
+		/>
+		<rect x="57" y="23" width="24" height="14" rx="2" fill="#ccfbf1" />
+		<rect x="57" y="41" width="22" height="3.5" rx="1.75" fill="#0f172a" />
+		<rect x="57" y="47" width="16" height="3" rx="1.5" fill="#94a3b8" />
+		<rect x="57" y="59" width="14" height="5" rx="2.5" fill="#0f766e" />
+		<rect
+			x="88"
+			y="20"
+			width="30"
+			height="50"
+			rx="4"
+			fill="#f8fafc"
+			stroke="#e2e8f0"
+		/>
+		<rect x="91" y="23" width="24" height="14" rx="2" fill="#99f6e4" />
+		<rect x="91" y="41" width="22" height="3.5" rx="1.75" fill="#0f172a" />
+		<rect x="91" y="47" width="16" height="3" rx="1.5" fill="#94a3b8" />
+		<path
+			d="M40 80 H80"
+			stroke="#0f766e"
+			strokeWidth="2"
+			strokeLinecap="round"
+		/>
+		<path
+			d="M74 76 L80 80 L74 84"
+			stroke="#0f766e"
+			strokeWidth="2"
+			strokeLinecap="round"
+			strokeLinejoin="round"
+		/>
 	</svg>
 );
 
-const presetEditorialSplit = {
-	value: 'editorial-split',
-	label: __( 'Editorial Split', 'gslider-blocks' ),
+const presetMarqueeRow: Preset = {
+	value: 'marquee-row',
+	label: __( 'Marquee Row', 'gslider-blocks' ),
 	description: __(
-		'Side-by-side 2-column horizontal split with hairline border and automatic mobile stack.',
+		'A row of compact cards that keeps scrolling on its own. It stops under the mouse and with its pause button.',
 		'gslider-blocks'
 	),
-	preview: <EditorialSplitPreview />,
-	styles: editorialSplitStyles,
-	attributes: Object.entries( editorialSplitStyles ).map(
+	preview: <MarqueeRowPreview />,
+	styles: marqueeRowStyles,
+	attributes: Object.entries( marqueeRowStyles ).map(
 		( [ label, value ] ) => ( { label, value } )
 	),
 };
 
-export default presetEditorialSplit;
+export default presetMarqueeRow;

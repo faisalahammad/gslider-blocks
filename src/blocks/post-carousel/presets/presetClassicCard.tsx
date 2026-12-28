@@ -1,9 +1,10 @@
 import { __ } from '@wordpress/i18n';
 import { DEFAULT_POST_CAROUSEL_CONTENT_ORDER } from '../content-order';
+import type { Preset, PresetStyles } from '../types';
 
-export const splitHeroStyles = {
-	postLayoutMode: 'horizontal',
-	presetStyle: 'split-hero',
+export const classicCardStyles: PresetStyles = {
+	postLayoutMode: 'classic',
+	presetStyle: 'classic-card',
 	enableSpotlight: false,
 	spotlightScaleSide: 0.92,
 	spotlightOpacitySide: 0.65,
@@ -13,7 +14,7 @@ export const splitHeroStyles = {
 	heroContentAlignment: 'bottom-left',
 	newsroomMainWidth: 65,
 	newsroomQueuePosition: 'right',
-	horizontalMediaWidth: 50,
+	horizontalMediaWidth: 45,
 	horizontalMediaPosition: 'left',
 	overlayGradientScrim:
 		'linear-gradient(to top, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.64) 50%, rgba(0, 0, 0, 0.55) 88%, rgba(0, 0, 0, 0.2) 100%)',
@@ -30,16 +31,16 @@ export const splitHeroStyles = {
 	},
 	gridPageShape: '1-4',
 	carouselPerColumn: {
-		Desktop: 1,
-		Tablet: 1,
-		Mobile: 1,
+		Desktop: 3,
+		Tablet: 2,
+		Mobile: 1.2,
 	},
 	carouselPerColumnGap: {
 		Desktop: 24,
 		Tablet: 20,
 		Mobile: 16,
 	},
-	carouselEffect: 'fade',
+	carouselEffect: 'slide',
 	speed: {
 		Desktop: 800,
 		Tablet: 800,
@@ -59,7 +60,7 @@ export const splitHeroStyles = {
 	paginationType: 'bullets',
 	equalHeight: true,
 	contentOrder: [ ...DEFAULT_POST_CAROUSEL_CONTENT_ORDER ],
-	enableTaxonomyBadgeOverlay: false,
+	enableTaxonomyBadgeOverlay: true,
 	imageHeight: {
 		Desktop: '',
 		Tablet: '',
@@ -68,10 +69,10 @@ export const splitHeroStyles = {
 	postCardNormalBackgroundType: 'classic',
 	postCardNormalClassicColor: '#ffffff',
 	postCardPaddingDesktop: {
-		top: '',
-		right: '',
-		bottom: '',
-		left: '',
+		top: '16',
+		right: '16',
+		bottom: '16',
+		left: '16',
 	},
 	postCardBorder: 'solid',
 	postCardBorderDesktop: {
@@ -82,18 +83,18 @@ export const splitHeroStyles = {
 	},
 	postCardBorderColor: '#e2e8f0',
 	postCardBorderRadiusDesktop: {
-		top: '20',
-		right: '20',
-		bottom: '20',
-		left: '20',
+		top: '16',
+		right: '16',
+		bottom: '16',
+		left: '16',
 	},
 	postCardBoxShadowCssValue: '',
 	postCardBoxShadowHoverCssValue: '',
 	postTitleFontFamily: '',
 	postTitleFontSize: {
-		Desktop: '32',
-		Tablet: '26',
-		Mobile: '22',
+		Desktop: '18',
+		Tablet: '18',
+		Mobile: '18',
 	},
 	postTitleFontWeight: '600',
 	postTitleLineHeight: {
@@ -107,8 +108,8 @@ export const splitHeroStyles = {
 		Mobile: 'px',
 	},
 	postTitleNormalBackgroundType: 'classic',
-	postTitleNormalClassicColor: '#0f172a',
-	postTitleHoverClassicColor: '#1d4ed8',
+	postTitleNormalClassicColor: '#111c2d',
+	postTitleHoverClassicColor: '#000000',
 	postTitleDesktopMargin: {
 		top: '',
 		right: '',
@@ -116,11 +117,11 @@ export const splitHeroStyles = {
 		left: '',
 	},
 	postExcerptFontSize: {
-		Desktop: '17',
+		Desktop: '16',
 		Tablet: '16',
 		Mobile: '16',
 	},
-	postExcerptColor: '#475569',
+	postExcerptColor: '#45464d',
 	postExcerptLineHeight: {
 		Desktop: '',
 		Tablet: '',
@@ -137,17 +138,17 @@ export const splitHeroStyles = {
 		bottom: '',
 		left: '',
 	},
-	authorNameColor: '#0f172a',
-	postDateColor: '#475569',
-	postCategoryColor: '#1d4ed8',
-	postCategoryColorHover: '#1e40af',
+	authorNameColor: '#111c2d',
+	postDateColor: '#45464d',
+	postCategoryColor: '',
+	postCategoryColorHover: '',
 	postCategoryFontSize: {
 		Desktop: '13',
 		Tablet: '13',
 		Mobile: '13',
 	},
-	postCategoryFontWeight: '600',
-	postCategoryTextTransform: 'uppercase',
+	postCategoryFontWeight: '',
+	postCategoryTextTransform: '',
 	postCategoryLetterSpacing: {
 		Desktop: '',
 		Tablet: '',
@@ -159,9 +160,9 @@ export const splitHeroStyles = {
 	readMoreButtonIconColor: '#ffffff',
 	readMoreButtonIconColorHover: '#ffffff',
 	readMoreButtonNormalBackgroundType: 'classic',
-	readMoreButtonNormalClassicColor: '#1d4ed8',
+	readMoreButtonNormalClassicColor: '#111c2d',
 	readMoreButtonHoverBackgroundType: 'classic',
-	readMoreButtonHoverClassicColor: '#1e40af',
+	readMoreButtonHoverClassicColor: '#000000',
 	readMoreButtonTextDecoration: 'none',
 	readMoreButtonDesktopPadding: {
 		top: '',
@@ -180,7 +181,7 @@ export const splitHeroStyles = {
 	readMoreButtonHoverAnimation: 'none',
 };
 
-const SplitHeroPreview = () => (
+const ClassicCardPreview = () => (
 	<svg
 		viewBox="0 0 120 90"
 		width="120"
@@ -189,37 +190,36 @@ const SplitHeroPreview = () => (
 		aria-hidden="true"
 	>
 		<rect
-			x="6"
-			y="10"
-			width="108"
-			height="70"
-			rx="8"
+			x="10"
+			y="6"
+			width="100"
+			height="78"
+			rx="6"
 			fill="#ffffff"
-			stroke="#e2e8f0"
+			stroke="#cbd5e1"
 			strokeWidth="1.5"
 		/>
-		<rect x="6" y="10" width="54" height="70" rx="8" fill="#bfdbfe" />
-		<rect x="68" y="20" width="22" height="4" rx="2" fill="#1d4ed8" />
-		<rect x="68" y="29" width="40" height="7" rx="2" fill="#0f172a" />
-		<rect x="68" y="39" width="30" height="7" rx="2" fill="#0f172a" />
-		<rect x="68" y="51" width="40" height="3.5" rx="1.75" fill="#94a3b8" />
-		<rect x="68" y="57" width="34" height="3.5" rx="1.75" fill="#94a3b8" />
-		<rect x="68" y="66" width="24" height="7" rx="3.5" fill="#1d4ed8" />
+		<rect x="16" y="12" width="88" height="34" rx="4" fill="#dbeafe" />
+		<rect x="20" y="16" width="22" height="6" rx="3" fill="#007cba" />
+		<rect x="16" y="52" width="76" height="6" rx="3" fill="#334155" />
+		<rect x="16" y="62" width="88" height="4" rx="2" fill="#94a3b8" />
+		<rect x="16" y="72" width="32" height="6" rx="3" fill="#007cba" />
 	</svg>
 );
 
-const presetSplitHero = {
-	value: 'split-hero',
-	label: __( 'Split Hero', 'gslider-blocks' ),
+const presetClassicCard: Preset = {
+	value: 'classic-card',
+	label: __( 'Classic Card', 'gslider-blocks' ),
 	description: __(
-		'One large story at a time: the image on one half and a big headline with the excerpt on the other. On phones the image sits above the text.',
+		'Standard 16:9 media top card with floating category badge and bottom-aligned CTA.',
 		'gslider-blocks'
 	),
-	preview: <SplitHeroPreview />,
-	styles: splitHeroStyles,
-	attributes: Object.entries( splitHeroStyles ).map(
+	isDefault: true,
+	preview: <ClassicCardPreview />,
+	styles: classicCardStyles,
+	attributes: Object.entries( classicCardStyles ).map(
 		( [ label, value ] ) => ( { label, value } )
 	),
 };
 
-export default presetSplitHero;
+export default presetClassicCard;

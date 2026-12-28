@@ -1,12 +1,13 @@
 import { __ } from '@wordpress/i18n';
 import { DEFAULT_POST_CAROUSEL_CONTENT_ORDER } from '../content-order';
+import type { Preset, PresetStyles } from '../types';
 
-export const spotlightCenterStyles = {
+export const coverflowStyles: PresetStyles = {
 	postLayoutMode: 'classic',
-	presetStyle: 'spotlight-center',
+	presetStyle: 'coverflow',
 	enableSpotlight: true,
-	spotlightScaleSide: 0.92,
-	spotlightOpacitySide: 0.65,
+	spotlightScaleSide: 0.96,
+	spotlightOpacitySide: 0.8,
 	heroHeightDesktop: 520,
 	heroHeightTablet: 420,
 	heroHeightMobile: 400,
@@ -30,16 +31,16 @@ export const spotlightCenterStyles = {
 	},
 	gridPageShape: '1-4',
 	carouselPerColumn: {
-		Desktop: 1.6,
-		Tablet: 1.3,
+		Desktop: 3,
+		Tablet: 2,
 		Mobile: 1,
 	},
 	carouselPerColumnGap: {
 		Desktop: 24,
-		Tablet: 18,
+		Tablet: 20,
 		Mobile: 16,
 	},
-	carouselEffect: 'slide',
+	carouselEffect: 'coverflow',
 	speed: {
 		Desktop: 800,
 		Tablet: 800,
@@ -66,7 +67,7 @@ export const spotlightCenterStyles = {
 		Mobile: '',
 	},
 	postCardNormalBackgroundType: 'classic',
-	postCardNormalClassicColor: '#f8faff',
+	postCardNormalClassicColor: '#ffffff',
 	postCardPaddingDesktop: {
 		top: '16',
 		right: '16',
@@ -80,20 +81,20 @@ export const spotlightCenterStyles = {
 		bottom: '1',
 		left: '1',
 	},
-	postCardBorderColor: '#dbe4ff',
+	postCardBorderColor: '#f1e5d1',
 	postCardBorderRadiusDesktop: {
-		top: '20',
-		right: '20',
-		bottom: '20',
-		left: '20',
+		top: '16',
+		right: '16',
+		bottom: '16',
+		left: '16',
 	},
 	postCardBoxShadowCssValue: '',
 	postCardBoxShadowHoverCssValue: '',
 	postTitleFontFamily: '',
 	postTitleFontSize: {
-		Desktop: '22',
-		Tablet: '20',
-		Mobile: '20',
+		Desktop: '19',
+		Tablet: '18',
+		Mobile: '18',
 	},
 	postTitleFontWeight: '600',
 	postTitleLineHeight: {
@@ -107,8 +108,8 @@ export const spotlightCenterStyles = {
 		Mobile: 'px',
 	},
 	postTitleNormalBackgroundType: 'classic',
-	postTitleNormalClassicColor: '#1e1b4b',
-	postTitleHoverClassicColor: '#3730a3',
+	postTitleNormalClassicColor: '#1c1917',
+	postTitleHoverClassicColor: '#b45309',
 	postTitleDesktopMargin: {
 		top: '',
 		right: '',
@@ -120,7 +121,7 @@ export const spotlightCenterStyles = {
 		Tablet: '16',
 		Mobile: '16',
 	},
-	postExcerptColor: '#475569',
+	postExcerptColor: '#57534e',
 	postExcerptLineHeight: {
 		Desktop: '',
 		Tablet: '',
@@ -137,8 +138,8 @@ export const spotlightCenterStyles = {
 		bottom: '',
 		left: '',
 	},
-	authorNameColor: '#1e1b4b',
-	postDateColor: '#475569',
+	authorNameColor: '#1c1917',
+	postDateColor: '#57534e',
 	postCategoryColor: '',
 	postCategoryColorHover: '',
 	postCategoryFontSize: {
@@ -153,15 +154,15 @@ export const spotlightCenterStyles = {
 		Tablet: '',
 		Mobile: '',
 	},
-	readMoreButtonWidth: 'full',
+	readMoreButtonWidth: 'inline',
 	readMoreButtonColor: '#ffffff',
 	readMoreButtonColorHover: '#ffffff',
 	readMoreButtonIconColor: '#ffffff',
 	readMoreButtonIconColorHover: '#ffffff',
 	readMoreButtonNormalBackgroundType: 'classic',
-	readMoreButtonNormalClassicColor: '#4f46e5',
+	readMoreButtonNormalClassicColor: '#b45309',
 	readMoreButtonHoverBackgroundType: 'classic',
-	readMoreButtonHoverClassicColor: '#3730a3',
+	readMoreButtonHoverClassicColor: '#92400e',
 	readMoreButtonTextDecoration: 'none',
 	readMoreButtonDesktopPadding: {
 		top: '',
@@ -180,7 +181,7 @@ export const spotlightCenterStyles = {
 	readMoreButtonHoverAnimation: 'none',
 };
 
-const SpotlightCenterPreview = () => (
+const CoverflowPreview = () => (
 	<svg
 		viewBox="0 0 120 90"
 		width="120"
@@ -188,58 +189,43 @@ const SpotlightCenterPreview = () => (
 		fill="none"
 		aria-hidden="true"
 	>
-		<g opacity="0.55">
-			<rect
-				x="6"
-				y="18"
-				width="22"
-				height="54"
-				rx="5"
-				fill="#f8faff"
-				stroke="#dbe4ff"
-			/>
-			<rect x="9" y="22" width="16" height="16" rx="3" fill="#c7d2fe" />
-			<rect
-				x="92"
-				y="18"
-				width="22"
-				height="54"
-				rx="5"
-				fill="#f8faff"
-				stroke="#dbe4ff"
-			/>
-			<rect x="95" y="22" width="16" height="16" rx="3" fill="#c7d2fe" />
-		</g>
+		<path d="M6 22 L30 16 L30 74 L6 68 Z" fill="#fffbeb" stroke="#f1e5d1" />
+		<path d="M9 25 L27 21 L27 36 L9 38 Z" fill="#fde68a" />
+		<path
+			d="M114 22 L90 16 L90 74 L114 68 Z"
+			fill="#fffbeb"
+			stroke="#f1e5d1"
+		/>
+		<path d="M111 25 L93 21 L93 36 L111 38 Z" fill="#fde68a" />
 		<rect
-			x="31"
+			x="34"
 			y="8"
-			width="58"
+			width="52"
 			height="74"
-			rx="8"
-			fill="#f8faff"
-			stroke="#4f46e5"
+			rx="6"
+			fill="#ffffff"
+			stroke="#b45309"
 			strokeWidth="1.5"
 		/>
-		<rect x="36" y="13" width="48" height="28" rx="4" fill="#c7d2fe" />
-		<rect x="40" y="17" width="16" height="5" rx="2.5" fill="#4f46e5" />
-		<rect x="36" y="47" width="44" height="5" rx="2.5" fill="#1e1b4b" />
-		<rect x="36" y="56" width="38" height="3.5" rx="1.75" fill="#94a3b8" />
-		<rect x="36" y="68" width="48" height="7" rx="3.5" fill="#4f46e5" />
+		<rect x="39" y="13" width="42" height="26" rx="3" fill="#fcd34d" />
+		<rect x="39" y="45" width="38" height="5" rx="2" fill="#1c1917" />
+		<rect x="39" y="54" width="32" height="3.5" rx="1.75" fill="#a8a29e" />
+		<rect x="39" y="68" width="24" height="7" rx="3.5" fill="#b45309" />
 	</svg>
 );
 
-const presetSpotlightCenter = {
-	value: 'spotlight-center',
-	label: __( 'Centered Spotlight', 'gslider-blocks' ),
+const presetCoverflow: Preset = {
+	value: 'coverflow',
+	label: __( 'Coverflow', 'gslider-blocks' ),
 	description: __(
-		'One post in focus at full size with a soft shadow, and the posts on either side shown smaller and dimmed.',
+		'Three cards with the middle one in front and the side cards turned away in 3D. On phones one card shows.',
 		'gslider-blocks'
 	),
-	preview: <SpotlightCenterPreview />,
-	styles: spotlightCenterStyles,
-	attributes: Object.entries( spotlightCenterStyles ).map(
+	preview: <CoverflowPreview />,
+	styles: coverflowStyles,
+	attributes: Object.entries( coverflowStyles ).map(
 		( [ label, value ] ) => ( { label, value } )
 	),
 };
 
-export default presetSpotlightCenter;
+export default presetCoverflow;

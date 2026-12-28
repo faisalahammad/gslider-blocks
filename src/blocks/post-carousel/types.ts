@@ -46,6 +46,22 @@ export interface GridSwiperWrapperProps {
 	children: ReactNode;
 }
 
+/** The values a preset sets. */
+export type PresetStyles = Partial< PostCarouselAttributes >;
+
+/** A preset as the picker and the toolbar menu show it. */
+export interface Preset {
+	value: string;
+	label: string;
+	description: string;
+	isDefault?: boolean;
+	/** The thumbnail. */
+	preview: ReactNode;
+	styles: PresetStyles;
+	/** The same values as a list. `label` is the name of an attribute. */
+	attributes: { label: string; value: unknown }[];
+}
+
 /** What decides the place of the category and tag labels, without the prefix. */
 export type LabelAttribute =
 	| `${ Device }MarginCssStyle`

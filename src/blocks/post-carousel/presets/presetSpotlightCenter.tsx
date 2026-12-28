@@ -1,10 +1,11 @@
 import { __ } from '@wordpress/i18n';
 import { DEFAULT_POST_CAROUSEL_CONTENT_ORDER } from '../content-order';
+import type { Preset, PresetStyles } from '../types';
 
-export const overlayGridStyles = {
-	postLayoutMode: 'grid',
-	presetStyle: 'overlay-grid',
-	enableSpotlight: false,
+export const spotlightCenterStyles: PresetStyles = {
+	postLayoutMode: 'classic',
+	presetStyle: 'spotlight-center',
+	enableSpotlight: true,
 	spotlightScaleSide: 0.92,
 	spotlightOpacitySide: 0.65,
 	heroHeightDesktop: 520,
@@ -15,9 +16,6 @@ export const overlayGridStyles = {
 	newsroomQueuePosition: 'right',
 	horizontalMediaWidth: 45,
 	horizontalMediaPosition: 'left',
-	equalHeight: true,
-	contentOrder: [ ...DEFAULT_POST_CAROUSEL_CONTENT_ORDER ],
-	enableTaxonomyBadgeOverlay: true,
 	overlayGradientScrim:
 		'linear-gradient(to top, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.64) 50%, rgba(0, 0, 0, 0.55) 88%, rgba(0, 0, 0, 0.2) 100%)',
 	overlayScrimHeight: 75,
@@ -33,13 +31,13 @@ export const overlayGridStyles = {
 	},
 	gridPageShape: '1-4',
 	carouselPerColumn: {
-		Desktop: 1,
-		Tablet: 1,
+		Desktop: 1.6,
+		Tablet: 1.3,
 		Mobile: 1,
 	},
 	carouselPerColumnGap: {
 		Desktop: 24,
-		Tablet: 20,
+		Tablet: 18,
 		Mobile: 16,
 	},
 	carouselEffect: 'slide',
@@ -60,40 +58,43 @@ export const overlayGridStyles = {
 	pauseOnHover: true,
 	showAutoplayProgress: false,
 	paginationType: 'bullets',
+	equalHeight: true,
+	contentOrder: [ ...DEFAULT_POST_CAROUSEL_CONTENT_ORDER ],
+	enableTaxonomyBadgeOverlay: true,
 	imageHeight: {
 		Desktop: '',
 		Tablet: '',
 		Mobile: '',
 	},
 	postCardNormalBackgroundType: 'classic',
-	postCardNormalClassicColor: '',
+	postCardNormalClassicColor: '#f8faff',
 	postCardPaddingDesktop: {
-		top: '',
-		right: '',
-		bottom: '',
-		left: '',
+		top: '16',
+		right: '16',
+		bottom: '16',
+		left: '16',
 	},
-	postCardBorder: 'none',
+	postCardBorder: 'solid',
 	postCardBorderDesktop: {
-		top: '',
-		right: '',
-		bottom: '',
-		left: '',
+		top: '1',
+		right: '1',
+		bottom: '1',
+		left: '1',
 	},
-	postCardBorderColor: '',
+	postCardBorderColor: '#dbe4ff',
 	postCardBorderRadiusDesktop: {
-		top: '14',
-		right: '14',
-		bottom: '14',
-		left: '14',
+		top: '20',
+		right: '20',
+		bottom: '20',
+		left: '20',
 	},
 	postCardBoxShadowCssValue: '',
 	postCardBoxShadowHoverCssValue: '',
 	postTitleFontFamily: '',
 	postTitleFontSize: {
-		Desktop: '28',
-		Tablet: '24',
-		Mobile: '22',
+		Desktop: '22',
+		Tablet: '20',
+		Mobile: '20',
 	},
 	postTitleFontWeight: '600',
 	postTitleLineHeight: {
@@ -107,8 +108,8 @@ export const overlayGridStyles = {
 		Mobile: 'px',
 	},
 	postTitleNormalBackgroundType: 'classic',
-	postTitleNormalClassicColor: '#ffffff',
-	postTitleHoverClassicColor: '#e2e8f0',
+	postTitleNormalClassicColor: '#1e1b4b',
+	postTitleHoverClassicColor: '#3730a3',
 	postTitleDesktopMargin: {
 		top: '',
 		right: '',
@@ -120,7 +121,7 @@ export const overlayGridStyles = {
 		Tablet: '16',
 		Mobile: '16',
 	},
-	postExcerptColor: 'rgba(255, 255, 255, 0.88)',
+	postExcerptColor: '#475569',
 	postExcerptLineHeight: {
 		Desktop: '',
 		Tablet: '',
@@ -137,8 +138,8 @@ export const overlayGridStyles = {
 		bottom: '',
 		left: '',
 	},
-	authorNameColor: '#ffffff',
-	postDateColor: 'rgba(255, 255, 255, 0.8)',
+	authorNameColor: '#1e1b4b',
+	postDateColor: '#475569',
 	postCategoryColor: '',
 	postCategoryColorHover: '',
 	postCategoryFontSize: {
@@ -153,15 +154,15 @@ export const overlayGridStyles = {
 		Tablet: '',
 		Mobile: '',
 	},
-	readMoreButtonWidth: 'inline',
-	readMoreButtonColor: '#111c2d',
-	readMoreButtonColorHover: '#111c2d',
-	readMoreButtonIconColor: '#111c2d',
-	readMoreButtonIconColorHover: '#111c2d',
+	readMoreButtonWidth: 'full',
+	readMoreButtonColor: '#ffffff',
+	readMoreButtonColorHover: '#ffffff',
+	readMoreButtonIconColor: '#ffffff',
+	readMoreButtonIconColorHover: '#ffffff',
 	readMoreButtonNormalBackgroundType: 'classic',
-	readMoreButtonNormalClassicColor: '#ffffff',
+	readMoreButtonNormalClassicColor: '#4f46e5',
 	readMoreButtonHoverBackgroundType: 'classic',
-	readMoreButtonHoverClassicColor: '#e2e8f0',
+	readMoreButtonHoverClassicColor: '#3730a3',
 	readMoreButtonTextDecoration: 'none',
 	readMoreButtonDesktopPadding: {
 		top: '',
@@ -180,7 +181,7 @@ export const overlayGridStyles = {
 	readMoreButtonHoverAnimation: 'none',
 };
 
-const OverlayGridPreview = () => (
+const SpotlightCenterPreview = () => (
 	<svg
 		viewBox="0 0 120 90"
 		width="120"
@@ -188,49 +189,58 @@ const OverlayGridPreview = () => (
 		fill="none"
 		aria-hidden="true"
 	>
-		<rect x="6" y="10" width="56" height="70" rx="5" fill="#93c5fd" />
-		<rect x="65" y="10" width="23" height="33.5" rx="4" fill="#a5b4fc" />
-		<rect x="91" y="10" width="23" height="33.5" rx="4" fill="#fca5a5" />
-		<rect x="65" y="46.5" width="23" height="33.5" rx="4" fill="#86efac" />
-		<rect x="91" y="46.5" width="23" height="33.5" rx="4" fill="#fcd34d" />
+		<g opacity="0.55">
+			<rect
+				x="6"
+				y="18"
+				width="22"
+				height="54"
+				rx="5"
+				fill="#f8faff"
+				stroke="#dbe4ff"
+			/>
+			<rect x="9" y="22" width="16" height="16" rx="3" fill="#c7d2fe" />
+			<rect
+				x="92"
+				y="18"
+				width="22"
+				height="54"
+				rx="5"
+				fill="#f8faff"
+				stroke="#dbe4ff"
+			/>
+			<rect x="95" y="22" width="16" height="16" rx="3" fill="#c7d2fe" />
+		</g>
 		<rect
-			x="6"
-			y="52"
-			width="56"
-			height="28"
-			rx="5"
-			fill="#0f172a"
-			fillOpacity="0.55"
+			x="31"
+			y="8"
+			width="58"
+			height="74"
+			rx="8"
+			fill="#f8faff"
+			stroke="#4f46e5"
+			strokeWidth="1.5"
 		/>
-		<rect x="11" y="60" width="40" height="5" rx="2.5" fill="#ffffff" />
-		<rect
-			x="11"
-			y="69"
-			width="28"
-			height="4"
-			rx="2"
-			fill="#e2e8f0"
-			fillOpacity="0.85"
-		/>
-		<rect x="68" y="35" width="17" height="3" rx="1.5" fill="#ffffff" />
-		<rect x="94" y="35" width="17" height="3" rx="1.5" fill="#ffffff" />
-		<rect x="68" y="71.5" width="17" height="3" rx="1.5" fill="#ffffff" />
-		<rect x="94" y="71.5" width="17" height="3" rx="1.5" fill="#ffffff" />
+		<rect x="36" y="13" width="48" height="28" rx="4" fill="#c7d2fe" />
+		<rect x="40" y="17" width="16" height="5" rx="2.5" fill="#4f46e5" />
+		<rect x="36" y="47" width="44" height="5" rx="2.5" fill="#1e1b4b" />
+		<rect x="36" y="56" width="38" height="3.5" rx="1.75" fill="#94a3b8" />
+		<rect x="36" y="68" width="48" height="7" rx="3.5" fill="#4f46e5" />
 	</svg>
 );
 
-const presetOverlayGrid = {
-	value: 'overlay-grid',
-	label: __( 'Overlay Grid', 'gslider-blocks' ),
+const presetSpotlightCenter: Preset = {
+	value: 'spotlight-center',
+	label: __( 'Centered Spotlight', 'gslider-blocks' ),
 	description: __(
-		'A front page that turns: pages of one large and four small photo tiles with the text over a dark scrim. Small tiles show the title and date.',
+		'One post in focus at full size with a soft shadow, and the posts on either side shown smaller and dimmed.',
 		'gslider-blocks'
 	),
-	preview: <OverlayGridPreview />,
-	styles: overlayGridStyles,
-	attributes: Object.entries( overlayGridStyles ).map(
+	preview: <SpotlightCenterPreview />,
+	styles: spotlightCenterStyles,
+	attributes: Object.entries( spotlightCenterStyles ).map(
 		( [ label, value ] ) => ( { label, value } )
 	),
 };
 
-export default presetOverlayGrid;
+export default presetSpotlightCenter;
