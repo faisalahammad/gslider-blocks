@@ -286,6 +286,8 @@ for ( const how of [ 'swipe', 'button', 'key' ] as const ) {
 		} else if ( how === 'button' ) {
 			await page.locator( '.zenlightbox-close' ).click();
 		} else {
+			// Firefox shows a ring only when a key moved focus before.
+			await page.keyboard.press( 'Tab' );
 			await page.locator( '.zenlightbox-close' ).focus();
 			await page.keyboard.press( 'Enter' );
 		}
