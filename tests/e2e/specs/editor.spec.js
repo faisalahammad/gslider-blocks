@@ -117,6 +117,27 @@ for ( const block of BLOCKS ) {
 	} );
 }
 
+/**
+ * Names of the blocks of the plugin that the inserter offers.
+ *
+ * @param {Object} page Playwright page.
+ * @return {Promise<string[]>} The names without the prefix.
+ */
+const offered = ( page ) =>
+	page.evaluate( () =>
+		window.wp.data
+			.select( 'core/block-editor' )
+			.getInserterItems()
+			.map( ( { name } ) => name.split( '/' ) )
+			.filter( ( [ prefix ] ) => prefix === 'gslider-blocks' )
+			.map( ( [ , name ] ) => name )
+	);
+
+test( 'the inserter offers every block', async ( { page } ) => {
+	await openEditor( page, '/wp-admin/post-new.php?post_type=page' );
+	expect( await offered( page ) ).toEqual( expect.arrayContaining( BLOCKS ) );
+} );
+
 test( 'a new testimonial has the spacing its settings show, a saved one keeps its own', async ( {
 	page,
 } ) => {
@@ -2139,6 +2160,65 @@ test( 'a comparison takes an alternative text and swaps its images', async ( {
 		window.wp.data.dispatch( 'core/editor' ).undo()
 	);
 	await expect.poll( images ).toEqual( typed );
+} );
+
+test( 'the images of a comparison can be changed in a locked pattern', async ( {
+	page,
+} ) => {
+	const { frame } = await openComparison( page );
+	const images = () =>
+		frame
+			.locator( '.gslider-before-after-image' )
+			.evaluateAll( ( all ) =>
+				all.map( ( { src } ) => src.split( '/' ).pop() )
+			);
+	const [ before, after ] = await images();
+	await page.evaluate( () => {
+		const { createBlock, cloneBlock } = window.wp.blocks;
+		const { select, dispatch } = window.wp.data;
+		const comparison = select( 'core/block-editor' )
+			.getBlocks()
+			.find( ( { name } ) => name === 'gslider-blocks/before-after' );
+		dispatch( 'core/block-editor' ).resetBlocks( [
+			createBlock( 'core/group', { templateLock: 'contentOnly' }, [
+				cloneBlock( comparison ),
+			] ),
+		] );
+	} );
+	await expect.poll( images ).toEqual( [ before, after ] );
+
+	await frame.click( { position: { x: 20, y: 20 } } );
+	await page.getByRole( 'button', { name: 'Swap images' } ).click();
+	await expect.poll( images ).toEqual( [ after, before ] );
+} );
+
+test( 'a comparison that is switched off leaves the inserter and stays on its page', async ( {
+	page,
+	baseURL,
+} ) => {
+	// The switch is off for this browser only: site/filters.php reads the cookie.
+	await page
+		.context()
+		.addCookies( [
+			{ name: 'e2e_disabled_block', value: 'before-after', url: baseURL },
+		] );
+	const { frame } = await openComparison( page );
+	const names = await offered( page );
+	expect( names ).toContain( 'base' );
+	expect( names ).not.toContain( 'before-after' );
+	await expect(
+		page
+			.frameLocator( 'iframe[name="editor-canvas"]' )
+			.locator( '.block-editor-warning' )
+	).toHaveCount( 0 );
+	await expect( frame.locator( '.gslider-before-after-image' ) ).toHaveCount(
+		2
+	);
+
+	const response = await page.request.get( '/before-after/' );
+	expect( await response.text() ).toContain(
+		'class="gslider-before-after-frame'
+	);
 } );
 
 /**

@@ -57,8 +57,7 @@ var block_default = {
     html: false,
     anchor: false,
     customClassName: false,
-    align: ["wide", "full"],
-    inserter: false
+    align: ["wide", "full"]
   },
   textdomain: "gslider-blocks",
   editorScript: "file:./index.js",
@@ -645,6 +644,8 @@ var captionAttributes_default = captionAttributes;
 var itemsAttributes = {
   items: {
     type: "array",
+    /** In a locked pattern the author can still change the images. */
+    role: "content",
     default: [],
     items: {
       type: "object",

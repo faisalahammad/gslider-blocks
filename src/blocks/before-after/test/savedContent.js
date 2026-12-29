@@ -55,8 +55,8 @@ describe( 'A saved Before/After block', () => {
 		expect( opened.resaved ).toBe( content );
 	} );
 
-	it( 'is not in the inserter and names no slider library', () => {
-		expect( metadata.supports.inserter ).toBe( false );
+	it( 'is in the inserter and names no slider library', () => {
+		expect( metadata.supports ).not.toHaveProperty( 'inserter' );
 		expect( JSON.stringify( metadata ) ).not.toContain( 'swiper' );
 	} );
 } );

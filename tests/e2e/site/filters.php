@@ -23,6 +23,15 @@ add_filter(
 	}
 );
 
+// A block that is switched off in the dashboard, for one browser and not for the
+// tests that run beside it.
+add_filter(
+	'pre_option_gslider_disabled_blocks',
+	static function ( $value ) {
+		return isset( $_COOKIE['e2e_disabled_block'] ) ? array( sanitize_key( $_COOKIE['e2e_disabled_block'] ) ) : $value;
+	}
+);
+
 // The menu of the theme lists every page. The 60 and more filtered ones would
 // make the header of every other page taller.
 add_filter(

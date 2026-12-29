@@ -6,6 +6,8 @@
 const itemsAttributes = {
 	items: {
 		type: 'array',
+		/** In a locked pattern the author can still change the images. */
+		role: 'content',
 		default: [],
 		items: {
 			type: 'object',

@@ -807,6 +807,20 @@ class DashboardTest {
 		}
 		echo "OK: hide_disabled_from_inserter leaves other blocks untouched\n";
 
+		// The Before/After block has no inserter support of its own: the switch alone decides.
+		$before_after = [ 'supports' => [ 'align' => [ 'wide', 'full' ] ] ];
+		if ( $before_after !== $dashboard->hide_disabled_from_inserter( $before_after, 'gslider-blocks/before-after' ) ) {
+			fwrite( STDERR, "FAIL: before-after switched on must pass through unchanged\n" );
+			exit( 1 );
+		}
+		$wp_options['gslider_disabled_blocks'] = [ 'before-after' ];
+		$args = $dashboard->hide_disabled_from_inserter( $before_after, 'gslider-blocks/before-after' );
+		if ( false !== ( $args['supports']['inserter'] ?? null ) ) {
+			fwrite( STDERR, "FAIL: before-after switched off must leave the inserter, got: " . json_encode( $args ) . "\n" );
+			exit( 1 );
+		}
+		echo "OK: hide_disabled_from_inserter decides about before-after\n";
+
 		// Flexi Content cascade covers the child item block.
 		$wp_options['gslider_disabled_blocks'] = [ 'flexi-content' ];
 		$args = $dashboard->hide_disabled_from_inserter( [], 'gslider-blocks/flexi-content-item' );

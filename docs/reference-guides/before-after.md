@@ -4,7 +4,7 @@
 
 The block is dynamic: `save` returns `null` and `render.php` calls `BeforeAfterRenderer::render()`. It does not load the slider library: `block.json` does not name the Swiper handle in `viewScript`.
 
-The block is hidden from the inserter (`"inserter": false` in `block.json`). A block that is already in a post opens, saves and shows as usual.
+The block is in the inserter, unless it is switched off in the dashboard. Its preview shows two sample pictures from `assets/images/patterns/`.
 
 ## 1. Files
 
@@ -134,6 +134,7 @@ The value is the share of the before image, from 0% to 100%, always with the per
 | `beforeAlt`, `afterAlt` | string | Alt text. Empty shows the text of the media library |
 
 - The controls of the block edit the first entry.
+- `items` has `role: 'content'`. In a pattern that is locked to its content, the author can still swap and replace the images with the toolbar.
 - `ItemDefaults::complete()` in PHP and `completeItem()` in `items.ts` give an entry every key with its default and type. A new key is added to both, to `itemsAttributes.ts` and to the page generator of the MCP server.
 - A key is never renamed, because saved posts and PHP read it by name.
 - A key that holds formatted text ends in `Html`. Every other text key is plain text.
@@ -170,7 +171,7 @@ So structure and behavior belong in `style.scss` and in the script. `blockStyle`
 | `packages/mcp-server/scripts/test-generate.js` | The page generator (`npm --prefix packages/mcp-server run test:generate`) |
 | `tests/phpunit/RestApi/BlockParserTest.php` | The REST output and the generated defaults (`composer test`) |
 | `tests/e2e/specs/before-after.spec.js` | The block in a real browser, on the pages `before-after*` of `tests/e2e/site/`: mouse, finger, keys, Back button, two blocks, hidden containers, late images, a sticky bar, right-to-left, forced colors, reduced motion, no scripts (`npm run test:e2e -- -g before-after`) |
-| `tests/e2e/specs/editor.spec.js` | The first click only selects the block, and a drag does not mark the post as changed |
+| `tests/e2e/specs/editor.spec.js` | The inserter offers the block, and not while it is switched off in the dashboard; the first click only selects the block; a drag does not mark the post as changed; the images can be changed in a locked pattern |
 
 `test/fixtures/content/author.html` holds a block as the editor saves it. The browser tests store it as an Author, whose content WordPress filters, and the test "works on a page that an Author saves" uses that page. A new setting gets its own test in `before-after.spec.js`, and a page of its own when it needs one. See the [README of the browser tests](../../tests/e2e/README.md).
 
