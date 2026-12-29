@@ -15,6 +15,7 @@ import { Spinner } from '@wordpress/components';
 import useBlockIdGenerator from '@Utils/useBlockIdGenerator';
 import usePostQuery from '@Utils/hooks/usePostQuery';
 import { getPostQueryArgs } from '@Utils/getPostQueryArgs';
+import { resolveRelatedPosts } from '@Utils/relatedPosts';
 import { decodeHtmlEntities, getSiteFormattedDate } from '@Utils/postHelpers';
 import LoadGoogleFont from '@Utils/loadGoogleFont';
 import { useDeviceType } from '@Utils/displayType';
@@ -122,7 +123,6 @@ export default function Edit( {
 		labelFontFamily,
 		headlineFontFamily,
 		dateFontFamily,
-		useRelatedPostsQuery,
 		postType,
 	} = attributes;
 
@@ -164,15 +164,20 @@ export default function Edit( {
 				taxonomies:
 					( select( 'core' ) as CoreSelectors ).getTaxonomies?.() ||
 					NO_ITEMS,
-				postCategories:
-					editor.getEditedPostAttribute?.( 'categories' ) || NO_ITEMS,
-				postTags: editor.getEditedPostAttribute?.( 'tags' ) || NO_ITEMS,
+				postCategories: editor.getEditedPostAttribute?.( 'categories' ),
+				postTags: editor.getEditedPostAttribute?.( 'tags' ),
 				currentType: editor.getCurrentPostType?.() ?? null,
 			};
 		}, [] );
 
-	const queryArgs = getPostQueryArgs(
+	// Related posts need a post: a page or a template shows the normal query.
+	const queryAttributes = resolveRelatedPosts(
 		attributes,
+		postCategories,
+		postTags
+	);
+	const queryArgs = getPostQueryArgs(
+		queryAttributes,
 		// The server runs one query and reads the Desktop count and offset.
 		'Desktop',
 		currentPostId,
@@ -182,7 +187,9 @@ export default function Edit( {
 	);
 	const { posts: queriedPosts, isLoading } = usePostQuery(
 		queryArgs,
-		useRelatedPostsQuery && currentType ? currentType : postType
+		queryAttributes.useRelatedPostsQuery && currentType
+			? currentType
+			: postType
 	);
 	const posts: TickerPost[] | null = preview ? PREVIEW_POSTS : queriedPosts;
 	const postCount = posts?.length || 0;

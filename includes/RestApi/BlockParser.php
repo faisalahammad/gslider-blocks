@@ -1352,7 +1352,7 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 					}
 				}
 
-				$query_options = PostQueryBuilder::parse_query_options( $attrs );
+				$query_options = PostQueryBuilder::parse_query_options( $attrs, $host_post_id );
 				$query_args    = PostQueryBuilder::build_query_args( $query_options, $host_post_id );
 				$context       = PostCarouselRenderer::build_render_context( $attrs );
 				$posts_query   = new \WP_Query( $query_args );
@@ -1482,7 +1482,7 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 				return [];
 			}
 
-			$query_options = PostQueryBuilder::parse_query_options( $attrs );
+			$query_options = PostQueryBuilder::parse_query_options( $attrs, $host_post_id );
 			$posts_query   = new \WP_Query( PostQueryBuilder::build_query_args( $query_options, $host_post_id ) );
 			$posts         = is_array( $posts_query->posts ) ? array_slice( $posts_query->posts, 0, (int) $query_options['posts_per_page'] ) : [];
 

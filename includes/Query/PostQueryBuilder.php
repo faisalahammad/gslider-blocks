@@ -85,10 +85,11 @@ if ( ! class_exists( PostQueryBuilder::class, false ) ) {
          *
          * @since 1.2.3
          *
-         * @param array $attributes Raw block attributes.
+         * @param array $attributes   Raw block attributes.
+         * @param int   $host_post_id Optional host post ID for REST/headless contexts without global `$post`.
          * @return array<string, mixed> Sanitized query options map.
          */
-        public static function parse_query_options( array $attributes ): array {
+        public static function parse_query_options( array $attributes, int $host_post_id = 0 ): array {
             $default_bool_map = array(
                 'Desktop' => true,
                 'Tablet'  => true,
@@ -122,7 +123,9 @@ if ( ! class_exists( PostQueryBuilder::class, false ) ) {
             }
             $offset = max( 0, min( 100, $offset ) );
 
-            $use_related_posts_query = ! empty( $attributes['useRelatedPostsQuery'] );
+            $related_posts_taxonomy  = isset( $attributes['relatedPostsTaxonomy'] ) ? sanitize_text_field( (string) $attributes['relatedPostsTaxonomy'] ) : 'category';
+            // Without a post to relate to, the block runs its normal query, as if the setting were off.
+            $use_related_posts_query = ! empty( $attributes['useRelatedPostsQuery'] ) && self::can_relate_posts( $related_posts_taxonomy, $host_post_id );
             $include_posts           = $use_related_posts_query ? array() : self::parse_post_ids( $attributes['includePosts'] ?? '' );
             $is_picked               = ! empty( $include_posts );
             if ( $is_picked ) {
@@ -177,7 +180,7 @@ if ( ! class_exists( PostQueryBuilder::class, false ) ) {
                 'date_range'              => isset( $attributes['dateRange'] ) ? sanitize_text_field( (string) $attributes['dateRange'] ) : 'any',
                 'exclude_current_post'    => ! empty( $attributes['excludeCurrentPost'] ),
                 'use_related_posts_query' => $use_related_posts_query,
-                'related_posts_taxonomy'  => isset( $attributes['relatedPostsTaxonomy'] ) ? sanitize_text_field( (string) $attributes['relatedPostsTaxonomy'] ) : 'category',
+                'related_posts_taxonomy'  => $related_posts_taxonomy,
             );
         }
 
@@ -295,6 +298,56 @@ if ( ! class_exists( PostQueryBuilder::class, false ) ) {
                 'no_found_rows'       => true,
                 'ignore_sticky_posts' => true,
             );
+        }
+
+        /**
+         * Whether there is a current post that other posts can be related to.
+         *
+         * There is one on a single view, inside a loop and for a given host
+         * post, when its type has the taxonomy of the setting. A post without
+         * terms counts too: it has no related posts. The editor follows the
+         * same rule (src/utils/relatedPosts.ts).
+         *
+         * @since 1.2.6
+         *
+         * @param string $taxonomy     Taxonomy of the setting: `category`, `post_tag` or `both`.
+         * @param int    $host_post_id Optional host post ID for REST/headless contexts without global `$post`.
+         * @return bool
+         */
+        private static function can_relate_posts( string $taxonomy, int $host_post_id = 0 ): bool {
+            if ( $host_post_id <= 0 && self::is_leftover_post() ) {
+                return false;
+            }
+
+            $post_id   = $host_post_id > 0 ? $host_post_id : (int) get_the_ID();
+            $post_type = $post_id ? get_post_type( $post_id ) : false;
+            if ( ! is_string( $post_type ) ) {
+                return false;
+            }
+
+            return ( 'post_tag' !== $taxonomy && is_object_in_taxonomy( $post_type, 'category' ) )
+                || ( 'category' !== $taxonomy && is_object_in_taxonomy( $post_type, 'post_tag' ) );
+        }
+
+        /**
+         * Whether the global post is only one of the posts a list shows.
+         *
+         * On the blog page, an archive or a search, WordPress sets the first
+         * post of the list before its loop starts and leaves the last one after
+         * it. A header or footer is not about either of them. A post of another
+         * loop is a different object, so it still counts as the current post.
+         *
+         * @since 1.2.6
+         *
+         * @return bool
+         */
+        private static function is_leftover_post(): bool {
+            $main_query = $GLOBALS['wp_query'] ?? null;
+
+            return $main_query instanceof \WP_Query
+                && ! $main_query->is_singular()
+                && ! $main_query->in_the_loop
+                && in_array( $GLOBALS['post'] ?? null, (array) $main_query->posts, true );
         }
 
         /**

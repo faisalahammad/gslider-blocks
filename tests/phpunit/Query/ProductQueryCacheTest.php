@@ -44,18 +44,6 @@ if ( ! function_exists( 'get_post_type' ) ) {
 		return $GLOBALS['gslider_test_post_types'][ (int) $id ] ?? 'post';
 	}
 }
-if ( ! function_exists( 'is_object_in_taxonomy' ) ) {
-	/**
-	 * Stub for WordPress is_object_in_taxonomy().
-	 *
-	 * @param string $type     Object type.
-	 * @param string $taxonomy Taxonomy.
-	 * @return bool
-	 */
-	function is_object_in_taxonomy( $type, $taxonomy ) {
-		return 'product' === $type && in_array( $taxonomy, array( 'product_cat', 'product_tag', 'product_brand', 'pa_color' ), true );
-	}
-}
 
 /**
  * Test class for GSlider\Query\ProductQueryCache.

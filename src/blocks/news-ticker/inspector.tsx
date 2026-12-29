@@ -10,6 +10,7 @@ import InspectorControl from '@Components/inspector-controls';
 import QuerySettingsPanel from '@Components/query-settings-panel';
 import { syncAllDevices } from '@Carousel/inspector/deviceIndependent';
 import AdvancedTab from '@Carousel/inspector/AdvancedTab';
+import RelatedPostsNote from '@Carousel/inspector/RelatedPostsNote';
 import ContentPanel from './inspector/general/ContentPanel';
 import PlaybackPanel from './inspector/general/PlaybackPanel';
 import LabelStylePanel from './inspector/styles/LabelStylePanel';
@@ -84,6 +85,12 @@ const GeneralTab = ( {
 				deviceType={ deviceType }
 				showRelatedPostsQuery={ true }
 			/>
+			{ openPanel === 'query-settings' &&
+				attributes.useRelatedPostsQuery && (
+					<RelatedPostsNote
+						relatedPostsTaxonomy={ attributes.relatedPostsTaxonomy }
+					/>
+				) }
 
 			<PlaybackPanel
 				attributes={ attributes }

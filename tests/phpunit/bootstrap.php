@@ -1016,6 +1016,24 @@ if ( ! function_exists( 'post_password_required' ) ) {
 	}
 }
 
+if ( ! function_exists( 'is_object_in_taxonomy' ) ) {
+	/**
+	 * Stub for WordPress is_object_in_taxonomy().
+	 *
+	 * @param string $type     Object type.
+	 * @param string $taxonomy Taxonomy.
+	 * @return bool
+	 */
+	function is_object_in_taxonomy( $type, $taxonomy ) {
+		$taxonomies = array(
+			'post'      => array( 'category', 'post_tag' ),
+			'portfolio' => array( 'category', 'post_tag' ),
+			'product'   => array( 'product_cat', 'product_tag', 'product_brand', 'pa_color' ),
+		);
+		return in_array( $taxonomy, $taxonomies[ $type ] ?? array(), true );
+	}
+}
+
 if ( ! function_exists( 'get_post_type_object' ) ) {
 	function get_post_type_object( $type ) {
 		$obj         = new stdClass();

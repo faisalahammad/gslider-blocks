@@ -8,6 +8,7 @@ import LayoutContentPanel from './LayoutContentPanel';
 import ContentOrderPanel from './ContentOrderPanel';
 import MetaSettingsPanel from './MetaSettingsPanel';
 import CarouselSettingsPanel from '@Carousel/inspector/CarouselSettingsPanel';
+import RelatedPostsNote from '@Carousel/inspector/RelatedPostsNote';
 import ReadMoreSettingsPanel from './ReadMoreSettingsPanel';
 import NavigationSettingsPanel from '@Carousel/inspector/NavigationSettingsPanel';
 import PaginationSettingsPanel from '@Carousel/inspector/PaginationSettingsPanel';
@@ -83,6 +84,12 @@ const GeneralTab = ( {
 				deviceType={ deviceType }
 				showRelatedPostsQuery={ true }
 			/>
+			{ openPanel === 'query-settings' &&
+				attributes.useRelatedPostsQuery && (
+					<RelatedPostsNote
+						relatedPostsTaxonomy={ attributes.relatedPostsTaxonomy }
+					/>
+				) }
 
 			<ShowHidePanel
 				attributes={ attributes }

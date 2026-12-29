@@ -9,6 +9,7 @@
  * 4. Hand-picked posts (`includePosts`) replace the filters, keep their order, honour "Exclude Current Post" and reject bad IDs.
  * 5. Every custom field comparison operator, including `<` and `<=`, reaches the meta query.
  * 6. A query of WooCommerce products keeps to the products the shop lists (#1127).
+ * 7. Related posts need a post to relate to: a page, a list and a 404 page run the normal query with its own filters (#2223).
  *
  * @package GSlider\Tests\Query
  */
@@ -22,6 +23,43 @@ $GLOBALS['gslider_test_current_page_id']        = 500;
 $GLOBALS['gslider_test_current_page_post_type'] = 'post';
 $GLOBALS['gslider_test_related_cats']           = array();
 $GLOBALS['gslider_test_related_tags']           = array();
+
+if ( ! class_exists( 'WP_Query' ) ) {
+	/**
+	 * The parts of WordPress WP_Query that tell a list from a single view.
+	 */
+	class WP_Query {
+		/**
+		 * Posts of the query.
+		 *
+		 * @var array
+		 */
+		public $posts = array();
+
+		/**
+		 * Whether the loop runs.
+		 *
+		 * @var bool
+		 */
+		public $in_the_loop = false;
+
+		/**
+		 * Whether the view is a single one.
+		 *
+		 * @var bool
+		 */
+		public $single = false;
+
+		/**
+		 * Stub for WordPress WP_Query::is_singular().
+		 *
+		 * @return bool
+		 */
+		public function is_singular() {
+			return $this->single;
+		}
+	}
+}
 
 if ( ! function_exists( 'wp_json_encode' ) ) {
 	/**
@@ -193,7 +231,7 @@ class PostQueryBuilderTest {
 	 * @return array WP_Query arguments.
 	 */
 	private function args_for( array $attributes, int $host_post_id = 0 ): array {
-		return PostQueryBuilder::build_query_args( PostQueryBuilder::parse_query_options( $attributes ), $host_post_id );
+		return PostQueryBuilder::build_query_args( PostQueryBuilder::parse_query_options( $attributes, $host_post_id ), $host_post_id );
 	}
 
 	/**
@@ -205,6 +243,7 @@ class PostQueryBuilderTest {
 		$this->test_query_bounds_and_sticky_post_modes();
 		$this->test_allowlists_for_post_types_orderby_and_meta();
 		$this->test_related_posts_query();
+		$this->test_related_posts_without_a_post();
 		$this->test_products_keep_to_the_catalog();
 		$this->test_hand_picked_posts_query();
 		$this->test_meta_compare_operators_reach_query();
@@ -337,6 +376,70 @@ class PostQueryBuilderTest {
 		$host                                       = $this->args_for( array( 'useRelatedPostsQuery' => true ), 42 );
 		$this->assert_same( array( 5 ), $host['tax_query'][0]['terms'], 'A host post ID wins over the loop post' );
 		$this->assert_same( array( 42 ), array_values( $host['post__not_in'] ), 'The host post is left out' );
+	}
+
+	/**
+	 * Where no post can be related to, the block runs the query it has with the setting off.
+	 *
+	 * @return void
+	 */
+	public function test_related_posts_without_a_post(): void {
+		$normal  = array(
+			'categories'   => array( 7 ),
+			'searchQuery'  => 'slider',
+			'orderBy'      => 'meta_value',
+			'metaKey'      => 'views',
+			'postsPerPage' => array( 'Desktop' => 4 ),
+		);
+		$related = array( 'useRelatedPostsQuery' => true ) + $normal;
+		$picked  = array( 'includePosts' => '3,1,2,9' );
+
+		// A page has no categories and tags.
+		$this->reset_state();
+		$GLOBALS['gslider_test_current_page_post_type'] = 'page';
+		$expected                                       = $this->args_for( $normal );
+		$this->assert_same( array( 7 ), $expected['tax_query'][0]['terms'] ?? null, 'The normal query has its category filter' );
+		foreach ( array( 'category', 'post_tag', 'both' ) as $taxonomy ) {
+			$this->assert_same( $expected, $this->args_for( array( 'relatedPostsTaxonomy' => $taxonomy ) + $related ), "A page runs the normal query, by $taxonomy" );
+		}
+		$this->assert_same( $expected, $this->args_for( $related, 42 ), 'A host page runs the normal query' );
+		$this->assert_same( $this->args_for( $picked ), $this->args_for( array( 'useRelatedPostsQuery' => true ) + $picked ), 'A page shows the hand-picked posts' );
+		$this->assert_same( 4, PostQueryBuilder::parse_query_options( array( 'useRelatedPostsQuery' => true ) + $picked )['posts_per_page'], 'All hand-picked posts count' );
+
+		// A 404 page has no post.
+		$this->reset_state();
+		$GLOBALS['gslider_test_current_page_id'] = 0;
+		$this->assert_same( $expected, $this->args_for( $related ), 'A 404 page runs the normal query' );
+
+		// A list: WordPress sets its first post before the loop and leaves its last one after it.
+		$this->reset_state();
+		$first = (object) array( 'ID' => 500 );
+		$last  = (object) array( 'ID' => 500 );
+		$query               = new WP_Query();
+		$query->posts        = array( $first, $last );
+		$GLOBALS['wp_query'] = $query;
+		$is_related          = function () use ( $related ): bool {
+			return array( 10, 20 ) === ( $this->args_for( $related )['tax_query'][0]['terms'] ?? null );
+		};
+
+		foreach ( array( 'before' => $first, 'after' => $last ) as $when => $post ) {
+			$GLOBALS['post'] = $post;
+			$this->assert_same( $expected, $this->args_for( $related ), "A list runs the normal query $when its loop" );
+		}
+
+		$query->in_the_loop = true;
+		$this->assert_true( $is_related(), 'Inside the loop of a list, a post has related posts' );
+
+		$query->in_the_loop = false;
+		$GLOBALS['post']    = clone $first;
+		$this->assert_true( $is_related(), 'Inside another loop, a post has related posts' );
+
+		$GLOBALS['post'] = $first;
+		$query->single   = true;
+		$this->assert_true( $is_related(), 'A single post has related posts outside the loop, as in a header' );
+
+		unset( $GLOBALS['wp_query'], $GLOBALS['post'] );
+		$this->reset_state();
 	}
 
 	/**

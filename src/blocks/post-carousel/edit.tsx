@@ -40,6 +40,7 @@ import buildPresetUpdates from '@Carousel/inspector/buildPresetUpdates';
 import useDerivedAttributes from '@Carousel/inspector/useDerivedAttributes';
 import usePostQuery from '@Utils/hooks/usePostQuery';
 import { getPostQueryArgs, parsePostIds } from '@Utils/getPostQueryArgs';
+import { resolveRelatedPosts } from '@Utils/relatedPosts';
 import type { CSSProperties } from 'react';
 import type {
 	CoreSelectors,
@@ -184,7 +185,6 @@ export default function Edit( {
 		contentOrder,
 
 		postType,
-		useRelatedPostsQuery,
 
 		// Animations
 		cardEntranceAnimation,
@@ -461,18 +461,25 @@ export default function Edit( {
 			currentPostId: getCurrentPostId ? getCurrentPostId() : null,
 			taxonomies: getTaxonomies ? getTaxonomies() || NO_ITEMS : NO_ITEMS,
 			currentPostCategories: getEditedPostAttribute
-				? getEditedPostAttribute( 'categories' ) || NO_ITEMS
-				: NO_ITEMS,
+				? getEditedPostAttribute( 'categories' )
+				: undefined,
 			currentPostTags: getEditedPostAttribute
-				? getEditedPostAttribute( 'tags' ) || NO_ITEMS
-				: NO_ITEMS,
+				? getEditedPostAttribute( 'tags' )
+				: undefined,
 			currentPostType: getCurrentPostType ? getCurrentPostType() : null,
 		};
 	}, [] );
 
+	/** Related posts need a post: a page or a template shows the normal query */
+	const queryAttributes = resolveRelatedPosts(
+		attributes,
+		currentPostCategories,
+		currentPostTags
+	);
+
 	/** Construct dynamic query arguments for the REST API */
 	const queryArgs = getPostQueryArgs(
-		attributes,
+		queryAttributes,
 		// The server runs one query per request and reads the Desktop count
 		// and offset, so the preview does the same on every device.
 		'Desktop',
@@ -484,7 +491,9 @@ export default function Edit( {
 
 	/** Fetch posts using global usePostQuery hook */
 	const resolvedPostType =
-		useRelatedPostsQuery && currentPostType ? currentPostType : postType;
+		queryAttributes.useRelatedPostsQuery && currentPostType
+			? currentPostType
+			: postType;
 	const { posts, isLoading } = usePostQuery( queryArgs, resolvedPostType );
 
 	// The play/pause choice read when the button is pressed.
@@ -563,7 +572,7 @@ export default function Edit( {
 
 	// With hand-picked posts the count is the number of posts picked.
 	const hasPickedPosts =
-		! attributes?.useRelatedPostsQuery &&
+		! queryAttributes.useRelatedPostsQuery &&
 		parsePostIds( attributes?.includePosts ).length > 0;
 
 	const handleUpdatePostCount = ( delta: number ) => {

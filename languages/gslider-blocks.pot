@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-28T22:17:51+00:00\n"
+"POT-Creation-Date: 2026-12-29T02:55:29+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.11.0\n"
 "X-Domain: gslider-blocks\n"
@@ -91,7 +91,7 @@ msgstr ""
 #: includes/Admin/DashboardController.php:538
 #: includes/Blocks/PostCarousel/PostCarouselRenderer.php:191
 #: admin/src/tabs/BlocksTab.js:75
-#: src/blocks/post-carousel/edit.tsx:708
+#: src/blocks/post-carousel/edit.tsx:717
 msgid "Post Carousel"
 msgstr ""
 
@@ -217,10 +217,10 @@ msgstr[1] ""
 #: src/blocks/logo-carousel/edit.js:871
 #: src/blocks/logo-carousel/edit.js:943
 #: src/blocks/logo-carousel/edit.js:973
-#: src/blocks/post-carousel/edit.tsx:842
-#: src/blocks/post-carousel/edit.tsx:872
-#: src/blocks/post-carousel/edit.tsx:971
-#: src/blocks/post-carousel/edit.tsx:1001
+#: src/blocks/post-carousel/edit.tsx:851
+#: src/blocks/post-carousel/edit.tsx:881
+#: src/blocks/post-carousel/edit.tsx:980
+#: src/blocks/post-carousel/edit.tsx:1010
 #: src/blocks/testimonial/edit.js:1197
 #: src/blocks/testimonial/edit.js:1225
 #: src/blocks/testimonial/edit.js:1298
@@ -247,10 +247,10 @@ msgstr ""
 #: src/blocks/logo-carousel/edit.js:898
 #: src/blocks/logo-carousel/edit.js:953
 #: src/blocks/logo-carousel/edit.js:993
-#: src/blocks/post-carousel/edit.tsx:852
-#: src/blocks/post-carousel/edit.tsx:889
-#: src/blocks/post-carousel/edit.tsx:981
-#: src/blocks/post-carousel/edit.tsx:1018
+#: src/blocks/post-carousel/edit.tsx:861
+#: src/blocks/post-carousel/edit.tsx:898
+#: src/blocks/post-carousel/edit.tsx:990
+#: src/blocks/post-carousel/edit.tsx:1027
 #: src/blocks/testimonial/edit.js:1206
 #: src/blocks/testimonial/edit.js:1252
 #: src/blocks/testimonial/edit.js:1307
@@ -262,7 +262,7 @@ msgstr ""
 #: includes/Carousel/NavigationBuilder.php:105
 #: src/blocks/base/edit.js:946
 #: src/blocks/logo-carousel/edit.js:1019
-#: src/blocks/post-carousel/edit.tsx:1038
+#: src/blocks/post-carousel/edit.tsx:1047
 msgid "Carousel pagination"
 msgstr ""
 
@@ -304,45 +304,45 @@ msgstr ""
 #: includes/Blocks/ImageSlider/SliderLabels.php:174
 #: includes/Carousel/NavigationBuilder.php:118
 #: src/blocks/image-slider/edit.tsx:1675
-#: src/blocks/post-carousel/edit.tsx:722
+#: src/blocks/post-carousel/edit.tsx:731
 msgid "Pause carousel"
 msgstr ""
 
 #: includes/Blocks/ImageSlider/SliderLabels.php:175
 #: includes/Carousel/NavigationBuilder.php:119
 #: src/blocks/image-slider/edit.tsx:1679
-#: src/blocks/post-carousel/edit.tsx:718
+#: src/blocks/post-carousel/edit.tsx:727
 msgid "Play carousel"
 msgstr ""
 
 #: includes/Blocks/NewsTicker/NewsTickerRenderer.php:109
-#: src/blocks/news-ticker/edit.tsx:191
+#: src/blocks/news-ticker/edit.tsx:198
 msgid "Breaking News"
 msgstr ""
 
 #: includes/Blocks/NewsTicker/NewsTickerRenderer.php:229
-#: src/blocks/news-ticker/edit.tsx:302
+#: src/blocks/news-ticker/edit.tsx:309
 msgid "(no title)"
 msgstr ""
 
 #: includes/Blocks/NewsTicker/NewsTickerRenderer.php:272
-#: src/blocks/news-ticker/edit.tsx:354
+#: src/blocks/news-ticker/edit.tsx:361
 msgid "Previous headline"
 msgstr ""
 
 #: includes/Blocks/NewsTicker/NewsTickerRenderer.php:275
-#: src/blocks/news-ticker/edit.tsx:366
-#: src/blocks/news-ticker/edit.tsx:370
+#: src/blocks/news-ticker/edit.tsx:373
+#: src/blocks/news-ticker/edit.tsx:377
 msgid "Pause ticker"
 msgstr ""
 
 #: includes/Blocks/NewsTicker/NewsTickerRenderer.php:276
-#: src/blocks/news-ticker/edit.tsx:374
+#: src/blocks/news-ticker/edit.tsx:381
 msgid "Play ticker"
 msgstr ""
 
 #: includes/Blocks/NewsTicker/NewsTickerRenderer.php:283
-#: src/blocks/news-ticker/edit.tsx:414
+#: src/blocks/news-ticker/edit.tsx:421
 msgid "Next headline"
 msgstr ""
 
@@ -407,7 +407,7 @@ msgid "Story Playlist"
 msgstr ""
 
 #: includes/Blocks/PostCarousel/PostCarouselRenderer.php:190
-#: src/blocks/post-carousel/edit.tsx:707
+#: src/blocks/post-carousel/edit.tsx:716
 msgid "Featured Story"
 msgstr ""
 
@@ -4764,16 +4764,16 @@ msgstr ""
 msgid "Reset Query Filters"
 msgstr ""
 
-#: src/blocks/news-ticker/edit.tsx:54
+#: src/blocks/news-ticker/edit.tsx:55
 msgid "Markets rally as the new season opens"
 msgstr ""
 
-#: src/blocks/news-ticker/edit.tsx:58
+#: src/blocks/news-ticker/edit.tsx:59
 msgid "City council approves the riverside park"
 msgstr ""
 
-#: src/blocks/news-ticker/inspector.tsx:83
-#: src/blocks/post-carousel/inspector/general/GeneralTab.tsx:82
+#: src/blocks/news-ticker/inspector.tsx:84
+#: src/blocks/post-carousel/inspector/general/GeneralTab.tsx:83
 #: src/components/query-settings-panel/index.js:1598
 msgid "Query Settings"
 msgstr ""
@@ -4888,26 +4888,26 @@ msgid_plural "%d comments"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/blocks/post-carousel/edit.tsx:630
+#: src/blocks/post-carousel/edit.tsx:639
 #: src/blocks/post-carousel/inspector/general/LayoutModePanel.tsx:467
 #: src/blocks/product-carousel/inspector/general/PresetPanel.tsx:72
 msgid "Card Preset"
 msgstr ""
 
-#: src/blocks/post-carousel/edit.tsx:641
+#: src/blocks/post-carousel/edit.tsx:650
 msgid "Decrease Posts Count"
 msgstr ""
 
 #. translators: %d: number of posts per page
-#: src/blocks/post-carousel/edit.tsx:653
+#: src/blocks/post-carousel/edit.tsx:662
 msgid "Posts count: %d"
 msgstr ""
 
-#: src/blocks/post-carousel/edit.tsx:656
+#: src/blocks/post-carousel/edit.tsx:665
 msgid "Posts per page"
 msgstr ""
 
-#: src/blocks/post-carousel/edit.tsx:662
+#: src/blocks/post-carousel/edit.tsx:671
 msgid "Increase Posts Count"
 msgstr ""
 
@@ -8106,6 +8106,10 @@ msgstr ""
 
 #: src/carousel/inspector/PaginationSettingsPanel.tsx:20
 msgid "Scrollbar"
+msgstr ""
+
+#: src/carousel/inspector/RelatedPostsNote.tsx:47
+msgid "Related posts need a single post whose type has the chosen taxonomy. Everywhere else, such as here, the normal posts show."
 msgstr ""
 
 #: src/components/animation-control/index.js:17
