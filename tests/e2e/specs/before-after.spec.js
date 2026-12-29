@@ -287,6 +287,38 @@ test( 'before-after: two on a page move on their own', async ( { page } ) => {
 	await first.expectAt( 30 );
 } );
 
+for ( const [ slug, files ] of [
+	[ 'before-after', [] ],
+	[ 'before-after-cases', [] ],
+	[
+		'before-after-carousel',
+		[
+			'carousel.js',
+			'swiper-arrows.css',
+			'swiper-bundle.min.css',
+			'swiper-bundle.min.js',
+		],
+	],
+] ) {
+	test( `${ slug }: ${
+		files.length ? 'loads the slider once' : 'loads no slider'
+	}`, async ( { page } ) => {
+		const requests = [];
+		page.on( 'request', ( request ) =>
+			requests.push( new URL( request.url() ).pathname )
+		);
+		await page.goto( `/${ slug }/` );
+		// The block itself does load its script.
+		expect( requests.join() ).toContain( '/before-after/view.js' );
+		expect(
+			requests
+				.filter( ( name ) => /swiper|carousel\.js/.test( name ) )
+				.map( ( name ) => name.split( '/' ).pop() )
+				.sort()
+		).toEqual( files );
+	} );
+}
+
 /**
  * The cases of one block on the page "before-after-cases".
  *

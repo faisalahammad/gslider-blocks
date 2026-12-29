@@ -46,7 +46,15 @@ class RemoveScriptsOfStyles {
 
 module.exports = {
 	...defaultConfig,
-	entry: () => ( { ...defaultConfig.entry(), ...imageSliderStyles() } ),
+	entry: () => ( {
+		...defaultConfig.entry(),
+		...imageSliderStyles(),
+		// No block.json names it: CarouselAssets.php loads it for one layout.
+		'blocks/before-after/carousel': path.resolve(
+			__dirname,
+			'src/blocks/before-after/carousel.ts'
+		),
+	} ),
 	plugins: [ ...defaultConfig.plugins, new RemoveScriptsOfStyles() ],
 	resolve: {
 		...defaultConfig.resolve,

@@ -2075,6 +2075,10 @@ const PAGES = {
 			HERO
 		),
 	],
+	'before-after-carousel': [
+		comparisons( { collectionLayout: 'carousel' }, {}, {}, {} ),
+		comparisons( { collectionLayout: 'carousel' }, {}, {} ),
+	],
 	// The content of a case beside its comparison: as it is, the content first,
 	// in a column of 700 px, and with each other type. Wide, so that all but the
 	// third one have room.

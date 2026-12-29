@@ -28,8 +28,8 @@
 		"align": [ "wide", "full" ]
 	},
 	"textdomain": "gslider-blocks",
-	"editorScript": "file:./index.js",
-	"editorStyle": "file:./index.css",
+	"editorScript": [ "file:./index.js", "gslider-blocks-swiper-script" ],
+	"editorStyle": [ "file:./index.css", "gslider-blocks-swiper-style" ],
 	"style": "file:./style-index.css",
 	"viewScript": "file:./view.js",
 	"render": "file:./render.php"

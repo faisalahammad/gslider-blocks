@@ -15,6 +15,7 @@ namespace GSlider\Blocks\BeforeAfter;
 use GSlider\Carousel\AttributeSanitizer;
 use GSlider\Carousel\IconMarkup;
 use GSlider\Carousel\NavigationBuilder;
+use GSlider\Carousel\RequestContext;
 use GSlider\Carousel\ResponsiveImages;
 use GSlider\Carousel\WrapperBuilder;
 
@@ -234,6 +235,10 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
             $count = count( $items );
             if ( 1 === $count ) {
                 return '<div ' . self::wrapper_attributes( $attributes ) . '>' . self::render_case( $items[0], $size, $attributes ) . '</div>';
+            }
+
+            if ( 'carousel' === ( $attributes['collectionLayout'] ?? '' ) && RequestContext::is_frontend_request() ) {
+                CarouselAssets::load();
             }
 
             $cases = '';

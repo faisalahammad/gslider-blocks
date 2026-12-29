@@ -14,7 +14,8 @@
  * 8. Every existing block's view script depends on Swiper once and on nothing else, deferred.
  * 9. Every block.json in src/blocks/ with a view script names the Swiper handle, except
  *    for the blocks listed as doing without it, which never name it.
- * 10. A block that does not name the Swiper handle gets a deferred view script without Swiper.
+ * 10. A block that does not name the Swiper handle gets a deferred view script without Swiper,
+ *     also when it names the handle in editorScript.
  * 11. A block without a view script registers none.
  * 12. A site filter that takes the handles out of the block type does not take Swiper away.
  * 13. A block.json that cannot be read keeps the Swiper dependency.
@@ -111,6 +112,13 @@ class RegistrationBlocksTest {
 		];
 		foreach ( array_merge( $this->slugs, [ 'flexi-content-item' ] ) as $slug ) {
 			$fixtures[ $slug ] = array_intersect_key( $this->read_block_json( $slug ), [ 'viewScript' => true ] );
+		}
+
+		foreach ( $this->slugs_without_swiper as $slug ) {
+			$fixtures[ $slug ] = array_intersect_key( $this->read_block_json( $slug ), array_flip( [ 'viewScript', 'editorScript' ] ) );
+			if ( ! in_array( 'gslider-blocks-swiper-script', (array) $fixtures[ $slug ]['editorScript'], true ) ) {
+				$this->fail( "src/blocks/{$slug}/block.json does not name Swiper for the editor" );
+			}
 		}
 
 		foreach ( $fixtures as $slug => $metadata ) {
@@ -473,7 +481,7 @@ class RegistrationBlocksTest {
 		$this->reset_scripts();
 		FrontendAssets::getInstance()->register_vendor_scripts();
 
-		foreach ( [ 'without-swiper', 'without-swiper-as-string' ] as $slug ) {
+		foreach ( array_merge( [ 'without-swiper', 'without-swiper-as-string' ], $this->slugs_without_swiper ) as $slug ) {
 			$this->register_single( $this->fixture_build_dir(), $slug );
 
 			$script = wp_scripts()->registered[ "gslider-blocks-{$slug}-view-script" ];
