@@ -1543,3 +1543,224 @@ test.describe( 'before-after: Slider with Classic on a phone', () => {
 		await comparison.expectAt( 25 );
 	} );
 } );
+
+/** The page of the preset Slider, layout Editorial. */
+const EDITORIAL = 'before-after-preset-slider-editorial';
+
+/**
+ * Where the marker is drawn on the rule under the picture, read from a picture of it.
+ *
+ * @param {Comparison} comparison The comparison.
+ * @return {Promise<number[]>} Left and right end in px from the left of the frame.
+ */
+const markerOf = async ( { page, frame } ) => {
+	const box = await frame.boundingBox();
+	const strip = await page.screenshot( {
+		// A pixel for each px, also on a screen with more.
+		scale: 'css',
+		clip: {
+			x: Math.round( box.x ),
+			y: Math.round( box.y + box.height + 12 ),
+			width: Math.round( box.width ),
+			height: 10,
+		},
+	} );
+	return page.evaluate( async ( file ) => {
+		const image = new window.Image();
+		image.src = `data:image/png;base64,${ file }`;
+		await image.decode();
+		const canvas = document.createElement( 'canvas' );
+		canvas.width = image.width;
+		canvas.height = image.height;
+		const context = canvas.getContext( '2d' );
+		context.drawImage( image, 0, 0 );
+		const { data } = context.getImageData( 0, 0, canvas.width, 10 );
+		// A column of the marker has three dark pixels, one of the rule has none.
+		const isMarker = ( x ) =>
+			Array.from( { length: 10 }, ( _, y ) => y ).filter(
+				( y ) => data[ ( y * canvas.width + x ) * 4 ] < 90
+			).length >= 2;
+		const dark = Array.from(
+			{ length: canvas.width },
+			( _, x ) => x
+		).filter( isMarker );
+		return [ dark[ 0 ], dark.at( -1 ) + 1 ];
+	}, strip.toString( 'base64' ) );
+};
+
+/**
+ * Expects the marker under the divider, and whole at both ends.
+ *
+ * @param {Comparison} comparison The comparison.
+ * @param {number}     value      Share of the before image, in percent.
+ */
+const expectMarkerAt = async ( comparison, value ) => {
+	const { width } = await comparison.frame.boundingBox();
+	const share = comparison.isMirrored ? 100 - value : value;
+	const middle = Math.min(
+		Math.max( ( width * share ) / 100, 14 ),
+		width - 14
+	);
+	await expect
+		.poll( async () => {
+			const [ start, end ] = await markerOf( comparison );
+			return (
+				Math.abs( start - ( middle - 14 ) ) <= 1.5 &&
+				Math.abs( end - ( middle + 14 ) ) <= 1.5
+			);
+		} )
+		.toBe( true );
+};
+
+for ( const width of [ 1280, 820, 390 ] ) {
+	test( `before-after: Slider with Editorial has its words under the picture at ${ width } px`, async ( {
+		page,
+	} ) => {
+		await page.setViewportSize( { width, height: 900 } );
+		const comparison = await open( page, EDITORIAL );
+		const look = await lookOf( comparison );
+		expect( look.ratio ).toBeCloseTo( width === 390 ? 4 / 3 : 16 / 9, 1 );
+		expect( look.corners ).toBe( '0px' );
+		// 16 px to the rule, its 3 px, and 14 px to the labels.
+		expect( look.before ).toMatchObject( { left: 0, height: 17 } );
+		expect( look.after ).toMatchObject( { right: 0, height: 17 } );
+		expect( look.before.bottom ).toBe( -50 );
+		expect( look.after.bottom ).toBe( -50 );
+		await expect(
+			comparison.root.locator( '.gslider-before-after-label' ).first()
+		).toHaveCSS( 'background-color', 'rgba(0, 0, 0, 0)' );
+		await expectMarkerAt( comparison, 54 );
+
+		const { y, height } = await comparison.frame.boundingBox();
+		const caption = await comparison.root
+			.locator( '.gslider-before-after-caption-text' )
+			.boundingBox();
+		expect( caption.y ).toBeGreaterThan( y + height + 50 );
+		const [ before, after ] = await comparison.root
+			.locator( '.gslider-before-after-credit' )
+			.evaluateAll( ( all ) =>
+				all.map( ( one ) => one.getBoundingClientRect().top )
+			);
+		expect( after > before ).toBe( width === 390 );
+	} );
+}
+
+for ( const dir of [ 'ltr', 'rtl' ] ) {
+	test( `before-after: Slider with Editorial follows the mouse and shows its grip for keys, ${ dir }`, async ( {
+		page,
+	} ) => {
+		await page.emulateMedia( { reducedMotion: 'reduce' } );
+		const comparison =
+			dir === 'rtl'
+				? await openRightToLeft( page, EDITORIAL )
+				: await open( page, EDITORIAL );
+		const { before } = await lookOf( comparison );
+		expect( before[ dir === 'rtl' ? 'right' : 'left' ] ).toBe( 0 );
+		await expect( comparison.handle ).toHaveCSS( 'opacity', '0' );
+
+		await page.mouse.move( ...( await comparison.point( 20 ) ) );
+		await page.mouse.move( ...( await comparison.point( 30 ) ), {
+			steps: 4,
+		} );
+		const value = dir === 'rtl' ? 70 : 30;
+		await comparison.expectAt( value );
+		await expectMarkerAt( comparison, value );
+		await expect( comparison.handle ).toHaveCSS( 'opacity', '0' );
+		await page.mouse.move( 5, 5 );
+		await comparison.expectAt( 54 );
+		await expectMarkerAt( comparison, 54 );
+
+		await comparison.input.focus();
+		for ( const [ key, end ] of [
+			[ 'Home', 0 ],
+			[ 'End', 100 ],
+		] ) {
+			await page.keyboard.press( key );
+			await expect
+				.poll( () => comparison.look() )
+				.toMatchObject( { before: end, value: String( end ) } );
+			await expectMarkerAt( comparison, end );
+			await expect( comparison.handle ).toHaveCSS( 'opacity', '1' );
+			// The bar is slim, so it stands nearer to the edge than a circle.
+			const { handle } = await lookOf( comparison );
+			expect( Math.min( handle.left, handle.right ) ).toBe( 9 );
+		}
+	} );
+}
+
+test( 'before-after: Slider with Editorial has its row below a border and with swapped sides, and a watermark keeps its corner', async ( {
+	page,
+} ) => {
+	await page.goto( `/${ EDITORIAL }/` );
+	for ( const index of [ 1, 2 ] ) {
+		const comparison = await new Comparison( page, index, true ).ready();
+		const { before, after } = await lookOf( comparison );
+		// As without a border: 33 px from the frame, and 17 px high.
+		expect( [ before.bottom, after.bottom ] ).toEqual( [ -50, -50 ] );
+		const frame = await comparison.frame.boundingBox();
+		const block = await comparison.root.boundingBox();
+		expect( block.y + block.height ).toBeCloseTo(
+			frame.y + frame.height + 50,
+			0
+		);
+		const [ rule, mark ] = await comparison.frame.evaluate( ( element ) => {
+			const { top } = window.getComputedStyle( element, '::before' );
+			const watermark = element.querySelector(
+				'.gslider-before-after-watermark'
+			);
+			return [
+				// From the lower edge of the picture, across the border.
+				Math.round( parseFloat( top ) - element.clientHeight ),
+				window.getComputedStyle( watermark ).paddingBottom,
+			];
+		} );
+		expect( rule ).toBe( 56 );
+		expect( mark ).toBe( '16px' );
+	}
+} );
+
+test( 'before-after: Slider with Editorial shows its marker in forced colors', async ( {
+	page,
+	browserName,
+} ) => {
+	test.skip( browserName === 'webkit', 'It has no forced colors.' );
+	await page.emulateMedia( { forcedColors: 'active', colorScheme: 'light' } );
+	await expectMarkerAt( await open( page, EDITORIAL ), 54 );
+} );
+
+test( 'before-after: Slider with Editorial has nothing under a picture with content over it', async ( {
+	page,
+} ) => {
+	await page.goto( `/${ EDITORIAL }/` );
+	const { root, frame } = await new Comparison( page, 3, true ).ready();
+	const picture = await frame.boundingBox();
+	const inside = [ root, root.locator( '.gslider-before-after-button' ) ];
+	for ( const part of [ ...inside, root.getByText( 'After' ) ] ) {
+		const { y, height } = await part.boundingBox();
+		expect( y + height ).toBeLessThan( picture.y + picture.height + 1 );
+	}
+} );
+
+test.describe( 'before-after: Slider with Editorial on a phone', () => {
+	test.use( {
+		viewport: { width: 390, height: 844 },
+		hasTouch: true,
+		isMobile: true,
+	} );
+
+	test( 'the grip shows, and a swipe sideways moves the divider', async ( {
+		page,
+		browserName,
+	} ) => {
+		test.skip( browserName !== 'chromium', 'No finger can be sent.' );
+		const comparison = await open( page, EDITORIAL );
+		await expect( comparison.handle ).toHaveCSS( 'opacity', '1' );
+		await comparison.swipe(
+			await comparison.point( 54 ),
+			await comparison.point( 80 )
+		);
+		await expect
+			.poll( async () => Number( await comparison.input.inputValue() ) )
+			.toBeGreaterThan( 70 );
+	} );
+} );

@@ -399,4 +399,11 @@ export default [
 			...buildPresetUpdates( 'slider', defaults, BEFORE_AFTER_PRESETS ),
 		},
 	},
+	{
+		name: 'preset-slider-editorial',
+		attributes: {
+			...defaults,
+			...BEFORE_AFTER_PRESETS[ 0 ].layouts[ 1 ].styles,
+		},
+	},
 ];

@@ -2213,7 +2213,16 @@ test( 'a comparison lists its presets in the panel and in the toolbar', async ( 
 		.locator( '.gslider-select-control' )
 		.filter( { hasText: 'Layout' } )
 		.locator( 'select' );
-	await expect( layout ).toHaveCount( 0 );
+	await expect( layout ).toHaveValue( 'classic' );
+	await layout.selectOption( 'editorial' );
+	const wrapper = frame.locator(
+		'xpath=ancestor::*[contains(@class, "gslider-before-after-wrapper")]'
+	);
+	await expect( wrapper ).toHaveClass( /has-layout-editorial/ );
+	await page.evaluate( () =>
+		window.wp.data.dispatch( 'core/editor' ).undo()
+	);
+	await expect( wrapper ).toHaveClass( /has-layout-classic/ );
 
 	// A setting that is no longer the one of the preset, then the preset again.
 	const type = () =>

@@ -30,6 +30,7 @@ import PresetPanel from '../inspector/general/PresetPanel';
 import { BEFORE_AFTER_PRESETS, DEFAULT_PRESET, presetStyles } from '../preset';
 import { baseStyles, box } from '../presets/baseStyles';
 import save from '../save';
+import getCustomCss from '../styling';
 import variations from '../variations';
 import wrapperProps from '../wrapperProps';
 import carouselAttributes from '../../../carousel/attributes/carouselAttributes';
@@ -183,14 +184,22 @@ describe( 'A block from the inserter', () => {
 		expect( title ).toBe( metadata.title );
 		expect( { ...defaults, ...values } ).toEqual( picked );
 	} );
+} );
 
-	// The browser tests take their page from the same case.
-	it( 'has the values of the markup case', () => {
-		const { blockId, items, ...values } = cases.find(
-			( { name } ) => name === 'preset-slider-classic'
-		).attributes;
-		expect( { ...defaults, ...values } ).toEqual( picked );
-	} );
+describe( 'The markup cases of the presets', () => {
+	// The browser tests take their pages from the same cases.
+	it.each( layouts )(
+		'have the values of the layout: %s',
+		( name, preset, layout ) => {
+			const { blockId, items, ...values } = cases.find(
+				( markupCase ) =>
+					markupCase.name === `preset-${ name.replace( ' ', '-' ) }`
+			).attributes;
+			expect( { ...defaults, ...values } ).toEqual(
+				apply( defaults, layout )
+			);
+		}
+	);
 } );
 
 /**
@@ -330,10 +339,10 @@ describe( 'The panel', () => {
 		delete global.IS_REACT_ACT_ENVIRONMENT;
 	} );
 
-	it( 'marks Slider in a new block, writes nothing and has no Layout', () => {
+	it( 'marks Slider with Classic in a new block, and writes nothing', () => {
 		render();
 		expect( pressed() ).toEqual( [ expect.stringContaining( 'Slider' ) ] );
-		expect( options() ).toEqual( [] );
+		expect( options() ).toEqual( [ 'classic', 'editorial' ] );
 		expect( writes ).toBe( 0 );
 	} );
 
@@ -418,5 +427,62 @@ describe( 'The panel', () => {
 		expect( container.innerHTML ).toBe( '' );
 		render( LayoutControls, { layouts: undefined } );
 		expect( container.innerHTML ).toBe( '' );
+	} );
+} );
+
+describe( 'The open frame of Editorial', () => {
+	const css = ( values ) =>
+		getCustomCss( {
+			...defaults,
+			...BEFORE_AFTER_PRESETS[ 0 ].layouts[ 1 ].styles,
+			blockId: 'gslider-before-after-test0001',
+			...values,
+		} );
+	const same = ( value ) => ( {
+		Desktop: value,
+		Tablet: value,
+		Mobile: value,
+	} );
+
+	it( 'has room for the text the author chose', () => {
+		expect(
+			css( {
+				labelFontSize: same( '30' ),
+				labelLineHeight: same( '2' ),
+				labelLineHeightUnits: same( 'em' ),
+				labelBackgroundColor: '#ffd54a',
+			} )
+		).toContain(
+			'{ --gslider-ba-label-size: 30px; --gslider-ba-label-line: calc(var(--gslider-ba-label-size, 12px) * 2); --gslider-ba-label-pad: 4px; }'
+		);
+	} );
+
+	it( 'has smaller corners inside of a border', () => {
+		const border = {
+			frameBorderRadiusDesktopCssStyle: '24px 24px 24px 24px',
+			frameBorderDesktopCssStyle: '10px 0 10px 4px',
+		};
+		expect( css( border ) ).not.toContain( 'inner-corners' );
+		expect( css( { ...border, frameBorder: 'solid' } ) ).toContain(
+			'--gslider-ba-inner-corners: max(0px, 24px - 4px) max(0px, 24px - 0px) max(0px, 24px - 0px) max(0px, 24px - 4px) / max(0px, 24px - 10px)'
+		);
+	} );
+
+	it( 'has its row below the border, which can differ at the top', () => {
+		const border = { frameBorderDesktopCssStyle: '4px 0 40px 0' };
+		expect( css( border ) ).not.toContain( 'border-below' );
+		expect( css( { ...border, frameBorder: 'solid' } ) ).toContain(
+			'--gslider-ba-border-below: 40px;'
+		);
+	} );
+
+	it.each( [
+		{ compareType: 'curve' },
+		{ compareType: 'filter' },
+		{ labelPosition: 'start' },
+		{ contentLayout: 'hero' },
+		{ presetLayout: 'classic' },
+	] )( 'is closed with %j', ( values ) => {
+		expect( css( values ) ).not.toContain( '--gslider-ba-label-size' );
 	} );
 } );

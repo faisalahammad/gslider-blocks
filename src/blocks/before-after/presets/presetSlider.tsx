@@ -30,6 +30,32 @@ const classicStyles: PresetStyles = {
 };
 
 /**
+ * A figure as in print: only a line on the picture, and the words below it.
+ * What no setting can say is in `styles/_preset-slider-editorial.scss`.
+ */
+const editorialStyles: PresetStyles = {
+	...baseStyles,
+	presetStyle: 'slider',
+	presetLayout: 'editorial',
+
+	moveOn: 'hover',
+	hoverReturn: true,
+	startPosition: { Desktop: 54, Tablet: '', Mobile: '' },
+	aspectRatio: { Desktop: '16/9', Tablet: '16/9', Mobile: '4/3' },
+
+	handleShape: 'bar',
+	handleSize: allDevices( '40' ),
+	dividerWidth: allDevices( '1' ),
+	dividerColor: '#ffffff',
+
+	labelFontSize: allDevices( '12' ),
+	labelFontWeight: '700',
+	labelTextTransform: 'uppercase',
+	labelLetterSpacing: allDevices( '1.4' ),
+	captionFontSize: allDevices( '15' ),
+};
+
+/**
  * Picker thumbnail: one picture in two tones, with the divider and its handle in
  * the middle and a label in each lower corner.
  *
@@ -73,6 +99,11 @@ const presetSlider: Preset = {
 			value: 'classic',
 			label: __( 'Classic', 'gslider-blocks' ),
 			styles: classicStyles,
+		},
+		{
+			value: 'editorial',
+			label: __( 'Editorial', 'gslider-blocks' ),
+			styles: editorialStyles,
 		},
 	],
 	styles: classicStyles,

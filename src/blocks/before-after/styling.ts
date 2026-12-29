@@ -19,6 +19,7 @@ import { buildCaseButtonStyles } from './styling/buildCaseButtonStyles';
 import { buildCaptionStyles } from './styling/buildCaptionStyles';
 import { buildGlobalStyles } from './styling/buildGlobalStyles';
 import { buildLabelStyles } from './styling/buildLabelStyles';
+import { buildOpenFrameStyles } from './styling/buildOpenFrameStyles';
 import { buildHandleStyles } from './styling/buildHandleStyles';
 import { buildImageStyles } from './styling/buildImageStyles';
 import { buildFilterStyles } from './styling/buildFilterStyles';
@@ -40,6 +41,7 @@ const rulesFor = ( attributes: BeforeAfterAttributes, device: Device ) =>
 	[
 		buildGlobalStyles( attributes, device ),
 		buildLabelStyles( attributes, device ),
+		buildOpenFrameStyles( attributes, device ),
 		buildHandleStyles( attributes, device ),
 		buildSlantStyles( attributes, device ),
 		buildImageStyles( attributes, device ),

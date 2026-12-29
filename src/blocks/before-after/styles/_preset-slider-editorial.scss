@@ -1,0 +1,205 @@
+@use "fit-screen" as *;
+@use "type-diagonal";
+
+/*
+ * The preset Slider, layout Editorial: a figure as in print. What no setting
+ * says; the rest of its look is in the values of `presets/presetSlider.tsx`.
+ *
+ * A rule for something that a setting can change is not stronger than two
+ * classes. The style of the block has three, so the author's value wins.
+ */
+
+/* From the picture to the rule, from the rule to the labels, and its height. */
+$gap: 16px;
+$below: 14px;
+$rule: 3px;
+
+/* Half of the marker, which is 28px wide. */
+$half: 14px;
+
+/*
+ * The types whose labels can stand under the picture. The frame is open there,
+ * and Curve and Filter need one that cuts them off. With another label position
+ * the author wants them on the picture. A content over the picture would lie on
+ * the row, so there the frame is closed as well.
+ */
+$open: ":is(.is-type-wipe, .is-type-diagonal, .is-type-three):not(.is-labels-start, .is-labels-center, .is-content-hero)";
+
+/* A marker on the rule, under a divider. It turns around with the frame. */
+@function marker($position) {
+	$place: "clamp(#{$half}, #{$position}, 100% - #{$half})";
+
+	@return linear-gradient(calc(90deg + 180deg * var(--gslider-ba-mirrored)), transparent calc(#{$place} - #{$half}), currentcolor calc(#{$place} - #{$half}), currentcolor calc(#{$place} + #{$half}), transparent calc(#{$place} + #{$half}));
+}
+
+$line: linear-gradient(rgba(127, 127, 127, 0.45), rgba(127, 127, 127, 0.45)) 0 50% / 100% 1px no-repeat;
+
+.is-preset-slider.has-layout-editorial {
+
+	@include fit-screen;
+
+	/*
+	 * For a mouse that moves the divider without a press, there is only the
+	 * line. Another handle than the bar is the author's, and stays.
+	 */
+	&.is-move-hover.is-handle-bar {
+
+		@media (hover: hover) and (not (any-pointer: coarse)) {
+
+			.gslider-before-after-handle {
+				opacity: 0;
+				transition: opacity 200ms;
+			}
+
+			.gslider-before-after-range:focus-visible:not(.is-pointer-focus *) + .gslider-before-after-divider .gslider-before-after-handle {
+				opacity: 1;
+			}
+		}
+	}
+
+	/* The bar is slim, and a finger needs more. */
+	&.is-handle-bar .gslider-before-after-divider::after {
+		width: 44px;
+		height: 56px;
+		margin-block-start: -28px;
+		margin-inline-start: -22px;
+	}
+
+	&#{$open} {
+
+		/* No label on the picture, so a watermark needs no room for one. */
+		--gslider-ba-labels-top: initial;
+		--gslider-ba-labels-bottom: initial;
+
+		/* Without a caption the room for the row would leave the block. */
+		.gslider-before-after {
+			display: flow-root;
+		}
+
+		.gslider-before-after-frame {
+
+			/* The places below count from inside of the author's border. */
+			--gslider-ba-foot: calc(#{$gap} + var(--gslider-ba-border-below, 0px));
+
+			overflow: visible;
+			margin-block-end: $gap + $rule;
+
+			&::before {
+				content: "";
+				position: absolute;
+				top: calc(100% + var(--gslider-ba-foot));
+				inset-inline: 0;
+				height: $rule;
+				background: marker(var(--gslider-ba-position)), $line;
+				pointer-events: none;
+
+				/* A gradient would be gone. */
+				@media (forced-colors: active) {
+					color: CanvasText;
+					forced-color-adjust: none;
+				}
+			}
+
+			.gslider-before-after-image {
+				border-radius: var(--gslider-ba-inner-corners, inherit);
+			}
+		}
+
+		&.is-type-three .gslider-before-after-frame::before {
+			background: marker(var(--gslider-ba-position)), marker(var(--gslider-ba-position-2)), $line;
+		}
+
+		/* The line of a seam that leans is longer than the frame. */
+		.gslider-before-after-divider {
+			overflow: clip;
+			border-radius: var(--gslider-ba-inner-corners, inherit);
+		}
+
+		/* One line of text. The style of the block has its size. */
+		&:has(.gslider-before-after-label) .gslider-before-after-frame {
+			margin-block-end: calc(#{$gap + $rule + $below} + var(--gslider-ba-label-line, calc(var(--gslider-ba-label-size, 12px) * 1.4)) + 2 * var(--gslider-ba-label-pad, 0px));
+		}
+
+		.gslider-before-after-label {
+			top: calc(100% + var(--gslider-ba-foot) + #{$rule + $below});
+			bottom: auto;
+			max-width: calc(50% - 8px);
+			translate: none;
+
+			&.is-before {
+				inset-inline: 0 auto;
+			}
+
+			&.is-middle {
+				inset-inline: 0;
+				height: auto;
+				margin: 0 auto;
+			}
+
+			&.is-after {
+				inset-inline: auto 0;
+			}
+		}
+
+		/* Up and down, swapped sides have places of their own for the two. */
+		&.is-swapped .gslider-before-after-label:is(.is-before, .is-after) {
+			top: calc(100% + var(--gslider-ba-foot) + #{$rule + $below});
+			bottom: auto;
+		}
+
+		&.is-type-three .gslider-before-after-label {
+			max-width: calc(33% - 8px);
+		}
+
+		/* Rule and labels are part of the large view. */
+		.gslider-before-after-dialog {
+			--gslider-ba-below: 1;
+		}
+
+		/* The divider does not go along the rule. */
+		@include type-diagonal.up-and-down {
+
+			.gslider-before-after-frame::before {
+				background: $line;
+			}
+		}
+	}
+}
+
+.gslider-before-after-wrapper:where(.is-preset-slider.has-layout-editorial) {
+
+	.gslider-before-after-frame {
+		cursor: col-resize;
+	}
+
+	.gslider-before-after-caption {
+		font-family: Georgia, "Iowan Old Style", "Times New Roman", Times, serif;
+	}
+
+	.gslider-before-after-credits {
+		justify-content: space-between;
+		font-size: 0.867em;
+		font-style: italic;
+	}
+}
+
+.gslider-before-after-wrapper:where(.is-preset-slider.has-layout-editorial#{$open}) {
+
+	/* Not a margin: that of the frame would swallow it. */
+	.gslider-before-after-caption {
+		margin-block-start: 0;
+		padding-block-start: 6px;
+	}
+
+	/* On the page, in its color. The divider never comes near. */
+	.gslider-before-after-label {
+		padding: 0;
+		border-radius: 0;
+		background: none;
+		backdrop-filter: none;
+		color: inherit;
+		font-size: 12px;
+		line-height: 1.4;
+		opacity: 1;
+	}
+}

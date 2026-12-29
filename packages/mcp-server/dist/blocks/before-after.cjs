@@ -3568,6 +3568,70 @@ var buildLabelStyles = (attributes2, device) => {
   return body ? `.${blockId}.gslider-before-after-wrapper .gslider-before-after-${text} { ${body} }` : "";
 };
 
+// ../../src/blocks/before-after/styling/buildOpenFrameStyles.ts
+var TYPES = ["wipe", "diagonal", "three"];
+var four = (value) => {
+  const all = String(value || "").trim().split(/\s+/).map((one) => one === "0" ? "0px" : one);
+  return all.length === 4 ? all : [];
+};
+var innerCorners = (corners, border) => {
+  const radius = four(corners);
+  const width = four(border);
+  if (!radius.length || !width.length) {
+    return "";
+  }
+  const [top, right, bottom, left] = width;
+  const less = (sides) => radius.map((one, at) => `max(0px, ${one} - ${sides[at]})`).join(" ");
+  return `${less([left, right, right, left])} / ${less([
+    top,
+    top,
+    bottom,
+    bottom
+  ])}`;
+};
+var buildOpenFrameStyles = (attributes2, device) => {
+  if (attributes2.presetStyle !== "slider" || attributes2.presetLayout !== "editorial" || !TYPES.includes(compareTypeOf(attributes2.compareType)) || ["start", "center"].includes(attributes2.labelPosition) || contentLayout(attributes2) === "hero") {
+    return "";
+  }
+  const size = attributes2.labelFontSize?.[device];
+  const line = attributes2.labelLineHeight?.[device];
+  const lineUnit = attributes2.labelLineHeightUnits?.[device] || "px";
+  const hasPad = device === "Desktop" && !!attributes2.labelBackgroundColor;
+  const hasBorder = !!attributes2.frameBorder && attributes2.frameBorder !== "none";
+  const corners = resolveByDevice({
+    Desktop: attributes2.frameBorderRadiusDesktopCssStyle,
+    Tablet: attributes2.frameBorderRadiusTabletCssStyle,
+    Mobile: attributes2.frameBorderRadiusMobileCssStyle
+  })[device];
+  const border = resolveByDevice({
+    Desktop: attributes2.frameBorderDesktopCssStyle,
+    Tablet: attributes2.frameBorderTabletCssStyle,
+    Mobile: attributes2.frameBorderMobileCssStyle
+  })[device];
+  const wrapper = `.${attributes2.blockId}.gslider-before-after-wrapper`;
+  return [
+    rule(wrapper, [
+      declare(
+        "--gslider-ba-label-size",
+        size ? `${size}${attributes2.labelFontSizeUnits?.[device] || "px"}` : ""
+      ),
+      declare(
+        "--gslider-ba-label-line",
+        line && lineUnit === "em" ? `calc(var(--gslider-ba-label-size, 12px) * ${line})` : line && `${line}${lineUnit}`
+      ),
+      hasPad ? declare("--gslider-ba-label-pad", "4px") : "",
+      hasBorder ? declare(
+        "--gslider-ba-inner-corners",
+        innerCorners(corners, border)
+      ) : "",
+      hasBorder ? declare("--gslider-ba-border-below", four(border)[2]) : ""
+    ]),
+    hasPad ? rule(`${wrapper} .gslider-before-after-label`, [
+      declare("padding", "4px 12px")
+    ]) : ""
+  ].filter(Boolean).join(" ");
+};
+
 // ../../src/blocks/before-after/styling/buildHandleStyles.ts
 var px = (value) => value === void 0 || value === null || value === "" ? "" : `${value}px`;
 var buildHandleStyles = (attributes2, device) => {
@@ -3763,6 +3827,7 @@ var buildSpotlightStyles = ({ blockId, compareType, spotlightSize }, device) => 
 var rulesFor = (attributes2, device) => [
   buildGlobalStyles(attributes2, device),
   buildLabelStyles(attributes2, device),
+  buildOpenFrameStyles(attributes2, device),
   buildHandleStyles(attributes2, device),
   buildSlantStyles(attributes2, device),
   buildImageStyles(attributes2, device),

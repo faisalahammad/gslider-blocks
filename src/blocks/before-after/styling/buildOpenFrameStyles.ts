@@ -1,0 +1,134 @@
+/* eslint-disable import/no-unresolved */
+/**
+ * The layout Editorial of the preset Slider has its labels in a row under the
+ * picture, so its frame is open. The stylesheet needs three things from here
+ * that a closed frame does by itself: the room for the author's line of text,
+ * which is no part of the flow, the corners inside of the author's border, and
+ * the width of that border below the picture.
+ */
+
+import { resolveByDevice } from '@Carousel/styling/mediaFrame';
+import { contentLayout } from '../caseLayout';
+import { compareTypeOf } from '../compareTypes/features';
+import { declare, rule } from './buildGlobalStyles';
+import type { BeforeAfterAttributes, Device } from '../types';
+
+/** The types with this row. The others have their labels where they always are. */
+const TYPES = [ 'wipe', 'diagonal', 'three' ];
+
+/**
+ * Four values as the spacing control writes them, an empty one as `0`.
+ *
+ * @param value CSS value.
+ * @return The four, or an empty list. An empty side has a unit for `calc()`.
+ */
+const four = ( value?: string ) => {
+	const all = String( value || '' )
+		.trim()
+		.split( /\s+/ )
+		.map( ( one ) => ( one === '0' ? '0px' : one ) );
+	return all.length === 4 ? all : [];
+};
+
+/**
+ * The corners of a picture inside of a border: each is smaller by the border
+ * beside it and by the one above or below it.
+ *
+ * @param corners The corners of the frame.
+ * @param border  The four sides of its border.
+ * @return CSS value, empty without a border or corners.
+ */
+const innerCorners = ( corners?: string, border?: string ) => {
+	const radius = four( corners );
+	const width = four( border );
+	if ( ! radius.length || ! width.length ) {
+		return '';
+	}
+	const [ top, right, bottom, left ] = width;
+	const less = ( sides: string[] ) =>
+		radius
+			.map( ( one, at ) => `max(0px, ${ one } - ${ sides[ at ] })` )
+			.join( ' ' );
+	return `${ less( [ left, right, right, left ] ) } / ${ less( [
+		top,
+		top,
+		bottom,
+		bottom,
+	] ) }`;
+};
+
+/**
+ * Build the rules of the open frame for one device.
+ *
+ * @param attributes Block attributes.
+ * @param device     `Desktop`, `Tablet` or `Mobile`.
+ * @return CSS rules, empty with a closed frame.
+ */
+export const buildOpenFrameStyles = (
+	attributes: BeforeAfterAttributes,
+	device: Device
+) => {
+	if (
+		attributes.presetStyle !== 'slider' ||
+		attributes.presetLayout !== 'editorial' ||
+		! TYPES.includes( compareTypeOf( attributes.compareType ) ) ||
+		[ 'start', 'center' ].includes( attributes.labelPosition ) ||
+		contentLayout( attributes ) === 'hero'
+	) {
+		return '';
+	}
+	const size = attributes.labelFontSize?.[ device ];
+	const line = attributes.labelLineHeight?.[ device ];
+	const lineUnit = attributes.labelLineHeightUnits?.[ device ] || 'px';
+	// A text without a background stands at the edge of the picture.
+	const hasPad = device === 'Desktop' && !! attributes.labelBackgroundColor;
+	const hasBorder =
+		!! attributes.frameBorder && attributes.frameBorder !== 'none';
+	// A smaller device has the values of the larger one.
+	const corners = resolveByDevice( {
+		Desktop: attributes.frameBorderRadiusDesktopCssStyle,
+		Tablet: attributes.frameBorderRadiusTabletCssStyle,
+		Mobile: attributes.frameBorderRadiusMobileCssStyle,
+	} )[ device ];
+	const border = resolveByDevice( {
+		Desktop: attributes.frameBorderDesktopCssStyle,
+		Tablet: attributes.frameBorderTabletCssStyle,
+		Mobile: attributes.frameBorderMobileCssStyle,
+	} )[ device ];
+	const wrapper = `.${ attributes.blockId }.gslider-before-after-wrapper`;
+	return [
+		rule( wrapper, [
+			declare(
+				'--gslider-ba-label-size',
+				size
+					? `${ size }${
+							attributes.labelFontSizeUnits?.[ device ] || 'px'
+					  }`
+					: ''
+			),
+			declare(
+				'--gslider-ba-label-line',
+				line && lineUnit === 'em'
+					? `calc(var(--gslider-ba-label-size, 12px) * ${ line })`
+					: line && `${ line }${ lineUnit }`
+			),
+			hasPad ? declare( '--gslider-ba-label-pad', '4px' ) : '',
+			hasBorder
+				? declare(
+						'--gslider-ba-inner-corners',
+						innerCorners( corners, border )
+				  )
+				: '',
+			hasBorder
+				? declare( '--gslider-ba-border-below', four( border )[ 2 ] )
+				: '',
+		] ),
+		hasPad
+			? rule( `${ wrapper } .gslider-before-after-label`, [
+					declare( 'padding', '4px 12px' ),
+			  ] )
+			: '',
+	]
+		.filter( Boolean )
+		.join( ' ' );
+};

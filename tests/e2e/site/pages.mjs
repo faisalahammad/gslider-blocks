@@ -121,8 +121,7 @@ const VIDEOS = {
 const videos = ( attributes, item = {} ) =>
 	comparison( attributes, { ...VIDEOS, ...item } );
 
-/** The values a block from the inserter has: those of the markup case. */
-const { items, blockId, ...CLASSIC } = JSON.parse(
+const CASES = JSON.parse(
 	readFileSync(
 		new URL(
 			'../../../src/blocks/before-after/test/fixtures/markup/cases.json',
@@ -130,7 +129,24 @@ const { items, blockId, ...CLASSIC } = JSON.parse(
 		),
 		'utf8'
 	)
-).find( ( { name } ) => name === 'preset-slider-classic' ).attributes;
+);
+
+/**
+ * The values of a layout of a preset, those of its markup case.
+ *
+ * @param {string} name Name of the preset and the layout.
+ * @return {Object} Attributes without the images.
+ */
+const presetValues = ( name ) => {
+	const { items, blockId, ...values } = CASES.find(
+		( markupCase ) => markupCase.name === `preset-${ name }`
+	).attributes;
+	return values;
+};
+
+/** The values a block from the inserter has. */
+const CLASSIC = presetValues( 'slider-classic' );
+const EDITORIAL = presetValues( 'slider-editorial' );
 
 /** Room to scroll. */
 const SPACER =
@@ -1804,6 +1820,37 @@ const PAGES = {
 				aspectRatio: { Desktop: ratio, Tablet: ratio, Mobile: ratio },
 			} )
 		),
+		SPACER,
+	],
+	'before-after-preset-slider-editorial': [
+		comparison( EDITORIAL, {
+			captionHtml: 'The arch at noon, as the camera recorded it.',
+			beforeCredit: 'Photograph: Ada',
+			afterCredit: 'Edit: Grace',
+		} ),
+		...[ 'wipe', 'diagonal' ].map( ( compareType ) =>
+			comparison( {
+				...EDITORIAL,
+				compareType,
+				orientation: {
+					Desktop: 'vertical',
+					Tablet: 'vertical',
+					Mobile: 'vertical',
+				},
+				swapSides: true,
+				frameBorder: 'solid',
+				frameBorderDesktop: {
+					top: '4',
+					right: '0',
+					bottom: '40',
+					left: '0',
+				},
+				frameBorderDesktopCssStyle: '4px 0 40px 0',
+				watermarkType: 'text',
+				watermarkText: 'Studio',
+			} )
+		),
+		comparison( { ...EDITORIAL, contentLayout: 'hero' }, HERO ),
 		SPACER,
 	],
 	'before-after-swapped': [ comparison( { swapSides: true } ) ],
