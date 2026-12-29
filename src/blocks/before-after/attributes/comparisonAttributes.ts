@@ -1,6 +1,9 @@
 /** How a visitor compares the images, and how they stand in the frame. */
 const comparisonAttributes = {
-	/** `wipe`, `fade`, `switch`, `diagonal` or `three`. Any other value counts as `wipe`. */
+	/**
+	 * `wipe`, `fade`, `switch`, `diagonal`, `three` or `sideBySide`. Any other
+	 * value counts as `wipe`.
+	 */
 	compareType: { type: 'string', default: 'wipe' },
 	/** `buttons` or `hold`, for `switch` only. Any other value counts as `buttons`. */
 	switchMode: { type: 'string', default: 'buttons' },
@@ -34,6 +37,13 @@ const comparisonAttributes = {
 	moveOn: { type: 'string', default: 'drag' },
 	/** Counts for `hover` only. */
 	hoverReturn: { type: 'boolean', default: false },
+	/** Between the images of `sideBySide`, in px. */
+	sideGap: {
+		type: 'object',
+		default: { Desktop: 16, Tablet: 12, Mobile: 8 },
+	},
+	/** On a phone the images of `sideBySide` stand one above the other. */
+	sideStack: { type: 'boolean', default: true },
 };
 
 export default comparisonAttributes;

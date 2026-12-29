@@ -254,6 +254,19 @@ describe( 'The markup of the editor preview', () => {
 		expect( three ).toContain( `src="${ address }" alt="Half"` );
 	} );
 
+	it( 'has two images side by side without labels, and no shape without a size', () => {
+		const html = print( {
+			attributes: {
+				...cases.find( ( { name } ) => name === 'type-side-by-side' )
+					.attributes,
+				showLabels: false,
+			},
+		} );
+		expect( html ).not.toContain( 'gslider-before-after-label' );
+		expect( html ).toContain( '<div class="gslider-before-after-frame">' );
+		expect( html.match( /<img /g ) ).toHaveLength( 2 );
+	} );
+
 	it( 'is empty without a complete comparison', () => {
 		expect(
 			renderToStaticMarkup( <Comparison attributes={ defaults } /> )

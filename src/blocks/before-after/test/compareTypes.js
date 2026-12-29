@@ -6,7 +6,12 @@
 /**
  * Internal dependencies
  */
-import { followComparison, SCRIPTS, startComparison } from '../compareTypes';
+import {
+	canMove,
+	followComparison,
+	SCRIPTS,
+	startComparison,
+} from '../compareTypes';
 import {
 	COMPARE_TYPES,
 	compareTypeOf,
@@ -121,6 +126,22 @@ it( 'starts each type with its own script', () => {
 	expect( startComparison( change ) ).toBe( 'stop switch' );
 	expect( initSwitch ).toHaveBeenCalledWith( change, undefined );
 	expect( followComparison( change ) ).not.toThrow();
+} );
+
+it( 'starts nothing for two images side by side', () => {
+	const wrapper = wrapperOf( 'one is-type-side-by-side' );
+	const listen = jest.spyOn( wrapper, 'addEventListener' );
+	expect( startComparison( wrapper )() ).toBeUndefined();
+	expect( followComparison( wrapper )() ).toBeUndefined();
+	expect( listen ).not.toHaveBeenCalled();
+	[ initComparison, initFade, fadeLabels, followFade ].forEach( ( start ) =>
+		expect( start ).not.toHaveBeenCalled()
+	);
+	expect( [ 'wipe', 'fade', 'sideBySide' ].map( canMove ) ).toEqual( [
+		true,
+		true,
+		false,
+	] );
 } );
 
 it( 'starts a wipe without a class it knows, and ignores a custom class after its own', () => {

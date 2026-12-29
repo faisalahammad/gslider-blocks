@@ -17,6 +17,7 @@
  * 11. The type Fade has two words and the range input under the frame, a text on the picture, and nothing of a setting it does not use.
  * 12. Each shape of the handle has its class, and the range input is the same in every one; a picked icon is sanitized.
  * 13. The watermark: a text or an image over both pictures, hidden from screen readers; without either, the markup is the one of a block without it.
+ * 14. The type Side by Side has two groups of a label and an image, and nothing to move.
  *
  * The files of these cases are checked here and by src/blocks/before-after/test/previewMarkup.js.
  * An issue that adds or changes markup adds a case to cases.json, with its setting on. A .html
@@ -377,6 +378,7 @@ class BeforeAfterRendererTest {
 		$this->test_markup_form();
 		$this->test_compare_type();
 		$this->test_three_images();
+		$this->test_side_by_side();
 		$this->test_editor_preview_markup();
 
 		echo "\nAll BeforeAfterRenderer unit tests passed successfully!\n";
@@ -1233,6 +1235,75 @@ class BeforeAfterRendererTest {
 		}
 		$this->assert_same( "<p>\nOne \n<b>\ntwo\n</b>\n<br>\nthree\n</p>\n<hr>\n", $this->markup_form( '<p>One <b>two</b><br/>three</p><!-- note --><hr>', array() ), 'One tag or text per line' );
 		$this->assert_same( "<p>\na b\n</p>\n<div>\n<p>\n\u{a0}\n</p>\n</div>\n", $this->markup_form( "<p> \n a \t b </p> <div> <p>\u{a0}</p>\n</div>", array() ), 'Other text is trimmed, a no-break space stays' );
+	}
+
+	/**
+	 * Two images side by side: no control, one shape for both, and the width each one has.
+	 *
+	 * @return void
+	 */
+	public function test_side_by_side(): void {
+		$side = array( 'compareType' => 'sideBySide' );
+		$html = $this->render( array(), array( 'afterLabel' => '<b>New</b>' ) + $side );
+		$this->assert_same(
+			'<div class="gslider-before-after-wrapper is-type-side-by-side wp-block-gslider-blocks-before-after">'
+			. '<figure class="gslider-before-after"><div class="gslider-before-after-frame">'
+			. '<div class="gslider-before-after-side is-before"><span class="gslider-before-after-label is-before">Before</span>' . $this->image( $html, 'before' ) . '</div>'
+			. '<div class="gslider-before-after-side is-after"><span class="gslider-before-after-label is-after">&lt;b&gt;New&lt;/b&gt;</span>' . $this->image( $html, 'after' ) . '</div>'
+			. '</div></figure></div>',
+			$html,
+			'Each image is below its label, the before image first, and nothing else is printed'
+		);
+		$this->assert_true( false === strpos( $this->render( array(), array( 'showLabels' => false ) + $side ), 'gslider-before-after-label' ), 'Without labels there is none' );
+		$this->assert_same( 2, preg_match_all( '~<img [^>]*><span class="gslider-before-after-watermark is-bottom-end" aria-hidden="true">Studio</span></div>~', $this->render( array(), array( 'watermarkType' => 'text', 'watermarkText' => 'Studio' ) + $side ) ), 'Each image has the watermark' );
+		$this->assert_true( false !== strpos( $this->render( array(), array( 'sideStack' => false ) + $side ), ' is-type-side-by-side is-side-row ' ), 'A class keeps the images in a row on a phone' );
+		$this->assert_true( false === strpos( $this->render( array(), array( 'sideStack' => false ) ), 'is-side-row' ), 'A wipe has no such class' );
+
+		$GLOBALS['gslider_test_attachments'] = array(
+			12 => array(
+				'url'    => 'https://example.com/wide.jpg',
+				'width'  => 1600,
+				'height' => 800,
+			),
+			13 => array(
+				'url'    => 'https://example.com/after.jpg',
+				'width'  => 1200,
+				'height' => 1200,
+				'sizes'  => array(
+					'medium' => array(
+						'url'    => 'https://example.com/after-medium.jpg',
+						'width'  => 300,
+						'height' => 200,
+					),
+				),
+			),
+			14 => array(
+				'url'    => 'https://example.com/drawing.svg',
+				'width'  => 0,
+				'height' => 0,
+			),
+		);
+
+		$ratio = function ( $id, $more = array() ) use ( $side ) {
+			preg_match( '/gslider-before-after-frame" style="([^"]*)"/', $this->render( array( 'afterId' => $id ), $more + $side ), $match );
+			return $match[1] ?? '';
+		};
+		$this->assert_same( '--gslider-ba-ratio:1200 / 1200', $ratio( 13 ), 'Both images take the shape of the after image' );
+		$this->assert_same( '--gslider-ba-ratio:300 / 200', $ratio( 13, array( 'imageSize' => 'medium' ) ), 'The shape of the chosen file' );
+		$this->assert_same( '', $ratio( 14 ), 'An image without a size leaves the shape to the stylesheet' );
+		$this->assert_same( '', $ratio( 0 ), 'And so does an image by address' );
+
+		$sizes = function ( $which, $more = array(), $item = array( 'beforeId' => 12, 'afterId' => 13 ) ) use ( $side ) {
+			preg_match( '/ sizes="([^"]*)"/', $this->image( $this->render( $item, $more + $side ), $which ), $match );
+			return $match[1] ?? null;
+		};
+		$this->assert_same( 'auto, (max-width: 767px) 100vw, 50vw', $sizes( 'after' ), 'An image has half of the frame, and all of it on a phone' );
+		$this->assert_same( 'auto, 50vw', $sizes( 'after', array( 'sideStack' => false ) ), 'In a row it has half of it everywhere' );
+		$this->assert_same( '(max-width: 767px) 200vw, 100vw', $sizes( 'before' ), 'An image that is cut to the shape of the other is wider' );
+		$this->assert_same( 'auto, (max-width: 767px) 100vw, 50vw', $sizes( 'before', array( 'imageFit' => 'contain' ) ), 'Contain cuts none' );
+		$this->assert_same( 'auto, (max-width: 767px) min(100vw, 600px), min(50vw, 300px)', $sizes( 'after', array( 'frameMaxWidth' => array( 'Desktop' => 600 ) ) ), 'A largest width counts for the frame' );
+		$this->assert_same( '(max-width: 767px) 134vw, 67vw', $sizes( 'before', array(), array( 'beforeId' => 12 ) ), 'Without a size of the after image the shape is 3 to 2' );
+		$GLOBALS['gslider_test_attachments'] = array();
 	}
 
 	/**

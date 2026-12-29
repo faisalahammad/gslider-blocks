@@ -470,7 +470,10 @@ var globalAttributes_default = globalAttributes;
 
 // ../../src/blocks/before-after/attributes/comparisonAttributes.ts
 var comparisonAttributes = {
-  /** `wipe`, `fade`, `switch`, `diagonal` or `three`. Any other value counts as `wipe`. */
+  /**
+   * `wipe`, `fade`, `switch`, `diagonal`, `three` or `sideBySide`. Any other
+   * value counts as `wipe`.
+   */
   compareType: { type: "string", default: "wipe" },
   /** `buttons` or `hold`, for `switch` only. Any other value counts as `buttons`. */
   switchMode: { type: "string", default: "buttons" },
@@ -503,7 +506,14 @@ var comparisonAttributes = {
   /** `drag`, `hover` or `click`. Any other value counts as `drag`, and so does `hover` with two dividers. */
   moveOn: { type: "string", default: "drag" },
   /** Counts for `hover` only. */
-  hoverReturn: { type: "boolean", default: false }
+  hoverReturn: { type: "boolean", default: false },
+  /** Between the images of `sideBySide`, in px. */
+  sideGap: {
+    type: "object",
+    default: { Desktop: 16, Tablet: 12, Mobile: 8 }
+  },
+  /** On a phone the images of `sideBySide` stand one above the other. */
+  sideStack: { type: "boolean", default: true }
 };
 var comparisonAttributes_default = comparisonAttributes;
 
@@ -839,7 +849,8 @@ var USES = {
   fade: ["startPosition", "moveOn", "hover", "movement"],
   switch: ["labelPlace"],
   diagonal: FEATURES,
-  three: ["direction", "swapSides", "handle", "moveOn", "labelPlace"]
+  three: ["direction", "swapSides", "handle", "moveOn", "labelPlace"],
+  sideBySide: ["swapSides"]
 };
 var COMPARE_TYPES = Object.keys(USES);
 var compareTypeOf = (stored) => COMPARE_TYPES.find((type) => type === stored) ?? "wipe";
@@ -960,6 +971,48 @@ var buildGlobalStyles = (attributes2, device) => {
   ].join(" ");
 };
 
+// ../../src/carousel/styling/mediaFrame.ts
+var resolveByDevice = (value) => {
+  const Desktop = value.Desktop;
+  const Tablet = value.Tablet || Desktop;
+  return { Desktop, Tablet, Mobile: value.Mobile || Tablet };
+};
+var frameDeclarations = (ratio) => {
+  const sides = /^([1-9]\d*)\/([1-9]\d*)$/.exec(ratio);
+  return sides ? `aspect-ratio: ${sides[1]} / ${sides[2]}; height: auto;` : "";
+};
+
+// ../../src/blocks/before-after/styling/buildSideBySideStyles.ts
+var pictureSelector = (attributes2) => {
+  const frame = `.${attributes2.blockId}.gslider-before-after-wrapper .gslider-before-after-frame`;
+  return compareTypeOf(attributes2.compareType) === "sideBySide" ? `${frame} .gslider-before-after-image` : frame;
+};
+var buildSideBySideStyles = (attributes2, device) => {
+  if (compareTypeOf(attributes2.compareType) !== "sideBySide") {
+    return "";
+  }
+  const wrapper = `.${attributes2.blockId}.gslider-before-after-wrapper`;
+  const gap = parseFloat(String(attributes2.sideGap?.[device]));
+  const ratio = resolveByDevice(attributes2.aspectRatio)[device];
+  return [
+    rule(wrapper, [
+      declare(
+        "--gslider-ba-side-gap",
+        Number.isFinite(gap) ? `${gap}px` : ""
+      ),
+      // A smaller device has the ratio of the larger one.
+      attributes2.aspectRatio[device] && frameDeclarations(ratio) ? declare(
+        "--gslider-ba-side-ratio",
+        ratio.replace("/", " / ")
+      ) : ""
+    ]),
+    // A text without a background stands at the edge of its image.
+    device === "Desktop" && attributes2.labelBackgroundColor ? rule(`${wrapper} .gslider-before-after-label`, [
+      declare("padding", "4px 12px")
+    ]) : ""
+  ].filter(Boolean).join(" ");
+};
+
 // ../../src/blocks/before-after/styling/buildFrameStyles.ts
 var upright = (borderWidth = "") => {
   const sides = borderWidth.trim().split(/\s+/).map((side) => side === "0" ? "0px" : side);
@@ -992,8 +1045,9 @@ var buildFrameStyles = (attributes2, device) => {
     )
   );
   const wrapper = `.${attributes2.blockId}.gslider-before-after-wrapper`;
-  const frame = rule(`${wrapper} .gslider-before-after-frame`, [
-    width,
+  const frame = `${wrapper} .gslider-before-after-frame`;
+  const picture = pictureSelector(attributes2);
+  const look = [
     declare("border-radius", borderRadius),
     isDesktop && hasBorder ? declare("border-style", attributes2.frameBorder) : "",
     declare("border-width", borderWidth),
@@ -1003,14 +1057,18 @@ var buildFrameStyles = (attributes2, device) => {
       "box-shadow",
       shadow(attributes2.frameBoxShadowCssValue)
     ) : ""
-  ]);
+  ];
+  if (picture !== frame) {
+    return [rule(frame, [width]), rule(picture, look)].filter(Boolean).join(" ");
+  }
+  const framed = rule(frame, [width, ...look]);
   return compareTypeOf(attributes2.compareType) === "fade" ? [
-    frame,
+    framed,
     rule(
       `${wrapper} .gslider-before-after-ends, ${wrapper} .gslider-before-after-range`,
       [width]
     )
-  ].join(" ") : frame;
+  ].join(" ") : framed;
 };
 
 // ../../src/carousel/styling/styleHelpers.ts
@@ -1116,24 +1174,16 @@ var buildHandleStyles = (attributes2, device) => {
   ]);
 };
 
-// ../../src/carousel/styling/mediaFrame.ts
-var resolveByDevice = (value) => {
-  const Desktop = value.Desktop;
-  const Tablet = value.Tablet || Desktop;
-  return { Desktop, Tablet, Mobile: value.Mobile || Tablet };
-};
-var frameDeclarations = (ratio) => {
-  const sides = /^([1-9]\d*)\/([1-9]\d*)$/.exec(ratio);
-  return sides ? `aspect-ratio: ${sides[1]} / ${sides[2]}; height: auto;` : "";
-};
-
 // ../../src/blocks/before-after/styling/buildImageStyles.ts
 var LARGER = {
   Desktop: null,
   Tablet: "Desktop",
   Mobile: "Tablet"
 };
-var buildImageStyles = ({ blockId, aspectRatio }, device) => {
+var buildImageStyles = ({ blockId, aspectRatio, compareType }, device) => {
+  if (compareTypeOf(compareType) === "sideBySide") {
+    return "";
+  }
   const ratios = resolveByDevice(aspectRatio);
   const larger = LARGER[device];
   const ratio = frameDeclarations(ratios[device]);
@@ -1235,7 +1285,8 @@ var rulesFor = (attributes2, device) => [
   buildFrameStyles(attributes2, device),
   buildCaptionStyles(attributes2, device),
   buildMotionStyles(attributes2, device),
-  buildWatermarkStyles(attributes2, device)
+  buildWatermarkStyles(attributes2, device),
+  buildSideBySideStyles(attributes2, device)
 ].join(" ").trim();
 var generateBeforeAfterStyle = (attributes2) => {
   const desktop = rulesFor(attributes2, "Desktop");

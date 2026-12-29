@@ -723,3 +723,95 @@ test.describe( 'before-after as a diagonal', () => {
 		expect( await labels( wipe ) ).toEqual( [ 1, 1 ] );
 	} );
 } );
+
+test.describe( 'before-after side by side', () => {
+	/**
+	 * Where the parts of each side are, from the frame, in whole px.
+	 *
+	 * @param {Comparison} comparison Comparison on the page.
+	 * @return {Promise<Object[]>} The image, its label and its watermark, the before side first.
+	 */
+	const places = ( { frame } ) =>
+		frame.evaluate( ( element ) => {
+			const from = element.getBoundingClientRect();
+			const boxOf = ( part ) => {
+				const box = part?.getBoundingClientRect();
+				return (
+					box && {
+						left: Math.round( box.left - from.left ),
+						top: Math.round( box.top - from.top ),
+						width: Math.round( box.width ),
+						height: Math.round( box.height ),
+						bottom: Math.round( box.bottom - from.top ),
+					}
+				);
+			};
+			return [
+				...element.querySelectorAll( '.gslider-before-after-side' ),
+			].map( ( side ) => ( {
+				image: boxOf( side.querySelector( 'img' ) ),
+				label: boxOf(
+					side.querySelector( '.gslider-before-after-label' )
+				),
+				mark: boxOf(
+					side.querySelector( '.gslider-before-after-watermark' )
+				),
+			} ) );
+		} );
+
+	test( 'the images are in a line, each below its label and with its watermark', async ( {
+		page,
+	} ) => {
+		const comparison = await open( page, 'before-after-side-by-side' );
+		const { root } = comparison;
+		const [ before, after ] = await places( comparison );
+		expect( after.image.left - before.image.left ).toBe(
+			before.image.width + 16
+		);
+		expect( after.image ).toEqual( {
+			...before.image,
+			left: after.image.left,
+		} );
+		for ( const { image, label, mark } of [ before, after ] ) {
+			expect( label.bottom ).toBeLessThanOrEqual( image.top );
+			expect( mark ).toEqual( image );
+		}
+		await expect( root.getByRole( 'slider' ) ).toHaveCount( 0 );
+		await expect( root.getByRole( 'button' ) ).toHaveCount( 0 );
+
+		// Each of the two exchanges the sides, both together do not.
+		const order = async ( dir, isSwapped ) => {
+			await root.evaluate(
+				( wrapper, [ value, swapped ] ) => {
+					wrapper.parentElement.dir = value;
+					wrapper.classList.toggle( 'is-swapped', swapped );
+				},
+				[ dir, isSwapped ]
+			);
+			const [ first, second ] = await places( comparison );
+			return first.image.left < second.image.left;
+		};
+		expect( await order( 'ltr', true ) ).toBe( false );
+		expect( await order( 'rtl', false ) ).toBe( false );
+		expect( await order( 'rtl', true ) ).toBe( true );
+	} );
+
+	test.describe( 'on a phone', () => {
+		test.use( { viewport: { width: 390, height: 760 } } );
+
+		test( 'the images are one above the other, or stay in a row', async ( {
+			page,
+		} ) => {
+			const stacked = await open( page, 'before-after-side-by-side' );
+			const [ before, after ] = await places( stacked );
+			expect( after.image.left ).toBe( before.image.left );
+			expect( after.label.top ).toBe( before.image.bottom + 8 );
+			expect( after.mark ).toEqual( after.image );
+
+			const row = await new Comparison( page, 1 ).ready();
+			const [ first, second ] = await places( row );
+			expect( second.image.top ).toBe( first.image.top );
+			expect( second.image.left ).toBe( first.image.width + 8 );
+		} );
+	} );
+} );

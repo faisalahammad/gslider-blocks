@@ -51,6 +51,12 @@ return [
 	],
 	'moveOn' => 'drag',
 	'hoverReturn' => false,
+	'sideGap' => [
+		'Desktop' => 16,
+		'Tablet' => 12,
+		'Mobile' => 8,
+	],
+	'sideStack' => true,
 	'showLabels' => true,
 	'beforeLabel' => '',
 	'middleLabel' => '',

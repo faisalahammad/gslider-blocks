@@ -47,6 +47,7 @@ interface SavedValues {
 	/** The control stores a string, the default is a number. */
 	startPosition: Responsive< string | number >;
 	autoSweepSpeed: Responsive< string | number >;
+	sideGap: Responsive< string | number >;
 	frameBoxShadowValues: ShadowValues;
 }
 

@@ -1,0 +1,97 @@
+/*
+ * The type Side by Side: two pictures next to each other, each below its label.
+ * Nothing moves, so nothing here depends on a script.
+ */
+
+.gslider-before-after-wrapper.is-type-side-by-side {
+
+	/* As on the page: the before image stands where people begin to read. */
+	.gslider-before-after-frame {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: var(--gslider-ba-side-gap, 16px);
+
+		/* The images are equally high, so they line up when one label is longer. */
+		align-items: end;
+		aspect-ratio: auto;
+		min-height: 0;
+		overflow: visible;
+		direction: inherit;
+		touch-action: auto;
+		user-select: auto;
+	}
+
+	/* Each picture has its mark, which has no label to keep clear of. */
+	--gslider-ba-labels-top: initial;
+	--gslider-ba-labels-bottom: initial;
+
+	.gslider-before-after-side {
+		position: relative;
+	}
+
+	/* The picture is at the bottom of its side, below the label. */
+	.gslider-before-after-watermark {
+		inset: auto 0 0;
+
+		/* Safari takes the padding off without it. */
+		width: 100%;
+		aspect-ratio: var(--gslider-ba-side-ratio, var(--gslider-ba-ratio, 3 / 2));
+	}
+
+	/* For the eye only: a screen reader keeps the order of the markup. */
+	&.is-swapped .gslider-before-after-side.is-before {
+		order: 1;
+	}
+
+	/*
+	 * Each image fills an area of one shape: the ratio the author chose, which is
+	 * in the style of the block, or else the one of the after image.
+	 */
+	.gslider-before-after-frame .gslider-before-after-side .gslider-before-after-image {
+
+		&.is-before,
+		&.is-after {
+			position: static;
+			box-sizing: border-box;
+			height: auto !important;
+			min-height: 0;
+			aspect-ratio: var(--gslider-ba-side-ratio, var(--gslider-ba-ratio, 3 / 2));
+			clip-path: none;
+		}
+	}
+
+	/* Paper is as narrow as a phone, and has room for both. */
+	&:not(.is-side-row) .gslider-before-after-frame {
+
+		@media screen and (max-width: 767px) {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+
+	@media print {
+
+		.gslider-before-after-side {
+			break-inside: avoid;
+		}
+	}
+}
+
+/* Weaker than the style of the block, which can come before this file. */
+.is-type-side-by-side .gslider-before-after-label {
+	position: static;
+	display: block;
+	width: fit-content;
+	max-width: 100%;
+	margin-block-end: 8px;
+	padding: 0;
+	border-radius: 4px;
+	background: none;
+	backdrop-filter: none;
+	color: inherit;
+	font-size: 14px;
+	line-height: 1.4;
+	white-space: normal;
+	overflow-wrap: anywhere;
+	pointer-events: auto;
+	opacity: 1;
+}

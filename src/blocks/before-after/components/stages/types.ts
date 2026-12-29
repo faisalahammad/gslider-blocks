@@ -6,6 +6,10 @@ import type { BeforeAfterAttributes, ImageSide, Side } from '../../types';
 export interface StageProps {
 	/** The images of the type. */
 	images: ReactNode;
+	/** The image of one side alone. */
+	image: ( side: Side ) => ReactNode;
+	/** Width and height of the after image, as `aspect-ratio` takes them. Empty when they are not known. */
+	ratio: string;
 	/** The label of each side, or `null` when the labels are off. */
 	labels: Record< ImageSide, string > | null;
 	/** The name of each side, also while the labels are off. */

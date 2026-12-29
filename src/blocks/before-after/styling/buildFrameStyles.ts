@@ -5,6 +5,7 @@
 
 import { compareTypeOf } from '../compareTypes/features';
 import { declare, rule, shadow } from './buildGlobalStyles';
+import { pictureSelector } from './buildSideBySideStyles';
 import type { BeforeAfterAttributes, Device } from '../types';
 
 /**
@@ -78,8 +79,9 @@ export const buildFrameStyles = (
 	);
 	const wrapper = `.${ attributes.blockId }.gslider-before-after-wrapper`;
 	// The style, the color and the shadow are the same on every device.
-	const frame = rule( `${ wrapper } .gslider-before-after-frame`, [
-		width,
+	const frame = `${ wrapper } .gslider-before-after-frame`;
+	const picture = pictureSelector( attributes );
+	const look = [
 		declare( 'border-radius', borderRadius ),
 		isDesktop && hasBorder
 			? declare( 'border-style', attributes.frameBorder )
@@ -95,15 +97,21 @@ export const buildFrameStyles = (
 					shadow( attributes.frameBoxShadowCssValue )
 			  )
 			: '',
-	] );
+	];
+	if ( picture !== frame ) {
+		return [ rule( frame, [ width ] ), rule( picture, look ) ]
+			.filter( Boolean )
+			.join( ' ' );
+	}
+	const framed = rule( frame, [ width, ...look ] );
 	// The track of a fade is as wide as its picture.
 	return compareTypeOf( attributes.compareType ) === 'fade'
 		? [
-				frame,
+				framed,
 				rule(
 					`${ wrapper } .gslider-before-after-ends, ${ wrapper } .gslider-before-after-range`,
 					[ width ]
 				),
 		  ].join( ' ' )
-		: frame;
+		: framed;
 };

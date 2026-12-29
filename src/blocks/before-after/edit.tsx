@@ -14,6 +14,7 @@ import LoadGoogleFont from '@Utils/loadGoogleFont';
 import SwitchToBlockSettings from '@Utils/switchToBlockSettings';
 import useDerivedAttributes from '@Carousel/inspector/useDerivedAttributes';
 import useIconMarkup from '@Carousel/inspector/useIconMarkup';
+import { canMove } from './compareTypes';
 import { compareTypeOf } from './compareTypes/features';
 import Comparison from './components/Comparison';
 import ImagePlaceholders from './components/ImagePlaceholders';
@@ -153,7 +154,7 @@ export default function Edit( {
 
 	useTryDivider(
 		wrapperRef,
-		isSelected && isComplete,
+		isSelected && isComplete && canMove( compareType ),
 		[
 			compareType,
 			attributes.switchMode,

@@ -306,4 +306,18 @@ export default [
 			diagonalAngle: { Desktop: '30', Tablet: '', Mobile: 0 },
 		},
 	},
+	{
+		// Each image has the look of the frame and its ratio, there is no
+		// handle. An empty gap is that of the larger device.
+		name: 'type-side-by-side-frame',
+		attributes: {
+			...defaults,
+			...labels.shown,
+			...handle.shown,
+			...frame.shown,
+			...ratio( '16/9', '', '1/1' ),
+			compareType: 'sideBySide',
+			sideGap: { Desktop: '40', Tablet: '', Mobile: '0' },
+		},
+	},
 ];

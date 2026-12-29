@@ -485,6 +485,22 @@ it( 'starts the comparison again for another type', () => {
 	expect( mockFade ).toHaveBeenCalledTimes( 2 );
 } );
 
+it( 'leaves two images side by side to the editor, which can drag the block', () => {
+	attributes.items = [ BOTH ];
+	attributes.compareType = 'sideBySide';
+	render( true );
+	const wrapper = container.querySelector( '.gslider-before-after-wrapper' );
+	expect( wrapper.querySelectorAll( 'figure img' ) ).toHaveLength( 2 );
+	expect( mockStart ).not.toHaveBeenCalled();
+	expect( mockFade ).not.toHaveBeenCalled();
+	const drag = new window.Event( 'dragstart', {
+		bubbles: true,
+		cancelable: true,
+	} );
+	wrapper.dispatchEvent( drag );
+	expect( drag.defaultPrevented ).toBe( false );
+} );
+
 it( 'loads the fonts of the caption, and of the labels while they show', () => {
 	attributes.labelFontFamily = 'Lobster';
 	render();

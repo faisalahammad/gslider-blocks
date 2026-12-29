@@ -100,6 +100,22 @@ describe( 'Before/After blockStyle', () => {
 		);
 	} );
 
+	it( 'has the gap of each device only for images side by side', () => {
+		const css = ( compareType ) =>
+			generateBeforeAfterStyle( {
+				...cases[ 0 ].attributes,
+				compareType,
+			} );
+		expect(
+			[
+				...css( 'sideBySide' ).matchAll(
+					/--gslider-ba-side-gap: (\w+)/g
+				),
+			].map( ( [ , gap ] ) => gap )
+		).toEqual( [ '16px', '12px', '8px' ] );
+		expect( css( 'wipe' ) ).not.toContain( 'side-gap' );
+	} );
+
 	it( 'keeps to the selectors that the page prints', () => {
 		for ( const { name, attributes } of cases ) {
 			const css = generateBeforeAfterStyle( attributes );

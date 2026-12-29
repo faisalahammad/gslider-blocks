@@ -1943,6 +1943,16 @@ const PAGES = {
 		} ),
 		comparison(),
 	],
+	'before-after-side-by-side': [
+		comparison( {
+			compareType: 'sideBySide',
+			watermarkType: 'text',
+			watermarkText: 'Studio',
+			watermarkPosition: 'bottom-start',
+			beforeLabel: 'A label that is long enough for two lines of text or more',
+		} ),
+		comparison( { compareType: 'sideBySide', sideStack: false } ),
+	],
 	'before-after-switch': [
 		comparison( { compareType: 'switch' } ),
 		'<!-- wp:html --><div style="height: 1500px"></div><!-- /wp:html -->',

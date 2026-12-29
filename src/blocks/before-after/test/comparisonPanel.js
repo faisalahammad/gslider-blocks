@@ -170,6 +170,21 @@ it( 'hides what a fade does not use', () => {
 	expect( shown() ).toEqual( [ 'Start Position', 'Move On' ] );
 	expect( toggle( 'Return to Start' ) ).toBeTruthy();
 	expect( setAttributes ).not.toHaveBeenCalled();
+	render( { compareType: 'sideBySide', moveOn: 'hover', sideGap: {} } );
+	expect( shown() ).toEqual( [ 'Swap Sides' ] );
+} );
+
+it( 'has the gap and the switch for phones only with images side by side', () => {
+	const sideGap = { Desktop: 16, Tablet: 12, Mobile: 8 };
+	render( { sideGap } );
+	expect( toggle( 'Stack on Phones' ) ).toBeUndefined();
+	expect( container.textContent ).not.toContain( 'Gap' );
+
+	render( { sideGap, compareType: 'sideBySide', deviceType: 'Tablet' } );
+	expect( container.querySelector( 'input[type=range]' ).value ).toBe( '12' );
+	expect( toggle( 'Stack on Phones' ).checked ).toBe( true );
+	act( () => toggle( 'Stack on Phones' ).click() );
+	expect( setAttributes.mock.calls ).toEqual( [ [ { sideStack: false } ] ] );
 } );
 
 it( 'has only the way of switching for a switch', () => {

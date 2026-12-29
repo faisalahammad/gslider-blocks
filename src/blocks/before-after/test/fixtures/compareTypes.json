@@ -36,5 +36,9 @@
 	"three": {
 		"class": "is-type-three",
 		"uses": [ "direction", "swapSides", "handle", "moveOn", "labelPlace" ]
+	},
+	"sideBySide": {
+		"class": "is-type-side-by-side",
+		"uses": [ "swapSides" ]
 	}
 }

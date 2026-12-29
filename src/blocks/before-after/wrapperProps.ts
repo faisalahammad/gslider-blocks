@@ -71,6 +71,7 @@ const labelClasses = ( {
  * @param attributes.labelPosition   `start`, `center` or `end`.
  * @param attributes.handleShape     Shape of the handle.
  * @param attributes.showDivider     Whether the line shows.
+ * @param attributes.sideStack       Whether two images side by side are stacked on a phone.
  * @param attributes.aspectRatio     Ratio of the frame for each device.
  * @param attributes.imageFit        `cover` or `contain`.
  * @param attributes.hintOnView      Whether the divider moves a little when it comes into view.
@@ -94,6 +95,7 @@ const wrapperProps = ( {
 	labelPosition,
 	handleShape,
 	showDivider,
+	sideStack,
 	aspectRatio,
 	imageFit,
 	hintOnView,
@@ -116,6 +118,7 @@ const wrapperProps = ( {
 	| 'labelPosition'
 	| 'handleShape'
 	| 'showDivider'
+	| 'sideStack'
 	| 'aspectRatio'
 	| 'imageFit'
 	| 'hintOnView'
@@ -158,6 +161,9 @@ const wrapperProps = ( {
 				: [] ),
 			shape === 'circle' ? '' : `is-handle-${ shape }`,
 			hasHandle && showDivider === false ? 'has-no-divider' : '',
+			compareTypeOf( compareType ) === 'sideBySide' && sideStack === false
+				? 'is-side-row'
+				: '',
 			frameDeclarations( ratios.Desktop ) && 'has-ratio-desktop',
 			frameDeclarations( ratios.Tablet ) && 'has-ratio-tablet',
 			frameDeclarations( ratios.Mobile ) && 'has-ratio-mobile',

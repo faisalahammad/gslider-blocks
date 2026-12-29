@@ -264,6 +264,9 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
                     $images  = $before . self::render_image( $item, 'middle', $size, $attributes ) . $after;
                     $picture = self::render_three( $images, $labels, $before_label, $after_label, $attributes );
                     break;
+                case 'sideBySide':
+                    $picture = SideBySide::render( compact( 'before', 'after' ), $labels, self::size_of( self::image_of( $item, 'after', $size ), $size ), self::render_watermark( $attributes ) );
+                    break;
                 case 'diagonal': // The stylesheet cuts it another way.
                 default:
                     $picture = self::render_wipe( $before . $after, $labels, $start, $value_text, $attributes );
@@ -682,13 +685,21 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
                 );
                 $source = wp_get_attachment_image_src( $image['id'], 'full' );
                 $file   = self::file_of_size( $image['id'], (string) ( $source[0] ?? '' ), $size );
-                $width  = (int) ( $file['width'] ?? $source[1] ?? 0 );
-                $height = (int) ( $file['height'] ?? $source[2] ?? 0 );
+
+                list( 'width' => $width, 'height' => $height ) = self::size_of( $image, $size );
+
+                $shares = array_fill_keys( array( 'Desktop', 'Tablet', 'Mobile' ), 100 );
+                $area   = 0.0;
+                if ( 'sideBySide' === CompareType::resolve( $attributes ) ) {
+                    $shares = SideBySide::shares( $attributes );
+                    $after  = self::size_of( self::image_of( $item, 'after', $size ), $size );
+                    $area   = $after['width'] > 0 && $after['height'] > 0 ? $after['width'] / $after['height'] : 3 / 2;
+                }
                 // WordPress adds "auto" to the sizes of a lazy image. Without a width and a height,
                 // as for an SVG, the browser would then ignore the ratio the file has.
                 $widths = array();
                 if ( $width > 0 && $height > 0 ) {
-                    $widths        = self::image_widths( $attributes, $width / $height );
+                    $widths        = self::image_widths( $attributes, $width / $height, $shares, $area );
                     $attr['sizes'] = self::image_sizes( $attributes, $widths );
                 }
                 if ( '' !== $style ) {
@@ -700,7 +711,7 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
                 }
 
                 $html = (string) wp_get_attachment_image( $image['id'], $file ? $size : 'full', false, $attr );
-                if ( ! $widths || max( $widths ) <= 100 ) {
+                if ( ! $widths || $widths === $shares ) {
                     return $html;
                 }
 
@@ -745,21 +756,42 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
         }
 
         /**
+         * The size of the file an image shows.
+         *
+         * @since 1.2.6
+         *
+         * @param array  $image Image, as image_of() gives it.
+         * @param string $size  Registered image size.
+         * @return array{width: int, height: int} In px, 0 when it is not known, as for an image by address.
+         */
+        private static function size_of( array $image, string $size ): array {
+            $source = $image['id'] > 0 ? wp_get_attachment_image_src( $image['id'], 'full' ) : false;
+            $file   = $source ? self::file_of_size( $image['id'], (string) $source[0], $size ) : array();
+            return array(
+                'width'  => (int) ( $file['width'] ?? $source[1] ?? 0 ),
+                'height' => (int) ( $file['height'] ?? $source[2] ?? 0 ),
+            );
+        }
+
+        /**
          * How wide a library image is drawn on each device, in percent of its frame.
          *
          * @since 1.2.6
          *
          * @param array $attributes  Block attributes.
          * @param float $image_ratio Width of the image by its height.
-         * @return array<string, int> 100, or more for an image that a narrower frame cuts at its sides.
+         * @param array $shares      Per device, the part of the frame that is for the image, in percent.
+         * @param float $area_ratio  Width by height of that part where the author chose no ratio, 0 for the ratio of the image.
+         * @return array<string, int> The share, or more for an image that a narrower frame cuts at its sides.
          */
-        private static function image_widths( array $attributes, float $image_ratio ): array {
+        private static function image_widths( array $attributes, float $image_ratio, array $shares, float $area_ratio ): array {
             $is_cut = 'contain' !== ( $attributes['imageFit'] ?? '' );
             $widths = array();
             foreach ( self::frame_ratios( $attributes ) as $device => $ratio ) {
+                $ratio = $ratio > 0 ? $ratio : $area_ratio;
                 // An image that fills a narrower frame is as high as the frame, and wider than it.
                 $wider             = $is_cut && $ratio > 0 ? max( 1, $image_ratio / $ratio ) : 1;
-                $widths[ $device ] = (int) ceil( round( 100 * $wider, 2 ) );
+                $widths[ $device ] = (int) ceil( round( $shares[ $device ] * $wider, 2 ) );
             }
             return $widths;
         }
@@ -988,6 +1020,7 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
                 CompareType::uses( $type, 'labelPlace' ) ? self::label_classes( $attributes ) : '',
                 'circle' !== $shape ? 'is-handle-' . $shape : '',
                 $has_line ? '' : 'has-no-divider',
+                'sideBySide' === $type ? SideBySide::row_class( $attributes ) : '',
                 self::frame_classes( $attributes ),
                 $scrolls ? 'has-scroll-move' : '',
                 $sweep ? 'has-auto-sweep' : '',

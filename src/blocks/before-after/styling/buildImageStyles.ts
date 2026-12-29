@@ -8,6 +8,7 @@ import {
 	frameDeclarations,
 	resolveByDevice,
 } from '@Carousel/styling/mediaFrame';
+import { compareTypeOf } from '../compareTypes/features';
 import type { BeforeAfterAttributes, Device } from '../types';
 
 /** The device whose rules a smaller one has too. */
@@ -23,13 +24,18 @@ const LARGER: Record< Device, Device | null > = {
  * @param attributes             Block attributes.
  * @param attributes.blockId
  * @param attributes.aspectRatio
+ * @param attributes.compareType
  * @param device                 `Desktop`, `Tablet` or `Mobile`.
  * @return CSS rules, empty for the ratio of a larger device.
  */
 export const buildImageStyles = (
-	{ blockId, aspectRatio }: BeforeAfterAttributes,
+	{ blockId, aspectRatio, compareType }: BeforeAfterAttributes,
 	device: Device
 ) => {
+	// There each image has the ratio, not the frame around both.
+	if ( compareTypeOf( compareType ) === 'sideBySide' ) {
+		return '';
+	}
 	const ratios = resolveByDevice( aspectRatio );
 	const larger = LARGER[ device ];
 	const ratio = frameDeclarations( ratios[ device ] );

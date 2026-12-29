@@ -5,7 +5,8 @@
 import { initComparison } from '../comparison';
 import { fadeLabels } from '../labels';
 import { followFade, initFade } from './fade';
-import type { TypeClass } from './features';
+import { typeClass } from './features';
+import type { CompareType, TypeClass } from './features';
 import { initSwitch } from './switch';
 
 /**
@@ -38,6 +39,8 @@ export const SCRIPTS: Record< TypeClass, TypeScript > = {
 		start: initComparison,
 		follow: ( wrapper ) => fadeLabels( wrapper ),
 	},
+	// Nothing moves.
+	'is-type-side-by-side': {},
 };
 
 /**
@@ -72,3 +75,12 @@ export const startComparison: Start = ( wrapper, beforeMove ) =>
  */
 export const followComparison: Start = ( wrapper ) =>
 	scriptOf( wrapper ).follow?.( wrapper ) ?? ( () => {} );
+
+/**
+ * Whether a visitor can move the comparison of a type. For the editor only.
+ *
+ * @param type Name of the type.
+ * @return False for a type that stands still.
+ */
+export const canMove = ( type: CompareType ) =>
+	!! SCRIPTS[ typeClass( type ) as TypeClass ].start;

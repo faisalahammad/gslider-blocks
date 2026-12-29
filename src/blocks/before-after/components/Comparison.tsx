@@ -10,6 +10,7 @@ import startPositions from '../startPosition';
 import type { BeforeAfterAttributes, Focus, ImageSide } from '../types';
 import Caption from './Caption';
 import FadeStage from './stages/FadeStage';
+import SideBySideStage from './stages/SideBySideStage';
 import SwitchStage from './stages/SwitchStage';
 import ThreeStage from './stages/ThreeStage';
 import WipeStage from './stages/WipeStage';
@@ -24,6 +25,7 @@ const STAGES: Record< CompareType, ComponentType< StageProps > > = {
 	switch: SwitchStage,
 	diagonal: WipeStage,
 	three: ThreeStage,
+	sideBySide: SideBySideStage,
 };
 
 interface ComparisonProps {
@@ -121,6 +123,12 @@ const Comparison = ( { attributes, media = {} }: ComparisonProps ) => {
 						{ isThree && image( 'middle' ) }
 						{ image( 'after' ) }
 					</>
+				}
+				image={ image }
+				ratio={
+					images.after.width && images.after.height
+						? `${ images.after.width } / ${ images.after.height }`
+						: ''
 				}
 				labels={ showLabels !== false ? words : null }
 				words={ words }

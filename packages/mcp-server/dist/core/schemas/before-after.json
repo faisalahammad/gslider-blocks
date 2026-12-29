@@ -8,7 +8,7 @@
   "slideField": "items",
   "presets": [],
   "allowedEffects": {},
-  "totalAttributes": 167,
+  "totalAttributes": 169,
   "slideItemSchema": {
     "type": "object",
     "properties": {
@@ -86,7 +86,8 @@
       "fade",
       "switch",
       "diagonal",
-      "three"
+      "three",
+      "sideBySide"
     ],
     "frameBorder": [
       "none",
@@ -287,6 +288,18 @@
     "hoverReturn": {
       "type": "boolean",
       "default": false
+    },
+    "sideGap": {
+      "type": "object",
+      "default": {
+        "Desktop": 16,
+        "Tablet": 12,
+        "Mobile": 8
+      }
+    },
+    "sideStack": {
+      "type": "boolean",
+      "default": true
     },
     "showLabels": {
       "type": "boolean",
