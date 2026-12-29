@@ -13,6 +13,7 @@ export const GENERATABLE_SLUGS = [
     'post-carousel',
     'news-ticker',
     'product-carousel',
+    'before-after',
 ];
 const SLIDE_FIELDS = {
     base: [
@@ -65,6 +66,14 @@ const SLIDE_FIELDS = {
     'post-carousel': [],
     'news-ticker': [],
     'product-carousel': [],
+    'before-after': [
+        'beforeUrl',
+        'afterUrl',
+        'beforeAlt',
+        'afterAlt',
+        'beforeId',
+        'afterId',
+    ],
 };
 /** Dynamic blocks: the server renders posts from a query, so they take no slides. */
 const DYNAMIC_SLUGS = [
@@ -148,6 +157,12 @@ const slideSchema = z
     overlayColor: z.string().optional(),
     tabletImageUrl: z.string().optional(),
     mobileImageUrl: z.string().optional(),
+    beforeUrl: z.string().optional(),
+    afterUrl: z.string().optional(),
+    beforeAlt: z.string().optional(),
+    afterAlt: z.string().optional(),
+    beforeId: z.number().int().nonnegative().optional(),
+    afterId: z.number().int().nonnegative().optional(),
     blocks: z
         .array(z
         .object({
@@ -263,24 +278,24 @@ function iconMarkup(changed, defaults) {
 }
 export const generateBlockToolDefinition = {
     name: 'gslider_generate_block',
-    description: "Generates paste-ready Gutenberg markup for a GSlider block. The markup is produced by the block's own save function and checked with validateBlock before it is returned. Flexi Content slides are child flexi-content-item blocks; Post Carousel, News Ticker and Product Carousel are dynamic server-rendered blocks (save returns null) configured without slides. Product Carousel also takes a preset and a product source.",
+    description: "Generates paste-ready Gutenberg markup for a GSlider block. The markup is produced by the block's own save function and checked with validateBlock before it is returned. Flexi Content slides are child flexi-content-item blocks; Post Carousel, News Ticker and Product Carousel are dynamic server-rendered blocks (save returns null) configured without slides. Before/After is server-rendered too, and takes one object per comparison in slides. Product Carousel also takes a preset and a product source.",
     inputSchema: {
         type: 'object',
         properties: {
             blockSlug: {
                 type: 'string',
                 enum: GENERATABLE_SLUGS,
-                description: 'Block to generate: base, testimonial, image-slider, logo-carousel, flexi-content, post-carousel, news-ticker, or product-carousel.',
+                description: 'Block to generate: base, testimonial, image-slider, logo-carousel, flexi-content, post-carousel, news-ticker, product-carousel, or before-after.',
             },
             slides: {
                 type: 'array',
                 minItems: 1,
-                description: 'One object per slide for static blocks (required for base, testimonial, image-slider, logo-carousel, flexi-content; omit for the dynamic post-carousel, news-ticker and product-carousel). Fields must belong to the chosen block.',
+                description: 'One object per slide (required for base, testimonial, image-slider, logo-carousel, flexi-content, before-after; omit for the dynamic post-carousel, news-ticker and product-carousel). Fields must belong to the chosen block. before-after takes one object per comparison: beforeUrl and afterUrl (both required), beforeAlt, afterAlt, beforeId, afterId. For now the page shows the first comparison only.',
                 items: { type: 'object' },
             },
             layout: {
                 type: 'object',
-                description: 'High-level layout: mode, effect, columns, gap, speed, autoplay, loop, navigation, pagination. news-ticker takes only effect, speed, autoplay, autoplayDelay, pauseOnHover and navigation (one boolean).',
+                description: 'High-level layout: mode, effect, columns, gap, speed, autoplay, loop, navigation, pagination. news-ticker takes only effect, speed, autoplay, autoplayDelay, pauseOnHover and navigation (one boolean). before-after takes none.',
             },
             attributes: {
                 type: 'object',
@@ -354,6 +369,20 @@ function buildSlide(slug, slide, index, fallback) {
             ...(slide.mobileImageUrl && {
                 mobileImageUrl: slide.mobileImageUrl,
             }),
+        };
+    }
+    if (slug === 'before-after') {
+        if (!slide.beforeUrl?.trim() || !slide.afterUrl?.trim()) {
+            throw new GeneratorInputError('Each before-after slide needs a beforeUrl and an afterUrl. The generator does not upload media.');
+        }
+        return {
+            id: randomBytes(4).toString('hex'),
+            beforeId: slide.beforeId ?? 0,
+            beforeUrl: slide.beforeUrl,
+            beforeAlt: slide.beforeAlt ?? '',
+            afterId: slide.afterId ?? 0,
+            afterUrl: slide.afterUrl,
+            afterAlt: slide.afterAlt ?? '',
         };
     }
     const item = fallback
@@ -508,12 +537,17 @@ function generate(input) {
     const defaults = attributeDefaults(bundled.attributes);
     const isDynamic = DYNAMIC_SLUGS.includes(slug);
     const isTicker = slug === 'news-ticker';
+    const isComparison = slug === 'before-after';
     const carouselOnly = slug === 'image-slider' ||
         slug === 'logo-carousel' ||
         slug === 'post-carousel' ||
         slug === 'product-carousel';
     const layout = input.layout ?? {};
     const overrides = input.attributes ?? {};
+    const [layoutKey] = Object.keys(layout);
+    if (isComparison && layoutKey) {
+        throw new GeneratorInputError(`layout.${layoutKey} does not apply to before-after. It takes no layout; use attributes.`);
+    }
     if (isTicker) {
         const foreign = Object.keys(layout).filter((key) => !TICKER_LAYOUT_FIELDS.includes(key));
         if (foreign.length > 0) {
@@ -581,7 +615,7 @@ function generate(input) {
         const fallbackItem = Array.isArray(fallbackItems) && fallbackItems.length > 0
             ? fallbackItems[0]
             : null;
-        if (!carouselOnly && !fallbackItem) {
+        if (!carouselOnly && !isComparison && !fallbackItem) {
             throw new GeneratorInputError(`${slug} has no default slide item to build from.`);
         }
         slides = inputSlides.map((slide, index) => buildSlide(slug, slide, index, fallbackItem));

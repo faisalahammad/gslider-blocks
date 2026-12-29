@@ -1,9 +1,10 @@
 import { z } from 'zod';
-export declare const GENERATABLE_SLUGS: readonly ['base', 'testimonial', 'image-slider', 'logo-carousel', 'flexi-content', 'post-carousel', 'news-ticker', 'product-carousel'];
+export declare const GENERATABLE_SLUGS: readonly ['base', 'testimonial', 'image-slider', 'logo-carousel', 'flexi-content', 'post-carousel', 'news-ticker', 'product-carousel', 'before-after'];
 export type GeneratableSlug = (typeof GENERATABLE_SLUGS)[number];
 export declare const generateBlockInputZod: z.ZodObject<{
     blockSlug: z.ZodEnum<{
         base: "base";
+        "before-after": "before-after";
         "flexi-content": "flexi-content";
         "image-slider": "image-slider";
         "logo-carousel": "logo-carousel";
@@ -55,6 +56,12 @@ export declare const generateBlockInputZod: z.ZodObject<{
         overlayColor: z.ZodOptional<z.ZodString>;
         tabletImageUrl: z.ZodOptional<z.ZodString>;
         mobileImageUrl: z.ZodOptional<z.ZodString>;
+        beforeUrl: z.ZodOptional<z.ZodString>;
+        afterUrl: z.ZodOptional<z.ZodString>;
+        beforeAlt: z.ZodOptional<z.ZodString>;
+        afterAlt: z.ZodOptional<z.ZodString>;
+        beforeId: z.ZodOptional<z.ZodNumber>;
+        afterId: z.ZodOptional<z.ZodNumber>;
         blocks: z.ZodOptional<z.ZodArray<z.ZodObject<{
             type: z.ZodEnum<{
                 button: "button";
@@ -115,7 +122,7 @@ export declare const generateBlockToolDefinition: {
         properties: {
             blockSlug: {
                 type: string;
-                enum: readonly ["base", "testimonial", "image-slider", "logo-carousel", "flexi-content", "post-carousel", "news-ticker", "product-carousel"];
+                enum: readonly ["base", "testimonial", "image-slider", "logo-carousel", "flexi-content", "post-carousel", "news-ticker", "product-carousel", "before-after"];
                 description: string;
             };
             slides: {

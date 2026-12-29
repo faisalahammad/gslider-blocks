@@ -10,7 +10,7 @@ export declare const validateBlockToolDefinition: {
             };
             blockSlug: {
                 type: string;
-                enum: readonly ["base", "testimonial", "image-slider", "logo-carousel", "flexi-content", "post-carousel", "news-ticker", "product-carousel"];
+                enum: readonly ["base", "testimonial", "image-slider", "logo-carousel", "flexi-content", "post-carousel", "news-ticker", "product-carousel", "before-after"];
                 description: string;
             };
             attributes: {

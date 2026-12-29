@@ -7,7 +7,8 @@ import {
 	attributeDefaults,
 	loadBundledBlock,
 } from '../dist/core/block-runtime.js';
-import { BLOCK_ID_PREFIX } from '../dist/core/registry.js';
+import { handleGetBlockSchema } from '../dist/tools/get-schema.js';
+import { BLOCK_ID_PREFIX, listBlocks } from '../dist/core/registry.js';
 import { listTemplates } from '../dist/resources/templates.js';
 
 const slugs = [ 'base', 'testimonial', 'image-slider', 'logo-carousel' ];
@@ -1084,6 +1085,210 @@ if (
 	);
 }
 console.log( 'ok news-ticker' );
+
+// Before/After: PHP renders it, and it stores a list of comparisons
+const comparison = {
+	beforeUrl: 'https://example.com/before.jpg',
+	afterUrl: '/after.jpg',
+};
+const comparisonBundled = loadBundledBlock( 'before-after' );
+const comparisonKeys = Object.keys(
+	comparisonBundled.attributes.items.items.properties
+).sort();
+for ( const comparisons of [
+	[ comparison ],
+	[
+		{
+			...comparison,
+			beforeId: 11,
+			beforeAlt: 'Kitchen; old',
+			afterId: 12,
+			afterAlt: 'Kitchen, new',
+		},
+		comparison,
+		comparison,
+	],
+] ) {
+	const result = await generate( {
+		blockSlug: 'before-after',
+		slides: comparisons,
+	} );
+	if (
+		! result.markup.startsWith( '<!-- wp:gslider-blocks/before-after ' ) ||
+		! result.markup.endsWith( '/-->' ) ||
+		result.markup.split( '<!--' ).length !== 2
+	) {
+		fail(
+			`before-after is not one self-closing comment: ${ result.markup }`
+		);
+	}
+	if ( ! /^gslider-before-after-[a-z0-9]{8}$/.test( result.blockId ) ) {
+		fail( `before-after blockId ${ result.blockId }` );
+	}
+	const { items } = result.attributes;
+	if ( items.length !== comparisons.length ) {
+		fail( `before-after wrote ${ items.length } items` );
+	}
+	items.forEach( ( item, index ) => {
+		const { id, ...stored } = item;
+		if (
+			! isDeepStrictEqual( Object.keys( item ).sort(), comparisonKeys )
+		) {
+			fail( `before-after item keys ${ Object.keys( item ) }` );
+		}
+		if ( ! /^[a-z0-9]{8}$/.test( id ) ) {
+			fail( `before-after item id ${ id }` );
+		}
+		const expected = {
+			beforeId: 0,
+			beforeAlt: '',
+			afterId: 0,
+			afterAlt: '',
+			...comparisons[ index ],
+		};
+		if ( ! isDeepStrictEqual( stored, expected ) ) {
+			fail( `before-after item ${ JSON.stringify( item ) }` );
+		}
+	} );
+	if ( new Set( items.map( ( item ) => item.id ) ).size !== items.length ) {
+		fail( 'before-after items share an id' );
+	}
+	const { blockStyle } = JSON.parse(
+		result.markup.slice(
+			result.markup.indexOf( '{' ),
+			result.markup.lastIndexOf( '}' ) + 1
+		)
+	);
+	const expectedStyle = comparisonBundled.styling( {
+		...attributeDefaults( comparisonBundled.attributes ),
+		...result.attributes,
+	} );
+	// The serializer leaves out a value that equals its default
+	if ( ( blockStyle ?? '' ) !== expectedStyle ) {
+		fail( 'before-after blockStyle does not match styling()' );
+	}
+	const report = JSON.parse(
+		( await handleValidateBlock( { markup: result.markup } ) ).content[ 0 ]
+			.text
+	);
+	if ( ! report.isValid || report.warnings.length !== 0 ) {
+		fail( `before-after did not validate: ${ JSON.stringify( report ) }` );
+	}
+}
+for ( const [ input, needle ] of [
+	[ {}, 'slides is required' ],
+	[ { slides: [] }, 'slides is required' ],
+	[
+		{ slides: [ { beforeUrl: '/a.jpg' } ] },
+		'needs a beforeUrl and an afterUrl',
+	],
+	[
+		{ slides: [ { afterUrl: '/a.jpg' } ] },
+		'needs a beforeUrl and an afterUrl',
+	],
+	[
+		{ slides: [ { ...comparison, beforeUrl: '   ' } ] },
+		'needs a beforeUrl and an afterUrl',
+	],
+	[
+		{ slides: [ { ...comparison, afterUrl: '   ' } ] },
+		'needs a beforeUrl and an afterUrl',
+	],
+	[
+		{ slides: [ { ...comparison, beforeId: '11' } ] },
+		'slides.0.beforeId: ',
+	],
+	[ { slides: [ { ...comparison, afterId: '12' } ] }, 'slides.0.afterId: ' ],
+	[
+		{ slides: [ { ...comparison, caption: 'A' } ] },
+		'"caption" is not valid for before-after',
+	],
+	[ { slides: [ { ...comparison, bogus: 1 } ] }, 'bogus' ],
+	[
+		{ slides: [ { ...comparison, afterUrl: 'javascript:alert(1)' } ] },
+		'afterUrl',
+	],
+	[
+		{ slides: [ comparison ], layout: { speed: 500 } },
+		'layout.speed does not apply to before-after',
+	],
+	[
+		{ slides: [ comparison ], layout: { mode: 'carousel' } },
+		'layout.mode does not apply to before-after',
+	],
+	[
+		{ slides: [ comparison ], attributes: { items: [] } },
+		'pass slides instead',
+	],
+] ) {
+	await rejects( { blockSlug: 'before-after', ...input }, needle );
+}
+await rejects(
+	{
+		blockSlug: 'image-slider',
+		slides: [ { url: '/a.jpg', beforeAlt: 'A' } ],
+	},
+	'"beforeAlt" is not valid for image-slider'
+);
+// An empty style may be missing from the comment. Any other difference is told.
+for ( const input of [
+	{
+		blockSlug: 'image-slider',
+		attributes: { blockId: 'gslider-image-slider-abcd1234' },
+	},
+	{
+		blockSlug: 'before-after',
+		attributes: {
+			blockId: 'gslider-before-after-abcd1234',
+			blockStyle: '.gslider-before-after-abcd1234{color:red}',
+		},
+	},
+] ) {
+	const { warnings } = JSON.parse(
+		( await handleValidateBlock( input ) ).content[ 0 ].text
+	);
+	if ( ! warnings.some( ( item ) => item.includes( 'rewrites it' ) ) ) {
+		fail( `${ input.blockSlug }: a different blockStyle is not told` );
+	}
+}
+const comparisonItemReport = JSON.parse(
+	(
+		await handleValidateBlock( {
+			blockSlug: 'before-after',
+			attributes: {
+				blockId: 'gslider-before-after-abcd1234',
+				items: [ { ...comparison, bogus: 1 } ],
+			},
+		} )
+	).content[ 0 ].text
+);
+if (
+	! isDeepStrictEqual( comparisonItemReport.errors, [
+		'Attribute "items[0]" has unknown key "bogus".',
+	] )
+) {
+	fail(
+		`before-after item keys: ${ JSON.stringify(
+			comparisonItemReport.errors
+		) }`
+	);
+}
+const comparisonSchema = JSON.parse(
+	( await handleGetBlockSchema( { blockSlug: 'before-after' } ) ).content[ 0 ]
+		.text
+);
+if (
+	comparisonSchema.slideField !== 'items' ||
+	! isDeepStrictEqual( comparisonSchema.allowedEffects, {} ) ||
+	! isDeepStrictEqual(
+		Object.keys( comparisonSchema.slideItemSchema.properties ).sort(),
+		comparisonKeys
+	) ||
+	! listBlocks().some( ( block ) => block.slug === 'before-after' )
+) {
+	fail( 'the server does not describe before-after' );
+}
+console.log( 'ok before-after' );
 
 const postTemplates = listTemplates().filter(
 	( tpl ) => tpl.blockSlug === 'post-carousel'

@@ -8,6 +8,7 @@ export const SUPPORTED_BLOCK_SLUGS = [
     'post-carousel',
     'news-ticker',
     'product-carousel',
+    'before-after',
     'base',
 ];
 /**
@@ -25,6 +26,7 @@ export const BLOCK_ID_PREFIX = {
     'post-carousel': 'gslider-post-carousel',
     'news-ticker': 'gslider-news-ticker',
     'product-carousel': 'gslider-product-carousel',
+    'before-after': 'gslider-before-after',
 };
 function loadBlockSchema(slug) {
     const url = new URL(`./schemas/${slug}.json`, import.meta.url);

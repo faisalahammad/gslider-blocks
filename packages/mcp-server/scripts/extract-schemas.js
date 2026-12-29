@@ -19,6 +19,7 @@ const BLOCK_SLUGS = [
 	'post-carousel',
 	'news-ticker',
 	'product-carousel',
+	'before-after',
 	'base',
 ];
 
@@ -556,6 +557,7 @@ async function generate() {
 		'logo-carousel': 'logos',
 		testimonial: 'sliderItems',
 		base: 'sliderItems',
+		'before-after': 'items',
 	};
 
 	const srcSchemasDir = path.resolve( __dirname, '../src/core/schemas' );
@@ -575,7 +577,7 @@ async function generate() {
 			allowedEffects.tickerEffect = [ 'slide', 'fade' ];
 		} else if ( slug === 'image-slider' ) {
 			allowedEffects.carouselEffect = constants.imageSliderEffects;
-		} else if ( slug !== 'flexi-content-item' ) {
+		} else if ( slug !== 'flexi-content-item' && slug !== 'before-after' ) {
 			allowedEffects.carouselEffect =
 				slug === 'post-carousel' || slug === 'product-carousel'
 					? constants.cardCarouselEffects

@@ -28,6 +28,7 @@ export const BLOCK_SLUGS = [
 	'flexi-content',
 	'flexi-content-item',
 	'product-carousel',
+	'before-after',
 ];
 
 /** Blocks whose presets the generator applies, by the module that lists them. */

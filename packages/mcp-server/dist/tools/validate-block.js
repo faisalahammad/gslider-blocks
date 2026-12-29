@@ -125,7 +125,8 @@ function styleWarning(slug, raw, errors) {
         }
         throw error;
     }
-    if (raw.blockStyle !== recomputed) {
+    // An empty style equals the default, so the comment leaves it out
+    if ((raw.blockStyle ?? '') !== recomputed) {
         return 'blockStyle differs from what the editor would write, so opening the block rewrites it.';
     }
     return null;

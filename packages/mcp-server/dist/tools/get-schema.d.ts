@@ -2,6 +2,7 @@ import { z } from 'zod';
 export declare const getBlockSchemaInputZod: z.ZodObject<{
     blockSlug: z.ZodEnum<{
         base: "base";
+        "before-after": "before-after";
         "flexi-content": "flexi-content";
         "flexi-content-item": "flexi-content-item";
         "image-slider": "image-slider";
@@ -20,7 +21,7 @@ export declare const getBlockSchemaToolDefinition: {
         properties: {
             blockSlug: {
                 type: string;
-                enum: readonly ["image-slider", "testimonial", "logo-carousel", "flexi-content", "flexi-content-item", "post-carousel", "news-ticker", "product-carousel", "base"];
+                enum: readonly ["image-slider", "testimonial", "logo-carousel", "flexi-content", "flexi-content-item", "post-carousel", "news-ticker", "product-carousel", "before-after", "base"];
                 description: string;
             };
         };

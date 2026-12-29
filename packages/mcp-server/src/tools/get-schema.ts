@@ -5,7 +5,7 @@ export const getBlockSchemaInputZod = z.object( {
 	blockSlug: z
 		.enum( SUPPORTED_BLOCK_SLUGS )
 		.describe(
-			'Slug of the GSlider block to inspect (e.g. image-slider, testimonial, logo-carousel, flexi-content, flexi-content-item, post-carousel, news-ticker, product-carousel, base)'
+			'Slug of the GSlider block to inspect (e.g. image-slider, testimonial, logo-carousel, flexi-content, flexi-content-item, post-carousel, news-ticker, product-carousel, before-after, base)'
 		),
 } );
 
@@ -20,7 +20,7 @@ export const getBlockSchemaToolDefinition = {
 				type: 'string',
 				enum: SUPPORTED_BLOCK_SLUGS,
 				description:
-					'Slug of the GSlider block (e.g. image-slider, testimonial, logo-carousel, flexi-content, flexi-content-item, post-carousel, news-ticker, product-carousel, base)',
+					'Slug of the GSlider block (e.g. image-slider, testimonial, logo-carousel, flexi-content, flexi-content-item, post-carousel, news-ticker, product-carousel, before-after, base)',
 			},
 		},
 		required: [ 'blockSlug' ],

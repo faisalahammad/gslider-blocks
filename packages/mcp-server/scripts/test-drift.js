@@ -19,6 +19,7 @@ const BLOCK_SLUGS = [
 	'post-carousel',
 	'news-ticker',
 	'product-carousel',
+	'before-after',
 	'base',
 ];
 
@@ -201,6 +202,14 @@ export function slideSchemaProblems( slug, block ) {
 	}
 	if ( isEmptySlideItemSchema( block?.slideItemSchema ) ) {
 		problems.push( `"${ slug }" slideItemSchema is empty` );
+	}
+	if ( slug === 'before-after' ) {
+		if ( block?.slideField !== 'items' ) {
+			problems.push( `"${ slug }" slideField is not "items"` );
+		}
+		if ( Object.keys( block?.allowedEffects ?? {} ).length > 0 ) {
+			problems.push( `"${ slug }" has no carousel and takes no effects` );
+		}
 	}
 	if ( slug === 'flexi-content' ) {
 		const described = JSON.stringify( block?.slideItemSchema ?? null );
