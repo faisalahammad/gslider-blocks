@@ -1,0 +1,71 @@
+/**
+ * The button of a case: colors, typography and padding. The stylesheet draws
+ * its focus ring, which no setting changes.
+ */
+
+import { contentLayout } from '../caseLayout';
+import { caseScope } from './buildCaseStyles';
+import { buildCaseTypography } from './buildCaseTypography';
+import { declare, rule } from './buildGlobalStyles';
+import type { BeforeAfterAttributes, Device } from '../types';
+
+/**
+ * Build the rules for one device.
+ *
+ * @param attributes Block attributes.
+ * @param device     `Desktop`, `Tablet` or `Mobile`.
+ * @return CSS rules, empty when nothing is set.
+ */
+export const buildCaseButtonStyles = (
+	attributes: BeforeAfterAttributes,
+	device: Device
+) => {
+	const button = `${ caseScope( attributes ) } .gslider-before-after-button`;
+	const isDesktop = device === 'Desktop';
+	const padding = {
+		Desktop: attributes.caseButtonPaddingDesktopCssStyle,
+		Tablet: attributes.caseButtonPaddingTabletCssStyle,
+		Mobile: attributes.caseButtonPaddingMobileCssStyle,
+	}[ device ];
+	// Over the picture the button is no part of a line, so the alignment of the
+	// text does not move it.
+	const align =
+		contentLayout( attributes ) === 'hero'
+			? attributes.caseContentAlign?.[ device ]
+			: '';
+
+	// The colors are the same on every device, and those of the mouse are also
+	// there for the keyboard.
+	return [
+		rule( button, [
+			isDesktop ? declare( 'color', attributes.caseButtonColor ) : '',
+			isDesktop
+				? declare(
+						'background-color',
+						attributes.caseButtonBackgroundColor
+				  )
+				: '',
+			declare( 'padding', padding ),
+			declare(
+				'margin-left',
+				align && ( align === 'left' ? 0 : 'auto' )
+			),
+			declare(
+				'margin-right',
+				align && ( align === 'right' ? 0 : 'auto' )
+			),
+			buildCaseTypography( attributes, 'caseButton', device ),
+		] ),
+		isDesktop
+			? rule( `${ button }:hover, ${ button }:focus-visible`, [
+					declare( 'color', attributes.caseButtonColorHover ),
+					declare(
+						'background-color',
+						attributes.caseButtonBackgroundColorHover
+					),
+			  ] )
+			: '',
+	]
+		.filter( Boolean )
+		.join( ' ' );
+};

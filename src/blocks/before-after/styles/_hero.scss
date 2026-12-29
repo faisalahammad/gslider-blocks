@@ -130,19 +130,16 @@ $edge: "calc(var(--gslider-ba-label-edge) + var(--gslider-ba-hero-room, 0px))";
 		}
 
 		.gslider-before-after-stage .gslider-before-after-content {
+			--gslider-ba-hero-ink: currentcolor;
+
 			position: static;
 			max-width: none;
 			max-height: none;
 			background: none;
-			color: inherit;
 
 			&::before {
 				display: none;
 			}
-		}
-
-		.gslider-before-after-stage .gslider-before-after-content :where(p, .gslider-before-after-title) {
-			color: inherit;
 		}
 	}
 }
@@ -225,6 +222,11 @@ $edge: "calc(var(--gslider-ba-label-edge) + var(--gslider-ba-hero-room, 0px))";
 		/* The parts, small enough for the box. */
 		> :where(*) {
 			max-width: 100%;
+		}
+
+		/* As wide as the box, for the alignment of the author. */
+		> :where(:not(.gslider-before-after-button)) {
+			width: 100%;
 		}
 
 		> :where(p, .gslider-before-after-title) {
@@ -343,8 +345,12 @@ $edge: "calc(var(--gslider-ba-label-edge) + var(--gslider-ba-hero-room, 0px))";
 	}
 
 	.gslider-before-after-stage :where(.gslider-before-after-content),
-	.gslider-before-after-stage :where(.gslider-before-after-content) :where(p, .gslider-before-after-title, .gslider-before-after-text a) {
-		color: #fff;
+	.gslider-before-after-stage :where(.gslider-before-after-content) :where(p, .gslider-before-after-title) {
+		color: var(--gslider-ba-hero-ink, #fff);
+	}
+
+	.gslider-before-after-stage :where(.gslider-before-after-text a) {
+		color: inherit;
 	}
 
 	@container gslider-ba-stage (min-width: 1300px) {

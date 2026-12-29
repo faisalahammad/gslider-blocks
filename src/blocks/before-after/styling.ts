@@ -12,6 +12,9 @@
 
 import { buildFrameStyles } from './styling/buildFrameStyles';
 import { buildCaseStyles } from './styling/buildCaseStyles';
+import { buildCaseCardStyles } from './styling/buildCaseCardStyles';
+import { buildCaseTextStyles } from './styling/buildCaseTextStyles';
+import { buildCaseButtonStyles } from './styling/buildCaseButtonStyles';
 import { buildCaptionStyles } from './styling/buildCaptionStyles';
 import { buildGlobalStyles } from './styling/buildGlobalStyles';
 import { buildLabelStyles } from './styling/buildLabelStyles';
@@ -47,6 +50,9 @@ const rulesFor = ( attributes: BeforeAfterAttributes, device: Device ) =>
 		buildSpotlightStyles( attributes, device ),
 		buildFilterStyles( attributes, device ),
 		buildCaseStyles( attributes, device ),
+		buildCaseCardStyles( attributes, device ),
+		buildCaseTextStyles( attributes, device ),
+		buildCaseButtonStyles( attributes, device ),
 	]
 		.join( ' ' )
 		.trim();

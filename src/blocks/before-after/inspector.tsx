@@ -17,10 +17,16 @@ import ImagesPanel from './inspector/general/ImagesPanel';
 import LabelsPanel from './inspector/general/LabelsPanel';
 import MotionPanel from './inspector/general/MotionPanel';
 import WatermarkPanel from './inspector/general/WatermarkPanel';
+import CaseCardStylePanel from './inspector/styles/CaseCardStylePanel';
+import CaseTextStylePanel from './inspector/styles/CaseTextStylePanel';
+import CaseButtonStylePanel from './inspector/styles/CaseButtonStylePanel';
 import CaptionStylePanel from './inspector/styles/CaptionStylePanel';
 import FrameStylePanel from './inspector/styles/FrameStylePanel';
 import HandleStylePanel from './inspector/styles/HandleStylePanel';
 import LabelsStylePanel from './inspector/styles/LabelsStylePanel';
+import { contentLayout } from './caseLayout';
+import CaseContent, { hasCaseButton } from './components/CaseContent';
+import { completeItem } from './items';
 import { hasLabels, usesFeature } from './compareTypes/features';
 import type { Device, InspectorProps } from './types';
 
@@ -34,6 +40,10 @@ import type { Device, InspectorProps } from './types';
  */
 const Inspector = ( { attributes, setAttributes }: InspectorProps ) => {
 	const hasHandle = usesFeature( attributes.compareType, 'handle' );
+	const layout = contentLayout( attributes );
+	const item = completeItem( attributes.items[ 0 ] );
+	// Asked and not drawn: it has the rule for which parts a page shows.
+	const hasCase = layout !== 'plain' || !! CaseContent( { item } );
 	const isLabeled = hasLabels( attributes.compareType );
 	const [ openPanel, setOpenPanel ] = useState< string | null >( 'images' );
 	const togglePanel = ( panel: string ) =>
@@ -140,6 +150,30 @@ const Inspector = ( { attributes, setAttributes }: InspectorProps ) => {
 						openPanel={ openStylePanel }
 						onTogglePanel={ toggleStylePanel }
 					/>
+					{ layout === 'card' && (
+						<CaseCardStylePanel
+							attributes={ attributes }
+							setAttributes={ setAttributes }
+							openPanel={ openStylePanel }
+							onTogglePanel={ toggleStylePanel }
+						/>
+					) }
+					{ hasCase && (
+						<CaseTextStylePanel
+							attributes={ attributes }
+							setAttributes={ setAttributes }
+							openPanel={ openStylePanel }
+							onTogglePanel={ toggleStylePanel }
+						/>
+					) }
+					{ hasCaseButton( item ) && (
+						<CaseButtonStylePanel
+							attributes={ attributes }
+							setAttributes={ setAttributes }
+							openPanel={ openStylePanel }
+							onTogglePanel={ toggleStylePanel }
+						/>
+					) }
 				</>
 			}
 			advancedControls={

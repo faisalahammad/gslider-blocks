@@ -1,6 +1,7 @@
 /**
  * The panel of the case: what its controls show and store, and where the focus
- * goes when a row of the details comes or goes.
+ * goes when a row of the details comes or goes. Then the three panels of its
+ * look in the Styles tab.
  */
 
 /**
@@ -12,6 +13,14 @@ import { createRoot } from 'react-dom/client';
 /**
  * Internal dependencies
  */
+import allAttributes from '../attributes';
+import caseButtonAttributes from '../attributes/caseButtonAttributes';
+import caseCardAttributes from '../attributes/caseCardAttributes';
+import caseTextAttributes from '../attributes/caseTextAttributes';
+import Inspector from '../inspector';
+import CaseButtonStylePanel from '../inspector/styles/CaseButtonStylePanel';
+import CaseCardStylePanel from '../inspector/styles/CaseCardStylePanel';
+import CaseTextStylePanel from '../inspector/styles/CaseTextStylePanel';
 import CasePanel from '../inspector/general/CasePanel';
 import { titleTag } from '../caseLayout';
 import { completeItem } from '../items';
@@ -23,13 +32,31 @@ jest.mock( '@Components/url-control', () => ( props ) => {
 	return null;
 } );
 
-// It asks for the editor of a post, which is not here.
+/** The controls of a panel in their order. */
+let mockControls = [];
+const mockControl = ( props ) => {
+	mockControls.push( props );
+	return props.label;
+};
 jest.mock(
 	'@Components/color-control',
-	() =>
-		( { label } ) =>
-			label
+	() => ( props ) => mockControl( props )
 );
+jest.mock(
+	'@Components/responsive-alignment-control',
+	() => ( props ) => mockControl( props )
+);
+jest.mock(
+	'@Components/responsive-spacing-control',
+	() => ( props ) => mockControl( props )
+);
+jest.mock(
+	'@Components/responsive-typography-control',
+	() => ( props ) => mockControl( { label: 'Typography', ...props } )
+);
+jest.mock( '@Components/inspector-controls', () => ( props ) => (
+	<>{ props.styleControls }</>
+) );
 
 const ITEM = completeItem( {
 	id: 'k3v9x2pq',
@@ -316,4 +343,234 @@ it.each( [
 	],
 ] )( 'reads the details of %j', ( stored, details ) => {
 	expect( completeItem( stored ).details ).toEqual( details );
+} );
+
+describe( 'the look of a case', () => {
+	/** Each attribute holds its own name, so a control shows which one it reads. */
+	const named = Object.fromEntries(
+		Object.keys( {
+			...caseCardAttributes,
+			...caseTextAttributes,
+			...caseButtonAttributes,
+		} ).map( ( name ) => [ name, name ] )
+	);
+	const show = ( Panel, openPanel, changes ) => {
+		mockControls = [];
+		act( () =>
+			root.render(
+				createElement( Panel, {
+					attributes: { deviceType: 'Tablet', ...named, ...changes },
+					setAttributes,
+					openPanel,
+					onTogglePanel: () => {},
+				} )
+			)
+		);
+	};
+
+	/** What a control reads, what it writes, and the end of the attribute. */
+	const COLOR = [ [ 'color', 'onChangeColor', '' ] ];
+	const ALIGN = [ [ 'alignmentValue', 'setAlignmentValue', '' ] ];
+	const PADDING = [
+		[ 'units', 'onChangeUnits', 'Units' ],
+		[ 'desktopSpacing', 'onChangeDesktopSpacing', 'Desktop' ],
+		[ null, 'desktopSpacingStyle', 'DesktopCssStyle' ],
+		[ 'tabletSpacing', 'onChangeTabletSpacing', 'Tablet' ],
+		[ null, 'tabletSpacingStyle', 'TabletCssStyle' ],
+		[ 'mobileSpacing', 'onChangeMobileSpacing', 'Mobile' ],
+		[ null, 'mobileSpacingStyle', 'MobileCssStyle' ],
+		[ 'isLinked', 'onChangeLink', 'Link' ],
+	];
+	const FONT = [
+		[ 'fontFamily', 'onChangeFontFamily', 'FontFamily' ],
+		[ 'fontSize', 'onChangeFontSize', 'FontSize' ],
+		[ 'fontSizeUnits', 'onChangeFontSizeUnit', 'FontSizeUnits' ],
+		[ 'fontWeight', 'onChangeFontWeight', 'FontWeight' ],
+		[ 'fontStyle', 'onChangeFontStyle', 'FontStyle' ],
+		[ 'textTransform', 'onChangeTextTransform', 'TextTransform' ],
+		[ 'textDecoration', 'onChangeTextDecoration', 'TextDecoration' ],
+		[ 'lineHeight', 'onChangeLineHeight', 'LineHeight' ],
+		[ 'lineHeightUnits', 'onChangeLineHeightUnit', 'LineHeightUnits' ],
+		[ 'letterSpacing', 'onChangeLetterSpacing', 'LetterSpacing' ],
+		[
+			'letterSpacingUnits',
+			'onChangeLetterSpacingUnit',
+			'LetterSpacingUnits',
+		],
+		[ 'wordSpacing', 'onChangeWordSpacing', 'WordSpacing' ],
+		[ 'wordSpacingUnits', 'onChangeWordSpacingUnit', 'WordSpacingUnits' ],
+	];
+
+	/**
+	 * What the controls read and write, next to what they should.
+	 *
+	 * @param {Array[]} controls The label, the kind and the attribute of each
+	 *                           control, in their order.
+	 * @return {Object} Both lists, and the names of the attributes.
+	 */
+	const wires = ( controls ) => {
+		const wanted = [];
+		const found = [];
+		controls.forEach( ( [ label, kind, start ], index ) => {
+			const control = mockControls[ index ];
+			for ( const [ reads, writes, end ] of kind ) {
+				const name = start + end;
+				wanted.push( [ label, name, { [ name ]: 'new' } ] );
+				setAttributes.mockClear();
+				control[ writes ]( 'new' );
+				found.push( [
+					control.label,
+					reads ? control[ reads ] : name,
+					...setAttributes.mock.calls.flat(),
+				] );
+			}
+		} );
+		return {
+			wanted,
+			found,
+			count: mockControls.length,
+			names: wanted.map( ( [ , name ] ) => name ).sort(),
+		};
+	};
+
+	it( 'Case Card has a control for every attribute', () => {
+		show( CaseCardStylePanel, 'caseCard' );
+		const card = wires( [
+			[ 'Background Color', COLOR, 'caseCardBackgroundColor' ],
+			[ 'Padding', PADDING, 'caseCardPadding' ],
+		] );
+		expect( card.found ).toEqual( card.wanted );
+		expect( card.count ).toBe( 2 );
+		expect( card.names ).toEqual(
+			Object.keys( caseCardAttributes ).sort()
+		);
+		expect( mockControls[ 1 ].deviceType ).toBe( 'Tablet' );
+	} );
+
+	it( 'Case Text has a control for every attribute, in a group for each part', () => {
+		show( CaseTextStylePanel, 'caseText' );
+		const text = wires( [
+			[ 'Text Alignment', ALIGN, 'caseContentAlign' ],
+			[ 'Title Color', COLOR, 'caseTitleColor' ],
+			[ 'Typography', FONT, 'caseTitle' ],
+			[ 'Text Color', COLOR, 'caseTextColor' ],
+			[ 'Typography', FONT, 'caseText' ],
+			[ 'Details Color', COLOR, 'caseDetailsColor' ],
+			[ 'Typography', FONT, 'caseDetails' ],
+		] );
+		expect( text.found ).toEqual( text.wanted );
+		expect( text.count ).toBe( 7 );
+		expect( text.names ).toEqual(
+			Object.keys( caseTextAttributes ).sort()
+		);
+		expect(
+			[ ...container.querySelectorAll( '[role="group"]' ) ].map(
+				( group ) => group.getAttribute( 'aria-label' )
+			)
+		).toEqual( [ 'Title', 'Text', 'Details' ] );
+	} );
+
+	it.each( [
+		[ 'wipe', [ 'Title', 'Text' ] ],
+		[ 'switch', [ 'Title', 'Text', 'Details' ] ],
+	] )( 'Case Text in a stored hero with %s', ( compareType, groups ) => {
+		show( CaseTextStylePanel, 'caseText', {
+			contentLayout: 'hero',
+			compareType,
+		} );
+		expect(
+			[ ...container.querySelectorAll( '[role="group"]' ) ].map(
+				( group ) => group.getAttribute( 'aria-label' )
+			)
+		).toEqual( groups );
+	} );
+
+	it( 'Case Button has a control for every attribute, and the colors of the mouse behind a switch', () => {
+		show( CaseButtonStylePanel, 'caseButton' );
+		const normal = wires( [
+			[ 'Text Color', COLOR, 'caseButtonColor' ],
+			[ 'Background Color', COLOR, 'caseButtonBackgroundColor' ],
+			[ 'Typography', FONT, 'caseButton' ],
+			[ 'Padding', PADDING, 'caseButtonPadding' ],
+		] );
+		expect( normal.found ).toEqual( normal.wanted );
+		expect( normal.count ).toBe( 4 );
+
+		setAttributes.mockClear();
+		act( () => button( 'Hover' ).click() );
+		expect( setAttributes.mock.calls ).toEqual( [
+			[ { caseButtonColorSwitcher: 'hover' } ],
+		] );
+		show( CaseButtonStylePanel, 'caseButton', {
+			caseButtonColorSwitcher: 'hover',
+		} );
+		const hover = wires( [
+			[ 'Text Hover Color', COLOR, 'caseButtonColorHover' ],
+			[
+				'Background Hover Color',
+				COLOR,
+				'caseButtonBackgroundColorHover',
+			],
+		] );
+		expect( hover.found ).toEqual( hover.wanted );
+		expect( hover.count ).toBe( 4 );
+		expect(
+			[
+				...normal.names,
+				...hover.names,
+				'caseButtonColorSwitcher',
+			].sort()
+		).toEqual( Object.keys( caseButtonAttributes ).sort() );
+	} );
+
+	it.each( [
+		[ 'without content', {}, {}, [] ],
+		[ 'with a title', { title: 'Whitening' }, {}, [ 'Case Text' ] ],
+		[ 'with a button that has no link', { buttonText: 'Book' }, {}, [] ],
+		[
+			'with a button alone',
+			{ buttonText: 'Book', buttonUrl: '/book' },
+			{},
+			[ 'Case Text', 'Case Button' ],
+		],
+		[
+			'in a card without content',
+			{},
+			{ contentLayout: 'card' },
+			[ 'Case Card', 'Case Text' ],
+		],
+		[
+			'in a split case without content',
+			{},
+			{ contentLayout: 'split' },
+			[ 'Case Text' ],
+		],
+		[
+			'in a hero',
+			{ title: 'Whitening', buttonText: 'Book', buttonUrl: '/book' },
+			{ contentLayout: 'hero' },
+			[ 'Case Text', 'Case Button' ],
+		],
+		[
+			'in a stored hero without content, with a type that has none',
+			{},
+			{ contentLayout: 'hero', compareType: 'switch' },
+			[],
+		],
+	] )( 'the panels that show %s', ( name, item, changes, panels ) => {
+		show( Inspector, null, {
+			...Object.fromEntries(
+				Object.entries( allAttributes ).map(
+					( [ key, { default: value } ] ) => [ key, value ]
+				)
+			),
+			items: [ { id: 'k3v9x2pq', ...item } ],
+			...changes,
+		} );
+		expect(
+			[ ...container.querySelectorAll( 'button' ) ]
+				.map( ( { textContent } ) => textContent )
+				.filter( ( text ) => text.startsWith( 'Case' ) )
+		).toEqual( panels );
+	} );
 } );

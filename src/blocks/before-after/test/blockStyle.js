@@ -13,7 +13,7 @@ const path = require( 'path' );
  * Internal dependencies
  */
 import generateBeforeAfterStyle from '../styling';
-import cases, { defaults, sameAs } from './fixtures/cases';
+import cases, { caseLook, defaults, sameAs } from './fixtures/cases';
 import { expectFrozenFile } from '../../../test/helpers/frozenFile';
 
 const FOLDER = path.join( __dirname, 'fixtures', 'style' );
@@ -83,6 +83,146 @@ describe( 'Before/After blockStyle', () => {
 				heroContentWidth: null,
 			} )
 		).toBe( '' );
+	} );
+
+	describe( 'the look of a case', () => {
+		const wrapper =
+			'.gslider-before-after-test0001.gslider-before-after-wrapper';
+		const part = ( name ) => `${ wrapper } .gslider-before-after-${ name }`;
+		const style = ( attributes ) =>
+			generateBeforeAfterStyle( { ...defaults, ...attributes } );
+
+		it.each( [
+			[ 'nothing is set', caseLook.empty ],
+			[ 'no device is stored', caseLook.withoutDevices ],
+			[ 'only the switch changed', { caseButtonColorSwitcher: 'hover' } ],
+			[
+				'the weights are "Default", which is stored as `inherit`',
+				{
+					caseTitleFontWeight: 'inherit',
+					caseTextFontWeight: 'inherit',
+					caseDetailsFontWeight: 'inherit',
+					caseButtonFontWeight: 'inherit',
+				},
+			],
+		] )( 'is empty when %s', ( name, attributes ) => {
+			expect( style( { ...attributes, contentLayout: 'card' } ) ).toBe(
+				''
+			);
+		} );
+
+		it.each( [
+			[ 'caseCardBackgroundColor', 'case', 'background-color' ],
+			[ 'caseCardPaddingDesktopCssStyle', 'case', 'padding' ],
+			[ 'caseTitleColor', 'title', 'color' ],
+			[ 'caseTitleFontFamily', 'title', 'font-family' ],
+			[ 'caseTextColor', 'text', 'color' ],
+			[ 'caseTextFontWeight', 'text', 'font-weight' ],
+			[ 'caseButtonColor', 'button', 'color' ],
+			[ 'caseButtonBackgroundColor', 'button', 'background-color' ],
+			[ 'caseButtonPaddingDesktopCssStyle', 'button', 'padding' ],
+			[ 'caseButtonTextTransform', 'button', 'text-transform' ],
+		] )( 'has one rule for %s alone', ( name, element, property ) => {
+			expect( style( { contentLayout: 'card', [ name ]: 'x' } ) ).toBe(
+				`${ part( element ) } { ${ property }: x; }`
+			);
+		} );
+
+		it.each( [
+			[ 'caseDetailsColor', 'color' ],
+			[ 'caseDetailsFontStyle', 'font-style' ],
+		] )( 'gives %s to the label and to the value', ( name, property ) => {
+			expect( style( { [ name ]: 'x' } ) ).toBe(
+				`${ part( 'details' ) } dt, ${ part(
+					'details'
+				) } dd { ${ property }: x; }`
+			);
+		} );
+
+		it.each( [
+			[ 'caseButtonColorHover', 'color' ],
+			[ 'caseButtonBackgroundColorHover', 'background-color' ],
+		] )( 'has %s for the mouse and the keyboard', ( name, property ) => {
+			expect( style( { [ name ]: 'x' } ) ).toBe(
+				`${ part( 'button' ) }:hover, ${ part(
+					'button'
+				) }:focus-visible { ${ property }: x; }`
+			);
+		} );
+
+		it.each( [
+			[ 'Tablet', '1024' ],
+			[ 'Mobile', '767' ],
+		] )( 'has a value of %s only there', ( device, width ) => {
+			const only = ( value ) => ( {
+				Desktop: '',
+				Tablet: '',
+				Mobile: '',
+				[ device ]: value,
+			} );
+			expect(
+				style( {
+					contentLayout: 'card',
+					[ `caseCardPadding${ device }CssStyle` ]: '1px 2px 3px 4px',
+					caseContentAlign: only( 'center' ),
+					caseTitleFontSize: only( '30' ),
+				} )
+			).toBe(
+				`@media only screen and (max-width: ${ width }px) { ${ part(
+					'case'
+				) } { padding: 1px 2px 3px 4px; } ${ part(
+					'content'
+				) } { text-align: center; } ${ part(
+					'title'
+				) } { font-size: 30px; } }`
+			);
+		} );
+
+		it( 'names the stage of a hero, and moves its button with the text', () => {
+			const inHero = ( name ) =>
+				`${ wrapper } .gslider-before-after-stage .gslider-before-after-${ name }`;
+			const look = {
+				contentLayout: 'hero',
+				caseTitleColor: 'red',
+				caseTextColor: 'green',
+				caseButtonColor: 'blue',
+			};
+			expect( style( look ) ).toBe(
+				`${ inHero( 'title' ) } { color: red; } ${ inHero(
+					'text'
+				) } { color: green; } ${ inHero( 'button' ) } { color: blue; }`
+			);
+			expect( style( { ...look, compareType: 'switch' } ) ).toBe(
+				style( { ...look, contentLayout: 'plain' } )
+			);
+			for ( const [ align, left, right ] of [
+				[ 'left', '0', 'auto' ],
+				[ 'center', 'auto', 'auto' ],
+				[ 'right', 'auto', '0' ],
+			] ) {
+				const css = style( {
+					contentLayout: 'hero',
+					caseContentAlign: { Desktop: align },
+				} );
+				expect( css ).toBe(
+					`${ inHero(
+						'content'
+					) } { text-align: ${ align }; } ${ inHero(
+						'button'
+					) } { margin-left: ${ left }; margin-right: ${ right }; }`
+				);
+			}
+		} );
+
+		it.each( [ 'plain', 'split', undefined ] )(
+			'has the background and the padding of a card not in the layout %s',
+			( contentLayout ) => {
+				const css = style( { ...caseLook.shown, contentLayout } );
+				expect( css ).not.toContain( `${ part( 'case' ) } ` );
+				expect( css ).toContain( `${ part( 'content' ) } ` );
+				expect( css ).toContain( `${ part( 'button' ) } ` );
+			}
+		);
 	} );
 
 	it( 'has the time of the sweep per device, and only for a type that moves', () => {

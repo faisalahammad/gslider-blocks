@@ -451,6 +451,10 @@ const [ ACROSS, UP_DOWN, TOP_END, IN_STACK ] = [ 0, 1, 2, 3 ];
 /** Each other type, with the button that opens it large. */
 const OTHERS = [ 4, 5, 6, 7, 8, 9 ];
 const [ FULL, LARGE_HANDLE, DETAILS_ALONE ] = [ 10, 11, 12 ];
+/** With the settings of the Styles tab: across, and up and down. */
+const STYLED = [ 13, 14 ];
+/** The same settings, with one line for each part. */
+const LARGE_TEXT = 15;
 const WIDTHS = [ 1280, 820, 390 ];
 
 const openHero = async ( page, width, index ) => {
@@ -654,6 +658,21 @@ for ( const width of WIDTHS ) {
 	} );
 }
 
+test( 'hero: a text of one line is whole also with larger fonts', async ( {
+	page,
+} ) => {
+	const root = await openHero( page, 1280, LARGE_TEXT );
+	const text = content( root ).locator( '.gslider-before-after-text' );
+	await expect( text ).toHaveCSS( 'font-size', '20px' );
+	const lines = await text.evaluate(
+		( element ) =>
+			element.clientHeight /
+			parseFloat( window.getComputedStyle( element ).lineHeight )
+	);
+	expect( lines ).toBeCloseTo( 1, 1 );
+	expect( await smallestSpace( root ) ).toBeGreaterThanOrEqual( 0 );
+} );
+
 test( 'hero: a case with details alone has the picture alone', async ( {
 	page,
 } ) => {
@@ -831,4 +850,169 @@ test( 'hero: in a Stack it is as wide as the Stack', async ( { page } ) => {
 		return ( await root.boundingBox() ).width;
 	};
 	expect( await width( IN_STACK ) ).toBeCloseTo( await width( ACROSS ), 0 );
+} );
+
+for ( const [ width, size, side ] of [
+	[ 1280, '26px', 'center' ],
+	[ 820, '26px', 'center' ],
+	[ 390, '22px', 'right' ],
+] ) {
+	test( `hero: the look of the author wins over the white and the sizes at ${ width } px`, async ( {
+		page,
+	} ) => {
+		for ( const index of STYLED ) {
+			const root = await openHero( page, width, index );
+			const css = ( name, property, value ) =>
+				expect(
+					root.locator( `.gslider-before-after-${ name }` )
+				).toHaveCSS( property, value );
+			await css( 'title', 'color', 'rgb(122, 31, 92)' );
+			await css( 'title', 'font-size', size );
+			await css( 'text', 'color', 'rgb(90, 61, 30)' );
+			await css( 'text a', 'color', 'rgb(90, 61, 30)' );
+			await css( 'button', 'color', 'rgb(17, 17, 17)' );
+			await css( 'button', 'background-color', 'rgb(255, 209, 102)' );
+			await css( 'button', 'padding', '5px 30px' );
+			// The words of the title and the button, from the sides of the box.
+			const spaces = await content( root ).evaluate( ( box ) => {
+				const words = document.createRange();
+				words.selectNodeContents(
+					box.querySelector( '.gslider-before-after-title' )
+				);
+				const outer = box.getBoundingClientRect();
+				const { paddingLeft, paddingRight } =
+					window.getComputedStyle( box );
+				return [
+					words,
+					box.querySelector( '.gslider-before-after-button' ),
+				].map( ( part ) => {
+					const inner = part.getBoundingClientRect();
+					return {
+						left:
+							inner.left - outer.left - parseFloat( paddingLeft ),
+						right:
+							outer.right -
+							inner.right -
+							parseFloat( paddingRight ),
+					};
+				} );
+			} );
+			for ( const { left, right } of spaces ) {
+				expect( left ).toBeGreaterThan( 5 );
+				expect(
+					Math.abs( side === 'right' ? right : left - right )
+				).toBeLessThan( 1.5 );
+			}
+		}
+	} );
+}
+
+test( 'hero: below the picture a text without a color has the one of the page', async ( {
+	page,
+} ) => {
+	const root = await openHero( page, 390, STYLED[ 1 ] );
+	const [ eyebrow, around ] = await root.evaluate( ( wrapper ) =>
+		[
+			wrapper.querySelector( '.gslider-before-after-eyebrow' ),
+			wrapper,
+		].map( ( part ) => window.getComputedStyle( part ).color )
+	);
+	expect( eyebrow ).toBe( around );
+	expect( eyebrow ).not.toBe( 'rgb(255, 255, 255)' );
+} );
+
+/* The look of the case: the settings of the Styles tab. */
+
+const openStyled = async ( page, width = 1280 ) => {
+	await page.setViewportSize( { width, height: 900 } );
+	await page.goto( '/before-after-case-styled/' );
+	const root = page.locator( '.gslider-before-after-wrapper' );
+	return ( name ) => root.locator( `.gslider-before-after-${ name }` );
+};
+
+test( 'look: colors and fonts are on their part, over the ones of the theme', async ( {
+	page,
+} ) => {
+	const part = await openStyled( page );
+	const css = async ( name, property, value ) =>
+		expect( part( name ) ).toHaveCSS( property, value );
+	await css( 'case', 'background-color', 'rgb(253, 241, 231)' );
+	await css( 'title', 'color', 'rgb(122, 31, 92)' );
+	await css( 'title', 'font-family', 'Georgia, serif' );
+	await css( 'text', 'color', 'rgb(90, 61, 30)' );
+	for ( const name of [ 'details dt', 'details dd' ] ) {
+		const first = part( name ).first();
+		await expect( first ).toHaveCSS( 'color', 'rgb(11, 90, 80)' );
+		await expect( first ).toHaveCSS( 'font-size', '18px' );
+	}
+} );
+
+for ( const [ width, padding, size ] of [
+	[ 1280, '40px 30px 20px 10px', '40px' ],
+	[ 820, '40px 30px 20px 10px', '40px' ],
+	[ 390, '12px', '28px' ],
+] ) {
+	test( `look: the padding of the card and the size of the title at ${ width } px`, async ( {
+		page,
+	} ) => {
+		const part = await openStyled( page, width );
+		await expect( part( 'case' ) ).toHaveCSS( 'padding', padding );
+		await expect( part( 'title' ) ).toHaveCSS( 'font-size', size );
+		expect(
+			await page.evaluate(
+				() =>
+					document.documentElement.scrollWidth -
+					document.documentElement.clientWidth
+			)
+		).toBe( 0 );
+	} );
+}
+
+test( 'look: the button has its colors for the mouse and for the keyboard, and keeps its ring', async ( {
+	page,
+} ) => {
+	const part = await openStyled( page );
+	const button = part( 'button' );
+	const hasColors = async ( color, background ) => {
+		await expect( button ).toHaveCSS( 'color', color );
+		await expect( button ).toHaveCSS( 'background-color', background );
+	};
+	await hasColors( 'rgb(255, 255, 255)', 'rgb(122, 31, 92)' );
+	await expect( button ).toHaveCSS( 'padding', '14px 28px' );
+	await button.hover();
+	await hasColors( 'rgb(17, 17, 17)', 'rgb(255, 209, 102)' );
+	await page.mouse.move( 0, 0 );
+	await hasColors( 'rgb(255, 255, 255)', 'rgb(122, 31, 92)' );
+
+	// Tab leaves out links in Safari, as its users can choose.
+	await page.keyboard.press( 'Tab' );
+	await button.focus();
+	await hasColors( 'rgb(17, 17, 17)', 'rgb(255, 209, 102)' );
+	await expect( button ).toHaveCSS( 'outline-style', 'solid' );
+	await expect( button ).toHaveCSS( 'outline-color', 'rgb(255, 255, 255)' );
+	await expect( button ).toHaveCSS( 'outline-width', '2px' );
+	await expect( button ).toHaveCSS( 'box-shadow', /rgb\(17, 28, 45\).*6px/ );
+} );
+
+test( 'look: without an alignment the text starts where the language does', async ( {
+	page,
+} ) => {
+	const part = await openStyled( page );
+	const sides = () =>
+		part( 'title' ).evaluate( ( title ) => {
+			const words = document.createRange();
+			words.selectNodeContents( title );
+			const [ outer, inner ] = [ title, words ].map( ( node ) =>
+				node.getBoundingClientRect()
+			);
+			return {
+				left: Math.abs( inner.left - outer.left ) < 1,
+				right: Math.abs( inner.right - outer.right ) < 1,
+			};
+		} );
+	expect( await sides() ).toEqual( { left: true, right: false } );
+	await part( 'case' ).evaluate( ( element ) => {
+		element.parentElement.parentElement.dir = 'rtl';
+	} );
+	expect( await sides() ).toEqual( { left: false, right: true } );
 } );

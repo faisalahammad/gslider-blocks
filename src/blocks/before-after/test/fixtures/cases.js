@@ -13,6 +13,9 @@ import labelDefinitions from '../../attributes/labelAttributes';
 import handleDefinitions from '../../attributes/handleAttributes';
 import frameDefinitions from '../../attributes/frameAttributes';
 import captionDefinitions from '../../attributes/captionAttributes';
+import caseCardDefinitions from '../../attributes/caseCardAttributes';
+import caseTextDefinitions from '../../attributes/caseTextAttributes';
+import caseButtonDefinitions from '../../attributes/caseButtonAttributes';
 import motionDefinitions from '../../attributes/motionAttributes';
 import watermarkDefinitions from '../../attributes/watermarkAttributes';
 import {
@@ -45,6 +48,9 @@ const sets = attributeSets(
 		...captionDefinitions,
 		...motionDefinitions,
 		...watermarkDefinitions,
+		...caseCardDefinitions,
+		...caseTextDefinitions,
+		...caseButtonDefinitions,
 	} ),
 	BLOCK_ID,
 	{}
@@ -54,6 +60,15 @@ const labels = attributeSets( labelDefinitions, BLOCK_ID, {} );
 const frame = attributeSets( frameDefinitions, BLOCK_ID, {} );
 const caption = attributeSets( captionDefinitions, BLOCK_ID, {} );
 const watermark = attributeSets( watermarkDefinitions, BLOCK_ID, {} );
+export const caseLook = attributeSets(
+	{
+		...caseCardDefinitions,
+		...caseTextDefinitions,
+		...caseButtonDefinitions,
+	},
+	BLOCK_ID,
+	{ contentLayout: 'card' }
+);
 const { shown, empty, withoutDevices, onlyOn, everyBackground } = sets;
 
 /** Cases with the CSS of another case, which share its file. */
@@ -365,4 +380,5 @@ export default [
 			heroContentPaddingMobileCssStyle: '12px 12px 12px 12px',
 		},
 	},
+	{ name: 'case-look', attributes: { ...defaults, ...caseLook.shown } },
 ];

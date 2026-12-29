@@ -8,7 +8,7 @@
   "slideField": "items",
   "presets": [],
   "allowedEffects": {},
-  "totalAttributes": 192,
+  "totalAttributes": 270,
   "slideItemSchema": {
     "type": "object",
     "properties": {
@@ -104,6 +104,15 @@
       "9/16"
     ],
     "captionAlign": [
+      "left",
+      "center",
+      "right"
+    ],
+    "caseButtonColorSwitcher": [
+      "normal",
+      "hover"
+    ],
+    "caseContentAlign": [
       "left",
       "center",
       "right"
@@ -1031,6 +1040,488 @@
       "default": ""
     },
     "heroContentPaddingLink": {
+      "type": "boolean",
+      "default": true
+    },
+    "caseCardBackgroundColor": {
+      "type": "string",
+      "default": ""
+    },
+    "caseCardPaddingUnits": {
+      "type": "object",
+      "default": {
+        "Desktop": "px",
+        "Tablet": "px",
+        "Mobile": "px"
+      }
+    },
+    "caseCardPaddingDesktop": {
+      "type": "object",
+      "default": {
+        "top": "",
+        "right": "",
+        "bottom": "",
+        "left": ""
+      }
+    },
+    "caseCardPaddingDesktopCssStyle": {
+      "type": "string",
+      "default": ""
+    },
+    "caseCardPaddingTablet": {
+      "type": "object",
+      "default": {
+        "top": "",
+        "right": "",
+        "bottom": "",
+        "left": ""
+      }
+    },
+    "caseCardPaddingTabletCssStyle": {
+      "type": "string",
+      "default": ""
+    },
+    "caseCardPaddingMobile": {
+      "type": "object",
+      "default": {
+        "top": "",
+        "right": "",
+        "bottom": "",
+        "left": ""
+      }
+    },
+    "caseCardPaddingMobileCssStyle": {
+      "type": "string",
+      "default": ""
+    },
+    "caseCardPaddingLink": {
+      "type": "boolean",
+      "default": true
+    },
+    "caseContentAlign": {
+      "type": "object",
+      "default": {
+        "Desktop": "",
+        "Tablet": "",
+        "Mobile": ""
+      }
+    },
+    "caseTitleColor": {
+      "type": "string",
+      "default": ""
+    },
+    "caseTitleFontFamily": {
+      "type": "string",
+      "default": ""
+    },
+    "caseTitleFontSize": {
+      "type": "object",
+      "default": {
+        "Desktop": "",
+        "Tablet": "",
+        "Mobile": ""
+      }
+    },
+    "caseTitleFontSizeUnits": {
+      "type": "object",
+      "default": {
+        "Desktop": "px",
+        "Tablet": "px",
+        "Mobile": "px"
+      }
+    },
+    "caseTitleFontWeight": {
+      "type": "string",
+      "default": ""
+    },
+    "caseTitleFontStyle": {
+      "type": "string",
+      "default": ""
+    },
+    "caseTitleTextTransform": {
+      "type": "string",
+      "default": ""
+    },
+    "caseTitleTextDecoration": {
+      "type": "string",
+      "default": ""
+    },
+    "caseTitleLineHeight": {
+      "type": "object",
+      "default": {
+        "Desktop": "",
+        "Tablet": "",
+        "Mobile": ""
+      }
+    },
+    "caseTitleLineHeightUnits": {
+      "type": "object",
+      "default": {
+        "Desktop": "px",
+        "Tablet": "px",
+        "Mobile": "px"
+      }
+    },
+    "caseTitleLetterSpacing": {
+      "type": "object",
+      "default": {
+        "Desktop": "",
+        "Tablet": "",
+        "Mobile": ""
+      }
+    },
+    "caseTitleLetterSpacingUnits": {
+      "type": "object",
+      "default": {
+        "Desktop": "px",
+        "Tablet": "px",
+        "Mobile": "px"
+      }
+    },
+    "caseTitleWordSpacing": {
+      "type": "object",
+      "default": {
+        "Desktop": "",
+        "Tablet": "",
+        "Mobile": ""
+      }
+    },
+    "caseTitleWordSpacingUnits": {
+      "type": "object",
+      "default": {
+        "Desktop": "px",
+        "Tablet": "px",
+        "Mobile": "px"
+      }
+    },
+    "caseTextColor": {
+      "type": "string",
+      "default": ""
+    },
+    "caseTextFontFamily": {
+      "type": "string",
+      "default": ""
+    },
+    "caseTextFontSize": {
+      "type": "object",
+      "default": {
+        "Desktop": "",
+        "Tablet": "",
+        "Mobile": ""
+      }
+    },
+    "caseTextFontSizeUnits": {
+      "type": "object",
+      "default": {
+        "Desktop": "px",
+        "Tablet": "px",
+        "Mobile": "px"
+      }
+    },
+    "caseTextFontWeight": {
+      "type": "string",
+      "default": ""
+    },
+    "caseTextFontStyle": {
+      "type": "string",
+      "default": ""
+    },
+    "caseTextTextTransform": {
+      "type": "string",
+      "default": ""
+    },
+    "caseTextTextDecoration": {
+      "type": "string",
+      "default": ""
+    },
+    "caseTextLineHeight": {
+      "type": "object",
+      "default": {
+        "Desktop": "",
+        "Tablet": "",
+        "Mobile": ""
+      }
+    },
+    "caseTextLineHeightUnits": {
+      "type": "object",
+      "default": {
+        "Desktop": "px",
+        "Tablet": "px",
+        "Mobile": "px"
+      }
+    },
+    "caseTextLetterSpacing": {
+      "type": "object",
+      "default": {
+        "Desktop": "",
+        "Tablet": "",
+        "Mobile": ""
+      }
+    },
+    "caseTextLetterSpacingUnits": {
+      "type": "object",
+      "default": {
+        "Desktop": "px",
+        "Tablet": "px",
+        "Mobile": "px"
+      }
+    },
+    "caseTextWordSpacing": {
+      "type": "object",
+      "default": {
+        "Desktop": "",
+        "Tablet": "",
+        "Mobile": ""
+      }
+    },
+    "caseTextWordSpacingUnits": {
+      "type": "object",
+      "default": {
+        "Desktop": "px",
+        "Tablet": "px",
+        "Mobile": "px"
+      }
+    },
+    "caseDetailsColor": {
+      "type": "string",
+      "default": ""
+    },
+    "caseDetailsFontFamily": {
+      "type": "string",
+      "default": ""
+    },
+    "caseDetailsFontSize": {
+      "type": "object",
+      "default": {
+        "Desktop": "",
+        "Tablet": "",
+        "Mobile": ""
+      }
+    },
+    "caseDetailsFontSizeUnits": {
+      "type": "object",
+      "default": {
+        "Desktop": "px",
+        "Tablet": "px",
+        "Mobile": "px"
+      }
+    },
+    "caseDetailsFontWeight": {
+      "type": "string",
+      "default": ""
+    },
+    "caseDetailsFontStyle": {
+      "type": "string",
+      "default": ""
+    },
+    "caseDetailsTextTransform": {
+      "type": "string",
+      "default": ""
+    },
+    "caseDetailsTextDecoration": {
+      "type": "string",
+      "default": ""
+    },
+    "caseDetailsLineHeight": {
+      "type": "object",
+      "default": {
+        "Desktop": "",
+        "Tablet": "",
+        "Mobile": ""
+      }
+    },
+    "caseDetailsLineHeightUnits": {
+      "type": "object",
+      "default": {
+        "Desktop": "px",
+        "Tablet": "px",
+        "Mobile": "px"
+      }
+    },
+    "caseDetailsLetterSpacing": {
+      "type": "object",
+      "default": {
+        "Desktop": "",
+        "Tablet": "",
+        "Mobile": ""
+      }
+    },
+    "caseDetailsLetterSpacingUnits": {
+      "type": "object",
+      "default": {
+        "Desktop": "px",
+        "Tablet": "px",
+        "Mobile": "px"
+      }
+    },
+    "caseDetailsWordSpacing": {
+      "type": "object",
+      "default": {
+        "Desktop": "",
+        "Tablet": "",
+        "Mobile": ""
+      }
+    },
+    "caseDetailsWordSpacingUnits": {
+      "type": "object",
+      "default": {
+        "Desktop": "px",
+        "Tablet": "px",
+        "Mobile": "px"
+      }
+    },
+    "caseButtonColorSwitcher": {
+      "type": "string",
+      "default": "normal"
+    },
+    "caseButtonColor": {
+      "type": "string",
+      "default": ""
+    },
+    "caseButtonColorHover": {
+      "type": "string",
+      "default": ""
+    },
+    "caseButtonBackgroundColor": {
+      "type": "string",
+      "default": ""
+    },
+    "caseButtonBackgroundColorHover": {
+      "type": "string",
+      "default": ""
+    },
+    "caseButtonFontFamily": {
+      "type": "string",
+      "default": ""
+    },
+    "caseButtonFontSize": {
+      "type": "object",
+      "default": {
+        "Desktop": "",
+        "Tablet": "",
+        "Mobile": ""
+      }
+    },
+    "caseButtonFontSizeUnits": {
+      "type": "object",
+      "default": {
+        "Desktop": "px",
+        "Tablet": "px",
+        "Mobile": "px"
+      }
+    },
+    "caseButtonFontWeight": {
+      "type": "string",
+      "default": ""
+    },
+    "caseButtonFontStyle": {
+      "type": "string",
+      "default": ""
+    },
+    "caseButtonTextTransform": {
+      "type": "string",
+      "default": ""
+    },
+    "caseButtonTextDecoration": {
+      "type": "string",
+      "default": ""
+    },
+    "caseButtonLineHeight": {
+      "type": "object",
+      "default": {
+        "Desktop": "",
+        "Tablet": "",
+        "Mobile": ""
+      }
+    },
+    "caseButtonLineHeightUnits": {
+      "type": "object",
+      "default": {
+        "Desktop": "px",
+        "Tablet": "px",
+        "Mobile": "px"
+      }
+    },
+    "caseButtonLetterSpacing": {
+      "type": "object",
+      "default": {
+        "Desktop": "",
+        "Tablet": "",
+        "Mobile": ""
+      }
+    },
+    "caseButtonLetterSpacingUnits": {
+      "type": "object",
+      "default": {
+        "Desktop": "px",
+        "Tablet": "px",
+        "Mobile": "px"
+      }
+    },
+    "caseButtonWordSpacing": {
+      "type": "object",
+      "default": {
+        "Desktop": "",
+        "Tablet": "",
+        "Mobile": ""
+      }
+    },
+    "caseButtonWordSpacingUnits": {
+      "type": "object",
+      "default": {
+        "Desktop": "px",
+        "Tablet": "px",
+        "Mobile": "px"
+      }
+    },
+    "caseButtonPaddingUnits": {
+      "type": "object",
+      "default": {
+        "Desktop": "px",
+        "Tablet": "px",
+        "Mobile": "px"
+      }
+    },
+    "caseButtonPaddingDesktop": {
+      "type": "object",
+      "default": {
+        "top": "",
+        "right": "",
+        "bottom": "",
+        "left": ""
+      }
+    },
+    "caseButtonPaddingDesktopCssStyle": {
+      "type": "string",
+      "default": ""
+    },
+    "caseButtonPaddingTablet": {
+      "type": "object",
+      "default": {
+        "top": "",
+        "right": "",
+        "bottom": "",
+        "left": ""
+      }
+    },
+    "caseButtonPaddingTabletCssStyle": {
+      "type": "string",
+      "default": ""
+    },
+    "caseButtonPaddingMobile": {
+      "type": "object",
+      "default": {
+        "top": "",
+        "right": "",
+        "bottom": "",
+        "left": ""
+      }
+    },
+    "caseButtonPaddingMobileCssStyle": {
+      "type": "string",
+      "default": ""
+    },
+    "caseButtonPaddingLink": {
       "type": "boolean",
       "default": true
     },

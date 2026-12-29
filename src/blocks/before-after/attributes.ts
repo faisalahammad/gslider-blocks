@@ -6,6 +6,9 @@ import imageAttributes from './attributes/imageAttributes';
 import frameAttributes from './attributes/frameAttributes';
 import captionAttributes from './attributes/captionAttributes';
 import caseAttributes from './attributes/caseAttributes';
+import caseCardAttributes from './attributes/caseCardAttributes';
+import caseTextAttributes from './attributes/caseTextAttributes';
+import caseButtonAttributes from './attributes/caseButtonAttributes';
 import itemsAttributes from './attributes/itemsAttributes';
 import labelAttributes from './attributes/labelAttributes';
 import motionAttributes from './attributes/motionAttributes';
@@ -30,6 +33,9 @@ const attributes = {
 	...motionAttributes,
 	...watermarkAttributes,
 	...caseAttributes,
+	...caseCardAttributes,
+	...caseTextAttributes,
+	...caseButtonAttributes,
 	...globalAttributes,
 };
 

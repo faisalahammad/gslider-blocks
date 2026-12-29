@@ -108,6 +108,10 @@ export default function Edit( {
 			: attributes.labelFontFamily
 	);
 	LoadGoogleFont( attributes.captionFontFamily );
+	LoadGoogleFont( attributes.caseTitleFontFamily );
+	LoadGoogleFont( attributes.caseTextFontFamily );
+	LoadGoogleFont( attributes.caseDetailsFontFamily );
+	LoadGoogleFont( attributes.caseButtonFontFamily );
 	// Here and not in the inspector: the canvas draws the icon once the library is
 	// loaded.
 	useIconMarkup( attributes, setAttributes, ICON_KEYS );

@@ -1989,6 +1989,29 @@ const PAGES = {
 			comparison( { ...CASE_CARD, compareType }, CASE )
 		),
 	],
+	// A card in the look of a site. The font is no web font, so nothing loads.
+	'before-after-case-styled': [
+		comparison(
+			{
+				...CASE_CARD,
+				caseCardBackgroundColor: '#fdf1e7',
+				caseCardPaddingDesktopCssStyle: '40px 30px 20px 10px',
+				caseCardPaddingMobileCssStyle: '12px 12px 12px 12px',
+				caseTitleColor: '#7a1f5c',
+				caseTitleFontFamily: 'Georgia, serif',
+				caseTitleFontSize: { Desktop: 40, Tablet: '', Mobile: 28 },
+				caseTextColor: '#5a3d1e',
+				caseDetailsColor: '#0b5a50',
+				caseDetailsFontSize: { Desktop: 18, Tablet: '', Mobile: '' },
+				caseButtonColor: '#ffffff',
+				caseButtonBackgroundColor: '#7a1f5c',
+				caseButtonColorHover: '#111111',
+				caseButtonBackgroundColorHover: '#ffd166',
+				caseButtonPaddingDesktopCssStyle: '14px 28px 14px 28px',
+			},
+			CASE
+		),
+	],
 	// The content of a case beside its comparison: as it is, the content first,
 	// in a column of 700 px, and with each other type. Wide, so that all but the
 	// third one have room.
@@ -2126,6 +2149,47 @@ const PAGES = {
 		),
 		// The details do not show here, so this one has no content.
 		comparison( { contentLayout: 'hero' }, { details: CASE.details } ),
+		// The look of a site in place of the white, also below the picture.
+		...[ 'horizontal', 'vertical' ].map( ( way ) =>
+			comparison(
+				{
+					contentLayout: 'hero',
+					heroOverlayColor: '#fdf1e7',
+					orientation: { Desktop: way, Tablet: way, Mobile: way },
+					caseContentAlign: {
+						Desktop: 'center',
+						Tablet: 'center',
+						Mobile: 'right',
+					},
+					caseTitleColor: '#7a1f5c',
+					caseTitleFontSize: { Desktop: 26, Tablet: '', Mobile: 22 },
+					caseTextColor: '#5a3d1e',
+					caseButtonColor: '#111111',
+					caseButtonBackgroundColor: '#ffd166',
+					caseButtonPaddingDesktopCssStyle: '5px 30px 5px 30px',
+				},
+				{
+					...CASE,
+					textHtml: 'Read <a href="/ready/">the plan</a> first.',
+				}
+			)
+		),
+		// One line each, larger than the box expects.
+		comparison(
+			{
+				contentLayout: 'hero',
+				heroOverlay: 'panel',
+				caseTitleFontSize: { Desktop: 30, Tablet: '', Mobile: '' },
+				caseTextFontSize: { Desktop: 20, Tablet: '', Mobile: '' },
+				caseButtonFontSize: { Desktop: 18, Tablet: '', Mobile: '' },
+				caseButtonPaddingDesktopCssStyle: '14px 14px 14px 14px',
+			},
+			{
+				...CASE,
+				title: 'New oven',
+				textHtml: 'Read <a href="/ready/">the plan</a>.',
+			}
+		),
 	],
 	// Saved in the editor: a Flexi Content slider with the keyboard on. Two slides
 	// hold a comparison, the third one holds it in a closed Details block.

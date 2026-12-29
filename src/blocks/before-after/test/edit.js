@@ -575,6 +575,15 @@ it( 'loads the fonts of the caption, and of the labels while they show', () => {
 	expect( mockLoadFont ).not.toHaveBeenCalledWith( 'Lobster' );
 } );
 
+it.each( [ 'Title', 'Text', 'Details', 'Button' ] )(
+	'loads the font of a case: %s',
+	( part ) => {
+		attributes[ `case${ part }FontFamily` ] = `Lobster ${ part }`;
+		render();
+		expect( mockLoadFont ).toHaveBeenCalledWith( `Lobster ${ part }` );
+	}
+);
+
 it( 'shows the typed labels, or none', () => {
 	attributes.items = [ BOTH ];
 	attributes.beforeLabel = '2019';

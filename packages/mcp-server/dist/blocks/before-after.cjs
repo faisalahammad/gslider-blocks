@@ -728,6 +728,224 @@ var caseAttributes = {
 };
 var caseAttributes_default = caseAttributes;
 
+// ../../src/blocks/before-after/attributes/caseCardAttributes.ts
+var caseCardAttributes = {
+  caseCardBackgroundColor: { type: "string", default: "" },
+  caseCardPaddingUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
+  caseCardPaddingDesktop: {
+    type: "object",
+    default: { top: "", right: "", bottom: "", left: "" }
+  },
+  caseCardPaddingDesktopCssStyle: { type: "string", default: "" },
+  caseCardPaddingTablet: {
+    type: "object",
+    default: { top: "", right: "", bottom: "", left: "" }
+  },
+  caseCardPaddingTabletCssStyle: { type: "string", default: "" },
+  caseCardPaddingMobile: {
+    type: "object",
+    default: { top: "", right: "", bottom: "", left: "" }
+  },
+  caseCardPaddingMobileCssStyle: { type: "string", default: "" },
+  caseCardPaddingLink: { type: "boolean", default: true }
+};
+var caseCardAttributes_default = caseCardAttributes;
+
+// ../../src/blocks/before-after/attributes/caseTextAttributes.ts
+var caseTextAttributes = {
+  /** `left`, `center` or `right`. Empty follows the direction of the page */
+  caseContentAlign: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  caseTitleColor: { type: "string", default: "" },
+  caseTitleFontFamily: { type: "string", default: "" },
+  caseTitleFontSize: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  caseTitleFontSizeUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
+  caseTitleFontWeight: { type: "string", default: "" },
+  caseTitleFontStyle: { type: "string", default: "" },
+  caseTitleTextTransform: { type: "string", default: "" },
+  caseTitleTextDecoration: { type: "string", default: "" },
+  caseTitleLineHeight: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  caseTitleLineHeightUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
+  caseTitleLetterSpacing: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  caseTitleLetterSpacingUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
+  caseTitleWordSpacing: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  caseTitleWordSpacingUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
+  caseTextColor: { type: "string", default: "" },
+  caseTextFontFamily: { type: "string", default: "" },
+  caseTextFontSize: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  caseTextFontSizeUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
+  caseTextFontWeight: { type: "string", default: "" },
+  caseTextFontStyle: { type: "string", default: "" },
+  caseTextTextTransform: { type: "string", default: "" },
+  caseTextTextDecoration: { type: "string", default: "" },
+  caseTextLineHeight: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  caseTextLineHeightUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
+  caseTextLetterSpacing: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  caseTextLetterSpacingUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
+  caseTextWordSpacing: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  caseTextWordSpacingUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
+  caseDetailsColor: { type: "string", default: "" },
+  caseDetailsFontFamily: { type: "string", default: "" },
+  caseDetailsFontSize: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  caseDetailsFontSizeUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
+  caseDetailsFontWeight: { type: "string", default: "" },
+  caseDetailsFontStyle: { type: "string", default: "" },
+  caseDetailsTextTransform: { type: "string", default: "" },
+  caseDetailsTextDecoration: { type: "string", default: "" },
+  caseDetailsLineHeight: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  caseDetailsLineHeightUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
+  caseDetailsLetterSpacing: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  caseDetailsLetterSpacingUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
+  caseDetailsWordSpacing: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  caseDetailsWordSpacingUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  }
+};
+var caseTextAttributes_default = caseTextAttributes;
+
+// ../../src/blocks/before-after/attributes/caseButtonAttributes.ts
+var caseButtonAttributes = {
+  /** Which colors the panel shows: `normal` or `hover` */
+  caseButtonColorSwitcher: { type: "string", default: "normal" },
+  caseButtonColor: { type: "string", default: "" },
+  caseButtonColorHover: { type: "string", default: "" },
+  caseButtonBackgroundColor: { type: "string", default: "" },
+  caseButtonBackgroundColorHover: { type: "string", default: "" },
+  caseButtonFontFamily: { type: "string", default: "" },
+  caseButtonFontSize: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  caseButtonFontSizeUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
+  caseButtonFontWeight: { type: "string", default: "" },
+  caseButtonFontStyle: { type: "string", default: "" },
+  caseButtonTextTransform: { type: "string", default: "" },
+  caseButtonTextDecoration: { type: "string", default: "" },
+  caseButtonLineHeight: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  caseButtonLineHeightUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
+  caseButtonLetterSpacing: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  caseButtonLetterSpacingUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
+  caseButtonWordSpacing: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  caseButtonWordSpacingUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
+  caseButtonPaddingUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
+  caseButtonPaddingDesktop: {
+    type: "object",
+    default: { top: "", right: "", bottom: "", left: "" }
+  },
+  caseButtonPaddingDesktopCssStyle: { type: "string", default: "" },
+  caseButtonPaddingTablet: {
+    type: "object",
+    default: { top: "", right: "", bottom: "", left: "" }
+  },
+  caseButtonPaddingTabletCssStyle: { type: "string", default: "" },
+  caseButtonPaddingMobile: {
+    type: "object",
+    default: { top: "", right: "", bottom: "", left: "" }
+  },
+  caseButtonPaddingMobileCssStyle: { type: "string", default: "" },
+  caseButtonPaddingLink: { type: "boolean", default: true }
+};
+var caseButtonAttributes_default = caseButtonAttributes;
+
 // ../../src/blocks/before-after/attributes/itemsAttributes.ts
 var itemsAttributes = {
   items: {
@@ -906,6 +1124,9 @@ var attributes = {
   ...motionAttributes_default,
   ...watermarkAttributes_default,
   ...caseAttributes_default,
+  ...caseCardAttributes_default,
+  ...caseTextAttributes_default,
+  ...caseButtonAttributes_default,
   ...globalAttributes2
 };
 var attributes_default = attributes;
@@ -1192,6 +1413,7 @@ var buildFrameStyles = (attributes2, device) => {
 
 // ../../src/blocks/before-after/styling/buildCaseStyles.ts
 var withUnit = (value, unit) => value === void 0 || value === "" ? "" : `${value}${unit}`;
+var caseScope = (attributes2) => `.${attributes2.blockId}.gslider-before-after-wrapper${contentLayout(attributes2) === "hero" ? " .gslider-before-after-stage" : ""}`;
 var buildCaseStyles = (attributes2, device) => {
   const layout = contentLayout(attributes2);
   const wrapper = `.${attributes2.blockId}.gslider-before-after-wrapper`;
@@ -1229,6 +1451,28 @@ var buildCaseStyles = (attributes2, device) => {
   ]);
 };
 
+// ../../src/blocks/before-after/styling/buildCaseCardStyles.ts
+var buildCaseCardStyles = (attributes2, device) => {
+  if (contentLayout(attributes2) !== "card") {
+    return "";
+  }
+  const padding = {
+    Desktop: attributes2.caseCardPaddingDesktopCssStyle,
+    Tablet: attributes2.caseCardPaddingTabletCssStyle,
+    Mobile: attributes2.caseCardPaddingMobileCssStyle
+  }[device];
+  return rule(
+    `.${attributes2.blockId}.gslider-before-after-wrapper .gslider-before-after-case`,
+    [
+      device === "Desktop" ? declare(
+        "background-color",
+        attributes2.caseCardBackgroundColor
+      ) : "",
+      declare("padding", padding)
+    ]
+  );
+};
+
 // ../../src/carousel/styling/styleHelpers.ts
 var buildTypographyCss = (attributes2, prefix, device = "Desktop", textDecorationImportant = false) => {
   const fontFamily = attributes2[`${prefix}FontFamily`];
@@ -1264,6 +1508,80 @@ var buildTypographyCss = (attributes2, prefix, device = "Desktop", textDecoratio
 		${letterSpacing && letterSpacingUnit ? `letter-spacing: ${letterSpacing}${letterSpacingUnit};` : ""}
 		${wordSpacing && wordSpacingUnit ? `word-spacing: ${wordSpacing}${wordSpacingUnit};` : ""}
 	`;
+};
+
+// ../../src/blocks/before-after/styling/buildCaseTypography.ts
+var buildCaseTypography = (attributes2, part, device) => {
+  const weight = `${part}FontWeight`;
+  return buildTypographyCss(
+    attributes2[weight] === "inherit" ? { ...attributes2, [weight]: "" } : attributes2,
+    part,
+    device
+  ).trim();
+};
+
+// ../../src/blocks/before-after/styling/buildCaseTextStyles.ts
+var buildCaseTextStyles = (attributes2, device) => {
+  const scope = caseScope(attributes2);
+  const details = `${scope} .gslider-before-after-details`;
+  const isDesktop = device === "Desktop";
+  return [
+    rule(`${scope} .gslider-before-after-content`, [
+      declare("text-align", attributes2.caseContentAlign?.[device])
+    ]),
+    rule(`${scope} .gslider-before-after-title`, [
+      isDesktop ? declare("color", attributes2.caseTitleColor) : "",
+      buildCaseTypography(attributes2, "caseTitle", device)
+    ]),
+    rule(`${scope} .gslider-before-after-text`, [
+      isDesktop ? declare("color", attributes2.caseTextColor) : "",
+      buildCaseTypography(attributes2, "caseText", device)
+    ]),
+    // The label and the value have a size and a weight of their own in the
+    // stylesheet, which they would keep if only the list had the setting.
+    rule(`${details} dt, ${details} dd`, [
+      isDesktop ? declare("color", attributes2.caseDetailsColor) : "",
+      buildCaseTypography(attributes2, "caseDetails", device)
+    ])
+  ].filter(Boolean).join(" ");
+};
+
+// ../../src/blocks/before-after/styling/buildCaseButtonStyles.ts
+var buildCaseButtonStyles = (attributes2, device) => {
+  const button = `${caseScope(attributes2)} .gslider-before-after-button`;
+  const isDesktop = device === "Desktop";
+  const padding = {
+    Desktop: attributes2.caseButtonPaddingDesktopCssStyle,
+    Tablet: attributes2.caseButtonPaddingTabletCssStyle,
+    Mobile: attributes2.caseButtonPaddingMobileCssStyle
+  }[device];
+  const align = contentLayout(attributes2) === "hero" ? attributes2.caseContentAlign?.[device] : "";
+  return [
+    rule(button, [
+      isDesktop ? declare("color", attributes2.caseButtonColor) : "",
+      isDesktop ? declare(
+        "background-color",
+        attributes2.caseButtonBackgroundColor
+      ) : "",
+      declare("padding", padding),
+      declare(
+        "margin-left",
+        align && (align === "left" ? 0 : "auto")
+      ),
+      declare(
+        "margin-right",
+        align && (align === "right" ? 0 : "auto")
+      ),
+      buildCaseTypography(attributes2, "caseButton", device)
+    ]),
+    isDesktop ? rule(`${button}:hover, ${button}:focus-visible`, [
+      declare("color", attributes2.caseButtonColorHover),
+      declare(
+        "background-color",
+        attributes2.caseButtonBackgroundColorHover
+      )
+    ]) : ""
+  ].filter(Boolean).join(" ");
 };
 
 // ../../src/blocks/before-after/styling/buildCaptionStyles.ts
@@ -1505,7 +1823,10 @@ var rulesFor = (attributes2, device) => [
   buildSideBySideStyles(attributes2, device),
   buildSpotlightStyles(attributes2, device),
   buildFilterStyles(attributes2, device),
-  buildCaseStyles(attributes2, device)
+  buildCaseStyles(attributes2, device),
+  buildCaseCardStyles(attributes2, device),
+  buildCaseTextStyles(attributes2, device),
+  buildCaseButtonStyles(attributes2, device)
 ].join(" ").trim();
 var generateBeforeAfterStyle = (attributes2) => {
   const desktop = rulesFor(attributes2, "Desktop");

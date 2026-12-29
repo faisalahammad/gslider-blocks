@@ -19,6 +19,20 @@ const withUnit = ( value: string | number | undefined, unit: string ) =>
 	value === undefined || value === '' ? '' : `${ value }${ unit }`;
 
 /**
+ * Where the parts of the content are, for a selector. Over the picture the
+ * stylesheet has sizes and colors of its own, which a setting replaces.
+ *
+ * @param attributes Block attributes.
+ * @return Start of a selector.
+ */
+export const caseScope = ( attributes: BeforeAfterAttributes ) =>
+	`.${ attributes.blockId }.gslider-before-after-wrapper${
+		contentLayout( attributes ) === 'hero'
+			? ' .gslider-before-after-stage'
+			: ''
+	}`;
+
+/**
  * Build the rule of the layout for one device.
  *
  * @param attributes Block attributes.

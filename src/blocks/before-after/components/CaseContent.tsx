@@ -14,6 +14,24 @@ export interface CaseFields {
 	text?: ReactNode;
 }
 
+const plain = ( text: string ) => savedText( text ).trim();
+
+const buttonOf = ( { buttonText, buttonUrl }: ComparisonItem ) => ( {
+	text: plain( buttonText ),
+	url: savedText( cleanAddress( buttonUrl, LINK_PROTOCOLS ) ),
+} );
+
+/**
+ * Whether the page shows the button: it needs a text and an address.
+ *
+ * @param item The comparison, with every key.
+ * @return True with a button.
+ */
+export const hasCaseButton = ( item: ComparisonItem ) => {
+	const { text, url } = buttonOf( item );
+	return !! text && !! url;
+};
+
 interface CaseContentProps {
 	item: ComparisonItem;
 	caseTitleTag?: string;
@@ -39,7 +57,6 @@ const CaseContent = ( {
 	fields = {},
 	isHero = false,
 }: CaseContentProps ) => {
-	const plain = ( text: string ) => savedText( text ).trim();
 	const eyebrow = plain( item.eyebrow );
 	const title = plain( item.title );
 	const text = captionHtml( item.textHtml );
@@ -49,13 +66,10 @@ const CaseContent = ( {
 			value: plain( value ),
 		} ) )
 		.filter( ( { label, value } ) => label && value );
-	const buttonText = plain( item.buttonText );
-	const buttonUrl = savedText(
-		cleanAddress( item.buttonUrl, LINK_PROTOCOLS )
-	);
+	const { text: buttonText, url: buttonUrl } = buttonOf( item );
 	// A call, a mail and a place on the same page open no tab and are no link to a site.
 	const isSite = ! /^(?:#|mailto:|tel:)/i.test( buttonUrl );
-	const hasButton = buttonText && buttonUrl;
+	const hasButton = hasCaseButton( item );
 	if (
 		! eyebrow &&
 		! title &&
