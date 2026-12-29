@@ -629,3 +629,55 @@ test( 'before-after: swapped sides turn the picture, the mouse and the keys arou
 	await page.keyboard.press( 'ArrowRight' );
 	await comparison.expectAt( 60 );
 } );
+
+test( 'before-after: one follows the mouse and goes back, one moves to a click only', async ( {
+	page,
+} ) => {
+	const hover = await open( page, 'before-after-move' );
+	await page.mouse.move( ...( await hover.point( 25 ) ) );
+	await hover.expectAt( 25 );
+	await page.mouse.move( ...( await hover.point( 80 ) ) );
+	await hover.expectAt( 80 );
+	await page.mouse.move( 1, 1 );
+	await hover.expectAt( 50 );
+
+	const click = await new Comparison( page, 1 ).ready();
+	// From the picture, and from the handle.
+	for ( const start of [
+		[ 20, 25 ],
+		[ 50, 50 ],
+	] ) {
+		await page.mouse.move( ...( await click.point( ...start ) ) );
+		await page.mouse.down();
+		await page.mouse.move( ...( await click.point( 70 ) ), { steps: 4 } );
+		await page.mouse.up();
+		await click.expectAt( 50 );
+	}
+	await page.mouse.click( ...( await click.point( 25 ) ) );
+	await click.expectAt( 25 );
+} );
+
+test.describe( 'before-after on a phone, by hover or click', () => {
+	test.use( { viewport: { width: 390, height: 844 }, hasTouch: true } );
+
+	test( 'both take a tap and let the page scroll', async ( {
+		page,
+		browserName,
+	} ) => {
+		test.skip( browserName !== 'chromium', 'No finger can be sent.' );
+		await open( page, 'before-after-move' );
+		for ( const index of [ 0, 1 ] ) {
+			const comparison = await new Comparison( page, index ).ready();
+			await page.touchscreen.tap( ...( await comparison.point( 25 ) ) );
+			await comparison.expectAt( 25 );
+			const top = await scrolled( page );
+			const [ x, y ] = await comparison.point( 80, 70 );
+			await comparison.swipe( [ x, y ], [ x, y - 220 ] );
+			await expect
+				.poll( () => scrolled( page ) )
+				.toBeGreaterThan( top + 100 );
+			await comparison.show();
+			await comparison.expectAt( 25 );
+		}
+	} );
+} );

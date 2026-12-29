@@ -72,10 +72,21 @@
 		transition: none;
 	}
 
+	/* The script moves the divider softly, frame by frame. */
+	&.is-following .gslider-before-after-frame {
+		transition: none;
+	}
+
+	/* Back to the start after a hover. The script knows this time too. */
+	&.is-returning .gslider-before-after-frame {
+		transition: --gslider-ba-position 700ms cubic-bezier(0.45, 0, 0.2, 1);
+	}
+
 	@media (prefers-reduced-motion: reduce) {
 
 		.gslider-before-after-frame,
-		&.is-key-held .gslider-before-after-frame {
+		&.is-key-held .gslider-before-after-frame,
+		&.is-returning .gslider-before-after-frame {
 			transition: none;
 		}
 	}
@@ -260,6 +271,16 @@
 	&:not(.is-pointer-focus) .gslider-before-after-range:focus-visible + .gslider-before-after-divider .gslider-before-after-handle {
 
 		@include focus-ring;
+	}
+
+	/* The whole picture takes a click, the handle is not dragged. */
+	&.is-move-click {
+
+		.gslider-before-after-image,
+		.gslider-before-after-divider::after,
+		.gslider-before-after-divider .gslider-before-after-handle {
+			cursor: pointer;
+		}
 	}
 
 	/* Shadows are gone and backgrounds have one color: borders draw the edges. */

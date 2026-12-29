@@ -5,6 +5,7 @@
  * prevents the default of a touch or measures an image.
  */
 
+import followMouse from './hover';
 import {
 	directionOfTravel,
 	dragToValue,
@@ -37,6 +38,10 @@ interface Press {
 	/** The position the script had written before, or an empty string. */
 	written: string;
 	isDragging: boolean;
+	/** Whether the divider stays where this press has moved it. */
+	hasMoved: boolean;
+	/** The divider only jumps to a click. A press that moves is none. */
+	isClickOnly: boolean;
 	/** Only for a press on the handle. */
 	hold?: Hold;
 }
@@ -64,10 +69,15 @@ export const initComparison = ( wrapper: HTMLElement ): ( () => void ) => {
 	/** Whether the last press was one for the divider. */
 	let wasUsed = false;
 
-	/** The position on the screen: where a visitor left it, or the start of this device. */
-	const currentValue = () => {
+	/**
+	 * The position on the screen: where a visitor left it, or the start of this device.
+	 *
+	 * @param element The frame, or the wrapper for the start alone.
+	 * @return Number from 0 to 100.
+	 */
+	const currentValue = ( element = frame ) => {
 		const value = parseFloat(
-			view.getComputedStyle( frame ).getPropertyValue( POSITION )
+			view.getComputedStyle( element ).getPropertyValue( POSITION )
 		);
 		return Number.isNaN( value ) ? START_POSITION : value;
 	};
@@ -88,6 +98,32 @@ export const initComparison = ( wrapper: HTMLElement ): ( () => void ) => {
 		tellInput( value );
 	};
 
+	/**
+	 * Not a link, a button or a text that stands in the frame.
+	 *
+	 * @param target Where an event happened.
+	 * @return True for the picture and the handle.
+	 */
+	const isPicture = ( target: Element ) =>
+		target === frame ||
+		!! target.closest( PICTURE ) ||
+		!! target.closest( HANDLE );
+
+	const mouse = followMouse( {
+		wrapper,
+		frame,
+		input,
+		view,
+		currentValue,
+		moveTo,
+		goToStart: () => {
+			frame.style.removeProperty( POSITION );
+			// The frame is on its way there, the wrapper has the value.
+			tellInput( currentValue( wrapper ) );
+		},
+		isPicture,
+	} );
+
 	const startDrag = ( from: Press ) => {
 		from.isDragging = true;
 		wrapper.classList.add( 'is-dragging' );
@@ -97,17 +133,13 @@ export const initComparison = ( wrapper: HTMLElement ): ( () => void ) => {
 		if ( press?.isDragging ) {
 			wrapper.classList.remove( 'is-dragging' );
 		}
+		if ( press?.hasMoved ) {
+			mouse.stop( press.isMouse );
+		} else if ( press ) {
+			mouse.resume();
+		}
 		press = null;
 	};
-
-	/**
-	 * Not a link, a button or a text that stands in the frame.
-	 * @param target
-	 */
-	const isPicture = ( target: Element ) =>
-		target === frame ||
-		!! target.closest( PICTURE ) ||
-		!! target.closest( HANDLE );
 
 	// The arrow keys go on from where a press left the divider. A browser shows
 	// the ring for a focus that a script gives, so a class hides it until a key
@@ -139,6 +171,7 @@ export const initComparison = ( wrapper: HTMLElement ): ( () => void ) => {
 			return;
 		}
 
+		mouse.pause();
 		press = {
 			pointerId: event.pointerId,
 			x: event.clientX,
@@ -149,8 +182,10 @@ export const initComparison = ( wrapper: HTMLElement ): ( () => void ) => {
 			direction: view.getComputedStyle( frame ).direction,
 			written: frame.style.getPropertyValue( POSITION ),
 			isDragging: false,
+			hasMoved: false,
+			isClickOnly: wrapper.classList.contains( 'is-move-click' ),
 		};
-		if ( target.closest( HANDLE ) ) {
+		if ( ! press.isClickOnly && target.closest( HANDLE ) ) {
 			const value = currentValue();
 			press.hold = { x: event.clientX, value };
 			startDrag( press );
@@ -163,7 +198,11 @@ export const initComparison = ( wrapper: HTMLElement ): ( () => void ) => {
 	};
 
 	const onMove = ( event: PointerEvent ) => {
-		if ( ! press || event.pointerId !== press.pointerId ) {
+		if ( ! press ) {
+			mouse.follow( event );
+			return;
+		}
+		if ( event.pointerId !== press.pointerId ) {
 			return;
 		}
 		// The release can get lost, for example to a context menu.
@@ -172,12 +211,19 @@ export const initComparison = ( wrapper: HTMLElement ): ( () => void ) => {
 			return;
 		}
 		if ( ! press.isDragging ) {
-			const travel = press.isMouse
-				? 'along'
-				: directionOfTravel(
-						event.clientX - press.x,
-						event.clientY - press.y
-				  );
+			let travel = directionOfTravel(
+				event.clientX - press.x,
+				event.clientY - press.y
+			);
+			if ( press.isClickOnly ) {
+				if ( travel ) {
+					forget();
+				}
+				return;
+			}
+			if ( press.isMouse ) {
+				travel = 'along';
+			}
 			if ( travel === 'across' ) {
 				forget();
 			}
@@ -186,6 +232,7 @@ export const initComparison = ( wrapper: HTMLElement ): ( () => void ) => {
 			}
 			startDrag( press );
 		}
+		press.hasMoved = true;
 		moveTo(
 			dragToValue(
 				event.clientX,
@@ -206,6 +253,7 @@ export const initComparison = ( wrapper: HTMLElement ): ( () => void ) => {
 				event.clientY - press.y
 			) && event.timeStamp - press.time < TAP_TIME;
 		const { isDragging, isMouse, frame: rect, direction } = press;
+		press.hasMoved ||= ! isDragging && ( isMouse || isTap );
 		forget();
 		if ( ! isDragging && ! isMouse && ! isTap ) {
 			return;
@@ -241,6 +289,7 @@ export const initComparison = ( wrapper: HTMLElement ): ( () => void ) => {
 			}
 			tellInput( currentValue() );
 		}
+		press.hasMoved = false;
 		forget();
 	};
 
@@ -261,7 +310,11 @@ export const initComparison = ( wrapper: HTMLElement ): ( () => void ) => {
 
 	// The other keys and the gesture of a screen reader change the input by
 	// themselves.
-	const onInput = () => moveTo( Number( input.value ) );
+	const onInput = () => {
+		const value = Number( input.value );
+		mouse.stop();
+		moveTo( value );
+	};
 
 	// The glide of one key press is too slow for a key that is held down.
 	const onKeyDown = ( event: KeyboardEvent ) => {
@@ -310,6 +363,7 @@ export const initComparison = ( wrapper: HTMLElement ): ( () => void ) => {
 		pointermove: onMove,
 		pointerup: onUp,
 		pointercancel: onCancel,
+		pointerleave: ( event: PointerEvent ) => mouse.leave( event, !! press ),
 		lostpointercapture: onLost,
 	};
 	const types = Object.keys( listeners ) as ( keyof typeof listeners )[];
@@ -337,5 +391,6 @@ export const initComparison = ( wrapper: HTMLElement ): ( () => void ) => {
 		input.removeEventListener( 'blur', onBlur );
 		wrapper.classList.remove( 'is-key-held', 'is-pointer-focus' );
 		forget();
+		mouse.stop();
 	};
 };

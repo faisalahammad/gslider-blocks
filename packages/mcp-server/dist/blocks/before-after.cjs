@@ -471,7 +471,11 @@ var globalAttributes_default = globalAttributes;
 // ../../src/blocks/before-after/attributes/comparisonAttributes.ts
 var comparisonAttributes = {
   /** The after image stands at the start, on the left */
-  swapSides: { type: "boolean", default: false }
+  swapSides: { type: "boolean", default: false },
+  /** `drag`, `hover` or `click`. Any other value counts as `drag`. */
+  moveOn: { type: "string", default: "drag" },
+  /** Counts for `hover` only. */
+  hoverReturn: { type: "boolean", default: false }
 };
 var comparisonAttributes_default = comparisonAttributes;
 

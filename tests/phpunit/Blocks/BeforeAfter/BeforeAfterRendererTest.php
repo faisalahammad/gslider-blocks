@@ -256,6 +256,7 @@ class BeforeAfterRendererTest {
 	public function run_all_tests(): void {
 		$this->test_markup();
 		$this->test_wrapper();
+		$this->test_move_on();
 		$this->test_library_images();
 		$this->test_fallback();
 		$this->test_missing_images();
@@ -325,6 +326,27 @@ class BeforeAfterRendererTest {
 		$this->assert_true( 0 === strpos( $swapped, '<div class="gslider-before-after-wrapper is-type-wipe is-swapped wp-block-' ), 'Swap Sides adds a class' );
 		$this->assert_same( $this->render(), str_replace( ' is-swapped', '', $swapped ), 'Swap Sides changes nothing else in the markup' );
 		$this->assert_same( $this->render(), $this->render( array(), array( 'swapSides' => false ) ), 'Without Swap Sides nothing is added' );
+	}
+
+	/**
+	 * How the divider moves. A drag, and any value that is not known, adds no class.
+	 *
+	 * @return void
+	 */
+	public function test_move_on(): void {
+		$classes = array(
+			'hover'  => 'is-move-hover is-hover-return',
+			'click'  => 'is-move-click',
+			'drag'   => '',
+			'swipe'  => '',
+			'Hover'  => '',
+		);
+		foreach ( $classes as $move_on => $expected ) {
+			$html = $this->render( array(), array( 'moveOn' => $move_on, 'hoverReturn' => true ) );
+			$this->assert_true( false !== strpos( $html, rtrim( 'is-type-wipe ' . $expected ) . ' wp-block-' ), "The classes of moveOn {$move_on}" );
+		}
+		$this->assert_true( false !== strpos( $this->render( array(), array( 'moveOn' => 'hover' ) ), 'is-type-wipe is-move-hover wp-block-' ), 'A hover goes back only when it is set' );
+		$this->assert_same( $this->render(), $this->render( array(), array( 'moveOn' => array( 'hover' ) ) ), 'A value of another type counts as a drag' );
 	}
 
 	/**

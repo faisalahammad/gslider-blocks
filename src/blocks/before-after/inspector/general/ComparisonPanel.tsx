@@ -1,9 +1,17 @@
+/* eslint-disable import/no-unresolved */
 import { __ } from '@wordpress/i18n';
 import { PanelBody, ToggleControl } from '@wordpress/components';
+import SwitcherControl from '@Components/switcher-control';
 import type { PanelProps } from '../../types';
 
+const MOVE_ON_OPTIONS = [
+	{ label: __( 'Drag', 'gslider-blocks' ), value: 'drag' },
+	{ label: __( 'Hover', 'gslider-blocks' ), value: 'hover' },
+	{ label: __( 'Click', 'gslider-blocks' ), value: 'click' },
+];
+
 /**
- * General tab: how the two images are compared.
+ * General tab: how a visitor compares the images.
  *
  * @param props               Component properties.
  * @param props.attributes    Block attributes.
@@ -17,22 +25,54 @@ const ComparisonPanel = ( {
 	setAttributes,
 	openPanel,
 	onTogglePanel,
-}: PanelProps ) => (
-	<PanelBody
-		title={ __( 'Comparison', 'gslider-blocks' ) }
-		opened={ openPanel === 'comparison' }
-		onToggle={ () => onTogglePanel( 'comparison' ) }
-	>
-		<ToggleControl
-			label={ __( 'Swap Sides', 'gslider-blocks' ) }
-			help={ __(
-				'Puts the after image where the before image stands. The labels go with their images.',
-				'gslider-blocks'
+}: PanelProps ) => {
+	const { swapSides, moveOn, hoverReturn } = attributes;
+	const isHover = moveOn === 'hover';
+
+	return (
+		<PanelBody
+			title={ __( 'Comparison', 'gslider-blocks' ) }
+			opened={ openPanel === 'comparison' }
+			onToggle={ () => onTogglePanel( 'comparison' ) }
+		>
+			<ToggleControl
+				label={ __( 'Swap Sides', 'gslider-blocks' ) }
+				help={ __(
+					'Puts the after image where the before image stands. The labels go with their images.',
+					'gslider-blocks'
+				) }
+				checked={ swapSides === true }
+				onChange={ ( value ) => setAttributes( { swapSides: value } ) }
+			/>
+			<SwitcherControl
+				label={ __( 'Move On', 'gslider-blocks' ) }
+				options={ MOVE_ON_OPTIONS }
+				value={ isHover || moveOn === 'click' ? moveOn : 'drag' }
+				onChange={ ( value ) => setAttributes( { moveOn: value } ) }
+				help={
+					isHover
+						? __(
+								'On touch screens visitors drag or tap.',
+								'gslider-blocks'
+						  )
+						: undefined
+				}
+			/>
+			{ isHover && (
+				<ToggleControl
+					label={ __( 'Return to Start', 'gslider-blocks' ) }
+					help={ __(
+						'The divider goes back after the mouse has left the picture.',
+						'gslider-blocks'
+					) }
+					checked={ hoverReturn }
+					onChange={ ( value ) =>
+						setAttributes( { hoverReturn: value } )
+					}
+				/>
 			) }
-			checked={ attributes.swapSides === true }
-			onChange={ ( value ) => setAttributes( { swapSides: value } ) }
-		/>
-	</PanelBody>
-);
+		</PanelBody>
+	);
+};
 
 export default ComparisonPanel;

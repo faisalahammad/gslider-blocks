@@ -12,6 +12,22 @@ const cleanName = ( name = '' ) =>
 	name.replace( /%[a-f0-9]{2}/gi, '' ).replace( /[^a-z0-9_-]/gi, '' );
 
 /**
+ * The classes that tell the script how the divider moves.
+ *
+ * @param moveOn      `hover` or `click`. Anything else is a drag, without a class.
+ * @param hoverReturn Whether the divider goes back after a hover.
+ * @return Class names.
+ */
+const moveClasses = ( moveOn: string, hoverReturn: boolean ) => {
+	if ( moveOn === 'hover' ) {
+		return hoverReturn
+			? [ 'is-move-hover', 'is-hover-return' ]
+			: [ 'is-move-hover' ];
+	}
+	return moveOn === 'click' ? [ 'is-move-click' ] : [];
+};
+
+/**
  * The attributes of the wrapper, as BeforeAfterRenderer::wrapper_attributes()
  * prints them. WordPress adds the class of the block itself.
  *
@@ -20,6 +36,8 @@ const cleanName = ( name = '' ) =>
  * @param attributes.globalClass Custom classes.
  * @param attributes.globalID    Custom HTML ID.
  * @param attributes.swapSides   Whether the after image stands at the start.
+ * @param attributes.moveOn      `drag`, `hover` or `click`.
+ * @param attributes.hoverReturn Whether the divider goes back after a hover.
  * @return Class names, style and, when there is one, the ID.
  */
 const wrapperProps = ( {
@@ -27,9 +45,16 @@ const wrapperProps = ( {
 	globalClass = '',
 	globalID,
 	swapSides,
+	moveOn,
+	hoverReturn,
 }: Pick<
 	BeforeAfterAttributes,
-	'blockId' | 'globalClass' | 'globalID' | 'swapSides'
+	| 'blockId'
+	| 'globalClass'
+	| 'globalID'
+	| 'swapSides'
+	| 'moveOn'
+	| 'hoverReturn'
 > ) => {
 	const id = cleanName( globalID );
 	const start = `${ START_POSITION }%`;
@@ -40,6 +65,7 @@ const wrapperProps = ( {
 			cleanName( blockId ),
 			'is-type-wipe',
 			swapSides === true ? 'is-swapped' : '',
+			...moveClasses( moveOn, hoverReturn ),
 			// Only the white space PHP splits at: a no-break space is no gap.
 			...globalClass.split( /[ \t\n\v\f\r]+/ ).map( cleanName ),
 		]

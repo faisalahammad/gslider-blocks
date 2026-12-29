@@ -35,11 +35,18 @@ const setAttributes = jest.fn( ( changed ) => {
 	items = changed.items;
 } );
 
+const defaults = Object.fromEntries(
+	Object.entries( attributes ).map( ( [ name, definition ] ) => [
+		name,
+		definition.default,
+	] )
+);
+
 const render = () =>
 	act( () =>
 		root.render(
 			createElement( Inspector, {
-				attributes: { deviceType: 'Desktop', items },
+				attributes: { ...defaults, items },
 				setAttributes,
 			} )
 		)
@@ -421,6 +428,8 @@ it( 'shows the Comparison panel with the switch for the sides', () => {
 		( { textContent } ) => textContent === 'Comparison'
 	);
 	act( () => panel.click() );
+	// A shared control is built on an older component of WordPress.
+	expect( console ).toHaveWarned();
 	const toggle = container.querySelector( 'input[type="checkbox"]' );
 	expect( toggle.checked ).toBe( false );
 	act( () => toggle.click() );

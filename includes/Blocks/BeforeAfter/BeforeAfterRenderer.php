@@ -185,6 +185,23 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
         }
 
         /**
+         * The classes that tell the script how the divider moves. A drag has none.
+         *
+         * @since 1.2.6
+         *
+         * @param array $attributes Block attributes.
+         * @return string Class names, or an empty string.
+         */
+        private static function move_classes( array $attributes ): string {
+            $move_on = $attributes['moveOn'] ?? 'drag';
+            if ( 'hover' === $move_on ) {
+                return empty( $attributes['hoverReturn'] ) ? 'is-move-hover' : 'is-move-hover is-hover-return';
+            }
+
+            return 'click' === $move_on ? 'is-move-click' : '';
+        }
+
+        /**
          * Builds the attributes of the wrapper.
          *
          * @since 1.2.6
@@ -200,6 +217,7 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
                 is_string( $block_id ) ? sanitize_html_class( $block_id ) : '',
                 'is-type-wipe',
                 true === ( $attributes['swapSides'] ?? false ) ? 'is-swapped' : '',
+                self::move_classes( $attributes ),
                 AttributeSanitizer::sanitize_global_classes( $attributes['globalClass'] ?? '' ),
             );
 

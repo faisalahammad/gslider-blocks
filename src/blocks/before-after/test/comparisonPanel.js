@@ -1,0 +1,89 @@
+/**
+ * The panel Comparison: how the divider moves.
+ */
+
+/**
+ * External dependencies
+ */
+import { act, createElement } from 'react';
+import { createRoot } from 'react-dom/client';
+
+/**
+ * Internal dependencies
+ */
+import ComparisonPanel from '../inspector/general/ComparisonPanel';
+
+let root;
+let container;
+const setAttributes = jest.fn();
+
+const render = ( attributes ) =>
+	act( () =>
+		root.render(
+			createElement( ComparisonPanel, {
+				attributes: {
+					moveOn: 'drag',
+					hoverReturn: false,
+					...attributes,
+				},
+				setAttributes,
+				openPanel: 'comparison',
+				onTogglePanel: () => {},
+			} )
+		)
+	);
+
+const active = () =>
+	container.querySelector( '.gslider-setting-switcher-panel-btn .active' )
+		.textContent;
+
+const toggle = ( name ) =>
+	[ ...container.querySelectorAll( 'label' ) ].find(
+		( { textContent } ) => textContent === name
+	)?.control;
+
+const button = ( name ) =>
+	[ ...container.querySelectorAll( 'button' ) ].find(
+		( { textContent } ) => textContent === name
+	);
+
+beforeEach( () => {
+	global.IS_REACT_ACT_ENVIRONMENT = true;
+	setAttributes.mockClear();
+	container = document.body.appendChild( document.createElement( 'div' ) );
+	root = createRoot( container );
+} );
+
+afterEach( () => {
+	act( () => root.unmount() );
+	container.remove();
+	delete global.IS_REACT_ACT_ENVIRONMENT;
+} );
+
+it( 'sets how the divider moves', () => {
+	render();
+	// The shared control is built on an older component of WordPress.
+	expect( console ).toHaveWarned();
+	expect( active() ).toBe( 'Drag' );
+	act( () => button( 'Click' ).click() );
+	expect( setAttributes ).toHaveBeenCalledWith( { moveOn: 'click' } );
+} );
+
+it( 'shows a value that is not known as Drag, as the page does', () => {
+	render( { moveOn: 'swipe' } );
+	expect( active() ).toBe( 'Drag' );
+} );
+
+it( 'has the way back and the note on touch screens only for Hover', () => {
+	for ( const moveOn of [ 'drag', 'click' ] ) {
+		render( { moveOn } );
+		expect( toggle( 'Return to Start' ) ).toBeUndefined();
+		expect( container.textContent ).not.toContain( 'touch screens' );
+	}
+	render( { moveOn: 'hover' } );
+	expect( container.textContent ).toContain(
+		'On touch screens visitors drag or tap.'
+	);
+	act( () => toggle( 'Return to Start' ).click() );
+	expect( setAttributes ).toHaveBeenCalledWith( { hoverReturn: true } );
+} );

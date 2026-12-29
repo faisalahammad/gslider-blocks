@@ -8,7 +8,7 @@
   "slideField": "items",
   "presets": [],
   "allowedEffects": {},
-  "totalAttributes": 71,
+  "totalAttributes": 73,
   "slideItemSchema": {
     "type": "object",
     "properties": {
@@ -53,6 +53,11 @@
     "globalBoxShadowValuesSwitcher": [
       "normal",
       "hover"
+    ],
+    "moveOn": [
+      "drag",
+      "hover",
+      "click"
     ]
   },
   "attributes": {
@@ -103,6 +108,14 @@
       }
     },
     "swapSides": {
+      "type": "boolean",
+      "default": false
+    },
+    "moveOn": {
+      "type": "string",
+      "default": "drag"
+    },
+    "hoverReturn": {
       "type": "boolean",
       "default": false
     },

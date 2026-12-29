@@ -550,6 +550,7 @@ it( 'only adds passive pointer listeners, and takes them all away', () => {
 		'lostpointercapture',
 		'pointercancel',
 		'pointerdown',
+		'pointerleave',
 		'pointermove',
 		'pointerup',
 	] );

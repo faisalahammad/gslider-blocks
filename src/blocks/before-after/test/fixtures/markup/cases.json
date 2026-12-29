@@ -366,9 +366,7 @@
 					"beforeUrl": "https://example.com/before.jpg",
 					"afterUrl": "https://example.com/after.jpg",
 					"beforeId": "0xC",
-					"afterId": [
-						12
-					]
+					"afterId": [ 12 ]
 				}
 			]
 		},
@@ -379,6 +377,82 @@
 				"width": 1600,
 				"height": 900
 			}
+		}
+	},
+	{
+		"name": "move-on-hover",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"moveOn": "hover",
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeUrl": "https://example.com/before.jpg",
+					"afterUrl": "https://example.com/after.jpg"
+				}
+			]
+		}
+	},
+	{
+		"name": "move-on-hover-return",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"moveOn": "hover",
+			"hoverReturn": true,
+			"globalClass": "mine",
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeUrl": "https://example.com/before.jpg",
+					"afterUrl": "https://example.com/after.jpg"
+				}
+			]
+		}
+	},
+	{
+		"name": "move-on-click",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"moveOn": "click",
+			"hoverReturn": true,
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeUrl": "https://example.com/before.jpg",
+					"afterUrl": "https://example.com/after.jpg"
+				}
+			]
+		}
+	},
+	{
+		"name": "move-on-unknown",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"moveOn": "swipe",
+			"hoverReturn": true,
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeUrl": "https://example.com/before.jpg",
+					"afterUrl": "https://example.com/after.jpg"
+				}
+			]
+		}
+	},
+	{
+		"name": "swapped-hover",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"swapSides": true,
+			"moveOn": "hover",
+			"globalClass": "mine",
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeUrl": "https://example.com/before.jpg",
+					"afterUrl": "https://example.com/after.jpg"
+				}
+			]
 		}
 	}
 ]

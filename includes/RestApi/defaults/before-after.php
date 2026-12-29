@@ -32,6 +32,8 @@ return [
 	'preview' => false,
 	'items' => [],
 	'swapSides' => false,
+	'moveOn' => 'drag',
+	'hoverReturn' => false,
 	'globalMarginUnits' => [
 		'Desktop' => 'px',
 		'Tablet' => 'px',

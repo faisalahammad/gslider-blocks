@@ -1675,6 +1675,12 @@ const PAGES = {
 		COMPARISON,
 		'<!-- wp:html --><div style="height: 1500px"></div><!-- /wp:html -->',
 	],
+	// One follows the mouse, one moves only to a click.
+	'before-after-move': [
+		comparison( { moveOn: 'hover', hoverReturn: true } ),
+		comparison( { moveOn: 'click' } ),
+		'<!-- wp:html --><div style="height: 1500px"></div><!-- /wp:html -->',
+	],
 	'two-sliders': [
 		[ 'post-carousel', POSTS ],
 		[ 'product-carousel', PRODUCTS ],
