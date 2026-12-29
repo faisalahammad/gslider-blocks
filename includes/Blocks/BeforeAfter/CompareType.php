@@ -48,6 +48,7 @@ if ( ! class_exists( CompareType::class, false ) ) {
             'three'      => array( 'direction', 'swapSides', 'handle', 'moveOn', 'labelPlace' ),
             'sideBySide' => array( 'swapSides' ),
             'spotlight'  => array(),
+            'filter'     => array( 'startPosition', 'direction', 'swapSides', 'handle', 'moveOn', 'hover', 'movement', 'labelPlace' ),
         );
 
         /**

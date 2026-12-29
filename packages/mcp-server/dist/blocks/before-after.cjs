@@ -471,8 +471,8 @@ var globalAttributes_default = globalAttributes;
 // ../../src/blocks/before-after/attributes/comparisonAttributes.ts
 var comparisonAttributes = {
   /**
-   * `wipe`, `fade`, `switch`, `diagonal`, `three`, `sideBySide` or
-   * `spotlight`. Any other value counts as `wipe`.
+   * `wipe`, `fade`, `switch`, `diagonal`, `three`, `sideBySide`,
+   * `spotlight` or `filter`. Any other value counts as `wipe`.
    */
   compareType: { type: "string", default: "wipe" },
   /** `buttons` or `hold`, for `switch` only. Any other value counts as `buttons`. */
@@ -518,6 +518,13 @@ var comparisonAttributes = {
   spotlightSize: {
     type: "object",
     default: { Desktop: 220, Tablet: 180, Mobile: 140 }
+  },
+  /** What `filter` does to the before side: a key of FILTERS in filterType.ts. */
+  filterEffect: { type: "string", default: "grayscale" },
+  /** How much of it, 0 to 100. */
+  filterAmount: {
+    type: "object",
+    default: { Desktop: 100, Tablet: 100, Mobile: 100 }
   }
 };
 var comparisonAttributes_default = comparisonAttributes;
@@ -856,7 +863,8 @@ var USES = {
   diagonal: FEATURES,
   three: ["direction", "swapSides", "handle", "moveOn", "labelPlace"],
   sideBySide: ["swapSides"],
-  spotlight: []
+  spotlight: [],
+  filter: FEATURES
 };
 var COMPARE_TYPES = Object.keys(USES);
 var compareTypeOf = (stored) => COMPARE_TYPES.find((type) => type === stored) ?? "wipe";
@@ -1200,6 +1208,53 @@ var buildImageStyles = ({ blockId, aspectRatio, compareType }, device) => {
   return ratio && (!larger || ratios[device] !== ratios[larger]) ? `.${blockId}.gslider-before-after-wrapper .gslider-before-after-frame { ${ratio} }` : "";
 };
 
+// ../../src/carousel/savedText.ts
+var import_html_entities = require("@wordpress/html-entities");
+
+// ../../src/blocks/before-after/filterType.ts
+var FILTERS = {
+  grayscale: (amount) => `grayscale(${amount}%)`,
+  sepia: (amount) => `sepia(${amount}%)`,
+  blur: (amount) => `blur(${blurRadius(amount)}px)`,
+  saturate: (amount) => `saturate(${100 + amount * 2}%)`,
+  brightness: (amount) => `brightness(${100 + amount}%)`
+};
+var blurRadius = (amount) => Math.round(amount * 20) / 100;
+var filterEffectOf = (stored) => Object.keys(FILTERS).find(
+  (effect) => effect === stored
+) ?? "grayscale";
+var toAmount = (stored) => {
+  const amount = parseFloat(String(stored));
+  return Number.isFinite(amount) ? Math.min(100, Math.max(0, amount)) : null;
+};
+var filterValue = (effect, stored) => {
+  const amount = toAmount(stored);
+  if (amount === null) {
+    return "";
+  }
+  return amount ? FILTERS[filterEffectOf(effect)](amount) : "none";
+};
+var filterReach = (effect, stored) => {
+  const amount = toAmount(stored);
+  return filterEffectOf(effect) === "blur" && amount !== null ? `${blurRadius(amount * 2)}px` : "";
+};
+
+// ../../src/blocks/before-after/styling/buildFilterStyles.ts
+var buildFilterStyles = (attributes2, device) => {
+  const { blockId, compareType, filterEffect, filterAmount } = attributes2;
+  if (compareTypeOf(compareType) !== "filter") {
+    return "";
+  }
+  const amount = filterAmount?.[device];
+  return rule(`.${blockId}.gslider-before-after-wrapper`, [
+    declare("--gslider-ba-filter", filterValue(filterEffect, amount)),
+    declare(
+      "--gslider-ba-filter-reach",
+      filterReach(filterEffect, amount)
+    )
+  ]);
+};
+
 // ../../src/blocks/before-after/sweepPath.ts
 var SHORTEST = 5;
 var toEnd = (stored, fallback) => /^-?\d+(\.\d+)?$/.test(String(stored)) ? Math.round(Math.min(100, Math.max(0, Number(stored)))) : fallback;
@@ -1305,7 +1360,8 @@ var rulesFor = (attributes2, device) => [
   buildMotionStyles(attributes2, device),
   buildWatermarkStyles(attributes2, device),
   buildSideBySideStyles(attributes2, device),
-  buildSpotlightStyles(attributes2, device)
+  buildSpotlightStyles(attributes2, device),
+  buildFilterStyles(attributes2, device)
 ].join(" ").trim();
 var generateBeforeAfterStyle = (attributes2) => {
   const desktop = rulesFor(attributes2, "Desktop");

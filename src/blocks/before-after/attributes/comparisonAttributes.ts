@@ -1,8 +1,8 @@
 /** How a visitor compares the images, and how they stand in the frame. */
 const comparisonAttributes = {
 	/**
-	 * `wipe`, `fade`, `switch`, `diagonal`, `three`, `sideBySide` or
-	 * `spotlight`. Any other value counts as `wipe`.
+	 * `wipe`, `fade`, `switch`, `diagonal`, `three`, `sideBySide`,
+	 * `spotlight` or `filter`. Any other value counts as `wipe`.
 	 */
 	compareType: { type: 'string', default: 'wipe' },
 	/** `buttons` or `hold`, for `switch` only. Any other value counts as `buttons`. */
@@ -48,6 +48,13 @@ const comparisonAttributes = {
 	spotlightSize: {
 		type: 'object',
 		default: { Desktop: 220, Tablet: 180, Mobile: 140 },
+	},
+	/** What `filter` does to the before side: a key of FILTERS in filterType.ts. */
+	filterEffect: { type: 'string', default: 'grayscale' },
+	/** How much of it, 0 to 100. */
+	filterAmount: {
+		type: 'object',
+		default: { Desktop: 100, Tablet: 100, Mobile: 100 },
 	},
 };
 

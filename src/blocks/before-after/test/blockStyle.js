@@ -130,6 +130,19 @@ describe( 'Before/After blockStyle', () => {
 		expect( css( 'wipe' ) ).not.toContain( 'ba-lens' );
 	} );
 
+	it( 'has the filter of each device only for the type Filter', () => {
+		const css = ( compareType ) =>
+			generateBeforeAfterStyle( {
+				...cases[ 0 ].attributes,
+				compareType,
+			} );
+		expect(
+			css( 'filter' ).match( /--gslider-ba-filter: grayscale\(100%\);/g )
+		).toHaveLength( 3 );
+		expect( css( 'filter' ) ).not.toContain( 'filter-reach' );
+		expect( css( 'wipe' ) ).not.toContain( 'ba-filter' );
+	} );
+
 	it( 'keeps to the selectors that the page prints', () => {
 		for ( const { name, attributes } of cases ) {
 			const css = generateBeforeAfterStyle( attributes );

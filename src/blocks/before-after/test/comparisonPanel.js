@@ -174,6 +174,29 @@ it( 'hides what a fade does not use', () => {
 	expect( shown() ).toEqual( [ 'Swap Sides' ] );
 } );
 
+it( 'has the effect and its amount only with a filter', () => {
+	const filterAmount = { Desktop: 100, Tablet: '30', Mobile: 100 };
+	render( { filterAmount } );
+	expect( container.textContent ).not.toContain( 'Effect' );
+
+	render( {
+		filterAmount,
+		compareType: 'filter',
+		filterEffect: 'no-effect',
+		deviceType: 'Tablet',
+	} );
+	const [ , effect ] = container.querySelectorAll( 'select' );
+	expect( effect.value ).toBe( 'grayscale' );
+	expect( container.querySelector( 'input[type=range]' ).value ).toBe( '30' );
+	act( () => {
+		effect.value = 'blur';
+		effect.dispatchEvent( new window.Event( 'change', { bubbles: true } ) );
+	} );
+	expect( setAttributes.mock.calls ).toEqual( [
+		[ { filterEffect: 'blur' } ],
+	] );
+} );
+
 it( 'has the gap and the switch for phones only with images side by side', () => {
 	const sideGap = { Desktop: 16, Tablet: 12, Mobile: 8 };
 	render( { sideGap } );

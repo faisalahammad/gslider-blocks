@@ -43,6 +43,10 @@ export const SCRIPTS: Record< TypeClass, TypeScript > = {
 	// Nothing moves.
 	'is-type-side-by-side': {},
 	'is-type-spotlight': { start: initSpotlight },
+	'is-type-filter': {
+		start: initComparison,
+		follow: ( wrapper ) => fadeLabels( wrapper ),
+	},
 };
 
 /**

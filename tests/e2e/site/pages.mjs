@@ -1962,6 +1962,11 @@ const PAGES = {
 		} ),
 		'<!-- wp:html --><div style="height: 1500px"></div><!-- /wp:html -->',
 	],
+	// Its before image is stored and not used.
+	'before-after-filter-type': [
+		comparison( { compareType: 'filter' } ),
+		'<!-- wp:html --><div style="height: 1500px"></div><!-- /wp:html -->',
+	],
 	'before-after-switch': [
 		comparison( { compareType: 'switch' } ),
 		'<!-- wp:html --><div style="height: 1500px"></div><!-- /wp:html -->',

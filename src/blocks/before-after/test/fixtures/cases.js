@@ -332,4 +332,14 @@ export default [
 			spotlightSize: { Desktop: '300', Tablet: '', Mobile: '90' },
 		},
 	},
+	{
+		// The range control writes a text.
+		name: 'type-filter-every-device',
+		attributes: {
+			...defaults,
+			compareType: 'filter',
+			filterEffect: 'blur',
+			filterAmount: { Desktop: '30', Tablet: '', Mobile: '0' },
+		},
+	},
 ];

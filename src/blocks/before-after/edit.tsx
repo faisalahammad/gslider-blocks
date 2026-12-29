@@ -20,7 +20,7 @@ import Comparison from './components/Comparison';
 import ImagePlaceholders from './components/ImagePlaceholders';
 import ImageToolbar from './components/ImageToolbar';
 import { isFocusLost } from './focus';
-import imageOf from './imageOf';
+import { chosenSides, imagesOf, shownItem } from './filterType';
 import Inspector from './inspector';
 import { completeItem } from './items';
 import startPositions from './startPosition';
@@ -32,17 +32,13 @@ import useLibraryImages from './useLibraryImages';
 import useTryDivider from './useTryDivider';
 import verticalClasses from './verticalClasses';
 import wrapperProps from './wrapperProps';
-import type { ComparisonItem, Device, EditProps, ImageSide } from './types';
+import type { ComparisonItem, Device, EditProps } from './types';
 
 /** Editor-only attributes that must not make useBlockIdGenerator issue a new ID. */
 const BLOCK_ID_EXCLUDE_KEYS = [ 'deviceType' ];
 
 /** Attributes that hold an icon. */
 const ICON_KEYS: 'handleIcon'[] = [ 'handleIcon' ];
-
-/** The images a comparison needs. */
-const SIDES: ImageSide[] = [ 'before', 'after' ];
-const THREE_SIDES: ImageSide[] = [ 'before', 'middle', 'after' ];
 
 /**
  * The images of the inserter preview.
@@ -120,19 +116,15 @@ export default function Edit( {
 	const mergedRef = useMergeRefs( [ blockProps.ref, wrapperRef ] );
 
 	const shownItems = preview ? [ sampleItem() ] : items;
-	const item = completeItem( shownItems[ 0 ] );
+	const compareType = compareTypeOf( attributes.compareType );
+	const item = shownItem( completeItem( shownItems[ 0 ] ), compareType );
 	const media = useLibraryImages(
 		item,
 		attributes.watermarkType === 'image' ? attributes.watermarkImageId : 0
 	);
 	const imageSize = useImageSize( attributes.imageSize );
-	const images = {
-		before: imageOf( item, 'before', media, imageSize ),
-		middle: imageOf( item, 'middle', media, imageSize ),
-		after: imageOf( item, 'after', media, imageSize ),
-	};
-	const compareType = compareTypeOf( attributes.compareType );
-	const sides = compareType === 'three' ? THREE_SIDES : SIDES;
+	const images = imagesOf( item, compareType, media, imageSize );
+	const sides = chosenSides( compareType );
 	const shownSides = sides.filter( ( side ) => images[ side ].src );
 
 	const { chooseImage, chooseAddress, swapImages, showError } =
@@ -178,7 +170,7 @@ export default function Edit( {
 					item={ item }
 					sides={ shownSides }
 					onSelect={ chooseImage }
-					onSwap={ swapImages }
+					onSwap={ sides.length > 1 ? swapImages : undefined }
 				/>
 			) }
 			{ attributes.blockStyle && (

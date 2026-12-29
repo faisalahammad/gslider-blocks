@@ -1854,6 +1854,29 @@ class BlockParserTest {
 		}
 		$GLOBALS['attachment_metadata_mock'] = [];
 
+		$GLOBALS['attachment_image_src_mock']  = [ 41 => [ 'https://example.org/library.jpg', 1200, 800, false ] ];
+		$GLOBALS['gslider_test_bp_thumb_alts'] = [ 41 => 'Library text' ];
+		$filter = $this->normalize(
+			[
+				'compareType' => 'filter',
+				'items'       => [
+					[
+						'id'           => 'eeee5555',
+						'beforeUrl'    => 'https://example.org/other.jpg',
+						'beforeCredit' => 'City',
+						'afterId'      => 41,
+					],
+				],
+			],
+			$name
+		);
+		$slide  = $filter['slides'][0];
+		$GLOBALS['attachment_image_src_mock']  = [];
+		$GLOBALS['gslider_test_bp_thumb_alts'] = [];
+		$this->assert_true( array_keys( $block['slides'][0] ) === array_keys( $slide ) && $slide['afterUrl'] === $slide['beforeUrl'] && 'https://example.org/library.jpg' === $slide['beforeUrl'], 'a filter gives the after image for both sides' );
+		$this->assert_true( '' === $slide['beforeAlt'] && 'Library text' === $slide['afterAlt'] && '' === $slide['beforeCredit'], 'the filtered copy has no text' );
+		$this->assert_true( 'https://example.org/other.jpg' === $filter['attrs']['items'][0]['beforeUrl'], 'attrs.items keeps the stored before image' );
+
 		$unsafe = $this->normalize( [ 'items' => [ $bad ] ], $name );
 		$this->assert_true( '' === $unsafe['attrs']['items'][0]['beforeUrl'], 'a script address comes out empty' );
 		$this->assert_true( [] === $unsafe['slides'] && 0 === $unsafe['totalSlides'], 'a comparison with a script address is left out' );

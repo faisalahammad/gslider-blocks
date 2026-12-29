@@ -44,5 +44,18 @@
 	"spotlight": {
 		"class": "is-type-spotlight",
 		"uses": []
+	},
+	"filter": {
+		"class": "is-type-filter",
+		"uses": [
+			"startPosition",
+			"direction",
+			"swapSides",
+			"handle",
+			"moveOn",
+			"hover",
+			"movement",
+			"labelPlace"
+		]
 	}
 }

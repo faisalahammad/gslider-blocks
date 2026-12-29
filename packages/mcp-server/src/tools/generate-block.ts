@@ -363,7 +363,7 @@ export const generateBlockToolDefinition = {
 				type: 'array',
 				minItems: 1,
 				description:
-					'One object per slide (required for base, testimonial, image-slider, logo-carousel, flexi-content, before-after; omit for the dynamic post-carousel, news-ticker and product-carousel). Fields must belong to the chosen block. before-after takes one object per comparison: beforeUrl and afterUrl (both required), beforeAlt, afterAlt, beforeId, afterId, beforeFocus and afterFocus (x and y from 0 to 100: the part of the image that stays in view when it is cut), beforeCredit and afterCredit (plain text), captionHtml (links, bold and italic text). With the attribute compareType three, a middle image shows between the two: middleUrl, middleAlt, middleId, middleFocus, middleCredit. For now the page shows the first comparison only.',
+					'One object per slide (required for base, testimonial, image-slider, logo-carousel, flexi-content, before-after; omit for the dynamic post-carousel, news-ticker and product-carousel). Fields must belong to the chosen block. before-after takes one object per comparison: beforeUrl and afterUrl (both required; with attributes.compareType filter only afterUrl), beforeAlt, afterAlt, beforeId, afterId, beforeFocus and afterFocus (x and y from 0 to 100: the part of the image that stays in view when it is cut), beforeCredit and afterCredit (plain text), captionHtml (links, bold and italic text). With the attribute compareType three, a middle image shows between the two: middleUrl, middleAlt, middleId, middleFocus, middleCredit. For now the page shows the first comparison only.',
 				items: { type: 'object' },
 			},
 			layout: {
@@ -409,7 +409,8 @@ function buildSlide(
 	slug: GeneratableSlug,
 	slide: SlideInput,
 	index: number,
-	fallback: Record< string, unknown > | null
+	fallback: Record< string, unknown > | null,
+	overrides: Record< string, unknown >
 ): Record< string, unknown > {
 	const foreign = Object.keys( slide ).filter(
 		( key ) => ! SLIDE_FIELDS[ slug ].includes( key )
@@ -471,15 +472,22 @@ function buildSlide(
 	}
 
 	if ( slug === 'before-after' ) {
-		if ( ! slide.beforeUrl?.trim() || ! slide.afterUrl?.trim() ) {
+		// Its before side is made from the after image.
+		const isFilter = overrides.compareType === 'filter';
+		if (
+			! slide.afterUrl?.trim() ||
+			( ! isFilter && ! slide.beforeUrl?.trim() )
+		) {
 			throw new GeneratorInputError(
-				'Each before-after slide needs a beforeUrl and an afterUrl. The generator does not upload media.'
+				isFilter
+					? 'Each before-after slide of the type filter needs an afterUrl. The generator does not upload media.'
+					: 'Each before-after slide needs a beforeUrl and an afterUrl. The generator does not upload media.'
 			);
 		}
 		return {
 			id: randomBytes( 4 ).toString( 'hex' ),
 			beforeId: slide.beforeId ?? 0,
-			beforeUrl: slide.beforeUrl,
+			beforeUrl: slide.beforeUrl ?? '',
 			beforeAlt: slide.beforeAlt ?? '',
 			beforeFocus: slide.beforeFocus ?? { x: 50, y: 50 },
 			beforeCredit: slide.beforeCredit ?? '',
@@ -831,7 +839,7 @@ function generate( input: GenerateInput ) {
 			);
 		}
 		slides = inputSlides.map( ( slide, index ) =>
-			buildSlide( slug, slide, index, fallbackItem )
+			buildSlide( slug, slide, index, fallbackItem, overrides )
 		);
 	}
 

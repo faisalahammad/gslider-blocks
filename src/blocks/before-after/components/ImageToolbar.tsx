@@ -20,7 +20,8 @@ interface ImageToolbarProps {
 	/** The sides that have an image. */
 	sides: ImageSide[];
 	onSelect: ( side: ImageSide, media?: Media ) => void;
-	onSwap: () => void;
+	/** Without it there is no button to exchange them. */
+	onSwap?: () => void;
 }
 
 /**
@@ -41,11 +42,13 @@ const ImageToolbar = ( {
 	onSwap,
 }: ImageToolbarProps ) => (
 	<BlockControls>
-		<ToolbarGroup>
-			<ToolbarButton onClick={ onSwap }>
-				{ __( 'Swap images', 'gslider-blocks' ) }
-			</ToolbarButton>
-		</ToolbarGroup>
+		{ onSwap && (
+			<ToolbarGroup>
+				<ToolbarButton onClick={ onSwap }>
+					{ __( 'Swap images', 'gslider-blocks' ) }
+				</ToolbarButton>
+			</ToolbarGroup>
+		) }
 		<MediaUploadCheck>
 			<ToolbarGroup>
 				{ sides.map( ( side ) => (

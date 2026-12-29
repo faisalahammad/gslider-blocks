@@ -62,6 +62,12 @@ return [
 		'Tablet' => 180,
 		'Mobile' => 140,
 	],
+	'filterEffect' => 'grayscale',
+	'filterAmount' => [
+		'Desktop' => 100,
+		'Tablet' => 100,
+		'Mobile' => 100,
+	],
 	'showLabels' => true,
 	'beforeLabel' => '',
 	'middleLabel' => '',

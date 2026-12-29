@@ -1195,9 +1195,27 @@ for ( const comparisons of [
 		fail( `before-after did not validate: ${ JSON.stringify( report ) }` );
 	}
 }
+const filtered = await generate( {
+	blockSlug: 'before-after',
+	attributes: { compareType: 'filter' },
+	slides: [ { afterUrl: '/after.jpg' } ],
+} );
+if (
+	filtered.attributes.items[ 0 ].beforeUrl !== '' ||
+	filtered.attributes.items[ 0 ].afterUrl !== '/after.jpg'
+) {
+	fail( 'before-after of the type filter needs one image only' );
+}
 for ( const [ input, needle ] of [
 	[ {}, 'slides is required' ],
 	[ { slides: [] }, 'slides is required' ],
+	[
+		{
+			attributes: { compareType: 'filter' },
+			slides: [ { beforeUrl: '/a.jpg' } ],
+		},
+		'needs an afterUrl',
+	],
 	[
 		{ slides: [ { beforeUrl: '/a.jpg' } ] },
 		'needs a beforeUrl and an afterUrl',

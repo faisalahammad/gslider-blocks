@@ -8,7 +8,7 @@
   "slideField": "items",
   "presets": [],
   "allowedEffects": {},
-  "totalAttributes": 170,
+  "totalAttributes": 172,
   "slideItemSchema": {
     "type": "object",
     "properties": {
@@ -88,7 +88,15 @@
       "diagonal",
       "three",
       "sideBySide",
-      "spotlight"
+      "spotlight",
+      "filter"
+    ],
+    "filterEffect": [
+      "grayscale",
+      "sepia",
+      "blur",
+      "saturate",
+      "brightness"
     ],
     "frameBorder": [
       "none",
@@ -308,6 +316,18 @@
         "Desktop": 220,
         "Tablet": 180,
         "Mobile": 140
+      }
+    },
+    "filterEffect": {
+      "type": "string",
+      "default": "grayscale"
+    },
+    "filterAmount": {
+      "type": "object",
+      "default": {
+        "Desktop": 100,
+        "Tablet": 100,
+        "Mobile": 100
       }
     },
     "showLabels": {

@@ -1,0 +1,82 @@
+/*
+ * The type Filter: a wipe between an image and the same image with a filter.
+ * The style of the block has the filter of each device.
+ *
+ * The filtered image covers the plain one. A frame can begin and end within a
+ * pixel, and a blur fades at the edges of the image: a line of the plain one
+ * would show around it. So the filtered one reaches over the frame, which cuts
+ * both of them off.
+ */
+$reach: max(1px, var(--gslider-ba-filter-reach, 0px));
+
+/* At an edge of the frame the wipe goes on over it. */
+$start: calc(-1 * min(1px, var(--gslider-ba-position)));
+$rest: min(100% - var(--gslider-ba-position), 2 * (100% - var(--gslider-ba-position)) - 1px);
+
+/*
+ * The cut of the wipe, counted from the frame. The browser cuts after it
+ * filters, so the edge at the divider stays sharp.
+ */
+@mixin cut($sides) {
+	clip-path: inset($sides) margin-box;
+}
+
+@mixin up-down {
+
+	.gslider-before-after-frame .gslider-before-after-image.is-before {
+
+		@include cut($start -1px $rest -1px);
+	}
+
+	&.is-swapped .gslider-before-after-frame .gslider-before-after-image.is-before {
+
+		@include cut($rest -1px $start -1px);
+	}
+}
+
+.gslider-before-after-wrapper.is-type-filter {
+
+	.gslider-before-after-frame .gslider-before-after-image.is-before {
+		filter: var(--gslider-ba-filter, none);
+		width: calc(100% + 2 * #{$reach}) !important;
+		height: calc(100% + 2 * #{$reach}) !important;
+		margin: calc(-1 * #{$reach});
+
+		/* A layer of its own: Safari cuts off a filtered image half a pixel early. */
+		transform: translateZ(0);
+
+		@include cut(-1px calc(#{$rest} * (1 - var(--gslider-ba-mirrored)) + #{$start} * var(--gslider-ba-mirrored)) -1px calc(#{$rest} * var(--gslider-ba-mirrored) + #{$start} * (1 - var(--gslider-ba-mirrored))));
+	}
+
+	/* The whole picture: nothing is behind its edges, and both must fit. */
+	&.is-fit-contain .gslider-before-after-frame .gslider-before-after-image.is-before {
+		width: 100% !important;
+		height: 100% !important;
+		margin: 0;
+		transform: none;
+	}
+
+	&.is-vertical-desktop {
+
+		@media (min-width: 1024.02px) {
+
+			@include up-down;
+		}
+	}
+
+	&.is-vertical-tablet {
+
+		@media (min-width: 767.02px) and (max-width: 1024px) {
+
+			@include up-down;
+		}
+	}
+
+	&.is-vertical-mobile {
+
+		@media (max-width: 767px) {
+
+			@include up-down;
+		}
+	}
+}

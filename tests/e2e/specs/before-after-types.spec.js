@@ -971,3 +971,199 @@ test.describe( 'before-after as a spotlight', () => {
 		} );
 	} );
 } );
+
+test.describe( 'before-after as a filter', () => {
+	const SLUG = 'before-after-filter-type';
+
+	test( 'one image makes both sides, and is loaded once', async ( {
+		page,
+	} ) => {
+		const loaded = [];
+		page.on( 'request', ( request ) => {
+			const [ name ] =
+				request.url().match( /before-after-1-\w+\.svg/ ) ?? [];
+			if ( name ) {
+				loaded.push( name );
+			}
+		} );
+		const { images } = await open( page, SLUG );
+		await expect( images.first() ).toHaveCSS( 'filter', 'grayscale(1)' );
+		await expect( images.last() ).toHaveCSS( 'filter', 'none' );
+		await expect( images.first() ).toHaveAttribute( 'alt', '' );
+		expect( loaded ).toEqual( [ 'before-after-1-after.svg' ] );
+	} );
+
+	test( 'a drag and the keys move the divider', async ( { page } ) => {
+		const comparison = await open( page, SLUG );
+		await comparison.expectAt( 50 );
+		await page.mouse.move( ...( await comparison.point( 50 ) ) );
+		await page.mouse.down();
+		await page.mouse.move( ...( await comparison.point( 30 ) ), {
+			steps: 5,
+		} );
+		await page.mouse.up();
+		await comparison.expectAt( 30 );
+		await page.keyboard.press( 'ArrowRight' );
+		await comparison.expectAt( 31 );
+		await page.keyboard.press( 'End' );
+		await comparison.expectAt( 100 );
+	} );
+
+	test( 'the filtered side is the right one on a right-to-left page', async ( {
+		page,
+	} ) => {
+		await page.route( `**/${ SLUG }/`, async ( route ) => {
+			const response = await route.fetch();
+			await route.fulfill( {
+				response,
+				body: ( await response.text() ).replace(
+					'<html ',
+					'<html dir="rtl" '
+				),
+			} );
+		} );
+		const comparison = await open( page, SLUG );
+		await page.addStyleTag( {
+			url: '/wp-content/plugins/gslider-blocks/build/blocks/before-after/style-index-rtl.css',
+		} );
+		comparison.isMirrored = true;
+		await page.mouse.click( ...( await comparison.point( 70 ) ) );
+		await comparison.expectAt( 30 );
+	} );
+
+	for ( const deviceScaleFactor of [ 1, 2 ] ) {
+		test.describe( `on a screen with density ${ deviceScaleFactor }`, () => {
+			test.use( { deviceScaleFactor } );
+
+			test( 'no line shows at the outer edges of either side', async ( {
+				page,
+			} ) => {
+				await page.route( '**/before-after-1-after.svg*', ( route ) =>
+					route.fulfill( {
+						contentType: 'image/svg+xml',
+						body: '<svg xmlns="http://www.w3.org/2000/svg" width="900" height="600"><rect width="900" height="600" fill="#f00"/></svg>',
+					} )
+				);
+				const comparison = await open( page, SLUG );
+				await page.addStyleTag( {
+					content: `
+						body { background: #fff !important; }
+						.gslider-before-after-frame { transition: none !important; }
+						.gslider-before-after-divider, .gslider-before-after-label { display: none !important; }`,
+				} );
+
+				/**
+				 * What follows on what along a line through the picture, from
+				 * 4px outside of it to 4px outside of it.
+				 *
+				 * @param {number} across Percent from the left, or nothing for a line from left to right.
+				 */
+				const seenAlong = async ( across ) => {
+					const box = await comparison.frame.boundingBox();
+					const isDown = across !== undefined;
+					const clip = {
+						x: Math.floor( box.x ) - 4,
+						y: Math.floor( box.y ) - 4,
+						width: Math.ceil( box.width ) + 8,
+						height: Math.ceil( box.height ) + 8,
+					};
+					if ( isDown ) {
+						clip.x += Math.round( ( clip.width * across ) / 100 );
+						clip.width = 1;
+					} else {
+						clip.y += Math.round( clip.height / 4 );
+						clip.height = 1;
+					}
+					const image = await page.screenshot( { clip } );
+					return page.evaluate( async ( data ) => {
+						const file = await fetch(
+							`data:image/png;base64,${ data }`
+						);
+						const picture = await window.createImageBitmap(
+							await file.blob()
+						);
+						const { width, height } = picture;
+						const context = new window.OffscreenCanvas(
+							width,
+							height
+						).getContext( '2d' );
+						context.drawImage( picture, 0, 0 );
+						const isWide = width > height;
+						const { data: line } = context.getImageData(
+							0,
+							0,
+							isWide ? width : 1,
+							isWide ? 1 : height
+						);
+						const names = [];
+						for ( let at = 0; at < line.length; at += 4 ) {
+							const [ red, green, blue ] = line.slice( at );
+							let name = `${ red },${ green },${ blue }`;
+							if ( green > 252 ) {
+								name = 'page';
+							} else if ( red > 252 && green < 3 ) {
+								name = 'plain';
+							} else if (
+								Math.abs( red - 54 ) < 3 &&
+								green > 50
+							) {
+								name = 'filtered';
+							}
+							if ( name !== names.at( -1 ) ) {
+								names.push( name );
+							}
+						}
+						return names;
+					}, image.toString( 'base64' ) );
+				};
+
+				for ( const [ width, left, top ] of [
+					[ 645, 0, 0 ],
+					[ 333.3, 0.3, 0.5 ],
+					[ 400.5, 0.5, 0.3 ],
+					[ 287.4, 0.25, 0.6 ],
+				] ) {
+					await comparison.root.evaluate(
+						( root, [ w, x, y ] ) => {
+							root.style.cssText += `width: ${ w }px !important; margin: ${ y }px 0 0 ${ x }px !important;`;
+						},
+						[ width, left, top ]
+					);
+					const at = `${ width }px wide`;
+					await comparison.input.fill( '50' );
+					expect( await seenAlong( 25 ), at ).toEqual( [
+						'page',
+						'filtered',
+						'page',
+					] );
+					expect( await seenAlong( 75 ), at ).toEqual( [
+						'page',
+						'plain',
+						'page',
+					] );
+					// The divider can stand within a pixel, which is a blend then.
+					const row = await seenAlong();
+					expect( row.slice( 0, 2 ), at ).toEqual( [
+						'page',
+						'filtered',
+					] );
+					expect( row.slice( -2 ), at ).toEqual( [
+						'plain',
+						'page',
+					] );
+					for ( const [ value, name ] of [
+						[ '0', 'plain' ],
+						[ '100', 'filtered' ],
+					] ) {
+						await comparison.input.fill( value );
+						expect( await seenAlong(), at ).toEqual( [
+							'page',
+							name,
+							'page',
+						] );
+					}
+				}
+			} );
+		} );
+	}
+} );

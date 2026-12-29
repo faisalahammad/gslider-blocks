@@ -501,6 +501,35 @@ it( 'leaves two images side by side to the editor, which can drag the block', ()
 	expect( drag.defaultPrevented ).toBe( false );
 } );
 
+it( 'needs one image for a filter, and brings the first one back', () => {
+	attributes.compareType = 'filter';
+	render();
+	expect( titles() ).toEqual( [ 'After image' ] );
+	choose( 'After image', uploaded( 7 ) );
+	const pictures = () =>
+		[ ...container.querySelectorAll( 'figure img' ) ].map( ( image ) => [
+			image.getAttribute( 'src' ),
+			image.alt,
+		] );
+	expect( pictures() ).toHaveLength( 2 );
+	expect( toolbar() ).toEqual( [ 'Replace after image' ] );
+	expect( mockStart ).toHaveBeenCalledTimes( 1 );
+
+	attributes.items = [ { ...BOTH, afterAlt: 'New' } ];
+	render();
+	expect( pictures() ).toEqual( [
+		[ BOTH.afterUrl, '' ],
+		[ BOTH.afterUrl, 'New' ],
+	] );
+	attributes.compareType = 'wipe';
+	render();
+	expect( pictures() ).toEqual( [
+		[ BOTH.beforeUrl, 'Old' ],
+		[ BOTH.afterUrl, 'New' ],
+	] );
+	expect( itemWrites() ).toHaveLength( 1 );
+} );
+
 it( 'loads the fonts of the caption, and of the labels while they show', () => {
 	attributes.labelFontFamily = 'Lobster';
 	render();

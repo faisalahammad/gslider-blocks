@@ -16,6 +16,7 @@ import { buildGlobalStyles } from './styling/buildGlobalStyles';
 import { buildLabelStyles } from './styling/buildLabelStyles';
 import { buildHandleStyles } from './styling/buildHandleStyles';
 import { buildImageStyles } from './styling/buildImageStyles';
+import { buildFilterStyles } from './styling/buildFilterStyles';
 import { buildMotionStyles } from './styling/buildMotionStyles';
 import { buildWatermarkStyles } from './styling/buildWatermarkStyles';
 import { buildSlantStyles } from './styling/buildSlantStyles';
@@ -43,6 +44,7 @@ const rulesFor = ( attributes: BeforeAfterAttributes, device: Device ) =>
 		buildWatermarkStyles( attributes, device ),
 		buildSideBySideStyles( attributes, device ),
 		buildSpotlightStyles( attributes, device ),
+		buildFilterStyles( attributes, device ),
 	]
 		.join( ' ' )
 		.trim();

@@ -19,6 +19,7 @@
  * 13. The watermark: a text or an image over both pictures, hidden from screen readers; without either, the markup is the one of a block without it.
  * 14. The type Side by Side has two groups of a label and an image, and nothing to move.
  * 15. The type Spotlight has a lens with two named range inputs and a button, and no divider, handle or label.
+ * 16. The type Filter shows the after image twice, the second time without a text.
  *
  * The files of these cases are checked here and by src/blocks/before-after/test/previewMarkup.js.
  * An issue that adds or changes markup adds a case to cases.json, with its setting on. A .html
@@ -381,6 +382,7 @@ class BeforeAfterRendererTest {
 		$this->test_three_images();
 		$this->test_side_by_side();
 		$this->test_spotlight();
+		$this->test_filter();
 		$this->test_editor_preview_markup();
 
 		echo "\nAll BeforeAfterRenderer unit tests passed successfully!\n";
@@ -1305,6 +1307,61 @@ class BeforeAfterRendererTest {
 		$this->assert_same( 'auto, (max-width: 767px) 100vw, 50vw', $sizes( 'before', array( 'imageFit' => 'contain' ) ), 'Contain cuts none' );
 		$this->assert_same( 'auto, (max-width: 767px) min(100vw, 600px), min(50vw, 300px)', $sizes( 'after', array( 'frameMaxWidth' => array( 'Desktop' => 600 ) ) ), 'A largest width counts for the frame' );
 		$this->assert_same( '(max-width: 767px) 134vw, 67vw', $sizes( 'before', array(), array( 'beforeId' => 12 ) ), 'Without a size of the after image the shape is 3 to 2' );
+		$GLOBALS['gslider_test_attachments'] = array();
+	}
+
+	/**
+	 * One image and the same image with a filter: a wipe of the after image.
+	 *
+	 * @return void
+	 */
+	public function test_filter(): void {
+		$GLOBALS['gslider_test_attachments'] = array(
+			12 => array(
+				'url'    => 'https://example.com/library-before.jpg',
+				'alt'    => 'Old',
+				'width'  => 900,
+				'height' => 900,
+			),
+			13 => array(
+				'url'    => 'https://example.com/library-after.jpg',
+				'alt'    => 'New',
+				'width'  => 1600,
+				'height' => 900,
+				'sizes'  => array(
+					'medium' => array(
+						'url'    => 'https://example.com/library-after-800.jpg',
+						'width'  => 800,
+						'height' => 450,
+					),
+				),
+			),
+		);
+		$filter = array( 'compareType' => 'filter' );
+		$same   = array(
+			'afterId'    => 13,
+			'afterFocus' => array(
+				'x' => 20,
+				'y' => 70,
+			),
+		);
+		$stored = array(
+			'beforeId'     => 12,
+			'beforeAlt'    => 'Typed',
+			'beforeCredit' => 'Somebody',
+		);
+		$html   = $this->render( $stored + $same, array( 'imageSize' => 'medium' ) + $filter );
+		$before = $this->image( $html, 'before' );
+		$after  = $this->image( $html, 'after' );
+		$this->assert_true( false !== strpos( $after, 'alt="New"' ) && false !== strpos( $after, 'srcset="https://example.com/library-after-800.jpg' ), 'The after image is as in a wipe' );
+		$this->assert_same( str_replace( array( 'is-after', 'alt="New"' ), array( 'is-before', 'alt=""' ), $after ), $before, 'The before image is the same one without a text, also when the item has another' );
+		$this->assert_true( false === strpos( $html, 'Somebody' ), 'The credit of the image that does not show is left out' );
+
+		$wipe = $this->render( array( 'beforeUrl' => 'https://example.com/after.jpg' ) );
+		foreach ( array( '', null, 7 ) as $url ) {
+			$this->assert_same( str_replace( 'is-type-wipe', 'is-type-filter', $wipe ), $this->render( array( 'beforeUrl' => $url ), $filter ), 'One image is enough, and the rest is a wipe: ' . json_encode( $url ) );
+		}
+		$this->assert_same( '', $this->render( array( 'afterUrl' => '' ), $filter ), 'The before image alone is none' );
 		$GLOBALS['gslider_test_attachments'] = array();
 	}
 

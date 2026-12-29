@@ -2128,5 +2128,80 @@
 				}
 			]
 		}
+	},
+	{
+		"name": "type-filter",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"compareType": "filter",
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"afterUrl": "https://example.com/after.jpg",
+					"afterAlt": "A hall"
+				}
+			]
+		}
+	},
+	{
+		"name": "type-filter-every-setting",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"compareType": "filter",
+			"filterEffect": "blur",
+			"filterAmount": {
+				"Desktop": "40",
+				"Tablet": 100,
+				"Mobile": 0
+			},
+			"swapSides": true,
+			"watermarkType": "text",
+			"watermarkText": "Studio",
+			"startPosition": {
+				"Desktop": 30,
+				"Tablet": "",
+				"Mobile": "60"
+			},
+			"orientation": {
+				"Desktop": "horizontal",
+				"Tablet": "",
+				"Mobile": "vertical"
+			},
+			"moveOn": "click",
+			"handleShape": "pill",
+			"labelPosition": "start",
+			"beforeLabel": "Blurred",
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeId": 12,
+					"beforeUrl": "https://example.com/other.jpg",
+					"beforeAlt": "Another picture",
+					"beforeCredit": "Somebody else",
+					"afterId": 13,
+					"afterUrl": "https://example.com/stored-after.jpg",
+					"afterFocus": {
+						"x": 20,
+						"y": 70
+					},
+					"afterCredit": "N. N.",
+					"captionHtml": "The hall"
+				}
+			]
+		},
+		"media": {
+			"12": {
+				"url": "https://example.com/library-before.jpg",
+				"alt": "Not shown",
+				"width": 1600,
+				"height": 900
+			},
+			"13": {
+				"url": "https://example.com/library-after.jpg",
+				"alt": "New hall",
+				"width": 1200,
+				"height": 800
+			}
+		}
 	}
 ]

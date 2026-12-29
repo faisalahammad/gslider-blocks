@@ -12,6 +12,7 @@
 namespace GSlider\RestApi;
 
 use GSlider\Blocks\BeforeAfter\BeforeAfterRenderer;
+use GSlider\Blocks\BeforeAfter\FilterType;
 use GSlider\Blocks\BeforeAfter\ItemDefaults;
 use GSlider\Blocks\ImageSlider\SlideEffect;
 use GSlider\Blocks\NewsTicker\NewsTickerRenderer;
@@ -1533,6 +1534,7 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 			$slides = [];
 			$size   = BeforeAfterRenderer::image_size( $attrs['imageSize'] ?? '' );
 			foreach ( self::before_after_items( $attrs ) as $item ) {
+				$item   = FilterType::item( $item, $attrs );
 				$before = BeforeAfterRenderer::image_of( $item, 'before', $size );
 				$middle = BeforeAfterRenderer::image_of( $item, 'middle', $size );
 				$after  = BeforeAfterRenderer::image_of( $item, 'after', $size );
@@ -1541,7 +1543,7 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 				}
 
 				$item['beforeUrl'] = $before['url'];
-				$item['beforeAlt'] = $before['alt'];
+				$item['beforeAlt'] = FilterType::is_copy( $attrs, 'before' ) ? '' : $before['alt'];
 				$item['middleUrl'] = $middle['url'];
 				$item['middleAlt'] = $middle['alt'];
 				$item['afterUrl']  = $after['url'];

@@ -30,7 +30,8 @@ export type CompareType =
 	| 'diagonal'
 	| 'three'
 	| 'sideBySide'
-	| 'spotlight';
+	| 'spotlight'
+	| 'filter';
 
 const USES: Record< CompareType, readonly Feature[] > = {
 	wipe: FEATURES,
@@ -40,6 +41,7 @@ const USES: Record< CompareType, readonly Feature[] > = {
 	three: [ 'direction', 'swapSides', 'handle', 'moveOn', 'labelPlace' ],
 	sideBySide: [ 'swapSides' ],
 	spotlight: [],
+	filter: FEATURES,
 };
 
 /** The names of all types. */

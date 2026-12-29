@@ -7,6 +7,7 @@ import SelectControls from '@Components/select-controls';
 import SwitcherControl from '@Components/switcher-control';
 import { compareTypeOf, usesFeature } from '../../compareTypes/features';
 import type { Device, PanelProps } from '../../types';
+import FilterControls from './FilterControls';
 import SideBySideControls from './SideBySideControls';
 import SpotlightControls from './SpotlightControls';
 
@@ -18,6 +19,7 @@ const TYPE_OPTIONS = [
 	{ label: __( 'Three Images', 'gslider-blocks' ), value: 'three' },
 	{ label: __( 'Side by Side', 'gslider-blocks' ), value: 'sideBySide' },
 	{ label: __( 'Spotlight', 'gslider-blocks' ), value: 'spotlight' },
+	{ label: __( 'Filter', 'gslider-blocks' ), value: 'filter' },
 ];
 
 const SWITCH_OPTIONS = [
@@ -142,6 +144,12 @@ const ComparisonPanel = ( {
 			) }
 			{ compareTypeOf( compareType ) === 'sideBySide' && (
 				<SideBySideControls
+					attributes={ attributes }
+					setAttributes={ setAttributes }
+				/>
+			) }
+			{ compareTypeOf( compareType ) === 'filter' && (
+				<FilterControls
 					attributes={ attributes }
 					setAttributes={ setAttributes }
 				/>

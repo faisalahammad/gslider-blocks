@@ -8,8 +8,8 @@ import ResponsiveRangeControl from '@Components/responsive-range-control';
 import { toAllDevices } from '@Carousel/inspector/deviceIndependent';
 import savedText from '@Carousel/savedText';
 import AddressField from '../../components/AddressField';
+import { chosenSides } from '../../filterType';
 import { isFocusLost } from '../../focus';
-import { compareTypeOf } from '../../compareTypes/features';
 import useChangeImage from '../../useChangeImage';
 import { completeItem } from '../../items';
 import { typedHtml } from '../../typedText';
@@ -34,10 +34,7 @@ const ImagesPanel = ( {
 }: PanelProps ) => {
 	const { items } = attributes;
 	const item = items[ 0 ];
-	const isThree = compareTypeOf( attributes.compareType ) === 'three';
-	const sides: ImageSide[] = isThree
-		? [ 'before', 'middle', 'after' ]
-		: [ 'before', 'after' ];
+	const sides = chosenSides( attributes.compareType );
 	const {
 		chooseImage,
 		chooseAddress,
@@ -121,93 +118,126 @@ const ImagesPanel = ( {
 			opened={ openPanel === 'images' }
 			onToggle={ () => onTogglePanel( 'images' ) }
 		>
-			<ImageControl
-				label={ __( 'Before image', 'gslider-blocks' ) }
-				imageUrl={ beforeUrl }
-				setImageUrl={ keepUrl }
-				// The page reads the text of the media library itself.
-				setImageAlt={ () => {} }
-				imageID={ item?.beforeId }
-				setImageID={ ( id ) => change( 'before', id ) }
-				isImageSize={ false }
-			/>
-			<AddressField
-				label={ __( 'Before Image URL', 'gslider-blocks' ) }
-				value={ beforeUrl }
-				onCommit={ ( address ) => chooseAddress( 'before', address ) }
-			/>
-			{ /* The control prints its label as plain text, so the group has the name. */ }
-			{ ( beforeUrl || !! item?.beforeId ) && (
+			{ sides.includes( 'before' ) ? (
 				<>
-					<div
-						role="group"
-						aria-label={ __( 'Before Alt Text', 'gslider-blocks' ) }
-					>
-						<InputControl
-							label={ __( 'Before Alt Text', 'gslider-blocks' ) }
-							value={ savedText( item?.beforeAlt ?? '' ) }
-							onChangeValue={ ( alt?: string ) =>
-								storeAlt( 'before', alt ?? '' )
-							}
-							helpText={ altHelp }
-						/>
-					</div>
-					<div
-						role="group"
-						aria-label={ __( 'Before Credit', 'gslider-blocks' ) }
-					>
-						<InputControl
-							label={ __( 'Before Credit', 'gslider-blocks' ) }
-							value={ savedText( item?.beforeCredit ?? '' ) }
-							onChangeValue={ ( text?: string ) =>
-								storeText( 'beforeCredit', text ?? '' )
-							}
-							helpText={ creditHelp }
-						/>
-					</div>
-					<ResponsiveRangeControl
-						label={ __( 'Before Focus X', 'gslider-blocks' ) }
-						min={ 0 }
-						max={ 100 }
-						step={ 1 }
-						rangeValue={ toAllDevices( beforeFocus.x ) }
-						onChangeValue={ ( value ) =>
-							storeFocus(
-								'before',
-								{
-									...beforeFocus,
-									x: Number( value[ deviceType ] ),
-								},
-								'X'
-							)
-						}
-						deviceType={ deviceType }
-						resetFallbackValue="50"
-						isRangeUnit={ false }
+					<ImageControl
+						label={ __( 'Before image', 'gslider-blocks' ) }
+						imageUrl={ beforeUrl }
+						setImageUrl={ keepUrl }
+						// The page reads the text of the media library itself.
+						setImageAlt={ () => {} }
+						imageID={ item?.beforeId }
+						setImageID={ ( id ) => change( 'before', id ) }
+						isImageSize={ false }
 					/>
-					<ResponsiveRangeControl
-						label={ __( 'Before Focus Y', 'gslider-blocks' ) }
-						min={ 0 }
-						max={ 100 }
-						step={ 1 }
-						rangeValue={ toAllDevices( beforeFocus.y ) }
-						onChangeValue={ ( value ) =>
-							storeFocus(
-								'before',
-								{
-									...beforeFocus,
-									y: Number( value[ deviceType ] ),
-								},
-								'Y'
-							)
+					<AddressField
+						label={ __( 'Before Image URL', 'gslider-blocks' ) }
+						value={ beforeUrl }
+						onCommit={ ( address ) =>
+							chooseAddress( 'before', address )
 						}
-						deviceType={ deviceType }
-						resetFallbackValue="50"
-						isRangeUnit={ false }
 					/>
+					{ /* The control prints its label as plain text, so the group has the name. */ }
+					{ ( beforeUrl || !! item?.beforeId ) && (
+						<>
+							<div
+								role="group"
+								aria-label={ __(
+									'Before Alt Text',
+									'gslider-blocks'
+								) }
+							>
+								<InputControl
+									label={ __(
+										'Before Alt Text',
+										'gslider-blocks'
+									) }
+									value={ savedText( item?.beforeAlt ?? '' ) }
+									onChangeValue={ ( alt?: string ) =>
+										storeAlt( 'before', alt ?? '' )
+									}
+									helpText={ altHelp }
+								/>
+							</div>
+							<div
+								role="group"
+								aria-label={ __(
+									'Before Credit',
+									'gslider-blocks'
+								) }
+							>
+								<InputControl
+									label={ __(
+										'Before Credit',
+										'gslider-blocks'
+									) }
+									value={ savedText(
+										item?.beforeCredit ?? ''
+									) }
+									onChangeValue={ ( text?: string ) =>
+										storeText( 'beforeCredit', text ?? '' )
+									}
+									helpText={ creditHelp }
+								/>
+							</div>
+							<ResponsiveRangeControl
+								label={ __(
+									'Before Focus X',
+									'gslider-blocks'
+								) }
+								min={ 0 }
+								max={ 100 }
+								step={ 1 }
+								rangeValue={ toAllDevices( beforeFocus.x ) }
+								onChangeValue={ ( value ) =>
+									storeFocus(
+										'before',
+										{
+											...beforeFocus,
+											x: Number( value[ deviceType ] ),
+										},
+										'X'
+									)
+								}
+								deviceType={ deviceType }
+								resetFallbackValue="50"
+								isRangeUnit={ false }
+							/>
+							<ResponsiveRangeControl
+								label={ __(
+									'Before Focus Y',
+									'gslider-blocks'
+								) }
+								min={ 0 }
+								max={ 100 }
+								step={ 1 }
+								rangeValue={ toAllDevices( beforeFocus.y ) }
+								onChangeValue={ ( value ) =>
+									storeFocus(
+										'before',
+										{
+											...beforeFocus,
+											y: Number( value[ deviceType ] ),
+										},
+										'Y'
+									)
+								}
+								deviceType={ deviceType }
+								resetFallbackValue="50"
+								isRangeUnit={ false }
+							/>
+						</>
+					) }
 				</>
+			) : (
+				<p className="components-base-control__help">
+					{ __(
+						'The before side is made from the after image.',
+						'gslider-blocks'
+					) }
+				</p>
 			) }
-			{ isThree && (
+			{ sides.includes( 'middle' ) && (
 				<>
 					<ImageControl
 						label={ __( 'Middle image', 'gslider-blocks' ) }

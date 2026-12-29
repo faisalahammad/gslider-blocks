@@ -28,6 +28,8 @@ const STAGES: Record< CompareType, ComponentType< StageProps > > = {
 	three: ThreeStage,
 	sideBySide: SideBySideStage,
 	spotlight: SpotlightStage,
+	// The filter is in the stylesheet.
+	filter: WipeStage,
 };
 
 interface ComparisonProps {

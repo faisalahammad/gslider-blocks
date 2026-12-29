@@ -317,7 +317,7 @@ export const generateBlockToolDefinition = {
             slides: {
                 type: 'array',
                 minItems: 1,
-                description: 'One object per slide (required for base, testimonial, image-slider, logo-carousel, flexi-content, before-after; omit for the dynamic post-carousel, news-ticker and product-carousel). Fields must belong to the chosen block. before-after takes one object per comparison: beforeUrl and afterUrl (both required), beforeAlt, afterAlt, beforeId, afterId, beforeFocus and afterFocus (x and y from 0 to 100: the part of the image that stays in view when it is cut), beforeCredit and afterCredit (plain text), captionHtml (links, bold and italic text). With the attribute compareType three, a middle image shows between the two: middleUrl, middleAlt, middleId, middleFocus, middleCredit. For now the page shows the first comparison only.',
+                description: 'One object per slide (required for base, testimonial, image-slider, logo-carousel, flexi-content, before-after; omit for the dynamic post-carousel, news-ticker and product-carousel). Fields must belong to the chosen block. before-after takes one object per comparison: beforeUrl and afterUrl (both required; with attributes.compareType filter only afterUrl), beforeAlt, afterAlt, beforeId, afterId, beforeFocus and afterFocus (x and y from 0 to 100: the part of the image that stays in view when it is cut), beforeCredit and afterCredit (plain text), captionHtml (links, bold and italic text). With the attribute compareType three, a middle image shows between the two: middleUrl, middleAlt, middleId, middleFocus, middleCredit. For now the page shows the first comparison only.',
                 items: { type: 'object' },
             },
             layout: {
@@ -349,7 +349,7 @@ function deviceObject(value, fallback) {
     }
     return { Desktop: value, Tablet: value, Mobile: value };
 }
-function buildSlide(slug, slide, index, fallback) {
+function buildSlide(slug, slide, index, fallback, overrides) {
     const foreign = Object.keys(slide).filter((key) => !SLIDE_FIELDS[slug].includes(key));
     if (foreign.length > 0) {
         throw new GeneratorInputError(`Slide field "${foreign[0]}" is not valid for ${slug}. Valid fields: ${SLIDE_FIELDS[slug].join(', ')}.`);
@@ -399,13 +399,18 @@ function buildSlide(slug, slide, index, fallback) {
         };
     }
     if (slug === 'before-after') {
-        if (!slide.beforeUrl?.trim() || !slide.afterUrl?.trim()) {
-            throw new GeneratorInputError('Each before-after slide needs a beforeUrl and an afterUrl. The generator does not upload media.');
+        // Its before side is made from the after image.
+        const isFilter = overrides.compareType === 'filter';
+        if (!slide.afterUrl?.trim() ||
+            (!isFilter && !slide.beforeUrl?.trim())) {
+            throw new GeneratorInputError(isFilter
+                ? 'Each before-after slide of the type filter needs an afterUrl. The generator does not upload media.'
+                : 'Each before-after slide needs a beforeUrl and an afterUrl. The generator does not upload media.');
         }
         return {
             id: randomBytes(4).toString('hex'),
             beforeId: slide.beforeId ?? 0,
-            beforeUrl: slide.beforeUrl,
+            beforeUrl: slide.beforeUrl ?? '',
             beforeAlt: slide.beforeAlt ?? '',
             beforeFocus: slide.beforeFocus ?? { x: 50, y: 50 },
             beforeCredit: slide.beforeCredit ?? '',
@@ -656,7 +661,7 @@ function generate(input) {
         if (!carouselOnly && !isComparison && !fallbackItem) {
             throw new GeneratorInputError(`${slug} has no default slide item to build from.`);
         }
-        slides = inputSlides.map((slide, index) => buildSlide(slug, slide, index, fallbackItem));
+        slides = inputSlides.map((slide, index) => buildSlide(slug, slide, index, fallbackItem, overrides));
     }
     const changed = {
         blockId: `${BLOCK_ID_PREFIX[slug]}-${randomBytes(4).toString('hex')}`,

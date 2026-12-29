@@ -148,6 +148,24 @@ it( 'has a picker for the before image and one for the after image', () => {
 	expect( control( 'after' ).textContent ).toContain( 'After image' );
 } );
 
+it( 'has one picker for a filter, and the focus stays in it', () => {
+	const note = 'The before side is made from the after image.';
+	expect( container.textContent ).not.toContain( note );
+	compareType = 'filter';
+	render();
+	expect(
+		container.querySelectorAll( '.gslider-image-control-wrapper' )
+	).toHaveLength( 1 );
+	expect( container.textContent ).toContain( note );
+	expect( container.textContent ).not.toContain( 'Before Image URL' );
+	// The picker is the first one now.
+	press( 'before', UPLOAD, kitchen );
+	expect( items[ 0 ] ).toMatchObject( { beforeId: 0, afterId: 12 } );
+	expect( control( 'before' ).contains( document.activeElement ) ).toBe(
+		true
+	);
+} );
+
 it( 'makes the first item with the first image, without its library text', () => {
 	press( 'before', UPLOAD, kitchen );
 	expect( setAttributes ).toHaveBeenCalledTimes( 1 );

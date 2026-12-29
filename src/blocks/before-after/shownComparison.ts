@@ -1,6 +1,6 @@
 import { compareTypeOf } from './compareTypes/features';
 import type { CompareType } from './compareTypes/features';
-import imageOf from './imageOf';
+import { imagesOf, shownItem } from './filterType';
 import type { LibraryImages } from './imageOf';
 import { completeItem } from './items';
 import type { BeforeAfterAttributes } from './types';
@@ -22,13 +22,8 @@ const shownComparison = (
 	const type = compareTypeOf( attributes.compareType );
 	return attributes.items
 		.map( ( stored ) => {
-			const item = completeItem( stored );
-			const { imageSize } = attributes;
-			const images = {
-				before: imageOf( item, 'before', media, imageSize ),
-				middle: imageOf( item, 'middle', media, imageSize ),
-				after: imageOf( item, 'after', media, imageSize ),
-			};
+			const item = shownItem( completeItem( stored ), type );
+			const images = imagesOf( item, type, media, attributes.imageSize );
 			const compareType: CompareType =
 				type === 'three' && ! images.middle.src ? 'wipe' : type;
 			return { item, images, compareType };

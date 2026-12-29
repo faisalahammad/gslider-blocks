@@ -221,6 +221,7 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
          * @return string The figure, or an empty string when an image is missing.
          */
         private static function render_comparison( array $item, string $size, array $attributes ): string {
+            $item   = FilterType::item( $item, $attributes );
             $before = self::render_image( $item, 'before', $size, $attributes );
             $after  = self::render_image( $item, 'after', $size, $attributes );
             if ( '' === $before || '' === $after ) {
@@ -272,6 +273,7 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
                     $picture = self::render_spotlight( $before . $after, self::render_watermark( $attributes ) );
                     break;
                 case 'diagonal': // The stylesheet cuts it another way.
+                case 'filter': // The stylesheet has the filter.
                 default:
                     $picture = self::render_wipe( $before . $after, $labels, $start, $value_text, $attributes );
             }
@@ -699,6 +701,9 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
          */
         private static function render_image( array $item, string $side, string $size, array $attributes ): string {
             $image = self::image_of( $item, $side, $size );
+            if ( FilterType::is_copy( $attributes, $side ) ) {
+                $image['alt'] = '';
+            }
             $class = 'gslider-before-after-image is-' . $side;
             $focus = ItemDefaults::complete( $item )[ $side . 'Focus' ];
             $style = ItemDefaults::CENTER === $focus ? '' : '--gslider-ba-focus:' . $focus['x'] . '% ' . $focus['y'] . '%';
