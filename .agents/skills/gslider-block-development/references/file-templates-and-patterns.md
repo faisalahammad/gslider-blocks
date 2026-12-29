@@ -75,6 +75,8 @@ The templates are JavaScript. Image Slider, News Ticker, Post Carousel and Produ
 }
 ```
 
+A block that is no slider names neither `gslider-blocks-swiper-script` nor `gslider-blocks-swiper-style`: `RegistrationBlocks` makes Swiper a dependency of a view script only when `viewScript` names it. Add such a block to `$slugs_without_swiper` in `tests/phpunit/Classes/RegistrationBlocksTest.php`.
+
 Name no lightbox handle in a new `block.json`, neither the new nor the vendored one: in `viewScript` that would load a lightbox on every page with the block, in `editorScript` in every editor. A block with a lightbox loads it at render, see `gslider-php-backend`, and opens it as `gslider-swiper-integration` describes.
 
 ---

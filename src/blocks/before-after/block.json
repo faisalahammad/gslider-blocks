@@ -1,0 +1,37 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "gslider-blocks/before-after",
+	"version": "1.2.5",
+	"title": "Before/After",
+	"category": "gslider-blocks",
+	"description": "Compare two pictures of the same thing, before and after, with a divider the visitor moves.",
+	"keywords": [
+		"before after",
+		"before",
+		"after",
+		"compare",
+		"comparison",
+		"image comparison",
+		"divider"
+	],
+	"example": {
+		"attributes": {
+			"preview": true
+		},
+		"viewportWidth": 800
+	},
+	"supports": {
+		"html": false,
+		"anchor": false,
+		"customClassName": false,
+		"align": [ "wide", "full" ],
+		"inserter": false
+	},
+	"textdomain": "gslider-blocks",
+	"editorScript": "file:./index.js",
+	"editorStyle": "file:./index.css",
+	"style": "file:./style-index.css",
+	"viewScript": "file:./view.js",
+	"render": "file:./render.php"
+}

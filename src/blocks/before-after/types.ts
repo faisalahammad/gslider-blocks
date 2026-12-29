@@ -1,0 +1,53 @@
+import type { GlobalAttributes } from '@Carousel/types';
+import type { AttributeValue, Device } from '@Utils/types';
+import type attributes from './attributes';
+
+export type { Device };
+
+/** One comparison. */
+export interface ComparisonItem {
+	id: string;
+	/** 0 without an attachment. */
+	beforeId: number;
+	beforeUrl: string;
+	beforeAlt: string;
+	/** 0 without an attachment. */
+	afterId: number;
+	afterUrl: string;
+	afterAlt: string;
+}
+
+/** Which of the two images. */
+export type Side = 'before' | 'after';
+
+/** What the default of an attribute does not tell. */
+interface SavedValues {
+	items: ComparisonItem[];
+}
+
+export type BeforeAfterAttributes = {
+	[ Name in keyof typeof attributes ]: Name extends keyof SavedValues
+		? SavedValues[ Name ]
+		: Name extends keyof GlobalAttributes
+		? GlobalAttributes[ Name ]
+		: AttributeValue< ( typeof attributes )[ Name ] >;
+};
+
+export type SetAttributes = (
+	attributes: Partial< BeforeAfterAttributes >
+) => void;
+
+export interface EditProps {
+	attributes: BeforeAfterAttributes;
+	setAttributes: SetAttributes;
+	clientId: string;
+	isSelected: boolean;
+}
+
+export type InspectorProps = Pick< EditProps, 'attributes' | 'setAttributes' >;
+
+/** Props of a panel of the inspector. */
+export interface PanelProps extends InspectorProps {
+	openPanel: string | null;
+	onTogglePanel: ( panel: string ) => void;
+}

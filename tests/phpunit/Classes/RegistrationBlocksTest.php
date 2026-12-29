@@ -12,7 +12,8 @@
  * 6. Swiper dependency is not added if Swiper script is not registered.
  * 7. Swiper dependency is not duplicated if already present.
  * 8. Every existing block's view script depends on Swiper once and on nothing else, deferred.
- * 9. Every block.json in src/blocks/ with a view script names the Swiper handle.
+ * 9. Every block.json in src/blocks/ with a view script names the Swiper handle, except
+ *    for the blocks listed as doing without it, which never name it.
  * 10. A block that does not name the Swiper handle gets a deferred view script without Swiper.
  * 11. A block without a view script registers none.
  * 12. A site filter that takes the handles out of the block type does not take Swiper away.
@@ -77,6 +78,13 @@ class RegistrationBlocksTest {
 	 * @var string[]
 	 */
 	private $slugs = [ 'base', 'flexi-content', 'image-slider', 'logo-carousel', 'news-ticker', 'post-carousel', 'product-carousel', 'testimonial' ];
+
+	/**
+	 * Slugs of the blocks whose view script does without Swiper on purpose.
+	 *
+	 * @var string[]
+	 */
+	private $slugs_without_swiper = [ 'before-after' ];
 
 	/**
 	 * Temporary fixture build/blocks directory.
@@ -439,16 +447,21 @@ class RegistrationBlocksTest {
 			if ( ! isset( $metadata['viewScript'] ) ) {
 				continue;
 			}
-			if ( ! in_array( 'gslider-blocks-swiper-script', (array) $metadata['viewScript'], true ) ) {
+			$names_swiper = in_array( 'gslider-blocks-swiper-script', (array) $metadata['viewScript'], true );
+			$does_without = in_array( $slug, $this->slugs_without_swiper, true );
+			if ( ! $names_swiper && ! $does_without ) {
 				$this->fail( "src/blocks/{$slug}/block.json does not name gslider-blocks-swiper-script in viewScript" );
+			}
+			if ( $names_swiper && $does_without ) {
+				$this->fail( "src/blocks/{$slug}/block.json names gslider-blocks-swiper-script in viewScript, which it does without" );
 			}
 			++$checked;
 		}
 
-		if ( $checked < count( $this->slugs ) ) {
+		if ( $checked < count( $this->slugs ) + count( $this->slugs_without_swiper ) ) {
 			$this->fail( "Only {$checked} block.json files with a viewScript were found" );
 		}
-		echo esc_html( "OK: All {$checked} block.json files with a viewScript name the Swiper handle\n" );
+		echo esc_html( "OK: All {$checked} block.json files with a viewScript name the Swiper handle or do without it on purpose\n" );
 	}
 
 	/**

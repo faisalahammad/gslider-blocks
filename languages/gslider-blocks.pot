@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-29T02:55:29+00:00\n"
+"POT-Creation-Date: 2026-12-29T05:53:00+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.11.0\n"
 "X-Domain: gslider-blocks\n"
@@ -3077,6 +3077,22 @@ msgstr ""
 #: src/blocks/testimonial/inspector.js:4588
 #: src/blocks/testimonial/sortableItem.js:649
 msgid "Opacity"
+msgstr ""
+
+#: src/blocks/before-after/edit.tsx:110
+msgid "Choose a before image and an after image in the block settings."
+msgstr ""
+
+#: src/blocks/before-after/inspector/general/ImagesPanel.tsx:36
+msgid "Images"
+msgstr ""
+
+#: src/blocks/before-after/inspector/general/ImagesPanel.tsx:41
+msgid "Before image"
+msgstr ""
+
+#: src/blocks/before-after/inspector/general/ImagesPanel.tsx:60
+msgid "After image"
 msgstr ""
 
 #: src/blocks/flexi-content-item/inspector.js:61
@@ -9235,6 +9251,51 @@ msgstr ""
 #: src/blocks/flexi-content/block.json
 msgctxt "block keyword"
 msgid "slideshow"
+msgstr ""
+
+#: src/blocks/before-after/block.json
+msgctxt "block title"
+msgid "Before/After"
+msgstr ""
+
+#: src/blocks/before-after/block.json
+msgctxt "block description"
+msgid "Compare two pictures of the same thing, before and after, with a divider the visitor moves."
+msgstr ""
+
+#: src/blocks/before-after/block.json
+msgctxt "block keyword"
+msgid "before after"
+msgstr ""
+
+#: src/blocks/before-after/block.json
+msgctxt "block keyword"
+msgid "before"
+msgstr ""
+
+#: src/blocks/before-after/block.json
+msgctxt "block keyword"
+msgid "after"
+msgstr ""
+
+#: src/blocks/before-after/block.json
+msgctxt "block keyword"
+msgid "compare"
+msgstr ""
+
+#: src/blocks/before-after/block.json
+msgctxt "block keyword"
+msgid "comparison"
+msgstr ""
+
+#: src/blocks/before-after/block.json
+msgctxt "block keyword"
+msgid "image comparison"
+msgstr ""
+
+#: src/blocks/before-after/block.json
+msgctxt "block keyword"
+msgid "divider"
 msgstr ""
 
 #: src/blocks/flexi-content-item/block.json
