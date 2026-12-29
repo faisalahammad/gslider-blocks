@@ -392,6 +392,39 @@ if ( ! class_exists( RegistrationPatterns::class, false ) ) {
 						__( 'image', 'gslider-blocks' ),
 					],
 				],
+				'gslider-blocks/before-after-comparison' => [
+					'title'       => __( 'Before/After Comparison', 'gslider-blocks' ),
+					'description' => __( 'One picture before and after, with a divider to drag between the two.', 'gslider-blocks' ),
+					'keywords'    => [
+						__( 'before', 'gslider-blocks' ),
+						__( 'after', 'gslider-blocks' ),
+						__( 'comparison', 'gslider-blocks' ),
+						__( 'image', 'gslider-blocks' ),
+						__( 'renovation', 'gslider-blocks' ),
+					],
+				],
+				'gslider-blocks/before-after-case-card' => [
+					'title'       => __( 'Before/After Case Card', 'gslider-blocks' ),
+					'description' => __( 'One project as a card: the pictures before and after, a title, a line of text, two facts and a button.', 'gslider-blocks' ),
+					'keywords'    => [
+						__( 'before', 'gslider-blocks' ),
+						__( 'after', 'gslider-blocks' ),
+						__( 'case', 'gslider-blocks' ),
+						__( 'project', 'gslider-blocks' ),
+						__( 'card', 'gslider-blocks' ),
+					],
+				],
+				'gslider-blocks/before-after-case-carousel' => [
+					'title'       => __( 'Before/After Case Carousel', 'gslider-blocks' ),
+					'description' => __( 'Four projects in a carousel, each with its pictures before and after and a title.', 'gslider-blocks' ),
+					'keywords'    => [
+						__( 'before', 'gslider-blocks' ),
+						__( 'after', 'gslider-blocks' ),
+						__( 'carousel', 'gslider-blocks' ),
+						__( 'portfolio', 'gslider-blocks' ),
+						__( 'projects', 'gslider-blocks' ),
+					],
+				],
 				'gslider-blocks/woocommerce-best-sellers-carousel' => [
 					'title'       => __( 'Best Sellers Product Carousel', 'gslider-blocks' ),
 					'description' => __( 'Your store\'s best-selling products as a carousel of product cards with prices, ratings and add to cart buttons. Shows only while WooCommerce is active.', 'gslider-blocks' ),

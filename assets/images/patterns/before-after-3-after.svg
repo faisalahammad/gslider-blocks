@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800">
+  <defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fb6ee"/><stop offset="1" stop-color="#dff3fb"/></linearGradient></defs>
+  <rect width="1200" height="800" fill="url(#s)"/>
+  <g fill="#fff"><circle cx="250" cy="130" r="38"/><circle cx="300" cy="112" r="50"/><circle cx="354" cy="132" r="36"/></g>
+  <path d="M0 330q120-90 260-30t300-30 320 20 320-20v200H0z" fill="#7cc487"/>
+  <rect y="300" width="1200" height="220" fill="#f7f1e4"/>
+  <path d="M0 320h1200M0 360h1200M0 400h1200M0 440h1200M0 480h1200" stroke="#ddd1b8" stroke-width="5"/>
+  <path d="M0 292h1200v14H0z" fill="#fff"/>
+  <rect y="510" width="1200" height="290" fill="#63b75a"/>
+  <path d="M0 580q200-50 420-10t360-16 420 20v60q-260-30-480 0T0 620z" fill="#74c568"/>
+  <path d="M500 520q60 90-10 160t-60 120h300q40-80-20-150t-90-130z" fill="#ead9ba"/>
+  <g fill="#fbf4e6"><path d="M528 536h84l12 30H536zM530 590h106l16 40H522zM494 654h170l8 46H480zM456 724h224l2 52H444z"/></g>
+  <path d="M948 340h24v190h-24z" fill="#8a5a38"/><g fill="#3f9a55"><circle cx="960" cy="260" r="92"/><circle cx="880" cy="300" r="66"/><circle cx="1042" cy="302" r="68"/><circle cx="960" cy="340" r="62"/></g>
+  <g fill="#f2674f"><circle cx="890" cy="290" r="13"/><circle cx="950" cy="230" r="13"/><circle cx="1010" cy="276" r="13"/><circle cx="960" cy="336" r="13"/><circle cx="1056" cy="320" r="13"/></g>
+  <path d="M170 640l24 120h92l24-120z" fill="#3b7ea1"/><path d="M160 624h160v24H160z" fill="#4c97bd"/>
+  <g fill="#3f8f4d"><circle cx="196" cy="592" r="40"/><circle cx="240" cy="570" r="48"/><circle cx="286" cy="594" r="40"/></g>
+  <g fill="#ffd34f"><circle cx="190" cy="580" r="13"/><circle cx="226" cy="546" r="13"/><circle cx="262" cy="574" r="13"/><circle cx="296" cy="592" r="13"/><circle cx="222" cy="604" r="13"/></g>
+  <g fill="#c98f4e"><path d="M760 560h330v22H760zM760 500h330v18H760zM760 530h330v18H760z"/><path d="M780 500h18v150h-18zM1052 500h18v150h-18z" fill="#a87238"/></g>
+  <path d="M790 540h84v-54q-42-16-84 0z" fill="#f2674f"/>
+  <g fill="#3f8f4d"><circle cx="40" cy="520" r="46"/><circle cx="110" cy="528" r="40"/><circle cx="350" cy="526" r="42"/><circle cx="420" cy="522" r="46"/><circle cx="1160" cy="526" r="46"/></g>
+  <g fill="#f7a1c4"><circle cx="24" cy="510" r="11"/><circle cx="60" cy="526" r="11"/><circle cx="110" cy="508" r="11"/><circle cx="342" cy="512" r="11"/><circle cx="404" cy="508" r="11"/><circle cx="436" cy="532" r="11"/><circle cx="1150" cy="514" r="11"/><circle cx="1180" cy="536" r="11"/></g>
+</svg>

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800">
+  <defs><pattern id="t" width="80" height="80" patternUnits="userSpaceOnUse"><rect width="80" height="80" fill="#2f7f93"/><path d="M0 0h80M0 0v80M0 40h80M40 0v80" stroke="#4d9bae" stroke-width="3"/></pattern><pattern id="f" width="120" height="75" patternUnits="userSpaceOnUse"><rect width="120" height="75" fill="#f4f1ea"/><path d="M0 0h120M0 0v75" stroke="#d9d4c8" stroke-width="4"/></pattern></defs>
+  <rect width="1200" height="800" fill="#fbf7ef"/>
+  <rect y="240" width="1200" height="400" fill="url(#t)"/>
+  <path d="M0 232h1200v12H0z" fill="#e8c06a"/>
+  <rect y="640" width="1200" height="160" fill="url(#f)"/>
+  <path d="M60 440h520v36q0 130-90 160H150q-90-30-90-160z" fill="#fff"/><path d="M44 428h552v30H44z" fill="#eef3f4"/>
+  <path d="M150 634l-20 30M490 634l20 30" stroke="#e8c06a" stroke-width="16" stroke-linecap="round"/>
+  <path d="M500 430v-90h-50v20" fill="none" stroke="#e8c06a" stroke-width="14"/>
+  <g fill="#fff"><circle cx="150" cy="420" r="28"/><circle cx="196" cy="406" r="36"/><circle cx="246" cy="418" r="28"/><circle cx="290" cy="424" r="18"/></g>
+  <path d="M60 130h340v16H60z" fill="#c98f4e"/><path d="M110 76h70l-10 54h-50z" fill="#f08a5d"/><g fill="#4f9e58"><ellipse cx="145" cy="46" rx="12" ry="36"/><ellipse cx="116" cy="58" rx="11" ry="32" transform="rotate(-40 116 58)"/><ellipse cx="174" cy="58" rx="11" ry="32" transform="rotate(40 174 58)"/></g>
+  <path d="M250 84h34v46h-34zM296 70h28v60h-28z" fill="#8cc5d3"/><path d="M258 74h18v10h-18zM303 60h14v10h-14z" fill="#e8c06a"/>
+  <circle cx="870" cy="220" r="126" fill="#e8c06a"/><circle cx="870" cy="220" r="114" fill="#cfeaf2"/><path d="M800 270l110-130 30 20-116 140z" fill="#e6f6fa"/>
+  <path d="M700 470h340v150H700z" fill="#c98f4e"/><path d="M700 544h340" stroke="#a87238" stroke-width="5"/><path d="M840 508h60M840 582h60" stroke="#fff" stroke-width="8" stroke-linecap="round"/>
+  <path d="M684 446h372v26H684z" fill="#fff"/><path d="M770 396h200q-8 50-60 50h-80q-52 0-60-50z" fill="#eef3f4"/>
+  <path d="M990 446v-72h-50v20" fill="none" stroke="#e8c06a" stroke-width="13"/>
+  <path d="M1090 340h90v200h-90z" fill="#f2a78f"/><path d="M1090 500h90v16h-90z" fill="#fff"/><path d="M1076 332h118v12h-118z" fill="#e8c06a"/>
+  <ellipse cx="720" cy="720" rx="150" ry="36" fill="#f2a78f"/><ellipse cx="720" cy="720" rx="120" ry="26" fill="#f8c8b6"/>
+</svg>

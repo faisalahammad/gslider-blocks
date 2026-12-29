@@ -210,17 +210,25 @@ class RegistrationPatternsTest {
 			],
 		];
 
-		// The News Ticker is rendered in PHP, so its pattern is a single self-closing block comment.
-		$ticker = $wp_block_patterns['gslider-blocks/breaking-news-ticker'] ?? null;
-		if ( ! is_array( $ticker ) || 'Breaking News Ticker' !== $ticker['title'] || ! in_array( 'gslider-blocks', $ticker['categories'], true ) ) {
-			fwrite( STDERR, "FAIL: Pattern 'gslider-blocks/breaking-news-ticker' was not registered with its title and category\n" );
-			exit( 1 );
+		// These blocks are rendered in PHP, so each pattern is a single self-closing block comment.
+		$rendered_patterns = [
+			'gslider-blocks/breaking-news-ticker'       => [ 'Breaking News Ticker', 'news-ticker' ],
+			'gslider-blocks/before-after-comparison'    => [ 'Before/After Comparison', 'before-after' ],
+			'gslider-blocks/before-after-case-card'     => [ 'Before/After Case Card', 'before-after' ],
+			'gslider-blocks/before-after-case-carousel' => [ 'Before/After Case Carousel', 'before-after' ],
+		];
+		foreach ( $rendered_patterns as $pattern_name => list( $title, $block ) ) {
+			$pat = $wp_block_patterns[ $pattern_name ] ?? null;
+			if ( ! is_array( $pat ) || $title !== $pat['title'] || ! in_array( 'gslider-blocks', $pat['categories'], true ) ) {
+				fwrite( STDERR, "FAIL: Pattern '$pattern_name' was not registered with its title and category\n" );
+				exit( 1 );
+			}
+			if ( 0 !== strpos( $pat['content'], "<!-- wp:gslider-blocks/$block " ) || '/-->' !== substr( $pat['content'], -4 ) ) {
+				fwrite( STDERR, "FAIL: Pattern '$pattern_name' is not one self-closing $block block\n" );
+				exit( 1 );
+			}
+			echo "OK: $title pattern registers one self-closing $block block\n";
 		}
-		if ( 0 !== strpos( $ticker['content'], '<!-- wp:gslider-blocks/news-ticker ' ) || '/-->' !== substr( $ticker['content'], -4 ) ) {
-			fwrite( STDERR, "FAIL: Pattern 'gslider-blocks/breaking-news-ticker' is not one self-closing news-ticker block\n" );
-			exit( 1 );
-		}
-		echo "OK: Breaking News Ticker pattern registers one self-closing news-ticker block\n";
 
 		foreach ( $expected_patterns as $pattern_name => $expected ) {
 			if ( ! isset( $wp_block_patterns[ $pattern_name ] ) ) {

@@ -9,7 +9,9 @@ const { test, expect, Slider } = require( '../slider' );
 const patterns = fs
 	.readdirSync( path.resolve( __dirname, '../../../patterns' ) )
 	.filter( ( file ) => file.endsWith( '.php' ) )
-	.map( ( file ) => path.basename( file, '.php' ) );
+	.map( ( file ) => path.basename( file, '.php' ) )
+	// These are not sliders that a swipe moves. Their tests are below.
+	.filter( ( name ) => ! name.startsWith( 'before-after-' ) );
 
 for ( const pattern of patterns ) {
 	test( `${ pattern } works`, async ( { page } ) => {
@@ -61,4 +63,77 @@ test( 'unfolding-panels opens the panel that is pressed', async ( {
 	await expect( slide.locator( '.gslider-image-slider-caption' ) ).toHaveText(
 		'Lake'
 	);
+} );
+
+/**
+ * Opens the page of a Before/After pattern.
+ *
+ * @param {import('@playwright/test').Page} page Page.
+ * @param {string}                          name What follows `before-after-`.
+ * @return {Promise<import('@playwright/test').Locator>} The block.
+ */
+const openComparison = async ( page, name ) => {
+	await page.emulateMedia( { reducedMotion: 'reduce' } );
+	await page.goto( `/pattern-before-after-${ name }/` );
+	return page.locator( '.gslider-before-after-wrapper' );
+};
+
+test( 'before-after-comparison shows both pictures and moves with the arrow keys', async ( {
+	page,
+} ) => {
+	const root = await openComparison( page, 'comparison' );
+	const images = root.locator( 'img' );
+	await expect( images ).toHaveCount( 2 );
+	for ( const image of await images.all() ) {
+		await image.scrollIntoViewIfNeeded();
+		await expect
+			.poll( () => image.evaluate( ( img ) => img.naturalWidth ) )
+			.toBeGreaterThan( 0 );
+	}
+
+	const divider = root.locator( 'input[type="range"]' );
+	await expect( divider ).toHaveValue( '50' );
+	await divider.press( 'ArrowRight' );
+	await expect( divider ).not.toHaveValue( '50' );
+} );
+
+test( 'before-after-case-card shows its texts and fits a phone', async ( {
+	page,
+} ) => {
+	await page.setViewportSize( { width: 390, height: 844 } );
+	const root = await openComparison( page, 'case-card' );
+	for ( const part of [ 'title', 'text', 'details', 'button' ] ) {
+		await expect(
+			root.locator( `.gslider-before-after-${ part }` )
+		).toBeVisible();
+	}
+	expect(
+		await page.evaluate( () => document.documentElement.scrollWidth )
+	).toBeLessThanOrEqual( 390 );
+} );
+
+test( 'before-after-case-carousel shows the next case by the arrow, and a drag keeps the case', async ( {
+	page,
+} ) => {
+	const root = await openComparison( page, 'case-carousel' );
+	await expect( root.locator( '.swiper' ) ).toHaveClass(
+		/swiper-initialized/
+	);
+	const active = root.locator( '.swiper-slide-active' );
+	await expect( active ).toContainText( 'House front' );
+
+	await root.locator( '.swiper-button-next' ).click();
+	await expect( active ).toContainText( 'Kitchen' );
+
+	const divider = active.locator( 'input[type="range"]' );
+	const frame = await active
+		.locator( '.gslider-before-after-frame' )
+		.boundingBox();
+	const y = frame.y + frame.height / 2;
+	await page.mouse.move( frame.x + frame.width / 2, y );
+	await page.mouse.down();
+	await page.mouse.move( frame.x + frame.width / 4, y, { steps: 5 } );
+	await page.mouse.up();
+	await expect( divider ).not.toHaveValue( '50' );
+	await expect( active ).toContainText( 'Kitchen' );
 } );
