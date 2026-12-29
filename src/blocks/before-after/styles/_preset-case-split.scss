@@ -1,0 +1,109 @@
+@use "case-parts";
+@use "fit-screen" as *;
+
+/*
+ * The preset Case, layout Split: what no setting says. The rest of its look is
+ * in the values of `presets/presetCase.tsx`, and how the two stand beside each
+ * other in `_case.scss`. Two classes count here, so a setting of the author,
+ * which has three, wins.
+ */
+
+:where(.gslider-before-after-wrapper).is-preset-case:where(.has-layout-split) {
+
+	.gslider-before-after-content > :where(.gslider-before-after-eyebrow) {
+
+		@include case-parts.eyebrow;
+	}
+
+	.gslider-before-after-content > :where(.gslider-before-after-title) {
+		letter-spacing: -0.028em;
+		line-height: 1.08;
+		text-wrap: balance;
+	}
+
+	.gslider-before-after-content > :where(* + .gslider-before-after-title) {
+		margin-block-start: 12px;
+	}
+
+	.gslider-before-after-content > :where(.gslider-before-after-text) {
+		line-height: 1.55;
+	}
+
+	.gslider-before-after-content > :where(* + .gslider-before-after-text) {
+		margin-block-start: 16px;
+	}
+
+	/* A row of figures, each value above its label. */
+	.gslider-before-after-content > :where(.gslider-before-after-details) {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 12px 32px;
+	}
+
+	.gslider-before-after-content > :where(* + .gslider-before-after-details) {
+		margin-block-start: 24px;
+	}
+
+	.gslider-before-after-details > :where(div) {
+		display: flex;
+		flex-direction: column-reverse;
+		justify-content: flex-end;
+	}
+
+	.gslider-before-after-details :where(dd) {
+		font-variant-numeric: tabular-nums;
+		letter-spacing: -0.02em;
+		line-height: 1.3;
+	}
+
+	.gslider-before-after-content > :where(.gslider-before-after-button) {
+
+		@include case-parts.button;
+		border-color: transparent;
+	}
+
+	.gslider-before-after-content > :where(* + .gslider-before-after-button) {
+		margin-block-start: 28px;
+	}
+}
+
+.gslider-before-after-wrapper.is-preset-case.has-layout-split {
+
+	@include fit-screen;
+
+	/* The size and the weight of the details are those of the values. */
+	.gslider-before-after-details dt {
+		font-size: 13px;
+		font-weight: 400;
+	}
+
+	&.is-content-split {
+
+		/* Under each other, also where the setting is for two columns. */
+		@media (min-width: 768px) {
+
+			.gslider-before-after-case {
+				row-gap: min(24px, var(--gslider-ba-split-space));
+			}
+		}
+
+		/* Lines of a length that reads well, and the picture at its edge. */
+		@container gslider-ba-case (min-width: 760px) {
+
+			.gslider-before-after-case > .gslider-before-after-content {
+				max-width: 520px;
+			}
+		}
+
+		&.is-split-reverse .gslider-before-after-case {
+			justify-content: space-between;
+		}
+
+		@container gslider-ba-case (max-width: 480px) {
+
+			.gslider-before-after-button {
+				width: 100%;
+			}
+		}
+	}
+}

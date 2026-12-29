@@ -339,6 +339,8 @@ describe( 'Before/After blockStyle', () => {
 				) } { padding: 1px 2px 3px 4px; } ${ part(
 					'content'
 				) } { text-align: center; } ${ part(
+					'details'
+				) } { justify-content: center; } ${ part(
 					'title'
 				) } { font-size: 30px; } }`
 			);

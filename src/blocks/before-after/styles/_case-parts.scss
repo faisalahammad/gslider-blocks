@@ -1,0 +1,50 @@
+/* Mixins for the parts of a case, which both layouts of the preset Case use. */
+
+/* The short line above the title. */
+@mixin eyebrow {
+	font-weight: 700;
+	letter-spacing: 0.09em;
+	text-transform: uppercase;
+}
+
+/* 46px high, with an arrow after the text, to the end of the line. */
+@mixin button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 46px;
+	border-radius: 12px;
+	font-size: 15px;
+	font-weight: 600;
+
+	/* No line with the arrow alone. */
+	text-wrap: balance;
+
+	/* Some themes give these to their links. */
+	width: auto;
+	text-shadow: none;
+	text-transform: none;
+	transform: none;
+
+	&::after {
+		content: "";
+		display: inline-block;
+		flex: none;
+		width: 16px;
+		height: 16px;
+		margin-inline-start: 8px;
+		vertical-align: -0.2em;
+		background: currentcolor;
+		mask: url(data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27%23000%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27M4%2012h16M14%206l6%206-6%206%27/%3E%3C/svg%3E) center / contain no-repeat;
+		print-color-adjust: exact;
+
+		@media (forced-colors: active) {
+			background: LinkText;
+			forced-color-adjust: none;
+		}
+	}
+
+	&:dir(rtl)::after {
+		scale: -1 1;
+	}
+}

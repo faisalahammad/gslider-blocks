@@ -10,7 +10,8 @@
     "slider",
     "fade",
     "spotlight",
-    "side-by-side"
+    "side-by-side",
+    "case"
   ],
   "allowedEffects": {},
   "totalAttributes": 475,

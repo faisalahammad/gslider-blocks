@@ -225,9 +225,9 @@ test( 'the button shows its own focus ring in a theme with a rule for every link
 
 const [ NORMAL, REVERSED, COLUMN ] = [ 0, 1, 2 ];
 
-const openSplit = async ( page, width ) => {
+const openSplit = async ( page, width, slug = 'before-after-split' ) => {
 	await page.setViewportSize( { width, height: 900 } );
-	await page.goto( '/before-after-split/' );
+	await page.goto( `/${ slug }/` );
 	return ( index ) =>
 		page.locator( '.gslider-before-after-wrapper' ).nth( index );
 };
@@ -356,6 +356,109 @@ test( 'split: in a right-to-left element the comparison is on the right', async 
 	await root( NORMAL ).evaluate( ( wrapper ) => {
 		wrapper.parentElement.dir = 'rtl';
 	} );
+	expect( await placeOfContent( root( NORMAL ) ) ).toBe( 'left' );
+	expect( await placeOfContent( root( REVERSED ) ) ).toBe( 'right' );
+} );
+
+/** The page of the preset Case with Split. The last one has only a title. */
+const PRESET_SPLIT = 'before-after-preset-case-split';
+const TITLE_ONLY = 3;
+
+for ( const [ width, titleSize ] of [
+	[ 1280, '36px' ],
+	[ 390, '28px' ],
+] ) {
+	test( `Case with Split: the texts, the figures and the button have their look at ${ width } px`, async ( {
+		page,
+	} ) => {
+		const isPhone = width === 390;
+		const root = await openSplit( page, width, PRESET_SPLIT );
+		expect( await placeOfContent( root( NORMAL ) ) ).toBe(
+			isPhone ? 'below' : 'right'
+		);
+		expect( await placeOfContent( root( REVERSED ) ) ).toBe(
+			isPhone ? 'above' : 'left'
+		);
+		expect( await placeOfContent( root( COLUMN ) ) ).toBe( 'below' );
+
+		const part = ( index, name ) =>
+			root( index ).locator( `.gslider-before-after-${ name }` );
+		const box = ( index, name ) => part( index, name ).boundingBox();
+		await expect( part( NORMAL, 'title' ) ).toHaveCSS(
+			'font-size',
+			titleSize
+		);
+
+		// The value stands above its label, and the two details in one row.
+		const details = part( NORMAL, 'details' );
+		const [ firstLabel, secondLabel ] = await details.locator( 'dt' ).all();
+		const [ firstValue, secondValue ] = await details.locator( 'dd' ).all();
+		await expect( firstLabel ).toHaveCSS( 'font-size', '13px' );
+		await expect( firstValue ).toHaveCSS( 'font-size', '24px' );
+		const value = await firstValue.boundingBox();
+		const label = await firstLabel.boundingBox();
+		expect( value.y + value.height ).toBeLessThanOrEqual( label.y + 1 );
+		expect( ( await secondValue.boundingBox() ).y ).toBeCloseTo(
+			value.y,
+			0
+		);
+		expect( ( await secondLabel.boundingBox() ).x ).toBeGreaterThan(
+			label.x + label.width
+		);
+
+		const content = await box( NORMAL, 'content' );
+		const button = await box( NORMAL, 'button' );
+		expect( button.height ).toBeCloseTo( 46, 0 );
+		if ( isPhone ) {
+			expect( button.width ).toBeCloseTo( content.width, 0 );
+		} else {
+			expect( content.width ).toBeLessThanOrEqual( 520 );
+			expect( button.width ).toBeLessThan( content.width / 2 );
+			// The comparison keeps its edge with the content first.
+			const wrapper = await root( REVERSED ).boundingBox();
+			const frame = await box( REVERSED, 'frame' );
+			expect( frame.x + frame.width ).toBeCloseTo(
+				wrapper.x + wrapper.width,
+				0
+			);
+		}
+
+		// Under each other the space is 24px, and a missing part leaves none.
+		const frame = await box( TITLE_ONLY, 'frame' );
+		const only = await box( TITLE_ONLY, 'content' );
+		const title = await box( TITLE_ONLY, 'title' );
+		expect( only.y - frame.y - frame.height ).toBeCloseTo( 24, 0 );
+		expect( title.y ).toBeCloseTo( only.y, 0 );
+		expect( title.height ).toBeCloseTo( only.height, 0 );
+	} );
+}
+
+test( 'Case with Split: Tab follows the order for the eye, and right to left turns the sides and the arrow', async ( {
+	page,
+	browserName,
+} ) => {
+	const root = await openSplit( page, 1280, PRESET_SPLIT );
+	await root( NORMAL ).locator( 'input[type="range"]' ).focus();
+	for ( const [ index, name ] of [
+		[ NORMAL, '.gslider-before-after-button' ],
+		[ REVERSED, '.gslider-before-after-button' ],
+		[ REVERSED, 'input[type="range"]' ],
+	] ) {
+		await tab( page, browserName );
+		await expect( root( index ).locator( name ) ).toBeFocused();
+	}
+
+	const arrow = () =>
+		root( NORMAL )
+			.locator( '.gslider-before-after-button' )
+			.evaluate(
+				( button ) => window.getComputedStyle( button, '::after' ).scale
+			);
+	expect( await arrow() ).toBe( 'none' );
+	await page.evaluate( () => {
+		document.documentElement.dir = 'rtl';
+	} );
+	expect( await arrow() ).toMatch( /^-1/ );
 	expect( await placeOfContent( root( NORMAL ) ) ).toBe( 'left' );
 	expect( await placeOfContent( root( REVERSED ) ) ).toBe( 'right' );
 } );

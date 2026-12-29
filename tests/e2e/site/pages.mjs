@@ -151,6 +151,11 @@ const TRACK = presetValues( 'fade-track' );
 const SWITCH = presetValues( 'fade-switch' );
 const SPOTLIGHT = presetValues( 'spotlight-standard' );
 const SIDE_BY_SIDE = presetValues( 'side-by-side-standard' );
+const SPLIT = presetValues( 'case-split' );
+
+/** Groups that are 1100 px and 700 px wide in a wide window. */
+const PLACES =
+	'<!-- wp:html --><style>@media (min-width: 1200px) { body .e2e-wide { width: 1100px; max-width: none; margin-inline: calc(50% - 550px); } body .e2e-column { width: 700px; max-width: none; } }</style><!-- /wp:html -->';
 
 /** A frame that is narrower than the block. */
 const NARROW = {
@@ -1950,6 +1955,18 @@ const PAGES = {
 		),
 		SPACER,
 	],
+	// The last one has only a title, and its case is less than 760 px wide.
+	'before-after-preset-case-split': [
+		PLACES,
+		'<!-- wp:group {"className":"e2e-wide"} --><div class="wp-block-group e2e-wide">',
+		comparison( SPLIT, CASE ),
+		comparison( { ...SPLIT, splitReverse: true }, CASE ),
+		'</div><!-- /wp:group -->',
+		'<!-- wp:group {"className":"e2e-column"} --><div class="wp-block-group e2e-column">',
+		comparison( SPLIT, CASE ),
+		comparison( SPLIT, { title: CASE.title } ),
+		'</div><!-- /wp:group -->',
+	],
 	'before-after-swapped': [ comparison( { swapSides: true } ) ],
 	// One in a closed Details block, one in a Group that the test shows.
 	'before-after-hidden': [
@@ -2345,7 +2362,7 @@ const PAGES = {
 	// in a column of 700 px, and with each other type. Wide, so that all but the
 	// third one have room.
 	'before-after-split': [
-		'<!-- wp:html --><style>@media (min-width: 1200px) { body .e2e-wide { width: 1100px; max-width: none; margin-inline: calc(50% - 550px); } body .e2e-column { width: 700px; max-width: none; } }</style><!-- /wp:html -->',
+		PLACES,
 		'<!-- wp:group {"className":"e2e-wide"} --><div class="wp-block-group e2e-wide">',
 		comparison( { contentLayout: 'split' }, CASE ),
 		comparison( { contentLayout: 'split', splitReverse: true }, CASE ),

@@ -2974,5 +2974,128 @@
 				}
 			]
 		}
+	},
+	{
+		"name": "preset-case-split",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"presetStyle": "case",
+			"presetLayout": "split",
+			"labelColor": "#ffffff",
+			"labelBackgroundColor": "#0e1216b3",
+			"labelFontSize": {
+				"Desktop": "13",
+				"Tablet": "13",
+				"Mobile": "13"
+			},
+			"labelFontWeight": "600",
+			"handleSize": {
+				"Desktop": "44",
+				"Tablet": "44",
+				"Mobile": "44"
+			},
+			"aspectRatio": {
+				"Desktop": "4/3",
+				"Tablet": "3/2",
+				"Mobile": "4/3"
+			},
+			"frameBorderRadiusDesktop": {
+				"top": "16",
+				"right": "16",
+				"bottom": "16",
+				"left": "16"
+			},
+			"frameBorderRadiusDesktopCssStyle": "16px 16px 16px 16px",
+			"frameBorderRadiusTablet": {
+				"top": "16",
+				"right": "16",
+				"bottom": "16",
+				"left": "16"
+			},
+			"frameBorderRadiusTabletCssStyle": "16px 16px 16px 16px",
+			"frameBorderRadiusMobile": {
+				"top": "16",
+				"right": "16",
+				"bottom": "16",
+				"left": "16"
+			},
+			"frameBorderRadiusMobileCssStyle": "16px 16px 16px 16px",
+			"hintOnView": true,
+			"contentLayout": "split",
+			"splitMediaWidth": {
+				"Desktop": "51",
+				"Tablet": "51",
+				"Mobile": "51"
+			},
+			"splitGap": {
+				"Desktop": "48",
+				"Tablet": "32",
+				"Mobile": "24"
+			},
+			"caseTitleFontSize": {
+				"Desktop": "36",
+				"Tablet": "30",
+				"Mobile": "28"
+			},
+			"caseTitleFontWeight": "700",
+			"caseTextFontSize": {
+				"Desktop": "17",
+				"Tablet": "16",
+				"Mobile": "16"
+			},
+			"caseDetailsFontSize": {
+				"Desktop": "24",
+				"Tablet": "24",
+				"Mobile": "24"
+			},
+			"caseDetailsFontWeight": "700",
+			"caseButtonColor": "#ffffff",
+			"caseButtonColorHover": "#ffffff",
+			"caseButtonBackgroundColor": "#2f5cf0",
+			"caseButtonBackgroundColorHover": "#2047c8",
+			"caseButtonPaddingDesktop": {
+				"top": "8",
+				"right": "22",
+				"bottom": "8",
+				"left": "22"
+			},
+			"caseButtonPaddingDesktopCssStyle": "8px 22px 8px 22px",
+			"caseButtonPaddingTablet": {
+				"top": "8",
+				"right": "22",
+				"bottom": "8",
+				"left": "22"
+			},
+			"caseButtonPaddingTabletCssStyle": "8px 22px 8px 22px",
+			"caseButtonPaddingMobile": {
+				"top": "8",
+				"right": "22",
+				"bottom": "8",
+				"left": "22"
+			},
+			"caseButtonPaddingMobileCssStyle": "8px 22px 8px 22px",
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeUrl": "https://example.com/before.jpg",
+					"afterUrl": "https://example.com/after.jpg",
+					"eyebrow": "Kitchen",
+					"title": "From bare walls to a warm kitchen",
+					"textHtml": "Planned in a week and built in three.",
+					"details": [
+						{
+							"label": "Area",
+							"value": "24 m²"
+						},
+						{
+							"label": "Time",
+							"value": "3 weeks"
+						}
+					],
+					"buttonText": "See the project",
+					"buttonUrl": "https://example.com/kitchen/"
+				}
+			]
+		}
 	}
 ]

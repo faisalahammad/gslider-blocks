@@ -3,6 +3,7 @@
  * its title, its text and its details.
  */
 
+import { contentLayout } from '../caseLayout';
 import { caseScope } from './buildCaseStyles';
 import { buildCaseTypography } from './buildCaseTypography';
 import { declare, rule } from './buildGlobalStyles';
@@ -27,6 +28,16 @@ export const buildCaseTextStyles = (
 	return [
 		rule( `${ scope } .gslider-before-after-content`, [
 			declare( 'text-align', attributes.caseContentAlign?.[ device ] ),
+		] ),
+		// A preset has the details in a row, which does not follow the text. Over
+		// the picture there are none.
+		rule( details, [
+			declare(
+				'justify-content',
+				contentLayout( attributes ) === 'hero'
+					? ''
+					: attributes.caseContentAlign?.[ device ]
+			),
 		] ),
 		rule( `${ scope } .gslider-before-after-title`, [
 			isDesktop ? declare( 'color', attributes.caseTitleColor ) : '',

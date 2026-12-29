@@ -3479,6 +3479,14 @@ var buildCaseTextStyles = (attributes2, device) => {
     rule(`${scope} .gslider-before-after-content`, [
       declare("text-align", attributes2.caseContentAlign?.[device])
     ]),
+    // A preset has the details in a row, which does not follow the text. Over
+    // the picture there are none.
+    rule(details, [
+      declare(
+        "justify-content",
+        contentLayout(attributes2) === "hero" ? "" : attributes2.caseContentAlign?.[device]
+      )
+    ]),
     rule(`${scope} .gslider-before-after-title`, [
       isDesktop ? declare("color", attributes2.caseTitleColor) : "",
       buildCaseTypography(attributes2, "caseTitle", device)

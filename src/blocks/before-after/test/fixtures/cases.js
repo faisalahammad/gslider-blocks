@@ -446,4 +446,11 @@ export default [
 			),
 		},
 	},
+	{
+		name: 'preset-case-split',
+		attributes: {
+			...defaults,
+			...buildPresetUpdates( 'case', defaults, BEFORE_AFTER_PRESETS ),
+		},
+	},
 ];
