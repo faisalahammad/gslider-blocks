@@ -5204,7 +5204,7 @@ test( 'the review link of a testimonial shows in the editor before it has an add
 test( 'a full box over a picture has fields that take a click', async ( {
 	page,
 } ) => {
-	await openEditor( page, '/wp-admin/post-new.php?post_type=page' );
+	await openEditor( page, '/wp-admin/post-new.php' );
 	const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
 	for ( const heroOverlay of [ 'panel', 'gradient' ] ) {
 		await page.evaluate( ( overlay ) => {
