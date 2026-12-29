@@ -444,3 +444,391 @@ test( 'split: a theme that centers the parts of a block does not make it narrowe
 	);
 	expect( inner ).toBe( block );
 } );
+
+/* The content over the picture: `contentLayout` is `hero`. */
+
+const [ ACROSS, UP_DOWN, TOP_END, IN_STACK ] = [ 0, 1, 2, 3 ];
+/** Each other type, with the button that opens it large. */
+const OTHERS = [ 4, 5, 6, 7, 8, 9 ];
+const [ FULL, LARGE_HANDLE, DETAILS_ALONE ] = [ 10, 11, 12 ];
+const WIDTHS = [ 1280, 820, 390 ];
+
+const openHero = async ( page, width, index ) => {
+	await page.setViewportSize( { width, height: 1000 } );
+	await page.goto( '/before-after-hero/' );
+	const root = page.locator( '.gslider-before-after-wrapper' ).nth( index );
+	await root.scrollIntoViewIfNeeded();
+	return root;
+};
+
+const range = ( root ) => root.locator( 'input[type="range"]' );
+const content = ( root ) => root.locator( '.gslider-before-after-content' );
+
+/**
+ * The smallest space between the box and the handle with its focus ring, on the
+ * whole way of the divider.
+ *
+ * @param {Object} root Locator of the wrapper.
+ * @return {Promise<number>} Space in px, below 0 where the two meet.
+ */
+const smallestSpace = ( root ) =>
+	root.evaluate( async ( wrapper ) => {
+		const find = ( name ) =>
+			wrapper.querySelector( `.gslider-before-after-${ name }` );
+		find( 'frame' ).style.transition = 'none';
+		const input = find( 'range' );
+		const spaces = [];
+		for ( let value = 0; value <= 100; value += 10 ) {
+			input.value = value;
+			input.dispatchEvent( new Event( 'input', { bubbles: true } ) );
+			await new Promise( window.requestAnimationFrame );
+			const box = find( 'content' ).getBoundingClientRect();
+			const handle = find( 'handle' ).getBoundingClientRect();
+			spaces.push(
+				Math.max(
+					box.left - handle.right,
+					handle.left - box.right,
+					box.top - handle.bottom,
+					handle.top - box.bottom
+				)
+			);
+		}
+		return Math.min( ...spaces ) - 6;
+	} );
+
+for ( const width of WIDTHS ) {
+	test( `hero: the handle never meets the box at ${ width } px`, async ( {
+		page,
+	} ) => {
+		for ( const index of [
+			ACROSS,
+			UP_DOWN,
+			TOP_END,
+			...OTHERS,
+			FULL,
+			LARGE_HANDLE,
+		] ) {
+			const root = await openHero( page, width, index );
+			expect( await smallestSpace( root ) ).toBeGreaterThanOrEqual( 0 );
+		}
+	} );
+
+	test( `hero: the button and the text are whole in the box at ${ width } px`, async ( {
+		page,
+	} ) => {
+		for ( const index of [ ACROSS, UP_DOWN, TOP_END, ...OTHERS ] ) {
+			const root = await openHero( page, width, index );
+			const isInside = await content( root ).evaluate( ( box ) => {
+				const { top, bottom } = box.getBoundingClientRect();
+				return [ ...box.children ]
+					.map( ( part ) => part.getBoundingClientRect() )
+					.filter( ( { height } ) => height )
+					.every(
+						( part ) => part.top >= top && part.bottom <= bottom
+					);
+			} );
+			expect( isInside ).toBe( true );
+		}
+	} );
+}
+
+for ( const width of WIDTHS ) {
+	test( `hero: the labels, the button for the large view and the box keep apart at ${ width } px`, async ( {
+		page,
+	} ) => {
+		for ( const index of [ ...OTHERS, LARGE_HANDLE ] ) {
+			const root = await openHero( page, width, index );
+			await expect(
+				root.locator( '.gslider-before-after-expand' )
+			).toBeVisible();
+			const meeting = await root.evaluate( ( wrapper ) => {
+				const names = [
+					'expand',
+					'content',
+					'label.is-before',
+					'label.is-after',
+				];
+				const boxes = names.map( ( name ) =>
+					wrapper
+						.querySelector( `.gslider-before-after-${ name }` )
+						.getBoundingClientRect()
+				);
+				return names.flatMap( ( name, first ) =>
+					names.slice( first + 1 ).flatMap( ( other, offset ) => {
+						const [ a, b ] = [
+							boxes[ first ],
+							boxes[ first + 1 + offset ],
+						];
+						return a.left < b.right &&
+							b.left < a.right &&
+							a.top < b.bottom &&
+							b.top < a.bottom
+							? [ `${ name } and ${ other }` ]
+							: [];
+					} )
+				);
+			} );
+			expect( meeting, String( index ) ).toEqual( [] );
+			// A label without room stands outside the picture.
+			const outside = await root.evaluate( ( wrapper ) => {
+				const frame = wrapper
+					.querySelector( '.gslider-before-after-frame' )
+					.getBoundingClientRect();
+				return [ 'before', 'after' ].filter( ( side ) => {
+					const label = wrapper
+						.querySelector(
+							`.gslider-before-after-label.is-${ side }`
+						)
+						.getBoundingClientRect();
+					return (
+						label.left < frame.left ||
+						label.right > frame.right ||
+						label.width < 50
+					);
+				} );
+			} );
+			expect( outside, String( index ) ).toEqual( [] );
+		}
+	} );
+
+	test( `hero: a full box has whole lines and its whole button at ${ width } px`, async ( {
+		page,
+	} ) => {
+		for ( const index of [ ACROSS, FULL, LARGE_HANDLE ] ) {
+			const root = await openHero( page, width, index );
+			await content( root )
+				.locator( '.gslider-before-after-button' )
+				.focus();
+			const parts = await content( root ).evaluate( ( box ) => {
+				const linesOf = ( name ) => {
+					const part = box.querySelector(
+						`.gslider-before-after-${ name }`
+					);
+					const style = window.getComputedStyle( part );
+					return (
+						( part.clientHeight -
+							parseFloat( style.paddingTop ) -
+							parseFloat( style.paddingBottom ) ) /
+						parseFloat( style.lineHeight )
+					);
+				};
+				const { top, bottom } = box.getBoundingClientRect();
+				const link = box.querySelector(
+					'.gslider-before-after-button'
+				);
+				const button = link.getBoundingClientRect();
+				const words = document.createRange();
+				words.selectNodeContents( link );
+				return {
+					// The top of a line that shows in the padding of the button.
+					sliced: [ ...words.getClientRects() ].filter(
+						( line ) =>
+							line.left < button.right &&
+							line.top < button.bottom - 4 &&
+							line.bottom > button.bottom
+					).length,
+					title: linesOf( 'title' ),
+					text: linesOf( 'text' ),
+					button: linesOf( 'button' ),
+					isInside: button.top >= top && button.bottom <= bottom,
+					scrolled: box.scrollTop,
+				};
+			} );
+			for ( const name of [ 'title', 'text', 'button' ] ) {
+				const lines = parts[ name ];
+				expect(
+					Math.abs( lines - Math.round( lines ) ),
+					`${ index } ${ name } ${ lines }`
+				).toBeLessThan( 0.1 );
+			}
+			expect( Math.round( parts.title ) ).toBeGreaterThan( 0 );
+			expect( Math.round( parts.button ) ).toBe(
+				index === ACROSS ? 1 : 2
+			);
+			expect( parts ).toMatchObject( {
+				isInside: true,
+				scrolled: 0,
+				sliced: 0,
+			} );
+		}
+	} );
+}
+
+test( 'hero: a case with details alone has the picture alone', async ( {
+	page,
+} ) => {
+	const root = await openHero( page, 1280, DETAILS_ALONE );
+	await expect( root.locator( '.gslider-before-after-frame' ) ).toBeVisible();
+	await expect( content( root ) ).toHaveCount( 0 );
+	await expect( root.locator( '.gslider-before-after-stage' ) ).toHaveCount(
+		0
+	);
+} );
+
+test( 'hero: on a phone the handle is on a seam that leans or bends', async ( {
+	page,
+} ) => {
+	for ( const index of OTHERS.slice( 0, 3 ) ) {
+		const root = await openHero( page, 390, index );
+		for ( const isRight of [ false, true ] ) {
+			const distance = await root.evaluate( ( wrapper, rtl ) => {
+				wrapper.parentElement.dir = rtl ? 'rtl' : 'ltr';
+				const find = ( name ) =>
+					wrapper.querySelector( `.gslider-before-after-${ name }` );
+				const handle = find( 'handle' ).getBoundingClientRect();
+				const frame = find( 'frame' ).getBoundingClientRect();
+				const middle = ( handle.left + handle.right ) / 2;
+				const y = ( handle.top + handle.bottom ) / 2;
+				// A place outside the cut of an image does not hit it.
+				const isBefore = ( x ) =>
+					document
+						.elementsFromPoint( x, y )
+						.includes( find( 'image.is-before' ) );
+				const start = isBefore( frame.left + 2 );
+				let x = frame.left + 2;
+				while ( x < frame.right && isBefore( x ) === start ) {
+					x++;
+				}
+				return Math.abs( x - middle );
+			}, isRight );
+			expect( distance, `${ index } ${ isRight }` ).toBeLessThan( 3 );
+		}
+	}
+} );
+
+test( 'hero: the comparison opens large without the text, which stays in its place', async ( {
+	page,
+} ) => {
+	for ( const width of [ 1280, 390 ] ) {
+		for ( const index of OTHERS ) {
+			const root = await openHero( page, width, index );
+			// Before the press, which would scroll the page to it.
+			await root
+				.locator( '.gslider-before-after-expand' )
+				.scrollIntoViewIfNeeded();
+			const placeOfText = () => content( root ).boundingBox();
+			const before = await placeOfText();
+			await root.locator( '.gslider-before-after-expand' ).click();
+			const dialog = root.locator( 'dialog' );
+			await expect( dialog ).toBeVisible();
+			await expect(
+				dialog.locator( '.gslider-before-after-content' )
+			).toHaveCount( 0 );
+			expect( await placeOfText() ).toEqual( before );
+			// The whole picture, without the smallest height of the page.
+			const [ frame, ratio ] = await dialog
+				.locator( '.gslider-before-after-image.is-after' )
+				.evaluate( ( image ) => {
+					const box = image.parentElement.getBoundingClientRect();
+					return [
+						box.width / box.height,
+						image.naturalWidth / image.naturalHeight,
+					];
+				} );
+			expect( frame, String( index ) ).toBeCloseTo( ratio, 1 );
+			const box = await dialog.boundingBox();
+			expect( box.width ).toBeLessThanOrEqual( width );
+			expect( box.height ).toBeLessThanOrEqual( 1000 );
+			await page.keyboard.press( 'Escape' );
+			await expect( dialog ).toBeHidden();
+			await expect(
+				root.locator(
+					'.gslider-before-after-stage > .gslider-before-after-frame'
+				)
+			).toHaveCount( 1 );
+			expect( await placeOfText() ).toEqual( before );
+		}
+	}
+} );
+
+test( 'hero: a press on the text leaves the divider, one beside the box moves it', async ( {
+	page,
+} ) => {
+	const root = await openHero( page, 1280, ACROSS );
+	await content( root ).locator( '.gslider-before-after-title' ).click();
+	await expect( range( root ) ).toHaveValue( '50' );
+	const box = await content( root ).boundingBox();
+	await page.mouse.click( box.x + box.width + 60, box.y + box.height / 2 );
+	await expect( range( root ) ).not.toHaveValue( '50' );
+	await content( root ).locator( '.gslider-before-after-button' ).click();
+	await expect( page ).toHaveURL( /\/ready\// );
+} );
+
+test( 'hero: on a phone the text is over the picture, or under it with a divider that goes up and down', async ( {
+	page,
+} ) => {
+	const isOver = async ( index ) => {
+		const root = await openHero( page, 390, index );
+		return root.evaluate( ( wrapper ) => {
+			const [ frame, box ] = [ 'frame', 'content' ].map( ( name ) =>
+				wrapper
+					.querySelector( `.gslider-before-after-${ name }` )
+					.getBoundingClientRect()
+			);
+			return box.top >= frame.top && box.bottom <= frame.bottom + 1;
+		} );
+	};
+	expect( await isOver( ACROSS ) ).toBe( true );
+	expect( await isOver( TOP_END ) ).toBe( true );
+	expect( await isOver( UP_DOWN ) ).toBe( false );
+} );
+
+for ( const width of [ 1280, 390 ] ) {
+	test( `hero: white text can be read on a white picture at ${ width } px`, async ( {
+		page,
+	} ) => {
+		const root = await openHero( page, width, ACROSS );
+		const { layer, colors } = await content( root ).evaluate( ( box ) => ( {
+			layer: window.getComputedStyle( box, '::before' ).backgroundColor,
+			colors: [ 'title', 'text' ].map(
+				( name ) =>
+					window.getComputedStyle(
+						box.querySelector( `.gslider-before-after-${ name }` )
+					).color
+			),
+		} ) );
+		expect( colors ).toEqual( [
+			'rgb(255, 255, 255)',
+			'rgb(255, 255, 255)',
+		] );
+		// Black with this alpha on white is a gray.
+		const [ red, green, blue, alpha ] = layer
+			.match( /[\d.]+/g )
+			.map( Number );
+		expect( [ red, green, blue ] ).toEqual( [ 0, 0, 0 ] );
+		const gray = ( ( 1 - alpha + 0.055 ) / 1.055 ) ** 2.4;
+		expect( 1.05 / ( gray + 0.05 ) ).toBeGreaterThanOrEqual( 4.5 );
+	} );
+}
+
+test( 'hero: in a right-to-left element the box is in the lower right corner', async ( {
+	page,
+} ) => {
+	const root = await openHero( page, 1280, ACROSS );
+	const side = () =>
+		root.evaluate( ( wrapper ) => {
+			const [ stage, box ] = [ 'stage', 'content' ].map( ( name ) =>
+				wrapper
+					.querySelector( `.gslider-before-after-${ name }` )
+					.getBoundingClientRect()
+			);
+			return [
+				Math.round( box.left - stage.left ),
+				Math.round( stage.right - box.right ),
+				Math.round( stage.bottom - box.bottom ),
+			].map( ( space ) => space === 0 );
+		} );
+	expect( await side() ).toEqual( [ true, false, true ] );
+	await root.evaluate( ( wrapper ) => {
+		wrapper.parentElement.dir = 'rtl';
+	} );
+	expect( await side() ).toEqual( [ false, true, true ] );
+} );
+
+test( 'hero: in a Stack it is as wide as the Stack', async ( { page } ) => {
+	const width = async ( index ) => {
+		const root = await openHero( page, 1280, index );
+		return ( await root.boundingBox() ).width;
+	};
+	expect( await width( IN_STACK ) ).toBeCloseTo( await width( ACROSS ), 0 );
+} );

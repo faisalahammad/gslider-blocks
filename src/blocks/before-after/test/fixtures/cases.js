@@ -352,4 +352,17 @@ export default [
 			splitGap: { Desktop: 0, Tablet: '', Mobile: '16' },
 		},
 	},
+	{
+		// The stage has the look of the frame, which it holds.
+		name: 'hero',
+		attributes: {
+			...defaults,
+			...frame.shown,
+			contentLayout: 'hero',
+			heroContentWidth: { Desktop: '40', Tablet: 70, Mobile: '' },
+			heroOverlayColor: '#00000099',
+			heroContentPaddingDesktopCssStyle: '20px 30px 20px 30px',
+			heroContentPaddingMobileCssStyle: '12px 12px 12px 12px',
+		},
+	},
 ];

@@ -377,6 +377,8 @@ class BeforeAfterRendererTest {
 		$this->test_content_layout();
 		$this->test_split_layout();
 		$this->test_split_sizes();
+		$this->test_hero_layout();
+		$this->test_hero_sizes();
 		$this->test_escaping();
 		$this->test_labels();
 		$this->test_handle();
@@ -1051,6 +1053,77 @@ class BeforeAfterRendererTest {
 		$this->assert_same( str_replace( ' is-type-wipe', ' is-type-wipe is-content-split', $plain ), $this->render( $item, $split ), 'The markup is the one of the plain layout' );
 		$this->assert_true( 1 === preg_match( '~<div class="gslider-before-after-case"><div class="gslider-before-after-content"><h3[^>]*>A</h3></div><figure.*</figure></div></div>$~s', $this->render( $item, $split + $set ) ), 'Reversed, the content comes before the figure' );
 		$this->assert_true( 1 === preg_match( '~^<div[^>]*><figure.*</figure></div>$~s', $this->render( array(), $split + $set ) ), 'Without content the comparison is alone' );
+	}
+
+	/**
+	 * The content over the picture: the classes, and the stage around the two.
+	 *
+	 * @return void
+	 */
+	public function test_hero_layout(): void {
+		$classes = function ( array $attributes ): string {
+			preg_match( '/^<div class="([^"]*)"/', $this->render( array( 'title' => 'A' ), $attributes ), $match );
+			preg_match_all( '/(?:is-content|is-split|is-hero|has-hero)-[a-z-]+/', $match[1], $found );
+			return implode( ' ', $found[0] );
+		};
+		$hero = array( 'contentLayout' => 'hero' );
+		$this->assert_same( 'is-content-hero is-hero-bottom-start has-hero-gradient', $classes( $hero ), 'In the lower corner, on a soft dark layer' );
+		foreach ( array( 'top-start', 'top-end', 'bottom-start', 'bottom-end' ) as $position ) {
+			$this->assert_same( "is-content-hero is-hero-{$position} has-hero-gradient", $classes( $hero + array( 'heroContentPosition' => $position ) ), 'The corner ' . $position );
+		}
+		foreach ( array( 'center', '', null, array( 'top-end' ) ) as $wrong ) {
+			$this->assert_same( $classes( $hero ), $classes( $hero + array( 'heroContentPosition' => $wrong, 'heroOverlay' => $wrong ) ), 'Not known: ' . json_encode( $wrong ) );
+		}
+		$this->assert_same( 'is-content-hero is-hero-bottom-start has-hero-panel', $classes( $hero + array( 'heroOverlay' => 'panel' ) ), 'A solid box' );
+		$this->assert_same( 'is-content-hero is-hero-bottom-start', $classes( $hero + array( 'heroOverlay' => 'none' ) ), 'No dark layer' );
+		$this->assert_same( 'is-content-hero is-hero-bottom-start has-hero-gradient', $classes( $hero + array( 'splitReverse' => true, 'splitVerticalAlign' => 'top' ) ), 'Nothing of the layout beside each other' );
+
+		$set = array( 'heroContentPosition' => 'top-end', 'heroOverlay' => 'panel', 'heroContentWidth' => array( 'Desktop' => 30 ) );
+		foreach ( array( 'plain', 'card', 'split' ) as $layout ) {
+			$item = array( 'title' => 'A' );
+			$this->assert_same( $this->render( $item, array( 'contentLayout' => $layout ) ), $this->render( $item, $set + array( 'contentLayout' => $layout ) ), 'The settings change nothing in the layout ' . $layout );
+			$this->assert_true( false === strpos( $this->render( $item, array( 'contentLayout' => $layout ) ), 'stage' ), 'No stage in the layout ' . $layout );
+		}
+
+		$html = $this->render( array( 'title' => 'A', 'captionHtml' => 'C' ), $hero );
+		$this->assert_true( 1 === preg_match( '~<div class="gslider-before-after-case"><figure class="gslider-before-after"><div class="gslider-before-after-stage"><div class="gslider-before-after-frame swiper-no-swiping">.*</span></div></div><div class="gslider-before-after-content"><h3[^>]*>A</h3></div></div><figcaption.*</figcaption></figure></div></div>$~s', $html ), 'The stage holds the frame and then the content, and the caption is under it' );
+		$this->assert_true( false === strpos( $this->render( array( 'captionHtml' => 'C' ), $hero ), 'stage' ), 'Without content there is no stage' );
+		$details = array( 'details' => array( array( 'label' => 'Visits', 'value' => '2' ) ) );
+		$this->assert_same( $this->render( array(), $hero ), $this->render( $details, $hero ), 'Details alone are no content over the picture, where they do not show' );
+		$this->assert_true( false !== strpos( $this->render( $details, $hero + array( 'compareType' => 'switch' ) ), '-details' ), 'They are with a type that has no hero' );
+		$large = $this->render( array( 'title' => 'A' ), $hero + array( 'showExpandButton' => true ) );
+		$this->assert_true( 1 === preg_match( '~</h3></div></div><dialog ~', $large ), 'The dialog is not in the stage' );
+
+		// Three images without the middle one are a wipe on the page, but the block has no style for a hero.
+		foreach ( CompareType::USES as $type => $uses ) {
+			$of_type = array( 'compareType' => $type );
+			$same    = $this->render( array( 'title' => 'A' ), $of_type ) === $this->render( array( 'title' => 'A' ), $of_type + $hero + $set );
+			$this->assert_same( ! in_array( 'hero', $uses, true ), $same, 'A stored hero is plain where the type has none: ' . $type );
+		}
+	}
+
+	/**
+	 * How wide a library image under its content is: the frame has a smallest height.
+	 *
+	 * @return void
+	 */
+	public function test_hero_sizes(): void {
+		$GLOBALS['gslider_test_attachments'] = array(
+			12 => array(
+				'url'    => 'https://example.com/wide.jpg',
+				'width'  => 1920,
+				'height' => 1080,
+			),
+		);
+		$sizes = function ( array $attributes, array $item = array( 'title' => 'A' ) ) {
+			preg_match( '/ sizes="([^"]*)"/', $this->image( $this->render( array( 'beforeId' => 12 ) + $item, $attributes + array( 'contentLayout' => 'hero' ) ), 'before' ), $match );
+			return $match[1] ?? null;
+		};
+		$this->assert_same( 'max(100vw, 854px)', $sizes( array() ), 'As wide as an image of 480 px in height' );
+		$this->assert_same( 'max(min(100vw, 600px), 854px)', $sizes( array( 'frameMaxWidth' => array( 'Desktop' => 600 ) ) ), 'Also in a frame with a largest width' );
+		$this->assert_same( 'max(178vw, 854px)', $sizes( array( 'aspectRatio' => array( 'Desktop' => '1/1' ) ) ), 'And in one that cuts the sides' );
+		$this->assert_same( 'auto, 100vw', $sizes( array( 'imageFit' => 'contain' ) ), 'The whole image is never wider than the frame' );
+		$this->assert_same( 'auto, 100vw', $sizes( array(), array() ), 'Without content the frame has no smallest height' );
 	}
 
 	/**

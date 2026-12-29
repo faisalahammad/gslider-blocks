@@ -136,6 +136,23 @@ afterEach( () => {
 	delete global.ResizeObserver;
 } );
 
+it( 'leaves a content over the picture on the page, with the place of the frame', () => {
+	const { figure, frame, dialog, button, close } = add();
+	const stage = document.createElement( 'div' );
+	stage.className = 'gslider-before-after-stage';
+	stage.innerHTML = '<div class="content"></div>';
+	frame.before( stage );
+	stage.prepend( frame );
+	button.click();
+	expect( dialog.firstElementChild ).toBe( frame );
+	expect( childrenOf( stage ) ).toEqual( [ 'DIV', 'content' ] );
+	expect( stage.firstElementChild.style.height ).toBe( '200px' );
+	close.click();
+	expect( stage.firstElementChild ).toBe( frame );
+	expect( childrenOf( stage ) ).toHaveLength( 2 );
+	expect( figure.firstElementChild ).toBe( stage );
+} );
+
 it( 'moves the frame itself and leaves a place of the same height', () => {
 	const { figure, frame, dialog, button, close } = add();
 	expect( button.hidden ).toBe( false );

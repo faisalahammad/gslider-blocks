@@ -15,12 +15,21 @@ import { createRoot } from 'react-dom/client';
 import CasePanel from '../inspector/general/CasePanel';
 import { titleTag } from '../caseLayout';
 import { completeItem } from '../items';
+import types from './fixtures/compareTypes.json';
 
 let mockLink;
 jest.mock( '@Components/url-control', () => ( props ) => {
 	mockLink = props;
 	return null;
 } );
+
+// It asks for the editor of a post, which is not here.
+jest.mock(
+	'@Components/color-control',
+	() =>
+		( { label } ) =>
+			label
+);
 
 const ITEM = completeItem( {
 	id: 'k3v9x2pq',
@@ -87,6 +96,14 @@ beforeEach( () => {
 		deviceType: 'Desktop',
 		splitMediaWidth: { Desktop: '', Tablet: '', Mobile: '' },
 		splitGap: { Desktop: '', Tablet: '', Mobile: '' },
+		heroContentPosition: 'bottom-start',
+		heroOverlay: 'gradient',
+		heroContentWidth: { Desktop: '', Tablet: '', Mobile: '' },
+		heroContentPaddingUnits: { Desktop: 'px', Tablet: 'px', Mobile: 'px' },
+		heroContentPaddingDesktop: {},
+		heroContentPaddingTablet: {},
+		heroContentPaddingMobile: {},
+		heroContentPaddingLink: true,
 	};
 	container = document.body.appendChild( document.createElement( 'div' ) );
 	root = createRoot( container );
@@ -221,6 +238,54 @@ it( 'has the controls of the split layout in that layout only', () => {
 		splitVerticalAlign: 'bottom',
 		splitReverse: true,
 	} );
+} );
+
+it( 'has the controls of the hero layout in that layout only', () => {
+	const labels = [
+		'Content Position',
+		'Content Width',
+		'Overlay',
+		'Overlay Color',
+		'Content Padding',
+	];
+	const shown = () =>
+		labels.filter( ( label ) => container.textContent.includes( label ) );
+	expect( shown() ).toEqual( [] );
+	press( 'Hero' );
+	expect( shown() ).toEqual( labels );
+	expect( container.textContent ).not.toContain( 'Content First' );
+	expect( container.textContent ).not.toContain( 'can be read' );
+	press( 'None' );
+	expect( container.textContent ).toContain( 'can be read' );
+	expect( container.textContent ).not.toContain( 'Overlay Color' );
+	const corner = [ ...container.querySelectorAll( 'select' ) ].find(
+		( { options } ) => options.length === 4
+	);
+	act( () => {
+		corner.value = 'top-end';
+		corner.dispatchEvent( new window.Event( 'change', { bubbles: true } ) );
+	} );
+	expect( attributes ).toMatchObject( {
+		contentLayout: 'hero',
+		heroContentPosition: 'top-end',
+		heroOverlay: 'none',
+	} );
+} );
+
+it( 'offers the hero layout only for a type that has it, and keeps the stored one', () => {
+	const isChosen = ( name ) => button( name ).className.endsWith( ' active' );
+	attributes = { ...attributes, contentLayout: 'hero' };
+	for ( const [ compareType, { uses } ] of Object.entries( types ) ) {
+		attributes = { ...attributes, compareType };
+		render();
+		const has = uses.includes( 'hero' );
+		expect( !! button( 'Hero' ) ).toBe( has );
+		expect( isChosen( has ? 'Hero' : 'Plain' ) ).toBe( true );
+		expect( container.textContent.includes( 'Content Position' ) ).toBe(
+			has
+		);
+	}
+	expect( attributes.contentLayout ).toBe( 'hero' );
 } );
 
 it( 'has only the layout before there is a comparison to tell about', () => {

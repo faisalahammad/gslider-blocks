@@ -32,6 +32,7 @@ import generateSvgIcon from '../../../utils/generateSvgIcon';
 import { keepLibrary } from '../../../utils/iconLibrary';
 import { expectFrozenFile } from '../../../test/helpers/frozenFile';
 import { markupForm } from '../../../test/helpers/markupForm';
+import types from './fixtures/compareTypes.json';
 import cases from './fixtures/markup/cases.json';
 
 // React needs it to load, and the test environment has none. An import would
@@ -82,6 +83,20 @@ describe( 'The markup of the editor preview', () => {
 			).not.toThrow();
 		}
 	);
+
+	it( 'has no content over the picture with details alone', () => {
+		const { attributes } = cases.find( ( { name } ) => name === 'hero' );
+		const { id, beforeUrl, afterUrl } = attributes.items[ 0 ];
+		const html = ( more ) =>
+			print( {
+				attributes: {
+					...attributes,
+					items: [ { id, beforeUrl, afterUrl, ...more } ],
+				},
+			} );
+		const details = [ { label: 'Visits', value: '2' } ];
+		expect( html( { details } ) ).toBe( html() );
+	} );
 
 	it( 'draws an icon as it is saved for the page', () => {
 		const icons = cases.filter(
@@ -356,6 +371,35 @@ describe( 'The markup of the editor preview', () => {
 			expect( page( title, card ) ).toBe(
 				page( title, { contentLayout: 'card' } )
 			);
+		} );
+
+		it( 'lies over the picture in a stage, for a type that has it', () => {
+			const title = { title: 'A', middleUrl: '/middle.jpg' };
+			const hero = { contentLayout: 'hero' };
+			const over = page( title, hero );
+			expect( over ).toContain(
+				' is-hero-bottom-start has-hero-gradient '
+			);
+			expect(
+				page( title, {
+					...hero,
+					heroContentPosition: [ 'top-end' ],
+					heroOverlay: 1,
+				} )
+			).toBe( over );
+			expect( page( title, { ...hero, heroOverlay: 'none' } ) ).toBe(
+				over.replace( ' has-hero-gradient', '' )
+			);
+			expect( page( {}, hero ) ).not.toContain( 'stage' );
+			for ( const [ compareType, { uses } ] of Object.entries( types ) ) {
+				const isPlain =
+					page( title, { ...hero, compareType } ) ===
+					page( title, { compareType } );
+				expect( [ compareType, isPlain ] ).toEqual( [
+					compareType,
+					! uses.includes( 'hero' ),
+				] );
+			}
 		} );
 
 		const signs = '1 &lt;= 2 and 3 >= 2, "salt" & pepper';

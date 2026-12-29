@@ -20,6 +20,9 @@
 @use "styles/scroll-move";
 @use "styles/watermark";
 
+/* Last: at the same strength, it wins over the handle and the labels. */
+@use "styles/hero";
+
 /*
  * The divider is a line across: the before image is the upper part. Here once,
  * for the devices below that have it. The script reads the axis.
@@ -44,6 +47,7 @@
 	@include labels.up-down;
 	@include pause-button.up-down;
 	@include watermark.up-down;
+	@include hero.up-down;
 
 	/* The after image is the upper part, and the share counts from below. */
 	&.is-swapped {

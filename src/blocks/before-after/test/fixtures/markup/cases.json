@@ -2373,5 +2373,53 @@
 				}
 			]
 		}
+	},
+	{
+		"name": "hero",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"contentLayout": "hero",
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeUrl": "https://example.com/before.jpg",
+					"afterUrl": "https://example.com/after.jpg",
+					"title": "Whitening",
+					"textHtml": "Two <b>visits</b>",
+					"buttonText": "Book",
+					"buttonUrl": "/book"
+				}
+			]
+		}
+	},
+	{
+		"name": "hero-every-setting",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"compareType": "diagonal",
+			"showExpandButton": true,
+			"contentLayout": "hero",
+			"heroContentPosition": "top-end",
+			"heroOverlay": "panel",
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeUrl": "https://example.com/before.jpg",
+					"afterUrl": "https://example.com/after.jpg",
+					"title": "Whitening",
+					"textHtml": "Two <b>visits</b>",
+					"buttonText": "Book",
+					"buttonUrl": "/book",
+					"eyebrow": "Dental care",
+					"details": [
+						{
+							"label": "Visits",
+							"value": "2"
+						}
+					],
+					"captionHtml": "Clinic"
+				}
+			]
+		}
 	}
 ]

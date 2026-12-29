@@ -1,0 +1,477 @@
+/*
+ * The content over the picture, in one corner. A stage holds the frame and the
+ * content, and has the width, the border and the corners that the block saves.
+ *
+ * The box and the handle never meet, by these limits alone. A divider that goes
+ * left and right has its handle in the middle of the height, so the box is no
+ * higher than 45%. One that goes up and down has it in the middle of the width.
+ * On a narrow stage the box is as wide as the picture and higher, and the
+ * handle stands in the free part.
+ */
+
+/* Room for the title, a text and the button in 45% of it. */
+$height: 480px;
+
+/* The stage is wide from 600px on. */
+$narrow: 599.98px;
+
+/* Space around a panel. */
+$panel: 16px;
+
+/*
+ * From the free edge of a narrow picture to the center of the handle: 104px of
+ * 480px. A share of the height, as a seam that leans or bends is there as far
+ * from the divider at every height.
+ */
+$free: 21.667%;
+
+/* How far the seam is there: of its lean, of its wave, and of its arc. */
+$leans: 0.56667;
+$waves: 0.98222;
+$arcs: -0.3211;
+
+/* At an edge: the space a label takes, and the same for a button. */
+$label: 50px;
+$button: 56px;
+$room: "var(--gslider-ba-buttons, 0px)";
+
+/* From the center of the handle to its focus ring, and some air. */
+$handle: "(var(--gslider-ba-handle-size, 44px) / 2 + 8px)";
+
+/* In a calculation, zero needs its unit. */
+$none: "0px";
+
+/* None without a panel. */
+$space: "var(--gslider-ba-hero-space, 0px)";
+
+/*
+ * Labels at the side where the box is not. With a divider that goes up and
+ * down, the frame does not follow the direction of the text.
+ */
+@mixin labels-at($start, $end) {
+
+	.gslider-before-after-stage .gslider-before-after-label {
+		--gslider-ba-hero-from: #{$start};
+		--gslider-ba-hero-to: #{$end};
+	}
+}
+
+/* The label beside the buttons makes room for them. */
+$edge: "calc(var(--gslider-ba-label-edge) + var(--gslider-ba-hero-room, 0px))";
+
+/* For a divider that goes up and down. */
+@mixin up-down {
+
+	.gslider-before-after-stage .gslider-before-after-content {
+		max-width: min(40%, 50% - #{$handle});
+		max-height: calc(100% - 2 * #{$space} - #{$room});
+	}
+
+	/* A label at both edges, for the watermark. */
+	&:is(.is-content-hero) .gslider-before-after-stage {
+		--gslider-ba-labels-top: #{$label};
+		--gslider-ba-labels-bottom: #{$label};
+	}
+
+	&.is-hero-bottom-start:not(.is-swapped) .gslider-before-after-label.is-before,
+	&.is-hero-bottom-start.is-swapped .gslider-before-after-label.is-after,
+	&.is-hero-top-start:not(.is-swapped) .gslider-before-after-label.is-after,
+	&.is-hero-top-start.is-swapped .gslider-before-after-label.is-before {
+		--gslider-ba-hero-room: #{$room};
+	}
+
+	@container gslider-ba-stage (min-width: 600px) {
+
+		.gslider-before-after-stage .gslider-before-after-label:is(.is-before, .is-after) {
+			max-width: calc(60% - 36px - var(--gslider-ba-hero-room, 0px));
+		}
+	}
+
+	.gslider-before-after-stage .gslider-before-after-frame .gslider-before-after-label:is(.is-before, .is-after) {
+		inset-inline: var(--gslider-ba-hero-from) var(--gslider-ba-hero-to);
+		translate: none;
+	}
+
+	/* One rule for each: an older browser drops a list with a direction. */
+	@each $side in top, bottom {
+
+		&.is-hero-#{$side}-start {
+
+			@include labels-at(auto, #{$edge});
+
+			&:dir(rtl) {
+
+				@include labels-at(#{$edge}, auto);
+			}
+		}
+
+		&.is-hero-#{$side}-end {
+
+			@include labels-at(#{$edge}, auto);
+
+			&:dir(rtl) {
+
+				@include labels-at(auto, #{$edge});
+			}
+		}
+	}
+
+	/* As wide as the picture, the box would stop the handle. It goes below. */
+	@container gslider-ba-stage (max-width: #{$narrow}) {
+
+		.gslider-before-after-stage .gslider-before-after-frame,
+		.gslider-before-after-stage .gslider-before-after-image.is-after {
+			min-height: 56px;
+		}
+
+		/* The handle is between the labels again. */
+		.gslider-before-after-stage .gslider-before-after-frame {
+			--gslider-ba-label-room: max(36px, calc(var(--gslider-ba-depth) / 2 + 14px));
+		}
+
+		.gslider-before-after-stage .gslider-before-after-content {
+			position: static;
+			max-width: none;
+			max-height: none;
+			background: none;
+			color: inherit;
+
+			&::before {
+				display: none;
+			}
+		}
+
+		.gslider-before-after-stage .gslider-before-after-content :where(p, .gslider-before-after-title) {
+			color: inherit;
+		}
+	}
+}
+
+.gslider-before-after-wrapper {
+
+	&:where(.is-content-hero) {
+		--gslider-ba-hero-share: var(--gslider-ba-hero-width, 45%);
+
+		@media (max-width: 1024px) {
+			--gslider-ba-hero-share: var(--gslider-ba-hero-width, 60%);
+		}
+
+		@media (max-width: 767px) {
+			--gslider-ba-hero-share: var(--gslider-ba-hero-width, 100%);
+		}
+	}
+
+	&:where(.has-hero-panel) {
+		--gslider-ba-hero-space: #{$panel};
+	}
+
+	.gslider-before-after-stage {
+		position: relative;
+		isolation: isolate;
+		box-sizing: border-box;
+		margin-inline: auto;
+		overflow: hidden;
+		container: gslider-ba-stage / inline-size;
+	}
+
+	/*
+	 * No layer of its own: the box is over the line of the divider and under its
+	 * handle, which stays bright beside the dark layer.
+	 */
+	.gslider-before-after-stage .gslider-before-after-frame {
+		isolation: auto;
+		min-height: $height;
+	}
+
+	.gslider-before-after-stage .gslider-before-after-divider {
+		z-index: auto;
+	}
+
+	.gslider-before-after-stage .gslider-before-after-divider::before {
+		z-index: 1;
+	}
+
+	.gslider-before-after-stage .gslider-before-after-divider::after,
+	.gslider-before-after-stage .gslider-before-after-handle {
+		z-index: 3;
+	}
+
+	/* An image that is lower is cut at its sides. */
+	.gslider-before-after-stage .gslider-before-after-frame .gslider-before-after-image.is-after {
+		min-height: $height;
+	}
+
+	.gslider-before-after-stage .gslider-before-after-content {
+		position: absolute;
+		z-index: 2;
+		inset-block: auto #{$space};
+		inset-inline: #{$space} auto;
+		display: grid;
+
+		/*
+		 * The eyebrow, the title, the text and the button. In a box that is full
+		 * the text gives way first and then the title, never the button.
+		 */
+		grid-template: auto minmax(0, max-content) minmax(0, 1fr) auto / minmax(0, 1fr);
+		justify-items: start;
+		box-sizing: border-box;
+		width: min(var(--gslider-ba-hero-share), 100% - 2 * #{$space});
+		max-height: calc(min(45%, 50% - #{$handle}) - #{$space});
+		margin: 0;
+		padding: var(--gslider-ba-hero-padding, 16px);
+		overflow: hidden;
+		overflow: clip;
+
+		/* The parts, small enough for the box. */
+		> :where(*) {
+			max-width: 100%;
+		}
+
+		> :where(p, .gslider-before-after-title) {
+			display: -webkit-box;
+			overflow: hidden;
+			-webkit-box-orient: vertical;
+			-webkit-line-clamp: var(--gslider-ba-hero-lines);
+		}
+
+		/* Whole lines of what its row has, without the space above it. */
+		> :where(.gslider-before-after-title, .gslider-before-after-text) {
+			--gslider-ba-hero-above: #{$none};
+
+			max-height: calc(100% - var(--gslider-ba-hero-above));
+			max-height: round(down, 100% - var(--gslider-ba-hero-above) + 0.5px, 1lh);
+			margin-block-start: var(--gslider-ba-hero-above);
+		}
+
+		:where(.gslider-before-after-eyebrow) {
+			--gslider-ba-hero-lines: 1;
+
+			grid-row: 1;
+		}
+
+		:where(.gslider-before-after-title) {
+			--gslider-ba-hero-lines: 2;
+
+			grid-row: 2;
+			font-size: clamp(20px, 2.2cqi, 40px);
+			line-height: 1.2;
+		}
+
+		:where(.gslider-before-after-eyebrow + .gslider-before-after-title) {
+			--gslider-ba-hero-above: 6px;
+		}
+
+		:where(.gslider-before-after-text) {
+			--gslider-ba-hero-lines: 2;
+
+			grid-row: 3;
+			font-size: clamp(14px, 1.3cqi, 18px);
+			line-height: 1.45;
+		}
+
+		:where(* + .gslider-before-after-text) {
+			--gslider-ba-hero-above: 4px;
+		}
+
+		:where(.gslider-before-after-eyebrow ~ .gslider-before-after-text) {
+			--gslider-ba-hero-lines: 1;
+		}
+
+		:where(.gslider-before-after-details) {
+			display: none;
+		}
+
+		> :where(.gslider-before-after-button) {
+			grid-row: 4;
+
+			/*
+			 * Two lines. A clamp would show the top of the third one in the padding;
+			 * as a column it is beside the button, where nothing shows.
+			 */
+			display: block;
+			box-sizing: content-box;
+			max-width: none;
+			max-height: 2lh;
+			overflow: hidden;
+			columns: 1;
+			column-gap: 100vw;
+			column-fill: auto;
+			orphans: 1;
+			widows: 1;
+			padding: 7px 18px;
+			font-size: 15px;
+		}
+
+		> :where(* + .gslider-before-after-button) {
+			margin-block-start: 10px;
+		}
+	}
+
+	&:where(.is-hero-top-start, .is-hero-top-end) .gslider-before-after-stage .gslider-before-after-content {
+		inset-block: #{$space} auto;
+	}
+
+	&:where(.is-hero-top-end, .is-hero-bottom-end) .gslider-before-after-stage .gslider-before-after-content {
+		inset-inline: auto #{$space};
+	}
+
+	&:where(.has-hero-panel) .gslider-before-after-stage .gslider-before-after-content {
+		border-radius: 8px;
+		background: var(--gslider-ba-hero-overlay, rgb(0 0 0 / 55%));
+	}
+
+	/*
+	 * The dark layer is whole behind the box, so white text has a contrast of
+	 * 4.5:1 also on white. It fades out over the next 120px on every side, which
+	 * needs no direction, and the picture under it takes the press.
+	 */
+	&:where(.has-hero-gradient) .gslider-before-after-stage .gslider-before-after-content {
+		overflow: visible;
+
+		&::before {
+			content: "";
+			position: absolute;
+			z-index: -1;
+			inset: -120px;
+			background: var(--gslider-ba-hero-overlay, rgb(0 0 0 / 55%));
+			mask-image:
+				linear-gradient(transparent, #000 120px, #000 calc(100% - 120px), transparent),
+				linear-gradient(90deg, transparent, #000 120px, #000 calc(100% - 120px), transparent);
+			mask-composite: intersect;
+			pointer-events: none;
+		}
+	}
+
+	.gslider-before-after-stage :where(.gslider-before-after-content),
+	.gslider-before-after-stage :where(.gslider-before-after-content) :where(p, .gslider-before-after-title, .gslider-before-after-text a) {
+		color: #fff;
+	}
+
+	@container gslider-ba-stage (min-width: 1300px) {
+
+		.gslider-before-after-stage .gslider-before-after-content :where(.gslider-before-after-text) {
+			--gslider-ba-hero-lines: 3;
+		}
+	}
+
+	@container gslider-ba-stage (max-width: #{$narrow}) {
+
+		.gslider-before-after-stage .gslider-before-after-content {
+			--gslider-ba-hero-space: initial;
+
+			inset-inline: 0;
+			width: auto;
+			max-height: calc(100% - max(150px, #{$free} + #{$handle}));
+			border-radius: 0;
+
+			:where(.gslider-before-after-title) {
+				font-size: 24px;
+			}
+
+			:where(.gslider-before-after-text) {
+				--gslider-ba-hero-lines: 3;
+
+				font-size: 16px;
+			}
+		}
+
+		.gslider-before-after-stage .gslider-before-after-handle,
+		.gslider-before-after-stage .gslider-before-after-divider::after {
+			inset-block: $free auto;
+		}
+
+		.gslider-before-after-stage .gslider-before-after-handle {
+			margin-block: calc(min(var(--gslider-ba-height), 100% - 12px) / -2);
+		}
+
+		.gslider-before-after-stage .gslider-before-after-divider::after {
+			margin-block: -12px;
+		}
+
+		/*
+		 * The handle is not beside the labels here, so one needs room to the line
+		 * only. The two are never seen together where one of them has its whole
+		 * width on the other half.
+		 */
+		.gslider-before-after-stage .gslider-before-after-frame {
+			--gslider-ba-label-room: 8px;
+		}
+
+		.gslider-before-after-stage .gslider-before-after-label {
+			--gslider-ba-label-edge: min(14px, (100% - 76px - 6.8em - var(--gslider-ba-button-room, 0px)) * 999);
+
+			max-width: max(24px + 3.4em, 50% - 14px - var(--gslider-ba-label-room) - var(--gslider-ba-button-room, 0px));
+		}
+
+		/* The handle is on the seam, which is not straight. */
+		&:where(.is-type-diagonal, .is-type-curve) .gslider-before-after-stage .gslider-before-after-divider {
+			--gslider-ba-place: calc(var(--gslider-ba-position) + var(--gslider-ba-hero-upper, 1) * (1 - 2 * var(--gslider-ba-mirrored)) * #{$leans} * var(--gslider-ba-lean));
+		}
+
+		&:where(.is-type-curve) .gslider-before-after-stage .gslider-before-after-divider {
+			--gslider-ba-place: calc(var(--gslider-ba-position) + var(--gslider-ba-hero-upper, 1) * #{$waves} * var(--gslider-ba-rise, 0%));
+		}
+
+		&:where(.is-curve-arc) .gslider-before-after-stage .gslider-before-after-divider {
+			--gslider-ba-place: calc(var(--gslider-ba-position) + #{$arcs} * var(--gslider-ba-rise, 0%));
+		}
+
+		&:where(.is-hero-top-start, .is-hero-top-end) .gslider-before-after-stage .gslider-before-after-handle,
+		&:where(.is-hero-top-start, .is-hero-top-end) .gslider-before-after-stage .gslider-before-after-divider::after {
+			inset-block: auto $free;
+		}
+	}
+
+	/*
+	 * The labels and the buttons stand at the edge that the box leaves free,
+	 * whatever the author chose. In the large view, without the box, they are
+	 * where they always are.
+	 */
+	&:where(.is-content-hero) .gslider-before-after-stage {
+		--gslider-ba-labels-top: #{$label};
+		--gslider-ba-labels-bottom: initial;
+
+		.gslider-before-after-label {
+			inset-block: 14px auto;
+			translate: none;
+		}
+	}
+
+	&:where(.is-hero-top-start, .is-hero-top-end) .gslider-before-after-stage {
+		--gslider-ba-hero-upper: -1;
+		--gslider-ba-labels-top: initial;
+		--gslider-ba-labels-bottom: #{$label};
+
+		.gslider-before-after-label {
+			inset-block: auto 14px;
+		}
+
+		.gslider-before-after-expand,
+		.gslider-play-pause {
+			inset-block: auto 12px;
+		}
+	}
+
+	&:where(.is-content-hero:not(.is-swapped)) .gslider-before-after-stage .gslider-before-after-label:where(.is-after),
+	&:where(.is-content-hero.is-swapped) .gslider-before-after-stage .gslider-before-after-label:where(.is-before) {
+		--gslider-ba-button-room: #{$room};
+	}
+
+	/* A watermark in the corner of the buttons stands above them. */
+	&:is(.is-hero-top-start, .is-hero-top-end):has(.gslider-before-after-expand, .gslider-play-pause:not([hidden])) .gslider-before-after-stage .gslider-before-after-watermark.is-bottom-end {
+		--gslider-ba-mark-bottom: max(var(--gslider-ba-mark-edge), #{$button});
+	}
+
+	/* The dark layer has gone, and the colors are the ones of the system. */
+	@media (forced-colors: active) {
+
+		.gslider-before-after-stage .gslider-before-after-content {
+			background: Canvas !important;
+			color: CanvasText;
+
+			&::before {
+				display: none;
+			}
+		}
+	}
+}

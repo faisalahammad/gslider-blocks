@@ -13,7 +13,8 @@ const DRAG = 3;
  * @param wrapperRef Wrapper of the block.
  * @param isActive   Whether the block is selected and shows a comparison.
  * @param start      Changes with the type of the comparison, the start position,
- *                   the direction of the divider and the previewed device.
+ *                   the direction of the divider, the previewed device and a
+ *                   layout that draws the picture anew.
  *                   The divider goes there, also after the author moved it.
  */
 const useTryDivider = (

@@ -148,6 +148,15 @@ const CASE = {
 const CASE_SPLIT = { contentLayout: 'split', showExpandButton: true };
 const CASE_CARD = { contentLayout: 'card', showExpandButton: true };
 
+/** A title of two lines and a text of three. */
+const HERO = {
+	...CASE,
+	eyebrow: '',
+	title: 'A whole new kitchen in three weeks, without any dust in the house',
+	textHtml:
+		'We measured, built and fitted it. You cooked in the next room the whole time, and on the last evening the new oven was warm. No one had to move out for a single day.',
+};
+
 /** Slides of the Image Slider: two looping videos, an image, a video with a play button. */
 const LOOPS = SLIDES[ 'image-slider' ]
 	.slice( 0, 4 )
@@ -2042,6 +2051,81 @@ const PAGES = {
 		'<!-- wp:group {"layout":{"type":"flex","flexWrap":"nowrap"}} --><div class="wp-block-group">',
 		comparison( { contentLayout: 'split' }, CASE ),
 		'</div><!-- /wp:group --><!-- wp:html --></div><!-- /wp:html -->',
+	],
+	// The content of a case over its picture: with a divider that goes left and
+	// right, with one that goes up and down, and as a panel in the upper corner.
+	// The first two have long texts. Then one in a Stack.
+	'before-after-hero': [
+		comparison( { contentLayout: 'hero' }, HERO ),
+		comparison(
+			{
+				contentLayout: 'hero',
+				orientation: {
+					Desktop: 'vertical',
+					Tablet: 'vertical',
+					Mobile: 'vertical',
+				},
+			},
+			HERO
+		),
+		comparison(
+			{
+				contentLayout: 'hero',
+				heroContentPosition: 'top-end',
+				heroOverlay: 'panel',
+			},
+			CASE
+		),
+		'<!-- wp:group {"layout":{"type":"flex","orientation":"vertical","justifyContent":"left"}} --><div class="wp-block-group">',
+		comparison( { contentLayout: 'hero' }, CASE ),
+		'</div><!-- /wp:group -->',
+		// Every other type that has it, each in another corner, with the button
+		// that opens it large. The last two go up and down.
+		...[
+			[ 'diagonal', 'bottom-end' ],
+			[ 'curve', 'top-start' ],
+			[ 'curve', 'bottom-start', { curveShape: 'arc' } ],
+			[ 'filter', 'top-end' ],
+			[ 'wipe', 'bottom-start', { swapSides: true }, 'vertical' ],
+			[ 'diagonal', 'top-end', {}, 'vertical' ],
+		].map(
+			( [ compareType, heroContentPosition, more, way = 'horizontal' ] ) =>
+				comparison(
+					{
+						contentLayout: 'hero',
+						compareType,
+						heroContentPosition,
+						showExpandButton: true,
+						orientation: { Desktop: way, Tablet: way, Mobile: way },
+						...more,
+					},
+					HERO
+				)
+		),
+		// More than the box can hold: a button of three lines, and a large handle
+		// with a narrow box and both buttons on the picture.
+		...[
+			{ heroOverlay: 'panel' },
+			{
+				...SWEEP,
+				swapSides: true,
+				showExpandButton: true,
+				handleSize: { Desktop: 120, Tablet: 120, Mobile: 120 },
+				heroContentWidth: { Desktop: 20, Tablet: '', Mobile: '' },
+			},
+		].map( ( attributes ) =>
+			comparison(
+				{ contentLayout: 'hero', ...attributes },
+				{
+					...HERO,
+					eyebrow: CASE.eyebrow,
+					buttonText:
+						'Book your free first visit with one of our kitchen planners in your own home this week',
+				}
+			)
+		),
+		// The details do not show here, so this one has no content.
+		comparison( { contentLayout: 'hero' }, { details: CASE.details } ),
 	],
 	// Saved in the editor: a Flexi Content slider with the keyboard on. Two slides
 	// hold a comparison, the third one holds it in a closed Details block.

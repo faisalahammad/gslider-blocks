@@ -4,6 +4,7 @@ import {
 } from '@Carousel/styling/mediaFrame';
 import type { CSSProperties } from 'react';
 import { contentClasses } from './caseLayout';
+import type { LayoutAttributes } from './caseLayout';
 import { typeClass, compareTypeOf, usesFeature } from './compareTypes/features';
 import { startProperties } from './startPosition';
 import sweepPath from './sweepPath';
@@ -72,32 +73,30 @@ const labelClasses = ( {
  * The attributes of the wrapper, as BeforeAfterRenderer::wrapper_attributes()
  * prints them. WordPress adds the class of the block itself.
  *
- * @param attributes                    Block attributes.
- * @param attributes.blockId            ID of the block.
- * @param attributes.globalClass        Custom classes.
- * @param attributes.globalID           Custom HTML ID.
- * @param attributes.compareType        Type of the comparison.
- * @param attributes.curveShape         `wave` or `arc`.
- * @param attributes.swapSides          Whether the after image stands at the start.
- * @param attributes.moveOn             `drag`, `hover` or `click`.
- * @param attributes.hoverReturn        Whether the divider goes back after a hover.
- * @param attributes.startPosition      Share of the before image at first, per device.
- * @param attributes.orientation        `horizontal` or `vertical`, per device.
- * @param attributes.labelVisibility    `always` or `hover`.
- * @param attributes.labelPosition      `start`, `center` or `end`.
- * @param attributes.handleShape        Shape of the handle.
- * @param attributes.showDivider        Whether the line shows.
- * @param attributes.sideStack          Whether two images side by side are stacked on a phone.
- * @param attributes.aspectRatio        Ratio of the frame for each device.
- * @param attributes.imageFit           `cover` or `contain`.
- * @param attributes.hintOnView         Whether the divider moves a little when it comes into view.
- * @param attributes.autoSweep          Whether the divider travels by itself.
- * @param attributes.autoSweepFrom      One end of its path.
- * @param attributes.autoSweepTo        The other end.
- * @param attributes.moveWithScroll     Whether the page scroll moves the divider.
- * @param attributes.contentLayout      `plain`, `card` or `split`.
- * @param attributes.splitReverse       Whether the content comes before the comparison.
- * @param attributes.splitVerticalAlign `top`, `center` or `bottom`.
+ * @param attributes                  Block attributes.
+ * @param attributes.blockId          ID of the block.
+ * @param attributes.globalClass      Custom classes.
+ * @param attributes.globalID         Custom HTML ID.
+ * @param attributes.compareType      Type of the comparison.
+ * @param attributes.curveShape       `wave` or `arc`.
+ * @param attributes.swapSides        Whether the after image stands at the start.
+ * @param attributes.moveOn           `drag`, `hover` or `click`.
+ * @param attributes.hoverReturn      Whether the divider goes back after a hover.
+ * @param attributes.startPosition    Share of the before image at first, per device.
+ * @param attributes.orientation      `horizontal` or `vertical`, per device.
+ * @param attributes.labelVisibility  `always` or `hover`.
+ * @param attributes.labelPosition    `start`, `center` or `end`.
+ * @param attributes.handleShape      Shape of the handle.
+ * @param attributes.showDivider      Whether the line shows.
+ * @param attributes.sideStack        Whether two images side by side are stacked on a phone.
+ * @param attributes.aspectRatio      Ratio of the frame for each device.
+ * @param attributes.imageFit         `cover` or `contain`.
+ * @param attributes.hintOnView       Whether the divider moves a little when it comes into view.
+ * @param attributes.autoSweep        Whether the divider travels by itself.
+ * @param attributes.autoSweepFrom    One end of its path.
+ * @param attributes.autoSweepTo      The other end.
+ * @param attributes.moveWithScroll   Whether the page scroll moves the divider.
+ * @param attributes.layoutAttributes What contentClasses() reads.
  * @return Class names, style and, when there are any, the path and the ID.
  */
 const wrapperProps = ( {
@@ -123,37 +122,33 @@ const wrapperProps = ( {
 	autoSweepFrom,
 	autoSweepTo,
 	moveWithScroll,
-	contentLayout,
-	splitReverse,
-	splitVerticalAlign,
-}: Pick<
-	BeforeAfterAttributes,
-	| 'blockId'
-	| 'globalClass'
-	| 'globalID'
-	| 'compareType'
-	| 'curveShape'
-	| 'swapSides'
-	| 'moveOn'
-	| 'hoverReturn'
-	| 'startPosition'
-	| 'orientation'
-	| 'labelVisibility'
-	| 'labelPosition'
-	| 'handleShape'
-	| 'showDivider'
-	| 'sideStack'
-	| 'aspectRatio'
-	| 'imageFit'
-	| 'hintOnView'
-	| 'autoSweep'
-	| 'autoSweepFrom'
-	| 'autoSweepTo'
-	| 'moveWithScroll'
-	| 'contentLayout'
-	| 'splitReverse'
-	| 'splitVerticalAlign'
-> ) => {
+	...layoutAttributes
+}: Omit< LayoutAttributes, 'compareType' > &
+	Pick<
+		BeforeAfterAttributes,
+		| 'blockId'
+		| 'globalClass'
+		| 'globalID'
+		| 'compareType'
+		| 'curveShape'
+		| 'swapSides'
+		| 'moveOn'
+		| 'hoverReturn'
+		| 'startPosition'
+		| 'orientation'
+		| 'labelVisibility'
+		| 'labelPosition'
+		| 'handleShape'
+		| 'showDivider'
+		| 'sideStack'
+		| 'aspectRatio'
+		| 'imageFit'
+		| 'hintOnView'
+		| 'autoSweep'
+		| 'autoSweepFrom'
+		| 'autoSweepTo'
+		| 'moveWithScroll'
+	> ) => {
 	const uses = ( feature: Parameters< typeof usesFeature >[ 1 ] ) =>
 		usesFeature( compareType, feature );
 	const hasHandle = uses( 'handle' );
@@ -202,11 +197,7 @@ const wrapperProps = ( {
 			uses( 'movement' ) && hintOnView === true && ! path && ! scrolls
 				? 'has-hint'
 				: '',
-			...contentClasses( {
-				contentLayout,
-				splitReverse,
-				splitVerticalAlign,
-			} ),
+			...contentClasses( { compareType, ...layoutAttributes } ),
 			// Only the white space PHP splits at: a no-break space is no gap.
 			...globalClass.split( /[ \t\n\v\f\r]+/ ).map( cleanName ),
 		]

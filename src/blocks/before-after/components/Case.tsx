@@ -41,22 +41,32 @@ const Case = ( { attributes, media = {}, fields }: CaseProps ) => {
 		return null;
 	}
 
-	const layout = contentLayout( attributes.contentLayout );
-	const figure = (
-		<Comparison key="figure" attributes={ attributes } media={ media } />
-	);
+	const layout = contentLayout( attributes );
 	// Called and not drawn: only its result tells whether there is content.
 	const content = CaseContent( {
 		item: shown.item,
 		caseTitleTag: attributes.caseTitleTag,
 		fields,
+		isHero: layout === 'hero',
 	} );
-	if ( ! content && ! fields && layout !== 'card' ) {
+	const isAlone = ! content && ! fields;
+	// Not empty for the canvas: the stage stays when the last text goes.
+	const part = <Fragment key="content">{ content }</Fragment>;
+	const isHero = layout === 'hero' && ! isAlone;
+	const figure = (
+		<Comparison
+			key="figure"
+			attributes={ attributes }
+			media={ media }
+			overlay={ isHero && part }
+		/>
+	);
+	if ( isAlone && layout !== 'card' ) {
 		return figure;
 	}
 
 	// The keys keep the figure when the two change places.
-	const parts = [ figure, <Fragment key="content">{ content }</Fragment> ];
+	const parts = isHero ? [ figure ] : [ figure, part ];
 	return (
 		<div className="gslider-before-after-case">
 			{ layout === 'split' && attributes.splitReverse === true

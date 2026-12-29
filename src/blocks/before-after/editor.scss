@@ -41,4 +41,19 @@
 	.gslider-before-after-frame .gslider-before-after-expand[hidden] {
 		display: grid;
 	}
+
+	/*
+	 * A field has the lines of the page, and scrolls to the others. The box grows
+	 * for both fields, so that none is too low for a click.
+	 */
+	.gslider-before-after-stage .gslider-before-after-content:has([contenteditable="true"].gslider-before-after-text) {
+		grid-template-rows: repeat(4, auto);
+		max-height: none;
+	}
+
+	.gslider-before-after-stage .gslider-before-after-content [contenteditable="true"] {
+		display: block;
+		max-height: calc(var(--gslider-ba-hero-lines) * 1lh);
+		overflow-y: auto;
+	}
 }

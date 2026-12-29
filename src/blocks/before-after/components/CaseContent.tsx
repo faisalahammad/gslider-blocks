@@ -18,6 +18,8 @@ interface CaseContentProps {
 	item: ComparisonItem;
 	caseTitleTag?: string;
 	fields?: CaseFields;
+	/** Over the picture, where the details do not show. */
+	isHero?: boolean;
 }
 
 /**
@@ -28,12 +30,14 @@ interface CaseContentProps {
  * @param props.item         The comparison, with every key.
  * @param props.caseTitleTag Tag of the title.
  * @param props.fields       The fields of a selected block.
+ * @param props.isHero       Over the picture, where details alone are no content.
  * @return The content element, or nothing without a part.
  */
 const CaseContent = ( {
 	item,
 	caseTitleTag,
 	fields = {},
+	isHero = false,
 }: CaseContentProps ) => {
 	const plain = ( text: string ) => savedText( text ).trim();
 	const eyebrow = plain( item.eyebrow );
@@ -56,7 +60,7 @@ const CaseContent = ( {
 		! eyebrow &&
 		! title &&
 		! text &&
-		! details.length &&
+		( isHero || ! details.length ) &&
 		! hasButton &&
 		! fields.title &&
 		! fields.text

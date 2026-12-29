@@ -1,11 +1,22 @@
 /**
- * The comparison beside its content: the share of its width, and the space
- * between the two. The stylesheet decides when they stand beside each other.
+ * The comparison and its content: beside each other, the share of the comparison
+ * and the space between the two; over each other, the box of the content. The
+ * stylesheet reads the custom properties and decides where each counts.
  */
 
 import { contentLayout } from '../caseLayout';
 import { declare, rule } from './buildGlobalStyles';
 import type { BeforeAfterAttributes, Device } from '../types';
+
+/**
+ * A value with its unit.
+ *
+ * @param value The number.
+ * @param unit  Its unit.
+ * @return CSS value, empty without a number. Zero is one.
+ */
+const withUnit = ( value: string | number | undefined, unit: string ) =>
+	value === undefined || value === '' ? '' : `${ value }${ unit }`;
 
 /**
  * Build the rule of the layout for one device.
@@ -18,13 +29,34 @@ export const buildCaseStyles = (
 	attributes: BeforeAfterAttributes,
 	device: Device
 ) => {
-	if ( contentLayout( attributes.contentLayout ) !== 'split' ) {
+	const layout = contentLayout( attributes );
+	const wrapper = `.${ attributes.blockId }.gslider-before-after-wrapper`;
+	if ( layout === 'hero' ) {
+		const padding = {
+			Desktop: attributes.heroContentPaddingDesktopCssStyle,
+			Tablet: attributes.heroContentPaddingTabletCssStyle,
+			Mobile: attributes.heroContentPaddingMobileCssStyle,
+		}[ device ];
+		return rule( wrapper, [
+			declare(
+				'--gslider-ba-hero-width',
+				withUnit( attributes.heroContentWidth?.[ device ], '%' )
+			),
+			// The color is the same on every device.
+			device === 'Desktop'
+				? declare(
+						'--gslider-ba-hero-overlay',
+						attributes.heroOverlayColor
+				  )
+				: '',
+			declare( '--gslider-ba-hero-padding', padding ),
+		] );
+	}
+	if ( layout !== 'split' ) {
 		return '';
 	}
 
-	const withUnit = ( value: string | number | undefined, unit: string ) =>
-		value === undefined || value === '' ? '' : `${ value }${ unit }`;
-	return rule( `.${ attributes.blockId }.gslider-before-after-wrapper`, [
+	return rule( wrapper, [
 		declare(
 			'--gslider-ba-split-media',
 			withUnit( attributes.splitMediaWidth?.[ device ], '%' )

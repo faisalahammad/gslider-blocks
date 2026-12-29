@@ -83,7 +83,7 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
          *
          * @var string[]
          */
-        private const CONTENT_LAYOUTS = array( 'card', 'split' );
+        private const CONTENT_LAYOUTS = array( 'card', 'split', 'hero' );
 
         /**
          * Width in px from which a comparison and its content stand beside each other, as in styles/_case.scss.
@@ -93,6 +93,24 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
          * @var int
          */
         private const SPLIT_WIDTH = 760;
+
+        /**
+         * Corners for a content over the picture. The first is the default.
+         *
+         * @since 1.2.6
+         *
+         * @var string[]
+         */
+        private const HERO_POSITIONS = array( 'bottom-start', 'bottom-end', 'top-start', 'top-end' );
+
+        /**
+         * Smallest height in px of a picture with a content over it, as in styles/_hero.scss.
+         *
+         * @since 1.2.6
+         *
+         * @var int
+         */
+        private const HERO_HEIGHT = 480;
 
         /**
          * Share of the comparison beside its content without a setting, in percent, as in styles/_case.scss.
@@ -194,7 +212,8 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
                 // Three images without the middle one are a wipe.
                 $printed = $attributes;
                 if ( 'three' === CompareType::resolve( $attributes ) && '' === self::image_of( $item, 'middle', $size )['url'] ) {
-                    $printed['compareType'] = 'wipe';
+                    $printed['compareType']   = 'wipe';
+                    $printed['contentLayout'] = self::content_layout( $attributes );
                 }
                 $case = self::render_case( $item, $size, $printed );
                 if ( '' !== $case ) {
@@ -250,17 +269,22 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
         private static function render_case( array $item, string $size, array $attributes ): string {
             $layout  = self::content_layout( $attributes );
             $content = self::render_content( ItemDefaults::complete( $item ), $attributes );
-            if ( '' === $content && 'split' === $layout ) {
-                // Nothing stands beside the comparison: it has the whole width.
+            if ( '' === $content && 'card' !== $layout ) {
+                // Nothing stands beside the comparison or over it: it has the whole width and its own height.
                 $attributes['contentLayout'] = 'plain';
             }
 
-            $figure = self::render_comparison( $item, $size, $attributes );
+            $is_hero = 'hero' === $layout;
+            $figure  = self::render_comparison( $item, $size, $attributes, $is_hero ? $content : '' );
             if ( '' === $figure ) {
                 return '';
             }
             if ( '' === $content && 'card' !== $layout ) {
                 return $figure;
+            }
+
+            if ( $is_hero ) {
+                $content = '';
             }
 
             $is_reversed = 'split' === $layout && self::is_split_reverse( $attributes );
@@ -293,8 +317,13 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
             $output  = '' !== $eyebrow ? '<p class="gslider-before-after-eyebrow">' . esc_html( $eyebrow ) . '</p>' : '';
             $output .= '' !== $title ? '<' . $tag . ' class="gslider-before-after-title">' . esc_html( $title ) . '</' . $tag . '>' : '';
             $output .= '' !== $text ? '<p class="gslider-before-after-text">' . $text . '</p>' : '';
+            $button  = self::render_button( $item );
+            // The details do not show over the picture, so they alone are no content there.
+            if ( '' === $output . $button && 'hero' === self::content_layout( $attributes ) ) {
+                return '';
+            }
             $output .= '' !== $details ? '<dl class="gslider-before-after-details">' . $details . '</dl>' : '';
-            $output .= self::render_button( $item );
+            $output .= $button;
             return '' !== $output ? '<div class="gslider-before-after-content">' . $output . '</div>' : '';
         }
 
@@ -349,10 +378,13 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
          * @since 1.2.6
          *
          * @param array $attributes Block attributes.
-         * @return string `plain`, `card` or `split`; an unknown value is `plain`.
+         * @return string `plain`, `card`, `split` or `hero`; `plain` for an unknown value, and for `hero` with a type that has none.
          */
         private static function content_layout( array $attributes ): string {
             $layout = $attributes['contentLayout'] ?? '';
+            if ( 'hero' === $layout && ! CompareType::uses( CompareType::resolve( $attributes ), 'hero' ) ) {
+                return 'plain';
+            }
             return in_array( $layout, self::CONTENT_LAYOUTS, true ) ? $layout : 'plain';
         }
 
@@ -390,6 +422,14 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
                 $align = $attributes['splitVerticalAlign'] ?? '';
                 if ( 'top' === $align || 'bottom' === $align ) {
                     $classes[] = 'is-split-' . $align;
+                }
+            }
+            if ( 'hero' === $layout ) {
+                $position  = $attributes['heroContentPosition'] ?? '';
+                $classes[] = 'is-hero-' . ( in_array( $position, self::HERO_POSITIONS, true ) ? $position : self::HERO_POSITIONS[0] );
+                $overlay   = $attributes['heroOverlay'] ?? '';
+                if ( 'none' !== $overlay ) {
+                    $classes[] = 'panel' === $overlay ? 'has-hero-panel' : 'has-hero-gradient';
                 }
             }
             return implode( ' ', $classes );
@@ -432,9 +472,10 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
          * @param array  $item       Stored item.
          * @param string $size       Registered image size.
          * @param array  $attributes Block attributes.
+         * @param string $content    Content element that stands over the picture, or an empty string.
          * @return string The figure, or an empty string when an image is missing.
          */
-        private static function render_comparison( array $item, string $size, array $attributes ): string {
+        private static function render_comparison( array $item, string $size, array $attributes, string $content ): string {
             $item   = FilterType::item( $item, $attributes );
             $before = self::render_image( $item, 'before', $size, $attributes );
             $after  = self::render_image( $item, 'after', $size, $attributes );
@@ -494,6 +535,11 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
                 case 'filter': // The stylesheet has the filter.
                 default:
                     $picture = self::render_wipe( $images, $labels, $start, $value_text, $attributes );
+            }
+
+            if ( '' !== $content ) {
+                // Not in the frame: a press on the content does not move the divider.
+                $picture = '<div class="gslider-before-after-stage">' . $picture . $content . '</div>';
             }
 
             return '<figure class="gslider-before-after">' . $picture . ( $is_expandable ? self::render_dialog() : '' ) . self::render_caption( ItemDefaults::complete( $item ), $names ) . '</figure>';
@@ -983,9 +1029,11 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
                 // WordPress adds "auto" to the sizes of a lazy image. Without a width and a height,
                 // as for an SVG, the browser would then ignore the ratio the file has.
                 $widths = array();
+                $least  = 0;
                 if ( $width > 0 && $height > 0 ) {
                     $widths        = self::image_widths( $attributes, $width / $height, $shares, $area );
-                    $attr['sizes'] = self::image_sizes( $attributes, $widths );
+                    $least         = self::hero_image_width( $attributes, $width / $height );
+                    $attr['sizes'] = self::image_sizes( $attributes, $widths, $least );
                 }
                 if ( '' !== $style ) {
                     $attr['style'] = $style;
@@ -996,7 +1044,7 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
                 }
 
                 $html = (string) wp_get_attachment_image( $image['id'], $file ? $size : 'full', false, $attr );
-                if ( ! $widths || $widths === $shares ) {
+                if ( ! $widths || ( $widths === $shares && 0 === $least ) ) {
                     return $html;
                 }
 
@@ -1082,15 +1130,32 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
         }
 
         /**
+         * How wide an image under a content is at least: it fills a frame that can be higher than the image would be.
+         *
+         * @since 1.2.6
+         *
+         * @param array $attributes  Block attributes.
+         * @param float $image_ratio Width of the image by its height.
+         * @return int Width in px, 0 in another layout and for the whole image, which is never cut.
+         */
+        private static function hero_image_width( array $attributes, float $image_ratio ): int {
+            if ( 'hero' !== self::content_layout( $attributes ) || 'contain' === ( $attributes['imageFit'] ?? '' ) ) {
+                return 0;
+            }
+            return (int) ceil( round( self::HERO_HEIGHT * $image_ratio, 2 ) );
+        }
+
+        /**
          * The `sizes` of a library image. Only a largest width in px and a content beside it make the frame narrower than the window.
          *
          * @since 1.2.6
          *
          * @param array              $attributes   Block attributes.
          * @param array<string, int> $image_widths Width of the image on each device, in percent of the frame.
+         * @param int                $least        Width in px that the image has at least, 0 for none.
          * @return string Value of the attribute.
          */
-        private static function image_sizes( array $attributes, array $image_widths ): string {
+        private static function image_sizes( array $attributes, array $image_widths, int $least = 0 ): string {
             $widths = $attributes['frameMaxWidth'] ?? array();
             $units  = $attributes['frameMaxWidthUnits'] ?? array();
             $shares = self::split_shares( $attributes );
@@ -1109,6 +1174,9 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
                     $size = 'max(' . (int) ceil( round( $shares[ $device ] * $percent / 100, 2 ) ) . "vw, min({$size}, " . (int) ceil( round( self::SPLIT_WIDTH * $percent / 100, 2 ) ) . 'px))';
                 }
                 $sizes[ $device ] = $limit > 0 ? "min({$size}, " . (int) ceil( round( $limit * $percent / 100, 2 ) ) . 'px)' : $size;
+                if ( $least > 0 ) {
+                    $sizes[ $device ] = 'max(' . $sizes[ $device ] . ", {$least}px)";
+                }
             }
 
             // The browser takes the first one that fits. The media queries are the ones of the stylesheet.

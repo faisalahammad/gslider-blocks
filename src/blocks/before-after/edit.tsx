@@ -14,6 +14,7 @@ import LoadGoogleFont from '@Utils/loadGoogleFont';
 import SwitchToBlockSettings from '@Utils/switchToBlockSettings';
 import useDerivedAttributes from '@Carousel/inspector/useDerivedAttributes';
 import useIconMarkup from '@Carousel/inspector/useIconMarkup';
+import { contentLayout } from './caseLayout';
 import { canMove } from './compareTypes';
 import { compareTypeOf, hasLabels } from './compareTypes/features';
 import Case from './components/Case';
@@ -156,6 +157,8 @@ export default function Edit( {
 			deviceType,
 			...Object.values( startPositions( attributes.startPosition ) ),
 			...verticalClasses( attributes.orientation ),
+			// The picture is drawn anew in its stage, and back.
+			contentLayout( attributes ) === 'hero',
 		].join()
 	);
 	useFollowComparison( wrapperRef, isComplete, compareType );

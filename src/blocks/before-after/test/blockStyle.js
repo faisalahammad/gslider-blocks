@@ -68,6 +68,23 @@ describe( 'Before/After blockStyle', () => {
 		);
 	} );
 
+	it( 'has the box of a hero only in that layout, and only for a type that has one', () => {
+		const hero = cases.find( ( { name } ) => name === 'hero' ).attributes;
+		const style = ( attributes ) =>
+			generateBeforeAfterStyle( { ...hero, ...attributes } );
+		const plain = style( { contentLayout: 'plain' } );
+		expect( plain ).not.toMatch( /hero|stage/ );
+		expect( style( { compareType: 'curve' } ) ).toBe( style( {} ) );
+		expect( style( { compareType: 'switch' } ) ).toBe( plain );
+		expect(
+			generateBeforeAfterStyle( {
+				...defaults,
+				contentLayout: 'hero',
+				heroContentWidth: null,
+			} )
+		).toBe( '' );
+	} );
+
 	it( 'has the time of the sweep per device, and only for a type that moves', () => {
 		const sweep = { ...defaults, autoSweep: true };
 		const css = generateBeforeAfterStyle( sweep );

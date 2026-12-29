@@ -11,6 +11,8 @@ import { focusInPlace, holdAutoplay } from './slider';
 const FIGURE = '.gslider-before-after';
 const FRAME = '.gslider-before-after-frame';
 const EXPAND = '.gslider-before-after-expand';
+/** Holds the frame and a content over it. */
+const STAGE = '.gslider-before-after-stage';
 const DIALOG = '.gslider-before-after-dialog';
 const CLOSE = '.gslider-before-after-close';
 /** Of a divider, or of the lens of a Spotlight. */
@@ -43,12 +45,17 @@ const SAME = 0.01;
 
 /**
  * The frame and what stands above or under it for its type, such as the range
- * input of a fade: all up to the dialog, which stands before the caption.
+ * input of a fade: all up to the dialog, which stands before the caption. Of a
+ * picture with a content over it only the frame: the content stays on the page.
  *
+ * @param frame  The frame.
  * @param dialog The dialog.
  * @return The elements that move.
  */
-const partsOf = ( dialog: HTMLElement ) => {
+const partsOf = ( frame: HTMLElement, dialog: HTMLElement ) => {
+	if ( frame.closest( STAGE ) ) {
+		return [ frame ];
+	}
 	const all = [ ...( dialog.parentElement?.children ?? [] ) ];
 	return all.slice( 0, all.indexOf( dialog ) ) as HTMLElement[];
 };
@@ -158,7 +165,7 @@ const holdPosition = ( frame: HTMLElement ) => {
  * can scroll it too. The comparison counts and not the scroll, which can have
  * changed for a good reason, such as an image that arrived above.
  *
- * @param frame The frame.
+ * @param frame The frame, or what holds its place.
  * @return Function that scrolls the page, for when the frame is back in it.
  */
 const holdPlace = ( frame: HTMLElement ) => {
@@ -267,13 +274,12 @@ const initExpand = ( wrapper: HTMLElement, button: HTMLElement ) => {
 		if ( putBack ) {
 			return;
 		}
-		const parts = partsOf( dialog );
+		const parts = partsOf( frame, dialog );
 		const placeholder = placeholderFor( frame, parts );
 		ratio = 0;
 		tellRatio();
 
 		const releases = [
-			askForLargeFiles( frame, ratio ),
 			holdPosition( frame ),
 			holdAutoplay( frame ),
 			holdPage( dialog ),
@@ -289,8 +295,15 @@ const initExpand = ( wrapper: HTMLElement, button: HTMLElement ) => {
 		};
 
 		parts[ 0 ].before( placeholder );
+		const putPageBack = holdPlace( placeholder );
 		dialog.prepend( ...parts );
 		dialog.showModal();
+		// In a query container, Safari first lays the placeholder out without a
+		// height, which scrolls a page near its end.
+		putPageBack();
+		// Under a content the frame has another ratio than in here.
+		tellRatio();
+		releases.push( askForLargeFiles( frame, ratio ) );
 
 		const input = dialog.querySelector< HTMLElement >( RANGE );
 		( input ?? close ).focus( { preventScroll: true } );

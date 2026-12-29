@@ -678,7 +678,7 @@ var captionAttributes_default = captionAttributes;
 
 // ../../src/blocks/before-after/attributes/caseAttributes.ts
 var caseAttributes = {
-  /** `plain`, `card` or `split`. A value that is not known counts as `plain` */
+  /** `plain`, `card`, `split` or `hero`. A value that is not known counts as `plain` */
   contentLayout: { type: "string", default: "plain" },
   caseTitleTag: { type: "string", default: "h3" },
   /** For `split`: the content comes first, also for a screen reader and the Tab key */
@@ -694,7 +694,37 @@ var caseAttributes = {
     default: { Desktop: "", Tablet: "", Mobile: "" }
   },
   /** `top`, `center` or `bottom` */
-  splitVerticalAlign: { type: "string", default: "center" }
+  splitVerticalAlign: { type: "string", default: "center" },
+  /** For `hero`: `bottom-start`, `bottom-end`, `top-start` or `top-end` */
+  heroContentPosition: { type: "string", default: "bottom-start" },
+  /** Width of the box in percent. Empty has the one of the stylesheet */
+  heroContentWidth: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  /** What is behind the text: `gradient`, `panel` or `none` */
+  heroOverlay: { type: "string", default: "gradient" },
+  heroOverlayColor: { type: "string", default: "" },
+  heroContentPaddingUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
+  heroContentPaddingDesktop: {
+    type: "object",
+    default: { top: "", right: "", bottom: "", left: "" }
+  },
+  heroContentPaddingDesktopCssStyle: { type: "string", default: "" },
+  heroContentPaddingTablet: {
+    type: "object",
+    default: { top: "", right: "", bottom: "", left: "" }
+  },
+  heroContentPaddingTabletCssStyle: { type: "string", default: "" },
+  heroContentPaddingMobile: {
+    type: "object",
+    default: { top: "", right: "", bottom: "", left: "" }
+  },
+  heroContentPaddingMobileCssStyle: { type: "string", default: "" },
+  heroContentPaddingLink: { type: "boolean", default: true }
 };
 var caseAttributes_default = caseAttributes;
 
@@ -895,7 +925,8 @@ var FEATURES = [
   "hover",
   "movement",
   "labelPlace",
-  "expand"
+  "expand",
+  "hero"
 ];
 var USES = {
   wipe: FEATURES,
@@ -919,6 +950,17 @@ var COMPARE_TYPES = Object.keys(USES);
 var compareTypeOf = (stored) => COMPARE_TYPES.find((type) => type === stored) ?? "wipe";
 var usesFeature = (stored, feature) => USES[compareTypeOf(stored)].includes(feature);
 var hasLabels = (stored) => compareTypeOf(stored) !== "spotlight";
+
+// ../../src/blocks/before-after/caseLayout.ts
+var contentLayout = ({
+  contentLayout: stored,
+  compareType
+}) => {
+  if (stored === "hero") {
+    return usesFeature(compareType, "hero") ? stored : "plain";
+  }
+  return stored === "card" || stored === "split" ? stored : "plain";
+};
 
 // ../../src/blocks/before-after/styling/buildGlobalStyles.ts
 var declare = (property, value) => value !== void 0 && value !== null && value !== "" ? `${property}: ${value};` : "";
@@ -1110,7 +1152,6 @@ var buildFrameStyles = (attributes2, device) => {
   );
   const wrapper = `.${attributes2.blockId}.gslider-before-after-wrapper`;
   const frame = `${wrapper} .gslider-before-after-frame`;
-  const picture = pictureSelector(attributes2);
   const look = [
     declare("border-radius", borderRadius),
     isDesktop && hasBorder ? declare("border-style", attributes2.frameBorder) : "",
@@ -1122,6 +1163,20 @@ var buildFrameStyles = (attributes2, device) => {
       shadow(attributes2.frameBoxShadowCssValue)
     ) : ""
   ];
+  if (contentLayout(attributes2) === "hero") {
+    const onPage = [
+      `${wrapper} .gslider-before-after-stage`,
+      `${wrapper} .gslider-before-after > .gslider-before-after-frame`
+    ].join(", ");
+    return [
+      rule(onPage, [width]),
+      rule(
+        `${onPage}, ${wrapper} .gslider-before-after-dialog > .gslider-before-after-frame`,
+        look
+      )
+    ].filter(Boolean).join(" ");
+  }
+  const picture = pictureSelector(attributes2);
   if (picture !== frame) {
     return [rule(frame, [width]), rule(picture, look)].filter(Boolean).join(" ");
   }
@@ -1135,23 +1190,41 @@ var buildFrameStyles = (attributes2, device) => {
   ].join(" ") : framed;
 };
 
-// ../../src/blocks/before-after/caseLayout.ts
-var contentLayout = (stored) => stored === "card" || stored === "split" ? stored : "plain";
-
 // ../../src/blocks/before-after/styling/buildCaseStyles.ts
+var withUnit = (value, unit) => value === void 0 || value === "" ? "" : `${value}${unit}`;
 var buildCaseStyles = (attributes2, device) => {
-  if (contentLayout(attributes2.contentLayout) !== "split") {
+  const layout = contentLayout(attributes2);
+  const wrapper = `.${attributes2.blockId}.gslider-before-after-wrapper`;
+  if (layout === "hero") {
+    const padding = {
+      Desktop: attributes2.heroContentPaddingDesktopCssStyle,
+      Tablet: attributes2.heroContentPaddingTabletCssStyle,
+      Mobile: attributes2.heroContentPaddingMobileCssStyle
+    }[device];
+    return rule(wrapper, [
+      declare(
+        "--gslider-ba-hero-width",
+        withUnit(attributes2.heroContentWidth?.[device], "%")
+      ),
+      // The color is the same on every device.
+      device === "Desktop" ? declare(
+        "--gslider-ba-hero-overlay",
+        attributes2.heroOverlayColor
+      ) : "",
+      declare("--gslider-ba-hero-padding", padding)
+    ]);
+  }
+  if (layout !== "split") {
     return "";
   }
-  const withUnit2 = (value, unit) => value === void 0 || value === "" ? "" : `${value}${unit}`;
-  return rule(`.${attributes2.blockId}.gslider-before-after-wrapper`, [
+  return rule(wrapper, [
     declare(
       "--gslider-ba-split-media",
-      withUnit2(attributes2.splitMediaWidth?.[device], "%")
+      withUnit(attributes2.splitMediaWidth?.[device], "%")
     ),
     declare(
       "--gslider-ba-split-gap",
-      withUnit2(attributes2.splitGap?.[device], "px")
+      withUnit(attributes2.splitGap?.[device], "px")
     )
   ]);
 };
@@ -1354,7 +1427,7 @@ var buildMotionStyles = (attributes2, device) => {
 };
 
 // ../../src/blocks/before-after/styling/buildWatermarkStyles.ts
-var withUnit = (value, unit) => value === void 0 || value === "" ? "" : `${value}${unit}`;
+var withUnit2 = (value, unit) => value === void 0 || value === "" ? "" : `${value}${unit}`;
 var buildWatermarkStyles = (attributes2, device) => {
   const isText = attributes2.watermarkType === "text";
   if (!isText && attributes2.watermarkType !== "image") {
@@ -1363,20 +1436,20 @@ var buildWatermarkStyles = (attributes2, device) => {
   return rule(`.${attributes2.blockId}.gslider-before-after-wrapper`, [
     declare(
       "--gslider-ba-mark-offset",
-      withUnit(attributes2.watermarkOffset?.[device], "px")
+      withUnit2(attributes2.watermarkOffset?.[device], "px")
     ),
     declare(
       "--gslider-ba-mark-opacity",
-      withUnit(attributes2.watermarkOpacity?.[device], "%")
+      withUnit2(attributes2.watermarkOpacity?.[device], "%")
     ),
     isText ? declare(
       "--gslider-ba-mark-size",
-      withUnit(attributes2.watermarkTextSize?.[device], "px")
+      withUnit2(attributes2.watermarkTextSize?.[device], "px")
     ) : (
       // Without the percent sign: the stylesheet calculates with it.
       declare(
         "--gslider-ba-mark-width",
-        withUnit(attributes2.watermarkImageWidth?.[device], "")
+        withUnit2(attributes2.watermarkImageWidth?.[device], "")
       )
     ),
     // The same on every device.

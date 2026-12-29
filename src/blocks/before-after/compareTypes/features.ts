@@ -11,6 +11,9 @@
  * `labelPlace`: when and where the labels show on the picture.
  * `expand`: a button opens the comparison large. Side by Side has two pictures and
  * nothing to move: on a phone they would hardly get larger.
+ * `hero`: the content of a case can lie over the picture. The other types have
+ * buttons or a track around it, two pictures, two handles, or a lens that goes
+ * everywhere.
  */
 export const FEATURES = [
 	'startPosition',
@@ -22,6 +25,7 @@ export const FEATURES = [
 	'movement',
 	'labelPlace',
 	'expand',
+	'hero',
 ] as const;
 
 type Feature = ( typeof FEATURES )[ number ];

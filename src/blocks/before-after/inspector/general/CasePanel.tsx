@@ -4,12 +4,21 @@ import { useEffect, useRef } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 import HtmlTagControl from '@Components/html-tag-control';
 import InputControl from '@Components/input-control';
+import ColorControl from '@Components/color-control';
 import ResponsiveRangeControl from '@Components/responsive-range-control';
+import ResponsiveSpacingControl from '@Components/responsive-spacing-control';
+import SelectControls from '@Components/select-controls';
 import SwitcherControl from '@Components/switcher-control';
 import UrlControl from '@Components/url-control';
 import { HTML_TAGS } from '@Constants';
 import savedText from '@Carousel/savedText';
-import { contentLayout, titleTag } from '../../caseLayout';
+import {
+	contentLayout,
+	heroOverlay,
+	heroPosition,
+	titleTag,
+} from '../../caseLayout';
+import { usesFeature } from '../../compareTypes/features';
 import { completeItem } from '../../items';
 import useChangeImage from '../../useChangeImage';
 import type { Device, PanelProps } from '../../types';
@@ -32,7 +41,8 @@ const CasePanel = ( {
 	onTogglePanel,
 }: PanelProps ) => {
 	const { items, caseTitleTag, splitVerticalAlign } = attributes;
-	const layout = contentLayout( attributes.contentLayout );
+	const layout = contentLayout( attributes );
+	const hasHero = usesFeature( attributes.compareType, 'hero' );
 	const deviceType = attributes.deviceType as Device;
 	const item = completeItem( items[ 0 ] );
 	const { storeText, storeSwitch, storeDetail, addDetail, removeDetail } =
@@ -79,16 +89,155 @@ const CasePanel = ( {
 					},
 					{ label: __( 'Card', 'gslider-blocks' ), value: 'card' },
 					{ label: __( 'Split', 'gslider-blocks' ), value: 'split' },
+					...( hasHero
+						? [
+								{
+									label: __( 'Hero', 'gslider-blocks' ),
+									value: 'hero',
+								},
+						  ]
+						: [] ),
 				] }
 				value={ layout }
 				onChange={ ( value: string ) =>
 					setAttributes( { contentLayout: value } )
 				}
-				help={ __(
-					'Card puts a background around the comparison and its content. Split puts them beside each other where there is room.',
-					'gslider-blocks'
-				) }
+				help={
+					hasHero
+						? __(
+								'Card puts a background around the comparison and its content. Split puts them beside each other where there is room. Hero puts the title, the text and the button over the picture, below 600 px over its whole width; the details do not show.',
+								'gslider-blocks'
+						  )
+						: __(
+								'Card puts a background around the comparison and its content. Split puts them beside each other where there is room.',
+								'gslider-blocks'
+						  )
+				}
 			/>
+			{ layout === 'hero' && (
+				<>
+					<SelectControls
+						label={ __( 'Content Position', 'gslider-blocks' ) }
+						value={ heroPosition( attributes.heroContentPosition ) }
+						options={ [
+							{
+								label: __( 'Bottom Start', 'gslider-blocks' ),
+								value: 'bottom-start',
+							},
+							{
+								label: __( 'Bottom End', 'gslider-blocks' ),
+								value: 'bottom-end',
+							},
+							{
+								label: __( 'Top Start', 'gslider-blocks' ),
+								value: 'top-start',
+							},
+							{
+								label: __( 'Top End', 'gslider-blocks' ),
+								value: 'top-end',
+							},
+						] }
+						onChange={ ( value: string ) =>
+							setAttributes( { heroContentPosition: value } )
+						}
+					/>
+					<ResponsiveRangeControl
+						label={ __( 'Content Width (%)', 'gslider-blocks' ) }
+						min={ 20 }
+						max={ 100 }
+						step={ 1 }
+						rangeValue={ attributes.heroContentWidth }
+						onChangeValue={ ( value ) =>
+							setAttributes( { heroContentWidth: value } )
+						}
+						deviceType={ deviceType }
+						resetFallbackValue=""
+						isRangeUnit={ false }
+					/>
+					<SwitcherControl
+						label={ __( 'Overlay', 'gslider-blocks' ) }
+						options={ [
+							{
+								label: __( 'Gradient', 'gslider-blocks' ),
+								value: 'gradient',
+							},
+							{
+								label: __( 'Panel', 'gslider-blocks' ),
+								value: 'panel',
+							},
+							{
+								label: __( 'None', 'gslider-blocks' ),
+								value: 'none',
+							},
+						] }
+						value={ heroOverlay( attributes.heroOverlay ) }
+						onChange={ ( value: string ) =>
+							setAttributes( { heroOverlay: value } )
+						}
+						help={
+							heroOverlay( attributes.heroOverlay ) === 'none'
+								? __(
+										'The text is white. Check that it can be read on both images.',
+										'gslider-blocks'
+								  )
+								: undefined
+						}
+					/>
+					{ heroOverlay( attributes.heroOverlay ) !== 'none' && (
+						<ColorControl
+							label={ __( 'Overlay Color', 'gslider-blocks' ) }
+							color={ attributes.heroOverlayColor }
+							onChangeColor={ ( value ) =>
+								setAttributes( {
+									heroOverlayColor: value ?? '',
+								} )
+							}
+							defaultColor=""
+						/>
+					) }
+					<ResponsiveSpacingControl
+						label={ __( 'Content Padding', 'gslider-blocks' ) }
+						deviceType={ deviceType }
+						units={ attributes.heroContentPaddingUnits }
+						onChangeUnits={ ( value ) =>
+							setAttributes( { heroContentPaddingUnits: value } )
+						}
+						desktopSpacing={ attributes.heroContentPaddingDesktop }
+						onChangeDesktopSpacing={ ( value ) =>
+							setAttributes( {
+								heroContentPaddingDesktop: value,
+							} )
+						}
+						desktopSpacingStyle={ ( value ) =>
+							setAttributes( {
+								heroContentPaddingDesktopCssStyle: value,
+							} )
+						}
+						tabletSpacing={ attributes.heroContentPaddingTablet }
+						onChangeTabletSpacing={ ( value ) =>
+							setAttributes( { heroContentPaddingTablet: value } )
+						}
+						tabletSpacingStyle={ ( value ) =>
+							setAttributes( {
+								heroContentPaddingTabletCssStyle: value,
+							} )
+						}
+						mobileSpacing={ attributes.heroContentPaddingMobile }
+						onChangeMobileSpacing={ ( value ) =>
+							setAttributes( { heroContentPaddingMobile: value } )
+						}
+						mobileSpacingStyle={ ( value ) =>
+							setAttributes( {
+								heroContentPaddingMobileCssStyle: value,
+							} )
+						}
+						isLinked={ attributes.heroContentPaddingLink }
+						onChangeLink={ ( value ) =>
+							setAttributes( { heroContentPaddingLink: value } )
+						}
+					/>
+				</>
+			) }
 			{ layout === 'split' && (
 				<>
 					<ToggleControl

@@ -3,6 +3,7 @@
  * The four sides are the ones the author set, also on a right-to-left page.
  */
 
+import { contentLayout } from '../caseLayout';
 import { compareTypeOf } from '../compareTypes/features';
 import { declare, rule, shadow } from './buildGlobalStyles';
 import { pictureSelector } from './buildSideBySideStyles';
@@ -80,7 +81,6 @@ export const buildFrameStyles = (
 	const wrapper = `.${ attributes.blockId }.gslider-before-after-wrapper`;
 	// The style, the color and the shadow are the same on every device.
 	const frame = `${ wrapper } .gslider-before-after-frame`;
-	const picture = pictureSelector( attributes );
 	const look = [
 		declare( 'border-radius', borderRadius ),
 		isDesktop && hasBorder
@@ -98,6 +98,24 @@ export const buildFrameStyles = (
 			  )
 			: '',
 	];
+	// Under a content, the stage around the two has the look of the frame, and in
+	// the large view the frame itself.
+	if ( contentLayout( attributes ) === 'hero' ) {
+		const onPage = [
+			`${ wrapper } .gslider-before-after-stage`,
+			`${ wrapper } .gslider-before-after > .gslider-before-after-frame`,
+		].join( ', ' );
+		return [
+			rule( onPage, [ width ] ),
+			rule(
+				`${ onPage }, ${ wrapper } .gslider-before-after-dialog > .gslider-before-after-frame`,
+				look
+			),
+		]
+			.filter( Boolean )
+			.join( ' ' );
+	}
+	const picture = pictureSelector( attributes );
 	if ( picture !== frame ) {
 		return [ rule( frame, [ width ] ), rule( picture, look ) ]
 			.filter( Boolean )

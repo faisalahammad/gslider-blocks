@@ -5200,3 +5200,56 @@ test( 'the review link of a testimonial shows in the editor before it has an add
 		)
 	).not.toContain( '<a class="gslider-testimonial-review-link"' );
 } );
+
+test( 'a full box over a picture has fields that take a click', async ( {
+	page,
+} ) => {
+	await openEditor( page, '/wp-admin/post-new.php?post_type=page' );
+	const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
+	for ( const heroOverlay of [ 'panel', 'gradient' ] ) {
+		await page.evaluate( ( overlay ) => {
+			const { createBlock } = window.wp.blocks;
+			const images =
+				'/wp-content/plugins/gslider-blocks/assets/images/patterns/before-after-1';
+			const block = createBlock( 'gslider-blocks/before-after', {
+				contentLayout: 'hero',
+				heroOverlay: overlay,
+				heroContentWidth: { Desktop: 35, Tablet: '', Mobile: '' },
+				heroContentPaddingDesktopCssStyle: '24px 24px 24px 24px',
+				items: [
+					{
+						id: 'full',
+						beforeUrl: `${ images }-before.svg`,
+						afterUrl: `${ images }-after.svg`,
+						eyebrow: 'Kitchen',
+						title: 'A whole new kitchen in three weeks, without any dust in the house',
+						textHtml: 'We measured, built and fitted it.',
+						buttonText: 'Book a visit to our kitchen planners',
+						buttonUrl: '/book',
+					},
+				],
+			} );
+			const { resetBlocks, selectBlock } =
+				window.wp.data.dispatch( 'core/block-editor' );
+			resetBlocks( [ block ] );
+			selectBlock( block.clientId );
+		}, heroOverlay );
+		const field = ( name ) =>
+			canvas.locator(
+				`.gslider-before-after-${ name }[contenteditable="true"]`
+			);
+		await expect( field( 'text' ) ).toBeVisible();
+		const linesOf = ( name ) =>
+			field( name ).evaluate(
+				( element ) =>
+					element.clientHeight /
+					parseFloat( window.getComputedStyle( element ).lineHeight )
+			);
+		await expect.poll( () => linesOf( 'title' ) ).toBeCloseTo( 2, 1 );
+		expect( await linesOf( 'text' ) ).toBeGreaterThan( 0.95 );
+		await field( 'text' ).click();
+		await page.keyboard.press( 'ControlOrMeta+a' );
+		await page.keyboard.type( 'New text' );
+		await expect( field( 'text' ) ).toHaveText( 'New text' );
+	}
+} );

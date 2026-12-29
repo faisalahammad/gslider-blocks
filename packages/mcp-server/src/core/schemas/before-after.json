@@ -8,7 +8,7 @@
   "slideField": "items",
   "presets": [],
   "allowedEffects": {},
-  "totalAttributes": 180,
+  "totalAttributes": 192,
   "slideItemSchema": {
     "type": "object",
     "properties": {
@@ -132,7 +132,8 @@
     "contentLayout": [
       "plain",
       "card",
-      "split"
+      "split",
+      "hero"
     ],
     "curveShape": [
       "wave",
@@ -178,6 +179,17 @@
       "pill",
       "bar",
       "arrows",
+      "none"
+    ],
+    "heroContentPosition": [
+      "bottom-start",
+      "bottom-end",
+      "top-start",
+      "top-end"
+    ],
+    "heroOverlay": [
+      "gradient",
+      "panel",
       "none"
     ],
     "imageFit": [
@@ -950,6 +962,77 @@
     "splitVerticalAlign": {
       "type": "string",
       "default": "center"
+    },
+    "heroContentPosition": {
+      "type": "string",
+      "default": "bottom-start"
+    },
+    "heroContentWidth": {
+      "type": "object",
+      "default": {
+        "Desktop": "",
+        "Tablet": "",
+        "Mobile": ""
+      }
+    },
+    "heroOverlay": {
+      "type": "string",
+      "default": "gradient"
+    },
+    "heroOverlayColor": {
+      "type": "string",
+      "default": ""
+    },
+    "heroContentPaddingUnits": {
+      "type": "object",
+      "default": {
+        "Desktop": "px",
+        "Tablet": "px",
+        "Mobile": "px"
+      }
+    },
+    "heroContentPaddingDesktop": {
+      "type": "object",
+      "default": {
+        "top": "",
+        "right": "",
+        "bottom": "",
+        "left": ""
+      }
+    },
+    "heroContentPaddingDesktopCssStyle": {
+      "type": "string",
+      "default": ""
+    },
+    "heroContentPaddingTablet": {
+      "type": "object",
+      "default": {
+        "top": "",
+        "right": "",
+        "bottom": "",
+        "left": ""
+      }
+    },
+    "heroContentPaddingTabletCssStyle": {
+      "type": "string",
+      "default": ""
+    },
+    "heroContentPaddingMobile": {
+      "type": "object",
+      "default": {
+        "top": "",
+        "right": "",
+        "bottom": "",
+        "left": ""
+      }
+    },
+    "heroContentPaddingMobileCssStyle": {
+      "type": "string",
+      "default": ""
+    },
+    "heroContentPaddingLink": {
+      "type": "boolean",
+      "default": true
     },
     "globalMarginUnits": {
       "type": "object",

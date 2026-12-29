@@ -1,6 +1,6 @@
 /* eslint-disable import/no-unresolved */
 import { __ } from '@wordpress/i18n';
-import type { ComponentType, CSSProperties } from 'react';
+import type { ComponentType, CSSProperties, ReactNode } from 'react';
 import savedText from '@Carousel/savedText';
 import { usesFeature } from '../compareTypes/features';
 import type { CompareType } from '../compareTypes/features';
@@ -59,6 +59,8 @@ export interface ComparisonProps {
 		> &
 		WatermarkAttributes;
 	media?: LibraryImages;
+	/** What stands over the picture. A stage holds the two, also while it is empty. */
+	overlay?: ReactNode;
 }
 
 /**
@@ -69,9 +71,10 @@ export interface ComparisonProps {
  * @param props            Component properties.
  * @param props.attributes Block attributes.
  * @param props.media      What the media library knows about the images.
+ * @param props.overlay    What stands over the picture.
  * @return The figure, or nothing without a complete item.
  */
-const Comparison = ( { attributes, media = {} }: ComparisonProps ) => {
+const Comparison = ( { attributes, media = {}, overlay }: ComparisonProps ) => {
 	const shown = shownComparison( attributes, media );
 	if ( ! shown ) {
 		return null;
@@ -125,33 +128,44 @@ const Comparison = ( { attributes, media = {} }: ComparisonProps ) => {
 		attributes.showExpandButton === true;
 	const Stage = STAGES[ compareType ];
 
+	const picture = (
+		<Stage
+			images={
+				<>
+					{ image( 'before' ) }
+					{ isThree && image( 'middle' ) }
+					{ image( 'after' ) }
+					{ isExpandable && <ExpandButton /> }
+				</>
+			}
+			image={ image }
+			ratio={
+				images.after.width && images.after.height
+					? `${ images.after.width } / ${ images.after.height }`
+					: ''
+			}
+			labels={ showLabels !== false ? words : null }
+			words={ words }
+			watermark={
+				<Watermark attributes={ attributes } media={ media } />
+			}
+			typedLabels={ typedLabels }
+			start={ desktop }
+			valueText={ valueText }
+			attributes={ attributes }
+		/>
+	);
+
 	return (
 		<figure className="gslider-before-after">
-			<Stage
-				images={
-					<>
-						{ image( 'before' ) }
-						{ isThree && image( 'middle' ) }
-						{ image( 'after' ) }
-						{ isExpandable && <ExpandButton /> }
-					</>
-				}
-				image={ image }
-				ratio={
-					images.after.width && images.after.height
-						? `${ images.after.width } / ${ images.after.height }`
-						: ''
-				}
-				labels={ showLabels !== false ? words : null }
-				words={ words }
-				watermark={
-					<Watermark attributes={ attributes } media={ media } />
-				}
-				typedLabels={ typedLabels }
-				start={ desktop }
-				valueText={ valueText }
-				attributes={ attributes }
-			/>
+			{ overlay ? (
+				<div className="gslider-before-after-stage">
+					{ picture }
+					{ overlay }
+				</div>
+			) : (
+				picture
+			) }
 			{ isExpandable && <ExpandDialog /> }
 			<Caption
 				item={ item }

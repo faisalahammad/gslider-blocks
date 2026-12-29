@@ -822,6 +822,29 @@ describe( 'The content of the case', () => {
 		);
 	} );
 
+	it( 'keeps the stage of a hero when the block is selected or its last text goes', () => {
+		attributes.items = [ { ...BOTH, title: 'A' } ];
+		attributes.contentLayout = 'hero';
+		render( false );
+		const stage = container.querySelector( '.gslider-before-after-stage' );
+		const names = () =>
+			[ ...stage.children ].map( ( { className } ) =>
+				className.replace( ' swiper-no-swiping', '' )
+			);
+		expect( names() ).toEqual( [
+			'gslider-before-after-frame',
+			'gslider-before-after-content',
+		] );
+		const frame = stage.firstElementChild;
+		render();
+		attributes.items = [ BOTH ];
+		render( false );
+		expect( names() ).toEqual( [ 'gslider-before-after-frame' ] );
+		expect( container.querySelector( '.gslider-before-after-frame' ) ).toBe(
+			frame
+		);
+	} );
+
 	it.each( [
 		[ 'title', 'title' ],
 		[ 'textHtml', 'textHtml' ],

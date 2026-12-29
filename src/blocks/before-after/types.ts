@@ -67,6 +67,7 @@ interface SavedValues {
 	filterAmount: Responsive< string | number >;
 	splitMediaWidth: Responsive< string | number >;
 	splitGap: Responsive< string | number >;
+	heroContentWidth: Responsive< string | number >;
 	frameBoxShadowValues: ShadowValues;
 }
 
