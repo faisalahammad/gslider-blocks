@@ -881,6 +881,193 @@
 		}
 	},
 	{
+		"name": "handle-pill",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeId": 0,
+					"beforeUrl": "https://example.com/before.jpg?w=1200&q=80",
+					"beforeAlt": "The old kitchen",
+					"afterId": 0,
+					"afterUrl": "https://example.com/after.jpg",
+					"afterAlt": ""
+				}
+			],
+			"handleShape": "pill"
+		}
+	},
+	{
+		"name": "handle-bar",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeId": 0,
+					"beforeUrl": "https://example.com/before.jpg?w=1200&q=80",
+					"beforeAlt": "The old kitchen",
+					"afterId": 0,
+					"afterUrl": "https://example.com/after.jpg",
+					"afterAlt": ""
+				}
+			],
+			"handleShape": "bar"
+		}
+	},
+	{
+		"name": "handle-arrows",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeId": 0,
+					"beforeUrl": "https://example.com/before.jpg?w=1200&q=80",
+					"beforeAlt": "The old kitchen",
+					"afterId": 0,
+					"afterUrl": "https://example.com/after.jpg",
+					"afterAlt": ""
+				}
+			],
+			"handleShape": "arrows"
+		}
+	},
+	{
+		"name": "handle-none",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeId": 0,
+					"beforeUrl": "https://example.com/before.jpg?w=1200&q=80",
+					"beforeAlt": "The old kitchen",
+					"afterId": 0,
+					"afterUrl": "https://example.com/after.jpg",
+					"afterAlt": ""
+				}
+			],
+			"handleShape": "none"
+		}
+	},
+	{
+		"name": "handle-unknown-shape",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeId": 0,
+					"beforeUrl": "https://example.com/before.jpg?w=1200&q=80",
+					"beforeAlt": "The old kitchen",
+					"afterId": 0,
+					"afterUrl": "https://example.com/after.jpg",
+					"afterAlt": ""
+				}
+			],
+			"handleShape": "star"
+		}
+	},
+	{
+		"name": "divider-off",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeId": 0,
+					"beforeUrl": "https://example.com/before.jpg?w=1200&q=80",
+					"beforeAlt": "The old kitchen",
+					"afterId": 0,
+					"afterUrl": "https://example.com/after.jpg",
+					"afterAlt": ""
+				}
+			],
+			"showDivider": false
+		}
+	},
+	{
+		"name": "handle-none-divider-off-custom-class",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeId": 0,
+					"beforeUrl": "https://example.com/before.jpg?w=1200&q=80",
+					"beforeAlt": "The old kitchen",
+					"afterId": 0,
+					"afterUrl": "https://example.com/after.jpg",
+					"afterAlt": ""
+				}
+			],
+			"handleShape": "none",
+			"showDivider": false,
+			"globalClass": "mine"
+		}
+	},
+	{
+		"name": "handle-icon",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeId": 0,
+					"beforeUrl": "https://example.com/before.jpg?w=1200&q=80",
+					"beforeAlt": "The old kitchen",
+					"afterId": 0,
+					"afterUrl": "https://example.com/after.jpg",
+					"afterAlt": ""
+				}
+			],
+			"handleIcon": "bookmark",
+			"handleIconHtml": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 384 512\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M384 48V512l-192-112L0 512V48C0 21.5 21.5 0 48 0h288C362.5 0 384 21.5 384 48z\"></path></svg>"
+		}
+	},
+	{
+		"name": "handle-icon-arrows",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeId": 0,
+					"beforeUrl": "https://example.com/before.jpg?w=1200&q=80",
+					"beforeAlt": "The old kitchen",
+					"afterId": 0,
+					"afterUrl": "https://example.com/after.jpg",
+					"afterAlt": ""
+				}
+			],
+			"handleShape": "arrows",
+			"handleIcon": "bookmark",
+			"handleIconHtml": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 384 512\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M384 48V512l-192-112L0 512V48C0 21.5 21.5 0 48 0h288C362.5 0 384 21.5 384 48z\"></path></svg>"
+		}
+	},
+	{
+		"name": "handle-icon-without-room",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeId": 0,
+					"beforeUrl": "https://example.com/before.jpg?w=1200&q=80",
+					"beforeAlt": "The old kitchen",
+					"afterId": 0,
+					"afterUrl": "https://example.com/after.jpg",
+					"afterAlt": ""
+				}
+			],
+			"handleShape": "bar",
+			"handleIcon": "bookmark",
+			"handleIconHtml": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 384 512\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M384 48V512l-192-112L0 512V48C0 21.5 21.5 0 48 0h288C362.5 0 384 21.5 384 48z\"></path></svg>"
+		}
+	},
+	{
 		"name": "start-wrong-tablet",
 		"attributes": {
 			"blockId": "gslider-before-after-1a2b3c4d",

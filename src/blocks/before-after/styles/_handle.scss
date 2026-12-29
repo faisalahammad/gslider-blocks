@@ -1,0 +1,359 @@
+@use "../../../carousel/styles/focus-ring" as *;
+
+/*
+ * The tone against a color: nearly black on a light one, white on a dark one.
+ * The thin edge is more solid on a color of the middle, where neither tone is
+ * far away.
+ */
+@function -against($color, $alpha) {
+
+	@return oklch(from #{$color} #{"clamp(0.18, (0.6 - l) * 999, 1)"} 0.012 245 / #{$alpha});
+}
+
+@function -edge($color, $least) {
+
+	@return -against($color, "clamp(#{$least}, #{$least} + (1 - l) * 3, 0.9)");
+}
+
+/*
+ * The divider: a line and a handle, drawn from the custom properties that the
+ * block writes on its wrapper. Every place is a logical one, see `style.scss`.
+ *
+ * Whatever colors are set, the line and the handle have a thin edge in the
+ * opposite tone: dark around a light color, light around a dark one. So they
+ * stand out on any photo. A browser that cannot work out the tone has the dark
+ * edge, which is right for the colors a block starts with.
+ */
+
+/* For a divider that goes up and down: the line lies, the handle turns. */
+@mixin up-down {
+
+	.gslider-before-after-divider {
+		--gslider-ba-place: var(--gslider-ba-position);
+		--gslider-ba-width: var(--gslider-ba-span);
+
+		/* On a low picture there is still room for the focus ring. */
+		--gslider-ba-height: min(var(--gslider-ba-depth), 100% - 12px);
+
+		/* The area that takes a press is 24px high, more than a bar. */
+		--gslider-ba-keep: max(calc(var(--gslider-ba-height) / 2 + 6px), 12px);
+
+		&::before {
+			inset-block: var(--gslider-ba-place) auto;
+			inset-inline: 0;
+			width: auto;
+			height: var(--gslider-ba-line);
+			margin-block-start: calc(var(--gslider-ba-line) / -2);
+			margin-inline-start: 0;
+		}
+
+		&::after {
+			top: var(--gslider-ba-handle);
+			inset-inline-start: 50%;
+			cursor: ns-resize;
+		}
+	}
+
+	.gslider-before-after-handle {
+		inset-block: calc(var(--gslider-ba-handle) - var(--gslider-ba-height) / 2) auto;
+		inset-inline-start: 50%;
+		height: var(--gslider-ba-height);
+		margin-block: 0;
+		cursor: ns-resize;
+
+		&:empty::before,
+		&:empty::after {
+			inset-inline: 0;
+			margin-block: 0;
+			margin-inline: auto;
+		}
+
+		&:empty::before {
+			top: calc(50% - var(--gslider-ba-arrows));
+			rotate: 45deg;
+		}
+
+		&:empty::after {
+			top: auto;
+			bottom: calc(50% - var(--gslider-ba-arrows));
+			rotate: 225deg;
+		}
+	}
+
+	/*
+	 * The page scrolls the same way, so only the handle keeps a finger. The area
+	 * around it is a pseudo-element, which takes this from the divider. A handle
+	 * that is not dragged leaves the finger to the page.
+	 */
+	&:not(.is-move-click) {
+
+		.gslider-before-after-divider,
+		.gslider-before-after-handle {
+			touch-action: pan-x;
+		}
+	}
+
+	@media (forced-colors: active) {
+
+		.gslider-before-after-divider::before {
+			width: auto;
+			height: calc(var(--gslider-ba-line) + 2px);
+			margin-block-start: calc(var(--gslider-ba-line) / -2 - 1px);
+			margin-inline-start: 0;
+			border-block: 1px solid CanvasText;
+			border-inline: 0;
+		}
+	}
+}
+
+.gslider-before-after-wrapper {
+	--gslider-ba-size: var(--gslider-ba-handle-size, 44px);
+	--gslider-ba-line: var(--gslider-ba-line-width, 2px);
+
+	/* Of the handle, along the way of the divider. The labels keep clear of it. */
+	--gslider-ba-depth: var(--gslider-ba-size);
+
+	/* Covers the frame, so that the line and the handle count from its edges. */
+	.gslider-before-after-divider {
+
+		/* Of the handle, along the line of the divider. */
+		--gslider-ba-span: var(--gslider-ba-size);
+		--gslider-ba-width: var(--gslider-ba-depth);
+		--gslider-ba-height: var(--gslider-ba-span);
+
+		/* From the center of the handle to the outer side of each arrow. */
+		--gslider-ba-arrows: calc(var(--gslider-ba-size) * 5 / 22);
+		--gslider-ba-fill: var(--gslider-ba-handle-background, #fff);
+		--gslider-ba-rim: var(--gslider-ba-handle-border-color, var(--gslider-ba-fill));
+		--gslider-ba-line-edge: rgba(14, 18, 22, 0.55);
+		--gslider-ba-handle-edge: rgba(14, 18, 22, 0.7);
+
+		/* The arrows or the icon, when the author set no color for them. */
+		--gslider-ba-ink: #0e1216;
+
+		/*
+		 * The center of the handle. The focus ring takes 6px around it, so the
+		 * whole handle and its ring show at 0 and at 100.
+		 */
+		--gslider-ba-place: var(--gslider-ba-position);
+		--gslider-ba-keep: calc(var(--gslider-ba-depth) / 2 + 6px);
+		--gslider-ba-handle: clamp(var(--gslider-ba-keep), var(--gslider-ba-place), calc(100% - var(--gslider-ba-keep)));
+
+		position: absolute;
+		z-index: 3;
+		inset: 0;
+		pointer-events: none;
+
+		/* The very formula: some versions of Safari know only a part of it. */
+		@supports (color: #{-edge(red, 0.55)}) {
+			--gslider-ba-line-edge: #{-edge(var(--gslider-ba-line-color, #fff), 0.55)};
+			--gslider-ba-handle-edge: #{-edge(var(--gslider-ba-rim), 0.7)};
+			--gslider-ba-ink: #{-against(var(--gslider-ba-fill), 1)};
+		}
+
+		&::before {
+			content: "";
+			position: absolute;
+			inset-block: 0;
+			inset-inline-start: var(--gslider-ba-position);
+			width: var(--gslider-ba-line);
+			margin-inline-start: calc(var(--gslider-ba-line) / -2);
+			background: var(--gslider-ba-line-color, #fff);
+			box-shadow: 0 0 0 1px var(--gslider-ba-line-edge);
+		}
+
+		/* A press this near takes the handle, also when it is drawn smaller. */
+		&::after {
+			content: "";
+			position: absolute;
+			top: 50%;
+			inset-inline-start: var(--gslider-ba-handle);
+			width: 24px;
+			height: 24px;
+			margin-block-start: -12px;
+			margin-inline-start: -12px;
+			cursor: ew-resize;
+			pointer-events: auto;
+		}
+	}
+
+	&.has-no-divider .gslider-before-after-divider::before {
+		display: none;
+	}
+
+	.gslider-before-after-handle {
+		position: absolute;
+		inset-block: 0;
+		inset-inline-start: var(--gslider-ba-handle);
+		box-sizing: border-box;
+		width: var(--gslider-ba-width);
+
+		/* On a low picture there is still room for the focus ring. */
+		height: min(var(--gslider-ba-height), 100% - 12px);
+		margin-block: auto;
+		margin-inline-start: calc(var(--gslider-ba-width) / -2);
+		border-radius: 999px;
+		background: var(--gslider-ba-fill);
+		box-shadow:
+			0 0 0 var(--gslider-ba-handle-border-width, 0) var(--gslider-ba-rim),
+			0 0 0 calc(var(--gslider-ba-handle-border-width, 0px) + 1.5px) var(--gslider-ba-handle-edge),
+			0 6px 16px -2px rgba(14, 18, 22, 0.4);
+		color: var(--gslider-ba-handle-color, var(--gslider-ba-ink));
+		cursor: ew-resize;
+		pointer-events: auto;
+
+		/* The two built-in arrows: a corner of a square, turned. */
+		&:empty::before,
+		&:empty::after {
+			content: "";
+			position: absolute;
+			top: 50%;
+			box-sizing: border-box;
+			direction: var(--gslider-ba-arrows-flow);
+			width: calc(var(--gslider-ba-size) * 2 / 11);
+			height: calc(var(--gslider-ba-size) * 2 / 11);
+			margin-block-start: calc(var(--gslider-ba-size) / -11);
+			border: 0 solid currentcolor;
+			border-block-start-width: max(1px, var(--gslider-ba-size) / 22);
+			border-inline-start-width: max(1px, var(--gslider-ba-size) / 22);
+		}
+
+		&:empty::before {
+			inset-inline-start: calc(50% - var(--gslider-ba-arrows));
+			rotate: -45deg;
+		}
+
+		&:empty::after {
+			inset-inline-end: calc(50% - var(--gslider-ba-arrows));
+			rotate: 135deg;
+		}
+	}
+
+	.gslider-before-after-handle-icon {
+		position: absolute;
+		inset: 0;
+		display: grid;
+		place-items: center;
+
+		svg {
+			display: block;
+			width: calc(var(--gslider-ba-size) * 5 / 11);
+			height: calc(var(--gslider-ba-size) * 5 / 11);
+			fill: currentcolor;
+		}
+	}
+
+	&.is-handle-pill {
+		--gslider-ba-depth: calc(var(--gslider-ba-size) * 1.3);
+
+		.gslider-before-after-divider {
+			--gslider-ba-span: calc(var(--gslider-ba-size) * 0.7);
+		}
+	}
+
+	/* A thick piece of the line, in its color. */
+	&.is-handle-bar {
+		--gslider-ba-depth: max(6px, calc(var(--gslider-ba-line) + 4px));
+
+		.gslider-before-after-divider {
+
+			/* The area that takes a press is 24px wide, more than a bar. */
+			--gslider-ba-keep: max(calc(var(--gslider-ba-depth) / 2 + 6px), 12px);
+			--gslider-ba-fill: var(--gslider-ba-handle-background, var(--gslider-ba-line-color, #fff));
+		}
+
+		.gslider-before-after-handle::before,
+		.gslider-before-after-handle::after {
+			display: none;
+		}
+	}
+
+	/* On the photo itself: light, with the edge around their own shape. */
+	&.is-handle-arrows {
+
+		.gslider-before-after-divider {
+			--gslider-ba-arrows: calc(var(--gslider-ba-size) * 8 / 22);
+			--gslider-ba-rim: var(--gslider-ba-handle-color, #fff);
+		}
+
+		.gslider-before-after-handle {
+			background: none;
+			box-shadow: none;
+			color: var(--gslider-ba-handle-color, #fff);
+		}
+
+		/* Not on the handle: the shadow would go around the focus ring. */
+		.gslider-before-after-handle::before,
+		.gslider-before-after-handle::after,
+		.gslider-before-after-handle-icon {
+			filter: drop-shadow(0 0 1px var(--gslider-ba-handle-edge)) drop-shadow(0 0 1px var(--gslider-ba-handle-edge));
+		}
+	}
+
+	/* Still there for a press and for the focus ring. */
+	&.is-handle-none {
+		--gslider-ba-depth: 24px;
+
+		.gslider-before-after-divider {
+			--gslider-ba-span: 24px;
+		}
+
+		.gslider-before-after-handle {
+			background: none;
+			box-shadow: none;
+		}
+
+		.gslider-before-after-handle::before,
+		.gslider-before-after-handle::after {
+			display: none;
+		}
+	}
+
+	/* The input is not seen: the handle shows its focus. Not after a press. */
+	&:not(.is-pointer-focus) .gslider-before-after-range:focus-visible + .gslider-before-after-divider .gslider-before-after-handle {
+
+		@include focus-ring;
+	}
+
+	/* Shadows are gone and backgrounds have one color: borders draw the edges. */
+	@media (forced-colors: active) {
+
+		.gslider-before-after-divider::before {
+			box-sizing: border-box;
+			width: calc(var(--gslider-ba-line) + 2px);
+			margin-inline-start: calc(var(--gslider-ba-line) / -2 - 1px);
+			border-inline: 1px solid CanvasText;
+		}
+
+		.gslider-before-after-handle {
+			border: 2px solid CanvasText;
+		}
+
+		&.is-handle-arrows .gslider-before-after-handle {
+			background: Canvas;
+		}
+
+		&.is-handle-arrows .gslider-before-after-handle::before,
+		&.is-handle-arrows .gslider-before-after-handle::after,
+		&.is-handle-arrows .gslider-before-after-handle-icon {
+			filter: none;
+		}
+
+		&.is-handle-none .gslider-before-after-handle {
+			border: 0;
+		}
+
+		/*
+		 * The ring has one color of the system now, which can be the color of the
+		 * photo. So the border changes too: it stands against the handle.
+		 */
+		&:not(.is-pointer-focus) .gslider-before-after-range:focus-visible + .gslider-before-after-divider .gslider-before-after-handle {
+			border-color: Highlight;
+		}
+
+		/* No handle, only the photo: the light line with its dark edges stays. */
+		&.is-handle-none .gslider-before-after-range:focus-visible + .gslider-before-after-divider .gslider-before-after-handle {
+			forced-color-adjust: none;
+		}
+	}
+}

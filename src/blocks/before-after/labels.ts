@@ -16,11 +16,17 @@ const AXIS = '--gslider-ba-axis';
 /** Read by the stylesheet, which can hide a label for another reason too. */
 const OPACITY = '--gslider-ba-label-opacity';
 
-/** From the divider to the label, in px: whole from here on. */
-const WHOLE = 36;
+/**
+ * From the divider to a label that is whole, in px. The stylesheet knows it for
+ * the handle of this device.
+ */
+const ROOM = '--gslider-ba-label-room';
 
-/** From the divider to the label, in px: gone from here on. */
-const GONE = 12;
+/** The room of the handle that a block starts with, and the least there is. */
+const START_ROOM = 36;
+
+/** This much nearer to the divider, in px, the label is gone. */
+const FADE = 24;
 
 /** Where a label begins and ends along the way of the divider, in px. */
 interface Span {
@@ -31,6 +37,8 @@ interface Span {
 /** The two labels and the frame, along one axis. */
 export interface Places extends Record< Side, Span > {
 	size: number;
+	/** From the divider to a label that is whole. */
+	room?: number;
 }
 
 /**
@@ -43,18 +51,19 @@ export interface Places extends Record< Side, Span > {
  * @param places.before
  * @param places.after
  * @param places.size
+ * @param places.room
  * @return Opacity of both labels, from 0 to 1.
  */
 export const labelOpacity = (
 	value: number,
-	{ before, after, size }: Places
+	{ before, after, size, room = START_ROOM }: Places
 ): Record< Side, number > => {
 	const isMirrored = before.start > after.start;
 	const share = ( value / 100 ) * size;
 	const divider = isMirrored ? size - share : share;
 	const [ first, last ] = isMirrored ? [ after, before ] : [ before, after ];
 	const opacityAt = ( distance: number ) =>
-		Math.min( Math.max( ( distance - GONE ) / ( WHOLE - GONE ), 0 ), 1 );
+		Math.min( Math.max( ( distance - room ) / FADE + 1, 0 ), 1 );
 	const ofFirst = opacityAt( divider - first.end );
 	const ofLast = opacityAt( last.start - divider );
 	return isMirrored
@@ -100,9 +109,13 @@ export const fadeLabels = ( wrapper: HTMLElement ): ( () => void ) => {
 			.getPropertyValue( AXIS )
 			.trim()
 			.startsWith( 'y' );
+		const room = parseFloat( style.getPropertyValue( ROOM ) );
 		const opacity = labelOpacity(
 			Number.isNaN( value ) ? START_POSITION : value,
-			places[ isUpright ? 'y' : 'x' ]
+			{
+				...places[ isUpright ? 'y' : 'x' ],
+				room: Number.isNaN( room ) ? START_ROOM : room,
+			}
 		);
 		labels.before.style.setProperty(
 			OPACITY,
@@ -152,6 +165,8 @@ export const fadeLabels = ( wrapper: HTMLElement ): ( () => void ) => {
 
 	// Also tells when a hidden comparison shows, and when a font arrives.
 	const sizes = new ResizeObserver( measure );
+	const findHandle = () =>
+		frame.querySelector< HTMLElement >( '.gslider-before-after-handle' );
 	const findLabels = () => {
 		const find = ( side: Side ) =>
 			frame.querySelector< HTMLElement >(
@@ -163,8 +178,9 @@ export const fadeLabels = ( wrapper: HTMLElement ): ( () => void ) => {
 		places = null;
 		sizes.disconnect();
 		if ( labels ) {
-			[ frame, labels.before, labels.after ].forEach( ( element ) =>
-				sizes.observe( element )
+			// The room follows the handle, which another setting makes larger.
+			[ frame, labels.before, labels.after, findHandle() ].forEach(
+				( element ) => element && sizes.observe( element )
 			);
 		}
 	};

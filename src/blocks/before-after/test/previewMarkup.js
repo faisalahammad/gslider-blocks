@@ -26,6 +26,8 @@ import { resetLocaleData, setLocaleData } from '@wordpress/i18n';
 import attributeDefinitions from '../attributes';
 import Comparison from '../components/Comparison';
 import wrapperProps from '../wrapperProps';
+import generateSvgIcon from '../../../utils/generateSvgIcon';
+import { keepLibrary } from '../../../utils/iconLibrary';
 import { expectFrozenFile } from '../../../test/helpers/frozenFile';
 import { markupForm } from '../../../test/helpers/markupForm';
 import cases from './fixtures/markup/cases.json';
@@ -39,6 +41,9 @@ const FOLDER = path.join( __dirname, 'fixtures/markup' );
 
 /** The media library adds these on the page only. */
 const PAGE_ONLY = { img: [ 'srcset', 'sizes', 'width', 'height' ] };
+
+// The editor draws an icon from the library, PHP prints the saved markup.
+keepLibrary( require( '../../../../assets/icon-library/font-awesome.json' ) );
 
 const defaults = Object.fromEntries(
 	Object.entries( attributeDefinitions ).map( ( [ name, definition ] ) => [
@@ -72,6 +77,32 @@ describe( 'The markup of the editor preview', () => {
 			).not.toThrow();
 		}
 	);
+
+	it( 'draws an icon as it is saved for the page', () => {
+		const icons = cases.filter(
+			( { attributes } ) => attributes.handleIcon
+		);
+		expect( icons ).not.toHaveLength( 0 );
+		icons.forEach( ( { attributes } ) =>
+			expect( generateSvgIcon( attributes.handleIcon ) ).toBe(
+				attributes.handleIconHtml
+			)
+		);
+	} );
+
+	it( 'never prints the saved markup of an icon in the editor', () => {
+		const html = print( {
+			attributes: {
+				...cases[ 0 ].attributes,
+				handleIcon: 'no-such-icon',
+				handleIconHtml: '<svg></svg><img src="x" onerror="alert(1)">',
+			},
+		} );
+		expect( html ).not.toContain( 'onerror' );
+		expect( html ).toContain(
+			'<span class="gslider-before-after-handle"></span>'
+		);
+	} );
 
 	it( 'has one file for each case and no other', () => {
 		expect(

@@ -54,6 +54,18 @@ describe( 'labelOpacity', () => {
 		);
 	} );
 
+	it.each( [
+		[ 74, 1 ],
+		[ 62, 0.5 ],
+		[ 50, 0 ],
+	] )( 'with a room of 74px, at %d px is %d', ( distance, opacity ) => {
+		const before = shareAt( 74 + distance );
+		const after = shareAt( 336 - distance );
+		const places = { ...PLACES, room: 74 };
+		expect( labelOpacity( before, places ).before ).toBeCloseTo( opacity );
+		expect( labelOpacity( after, places ).after ).toBeCloseTo( opacity );
+	} );
+
 	it.each( [ [ PLACES ], [ MIRRORED ] ] )(
 		'leaves only the label of the image that shows',
 		( places ) => {
@@ -155,7 +167,7 @@ describe( 'fadeLabels', () => {
 			} )
 		);
 		document.body.innerHTML =
-			'<div class="gslider-before-after-wrapper"><div class="gslider-before-after-frame"></div></div>';
+			'<div class="gslider-before-after-wrapper"><div class="gslider-before-after-frame"><span class="gslider-before-after-handle"></span></div></div>';
 		wrapper = document.body.firstElementChild;
 		frame = wrapper.firstElementChild;
 		place( frame, { clientWidth: SIZE, clientHeight: 300 } );
@@ -200,6 +212,26 @@ describe( 'fadeLabels', () => {
 		expect( shown() ).toEqual( [ '0.5', '1' ] );
 	} );
 
+	it( 'keeps the room that the stylesheet has for the handle', async () => {
+		sizes.tell();
+		await moveTo( shareAt( 110 ) );
+		expect( shown()[ 0 ] ).toBe( '1' );
+		// Another device or another setting: only the handle has another size.
+		expect( sizes.observed ).toContain(
+			frame.querySelector( '.gslider-before-after-handle' )
+		);
+		frame.style.setProperty( '--gslider-ba-label-room', '48px' );
+		sizes.tell();
+		expect( shown()[ 0 ] ).toBe( '0.5' );
+		// What a browser says that does not know registered properties.
+		frame.style.setProperty(
+			'--gslider-ba-label-room',
+			'max(36px, calc(68px / 2 + 14px))'
+		);
+		sizes.tell();
+		expect( shown()[ 0 ] ).toBe( '1' );
+	} );
+
 	it( 'draws every frame of a glide, and no more after it', async () => {
 		sizes.tell();
 		const glide = {
@@ -236,6 +268,7 @@ describe( 'fadeLabels', () => {
 			frame,
 			label( 'before' ),
 			label( 'after' ),
+			frame.querySelector( '.gslider-before-after-handle' ),
 		] );
 	} );
 

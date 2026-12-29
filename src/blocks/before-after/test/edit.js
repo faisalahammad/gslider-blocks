@@ -75,6 +75,8 @@ const mockFade = jest.fn( () => mockStopFade );
 jest.mock( '../labels', () => ( {
 	fadeLabels: ( wrapper ) => mockFade( wrapper ),
 } ) );
+// It fetches the icon list.
+jest.mock( '@Carousel/inspector/useIconMarkup', () => () => {} );
 jest.mock( '../comparison', () => ( {
 	initComparison: ( wrapper ) => mockStart( wrapper ),
 } ) );

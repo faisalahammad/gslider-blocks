@@ -14,6 +14,7 @@
  * 9. The markup is the same on a right-to-left page.
  * 10. render.php prints what the renderer returns.
  * 10. The markup is the one of the editor preview, for each case in src/blocks/before-after/test/fixtures/markup/.
+ * 11. Each shape of the handle has its class, and the range input is the same in every one; a picked icon is sanitized.
  *
  * The files of these cases are checked here and by src/blocks/before-after/test/previewMarkup.js.
  * An issue that adds or changes markup adds a case to cases.json, with its setting on. A .html
@@ -175,6 +176,8 @@ class WP_Block {
 	public $parsed_block = array();
 }
 
+// Its wp_kses() filters. The functions above win over the ones it has.
+require_once dirname( __DIR__, 2 ) . '/stubs/wp-kses-escaping.php';
 require_once dirname( __DIR__, 2 ) . '/bootstrap.php';
 
 set_error_handler(
@@ -189,6 +192,10 @@ set_error_handler(
 
 require_once ABSPATH . 'includes/Carousel/AttributeSanitizer.php';
 require_once ABSPATH . 'includes/Carousel/WrapperBuilder.php';
+require_once ABSPATH . 'includes/Interfaces/Registrable.php';
+require_once ABSPATH . 'includes/Traits/SingletonTrait.php';
+require_once ABSPATH . 'includes/Classes/SupportSVG.php';
+require_once ABSPATH . 'includes/Carousel/IconMarkup.php';
 require_once ABSPATH . 'includes/Blocks/BeforeAfter/ItemDefaults.php';
 require_once ABSPATH . 'includes/Blocks/BeforeAfter/BeforeAfterRenderer.php';
 
@@ -275,6 +282,7 @@ class BeforeAfterRendererTest {
 		$this->test_image_of_a_side();
 		$this->test_escaping();
 		$this->test_labels();
+		$this->test_handle();
 		$this->test_right_to_left();
 		$this->test_render_file();
 		$this->test_markup_form();
@@ -609,6 +617,62 @@ class BeforeAfterRendererTest {
 			) as $attributes
 		) {
 			$this->assert_same( $default, $this->render( array(), $attributes ), 'Defaults and unknown values print the markup of a block without them' );
+		}
+	}
+
+	/**
+	 * The shapes and the icon of the handle, and the line.
+	 *
+	 * @return void
+	 */
+	public function test_handle(): void {
+		$classes = static function ( string $html ): string {
+			preg_match( '/^<div class="gslider-before-after-wrapper is-type-wipe ?(.*?) ?wp-block-/', $html, $match );
+			return $match[1] ?? 'no wrapper';
+		};
+		$input = static function ( string $html ): string {
+			preg_match( '/<input[^>]*>/', $html, $match );
+			return $match[0] ?? '';
+		};
+
+		$default = $this->render();
+		$this->assert_same( '', $classes( $default ), 'The defaults add no class' );
+		$this->assert_true( '' !== $input( $default ), 'There is a range input' );
+		foreach ( array( 'circle', 'pill', 'bar', 'arrows', 'none' ) as $shape ) {
+			$html = $this->render( array(), array( 'handleShape' => $shape ) );
+			$this->assert_same( 'circle' === $shape ? '' : 'is-handle-' . $shape, $classes( $html ), "The class of the shape {$shape}" );
+			$this->assert_same( $input( $default ), $input( $html ), "The range input is the same with the shape {$shape}" );
+			$this->assert_true( false !== strpos( $html, '<span class="gslider-before-after-handle"></span>' ), "The handle stays in the page with the shape {$shape}" );
+		}
+		foreach ( array( 'star', '', 0, true, null, array( 'pill' ) ) as $unknown ) {
+			$this->assert_same( $default, $this->render( array(), array( 'handleShape' => $unknown ) ), 'An unknown shape is a circle: ' . json_encode( $unknown ) );
+		}
+
+		$this->assert_same( 'has-no-divider', $classes( $this->render( array(), array( 'showDivider' => false ) ) ), 'The line can be off' );
+		$this->assert_same( 'is-handle-none has-no-divider mine', $classes( $this->render( array(), array( 'handleShape' => 'none', 'showDivider' => false, 'globalClass' => 'mine' ) ) ), 'The classes stand before the custom ones' );
+
+		$with_icon = function ( $markup, string $shape = 'circle' ): string {
+			return $this->render(
+				array(),
+				array(
+					'handleShape'    => $shape,
+					'handleIcon'     => 'bookmark',
+					'handleIconHtml' => $markup,
+				)
+			);
+		};
+		$html = $with_icon( '<svg viewBox="0 0 9 9" onload="alert(1)"><script>alert(2)</script><path d="M0 0h9v9z" onclick="alert(3)"></path></svg>' );
+		$this->assert_true( 1 === preg_match( '/<span class="gslider-before-after-handle"><span class="gslider-before-after-handle-icon"><svg[^>]*><path d="M0 0h9v9z"[^>]*>/', $html ), 'A saved icon stands in the handle' );
+		$this->assert_true( 0 === preg_match( '/onload|onclick|alert|<script/', $html ), 'A saved icon is sanitized' );
+		foreach ( array( '', '<img src="x" onerror="alert(1)">', '<b>star</b>', array( '<svg></svg>' ), null ) as $wrong ) {
+			$this->assert_true( false !== strpos( $with_icon( $wrong ), '<span class="gslider-before-after-handle"></span>' ), 'Markup that is no SVG leaves the built-in arrows: ' . json_encode( $wrong ) );
+		}
+		foreach ( array( '<svg></svg>', '<svg><g></g></svg>', '<svg><script>alert(1)</script></svg>', '<svg><image href="https://example.com/x.png"></image></svg>' ) as $nothing ) {
+			$this->assert_true( false !== strpos( $with_icon( $nothing ), '<span class="gslider-before-after-handle"></span>' ), 'An SVG with nothing to draw leaves the built-in arrows: ' . $nothing );
+		}
+		$this->assert_true( false !== strpos( $with_icon( '<svg viewBox="0 0 9 9"><circle cx="4" cy="4" r="3"></circle></svg>' ), '<circle' ), 'An icon can be a circle' );
+		foreach ( array( 'bar', 'none' ) as $shape ) {
+			$this->assert_true( false === strpos( $with_icon( '<svg><path d="M0 0"></path></svg>', $shape ), '<svg' ), "The shape {$shape} has no room for an icon" );
 		}
 	}
 

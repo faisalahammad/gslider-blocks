@@ -1700,7 +1700,7 @@ const PAGES = {
 	// The labels of the Before/After block: typed, on hover, off, and in columns
 	// that are narrow.
 	'before-after-labels': [
-		'<!-- wp:html --><style>.e2e-narrow { width: 300px; } .e2e-tiny { width: 140px; }</style><!-- /wp:html -->',
+		'<!-- wp:html --><style>.e2e-narrow { width: 300px; } .e2e-tiny { width: 140px; } .e2e-large { --gslider-ba-handle-size: 120px; } @media (max-width: 767px) { .e2e-large { --gslider-ba-handle-size: 72px; } }</style><!-- /wp:html -->',
 		comparison( { beforeLabel: '2019', afterLabel: '2024' } ),
 		comparison( { labelVisibility: 'hover', labelPosition: 'center' } ),
 		comparison( { showLabels: false, beforeLabel: '2019' } ),
@@ -1714,6 +1714,31 @@ const PAGES = {
 		'<!-- wp:group {"className":"e2e-tiny"} --><div class="wp-block-group e2e-tiny">',
 		COMPARISON,
 		'</div><!-- /wp:group -->',
+		// Large handles at the height of the labels. The size is the property that
+		// the setting writes.
+		'<!-- wp:group {"className":"e2e-large"} --><div class="wp-block-group e2e-large">',
+		...[
+			{},
+			{ handleShape: 'pill' },
+			{ handleShape: 'arrows' },
+			{ orientation: { Desktop: 'vertical' } },
+		].map( ( attributes ) =>
+			comparison( {
+				labelPosition: 'center',
+				beforeLabel: 'The kitchen before the work of the summer',
+				...attributes,
+			} )
+		),
+		'</div><!-- /wp:group -->',
+	],
+	// Each handle, in the order of HANDLES in the spec. The first has no line:
+	// only the photo and the ring.
+	'before-after-handles': [
+		comparison( { handleShape: 'none', showDivider: false } ),
+		COMPARISON,
+		...[ 'pill', 'bar', 'arrows' ].map( ( handleShape ) =>
+			comparison( { handleShape } )
+		),
 	],
 	'two-sliders': [
 		[ 'post-carousel', POSTS ],

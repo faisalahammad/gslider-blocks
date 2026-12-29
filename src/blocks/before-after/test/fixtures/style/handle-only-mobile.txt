@@ -1,0 +1,1 @@
+@media only screen and (max-width: 767px) { .gslider-before-after-test0001.gslider-before-after-wrapper { --gslider-ba-line-width: m-dividerWidthpx; --gslider-ba-handle-size: m-handleSizepx; } }

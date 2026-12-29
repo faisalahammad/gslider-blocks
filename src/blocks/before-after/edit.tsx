@@ -13,6 +13,7 @@ import { useDeviceType } from '@Utils/displayType';
 import LoadGoogleFont from '@Utils/loadGoogleFont';
 import SwitchToBlockSettings from '@Utils/switchToBlockSettings';
 import useDerivedAttributes from '@Carousel/inspector/useDerivedAttributes';
+import useIconMarkup from '@Carousel/inspector/useIconMarkup';
 import Comparison from './components/Comparison';
 import ImagePlaceholders from './components/ImagePlaceholders';
 import ImageToolbar from './components/ImageToolbar';
@@ -32,6 +33,9 @@ import type { ComparisonItem, Device, EditProps, Side } from './types';
 
 /** Editor-only attributes that must not make useBlockIdGenerator issue a new ID. */
 const BLOCK_ID_EXCLUDE_KEYS = [ 'deviceType' ];
+
+/** Attributes that hold an icon. */
+const ICON_KEYS: 'handleIcon'[] = [ 'handleIcon' ];
 
 const SIDES: Side[] = [ 'before', 'after' ];
 
@@ -102,6 +106,9 @@ export default function Edit( {
 	LoadGoogleFont(
 		attributes.showLabels === false ? '' : attributes.labelFontFamily
 	);
+	// Here and not in the inspector: the canvas draws the icon once the library is
+	// loaded.
+	useIconMarkup( attributes, setAttributes, ICON_KEYS );
 
 	const blockProps = useBlockProps( wrapperProps( attributes ) );
 	const wrapperRef = useRef< HTMLDivElement >( null );

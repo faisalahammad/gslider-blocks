@@ -1,6 +1,8 @@
 /* eslint-disable import/no-unresolved */
 import { __ } from '@wordpress/i18n';
 import savedText from '@Carousel/savedText';
+import generateSvgIcon from '@Utils/generateSvgIcon';
+import { hasHandleIcon } from '../handleShape';
 import imageOf from '../imageOf';
 import type { LibraryImages } from '../imageOf';
 import { completeItem } from '../items';
@@ -12,7 +14,11 @@ interface ComparisonProps {
 		Partial<
 			Pick<
 				BeforeAfterAttributes,
-				'showLabels' | 'beforeLabel' | 'afterLabel'
+				| 'showLabels'
+				| 'beforeLabel'
+				| 'afterLabel'
+				| 'handleShape'
+				| 'handleIcon'
 			>
 		>;
 	media?: LibraryImages;
@@ -41,6 +47,12 @@ const Comparison = ( { attributes, media = {} }: ComparisonProps ) => {
 	if ( ! images ) {
 		return null;
 	}
+
+	// Drawn from the icon library of the plugin. The saved markup of the icon is
+	// for PHP, which cleans it: in the editor it could hold a script.
+	const icon = hasHandleIcon( attributes.handleShape )
+		? generateSvgIcon( attributes.handleIcon )
+		: '';
 
 	// The script puts in the value of a smaller screen.
 	const { desktop } = startPositions( attributes.startPosition );
@@ -107,7 +119,14 @@ const Comparison = ( { attributes, media = {} }: ComparisonProps ) => {
 					className="gslider-before-after-divider"
 					aria-hidden="true"
 				>
-					<span className="gslider-before-after-handle"></span>
+					<span className="gslider-before-after-handle">
+						{ icon && (
+							<span
+								className="gslider-before-after-handle-icon"
+								dangerouslySetInnerHTML={ { __html: icon } }
+							/>
+						) }
+					</span>
 				</div>
 			</div>
 		</figure>

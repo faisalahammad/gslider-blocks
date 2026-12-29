@@ -147,6 +147,25 @@ class Comparison {
 	}
 
 	/**
+	 * A picture of the handle and what is around it.
+	 *
+	 * @return {Promise<string>} PNG file in base64.
+	 */
+	async picture() {
+		await this.show();
+		const box = await this.handle.boundingBox();
+		const image = await this.page.screenshot( {
+			clip: {
+				x: box.x + box.width / 2 - 40,
+				y: box.y + box.height / 2 - 40,
+				width: 80,
+				height: 80,
+			},
+		} );
+		return image.toString( 'base64' );
+	}
+
+	/**
 	 * Drags the handle with the mouse. It follows at once, not only after the
 	 * release.
 	 *
@@ -190,6 +209,40 @@ const open = async ( page, slug = 'before-after' ) => {
 	await page.goto( `/${ slug }/` );
 	return new Comparison( page ).ready();
 };
+
+/**
+ * Counts the pixels that clearly differ between two pictures of one size.
+ *
+ * @param {Object}   page     Playwright page.
+ * @param {string[]} pictures Two PNG files in base64.
+ * @return {Promise<number>} How many.
+ */
+const countChanges = ( page, ...pictures ) =>
+	page.evaluate( async ( files ) => {
+		const [ first, second ] = await Promise.all(
+			files.map( async ( file ) => {
+				const image = new window.Image();
+				image.src = `data:image/png;base64,${ file }`;
+				await image.decode();
+				const canvas = document.createElement( 'canvas' );
+				canvas.width = image.width;
+				canvas.height = image.height;
+				const context = canvas.getContext( '2d' );
+				context.drawImage( image, 0, 0 );
+				return context.getImageData( 0, 0, image.width, image.height )
+					.data;
+			} )
+		);
+		let count = 0;
+		for ( let at = 0; at < first.length; at += 4 ) {
+			const isChanged = [ 0, 1, 2 ].some(
+				( tone ) =>
+					Math.abs( first[ at + tone ] - second[ at + tone ] ) > 60
+			);
+			count += isChanged ? 1 : 0;
+		}
+		return count;
+	}, pictures );
 
 const scrolled = ( page ) => page.evaluate( () => window.scrollY );
 
@@ -570,6 +623,33 @@ test( 'before-after: a sticky bar stays on top and keeps the press', async ( {
 	await comparison.expectAt( 50 );
 } );
 
+/**
+ * Opens a page as WordPress prints it in a language from right to left.
+ *
+ * @param {Object} page Playwright page.
+ * @param {string} slug Slug of the page.
+ * @return {Promise<Comparison>} The comparison on it.
+ */
+const openRightToLeft = async ( page, slug = 'before-after' ) => {
+	await page.route( `**/${ slug }/`, async ( route ) => {
+		const response = await route.fetch();
+		// The stylesheet stands in the page itself, so the right-to-left one is
+		// added after it.
+		await route.fulfill( {
+			response,
+			body: ( await response.text() )
+				.replace( '<html ', '<html dir="rtl" ' )
+				.replace(
+					'</head>',
+					'<link rel="stylesheet" href="/wp-content/plugins/gslider-blocks/build/blocks/before-after/style-index-rtl.css"></head>'
+				),
+		} );
+	} );
+	const comparison = await open( page, slug );
+	await expect( comparison.root ).toHaveCSS( 'direction', 'rtl' );
+	return comparison;
+};
+
 test( 'before-after: is not mirrored on a right-to-left page', async ( {
 	page,
 } ) => {
@@ -590,24 +670,7 @@ test( 'before-after: is not mirrored on a right-to-left page', async ( {
 			} );
 		} );
 	const expected = await places( await open( page ) );
-
-	// As WordPress prints a page in such a language. The stylesheet stands in
-	// the page itself, so the right-to-left one is added after it.
-	await page.route( '**/before-after/', async ( route ) => {
-		const response = await route.fetch();
-		await route.fulfill( {
-			response,
-			body: ( await response.text() ).replace(
-				'<html ',
-				'<html dir="rtl" '
-			),
-		} );
-	} );
-	const comparison = await open( page );
-	await page.addStyleTag( {
-		url: '/wp-content/plugins/gslider-blocks/build/blocks/before-after/style-index-rtl.css',
-	} );
-	await expect( comparison.root ).toHaveCSS( 'direction', 'rtl' );
+	const comparison = await openRightToLeft( page );
 	expect( await places( comparison ) ).toEqual( expected );
 	await comparison.expectAt( 50 );
 	await comparison.drag( 30 );
@@ -661,6 +724,63 @@ for ( const colorScheme of [ 'light', 'dark' ] ) {
 			return Object.keys( drawn ).filter( ( name ) => ! drawn[ name ] );
 		} );
 		expect( lost ).toEqual( [] );
+	} );
+}
+
+/** The shapes on the page "before-after-handles". */
+const HANDLES = [ 'none', 'circle', 'pill', 'bar', 'arrows' ];
+
+const showPlainPhotos = ( page, color ) =>
+	page.route( '**/before-after-1-*.svg', ( route ) =>
+		route.fulfill( {
+			contentType: 'image/svg+xml',
+			body: `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500"><rect width="800" height="500" fill="${ color }"/></svg>`,
+		} )
+	);
+
+/**
+ * Expects that a visitor sees when the Tab key reaches the handle.
+ *
+ * @param {Comparison} comparison The comparison.
+ * @param {string}     shape      Shape of its handle, for the message.
+ */
+const expectFocusToShow = async ( comparison, shape ) => {
+	const { page, input } = comparison;
+	await input.focus();
+	await page.keyboard.press( 'Shift+Tab' );
+	await expect( input ).not.toBeFocused();
+	const rest = await comparison.picture();
+	await page.keyboard.press( 'Tab' );
+	await expect( input ).toBeFocused();
+	// The smallest ring has far more pixels than this.
+	await expect
+		.poll(
+			async () => countChanges( page, rest, await comparison.picture() ),
+			{ message: `pixels that the focus changes: ${ shape }` }
+		)
+		.toBeGreaterThan( 100 );
+};
+
+// The ring can have the color of the photo then: white in a dark scheme, black
+// in a light one. Its computed style says nothing about that.
+for ( const [ colorScheme, photo ] of [
+	[ 'light', 'black' ],
+	[ 'dark', 'white' ],
+] ) {
+	test( `before-after: the focus shows on a ${ photo } photo in forced colors`, async ( {
+		page,
+		browserName,
+	} ) => {
+		test.skip( browserName === 'webkit', 'It has no forced colors.' );
+		await page.emulateMedia( { forcedColors: 'active', colorScheme } );
+		await showPlainPhotos( page, photo );
+		await page.goto( '/before-after-handles/' );
+		for ( const [ index, shape ] of HANDLES.entries() ) {
+			await expectFocusToShow(
+				await new Comparison( page, index ).ready(),
+				shape
+			);
+		}
 	} );
 }
 
@@ -815,4 +935,28 @@ test.describe( 'before-after without scripts, with a start position', () => {
 			} );
 		}
 	} );
+} );
+
+test( 'before-after: every handle drags, shows the focus and looks the same from right to left', async ( {
+	page,
+} ) => {
+	await showPlainPhotos( page, 'gray' );
+	await page.goto( '/before-after-handles/' );
+	for ( const [ index, shape ] of HANDLES.entries() ) {
+		const comparison = await new Comparison( page, index ).ready();
+		const picture = await comparison.picture();
+		// Not the page: its text could move the block by a part of a pixel.
+		const turn = ( direction ) =>
+			comparison.root.evaluate( ( root, dir ) => {
+				root.dir = dir;
+			}, direction );
+		await turn( 'rtl' );
+		expect(
+			await countChanges( page, picture, await comparison.picture() ),
+			`pixels that differ from right to left: ${ shape }`
+		).toBe( 0 );
+		await turn( 'ltr' );
+		await comparison.drag( 30 );
+		await expectFocusToShow( comparison, shape );
+	}
 } );

@@ -1,6 +1,16 @@
 /* The labels over the two images. */
 
 /*
+ * From the divider to a label that is seen whole. Registered, so that the
+ * script reads px. An older browser fades the labels as for the first handle.
+ */
+@property --gslider-ba-label-room {
+	syntax: "<length>";
+	inherits: true;
+	initial-value: 36px;
+}
+
+/*
  * For a divider that goes up and down. Each label is at the outer edge of its
  * own image, and the position is the one along the divider.
  */
@@ -50,6 +60,9 @@
 
 .gslider-before-after-wrapper {
 
+	/* 14px beside the handle. A small one, or none, has the room of 44px. */
+	--gslider-ba-label-room: max(36px, calc(var(--gslider-ba-depth) / 2 + 14px));
+
 	/* Each one is at the edge of its own image. */
 	.gslider-before-after-label {
 
@@ -58,15 +71,15 @@
 		 * space below, the padding and about "Before". It then stands outside the
 		 * frame, which cuts it off for the eye but not for a screen reader.
 		 */
-		--gslider-ba-label-edge: min(14px, (50% - 74px - 3.4em) * 999);
+		--gslider-ba-label-edge: min(14px, (50% - 38px - var(--gslider-ba-label-room) - 3.4em) * 999);
 
 		position: absolute;
 		z-index: 2;
 		bottom: 14px;
 		box-sizing: border-box;
 
-		/* 14px to the edge, and 36px to a divider in the middle. */
-		max-width: calc(50% - 50px);
+		/* 14px to the edge, and the room to a divider in the middle. */
+		max-width: calc(50% - 14px - var(--gslider-ba-label-room));
 
 		/* 28px high, or more with a larger text. */
 		padding: max(0px, (28px - 1.3em) / 2) 12px;

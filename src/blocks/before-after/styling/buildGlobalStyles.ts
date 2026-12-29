@@ -27,7 +27,7 @@ interface Background {
  * @param value    Value, skipped when empty. Zero is a value.
  * @return Declaration or an empty string.
  */
-const declare = (
+export const declare = (
 	property: string,
 	value: string | number | null | undefined
 ) =>
@@ -42,7 +42,7 @@ const declare = (
  * @param declarations Declarations, empty ones are left out.
  * @return Rule or an empty string.
  */
-const rule = ( selector: string, declarations: string[] ) => {
+export const rule = ( selector: string, declarations: string[] ) => {
 	const body = declarations.filter( Boolean ).join( ' ' );
 	return body ? `${ selector } { ${ body } }` : '';
 };

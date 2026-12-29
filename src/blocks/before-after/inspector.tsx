@@ -9,8 +9,10 @@ import { useState, memo } from '@wordpress/element';
 import InspectorControl from '@Components/inspector-controls';
 import AdvancedTab from '@Carousel/inspector/AdvancedTab';
 import ComparisonPanel from './inspector/general/ComparisonPanel';
+import HandlePanel from './inspector/general/HandlePanel';
 import ImagesPanel from './inspector/general/ImagesPanel';
 import LabelsPanel from './inspector/general/LabelsPanel';
+import HandleStylePanel from './inspector/styles/HandleStylePanel';
 import LabelsStylePanel from './inspector/styles/LabelsStylePanel';
 import type { Device, InspectorProps } from './types';
 
@@ -27,7 +29,7 @@ const Inspector = ( { attributes, setAttributes }: InspectorProps ) => {
 	const togglePanel = ( panel: string ) =>
 		setOpenPanel( ( open ) => ( open === panel ? null : panel ) );
 	const [ openStylePanel, setOpenStylePanel ] = useState< string | null >(
-		'labels'
+		'handle'
 	);
 	const toggleStylePanel = ( panel: string ) =>
 		setOpenStylePanel( ( open ) => ( open === panel ? null : panel ) );
@@ -53,6 +55,12 @@ const Inspector = ( { attributes, setAttributes }: InspectorProps ) => {
 						openPanel={ openPanel }
 						onTogglePanel={ togglePanel }
 					/>
+					<HandlePanel
+						attributes={ attributes }
+						setAttributes={ setAttributes }
+						openPanel={ openPanel }
+						onTogglePanel={ togglePanel }
+					/>
 					<LabelsPanel
 						attributes={ attributes }
 						setAttributes={ setAttributes }
@@ -62,13 +70,21 @@ const Inspector = ( { attributes, setAttributes }: InspectorProps ) => {
 				</>
 			}
 			styleControls={
-				<LabelsStylePanel
-					attributes={ attributes }
-					setAttributes={ setAttributes }
-					deviceType={ attributes.deviceType as Device }
-					openPanel={ openStylePanel }
-					onTogglePanel={ toggleStylePanel }
-				/>
+				<>
+					<HandleStylePanel
+						attributes={ attributes }
+						setAttributes={ setAttributes }
+						openPanel={ openStylePanel }
+						onTogglePanel={ toggleStylePanel }
+					/>
+					<LabelsStylePanel
+						attributes={ attributes }
+						setAttributes={ setAttributes }
+						deviceType={ attributes.deviceType as Device }
+						openPanel={ openStylePanel }
+						onTogglePanel={ toggleStylePanel }
+					/>
+				</>
 			}
 			advancedControls={
 				<AdvancedTab

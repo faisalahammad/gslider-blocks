@@ -1,0 +1,1 @@
+.gslider-before-after-test0001.gslider-before-after-wrapper { --gslider-ba-line-color: #abcdef; --gslider-ba-handle-color: #123456; --gslider-ba-handle-background: rgba(0, 0, 0, 0.5); }

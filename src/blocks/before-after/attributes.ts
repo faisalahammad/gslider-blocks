@@ -1,6 +1,7 @@
 /* eslint-disable import/no-unresolved */
 import sharedGlobalAttributes from '@Carousel/attributes/globalAttributes';
 import comparisonAttributes from './attributes/comparisonAttributes';
+import handleAttributes from './attributes/handleAttributes';
 import itemsAttributes from './attributes/itemsAttributes';
 import labelAttributes from './attributes/labelAttributes';
 
@@ -16,6 +17,7 @@ const attributes = {
 	...itemsAttributes,
 	...comparisonAttributes,
 	...labelAttributes,
+	...handleAttributes,
 	...globalAttributes,
 };
 

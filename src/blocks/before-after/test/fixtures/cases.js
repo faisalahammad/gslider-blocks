@@ -10,6 +10,7 @@
  */
 import allDefinitions from '../../attributes';
 import labelDefinitions from '../../attributes/labelAttributes';
+import handleDefinitions from '../../attributes/handleAttributes';
 import {
 	attributeSets,
 	DEVICES,
@@ -19,23 +20,28 @@ import {
 
 const BLOCK_ID = 'gslider-before-after-test0001';
 
-// The settings of a later group have sets of their own, below. So the frozen
-// files of the wrapper stay as they are.
-const definitions = Object.fromEntries(
-	Object.entries( allDefinitions ).filter(
-		( [ name ] ) => ! ( name in labelDefinitions )
-	)
-);
-const labels = attributeSets( labelDefinitions, BLOCK_ID, {} );
+const without = ( all, left ) =>
+	Object.fromEntries(
+		Object.entries( all ).filter( ( [ name ] ) => ! ( name in left ) )
+	);
 
-const sets = attributeSets( definitions, BLOCK_ID, {} );
-export const defaults = { ...sets.defaults, ...labels.defaults };
+export const { defaults } = attributeSets( allDefinitions, BLOCK_ID, {} );
+
+// A group of settings that came later has sets of its own, so that the files of
+// the first cases stay as they are.
+const sets = attributeSets(
+	without( allDefinitions, { ...handleDefinitions, ...labelDefinitions } ),
+	BLOCK_ID,
+	{}
+);
+const handle = attributeSets( handleDefinitions, BLOCK_ID, {} );
+const labels = attributeSets( labelDefinitions, BLOCK_ID, {} );
 const { shown, empty, withoutDevices, onlyOn, everyBackground } = sets;
 
 export default [
 	{ name: 'defaults', attributes: defaults },
-	{ name: 'shown', attributes: { ...labels.defaults, ...shown } },
-	{ name: 'empty', attributes: { ...labels.defaults, ...empty } },
+	{ name: 'shown', attributes: { ...defaults, ...shown } },
+	{ name: 'empty', attributes: { ...defaults, ...empty } },
 
 	{
 		name: 'z-index-zero',
@@ -53,13 +59,13 @@ export default [
 	// These show a condition that asks for another device than the rule prints.
 	...DEVICES.map( ( device ) => ( {
 		name: `only-${ device.toLowerCase() }`,
-		attributes: { ...labels.defaults, ...shown, ...onlyOn( device ) },
+		attributes: { ...defaults, ...shown, ...onlyOn( device ) },
 	} ) ),
 
 	...Object.entries( GRADIENTS ).map( ( [ name, values ] ) => ( {
 		name,
 		attributes: {
-			...labels.defaults,
+			...defaults,
 			...shown,
 			...everyBackground( values ),
 		},
@@ -73,7 +79,7 @@ export default [
 
 	{
 		name: 'border-none',
-		attributes: { ...labels.defaults, ...shown, globalBorder: 'none' },
+		attributes: { ...defaults, ...shown, globalBorder: 'none' },
 	},
 
 	{ name: 'labels', attributes: { ...defaults, ...labels.shown } },
@@ -96,5 +102,28 @@ export default [
 	{
 		name: 'labels-without-devices',
 		attributes: { ...defaults, ...labels.withoutDevices },
+	},
+	{ name: 'handle', attributes: { ...defaults, ...handle.shown } },
+	{ name: 'handle-empty', attributes: { ...defaults, ...handle.empty } },
+	...DEVICES.map( ( device ) => ( {
+		name: `handle-only-${ device.toLowerCase() }`,
+		attributes: { ...defaults, ...handle.onlyOn( device ) },
+	} ) ),
+	{
+		name: 'handle-null',
+		attributes: {
+			...defaults,
+			handleSize: { Desktop: null, Tablet: 40, Mobile: null },
+			dividerWidth: { Desktop: 0, Tablet: null, Mobile: null },
+		},
+	},
+	{
+		name: 'handle-colors-without-border',
+		attributes: {
+			...defaults,
+			handleColor: '#123456',
+			handleBackgroundColor: 'rgba(0, 0, 0, 0.5)',
+			dividerColor: '#abcdef',
+		},
 	},
 ];

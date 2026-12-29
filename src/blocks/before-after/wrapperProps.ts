@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react';
 import startPositions from './startPosition';
 import verticalClasses from './verticalClasses';
+import { handleShape as shapeOf } from './handleShape';
 import type { BeforeAfterAttributes } from './types';
 
 /**
@@ -61,6 +62,8 @@ const labelClasses = ( {
  * @param attributes.orientation     `horizontal` or `vertical`, per device.
  * @param attributes.labelVisibility `always` or `hover`.
  * @param attributes.labelPosition   `start`, `center` or `end`.
+ * @param attributes.handleShape     Shape of the handle.
+ * @param attributes.showDivider     Whether the line shows.
  * @return Class names, style and, when there is one, the ID.
  */
 const wrapperProps = ( {
@@ -74,6 +77,8 @@ const wrapperProps = ( {
 	orientation,
 	labelVisibility,
 	labelPosition,
+	handleShape,
+	showDivider,
 }: Pick<
 	BeforeAfterAttributes,
 	| 'blockId'
@@ -86,7 +91,10 @@ const wrapperProps = ( {
 	| 'orientation'
 	| 'labelVisibility'
 	| 'labelPosition'
+	| 'handleShape'
+	| 'showDivider'
 > ) => {
+	const shape = shapeOf( handleShape );
 	const id = cleanName( globalID );
 	const { desktop, tablet, mobile } = startPositions( startPosition );
 
@@ -99,6 +107,8 @@ const wrapperProps = ( {
 			...verticalClasses( orientation ),
 			...moveClasses( moveOn, hoverReturn ),
 			...labelClasses( { labelVisibility, labelPosition } ),
+			shape === 'circle' ? '' : `is-handle-${ shape }`,
+			showDivider === false ? 'has-no-divider' : '',
 			// Only the white space PHP splits at: a no-break space is no gap.
 			...globalClass.split( /[ \t\n\v\f\r]+/ ).map( cleanName ),
 		]

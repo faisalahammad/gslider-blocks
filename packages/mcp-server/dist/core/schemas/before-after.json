@@ -8,7 +8,7 @@
   "slideField": "items",
   "presets": [],
   "allowedEffects": {},
-  "totalAttributes": 95,
+  "totalAttributes": 105,
   "slideItemSchema": {
     "type": "object",
     "properties": {
@@ -53,6 +53,13 @@
     "globalBoxShadowValuesSwitcher": [
       "normal",
       "hover"
+    ],
+    "handleShape": [
+      "circle",
+      "pill",
+      "bar",
+      "arrows",
+      "none"
     ],
     "labelPosition": [
       "start",
@@ -259,6 +266,54 @@
         "Tablet": "px",
         "Mobile": "px"
       }
+    },
+    "handleShape": {
+      "type": "string",
+      "default": "circle"
+    },
+    "handleIcon": {
+      "type": "string",
+      "default": ""
+    },
+    "handleIconHtml": {
+      "type": "string",
+      "default": ""
+    },
+    "handleSize": {
+      "type": "object",
+      "default": {
+        "Desktop": "",
+        "Tablet": "",
+        "Mobile": ""
+      }
+    },
+    "handleColor": {
+      "type": "string",
+      "default": ""
+    },
+    "handleBackgroundColor": {
+      "type": "string",
+      "default": ""
+    },
+    "handleBorderColor": {
+      "type": "string",
+      "default": ""
+    },
+    "showDivider": {
+      "type": "boolean",
+      "default": true
+    },
+    "dividerWidth": {
+      "type": "object",
+      "default": {
+        "Desktop": "",
+        "Tablet": "",
+        "Mobile": ""
+      }
+    },
+    "dividerColor": {
+      "type": "string",
+      "default": ""
     },
     "globalMarginUnits": {
       "type": "object",

@@ -4,8 +4,8 @@
  */
 const { test, expect } = require( '../slider' );
 
-const [ TYPED, ON_HOVER, OFF, NARROW, RIGHT_TO_LEFT, TINY ] = [
-	0, 1, 2, 3, 4, 5,
+const [ TYPED, ON_HOVER, OFF, NARROW, RIGHT_TO_LEFT, TINY, LARGE_HANDLE ] = [
+	0, 1, 2, 3, 4, 5, 6,
 ];
 
 const open = async ( page, index, dir ) => {
@@ -261,3 +261,68 @@ test( 'in a narrow column a long label keeps its beginning, and a tiny one shows
 	expect( after.start ).toBeGreaterThanOrEqual( width );
 	await expect( tiny ).toMatchAriaSnapshot( '- text: Before After' );
 } );
+
+for ( const [ index, name ] of [
+	'circle',
+	'pill',
+	'pair of arrows',
+	'circle that goes up and down',
+].entries() ) {
+	for ( const width of [ 1280, 390 ] ) {
+		test( `a large ${ name } never lies on a label that can be read, ${ width }px`, async ( {
+			page,
+		} ) => {
+			await page.setViewportSize( { width, height: 900 } );
+			// No glide to wait for.
+			await page.emulateMedia( { reducedMotion: 'reduce' } );
+			const root = await open( page, LARGE_HANDLE + index );
+			const input = root.getByRole( 'slider' );
+			const whole = { before: 0, after: 0 };
+			for ( let value = 0; value <= 100; value++ ) {
+				await input.fill( String( value ) );
+				const labels = await root.evaluate( async ( wrapper ) => {
+					// The labels follow in the next frame at the latest.
+					await new Promise( ( resolve ) =>
+						window.requestAnimationFrame( () =>
+							window.requestAnimationFrame( resolve )
+						)
+					);
+					const boxOf = ( element ) =>
+						element.getBoundingClientRect();
+					const handle = boxOf(
+						wrapper.querySelector( '.gslider-before-after-handle' )
+					);
+					return [ 'before', 'after' ].map( ( side ) => {
+						const label = wrapper.querySelector(
+							`.gslider-before-after-label.is-${ side }`
+						);
+						const box = boxOf( label );
+						return {
+							side,
+							opacity: Number(
+								window.getComputedStyle( label ).opacity
+							),
+							isUnder:
+								box.left < handle.right &&
+								box.right > handle.left &&
+								box.top < handle.bottom &&
+								box.bottom > handle.top,
+						};
+					} );
+				} );
+				for ( const { side, opacity, isUnder } of labels ) {
+					if ( isUnder ) {
+						expect(
+							opacity,
+							`${ side } at ${ value }`
+						).toBeLessThan( 0.45 );
+					}
+					whole[ side ] += opacity === 1 ? 1 : 0;
+				}
+			}
+			// Both can be read somewhere.
+			expect( whole.before ).toBeGreaterThan( 3 );
+			expect( whole.after ).toBeGreaterThan( 3 );
+		} );
+	}
+}

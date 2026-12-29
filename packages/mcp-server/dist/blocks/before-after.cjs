@@ -495,6 +495,29 @@ var comparisonAttributes = {
 };
 var comparisonAttributes_default = comparisonAttributes;
 
+// ../../src/blocks/before-after/attributes/handleAttributes.ts
+var handleAttributes = {
+  /** `circle`, `pill`, `bar`, `arrows` or `none` */
+  handleShape: { type: "string", default: "circle" },
+  /** Slug in the icon library. Empty shows the two built-in arrows */
+  handleIcon: { type: "string", default: "" },
+  handleIconHtml: { type: "string", default: "" },
+  handleSize: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  handleColor: { type: "string", default: "" },
+  handleBackgroundColor: { type: "string", default: "" },
+  handleBorderColor: { type: "string", default: "" },
+  showDivider: { type: "boolean", default: true },
+  dividerWidth: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  dividerColor: { type: "string", default: "" }
+};
+var handleAttributes_default = handleAttributes;
+
 // ../../src/blocks/before-after/attributes/itemsAttributes.ts
 var itemsAttributes = {
   items: {
@@ -581,6 +604,7 @@ var attributes = {
   ...itemsAttributes_default,
   ...comparisonAttributes_default,
   ...labelAttributes_default,
+  ...handleAttributes_default,
   ...globalAttributes2
 };
 var attributes_default = attributes;
@@ -754,10 +778,43 @@ var buildLabelStyles = (attributes2, device) => {
   return body ? `.${blockId}.gslider-before-after-wrapper .gslider-before-after-label { ${body} }` : "";
 };
 
+// ../../src/blocks/before-after/styling/buildHandleStyles.ts
+var px = (value) => value === void 0 || value === null || value === "" ? "" : `${value}px`;
+var buildHandleStyles = (attributes2, device) => {
+  const {
+    blockId,
+    handleSize,
+    handleColor,
+    handleBackgroundColor,
+    handleBorderColor,
+    dividerWidth,
+    dividerColor
+  } = attributes2;
+  const colors = device === "Desktop" ? [
+    declare("--gslider-ba-line-color", dividerColor),
+    declare("--gslider-ba-handle-color", handleColor),
+    declare(
+      "--gslider-ba-handle-background",
+      handleBackgroundColor
+    ),
+    declare(
+      "--gslider-ba-handle-border-color",
+      handleBorderColor
+    ),
+    handleBorderColor ? declare("--gslider-ba-handle-border-width", "2px") : ""
+  ] : [];
+  return rule(`.${blockId}.gslider-before-after-wrapper`, [
+    declare("--gslider-ba-line-width", px(dividerWidth?.[device])),
+    declare("--gslider-ba-handle-size", px(handleSize?.[device])),
+    ...colors
+  ]);
+};
+
 // ../../src/blocks/before-after/styling.ts
 var rulesFor = (attributes2, device) => [
   buildGlobalStyles(attributes2, device),
-  buildLabelStyles(attributes2, device)
+  buildLabelStyles(attributes2, device),
+  buildHandleStyles(attributes2, device)
 ].join(" ").trim();
 var generateBeforeAfterStyle = (attributes2) => {
   const desktop = rulesFor(attributes2, "Desktop");

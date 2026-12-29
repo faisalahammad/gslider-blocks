@@ -13,6 +13,7 @@
 namespace GSlider\Blocks\BeforeAfter;
 
 use GSlider\Carousel\AttributeSanitizer;
+use GSlider\Carousel\IconMarkup;
 use GSlider\Carousel\WrapperBuilder;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -45,6 +46,15 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
          * @var string[]
          */
         private const PROTOCOLS = array( 'http', 'https' );
+
+        /**
+         * Shapes of the handle that have a class of their own.
+         *
+         * @since 1.2.6
+         *
+         * @var string[]
+         */
+        private const HANDLE_SHAPES = array( 'pill', 'bar', 'arrows', 'none' );
 
         /**
          * Renders the block.
@@ -148,7 +158,7 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
             $output .= ' aria-label="' . esc_attr( __( 'Compare before and after', 'gslider-blocks' ) ) . '"';
             $output .= ' aria-valuetext="' . esc_attr( str_replace( '{value}', (string) $start, $value_text ) ) . '"';
             $output .= ' data-value-text="' . esc_attr( $value_text ) . '">';
-            $output .= '<div class="gslider-before-after-divider" aria-hidden="true"><span class="gslider-before-after-handle"></span></div>';
+            $output .= '<div class="gslider-before-after-divider" aria-hidden="true"><span class="gslider-before-after-handle">' . self::render_handle_icon( $attributes ) . '</span></div>';
             $output .= '</div></figure>';
 
             return $output;
@@ -196,6 +206,39 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
             }
 
             return implode( ' ', $classes );
+        }
+
+        /**
+         * The shape of the handle; an unknown one is a circle.
+         *
+         * @since 1.2.6
+         *
+         * @param array $attributes Block attributes.
+         * @return string `circle`, `pill`, `bar`, `arrows` or `none`.
+         */
+        private static function handle_shape( array $attributes ): string {
+            $shape = $attributes['handleShape'] ?? '';
+            return in_array( $shape, self::HANDLE_SHAPES, true ) ? $shape : 'circle';
+        }
+
+        /**
+         * Renders the picked icon of the handle. Without one the stylesheet draws two arrows.
+         *
+         * @since 1.2.6
+         *
+         * @param array $attributes Block attributes.
+         * @return string The icon, or an empty string for a shape that has no room for it.
+         */
+        private static function render_handle_icon( array $attributes ): string {
+            if ( in_array( self::handle_shape( $attributes ), array( 'bar', 'none' ), true ) ) {
+                return '';
+            }
+
+            // Sanitized there.
+            $icon = IconMarkup::resolve( $attributes, 'handleIcon', '' );
+            // An SVG can be left without anything to draw. The arrows are better than an empty handle.
+            $is_drawn = 1 === preg_match( '/<(?:path|circle|ellipse|rect|polygon|polyline|line)\b/i', $icon );
+            return $is_drawn ? '<span class="gslider-before-after-handle-icon">' . $icon . '</span>' : '';
         }
 
         /**
@@ -331,6 +374,7 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
         private static function wrapper_attributes( array $attributes ): string {
             $block_id  = $attributes['blockId'] ?? '';
             $global_id = $attributes['globalID'] ?? '';
+            $shape     = self::handle_shape( $attributes );
             $classes   = array(
                 'gslider-before-after-wrapper',
                 is_string( $block_id ) ? sanitize_html_class( $block_id ) : '',
@@ -339,6 +383,8 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
                 self::vertical_classes( $attributes ),
                 self::move_classes( $attributes ),
                 self::label_classes( $attributes ),
+                'circle' !== $shape ? 'is-handle-' . $shape : '',
+                false === ( $attributes['showDivider'] ?? true ) ? 'has-no-divider' : '',
                 AttributeSanitizer::sanitize_global_classes( $attributes['globalClass'] ?? '' ),
             );
 

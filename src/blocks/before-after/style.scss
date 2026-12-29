@@ -1,6 +1,6 @@
 /* Before/After - two pictures of the same thing, compared in one frame. */
 
-@use "../../carousel/styles/focus-ring" as *;
+@use "styles/handle";
 @use "styles/labels";
 
 /*
@@ -21,64 +21,8 @@
 		cursor: ns-resize;
 	}
 
+	@include handle.up-down;
 	@include labels.up-down;
-
-	.gslider-before-after-divider {
-		--gslider-ba-place: var(--gslider-ba-position);
-		--gslider-ba-handle: clamp(28px, var(--gslider-ba-place), calc(100% - 28px));
-
-		&::before {
-			inset-block: var(--gslider-ba-place) auto;
-			inset-inline: 0;
-			width: auto;
-			height: 2px;
-			margin-block-start: -1px;
-			margin-inline-start: 0;
-		}
-
-		&::after {
-			top: var(--gslider-ba-handle);
-			inset-inline-start: 50%;
-			cursor: ns-resize;
-		}
-	}
-
-	.gslider-before-after-handle {
-		top: var(--gslider-ba-handle);
-		inset-inline-start: 50%;
-		cursor: ns-resize;
-
-		&::before,
-		&::after {
-			inset-inline: 0;
-			margin-block: 0;
-			margin-inline: auto;
-		}
-
-		&::before {
-			top: 12px;
-			rotate: 45deg;
-		}
-
-		&::after {
-			top: auto;
-			bottom: 12px;
-			rotate: 225deg;
-		}
-	}
-
-	/*
-	 * The page scrolls the same way, so only the handle keeps a finger. The area
-	 * around it is a pseudo-element, which takes this from the divider. A handle
-	 * that is not dragged leaves the finger to the page.
-	 */
-	&:not(.is-move-click) {
-
-		.gslider-before-after-divider,
-		.gslider-before-after-handle {
-			touch-action: pan-x;
-		}
-	}
 
 	/* The after image is the upper part, and the share counts from below. */
 	&.is-swapped {
@@ -90,18 +34,6 @@
 
 		.gslider-before-after-divider {
 			--gslider-ba-place: calc(100% - var(--gslider-ba-position));
-		}
-	}
-
-	@media (forced-colors: active) {
-
-		.gslider-before-after-divider::before {
-			width: auto;
-			height: 4px;
-			margin-block-start: -2px;
-			margin-inline-start: 0;
-			border-block: 1px solid CanvasText;
-			border-inline: 0;
 		}
 	}
 }
@@ -123,7 +55,7 @@
 	--gslider-ba-flow: ltr;
 
 	/* The arrows of the handle are drawn the same way in every frame. */
-	--gslider-ba-arrows: ltr;
+	--gslider-ba-arrows-flow: ltr;
 
 	/* The share of the before image, always with a percent sign. */
 	--gslider-ba-position: var(--gslider-ba-start-desktop, 50%);
@@ -253,116 +185,6 @@
 		opacity: 0;
 		appearance: none;
 		pointer-events: none;
-	}
-
-	/* Covers the frame, so that the line and the handle count from its edges. */
-	.gslider-before-after-divider {
-
-		/*
-		 * The center of the handle. It keeps 28px from the edges, so the whole
-		 * handle and the focus ring around it show at 0 and at 100.
-		 */
-		--gslider-ba-handle: clamp(28px, var(--gslider-ba-position), calc(100% - 28px));
-
-		position: absolute;
-		z-index: 3;
-		inset: 0;
-		pointer-events: none;
-
-		&::before {
-			content: "";
-			position: absolute;
-			inset-block: 0;
-			inset-inline-start: var(--gslider-ba-position);
-			width: 2px;
-			margin-inline-start: -1px;
-			background: #fff;
-			box-shadow: 0 0 0 1px rgba(14, 18, 22, 0.55);
-		}
-
-		/* A press this near takes the handle, also when it is drawn smaller. */
-		&::after {
-			content: "";
-			position: absolute;
-			top: 50%;
-			inset-inline-start: var(--gslider-ba-handle);
-			width: 24px;
-			height: 24px;
-			margin-block-start: -12px;
-			margin-inline-start: -12px;
-			cursor: ew-resize;
-			pointer-events: auto;
-		}
-	}
-
-	/* Light with a dark rim, to stand out on any photo. */
-	.gslider-before-after-handle {
-		position: absolute;
-		top: 50%;
-		inset-inline-start: var(--gslider-ba-handle);
-		box-sizing: border-box;
-		width: 44px;
-		height: 44px;
-		margin-block-start: -22px;
-		margin-inline-start: -22px;
-		border-radius: 50%;
-		background: #fff;
-		box-shadow: 0 0 0 1.5px rgba(14, 18, 22, 0.7), 0 6px 16px -2px rgba(14, 18, 22, 0.4);
-		color: #0e1216;
-		cursor: ew-resize;
-		pointer-events: auto;
-
-		/* The two arrows: a corner of a square, turned. */
-		&::before,
-		&::after {
-			content: "";
-			position: absolute;
-			top: 50%;
-			box-sizing: border-box;
-			direction: var(--gslider-ba-arrows);
-			width: 8px;
-			height: 8px;
-			margin-block-start: -4px;
-			border-block-start: 2px solid currentcolor;
-			border-inline-start: 2px solid currentcolor;
-		}
-
-		&::before {
-			inset-inline-start: 12px;
-			rotate: -45deg;
-		}
-
-		&::after {
-			inset-inline-end: 12px;
-			rotate: 135deg;
-		}
-	}
-
-	/* The input is not seen: the handle shows its focus. Not after a press. */
-	&:not(.is-pointer-focus) .gslider-before-after-range:focus-visible + .gslider-before-after-divider .gslider-before-after-handle {
-
-		@include focus-ring;
-	}
-
-	/* Shadows are gone and backgrounds have one color: borders draw the edges. */
-	@media (forced-colors: active) {
-
-		.gslider-before-after-divider::before {
-			box-sizing: border-box;
-			width: 4px;
-			margin-inline-start: -2px;
-			border-inline: 1px solid CanvasText;
-		}
-
-		.gslider-before-after-handle {
-			border: 2px solid CanvasText;
-		}
-
-		/* A ring around the handle can have the color of the photo behind it. */
-		&:not(.is-pointer-focus) .gslider-before-after-range:focus-visible + .gslider-before-after-divider .gslider-before-after-handle {
-			outline: 2px solid CanvasText;
-			outline-offset: -7px;
-		}
 	}
 
 	/* The ranges meet without a gap, also at a width that is no whole number. */
