@@ -1888,5 +1888,37 @@
 				"alt": "Not read"
 			}
 		}
+	},
+	{
+		"name": "type-diagonal",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"compareType": "diagonal",
+			"diagonalAngle": {
+				"Desktop": -20,
+				"Tablet": "",
+				"Mobile": 0
+			},
+			"orientation": {
+				"Desktop": "horizontal",
+				"Tablet": "",
+				"Mobile": "vertical"
+			},
+			"swapSides": true,
+			"handleShape": "pill",
+			"moveOn": "click",
+			"startPosition": {
+				"Desktop": 30,
+				"Tablet": "",
+				"Mobile": ""
+			},
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeUrl": "https://example.com/before.jpg",
+					"afterUrl": "https://example.com/after.jpg"
+				}
+			]
+		}
 	}
 ]

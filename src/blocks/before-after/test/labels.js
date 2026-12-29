@@ -83,6 +83,37 @@ describe( 'labelOpacity', () => {
 			} );
 		}
 	);
+
+	// The labels are at the bottom of a frame 200px high, 172px to 200px down.
+	const CROSS = {
+		before: { start: 172, end: 200 },
+		after: { start: 172, end: 200 },
+		size: 200,
+	};
+
+	it( 'counts from the seam at the label, not from the divider', () => {
+		// The seam ends 40px further to the left at the bottom.
+		const near = shareAt( 74 + 40 + 24 );
+		expect( labelOpacity( near, PLACES, 10, CROSS ).before ).toBeCloseTo(
+			0.5
+		);
+		expect( labelOpacity( near, PLACES, 0, CROSS ).before ).toBe( 1 );
+		// To the right with the other slant, over the after label: its lower
+		// end is the nearer one.
+		const far = shareAt( 336 - 40 - 24 );
+		expect( labelOpacity( far, PLACES, -10, CROSS ).after ).toBeCloseTo(
+			0.5
+		);
+		// At the upper end of the label it leans less.
+		expect(
+			labelOpacity( shareAt( 336 + 28.8 - 24 ), PLACES, 10, CROSS ).after
+		).toBeCloseTo( 0.5 );
+		// Mirrored: the seam leans the same way for the eye.
+		expect(
+			labelOpacity( shareAt( SIZE - 64 - 40 - 24 ), MIRRORED, 10, CROSS )
+				.after
+		).toBeCloseTo( 0.5 );
+	} );
 } );
 
 describe( 'fadeLabels', () => {
@@ -179,6 +210,28 @@ describe( 'fadeLabels', () => {
 		stop();
 		jest.restoreAllMocks();
 		delete global.ResizeObserver;
+	} );
+
+	it( 'counts from a seam that leans only for a type that has one', async () => {
+		stop();
+		// The browser gives this to every type, as it is registered.
+		const { getPropertyValue } = window.CSSStyleDeclaration.prototype;
+		jest.spyOn(
+			window.CSSStyleDeclaration.prototype,
+			'getPropertyValue'
+		).mockImplementation( function ( name ) {
+			return name === '--gslider-ba-lean'
+				? '-13.4%'
+				: getPropertyValue.call( this, name );
+		} );
+		await moveTo( 30 );
+		stop = fadeLabels( wrapper );
+		sizes.tell();
+		expect( shown() ).toEqual( [ '1', '1' ] );
+		stop();
+		stop = fadeLabels( wrapper, true );
+		sizes.tell();
+		expect( shown() ).toEqual( [ '0', '1' ] );
 	} );
 
 	it( 'waits for the sizes, then follows the divider', async () => {

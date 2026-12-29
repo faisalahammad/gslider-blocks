@@ -295,4 +295,15 @@ export default [
 			watermarkType: 'image',
 		},
 	},
+	{
+		// With the two values of the line, which the seam has too.
+		name: 'type-diagonal',
+		attributes: {
+			...defaults,
+			compareType: 'diagonal',
+			dividerWidth: { Desktop: 4, Tablet: '', Mobile: '' },
+			dividerColor: '#123456',
+			diagonalAngle: { Desktop: '30', Tablet: '', Mobile: 0 },
+		},
+	},
 ];

@@ -227,6 +227,7 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
                 case 'switch':
                     $picture = self::render_switch( $before . $after, $labels, $words, $attributes );
                     break;
+                case 'diagonal': // The stylesheet cuts it another way.
                 default:
                     $picture = self::render_wipe( $before . $after, $labels, $start, $value_text, $attributes );
             }

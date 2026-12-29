@@ -33,6 +33,11 @@ return [
 	'items' => [],
 	'compareType' => 'wipe',
 	'switchMode' => 'buttons',
+	'diagonalAngle' => [
+		'Desktop' => 15,
+		'Tablet' => 15,
+		'Mobile' => 15,
+	],
 	'swapSides' => false,
 	'orientation' => [
 		'Desktop' => 'horizontal',

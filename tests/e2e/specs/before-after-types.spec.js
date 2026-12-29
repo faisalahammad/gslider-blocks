@@ -484,3 +484,242 @@ test.describe( 'before-after as a switch', () => {
 		} );
 	} );
 } );
+
+test.describe( 'before-after as a diagonal', () => {
+	/**
+	 * Which image shows at the top and at the bottom of the picture, in steps of
+	 * 10 percent from the left.
+	 *
+	 * @param {Comparison} comparison Comparison on the page.
+	 * @return {Promise<string[]>} A letter per step: before or after.
+	 */
+	const look = ( { frame } ) =>
+		frame.evaluate( ( element ) => {
+			const { left, top, width, height } =
+				element.getBoundingClientRect();
+			return [ 0.01, 0.99 ].map( ( down ) =>
+				[ 5, 15, 25, 35, 45, 55, 65, 75, 85, 95 ]
+					.map( ( across ) =>
+						document
+							.elementsFromPoint(
+								left + ( width * across ) / 100,
+								top + height * down
+							)
+							.find( ( part ) => part.matches( 'img' ) )
+							.classList.contains( 'is-before' )
+							? 'b'
+							: 'a'
+					)
+					.join( '' )
+			);
+		} );
+	const labels = ( { root } ) =>
+		root
+			.locator( '.gslider-before-after-label' )
+			.evaluateAll( ( all ) =>
+				all.map( ( label ) =>
+					Number( window.getComputedStyle( label ).opacity )
+				)
+			);
+
+	test( 'the seam leans, and is gone at both ends', async ( { page } ) => {
+		const comparison = await open( page, 'before-after-diagonal' );
+		expect( await look( comparison ) ).toEqual( [
+			'bbbbbbbbaa',
+			'bbaaaaaaaa',
+		] );
+		await comparison.input.focus();
+		await page.keyboard.press( 'End' );
+		await expect
+			.poll( () => look( comparison ) )
+			.toEqual( [ 'bbbbbbbbbb', 'bbbbbbbbbb' ] );
+		await page.keyboard.press( 'Home' );
+		await expect
+			.poll( () => look( comparison ) )
+			.toEqual( [ 'aaaaaaaaaa', 'aaaaaaaaaa' ] );
+	} );
+
+	for ( const dir of [ 'ltr', 'rtl' ] ) {
+		test( `the handle is on the seam, and the images change their sides only: ${ dir }`, async ( {
+			page,
+		} ) => {
+			const comparison = await open( page, 'before-after-diagonal' );
+			const { root, input } = comparison;
+			await root.evaluate( ( wrapper, value ) => {
+				wrapper.parentElement.dir = value;
+			}, dir );
+			// The seam leans the same way for the eye.
+			await expect
+				.poll( () => look( comparison ) )
+				.toEqual(
+					dir === 'rtl'
+						? [ 'aaaaaaaabb', 'aabbbbbbbb' ]
+						: [ 'bbbbbbbbaa', 'bbaaaaaaaa' ]
+				);
+			// The images on both sides of the handle, 30px from its center.
+			const around = () =>
+				root.evaluate( ( wrapper ) => {
+					const { left, top, width, height } = wrapper
+						.querySelector( '.gslider-before-after-handle' )
+						.getBoundingClientRect();
+					return [ -30, 30 ].map( ( way ) =>
+						document
+							.elementsFromPoint(
+								left + width / 2 + way,
+								top + height / 2
+							)
+							.find( ( part ) => part.matches( 'img' ) )
+							.classList.contains( 'is-before' )
+							? 'before'
+							: 'after'
+					);
+				} );
+			const sides = [ 'before', 'after' ];
+			for ( const value of [ '20', '50', '80' ] ) {
+				await input.fill( value );
+				await page.waitForTimeout( 600 );
+				expect( await around() ).toEqual(
+					dir === 'rtl' ? [ ...sides ].reverse() : sides
+				);
+			}
+		} );
+	}
+
+	for ( const [
+		name,
+		slant,
+		isVertical,
+		dir = 'ltr',
+		ratio = 5,
+		thick = 6,
+		start = 40,
+	] of [
+		[ 'to the right', '50%', false ],
+		[ 'to the left', '-50%', false ],
+		[ 'to the right on a right-to-left page', '30%', false, 'rtl' ],
+		[ 'not at all', '0%', false ],
+		[ 'on a divider that goes up and down', '30%', true ],
+		// WebKit has shown nothing of a thin line on a high picture.
+		[ 'by 15 degrees on a square', '13.4%', false, 'ltr', 1, 2 ],
+		[ 'by 45 degrees on a square', '50%', false, 'ltr', 1, 2, 50 ],
+	] ) {
+		test( `the line is on the seam and as thick as set, leaning ${ name }`, async ( {
+			page,
+		} ) => {
+			const comparison = await open( page, 'before-after-diagonal' );
+			const { root, frame } = comparison;
+			await page.addStyleTag( {
+				content: `.gslider-before-after-image { height: auto !important; aspect-ratio: ${ ratio } !important; }`,
+			} );
+			await root.evaluate(
+				( wrapper, [ value, isUpright, direction, line, share ] ) => {
+					wrapper.parentElement.dir = direction;
+					// Away from the middle, where both directions are the same.
+					wrapper.style.setProperty(
+						'--gslider-ba-start-desktop',
+						share
+					);
+					Object.entries( {
+						slant: value,
+						'line-width': line,
+						'line-color': '#f0f',
+					} ).forEach( ( [ key, setting ] ) =>
+						wrapper.style.setProperty(
+							`--gslider-ba-${ key }`,
+							setting
+						)
+					);
+					wrapper.classList.toggle(
+						'is-vertical-desktop',
+						isUpright
+					);
+				},
+				[ slant, isVertical, dir, `${ thick }px`, `${ start }%` ]
+			);
+			await comparison.show();
+			// The glide to the new start.
+			await page.waitForTimeout( 600 );
+			// Not further than the nearer edge.
+			const lean = Math.max(
+				-start,
+				Math.min( start, parseFloat( slant ) )
+			);
+			const picture = ( await frame.screenshot() ).toString( 'base64' );
+			const { thickness, away } = await page.evaluate(
+				async ( [ data, middle, share, isUpright ] ) => {
+					const image = new window.Image();
+					image.src = `data:image/png;base64,${ data }`;
+					await image.decode();
+					const { width, height } = image;
+					const canvas = document.createElement( 'canvas' );
+					Object.assign( canvas, { width, height } );
+					const context = canvas.getContext( '2d' );
+					context.drawImage( image, 0, 0 );
+					// A strip across the line, between the handle and the edge.
+					const [ along, across ] = isUpright
+						? [ width, height ]
+						: [ height, width ];
+					const from = Math.round( along * 0.05 );
+					const size = Math.round( along * 0.15 );
+					const { data: pixels } = isUpright
+						? context.getImageData( from, 0, size, height )
+						: context.getImageData( 0, from, width, size );
+					let area = 0;
+					let sum = 0;
+					for ( let at = 0; at < pixels.length; at += 4 ) {
+						const [ red, green, blue ] = pixels.slice( at, at + 3 );
+						if ( red > 160 && blue > 160 && green < 100 ) {
+							area++;
+							const pixel = at / 4;
+							sum += isUpright
+								? Math.floor( pixel / size )
+								: pixel % width;
+						}
+					}
+					// The area of the line, by its length in the strip.
+					const travel = 2 * share * across;
+					const length = Math.hypot( travel, along );
+					// Half a pixel: from the number of a pixel to its middle.
+					const place = sum / area + 0.5;
+					const seam =
+						middle * across +
+						( travel * ( along / 2 - from - size / 2 ) ) / along;
+					// Straight across the line, and not in pixels of the screen.
+					const scale = window.devicePixelRatio;
+					return {
+						thickness: ( area * along ) / size / length / scale,
+						away:
+							( Math.abs( place - seam ) * along ) /
+							length /
+							scale,
+					};
+				},
+				[
+					picture,
+					( dir === 'rtl' ? 100 - start : start ) / 100,
+					lean / 100,
+					isVertical,
+				]
+			);
+			expect( Math.abs( thickness - thick ) ).toBeLessThan( 0.6 );
+			// The frame can stand between two pixels.
+			expect( away ).toBeLessThan( 1 );
+		} );
+	}
+
+	test( 'a label steps aside for the seam, and in a wipe only for the divider', async ( {
+		page,
+	} ) => {
+		const diagonal = await open( page, 'before-after-diagonal' );
+		const wipe = await new Comparison( page, 1 ).ready();
+		for ( const comparison of [ diagonal, wipe ] ) {
+			await comparison.show();
+			expect( await labels( comparison ) ).toEqual( [ 1, 1 ] );
+			await comparison.input.fill( '25' );
+		}
+		await expect.poll( () => labels( diagonal ) ).toEqual( [ 0, 1 ] );
+		// Once it stands still.
+		await wipe.expectAt( 25 );
+		expect( await labels( wipe ) ).toEqual( [ 1, 1 ] );
+	} );
+} );

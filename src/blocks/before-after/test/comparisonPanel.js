@@ -173,3 +173,24 @@ it( 'has only the way of switching for a switch', () => {
 	render( { compareType: 'wipe', switchMode: 'hold' } );
 	expect( container.textContent ).not.toContain( 'Switch With' );
 } );
+
+it( 'has a slant for a diagonal, and all settings of a wipe', () => {
+	render( { compareType: 'diagonal', diagonalAngle: { Desktop: -20 } } );
+	for ( const name of [
+		'Slant',
+		'Divider Direction',
+		'Swap Sides',
+		'Start Position',
+		'Move On',
+	] ) {
+		expect( container.textContent ).toContain( name );
+	}
+	const range = container.querySelector( 'input[type="range"]' );
+	expect( [ range.min, range.max, range.value ] ).toEqual( [
+		'-45',
+		'45',
+		'-20',
+	] );
+	render( {} );
+	expect( container.textContent ).not.toContain( 'Slant' );
+} );

@@ -15,6 +15,9 @@ const POSITION = '--gslider-ba-position';
 /** `y` or `y-reverse` for a divider that goes up and down. */
 const AXIS = '--gslider-ba-axis';
 
+/** From the divider to the end of a seam that leans, in percent. */
+const LEAN = '--gslider-ba-lean';
+
 /** Read by the stylesheet, which can hide a label for another reason too. */
 const OPACITY = '--gslider-ba-label-opacity';
 
@@ -54,11 +57,15 @@ export interface Places extends Record< Side, Span > {
  * @param places.after
  * @param places.size
  * @param places.room
+ * @param lean          How much further the seam is at the top, in percent.
+ * @param cross         Where the labels are along the seam.
  * @return Opacity of both labels, from 0 to 1.
  */
 export const labelOpacity = (
 	value: number,
-	{ before, after, size, room = START_ROOM }: Places
+	{ before, after, size, room = START_ROOM }: Places,
+	lean = 0,
+	cross?: Places
 ): Record< Side, number > => {
 	const isMirrored = before.start > after.start;
 	const share = ( value / 100 ) * size;
@@ -66,8 +73,22 @@ export const labelOpacity = (
 	const [ first, last ] = isMirrored ? [ after, before ] : [ before, after ];
 	const opacityAt = ( distance: number ) =>
 		Math.min( Math.max( ( distance - room ) / FADE + 1, 0 ), 1 );
-	const ofFirst = opacityAt( divider - first.end );
-	const ofLast = opacityAt( last.start - divider );
+	// The seam at both ends of a label. The nearer one counts.
+	const seamAt = ( side: Side ) =>
+		cross && lean
+			? [ cross[ side ].start, cross[ side ].end ].map(
+					( place ) =>
+						divider +
+						( lean / 100 ) *
+							size *
+							( 1 - ( 2 * place ) / cross.size )
+			  )
+			: [ divider ];
+	const [ firstSide, lastSide ]: Side[] = isMirrored
+		? [ 'after', 'before' ]
+		: [ 'before', 'after' ];
+	const ofFirst = opacityAt( Math.min( ...seamAt( firstSide ) ) - first.end );
+	const ofLast = opacityAt( last.start - Math.max( ...seamAt( lastSide ) ) );
 	return isMirrored
 		? { before: ofLast, after: ofFirst }
 		: { before: ofFirst, after: ofLast };
@@ -76,10 +97,14 @@ export const labelOpacity = (
 /**
  * Fades the labels of one comparison from now on.
  *
- * @param wrapper Wrapper of the block.
+ * @param wrapper   Wrapper of the block.
+ * @param isLeaning Whether the seam of this type leans.
  * @return Function that stops it. The labels stay as they are, like the divider.
  */
-export const fadeLabels = ( wrapper: HTMLElement ): ( () => void ) => {
+export const fadeLabels = (
+	wrapper: HTMLElement,
+	isLeaning = false
+): ( () => void ) => {
 	const frame = wrapper.querySelector< HTMLElement >(
 		'.gslider-before-after-frame'
 	);
@@ -110,7 +135,9 @@ export const fadeLabels = ( wrapper: HTMLElement ): ( () => void ) => {
 			{
 				...places[ isUpright ? 'y' : 'x' ],
 				room: Number.isNaN( room ) ? START_ROOM : room,
-			}
+			},
+			isLeaning ? parseFloat( style.getPropertyValue( LEAN ) ) || 0 : 0,
+			places[ isUpright ? 'x' : 'y' ]
 		);
 		labels.before.style.setProperty(
 			OPACITY,

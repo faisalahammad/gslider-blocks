@@ -23,9 +23,16 @@ interface TypeScript {
 }
 
 export const SCRIPTS: Record< TypeClass, TypeScript > = {
-	'is-type-wipe': { start: initComparison, follow: fadeLabels },
+	'is-type-wipe': {
+		start: initComparison,
+		follow: ( wrapper ) => fadeLabels( wrapper ),
+	},
 	'is-type-fade': { start: initFade, follow: followFade },
 	'is-type-switch': { start: initSwitch },
+	'is-type-diagonal': {
+		start: initComparison,
+		follow: ( wrapper ) => fadeLabels( wrapper, true ),
+	},
 };
 
 /**

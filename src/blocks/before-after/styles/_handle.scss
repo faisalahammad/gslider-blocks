@@ -10,7 +10,7 @@
 	@return oklch(from #{$color} #{"clamp(0.18, (0.6 - l) * 999, 1)"} 0.012 245 / #{$alpha});
 }
 
-@function -edge($color, $least) {
+@function edge($color, $least) {
 
 	@return -against($color, "clamp(#{$least}, #{$least} + (1 - l) * 3, 0.9)");
 }
@@ -145,9 +145,9 @@
 		pointer-events: none;
 
 		/* The very formula: some versions of Safari know only a part of it. */
-		@supports (color: #{-edge(red, 0.55)}) {
-			--gslider-ba-line-edge: #{-edge(var(--gslider-ba-line-color, #fff), 0.55)};
-			--gslider-ba-handle-edge: #{-edge(var(--gslider-ba-rim), 0.7)};
+		@supports (color: #{edge(red, 0.55)}) {
+			--gslider-ba-line-edge: #{edge(var(--gslider-ba-line-color, #fff), 0.55)};
+			--gslider-ba-handle-edge: #{edge(var(--gslider-ba-rim), 0.7)};
 			--gslider-ba-ink: #{-against(var(--gslider-ba-fill), 1)};
 		}
 

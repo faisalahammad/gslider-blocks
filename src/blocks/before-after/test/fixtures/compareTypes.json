@@ -18,5 +18,17 @@
 	"switch": {
 		"class": "is-type-switch",
 		"uses": [ "labelPlace" ]
+	},
+	"diagonal": {
+		"class": "is-type-diagonal",
+		"uses": [
+			"startPosition",
+			"direction",
+			"swapSides",
+			"handle",
+			"moveOn",
+			"movement",
+			"labelPlace"
+		]
 	}
 }

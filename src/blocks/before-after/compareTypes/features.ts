@@ -19,12 +19,13 @@ export const FEATURES = [
 
 type Feature = ( typeof FEATURES )[ number ];
 
-export type CompareType = 'wipe' | 'fade' | 'switch';
+export type CompareType = 'wipe' | 'fade' | 'switch' | 'diagonal';
 
 const USES: Record< CompareType, readonly Feature[] > = {
 	wipe: FEATURES,
 	fade: [ 'startPosition', 'moveOn', 'movement' ],
 	switch: [ 'labelPlace' ],
+	diagonal: FEATURES,
 };
 
 /** The names of all types. */

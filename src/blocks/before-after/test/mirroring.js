@@ -114,3 +114,12 @@ it.each( [ 'print', '(prefers-reduced-motion: reduce)', '(scripting: none)' ] )(
 		] );
 	}
 );
+it( 'registers no percentage that the build shortens to a plain 0', () => {
+	// The browser would drop the property, and the script reads no number.
+	const values = [ ...css.matchAll( /initial-value: ([^;]+);/g ) ];
+	expect( values.map( ( [ , value ] ) => value ) ).toEqual( [
+		'36px',
+		'13.4%',
+		'50%',
+	] );
+} );

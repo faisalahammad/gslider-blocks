@@ -1,0 +1,137 @@
+/*
+ * The type Diagonal: a wipe with a seam that leans. The divider, its handle and
+ * the control are those of a wipe, and the handle is on the seam, as the seam
+ * turns around its middle.
+ */
+
+/* Registered for the script, which reads it: labels step aside for a seam. */
+@property --gslider-ba-lean {
+	syntax: "<percentage>";
+	inherits: true;
+
+	/* Not 0%: the build shortens it to 0, which is no percentage here. */
+	initial-value: 13.4%;
+}
+
+/* The seam from the top to the bottom, and the way along it for the line. */
+@mixin across {
+	--gslider-ba-way: polygon(var(--gslider-ba-from) 0, var(--gslider-ba-to) 100%);
+	--gslider-ba-cut: polygon(var(--gslider-ba-own) 0, var(--gslider-ba-from) 0, var(--gslider-ba-to) 100%, var(--gslider-ba-own) 100%);
+	--gslider-ba-rest-cut: polygon(var(--gslider-ba-other) 0, var(--gslider-ba-from) 0, var(--gslider-ba-to) 100%, var(--gslider-ba-other) 100%);
+}
+
+/* The seam from the left to the right, for a divider that goes up and down. */
+@mixin down {
+	--gslider-ba-way: polygon(0 var(--gslider-ba-from), 100% var(--gslider-ba-to));
+	--gslider-ba-cut: polygon(0 var(--gslider-ba-own), 0 var(--gslider-ba-from), 100% var(--gslider-ba-to), 100% var(--gslider-ba-own));
+	--gslider-ba-rest-cut: polygon(0 var(--gslider-ba-other), 0 var(--gslider-ba-from), 100% var(--gslider-ba-to), 100% var(--gslider-ba-other));
+}
+
+@mixin up-down {
+
+	.gslider-before-after-frame {
+
+		/* The before image is above, whatever the direction of the text. */
+		--gslider-ba-far: 0;
+
+		@include down;
+	}
+
+	&.is-swapped .gslider-before-after-frame {
+		--gslider-ba-far: 1;
+	}
+}
+
+.gslider-before-after-wrapper.is-type-diagonal {
+
+	.gslider-before-after-frame {
+
+		/* 1 when the share counts from the right, or from below. */
+		--gslider-ba-far: var(--gslider-ba-mirrored);
+
+		/* The edge of the before image, and that of the after image. */
+		--gslider-ba-own: calc(100% * var(--gslider-ba-far));
+		--gslider-ba-other: calc(100% - var(--gslider-ba-own));
+		--gslider-ba-seam: calc(var(--gslider-ba-own) + var(--gslider-ba-position) * (1 - 2 * var(--gslider-ba-far)));
+
+		/* It straightens near an end: at 0 and at 100 one image fills the frame. */
+		--gslider-ba-room: min(var(--gslider-ba-position), 100% - var(--gslider-ba-position));
+		--gslider-ba-lean: clamp(-1 * var(--gslider-ba-room), var(--gslider-ba-slant, 13.4%), var(--gslider-ba-room));
+
+		/* It leans the same way for the eye when the images change their sides. */
+		--gslider-ba-from: calc(var(--gslider-ba-seam) + var(--gslider-ba-lean));
+		--gslider-ba-to: calc(var(--gslider-ba-seam) - var(--gslider-ba-lean));
+
+		@include across;
+
+		/* The line is longer than the frame, and nothing to scroll to. */
+		overflow: clip;
+	}
+
+	/*
+	 * The line of a wipe, laid on the seam and turned with it. A plain box is as
+	 * thick as set at every angle. The way goes there and back, so its first
+	 * quarter ends in the middle of the seam. The selector is stronger than that
+	 * of a wipe that goes up and down. An older browser that cannot lay it there
+	 * shows the seam alone.
+	 */
+	.gslider-before-after-frame .gslider-before-after-divider::before {
+
+		@supports (offset-path: polygon(0 0, 1px 1px)) {
+			inset: 0 auto auto 0;
+			width: 1000%;
+			height: var(--gslider-ba-line);
+			margin: 0;
+			offset: var(--gslider-ba-way) 25%;
+		}
+
+		@supports not (offset-path: polygon(0 0, 1px 1px)) {
+			display: none;
+		}
+	}
+
+	/* A wipe has a cut for each way of its divider. This one is for all. */
+	.gslider-before-after-image.is-before {
+		clip-path: var(--gslider-ba-cut) !important;
+	}
+
+	&.is-fit-contain .gslider-before-after-image.is-after {
+		clip-path: var(--gslider-ba-rest-cut) !important;
+	}
+
+	&.is-vertical-desktop {
+
+		@media (min-width: 1024.02px) {
+
+			@include up-down;
+		}
+	}
+
+	&.is-vertical-tablet {
+
+		@media (min-width: 767.02px) and (max-width: 1024px) {
+
+			@include up-down;
+		}
+	}
+
+	&.is-vertical-mobile {
+
+		@media (max-width: 767px) {
+
+			@include up-down;
+		}
+	}
+
+	/* The colors of the page would be gone, and the line with them. */
+	@media (forced-colors: active) {
+
+		.gslider-before-after-frame .gslider-before-after-divider::before {
+			--gslider-ba-line-color: CanvasText;
+			--gslider-ba-line-edge: Canvas;
+
+			border: 0;
+			forced-color-adjust: none;
+		}
+	}
+}

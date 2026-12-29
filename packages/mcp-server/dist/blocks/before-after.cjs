@@ -470,10 +470,18 @@ var globalAttributes_default = globalAttributes;
 
 // ../../src/blocks/before-after/attributes/comparisonAttributes.ts
 var comparisonAttributes = {
-  /** `wipe`, `fade` or `switch`. Any other value counts as `wipe`. */
+  /** `wipe`, `fade`, `switch` or `diagonal`. Any other value counts as `wipe`. */
   compareType: { type: "string", default: "wipe" },
   /** `buttons` or `hold`, for `switch` only. Any other value counts as `buttons`. */
   switchMode: { type: "string", default: "buttons" },
+  /**
+   * How far the seam leans, from -45 to 45, for `diagonal` only. An empty tablet
+   * or phone value takes the one of the next larger device.
+   */
+  diagonalAngle: {
+    type: "object",
+    default: { Desktop: 15, Tablet: 15, Mobile: 15 }
+  },
   /** The after image stands at the start: on the left, or on top */
   swapSides: { type: "boolean", default: false },
   /**
@@ -820,7 +828,8 @@ var FEATURES = [
 var USES = {
   wipe: FEATURES,
   fade: ["startPosition", "moveOn", "movement"],
-  switch: ["labelPlace"]
+  switch: ["labelPlace"],
+  diagonal: FEATURES
 };
 var COMPARE_TYPES = Object.keys(USES);
 var compareTypeOf = (stored) => COMPARE_TYPES.find((type) => type === stored) ?? "wipe";
@@ -1180,11 +1189,38 @@ var buildWatermarkStyles = (attributes2, device) => {
   ]);
 };
 
+// ../../src/blocks/before-after/slant.ts
+var DEVICES = ["Desktop", "Tablet", "Mobile"];
+var LARGEST = 45;
+var DEFAULT = 15;
+var slants = (angles) => {
+  let angle = DEFAULT;
+  const all = {};
+  for (const device of DEVICES) {
+    const stored = String(angles?.[device] ?? "");
+    if (/^-?\d+(\.\d+)?$/.test(stored)) {
+      angle = Math.min(Math.max(Number(stored), -LARGEST), LARGEST);
+    }
+    const lean = Math.tan(angle * Math.PI / 180) * 50;
+    all[device] = `${+lean.toFixed(2)}%`;
+  }
+  return all;
+};
+
+// ../../src/blocks/before-after/styling/buildSlantStyles.ts
+var buildSlantStyles = (attributes2, device) => compareTypeOf(attributes2.compareType) === "diagonal" ? rule(`.${attributes2.blockId}.gslider-before-after-wrapper`, [
+  declare(
+    "--gslider-ba-slant",
+    slants(attributes2.diagonalAngle)[device]
+  )
+]) : "";
+
 // ../../src/blocks/before-after/styling.ts
 var rulesFor = (attributes2, device) => [
   buildGlobalStyles(attributes2, device),
   buildLabelStyles(attributes2, device),
   buildHandleStyles(attributes2, device),
+  buildSlantStyles(attributes2, device),
   buildImageStyles(attributes2, device),
   buildFrameStyles(attributes2, device),
   buildCaptionStyles(attributes2, device),

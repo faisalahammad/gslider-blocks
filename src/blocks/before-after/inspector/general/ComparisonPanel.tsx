@@ -12,6 +12,7 @@ const TYPE_OPTIONS = [
 	{ label: __( 'Wipe', 'gslider-blocks' ), value: 'wipe' },
 	{ label: __( 'Fade', 'gslider-blocks' ), value: 'fade' },
 	{ label: __( 'Switch', 'gslider-blocks' ), value: 'switch' },
+	{ label: __( 'Diagonal', 'gslider-blocks' ), value: 'diagonal' },
 ];
 
 const SWITCH_OPTIONS = [
@@ -49,6 +50,7 @@ const ComparisonPanel = ( {
 	const {
 		compareType,
 		switchMode,
+		diagonalAngle,
 		orientation,
 		swapSides,
 		startPosition,
@@ -82,6 +84,21 @@ const ComparisonPanel = ( {
 					onChange={ ( value ) =>
 						setAttributes( { switchMode: value } )
 					}
+				/>
+			) }
+			{ compareTypeOf( compareType ) === 'diagonal' && (
+				<ResponsiveRangeControl
+					label={ __( 'Slant', 'gslider-blocks' ) }
+					min={ -45 }
+					max={ 45 }
+					step={ 1 }
+					rangeValue={ diagonalAngle }
+					onChangeValue={ ( value ) =>
+						setAttributes( { diagonalAngle: value } )
+					}
+					deviceType={ deviceType }
+					resetFallbackValue={ 15 }
+					isRangeUnit={ false }
 				/>
 			) }
 			{ uses( 'direction' ) && (

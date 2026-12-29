@@ -1889,6 +1889,14 @@ const PAGES = {
 		'<!-- wp:html --><div style="height: 2500px"></div><!-- /wp:html -->',
 		comparison( { compareType: 'fade', hintOnView: true } ),
 	],
+	// The second one is a wipe, whose labels do not know of a seam that leans.
+	'before-after-diagonal': [
+		comparison( {
+			compareType: 'diagonal',
+			diagonalAngle: { Desktop: 30, Tablet: 30, Mobile: 30 },
+		} ),
+		comparison(),
+	],
 	'before-after-switch': [
 		comparison( { compareType: 'switch' } ),
 		'<!-- wp:html --><div style="height: 1500px"></div><!-- /wp:html -->',

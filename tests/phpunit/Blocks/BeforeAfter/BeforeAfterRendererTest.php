@@ -1245,6 +1245,13 @@ class BeforeAfterRendererTest {
 			$this->assert_same( $wipe, $this->render( array(), array( 'compareType' => $type ) ), 'A wipe is unchanged: ' . json_encode( $type ) );
 		}
 
+		$settings = array(
+			'swapSides'   => true,
+			'handleShape' => 'pill',
+			'moveOn'      => 'hover',
+		);
+		$this->assert_same( str_replace( 'is-type-wipe', 'is-type-diagonal', $this->render( array(), $settings ) ), $this->render( array(), $settings + array( 'compareType' => 'diagonal' ) ), 'A diagonal has the markup of a wipe, with its own class' );
+
 		$fade = $this->render( array(), array( 'compareType' => 'fade' ) );
 		$frame = strstr( $fade, '</div>', true );
 		$under = (string) strstr( $fade, '</div>' );

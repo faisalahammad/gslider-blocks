@@ -1,9 +1,17 @@
 /** How a visitor compares the images, and how they stand in the frame. */
 const comparisonAttributes = {
-	/** `wipe`, `fade` or `switch`. Any other value counts as `wipe`. */
+	/** `wipe`, `fade`, `switch` or `diagonal`. Any other value counts as `wipe`. */
 	compareType: { type: 'string', default: 'wipe' },
 	/** `buttons` or `hold`, for `switch` only. Any other value counts as `buttons`. */
 	switchMode: { type: 'string', default: 'buttons' },
+	/**
+	 * How far the seam leans, from -45 to 45, for `diagonal` only. An empty tablet
+	 * or phone value takes the one of the next larger device.
+	 */
+	diagonalAngle: {
+		type: 'object',
+		default: { Desktop: 15, Tablet: 15, Mobile: 15 },
+	},
 	/** The after image stands at the start: on the left, or on top */
 	swapSides: { type: 'boolean', default: false },
 	/**
