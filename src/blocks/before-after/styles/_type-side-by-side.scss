@@ -43,6 +43,7 @@ $close: 48px;
 		direction: inherit;
 		touch-action: auto;
 		user-select: auto;
+		-webkit-touch-callout: default;
 	}
 
 	/* Each picture has its mark, which has no label to keep clear of. */

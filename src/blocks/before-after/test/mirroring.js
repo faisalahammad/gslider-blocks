@@ -22,7 +22,9 @@ const { css } = compile( resolve( __dirname, '../style.scss' ) );
 const { window } = new JSDOM(
 	`<style>${ css
 		.replaceAll( ':dir(rtl)', '.in-rtl' )
-		.replace( /@container [\w-]+/g, '@media' ) }</style>`
+		.replace( /@container [\w-]+/g, '@media' )
+		// It drops a property that it does not know.
+		.replaceAll( '-webkit-touch-callout', '--callout' ) }</style>`
 );
 
 it.each( [
@@ -136,3 +138,41 @@ it( 'registers no percentage that the build shortens to a plain 0', () => {
 		'50%',
 	] );
 } );
+
+/**
+ * The style of a part of a comparison.
+ *
+ * @param {string} type Classes of the wrapper.
+ * @param {string} part Class of the part.
+ * @return {Object} Its style.
+ */
+const styleOf = ( type, part ) => {
+	const { document } = window;
+	document.body.innerHTML = `<div class="gslider-before-after-wrapper ${ type }"><div class="gslider-before-after-frame"><img class="gslider-before-after-image is-before"></div></div>`;
+	return window.getComputedStyle( document.querySelector( `.${ part }` ) );
+};
+
+// Only Safari on iOS needs these two, and no browser of the tests shows it.
+it.each( [
+	'is-type-switch',
+	'is-type-switch is-fit-contain',
+	'is-type-fade is-fit-contain',
+] )( 'keeps the page out of images that add their light: %s', ( type ) => {
+	expect(
+		styleOf( type, 'is-before' ).getPropertyValue( 'mix-blend-mode' )
+	).toBe( 'plus-lighter' );
+	expect( styleOf( type, 'gslider-before-after-frame' ).opacity ).toBe(
+		'0.999'
+	);
+} );
+
+it.each( [ 'is-type-wipe', 'is-type-fade', 'is-type-spotlight' ] )(
+	'has no image menu where the picture is dragged: %s',
+	( type ) => {
+		expect(
+			styleOf( type, 'gslider-before-after-frame' ).getPropertyValue(
+				'--callout'
+			)
+		).toBe( 'none' );
+	}
+);

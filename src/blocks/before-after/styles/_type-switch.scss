@@ -50,6 +50,19 @@ $time: 300ms;
 
 .gslider-before-after-wrapper.is-type-switch {
 
+	.gslider-before-after-frame {
+
+		/*
+		 * Safari on iOS adds the page behind to the light of the two images, whatever
+		 * `isolation` says: on a white page nothing of the picture is left. An
+		 * opacity too near to 1 to be seen keeps the page out.
+		 */
+		opacity: 0.999;
+
+		/* A press shows the other image, and nothing is dragged. */
+		-webkit-touch-callout: default;
+	}
+
 	/*
 	 * Each image is there with its share of the light, and the two shares make
 	 * one: nothing of the hidden image shows, and the change does not flicker.
