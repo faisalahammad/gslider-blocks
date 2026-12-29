@@ -89,7 +89,9 @@ export default function Edit( {
 	}, [ deviceType, setDerivedAttributes ] );
 	useEffect( () => {
 		if ( blockId ) {
-			setDerivedAttributes( { blockStyle: generateBeforeAfterStyle() } );
+			setDerivedAttributes( {
+				blockStyle: generateBeforeAfterStyle( attributes ),
+			} );
 		}
 	}, [ attributes, blockId, setDerivedAttributes ] );
 
@@ -141,6 +143,9 @@ export default function Edit( {
 					sides={ shownSides }
 					onSelect={ chooseImage }
 				/>
+			) }
+			{ attributes.blockStyle && (
+				<style>{ attributes.blockStyle }</style>
 			) }
 			<div { ...blockProps } ref={ mergedRef }>
 				{ shownCount === SIDES.length ? (

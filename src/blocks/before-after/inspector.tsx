@@ -1,13 +1,15 @@
 /* eslint-disable import/no-unresolved */
 /**
  * Before/After Block - Inspector
- * General tab: the images.
+ * General tab: the images. Advanced tab: the wrapper, as in every block. The
+ * Style tab shows once it has a setting.
  */
 
 import { useState, memo } from '@wordpress/element';
 import InspectorControl from '@Components/inspector-controls';
+import AdvancedTab from '@Carousel/inspector/AdvancedTab';
 import ImagesPanel from './inspector/general/ImagesPanel';
-import type { InspectorProps } from './types';
+import type { Device, InspectorProps } from './types';
 
 /**
  * Before/After inspector.
@@ -21,6 +23,11 @@ const Inspector = ( { attributes, setAttributes }: InspectorProps ) => {
 	const [ openPanel, setOpenPanel ] = useState< string | null >( 'images' );
 	const togglePanel = ( panel: string ) =>
 		setOpenPanel( ( open ) => ( open === panel ? null : panel ) );
+	const [ openAdvancedPanel, setOpenAdvancedPanel ] = useState<
+		string | null
+	>( 'layout' );
+	const toggleAdvancedPanel = ( panel: string ) =>
+		setOpenAdvancedPanel( ( open ) => ( open === panel ? null : panel ) );
 
 	return (
 		<InspectorControl
@@ -30,6 +37,15 @@ const Inspector = ( { attributes, setAttributes }: InspectorProps ) => {
 					setAttributes={ setAttributes }
 					openPanel={ openPanel }
 					onTogglePanel={ togglePanel }
+				/>
+			}
+			advancedControls={
+				<AdvancedTab
+					attributes={ attributes }
+					setAttributes={ setAttributes }
+					deviceType={ attributes.deviceType as Device }
+					openPanel={ openAdvancedPanel }
+					onTogglePanel={ toggleAdvancedPanel }
 				/>
 			}
 		/>

@@ -35,7 +35,26 @@
       }
     }
   },
-  "allowedValues": {},
+  "allowedValues": {
+    "globalBorder": [
+      "none",
+      "solid",
+      "dashed",
+      "dotted",
+      "double",
+      "groove",
+      "outset",
+      "ridge"
+    ],
+    "globalBorderColorSwitcher": [
+      "normal",
+      "hover"
+    ],
+    "globalBoxShadowValuesSwitcher": [
+      "normal",
+      "hover"
+    ]
+  },
   "attributes": {
     "blockId": {
       "type": "string",

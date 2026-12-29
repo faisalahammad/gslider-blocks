@@ -1,14 +1,47 @@
 /**
  * Before/After Block - Style Generation
  * Puts together the block CSS for Desktop, Tablet and Mobile. The code of each
- * group of settings goes into a file of its own in `styling/`.
+ * group of settings is in a file of its own in `styling/`.
+ *
+ * It holds only what the author set. Structure and behavior stay in
+ * `style.scss`, so a fix there reaches a page without saving it again. No
+ * selector uses `:not`, `:has`, `:is`, `:where`, `+` or `~`: StyleGenerator
+ * drops such a rule. A selector for the images or the range input includes
+ * `.gslider-before-after-frame`, as the stylesheet does.
  */
 
+import { buildGlobalStyles } from './styling/buildGlobalStyles';
+import type { BeforeAfterAttributes, Device } from './types';
+
 /**
- * Generate the block CSS. No setting has any yet.
+ * The rules of every group of settings for one device.
  *
- * @return CSS string.
+ * @param attributes Block attributes.
+ * @param device     `Desktop`, `Tablet` or `Mobile`.
+ * @return CSS rules, empty when nothing is set.
  */
-const generateBeforeAfterStyle = () => '';
+const rulesFor = ( attributes: BeforeAfterAttributes, device: Device ) =>
+	[ buildGlobalStyles( attributes, device ) ].join( ' ' ).trim();
+
+/**
+ * Generate the block CSS.
+ *
+ * @param attributes Block attributes.
+ * @return Minified CSS string, empty when nothing is set.
+ */
+const generateBeforeAfterStyle = ( attributes: BeforeAfterAttributes ) => {
+	const desktop = rulesFor( attributes, 'Desktop' );
+	const tablet = rulesFor( attributes, 'Tablet' );
+	const mobile = rulesFor( attributes, 'Mobile' );
+
+	return [
+		desktop,
+		tablet && `@media only screen and (max-width: 1024px) { ${ tablet } }`,
+		mobile && `@media only screen and (max-width: 767px) { ${ mobile } }`,
+	]
+		.join( ' ' )
+		.replace( /\s+/g, ' ' )
+		.trim();
+};
 
 export default generateBeforeAfterStyle;

@@ -364,3 +364,25 @@ it( 'does not take the focus into a block that is not selected', () => {
 	expect( container.querySelectorAll( 'img' ) ).toHaveLength( 1 );
 	expect( document.activeElement ).toBe( document.body );
 } );
+
+it( 'stores the style of the settings and prints it in the canvas', () => {
+	attributes.items = [ BOTH ];
+	render();
+	render();
+	expect( attributes.blockStyle ).toBe( '' );
+	expect( container.querySelector( 'style' ) ).toBeNull();
+
+	attributes = {
+		...attributes,
+		globalPaddingTabletCssStyle: '1px 2px 3px 4px',
+	};
+	render();
+	render();
+	expect( attributes.blockStyle ).toBe(
+		'@media only screen and (max-width: 1024px) { .gslider-before-after-abcdef12.gslider-before-after-wrapper { padding: 1px 2px 3px 4px; } }'
+	);
+	expect( container.querySelector( 'style' ).textContent ).toBe(
+		attributes.blockStyle
+	);
+	expect( mockUndoSteps ).not.toHaveBeenCalled();
+} );

@@ -1,0 +1,1 @@
+.gslider-before-after-test0001.gslider-before-after-wrapper { z-index: 5; } @media only screen and (max-width: 1024px) { .gslider-before-after-test0001.gslider-before-after-wrapper { z-index: 0; } }

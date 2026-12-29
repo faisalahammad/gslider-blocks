@@ -56,6 +56,7 @@ jest.mock(
 /** The attribute prefix of each block's background. */
 const BLOCKS = {
 	base: 'global',
+	'before-after': 'global',
 	'flexi-content': 'global',
 	'flexi-content-item': 'sliderItem',
 	'image-slider': 'global',

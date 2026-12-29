@@ -509,8 +509,133 @@ function save() {
   return null;
 }
 
+// ../../src/blocks/before-after/styling/buildGlobalStyles.ts
+var declare = (property, value) => value !== void 0 && value !== null && value !== "" ? `${property}: ${value};` : "";
+var rule = (selector, declarations) => {
+  const body = declarations.filter(Boolean).join(" ");
+  return body ? `${selector} { ${body} }` : "";
+};
+var backgroundStyles = (background, device) => {
+  const { color } = background;
+  if (background.type === "gradient") {
+    return declare(
+      "background",
+      background.customGradientEnabled && background.customGradient || background.gradient || color
+    );
+  }
+  const url = background.imageUrl?.[device];
+  if (!url) {
+    const largerUrl = device === "Mobile" && background.imageUrl?.Tablet || device !== "Desktop" && background.imageUrl?.Desktop;
+    return declare(largerUrl ? "background-color" : "background", color);
+  }
+  const position = background.imagePosition?.[device];
+  return [
+    declare("background", color),
+    declare("background-image", `url(${url})`),
+    declare(
+      "background-position",
+      position ? `${position.x * 100}% ${position.y * 100}%` : "50% 50%"
+    ),
+    declare(
+      "background-attachment",
+      background.imageAttachment?.[device]
+    ),
+    declare("background-repeat", background.imageRepeat?.[device]),
+    declare("background-size", background.imageSize?.[device])
+  ].filter(Boolean).join(" ");
+};
+var shadow = (value) => /^\s*(?:-?0(?:px)?\s*){4}$/.test(value ?? "") ? "" : value;
+var buildGlobalStyles = (attributes2, device) => {
+  const wrapper = `.${attributes2.blockId}.gslider-before-after-wrapper`;
+  const isDesktop = device === "Desktop";
+  const margin = {
+    Desktop: attributes2.globalMarginDesktopCssStyle,
+    Tablet: attributes2.globalMarginTabletCssStyle,
+    Mobile: attributes2.globalMarginMobileCssStyle
+  }[device];
+  const padding = {
+    Desktop: attributes2.globalPaddingDesktopCssStyle,
+    Tablet: attributes2.globalPaddingTabletCssStyle,
+    Mobile: attributes2.globalPaddingMobileCssStyle
+  }[device];
+  const borderWidth = {
+    Desktop: attributes2.globalBorderDesktopCssStyle,
+    Tablet: attributes2.globalBorderTabletCssStyle,
+    Mobile: attributes2.globalBorderMobileCssStyle
+  }[device];
+  const borderRadius = {
+    Desktop: attributes2.globalBorderRadiusDesktopCssStyle,
+    Tablet: attributes2.globalBorderRadiusTabletCssStyle,
+    Mobile: attributes2.globalBorderRadiusMobileCssStyle
+  }[device];
+  const normalBackground = backgroundStyles(
+    {
+      type: attributes2.globalNormalBackgroundType,
+      color: attributes2.globalNormalClassicColor,
+      gradient: attributes2.globalNormalGradientColor,
+      customGradientEnabled: attributes2.globalNormalCustomGradientSwitcher,
+      customGradient: attributes2.globalNormalCustomGradientInputValue,
+      imageUrl: attributes2.globalNormalBackgroundImageUrl,
+      imagePosition: attributes2.globalNormalBackgroundImagePosition,
+      imageAttachment: attributes2.globalNormalBackgroundImageAttachment,
+      imageRepeat: attributes2.globalNormalBackgroundImageRepeat,
+      imageSize: attributes2.globalNormalBackgroundImageSize
+    },
+    device
+  );
+  const hoverBackground = backgroundStyles(
+    {
+      type: attributes2.globalHoverBackgroundType,
+      color: attributes2.globalHoverClassicColor,
+      gradient: attributes2.globalHoverGradientColor,
+      customGradientEnabled: attributes2.globalHoverCustomGradientSwitcher,
+      customGradient: attributes2.globalHoverCustomGradientInputValue,
+      imageUrl: attributes2.globalHoverBackgroundImageUrl,
+      imagePosition: attributes2.globalHoverBackgroundImagePosition,
+      imageAttachment: attributes2.globalHoverBackgroundImageAttachment,
+      imageRepeat: attributes2.globalHoverBackgroundImageRepeat,
+      imageSize: attributes2.globalHoverBackgroundImageSize
+    },
+    device
+  );
+  return [
+    rule(wrapper, [
+      normalBackground,
+      declare("margin", margin),
+      declare("padding", padding),
+      isDesktop && attributes2.globalBorder !== "none" ? declare("border-style", attributes2.globalBorder) : "",
+      declare("border-width", borderWidth),
+      isDesktop ? declare("border-color", attributes2.globalBorderColor) : "",
+      declare("border-radius", borderRadius),
+      isDesktop ? declare(
+        "box-shadow",
+        shadow(attributes2.globalBoxShadowCssValue)
+      ) : "",
+      declare("z-index", attributes2.globalZIndex?.[device])
+    ]),
+    rule(`${wrapper}:hover`, [
+      hoverBackground,
+      isDesktop ? declare("border-color", attributes2.globalBorderHoverColor) : "",
+      isDesktop ? declare(
+        "box-shadow",
+        shadow(attributes2.globalBoxShadowHoverCssValue)
+      ) : ""
+    ])
+  ].join(" ");
+};
+
 // ../../src/blocks/before-after/styling.ts
-var generateBeforeAfterStyle = () => "";
+var rulesFor = (attributes2, device) => [buildGlobalStyles(attributes2, device)].join(" ").trim();
+var generateBeforeAfterStyle = (attributes2) => {
+  const desktop = rulesFor(attributes2, "Desktop");
+  const tablet = rulesFor(attributes2, "Tablet");
+  const mobile = rulesFor(attributes2, "Mobile");
+  return [
+    desktop,
+    tablet && `@media only screen and (max-width: 1024px) { ${tablet} }`,
+    mobile && `@media only screen and (max-width: 767px) { ${mobile} }`
+  ].join(" ").replace(/\s+/g, " ").trim();
+};
 var styling_default = generateBeforeAfterStyle;
 
 // ../../src/blocks/before-after/deprecated.ts
