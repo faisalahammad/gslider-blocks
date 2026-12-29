@@ -195,7 +195,8 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
             // The script puts in the one of a smaller screen.
             $start = self::start_positions( $attributes )['desktop'];
 
-            $output  = '<figure class="gslider-before-after"><div class="gslider-before-after-frame">';
+            // Swiper leaves a press alone that starts in an element with its class: in a slide, a drag moves the divider only.
+            $output  = '<figure class="gslider-before-after"><div class="gslider-before-after-frame swiper-no-swiping">';
             $output .= $before . $after;
             if ( false !== ( $attributes['showLabels'] ?? true ) ) {
                 $output .= '<span class="gslider-before-after-label is-before">' . esc_html( '' !== $before_label ? $before_label : __( 'Before', 'gslider-blocks' ) ) . '</span>';
@@ -475,8 +476,8 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
             $sizes  = array();
             foreach ( $image_widths as $device => $percent ) {
                 $width = is_array( $widths ) ? $widths[ $device ] ?? '' : '';
-                // A device without a width has the one of the next larger device, as in the stylesheet.
-                if ( ( is_string( $width ) || is_int( $width ) || is_float( $width ) ) && preg_match( '/^\d+(\.\d+)?$/D', (string) $width ) && (float) $width > 0 ) {
+                // A device without a width has the one of the next larger device, and 0 is no limit, as in the stylesheet.
+                if ( ( is_string( $width ) || is_int( $width ) || is_float( $width ) ) && preg_match( '/^\d+(\.\d+)?$/D', (string) $width ) ) {
                     $unit  = is_array( $units ) ? $units[ $device ] ?? '' : '';
                     $limit = in_array( $unit, array( '', 'px' ), true ) ? (float) $width : 0;
                 }
@@ -556,8 +557,8 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
                 $value = $stored[ $device ] ?? '';
                 if ( '' !== $value ) {
                     // The control stores a number as a string.
-                    $is_number = ( is_int( $value ) || is_float( $value ) || is_string( $value ) ) && 1 === preg_match( '/^\d+(\.\d+)?$/D', (string) $value );
-                    $position  = $is_number && (float) $value <= 100 ? (int) round( (float) $value ) : self::START_POSITION;
+                    $is_number = is_int( $value ) || is_float( $value ) || ( is_string( $value ) && 1 === preg_match( '/^\d+(\.\d+)?$/D', $value ) );
+                    $position  = $is_number && (float) $value >= 0 && (float) $value <= 100 ? (int) round( (float) $value ) : self::START_POSITION;
                 }
                 $positions[ strtolower( $device ) ] = $position;
             }

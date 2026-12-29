@@ -182,6 +182,16 @@ export default [
 		},
 	},
 	{
+		// The control writes an empty side as `0`, and offers % for a border.
+		name: 'frame-border-width-zero',
+		attributes: {
+			...defaults,
+			frameBorder: 'solid',
+			frameBorderDesktopCssStyle: '0 0 20px 0',
+			frameBorderTabletCssStyle: '5% 5% 5% 5%',
+		},
+	},
+	{
 		// The reset button of the control stores a shadow of no size.
 		name: 'frame-shadow-reset',
 		attributes: {

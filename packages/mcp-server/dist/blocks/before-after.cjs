@@ -863,13 +863,18 @@ var buildGlobalStyles = (attributes2, device) => {
 
 // ../../src/blocks/before-after/styling/buildFrameStyles.ts
 var upright = (borderWidth = "") => {
-  const sides = borderWidth.trim().split(/\s+/);
-  return sides.length === 4 ? `calc(${sides[0]} + ${sides[2]})` : "";
+  const sides = borderWidth.trim().split(/\s+/).map((side) => side === "0" ? "0px" : side);
+  return sides.length === 4 && !borderWidth.includes("%") ? `calc(${sides[0]} + ${sides[2]})` : "";
+};
+var largest = (width, unit = "px") => {
+  if (width === void 0 || width === null || width === "") {
+    return "";
+  }
+  return Number(width) === 0 ? "100%" : `min(100%, ${width}${unit || "px"})`;
 };
 var buildFrameStyles = (attributes2, device) => {
   const isDesktop = device === "Desktop";
   const hasBorder = !!attributes2.frameBorder && attributes2.frameBorder !== "none";
-  const maxWidth = attributes2.frameMaxWidth?.[device];
   const borderRadius = {
     Desktop: attributes2.frameBorderRadiusDesktopCssStyle,
     Tablet: attributes2.frameBorderRadiusTabletCssStyle,
@@ -883,12 +888,13 @@ var buildFrameStyles = (attributes2, device) => {
   return rule(
     `.${attributes2.blockId}.gslider-before-after-wrapper .gslider-before-after-frame`,
     [
-      // A width of 0 would hide the comparison. It is no limit, as for PHP.
-      // And a frame with a ratio and a smallest height could leave the page.
-      maxWidth && Number(maxWidth) !== 0 ? declare(
+      declare(
         "max-width",
-        `min(100%, ${maxWidth}${attributes2.frameMaxWidthUnits?.[device] || "px"})`
-      ) : "",
+        largest(
+          attributes2.frameMaxWidth?.[device],
+          attributes2.frameMaxWidthUnits?.[device]
+        )
+      ),
       declare("border-radius", borderRadius),
       isDesktop && hasBorder ? declare("border-style", attributes2.frameBorder) : "",
       declare("border-width", borderWidth),

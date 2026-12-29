@@ -90,7 +90,8 @@ const Comparison = ( { attributes, media = {} }: ComparisonProps ) => {
 
 	return (
 		<figure className="gslider-before-after">
-			<div className="gslider-before-after-frame">
+			{ /* A press in here moves the divider, not the slide around it. */ }
+			<div className="gslider-before-after-frame swiper-no-swiping">
 				{ image( 'before' ) }
 				{ image( 'after' ) }
 				{ showLabels !== false && (

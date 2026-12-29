@@ -1,0 +1,1 @@
+.gslider-before-after-test0001.gslider-before-after-wrapper .gslider-before-after-frame { border-style: solid; border-width: 0 0 20px 0; --gslider-ba-frame-border: calc(0px + 20px); } @media only screen and (max-width: 1024px) { .gslider-before-after-test0001.gslider-before-after-wrapper .gslider-before-after-frame { border-width: 5% 5% 5% 5%; } }

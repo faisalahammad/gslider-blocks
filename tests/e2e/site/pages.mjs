@@ -1788,6 +1788,13 @@ const PAGES = {
 			],
 		} ).replaceAll( '<', '\\u003c' ) } /-->`,
 	],
+	// Saved in the editor: a Flexi Content slider with the keyboard on. Two slides
+	// hold a comparison, the third one holds it in a closed Details block.
+	'before-after-in-slider': 'before-after-in-slider.html',
+	// Three comparisons with Fade, and three that go up and down with an autoplay
+	// of two seconds.
+	'before-after-in-fade': 'before-after-in-fade.html',
+	'before-after-in-vertical': 'before-after-in-vertical.html',
 	'two-sliders': [
 		[ 'post-carousel', POSTS ],
 		[ 'product-carousel', PRODUCTS ],

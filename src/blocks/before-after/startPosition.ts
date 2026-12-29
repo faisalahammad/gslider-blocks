@@ -14,8 +14,10 @@ const toPosition = ( stored: unknown, larger: number ) => {
 	if ( stored === undefined || stored === null || stored === '' ) {
 		return larger;
 	}
-	const isNumber = /^\d+(\.\d+)?$/.test( String( stored ) );
-	return isNumber && Number( stored ) <= 100
+	const isNumber =
+		typeof stored === 'number' ||
+		( typeof stored === 'string' && /^\d+(\.\d+)?$/.test( stored ) );
+	return isNumber && Number( stored ) >= 0 && Number( stored ) <= 100
 		? Math.round( Number( stored ) )
 		: START_POSITION;
 };

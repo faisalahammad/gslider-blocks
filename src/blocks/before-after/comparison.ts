@@ -14,6 +14,8 @@ import {
 	START_POSITION,
 } from './position';
 import type { Edges, Hold } from './position';
+import { holdAutoplay, shareSwipe } from './slider';
+import type { SpareSwipe } from './slider';
 
 /** The share of the before image. The stylesheet draws everything from it. */
 export const POSITION = '--gslider-ba-position';
@@ -49,6 +51,8 @@ interface Press {
 	isClickOnly: boolean;
 	/** Only for a press on the handle. */
 	hold?: Hold;
+	/** Lets the slider around it go on. */
+	release: () => void;
 }
 
 /**
@@ -219,6 +223,10 @@ export const initComparison = ( wrapper: HTMLElement ): ( () => void ) => {
 
 	/** Another width can have another start position and another direction. */
 	const onResize = () => {
+		// A press that counted along the old direction ends where it is.
+		if ( press && press.isVertical !== lay().isVertical ) {
+			forget();
+		}
 		tellStart();
 		tellDirection();
 	};
@@ -237,6 +245,7 @@ export const initComparison = ( wrapper: HTMLElement ): ( () => void ) => {
 		} else if ( press ) {
 			mouse.resume();
 		}
+		press?.release();
 		press = null;
 	};
 
@@ -250,7 +259,21 @@ export const initComparison = ( wrapper: HTMLElement ): ( () => void ) => {
 
 	const onDown = ( event: PointerEvent ) => {
 		const target = event.target as Element;
+		const isHandle = !! target.closest( HANDLE );
+		const isMouse = event.pointerType === 'mouse';
+		const isClickOnly = wrapper.classList.contains( 'is-move-click' );
 		wasUsed = false;
+		let spare: SpareSwipe = 'none';
+		if (
+			! isMouse &&
+			isPicture( target ) &&
+			( isClickOnly || ! isHandle )
+		) {
+			// Here a swipe moves nothing with a divider that goes up and down, or
+			// one that only jumps to a click.
+			spare = isClickOnly || lay().isVertical ? 'any' : 'up-down';
+		}
+		shareSwipe( frame, spare );
 		// A comparison that was taken out of the page during a press never heard
 		// of its end.
 		if ( press && ! frame.hasPointerCapture( press.pointerId ) ) {
@@ -276,14 +299,15 @@ export const initComparison = ( wrapper: HTMLElement ): ( () => void ) => {
 			x: event.clientX,
 			y: event.clientY,
 			time: event.timeStamp,
-			isMouse: event.pointerType === 'mouse',
+			isMouse,
 			...way(),
 			written: frame.style.getPropertyValue( POSITION ),
 			isDragging: false,
 			hasMoved: false,
-			isClickOnly: wrapper.classList.contains( 'is-move-click' ),
+			isClickOnly,
+			release: holdAutoplay( frame ),
 		};
-		if ( ! press.isClickOnly && target.closest( HANDLE ) ) {
+		if ( isHandle && ! isClickOnly ) {
 			const value = currentValue();
 			press.hold = { x: placeOf( event, press ), value };
 			startDrag( press );

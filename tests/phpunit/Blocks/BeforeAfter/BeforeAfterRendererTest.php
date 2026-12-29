@@ -3,7 +3,7 @@
  * Unit tests for GSlider\Blocks\BeforeAfter\BeforeAfterRenderer.
  *
  * Verifies that:
- * 1. A comparison prints the wrapper, the frame, both images, the labels, the range input and the divider, in this order.
+ * 1. A comparison prints the wrapper, the frame with the class that keeps a slider still, both images, the labels, the range input and the divider, in this order.
  * 2. The wrapper has the start position of each device, with a percent sign, and the sanitized ID and classes.
  * 3. The control is a native range input before the divider, and nothing has role="slider".
  * 4. A library image is printed by WordPress; its own alt text wins over the one of the library.
@@ -382,7 +382,7 @@ class BeforeAfterRendererTest {
 		$this->assert_same(
 			'<div class="gslider-before-after-wrapper gslider-before-after-1a2b3c4d is-type-wipe wp-block-gslider-blocks-before-after" style="--gslider-ba-start-desktop:50%;--gslider-ba-start-tablet:50%;--gslider-ba-start-mobile:50%">'
 			. '<figure class="gslider-before-after">'
-			. '<div class="gslider-before-after-frame">'
+			. '<div class="gslider-before-after-frame swiper-no-swiping">'
 			. '<img src="https://example.com/before.jpg" class="gslider-before-after-image is-before" alt="" loading="lazy" decoding="async" draggable="false">'
 			. '<img src="https://example.com/after.jpg" class="gslider-before-after-image is-after" alt="" loading="lazy" decoding="async" draggable="false">'
 			. '<span class="gslider-before-after-label is-before">Before</span>'
@@ -473,6 +473,7 @@ class BeforeAfterRendererTest {
 			array( array( 'Desktop' => array( 1 ), 'Tablet' => null, 'Mobile' => true ), array( 50, 50, 50 ) ),
 			array( array( 'Desktop' => '"><b>', 'Tablet' => "30\n" ), array( 50, 50, 50 ) ),
 			array( array( 'Desktop' => 30.4, 'Tablet' => '30.5' ), array( 30, 31, 31 ) ),
+			array( array( 'Desktop' => 0.00001, 'Tablet' => array( 70 ) ), array( 0, 50, 50 ) ),
 			array( 'x', array( 50, 50, 50 ) ),
 		);
 		foreach ( $cases as list( $stored, $expected ) ) {
@@ -693,7 +694,8 @@ class BeforeAfterRendererTest {
 			'another unit'                  => array( array( 'Desktop' => '50', 'Tablet' => '', 'Mobile' => '' ), array( 'Desktop' => '%' ) + $px, '100vw' ),
 			'another unit on the tablet'    => array( array( 'Desktop' => '600', 'Tablet' => '80', 'Mobile' => '300' ), array( 'Tablet' => 'vw' ) + $px, '(max-width: 767px) min(100vw, 300px), (max-width: 1024px) 100vw, min(100vw, 600px)' ),
 			'a width without a unit'        => array( array( 'Desktop' => '600' ), array(), 'min(100vw, 600px)' ),
-			'a width of 0, which is no one' => array( array( 'Desktop' => '600', 'Tablet' => '0', 'Mobile' => 0 ), $px, 'min(100vw, 600px)' ),
+			'a width of 0, which is no limit' => array( array( 'Desktop' => '600', 'Tablet' => '0', 'Mobile' => '' ), $px, '(max-width: 1024px) 100vw, min(100vw, 600px)' ),
+			'a number 0 on the phone'       => array( array( 'Desktop' => '600', 'Tablet' => '', 'Mobile' => 0 ), $px, '(max-width: 767px) 100vw, min(100vw, 600px)' ),
 			'a value that is no number'     => array( array( 'Desktop' => '1px" onload="x', 'Tablet' => array( 5 ), 'Mobile' => "300\n" ), $px, '100vw' ),
 			'values of another shape'       => array( 'x', 5, '100vw' ),
 		);

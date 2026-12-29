@@ -1,0 +1,13 @@
+/*
+ * Before/After - in a slide.
+ *
+ * With Fade all slides lie on each other, and the hidden ones take no press.
+ * The parts of the divider that do would take it for a slide nobody sees.
+ */
+.swiper-fade > .swiper-wrapper > .swiper-slide:not(.swiper-slide-active) {
+
+	.gslider-before-after-handle,
+	.gslider-before-after-divider::after {
+		pointer-events: none;
+	}
+}

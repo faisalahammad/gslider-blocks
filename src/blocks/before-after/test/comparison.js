@@ -9,7 +9,7 @@ const HEIGHT = 300;
 
 const markup = ( inside = '' ) => `
 	<div class="gslider-before-after-wrapper"><figure class="gslider-before-after">
-		<div class="gslider-before-after-frame" style="direction: ltr">
+		<div class="gslider-before-after-frame swiper-no-swiping" style="direction: ltr">
 			<img class="gslider-before-after-image is-after" alt="">
 			<img class="gslider-before-after-image is-before" alt="">
 			<span class="gslider-before-after-label is-before">Before</span>
@@ -188,6 +188,24 @@ describe( 'at start', () => {
 		stop();
 		resize();
 		expect( says() ).toEqual( [ '25', '25% before' ] );
+	} );
+
+	it( 'ends a press that counted along the other direction', () => {
+		const { picture, frame, wrapper, moved } = add();
+		const resize = () =>
+			window.dispatchEvent( new window.Event( 'resize' ) );
+		send( picture, 'down', 200, 40 );
+		send( frame, 'move', 100, 40 );
+		resize();
+		send( frame, 'move', 120, 40 );
+		expect( moved() ).toBe( '30%' );
+
+		frame.style.setProperty( '--gslider-ba-axis', 'y' );
+		resize();
+		expect( wrapper.classList.contains( 'is-dragging' ) ).toBe( false );
+		send( frame, 'move', 300, 40 );
+		send( frame, 'up', 300, 40 );
+		expect( moved() ).toBe( '30%' );
 	} );
 
 	it( 'does nothing without a frame', () => {
@@ -950,4 +968,281 @@ it( 'puts the divider under a pointer in a frame with a border', () => {
 	send( picture, 'down', 135, 150 );
 	send( frame, 'up', 135, 150 );
 	expect( moved() ).toBe( '25%' );
+} );
+
+describe( 'in a slide', () => {
+	/**
+	 * Makes an element a slider. Its autoplay pauses and goes on as in Swiper
+	 * 14.5.0: a pause waits for the end of a transition, or is over at once.
+	 *
+	 * @param {HTMLElement} element    The element.
+	 * @param {Object}      [autoplay] State of the autoplay.
+	 * @param {Object}      [options]  Options of the autoplay.
+	 * @return {Object} The slider, and who listens to it.
+	 */
+	const makeSlider = ( element, autoplay, options ) => {
+		const heard = new Set();
+		const tell = () => [ ...heard ].forEach( ( listener ) => listener() );
+		const swiper = {
+			destroyed: false,
+			params: { autoplay: { waitForTransition: true, ...options } },
+			on: jest.fn( ( _, listener ) => heard.add( listener ) ),
+			off: jest.fn( ( _, listener ) => heard.delete( listener ) ),
+			autoplay: {
+				running: true,
+				paused: false,
+				pause: jest.fn( () => {
+					if ( swiper.destroyed || ! swiper.autoplay.running ) {
+						return;
+					}
+					swiper.autoplay.paused = true;
+					if ( ! swiper.params.autoplay.waitForTransition ) {
+						swiper.autoplay.resume();
+					}
+				} ),
+				resume: jest.fn( () => {
+					if ( swiper.destroyed || ! swiper.autoplay.running ) {
+						return;
+					}
+					swiper.autoplay.paused = false;
+					tell();
+				} ),
+				...autoplay,
+			},
+		};
+		element.classList.add( 'swiper' );
+		element.swiper = swiper;
+		return { swiper, heard, autoplay: swiper.autoplay };
+	};
+
+	/**
+	 * Puts a comparison in a slider.
+	 *
+	 * @param {Object} [settings]
+	 * @param {string} [settings.classes]  Classes of the slider.
+	 * @param {Object} [settings.autoplay] State of the autoplay.
+	 * @param {Object} [settings.options]  Options of the autoplay.
+	 * @return {Object} The comparison and the slider.
+	 */
+	const addToSlider = ( { classes = '', autoplay, options } = {} ) => {
+		const comparison = add();
+		const element = comparison.wrapper.parentElement;
+		element.className = classes;
+		return { ...comparison, ...makeSlider( element, autoplay, options ) };
+	};
+
+	/**
+	 * Puts a slider around another one.
+	 *
+	 * @param {Object} inner      What `addToSlider()` returned.
+	 * @param {Object} [autoplay] State of its autoplay.
+	 * @return {Object} The slider around it.
+	 */
+	const addAround = ( inner, autoplay ) => {
+		const outer = document.body.appendChild(
+			document.createElement( 'div' )
+		);
+		outer.append( inner.wrapper.parentElement );
+		return makeSlider( outer, autoplay );
+	};
+
+	it.each( [
+		[ 'up', ( { frame } ) => send( frame, 'up', 100, 20 ) ],
+		[ 'cancel', ( { frame } ) => send( frame, 'cancel', 100, 20 ) ],
+		[ 'lost', ( { frame } ) => send( frame, 'lost', 100, 20 ) ],
+		[ 'stop', ( { stop } ) => stop() ],
+	] )( 'holds the autoplay until the press ends with %s', ( _, end ) => {
+		const slide = addToSlider();
+		send( slide.handle, 'down', 200, 20 );
+		send( slide.frame, 'move', 100, 20 );
+		expect( slide.autoplay.paused ).toBe( true );
+		expect( slide.autoplay.resume ).not.toHaveBeenCalled();
+		end( slide );
+		expect( slide.autoplay.paused ).toBe( false );
+		expect( slide.autoplay.resume ).toHaveBeenCalledTimes( 1 );
+		expect( slide.heard.size ).toBe( 0 );
+	} );
+
+	it( 'lets a slider wait that waited before the press', () => {
+		const { picture, frame, autoplay } = addToSlider( {
+			autoplay: { paused: true },
+		} );
+		send( picture, 'down', 200, 20 );
+		send( frame, 'up', 200, 20 );
+		expect( autoplay.resume ).not.toHaveBeenCalled();
+		expect( autoplay.paused ).toBe( true );
+	} );
+
+	it( 'does not touch an autoplay that was stopped', () => {
+		const { picture, frame, autoplay, swiper } = addToSlider( {
+			autoplay: { running: false },
+		} );
+		send( picture, 'down', 200, 20 );
+		send( frame, 'up', 200, 20 );
+		expect( autoplay.pause ).not.toHaveBeenCalled();
+		expect( autoplay.resume ).not.toHaveBeenCalled();
+		expect( swiper.on ).not.toHaveBeenCalled();
+	} );
+
+	it( 'holds an autoplay that goes on by itself during the press', () => {
+		// The slide was still moving in at the press.
+		const { picture, frame, autoplay } = addToSlider( {
+			autoplay: { paused: true },
+		} );
+		send( picture, 'down', 200, 20 );
+		autoplay.resume();
+		expect( autoplay.paused ).toBe( true );
+		send( frame, 'up', 200, 20 );
+		expect( autoplay.paused ).toBe( false );
+	} );
+
+	it( 'holds an autoplay that does not wait for a transition', () => {
+		const { picture, frame, autoplay, swiper, heard } = addToSlider( {
+			options: { waitForTransition: false, delay: 2000 },
+		} );
+		const { autoplay: options } = swiper.params;
+		send( picture, 'down', 200, 20 );
+		expect( autoplay.paused ).toBe( true );
+		// As when a slide moves.
+		autoplay.resume();
+		expect( autoplay.paused ).toBe( true );
+		expect( swiper.params.autoplay ).toBe( options );
+		send( frame, 'up', 200, 20 );
+		expect( autoplay.paused ).toBe( false );
+		expect( heard.size ).toBe( 0 );
+		expect( options ).toEqual( { waitForTransition: false, delay: 2000 } );
+	} );
+
+	it( 'holds each slider around it, also when the nearest one stands', () => {
+		const slide = addToSlider( { autoplay: { running: false } } );
+		const middle = addAround( slide );
+		const outer = document.body.appendChild(
+			document.createElement( 'div' )
+		);
+		outer.append( slide.wrapper.parentElement.parentElement );
+		const { autoplay } = makeSlider( outer );
+
+		send( slide.picture, 'down', 200, 20 );
+		expect( slide.autoplay.pause ).not.toHaveBeenCalled();
+		expect( middle.autoplay.paused ).toBe( true );
+		expect( autoplay.paused ).toBe( true );
+		send( slide.frame, 'up', 200, 20 );
+		expect( slide.autoplay.resume ).not.toHaveBeenCalled();
+		expect( middle.autoplay.paused ).toBe( false );
+		expect( autoplay.paused ).toBe( false );
+		expect( middle.heard.size ).toBe( 0 );
+	} );
+
+	it.each( [
+		[ 'waited before', { paused: true }, () => {} ],
+		[ 'was stopped before', { running: false }, () => {} ],
+		[
+			'is stopped during the press',
+			{},
+			( { autoplay } ) => ( autoplay.running = false ),
+		],
+		[
+			'is destroyed during the press',
+			{},
+			( { swiper } ) => ( swiper.destroyed = true ),
+		],
+	] )(
+		'lets the inner slider go on when the outer one %s',
+		( _, state, act ) => {
+			const slide = addToSlider();
+			const outer = addAround( slide, state );
+			send( slide.picture, 'down', 200, 20 );
+			act( outer );
+			const { running, paused } = outer.autoplay;
+			send( slide.frame, 'up', 200, 20 );
+			expect( slide.autoplay.paused ).toBe( false );
+			expect( outer.autoplay ).toMatchObject( { running, paused } );
+		}
+	);
+
+	it( 'leaves a slider alone that was destroyed during the press', () => {
+		const { picture, frame, autoplay, swiper } = addToSlider();
+		send( picture, 'down', 200, 20 );
+		swiper.destroyed = true;
+		send( frame, 'up', 200, 20 );
+		expect( swiper.off ).not.toHaveBeenCalled();
+		expect( autoplay.resume ).not.toHaveBeenCalled();
+	} );
+
+	it( 'does not hold the autoplay for a press that is none for the divider', () => {
+		const { frame, picture, autoplay } = addToSlider();
+		send( picture, 'down', 200, 20, { button: 2 } );
+		send(
+			frame.querySelector( '.is-before.gslider-before-after-label' ),
+			'down'
+		);
+		expect( autoplay.pause ).not.toHaveBeenCalled();
+	} );
+
+	it.each( [
+		[
+			'a finger on the picture',
+			'swiper-vertical',
+			'picture',
+			FINGER,
+			false,
+		],
+		[ 'a pen on the picture', 'swiper-vertical', 'picture', PEN, false ],
+		[ 'a finger on the handle', 'swiper-vertical', 'handle', FINGER, true ],
+		[ 'a mouse on the picture', 'swiper-vertical', 'picture', {}, true ],
+		[
+			'a finger, sideways slider',
+			'swiper-horizontal',
+			'picture',
+			FINGER,
+			true,
+		],
+	] )(
+		'keeps the press from the slider or shares it: %s',
+		( _, classes, part, pointer, isKept ) => {
+			const slide = addToSlider( { classes } );
+			// As the press before left it.
+			slide.frame.classList.toggle( 'swiper-no-swiping', ! isKept );
+			send( slide[ part ], 'down', 200, 20, pointer );
+			expect(
+				slide.frame.classList.contains( 'swiper-no-swiping' )
+			).toBe( isKept );
+		}
+	);
+
+	it.each( [
+		[ 'sideways slider', 'swiper-horizontal' ],
+		[ 'up/down slider', 'swiper-vertical' ],
+	] )( 'gives a %s each swipe that moves no divider', ( _, classes ) => {
+		const { wrapper, frame, picture, handle } = addToSlider( { classes } );
+		const isKept = ( target, pointer ) => {
+			send( target, 'down', 200, 20, pointer );
+			send( frame, 'up', 200, 20, pointer );
+			return frame.classList.contains( 'swiper-no-swiping' );
+		};
+		// Up and down is the way of the page too: a finger drags the handle only.
+		frame.style.setProperty( '--gslider-ba-axis', 'y' );
+		expect( isKept( picture, FINGER ) ).toBe( false );
+		expect( isKept( handle, FINGER ) ).toBe( true );
+		expect( isKept( picture, {} ) ).toBe( true );
+
+		// One that jumps to a click is never dragged, also not by its handle.
+		frame.style.removeProperty( '--gslider-ba-axis' );
+		wrapper.classList.add( 'is-move-click' );
+		expect( isKept( picture, FINGER ) ).toBe( false );
+		expect( isKept( handle, FINGER ) ).toBe( false );
+		expect( isKept( handle, {} ) ).toBe( true );
+	} );
+
+	it( 'keeps the press when a sideways slider is around the other one', () => {
+		const { frame, picture, wrapper } = addToSlider( {
+			classes: 'swiper-vertical',
+		} );
+		addAround( { wrapper } );
+		wrapper.parentElement.parentElement.classList.add(
+			'swiper-horizontal'
+		);
+		send( picture, 'down', 200, 20, FINGER );
+		expect( frame.classList.contains( 'swiper-no-swiping' ) ).toBe( true );
+	} );
 } );

@@ -11,11 +11,35 @@ import type { BeforeAfterAttributes, Device } from '../types';
  * smallest height of the frame.
  *
  * @param borderWidth The four sides, as the spacing control writes them.
- * @return CSS value, empty without four sides.
+ * @return CSS value, empty without four sides, and for %, which no border can have.
  */
 const upright = ( borderWidth = '' ) => {
-	const sides = borderWidth.trim().split( /\s+/ );
-	return sides.length === 4 ? `calc(${ sides[ 0 ] } + ${ sides[ 2 ] })` : '';
+	// An empty side is written as `0`, which `calc()` does not add to a length.
+	const sides = borderWidth
+		.trim()
+		.split( /\s+/ )
+		.map( ( side ) => ( side === '0' ? '0px' : side ) );
+	return sides.length === 4 && ! borderWidth.includes( '%' )
+		? `calc(${ sides[ 0 ] } + ${ sides[ 2 ] })`
+		: '';
+};
+
+/**
+ * The largest width of the frame. A width of 0 would hide the comparison: it
+ * is no limit, also below a device that has one, as for PHP. The frame stays
+ * in the page then, which one with a ratio and a smallest height could leave.
+ *
+ * @param width The number, as the range control writes it.
+ * @param unit  Its unit.
+ * @return CSS value, empty for the width of the next larger device.
+ */
+const largest = ( width?: string | number, unit = 'px' ) => {
+	if ( width === undefined || width === null || width === '' ) {
+		return '';
+	}
+	return Number( width ) === 0
+		? '100%'
+		: `min(100%, ${ width }${ unit || 'px' })`;
 };
 
 /**
@@ -33,7 +57,6 @@ export const buildFrameStyles = (
 	const hasBorder =
 		!! attributes.frameBorder && attributes.frameBorder !== 'none';
 
-	const maxWidth = attributes.frameMaxWidth?.[ device ];
 	const borderRadius = {
 		Desktop: attributes.frameBorderRadiusDesktopCssStyle,
 		Tablet: attributes.frameBorderRadiusTabletCssStyle,
@@ -49,16 +72,13 @@ export const buildFrameStyles = (
 	return rule(
 		`.${ attributes.blockId }.gslider-before-after-wrapper .gslider-before-after-frame`,
 		[
-			// A width of 0 would hide the comparison. It is no limit, as for PHP.
-			// And a frame with a ratio and a smallest height could leave the page.
-			maxWidth && Number( maxWidth ) !== 0
-				? declare(
-						'max-width',
-						`min(100%, ${ maxWidth }${
-							attributes.frameMaxWidthUnits?.[ device ] || 'px'
-						})`
-				  )
-				: '',
+			declare(
+				'max-width',
+				largest(
+					attributes.frameMaxWidth?.[ device ],
+					attributes.frameMaxWidthUnits?.[ device ]
+				)
+			),
 			declare( 'border-radius', borderRadius ),
 			isDesktop && hasBorder
 				? declare( 'border-style', attributes.frameBorder )

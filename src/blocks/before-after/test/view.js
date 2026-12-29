@@ -4,8 +4,14 @@
 import { initComparison } from '../comparison';
 import { fadeLabels } from '../labels';
 
-jest.mock( '../labels', () => ( { fadeLabels: jest.fn() } ) );
-jest.mock( '../comparison', () => ( { initComparison: jest.fn() } ) );
+const mockStop = jest.fn();
+const mockStopFade = jest.fn();
+jest.mock( '../comparison', () => ( {
+	initComparison: jest.fn( () => () => mockStop() ),
+} ) );
+jest.mock( '../labels', () => ( {
+	fadeLabels: jest.fn( () => () => mockStopFade() ),
+} ) );
 
 const load = () => jest.isolateModules( () => require( '../view' ) );
 
@@ -15,14 +21,28 @@ const setReadyState = ( value ) =>
 		configurable: true,
 	} );
 
+const MARKUP = '<div class="gslider-before-after-wrapper"></div>';
+
+const wrappersOf = ( mock ) =>
+	mock.mock.calls.map( ( [ wrapper ] ) => wrapper );
+
+/** Lets the observers tell what changed. */
+const settle = () => new Promise( ( resolve ) => setTimeout( resolve ) );
+
+/** Each script that a test loads watches the page. */
+let observe;
+
 beforeEach( () => {
-	initComparison.mockClear();
-	fadeLabels.mockClear();
-	document.body.innerHTML =
-		'<div class="gslider-before-after-wrapper"></div>'.repeat( 2 );
+	[ initComparison, fadeLabels, mockStop, mockStopFade ].forEach( ( mock ) =>
+		mock.mockClear()
+	);
+	document.body.innerHTML = MARKUP.repeat( 2 );
+	observe = jest.spyOn( window.MutationObserver.prototype, 'observe' );
 } );
 
 afterEach( () => {
+	observe.mock.contexts.forEach( ( observer ) => observer.disconnect() );
+	observe.mockRestore();
 	delete document.readyState;
 } );
 
@@ -31,10 +51,12 @@ it.each( [ 'interactive', 'complete' ] )(
 	( state ) => {
 		setReadyState( state );
 		load();
-		expect(
-			initComparison.mock.calls.map( ( [ wrapper ] ) => wrapper )
-		).toEqual( [ ...document.body.children ] );
-		expect( fadeLabels.mock.calls ).toEqual( initComparison.mock.calls );
+		expect( wrappersOf( initComparison ) ).toEqual( [
+			...document.body.children,
+		] );
+		expect( wrappersOf( fadeLabels ) ).toEqual(
+			wrappersOf( initComparison )
+		);
 		// A tool that delays scripts tells this again, or loads the script twice.
 		document.dispatchEvent( new window.Event( 'DOMContentLoaded' ) );
 		load();
@@ -48,4 +70,82 @@ it( 'waits for a page that is still loading', () => {
 	expect( initComparison ).not.toHaveBeenCalled();
 	document.dispatchEvent( new window.Event( 'DOMContentLoaded' ) );
 	expect( initComparison ).toHaveBeenCalledTimes( 2 );
+} );
+
+it( 'starts a comparison that comes later once, alone or inside other content', async () => {
+	load();
+	// Loaded twice: only one of the two may start it.
+	load();
+	initComparison.mockClear();
+
+	document.body.insertAdjacentHTML( 'beforeend', MARKUP );
+	await settle();
+	expect( wrappersOf( initComparison ) ).toEqual( [
+		document.body.lastElementChild,
+	] );
+
+	document.body.insertAdjacentHTML(
+		'beforeend',
+		`<section><p>Tab</p>${ MARKUP }</section>`
+	);
+	await settle();
+	expect( initComparison ).toHaveBeenCalledTimes( 2 );
+
+	document.body.append( 'text', document.createElement( 'p' ) );
+	await settle();
+	expect( initComparison ).toHaveBeenCalledTimes( 2 );
+} );
+
+it( 'starts a copy of a comparison that runs', async () => {
+	load();
+	const copy = document.body.firstElementChild.cloneNode( true );
+	document.body.append( copy );
+	await settle();
+	expect( initComparison ).toHaveBeenCalledTimes( 3 );
+	expect( initComparison ).toHaveBeenLastCalledWith( copy );
+} );
+
+it( 'stops a comparison that leaves the page, and starts it when it is back', async () => {
+	load();
+	const [ first ] = document.body.children;
+	first.remove();
+	await settle();
+	expect( mockStop ).toHaveBeenCalledTimes( 1 );
+	expect( mockStopFade ).toHaveBeenCalledTimes( 1 );
+
+	document.body.append( first );
+	await settle();
+	expect( initComparison ).toHaveBeenCalledTimes( 3 );
+	expect( initComparison ).toHaveBeenLastCalledWith( first );
+} );
+
+it( 'leaves a comparison alone that only moves on the page', async () => {
+	load();
+	document.body.append( document.body.firstElementChild );
+	await settle();
+	expect( mockStop ).not.toHaveBeenCalled();
+	expect( initComparison ).toHaveBeenCalledTimes( 2 );
+} );
+
+it( 'starts one that comes deep inside content that is there already', async () => {
+	document.body.innerHTML = '<main><section></section></main>';
+	load();
+	document.querySelector( 'section' ).innerHTML = MARKUP;
+	await settle();
+	expect( initComparison ).toHaveBeenCalledTimes( 1 );
+} );
+
+it( 'goes on when the body of the page is replaced', async () => {
+	load();
+	const old = document.body;
+	const body = document.createElement( 'body' );
+	body.innerHTML = MARKUP;
+	old.replaceWith( body );
+	await settle();
+	expect( mockStop ).toHaveBeenCalledTimes( 2 );
+	expect( initComparison ).toHaveBeenLastCalledWith( body.firstElementChild );
+
+	body.insertAdjacentHTML( 'beforeend', MARKUP );
+	await settle();
+	expect( initComparison ).toHaveBeenCalledTimes( 4 );
 } );
