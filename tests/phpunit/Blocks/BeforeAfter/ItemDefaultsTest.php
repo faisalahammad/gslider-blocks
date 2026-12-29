@@ -39,9 +39,11 @@ class ItemDefaultsTest {
 		'beforeId'  => 0,
 		'beforeUrl' => '',
 		'beforeAlt' => '',
+		'beforeFocus' => array( 'x' => 50, 'y' => 50 ),
 		'afterId'   => 0,
 		'afterUrl'  => '',
 		'afterAlt'  => '',
+		'afterFocus' => array( 'x' => 50, 'y' => 50 ),
 	);
 
 	/**
@@ -69,10 +71,10 @@ class ItemDefaultsTest {
 		$this->assert_same( self::EMPTY_ITEM, ItemDefaults::complete( array() ), 'An empty item gets every key with its default' );
 
 		$source = (string) file_get_contents( ABSPATH . 'src/blocks/before-after/attributes/itemsAttributes.ts' );
-		preg_match_all( "/^\t+(\w+): \{ type: '(string|number)' \},$/m", $source, $declared );
+		preg_match_all( "/^\t+(\w+): \{ type: '(string|number|object)' \},$/m", $source, $declared );
 		$types = array();
 		foreach ( ItemDefaults::complete( array() ) as $key => $value ) {
-			$types[ $key ] = is_int( $value ) ? 'number' : 'string';
+			$types[ $key ] = is_array( $value ) ? 'object' : ( is_int( $value ) ? 'number' : 'string' );
 		}
 		$this->assert_same( array_combine( $declared[1], $declared[2] ), $types, 'The keys and types are the ones the block declares' );
 
@@ -81,9 +83,11 @@ class ItemDefaultsTest {
 			'beforeId'  => 12,
 			'beforeUrl' => 'https://example.com/a.jpg',
 			'beforeAlt' => 'Old "kitchen"',
+			'beforeFocus' => array( 'x' => 30, 'y' => 70 ),
 			'afterId'   => 13,
 			'afterUrl'  => 'https://example.com/b.jpg',
 			'afterAlt'  => 'New',
+			'afterFocus' => array( 'x' => 0, 'y' => 100 ),
 		);
 		$this->assert_same( $item, ItemDefaults::complete( array_reverse( $item, true ) ), 'Stored values are kept, in the fixed order' );
 
@@ -113,6 +117,19 @@ class ItemDefaultsTest {
 
 		foreach ( array( 1e30, '99999999999999999999', INF, NAN, PHP_INT_MAX ) as $large ) {
 			$this->assert_same( 0, ItemDefaults::complete( array( 'beforeId' => $large ) )['beforeId'], 'A number too large for an ID becomes 0: ' . var_export( $large, true ) );
+		}
+
+		$focus_points = array(
+			array( array( 'x' => '30', 'y' => 33.6 ), array( 'x' => 30, 'y' => 34 ) ),
+			array( array( 'x' => -5, 'y' => 1e30 ), array( 'x' => 0, 'y' => 100 ) ),
+			array( array( 'x' => 30 ), ItemDefaults::CENTER ),
+			array( array( 'x' => 'left', 'y' => 10 ), ItemDefaults::CENTER ),
+			array( array( 'x' => array( 1 ), 'y' => 10 ), ItemDefaults::CENTER ),
+			array( array( 30, 70 ), ItemDefaults::CENTER ),
+			array( '30% 70%', ItemDefaults::CENTER ),
+		);
+		foreach ( $focus_points as list( $stored, $expected ) ) {
+			$this->assert_same( $expected, ItemDefaults::complete( array( 'afterFocus' => $stored ) )['afterFocus'], 'A focus point is two whole numbers from 0 to 100, or the middle: ' . json_encode( $stored ) );
 		}
 
 		echo "\nAll ItemDefaults unit tests passed successfully!\n";

@@ -4,15 +4,18 @@ import { PanelBody } from '@wordpress/components';
 import { useEffect, useRef } from '@wordpress/element';
 import ImageControl from '@Components/image-control';
 import InputControl from '@Components/input-control';
+import ResponsiveRangeControl from '@Components/responsive-range-control';
+import { toAllDevices } from '@Carousel/inspector/deviceIndependent';
 import savedText from '@Carousel/savedText';
 import AddressField from '../../components/AddressField';
 import { isFocusLost } from '../../focus';
 import useChangeImage from '../../useChangeImage';
-import type { PanelProps, Side } from '../../types';
+import { completeItem } from '../../items';
+import type { Device, PanelProps, Side } from '../../types';
 
 /**
- * General tab: the before image and the after image, each with its address and
- * its alt text.
+ * General tab: the before image and the after image, each with its address,
+ * its alt text and its focus point.
  *
  * @param props               Component properties.
  * @param props.attributes    Block attributes.
@@ -29,11 +32,13 @@ const ImagesPanel = ( {
 }: PanelProps ) => {
 	const { items } = attributes;
 	const item = items[ 0 ];
-	const { chooseImage, chooseAddress, storeImage, storeAlt } = useChangeImage(
-		{ attributes, setAttributes }
-	);
+	const { chooseImage, chooseAddress, storeImage, storeAlt, storeFocus } =
+		useChangeImage( { attributes, setAttributes } );
 	const beforeUrl = savedText( item?.beforeUrl ?? '' );
 	const afterUrl = savedText( item?.afterUrl ?? '' );
+	// The control has a value for each device, and a focus is one for all.
+	const deviceType = attributes.deviceType as Device;
+	const { beforeFocus, afterFocus } = completeItem( item );
 	const altHelp = __(
 		'Describes the image to people who cannot see it. Empty uses the text of the media library.',
 		'gslider-blocks'
@@ -110,19 +115,61 @@ const ImagesPanel = ( {
 			/>
 			{ /* The control prints its label as plain text, so the group has the name. */ }
 			{ ( beforeUrl || !! item?.beforeId ) && (
-				<div
-					role="group"
-					aria-label={ __( 'Before Alt Text', 'gslider-blocks' ) }
-				>
-					<InputControl
-						label={ __( 'Before Alt Text', 'gslider-blocks' ) }
-						value={ savedText( item?.beforeAlt ?? '' ) }
-						onChangeValue={ ( alt?: string ) =>
-							storeAlt( 'before', alt ?? '' )
+				<>
+					<div
+						role="group"
+						aria-label={ __( 'Before Alt Text', 'gslider-blocks' ) }
+					>
+						<InputControl
+							label={ __( 'Before Alt Text', 'gslider-blocks' ) }
+							value={ savedText( item?.beforeAlt ?? '' ) }
+							onChangeValue={ ( alt?: string ) =>
+								storeAlt( 'before', alt ?? '' )
+							}
+							helpText={ altHelp }
+						/>
+					</div>
+					<ResponsiveRangeControl
+						label={ __( 'Before Focus X', 'gslider-blocks' ) }
+						min={ 0 }
+						max={ 100 }
+						step={ 1 }
+						rangeValue={ toAllDevices( beforeFocus.x ) }
+						onChangeValue={ ( value ) =>
+							storeFocus(
+								'before',
+								{
+									...beforeFocus,
+									x: Number( value[ deviceType ] ),
+								},
+								'X'
+							)
 						}
-						helpText={ altHelp }
+						deviceType={ deviceType }
+						resetFallbackValue="50"
+						isRangeUnit={ false }
 					/>
-				</div>
+					<ResponsiveRangeControl
+						label={ __( 'Before Focus Y', 'gslider-blocks' ) }
+						min={ 0 }
+						max={ 100 }
+						step={ 1 }
+						rangeValue={ toAllDevices( beforeFocus.y ) }
+						onChangeValue={ ( value ) =>
+							storeFocus(
+								'before',
+								{
+									...beforeFocus,
+									y: Number( value[ deviceType ] ),
+								},
+								'Y'
+							)
+						}
+						deviceType={ deviceType }
+						resetFallbackValue="50"
+						isRangeUnit={ false }
+					/>
+				</>
 			) }
 			<ImageControl
 				label={ __( 'After image', 'gslider-blocks' ) }
@@ -139,19 +186,61 @@ const ImagesPanel = ( {
 				onCommit={ ( address ) => chooseAddress( 'after', address ) }
 			/>
 			{ ( afterUrl || !! item?.afterId ) && (
-				<div
-					role="group"
-					aria-label={ __( 'After Alt Text', 'gslider-blocks' ) }
-				>
-					<InputControl
-						label={ __( 'After Alt Text', 'gslider-blocks' ) }
-						value={ savedText( item?.afterAlt ?? '' ) }
-						onChangeValue={ ( alt?: string ) =>
-							storeAlt( 'after', alt ?? '' )
+				<>
+					<div
+						role="group"
+						aria-label={ __( 'After Alt Text', 'gslider-blocks' ) }
+					>
+						<InputControl
+							label={ __( 'After Alt Text', 'gslider-blocks' ) }
+							value={ savedText( item?.afterAlt ?? '' ) }
+							onChangeValue={ ( alt?: string ) =>
+								storeAlt( 'after', alt ?? '' )
+							}
+							helpText={ altHelp }
+						/>
+					</div>
+					<ResponsiveRangeControl
+						label={ __( 'After Focus X', 'gslider-blocks' ) }
+						min={ 0 }
+						max={ 100 }
+						step={ 1 }
+						rangeValue={ toAllDevices( afterFocus.x ) }
+						onChangeValue={ ( value ) =>
+							storeFocus(
+								'after',
+								{
+									...afterFocus,
+									x: Number( value[ deviceType ] ),
+								},
+								'X'
+							)
 						}
-						helpText={ altHelp }
+						deviceType={ deviceType }
+						resetFallbackValue="50"
+						isRangeUnit={ false }
 					/>
-				</div>
+					<ResponsiveRangeControl
+						label={ __( 'After Focus Y', 'gslider-blocks' ) }
+						min={ 0 }
+						max={ 100 }
+						step={ 1 }
+						rangeValue={ toAllDevices( afterFocus.y ) }
+						onChangeValue={ ( value ) =>
+							storeFocus(
+								'after',
+								{
+									...afterFocus,
+									y: Number( value[ deviceType ] ),
+								},
+								'Y'
+							)
+						}
+						deviceType={ deviceType }
+						resetFallbackValue="50"
+						isRangeUnit={ false }
+					/>
+				</>
 			) }
 		</PanelBody>
 	);

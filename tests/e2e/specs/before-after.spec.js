@@ -960,3 +960,55 @@ test( 'before-after: every handle drags, shows the focus and looks the same from
 		await expectFocusToShow( comparison, shape );
 	}
 } );
+
+test( 'before-after: the frame has the ratio of the device before the images arrive', async ( {
+	page,
+} ) => {
+	let release;
+	const held = new Promise( ( done ) => ( release = done ) );
+	await page.route( '**/uploads/**/comparison-*', async ( route ) => {
+		await held;
+		await route.continue();
+	} );
+	for ( const [ width, ratio ] of [
+		[ 1280, 16 / 9 ],
+		[ 390, 1 ],
+	] ) {
+		await page.setViewportSize( { width, height: 900 } );
+		await page.goto( '/before-after-ratio/', {
+			waitUntil: 'domcontentloaded',
+		} );
+		const comparison = new Comparison( page );
+		await comparison.show();
+		const box = await comparison.frame.boundingBox();
+		expect( box.width / box.height ).toBeCloseTo( ratio, 1 );
+		await comparison.drag( 30 );
+	}
+	release();
+} );
+
+test( 'before-after: the browser loads a file as wide as the image is drawn', async ( {
+	page,
+} ) => {
+	await page.setViewportSize( { width: 390, height: 844 } );
+	await page.goto( '/before-after-ratio/' );
+	// The pictures are 800 by 500 and the frame is 9 by 16: one that fills it
+	// is drawn three times as wide as the window. WooCommerce adds the size of 600.
+	for ( const [ index, file, isAuto ] of [
+		[ 1, /^comparison-before\.png$/, false ],
+		[ 2, /^comparison-before-(600x375|768x480)\.png$/, true ],
+		[ 3, /^comparison-before-300x188\.png$/, false ],
+	] ) {
+		const comparison = await new Comparison( page, index ).ready();
+		const image = await comparison.images
+			.first()
+			.evaluate( ( { currentSrc, sizes } ) => ( {
+				file: currentSrc.split( '/' ).pop(),
+				isAuto: sizes.startsWith( 'auto' ),
+			} ) );
+		expect( image ).toEqual( {
+			file: expect.stringMatching( file ),
+			isAuto,
+		} );
+	}
+} );

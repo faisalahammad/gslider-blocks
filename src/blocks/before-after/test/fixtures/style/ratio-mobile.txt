@@ -1,0 +1,1 @@
+@media only screen and (max-width: 767px) { .gslider-before-after-test0001.gslider-before-after-wrapper .gslider-before-after-frame { aspect-ratio: 3 / 4; height: auto; } }

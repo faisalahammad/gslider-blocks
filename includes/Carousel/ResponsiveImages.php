@@ -527,10 +527,25 @@ if ( ! class_exists( ResponsiveImages::class, false ) ) {
 
 			$value = is_string( $filtered ) && '' !== trim( $filtered ) ? $filtered : $sizes;
 			if ( $sizes !== $slide_sizes ) {
-				self::$wide_sizes[ $value ] = true;
-				add_filter( 'wp_content_img_tag', [ self::class, 'remove_auto_size' ] );
+				self::keep_from_auto( $value );
 			}
 			return $value;
+		}
+
+		/**
+		 * Keeps WordPress from adding `auto` to a `sizes` value of an image that is wider than its box.
+		 *
+		 * It covers the images in the content. The markup of wp_get_attachment_image()
+		 * goes through remove_auto_size() as well.
+		 *
+		 * @since 1.2.6
+		 *
+		 * @param string $sizes Value of `sizes`.
+		 * @return void
+		 */
+		public static function keep_from_auto( string $sizes ): void {
+			self::$wide_sizes[ $sizes ] = true;
+			add_filter( 'wp_content_img_tag', [ self::class, 'remove_auto_size' ] );
 		}
 
 		/**

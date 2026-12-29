@@ -1,12 +1,18 @@
 import savedText from '@Carousel/savedText';
 import type { ComparisonItem, Side } from './types';
 
-/** What the media library knows about an image. */
-export interface LibraryImage {
+/** One file of an image. */
+interface ImageFile {
 	url: string;
-	alt: string;
 	width: number;
 	height: number;
+}
+
+/** What the media library knows about an image. */
+export interface LibraryImage extends ImageFile {
+	alt: string;
+	/** The smaller files, by the name of their size. */
+	sizes?: Partial< Record< string, ImageFile > >;
 }
 
 /** Per attachment ID. An attachment that is not in it shows its stored address. */
@@ -71,18 +77,25 @@ const stripTags = ( text: string ) =>
  * @param item  The comparison, with every key.
  * @param side  Which image.
  * @param media What the media library knows.
+ * @param size  Image size. An image without a file of it shows the full one.
  * @return Attributes of the image; the address is empty without an image.
  */
-const imageOf = ( item: ComparisonItem, side: Side, media: LibraryImages ) => {
+const imageOf = (
+	item: ComparisonItem,
+	side: Side,
+	media: LibraryImages,
+	size = 'full'
+) => {
 	const alt = savedText( item[ `${ side }Alt` ] );
 	const library = media[ item[ `${ side }Id` ] ];
-	return library
+	const file = library?.sizes?.[ size ] ?? library;
+	return library && file
 		? {
-				src: library.url,
+				src: file.url,
 				alt: alt || savedText( stripTags( library.alt ) ),
 				// An SVG has no stored size: 0 would hide it.
-				width: library.width || undefined,
-				height: library.height || undefined,
+				width: file.width || undefined,
+				height: file.height || undefined,
 		  }
 		: { src: savedText( cleanAddress( item[ `${ side }Url` ] ) ), alt };
 };

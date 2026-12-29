@@ -1,6 +1,7 @@
 /* Before/After - two pictures of the same thing, compared in one frame. */
 
 @use "styles/handle";
+@use "styles/image";
 @use "styles/labels";
 
 /*
@@ -22,6 +23,7 @@
 	}
 
 	@include handle.up-down;
+	@include image.up-down;
 	@include labels.up-down;
 
 	/* The after image is the upper part, and the share counts from below. */
@@ -169,6 +171,8 @@
 	&.is-swapped .gslider-before-after-frame .gslider-before-after-image.is-before {
 		clip-path: inset(0 0 0 calc(100% - var(--gslider-ba-position)));
 	}
+
+	@include image.styles;
 
 	/* The control. Seen as the handle, and the pointer belongs to the frame. */
 	.gslider-before-after-frame .gslider-before-after-range {

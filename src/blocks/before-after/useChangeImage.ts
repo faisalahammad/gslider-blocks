@@ -7,8 +7,8 @@ import { __ } from '@wordpress/i18n';
 import isImageFile from '@Carousel/isImageFile';
 import savedText from '@Carousel/savedText';
 import { cleanAddress } from './imageOf';
-import { setAlt, setImage, swapItem } from './items';
-import type { ComparisonItem, InspectorProps, Side } from './types';
+import { setAlt, setFocus, setImage, swapItem } from './items';
+import type { ComparisonItem, Focus, InspectorProps, Side } from './types';
 
 interface NoticeActions {
 	createErrorNotice: ( text: string, options: { type: string } ) => void;
@@ -23,7 +23,8 @@ interface NoticeActions {
  * @return `storeImage()` sets an address with its attachment, or removes the
  *         image without one. `chooseImage()` takes a file of the editor and
  *         `chooseAddress()` a typed address; both tell whether the block changed.
- *         `storeAlt()` describes an image, `swapImages()` exchanges the two and
+ *         `storeAlt()` describes an image, `storeFocus()` keeps a part of it in
+ *         view, `swapImages()` exchanges the two and
  *         `showError()` shows a notice.
  */
 const useChangeImage = ( { attributes, setAttributes }: InspectorProps ) => {
@@ -44,18 +45,21 @@ const useChangeImage = ( { attributes, setAttributes }: InspectorProps ) => {
 			type: 'snackbar',
 		} );
 
-	/** The alt text that was typed last: its letters are one undo step. */
-	const typedSide = useRef< Side | null >( null );
+	/** The field that changed last: its letters, or the way of its handle, are one undo step. */
+	const lastField = useRef< string | null >( null );
 	// The canvas and the panel both use this hook. A change by the other one ends
 	// the typing.
 	const written = useRef< ComparisonItem[] | null >( null );
 
-	const write = ( changed: ComparisonItem[], typed: Side | null = null ) => {
+	const write = (
+		changed: ComparisonItem[],
+		field: string | null = null
+	) => {
 		const isTyping =
-			typed !== null &&
-			typed === typedSide.current &&
+			field !== null &&
+			field === lastField.current &&
 			items.current === written.current;
-		typedSide.current = typed;
+		lastField.current = field;
 		written.current = changed;
 		// A second image can come before the block is drawn again.
 		items.current = changed;
@@ -78,7 +82,12 @@ const useChangeImage = ( { attributes, setAttributes }: InspectorProps ) => {
 		showError,
 		storeImage,
 		storeAlt: ( side: Side, alt: string ) =>
-			write( setAlt( items.current, side, alt ), side ),
+			write( setAlt( items.current, side, alt ), `${ side }Alt` ),
+		storeFocus: ( side: Side, focus: Focus, field: 'X' | 'Y' ) =>
+			write(
+				setFocus( items.current, side, focus ),
+				`${ side }Focus${ field }`
+			),
 		swapImages: () => {
 			const [ first, ...others ] = items.current;
 			write( [ swapItem( first ), ...others ] );

@@ -127,6 +127,14 @@ $gslider_e2e_pages['before-after-media'] = serialize_block(
 	)
 );
 
+$gslider_e2e_blocks = parse_blocks( $gslider_e2e_pages['before-after-ratio'] );
+foreach ( $gslider_e2e_blocks as $gslider_e2e_i => $gslider_e2e_block ) {
+	if ( 'gslider-blocks/before-after' === $gslider_e2e_block['blockName'] ) {
+		$gslider_e2e_blocks[ $gslider_e2e_i ]['attrs']['items'] = array( $gslider_e2e_item );
+	}
+}
+$gslider_e2e_pages['before-after-ratio'] = serialize_blocks( $gslider_e2e_blocks );
+
 foreach ( $gslider_e2e_pages as $gslider_e2e_slug => $gslider_e2e_content ) {
 	wp_insert_post(
 		wp_slash(

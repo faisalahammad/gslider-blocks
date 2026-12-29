@@ -24,6 +24,7 @@ import { completeItem } from './items';
 import startPositions from './startPosition';
 import generateBeforeAfterStyle from './styling';
 import useChangeImage from './useChangeImage';
+import useImageSize from './useImageSize';
 import useLabelFade from './useLabelFade';
 import useLibraryImages from './useLibraryImages';
 import useTryDivider from './useTryDivider';
@@ -48,15 +49,11 @@ const sampleItem = (): ComparisonItem => {
 	const samples = `${
 		window.GSliderBlocksData?.pluginUrl ?? ''
 	}assets/images/patterns/before-after-1`;
-	return {
+	return completeItem( {
 		id: 'sample',
-		beforeId: 0,
 		beforeUrl: `${ samples }-before.svg`,
-		beforeAlt: '',
-		afterId: 0,
 		afterUrl: `${ samples }-after.svg`,
-		afterAlt: '',
-	};
+	} );
 };
 
 /**
@@ -118,9 +115,10 @@ export default function Edit( {
 	const shownItems = preview ? [ sampleItem() ] : items;
 	const item = completeItem( shownItems[ 0 ] );
 	const media = useLibraryImages( item );
+	const imageSize = useImageSize( attributes.imageSize );
 	const images = {
-		before: imageOf( item, 'before', media ),
-		after: imageOf( item, 'after', media ),
+		before: imageOf( item, 'before', media, imageSize ),
+		after: imageOf( item, 'after', media, imageSize ),
 	};
 	const shownSides = SIDES.filter( ( side ) => images[ side ].src );
 
@@ -173,7 +171,11 @@ export default function Edit( {
 			<div { ...blockProps } ref={ mergedRef }>
 				{ shownCount === SIDES.length ? (
 					<Comparison
-						attributes={ { ...attributes, items: shownItems } }
+						attributes={ {
+							...attributes,
+							items: shownItems,
+							imageSize,
+						} }
 						media={ media }
 					/>
 				) : (

@@ -89,6 +89,8 @@ const SLIDE_FIELDS: Record< GeneratableSlug, string[] > = {
 		'afterAlt',
 		'beforeId',
 		'afterId',
+		'beforeFocus',
+		'afterFocus',
 	],
 };
 
@@ -140,6 +142,14 @@ const deviceBoolean = z.union( [
 		.strict(),
 ] );
 
+/** The point of an image that stays in view, in percent from its left and top edge. */
+const focusSchema = z
+	.object( {
+		x: z.number().int().min( 0 ).max( 100 ),
+		y: z.number().int().min( 0 ).max( 100 ),
+	} )
+	.strict();
+
 const slideSchema = z
 	.object( {
 		subTitle: z.string().optional(),
@@ -186,6 +196,8 @@ const slideSchema = z
 		afterAlt: z.string().optional(),
 		beforeId: z.number().int().nonnegative().optional(),
 		afterId: z.number().int().nonnegative().optional(),
+		beforeFocus: focusSchema.optional(),
+		afterFocus: focusSchema.optional(),
 		blocks: z
 			.array(
 				z
@@ -335,7 +347,7 @@ export const generateBlockToolDefinition = {
 				type: 'array',
 				minItems: 1,
 				description:
-					'One object per slide (required for base, testimonial, image-slider, logo-carousel, flexi-content, before-after; omit for the dynamic post-carousel, news-ticker and product-carousel). Fields must belong to the chosen block. before-after takes one object per comparison: beforeUrl and afterUrl (both required), beforeAlt, afterAlt, beforeId, afterId. For now the page shows the first comparison only.',
+					'One object per slide (required for base, testimonial, image-slider, logo-carousel, flexi-content, before-after; omit for the dynamic post-carousel, news-ticker and product-carousel). Fields must belong to the chosen block. before-after takes one object per comparison: beforeUrl and afterUrl (both required), beforeAlt, afterAlt, beforeId, afterId, beforeFocus and afterFocus (x and y from 0 to 100: the part of the image that stays in view when it is cut). For now the page shows the first comparison only.',
 				items: { type: 'object' },
 			},
 			layout: {
@@ -453,9 +465,11 @@ function buildSlide(
 			beforeId: slide.beforeId ?? 0,
 			beforeUrl: slide.beforeUrl,
 			beforeAlt: slide.beforeAlt ?? '',
+			beforeFocus: slide.beforeFocus ?? { x: 50, y: 50 },
 			afterId: slide.afterId ?? 0,
 			afterUrl: slide.afterUrl,
 			afterAlt: slide.afterAlt ?? '',
+			afterFocus: slide.afterFocus ?? { x: 50, y: 50 },
 		};
 	}
 

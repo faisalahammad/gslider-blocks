@@ -10,6 +10,7 @@ import InspectorControl from '@Components/inspector-controls';
 import AdvancedTab from '@Carousel/inspector/AdvancedTab';
 import ComparisonPanel from './inspector/general/ComparisonPanel';
 import HandlePanel from './inspector/general/HandlePanel';
+import ImageSettingsPanel from './inspector/general/ImageSettingsPanel';
 import ImagesPanel from './inspector/general/ImagesPanel';
 import LabelsPanel from './inspector/general/LabelsPanel';
 import HandleStylePanel from './inspector/styles/HandleStylePanel';
@@ -44,6 +45,12 @@ const Inspector = ( { attributes, setAttributes }: InspectorProps ) => {
 			generalControls={
 				<>
 					<ImagesPanel
+						attributes={ attributes }
+						setAttributes={ setAttributes }
+						openPanel={ openPanel }
+						onTogglePanel={ togglePanel }
+					/>
+					<ImageSettingsPanel
 						attributes={ attributes }
 						setAttributes={ setAttributes }
 						openPanel={ openPanel }

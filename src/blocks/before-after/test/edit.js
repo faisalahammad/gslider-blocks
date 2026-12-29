@@ -19,9 +19,11 @@ import { createReduxStore, register } from '@wordpress/data';
  */
 import attributeDefinitions from '../attributes';
 import Edit from '../edit';
+import { CENTER } from '../items';
 
 const mockPlaceholders = {};
 const mockUploads = [];
+const mockImageSizes = [ { slug: 'medium', name: 'Medium' } ];
 let mockDevice = 'Desktop';
 const mockUndoSteps = jest.fn();
 const mockStop = jest.fn();
@@ -41,6 +43,7 @@ jest.mock( '@wordpress/block-editor', () => {
 		selectors: {
 			getClientIdsWithDescendants: () => [],
 			getBlockAttributes: () => null,
+			getSettings: () => ( { imageSizes: mockImageSizes } ),
 		},
 	} );
 	data.register( store );
@@ -148,9 +151,11 @@ const BOTH = {
 	beforeId: 0,
 	beforeUrl: 'https://example.com/before.jpg',
 	beforeAlt: 'Old',
+	beforeFocus: CENTER,
 	afterId: 0,
 	afterUrl: 'https://example.com/after.jpg',
 	afterAlt: '',
+	afterFocus: CENTER,
 };
 
 beforeEach( () => {
@@ -210,9 +215,11 @@ it( 'has a placeholder for each missing image, then the comparison', () => {
 			beforeId: 8,
 			beforeUrl: 'https://example.com/8.jpg',
 			beforeAlt: '',
+			beforeFocus: CENTER,
 			afterId: 7,
 			afterUrl: 'https://example.com/7.jpg',
 			afterAlt: '',
+			afterFocus: CENTER,
 		},
 	] );
 	expect( itemWrites() ).toHaveLength( 2 );
@@ -462,8 +469,10 @@ it( 'swaps the images with one press, which is one undo step', () => {
 			...BOTH,
 			beforeUrl: BOTH.afterUrl,
 			beforeAlt: '',
+			beforeFocus: CENTER,
 			afterUrl: BOTH.beforeUrl,
 			afterAlt: 'Old',
+			afterFocus: CENTER,
 		},
 		second,
 	] );
@@ -504,6 +513,46 @@ it( 'adds a class while the sides are swapped', () => {
 	attributes.swapSides = 'false';
 	render();
 	expect( classes() ).not.toContain( 'is-swapped' );
+} );
+
+it( 'shows the file of the chosen size, and the full one without it', () => {
+	const file = ( name ) => ( {
+		source_url: `https://example.com/${ name }.jpg`,
+		width: 300,
+		height: 200,
+	} );
+	attributes.items = [ { ...BOTH, beforeId: 12, afterId: 13 } ];
+	library = {
+		12: {
+			...file( 'full-12' ),
+			media_type: 'image',
+			media_details: {
+				sizes: { medium: file( 'medium-12' ), old: file( 'old-12' ) },
+			},
+		},
+		13: { ...file( 'full-13' ), media_type: 'image' },
+	};
+	const shown = ( size ) => {
+		attributes.imageSize = size;
+		render();
+		return [ ...container.querySelectorAll( 'figure img' ) ].map(
+			( image ) => [
+				image.src.split( '/' ).pop(),
+				image.getAttribute( 'width' ),
+			]
+		);
+	};
+	const FULL = [
+		[ 'full-12.jpg', null ],
+		[ 'full-13.jpg', null ],
+	];
+	expect( shown( 'medium' ) ).toEqual( [
+		[ 'medium-12.jpg', '300' ],
+		FULL[ 1 ],
+	] );
+	expect( shown( 'full' ) ).toEqual( FULL );
+	// The file is still there, but the site has no such size any more.
+	expect( shown( 'old' ) ).toEqual( FULL );
 } );
 
 it( 'starts again for another start position or another device', () => {

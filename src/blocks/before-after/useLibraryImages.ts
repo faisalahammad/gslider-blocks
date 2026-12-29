@@ -10,7 +10,14 @@ import type { ComparisonItem } from './types';
 interface Attachment extends Pick< Media, 'media_type' | 'mime_type' > {
 	source_url: string;
 	alt_text?: string;
-	media_details?: { width?: number; height?: number };
+	media_details?: {
+		width?: number;
+		height?: number;
+		sizes?: Record<
+			string,
+			{ source_url: string; width: number; height: number }
+		>;
+	};
 }
 
 interface CoreSelectors {
@@ -58,6 +65,14 @@ const useLibraryImages = ( item?: ComparisonItem ) => {
 					alt: attachment.alt_text ?? '',
 					width: attachment.media_details?.width ?? 0,
 					height: attachment.media_details?.height ?? 0,
+					sizes: Object.fromEntries(
+						Object.entries(
+							attachment.media_details?.sizes ?? {}
+						).map( ( [ name, { source_url: url, ...file } ] ) => [
+							name,
+							{ ...file, url },
+						] )
+					),
 				};
 			}
 		};

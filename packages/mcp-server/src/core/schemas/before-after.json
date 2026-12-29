@@ -8,7 +8,7 @@
   "slideField": "items",
   "presets": [],
   "allowedEffects": {},
-  "totalAttributes": 105,
+  "totalAttributes": 108,
   "slideItemSchema": {
     "type": "object",
     "properties": {
@@ -24,6 +24,9 @@
       "beforeAlt": {
         "type": "string"
       },
+      "beforeFocus": {
+        "type": "object"
+      },
       "afterId": {
         "type": "number"
       },
@@ -32,10 +35,23 @@
       },
       "afterAlt": {
         "type": "string"
+      },
+      "afterFocus": {
+        "type": "object"
       }
     }
   },
   "allowedValues": {
+    "aspectRatio": [
+      "",
+      "1/1",
+      "4/3",
+      "3/2",
+      "16/9",
+      "3/4",
+      "2/3",
+      "9/16"
+    ],
     "globalBorder": [
       "none",
       "solid",
@@ -60,6 +76,10 @@
       "bar",
       "arrows",
       "none"
+    ],
+    "imageFit": [
+      "cover",
+      "contain"
     ],
     "labelPosition": [
       "start",
@@ -115,6 +135,9 @@
           "beforeAlt": {
             "type": "string"
           },
+          "beforeFocus": {
+            "type": "object"
+          },
           "afterId": {
             "type": "number"
           },
@@ -123,6 +146,9 @@
           },
           "afterAlt": {
             "type": "string"
+          },
+          "afterFocus": {
+            "type": "object"
           }
         }
       }
@@ -314,6 +340,22 @@
     "dividerColor": {
       "type": "string",
       "default": ""
+    },
+    "imageSize": {
+      "type": "string",
+      "default": "full"
+    },
+    "aspectRatio": {
+      "type": "object",
+      "default": {
+        "Desktop": "",
+        "Tablet": "",
+        "Mobile": ""
+      }
+    },
+    "imageFit": {
+      "type": "string",
+      "default": "cover"
     },
     "globalMarginUnits": {
       "type": "object",

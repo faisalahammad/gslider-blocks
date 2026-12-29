@@ -1,3 +1,7 @@
+import {
+	frameDeclarations,
+	resolveByDevice,
+} from '@Carousel/styling/mediaFrame';
 import type { CSSProperties } from 'react';
 import startPositions from './startPosition';
 import verticalClasses from './verticalClasses';
@@ -64,6 +68,8 @@ const labelClasses = ( {
  * @param attributes.labelPosition   `start`, `center` or `end`.
  * @param attributes.handleShape     Shape of the handle.
  * @param attributes.showDivider     Whether the line shows.
+ * @param attributes.aspectRatio     Ratio of the frame for each device.
+ * @param attributes.imageFit        `cover` or `contain`.
  * @return Class names, style and, when there is one, the ID.
  */
 const wrapperProps = ( {
@@ -79,6 +85,8 @@ const wrapperProps = ( {
 	labelPosition,
 	handleShape,
 	showDivider,
+	aspectRatio,
+	imageFit,
 }: Pick<
 	BeforeAfterAttributes,
 	| 'blockId'
@@ -93,10 +101,13 @@ const wrapperProps = ( {
 	| 'labelPosition'
 	| 'handleShape'
 	| 'showDivider'
+	| 'aspectRatio'
+	| 'imageFit'
 > ) => {
 	const shape = shapeOf( handleShape );
 	const id = cleanName( globalID );
 	const { desktop, tablet, mobile } = startPositions( startPosition );
+	const ratios = resolveByDevice( aspectRatio );
 
 	return {
 		className: [
@@ -109,6 +120,10 @@ const wrapperProps = ( {
 			...labelClasses( { labelVisibility, labelPosition } ),
 			shape === 'circle' ? '' : `is-handle-${ shape }`,
 			showDivider === false ? 'has-no-divider' : '',
+			frameDeclarations( ratios.Desktop ) && 'has-ratio-desktop',
+			frameDeclarations( ratios.Tablet ) && 'has-ratio-tablet',
+			frameDeclarations( ratios.Mobile ) && 'has-ratio-mobile',
+			imageFit === 'contain' ? 'is-fit-contain' : '',
 			// Only the white space PHP splits at: a no-break space is no gap.
 			...globalClass.split( /[ \t\n\v\f\r]+/ ).map( cleanName ),
 		]

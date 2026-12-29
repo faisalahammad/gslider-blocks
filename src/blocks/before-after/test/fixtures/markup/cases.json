@@ -1068,6 +1068,183 @@
 		}
 	},
 	{
+		"name": "ratio-and-fit",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"swapSides": true,
+			"aspectRatio": {
+				"Desktop": "16/9",
+				"Tablet": "",
+				"Mobile": "1/1"
+			},
+			"imageFit": "contain",
+			"globalClass": "mine",
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeUrl": "https://example.com/before.jpg",
+					"afterUrl": "https://example.com/after.jpg"
+				}
+			]
+		}
+	},
+	{
+		"name": "ratio-tablet",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"aspectRatio": {
+				"Desktop": "",
+				"Tablet": "4/3",
+				"Mobile": ""
+			},
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeUrl": "https://example.com/before.jpg",
+					"afterUrl": "https://example.com/after.jpg"
+				}
+			]
+		}
+	},
+	{
+		"name": "ratio-mobile",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"aspectRatio": {
+				"Desktop": "",
+				"Tablet": "",
+				"Mobile": "3/4"
+			},
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeUrl": "https://example.com/before.jpg",
+					"afterUrl": "https://example.com/after.jpg"
+				}
+			]
+		}
+	},
+	{
+		"name": "ratio-unknown",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"aspectRatio": {
+				"Desktop": "16/9",
+				"Tablet": "16:9; x",
+				"Mobile": "4/3"
+			},
+			"imageFit": "fill",
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeUrl": "https://example.com/before.jpg",
+					"afterUrl": "https://example.com/after.jpg"
+				}
+			]
+		}
+	},
+	{
+		"name": "image-size",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"imageSize": "medium",
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeUrl": "https://example.com/before.jpg",
+					"afterUrl": "https://example.com/after.jpg",
+					"beforeId": 12,
+					"afterId": 13
+				}
+			]
+		},
+		"media": {
+			"12": {
+				"url": "https://example.com/library-before.jpg",
+				"width": 1600,
+				"height": 900,
+				"alt": "",
+				"sizes": {
+					"medium": {
+						"url": "https://example.com/library-before-300.jpg",
+						"width": 300,
+						"height": 169
+					}
+				}
+			},
+			"13": {
+				"url": "https://example.com/library-after.jpg",
+				"width": 1600,
+				"height": 900,
+				"alt": ""
+			}
+		}
+	},
+	{
+		"name": "focus-point",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeUrl": "https://example.com/before.jpg",
+					"afterUrl": "https://example.com/after.jpg",
+					"beforeId": 12,
+					"beforeFocus": {
+						"x": 30,
+						"y": 70
+					},
+					"afterFocus": {
+						"x": "120",
+						"y": -5
+					}
+				}
+			]
+		},
+		"media": {
+			"12": {
+				"url": "https://example.com/library-before.jpg",
+				"width": 1600,
+				"height": 900,
+				"alt": "",
+				"sizes": {
+					"medium": {
+						"url": "https://example.com/library-before-300.jpg",
+						"width": 300,
+						"height": 169
+					}
+				}
+			},
+			"13": {
+				"url": "https://example.com/library-after.jpg",
+				"width": 1600,
+				"height": 900,
+				"alt": ""
+			}
+		}
+	},
+	{
+		"name": "focus-point-none",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeUrl": "https://example.com/before.jpg",
+					"afterUrl": "https://example.com/after.jpg",
+					"beforeFocus": {
+						"x": 50,
+						"y": 50
+					},
+					"afterFocus": {
+						"x": "left",
+						"y": 10
+					}
+				}
+			]
+		}
+	},
+	{
 		"name": "start-wrong-tablet",
 		"attributes": {
 			"blockId": "gslider-before-after-1a2b3c4d",

@@ -17,9 +17,12 @@ const itemsAttributes = {
 				beforeUrl: { type: 'string' },
 				/** Empty shows the text of the media library */
 				beforeAlt: { type: 'string' },
+				/** The part that stays in view: `{ x, y }` in percent of the image */
+				beforeFocus: { type: 'object' },
 				afterId: { type: 'number' },
 				afterUrl: { type: 'string' },
 				afterAlt: { type: 'string' },
+				afterFocus: { type: 'object' },
 			},
 		},
 	},

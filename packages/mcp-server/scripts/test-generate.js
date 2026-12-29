@@ -1102,6 +1102,7 @@ for ( const comparisons of [
 			...comparison,
 			beforeId: 11,
 			beforeAlt: 'Kitchen; old',
+			beforeFocus: { x: 30, y: 70 },
 			afterId: 12,
 			afterAlt: 'Kitchen, new',
 		},
@@ -1142,8 +1143,10 @@ for ( const comparisons of [
 		const expected = {
 			beforeId: 0,
 			beforeAlt: '',
+			beforeFocus: { x: 50, y: 50 },
 			afterId: 0,
 			afterAlt: '',
+			afterFocus: { x: 50, y: 50 },
 			...comparisons[ index ],
 		};
 		if ( ! isDeepStrictEqual( stored, expected ) ) {
@@ -1204,6 +1207,10 @@ for ( const [ input, needle ] of [
 		'"caption" is not valid for before-after',
 	],
 	[ { slides: [ { ...comparison, bogus: 1 } ] }, 'bogus' ],
+	[
+		{ slides: [ { ...comparison, afterFocus: { x: 101, y: 0 } } ] },
+		'slides.0.afterFocus.x: ',
+	],
 	[
 		{ slides: [ { ...comparison, afterUrl: 'javascript:alert(1)' } ] },
 		'afterUrl',

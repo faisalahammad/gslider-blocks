@@ -114,6 +114,13 @@ return [
 		'Mobile' => '',
 	],
 	'dividerColor' => '',
+	'imageSize' => 'full',
+	'aspectRatio' => [
+		'Desktop' => '',
+		'Tablet' => '',
+		'Mobile' => '',
+	],
+	'imageFit' => 'cover',
 	'globalMarginUnits' => [
 		'Desktop' => 'px',
 		'Tablet' => 'px',

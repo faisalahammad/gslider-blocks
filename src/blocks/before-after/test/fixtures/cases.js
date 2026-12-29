@@ -25,6 +25,10 @@ const without = ( all, left ) =>
 		Object.entries( all ).filter( ( [ name ] ) => ! ( name in left ) )
 	);
 
+const ratio = ( Desktop = '', Tablet = '', Mobile = '' ) => ( {
+	aspectRatio: { Desktop, Tablet, Mobile },
+} );
+
 export const { defaults } = attributeSets( allDefinitions, BLOCK_ID, {} );
 
 // A group of settings that came later has sets of its own, so that the files of
@@ -125,5 +129,18 @@ export default [
 			handleBackgroundColor: 'rgba(0, 0, 0, 0.5)',
 			dividerColor: '#abcdef',
 		},
+	},
+	{ name: 'ratio', attributes: { ...defaults, ...ratio( '16/9' ) } },
+	{
+		name: 'ratio-every-device',
+		attributes: { ...defaults, ...ratio( '16/9', '4/3', '1/1' ) },
+	},
+	{
+		name: 'ratio-mobile',
+		attributes: { ...defaults, ...ratio( '', '', '3/4' ) },
+	},
+	{
+		name: 'ratio-same-again',
+		attributes: { ...defaults, ...ratio( '16/9', '16/9', '1/1' ) },
 	},
 ];

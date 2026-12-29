@@ -2,16 +2,25 @@
  * Internal dependencies
  */
 import attributes from '../attributes';
-import { setAlt, swapItem } from '../items';
+import {
+	CENTER,
+	completeItem,
+	setAlt,
+	setFocus,
+	setImage,
+	swapItem,
+} from '../items';
 
 const item = {
 	id: 'k3v9x2pq',
 	beforeId: 12,
 	beforeUrl: 'https://example.com/old.jpg',
 	beforeAlt: 'Old',
+	beforeFocus: CENTER,
 	afterId: 0,
 	afterUrl: 'https://example.com/new.jpg',
 	afterAlt: '',
+	afterFocus: CENTER,
 };
 
 it( 'exchanges the images with everything that belongs to them', () => {
@@ -20,9 +29,11 @@ it( 'exchanges the images with everything that belongs to them', () => {
 		beforeId: 0,
 		beforeUrl: 'https://example.com/new.jpg',
 		beforeAlt: '',
+		beforeFocus: CENTER,
 		afterId: 12,
 		afterUrl: 'https://example.com/old.jpg',
 		afterAlt: 'Old',
+		afterFocus: CENTER,
 	} );
 } );
 
@@ -52,4 +63,45 @@ it( 'describes one image and leaves the rest', () => {
 		{ ...item, afterAlt: 'New' },
 		second,
 	] );
+} );
+
+it( 'keeps a part of one image in view, and forgets it with the image', () => {
+	const [ focused ] = setFocus( [ item ], 'before', { x: 10, y: 90 } );
+	expect( focused ).toEqual( { ...item, beforeFocus: { x: 10, y: 90 } } );
+	expect( swapItem( focused ).afterFocus ).toEqual( { x: 10, y: 90 } );
+	expect(
+		setImage( [ focused ], 'after', 'b.jpg', null )[ 0 ].beforeFocus
+	).toEqual( { x: 10, y: 90 } );
+	expect(
+		setImage( [ focused ], 'before', 'b.jpg', null )[ 0 ].beforeFocus
+	).toEqual( CENTER );
+} );
+
+it.each( [
+	[
+		{ x: 30, y: 70 },
+		{ x: 30, y: 70 },
+	],
+	[
+		{ x: '30', y: 33.6 },
+		{ x: 30, y: 34 },
+	],
+	[
+		{ x: -5, y: 400 },
+		{ x: 0, y: 100 },
+	],
+	[
+		{ x: 0, y: 0 },
+		{ x: 0, y: 0 },
+	],
+	[ { x: 30 }, CENTER ],
+	[ { x: 'left', y: 10 }, CENTER ],
+	[ { x: '', y: 10 }, CENTER ],
+	[ { x: null, y: 10 }, CENTER ],
+	[ { x: '0x1A', y: 10 }, CENTER ],
+	[ [ 30, 70 ], CENTER ],
+	[ '30% 70%', CENTER ],
+	[ undefined, CENTER ],
+] )( 'reads the focus point %j as %j', ( beforeFocus, expected ) => {
+	expect( completeItem( { beforeFocus } ).beforeFocus ).toEqual( expected );
 } );

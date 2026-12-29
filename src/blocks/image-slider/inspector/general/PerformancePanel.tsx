@@ -4,9 +4,9 @@ import { useSelect } from '@wordpress/data';
 import { store as blockEditorStore } from '@wordpress/block-editor';
 import ResponsiveToggleControl from '@Components/responsive-toggle-control';
 import SelectControls from '@Components/select-controls';
+import imageSizeOptions from '@Carousel/inspector/imageSizeOptions';
 import type { PanelProps } from '../../types';
 import { hasBackgroundVideo } from '../../videoFile';
-import imageSizeOptions from './imageSizeOptions';
 
 /**
  * General tab: the panel for the image size, lazy loading and where a

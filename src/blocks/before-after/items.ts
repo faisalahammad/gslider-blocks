@@ -1,13 +1,36 @@
-import type { ComparisonItem, Side } from './types';
+import type { ComparisonItem, Focus, Side } from './types';
+
+/** The middle of an image. */
+export const CENTER: Focus = { x: 50, y: 50 };
 
 const EMPTY_ITEM: ComparisonItem = {
 	id: '',
 	beforeId: 0,
 	beforeUrl: '',
 	beforeAlt: '',
+	beforeFocus: CENTER,
 	afterId: 0,
 	afterUrl: '',
 	afterAlt: '',
+	afterFocus: CENTER,
+};
+
+/**
+ * Reads a focus point.
+ *
+ * @param value Stored value.
+ * @return Whole numbers from 0 to 100; the middle for anything but two numbers.
+ */
+const toFocus = ( value: unknown ): Focus => {
+	const { x, y } = ( value ?? {} ) as Partial< Focus >;
+	const isNumber = ( place: unknown ) =>
+		typeof place === 'number' ||
+		( typeof place === 'string' && NUMERIC.test( place ) );
+	const toPercent = ( place: unknown ) =>
+		Math.round( Math.min( 100, Math.max( 0, Number( place ) ) ) );
+	return isNumber( x ) && isNumber( y )
+		? { x: toPercent( x ), y: toPercent( y ) }
+		: CENTER;
 };
 
 /** What is_numeric() of PHP takes for a number: no hexadecimal or binary one. */
@@ -42,6 +65,9 @@ export const completeItem = ( stored?: Partial< ComparisonItem > | null ) =>
 			if ( typeof empty === 'number' ) {
 				return [ key, toId( value ) ];
 			}
+			if ( typeof empty === 'object' ) {
+				return [ key, toFocus( value ) ];
+			}
 			return [
 				key,
 				typeof value === 'string' || typeof value === 'number'
@@ -71,8 +97,8 @@ const changeFirst = (
 };
 
 /**
- * Sets or removes one image of the first comparison. The alt text goes, because
- * it described the image that was there.
+ * Sets or removes one image of the first comparison. The alt text and the focus
+ * point go, because they belonged to the image that was there.
  *
  * @param items The comparisons.
  * @param side  Which image.
@@ -90,6 +116,7 @@ export const setImage = (
 		[ `${ side }Id` ]: id ?? 0,
 		[ `${ side }Url` ]: url ?? '',
 		[ `${ side }Alt` ]: '',
+		[ `${ side }Focus` ]: CENTER,
 	} );
 
 /**
@@ -102,6 +129,17 @@ export const setImage = (
  */
 export const setAlt = ( items: ComparisonItem[], side: Side, alt: string ) =>
 	changeFirst( items, { [ `${ side }Alt` ]: alt } );
+
+/**
+ * Chooses the part of one image that stays in view.
+ *
+ * @param items The comparisons.
+ * @param side  Which image.
+ * @param focus Its focus point.
+ * @return The comparisons with the change.
+ */
+export const setFocus = ( items: ComparisonItem[], side: Side, focus: Focus ) =>
+	changeFirst( items, { [ `${ side }Focus` ]: focus } );
 
 /**
  * Exchanges the two images: every key that starts with `before` changes its name

@@ -8,7 +8,7 @@
  */
 import attributes from '../attributes';
 import metadata from '../block.json';
-import imageSizeOptions from '../inspector/general/imageSizeOptions';
+import imageSizeOptions from '@Carousel/inspector/imageSizeOptions';
 import save from '../save';
 import { savedCases } from './fixtures/cases';
 import {

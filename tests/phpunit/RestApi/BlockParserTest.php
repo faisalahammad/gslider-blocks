@@ -1727,12 +1727,13 @@ class BlockParserTest {
 	public function test_before_after_normalization(): void {
 		$name  = 'gslider-blocks/before-after';
 		$first = [
-			'id'        => 'aaaa1111',
-			'beforeId'  => 41,
-			'beforeUrl' => 'https://old.example.org/before.jpg',
-			'afterUrl'  => 'https://example.org/after.jpg',
-			'afterAlt'  => '<b>New</b> kitchen',
-			'unknown'   => 'x',
+			'id'          => 'aaaa1111',
+			'beforeId'    => 41,
+			'beforeUrl'   => 'https://old.example.org/before.jpg',
+			'beforeFocus' => [ 'x' => 30, 'y' => '70' ],
+			'afterUrl'    => 'https://example.org/after.jpg',
+			'afterAlt'    => '<b>New</b> kitchen',
+			'unknown'     => 'x',
 		];
 		$bad   = [
 			'id'        => 'cccc3333',
@@ -1774,13 +1775,15 @@ class BlockParserTest {
 		$this->assert_true( 'before-after' === $block['sliderType'] && 2 === $block['totalSlides'], 'before-after leaves out a comparison with a missing image' );
 		$this->assert_true(
 			[
-				'id'        => 'aaaa1111',
-				'beforeId'  => 41,
-				'beforeUrl' => 'https://example.org/library.jpg',
-				'beforeAlt' => 'Library text',
-				'afterId'   => 0,
-				'afterUrl'  => 'https://example.org/after.jpg',
-				'afterAlt'  => 'New kitchen',
+				'id'          => 'aaaa1111',
+				'beforeId'    => 41,
+				'beforeUrl'   => 'https://example.org/library.jpg',
+				'beforeAlt'   => 'Library text',
+				'beforeFocus' => [ 'x' => 30, 'y' => 70 ],
+				'afterId'     => 0,
+				'afterUrl'    => 'https://example.org/after.jpg',
+				'afterAlt'    => 'New kitchen',
+				'afterFocus'  => [ 'x' => 50, 'y' => 50 ],
 			] === $block['slides'][0],
 			'a comparison has every key, the image and text of the library, and plain text'
 		);
@@ -1795,16 +1798,36 @@ class BlockParserTest {
 		$this->assert_true( [ 'aaaa1111', 'bbbb2222', 'dddd4444' ] === array_column( $items, 'id' ), 'attrs.items holds every stored item, in order' );
 		$this->assert_true(
 			[
-				'id'        => 'aaaa1111',
-				'beforeId'  => 41,
-				'beforeUrl' => 'https://old.example.org/before.jpg',
-				'beforeAlt' => '',
-				'afterId'   => 0,
-				'afterUrl'  => 'https://example.org/after.jpg',
-				'afterAlt'  => 'New kitchen',
+				'id'          => 'aaaa1111',
+				'beforeId'    => 41,
+				'beforeUrl'   => 'https://old.example.org/before.jpg',
+				'beforeAlt'   => '',
+				'beforeFocus' => [ 'x' => 30, 'y' => 70 ],
+				'afterId'     => 0,
+				'afterUrl'    => 'https://example.org/after.jpg',
+				'afterAlt'    => 'New kitchen',
+				'afterFocus'  => [ 'x' => 50, 'y' => 50 ],
 			] === $items[0],
 			'attrs.items is completed and cleaned, with the stored images'
 		);
+
+		$GLOBALS['attachment_metadata_mock'] = [
+			41 => [
+				'file'   => '2026/12/photo.jpg',
+				'width'  => 1200,
+				'height' => 800,
+				'sizes'  => [
+					'medium'  => [ 'file' => 'photo-300x200.jpg', 'width' => 300, 'height' => 200 ],
+					'removed' => [ 'file' => 'photo-600x400.jpg', 'width' => 600, 'height' => 400 ],
+				],
+			],
+		];
+		// The page takes the full file for a size that the site has no more.
+		foreach ( [ 'medium' => 'photo-300x200.jpg', 'removed' => 'photo.jpg', 'full' => 'photo.jpg' ] as $size => $file ) {
+			$sized = $this->normalize( [ 'imageSize' => $size, 'items' => [ $first ] ], $name );
+			$this->assert_true( 'http://example.org/wp-content/uploads/2026/12/' . $file === $sized['slides'][0]['beforeUrl'], "the image size {$size} gives the file of the page" );
+		}
+		$GLOBALS['attachment_metadata_mock'] = [];
 
 		$unsafe = $this->normalize( [ 'items' => [ $bad ] ], $name );
 		$this->assert_true( '' === $unsafe['attrs']['items'][0]['beforeUrl'], 'a script address comes out empty' );

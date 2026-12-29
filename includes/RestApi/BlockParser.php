@@ -1531,9 +1531,10 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 		 */
 		public static function normalize_before_after( array $attrs ): array {
 			$slides = [];
+			$size   = BeforeAfterRenderer::image_size( $attrs['imageSize'] ?? '' );
 			foreach ( self::before_after_items( $attrs ) as $item ) {
-				$before = BeforeAfterRenderer::image_of( $item, 'before' );
-				$after  = BeforeAfterRenderer::image_of( $item, 'after' );
+				$before = BeforeAfterRenderer::image_of( $item, 'before', $size );
+				$after  = BeforeAfterRenderer::image_of( $item, 'after', $size );
 				if ( '' === $before['url'] || '' === $after['url'] ) {
 					continue;
 				}

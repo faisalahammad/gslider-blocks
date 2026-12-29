@@ -124,3 +124,13 @@ it( 'ends the typing when another control changes the images', () => {
 		isStep( () => change.storeAlt( 'before', 'Ne' ) ),
 	] ).toEqual( [ true, false, true, true, false ] );
 } );
+
+it( 'takes back the way of one handle of a focus point', () => {
+	isStep( () => change.chooseImage( 'before', image( 1 ) ) );
+	expect( [
+		isStep( () => change.storeFocus( 'before', { x: 51, y: 50 }, 'X' ) ),
+		isStep( () => change.storeFocus( 'before', { x: 52, y: 50 }, 'X' ) ),
+		isStep( () => change.storeFocus( 'before', { x: 52, y: 51 }, 'Y' ) ),
+		isStep( () => change.storeFocus( 'before', { x: 52, y: 52 }, 'Y' ) ),
+	] ).toEqual( [ true, false, true, false ] );
+} );

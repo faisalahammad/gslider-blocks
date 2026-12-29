@@ -4,6 +4,12 @@ import type attributes from './attributes';
 
 export type { Device };
 
+/** A place in an image, in percent from its left and its top edge. */
+export interface Focus {
+	x: number;
+	y: number;
+}
+
 /** One comparison. */
 export interface ComparisonItem {
 	id: string;
@@ -11,10 +17,12 @@ export interface ComparisonItem {
 	beforeId: number;
 	beforeUrl: string;
 	beforeAlt: string;
+	beforeFocus: Focus;
 	/** 0 without an attachment. */
 	afterId: number;
 	afterUrl: string;
 	afterAlt: string;
+	afterFocus: Focus;
 }
 
 /** Which of the two images. */

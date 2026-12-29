@@ -1,0 +1,99 @@
+/*
+ * The images in the frame: its ratio, their fit and their focus point. Themes
+ * can write a size into the style attribute of a library image, so a size needs
+ * `!important` here too.
+ */
+
+/* Holds the handle, whose center keeps 28px from each edge. */
+$smallest: 56px;
+
+/* Both images fill a frame that has a ratio of its own. */
+@mixin fill {
+
+	.gslider-before-after-frame .gslider-before-after-image.is-after {
+		position: absolute;
+		inset: 0;
+		height: 100% !important;
+	}
+
+	/*
+	 * The images do not hold the frame open any more. The style of the block has
+	 * its ratio, and this one is there in case that style is missing.
+	 */
+	:where(.gslider-before-after-frame) {
+		aspect-ratio: 3 / 2;
+	}
+}
+
+/* The whole picture, with a divider that goes up and down. */
+@mixin up-down {
+
+	&.is-fit-contain .gslider-before-after-frame .gslider-before-after-image.is-after {
+		clip-path: inset(var(--gslider-ba-position) 0 0 0);
+	}
+
+	&.is-fit-contain.is-swapped .gslider-before-after-frame .gslider-before-after-image.is-after {
+		clip-path: inset(0 0 var(--gslider-ba-position) 0);
+	}
+}
+
+@mixin styles {
+
+	.gslider-before-after-frame {
+		min-height: $smallest;
+
+		/* With a ratio, the smallest height would make the frame wider. */
+		max-width: 100%;
+	}
+
+	/* A very flat image is cut at its sides, to fill the smallest frame. */
+	.gslider-before-after-frame .gslider-before-after-image.is-after {
+		min-height: $smallest;
+		object-fit: cover;
+	}
+
+	.gslider-before-after-frame .gslider-before-after-image {
+		object-position: var(--gslider-ba-focus, 50% 50%);
+	}
+
+	/* A smaller device without a ratio has the one of the next larger device. */
+	&.has-ratio-desktop {
+
+		@include fill;
+	}
+
+	&.has-ratio-tablet {
+
+		@media (max-width: 1024px) {
+
+			@include fill;
+		}
+	}
+
+	&.has-ratio-mobile {
+
+		@media (max-width: 767px) {
+
+			@include fill;
+		}
+	}
+
+	/*
+	 * The whole picture. The after image ends at the divider then, or it would
+	 * show in the empty parts beside the before image.
+	 */
+	&.is-fit-contain .gslider-before-after-frame .gslider-before-after-image {
+		object-fit: contain;
+
+		/* Both in the middle: other places would set the two apart. */
+		object-position: 50% 50%;
+
+		&.is-after {
+			clip-path: inset(0 0 0 var(--gslider-ba-position));
+		}
+	}
+
+	&.is-fit-contain.is-swapped .gslider-before-after-frame .gslider-before-after-image.is-after {
+		clip-path: inset(0 var(--gslider-ba-position) 0 0);
+	}
+}

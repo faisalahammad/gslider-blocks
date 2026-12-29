@@ -1,13 +1,14 @@
 /* eslint-disable import/no-unresolved */
 import { __ } from '@wordpress/i18n';
+import type { CSSProperties } from 'react';
 import savedText from '@Carousel/savedText';
 import generateSvgIcon from '@Utils/generateSvgIcon';
 import { hasHandleIcon } from '../handleShape';
 import imageOf from '../imageOf';
 import type { LibraryImages } from '../imageOf';
-import { completeItem } from '../items';
+import { CENTER, completeItem } from '../items';
 import startPositions from '../startPosition';
-import type { BeforeAfterAttributes, Side } from '../types';
+import type { BeforeAfterAttributes, Focus, Side } from '../types';
 
 interface ComparisonProps {
 	attributes: Pick< BeforeAfterAttributes, 'items' | 'startPosition' > &
@@ -19,6 +20,7 @@ interface ComparisonProps {
 				| 'afterLabel'
 				| 'handleShape'
 				| 'handleIcon'
+				| 'imageSize'
 			>
 		>;
 	media?: LibraryImages;
@@ -39,8 +41,9 @@ const Comparison = ( { attributes, media = {} }: ComparisonProps ) => {
 		.map( ( stored ) => {
 			const item = completeItem( stored );
 			return {
-				before: imageOf( item, 'before', media ),
-				after: imageOf( item, 'after', media ),
+				before: imageOf( item, 'before', media, attributes.imageSize ),
+				after: imageOf( item, 'after', media, attributes.imageSize ),
+				item,
 			};
 		} )
 		.find( ( { before, after } ) => before.src && after.src );
@@ -68,6 +71,10 @@ const Comparison = ( { attributes, media = {} }: ComparisonProps ) => {
 				.join( typedLabels.before )
 		: /* translators: {value} is a number from 0 to 100 and stays as it is: how much of the before image shows. */
 		  __( '{value}% before', 'gslider-blocks' );
+	const focusStyle = ( { x, y }: Focus ) =>
+		x === CENTER.x && y === CENTER.y
+			? undefined
+			: ( { '--gslider-ba-focus': `${ x }% ${ y }%` } as CSSProperties );
 	const image = ( side: Side ) => (
 		<img
 			{ ...images[ side ] }
@@ -76,6 +83,7 @@ const Comparison = ( { attributes, media = {} }: ComparisonProps ) => {
 			loading="lazy"
 			decoding="async"
 			draggable={ false }
+			style={ focusStyle( images.item[ `${ side }Focus` ] ) }
 		/>
 	);
 

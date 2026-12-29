@@ -12,13 +12,17 @@ import { createRoot } from 'react-dom/client';
 /**
  * WordPress dependencies
  */
-import { select as selectStore } from '@wordpress/data';
+import {
+	dispatch as dispatchStore,
+	select as selectStore,
+} from '@wordpress/data';
 
 /**
  * Internal dependencies
  */
 import attributes from '../attributes';
 import Inspector from '../inspector';
+import { CENTER } from '../items';
 
 // The tabs need the block editor around them; the panel does not.
 jest.mock(
@@ -142,9 +146,11 @@ it( 'makes the first item with the first image, without its library text', () =>
 			beforeId: 12,
 			beforeUrl: kitchen.url,
 			beforeAlt: '',
+			beforeFocus: CENTER,
 			afterId: 0,
 			afterUrl: '',
 			afterAlt: '',
+			afterFocus: CENTER,
 		},
 	] );
 	// Every key is one that the attribute declares.
@@ -185,9 +191,11 @@ it( 'stores a removed image as 0 and an empty address', () => {
 			beforeId: 0,
 			beforeUrl: '',
 			beforeAlt: '',
+			beforeFocus: CENTER,
 			afterId: 13,
 			afterUrl: bath.url,
 			afterAlt: '',
+			afterFocus: CENTER,
 		},
 	] );
 } );
@@ -200,9 +208,11 @@ it( 'drops the alt text of a replaced image and leaves other keys and items', ()
 			beforeId: 1,
 			beforeUrl: 'https://example.com/old.jpg',
 			beforeAlt: 'Old',
+			beforeFocus: CENTER,
 			afterId: 2,
 			afterUrl: 'https://example.com/after.jpg',
 			afterAlt: 'Mine',
+			afterFocus: CENTER,
 			later: 'kept',
 		},
 		second,
@@ -215,9 +225,11 @@ it( 'drops the alt text of a replaced image and leaves other keys and items', ()
 			beforeId: 12,
 			beforeUrl: kitchen.url,
 			beforeAlt: '',
+			beforeFocus: CENTER,
 			afterId: 2,
 			afterUrl: 'https://example.com/after.jpg',
 			afterAlt: 'Mine',
+			afterFocus: CENTER,
 			later: 'kept',
 		},
 		second,
@@ -323,15 +335,19 @@ const BOTH = {
 	beforeId: 12,
 	beforeUrl: 'https://example.com/old.jpg',
 	beforeAlt: 'Old',
+	beforeFocus: CENTER,
 	afterId: 13,
 	afterUrl: 'https://example.com/new.jpg',
 	afterAlt: 'New',
+	afterFocus: CENTER,
 };
 
 it( 'has a field for each address, and one for the text of each image', () => {
 	const labels = () =>
-		[ ...container.querySelectorAll( '.gslider-setting-label-text' ) ].map(
-			( { textContent } ) => textContent.replace( /(URL|Text).*/, '$1' )
+		fields().map( ( field ) =>
+			field
+				.closest( '.gslider-setting-label-text' )
+				.textContent.replace( /(URL|Text).*/, '$1' )
 		);
 	expect( labels() ).toEqual( [ 'Before Image URL', 'After Image URL' ] );
 	items = [ BOTH ];
@@ -363,6 +379,7 @@ it( 'stores a typed address when the field is left, with the ID 0 and no alt tex
 			beforeId: 0,
 			beforeUrl: 'https://example.com/typed.jpg',
 			beforeAlt: '',
+			beforeFocus: CENTER,
 		},
 	] );
 } );
@@ -419,7 +436,9 @@ it( 'stores the alt text while it is typed, and shows it without entities', () =
 	expect( items[ 0 ] ).toEqual( {
 		...BOTH,
 		beforeAlt: 'The old kitchen',
+		beforeFocus: CENTER,
 		afterAlt: 'Fish &amp; chips',
+		afterFocus: CENTER,
 	} );
 } );
 
@@ -434,6 +453,77 @@ it( 'shows the Comparison panel with the switch for the sides', () => {
 	expect( toggle.checked ).toBe( false );
 	act( () => toggle.click() );
 	expect( setAttributes ).toHaveBeenCalledWith( { swapSides: true } );
+} );
+
+/**
+ * Opens a panel.
+ *
+ * @param {string} title Its title.
+ */
+const open = ( title ) => {
+	const button = [ ...container.querySelectorAll( 'h2 button' ) ].find(
+		( { textContent } ) => textContent === title
+	);
+	act( () => button.click() );
+};
+
+it.each( [
+	[ 'Before Focus X', 0, 'beforeFocus', { x: 15, y: 70 } ],
+	[ 'Before Focus Y', 1, 'beforeFocus', { x: 30, y: 15 } ],
+	[ 'After Focus X', 2, 'afterFocus', { x: 15, y: 80 } ],
+	[ 'After Focus Y', 3, 'afterFocus', { x: 40, y: 15 } ],
+] )( '%s changes its own number only', ( label, place, key, expected ) => {
+	const focused = {
+		...BOTH,
+		beforeFocus: { x: 30, y: 70 },
+		afterFocus: { x: 40, y: 80 },
+	};
+	items = [ focused ];
+	render();
+	const numbers = [ ...container.querySelectorAll( 'input[type="number"]' ) ];
+	expect( numbers.map( ( { value } ) => value ) ).toEqual( [
+		'30',
+		'70',
+		'40',
+		'80',
+	] );
+	expect( setAttributes ).not.toHaveBeenCalled();
+	type( numbers[ place ], '15' );
+	expect( items ).toEqual( [ { ...focused, [ key ]: expected } ] );
+} );
+
+it( 'sets the size, the ratio of one device and the fit of the images', () => {
+	act( () => {
+		dispatchStore( 'core/block-editor' ).updateSettings( {
+			imageSizes: [ { slug: 'medium', name: 'Medium' } ],
+		} );
+	} );
+	open( 'Image Settings' );
+	const choose = ( text ) =>
+		act( () =>
+			[ ...container.querySelectorAll( 'button' ) ]
+				.find( ( { textContent } ) => textContent === text )
+				.click()
+		);
+	const select = container.querySelector( 'select' );
+	expect(
+		[ ...select.options ].map( ( { value, text } ) => [ value, text ] )
+	).toEqual( [
+		[ 'full', 'Full Size' ],
+		[ 'medium', 'Medium' ],
+	] );
+	expect( select.value ).toBe( 'full' );
+	act( () => {
+		select.value = 'medium';
+		select.dispatchEvent( new window.Event( 'change', { bubbles: true } ) );
+	} );
+	choose( '16:9' );
+	choose( 'Contain' );
+	expect( setAttributes.mock.calls ).toEqual( [
+		[ { imageSize: 'medium' } ],
+		[ { aspectRatio: { Desktop: '16/9', Tablet: '', Mobile: '' } } ],
+		[ { imageFit: 'contain' } ],
+	] );
 } );
 
 it( 'writes the fields of the after image to the after image', () => {

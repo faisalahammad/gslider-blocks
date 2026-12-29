@@ -14,6 +14,7 @@ namespace GSlider\Blocks\BeforeAfter;
 
 use GSlider\Carousel\AttributeSanitizer;
 use GSlider\Carousel\IconMarkup;
+use GSlider\Carousel\ResponsiveImages;
 use GSlider\Carousel\WrapperBuilder;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -74,9 +75,10 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
                 unset( $block->parsed_block['attrs']['labelFontFamily'] );
             }
 
+            $size  = self::image_size( $attributes['imageSize'] ?? '' );
             $items = isset( $attributes['items'] ) && is_array( $attributes['items'] ) ? $attributes['items'] : array();
             foreach ( $items as $item ) {
-                $comparison = is_array( $item ) ? self::render_comparison( $item, $attributes ) : '';
+                $comparison = is_array( $item ) ? self::render_comparison( $item, $size, $attributes ) : '';
                 if ( '' !== $comparison ) {
                     return '<div ' . self::wrapper_attributes( $attributes ) . '>' . $comparison . '</div>';
                 }
@@ -92,10 +94,11 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
          *
          * @param array  $item Stored item.
          * @param string $side `before` or `after`.
+         * @param string $size Registered image size. An image without a file of it shows the full one.
          * @return array{id: int, url: string, alt: string} The attachment ID, 0 for an image by address;
          *               the address, empty without an image; and the alt text, of the item or else of the media library.
          */
-        public static function image_of( array $item, string $side ): array {
+        public static function image_of( array $item, string $side, string $size = 'full' ): array {
             $item  = ItemDefaults::complete( $item );
             $id    = $item[ $side . 'Id' ];
             $alt   = $item[ $side . 'Alt' ];
@@ -104,7 +107,7 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
             if ( $image ) {
                 return array(
                     'id'  => $id,
-                    'url' => (string) $image[0],
+                    'url' => self::file_of_size( $id, (string) $image[0], $size )['src'] ?? (string) $image[0],
                     'alt' => '' !== $alt ? $alt : trim( wp_strip_all_tags( (string) get_post_meta( $id, '_wp_attachment_image_alt', true ) ) ),
                 );
             }
@@ -121,13 +124,14 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
          *
          * @since 1.2.6
          *
-         * @param array $item       Stored item.
-         * @param array $attributes Block attributes.
+         * @param array  $item       Stored item.
+         * @param string $size       Registered image size.
+         * @param array  $attributes Block attributes.
          * @return string The figure, or an empty string when an image is missing.
          */
-        private static function render_comparison( array $item, array $attributes ): string {
-            $before = self::render_image( $item, 'before' );
-            $after  = self::render_image( $item, 'after' );
+        private static function render_comparison( array $item, string $size, array $attributes ): string {
+            $before = self::render_image( $item, 'before', $size, $attributes );
+            $after  = self::render_image( $item, 'after', $size, $attributes );
             if ( '' === $before || '' === $after ) {
                 return '';
             }
@@ -246,13 +250,17 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
          *
          * @since 1.2.6
          *
-         * @param array  $item Stored item.
-         * @param string $side `before` or `after`.
+         * @param array  $item       Stored item.
+         * @param string $side       `before` or `after`.
+         * @param string $size       Registered image size.
+         * @param array  $attributes Block attributes.
          * @return string The image, or an empty string without one.
          */
-        private static function render_image( array $item, string $side ): string {
-            $image = self::image_of( $item, $side );
+        private static function render_image( array $item, string $side, string $size, array $attributes ): string {
+            $image = self::image_of( $item, $side, $size );
             $class = 'gslider-before-after-image is-' . $side;
+            $focus = ItemDefaults::complete( $item )[ $side . 'Focus' ];
+            $style = ItemDefaults::CENTER === $focus ? '' : '--gslider-ba-focus:' . $focus['x'] . '% ' . $focus['y'] . '%';
 
             if ( $image['id'] > 0 ) {
                 $attr = array(
@@ -262,32 +270,137 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
                     'draggable' => 'false',
                     'alt'       => $image['alt'],
                 );
+                $source = wp_get_attachment_image_src( $image['id'], 'full' );
+                $file   = self::file_of_size( $image['id'], (string) ( $source[0] ?? '' ), $size );
+                $width  = (int) ( $file['width'] ?? $source[1] ?? 0 );
+                $height = (int) ( $file['height'] ?? $source[2] ?? 0 );
                 // WordPress adds "auto" to the sizes of a lazy image. Without a width and a height,
                 // as for an SVG, the browser would then ignore the ratio the file has.
-                $source = wp_get_attachment_image_src( $image['id'], 'full' );
-                if ( ! empty( $source[1] ) && ! empty( $source[2] ) ) {
-                    $attr['sizes'] = self::image_sizes();
+                if ( $width > 0 && $height > 0 ) {
+                    $attr['sizes'] = self::image_sizes( $attributes, $width / $height );
+                }
+                if ( '' !== $style ) {
+                    $attr['style'] = $style;
+                }
+                if ( $file ) {
+                    // WordPress would add every larger file of the same shape, and the browser would take one.
+                    $attr['srcset'] = $file['srcset'] ?? $file['src'] . ' ' . $file['width'] . 'w';
                 }
 
-                return (string) wp_get_attachment_image( $image['id'], 'full', false, $attr );
+                $html = (string) wp_get_attachment_image( $image['id'], $file ? $size : 'full', false, $attr );
+                if ( '100vw' === ( $attr['sizes'] ?? '100vw' ) ) {
+                    return $html;
+                }
+
+                // With "auto" the browser would go by the frame, and not by the wider image that it cuts.
+                ResponsiveImages::keep_from_auto( $attr['sizes'] );
+                return (string) ResponsiveImages::remove_auto_size( $html );
             }
 
             if ( '' === $image['url'] ) {
                 return '';
             }
 
-            return '<img src="' . esc_url( $image['url'], self::PROTOCOLS ) . '" class="' . esc_attr( $class ) . '" alt="' . esc_attr( $image['alt'] ) . '" loading="lazy" decoding="async" draggable="false">';
+            return '<img src="' . esc_url( $image['url'], self::PROTOCOLS ) . '" class="' . esc_attr( $class ) . '" alt="' . esc_attr( $image['alt'] ) . '" loading="lazy" decoding="async" draggable="false"' . ( '' !== $style ? ' style="' . esc_attr( $style ) . '"' : '' ) . '>';
         }
 
         /**
-         * The `sizes` of a library image: how wide the comparison stands on the page.
+         * Returns a registered image size, or `full`.
          *
          * @since 1.2.6
          *
+         * @param mixed $size Chosen size.
+         * @return string Name of a size.
+         */
+        public static function image_size( $size ): string {
+            return is_string( $size ) && in_array( $size, get_intermediate_image_sizes(), true ) ? $size : 'full';
+        }
+
+        /**
+         * The file an attachment has for an image size.
+         *
+         * @since 1.2.6
+         *
+         * @param int    $id   Attachment ID.
+         * @param string $url  Address of its full file.
+         * @param string $size Registered image size.
+         * @return array{src?: string, srcset?: string, width?: int, height?: int} Empty for the full
+         *               size and for an image that has no such file.
+         */
+        private static function file_of_size( int $id, string $url, string $size ): array {
+            $file = 'full' === $size ? array() : ResponsiveImages::image_attributes( $id, $url, $size );
+            return isset( $file['src'] ) ? $file : array();
+        }
+
+        /**
+         * The `sizes` of a library image: how wide it is drawn on each device.
+         *
+         * @since 1.2.6
+         *
+         * @param array $attributes  Block attributes.
+         * @param float $image_ratio Width of the image by its height.
          * @return string Value of the attribute.
          */
-        private static function image_sizes(): string {
-            return '100vw';
+        private static function image_sizes( array $attributes, float $image_ratio ): string {
+            $is_cut = 'contain' !== ( $attributes['imageFit'] ?? '' );
+            $widths = array();
+            foreach ( self::frame_ratios( $attributes ) as $device => $ratio ) {
+                // An image that fills a narrower frame is as high as the frame, and wider than it.
+                $wider             = $is_cut && $ratio > 0 ? max( 1, $image_ratio / $ratio ) : 1;
+                $widths[ $device ] = (int) ceil( round( 100 * $wider, 2 ) ) . 'vw';
+            }
+
+            // The browser takes the first one that fits. The media queries are the ones of the stylesheet.
+            $value = $widths['Desktop'];
+            if ( $widths['Tablet'] !== $widths['Desktop'] ) {
+                $value = '(max-width: 1024px) ' . $widths['Tablet'] . ', ' . $value;
+            }
+            if ( $widths['Mobile'] !== $widths['Tablet'] ) {
+                $value = '(max-width: 767px) ' . $widths['Mobile'] . ', ' . $value;
+            }
+            return $value;
+        }
+
+        /**
+         * The ratio of the frame on each device.
+         *
+         * @since 1.2.6
+         *
+         * @param array $attributes Block attributes.
+         * @return array<string, float> Width by height, 0 for a frame with the ratio of the image.
+         */
+        private static function frame_ratios( array $attributes ): array {
+            $stored = $attributes['aspectRatio'] ?? array();
+            $ratio  = '';
+            $ratios = array();
+            foreach ( array( 'Desktop', 'Tablet', 'Mobile' ) as $device ) {
+                // An empty value has the ratio of the next larger device.
+                $own               = is_array( $stored ) && is_string( $stored[ $device ] ?? null ) ? $stored[ $device ] : '';
+                $ratio             = '' !== $own ? $own : $ratio;
+                $ratios[ $device ] = preg_match( '/^([1-9]\d*)\/([1-9]\d*)$/D', $ratio, $sides ) ? $sides[1] / $sides[2] : 0.0;
+            }
+            return $ratios;
+        }
+
+        /**
+         * The classes for the shape of the frame and the fit of the images.
+         *
+         * @since 1.2.6
+         *
+         * @param array $attributes Block attributes.
+         * @return string Class names with a space between them, or an empty string.
+         */
+        private static function frame_classes( array $attributes ): string {
+            $classes = array();
+            foreach ( self::frame_ratios( $attributes ) as $device => $ratio ) {
+                if ( $ratio > 0 ) {
+                    $classes[] = 'has-ratio-' . strtolower( $device );
+                }
+            }
+            if ( 'contain' === ( $attributes['imageFit'] ?? '' ) ) {
+                $classes[] = 'is-fit-contain';
+            }
+            return implode( ' ', $classes );
         }
 
         /**
@@ -385,6 +498,7 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
                 self::label_classes( $attributes ),
                 'circle' !== $shape ? 'is-handle-' . $shape : '',
                 false === ( $attributes['showDivider'] ?? true ) ? 'has-no-divider' : '',
+                self::frame_classes( $attributes ),
                 AttributeSanitizer::sanitize_global_classes( $attributes['globalClass'] ?? '' ),
             );
 

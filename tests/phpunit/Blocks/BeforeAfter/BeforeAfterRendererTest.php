@@ -139,8 +139,11 @@ function get_post_meta( $post_id, $key = '', $single = false ) {
  * @return array|false Address and size, or false without the attachment.
  */
 function wp_get_attachment_image_src( $attachment_id, $size = 'thumbnail' ) {
-	unset( $size );
 	$image = $GLOBALS['gslider_test_attachments'][ $attachment_id ] ?? null;
+	$file  = $image['sizes'][ $size ] ?? null;
+	if ( $file ) {
+		return array( $file['url'], $file['width'], $file['height'], true );
+	}
 	return $image ? array( $image['url'], $image['width'] ?? 1200, $image['height'] ?? 800, false ) : false;
 }
 
@@ -160,7 +163,12 @@ function wp_get_attachment_image( $attachment_id, $size = 'thumbnail', $icon = f
 		return '';
 	}
 	$attr += array( 'alt' => get_post_meta( $attachment_id, '_wp_attachment_image_alt', true ) );
-	$html  = '<img' . ( $image[1] ? " width=\"{$image[1]}\"" : '' ) . ( $image[2] ? " height=\"{$image[2]}\"" : '' ) . ' src="' . $image[0] . '" srcset="' . $image[0] . ' 1200w" data-size="' . $size . '"';
+	// As WordPress 6.7 and later do for a lazy image.
+	if ( isset( $attr['sizes'] ) ) {
+		$attr['sizes'] = 'auto, ' . $attr['sizes'];
+	}
+	$html  = '<img' . ( $image[1] ? " width=\"{$image[1]}\"" : '' ) . ( $image[2] ? " height=\"{$image[2]}\"" : '' ) . ' src="' . $image[0] . '" srcset="' . ( $attr['srcset'] ?? $image[0] . ' 1200w' ) . '" data-size="' . $size . '"';
+	unset( $attr['srcset'] );
 	foreach ( $attr as $name => $value ) {
 		$html .= ' ' . $name . '="' . esc_attr( $value ) . '"';
 	}
@@ -178,6 +186,43 @@ class WP_Block {
 
 // Its wp_kses() filters. The functions above win over the ones it has.
 require_once dirname( __DIR__, 2 ) . '/stubs/wp-kses-escaping.php';
+
+/**
+ * Stub for WordPress wp_get_attachment_metadata(): the size of the full file.
+ *
+ * @param int $attachment_id Attachment ID.
+ * @return array|false Metadata.
+ */
+function wp_get_attachment_metadata( $attachment_id ) {
+	$image = $GLOBALS['gslider_test_attachments'][ $attachment_id ] ?? null;
+	return $image ? array(
+		'file'   => basename( $image['url'] ),
+		'width'  => $image['width'] ?? 1200,
+		'height' => $image['height'] ?? 800,
+	) : false;
+}
+
+/**
+ * Stub for WordPress wp_calculate_image_srcset(): the smaller files that a test names, up to the largest allowed width.
+ *
+ * @param int[]  $size_array    Width and height.
+ * @param string $image_src     Address.
+ * @param array  $image_meta    Metadata.
+ * @param int    $attachment_id Attachment ID.
+ * @return string|false Sources.
+ */
+function wp_calculate_image_srcset( $size_array, $image_src, $image_meta, $attachment_id = 0 ) {
+	unset( $image_src, $image_meta );
+	$limit   = apply_filters( 'max_srcset_image_width', 2048, $size_array );
+	$sources = array();
+	foreach ( $GLOBALS['gslider_test_attachments'][ $attachment_id ]['srcset'] ?? array() as $width => $url ) {
+		if ( $width <= $limit ) {
+			$sources[] = "{$url} {$width}w";
+		}
+	}
+	return count( $sources ) > 1 ? implode( ', ', $sources ) : false;
+}
+
 require_once dirname( __DIR__, 2 ) . '/bootstrap.php';
 
 set_error_handler(
@@ -191,6 +236,7 @@ set_error_handler(
 );
 
 require_once ABSPATH . 'includes/Carousel/AttributeSanitizer.php';
+require_once ABSPATH . 'includes/Carousel/ResponsiveImages.php';
 require_once ABSPATH . 'includes/Carousel/WrapperBuilder.php';
 require_once ABSPATH . 'includes/Interfaces/Registrable.php';
 require_once ABSPATH . 'includes/Traits/SingletonTrait.php';
@@ -200,6 +246,7 @@ require_once ABSPATH . 'includes/Blocks/BeforeAfter/ItemDefaults.php';
 require_once ABSPATH . 'includes/Blocks/BeforeAfter/BeforeAfterRenderer.php';
 
 use GSlider\Blocks\BeforeAfter\BeforeAfterRenderer;
+use GSlider\Carousel\ResponsiveImages;
 
 /**
  * Test class for GSlider\Blocks\BeforeAfter\BeforeAfterRenderer.
@@ -280,6 +327,10 @@ class BeforeAfterRendererTest {
 		$this->test_fallback();
 		$this->test_missing_images();
 		$this->test_image_of_a_side();
+		$this->test_image_size();
+		$this->test_sizes();
+		$this->test_frame();
+		$this->test_focus();
 		$this->test_escaping();
 		$this->test_labels();
 		$this->test_handle();
@@ -454,7 +505,7 @@ class BeforeAfterRendererTest {
 
 		$html = $this->render( array( 'beforeId' => 12 ) );
 		$this->assert_same(
-			'<img width="1200" height="800" src="https://example.com/library.jpg" srcset="https://example.com/library.jpg 1200w" data-size="full" class="gslider-before-after-image is-before" loading="lazy" decoding="async" draggable="false" alt="From the library" sizes="100vw" />',
+			'<img width="1200" height="800" src="https://example.com/library.jpg" srcset="https://example.com/library.jpg 1200w" data-size="full" class="gslider-before-after-image is-before" loading="lazy" decoding="async" draggable="false" alt="From the library" sizes="auto, 100vw" />',
 			$this->image( $html, 'before' ),
 			'WordPress prints a library image in full size, with the alt text of the library, without its tags'
 		);
@@ -467,6 +518,156 @@ class BeforeAfterRendererTest {
 
 		$own = $this->image( $this->render( array( 'beforeId' => 12, 'beforeAlt' => 'My own' ) ), 'before' );
 		$this->assert_true( false !== strpos( $own, 'alt="My own"' ) && false === strpos( $own, 'From the library' ), 'The alt text of the item wins over the one of the library' );
+	}
+
+	/**
+	 * The chosen image size.
+	 *
+	 * @return void
+	 */
+	public function test_image_size(): void {
+		$file = static function ( $width ) {
+			return array(
+				'url'    => "https://example.com/library-{$width}.jpg",
+				'width'  => $width,
+				'height' => $width / 3 * 2,
+			);
+		};
+		$GLOBALS['gslider_test_attachments'] = array(
+			12 => array(
+				'url'    => 'https://example.com/library.jpg',
+				'sizes'  => array(
+					'thumbnail' => $file( 150 ),
+					'medium'    => $file( 300 ),
+					'gone'      => $file( 600 ),
+				),
+				'srcset' => array(
+					150  => 'https://example.com/library-150.jpg',
+					300  => 'https://example.com/library-300.jpg',
+					1200 => 'https://example.com/library.jpg',
+				),
+			),
+		);
+		$before = function ( $size, $item = array( 'beforeId' => 12 ) ) {
+			return $this->image( $this->render( $item, array( 'imageSize' => $size ) ), 'before' );
+		};
+
+		$this->assert_true( 0 === strpos( $before( 'medium' ), '<img width="300" height="200" src="https://example.com/library-300.jpg" srcset="https://example.com/library-150.jpg 150w, https://example.com/library-300.jpg 300w" data-size="medium"' ), 'A smaller size loads its file, and offers no larger one' );
+		$this->assert_true( false !== strpos( $before( 'thumbnail' ), ' srcset="https://example.com/library-150.jpg 150w" ' ), 'The smallest file is the only source' );
+		$full = $before( 'full' );
+		foreach ( array( 'large', 'gone', '', 'x"y', array( 'medium' ), null ) as $size ) {
+			$this->assert_same( $full, $before( $size ), 'Full Size stands in for ' . json_encode( $size ) );
+		}
+		$this->assert_same( $before( 'full', array() ), $before( 'medium', array() ), 'An image by address does not change with the size' );
+		$this->assert_same( 'https://example.com/library-300.jpg', BeforeAfterRenderer::image_of( array( 'beforeId' => 12 ), 'before', 'medium' )['url'], 'image_of() tells the address of the size' );
+	}
+
+	/**
+	 * How wide an image is drawn, which is wider than a frame that cuts its sides.
+	 *
+	 * @return void
+	 */
+	public function test_sizes(): void {
+		$GLOBALS['gslider_test_attachments'] = array(
+			12 => array(
+				'url'    => 'https://example.com/wide.jpg',
+				'width'  => 1920,
+				'height' => 1080,
+				'sizes'  => array(
+					'thumbnail' => array(
+						'url'    => 'https://example.com/square.jpg',
+						'width'  => 150,
+						'height' => 150,
+					),
+				),
+			),
+			13 => array(
+				'url'    => 'https://example.com/upright.jpg',
+				'width'  => 1000,
+				'height' => 1500,
+			),
+		);
+		$sizes = function ( $ratios, $more = array(), $id = 12 ) {
+			$html = $this->render( array( 'beforeId' => $id ), array( 'aspectRatio' => array_combine( array( 'Desktop', 'Tablet', 'Mobile' ), $ratios ) ) + $more );
+			preg_match( '/ sizes="([^"]*)"/', $this->image( $html, 'before' ), $match );
+			return $match[1] ?? null;
+		};
+
+		$this->assert_same( 'auto, 100vw', $sizes( array( '', '', '' ) ), 'Without a ratio an image is as wide as the frame' );
+		$this->assert_same( '317vw', $sizes( array( '9/16', '', '' ) ), 'An image that is cut at its sides is wider than the frame' );
+		$this->assert_same( '(max-width: 767px) 317vw, 100vw', $sizes( array( '', '', '9/16' ) ), 'Only on the phone' );
+		$this->assert_same( '(max-width: 767px) 317vw, (max-width: 1024px) 134vw, 178vw', $sizes( array( '1/1', '4/3', '9/16' ) ), 'A ratio for each device' );
+		$this->assert_same( '(max-width: 1024px) 100vw, 178vw', $sizes( array( '1/1', '16/9', '' ) ), 'A frame with the shape of the image' );
+		$this->assert_same( 'auto, 100vw', $sizes( array( '4/3', '1/1', '2/3' ), array(), 13 ), 'An image that is cut at the top and the bottom' );
+		$this->assert_same( 'auto, 100vw', $sizes( array( '9/16', '', '' ), array( 'imageFit' => 'contain' ) ), 'Contain draws no image wider than the frame' );
+		$this->assert_same( '178vw', $sizes( array( '9/16', '', '' ), array( 'imageSize' => 'thumbnail' ) ), 'The shape of the chosen file counts' );
+
+		$image = '<img loading="lazy" sizes="auto, 317vw">';
+		$this->assert_same( '<img loading="lazy" sizes="317vw">', ResponsiveImages::remove_auto_size( $image ), 'WordPress cannot put "auto" before such a width' );
+		$image = '<img loading="lazy" sizes="auto, 100vw">';
+		$this->assert_same( $image, ResponsiveImages::remove_auto_size( $image ), 'It can for an image as wide as the frame' );
+	}
+
+	/**
+	 * The classes for the ratio of the frame and the fit of the images.
+	 *
+	 * @return void
+	 */
+	public function test_frame(): void {
+		$classes = function ( $attributes ) {
+			preg_match( '/ is-type-wipe(.*?) wp-block-/', $this->render( array(), $attributes ), $match );
+			return $match[1] ?? null;
+		};
+		$ratio   = static function ( $desktop, $tablet, $mobile ) {
+			return array(
+				'aspectRatio' => array(
+					'Desktop' => $desktop,
+					'Tablet'  => $tablet,
+					'Mobile'  => $mobile,
+				),
+			);
+		};
+
+		$this->assert_same( '', $classes( array() ), 'Without a setting there is no class' );
+		$this->assert_same( '', $classes( $ratio( '', '', '' ) + array( 'imageFit' => 'cover' ) ), 'Original and Cover add no class' );
+		$this->assert_same( ' has-ratio-desktop has-ratio-tablet has-ratio-mobile', $classes( $ratio( '16/9', '', '' ) ), 'A smaller device has the ratio of the larger one' );
+		$this->assert_same( ' has-ratio-tablet has-ratio-mobile', $classes( $ratio( '', '4/3', '' ) ), 'A ratio for the tablet leaves the desktop' );
+		$this->assert_same( ' has-ratio-mobile', $classes( $ratio( '', '', '1/1' ) ), 'A ratio for the phone leaves the others' );
+		$this->assert_same( ' is-fit-contain', $classes( array( 'imageFit' => 'contain' ) ), 'Contain adds a class' );
+		foreach ( array( '16:9', '0/1', "1/1\n", '1/1 x', 'auto' ) as $value ) {
+			$this->assert_same( '', $classes( $ratio( $value, '', '' ) ), 'No ratio: ' . json_encode( $value ) );
+		}
+		foreach ( array( '16/9', array( '16/9' ), array( 'Desktop' => array( '16/9' ) ), null ) as $value ) {
+			$this->assert_same( '', $classes( array( 'aspectRatio' => $value, 'imageFit' => array( 'contain' ) ) ), 'Another shape: ' . json_encode( $value ) );
+		}
+	}
+
+	/**
+	 * The focus point of an image.
+	 *
+	 * @return void
+	 */
+	public function test_focus(): void {
+		$GLOBALS['gslider_test_attachments'] = array( 12 => array( 'url' => 'https://example.com/library.jpg' ) );
+
+		$item = array(
+			'beforeId'    => 12,
+			'beforeFocus' => array( 'x' => 30, 'y' => 70 ),
+			'afterFocus'  => array( 'x' => 200, 'y' => 12.4 ),
+		);
+		$html = $this->render( $item );
+		$this->assert_true( false !== strpos( $this->image( $html, 'before' ), ' style="--gslider-ba-focus:30% 70%"' ), 'A library image has its focus point' );
+		$this->assert_true( false !== strpos( $this->image( $html, 'after' ), ' style="--gslider-ba-focus:100% 12%"' ), 'An image by address has it too, kept in the image' );
+
+		foreach ( array( array( 'x' => 50, 'y' => 50 ), array( 'x' => '"><b>', 'y' => 1 ), array(), 'x' ) as $focus ) {
+			$this->assert_same( $this->render(), $this->render( array( 'beforeFocus' => $focus ) ), 'Nothing is printed for the focus ' . json_encode( $focus ) );
+		}
+
+		$attributes                     = array( 'imageFit' => 'contain', 'aspectRatio' => array( 'Desktop' => '1/1' ) );
+		$expected                       = $this->render( $item, $attributes );
+		$GLOBALS['gslider_test_is_rtl'] = true;
+		$this->assert_same( $expected, $this->render( $item, $attributes ), 'A right-to-left page gets the same images' );
+		$GLOBALS['gslider_test_is_rtl'] = false;
 	}
 
 	/**

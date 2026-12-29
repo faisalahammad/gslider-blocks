@@ -1740,6 +1740,19 @@ const PAGES = {
 			comparison( { handleShape } )
 		),
 	],
+	// seed.php puts pictures of the media library into them.
+	'before-after-ratio': [
+		comparison( {
+			aspectRatio: { Desktop: '16/9', Tablet: '', Mobile: '1/1' },
+		} ),
+		...[ {}, { imageFit: 'contain' }, { imageSize: 'medium' } ].map(
+			( settings ) =>
+				comparison( {
+					aspectRatio: { Desktop: '9/16', Tablet: '', Mobile: '' },
+					...settings,
+				} )
+		),
+	],
 	'two-sliders': [
 		[ 'post-carousel', POSTS ],
 		[ 'product-carousel', PRODUCTS ],

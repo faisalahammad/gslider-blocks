@@ -518,6 +518,19 @@ var handleAttributes = {
 };
 var handleAttributes_default = handleAttributes;
 
+// ../../src/blocks/before-after/attributes/imageAttributes.ts
+var imageAttributes = {
+  imageSize: { type: "string", default: "full" },
+  /** Such as `16/9`. Empty has the ratio of the next larger device; without any, that of the image */
+  aspectRatio: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  /** `cover` or `contain` */
+  imageFit: { type: "string", default: "cover" }
+};
+var imageAttributes_default = imageAttributes;
+
 // ../../src/blocks/before-after/attributes/itemsAttributes.ts
 var itemsAttributes = {
   items: {
@@ -533,9 +546,12 @@ var itemsAttributes = {
         beforeUrl: { type: "string" },
         /** Empty shows the text of the media library */
         beforeAlt: { type: "string" },
+        /** The part that stays in view: `{ x, y }` in percent of the image */
+        beforeFocus: { type: "object" },
         afterId: { type: "number" },
         afterUrl: { type: "string" },
-        afterAlt: { type: "string" }
+        afterAlt: { type: "string" },
+        afterFocus: { type: "object" }
       }
     }
   }
@@ -605,6 +621,7 @@ var attributes = {
   ...comparisonAttributes_default,
   ...labelAttributes_default,
   ...handleAttributes_default,
+  ...imageAttributes_default,
   ...globalAttributes2
 };
 var attributes_default = attributes;
@@ -810,11 +827,36 @@ var buildHandleStyles = (attributes2, device) => {
   ]);
 };
 
+// ../../src/carousel/styling/mediaFrame.ts
+var resolveByDevice = (value) => {
+  const Desktop = value.Desktop;
+  const Tablet = value.Tablet || Desktop;
+  return { Desktop, Tablet, Mobile: value.Mobile || Tablet };
+};
+var frameDeclarations = (ratio) => {
+  const sides = /^([1-9]\d*)\/([1-9]\d*)$/.exec(ratio);
+  return sides ? `aspect-ratio: ${sides[1]} / ${sides[2]}; height: auto;` : "";
+};
+
+// ../../src/blocks/before-after/styling/buildImageStyles.ts
+var LARGER = {
+  Desktop: null,
+  Tablet: "Desktop",
+  Mobile: "Tablet"
+};
+var buildImageStyles = ({ blockId, aspectRatio }, device) => {
+  const ratios = resolveByDevice(aspectRatio);
+  const larger = LARGER[device];
+  const ratio = frameDeclarations(ratios[device]);
+  return ratio && (!larger || ratios[device] !== ratios[larger]) ? `.${blockId}.gslider-before-after-wrapper .gslider-before-after-frame { ${ratio} }` : "";
+};
+
 // ../../src/blocks/before-after/styling.ts
 var rulesFor = (attributes2, device) => [
   buildGlobalStyles(attributes2, device),
   buildLabelStyles(attributes2, device),
-  buildHandleStyles(attributes2, device)
+  buildHandleStyles(attributes2, device),
+  buildImageStyles(attributes2, device)
 ].join(" ").trim();
 var generateBeforeAfterStyle = (attributes2) => {
   const desktop = rulesFor(attributes2, "Desktop");
