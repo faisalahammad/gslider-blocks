@@ -1,0 +1,70 @@
+/* eslint-disable import/no-unresolved */
+import type { Media } from '@wordpress/block-editor';
+import { useSelect } from '@wordpress/data';
+import { useMemo } from '@wordpress/element';
+import isImageFile from '@Carousel/isImageFile';
+import type { LibraryImage } from './imageOf';
+import type { ComparisonItem } from './types';
+
+/** An attachment, as the REST API gives it. */
+interface Attachment extends Pick< Media, 'media_type' | 'mime_type' > {
+	source_url: string;
+	alt_text?: string;
+	media_details?: { width?: number; height?: number };
+}
+
+interface CoreSelectors {
+	getEntityRecord: (
+		kind: string,
+		name: string,
+		id: number,
+		query: { context: string }
+	) => Attachment | undefined;
+}
+
+/**
+ * Asks the media library for the two images of a comparison.
+ *
+ * @param item The comparison.
+ * @return Per attachment ID what is known. An image that is still loading, was
+ *         deleted or is no image has no entry.
+ */
+const useLibraryImages = ( item?: ComparisonItem ) => {
+	const useAttachment = ( id = 0 ) =>
+		useSelect(
+			( select ) =>
+				id > 0
+					? (
+							select( 'core' ) as unknown as
+								| CoreSelectors
+								| undefined
+					   )?.getEntityRecord( 'postType', 'attachment', id, {
+							context: 'view',
+					  } )
+					: undefined,
+			[ id ]
+		);
+	const beforeId = item?.beforeId;
+	const afterId = item?.afterId;
+	const before = useAttachment( beforeId );
+	const after = useAttachment( afterId );
+
+	return useMemo( () => {
+		const images: Record< number, LibraryImage > = {};
+		const add = ( id?: number, attachment?: Attachment ) => {
+			if ( id && attachment && isImageFile( attachment ) ) {
+				images[ id ] = {
+					url: attachment.source_url,
+					alt: attachment.alt_text ?? '',
+					width: attachment.media_details?.width ?? 0,
+					height: attachment.media_details?.height ?? 0,
+				};
+			}
+		};
+		add( beforeId, before );
+		add( afterId, after );
+		return images;
+	}, [ beforeId, before, afterId, after ] );
+};
+
+export default useLibraryImages;

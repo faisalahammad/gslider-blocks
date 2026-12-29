@@ -1,8 +1,6 @@
 import type { CSSProperties } from 'react';
+import { START_POSITION } from './position';
 import type { BeforeAfterAttributes } from './types';
-
-/** Where the divider stands at first: the share of the before image, in percent. */
-export const START_POSITION = 50;
 
 /**
  * Cleans a class name or an ID as sanitize_html_class() of WordPress does.

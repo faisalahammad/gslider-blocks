@@ -16,6 +16,13 @@ interface Window {
 				callback: () => void
 			) => void;
 		};
+		/** The media library, in the editor only. */
+		media?: {
+			/** A file it has loaded. */
+			attachment: ( id: number ) => {
+				get: ( name: 'type' | 'mime' ) => string | undefined;
+			};
+		};
 	};
 	/** WooCommerce prints them in the editor, while it is active. */
 	wcSettings?: WooCommerceSettings;

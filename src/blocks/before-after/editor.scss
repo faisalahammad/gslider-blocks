@@ -2,20 +2,15 @@
 
 .gslider-before-after-wrapper {
 
-	.gslider-before-after-note {
-		margin: 0;
-		padding: 48px 24px;
-		border: 1px dashed currentcolor;
-		border-radius: 2px;
-		font-size: 14px;
-		line-height: 1.5;
-		text-align: center;
-	}
-
-	.gslider-before-after-plain {
+	/* While an image is missing: both sides next to each other. */
+	.gslider-before-after-sides {
 		display: grid;
 		grid-template-columns: 1fr 1fr;
 		gap: 8px;
+
+		@media (max-width: 767px) {
+			grid-template-columns: 1fr;
+		}
 
 		img {
 			display: block;

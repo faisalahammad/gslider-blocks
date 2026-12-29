@@ -1,0 +1,366 @@
+/**
+ * The canvas of the editor: a placeholder for each missing image, then the
+ * comparison, and which images a choice or an upload may set.
+ */
+
+/**
+ * External dependencies
+ */
+import { act, createElement } from 'react';
+import { createRoot } from 'react-dom/client';
+
+/**
+ * WordPress dependencies
+ */
+import { createReduxStore, register } from '@wordpress/data';
+
+/**
+ * Internal dependencies
+ */
+import attributeDefinitions from '../attributes';
+import Edit from '../edit';
+
+const mockPlaceholders = {};
+const mockUploads = [];
+const mockUndoSteps = jest.fn();
+const mockStop = jest.fn();
+const mockStart = jest.fn( () => mockStop );
+
+jest.mock( '@wordpress/block-editor', () => {
+	const data = jest.requireActual( '@wordpress/data' );
+	const store = data.createReduxStore( 'core/block-editor', {
+		reducer: ( state = {} ) => state,
+		actions: {
+			__unstableMarkNextChangeAsNotPersistent: () => ( { type: 'NEXT' } ),
+			__unstableMarkLastChangeAsPersistent: () => {
+				mockUndoSteps();
+				return { type: 'LAST' };
+			},
+		},
+		selectors: {
+			getClientIdsWithDescendants: () => [],
+			getBlockAttributes: () => null,
+		},
+	} );
+	data.register( store );
+	const { createElement: el } = jest.requireActual( 'react' );
+	return {
+		store,
+		useBlockProps: ( props ) => ( {
+			tabIndex: 0,
+			...props,
+			ref: () => {},
+		} ),
+		BlockControls: ( { children } ) => el( 'nav', null, children ),
+		MediaUploadCheck: ( { children } ) => children,
+		MediaUpload: ( props ) => {
+			mockUploads.push( props );
+			return props.render( { open: () => {} } );
+		},
+		MediaPlaceholder: ( props ) => {
+			mockPlaceholders[ props.labels.title ] = props;
+			return el( 'button', null, props.labels.title );
+		},
+	};
+} );
+jest.mock( '../inspector', () => () => null );
+jest.mock( '../comparison', () => ( {
+	initComparison: ( wrapper ) => mockStart( wrapper ),
+} ) );
+
+const createErrorNotice = jest.fn( () => ( { type: 'NOTICE' } ) );
+register(
+	createReduxStore( 'core/notices', {
+		reducer: ( state = {} ) => state,
+		actions: { createErrorNotice },
+	} )
+);
+let library = {};
+register(
+	createReduxStore( 'core', {
+		reducer: ( state = {} ) => state,
+		selectors: {
+			getEntityRecord: ( state, kind, name, id ) => library[ id ],
+		},
+	} )
+);
+
+let root;
+let container;
+let attributes;
+const setAttributes = jest.fn( ( changed ) => {
+	attributes = { ...attributes, ...changed };
+} );
+
+const render = ( isSelected = true ) =>
+	act( () =>
+		root.render(
+			createElement( Edit, {
+				attributes,
+				setAttributes,
+				clientId: 'abcdef12-3456',
+				isSelected,
+			} )
+		)
+	);
+
+const itemWrites = () =>
+	setAttributes.mock.calls.filter( ( [ changed ] ) => 'items' in changed );
+
+const titles = () =>
+	[ ...container.querySelectorAll( 'nav ~ div button, div > div button' ) ]
+		.map( ( { textContent } ) => textContent )
+		.filter( ( text ) => ! text.startsWith( 'Replace' ) );
+
+const toolbar = () =>
+	[ ...container.querySelectorAll( 'nav button' ) ].map(
+		( { textContent } ) => textContent
+	);
+
+const uploaded = ( id ) => ( {
+	id,
+	url: `https://example.com/${ id }.jpg`,
+	media_type: 'image',
+} );
+
+const choose = ( title, media ) => {
+	act( () => {
+		mockPlaceholders[ title ].onSelect( media );
+	} );
+	render();
+};
+
+const BOTH = {
+	id: 'k3v9x2pq',
+	beforeId: 0,
+	beforeUrl: 'https://example.com/before.jpg',
+	beforeAlt: 'Old',
+	afterId: 0,
+	afterUrl: 'https://example.com/after.jpg',
+	afterAlt: '',
+};
+
+beforeEach( () => {
+	global.IS_REACT_ACT_ENVIRONMENT = true;
+	setAttributes.mockClear();
+	createErrorNotice.mockClear();
+	mockUploads.length = 0;
+	mockUndoSteps.mockClear();
+	mockStart.mockClear();
+	mockStop.mockClear();
+	library = {};
+	attributes = Object.fromEntries(
+		Object.entries( attributeDefinitions ).map(
+			( [ name, definition ] ) => [ name, definition.default ]
+		)
+	);
+	container = document.body.appendChild( document.createElement( 'div' ) );
+	root = createRoot( container );
+} );
+
+afterEach( () => {
+	act( () => root.unmount() );
+	container.remove();
+	delete global.IS_REACT_ACT_ENVIRONMENT;
+} );
+
+it( 'names the block after its client ID, as the style of the page expects', () => {
+	render();
+	expect( attributes.blockId ).toBe( 'gslider-before-after-abcdef12' );
+} );
+
+it( 'has a placeholder for each missing image, then the comparison', () => {
+	render();
+	expect( titles() ).toEqual( [ 'Before image', 'After image' ] );
+	expect( toolbar() ).toEqual( [] );
+
+	choose( 'After image', uploaded( 7 ) );
+	expect( titles() ).toEqual( [ 'Before image' ] );
+	expect( container.querySelectorAll( 'img' ) ).toHaveLength( 1 );
+	expect( toolbar() ).toEqual( [ 'Replace after image' ] );
+
+	const { id } = attributes.items[ 0 ];
+	choose( 'Before image', uploaded( 8 ) );
+	expect( titles() ).toEqual( [] );
+	expect( container.querySelectorAll( 'figure img' ) ).toHaveLength( 2 );
+	expect( toolbar() ).toEqual( [
+		'Replace before image',
+		'Replace after image',
+	] );
+	expect( attributes.items ).toEqual( [
+		{
+			id,
+			beforeId: 8,
+			beforeUrl: 'https://example.com/8.jpg',
+			beforeAlt: '',
+			afterId: 7,
+			afterUrl: 'https://example.com/7.jpg',
+			afterAlt: '',
+		},
+	] );
+	expect( itemWrites() ).toHaveLength( 2 );
+	// Each choice is an undo step of its own.
+	expect( mockUndoSteps ).toHaveBeenCalledTimes( 2 );
+} );
+
+it( 'replaces an image from the toolbar and keeps the rest', () => {
+	attributes.items = [ BOTH ];
+	render();
+	const [ replaceBefore ] = mockUploads;
+	expect( replaceBefore.allowedTypes ).toEqual( [ 'image' ] );
+	act( () =>
+		replaceBefore.onSelect( { id: 9, url: 'n.jpg', type: 'image' } )
+	);
+	expect( attributes.items ).toEqual( [
+		{ ...BOTH, beforeId: 9, beforeUrl: 'n.jpg', beforeAlt: '' },
+	] );
+} );
+
+it( 'keeps an image that was chosen while the other one was uploading', () => {
+	render();
+	const upload = mockPlaceholders[ 'Before image' ].onSelect;
+	act( () => upload( { url: 'blob:https://example.com/1' } ) );
+	expect( itemWrites() ).toEqual( [] );
+	choose( 'After image', uploaded( 7 ) );
+	act( () => upload( uploaded( 8 ) ) );
+	expect( attributes.items[ 0 ] ).toMatchObject( {
+		beforeId: 8,
+		afterId: 7,
+	} );
+} );
+
+it( 'refuses a file that is not an image and passes on a failed upload', () => {
+	render();
+	choose( 'Before image', {
+		id: 5,
+		url: 'https://example.com/clip.mp4',
+		type: 'video',
+		mime: 'video/mp4',
+	} );
+	// A file on its way has no ID yet. It is no reason for a notice.
+	choose( 'Before image', { url: 'blob:https://example.com/1' } );
+	expect( itemWrites() ).toEqual( [] );
+	act( () => {
+		const { onError } = mockPlaceholders[ 'Before image' ];
+		onError( 'Too large.' );
+		onError( new Error( 'Lost.' ) );
+	} );
+	expect( createErrorNotice.mock.calls.map( ( [ text ] ) => text ) ).toEqual(
+		[
+			'This file is not an image. Choose an image file.',
+			'Too large.',
+			'Lost.',
+		]
+	);
+} );
+
+it( 'gives the focus to the block when its placeholder is gone', () => {
+	render();
+	const wrapper = container.querySelector( '.gslider-before-after-wrapper' );
+	wrapper.querySelector( 'button' ).focus();
+	choose( 'Before image', uploaded( 8 ) );
+	expect( document.activeElement ).toBe( wrapper );
+
+	const field = document.body.appendChild(
+		document.createElement( 'input' )
+	);
+	field.focus();
+	choose( 'After image', uploaded( 7 ) );
+	expect( document.activeElement ).toBe( field );
+	field.remove();
+} );
+
+it( 'shows what the media library has: address, text and size', () => {
+	attributes.items = [
+		{ ...BOTH, beforeAlt: '', beforeId: 12, afterId: 99 },
+	];
+	library = {
+		12: {
+			source_url: 'https://example.com/library.jpg',
+			alt_text: 'From the library',
+			media_type: 'image',
+			media_details: { width: 1600, height: 900 },
+		},
+	};
+	render();
+	const [ before, after ] = container.querySelectorAll( 'figure img' );
+	expect( before.getAttribute( 'src' ) ).toBe(
+		'https://example.com/library.jpg'
+	);
+	expect( before.alt ).toBe( 'From the library' );
+	expect( before.getAttribute( 'width' ) ).toBe( '1600' );
+	expect( after.getAttribute( 'src' ) ).toBe( BOTH.afterUrl );
+	expect( itemWrites() ).toEqual( [] );
+} );
+
+it( 'has the classes and the start position of the page on the wrapper', () => {
+	attributes.items = [ BOTH ];
+	attributes.globalClass = 'mine "> other';
+	render();
+	render();
+	const wrapper = container.querySelector( '.gslider-before-after-wrapper' );
+	expect( wrapper.className ).toBe(
+		'gslider-before-after-wrapper gslider-before-after-abcdef12 is-type-wipe mine other'
+	);
+	expect(
+		wrapper.style.getPropertyValue( '--gslider-ba-start-mobile' )
+	).toBe( '50%' );
+} );
+
+it( 'shows the two sample pictures in the inserter preview', () => {
+	attributes.preview = true;
+	render( false );
+	expect(
+		[ ...container.querySelectorAll( 'figure img' ) ].map( ( image ) =>
+			image.getAttribute( 'src' )
+		)
+	).toEqual( [
+		'assets/images/patterns/before-after-1-before.svg',
+		'assets/images/patterns/before-after-1-after.svg',
+	] );
+	expect( toolbar() ).toEqual( [] );
+} );
+
+it( 'starts the comparison only in a selected block that shows one', () => {
+	render( true );
+	expect( mockStart ).not.toHaveBeenCalled();
+
+	attributes.items = [ BOTH ];
+	render( false );
+	expect( mockStart ).not.toHaveBeenCalled();
+
+	render( true );
+	expect( mockStart ).toHaveBeenCalledTimes( 1 );
+	expect( mockStart.mock.calls[ 0 ][ 0 ].className ).toContain(
+		'gslider-before-after-wrapper'
+	);
+	expect( mockStop ).not.toHaveBeenCalled();
+
+	render( false );
+	expect( mockStop ).toHaveBeenCalledTimes( 1 );
+} );
+
+it( 'keeps both images when the second comes before the block is drawn again', () => {
+	render();
+	const before = mockPlaceholders[ 'Before image' ].onSelect;
+	const after = mockPlaceholders[ 'After image' ].onSelect;
+	act( () => {
+		before( uploaded( 8 ) );
+		after( uploaded( 7 ) );
+	} );
+	expect( attributes.items ).toHaveLength( 1 );
+	expect( attributes.items[ 0 ] ).toMatchObject( {
+		beforeId: 8,
+		afterId: 7,
+	} );
+} );
+
+it( 'does not take the focus into a block that is not selected', () => {
+	render( false );
+	act( () => {
+		mockPlaceholders[ 'Before image' ].onSelect( uploaded( 8 ) );
+	} );
+	render( false );
+	expect( container.querySelectorAll( 'img' ) ).toHaveLength( 1 );
+	expect( document.activeElement ).toBe( document.body );
+} );

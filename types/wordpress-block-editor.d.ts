@@ -61,6 +61,8 @@ declare module '@wordpress/block-editor' {
 		MediaProps & {
 			accept?: string;
 			className?: string;
+			/** Gets the message of an upload that failed. */
+			onError?: ( error: string | Error ) => void;
 			icon?: ReactNode;
 			labels?: { title?: string; instructions?: string };
 		}

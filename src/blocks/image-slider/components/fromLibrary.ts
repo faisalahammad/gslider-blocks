@@ -1,18 +1,7 @@
 import { toPlainText } from '@Carousel/coreImageBlocks';
+import isImageFile from '@Carousel/isImageFile';
 import type { Media } from '@wordpress/block-editor';
 import type { SliderImage } from '../types';
-
-/**
- * Whether a file is an image. The media library and the server, which answers an
- * upload, do not call its type the same.
- *
- * @param media What the editor hands over for the file.
- * @return True for an image.
- */
-const isImage = ( media?: Media ) =>
-	media?.type === 'image' ||
-	media?.media_type === 'image' ||
-	!! ( media?.mime || media?.mime_type )?.startsWith( 'image/' );
 
 const toSlide = ( media: Media ): SliderImage => ( {
 	id: media.id,
@@ -35,7 +24,7 @@ const toSlide = ( media: Media ): SliderImage => ( {
  */
 export const toSlides = ( selection: Media | Media[] ) =>
 	( Array.isArray( selection ) ? selection : [ selection ] )
-		.filter( isImage )
+		.filter( isImageFile )
 		.map( toSlide );
 
 /**

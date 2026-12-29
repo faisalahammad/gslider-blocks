@@ -48,23 +48,23 @@ function __( $text, $domain = 'default' ) {
 }
 
 /**
- * Escaping stub for WordPress esc_html().
+ * Escaping stub for WordPress esc_html(). An entity stays as it is.
  *
  * @param string $text Text.
  * @return string Escaped text.
  */
 function esc_html( $text ) {
-	return htmlspecialchars( (string) $text, ENT_QUOTES, 'UTF-8' );
+	return htmlspecialchars( (string) $text, ENT_QUOTES, 'UTF-8', false );
 }
 
 /**
- * Escaping stub for WordPress esc_attr().
+ * Escaping stub for WordPress esc_attr(). An entity stays as it is.
  *
  * @param string $text Text.
  * @return string Escaped text.
  */
 function esc_attr( $text ) {
-	return htmlspecialchars( (string) $text, ENT_QUOTES, 'UTF-8' );
+	return htmlspecialchars( (string) $text, ENT_QUOTES, 'UTF-8', false );
 }
 
 /**
@@ -75,7 +75,7 @@ function esc_attr( $text ) {
  */
 function esc_url( $url ) {
 	$url = trim( (string) $url );
-	return preg_match( '/^(?!(?:https?|ftps?):)[a-z][a-z\d+.-]*:/i', $url ) ? '' : str_replace( array( '&', "'", '"', '<', '>', ' ' ), array( '&#038;', '&#039;', '', '', '', '%20' ), $url );
+	return preg_match( '/^(?!(?:https?|ftps?):)[a-z][a-z\d+.-]*:/i', $url ) ? '' : str_replace( array( '&amp;', '&', "'", '"', '<', '>', ' ' ), array( '&', '&#038;', '&#039;', '', '', '', '%20' ), $url );
 }
 
 /**

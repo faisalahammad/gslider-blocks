@@ -254,5 +254,30 @@
 				"height": 900
 			}
 		}
+	},
+	{
+		"name": "saved-without-unfiltered-html",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeId": 0,
+					"beforeUrl": "https://example.com/before.jpg?w=1200&amp;copy=2",
+					"beforeAlt": "Fish &amp; chips, 5 &lt; 6",
+					"afterId": 13,
+					"afterUrl": "https://example.com/stored-after.jpg",
+					"afterAlt": ""
+				}
+			]
+		},
+		"media": {
+			"13": {
+				"url": "https://example.com/library-after.jpg",
+				"alt": "Salt &amp; vinegar",
+				"width": 1600,
+				"height": 900
+			}
+		}
 	}
 ]

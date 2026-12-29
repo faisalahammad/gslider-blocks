@@ -2,8 +2,8 @@ import { __ } from '@wordpress/i18n';
 import imageOf from '../imageOf';
 import type { LibraryImages } from '../imageOf';
 import { completeItem } from '../items';
+import { START_POSITION } from '../position';
 import type { BeforeAfterAttributes, Side } from '../types';
-import { START_POSITION } from '../wrapperProps';
 
 interface ComparisonProps {
 	attributes: Pick< BeforeAfterAttributes, 'items' >;

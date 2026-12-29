@@ -2,10 +2,9 @@
 /**
  * Before/After Block - Edit Component
  *
- * Shows a note until both images are chosen, then the two images.
+ * Shows a placeholder for each missing image, then the comparison of the page.
  */
 
-import { __ } from '@wordpress/i18n';
 import { useBlockProps } from '@wordpress/block-editor';
 import { useMergeRefs } from '@wordpress/compose';
 import { useEffect, useRef } from '@wordpress/element';
@@ -13,12 +12,24 @@ import useBlockIdGenerator from '@Utils/useBlockIdGenerator';
 import { useDeviceType } from '@Utils/displayType';
 import SwitchToBlockSettings from '@Utils/switchToBlockSettings';
 import useDerivedAttributes from '@Carousel/inspector/useDerivedAttributes';
+import Comparison from './components/Comparison';
+import ImagePlaceholders from './components/ImagePlaceholders';
+import ReplaceToolbar from './components/ReplaceToolbar';
+import { isFocusLost } from './focus';
+import imageOf from './imageOf';
 import Inspector from './inspector';
+import { completeItem } from './items';
 import generateBeforeAfterStyle from './styling';
-import type { ComparisonItem, Device, EditProps } from './types';
+import useChangeImage from './useChangeImage';
+import useLibraryImages from './useLibraryImages';
+import useTryDivider from './useTryDivider';
+import wrapperProps from './wrapperProps';
+import type { ComparisonItem, Device, EditProps, Side } from './types';
 
 /** Editor-only attributes that must not make useBlockIdGenerator issue a new ID. */
 const BLOCK_ID_EXCLUDE_KEYS = [ 'deviceType' ];
+
+const SIDES: Side[] = [ 'before', 'after' ];
 
 /**
  * The images of the inserter preview.
@@ -82,16 +93,41 @@ export default function Edit( {
 		}
 	}, [ attributes, blockId, setDerivedAttributes ] );
 
-	const blockProps = useBlockProps( {
-		className: [ 'gslider-before-after-wrapper', blockId ]
-			.filter( Boolean )
-			.join( ' ' ),
-	} );
-	const panelRef = useRef< HTMLDivElement >( null );
-	SwitchToBlockSettings( panelRef );
-	const mergedRef = useMergeRefs( [ blockProps.ref, panelRef ] );
+	const blockProps = useBlockProps( wrapperProps( attributes ) );
+	const wrapperRef = useRef< HTMLDivElement >( null );
+	SwitchToBlockSettings( wrapperRef );
+	const mergedRef = useMergeRefs( [ blockProps.ref, wrapperRef ] );
 
-	const item = preview ? sampleItem() : items[ 0 ];
+	const shownItems = preview ? [ sampleItem() ] : items;
+	const item = completeItem( shownItems[ 0 ] );
+	const media = useLibraryImages( item );
+	const images = {
+		before: imageOf( item, 'before', media ),
+		after: imageOf( item, 'after', media ),
+	};
+	const shownSides = SIDES.filter( ( side ) => images[ side ].src );
+
+	const { chooseImage, showError } = useChangeImage( {
+		attributes,
+		setAttributes,
+	} );
+	// The placeholder that had the focus is gone after a choice.
+	const shownCount = shownSides.length;
+	const lastShownCount = useRef( shownCount );
+	useEffect( () => {
+		const wrapper = wrapperRef.current;
+		if (
+			shownCount > lastShownCount.current &&
+			isSelected &&
+			wrapper &&
+			isFocusLost( wrapper )
+		) {
+			wrapper.focus();
+		}
+		lastShownCount.current = shownCount;
+	}, [ shownCount, isSelected ] );
+
+	useTryDivider( wrapperRef, isSelected && shownCount === SIDES.length );
 
 	return (
 		<>
@@ -99,19 +135,25 @@ export default function Edit( {
 				attributes={ attributes }
 				setAttributes={ setAttributes }
 			/>
+			{ ! preview && shownCount > 0 && (
+				<ReplaceToolbar
+					item={ item }
+					sides={ shownSides }
+					onSelect={ chooseImage }
+				/>
+			) }
 			<div { ...blockProps } ref={ mergedRef }>
-				{ item?.beforeUrl && item.afterUrl ? (
-					<div className="gslider-before-after-plain">
-						<img src={ item.beforeUrl } alt={ item.beforeAlt } />
-						<img src={ item.afterUrl } alt={ item.afterAlt } />
-					</div>
+				{ shownCount === SIDES.length ? (
+					<Comparison
+						attributes={ { items: shownItems } }
+						media={ media }
+					/>
 				) : (
-					<p className="gslider-before-after-note">
-						{ __(
-							'Choose a before image and an after image in the block settings.',
-							'gslider-blocks'
-						) }
-					</p>
+					<ImagePlaceholders
+						images={ images }
+						onSelect={ chooseImage }
+						onError={ showError }
+					/>
 				) }
 			</div>
 		</>

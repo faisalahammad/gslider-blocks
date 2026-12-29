@@ -1,3 +1,4 @@
+import savedText from '@Carousel/savedText';
 import type { ComparisonItem, Side } from './types';
 
 /** What the media library knows about an image. */
@@ -47,17 +48,17 @@ const stripTags = ( text: string ) =>
  * @return Attributes of the image; the address is empty without an image.
  */
 const imageOf = ( item: ComparisonItem, side: Side, media: LibraryImages ) => {
-	const alt = item[ `${ side }Alt` ];
+	const alt = savedText( item[ `${ side }Alt` ] );
 	const library = media[ item[ `${ side }Id` ] ];
 	return library
 		? {
 				src: library.url,
-				alt: alt || stripTags( library.alt ),
+				alt: alt || savedText( stripTags( library.alt ) ),
 				// An SVG has no stored size: 0 would hide it.
 				width: library.width || undefined,
 				height: library.height || undefined,
 		  }
-		: { src: cleanUrl( item[ `${ side }Url` ] ), alt };
+		: { src: cleanUrl( savedText( item[ `${ side }Url` ] ) ), alt };
 };
 
 export default imageOf;
