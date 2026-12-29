@@ -24,6 +24,50 @@ test.afterEach( () => {
 	expect( logged, 'errors in the console' ).toEqual( [] );
 } );
 
+/** What some themes have for all their buttons and inputs. */
+const STRICT_THEME = `
+	main button, main input {
+		width: 100%;
+		min-height: 60px;
+		text-shadow: 0 1px #000;
+		text-transform: uppercase;
+	}
+	main button:hover, main button:focus { transform: translateY(-4px); }
+`;
+
+for ( const [ slug, name, height ] of [
+	[ 'before-after-fade', 'Before', 28 ],
+	[ 'before-after-switch', 'Before', 36 ],
+	[ 'before-after-switch-hold', 'Hold to see after', 36 ],
+	[ 'before-after-spotlight', 'Show whole picture', 44 ],
+] ) {
+	test( `a strict theme leaves the button of ${ slug } as it is`, async ( {
+		page,
+	} ) => {
+		await page.setViewportSize( { width: 390, height: 844 } );
+		const { root } = await open( page, slug );
+		const button = root.getByRole( 'button', { name } );
+		const { width } = await button.boundingBox();
+		await page.addStyleTag( { content: STRICT_THEME } );
+		await button.hover();
+		for ( const property of [
+			'text-shadow',
+			'text-transform',
+			'transform',
+		] ) {
+			await expect( button ).toHaveCSS( property, 'none' );
+		}
+		const box = await button.boundingBox();
+		expect( box.width ).toBeCloseTo( width, 0 );
+		expect( box.height ).toBeCloseTo( height, 0 );
+		if ( slug === 'before-after-fade' ) {
+			await expect(
+				root.locator( '.gslider-before-after-range' )
+			).toHaveCSS( 'height', '24px' );
+		}
+	} );
+}
+
 test.describe( 'before-after as a fade', () => {
 	/**
 	 * What a visitor sees and what the control says.
@@ -339,6 +383,31 @@ test.describe( 'before-after as a switch', () => {
 		await after.focus();
 		await page.keyboard.press( 'Space' );
 		await expectLook( comparison, ...AFTER, 'false', 'true' );
+	} );
+
+	test( 'a large label shows on a phone', async ( { page } ) => {
+		await page.setViewportSize( { width: 390, height: 844 } );
+		const { root, frame } = await open( page, 'before-after-switch' );
+		await page.addStyleTag( {
+			content:
+				'main .gslider-before-after-wrapper .gslider-before-after-label { font-size: 30px }',
+		} );
+		const { x, width } = await frame.boundingBox();
+		const labels = await root
+			.locator( '.gslider-before-after-label' )
+			.evaluateAll( ( all ) =>
+				all.map( ( label ) => {
+					const { left, right } = label.getBoundingClientRect();
+					const isCut = label.scrollWidth > label.clientWidth;
+					return { left, right, isCut };
+				} )
+			);
+		expect( labels.map( ( { isCut } ) => isCut ) ).toEqual( [
+			false,
+			false,
+		] );
+		expect( labels[ 0 ].left ).toBeCloseTo( x + 14, 0 );
+		expect( labels[ 1 ].right ).toBeCloseTo( x + width - 14, 0 );
 	} );
 
 	test( 'a click on the picture changes it too, softly', async ( {

@@ -171,6 +171,10 @@ $place: var(--gslider-ba-x, 50%) var(--gslider-ba-y, 50%);
 			text-transform: none;
 			overflow-wrap: anywhere;
 			cursor: pointer;
+
+			/* Some themes give these to their buttons. */
+			text-shadow: none;
+			transform: none;
 		}
 
 		&:hover {
