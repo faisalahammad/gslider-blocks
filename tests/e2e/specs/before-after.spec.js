@@ -1994,3 +1994,191 @@ test.describe( 'before-after: Fade with Track without scripts', () => {
 		await expect( comparison.input ).toBeHidden();
 	} );
 } );
+
+/** The page of the preset Fade, layout Switch. */
+const SWITCH = 'before-after-preset-fade-switch';
+
+for ( const width of [ 1280, 820, 390 ] ) {
+	test( `before-after: Fade with Switch has its switch on the picture at ${ width } px`, async ( {
+		page,
+	} ) => {
+		await page.setViewportSize( { width, height: 900 } );
+		await page.goto( `/${ SWITCH }/` );
+		await page.addStyleTag( { content: STRICT_THEME } );
+		const placeOf = async ( index, name ) => {
+			const root = page
+				.locator( '.gslider-before-after-wrapper' )
+				.nth( index );
+			const frame = await root
+				.locator( '.gslider-before-after-frame' )
+				.boundingBox();
+			const box = await root.locator( name ).first().boundingBox();
+			return {
+				frame,
+				...box,
+				left: box.x - frame.x,
+				right: frame.x + frame.width - box.x - box.width,
+				bottom: frame.y + frame.height - box.y - box.height,
+			};
+		};
+		const group = '.gslider-before-after-switch';
+		const hold = '.gslider-before-after-hold';
+		for ( const [ index, name ] of [
+			[ 0, group ],
+			[ 1, group ],
+			[ 2, hold ],
+		] ) {
+			const place = await placeOf( index, name );
+			const { frame } = place;
+			expect( frame.width / frame.height ).toBeCloseTo(
+				width === 390 ? 4 / 3 : 16 / 9,
+				1
+			);
+			expect( place.bottom ).toBeCloseTo( 12, 0 );
+			expect( place.left ).toBeCloseTo( place.right, 0 );
+			expect( place.left ).toBeGreaterThanOrEqual( 12 );
+			expect( place.y ).toBeGreaterThan( frame.y );
+			// As wide as its text, also where a theme fills the line.
+			expect( place.width ).toBeLessThan( 480 );
+			if ( width === 390 ) {
+				expect( place.width ).toBeLessThanOrEqual( 280 );
+			}
+		}
+		const button = await placeOf( 0, `${ group } button` );
+		expect( button.width ).toBeGreaterThanOrEqual( 104 );
+		expect( button.height ).toBe( 44 );
+		// A long text goes on in the next line, inside of its button.
+		expect(
+			await page
+				.locator( `${ group } button` )
+				.evaluateAll( ( all ) =>
+					all.every(
+						( one ) =>
+							one.scrollWidth <= one.clientWidth &&
+							one.scrollHeight <= one.clientHeight
+					)
+				)
+		).toBe( true );
+		await expect(
+			page
+				.locator( '.gslider-before-after-wrapper' )
+				.first()
+				.locator( '.gslider-before-after-label' )
+		).toHaveCount( 0 );
+		// Above a border of 40 px, and under the label of the author.
+		const above = await placeOf( 3, group );
+		expect( above.bottom ).toBeCloseTo( 52, 0 );
+		const label = await placeOf( 3, '.gslider-before-after-label' );
+		expect( label.y + label.height ).toBeLessThanOrEqual( above.y - 8 );
+		await expect(
+			page.locator( '.gslider-before-after-watermark' )
+		).toHaveCSS( 'padding-bottom', '108px' );
+		const caption = await placeOf( 1, 'figcaption' );
+		expect( caption.y ).toBeGreaterThan(
+			caption.frame.y + caption.frame.height
+		);
+	} );
+}
+
+for ( const dir of [ 'ltr', 'rtl' ] ) {
+	test( `before-after: Fade with Switch changes the picture and its pill, ${ dir }`, async ( {
+		page,
+	} ) => {
+		const comparison =
+			dir === 'rtl'
+				? await openRightToLeft( page, SWITCH )
+				: await open( page, SWITCH );
+		const { root } = comparison;
+		const before = root.getByRole( 'button', { name: 'Before' } );
+		const after = root.getByRole( 'button', { name: 'After' } );
+		const boxes = [ await before.boundingBox(), await after.boundingBox() ];
+		expect( boxes[ 0 ].x < boxes[ 1 ].x ).toBe( dir === 'ltr' );
+
+		/** Which button has the white pill under it, and which image shows. */
+		const look = async () => {
+			const isWhite = [];
+			for ( const { x, y, height } of boxes ) {
+				const [ [ color ] ] = await brightnessOf( page, {
+					x: x + 9,
+					y: y + height / 2,
+					width: 1,
+					height: 1,
+				} );
+				isWhite.push( color > 250 );
+			}
+			const opacity = await comparison.images.evaluateAll( ( all ) =>
+				all.map( ( one ) =>
+					Number( window.getComputedStyle( one ).opacity )
+				)
+			);
+			return [ ...isWhite, ...opacity ];
+		};
+		const BEFORE = [ true, false, 1, 0 ];
+		const AFTER = [ false, true, 0, 1 ];
+		await expect.poll( look ).toEqual( BEFORE );
+		await after.click();
+		await expect.poll( look ).toEqual( AFTER );
+		await before.focus();
+		await page.keyboard.press( 'Enter' );
+		await expect.poll( look ).toEqual( BEFORE );
+		await after.focus();
+		await page.keyboard.press( 'Space' );
+		await expect.poll( look ).toEqual( AFTER );
+		await page.mouse.click( ...( await comparison.point( 20, 20 ) ) );
+		await expect.poll( look ).toEqual( BEFORE );
+	} );
+}
+
+test( 'before-after: Fade with Switch changes softly, and at once with reduced motion', async ( {
+	page,
+} ) => {
+	const { root, images } = await open( page, SWITCH );
+	await page.addStyleTag( {
+		content: `${ STRICT_THEME } main button { transition: all 0.3s }`,
+	} );
+	const button = root.getByRole( 'button', { name: 'After' } );
+	await button.hover();
+	for ( const name of [ 'text-shadow', 'text-transform', 'transform' ] ) {
+		await expect( button ).toHaveCSS( name, 'none' );
+	}
+	const times = async () => [
+		await images
+			.first()
+			.evaluate(
+				( image ) => window.getComputedStyle( image ).transitionDuration
+			),
+		await root
+			.locator( '.gslider-before-after-switch' )
+			.evaluate(
+				( group ) =>
+					window.getComputedStyle( group, '::before' )
+						.transitionDuration
+			),
+	];
+	expect( await times() ).toEqual( [ '0.36s', '0.32s' ] );
+	await page.emulateMedia( { reducedMotion: 'reduce' } );
+	expect( await times() ).toEqual( [ '0s', '0s' ] );
+	await expect( button ).toHaveCSS( 'transition-duration', '0s' );
+} );
+
+test( 'before-after: Fade with Switch leaves its whole place on the page while it is open large', async ( {
+	page,
+} ) => {
+	await page.goto( `/${ SWITCH }/` );
+	const comparison = await new Comparison( page, 1 ).ready();
+	const { root } = comparison;
+	const { height } = await root.boundingBox();
+	await root.locator( '.gslider-before-after-expand' ).click();
+	await expect( root.locator( 'dialog' ) ).toBeVisible();
+	expect( ( await root.boundingBox() ).height ).toBeCloseTo( height, 0 );
+} );
+
+test.describe( 'before-after: Fade with Switch on a phone', () => {
+	test.use( { viewport: { width: 390, height: 844 }, hasTouch: true } );
+
+	test( 'a tap on the picture changes it', async ( { page } ) => {
+		const comparison = await open( page, SWITCH );
+		await page.touchscreen.tap( ...( await comparison.point( 40, 30 ) ) );
+		await expect( comparison.images.first() ).toHaveCSS( 'opacity', '0' );
+	} );
+} );

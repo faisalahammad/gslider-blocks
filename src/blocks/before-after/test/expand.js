@@ -18,6 +18,7 @@ const rects = {
 	frame: { left: 10, top: 100, width: 300, height: 200 },
 	first: { left: 0, top: 50, width: 400, height: 36 },
 	last: { left: 10, top: 330, width: 300, height: 24 },
+	inside: { top: 240, bottom: 288, height: 48 },
 	dialog: { left: 100, top: 100, width: 800, height: 600 },
 };
 const place = ( element, name ) => {
@@ -215,6 +216,13 @@ it( 'takes the buttons above the frame of a switch along', () => {
 	expect( figure.firstElementChild.style.width ).toBe( '300px' );
 	close.click();
 	expect( childrenOf( figure ) ).toEqual( before );
+} );
+
+it( 'leaves the whole place of a frame that has the buttons on it', () => {
+	const { figure, button } = add( 'switch' );
+	figure.firstElementChild.getBoundingClientRect = () => rects.inside;
+	button.click();
+	expect( figure.firstElementChild.style.height ).toBe( '200px' );
 } );
 
 it( 'gives the focus to the range input, or to the close button without one', () => {

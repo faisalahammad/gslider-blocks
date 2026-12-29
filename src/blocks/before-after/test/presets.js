@@ -476,6 +476,27 @@ describe( 'The open frame of Editorial', () => {
 		);
 	} );
 
+	it( 'gives the switch of Fade the border it stands above', () => {
+		const values = {
+			...BEFORE_AFTER_PRESETS[ 1 ].layouts[ 1 ].styles,
+			frameBorderDesktopCssStyle: '4px 0 40px 0',
+		};
+		expect( css( values ) ).not.toContain( 'border-below' );
+		expect( css( { ...values, frameBorder: 'solid' } ) ).toContain(
+			'--gslider-ba-border-below: 40px;'
+		);
+	} );
+
+	it( 'keeps the switch of Fade inside of a frame with a largest width', () => {
+		expect(
+			css( {
+				...BEFORE_AFTER_PRESETS[ 1 ].layouts[ 1 ].styles,
+				frameMaxWidth: same( '60' ),
+				frameMaxWidthUnits: same( '%' ),
+			} )
+		).toContain( '--gslider-ba-frame-width: min(100%, 60%);' );
+	} );
+
 	it.each( [
 		{ compareType: 'curve' },
 		{ compareType: 'filter' },

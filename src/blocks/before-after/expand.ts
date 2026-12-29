@@ -85,8 +85,12 @@ const ratioOf = ( frame: HTMLElement ) => {
  */
 const placeholderFor = ( frame: HTMLElement, parts: HTMLElement[] ) => {
 	const { width } = frame.getBoundingClientRect();
-	const { top } = parts[ 0 ].getBoundingClientRect();
-	const { bottom } = parts[ parts.length - 1 ].getBoundingClientRect();
+	// A part can lie on the frame, and one that is not seen has no place.
+	const places = parts
+		.map( ( part ) => part.getBoundingClientRect() )
+		.filter( ( { height } ) => height > 0 );
+	const top = Math.min( ...places.map( ( place ) => place.top ) );
+	const bottom = Math.max( ...places.map( ( place ) => place.bottom ) );
 	// A theme can show the whole block larger or smaller than it is.
 	const scale =
 		Math.abs( width - frame.offsetWidth ) < 1

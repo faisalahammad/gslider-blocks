@@ -36,7 +36,7 @@ const upright = ( borderWidth = '' ) => {
  * @param unit  Its unit.
  * @return CSS value, empty for the width of the next larger device.
  */
-const largest = ( width?: string | number, unit = 'px' ) => {
+export const largest = ( width?: string | number, unit = 'px' ) => {
 	if ( width === undefined || width === null || width === '' ) {
 		return '';
 	}

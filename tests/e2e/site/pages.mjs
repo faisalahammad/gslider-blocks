@@ -148,6 +148,13 @@ const presetValues = ( name ) => {
 const CLASSIC = presetValues( 'slider-classic' );
 const EDITORIAL = presetValues( 'slider-editorial' );
 const TRACK = presetValues( 'fade-track' );
+const SWITCH = presetValues( 'fade-switch' );
+
+/** A frame that is narrower than the block. */
+const NARROW = {
+	frameMaxWidth: { Desktop: '60', Tablet: '', Mobile: '' },
+	frameMaxWidthUnits: { Desktop: '%', Tablet: '%', Mobile: '%' },
+};
 
 /** Room to scroll. */
 const SPACER =
@@ -1862,6 +1869,35 @@ const PAGES = {
 			showExpandButton: true,
 			beforeLabel: 'The old kitchen with its first tiles, in 2019',
 			afterLabel: 'The new kitchen with an oak worktop, in 2024',
+		} ),
+		SPACER,
+	],
+	'before-after-preset-fade-switch': [
+		comparison( SWITCH ),
+		comparison(
+			{
+				...SWITCH,
+				showExpandButton: true,
+				...NARROW,
+				beforeLabel: 'The kitchen before the work',
+				afterLabel: 'The kitchen with an oak worktop',
+			},
+			{ captionHtml: 'A kitchen in two weeks.' }
+		),
+		comparison( { ...SWITCH, ...NARROW, switchMode: 'hold' } ),
+		comparison( {
+			...SWITCH,
+			showLabels: true,
+			frameBorder: 'solid',
+			frameBorderDesktop: {
+				top: '4',
+				right: '0',
+				bottom: '40',
+				left: '0',
+			},
+			frameBorderDesktopCssStyle: '4px 0 40px 0',
+			watermarkType: 'text',
+			watermarkText: 'Studio',
 		} ),
 		SPACER,
 	],

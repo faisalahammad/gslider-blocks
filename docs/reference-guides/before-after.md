@@ -55,6 +55,7 @@ The block is in the inserter, unless it is switched off in the dashboard. Its pr
 | `src/blocks/before-after/styles/_preset-slider-classic.scss` | What no setting says of Slider with Classic: the handle while it is held, and the limit of `styles/_fit-screen.scss` |
 | `src/blocks/before-after/styles/_preset-slider-editorial.scss`, `styling/buildOpenFrameStyles.ts` | Slider with Editorial: the rule with its marker and the labels under the picture, for Wipe, Diagonal and Three Images; the other types keep their labels where they are. The style of the block adds the room for the author's label size and for a border below the picture |
 | `src/blocks/before-after/styles/_preset-fade-track.scss` | Fade with Track: the words, the rail with its marks and the thumb under the picture |
+| `src/blocks/before-after/styles/_preset-fade-switch.scss` | Fade with Switch: the two buttons, or the one that is held down, as a switch of dark glass on the picture |
 | `src/blocks/before-after/styles/_fit-screen.scss` | A wide or full-width frame with a ratio is never higher than the screen allows; at normal width the ratio always holds |
 | `src/blocks/before-after/presetName.ts`, `attributes/presetAttributes.ts` | The names of the preset and the layout; mirrors `BeforeAfterRenderer::preset_classes()` |
 | `inspector/general/PresetPanel.tsx`, `inspector/general/LayoutControls.tsx`, `components/PresetToolbar.tsx`, `useApplyPreset.ts` | Panel "Presets", the choice of a layout, the same presets in the toolbar, and one undo step per choice |

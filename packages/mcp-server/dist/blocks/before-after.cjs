@@ -3589,7 +3589,30 @@ var innerCorners = (corners, border) => {
     bottom
   ])}`;
 };
+var borderOf = (attributes2, device) => !!attributes2.frameBorder && attributes2.frameBorder !== "none" ? resolveByDevice({
+  Desktop: attributes2.frameBorderDesktopCssStyle,
+  Tablet: attributes2.frameBorderTabletCssStyle,
+  Mobile: attributes2.frameBorderMobileCssStyle
+})[device] : "";
 var buildOpenFrameStyles = (attributes2, device) => {
+  const wrapper = `.${attributes2.blockId}.gslider-before-after-wrapper`;
+  const border = borderOf(attributes2, device);
+  const borderBelow = declare(
+    "--gslider-ba-border-below",
+    four(border)[2]
+  );
+  if (attributes2.presetStyle === "fade" && attributes2.presetLayout === "switch" && compareTypeOf(attributes2.compareType) === "switch") {
+    return rule(wrapper, [
+      borderBelow,
+      declare(
+        "--gslider-ba-frame-width",
+        largest(
+          attributes2.frameMaxWidth?.[device],
+          attributes2.frameMaxWidthUnits?.[device]
+        )
+      )
+    ]);
+  }
   if (attributes2.presetStyle !== "slider" || attributes2.presetLayout !== "editorial" || !TYPES.includes(compareTypeOf(attributes2.compareType)) || ["start", "center"].includes(attributes2.labelPosition) || contentLayout(attributes2) === "hero") {
     return "";
   }
@@ -3597,18 +3620,11 @@ var buildOpenFrameStyles = (attributes2, device) => {
   const line = attributes2.labelLineHeight?.[device];
   const lineUnit = attributes2.labelLineHeightUnits?.[device] || "px";
   const hasPad = device === "Desktop" && !!attributes2.labelBackgroundColor;
-  const hasBorder = !!attributes2.frameBorder && attributes2.frameBorder !== "none";
   const corners = resolveByDevice({
     Desktop: attributes2.frameBorderRadiusDesktopCssStyle,
     Tablet: attributes2.frameBorderRadiusTabletCssStyle,
     Mobile: attributes2.frameBorderRadiusMobileCssStyle
   })[device];
-  const border = resolveByDevice({
-    Desktop: attributes2.frameBorderDesktopCssStyle,
-    Tablet: attributes2.frameBorderTabletCssStyle,
-    Mobile: attributes2.frameBorderMobileCssStyle
-  })[device];
-  const wrapper = `.${attributes2.blockId}.gslider-before-after-wrapper`;
   return [
     rule(wrapper, [
       declare(
@@ -3620,11 +3636,11 @@ var buildOpenFrameStyles = (attributes2, device) => {
         line && lineUnit === "em" ? `calc(var(--gslider-ba-label-size, 12px) * ${line})` : line && `${line}${lineUnit}`
       ),
       hasPad ? declare("--gslider-ba-label-pad", "4px") : "",
-      hasBorder ? declare(
+      declare(
         "--gslider-ba-inner-corners",
         innerCorners(corners, border)
-      ) : "",
-      hasBorder ? declare("--gslider-ba-border-below", four(border)[2]) : ""
+      ),
+      borderBelow
     ]),
     hasPad ? rule(`${wrapper} .gslider-before-after-label`, [
       declare("padding", "4px 12px")

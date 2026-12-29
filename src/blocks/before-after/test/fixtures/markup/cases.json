@@ -2823,5 +2823,48 @@
 				}
 			]
 		}
+	},
+	{
+		"name": "preset-fade-switch",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"presetStyle": "fade",
+			"presetLayout": "switch",
+			"compareType": "switch",
+			"aspectRatio": {
+				"Desktop": "16/9",
+				"Tablet": "16/9",
+				"Mobile": "4/3"
+			},
+			"frameBorderRadiusDesktop": {
+				"top": "16",
+				"right": "16",
+				"bottom": "16",
+				"left": "16"
+			},
+			"frameBorderRadiusDesktopCssStyle": "16px 16px 16px 16px",
+			"frameBorderRadiusTablet": {
+				"top": "16",
+				"right": "16",
+				"bottom": "16",
+				"left": "16"
+			},
+			"frameBorderRadiusTabletCssStyle": "16px 16px 16px 16px",
+			"frameBorderRadiusMobile": {
+				"top": "16",
+				"right": "16",
+				"bottom": "16",
+				"left": "16"
+			},
+			"frameBorderRadiusMobileCssStyle": "16px 16px 16px 16px",
+			"showLabels": false,
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeUrl": "https://example.com/before.jpg",
+					"afterUrl": "https://example.com/after.jpg"
+				}
+			]
+		}
 	}
 ]

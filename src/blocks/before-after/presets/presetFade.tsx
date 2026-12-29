@@ -29,6 +29,23 @@ const trackStyles: PresetStyles = {
 };
 
 /**
+ * One picture at a time, with a switch on it. What no setting can say is in
+ * `styles/_preset-fade-switch.scss`.
+ */
+const switchStyles: PresetStyles = {
+	...baseStyles,
+	presetStyle: 'fade',
+	presetLayout: 'switch',
+
+	compareType: 'switch',
+	aspectRatio: { Desktop: '16/9', Tablet: '16/9', Mobile: '4/3' },
+	frameBorderRadiusDesktop: corners,
+	frameBorderRadiusTablet: corners,
+	frameBorderRadiusMobile: corners,
+	showLabels: false,
+};
+
+/**
  * Picker thumbnail: the two pictures on top of each other, and the track with its
  * thumb below them.
  *
@@ -80,6 +97,11 @@ const presetFade: Preset = {
 			value: 'track',
 			label: __( 'Track', 'gslider-blocks' ),
 			styles: trackStyles,
+		},
+		{
+			value: 'switch',
+			label: __( 'Switch', 'gslider-blocks' ),
+			styles: switchStyles,
 		},
 	],
 	styles: trackStyles,

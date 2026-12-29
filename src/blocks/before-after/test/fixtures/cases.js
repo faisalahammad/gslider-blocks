@@ -413,4 +413,15 @@ export default [
 			...buildPresetUpdates( 'fade', defaults, BEFORE_AFTER_PRESETS ),
 		},
 	},
+	{
+		name: 'preset-fade-switch',
+		attributes: {
+			...defaults,
+			...buildPresetUpdates(
+				'switch',
+				defaults,
+				BEFORE_AFTER_PRESETS[ 1 ].layouts
+			),
+		},
+	},
 ];

@@ -4,12 +4,15 @@
  * picture, so its frame is open. The stylesheet needs three things from here
  * that a closed frame does by itself: the room for the author's line of text,
  * which is no part of the flow, the corners inside of the author's border, and
- * the width of that border below the picture.
+ * the width of that border below the picture. The switch of the preset Fade lies
+ * on the picture without being in the frame, and needs that width too, and the
+ * largest width of the frame.
  */
 
 import { resolveByDevice } from '@Carousel/styling/mediaFrame';
 import { contentLayout } from '../caseLayout';
 import { compareTypeOf } from '../compareTypes/features';
+import { largest } from './buildFrameStyles';
 import { declare, rule } from './buildGlobalStyles';
 import type { BeforeAfterAttributes, Device } from '../types';
 
@@ -58,16 +61,55 @@ const innerCorners = ( corners?: string, border?: string ) => {
 };
 
 /**
+ * The four sides of the author's border. A smaller device has those of the
+ * larger one.
+ *
+ * @param attributes Block attributes.
+ * @param device     `Desktop`, `Tablet` or `Mobile`.
+ * @return CSS value, empty without a border.
+ */
+const borderOf = ( attributes: BeforeAfterAttributes, device: Device ) =>
+	!! attributes.frameBorder && attributes.frameBorder !== 'none'
+		? resolveByDevice( {
+				Desktop: attributes.frameBorderDesktopCssStyle,
+				Tablet: attributes.frameBorderTabletCssStyle,
+				Mobile: attributes.frameBorderMobileCssStyle,
+		  } )[ device ]
+		: '';
+
+/**
  * Build the rules of the open frame for one device.
  *
  * @param attributes Block attributes.
  * @param device     `Desktop`, `Tablet` or `Mobile`.
- * @return CSS rules, empty with a closed frame.
+ * @return CSS rules, empty with a closed frame that has nothing over it.
  */
 export const buildOpenFrameStyles = (
 	attributes: BeforeAfterAttributes,
 	device: Device
 ) => {
+	const wrapper = `.${ attributes.blockId }.gslider-before-after-wrapper`;
+	const border = borderOf( attributes, device );
+	const borderBelow = declare(
+		'--gslider-ba-border-below',
+		four( border )[ 2 ]
+	);
+	if (
+		attributes.presetStyle === 'fade' &&
+		attributes.presetLayout === 'switch' &&
+		compareTypeOf( attributes.compareType ) === 'switch'
+	) {
+		return rule( wrapper, [
+			borderBelow,
+			declare(
+				'--gslider-ba-frame-width',
+				largest(
+					attributes.frameMaxWidth?.[ device ],
+					attributes.frameMaxWidthUnits?.[ device ]
+				)
+			),
+		] );
+	}
 	if (
 		attributes.presetStyle !== 'slider' ||
 		attributes.presetLayout !== 'editorial' ||
@@ -82,20 +124,11 @@ export const buildOpenFrameStyles = (
 	const lineUnit = attributes.labelLineHeightUnits?.[ device ] || 'px';
 	// A text without a background stands at the edge of the picture.
 	const hasPad = device === 'Desktop' && !! attributes.labelBackgroundColor;
-	const hasBorder =
-		!! attributes.frameBorder && attributes.frameBorder !== 'none';
-	// A smaller device has the values of the larger one.
 	const corners = resolveByDevice( {
 		Desktop: attributes.frameBorderRadiusDesktopCssStyle,
 		Tablet: attributes.frameBorderRadiusTabletCssStyle,
 		Mobile: attributes.frameBorderRadiusMobileCssStyle,
 	} )[ device ];
-	const border = resolveByDevice( {
-		Desktop: attributes.frameBorderDesktopCssStyle,
-		Tablet: attributes.frameBorderTabletCssStyle,
-		Mobile: attributes.frameBorderMobileCssStyle,
-	} )[ device ];
-	const wrapper = `.${ attributes.blockId }.gslider-before-after-wrapper`;
 	return [
 		rule( wrapper, [
 			declare(
@@ -113,15 +146,11 @@ export const buildOpenFrameStyles = (
 					: line && `${ line }${ lineUnit }`
 			),
 			hasPad ? declare( '--gslider-ba-label-pad', '4px' ) : '',
-			hasBorder
-				? declare(
-						'--gslider-ba-inner-corners',
-						innerCorners( corners, border )
-				  )
-				: '',
-			hasBorder
-				? declare( '--gslider-ba-border-below', four( border )[ 2 ] )
-				: '',
+			declare(
+				'--gslider-ba-inner-corners',
+				innerCorners( corners, border )
+			),
+			borderBelow,
 		] ),
 		hasPad
 			? rule( `${ wrapper } .gslider-before-after-label`, [

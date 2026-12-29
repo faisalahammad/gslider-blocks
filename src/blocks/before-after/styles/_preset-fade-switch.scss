@@ -1,0 +1,250 @@
+@use "../../../carousel/styles/focus-ring" as *;
+@use "fit-screen" as *;
+@use "labels";
+
+/*
+ * The preset Fade, layout Switch: what no setting says. The rest of its look is
+ * in the values of `presets/presetFade.tsx`, and how it works in
+ * `_type-switch.scss`, whose rules these have to win over.
+ */
+
+$ink: #0e1216;
+
+/* From the switch to the lower edge of the picture, and around its buttons. */
+$edge: 12px;
+$padding: 4px;
+$button: 44px;
+
+/* What the switch takes from the picture, with 8px above. */
+$room: $edge + 2 * $padding + $button + 8px;
+
+/* The picture, less the edge on both sides: the author can make it narrower. */
+$inside: "var(--gslider-ba-frame-width, 100%) - #{2 * $edge}";
+
+/* A button on the dark glass, which has the shape and the color for both. */
+@mixin button {
+	box-sizing: border-box;
+	min-width: 0;
+	min-height: $button;
+	margin: 0;
+	padding: 8px 18px;
+	border: 0;
+	border-radius: $button * 0.5;
+	background: none;
+	box-shadow: none;
+	color: #fff;
+	line-height: 1.25;
+
+	/* Some themes give these to their buttons. */
+	text-shadow: none;
+	transform: none;
+}
+
+/* On the picture, at its lower edge. */
+@mixin place {
+	position: relative;
+	z-index: 1;
+	grid-area: 1 / 1;
+	place-self: end center;
+	box-sizing: border-box;
+	margin: 0 0 calc(#{$edge} + var(--gslider-ba-border-below, 0px));
+	padding: $padding;
+	border-radius: $button * 0.5 + $padding;
+
+	@include labels.glass;
+
+	/* The glass is gone, and paper has no background. */
+	@media (forced-colors: active) {
+		outline: 1px solid CanvasText;
+		background: Canvas;
+	}
+
+	@media print {
+		background: #fff !important;
+		print-color-adjust: exact;
+	}
+}
+
+.is-preset-fade.has-layout-switch {
+
+	@include fit-screen;
+}
+
+.gslider-before-after-wrapper.is-preset-fade.has-layout-switch.is-type-switch {
+
+	/* The half of the switch where people begin to read. */
+	--gslider-ba-slide: 100%;
+
+	&:dir(rtl) {
+		--gslider-ba-slide: -100%;
+	}
+
+	/* The large view has the parts of the figure in it. */
+	.gslider-before-after,
+	.gslider-before-after-dialog[open] {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.gslider-before-after-dialog {
+		--gslider-ba-below: 0;
+
+		/* The width of the author is the one of the picture on the page. */
+		--gslider-ba-frame-width: 100%;
+	}
+
+	.gslider-before-after-switch ~ .gslider-before-after-close {
+		top: $edge;
+	}
+
+	.gslider-before-after-frame {
+		grid-area: 1 / 1;
+		box-sizing: border-box;
+		width: 100%;
+	}
+
+	.gslider-before-after-caption {
+		grid-area: 2 / 1;
+	}
+
+	/* Two equal halves, 104px each or more. */
+	.gslider-before-after-switch {
+
+		@include place;
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 0;
+		width: max-content;
+		min-width: min(#{2 * 104px + 2 * $padding}, #{$inside});
+		max-width: calc(#{$inside});
+
+		@media (max-width: 767px) {
+			max-width: min(280px, #{$inside});
+		}
+
+		/* The white pill. It goes under the pressed button. */
+		&::before {
+			content: "";
+			position: absolute;
+			inset-block: $padding;
+			inset-inline-start: $padding;
+			width: calc(50% - #{$padding});
+			border-radius: $button * 0.5;
+			background: #fff;
+
+			@media (forced-colors: active) {
+				display: none;
+			}
+		}
+
+		button {
+
+			/* Not the one of a theme. */
+			transition: none;
+
+			&,
+			&:hover,
+			&:focus,
+			&:active {
+
+				@include button;
+				position: relative;
+
+				/* Long words need the room in a narrow picture. */
+				@media (max-width: 767px) {
+					padding-inline: 10px;
+				}
+			}
+
+			&::before {
+				display: none;
+			}
+
+			&[aria-pressed="true"] {
+				background: none;
+				color: $ink;
+
+				@media (forced-colors: active) {
+					forced-color-adjust: none;
+					background: Highlight;
+					color: HighlightText;
+				}
+			}
+		}
+	}
+
+	.is-showing-after .gslider-before-after-switch::before {
+		translate: var(--gslider-ba-slide) 0;
+	}
+
+	/* One button: the glass is around it. */
+	.gslider-before-after-hold {
+		transition: none;
+
+		&,
+		&:hover,
+		&:focus,
+		&:active {
+
+			@include button;
+			@include place;
+			width: max-content;
+			max-width: calc(#{$inside});
+			min-height: $button + 2 * $padding;
+			padding-inline: 22px;
+		}
+
+		&[aria-pressed="true"] {
+			background: #fff;
+			color: $ink;
+		}
+	}
+
+	.gslider-before-after-switch button:focus-visible,
+	.gslider-before-after-hold:focus-visible {
+
+		@include focus-ring;
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+
+		.gslider-before-after-frame .gslider-before-after-image {
+			transition: opacity 360ms cubic-bezier(0.4, 0, 0.2, 1);
+		}
+
+		.gslider-before-after-switch::before {
+			transition: translate 320ms cubic-bezier(0.4, 0, 0.2, 1);
+		}
+
+		.gslider-before-after-switch button {
+			transition: color 320ms;
+		}
+	}
+
+	/* What the author puts at the lower edge stands above the switch. */
+	&:not(.is-labels-start, .is-labels-center) .gslider-before-after-label {
+		bottom: $room;
+	}
+
+	.gslider-before-after-watermark:is(.is-bottom-start, .is-bottom-center, .is-bottom-end) {
+		--gslider-ba-mark-bottom: max(var(--gslider-ba-mark-edge), #{$room});
+	}
+
+	/* And above a label there: its 28px, and 8px between. */
+	&:not(.is-labels-start, .is-labels-center) .gslider-before-after-label ~ .gslider-before-after-watermark:is(.is-bottom-start, .is-bottom-center, .is-bottom-end) {
+		--gslider-ba-mark-bottom: #{$room + 36px};
+	}
+
+	/* Paper has no glass, and would leave white on white. */
+	@media print {
+
+		.gslider-before-after-switch button,
+		.gslider-before-after-hold {
+			color: $ink !important;
+
+			&[aria-pressed="true"] {
+				text-decoration: underline;
+			}
+		}
+	}
+}

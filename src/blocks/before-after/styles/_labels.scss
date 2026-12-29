@@ -1,5 +1,12 @@
 /* The labels over the two images. */
 
+/* Dark glass on a picture, for white text: 7:1 also over a white photo. */
+@mixin glass {
+	background: rgba(14, 18, 22, 0.7);
+	backdrop-filter: blur(12px) saturate(1.4);
+	color: #fff;
+}
+
 /* A text on a picture. */
 @mixin pill {
 
@@ -7,9 +14,8 @@
 	padding: max(0px, (28px - 1.3em) / 2) 12px;
 	overflow: hidden;
 	border-radius: 999px;
-	background: rgba(14, 18, 22, 0.7);
-	backdrop-filter: blur(12px) saturate(1.4);
-	color: #fff;
+
+	@include glass;
 	font-size: 13px;
 	font-weight: 600;
 	letter-spacing: 0.01em;
