@@ -5,6 +5,7 @@
  */
 
 import { initComparison } from './comparison';
+import initHint from './hint';
 import { fadeLabels } from './labels';
 
 const WRAPPER = '.gslider-before-after-wrapper';
@@ -25,8 +26,15 @@ const start = () => {
 			return;
 		}
 		wrapper.isComparisonStarted = true;
-		const stops = [ initComparison( wrapper ), fadeLabels( wrapper ) ];
-		started.set( wrapper, () => stops.forEach( ( stop ) => stop() ) );
+		const stopHint = wrapper.classList.contains( 'has-hint' )
+			? initHint( wrapper )
+			: undefined;
+		const stops = [
+			initComparison( wrapper, stopHint ),
+			fadeLabels( wrapper ),
+			stopHint,
+		];
+		started.set( wrapper, () => stops.forEach( ( stop ) => stop?.() ) );
 	} );
 };
 

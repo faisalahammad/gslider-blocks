@@ -70,6 +70,7 @@ const labelClasses = ( {
  * @param attributes.showDivider     Whether the line shows.
  * @param attributes.aspectRatio     Ratio of the frame for each device.
  * @param attributes.imageFit        `cover` or `contain`.
+ * @param attributes.hintOnView      Whether the divider moves a little when it comes into view.
  * @return Class names, style and, when there is one, the ID.
  */
 const wrapperProps = ( {
@@ -87,6 +88,7 @@ const wrapperProps = ( {
 	showDivider,
 	aspectRatio,
 	imageFit,
+	hintOnView,
 }: Pick<
 	BeforeAfterAttributes,
 	| 'blockId'
@@ -103,6 +105,7 @@ const wrapperProps = ( {
 	| 'showDivider'
 	| 'aspectRatio'
 	| 'imageFit'
+	| 'hintOnView'
 > ) => {
 	const shape = shapeOf( handleShape );
 	const id = cleanName( globalID );
@@ -124,6 +127,7 @@ const wrapperProps = ( {
 			frameDeclarations( ratios.Tablet ) && 'has-ratio-tablet',
 			frameDeclarations( ratios.Mobile ) && 'has-ratio-mobile',
 			imageFit === 'contain' ? 'is-fit-contain' : '',
+			hintOnView === true ? 'has-hint' : '',
 			// Only the white space PHP splits at: a no-break space is no gap.
 			...globalClass.split( /[ \t\n\v\f\r]+/ ).map( cleanName ),
 		]

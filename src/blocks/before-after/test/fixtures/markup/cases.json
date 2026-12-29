@@ -1465,5 +1465,36 @@
 				}
 			]
 		}
+	},
+	{
+		"name": "hint",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"moveOn": "hover",
+			"hintOnView": true,
+			"globalClass": "mine",
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeUrl": "https://example.com/before.jpg",
+					"afterUrl": "https://example.com/after.jpg"
+				}
+			]
+		}
+	},
+	{
+		"name": "hint-wrong-value",
+		"sameAs": "first-complete-item",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"hintOnView": "yes",
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeUrl": "https://example.com/before.jpg",
+					"afterUrl": "https://example.com/after.jpg"
+				}
+			]
+		}
 	}
 ]

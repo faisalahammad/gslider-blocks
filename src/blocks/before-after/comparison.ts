@@ -30,7 +30,7 @@ const TAP_TIME = 300;
 const PICTURE = '.gslider-before-after-image';
 
 /** The handle and an area around it, in case the handle is drawn small. */
-const HANDLE = '.gslider-before-after-divider';
+export const HANDLE = '.gslider-before-after-divider';
 
 interface Press {
 	pointerId: number;
@@ -56,12 +56,58 @@ interface Press {
 }
 
 /**
+ * The position on the screen: where a visitor left it, or the start of this device.
+ *
+ * @param element The frame, or the wrapper for the start alone.
+ * @return Number from 0 to 100.
+ */
+export const positionOf = ( element: HTMLElement ) => {
+	// The canvas of the editor is a page of its own.
+	const view = element.ownerDocument.defaultView ?? window;
+	const value = parseFloat(
+		view.getComputedStyle( element ).getPropertyValue( POSITION )
+	);
+	return Number.isNaN( value ) ? START_POSITION : value;
+};
+
+/**
+ * Moves the picture only. The range input does not know of it.
+ *
+ * @param frame The frame.
+ * @param value Number from 0 to 100.
+ */
+export const drawAt = ( frame: HTMLElement, value: number ) =>
+	frame.style.setProperty( POSITION, `${ +value.toFixed( 2 ) }%` );
+
+/**
+ * Writes a position into the range input, as a number and as a text.
+ *
+ * @param input The range input.
+ * @param value Number from 0 to 100.
+ */
+export const tellInput = ( input: HTMLInputElement, value: number ) => {
+	const rounded = String( Math.round( value ) );
+	input.value = rounded;
+	input.setAttribute(
+		'aria-valuetext',
+		( input.dataset.valueText ?? '{value}%' )
+			.split( '{value}' )
+			.join( rounded )
+	);
+};
+
+/**
  * Starts one comparison.
  *
- * @param wrapper Wrapper of the block.
+ * @param wrapper    Wrapper of the block.
+ * @param beforeMove Called each time before the visitor moves the divider: a
+ *                   movement of its own ends here.
  * @return Function that removes the listeners.
  */
-export const initComparison = ( wrapper: HTMLElement ): ( () => void ) => {
+export const initComparison = (
+	wrapper: HTMLElement,
+	beforeMove: () => void = () => {}
+): ( () => void ) => {
 	const frame = wrapper.querySelector< HTMLElement >(
 		'.gslider-before-after-frame'
 	);
@@ -78,33 +124,12 @@ export const initComparison = ( wrapper: HTMLElement ): ( () => void ) => {
 	/** Whether the last press was one for the divider. */
 	let wasUsed = false;
 
-	/**
-	 * The position on the screen: where a visitor left it, or the start of this device.
-	 *
-	 * @param element The frame, or the wrapper for the start alone.
-	 * @return Number from 0 to 100.
-	 */
-	const currentValue = ( element = frame ) => {
-		const value = parseFloat(
-			view.getComputedStyle( element ).getPropertyValue( POSITION )
-		);
-		return Number.isNaN( value ) ? START_POSITION : value;
-	};
-
-	const tellInput = ( value: number ) => {
-		const rounded = String( Math.round( value ) );
-		input.value = rounded;
-		input.setAttribute(
-			'aria-valuetext',
-			( input.dataset.valueText ?? '{value}%' )
-				.split( '{value}' )
-				.join( rounded )
-		);
-	};
+	const currentValue = () => positionOf( frame );
 
 	const moveTo = ( value: number ) => {
-		frame.style.setProperty( POSITION, `${ +value.toFixed( 2 ) }%` );
-		tellInput( value );
+		beforeMove();
+		drawAt( frame, value );
+		tellInput( input, value );
 	};
 
 	/**
@@ -201,7 +226,10 @@ export const initComparison = ( wrapper: HTMLElement ): ( () => void ) => {
 		);
 	};
 
-	const isMoved = () => !! frame.style.getPropertyValue( POSITION );
+	/** Not by the hint: it gives the divider back to the start. */
+	const isMoved = () =>
+		!! frame.style.getPropertyValue( POSITION ) &&
+		! wrapper.classList.contains( 'is-hinting' );
 
 	/**
 	 * Until the visitor moves the divider, it stands at the start position of
@@ -209,7 +237,7 @@ export const initComparison = ( wrapper: HTMLElement ): ( () => void ) => {
 	 */
 	const tellStart = () => {
 		if ( ! isMoved() ) {
-			tellInput( currentValue( wrapper ) );
+			tellInput( input, positionOf( wrapper ) );
 		}
 	};
 
@@ -301,7 +329,7 @@ export const initComparison = ( wrapper: HTMLElement ): ( () => void ) => {
 			time: event.timeStamp,
 			isMouse,
 			...way(),
-			written: frame.style.getPropertyValue( POSITION ),
+			written: isMoved() ? frame.style.getPropertyValue( POSITION ) : '',
 			isDragging: false,
 			hasMoved: false,
 			isClickOnly,
@@ -417,7 +445,7 @@ export const initComparison = ( wrapper: HTMLElement ): ( () => void ) => {
 			} else {
 				frame.style.removeProperty( POSITION );
 			}
-			tellInput( currentValue() );
+			tellInput( input, currentValue() );
 		}
 		press.hasMoved = false;
 		forget();
@@ -513,7 +541,7 @@ export const initComparison = ( wrapper: HTMLElement ): ( () => void ) => {
 
 	view.addEventListener( 'resize', onResize, { passive: true } );
 
-	tellInput( currentValue( isMoved() ? frame : wrapper ) );
+	tellInput( input, positionOf( isMoved() ? frame : wrapper ) );
 	tellDirection();
 
 	return () => {

@@ -29,7 +29,10 @@ The block is hidden from the inserter (`"inserter": false` in `block.json`). A b
 | `src/blocks/before-after/focus.ts` | `isFocusLost()`: whether the editor may move the focus after a change |
 | `src/blocks/before-after/inspector.tsx` | Settings sidebar: the General and Advanced tabs, and which panel is open. The Advanced tab is the shared `src/carousel/inspector/AdvancedTab.tsx` |
 | `src/blocks/before-after/inspector/general/ImagesPanel.tsx` | Panel "Images" with the two image controls |
+| `src/blocks/before-after/inspector/general/MotionPanel.tsx` | Panel "Motion"; its attribute is in `attributes/motionAttributes.ts` |
 | `src/blocks/before-after/comparison.ts` | `initComparison()` binds one comparison to the pointer and to the range input; used by `view.ts` and `useTryDivider.ts` |
+| `src/blocks/before-after/hint.ts` | `initHint()` plays the hint of the setting "Hint Movement" once |
+| `src/blocks/before-after/isShown.ts` | Whether a slide or a tab hides the comparison with a style |
 | `src/blocks/before-after/position.ts` | The math of the divider, without the page |
 | `src/blocks/before-after/view.ts` | Starts every comparison on the page once |
 | `src/blocks/before-after/styling.ts` | Puts together the block CSS (`blockStyle`) for the three devices; empty while nothing is set |
@@ -102,6 +105,7 @@ The value is the share of the before image, from 0% to 100%, always with the per
 - **Keyboard and screen readers:** the range input takes the focus and the keys. The script handles only the Left and Right arrow keys: the divider goes to the side of the key, one step at a time, in every browser and in both directions of the frame. With Ctrl, Alt or Meta they stay with the browser. All other keys, and the gestures of a screen reader, change the input by themselves; the script moves the divider on the `input` event.
 - **Focus:** the handle shows the shared focus ring while the input has `:focus-visible`. A click, a tap or a drag gives the input the focus too, so the arrow keys go on from there. The class `is-pointer-focus` hides the ring until a key is used.
 - **Glide:** a tap, a click or a key moves the divider in 450 ms. While a key is held down (`is-key-held`) it takes 90 ms. A drag does not glide, and nothing does under `prefers-reduced-motion: reduce`. `--gslider-ba-position` is registered as a percentage for this; a browser without `@property` jumps.
+- **Hint:** with `hintOnView` the wrapper has the class `has-hint`, and the divider makes one short movement the first time half of the comparison is in view. The class `is-hinting` is there while it moves, and `has-hint` goes once the hint is used. Only the picture moves; the range input is told nothing. A tap, a drag, a key or the focus stops it. It does not play with reduced motion or in the editor.
 - **Forced colors:** the line and the handle get borders in a system color, and the focus ring is drawn inside the handle, where no photo can hide it.
 
 **In the editor:** the first click only selects the block. In a selected block the author can move the divider; that position is a preview and is not stored. Each choice of an image is an undo step of its own. A file that is no image is refused with a notice.

@@ -7,6 +7,7 @@ import frameAttributes from './attributes/frameAttributes';
 import captionAttributes from './attributes/captionAttributes';
 import itemsAttributes from './attributes/itemsAttributes';
 import labelAttributes from './attributes/labelAttributes';
+import motionAttributes from './attributes/motionAttributes';
 
 // The block prints no schema markup, so it has no switch for it.
 const { enableSchemaMarkup, ...globalAttributes } = sharedGlobalAttributes;
@@ -24,6 +25,7 @@ const attributes = {
 	...imageAttributes,
 	...frameAttributes,
 	...captionAttributes,
+	...motionAttributes,
 	...globalAttributes,
 };
 

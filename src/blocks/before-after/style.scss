@@ -131,7 +131,8 @@
 	}
 
 	/* The script moves the divider softly, frame by frame. */
-	&.is-following .gslider-before-after-frame {
+	&.is-following .gslider-before-after-frame,
+	&.is-hinting .gslider-before-after-frame {
 		transition: none;
 	}
 

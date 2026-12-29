@@ -351,6 +351,7 @@ class BeforeAfterRendererTest {
 		$this->test_direction();
 		$this->test_start_position();
 		$this->test_move_on();
+		$this->test_hint();
 		$this->test_library_images();
 		$this->test_frame_max_width();
 		$this->test_fallback();
@@ -509,6 +510,19 @@ class BeforeAfterRendererTest {
 		}
 		$this->assert_true( false !== strpos( $this->render( array(), array( 'moveOn' => 'hover' ) ), 'is-type-wipe is-move-hover wp-block-' ), 'A hover goes back only when it is set' );
 		$this->assert_same( $this->render(), $this->render( array(), array( 'moveOn' => array( 'hover' ) ) ), 'A value of another type counts as a drag' );
+	}
+
+	/**
+	 * The hint has a class only when it is on. A block saved before it prints what it did.
+	 *
+	 * @return void
+	 */
+	public function test_hint(): void {
+		$this->assert_true( false !== strpos( $this->render( array(), array( 'hintOnView' => true ) ), 'is-type-wipe has-hint wp-block-' ), 'The hint adds its class' );
+		$this->assert_true( false === strpos( $this->render(), 'has-hint' ), 'No class without the setting' );
+		foreach ( array( false, 'yes', 1, null ) as $value ) {
+			$this->assert_same( $this->render(), $this->render( array(), array( 'hintOnView' => $value ) ), 'Only true turns the hint on, not a value of the type ' . gettype( $value ) );
+		}
 	}
 
 	/**

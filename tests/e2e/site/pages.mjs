@@ -1795,6 +1795,12 @@ const PAGES = {
 	// of two seconds.
 	'before-after-in-fade': 'before-after-in-fade.html',
 	'before-after-in-vertical': 'before-after-in-vertical.html',
+	// Below the screen, so that the hint starts only when the test scrolls there.
+	'before-after-hint': [
+		'<!-- wp:html --><div style="height: 2500px"></div><!-- /wp:html -->',
+		comparison( { hintOnView: true } ),
+		'<!-- wp:html --><div style="height: 1500px"></div><!-- /wp:html -->',
+	],
 	'two-sliders': [
 		[ 'post-carousel', POSTS ],
 		[ 'product-carousel', PRODUCTS ],

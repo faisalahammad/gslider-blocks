@@ -44,6 +44,7 @@ To keep the site running between runs, start it in another terminal with `node t
 - `site/server.mjs`, `site/blueprint.json`, `site/blueprint-minimal.json`, `site/wait.js`: the test site.
 - `known-filtered-failures.json`: saved blocks that are not valid after WordPress filtered them.
 - `slider.js`: what a visitor can do with a slider and what they see.
+- `comparison.js`: the same for the Before/After block.
 - `specs/`: the tests.
 
 ## Adding saved markup

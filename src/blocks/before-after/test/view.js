@@ -2,6 +2,7 @@
  * The script of the page.
  */
 import { initComparison } from '../comparison';
+import initHint from '../hint';
 import { fadeLabels } from '../labels';
 
 const mockStop = jest.fn();
@@ -9,6 +10,7 @@ const mockStopFade = jest.fn();
 jest.mock( '../comparison', () => ( {
 	initComparison: jest.fn( () => () => mockStop() ),
 } ) );
+jest.mock( '../hint', () => jest.fn( () => () => {} ) );
 jest.mock( '../labels', () => ( {
 	fadeLabels: jest.fn( () => () => mockStopFade() ),
 } ) );
@@ -33,8 +35,8 @@ const settle = () => new Promise( ( resolve ) => setTimeout( resolve ) );
 let observe;
 
 beforeEach( () => {
-	[ initComparison, fadeLabels, mockStop, mockStopFade ].forEach( ( mock ) =>
-		mock.mockClear()
+	[ initComparison, initHint, fadeLabels, mockStop, mockStopFade ].forEach(
+		( mock ) => mock.mockClear()
 	);
 	document.body.innerHTML = MARKUP.repeat( 2 );
 	observe = jest.spyOn( window.MutationObserver.prototype, 'observe' );
@@ -102,7 +104,7 @@ it( 'starts a copy of a comparison that runs', async () => {
 	document.body.append( copy );
 	await settle();
 	expect( initComparison ).toHaveBeenCalledTimes( 3 );
-	expect( initComparison ).toHaveBeenLastCalledWith( copy );
+	expect( initComparison ).toHaveBeenLastCalledWith( copy, undefined );
 } );
 
 it( 'stops a comparison that leaves the page, and starts it when it is back', async () => {
@@ -116,7 +118,7 @@ it( 'stops a comparison that leaves the page, and starts it when it is back', as
 	document.body.append( first );
 	await settle();
 	expect( initComparison ).toHaveBeenCalledTimes( 3 );
-	expect( initComparison ).toHaveBeenLastCalledWith( first );
+	expect( initComparison ).toHaveBeenLastCalledWith( first, undefined );
 } );
 
 it( 'leaves a comparison alone that only moves on the page', async () => {
@@ -143,9 +145,31 @@ it( 'goes on when the body of the page is replaced', async () => {
 	old.replaceWith( body );
 	await settle();
 	expect( mockStop ).toHaveBeenCalledTimes( 2 );
-	expect( initComparison ).toHaveBeenLastCalledWith( body.firstElementChild );
+	expect( initComparison ).toHaveBeenLastCalledWith(
+		body.firstElementChild,
+		undefined
+	);
 
 	body.insertAdjacentHTML( 'beforeend', MARKUP );
 	await settle();
 	expect( initComparison ).toHaveBeenCalledTimes( 4 );
+} );
+
+it( 'starts the hint only where it is on, and stops it with the comparison', async () => {
+	const [ first, second ] = document.body.children;
+	second.classList.add( 'has-hint' );
+	const stopHint = jest.fn();
+	initHint.mockReturnValueOnce( stopHint );
+	load();
+	expect( wrappersOf( initHint ) ).toEqual( [ second ] );
+	expect( initComparison.mock.calls ).toEqual( [
+		[ first, undefined ],
+		[ second, stopHint ],
+	] );
+	first.remove();
+	await settle();
+	expect( stopHint ).not.toHaveBeenCalled();
+	second.remove();
+	await settle();
+	expect( stopHint ).toHaveBeenCalledTimes( 1 );
 } );

@@ -8,7 +8,7 @@
   "slideField": "items",
   "presets": [],
   "allowedEffects": {},
-  "totalAttributes": 146,
+  "totalAttributes": 147,
   "slideItemSchema": {
     "type": "object",
     "properties": {
@@ -623,6 +623,10 @@
         "Tablet": "px",
         "Mobile": "px"
       }
+    },
+    "hintOnView": {
+      "type": "boolean",
+      "default": false
     },
     "globalMarginUnits": {
       "type": "object",

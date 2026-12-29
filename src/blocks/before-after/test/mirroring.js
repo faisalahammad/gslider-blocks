@@ -1,6 +1,6 @@
 /*
- * Which edge of the frame is 0. The stylesheet decides it, and the script reads
- * the direction from it. What the browser draws is in tests/e2e.
+ * What the stylesheet decides for the script: which edge of the frame is 0, and
+ * when the divider glides. What the browser draws is in tests/e2e.
  *
  * @jest-environment node
  */
@@ -54,4 +54,22 @@ it( 'has no rule for a direction that an older browser would drop with another o
 		.filter( ( list ) => list.includes( ':dir(' ) );
 	expect( lists ).not.toHaveLength( 0 );
 	expect( lists.filter( ( list ) => list.includes( ',' ) ) ).toEqual( [] );
+} );
+
+// A glide would start again on each frame, and the divider would lag behind.
+it.each( [
+	[ 'glides', '' ],
+	[ 'does not glide', 'is-dragging' ],
+	[ 'does not glide', 'is-following' ],
+	[ 'does not glide', 'is-hinting' ],
+] )( 'the divider %s with: %s', ( glides, classes ) => {
+	const { document } = window;
+	const wrapper = document.createElement( 'div' );
+	wrapper.className = `gslider-before-after-wrapper ${ classes }`;
+	wrapper.innerHTML = '<div class="gslider-before-after-frame"></div>';
+	document.body.append( wrapper );
+	const { transition } = window.getComputedStyle( wrapper.firstChild );
+	expect( transition.includes( '--gslider-ba-position 450ms' ) ).toBe(
+		glides === 'glides'
+	);
 } );

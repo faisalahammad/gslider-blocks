@@ -723,6 +723,13 @@ var labelAttributes = {
 };
 var labelAttributes_default = labelAttributes;
 
+// ../../src/blocks/before-after/attributes/motionAttributes.ts
+var motionAttributes = {
+  /** One short movement when the comparison comes into view */
+  hintOnView: { type: "boolean", default: false }
+};
+var motionAttributes_default = motionAttributes;
+
 // ../../src/blocks/before-after/attributes.ts
 var { enableSchemaMarkup, ...globalAttributes2 } = globalAttributes_default;
 var attributes = {
@@ -737,6 +744,7 @@ var attributes = {
   ...imageAttributes_default,
   ...frameAttributes_default,
   ...captionAttributes_default,
+  ...motionAttributes_default,
   ...globalAttributes2
 };
 var attributes_default = attributes;

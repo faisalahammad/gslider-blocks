@@ -241,6 +241,7 @@ return [
 		'Tablet' => 'px',
 		'Mobile' => 'px',
 	],
+	'hintOnView' => false,
 	'globalMarginUnits' => [
 		'Desktop' => 'px',
 		'Tablet' => 'px',

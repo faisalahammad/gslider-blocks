@@ -633,6 +633,7 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
                 'circle' !== $shape ? 'is-handle-' . $shape : '',
                 false === ( $attributes['showDivider'] ?? true ) ? 'has-no-divider' : '',
                 self::frame_classes( $attributes ),
+                true === ( $attributes['hintOnView'] ?? false ) ? 'has-hint' : '',
                 AttributeSanitizer::sanitize_global_classes( $attributes['globalClass'] ?? '' ),
             );
 
