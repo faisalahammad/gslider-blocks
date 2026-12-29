@@ -15,6 +15,11 @@ $edge: 12px;
 		grid-template-columns: minmax(0, 1fr);
 	}
 
+	/* How wide it is, for the buttons. The block then needs the mixin `room`. */
+	.gslider-before-after {
+		container: gslider-ba-cell / inline-size;
+	}
+
 	.gslider-before-after-dialog {
 		--gslider-ba-below: 0;
 	}
@@ -44,5 +49,34 @@ $edge: 12px;
 
 	.gslider-before-after-watermark:is(.is-bottom-start, .is-bottom-center, .is-bottom-end) {
 		--gslider-ba-mark-bottom: max(var(--gslider-ba-mark-edge), #{$room});
+	}
+}
+
+/*
+ * A small picture would be covered by the buttons, so they stand under it, as
+ * wide as its frame. Only those on the page: the large view has room.
+ */
+@mixin under-a-small-picture($buttons) {
+
+	@container gslider-ba-cell (max-width: 220px) {
+
+		.gslider-before-after > #{$buttons} {
+			grid-area: auto / 1;
+			place-self: start center;
+			width: var(--gslider-ba-frame-width, 100%);
+			min-width: 0;
+			max-width: 100%;
+			margin: 8px 0 0;
+
+			@content;
+		}
+
+		.gslider-before-after > .gslider-before-after-caption {
+			grid-area: auto / 1;
+		}
+
+		.gslider-before-after > .gslider-before-after-frame .gslider-before-after-watermark {
+			--gslider-ba-mark-bottom: var(--gslider-ba-mark-edge);
+		}
 	}
 }

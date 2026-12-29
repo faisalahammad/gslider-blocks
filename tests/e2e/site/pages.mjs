@@ -158,6 +158,34 @@ const PRESET_HERO = presetValues( 'case-hero' );
 const PLACES =
 	'<!-- wp:html --><style>@media (min-width: 1200px) { body .e2e-wide { width: 1100px; max-width: none; margin-inline: calc(50% - 550px); } body .e2e-column { width: 700px; max-width: none; } }</style><!-- /wp:html -->';
 
+/**
+ * A preset with a button on the picture, where the picture is small: in a
+ * column of 180 px, and in a carousel with two cases on a phone. Then in a Row,
+ * without a ratio, where the block has to take its width from the place.
+ *
+ * @param {Object} values Attributes of the preset.
+ * @return {Array} Blocks and the markup around them.
+ */
+const smallPlaces = ( values ) => [
+	'<!-- wp:group --><div class="wp-block-group" style="width: 180px">',
+	comparison( values, { captionHtml: 'A kitchen.' } ),
+	'</div><!-- /wp:group -->',
+	comparisons(
+		{
+			...values,
+			collectionLayout: 'carousel',
+			carouselPerColumn: { Desktop: 2, Tablet: 2, Mobile: 2 },
+		},
+		...Array( 3 ).fill( { captionHtml: 'A kitchen.' } )
+	),
+	'<!-- wp:group {"layout":{"type":"flex","flexWrap":"nowrap"}} --><div class="wp-block-group">',
+	comparison( {
+		...values,
+		aspectRatio: { Desktop: '', Tablet: '', Mobile: '' },
+	} ),
+	'</div><!-- /wp:group -->',
+];
+
 /** A frame that is narrower than the block. */
 const NARROW = {
 	frameMaxWidth: { Desktop: '60', Tablet: '', Mobile: '' },
@@ -1914,6 +1942,7 @@ const PAGES = {
 			watermarkType: 'text',
 			watermarkText: 'Studio',
 		} ),
+		...smallPlaces( SWITCH ),
 		SPACER,
 	],
 	'before-after-preset-spotlight': [
@@ -1936,6 +1965,7 @@ const PAGES = {
 			watermarkType: 'text',
 			watermarkText: 'Studio',
 		} ),
+		...smallPlaces( SPOTLIGHT ),
 		SPACER,
 	],
 	'before-after-preset-side-by-side': [

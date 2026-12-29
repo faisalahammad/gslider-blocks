@@ -1,4 +1,5 @@
 @use "../../../carousel/styles/focus-ring" as *;
+@use "case" as *;
 @use "fit-screen" as *;
 @use "labels";
 @use "on-picture" as *;
@@ -65,6 +66,7 @@ $inside: "var(--gslider-ba-frame-width, 100%) - #{2 * $edge}";
 .is-preset-fade.has-layout-switch {
 
 	@include fit-screen;
+	@include room;
 }
 
 .gslider-before-after-wrapper.is-preset-fade.has-layout-switch.is-type-switch {
@@ -211,6 +213,27 @@ $inside: "var(--gslider-ba-frame-width, 100%) - #{2 * $edge}";
 	/* And above a label there: its 28px, and 8px between. */
 	&:not(.is-labels-start, .is-labels-center) .gslider-before-after-label ~ .gslider-before-after-watermark:is(.is-bottom-start, .is-bottom-center, .is-bottom-end) {
 		--gslider-ba-mark-bottom: #{$room + 36px};
+	}
+
+	@include under-a-small-picture(":is(.gslider-before-after-switch, .gslider-before-after-hold)") {
+
+		button {
+
+			&,
+			&:hover,
+			&:focus,
+			&:active {
+				padding-inline: 2px;
+				font-size: 12px;
+			}
+		}
+	}
+
+	@container gslider-ba-cell (max-width: 220px) {
+
+		.gslider-before-after > .gslider-before-after-frame .gslider-before-after-label.gslider-before-after-label {
+			bottom: 14px;
+		}
 	}
 
 	/* Paper has no glass, and would leave white on white. */

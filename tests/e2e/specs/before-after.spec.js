@@ -2831,3 +2831,39 @@ test( 'before-after: Case with Hero turns its text and its layer around, and res
 		arrow: '-1 1',
 	} );
 } );
+
+for ( const [ slug, from, name ] of [
+	[ SWITCH, 4, '.gslider-before-after-switch' ],
+	[ SPOTLIGHT, 3, REVEAL ],
+] ) {
+	test( `before-after: a button on the picture stands under a small one: ${ slug }`, async ( {
+		page,
+	} ) => {
+		await page.setViewportSize( { width: 390, height: 844 } );
+		await page.goto( `/${ slug }/` );
+		await page.addStyleTag( { content: STRICT_THEME } );
+		const blocks = page.locator( '.gslider-before-after-wrapper' );
+		for ( const index of [ from, from + 1 ] ) {
+			const root = blocks.nth( index );
+			await root.scrollIntoViewIfNeeded();
+			const figure = root.locator( '.gslider-before-after' ).first();
+			const place = await insideOf( figure, name );
+			const caption = await figure
+				.locator( '.gslider-before-after-caption' )
+				.boundingBox();
+			expect( place.frame.width ).toBeGreaterThan( 100 );
+			expect( place.frame.width ).toBeLessThan( 200 );
+			expect( place.left ).toBeCloseTo( 0, 0 );
+			expect( place.right ).toBeCloseTo( 0, 0 );
+			// 8px below, and then the caption.
+			expect( place.bottom + place.height ).toBeCloseTo( -8, 0 );
+			expect( caption.y ).toBeGreaterThanOrEqual(
+				place.frame.y + place.frame.height + 8 + place.height
+			);
+		}
+		// In a Row it fills the place, with the button on the picture.
+		const wide = await insideOf( blocks.nth( from + 2 ), name );
+		expect( wide.frame.width ).toBeGreaterThan( 300 );
+		expect( wide.bottom ).toBeCloseTo( 12, 0 );
+	} );
+}

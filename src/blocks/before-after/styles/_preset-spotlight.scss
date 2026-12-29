@@ -1,4 +1,5 @@
 @use "../../../carousel/styles/focus-ring" as *;
+@use "case" as *;
 @use "fit-screen" as *;
 @use "on-picture" as *;
 
@@ -15,6 +16,7 @@ $button: 44px;
 .is-preset-spotlight.has-layout-standard {
 
 	@include fit-screen;
+	@include room;
 }
 
 .gslider-before-after-wrapper.is-preset-spotlight.has-layout-standard.is-type-spotlight {
@@ -110,6 +112,10 @@ $button: 44px;
 				color: SelectedItemText;
 			}
 		}
+	}
+
+	@include under-a-small-picture(".gslider-before-after-reveal:is(button)") {
+		padding-inline: 8px;
 	}
 
 	/* From every place the lens then reaches the corner that is farthest. */
