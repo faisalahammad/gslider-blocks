@@ -1,5 +1,14 @@
 /* Before/After - two pictures of the same thing, compared in one frame. */
 
+@use "../../carousel/styles/focus-ring" as *;
+
+/* Registered, so that the divider can glide. An older browser jumps. */
+@property --gslider-ba-position {
+	syntax: "<percentage>";
+	inherits: true;
+	initial-value: 50%;
+}
+
 /*
  * The build writes a right-to-left copy of this file with left and right
  * exchanged, and drops the comments that could stop it. Until the block is
@@ -36,10 +45,27 @@
 		/* A finger that goes up or down scrolls the page, two fingers zoom it. */
 		touch-action: pan-y pinch-zoom;
 		user-select: none;
+
+		/* After a tap or a key. */
+		transition: --gslider-ba-position 450ms cubic-bezier(0.4, 0, 0.2, 1);
+	}
+
+	/* A key that is held down moves on before a longer glide is over. */
+	&.is-key-held .gslider-before-after-frame {
+		transition: --gslider-ba-position 90ms linear;
 	}
 
 	&.is-dragging .gslider-before-after-frame {
 		cursor: ew-resize;
+		transition: none;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+
+		.gslider-before-after-frame,
+		&.is-key-held .gslider-before-after-frame {
+			transition: none;
+		}
 	}
 
 	/*
@@ -130,6 +156,13 @@
 
 	/* Covers the frame, so that the line and the handle count from its edges. */
 	.gslider-before-after-divider {
+
+		/*
+		 * The center of the handle. It keeps 28px from the edges, so the whole
+		 * handle and the focus ring around it show at 0 and at 100.
+		 */
+		--gslider-ba-handle: clamp(28px, var(--gslider-ba-position), calc(100% - 28px));
+
 		position: absolute;
 		z-index: 3;
 		inset: 0;
@@ -145,16 +178,27 @@
 			background: #fff;
 			box-shadow: 0 0 0 1px rgba(14, 18, 22, 0.55);
 		}
+
+		/* A press this near takes the handle, also when it is drawn smaller. */
+		&::after {
+			content: "";
+			position: absolute;
+			top: 50%;
+			inset-inline-start: var(--gslider-ba-handle);
+			width: 24px;
+			height: 24px;
+			margin-block-start: -12px;
+			margin-inline-start: -12px;
+			cursor: ew-resize;
+			pointer-events: auto;
+		}
 	}
 
-	/*
-	 * Light with a dark rim, to stand out on any photo. The edges keep 28px, so
-	 * the whole handle and a focus ring around it show at 0 and at 100.
-	 */
+	/* Light with a dark rim, to stand out on any photo. */
 	.gslider-before-after-handle {
 		position: absolute;
 		top: 50%;
-		inset-inline-start: clamp(28px, var(--gslider-ba-position), calc(100% - 28px));
+		inset-inline-start: var(--gslider-ba-handle);
 		box-sizing: border-box;
 		width: 44px;
 		height: 44px;
@@ -189,6 +233,33 @@
 		&::after {
 			inset-inline-end: 12px;
 			rotate: 135deg;
+		}
+	}
+
+	/* The input is not seen: the handle shows its focus. Not after a press. */
+	&:not(.is-pointer-focus) .gslider-before-after-range:focus-visible + .gslider-before-after-divider .gslider-before-after-handle {
+
+		@include focus-ring;
+	}
+
+	/* Shadows are gone and backgrounds have one color: borders draw the edges. */
+	@media (forced-colors: active) {
+
+		.gslider-before-after-divider::before {
+			box-sizing: border-box;
+			width: 4px;
+			margin-inline-start: -2px;
+			border-inline: 1px solid CanvasText;
+		}
+
+		.gslider-before-after-handle {
+			border: 2px solid CanvasText;
+		}
+
+		/* A ring around the handle can have the color of the photo behind it. */
+		&:not(.is-pointer-focus) .gslider-before-after-range:focus-visible + .gslider-before-after-divider .gslider-before-after-handle {
+			outline: 2px solid CanvasText;
+			outline-offset: -7px;
 		}
 	}
 }

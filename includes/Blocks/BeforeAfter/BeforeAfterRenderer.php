@@ -115,7 +115,8 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
             $output .= '<span class="gslider-before-after-label is-before">' . esc_html( __( 'Before', 'gslider-blocks' ) ) . '</span>';
             $output .= '<span class="gslider-before-after-label is-after">' . esc_html( __( 'After', 'gslider-blocks' ) ) . '</span>';
             // The divider follows the input: the focus ring of the handle needs this order.
-            $output .= '<input type="range" class="gslider-before-after-range" min="0" max="100" step="1" value="' . esc_attr( (string) self::START_POSITION ) . '"';
+            // Without autocomplete="off" a browser puts the old value back after its Back button, but not the divider.
+            $output .= '<input type="range" class="gslider-before-after-range" min="0" max="100" step="1" autocomplete="off" value="' . esc_attr( (string) self::START_POSITION ) . '"';
             $output .= ' aria-label="' . esc_attr( __( 'Compare before and after', 'gslider-blocks' ) ) . '"';
             $output .= ' aria-valuetext="' . esc_attr( str_replace( '{value}', (string) self::START_POSITION, $value_text ) ) . '"';
             $output .= ' data-value-text="' . esc_attr( $value_text ) . '">';

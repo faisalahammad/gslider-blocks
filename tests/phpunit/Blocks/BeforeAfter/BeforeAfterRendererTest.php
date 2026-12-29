@@ -271,7 +271,7 @@ class BeforeAfterRendererTest {
 			. '<img src="https://example.com/after.jpg" class="gslider-before-after-image is-after" alt="" loading="lazy" decoding="async" draggable="false">'
 			. '<span class="gslider-before-after-label is-before">Before</span>'
 			. '<span class="gslider-before-after-label is-after">After</span>'
-			. '<input type="range" class="gslider-before-after-range" min="0" max="100" step="1" value="50" aria-label="Compare before and after" aria-valuetext="50% before" data-value-text="{value}% before">'
+			. '<input type="range" class="gslider-before-after-range" min="0" max="100" step="1" autocomplete="off" value="50" aria-label="Compare before and after" aria-valuetext="50% before" data-value-text="{value}% before">'
 			. '<div class="gslider-before-after-divider" aria-hidden="true"><span class="gslider-before-after-handle"></span></div>'
 			. '</div></figure></div>',
 			$html,

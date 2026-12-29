@@ -96,6 +96,12 @@ describe.each( [ 'ltr', 'rtl' ] )( 'dragToValue, %s', ( direction ) => {
 		}
 	);
 
+	it( 'stretches the last 48px before an edge', () => {
+		expect( value( 28 ) ).toBe( 6 );
+		expect( value( 48 ) ).toBe( 12 );
+		expect( value( 60 ) ).toBe( 15 );
+	} );
+
 	it( 'keeps the distance on the way', () => {
 		const hold = { x: at( 180 ), value: 50 };
 		expect( value( 100, hold ) ).toBe( 30 );

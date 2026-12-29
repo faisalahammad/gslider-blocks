@@ -541,10 +541,11 @@ it( 'only adds passive pointer listeners, and takes them all away', () => {
 		'removeEventListener'
 	);
 	const { wrapper, frame, picture, handle, moved, stop } = add();
-	const isOwn = ( [ type ] ) => /pointer|selectstart/.test( type );
+	const isOwn = ( [ type ] ) =>
+		/pointer|selectstart|^click$|^input$|^key|^blur$/.test( type );
 	const all = added.mock.calls.filter( isOwn );
-	const own = all.filter( ( [ type ] ) => type !== 'selectstart' );
-	expect( all ).toHaveLength( own.length + 1 );
+	const own = all.filter( ( [ type ] ) => /pointer/.test( type ) );
+	expect( all ).toHaveLength( own.length + 6 );
 	expect( own.map( ( [ type ] ) => type ).sort() ).toEqual( [
 		'lostpointercapture',
 		'pointercancel',
@@ -569,6 +570,303 @@ it( 'only adds passive pointer listeners, and takes them all away', () => {
 	send( picture, 'down', 100, 40 );
 	send( picture, 'up', 100, 40 );
 	expect( moved() ).toBe( '' );
+} );
+
+describe( 'with the range input', () => {
+	/**
+	 * Does what a key or the gesture of a screen reader does to the input.
+	 *
+	 * @param {HTMLInputElement} input The input.
+	 * @param {number}           value Its new value.
+	 */
+	const change = ( input, value ) => {
+		input.value = String( value );
+		input.dispatchEvent( new window.Event( 'input', { bubbles: true } ) );
+	};
+
+	/**
+	 * Sends a key.
+	 *
+	 * @param {HTMLInputElement} input   The input.
+	 * @param {string}           type    Type of the event.
+	 * @param {boolean}          repeat  Whether the key is held down.
+	 * @param {Object}           details The key, when it is not Page Up.
+	 * @return {boolean} Whether the browser goes on with the key.
+	 */
+	const key = ( input, type, repeat = false, details = {} ) =>
+		input.dispatchEvent(
+			new window.KeyboardEvent( type, {
+				key: 'PageUp',
+				repeat,
+				bubbles: true,
+				cancelable: true,
+				...details,
+			} )
+		);
+
+	const arrow = ( input, name, details ) =>
+		key( input, 'keydown', false, { key: `Arrow${ name }`, ...details } );
+
+	it.each( [ 'ltr', 'rtl' ] )(
+		'moves the divider in a frame that is %s',
+		( direction ) => {
+			const { input, moved, says } = add( { direction } );
+			change( input, 62 );
+			// The share of the before image, whatever side it is on.
+			expect( moved() ).toBe( '62%' );
+			expect( says() ).toEqual( [ '62', '62% before' ] );
+			change( input, 0 );
+			expect( moved() ).toBe( '0%' );
+			change( input, 100 );
+			expect( says() ).toEqual( [ '100', '100% before' ] );
+		}
+	);
+
+	it( 'goes on from where a drag ended', () => {
+		const { input, frame, handle, says, moved } = add();
+		send( handle, 'down', 200, 150 );
+		send( frame, 'move', 121, 150 );
+		send( frame, 'up', 121, 150 );
+		expect( moved() ).toBe( '30.25%' );
+		expect( says() ).toEqual( [ '30', '30% before' ] );
+		change( input, Number( input.value ) + 1 );
+		expect( moved() ).toBe( '31%' );
+	} );
+
+	it( 'marks a key that is held down, until it is let go', () => {
+		const { wrapper, input } = add();
+		const isHeld = () => wrapper.classList.contains( 'is-key-held' );
+		key( input, 'keydown' );
+		expect( isHeld() ).toBe( false );
+		key( input, 'keydown', true );
+		expect( isHeld() ).toBe( true );
+		key( input, 'keyup' );
+		expect( isHeld() ).toBe( false );
+
+		// The window can take the focus away before the key is let go.
+		key( input, 'keydown', true );
+		input.dispatchEvent( new window.Event( 'blur' ) );
+		expect( isHeld() ).toBe( false );
+	} );
+
+	it.each( [
+		[ 'ltr', 'Right', '51%' ],
+		[ 'ltr', 'Left', '49%' ],
+		[ 'rtl', 'Right', '49%' ],
+		[ 'rtl', 'Left', '51%' ],
+	] )(
+		'goes to the side of the key, %s and %s: %s',
+		( direction, name, result ) => {
+			const { input, moved, says } = add( { direction } );
+			const inputs = jest.fn();
+			document.body.addEventListener( 'input', inputs, { once: true } );
+			expect( arrow( input, name ) ).toBe( false );
+			expect( moved() ).toBe( result );
+			expect( says()[ 1 ] ).toBe( `${ result } before` );
+			// The event of the browser, for a script that listens to it.
+			expect( inputs ).toHaveBeenCalledTimes( 1 );
+		}
+	);
+
+	it( 'reads the direction at each key', () => {
+		const { frame, input, moved } = add();
+		arrow( input, 'Right' );
+		frame.style.direction = 'rtl';
+		arrow( input, 'Right' );
+		arrow( input, 'Right' );
+		expect( moved() ).toBe( '49%' );
+	} );
+
+	it( 'stops at the end without a word, and the page does not scroll', () => {
+		const { input, moved } = add( { start: '100%' } );
+		const inputs = jest.fn();
+		input.addEventListener( 'input', inputs );
+		expect( arrow( input, 'Right' ) ).toBe( false );
+		expect( inputs ).not.toHaveBeenCalled();
+		expect( moved() ).toBe( '' );
+	} );
+
+	it( 'goes on while the key is held down', () => {
+		const { wrapper, input, moved } = add();
+		arrow( input, 'Right' );
+		arrow( input, 'Right', { repeat: true } );
+		arrow( input, 'Right', { repeat: true } );
+		expect( moved() ).toBe( '53%' );
+		expect( wrapper.classList ).toContain( 'is-key-held' );
+	} );
+
+	it.each( [ 'ctrlKey', 'altKey', 'metaKey' ] )(
+		'leaves a shortcut with %s to the browser',
+		( modifier ) => {
+			const { input, moved } = add();
+			expect( arrow( input, 'Left', { [ modifier ]: true } ) ).toBe(
+				true
+			);
+			expect( moved() ).toBe( '' );
+		}
+	);
+
+	it.each( [
+		'ArrowUp',
+		'ArrowDown',
+		'PageUp',
+		'PageDown',
+		'Home',
+		'End',
+		'Tab',
+	] )( 'leaves %s to the browser', ( name ) => {
+		const { input, moved } = add();
+		expect( key( input, 'keydown', false, { key: name } ) ).toBe( true );
+		expect( key( input, 'keydown', true, { key: name } ) ).toBe( true );
+		expect( moved() ).toBe( '' );
+	} );
+
+	it( 'does nothing any more once it is stopped', () => {
+		const { wrapper, input, moved, stop } = add();
+		key( input, 'keydown', true );
+		stop();
+		expect( wrapper.classList ).not.toContain( 'is-key-held' );
+		change( input, 62 );
+		arrow( input, 'Right', { repeat: true } );
+		expect( moved() ).toBe( '' );
+		expect( wrapper.classList ).not.toContain( 'is-key-held' );
+	} );
+} );
+
+describe( 'the keyboard focus', () => {
+	const hasFocus = ( { input } ) => document.activeElement === input;
+	const click = ( target ) =>
+		target.dispatchEvent(
+			new window.MouseEvent( 'click', { bubbles: true } )
+		);
+
+	it.each( [
+		[ 'a mouse', {} ],
+		[ 'a finger', FINGER ],
+	] )( 'goes to the input after a press with %s', ( _, pointer ) => {
+		const comparison = add();
+		const { picture, handle, frame, input } = comparison;
+		const focus = jest.spyOn( input, 'focus' );
+		// A tap.
+		send( picture, 'down', 100, 40, pointer );
+		expect( hasFocus( comparison ) ).toBe( false );
+		send( picture, 'up', 100, 40, pointer );
+		expect( hasFocus( comparison ) ).toBe( true );
+		// The page does not jump.
+		expect( focus ).toHaveBeenCalledWith( { preventScroll: true } );
+		// What the browser sends after a tap takes it away in between.
+		input.blur();
+		click( frame );
+		expect( hasFocus( comparison ) ).toBe( true );
+
+		// A drag of the handle.
+		input.blur();
+		send( handle, 'down', 100, 150, pointer );
+		send( frame, 'move', 140, 150, pointer );
+		expect( hasFocus( comparison ) ).toBe( false );
+		send( frame, 'up', 140, 150, pointer );
+		expect( hasFocus( comparison ) ).toBe( true );
+	} );
+
+	it( 'shows no ring after a press, until a key is used', () => {
+		const { wrapper, picture, input } = add();
+		const isQuiet = () => wrapper.classList.contains( 'is-pointer-focus' );
+		const pressPicture = () => {
+			send( picture, 'down', 100, 40 );
+			send( picture, 'up', 100, 40 );
+		};
+		pressPicture();
+		expect( isQuiet() ).toBe( true );
+		input.dispatchEvent(
+			new window.KeyboardEvent( 'keydown', { key: 'ArrowRight' } )
+		);
+		expect( isQuiet() ).toBe( false );
+		// The visitor switches to another window and comes back.
+		pressPicture();
+		input.dispatchEvent( new window.Event( 'blur' ) );
+		expect( isQuiet() ).toBe( true );
+		// Tab comes back to it later.
+		input.blur();
+		expect( isQuiet() ).toBe( false );
+	} );
+
+	it( 'stays where it is on a page scroll and after a long press', () => {
+		const comparison = add();
+		const { picture, frame } = comparison;
+		send( picture, 'down', 100, 200, FINGER );
+		send( picture, 'move', 100, 150, FINGER );
+		send( picture, 'cancel', 0, 0, FINGER );
+		click( frame );
+		send( picture, 'down', 100, 40, FINGER );
+		time += 500;
+		send( picture, 'up', 100, 40, FINGER );
+		click( frame );
+		expect( hasFocus( comparison ) ).toBe( false );
+	} );
+
+	it( 'is not taken by the click of a press that moved nothing', () => {
+		const comparison = add();
+		const { picture, frame, input } = comparison;
+		// A drag of a finger, which no click follows.
+		send( picture, 'down', 100, 40, FINGER );
+		send( picture, 'move', 140, 40, FINGER );
+		send( picture, 'up', 140, 40, FINGER );
+		expect( hasFocus( comparison ) ).toBe( true );
+		input.blur();
+		send( picture, 'down', 100, 40, FINGER );
+		time += 500;
+		send( picture, 'up', 100, 40, FINGER );
+		click( frame );
+		expect( hasFocus( comparison ) ).toBe( false );
+	} );
+
+	it( 'is left to a link and a button in the frame', () => {
+		const comparison = add( {
+			inside: '<a href="#a">Read</a><button>Buy</button>',
+		} );
+		const { wrapper, picture } = comparison;
+		[ 'a', 'button' ].forEach( ( name ) => {
+			const target = wrapper.querySelector( name );
+			// A drag of a finger is not followed by a click.
+			send( picture, 'down', 100, 40, FINGER );
+			send( picture, 'up', 100, 40, FINGER );
+			target.focus();
+			send( target, 'down', 100, 40 );
+			send( target, 'up', 100, 40 );
+			click( target );
+			expect( document.activeElement ).toBe( target );
+			// Enter sends a click without a press.
+			send( picture, 'down', 100, 40, FINGER );
+			send( picture, 'up', 100, 40, FINGER );
+			target.focus();
+			click( target );
+			expect( document.activeElement ).toBe( target );
+		} );
+	} );
+} );
+
+it( 'takes the handle where it is in the middle of a glide', () => {
+	const { frame, handle, moved, says } = add();
+	frame.style.setProperty( '--gslider-ba-position', '80%' );
+	// On its way from 50% to 80%.
+	window.getComputedStyle.mockImplementation( () => ( {
+		direction: 'ltr',
+		getPropertyValue: () => '61.234%',
+	} ) );
+	send( handle, 'down', 245, 150 );
+	expect( moved() ).toBe( '61.23%' );
+	expect( says()[ 0 ] ).toBe( '61' );
+	send( frame, 'move', 249, 150 );
+	expect( moved() ).toBe( '62.23%' );
+} );
+
+it( 'takes a press around a small handle as one on the handle', () => {
+	const { wrapper, frame, moved } = add();
+	const area = wrapper.querySelector( '.gslider-before-after-divider' );
+	send( area, 'down', 210, 150, FINGER );
+	expect( wrapper.classList ).toContain( 'is-dragging' );
+	send( frame, 'move', 214, 150, FINGER );
+	expect( moved() ).toBe( '51%' );
 } );
 
 it( 'writes a pattern with markup in it as text', () => {

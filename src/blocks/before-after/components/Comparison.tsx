@@ -64,6 +64,8 @@ const Comparison = ( { attributes, media = {} }: ComparisonProps ) => {
 					min="0"
 					max="100"
 					step="1"
+					// A browser would put the old value back, but not the divider.
+					autoComplete="off"
 					// Not `value`: the script moves the input, React does not.
 					defaultValue={ START_POSITION }
 					aria-label={ __(

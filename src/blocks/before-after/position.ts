@@ -25,12 +25,14 @@ export interface Hold {
 }
 
 /**
- * Place in px from the edge that is 0: in a right-to-left frame the right one.
- * @param x
- * @param root0
- * @param root0.left
- * @param root0.right
- * @param direction
+ * Measures a place from the edge that is 0: in a right-to-left frame the right one.
+ *
+ * @param x           Place from the left edge of the window, in px.
+ * @param frame       The frame, as `getBoundingClientRect()` gives it.
+ * @param frame.left
+ * @param frame.right
+ * @param direction   Direction of the frame.
+ * @return Place from that edge, in px.
  */
 const fromEdge = ( x: number, { left, right }: Edges, direction: string ) =>
 	direction === 'rtl' ? right - x : x - left;
@@ -87,11 +89,10 @@ export const dragToValue = (
 	const passed = fromEdge( x, frame, direction );
 
 	// The stretched parts leave out the place where the handle was taken.
-	const stretch = Math.min( STRETCH, width / 2 );
 	const held = hold ? fromEdge( hold.x, frame, direction ) : width / 2;
 	const distance = hold ? ( hold.value / 100 ) * width - held : 0;
-	const start = Math.min( stretch, held );
-	const startOfEnd = Math.min( stretch, width - held );
+	const start = Math.min( STRETCH, held );
+	const startOfEnd = Math.min( STRETCH, width - held );
 
 	let place = passed + distance;
 	if ( passed < start ) {

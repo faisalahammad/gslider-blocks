@@ -1,7 +1,8 @@
 /**
  * Before/After Block - One comparison.
- * Moves the divider with a mouse, a finger or a pen. The page keeps scrolling:
- * nothing here prevents the default of a touch or measures an image.
+ * Moves the divider with a mouse, a finger or a pen, and with the range input
+ * for a keyboard or a screen reader. The page keeps scrolling: nothing here
+ * prevents the default of a touch or measures an image.
  */
 
 import {
@@ -20,7 +21,9 @@ const TAP_TIME = 300;
 
 /** What starts a press. A link, a button or a text in the frame does not. */
 const PICTURE = '.gslider-before-after-image';
-const HANDLE = '.gslider-before-after-handle';
+
+/** The handle and an area around it, in case the handle is drawn small. */
+const HANDLE = '.gslider-before-after-divider';
 
 interface Press {
 	pointerId: number;
@@ -58,6 +61,8 @@ export const initComparison = ( wrapper: HTMLElement ): ( () => void ) => {
 	// The canvas of the editor is a page of its own.
 	const view = frame.ownerDocument.defaultView ?? window;
 	let press: Press | null = null;
+	/** Whether the last press was one for the divider. */
+	let wasUsed = false;
 
 	/** The position on the screen: where a visitor left it, or the start of this device. */
 	const currentValue = () => {
@@ -95,9 +100,26 @@ export const initComparison = ( wrapper: HTMLElement ): ( () => void ) => {
 		press = null;
 	};
 
+	/**
+	 * Not a link, a button or a text that stands in the frame.
+	 * @param target
+	 */
+	const isPicture = ( target: Element ) =>
+		target === frame ||
+		!! target.closest( PICTURE ) ||
+		!! target.closest( HANDLE );
+
+	// The arrow keys go on from where a press left the divider. A browser shows
+	// the ring for a focus that a script gives, so a class hides it until a key
+	// is used.
+	const takeFocus = () => {
+		input.focus( { preventScroll: true } );
+		wrapper.classList.add( 'is-pointer-focus' );
+	};
+
 	const onDown = ( event: PointerEvent ) => {
 		const target = event.target as Element;
-		const isHandle = !! target.closest( HANDLE );
+		wasUsed = false;
 		// A comparison that was taken out of the page during a press never heard
 		// of its end.
 		if ( press && ! frame.hasPointerCapture( press.pointerId ) ) {
@@ -112,7 +134,7 @@ export const initComparison = ( wrapper: HTMLElement ): ( () => void ) => {
 			press ||
 			! event.isPrimary ||
 			event.button !== 0 ||
-			! ( isHandle || target === frame || target.closest( PICTURE ) )
+			! isPicture( target )
 		) {
 			return;
 		}
@@ -128,9 +150,14 @@ export const initComparison = ( wrapper: HTMLElement ): ( () => void ) => {
 			written: frame.style.getPropertyValue( POSITION ),
 			isDragging: false,
 		};
-		if ( isHandle ) {
-			press.hold = { x: event.clientX, value: currentValue() };
+		if ( target.closest( HANDLE ) ) {
+			const value = currentValue();
+			press.hold = { x: event.clientX, value };
 			startDrag( press );
+			// In the middle of a glide the divider stops under the finger.
+			if ( press.written ) {
+				moveTo( value );
+			}
 		}
 		frame.setPointerCapture( event.pointerId );
 	};
@@ -178,12 +205,25 @@ export const initComparison = ( wrapper: HTMLElement ): ( () => void ) => {
 				event.clientX - press.x,
 				event.clientY - press.y
 			) && event.timeStamp - press.time < TAP_TIME;
-		if ( ! press.isDragging && ( press.isMouse || isTap ) ) {
-			moveTo(
-				pointToValue( event.clientX, press.frame, press.direction )
-			);
-		}
+		const { isDragging, isMouse, frame: rect, direction } = press;
 		forget();
+		if ( ! isDragging && ! isMouse && ! isTap ) {
+			return;
+		}
+		if ( ! isDragging ) {
+			moveTo( pointToValue( event.clientX, rect, direction ) );
+		}
+		wasUsed = true;
+		takeFocus();
+	};
+
+	// After a tap the browser sends the events of a mouse too, and its press
+	// takes the focus away again.
+	const onClick = ( event: MouseEvent ) => {
+		if ( wasUsed && isPicture( event.target as Element ) ) {
+			takeFocus();
+		}
+		wasUsed = false;
 	};
 
 	// The browser took the press for a page scroll, maybe after a drag had
@@ -219,6 +259,52 @@ export const initComparison = ( wrapper: HTMLElement ): ( () => void ) => {
 		}
 	};
 
+	// The other keys and the gesture of a screen reader change the input by
+	// themselves.
+	const onInput = () => moveTo( Number( input.value ) );
+
+	// The glide of one key press is too slow for a key that is held down.
+	const onKeyDown = ( event: KeyboardEvent ) => {
+		wrapper.classList.toggle( 'is-key-held', event.repeat );
+		wrapper.classList.remove( 'is-pointer-focus' );
+
+		// Safari does not turn these two around in a right-to-left frame. Here
+		// the divider goes to the side of the key in every browser.
+		const isRight = event.key === 'ArrowRight';
+		if (
+			( ! isRight && event.key !== 'ArrowLeft' ) ||
+			event.ctrlKey ||
+			event.altKey ||
+			event.metaKey
+		) {
+			return;
+		}
+		event.preventDefault();
+		const before = input.value;
+		if (
+			isRight ===
+			( view.getComputedStyle( frame ).direction !== 'rtl' )
+		) {
+			input.stepUp();
+		} else {
+			input.stepDown();
+		}
+		if ( input.value !== before ) {
+			input.dispatchEvent(
+				new view.Event( 'input', { bubbles: true, composed: true } )
+			);
+		}
+	};
+	const onKeyUp = () => wrapper.classList.remove( 'is-key-held' );
+	const onBlur = () => {
+		onKeyUp();
+		// Another window has the focus now: the input gets it back later, still
+		// without a key.
+		if ( frame.ownerDocument.activeElement !== input ) {
+			wrapper.classList.remove( 'is-pointer-focus' );
+		}
+	};
+
 	const listeners = {
 		pointerdown: onDown,
 		pointermove: onMove,
@@ -231,6 +317,11 @@ export const initComparison = ( wrapper: HTMLElement ): ( () => void ) => {
 		frame.addEventListener( type, listeners[ type ], { passive: true } )
 	);
 	frame.addEventListener( 'selectstart', onSelect );
+	frame.addEventListener( 'click', onClick );
+	input.addEventListener( 'input', onInput );
+	input.addEventListener( 'keydown', onKeyDown );
+	input.addEventListener( 'keyup', onKeyUp );
+	input.addEventListener( 'blur', onBlur );
 
 	tellInput( currentValue() );
 
@@ -239,6 +330,12 @@ export const initComparison = ( wrapper: HTMLElement ): ( () => void ) => {
 			frame.removeEventListener( type, listeners[ type ] )
 		);
 		frame.removeEventListener( 'selectstart', onSelect );
+		frame.removeEventListener( 'click', onClick );
+		input.removeEventListener( 'input', onInput );
+		input.removeEventListener( 'keydown', onKeyDown );
+		input.removeEventListener( 'keyup', onKeyUp );
+		input.removeEventListener( 'blur', onBlur );
+		wrapper.classList.remove( 'is-key-held', 'is-pointer-focus' );
 		forget();
 	};
 };
