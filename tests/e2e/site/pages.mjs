@@ -70,6 +70,20 @@ const SLIDES = {
 	} ) ),
 };
 
+/** The two sample pictures of the plugin, by address. */
+const COMPARISON = [
+	'before-after',
+	{},
+	[
+		{
+			beforeUrl: `${ IMAGES }/before-after-1-before.svg`,
+			beforeAlt: 'Old kitchen',
+			afterUrl: `${ IMAGES }/before-after-1-after.svg`,
+			afterAlt: 'New kitchen',
+		},
+	],
+];
+
 /** Slides of the Image Slider: two looping videos, an image, a video with a play button. */
 const LOOPS = SLIDES[ 'image-slider' ]
 	.slice( 0, 4 )
@@ -1634,6 +1648,31 @@ const PAGES = {
 	// Saved in the editor by version 1.2.1, the last one with a single lightbox
 	// switch for all devices. Only the image addresses were changed.
 	'image-lightbox-old': 'image-lightbox-old.html',
+	'before-after': [ COMPARISON ],
+	'before-after-two': [ COMPARISON, COMPARISON ],
+	// One in a closed Details block, one in a Group that the test shows.
+	'before-after-hidden': [
+		'<!-- wp:html --><style>.e2e-hidden { display: none; }</style><!-- /wp:html -->',
+		'<!-- wp:details --><details class="wp-block-details"><summary>Open</summary>',
+		COMPARISON,
+		'</details><!-- /wp:details -->',
+		'<!-- wp:group {"className":"e2e-hidden"} --><div class="wp-block-group e2e-hidden">',
+		COMPARISON,
+		'</div><!-- /wp:group -->',
+	],
+	// Under a bar that sticks to the top of the window, as low as the bar of a
+	// theme can be.
+	'before-after-sticky': [
+		'<!-- wp:html --><style>.e2e-sticky { z-index: 1 !important; }</style><!-- /wp:html -->',
+		'<!-- wp:group {"className":"e2e-sticky","style":{"position":{"type":"sticky","top":"0px"},"color":{"background":"#ffffff"}}} --><div class="wp-block-group e2e-sticky has-background" style="background-color:#ffffff">',
+		...times(
+			3,
+			() => '<!-- wp:paragraph --><p>Sticky bar</p><!-- /wp:paragraph -->'
+		),
+		'</div><!-- /wp:group -->',
+		COMPARISON,
+		'<!-- wp:html --><div style="height: 1500px"></div><!-- /wp:html -->',
+	],
 	'two-sliders': [
 		[ 'post-carousel', POSTS ],
 		[ 'product-carousel', PRODUCTS ],

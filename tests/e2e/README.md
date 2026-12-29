@@ -48,7 +48,7 @@ To keep the site running between runs, start it in another terminal with `node t
 
 ## Adding saved markup
 
-WordPress filters what a user without the `unfiltered_html` capability saves, an Author for example. What it takes out differs between versions. Add a case for new markup to the frozen files of the block (`src/blocks/image-slider/test/fixtures/save/`). The test site then stores it as an Author, and it has to be valid in the editor on the default version and on 6.6, the oldest one whose editor loads the blocks, without a new entry in `known-filtered-failures.json`:
+WordPress filters what a user without the `unfiltered_html` capability saves, an Author for example. What it takes out differs between versions. Add a case for new markup to the frozen files of the block (`src/blocks/image-slider/test/fixtures/save/`), and the files of another block to `FILTERED_FIXTURES` in `site/server.mjs`. The test site then stores it as an Author, and it has to be valid in the editor on the default version and on 6.6, the oldest one whose editor loads the blocks, without a new entry in `known-filtered-failures.json`:
 
 ```bash
 npm run test:e2e -- -g "without unfiltered_html|an Author saves"
@@ -60,5 +60,7 @@ An entry of that list has the case, the WordPress versions it fails on, what the
 ## Add a slider
 
 Add a page to `PAGES` in `site/pages.mjs` and a line to `SLIDERS` in `specs/sliders.spec.js`. The arrow, dot, swipe and phone tests then run for it. A new pattern in `patterns/` is tested without any change.
+
+The Before/After block is not a slider. Its tests are in `specs/before-after.spec.js`, on the pages `before-after*`. A new setting gets its own test there, and a page of its own when it needs one.
 
 Check what can be seen, not what Swiper reports: a slider can be on the right slide by its own count and still show an empty slot.

@@ -107,6 +107,26 @@ foreach ( WP_Block_Patterns_Registry::get_instance()->get_all_registered() as $g
 	}
 }
 
+// A comparison of two pictures of the media library. Only this site knows their IDs.
+$gslider_e2e_item = array( 'id' => 'e2emedia' );
+foreach ( array( 'before', 'after' ) as $gslider_e2e_i => $gslider_e2e_side ) {
+	$gslider_e2e_id                               = $gslider_e2e_image( "comparison-$gslider_e2e_side", 2 + 4 * $gslider_e2e_i );
+	$gslider_e2e_item[ "{$gslider_e2e_side}Id" ]  = $gslider_e2e_id;
+	$gslider_e2e_item[ "{$gslider_e2e_side}Url" ] = wp_get_attachment_url( $gslider_e2e_id );
+	$gslider_e2e_item[ "{$gslider_e2e_side}Alt" ] = "Picture $gslider_e2e_side";
+}
+$gslider_e2e_pages['before-after-media'] = serialize_block(
+	array(
+		'blockName'    => 'gslider-blocks/before-after',
+		'attrs'        => array(
+			'blockId' => 'gslider-before-after-e2emedia',
+			'items'   => array( $gslider_e2e_item ),
+		),
+		'innerBlocks'  => array(),
+		'innerContent' => array(),
+	)
+);
+
 foreach ( $gslider_e2e_pages as $gslider_e2e_slug => $gslider_e2e_content ) {
 	wp_insert_post(
 		wp_slash(

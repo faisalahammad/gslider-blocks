@@ -16,6 +16,7 @@ if ( ! process.env.CI ) {
 /** Name of every block a user can insert. */
 const BLOCKS = [
 	'base',
+	'before-after',
 	'flexi-content',
 	'image-slider',
 	'logo-carousel',
@@ -497,7 +498,11 @@ test( 'undo takes back a style change in every block', async ( { page } ) => {
 				id
 			);
 		const style = async () => ( await attributes() ).blockStyle;
-		await expect.poll( style ).toBeTruthy();
+		const blockId = async () => ( await attributes() ).blockId;
+		// A comparison without a setting has no CSS of its own.
+		await expect
+			.poll( block === 'before-after' ? blockId : style )
+			.toBeTruthy();
 		const before = ( await attributes() )[ color ];
 
 		await page.evaluate(
@@ -2015,6 +2020,88 @@ test( 'a mouse press on a slide or a thumbnail selects the image slider', async 
 		'Alt 3'
 	);
 	await expect.poll( selected ).toBe( 'gslider-blocks/image-slider' );
+} );
+
+/**
+ * Opens the page "before-after" in the editor.
+ *
+ * @param {Object} page Playwright page.
+ * @return {Promise<Object>} The frame of the comparison, and what the editor says.
+ */
+const openComparison = async ( page ) => {
+	await signIn( page );
+	const response = await page.request.get(
+		'/wp-json/wp/v2/pages?slug=before-after'
+	);
+	const [ { id } ] = await response.json();
+	await page.goto( `/wp-admin/post.php?post=${ id }&action=edit` );
+	await editorReady( page );
+	const frame = page
+		.frameLocator( 'iframe[name="editor-canvas"]' )
+		.locator( '.gslider-before-after-frame' );
+	const handle = frame.locator( '.gslider-before-after-handle' );
+	await expect( handle ).toBeVisible();
+	await frame.scrollIntoViewIfNeeded();
+	return {
+		frame,
+		/** Place of the handle, in percent of the width. */
+		place: async () => {
+			const outer = await frame.boundingBox();
+			const inner = await handle.boundingBox();
+			return Math.round(
+				( ( inner.x + inner.width / 2 - outer.x ) / outer.width ) * 100
+			);
+		},
+		selected: () =>
+			page.evaluate(
+				() =>
+					window.wp.data
+						.select( 'core/block-editor' )
+						.getSelectedBlock()?.name
+			),
+		isChanged: () =>
+			page.evaluate( () =>
+				window.wp.data.select( 'core/editor' ).isEditedPostDirty()
+			),
+	};
+};
+
+test( 'the first click on a comparison only selects the block', async ( {
+	page,
+} ) => {
+	const { frame, place, selected } = await openComparison( page );
+	expect( await selected() ).toBeUndefined();
+	const { width } = await frame.boundingBox();
+	const position = { x: width / 4, y: 20 };
+
+	await frame.click( { position } );
+	await expect.poll( selected ).toBe( 'gslider-blocks/before-after' );
+	expect( await place() ).toBe( 50 );
+	// The handle glides, so it has hardly moved yet. The input changes at once.
+	expect(
+		await frame.locator( '.gslider-before-after-range' ).inputValue()
+	).toBe( '50' );
+
+	// The second one shows that the first could have moved the divider.
+	await frame.click( { position } );
+	await expect.poll( place ).toBe( 25 );
+} );
+
+test( 'a drag on a comparison does not mark the post as changed', async ( {
+	page,
+} ) => {
+	const { frame, place, selected, isChanged } = await openComparison( page );
+	await frame.click( { position: { x: 20, y: 20 } } );
+	await expect.poll( selected ).toBe( 'gslider-blocks/before-after' );
+
+	const box = await frame.boundingBox();
+	const y = box.y + box.height / 2;
+	await page.mouse.move( box.x + box.width / 2, y );
+	await page.mouse.down();
+	await page.mouse.move( box.x + box.width * 0.3, y, { steps: 8 } );
+	await page.mouse.up();
+	await expect.poll( place ).toBe( 30 );
+	expect( await isChanged() ).toBe( false );
 } );
 
 /**

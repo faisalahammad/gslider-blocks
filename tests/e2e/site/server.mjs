@@ -50,6 +50,8 @@ const FILTERED_FIXTURES = [
 	'src/blocks/image-slider/test/fixtures/save/*.html',
 	// A slider with its styles. The files above are saved without them.
 	'src/blocks/image-slider/test/fixtures/content/1.2.3-icon-arrows.html',
+	// A block that PHP prints. The addresses of its images hold an "&".
+	'src/blocks/before-after/test/fixtures/content/author.html',
 ];
 
 const readFilteredCases = () => {

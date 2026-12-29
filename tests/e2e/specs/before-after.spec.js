@@ -1,0 +1,597 @@
+/**
+ * The Before/After block on a page, used with a mouse, a finger and keys. The
+ * pages come from tests/e2e/site/pages.mjs and seed.php.
+ */
+const { test, expect, Slider } = require( '../slider' );
+
+/** The center of the handle keeps this distance in px from the edges. */
+const EDGE = 28;
+
+class Comparison {
+	/**
+	 * @param {Object} page  Playwright page.
+	 * @param {number} index Which one on the page.
+	 */
+	constructor( page, index = 0 ) {
+		this.page = page;
+		this.root = page
+			.locator( '.gslider-before-after-wrapper' )
+			.nth( index );
+		this.frame = this.root.locator( '.gslider-before-after-frame' );
+		this.images = this.root.locator( '.gslider-before-after-image' );
+		this.handle = this.root.locator( '.gslider-before-after-handle' );
+		this.input = this.root.locator( '.gslider-before-after-range' );
+	}
+
+	/**
+	 * Scrolls to it. Its images load only then.
+	 */
+	async show() {
+		await this.frame.evaluate( ( frame ) =>
+			frame.scrollIntoView( { block: 'center', behavior: 'instant' } )
+		);
+	}
+
+	/**
+	 * Scrolls to it and waits for its images.
+	 */
+	async ready() {
+		await this.show();
+		await expect
+			.poll( () =>
+				this.images.evaluateAll( ( images ) =>
+					images.map(
+						( image ) => image.complete && image.naturalWidth > 0
+					)
+				)
+			)
+			.toEqual( [ true, true ] );
+		return this;
+	}
+
+	/**
+	 * What a visitor sees: how much of the before image shows from the left, in
+	 * percent, and whether the handle stands where it ends.
+	 *
+	 * @return {Promise<Object>} That, and what the range input says.
+	 */
+	look() {
+		return this.root.evaluate( ( root, edge ) => {
+			const find = ( name ) =>
+				root.querySelector( `.gslider-before-after-${ name }` );
+			const box = find( 'frame' ).getBoundingClientRect();
+			// An image is not hit where it is cut off.
+			const imageAt = ( x ) => {
+				const image = document
+					.elementsFromPoint( box.left + x, box.top + 10 )
+					.find( ( element ) =>
+						element.matches( '.gslider-before-after-image' )
+					);
+				if ( ! image ) {
+					return 'none';
+				}
+				return image.classList.contains( 'is-before' )
+					? 'before'
+					: 'after';
+			};
+			let shown = 0;
+			while ( shown < box.width && imageAt( shown + 0.5 ) === 'before' ) {
+				shown++;
+			}
+			const handle = find( 'handle' ).getBoundingClientRect();
+			const center = handle.left + handle.width / 2 - box.left;
+			const line = Math.min( Math.max( shown, edge ), box.width - edge );
+			const input = find( 'range' );
+			return {
+				before: Math.round( ( shown / box.width ) * 100 ),
+				isAfterThere:
+					shown >= box.width ||
+					imageAt( box.width - 0.5 ) === 'after',
+				isHandleThere: Math.abs( center - line ) <= 1.5,
+				value: input.value,
+				text: input.getAttribute( 'aria-valuetext' ),
+			};
+		}, EDGE );
+	}
+
+	/**
+	 * Expects the divider at a place, once it stands still.
+	 *
+	 * @param {number} value Share of the before image, in percent.
+	 */
+	async expectAt( value ) {
+		await expect
+			.poll( () => this.look() )
+			.toEqual( {
+				before: value,
+				isAfterThere: true,
+				isHandleThere: true,
+				value: String( value ),
+				text: `${ value }% before`,
+			} );
+	}
+
+	/**
+	 * A point on the picture.
+	 *
+	 * @param {number} across Percent from the left.
+	 * @param {number} down   Percent from the top.
+	 * @return {Promise<number[]>} Place in the window.
+	 */
+	async point( across, down = 25 ) {
+		const box = await this.frame.boundingBox();
+		return [
+			box.x + ( box.width * across ) / 100,
+			box.y + ( box.height * down ) / 100,
+		];
+	}
+
+	/**
+	 * Drags the handle with the mouse. It follows at once, not only after the
+	 * release.
+	 *
+	 * @param {number[]} stops Percent from the left, one after the other.
+	 */
+	async drag( ...stops ) {
+		const { mouse } = this.page;
+		const box = await this.handle.boundingBox();
+		await mouse.move( box.x + box.width / 2, box.y + box.height / 2 );
+		await mouse.down();
+		for ( const stop of stops ) {
+			await mouse.move( ...( await this.point( stop, 50 ) ), {
+				steps: 6,
+			} );
+			await this.expectAt( Math.min( Math.max( stop, 0 ), 100 ) );
+		}
+		await mouse.up();
+	}
+
+	/**
+	 * Moves a finger over the picture. Works in Chromium only.
+	 *
+	 * @param {number[]} from Start in the window.
+	 * @param {number[]} to   End.
+	 */
+	async swipe( from, to ) {
+		await new Slider( this.page ).dragFinger(
+			Array.from( { length: 13 }, ( _, step ) =>
+				from.map(
+					( start, axis ) =>
+						start + ( ( to[ axis ] - start ) * step ) / 12
+				)
+			)
+		);
+	}
+}
+
+const open = async ( page, slug = 'before-after' ) => {
+	await page.goto( `/${ slug }/` );
+	return new Comparison( page ).ready();
+};
+
+const scrolled = ( page ) => page.evaluate( () => window.scrollY );
+
+// The `page` of the tests notices an error that is thrown, not one that is logged.
+let logged = [];
+test.beforeEach( ( { page } ) => {
+	logged = [];
+	page.on( 'console', ( message ) => {
+		if ( message.type() === 'error' ) {
+			logged.push( message.text() );
+		}
+	} );
+} );
+test.afterEach( () => {
+	expect( logged, 'errors in the console' ).toEqual( [] );
+} );
+
+test( 'before-after: the handle follows the mouse and stops at both ends', async ( {
+	page,
+} ) => {
+	const comparison = await open( page );
+	await comparison.expectAt( 50 );
+	await comparison.drag( 30, 70, 105, -5, 40 );
+	// The mouse is up: the divider stays where it was left.
+	await page.mouse.move( ...( await comparison.point( 80 ) ) );
+	await comparison.expectAt( 40 );
+} );
+
+test( 'before-after: a click on the picture moves the divider there', async ( {
+	page,
+} ) => {
+	const comparison = await open( page );
+	for ( const place of [ 25, 80 ] ) {
+		await page.mouse.click( ...( await comparison.point( place ) ) );
+		await comparison.expectAt( place );
+	}
+} );
+
+test( 'before-after: the keys of a range input move the divider, not the page', async ( {
+	page,
+} ) => {
+	const comparison = await open( page );
+	await comparison.input.focus();
+	const top = await scrolled( page );
+	for ( const [ key, value ] of [
+		[ 'ArrowRight', 51 ],
+		[ 'ArrowUp', 52 ],
+		[ 'ArrowLeft', 51 ],
+		[ 'ArrowDown', 50 ],
+		[ 'PageUp', 60 ],
+		[ 'PageDown', 50 ],
+		[ 'Home', 0 ],
+		[ 'ArrowLeft', 0 ],
+		[ 'End', 100 ],
+		[ 'ArrowRight', 100 ],
+	] ) {
+		await page.keyboard.press( key );
+		await comparison.expectAt( value );
+	}
+	expect( await scrolled( page ) ).toBe( top );
+} );
+
+test( 'before-after: the control and the divider agree after the Back button', async ( {
+	page,
+} ) => {
+	// The page is loaded again, not taken from the memory of the browser.
+	await page.route( '**/before-after/', async ( route ) => {
+		const response = await route.fetch();
+		await route.fulfill( {
+			response,
+			headers: { ...response.headers(), 'cache-control': 'no-store' },
+		} );
+	} );
+	const comparison = await open( page );
+	await page.mouse.click( ...( await comparison.point( 80 ) ) );
+	await comparison.expectAt( 80 );
+	await page.goto( '/ready/' );
+	await page.goBack();
+	await comparison.ready();
+	await comparison.expectAt( 50 );
+	await comparison.input.focus();
+	await page.keyboard.press( 'ArrowRight' );
+	await comparison.expectAt( 51 );
+} );
+
+test.describe( 'before-after on a phone', () => {
+	test.use( { viewport: { width: 390, height: 844 }, hasTouch: true } );
+
+	test( 'a tap moves the divider', async ( { page } ) => {
+		const comparison = await open( page );
+		await page.touchscreen.tap( ...( await comparison.point( 25 ) ) );
+		await comparison.expectAt( 25 );
+	} );
+
+	test( 'a swipe up scrolls the page and leaves the divider', async ( {
+		page,
+		browserName,
+	} ) => {
+		test.skip( browserName !== 'chromium', 'No finger can be sent.' );
+		const comparison = await open( page, 'before-after-sticky' );
+		// From the picture, and from the handle.
+		for ( const start of [
+			[ 80, 70 ],
+			[ 50, 50 ],
+		] ) {
+			await comparison.show();
+			const top = await scrolled( page );
+			const [ x, y ] = await comparison.point( ...start );
+			await comparison.swipe( [ x, y ], [ x, y - 220 ] );
+			await expect
+				.poll( () => scrolled( page ) )
+				.toBeGreaterThan( top + 100 );
+			await comparison.show();
+			await comparison.expectAt( 50 );
+		}
+	} );
+
+	test( 'a swipe sideways moves the divider, not the page', async ( {
+		page,
+		browserName,
+	} ) => {
+		test.skip( browserName !== 'chromium', 'No finger can be sent.' );
+		const comparison = await open( page, 'before-after-sticky' );
+		const place = () =>
+			page.evaluate( () => [ window.scrollX, window.scrollY ] );
+		const before = await place();
+		// A finger seldom goes quite straight.
+		await comparison.swipe(
+			await comparison.point( 80, 20 ),
+			await comparison.point( 30, 30 )
+		);
+		await comparison.expectAt( 30 );
+		// The handle, from where it is now.
+		await comparison.swipe(
+			await comparison.point( 30, 50 ),
+			await comparison.point( 70, 50 )
+		);
+		await comparison.expectAt( 70 );
+		expect( await place() ).toEqual( before );
+	} );
+} );
+
+test( 'before-after: two on a page move on their own', async ( { page } ) => {
+	const first = await open( page, 'before-after-two' );
+	const second = new Comparison( page, 1 );
+	await first.drag( 30 );
+	await second.ready();
+	await second.expectAt( 50 );
+	await page.mouse.click( ...( await second.point( 80 ) ) );
+	await second.expectAt( 80 );
+	await first.show();
+	await first.expectAt( 30 );
+} );
+
+for ( const [ index, name, reveal ] of [
+	[ 0, 'a closed Details block', ( page ) => page.click( 'summary' ) ],
+	[
+		1,
+		'a hidden Group',
+		( page ) =>
+			page
+				.locator( '.e2e-hidden' )
+				.evaluate( ( group ) =>
+					group.classList.remove( 'e2e-hidden' )
+				),
+	],
+] ) {
+	test( `before-after: works in ${ name } once it is shown`, async ( {
+		page,
+	} ) => {
+		await page.goto( '/before-after-hidden/' );
+		const comparison = new Comparison( page, index );
+		await expect( comparison.root ).toBeAttached();
+		await expect( comparison.frame ).toBeHidden();
+		await reveal( page );
+		await comparison.ready();
+		const { height } = await comparison.frame.boundingBox();
+		expect( height ).toBeGreaterThan( 100 );
+		await comparison.expectAt( 50 );
+		await comparison.drag( 30 );
+	} );
+}
+
+test( 'before-after: has its final height and works before the images arrive', async ( {
+	page,
+} ) => {
+	let release;
+	const held = new Promise( ( done ) => ( release = done ) );
+	await page.route( '**/uploads/**/comparison-*', async ( route ) => {
+		await held;
+		await route.continue();
+	} );
+	await page.goto( '/before-after-media/', {
+		waitUntil: 'domcontentloaded',
+	} );
+	const comparison = new Comparison( page );
+	await comparison.show();
+	const early = await comparison.frame.boundingBox();
+	// The pictures are 800 by 500.
+	expect( early.height / early.width ).toBeCloseTo( 5 / 8, 2 );
+	await comparison.drag( 30 );
+	expect(
+		await comparison.images.evaluateAll( ( images ) =>
+			images.some( ( image ) => image.naturalWidth > 0 )
+		)
+	).toBe( false );
+
+	release();
+	await comparison.ready();
+	const late = await comparison.frame.boundingBox();
+	expect( late.height ).toBeCloseTo( early.height, 0 );
+	await comparison.expectAt( 30 );
+} );
+
+test( 'before-after: images of the media library have their sizes', async ( {
+	page,
+} ) => {
+	const comparison = await open( page, 'before-after-media' );
+	for ( const side of [ 'before', 'after' ] ) {
+		const image = comparison.root.locator( `img.is-${ side }` );
+		await expect( image ).toHaveAttribute( 'alt', `Picture ${ side }` );
+		await expect( image ).toHaveAttribute( 'width', '800' );
+		await expect( image ).toHaveAttribute( 'height', '500' );
+		// As wide as the window. WordPress puts "auto" before it since 6.7.
+		await expect( image ).toHaveAttribute( 'sizes', /^(auto, )?100vw$/ );
+		await expect( image ).toHaveAttribute(
+			'srcset',
+			new RegExp( `comparison-${ side }-300x\\d+\\.png 300w` )
+		);
+	}
+} );
+
+test( 'before-after: works on a page that an Author saves', async ( {
+	page,
+} ) => {
+	const comparison = await open( page, 'filtered-before-after-author' );
+	// The filter writes `&` as `&amp;`. The browser has to ask for `&` again.
+	const queries = await comparison.images.evaluateAll( ( images ) =>
+		images.map( ( { src } ) => new URL( src ).search )
+	);
+	expect( queries ).toEqual( [ '?size=large&v=2', '?size=large&v=2' ] );
+	await expect( comparison.images.first() ).toHaveAttribute(
+		'alt',
+		'Kitchen & hall, old'
+	);
+	await comparison.expectAt( 50 );
+	await comparison.drag( 30 );
+} );
+
+test( 'before-after: a sticky bar stays on top and keeps the press', async ( {
+	page,
+} ) => {
+	const comparison = await open( page, 'before-after-sticky' );
+	const bar = page.locator( '.e2e-sticky' );
+	for ( const part of [ 'handle', 'label.is-before', 'label.is-after' ] ) {
+		// The part goes under the middle of the bar.
+		const element = comparison.root.locator(
+			`.gslider-before-after-${ part }`
+		);
+		const { y, height } = await element.boundingBox();
+		const barHeight = ( await bar.boundingBox() ).height;
+		await page.evaluate(
+			( distance ) =>
+				window.scrollBy( { top: distance, behavior: 'instant' } ),
+			y + height / 2 - barHeight / 2
+		);
+		await expect
+			.poll( async () => Math.round( ( await bar.boundingBox() ).y ) )
+			.toBe( 0 );
+		const box = await element.boundingBox();
+		const spot = [ box.x + box.width / 2, box.y + box.height / 2 ];
+		expect(
+			await page.evaluate(
+				( point ) =>
+					!! document
+						.elementFromPoint( ...point )
+						?.closest( '.e2e-sticky' ),
+				spot
+			),
+			`the bar is on top of ${ part }`
+		).toBe( true );
+		await page.mouse.move( ...spot );
+		await page.mouse.down();
+		await page.mouse.move( spot[ 0 ] + 60, spot[ 1 ], { steps: 4 } );
+		await page.mouse.up();
+	}
+	await comparison.show();
+	await comparison.expectAt( 50 );
+} );
+
+test( 'before-after: is not mirrored on a right-to-left page', async ( {
+	page,
+} ) => {
+	const places = ( comparison ) =>
+		comparison.root.evaluate( ( root ) => {
+			const frame = root
+				.querySelector( '.gslider-before-after-frame' )
+				.getBoundingClientRect();
+			return [
+				...root.querySelectorAll(
+					'.gslider-before-after-label, .gslider-before-after-handle'
+				),
+			].map( ( element ) => {
+				const box = element.getBoundingClientRect();
+				return [ box.left - frame.left, box.top - frame.top ].map(
+					Math.round
+				);
+			} );
+		} );
+	const expected = await places( await open( page ) );
+
+	// As WordPress prints a page in such a language. The stylesheet stands in
+	// the page itself, so the right-to-left one is added after it.
+	await page.route( '**/before-after/', async ( route ) => {
+		const response = await route.fetch();
+		await route.fulfill( {
+			response,
+			body: ( await response.text() ).replace(
+				'<html ',
+				'<html dir="rtl" '
+			),
+		} );
+	} );
+	const comparison = await open( page );
+	await page.addStyleTag( {
+		url: '/wp-content/plugins/gslider-blocks/build/blocks/before-after/style-index-rtl.css',
+	} );
+	await expect( comparison.root ).toHaveCSS( 'direction', 'rtl' );
+	expect( await places( comparison ) ).toEqual( expected );
+	await comparison.expectAt( 50 );
+	await comparison.drag( 30 );
+	await page.mouse.click( ...( await comparison.point( 80 ) ) );
+	await comparison.expectAt( 80 );
+	await comparison.input.focus();
+	await page.keyboard.press( 'ArrowRight' );
+	await comparison.expectAt( 81 );
+	await page.keyboard.press( 'ArrowLeft' );
+	await comparison.expectAt( 80 );
+} );
+
+for ( const colorScheme of [ 'light', 'dark' ] ) {
+	test( `before-after: shows its control in forced colors: ${ colorScheme }`, async ( {
+		page,
+		browserName,
+	} ) => {
+		test.skip( browserName === 'webkit', 'It has no forced colors.' );
+		await page.emulateMedia( { forcedColors: 'active', colorScheme } );
+		const comparison = await open( page );
+		// With a key, so that the ring shows.
+		await comparison.input.focus();
+		await page.keyboard.press( 'ArrowRight' );
+		const lost = await comparison.root.evaluate( ( root ) => {
+			const probe = document.body.appendChild(
+				document.createElement( 'i' )
+			);
+			const colors = [ 'CanvasText', 'ButtonText', 'Highlight' ].map(
+				( name ) => {
+					probe.style.color = name;
+					return window.getComputedStyle( probe ).color;
+				}
+			);
+			probe.remove();
+			const isDrawn = ( style, side ) =>
+				style[ `${ side }Style` ] !== 'none' &&
+				parseFloat( style[ `${ side }Width` ] ) >= 1 &&
+				colors.includes( style[ `${ side }Color` ] );
+			const find = ( name ) =>
+				root.querySelector( `.gslider-before-after-${ name }` );
+			const line = window.getComputedStyle(
+				find( 'divider' ),
+				'::before'
+			);
+			const handle = window.getComputedStyle( find( 'handle' ) );
+			const drawn = {
+				divider: isDrawn( line, 'borderLeft' ),
+				handle: isDrawn( handle, 'borderTop' ),
+				ring: isDrawn( handle, 'outline' ),
+			};
+			return Object.keys( drawn ).filter( ( name ) => ! drawn[ name ] );
+		} );
+		expect( lost ).toEqual( [] );
+	} );
+}
+
+for ( const [ reducedMotion, name ] of [
+	[ 'no-preference', 'glides after a click' ],
+	[ 'reduce', 'does not glide with reduced motion' ],
+] ) {
+	test( `before-after: ${ name }`, async ( { page } ) => {
+		await page.emulateMedia( { reducedMotion } );
+		const comparison = await open( page );
+		// Every place where the handle is drawn, from before the click on.
+		await comparison.handle.evaluate( ( handle ) => {
+			window.e2ePlaces = [];
+			const note = () => {
+				const place = Math.round( handle.getBoundingClientRect().left );
+				if ( window.e2ePlaces.at( -1 ) !== place ) {
+					window.e2ePlaces.push( place );
+				}
+				window.requestAnimationFrame( note );
+			};
+			note();
+		} );
+		await page.mouse.click( ...( await comparison.point( 80 ) ) );
+		await comparison.expectAt( 80 );
+		// The last place is noted with the next frame.
+		await expect
+			.poll( () => page.evaluate( () => window.e2ePlaces.length ) )
+			.toBeGreaterThan( 1 );
+		const count = await page.evaluate( () => window.e2ePlaces.length );
+		if ( reducedMotion === 'reduce' ) {
+			// Where it was, and where it is.
+			expect( count ).toBe( 2 );
+		} else {
+			expect( count ).toBeGreaterThan( 2 );
+		}
+	} );
+}
+
+test.describe( 'before-after without scripts', () => {
+	test.use( { javaScriptEnabled: false } );
+
+	test( 'both images are cut at the start position', async ( { page } ) => {
+		const comparison = await open( page );
+		await comparison.expectAt( 50 );
+	} );
+} );
