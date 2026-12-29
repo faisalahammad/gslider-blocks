@@ -2095,10 +2095,16 @@ const PAGES = {
 	// Not one of SLIDERS in sliders.spec.js: that swipes across the picture.
 	'before-after-carousel': [
 		comparisons(
-			{ collectionLayout: 'carousel', ...CASE_CARD },
-			{ ...CASE, title: 'Kitchen' },
-			{ ...CASE, title: 'Bathroom' },
-			{ ...CASE, title: 'Hall' }
+			{
+				collectionLayout: 'carousel',
+				keyboardNavigation: true,
+				...CASE_CARD,
+			},
+			...[ 'Kitchen', 'Bathroom', 'Hall', 'Garden' ].map( ( title ) => ( {
+				...CASE,
+				title,
+				textHtml: 'Two visits and a <a href="/ready/?plan=1">plan</a>.',
+			} ) )
 		),
 		comparisons( { collectionLayout: 'carousel', ...SWEEP }, {}, {}, {} ),
 		comparisons(
