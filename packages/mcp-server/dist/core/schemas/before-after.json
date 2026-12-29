@@ -8,7 +8,7 @@
   "slideField": "items",
   "presets": [],
   "allowedEffects": {},
-  "totalAttributes": 169,
+  "totalAttributes": 170,
   "slideItemSchema": {
     "type": "object",
     "properties": {
@@ -87,7 +87,8 @@
       "switch",
       "diagonal",
       "three",
-      "sideBySide"
+      "sideBySide",
+      "spotlight"
     ],
     "frameBorder": [
       "none",
@@ -300,6 +301,14 @@
     "sideStack": {
       "type": "boolean",
       "default": true
+    },
+    "spotlightSize": {
+      "type": "object",
+      "default": {
+        "Desktop": 220,
+        "Tablet": 180,
+        "Mobile": 140
+      }
     },
     "showLabels": {
       "type": "boolean",

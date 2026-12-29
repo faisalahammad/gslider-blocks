@@ -2063,5 +2063,70 @@
 				"height": 800
 			}
 		}
+	},
+	{
+		"name": "type-spotlight",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"compareType": "spotlight",
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeUrl": "https://example.com/before.jpg",
+					"afterUrl": "https://example.com/after.jpg"
+				}
+			]
+		}
+	},
+	{
+		"name": "type-spotlight-every-setting",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"compareType": "spotlight",
+			"spotlightSize": {
+				"Desktop": "300",
+				"Tablet": "200",
+				"Mobile": "100"
+			},
+			"startPosition": {
+				"Desktop": 30,
+				"Tablet": "",
+				"Mobile": "60"
+			},
+			"orientation": {
+				"Desktop": "vertical",
+				"Tablet": "",
+				"Mobile": ""
+			},
+			"swapSides": true,
+			"watermarkType": "text",
+			"watermarkText": "Studio",
+			"hintOnView": true,
+			"autoSweep": true,
+			"moveWithScroll": true,
+			"moveOn": "hover",
+			"hoverReturn": true,
+			"handleShape": "pill",
+			"showDivider": false,
+			"beforeLabel": "2019",
+			"labelVisibility": "hover",
+			"labelPosition": "center",
+			"aspectRatio": {
+				"Desktop": "16/9",
+				"Tablet": "",
+				"Mobile": ""
+			},
+			"imageFit": "contain",
+			"globalClass": "mine",
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeUrl": "https://example.com/before.jpg",
+					"afterUrl": "https://example.com/after.jpg",
+					"captionHtml": "The <b>hall</b>",
+					"beforeCredit": "A. Smith"
+				}
+			]
+		}
 	}
 ]

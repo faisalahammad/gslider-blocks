@@ -18,6 +18,7 @@
  * 12. Each shape of the handle has its class, and the range input is the same in every one; a picked icon is sanitized.
  * 13. The watermark: a text or an image over both pictures, hidden from screen readers; without either, the markup is the one of a block without it.
  * 14. The type Side by Side has two groups of a label and an image, and nothing to move.
+ * 15. The type Spotlight has a lens with two named range inputs and a button, and no divider, handle or label.
  *
  * The files of these cases are checked here and by src/blocks/before-after/test/previewMarkup.js.
  * An issue that adds or changes markup adds a case to cases.json, with its setting on. A .html
@@ -379,6 +380,7 @@ class BeforeAfterRendererTest {
 		$this->test_compare_type();
 		$this->test_three_images();
 		$this->test_side_by_side();
+		$this->test_spotlight();
 		$this->test_editor_preview_markup();
 
 		echo "\nAll BeforeAfterRenderer unit tests passed successfully!\n";
@@ -1397,6 +1399,34 @@ class BeforeAfterRendererTest {
 			$this->assert_same( $wipe, $this->render( $missing + array( 'middleCredit' => 'Bo' ), array( 'compareType' => 'three', 'middleLabel' => '2021', 'moveOn' => 'hover' ) ), 'Without a middle image it is a wipe: ' . json_encode( $missing ) );
 		}
 		$this->assert_same( $this->render(), $this->render( array_intersect_key( $item, array_flip( array( 'middleUrl', 'middleAlt', 'middleCredit' ) ) ) ), 'A wipe does not show a stored middle image' );
+	}
+
+	/**
+	 * The type Spotlight has a lens with two inputs and a button, and nothing of the other types.
+	 *
+	 * @return void
+	 */
+	public function test_spotlight(): void {
+		$html = $this->render( array(), array( 'compareType' => 'spotlight' ) );
+		$this->assert_same( 1, preg_match( '~<div class="gslider-before-after-lens">(<input [^>]+>)(<input [^>]+>)</div></div><button type="button" class="gslider-before-after-reveal[^"]*" aria-pressed="false">Show whole picture</button></figure>~', $html, $parts ), 'The lens is in the frame with two inputs, and the button is under it' );
+		foreach ( array( 'Lens, left to right', 'Lens, bottom to top' ) as $index => $name ) {
+			$input = $parts[ $index + 1 ] ?? '';
+			$this->assert_true( false !== strpos( $input, 'type="range"' ) && false !== strpos( $input, 'dir="ltr"' ) && false !== strpos( $input, 'aria-label="' . $name . '"' ), "There is a range input that no page mirrors: {$name}" );
+		}
+		$this->assert_same( 0, preg_match( '/gslider-before-after-(divider|handle|label|range|readout|end)|gslider-ba-start/', $html ), 'Nothing is printed for a divider, a handle, a label and a start position' );
+
+		$block               = new WP_Block();
+		$block->parsed_block = array( 'attrs' => array( 'labelFontFamily' => 'Lobster' ) );
+		BeforeAfterRenderer::render( array( 'compareType' => 'spotlight' ), '', $block );
+		$this->assert_same( array(), $block->parsed_block['attrs'], 'The font of labels that do not show is not loaded' );
+
+		$GLOBALS['gslider_test_translations'] = array(
+			'Lens, left to right' => 'A "<b>',
+			'Show whole picture'  => '<i>All</i>',
+		);
+		$html                                 = $this->render( array(), array( 'compareType' => 'spotlight' ) );
+		$GLOBALS['gslider_test_translations'] = array();
+		$this->assert_true( false !== strpos( $html, 'aria-label="A &quot;&lt;b&gt;"' ) && false !== strpos( $html, '&lt;i&gt;All&lt;/i&gt;' ), 'Translations are escaped' );
 	}
 
 	/**

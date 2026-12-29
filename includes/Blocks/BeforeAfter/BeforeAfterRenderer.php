@@ -153,7 +153,8 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
             unset( $content );
 
             // The fonts of the page are collected from the attributes of each block after it is rendered. No label needs one here.
-            if ( false === ( $attributes['showLabels'] ?? true ) && $block instanceof \WP_Block ) {
+            $has_labels = false !== ( $attributes['showLabels'] ?? true ) && CompareType::has_labels( CompareType::resolve( $attributes ) );
+            if ( ! $has_labels && $block instanceof \WP_Block ) {
                 unset( $block->parsed_block['attrs']['labelFontFamily'] );
             }
 
@@ -266,6 +267,9 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
                     break;
                 case 'sideBySide':
                     $picture = SideBySide::render( compact( 'before', 'after' ), $labels, self::size_of( self::image_of( $item, 'after', $size ), $size ), self::render_watermark( $attributes ) );
+                    break;
+                case 'spotlight':
+                    $picture = self::render_spotlight( $before . $after, self::render_watermark( $attributes ) );
                     break;
                 case 'diagonal': // The stylesheet cuts it another way.
                 default:
@@ -394,6 +398,30 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
                 $output .= '<button type="button" class="gslider-before-after-end is-' . $side . '">' . esc_html( $label ) . '</button>';
             }
             return $output . '</div>' . self::render_range( 'gslider-before-after-range swiper-no-swiping', $start, $value_text );
+        }
+
+        /**
+         * Renders the type Spotlight: a round lens shows the after image. The two range inputs in it
+         * move it by key, the button under the picture shows the whole image.
+         *
+         * @since 1.2.6
+         *
+         * @param string $images Both images.
+         * @param string $mark   The watermark, or an empty string.
+         * @return string The frame and the button.
+         */
+        private static function render_spotlight( string $images, string $mark ): string {
+            $output = '<div class="gslider-before-after-frame swiper-no-swiping">' . $images . $mark . '<div class="gslider-before-after-lens">';
+            $names  = array(
+                'x' => __( 'Lens, left to right', 'gslider-blocks' ),
+                'y' => __( 'Lens, bottom to top', 'gslider-blocks' ),
+            );
+            foreach ( $names as $axis => $name ) {
+                // The lens is a place on the picture: the left arrow moves it left on every page.
+                $output .= '<input type="range" class="gslider-before-after-lens-range is-' . $axis . '" dir="ltr" min="0" max="100" step="1" autocomplete="off" value="50"';
+                $output .= ( 'y' === $axis ? ' aria-orientation="vertical"' : '' ) . ' aria-label="' . esc_attr( $name ) . '">';
+            }
+            return $output . '</div></div><button type="button" class="gslider-before-after-reveal swiper-no-swiping" aria-pressed="false">' . esc_html( __( 'Show whole picture', 'gslider-blocks' ) ) . '</button>';
         }
 
         /**

@@ -320,4 +320,16 @@ export default [
 			sideGap: { Desktop: '40', Tablet: '', Mobile: '0' },
 		},
 	},
+	{
+		// The control stores its number as a text. A smaller device without a size
+		// has the one of the larger device, and nothing prints for the labels.
+		name: 'type-spotlight-size',
+		attributes: {
+			...defaults,
+			...labels.shown,
+			...handle.shown,
+			compareType: 'spotlight',
+			spotlightSize: { Desktop: '300', Tablet: '', Mobile: '90' },
+		},
+	},
 ];

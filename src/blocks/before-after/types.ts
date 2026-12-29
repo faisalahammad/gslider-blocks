@@ -48,6 +48,7 @@ interface SavedValues {
 	startPosition: Responsive< string | number >;
 	autoSweepSpeed: Responsive< string | number >;
 	sideGap: Responsive< string | number >;
+	spotlightSize: Responsive< string | number >;
 	frameBoxShadowValues: ShadowValues;
 }
 

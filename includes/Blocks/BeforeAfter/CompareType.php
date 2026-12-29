@@ -47,6 +47,7 @@ if ( ! class_exists( CompareType::class, false ) ) {
             'diagonal'   => array( 'startPosition', 'direction', 'swapSides', 'handle', 'moveOn', 'hover', 'movement', 'labelPlace' ),
             'three'      => array( 'direction', 'swapSides', 'handle', 'moveOn', 'labelPlace' ),
             'sideBySide' => array( 'swapSides' ),
+            'spotlight'  => array(),
         );
 
         /**
@@ -85,6 +86,18 @@ if ( ! class_exists( CompareType::class, false ) ) {
          */
         public static function uses( string $type, string $feature ): bool {
             return in_array( $feature, self::USES[ $type ], true );
+        }
+
+        /**
+         * Whether a type shows the labels. In a Spotlight, a label in a corner would name the wrong image.
+         *
+         * @since 1.2.6
+         *
+         * @param string $type Type, as resolve() gives it.
+         * @return bool False for a type without labels.
+         */
+        public static function has_labels( string $type ): bool {
+            return 'spotlight' !== $type;
         }
     }
 }

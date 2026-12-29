@@ -1953,6 +1953,15 @@ const PAGES = {
 		} ),
 		comparison( { compareType: 'sideBySide', sideStack: false } ),
 	],
+	// The second lens is as large as the picture, or larger on a phone.
+	'before-after-spotlight': [
+		comparison( { compareType: 'spotlight' } ),
+		comparison( {
+			compareType: 'spotlight',
+			spotlightSize: { Desktop: 600, Tablet: 600, Mobile: 600 },
+		} ),
+		'<!-- wp:html --><div style="height: 1500px"></div><!-- /wp:html -->',
+	],
 	'before-after-switch': [
 		comparison( { compareType: 'switch' } ),
 		'<!-- wp:html --><div style="height: 1500px"></div><!-- /wp:html -->',

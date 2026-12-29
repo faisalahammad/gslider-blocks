@@ -57,6 +57,11 @@ return [
 		'Mobile' => 8,
 	],
 	'sideStack' => true,
+	'spotlightSize' => [
+		'Desktop' => 220,
+		'Tablet' => 180,
+		'Mobile' => 140,
+	],
 	'showLabels' => true,
 	'beforeLabel' => '',
 	'middleLabel' => '',

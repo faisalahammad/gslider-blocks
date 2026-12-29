@@ -40,5 +40,9 @@
 	"sideBySide": {
 		"class": "is-type-side-by-side",
 		"uses": [ "swapSides" ]
+	},
+	"spotlight": {
+		"class": "is-type-spotlight",
+		"uses": []
 	}
 }

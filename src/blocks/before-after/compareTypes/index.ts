@@ -7,6 +7,7 @@ import { fadeLabels } from '../labels';
 import { followFade, initFade } from './fade';
 import { typeClass } from './features';
 import type { CompareType, TypeClass } from './features';
+import { initSpotlight } from './spotlight';
 import { initSwitch } from './switch';
 
 /**
@@ -41,6 +42,7 @@ export const SCRIPTS: Record< TypeClass, TypeScript > = {
 	},
 	// Nothing moves.
 	'is-type-side-by-side': {},
+	'is-type-spotlight': { start: initSpotlight },
 };
 
 /**

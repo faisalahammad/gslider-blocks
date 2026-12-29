@@ -1,8 +1,8 @@
 /** How a visitor compares the images, and how they stand in the frame. */
 const comparisonAttributes = {
 	/**
-	 * `wipe`, `fade`, `switch`, `diagonal`, `three` or `sideBySide`. Any other
-	 * value counts as `wipe`.
+	 * `wipe`, `fade`, `switch`, `diagonal`, `three`, `sideBySide` or
+	 * `spotlight`. Any other value counts as `wipe`.
 	 */
 	compareType: { type: 'string', default: 'wipe' },
 	/** `buttons` or `hold`, for `switch` only. Any other value counts as `buttons`. */
@@ -44,6 +44,11 @@ const comparisonAttributes = {
 	},
 	/** On a phone the images of `sideBySide` stand one above the other. */
 	sideStack: { type: 'boolean', default: true },
+	/** Diameter of the lens in px. Counts for `spotlight` only. */
+	spotlightSize: {
+		type: 'object',
+		default: { Desktop: 220, Tablet: 180, Mobile: 140 },
+	},
 };
 
 export default comparisonAttributes;

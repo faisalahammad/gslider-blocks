@@ -1,0 +1,235 @@
+/*
+ * The type Spotlight: the before image fills the frame, and a round lens shows
+ * the after image above it. Under the picture is a button for the whole one.
+ */
+
+@use "../../../carousel/styles/focus-ring" as *;
+
+$dark: #111c2d;
+
+/*
+ * Half of the size, across and down. Both end at a share of the frame: a
+ * lens as large as the picture would hide the before image. In an ellipse the
+ * first percentage counts from the width, the second one from the height.
+ */
+$radius: min(var(--gslider-ba-lens-size) / 2, 40%);
+$ellipse: $radius $radius;
+$place: var(--gslider-ba-x, 50%) var(--gslider-ba-y, 50%);
+
+/* Registered, so that the lens can go back softly. An older browser jumps. */
+@property --gslider-ba-x {
+	syntax: "<percentage>";
+	inherits: true;
+	initial-value: 50%;
+}
+
+@property --gslider-ba-y {
+	syntax: "<percentage>";
+	inherits: true;
+	initial-value: 50%;
+}
+
+.gslider-before-after-wrapper.is-type-spotlight {
+
+	/* A place on the picture is the same one on a right-to-left page. */
+	--gslider-ba-flow: ltr;
+
+	&:dir(rtl) {
+		--gslider-ba-flow: ltr;
+	}
+
+	/* For a block without a style of its own. */
+	--gslider-ba-lens-default: 220px;
+	--gslider-ba-lens-size: var(--gslider-ba-lens, var(--gslider-ba-lens-default));
+
+	@media (max-width: 1024px) {
+		--gslider-ba-lens-default: 180px;
+	}
+
+	@media (max-width: 767px) {
+		--gslider-ba-lens-default: 140px;
+	}
+
+	.gslider-before-after-frame {
+		cursor: crosshair;
+		transition: none;
+	}
+
+	/* The script knows this time too. */
+	&.is-lens-returning .gslider-before-after-frame {
+		transition:
+			--gslider-ba-x 200ms ease-out,
+			--gslider-ba-y 200ms ease-out;
+
+		@media (prefers-reduced-motion: reduce) {
+			transition: none;
+		}
+	}
+
+	.gslider-before-after-frame .gslider-before-after-image {
+
+		&.is-before {
+			z-index: 0;
+			clip-path: none;
+		}
+
+		&.is-after {
+			z-index: 1;
+			clip-path: ellipse(#{$ellipse} at #{$place});
+		}
+	}
+
+	/* An empty part beside the after image would show the before image. */
+	&.is-fit-contain .gslider-before-after-frame .gslider-before-after-image {
+
+		&.is-before {
+			mask-image: radial-gradient(ellipse #{$ellipse} at #{$place}, transparent 99.5%, #000);
+		}
+
+		&.is-after {
+			clip-path: ellipse(#{$ellipse} at #{$place});
+		}
+	}
+
+	/* Two tones, so that the ring shows on any photo. */
+	.gslider-before-after-lens {
+		position: absolute;
+		z-index: 2;
+		inset-block-start: calc(var(--gslider-ba-y, 50%) - #{$radius});
+		inset-inline-start: calc(var(--gslider-ba-x, 50%) - #{$radius});
+		box-sizing: border-box;
+		width: calc(2 * #{$radius});
+		height: calc(2 * #{$radius});
+		border: 2px solid #fff;
+		border-radius: 50%;
+		box-shadow:
+			0 0 0 1px $dark,
+			inset 0 0 0 1px $dark;
+
+		/* A finger that starts here drags the lens in both directions. */
+		touch-action: none;
+
+		@media (forced-colors: active) {
+			forced-color-adjust: none;
+			border-color: CanvasText;
+			box-shadow:
+				0 0 0 1px Canvas,
+				inset 0 0 0 1px Canvas;
+		}
+
+		&:has(:focus-visible) {
+
+			@include focus-ring;
+		}
+	}
+
+	/* The keys and a screen reader use them. Each has a half of the lens. */
+	.gslider-before-after-frame .gslider-before-after-lens-range {
+		position: absolute;
+		inset: 0 0 50%;
+		box-sizing: border-box;
+		width: 100%;
+		height: 50%;
+		margin: 0;
+		padding: 0;
+		border: 0;
+		background: none;
+		opacity: 0;
+		appearance: none;
+		pointer-events: none;
+
+		&.is-y {
+			inset: 50% 0 0;
+		}
+	}
+
+	.gslider-before-after-reveal {
+
+		&,
+		&:hover,
+		&:focus,
+		&:active {
+			display: block;
+			box-sizing: border-box;
+			width: fit-content;
+			max-width: 100%;
+			min-height: 44px;
+			margin: 12px 0 0;
+			padding: 8px 16px;
+			border: 1px solid currentcolor;
+			border-radius: 999px;
+			background: none;
+			box-shadow: none;
+			color: inherit;
+			font: inherit;
+			font-size: 14px;
+			font-weight: 600;
+			letter-spacing: inherit;
+			line-height: 1.4;
+			text-decoration: none;
+			text-transform: none;
+			overflow-wrap: anywhere;
+			cursor: pointer;
+		}
+
+		&:hover {
+			text-decoration: underline;
+		}
+
+		/* A light edge of its own on a dark page, a dark one on a light page. */
+		&[aria-pressed="true"] {
+			border-color: #fff;
+			background: $dark;
+			box-shadow: 0 0 0 1px $dark;
+			color: #fff;
+
+			@media (forced-colors: active) {
+				forced-color-adjust: none;
+				border-color: ButtonText;
+				background: SelectedItem;
+				color: SelectedItemText;
+			}
+		}
+
+		&:focus-visible {
+
+			@include focus-ring;
+		}
+	}
+
+	.gslider-before-after.is-revealed {
+
+		.gslider-before-after-frame {
+			cursor: default;
+		}
+
+		.gslider-before-after-frame .gslider-before-after-image.is-before {
+			visibility: hidden;
+		}
+
+		.gslider-before-after-frame .gslider-before-after-image.is-after {
+			clip-path: none;
+		}
+
+		/* With its inputs: there is no lens to move. */
+		.gslider-before-after-lens {
+			visibility: hidden;
+		}
+	}
+
+	/* Without its script nothing moves the lens. */
+	@media (scripting: none) {
+
+		.gslider-before-after-lens-range,
+		.gslider-before-after-reveal {
+			display: none;
+		}
+	}
+
+	@media print {
+
+		.gslider-before-after-reveal {
+			display: none;
+		}
+	}
+}

@@ -11,6 +11,7 @@ import type { BeforeAfterAttributes, Focus, ImageSide } from '../types';
 import Caption from './Caption';
 import FadeStage from './stages/FadeStage';
 import SideBySideStage from './stages/SideBySideStage';
+import SpotlightStage from './stages/SpotlightStage';
 import SwitchStage from './stages/SwitchStage';
 import ThreeStage from './stages/ThreeStage';
 import WipeStage from './stages/WipeStage';
@@ -26,6 +27,7 @@ const STAGES: Record< CompareType, ComponentType< StageProps > > = {
 	diagonal: WipeStage,
 	three: ThreeStage,
 	sideBySide: SideBySideStage,
+	spotlight: SpotlightStage,
 };
 
 interface ComparisonProps {

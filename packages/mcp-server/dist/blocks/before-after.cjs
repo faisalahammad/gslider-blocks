@@ -471,8 +471,8 @@ var globalAttributes_default = globalAttributes;
 // ../../src/blocks/before-after/attributes/comparisonAttributes.ts
 var comparisonAttributes = {
   /**
-   * `wipe`, `fade`, `switch`, `diagonal`, `three` or `sideBySide`. Any other
-   * value counts as `wipe`.
+   * `wipe`, `fade`, `switch`, `diagonal`, `three`, `sideBySide` or
+   * `spotlight`. Any other value counts as `wipe`.
    */
   compareType: { type: "string", default: "wipe" },
   /** `buttons` or `hold`, for `switch` only. Any other value counts as `buttons`. */
@@ -513,7 +513,12 @@ var comparisonAttributes = {
     default: { Desktop: 16, Tablet: 12, Mobile: 8 }
   },
   /** On a phone the images of `sideBySide` stand one above the other. */
-  sideStack: { type: "boolean", default: true }
+  sideStack: { type: "boolean", default: true },
+  /** Diameter of the lens in px. Counts for `spotlight` only. */
+  spotlightSize: {
+    type: "object",
+    default: { Desktop: 220, Tablet: 180, Mobile: 140 }
+  }
 };
 var comparisonAttributes_default = comparisonAttributes;
 
@@ -850,11 +855,13 @@ var USES = {
   switch: ["labelPlace"],
   diagonal: FEATURES,
   three: ["direction", "swapSides", "handle", "moveOn", "labelPlace"],
-  sideBySide: ["swapSides"]
+  sideBySide: ["swapSides"],
+  spotlight: []
 };
 var COMPARE_TYPES = Object.keys(USES);
 var compareTypeOf = (stored) => COMPARE_TYPES.find((type) => type === stored) ?? "wipe";
 var usesFeature = (stored, feature) => USES[compareTypeOf(stored)].includes(feature);
+var hasLabels = (stored) => compareTypeOf(stored) !== "spotlight";
 
 // ../../src/blocks/before-after/styling/buildGlobalStyles.ts
 var declare = (property, value) => value !== void 0 && value !== null && value !== "" ? `${property}: ${value};` : "";
@@ -1129,6 +1136,9 @@ var buildCaptionStyles = (attributes2, device) => {
 // ../../src/blocks/before-after/styling/buildLabelStyles.ts
 var buildLabelStyles = (attributes2, device) => {
   const { blockId, labelColor, labelBackgroundColor } = attributes2;
+  if (!hasLabels(attributes2.compareType)) {
+    return "";
+  }
   const isDesktop = device === "Desktop";
   const body = [
     isDesktop && labelColor ? `color: ${labelColor};` : "",
@@ -1275,6 +1285,14 @@ var buildSlantStyles = (attributes2, device) => compareTypeOf(attributes2.compar
   )
 ]) : "";
 
+// ../../src/blocks/before-after/styling/buildSpotlightStyles.ts
+var buildSpotlightStyles = ({ blockId, compareType, spotlightSize }, device) => {
+  const size = spotlightSize?.[device];
+  return compareTypeOf(compareType) === "spotlight" && size ? rule(`.${blockId}.gslider-before-after-wrapper`, [
+    declare("--gslider-ba-lens", `${size}px`)
+  ]) : "";
+};
+
 // ../../src/blocks/before-after/styling.ts
 var rulesFor = (attributes2, device) => [
   buildGlobalStyles(attributes2, device),
@@ -1286,7 +1304,8 @@ var rulesFor = (attributes2, device) => [
   buildCaptionStyles(attributes2, device),
   buildMotionStyles(attributes2, device),
   buildWatermarkStyles(attributes2, device),
-  buildSideBySideStyles(attributes2, device)
+  buildSideBySideStyles(attributes2, device),
+  buildSpotlightStyles(attributes2, device)
 ].join(" ").trim();
 var generateBeforeAfterStyle = (attributes2) => {
   const desktop = rulesFor(attributes2, "Desktop");

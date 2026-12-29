@@ -29,7 +29,8 @@ export type CompareType =
 	| 'switch'
 	| 'diagonal'
 	| 'three'
-	| 'sideBySide';
+	| 'sideBySide'
+	| 'spotlight';
 
 const USES: Record< CompareType, readonly Feature[] > = {
 	wipe: FEATURES,
@@ -38,6 +39,7 @@ const USES: Record< CompareType, readonly Feature[] > = {
 	diagonal: FEATURES,
 	three: [ 'direction', 'swapSides', 'handle', 'moveOn', 'labelPlace' ],
 	sideBySide: [ 'swapSides' ],
+	spotlight: [],
 };
 
 /** The names of all types. */
@@ -84,3 +86,13 @@ export const typeClass = ( type: string ) =>
  */
 export const usesFeature = ( stored: unknown, feature: Feature ) =>
 	USES[ compareTypeOf( stored ) ].includes( feature );
+
+/**
+ * Whether a block shows the labels. In a Spotlight, a label in a corner would
+ * name the wrong image.
+ *
+ * @param stored The attribute `compareType`.
+ * @return False for a type without labels.
+ */
+export const hasLabels = ( stored: unknown ) =>
+	compareTypeOf( stored ) !== 'spotlight';

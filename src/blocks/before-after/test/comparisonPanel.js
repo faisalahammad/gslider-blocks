@@ -221,3 +221,41 @@ it( 'has a slant for a diagonal, and all settings of a wipe', () => {
 	render( {} );
 	expect( container.textContent ).not.toContain( 'Slant' );
 } );
+
+it( 'has the size of the lens only for a Spotlight, and none of the other settings', () => {
+	const spotlightSize = { Desktop: 220, Tablet: 180, Mobile: 140 };
+	render( { spotlightSize } );
+	expect( container.textContent ).not.toContain( 'Lens Size' );
+	render( {
+		compareType: 'spotlight',
+		deviceType: 'Mobile',
+		moveOn: 'hover',
+		spotlightSize,
+	} );
+	for ( const name of [
+		'Divider Direction',
+		'Swap Sides',
+		'Start Position',
+		'Move On',
+		'Return to Start',
+	] ) {
+		expect( container.textContent ).not.toContain( name );
+	}
+	const field = container.querySelector( 'input[type=range]' );
+	expect( [ field.min, field.max, field.step, field.value ] ).toEqual( [
+		'60',
+		'600',
+		'10',
+		'140',
+	] );
+	act( () => {
+		Object.getOwnPropertyDescriptor(
+			window.HTMLInputElement.prototype,
+			'value'
+		).set.call( field, '200' );
+		field.dispatchEvent( new window.Event( 'input', { bubbles: true } ) );
+	} );
+	expect( setAttributes ).toHaveBeenCalledWith( {
+		spotlightSize: { Desktop: 220, Tablet: 180, Mobile: '200' },
+	} );
+} );

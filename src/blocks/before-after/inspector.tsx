@@ -20,7 +20,7 @@ import CaptionStylePanel from './inspector/styles/CaptionStylePanel';
 import FrameStylePanel from './inspector/styles/FrameStylePanel';
 import HandleStylePanel from './inspector/styles/HandleStylePanel';
 import LabelsStylePanel from './inspector/styles/LabelsStylePanel';
-import { usesFeature } from './compareTypes/features';
+import { hasLabels, usesFeature } from './compareTypes/features';
 import type { Device, InspectorProps } from './types';
 
 /**
@@ -33,6 +33,7 @@ import type { Device, InspectorProps } from './types';
  */
 const Inspector = ( { attributes, setAttributes }: InspectorProps ) => {
 	const hasHandle = usesFeature( attributes.compareType, 'handle' );
+	const isLabeled = hasLabels( attributes.compareType );
 	const [ openPanel, setOpenPanel ] = useState< string | null >( 'images' );
 	const togglePanel = ( panel: string ) =>
 		setOpenPanel( ( open ) => ( open === panel ? null : panel ) );
@@ -77,12 +78,14 @@ const Inspector = ( { attributes, setAttributes }: InspectorProps ) => {
 							onTogglePanel={ togglePanel }
 						/>
 					) }
-					<LabelsPanel
-						attributes={ attributes }
-						setAttributes={ setAttributes }
-						openPanel={ openPanel }
-						onTogglePanel={ togglePanel }
-					/>
+					{ isLabeled && (
+						<LabelsPanel
+							attributes={ attributes }
+							setAttributes={ setAttributes }
+							openPanel={ openPanel }
+							onTogglePanel={ togglePanel }
+						/>
+					) }
 					{ usesFeature( attributes.compareType, 'movement' ) && (
 						<MotionPanel
 							attributes={ attributes }
@@ -115,13 +118,15 @@ const Inspector = ( { attributes, setAttributes }: InspectorProps ) => {
 							onTogglePanel={ toggleStylePanel }
 						/>
 					) }
-					<LabelsStylePanel
-						attributes={ attributes }
-						setAttributes={ setAttributes }
-						deviceType={ attributes.deviceType as Device }
-						openPanel={ openStylePanel }
-						onTogglePanel={ toggleStylePanel }
-					/>
+					{ isLabeled && (
+						<LabelsStylePanel
+							attributes={ attributes }
+							setAttributes={ setAttributes }
+							deviceType={ attributes.deviceType as Device }
+							openPanel={ openStylePanel }
+							onTogglePanel={ toggleStylePanel }
+						/>
+					) }
 					<CaptionStylePanel
 						attributes={ attributes }
 						setAttributes={ setAttributes }

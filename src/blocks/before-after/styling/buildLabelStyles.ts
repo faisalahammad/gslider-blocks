@@ -4,7 +4,7 @@
  */
 
 import { buildTypographyCss } from '@Carousel/styling/styleHelpers';
-import { compareTypeOf } from '../compareTypes/features';
+import { compareTypeOf, hasLabels } from '../compareTypes/features';
 import type { BeforeAfterAttributes, Device } from '../types';
 
 /**
@@ -19,6 +19,10 @@ export const buildLabelStyles = (
 	device: Device
 ) => {
 	const { blockId, labelColor, labelBackgroundColor } = attributes;
+	if ( ! hasLabels( attributes.compareType ) ) {
+		return '';
+	}
+
 	// The colors are the same on every device.
 	const isDesktop = device === 'Desktop';
 	const body = [

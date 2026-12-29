@@ -116,6 +116,20 @@ describe( 'Before/After blockStyle', () => {
 		expect( css( 'wipe' ) ).not.toContain( 'side-gap' );
 	} );
 
+	it( 'has the size of the lens of each device only for a Spotlight', () => {
+		const css = ( compareType ) =>
+			generateBeforeAfterStyle( {
+				...cases[ 0 ].attributes,
+				compareType,
+			} );
+		expect(
+			[
+				...css( 'spotlight' ).matchAll( /--gslider-ba-lens: (\w+)/g ),
+			].map( ( [ , size ] ) => size )
+		).toEqual( [ '220px', '180px', '140px' ] );
+		expect( css( 'wipe' ) ).not.toContain( 'ba-lens' );
+	} );
+
 	it( 'keeps to the selectors that the page prints', () => {
 		for ( const { name, attributes } of cases ) {
 			const css = generateBeforeAfterStyle( attributes );

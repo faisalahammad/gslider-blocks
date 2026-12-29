@@ -8,6 +8,7 @@ import SwitcherControl from '@Components/switcher-control';
 import { compareTypeOf, usesFeature } from '../../compareTypes/features';
 import type { Device, PanelProps } from '../../types';
 import SideBySideControls from './SideBySideControls';
+import SpotlightControls from './SpotlightControls';
 
 const TYPE_OPTIONS = [
 	{ label: __( 'Wipe', 'gslider-blocks' ), value: 'wipe' },
@@ -16,6 +17,7 @@ const TYPE_OPTIONS = [
 	{ label: __( 'Diagonal', 'gslider-blocks' ), value: 'diagonal' },
 	{ label: __( 'Three Images', 'gslider-blocks' ), value: 'three' },
 	{ label: __( 'Side by Side', 'gslider-blocks' ), value: 'sideBySide' },
+	{ label: __( 'Spotlight', 'gslider-blocks' ), value: 'spotlight' },
 ];
 
 const SWITCH_OPTIONS = [
@@ -104,6 +106,12 @@ const ComparisonPanel = ( {
 					deviceType={ deviceType }
 					resetFallbackValue={ 15 }
 					isRangeUnit={ false }
+				/>
+			) }
+			{ compareTypeOf( compareType ) === 'spotlight' && (
+				<SpotlightControls
+					attributes={ attributes }
+					setAttributes={ setAttributes }
 				/>
 			) }
 			{ uses( 'direction' ) && (

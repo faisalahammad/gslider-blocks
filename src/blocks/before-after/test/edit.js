@@ -511,6 +511,11 @@ it( 'loads the fonts of the caption, and of the labels while they show', () => {
 	render();
 	expect( mockLoadFont ).not.toHaveBeenCalledWith( 'Lobster' );
 	expect( mockLoadFont ).toHaveBeenCalledWith( 'Oswald' );
+	mockLoadFont.mockClear();
+	attributes.showLabels = true;
+	attributes.compareType = 'spotlight';
+	render();
+	expect( mockLoadFont ).not.toHaveBeenCalledWith( 'Lobster' );
 } );
 
 it( 'shows the typed labels, or none', () => {

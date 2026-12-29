@@ -815,3 +815,159 @@ test.describe( 'before-after side by side', () => {
 		} );
 	} );
 } );
+
+test.describe( 'before-after as a spotlight', () => {
+	/**
+	 * What a visitor sees.
+	 *
+	 * @param {Comparison} comparison Comparison on the page.
+	 * @return {Promise<Object>} Center of the lens and its size in percent of the
+	 *                           picture, and the image in it and at the four
+	 *                           sides of the picture.
+	 */
+	const look = ( { frame } ) =>
+		frame.evaluate( ( element ) => {
+			const rect = element.getBoundingClientRect();
+			const lens = element
+				.querySelector( '.gslider-before-after-lens' )
+				.getBoundingClientRect();
+			const [ left, top ] = [
+				rect.left + element.clientLeft,
+				rect.top + element.clientTop,
+			];
+			const { clientWidth: width, clientHeight: height } = element;
+			const x = lens.left + lens.width / 2;
+			const y = lens.top + lens.height / 2;
+			// An image is not hit where it is cut off or hidden.
+			const imageAt = ( ...place ) =>
+				document
+					.elementsFromPoint( ...place )
+					.find( ( { classList } ) =>
+						classList.contains( 'gslider-before-after-image' )
+					)
+					?.classList.contains( 'is-after' )
+					? 'after'
+					: 'before';
+			return {
+				center: [
+					Math.round( ( ( x - left ) / width ) * 100 ),
+					Math.round( ( ( y - top ) / height ) * 100 ),
+				],
+				size: [
+					Math.round( ( lens.width / width ) * 100 ),
+					Math.round( ( lens.height / height ) * 100 ),
+				],
+				// At an edge of the picture, just inside: nothing is hit outside.
+				inside: imageAt(
+					Math.min( Math.max( x, left + 2 ), left + width - 2 ),
+					Math.min( Math.max( y, top + 2 ), top + height - 2 )
+				),
+				sides: [
+					imageAt( left + 4, top + height / 2 ),
+					imageAt( left + width - 4, top + height / 2 ),
+					imageAt( left + width / 2, top + 4 ),
+					imageAt( left + width / 2, top + height - 4 ),
+				],
+			};
+		} );
+	const BEFORE = Array( 4 ).fill( 'before' );
+	const AFTER = Array( 4 ).fill( 'after' );
+	const expectLens = ( comparison, ...center ) =>
+		expect
+			.poll( () => look( comparison ) )
+			.toMatchObject( { center, inside: 'after' } );
+
+	test( 'the lens goes with the mouse and back to the middle', async ( {
+		page,
+	} ) => {
+		const comparison = await open( page, 'before-after-spotlight' );
+		await expectLens( comparison, 50, 50 );
+		expect( ( await look( comparison ) ).sides ).toEqual( BEFORE );
+		for ( const place of [
+			[ 25, 30 ],
+			[ 80, 60 ],
+		] ) {
+			await page.mouse.move( ...( await comparison.point( ...place ) ) );
+			await expectLens( comparison, ...place );
+		}
+		await page.mouse.move( 2, 2 );
+		await expectLens( comparison, 50, 50 );
+	} );
+
+	test( 'the keys move it to the side and up', async ( { page } ) => {
+		const comparison = await open( page, 'before-after-spotlight' );
+		const { root } = comparison;
+		const across = root.getByRole( 'slider', {
+			name: 'Lens, left to right',
+		} );
+		await across.focus();
+		await page.keyboard.press( 'ArrowRight' );
+		await expectLens( comparison, 51, 50 );
+		await page.keyboard.press( 'Tab' );
+		await expect(
+			root.getByRole( 'slider', { name: 'Lens, bottom to top' } )
+		).toBeFocused();
+		await expect(
+			root.locator( '.gslider-before-after-lens' )
+		).not.toHaveCSS( 'outline-style', 'none' );
+		await page.keyboard.press( 'ArrowUp' );
+		await expectLens( comparison, 51, 49 );
+		await page.keyboard.press( 'Home' );
+		await expectLens( comparison, 51, 100 );
+	} );
+
+	test( 'the button shows the whole picture, and the lens again', async ( {
+		page,
+	} ) => {
+		const comparison = await open( page, 'before-after-spotlight' );
+		const { root } = comparison;
+		const button = root.getByRole( 'button', {
+			name: 'Show whole picture',
+		} );
+		const lens = root.locator( '.gslider-before-after-lens' );
+		await button.click();
+		await expect( button ).toHaveAttribute( 'aria-pressed', 'true' );
+		await expect( lens ).toBeHidden();
+		expect( ( await look( comparison ) ).sides ).toEqual( AFTER );
+		await button.press( 'Space' );
+		await expect( button ).toHaveAttribute( 'aria-pressed', 'false' );
+		await expect( lens ).toBeVisible();
+		expect( ( await look( comparison ) ).sides ).toEqual( BEFORE );
+	} );
+
+	test.describe( 'on a phone', () => {
+		test.use( { viewport: { width: 390, height: 844 }, hasTouch: true } );
+
+		test( 'a finger places the lens, drags it, and scrolls beside it', async ( {
+			page,
+			browserName,
+		} ) => {
+			test.skip( browserName !== 'chromium', 'No finger can be sent.' );
+			const comparison = await open( page, 'before-after-spotlight' );
+			await page.touchscreen.tap(
+				...( await comparison.point( 30, 40 ) )
+			);
+			await expectLens( comparison, 30, 40 );
+			await comparison.swipe(
+				await comparison.point( 30, 40 ),
+				await comparison.point( 40, 60 )
+			);
+			await expectLens( comparison, 40, 60 );
+			await comparison.scrollWithFinger( 70, 220 );
+			await expectLens( comparison, 40, 60 );
+		} );
+
+		test( 'a lens larger than the picture leaves some of the before image', async ( {
+			page,
+		} ) => {
+			await open( page, 'before-after-spotlight' );
+			const large = await new Comparison( page, 1 ).ready();
+			expect( await look( large ) ).toEqual( {
+				center: [ 50, 50 ],
+				size: [ 80, 80 ],
+				inside: 'after',
+				sides: BEFORE,
+			} );
+		} );
+	} );
+} );

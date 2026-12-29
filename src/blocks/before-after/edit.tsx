@@ -15,7 +15,7 @@ import SwitchToBlockSettings from '@Utils/switchToBlockSettings';
 import useDerivedAttributes from '@Carousel/inspector/useDerivedAttributes';
 import useIconMarkup from '@Carousel/inspector/useIconMarkup';
 import { canMove } from './compareTypes';
-import { compareTypeOf } from './compareTypes/features';
+import { compareTypeOf, hasLabels } from './compareTypes/features';
 import Comparison from './components/Comparison';
 import ImagePlaceholders from './components/ImagePlaceholders';
 import ImageToolbar from './components/ImageToolbar';
@@ -105,7 +105,9 @@ export default function Edit( {
 	}, [ attributes, blockId, setDerivedAttributes ] );
 
 	LoadGoogleFont(
-		attributes.showLabels === false ? '' : attributes.labelFontFamily
+		attributes.showLabels === false || ! hasLabels( attributes.compareType )
+			? ''
+			: attributes.labelFontFamily
 	);
 	LoadGoogleFont( attributes.captionFontFamily );
 	// Here and not in the inspector: the canvas draws the icon once the library is
