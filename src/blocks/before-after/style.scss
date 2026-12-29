@@ -52,12 +52,21 @@
 
 /*
  * The build writes a right-to-left copy of this file with left and right
- * exchanged, and drops the comments that could stop it. Until the block is
- * mirrored on purpose, both files must say the same: the direction goes
- * through a custom property, and every place is a logical one.
+ * exchanged, and drops the comments that could stop it. This file mirrors the
+ * comparison itself, as a part of a page can have its own direction. So both
+ * files must say the same: the direction goes through custom properties, and
+ * every place is a logical one. A test compares the two.
  */
 .gslider-before-after-wrapper {
+
+	/*
+	 * The edge from which the share counts: the before image stands there. The
+	 * labels, the divider and the script follow the direction, and the cut of
+	 * the image, which has no logical property, follows the number. The two
+	 * always change together.
+	 */
 	--gslider-ba-flow: ltr;
+	--gslider-ba-mirrored: 0;
 
 	/* The arrows of the handle are drawn the same way in every frame. */
 	--gslider-ba-arrows-flow: ltr;
@@ -68,13 +77,21 @@
 	position: relative;
 	box-sizing: border-box;
 
-	/*
-	 * The after image stands at the start. The frame goes the other way, and
-	 * with it the labels, the divider, the script and the control. Safari does
-	 * not turn the arrow keys of a control around.
-	 */
+	/* The after image stands at the start: the frame goes the other way. */
 	&.is-swapped {
 		--gslider-ba-flow: rtl;
+		--gslider-ba-mirrored: 1;
+	}
+
+	/* People read from the right: before is there. An older browser stays. */
+	&:dir(rtl) {
+		--gslider-ba-flow: rtl;
+		--gslider-ba-mirrored: 1;
+
+		&.is-swapped {
+			--gslider-ba-flow: ltr;
+			--gslider-ba-mirrored: 0;
+		}
 	}
 
 	@media (max-width: 1024px) {
@@ -167,12 +184,12 @@
 			inset: 0;
 			height: 100% !important;
 			object-fit: cover;
-			clip-path: inset(0 calc(100% - var(--gslider-ba-position)) 0 0);
-		}
-	}
 
-	&.is-swapped .gslider-before-after-frame .gslider-before-after-image.is-before {
-		clip-path: inset(0 0 0 calc(100% - var(--gslider-ba-position)));
+			/* The rest is cut off on the right, or on the left when mirrored. */
+			--gslider-ba-rest: calc(100% - var(--gslider-ba-position));
+
+			clip-path: inset(0 calc(var(--gslider-ba-rest) * (1 - var(--gslider-ba-mirrored))) 0 calc(var(--gslider-ba-rest) * var(--gslider-ba-mirrored)));
+		}
 	}
 
 	@include image.styles;

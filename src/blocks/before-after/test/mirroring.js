@@ -1,0 +1,57 @@
+/*
+ * Which edge of the frame is 0. The stylesheet decides it, and the script reads
+ * the direction from it. What the browser draws is in tests/e2e.
+ *
+ * @jest-environment node
+ */
+
+/**
+ * External dependencies
+ */
+import { resolve } from 'path';
+// eslint-disable-next-line import/no-extraneous-dependencies
+import { JSDOM } from 'jsdom';
+// eslint-disable-next-line import/no-extraneous-dependencies
+import rtlcss from 'rtlcss';
+import { compile } from 'sass';
+
+const { css } = compile( resolve( __dirname, '../style.scss' ) );
+
+// The test browser does not know `:dir()`. A class stands for it.
+const { window } = new JSDOM(
+	`<style>${ css.replaceAll( ':dir(rtl)', '.in-rtl' ) }</style>`
+);
+
+it.each( [
+	[ 'left', '' ],
+	[ 'right', 'is-swapped' ],
+	[ 'right', 'in-rtl' ],
+	[ 'left', 'in-rtl is-swapped' ],
+] )( 'counts from the %s edge with: %s', ( edge, classes ) => {
+	const { document } = window;
+	const wrapper = document.createElement( 'div' );
+	wrapper.className = `gslider-before-after-wrapper ${ classes }`;
+	document.body.append( wrapper );
+	const style = window.getComputedStyle( wrapper );
+	// The first turns the frame around, the second cuts the image to match.
+	expect( [
+		style.getPropertyValue( '--gslider-ba-flow' ).trim(),
+		style.getPropertyValue( '--gslider-ba-mirrored' ).trim(),
+	] ).toEqual( edge === 'left' ? [ 'ltr', '0' ] : [ 'rtl', '1' ] );
+} );
+
+it( 'is the same in the right-to-left copy that the build writes', () => {
+	// Anything the build would exchange is mirrored twice there.
+	const plain = css.replace( /\/\*[\s\S]*?\*\//g, '' );
+	expect( rtlcss.process( plain ) ).toBe( plain );
+} );
+
+it( 'has no rule for a direction that an older browser would drop with another one', () => {
+	// One selector that a browser does not know takes the whole list with it.
+	const lists = css
+		.replace( /\/\*[\s\S]*?\*\//g, '' )
+		.match( /[^{};]+(?={)/g )
+		.filter( ( list ) => list.includes( ':dir(' ) );
+	expect( lists ).not.toHaveLength( 0 );
+	expect( lists.filter( ( list ) => list.includes( ',' ) ) ).toEqual( [] );
+} );

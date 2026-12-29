@@ -663,40 +663,132 @@ const openRightToLeft = async ( page, slug = 'before-after' ) => {
 	} );
 	const comparison = await open( page, slug );
 	await expect( comparison.root ).toHaveCSS( 'direction', 'rtl' );
+	comparison.isMirrored = true;
 	return comparison;
 };
 
-test( 'before-after: is not mirrored on a right-to-left page', async ( {
+/**
+ * Where the labels and the handle stand in the frame.
+ *
+ * @param {Comparison} comparison The comparison.
+ * @return {Promise<number[][]>} Their centers, in px from the left and the top.
+ */
+const places = ( comparison ) =>
+	comparison.root.evaluate( ( root ) => {
+		const frame = root
+			.querySelector( '.gslider-before-after-frame' )
+			.getBoundingClientRect();
+		return [
+			...root.querySelectorAll(
+				'.gslider-before-after-label, .gslider-before-after-handle'
+			),
+		].map( ( element ) => {
+			const box = element.getBoundingClientRect();
+			return [
+				Math.round( box.left + box.width / 2 - frame.left ),
+				Math.round( box.top + box.height / 2 - frame.top ),
+			];
+		} );
+	} );
+
+test( 'before-after: is mirrored on a right-to-left page', async ( {
 	page,
 } ) => {
-	const places = ( comparison ) =>
-		comparison.root.evaluate( ( root ) => {
-			const frame = root
-				.querySelector( '.gslider-before-after-frame' )
-				.getBoundingClientRect();
-			return [
-				...root.querySelectorAll(
-					'.gslider-before-after-label, .gslider-before-after-handle'
-				),
-			].map( ( element ) => {
-				const box = element.getBoundingClientRect();
-				return [ box.left - frame.left, box.top - frame.top ].map(
-					Math.round
-				);
-			} );
-		} );
-	const expected = await places( await open( page ) );
+	const old = await open( page );
+	const { width } = await old.frame.boundingBox();
+	const expected = ( await places( old ) ).map( ( [ x, y ] ) => [
+		width - x,
+		y,
+	] );
+
 	const comparison = await openRightToLeft( page );
-	expect( await places( comparison ) ).toEqual( expected );
+	await comparison.expectAt( 50 );
+	for ( const [ index, place ] of ( await places( comparison ) ).entries() ) {
+		// The rounding of a half pixel goes the other way.
+		expect( Math.abs( place[ 0 ] - expected[ index ][ 0 ] ) ).toBeLessThan(
+			1.5
+		);
+		expect( place[ 1 ] ).toBe( expected[ index ][ 1 ] );
+	}
+
+	// To the left shows more of the before image.
+	await comparison.drag( 30, 105, -5, 40 );
+	await page.mouse.click( ...( await comparison.point( 80 ) ) );
+	await comparison.expectAt( 20 );
+	await comparison.input.focus();
+	for ( const [ key, value ] of [
+		[ 'ArrowLeft', 21 ],
+		[ 'ArrowRight', 20 ],
+		[ 'PageUp', 30 ],
+		[ 'PageDown', 20 ],
+		[ 'End', 100 ],
+		[ 'Home', 0 ],
+	] ) {
+		await page.keyboard.press( key );
+		await comparison.expectAt( value );
+	}
+} );
+
+test( 'before-after: a part of a page has its own direction', async ( {
+	page,
+} ) => {
+	const turn = ( comparison, direction ) =>
+		comparison.root.evaluate( ( root, dir ) => {
+			root.parentElement.dir = dir;
+		}, direction );
+
+	const inner = await open( page );
+	await turn( inner, 'rtl' );
+	inner.isMirrored = true;
+	await inner.drag( 30 );
+
+	const comparison = await openRightToLeft( page );
+	await turn( comparison, 'ltr' );
+	comparison.isMirrored = false;
 	await comparison.expectAt( 50 );
 	await comparison.drag( 30 );
-	await page.mouse.click( ...( await comparison.point( 80 ) ) );
-	await comparison.expectAt( 80 );
-	await comparison.input.focus();
 	await page.keyboard.press( 'ArrowRight' );
-	await comparison.expectAt( 81 );
-	await page.keyboard.press( 'ArrowLeft' );
-	await comparison.expectAt( 80 );
+	await comparison.expectAt( 31 );
+} );
+
+test( 'before-after: swapped sides are mirrored once more on a right-to-left page', async ( {
+	page,
+} ) => {
+	const swapped = await open( page, 'before-after-swapped' );
+	swapped.isMirrored = true;
+	await swapped.expectAt( 50 );
+
+	const comparison = await openRightToLeft( page, 'before-after-swapped' );
+	comparison.isMirrored = false;
+	await comparison.drag( 30 );
+	await page.keyboard.press( 'ArrowRight' );
+	await comparison.expectAt( 31 );
+} );
+
+test( 'before-after: an up/down divider is the same on a right-to-left page', async ( {
+	page,
+} ) => {
+	const look = async ( comparison ) => {
+		await page.mouse.click( ...( await comparison.point( 50, 30 ) ) );
+		await expect( comparison.input ).toHaveValue( '30' );
+		await comparison.input.focus();
+		await page.keyboard.press( 'ArrowDown' );
+		await page.keyboard.press( 'ArrowRight' );
+		await expect( comparison.input ).toHaveValue( '32' );
+		let last;
+		// Once it stands still.
+		await expect
+			.poll( async () => {
+				const before = last;
+				last = JSON.stringify( await places( comparison ) );
+				return last === before;
+			} )
+			.toBe( true );
+		return last;
+	};
+	const expected = await look( await open( page, 'before-after-vertical' ) );
+	const comparison = await openRightToLeft( page, 'before-after-vertical' );
+	expect( await look( comparison ) ).toBe( expected );
 } );
 
 for ( const colorScheme of [ 'light', 'dark' ] ) {
@@ -840,6 +932,13 @@ test.describe( 'before-after without scripts', () => {
 
 	test( 'both images are cut at the start position', async ( { page } ) => {
 		const comparison = await open( page );
+		await comparison.expectAt( 50 );
+	} );
+
+	test( 'the cut is on the other side on a right-to-left page', async ( {
+		page,
+	} ) => {
+		const comparison = await openRightToLeft( page );
 		await comparison.expectAt( 50 );
 	} );
 } );
@@ -1062,12 +1161,10 @@ test( 'before-after: a frame with a width, corners and a border', async ( {
 			[ true, true, true, true ],
 		] );
 
-		if ( openPage === open ) {
-			// The border is no part of the way.
-			await page.mouse.click( ...( await comparison.point( 10 ) ) );
-			await comparison.expectAt( 10 );
-			await comparison.drag( 50, 90 );
-		}
+		// The border is no part of the way.
+		await page.mouse.click( ...( await comparison.point( 10 ) ) );
+		await comparison.expectAt( comparison.isMirrored ? 90 : 10 );
+		await comparison.drag( 50, 90 );
 	}
 } );
 

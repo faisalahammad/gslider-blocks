@@ -28,6 +28,7 @@ use GSlider\RestApi\QueryManager;
 use GSlider\Admin\Dashboard;
 use GSlider\Admin\DashboardController;
 use GSlider\Admin\SvgUploadScanner;
+use GSlider\Blocks\BeforeAfter\ComparisonStyles;
 use GSlider\Blocks\ImageSlider\ArrowIcons;
 use GSlider\Blocks\ImageSlider\FilteredStyle;
 use GSlider\Blocks\ImageSlider\SlideImages;
@@ -82,6 +83,7 @@ if ( ! class_exists( Plugin::class, false ) ) {
 			Dashboard::class,
 			DashboardController::class,
 			SvgUploadScanner::class,
+			ComparisonStyles::class,
 			ArrowIcons::class,
 			FilteredStyle::class,
 			RuntimePlayPause::class,

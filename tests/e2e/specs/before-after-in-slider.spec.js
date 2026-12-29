@@ -46,7 +46,19 @@ const current = async ( slider ) => {
 	};
 };
 
-const valueOf = ( slide ) => slide.getByRole( 'slider' ).inputValue();
+/**
+ * Where the divider of a slide stands.
+ *
+ * @param {Object} slide Locator of the slide.
+ * @return {Promise<string>} Percent from the left, on every page.
+ */
+const placeOf = ( slide ) =>
+	slide.getByRole( 'slider' ).evaluate( ( input ) => {
+		const isMirrored =
+			window.getComputedStyle( document.documentElement ).direction ===
+			'rtl';
+		return String( isMirrored ? 100 - input.value : input.value );
+	} );
 
 /**
  * Drags in the comparison and checks that the slide stands still all the way.
@@ -104,17 +116,17 @@ const drag = async ( slider, from, to, down, hasFinger ) => {
  */
 const checkDrags = async ( slider, hasFinger ) => {
 	const { name, slide } = await current( slider );
-	expect( await valueOf( slide ) ).toBe( '50' );
+	expect( await placeOf( slide ) ).toBe( '50' );
 
 	// The handle, at half the height.
 	await drag( slider, 0.5, 0.2, 0.5, hasFinger );
-	await expect.poll( () => valueOf( slide ) ).toBe( '20' );
+	await expect.poll( () => placeOf( slide ) ).toBe( '20' );
 
 	// The picture, far enough to change the slide.
 	await drag( slider, 0.9, 0.3, 0.2, hasFinger );
-	await expect.poll( () => valueOf( slide ) ).toBe( '30' );
+	await expect.poll( () => placeOf( slide ) ).toBe( '30' );
 	await drag( slider, 0.1, 0.7, 0.2, hasFinger );
-	await expect.poll( () => valueOf( slide ) ).toBe( '70' );
+	await expect.poll( () => placeOf( slide ) ).toBe( '70' );
 	expect( ( await current( slider ) ).name ).toBe( name );
 };
 
@@ -141,7 +153,7 @@ for ( const dir of [ '', 'rtl' ] ) {
 		await expect
 			.poll( async () => ( await current( slider ) ).name )
 			.toBe( first.name );
-		expect( await valueOf( ( await current( slider ) ).slide ) ).toBe(
+		expect( await placeOf( ( await current( slider ) ).slide ) ).toBe(
 			'70'
 		);
 	} );

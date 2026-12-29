@@ -91,11 +91,9 @@ $smallest: 56px;
 		object-position: 50% 50%;
 
 		&.is-after {
-			clip-path: inset(0 0 0 var(--gslider-ba-position));
-		}
-	}
 
-	&.is-fit-contain.is-swapped .gslider-before-after-frame .gslider-before-after-image.is-after {
-		clip-path: inset(0 var(--gslider-ba-position) 0 0);
+			/* On the left, or on the right when mirrored. */
+			clip-path: inset(0 calc(var(--gslider-ba-position) * var(--gslider-ba-mirrored)) 0 calc(var(--gslider-ba-position) * (1 - var(--gslider-ba-mirrored))));
+		}
 	}
 }
