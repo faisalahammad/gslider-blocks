@@ -666,6 +666,7 @@ if ( ! class_exists( 'WP_Query' ) ) {
 	}
 }
 
+use GSlider\Blocks\BeforeAfter\BeforeAfterRenderer;
 use GSlider\RestApi\BlockParser;
 use GSlider\Utils\CssSanitizer;
 
@@ -1828,6 +1829,17 @@ class BlockParserTest {
 			'the middle image is read and cleaned as the other two'
 		);
 		$this->assert_true( false !== strpos( (string) json_encode( $block ), '"swiperConfig":{}' ), 'before-after swiperConfig is an empty JSON object' );
+
+		$pair = [
+			'beforeUrl' => 'https://example.org/before.jpg',
+			'afterUrl'  => 'https://example.org/after.jpg',
+		];
+		foreach ( [ 'stack' => 2, 'x' => 2, 'carousel' => 1 ] as $layout => $count ) {
+			$config = $this->normalize( [ 'collectionLayout' => $layout, 'items' => array_fill( 0, $count, $pair ) ], $name )['swiperConfig'];
+			$this->assert_true( [] === (array) $config, "before-after has no slider to configure: {$layout} with {$count}" );
+		}
+		$config = $this->normalize( [ 'collectionLayout' => 'carousel', 'items' => [ $pair, $pair ] ], $name )['swiperConfig'];
+		$this->assert_true( BeforeAfterRenderer::build_settings( [], 2 ) === $config, 'before-after has the settings of the page for a carousel' );
 
 		$items = $block['attrs']['items'];
 		$this->assert_true( [ 'aaaa1111', 'bbbb2222', 'dddd4444' ] === array_column( $items, 'id' ), 'attrs.items holds every stored item, in order' );

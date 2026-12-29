@@ -373,10 +373,12 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 
 			$attrs = self::sanitize_attrs( $attrs );
 			if ( null !== $items ) {
-				// Before/After: its items have a cleaning rule of their own, and there is no slider to
-				// configure. An object, because an empty array would be `[]` in the JSON.
+				// Before/After: its items have a cleaning rule of their own. Only a carousel of cases has a
+				// slider to configure. An object, because an empty array would be `[]` in the JSON.
 				$attrs['items'] = $items;
-				$swiper_config  = new \stdClass();
+				$swiper_config  = count( $slides ) > 1 && BeforeAfterRenderer::is_carousel( $attrs )
+					? BeforeAfterRenderer::build_settings( $attrs, count( $slides ) )
+					: new \stdClass();
 			} elseif ( 'gslider-blocks/news-ticker' === $block_name && class_exists( NewsTickerRenderer::class ) ) {
 				$swiper_config = NewsTickerRenderer::build_settings( $attrs, count( $slides ) );
 			} else {

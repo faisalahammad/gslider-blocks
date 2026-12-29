@@ -1,4 +1,5 @@
 /* eslint-disable import/no-unresolved */
+import carouselAttributes from '@Carousel/attributes/carouselAttributes';
 import sharedGlobalAttributes from '@Carousel/attributes/globalAttributes';
 import comparisonAttributes from './attributes/comparisonAttributes';
 import handleAttributes from './attributes/handleAttributes';
@@ -9,6 +10,7 @@ import caseAttributes from './attributes/caseAttributes';
 import caseCardAttributes from './attributes/caseCardAttributes';
 import caseTextAttributes from './attributes/caseTextAttributes';
 import caseButtonAttributes from './attributes/caseButtonAttributes';
+import casesCarouselAttributes from './attributes/casesCarouselAttributes';
 import itemsAttributes from './attributes/itemsAttributes';
 import labelAttributes from './attributes/labelAttributes';
 import motionAttributes from './attributes/motionAttributes';
@@ -36,6 +38,8 @@ const attributes = {
 	...caseCardAttributes,
 	...caseTextAttributes,
 	...caseButtonAttributes,
+	...carouselAttributes,
+	...casesCarouselAttributes,
 	...globalAttributes,
 };
 

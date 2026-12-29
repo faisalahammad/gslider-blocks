@@ -258,6 +258,16 @@ function wp_calculate_image_srcset( $size_array, $image_src, $image_meta, $attac
 	return count( $sources ) > 1 ? implode( ', ', $sources ) : false;
 }
 
+/**
+ * Stub for WordPress wp_json_encode().
+ *
+ * @param mixed $data Data.
+ * @return string|false
+ */
+function wp_json_encode( $data ) {
+	return json_encode( $data );
+}
+
 require_once dirname( __DIR__, 2 ) . '/bootstrap.php';
 
 set_error_handler(
@@ -271,7 +281,9 @@ set_error_handler(
 );
 
 require_once ABSPATH . 'includes/Carousel/AttributeSanitizer.php';
+require_once ABSPATH . 'includes/Carousel/RequestContext.php';
 require_once ABSPATH . 'includes/Carousel/ResponsiveImages.php';
+require_once ABSPATH . 'includes/Carousel/SwiperSettingsBuilder.php';
 require_once ABSPATH . 'includes/Carousel/WrapperBuilder.php';
 require_once ABSPATH . 'includes/Interfaces/Registrable.php';
 require_once ABSPATH . 'includes/Traits/SingletonTrait.php';
@@ -368,6 +380,7 @@ class BeforeAfterRendererTest {
 		$this->test_fallback();
 		$this->test_missing_images();
 		$this->test_cases();
+		$this->test_carousel();
 		$this->test_image_of_a_side();
 		$this->test_image_size();
 		$this->test_sizes();
@@ -1270,6 +1283,107 @@ class BeforeAfterRendererTest {
 		$this->assert_same( array( 'Play videos, Hall', 'Play videos, case 3 of 3' ), $found[1], 'Each button has the name of its case' );
 		$this->assert_same( $found[1], $found[2], 'Also after it was pressed twice' );
 		$this->assert_same( array( 'Pause videos, Hall', 'Pause videos, case 3 of 3' ), $found[3], 'And while the videos play' );
+	}
+
+	/**
+	 * Several cases in a carousel. The files it loads are in CarouselAssetsTest.
+	 *
+	 * @return void
+	 */
+	public function test_carousel(): void {
+		// The preview of the editor and REST load nothing.
+		$GLOBALS['is_admin_mock'] = true;
+
+		$titled = array( 'title' => 'Hall' ) + self::BY_URL;
+		$items  = array( self::BY_URL, array( 'title' => 'Not shown' ), $titled, self::BY_URL );
+		$render = static function ( array $attributes = array() ) use ( $items ): string {
+			return BeforeAfterRenderer::render(
+				$attributes + array(
+					'blockId'          => 'gslider-1a2b3c4d',
+					'collectionLayout' => 'carousel',
+					'items'            => $items,
+				)
+			);
+		};
+		$read   = static function ( string $html ): array {
+			preg_match( '/ data-swiper-settings="([^"]*)"/', $html, $found );
+			return json_decode( html_entity_decode( $found[1] ?? '', ENT_QUOTES ), true );
+		};
+		$html   = $render(
+			array(
+				'globalClass' => 'mine two',
+				'globalID'    => 'cases',
+			)
+		);
+
+		preg_match( '/^<div ([^>]*)>/', $html, $wrapper );
+		$this->assert_true( false !== strpos( $wrapper[1], 'class="gslider-before-after-wrapper gslider-1a2b3c4d is-type-wipe is-cases-carousel is-mode-carousel outside center mine two has-pagination wp-block-gslider-blocks-before-after"' ), 'The classes of the wrapper, in the order of every carousel' );
+		$this->assert_true( false !== strpos( $wrapper[1], ' id="cases"' ) && false !== strpos( $wrapper[1], '--gslider-ba-start-desktop:50%' ), 'The wrapper has the ID and the start position' );
+		$this->assert_true( false !== strpos( $html, '><div class="swiper" role="region" aria-label="Before and after cases"><div class="swiper-wrapper"><div class="swiper-slide gslider-before-after-case"><figure' ), 'The slides are in a region with a name' );
+		$this->assert_same( 0, preg_match( '/role="list/', $html ), 'It is no list' );
+		$this->assert_same( array( 3, 3, 3 ), array( substr_count( $html, '"swiper-slide ' ), substr_count( $html, '"gslider-before-after-frame swiper-no-swiping"' ), preg_match_all( '/aria-label="Compare before and after, (?:case [13] of 3|Hall)"/', $html ) ), 'Each printed case is a slide, whose picture a swipe leaves alone and whose control has a name' );
+		$this->assert_same( 1, preg_match( '#</div></div><div class="[^"]* outside center">\s*<div class="swiper-button-prev"[^>]* aria-label="Previous case"></div>\s*<div class="swiper-button-next"[^>]* aria-label="Next case"></div>\s*</div><div class="swiper-pagination gslider-before-after-pagination swiper-pagination-gslider-1a2b3c4d" [^>]*></div></div>$#', $html ), 'The arrows and the pagination stand under the slides' );
+
+		$settings = $read( $html );
+		$this->assert_same( BeforeAfterRenderer::build_settings( array( 'blockId' => 'gslider-1a2b3c4d' ), 3 ), $settings, 'The wrapper has the settings that REST gives' );
+		$this->assert_same( array( 'slide', false, false, true ), array( $settings['effect'], $settings['loop'], $settings['autoplay'], $settings['allowTouchMove'] ), 'It slides, ends, and never moves by itself' );
+		$this->assert_same(
+			array(
+				'prevSlideMessage' => 'Previous case',
+				'nextSlideMessage' => 'Next case',
+			),
+			$settings['a11y'],
+			'Swiper has the names of the arrows'
+		);
+		$devices = static function ( array $settings ): array {
+			return array_map( static fn( $width ) => array( $width['slidesPerView'], $width['spaceBetween'], $width['navigation']['enabled'], $width['pagination']['enabled'] ), $settings['breakpoints'] );
+		};
+		$this->assert_same(
+			array(
+				0    => array( 1, 16, false, true ),
+				768  => array( 1, 24, true, true ),
+				1025 => array( 1, 24, true, true ),
+			),
+			$devices( $settings ),
+			'One case in view, and no arrows on a phone'
+		);
+		$this->assert_same(
+			array( 0 => array( 1, 0, false, true ), 768 => array( 1, 24, false, true ), 1025 => array( 2, 24, true, false ) ),
+			$devices(
+				BeforeAfterRenderer::build_settings(
+					array(
+						'carouselPerColumn'    => array( 'Desktop' => '2', 'Tablet' => '' ),
+						'carouselPerColumnGap' => array( 'Desktop' => 'x', 'Mobile' => 0 ),
+						'showNavigation'       => array( 'Desktop' => true, 'Tablet' => false, 'Mobile' => false ),
+						'showPagination'       => array( 'Desktop' => false, 'Tablet' => false, 'Mobile' => false ),
+					),
+					3
+				)
+			),
+			'A missing value has the default, and the pagination stays where both are off'
+		);
+
+		$moving = array(
+			'autoplay'          => true,
+			'freeMode'          => true,
+			'carouselRows'      => array( 'Desktop' => 2, 'Tablet' => 2, 'Mobile' => 2 ),
+			'carouselMode'      => 'marquee',
+			'carouselEffect'    => 'fade',
+			'carouselDirection' => 'vertical',
+			'showThumbsNav'     => true,
+		);
+		$this->assert_same( $render(), $render( $moving ), 'What this block has no setting for changes nothing' );
+
+		$off  = array( 'Desktop' => false, 'Tablet' => false, 'Mobile' => false );
+		$bare = $render( array( 'showNavigation' => $off, 'showPagination' => $off ) );
+		$this->assert_same( 0, preg_match( '/class="[^"]*(?:swiper-button|pagination)/', $bare ), 'Off on every device, nothing is printed' );
+
+		$inside = $render( array( 'navigationArrowPositionType' => 'inside', 'paginationPositionType' => 'inside', 'navigationArrowsIconSwitcher' => true ) );
+		$this->assert_same( 1, preg_match( '#</figure></div></div><div class="gslider-navigation-custom-icon-wrapper inside center">.*<svg.*<svg.*</div><div class="swiper-pagination gslider-before-after-pagination" [^>]*></div></div></div>$#s', $inside ), 'Inside, both stand in the slider, with own icons' );
+
+		$single = array( 'items' => array( $titled ) );
+		$this->assert_same( BeforeAfterRenderer::render( $single ), BeforeAfterRenderer::render( $single + array( 'collectionLayout' => 'carousel' ) ), 'One case is no carousel' );
+		$GLOBALS['is_admin_mock'] = null;
 	}
 
 	/**

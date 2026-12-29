@@ -74,6 +74,7 @@ class AttributeSanitizerTest {
 		$this->test_get_clamped_responsive_int_clamps_each_device();
 		$this->test_get_responsive_float_reads_maps_scalars_and_defaults();
 		$this->test_is_any_breakpoint_enabled_needs_one_device();
+		$this->test_keep_a_way_to_move_leaves_no_device_without_controls();
 		$this->test_sanitize_global_classes_drops_unsafe_names();
 		$this->test_sanitize_color_value_accepts_css_colours_only();
 		$this->test_validate_html_tag_uses_the_allowlist();
@@ -222,6 +223,25 @@ class AttributeSanitizerTest {
 			'A map with every device off is off'
 		);
 		$this->assert_same( true, AttributeSanitizer::is_any_breakpoint_enabled( array( 'Mobile' => true ) ), 'One device on is enough' );
+	}
+
+	/**
+	 * The pagination stays where a device would have neither, unless every device has neither.
+	 *
+	 * @return void
+	 */
+	public function test_keep_a_way_to_move_leaves_no_device_without_controls(): void {
+		$map = static function ( bool $desktop, bool $tablet, bool $mobile ): array {
+			return array(
+				'Desktop' => $desktop,
+				'Tablet'  => $tablet,
+				'Mobile'  => $mobile,
+			);
+		};
+		$this->assert_same( $map( false, false, true ), AttributeSanitizer::keep_a_way_to_move( $map( true, true, false ), $map( false, false, false ) ), 'keep_a_way_to_move: the phone has no arrows and keeps the pagination' );
+		$this->assert_same( $map( true, true, false ), AttributeSanitizer::keep_a_way_to_move( $map( false, false, true ), $map( true, false, false ) ), 'keep_a_way_to_move: a device with arrows can do without' );
+		$this->assert_same( $map( false, false, false ), AttributeSanitizer::keep_a_way_to_move( $map( false, false, false ), $map( false, false, false ) ), 'keep_a_way_to_move: off everywhere stays off' );
+		$this->assert_same( $map( true, false, true ), AttributeSanitizer::keep_a_way_to_move( array( 'Tablet' => true ), array( 'Desktop' => true ) ), 'keep_a_way_to_move: a missing device counts as off' );
 	}
 
 	/**

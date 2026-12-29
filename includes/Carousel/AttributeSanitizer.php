@@ -126,6 +126,27 @@ if ( ! class_exists( AttributeSanitizer::class, false ) ) {
         }
 
         /**
+         * Keeps the pagination on a device where the arrows and the pagination are
+         * both off while another device has one of them: a way to move that is not
+         * a drag is never taken away by the screen width alone (WCAG 2.5.7). Turned
+         * off on every device, they stay off.
+         *
+         * @since 1.2.6
+         *
+         * @param array $show_navigation Arrows per device.
+         * @param array $show_pagination Pagination per device.
+         * @return array<string, bool> Pagination per device.
+         */
+        public static function keep_a_way_to_move( array $show_navigation, array $show_pagination ): array {
+            $has_any = self::is_any_breakpoint_enabled( $show_navigation ) || self::is_any_breakpoint_enabled( $show_pagination );
+            $kept    = array();
+            foreach ( array( 'Desktop', 'Tablet', 'Mobile' ) as $device ) {
+                $kept[ $device ] = ! empty( $show_pagination[ $device ] ) || ( $has_any && empty( $show_navigation[ $device ] ) );
+            }
+            return $kept;
+        }
+
+        /**
          * Sanitizes a whitespace-delimited list of CSS class names.
          *
          * @since 1.2.4

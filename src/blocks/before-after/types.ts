@@ -1,5 +1,5 @@
 import type { ShadowValues } from '@Components/box-shadow-control';
-import type { GlobalAttributes } from '@Carousel/types';
+import type { CarouselAttributes, GlobalAttributes } from '@Carousel/types';
 import type { AttributeValue, Device, Responsive } from '@Utils/types';
 import type attributes from './attributes';
 
@@ -80,6 +80,8 @@ export type BeforeAfterAttributes = {
 		? SavedValues[ Name ]
 		: Name extends keyof GlobalAttributes
 		? GlobalAttributes[ Name ]
+		: Name extends keyof CarouselAttributes
+		? CarouselAttributes[ Name ]
 		: AttributeValue< ( typeof attributes )[ Name ] >;
 };
 

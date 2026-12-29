@@ -202,7 +202,7 @@ const wrapperProps = (
 				? 'has-hint'
 				: '',
 			...contentClasses( { compareType, ...layoutAttributes } ),
-			// The only value of `collectionLayout` so far. An unknown one counts as it.
+			// Also for a carousel, which the preview does not show yet. An unknown value is a stack.
 			isList ? 'is-cases-stack' : '',
 			// Only the white space PHP splits at: a no-break space is no gap.
 			...globalClass.split( /[ \t\n\v\f\r]+/ ).map( cleanName ),

@@ -1,0 +1,78 @@
+@use "../../../carousel/styles/navigation-pagination";
+@use "../../../carousel/styles/pre-init";
+
+/*
+ * The cases in a carousel. The settings write the same two properties: these
+ * are the values of a block without any, for the time before Swiper starts.
+ */
+:where(.gslider-before-after-wrapper.is-cases-carousel) {
+	--gslider-per-view: 1;
+	--gslider-gap: 24px;
+
+	@media (max-width: 767px) {
+		--gslider-gap: 16px;
+	}
+}
+
+.gslider-before-after-wrapper.is-cases-carousel {
+
+	/* Room for the pagination: under the slider, or in it under the cases. */
+	$room: 30px;
+	$dots: ".swiper-pagination:not(.swiper-pagination-progressbar, .swiper-pagination-disabled, .swiper-pagination-lock)";
+
+	&:has(> #{$dots}) {
+		margin-bottom: $room;
+	}
+
+	> .swiper-pagination:not(.swiper-pagination-progressbar) {
+		bottom: -$room;
+	}
+
+	> .swiper:has(> #{$dots}) {
+		padding-bottom: 40px;
+	}
+
+	/* The slides have one height. A short text must not move its picture down. */
+	&.is-content-split .gslider-before-after-case {
+		align-content: flex-start;
+	}
+
+	@include navigation-pagination.base;
+	@include navigation-pagination.unavailable-arrows;
+	@include pre-init.styles;
+
+	/*
+	 * Until Swiper has started the arrows do nothing, are not yet level with the
+	 * picture, and also show on a device where they are off.
+	 */
+	&:has(> .swiper:not(.swiper-initialized)) :is(.swiper-button-prev, .swiper-button-next) {
+		visibility: hidden;
+	}
+
+	/* Without scripts the row scrolls sideways, so every case can be reached. */
+	@media (scripting: none) {
+
+		> .swiper > .swiper-wrapper {
+			overflow-x: auto;
+			scroll-snap-type: x mandatory;
+
+			> .swiper-slide {
+				scroll-snap-align: start;
+			}
+		}
+
+		.gslider-navigation-default-icon-wrapper,
+		.gslider-navigation-custom-icon-wrapper,
+		.swiper-pagination {
+			display: none;
+		}
+
+		&:has(> #{$dots}) {
+			margin-bottom: 0;
+		}
+
+		> .swiper:has(> #{$dots}) {
+			padding-bottom: 0;
+		}
+	}
+}

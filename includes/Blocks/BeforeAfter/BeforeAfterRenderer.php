@@ -17,6 +17,7 @@ use GSlider\Carousel\IconMarkup;
 use GSlider\Carousel\NavigationBuilder;
 use GSlider\Carousel\RequestContext;
 use GSlider\Carousel\ResponsiveImages;
+use GSlider\Carousel\SwiperSettingsBuilder;
 use GSlider\Carousel\WrapperBuilder;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -186,6 +187,15 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
         private const WATERMARK_PLACES = array( 'top-start', 'top-center', 'top-end', 'center-start', 'center-center', 'center-end', 'bottom-start', 'bottom-center', 'bottom-end' );
 
         /**
+         * Class of the pagination of a carousel of cases.
+         *
+         * @since 1.2.6
+         *
+         * @var string
+         */
+        private const PAGINATION_CLASS = 'gslider-before-after-pagination';
+
+        /**
          * Renders the block.
          *
          * @since 1.2.6
@@ -237,15 +247,202 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
                 return '<div ' . self::wrapper_attributes( $attributes ) . '>' . self::render_case( $items[0], $size, $attributes ) . '</div>';
             }
 
-            if ( 'carousel' === ( $attributes['collectionLayout'] ?? '' ) && RequestContext::is_frontend_request() ) {
+            $is_carousel = self::is_carousel( $attributes );
+            $cases = '';
+            foreach ( $items as $index => $item ) {
+                $cases .= self::render_case( $item, $size, $attributes, self::case_name( $item, $index + 1, $count ), $is_carousel );
+            }
+            if ( $is_carousel ) {
+                return self::render_carousel( $cases, $attributes, $count );
+            }
+            return '<div ' . self::wrapper_attributes( $attributes, array( 'is-cases-stack' ) ) . '><div class="gslider-before-after-cases" role="list">' . $cases . '</div></div>';
+        }
+
+        /**
+         * Whether several cases stand in a carousel.
+         *
+         * @since 1.2.6
+         *
+         * @param array $attributes Block attributes.
+         * @return bool False for a list, which an unknown value counts as.
+         */
+        public static function is_carousel( array $attributes ): bool {
+            return 'carousel' === ( $attributes['collectionLayout'] ?? '' );
+        }
+
+        /**
+         * Renders the carousel around the cases, and loads what it needs on a page.
+         *
+         * @since 1.2.6
+         *
+         * @param string $slides     Markup of the cases.
+         * @param array  $attributes Block attributes.
+         * @param int    $count      How many cases there are.
+         * @return string The block.
+         */
+        private static function render_carousel( string $slides, array $attributes, int $count ): string {
+            if ( RequestContext::is_frontend_request() ) {
                 CarouselAssets::load();
             }
 
-            $cases = '';
-            foreach ( $items as $index => $item ) {
-                $cases .= self::render_case( $item, $size, $attributes, self::case_name( $item, $index + 1, $count ) );
+            $context  = self::build_render_context( $attributes, $count );
+            $style    = SwiperSettingsBuilder::pagination_style( $attributes['paginationType'] ?? '' );
+            $controls = array();
+            foreach ( array( 'inside', 'outside' ) as $place ) {
+                $controls[ $place ] = NavigationBuilder::render_navigation( $place, $context['navigation'] )
+                    . NavigationBuilder::render_pagination( $place, $context['block_id'], $context['any_pagination_enabled'], $context['pagination_position_type'], self::PAGINATION_CLASS, $style );
             }
-            return '<div ' . self::wrapper_attributes( $attributes, true ) . '><div class="gslider-before-after-cases" role="list">' . $cases . '</div></div>';
+
+            return '<div ' . self::wrapper_attributes( $attributes, array( 'is-cases-carousel' ), $context ) . '>'
+                . '<div class="swiper" role="region" aria-label="' . esc_attr( __( 'Before and after cases', 'gslider-blocks' ) ) . '">'
+                . '<div class="swiper-wrapper">' . $slides . '</div>' . $controls['inside'] . '</div>' . $controls['outside'] . '</div>';
+        }
+
+        /**
+         * The names of the arrows, for the markup and for Swiper, which writes them again.
+         *
+         * @since 1.2.6
+         *
+         * @return array{prev: string, next: string}
+         */
+        private static function arrow_labels(): array {
+            return array(
+                'prev' => __( 'Previous case', 'gslider-blocks' ),
+                'next' => __( 'Next case', 'gslider-blocks' ),
+            );
+        }
+
+        /**
+         * What the shared builders have to know about the carousel.
+         *
+         * @since 1.2.6
+         *
+         * @param array $attributes Block attributes.
+         * @param int   $count      How many cases there are.
+         * @return array<string, mixed> Render context.
+         */
+        private static function build_render_context( array $attributes, int $count ): array {
+            $text = static function ( string $name, string $fallback ) use ( $attributes ): string {
+                return isset( $attributes[ $name ] ) && is_string( $attributes[ $name ] ) ? sanitize_html_class( $attributes[ $name ] ) : $fallback;
+            };
+            // A finger swipes and has the dots: no arrows on a phone.
+            $arrows     = self::per_device( $attributes['showNavigation'] ?? null, array( true, true, false ), 'is_bool' );
+            $pagination = AttributeSanitizer::keep_a_way_to_move( $arrows, self::per_device( $attributes['showPagination'] ?? null, array( true, true, true ), 'is_bool' ) );
+            $has_arrows = AttributeSanitizer::is_any_breakpoint_enabled( $arrows );
+            $labels     = self::arrow_labels();
+
+            return array(
+                'block_id'                 => $text( 'blockId', '' ),
+                'global_id'                => $text( 'globalID', '' ),
+                'global_class'             => AttributeSanitizer::sanitize_global_classes( $attributes['globalClass'] ?? '' ),
+                'carousel_mode'            => 'carousel',
+                'carousel_effect'          => 'slide',
+                'carousel_direction'       => 'horizontal',
+                'slide_count'              => $count,
+                'show_thumb_strip'         => false,
+                'enable_spotlight'         => false,
+                'show_play_pause'          => false,
+                'any_navigation_enabled'   => $has_arrows,
+                'any_pagination_enabled'   => AttributeSanitizer::is_any_breakpoint_enabled( $pagination ),
+                'navigation_enabled_data'  => $arrows,
+                'pagination_enabled_data'  => $pagination,
+                'pagination_position_type' => 'inside' === ( $attributes['paginationPositionType'] ?? '' ) ? 'inside' : 'outside',
+                'navigation'               => array(
+                    'enabled'          => $has_arrows,
+                    'position_type'    => 'inside' === ( $attributes['navigationArrowPositionType'] ?? '' ) ? 'inside' : 'outside',
+                    'arrow_position'   => $text( 'navigationArrowPosition', 'center' ),
+                    'visibility'       => 'hover' === ( $attributes['navigationArrowVisibility'] ?? '' ) ? 'hover' : 'always',
+                    'prev_label'       => $labels['prev'],
+                    'next_label'       => $labels['next'],
+                    'use_custom_icons' => true === ( $attributes['navigationArrowsIconSwitcher'] ?? false ),
+                    'left'             => self::arrow_icon( $attributes, 'Left', __( 'Left Arrow', 'gslider-blocks' ) ),
+                    'right'            => self::arrow_icon( $attributes, 'Right', __( 'Right Arrow', 'gslider-blocks' ) ),
+                ),
+            );
+        }
+
+        /**
+         * The own icon of an arrow.
+         *
+         * @since 1.2.6
+         *
+         * @param array  $attributes Block attributes.
+         * @param string $side       `Left` or `Right`, as in the names of the attributes.
+         * @param string $alt        Alt text of an image without one of its own.
+         * @return array{align: string, html: string, image_url: string, image_alt: string}
+         */
+        private static function arrow_icon( array $attributes, string $side, string $alt ): array {
+            $name = 'navigationArrowsIcon' . $side;
+            $text = static function ( string $key, string $fallback ) use ( $attributes, $name ): string {
+                $value = $attributes[ $name . $key ] ?? $fallback;
+                return is_string( $value ) ? $value : $fallback;
+            };
+            return array(
+                'align'     => $text( 'Align', 'icon' ),
+                'html'      => IconMarkup::resolve( $attributes, $name, 'arrow-' . strtolower( $side ) ),
+                'image_url' => $text( 'ImageUrl', '' ),
+                'image_alt' => $text( 'ImageAlt', $alt ),
+            );
+        }
+
+        /**
+         * A stored value of each device, or the default where there is none.
+         *
+         * @since 1.2.6
+         *
+         * @param mixed    $value    Stored value.
+         * @param array    $defaults For the desktop, the tablet and the phone.
+         * @param callable $is_valid Whether a value can be used.
+         * @return array<string, mixed> Values by device.
+         */
+        private static function per_device( $value, array $defaults, callable $is_valid ): array {
+            $values = array_combine( array( 'Desktop', 'Tablet', 'Mobile' ), $defaults );
+            foreach ( $values as $device => $fallback ) {
+                $stored            = is_array( $value ) ? $value[ $device ] ?? null : null;
+                $values[ $device ] = $is_valid( $stored ) ? $stored : $fallback;
+            }
+            return $values;
+        }
+
+        /**
+         * The Swiper settings of a carousel of cases, for the page and for REST.
+         *
+         * @since 1.2.6
+         *
+         * @param array $attributes Block attributes.
+         * @param int   $count      How many cases there are.
+         * @return array<string, mixed> Swiper settings.
+         */
+        public static function build_settings( array $attributes, int $count ): array {
+            $labels   = self::arrow_labels();
+            $settings = SwiperSettingsBuilder::build( self::swiper_attributes( $attributes ), self::build_render_context( $attributes, $count ), self::PAGINATION_CLASS );
+
+            $settings['a11y'] = array(
+                'prevSlideMessage' => $labels['prev'],
+                'nextSlideMessage' => $labels['next'],
+            );
+            return $settings;
+        }
+
+        /**
+         * The attributes for the settings, with the defaults of this block: a post does not store
+         * a default, and the shared builder has others. A carousel of cases never moves by itself,
+         * always stops at a case and has one row, whatever is stored.
+         *
+         * @since 1.2.6
+         *
+         * @param array $attributes Block attributes.
+         * @return array Attributes for SwiperSettingsBuilder.
+         */
+        private static function swiper_attributes( array $attributes ): array {
+            return array(
+                'carouselPerColumn'    => self::per_device( $attributes['carouselPerColumn'] ?? null, array( 1, 1, 1 ), 'is_numeric' ),
+                'carouselPerColumnGap' => self::per_device( $attributes['carouselPerColumnGap'] ?? null, array( 24, 24, 16 ), 'is_numeric' ),
+                'infiniteLoop'         => true === ( $attributes['infiniteLoop'] ?? false ),
+                'autoplay'             => false,
+                'freeMode'             => false,
+                'carouselRows'         => null,
+            ) + $attributes;
         }
 
         /**
@@ -338,9 +535,10 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
          * @param string $size       Registered image size.
          * @param array  $attributes Block attributes.
          * @param string $case_name  Its name in a list of cases, or an empty string for the only one.
+         * @param bool   $is_slide   Whether it is a slide of the carousel, and not an item of the list.
          * @return string The case, the figure alone when there is nothing around it, or an empty string when an image is missing.
          */
-        private static function render_case( array $item, string $size, array $attributes, string $case_name = '' ): string {
+        private static function render_case( array $item, string $size, array $attributes, string $case_name = '', bool $is_slide = false ): string {
             $layout  = self::content_layout( $attributes );
             $content = self::render_content( ItemDefaults::complete( $item ), $attributes );
             if ( '' === $content && 'card' !== $layout ) {
@@ -362,7 +560,12 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
             }
 
             $is_reversed = 'split' === $layout && self::is_split_reverse( $attributes );
-            return '<div class="gslider-before-after-case"' . ( '' !== $case_name ? ' role="listitem"' : '' ) . '>' . ( $is_reversed ? $content . $figure : $figure . $content ) . '</div>';
+            $case        = '<div class="gslider-before-after-case"' . ( '' !== $case_name ? ' role="listitem"' : '' ) . '>';
+            if ( $is_slide ) {
+                // Swiper gives it a role and its place.
+                $case = '<div class="swiper-slide gslider-before-after-case">';
+            }
+            return $case . ( $is_reversed ? $content . $figure : $figure . $content ) . '</div>';
         }
 
         /**
@@ -1485,11 +1688,12 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
          *
          * @since 1.2.6
          *
-         * @param array $attributes Block attributes.
-         * @param bool  $is_list    Whether the block prints several cases.
+         * @param array      $attributes Block attributes.
+         * @param string[]   $layout     Class of the layout of several cases.
+         * @param array|null $context    What build_render_context() gives, for a carousel.
          * @return string Escaped attribute string.
          */
-        private static function wrapper_attributes( array $attributes, bool $is_list = false ): string {
+        private static function wrapper_attributes( array $attributes, array $layout = array(), ?array $context = null ): string {
             $block_id  = $attributes['blockId'] ?? '';
             $global_id = $attributes['globalID'] ?? '';
             $type      = CompareType::resolve( $attributes );
@@ -1497,9 +1701,7 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
             $has_line  = ! CompareType::uses( $type, 'handle' ) || false !== ( $attributes['showDivider'] ?? true );
             $sweep     = self::sweep_path( $attributes );
             $scrolls   = CompareType::uses( $type, 'movement' ) && true === ( $attributes['moveWithScroll'] ?? false );
-            $classes   = array(
-                'gslider-before-after-wrapper',
-                is_string( $block_id ) ? sanitize_html_class( $block_id ) : '',
+            $states    = array(
                 CompareType::class_name( $type ),
                 'curve' === $type ? ( 'arc' === ( $attributes['curveShape'] ?? '' ) ? 'is-curve-arc' : 'is-curve-wave' ) : '',
                 CompareType::uses( $type, 'swapSides' ) && true === ( $attributes['swapSides'] ?? false ) ? 'is-swapped' : '',
@@ -1515,10 +1717,16 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
                 // A divider that moves needs no hint.
                 CompareType::uses( $type, 'movement' ) && ! $sweep && ! $scrolls && true === ( $attributes['hintOnView'] ?? false ) ? 'has-hint' : '',
                 self::content_classes( $attributes ),
-                // The only value of `collectionLayout` so far. An unknown one counts as it.
-                $is_list ? 'is-cases-stack' : '',
-                AttributeSanitizer::sanitize_global_classes( $attributes['globalClass'] ?? '' ),
             );
+            $lead      = array_merge( $states, $layout );
+            $name      = 'gslider-before-after-wrapper';
+            $classes   = $context
+                ? WrapperBuilder::classes( $context, $name, $lead )
+                : array_merge(
+                    array( $name, is_string( $block_id ) ? sanitize_html_class( $block_id ) : '' ),
+                    $lead,
+                    array( AttributeSanitizer::sanitize_global_classes( $attributes['globalClass'] ?? '' ) )
+                );
 
             // The stylesheet takes the one that fits the screen. Always with the percent sign.
             $start = array();
@@ -1532,6 +1740,9 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
             $data = $start ? array( 'style' => implode( ';', $start ) ) : array();
             foreach ( $sweep as $end => $position ) {
                 $data[ 'data-sweep-' . $end ] = (string) $position;
+            }
+            if ( $context ) {
+                $data['data-swiper-settings'] = (string) wp_json_encode( self::build_settings( $attributes, $context['slide_count'] ) );
             }
 
             return WrapperBuilder::attributes(

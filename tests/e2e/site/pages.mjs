@@ -2091,9 +2091,36 @@ const PAGES = {
 			HERO
 		),
 	],
+	// Several cases in a carousel, by their texts and by what the divider does.
+	// Not one of SLIDERS in sliders.spec.js: that swipes across the picture.
 	'before-after-carousel': [
-		comparisons( { collectionLayout: 'carousel' }, {}, {}, {} ),
-		comparisons( { collectionLayout: 'carousel' }, {}, {} ),
+		comparisons(
+			{ collectionLayout: 'carousel', ...CASE_CARD },
+			{ ...CASE, title: 'Kitchen' },
+			{ ...CASE, title: 'Bathroom' },
+			{ ...CASE, title: 'Hall' }
+		),
+		comparisons( { collectionLayout: 'carousel', ...SWEEP }, {}, {}, {} ),
+		comparisons(
+			{
+				collectionLayout: 'carousel',
+				orientation: {
+					Desktop: 'vertical',
+					Tablet: 'vertical',
+					Mobile: 'vertical',
+				},
+			},
+			{ title: 'Up and down' },
+			{ title: 'The next one' }
+		),
+		...[ 'split', 'hero' ].map( ( contentLayout ) =>
+			comparisons(
+				{ collectionLayout: 'carousel', contentLayout },
+				HERO,
+				{},
+				HERO
+			)
+		),
 	],
 	// The content of a case beside its comparison: as it is, the content first,
 	// in a column of 700 px, and with each other type. Wide, so that all but the
@@ -2328,6 +2355,17 @@ const PAGES = {
 				videoAutoplay: true,
 				videoLoop: true,
 				casesGap: { Desktop: 1500, Tablet: '', Mobile: '' },
+			},
+			VIDEOS,
+			VIDEOS
+		),
+		// And two in a carousel, where each divider has its own pause button too.
+		comparisons(
+			{
+				...SWEEP,
+				collectionLayout: 'carousel',
+				videoAutoplay: true,
+				videoLoop: true,
 			},
 			VIDEOS,
 			VIDEOS

@@ -4,7 +4,9 @@
  */
 
 const WRAPPER = '.gslider-before-after-wrapper';
-const CASES = '.gslider-before-after-cases .gslider-before-after-case';
+// Under each other, or in the slides of a carousel. A single one has no list around it.
+const CASES =
+	':is(.gslider-before-after-cases, .is-cases-carousel) .gslider-before-after-case';
 
 /** The divider makes one short movement, once for each comparison. */
 const HINT = 'has-hint';
@@ -14,7 +16,7 @@ const HINT = 'has-hint';
  * `is-dragging`, is a class of this element.
  *
  * @param wrapper Wrapper of the block.
- * @return The cases of a list, or the wrapper.
+ * @return The cases of a list or a carousel, or the wrapper.
  */
 export const comparisonsOf = ( wrapper: HTMLElement ): HTMLElement[] => {
 	const cases = [ ...wrapper.querySelectorAll< HTMLElement >( CASES ) ];

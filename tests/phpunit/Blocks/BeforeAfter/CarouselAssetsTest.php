@@ -71,10 +71,26 @@ function get_block_wrapper_attributes( $attributes = array() ) {
 	return 'class="' . $attributes['class'] . '"';
 }
 
+/**
+ * Stub for WordPress wp_json_encode().
+ *
+ * @param mixed $data Data.
+ * @return string|false
+ */
+function wp_json_encode( $data ) {
+	return json_encode( $data );
+}
+
 require_once dirname( __DIR__, 2 ) . '/bootstrap.php';
 require_once ABSPATH . 'includes/Carousel/AttributeSanitizer.php';
+require_once ABSPATH . 'includes/Interfaces/Registrable.php';
+require_once ABSPATH . 'includes/Traits/SingletonTrait.php';
+require_once ABSPATH . 'includes/Classes/SupportSVG.php';
+require_once ABSPATH . 'includes/Carousel/IconMarkup.php';
+require_once ABSPATH . 'includes/Carousel/NavigationBuilder.php';
 require_once ABSPATH . 'includes/Carousel/RequestContext.php';
 require_once ABSPATH . 'includes/Carousel/ResponsiveImages.php';
+require_once ABSPATH . 'includes/Carousel/SwiperSettingsBuilder.php';
 require_once ABSPATH . 'includes/Carousel/WrapperBuilder.php';
 require_once ABSPATH . 'includes/Blocks/BeforeAfter/BeforeAfterRenderer.php';
 require_once ABSPATH . 'includes/Blocks/BeforeAfter/CarouselAssets.php';

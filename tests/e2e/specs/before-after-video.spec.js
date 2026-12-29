@@ -15,8 +15,8 @@ const [ WIPE, FADE, MIRRORED, UPRIGHT, DIAGONAL, CURVE ] = [ 0, 1, 2, 3, 4, 5 ];
 const CASES = 6;
 /** With the content over the picture: at the bottom, and at the top. */
 const [ HERO, HERO_TOP, HERO_UPRIGHT, HERO_TOP_UPRIGHT ] = [ 7, 8, 9, 10 ];
-/** It starts by itself and loops, and so do two cases that are far apart. */
-const [ LOOP, FAR_APART ] = [ 11, 12 ];
+/** It starts by itself and loops, and so do two cases that are far apart, and two in a carousel. */
+const [ LOOP, FAR_APART, CAROUSEL ] = [ 11, 12, 13 ];
 
 const at = async ( page, index ) => {
 	await page.goto( '/before-after-video/' );
@@ -253,6 +253,40 @@ test( 'of two cases only the one in view plays, and a pause is for one alone', a
 	await page.waitForTimeout( 1000 );
 	await expectPaused( second.locator( 'video' ) );
 	await expectPaused( first.locator( 'video' ) );
+} );
+
+test( 'in a carousel the videos of a hidden slide pause, and the button is for its case alone', async ( {
+	page,
+} ) => {
+	const { root } = await at( page, CAROUSEL );
+	const [ first, second ] = await root.locator( '.swiper-slide' ).all();
+	const next = root.locator( '.swiper-button-next' );
+	const previous = root.locator( '.swiper-button-prev' );
+	const pauseOf = ( one ) => one.locator( '.gslider-before-after-play' );
+	await expectPlaying( first.locator( 'video' ) );
+	await expectPaused( second.locator( 'video' ) );
+
+	await next.click();
+	await expectPlaying( second.locator( 'video' ) );
+	await expectPaused( first.locator( 'video' ) );
+
+	await pauseOf( second ).click();
+	await expectPaused( second.locator( 'video' ) );
+	await expect( second ).toBeInViewport( { ratio: 0.5 } );
+	// Neither the slider nor the divider of the case is paused with them.
+	await expect( root ).not.toHaveClass( /is-paused/ );
+	await expect( second ).not.toHaveClass( /is-paused/ );
+	await expect( second.locator( '.gslider-play-pause' ) ).toBeVisible();
+
+	await previous.click();
+	await expectPlaying( first.locator( 'video' ) );
+	await next.click();
+	await expect( second ).toBeInViewport( { ratio: 0.5 } );
+	await page.waitForTimeout( 1000 );
+	await expectPaused( second.locator( 'video' ) );
+	await expect( pauseOf( second ) ).toHaveAccessibleName(
+		'Play videos, case 2 of 2'
+	);
 } );
 
 test( 'nothing starts by itself for less motion, but the button plays', async ( {
