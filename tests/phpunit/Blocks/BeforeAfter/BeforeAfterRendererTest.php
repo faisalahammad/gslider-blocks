@@ -256,6 +256,7 @@ class BeforeAfterRendererTest {
 	public function run_all_tests(): void {
 		$this->test_markup();
 		$this->test_wrapper();
+		$this->test_start_position();
 		$this->test_move_on();
 		$this->test_library_images();
 		$this->test_fallback();
@@ -326,6 +327,40 @@ class BeforeAfterRendererTest {
 		$this->assert_true( 0 === strpos( $swapped, '<div class="gslider-before-after-wrapper is-type-wipe is-swapped wp-block-' ), 'Swap Sides adds a class' );
 		$this->assert_same( $this->render(), str_replace( ' is-swapped', '', $swapped ), 'Swap Sides changes nothing else in the markup' );
 		$this->assert_same( $this->render(), $this->render( array(), array( 'swapSides' => false ) ), 'Without Swap Sides nothing is added' );
+	}
+
+	/**
+	 * The start position of each device, and of the range input.
+	 *
+	 * @return void
+	 */
+	public function test_start_position(): void {
+		$cases = array(
+			array( array( 'Desktop' => 0 ), array( 0, 0, 0 ) ),
+			array( array( 'Desktop' => '30', 'Tablet' => '', 'Mobile' => '' ), array( 30, 30, 30 ) ),
+			array( array( 'Desktop' => 100, 'Tablet' => '0', 'Mobile' => '' ), array( 100, 0, 0 ) ),
+			array( array( 'Desktop' => 50, 'Tablet' => '70', 'Mobile' => '' ), array( 50, 70, 70 ) ),
+			array( array( 'Desktop' => 50, 'Tablet' => '', 'Mobile' => 20 ), array( 50, 50, 20 ) ),
+			array( array( 'Mobile' => 20 ), array( 50, 50, 20 ) ),
+			array( array( 'Desktop' => 30, 'Tablet' => 'x' ), array( 30, 50, 50 ) ),
+			array( array( 'Desktop' => -1, 'Tablet' => 100.5, 'Mobile' => 'x' ), array( 50, 50, 50 ) ),
+			array( array( 'Desktop' => array( 1 ), 'Tablet' => null, 'Mobile' => true ), array( 50, 50, 50 ) ),
+			array( array( 'Desktop' => '"><b>', 'Tablet' => "30\n" ), array( 50, 50, 50 ) ),
+			array( array( 'Desktop' => 30.4, 'Tablet' => '30.5' ), array( 30, 31, 31 ) ),
+			array( 'x', array( 50, 50, 50 ) ),
+		);
+		foreach ( $cases as list( $stored, $expected ) ) {
+			list( $desktop, $tablet, $mobile ) = $expected;
+
+			$html = $this->render( array(), array( 'startPosition' => $stored ) );
+			$name = (string) json_encode( $stored );
+			$this->assert_true( false !== strpos( $html, "style=\"--gslider-ba-start-desktop:{$desktop}%;--gslider-ba-start-tablet:{$tablet}%;--gslider-ba-start-mobile:{$mobile}%\"" ), "The start position of each device: {$name}" );
+			$this->assert_true( false !== strpos( $html, " value=\"{$desktop}\"" ) && false !== strpos( $html, "aria-valuetext=\"{$desktop}% before\"" ), "The range input starts with the desktop value: {$name}" );
+
+			$GLOBALS['gslider_test_is_rtl'] = true;
+			$this->assert_same( $html, $this->render( array(), array( 'startPosition' => $stored ) ), 'A right-to-left page gets the same numbers' );
+			$GLOBALS['gslider_test_is_rtl'] = false;
+		}
 	}
 
 	/**

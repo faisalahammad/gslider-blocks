@@ -15,7 +15,7 @@ import {
 import type { Hold } from './position';
 
 /** The share of the before image. The stylesheet draws everything from it. */
-const POSITION = '--gslider-ba-position';
+export const POSITION = '--gslider-ba-position';
 
 /** Time in ms after which a press of a finger is no tap any more. */
 const TAP_TIME = 300;
@@ -118,11 +118,22 @@ export const initComparison = ( wrapper: HTMLElement ): ( () => void ) => {
 		moveTo,
 		goToStart: () => {
 			frame.style.removeProperty( POSITION );
-			// The frame is on its way there, the wrapper has the value.
-			tellInput( currentValue( wrapper ) );
+			tellStart();
 		},
 		isPicture,
 	} );
+
+	const isMoved = () => !! frame.style.getPropertyValue( POSITION );
+
+	/**
+	 * Until the visitor moves the divider, it stands at the start position of
+	 * the screen. The wrapper has it at once, the frame can be on its way.
+	 */
+	const tellStart = () => {
+		if ( ! isMoved() ) {
+			tellInput( currentValue( wrapper ) );
+		}
+	};
 
 	const startDrag = ( from: Press ) => {
 		from.isDragging = true;
@@ -377,7 +388,10 @@ export const initComparison = ( wrapper: HTMLElement ): ( () => void ) => {
 	input.addEventListener( 'keyup', onKeyUp );
 	input.addEventListener( 'blur', onBlur );
 
-	tellInput( currentValue() );
+	// Another width can have another start position.
+	view.addEventListener( 'resize', tellStart, { passive: true } );
+
+	tellInput( currentValue( isMoved() ? frame : wrapper ) );
 
 	return () => {
 		types.forEach( ( type ) =>
@@ -390,6 +404,7 @@ export const initComparison = ( wrapper: HTMLElement ): ( () => void ) => {
 		input.removeEventListener( 'keyup', onKeyUp );
 		input.removeEventListener( 'blur', onBlur );
 		wrapper.classList.remove( 'is-key-held', 'is-pointer-focus' );
+		view.removeEventListener( 'resize', tellStart );
 		forget();
 		mouse.stop();
 	};

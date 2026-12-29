@@ -22,6 +22,8 @@ const render = ( attributes ) =>
 		root.render(
 			createElement( ComparisonPanel, {
 				attributes: {
+					deviceType: 'Desktop',
+					startPosition: { Desktop: 50, Tablet: '', Mobile: '' },
 					moveOn: 'drag',
 					hoverReturn: false,
 					...attributes,
@@ -86,4 +88,20 @@ it( 'has the way back and the note on touch screens only for Hover', () => {
 	);
 	act( () => toggle( 'Return to Start' ).click() );
 	expect( setAttributes ).toHaveBeenCalledWith( { hoverReturn: true } );
+} );
+
+it( 'sets the start position of the previewed device', () => {
+	render( { deviceType: 'Tablet' } );
+	const field = container.querySelector( 'input[type=range]' );
+	act( () => {
+		// React listens to the setter of the element, not to the one it adds.
+		Object.getOwnPropertyDescriptor(
+			window.HTMLInputElement.prototype,
+			'value'
+		).set.call( field, '0' );
+		field.dispatchEvent( new window.Event( 'input', { bubbles: true } ) );
+	} );
+	expect( setAttributes ).toHaveBeenCalledWith( {
+		startPosition: { Desktop: 50, Tablet: '0', Mobile: '' },
+	} );
 } );

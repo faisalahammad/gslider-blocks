@@ -1,6 +1,6 @@
-import { useEffect } from '@wordpress/element';
+import { useEffect, useRef } from '@wordpress/element';
 import type { RefObject } from 'react';
-import { initComparison } from './comparison';
+import { initComparison, POSITION } from './comparison';
 
 /** Travel in px after which a press is a drag and its click is none. */
 const DRAG = 3;
@@ -11,11 +11,24 @@ const DRAG = 3;
  *
  * @param wrapperRef Wrapper of the block.
  * @param isActive   Whether the block is selected and shows a comparison.
+ * @param start      Changes with the start position and the previewed device.
+ *                   The divider goes there, also after the author moved it.
  */
 const useTryDivider = (
 	wrapperRef: RefObject< HTMLElement >,
-	isActive: boolean
+	isActive: boolean,
+	start: string
 ) => {
+	const lastStart = useRef( start );
+	useEffect( () => {
+		if ( lastStart.current !== start ) {
+			lastStart.current = start;
+			wrapperRef.current
+				?.querySelector< HTMLElement >( '.gslider-before-after-frame' )
+				?.style.removeProperty( POSITION );
+		}
+	}, [ wrapperRef, start ] );
+
 	useEffect( () => {
 		const wrapper = wrapperRef.current;
 		if ( ! isActive || ! wrapper ) {
@@ -29,19 +42,19 @@ const useTryDivider = (
 		};
 		// A click on the block opens the settings. The click that ends a drag
 		// is not meant for that.
-		let start: PointerEvent | null = null;
+		let pressed: PointerEvent | null = null;
 		let isDrag = false;
 		const onDown = ( event: PointerEvent ) => {
-			start = event;
+			pressed = event;
 			isDrag = false;
 		};
 		const onMove = ( event: PointerEvent ) => {
 			if (
-				start &&
+				pressed &&
 				event.buttons &&
 				Math.hypot(
-					event.clientX - start.clientX,
-					event.clientY - start.clientY
+					event.clientX - pressed.clientX,
+					event.clientY - pressed.clientY
 				) >= DRAG
 			) {
 				isDrag = true;
@@ -67,7 +80,7 @@ const useTryDivider = (
 			wrapper.removeEventListener( 'click', onClick, true );
 			stopComparison();
 		};
-	}, [ wrapperRef, isActive ] );
+	}, [ wrapperRef, isActive, start ] );
 };
 
 export default useTryDivider;

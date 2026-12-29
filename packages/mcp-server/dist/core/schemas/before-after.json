@@ -8,7 +8,7 @@
   "slideField": "items",
   "presets": [],
   "allowedEffects": {},
-  "totalAttributes": 73,
+  "totalAttributes": 74,
   "slideItemSchema": {
     "type": "object",
     "properties": {
@@ -110,6 +110,14 @@
     "swapSides": {
       "type": "boolean",
       "default": false
+    },
+    "startPosition": {
+      "type": "object",
+      "default": {
+        "Desktop": 50,
+        "Tablet": "",
+        "Mobile": ""
+      }
     },
     "moveOn": {
       "type": "string",

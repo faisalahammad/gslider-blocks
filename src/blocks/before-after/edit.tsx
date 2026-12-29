@@ -19,6 +19,7 @@ import { isFocusLost } from './focus';
 import imageOf from './imageOf';
 import Inspector from './inspector';
 import { completeItem } from './items';
+import startPositions from './startPosition';
 import generateBeforeAfterStyle from './styling';
 import useChangeImage from './useChangeImage';
 import useLibraryImages from './useLibraryImages';
@@ -127,7 +128,14 @@ export default function Edit( {
 		lastShownCount.current = shownCount;
 	}, [ shownCount, isSelected ] );
 
-	useTryDivider( wrapperRef, isSelected && shownCount === SIDES.length );
+	useTryDivider(
+		wrapperRef,
+		isSelected && shownCount === SIDES.length,
+		[
+			deviceType,
+			...Object.values( startPositions( attributes.startPosition ) ),
+		].join()
+	);
 
 	return (
 		<>
@@ -149,7 +157,7 @@ export default function Edit( {
 			<div { ...blockProps } ref={ mergedRef }>
 				{ shownCount === SIDES.length ? (
 					<Comparison
-						attributes={ { items: shownItems } }
+						attributes={ { ...attributes, items: shownItems } }
 						media={ media }
 					/>
 				) : (

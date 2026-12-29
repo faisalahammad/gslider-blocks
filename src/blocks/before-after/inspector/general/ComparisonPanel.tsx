@@ -1,8 +1,9 @@
 /* eslint-disable import/no-unresolved */
 import { __ } from '@wordpress/i18n';
 import { PanelBody, ToggleControl } from '@wordpress/components';
+import ResponsiveRangeControl from '@Components/responsive-range-control';
 import SwitcherControl from '@Components/switcher-control';
-import type { PanelProps } from '../../types';
+import type { Device, PanelProps } from '../../types';
 
 const MOVE_ON_OPTIONS = [
 	{ label: __( 'Drag', 'gslider-blocks' ), value: 'drag' },
@@ -26,7 +27,8 @@ const ComparisonPanel = ( {
 	openPanel,
 	onTogglePanel,
 }: PanelProps ) => {
-	const { swapSides, moveOn, hoverReturn } = attributes;
+	const { swapSides, startPosition, moveOn, hoverReturn } = attributes;
+	const deviceType = attributes.deviceType as Device;
 	const isHover = moveOn === 'hover';
 
 	return (
@@ -43,6 +45,20 @@ const ComparisonPanel = ( {
 				) }
 				checked={ swapSides === true }
 				onChange={ ( value ) => setAttributes( { swapSides: value } ) }
+			/>
+			<ResponsiveRangeControl
+				label={ __( 'Start Position', 'gslider-blocks' ) }
+				min={ 0 }
+				max={ 100 }
+				step={ 1 }
+				rangeValue={ startPosition }
+				onChangeValue={ ( value ) =>
+					setAttributes( { startPosition: value } )
+				}
+				deviceType={ deviceType }
+				// An empty tablet or phone value follows the larger device.
+				resetFallbackValue={ deviceType === 'Desktop' ? 50 : '' }
+				isRangeUnit={ false }
 			/>
 			<SwitcherControl
 				label={ __( 'Move On', 'gslider-blocks' ) }

@@ -2,11 +2,11 @@ import { __ } from '@wordpress/i18n';
 import imageOf from '../imageOf';
 import type { LibraryImages } from '../imageOf';
 import { completeItem } from '../items';
-import { START_POSITION } from '../position';
+import startPositions from '../startPosition';
 import type { BeforeAfterAttributes, Side } from '../types';
 
 interface ComparisonProps {
-	attributes: Pick< BeforeAfterAttributes, 'items' >;
+	attributes: Pick< BeforeAfterAttributes, 'items' | 'startPosition' >;
 	media?: LibraryImages;
 }
 
@@ -34,6 +34,8 @@ const Comparison = ( { attributes, media = {} }: ComparisonProps ) => {
 		return null;
 	}
 
+	// The script puts in the value of a smaller screen.
+	const { desktop } = startPositions( attributes.startPosition );
 	/* translators: {value} is a number from 0 to 100 and stays as it is: how much of the before image shows. */
 	const valueText = __( '{value}% before', 'gslider-blocks' );
 	const image = ( side: Side ) => (
@@ -67,14 +69,14 @@ const Comparison = ( { attributes, media = {} }: ComparisonProps ) => {
 					// A browser would put the old value back, but not the divider.
 					autoComplete="off"
 					// Not `value`: the script moves the input, React does not.
-					defaultValue={ START_POSITION }
+					defaultValue={ desktop }
 					aria-label={ __(
 						'Compare before and after',
 						'gslider-blocks'
 					) }
 					aria-valuetext={ valueText
 						.split( '{value}' )
-						.join( String( START_POSITION ) ) }
+						.join( String( desktop ) ) }
 					data-value-text={ valueText }
 				/>
 				<div

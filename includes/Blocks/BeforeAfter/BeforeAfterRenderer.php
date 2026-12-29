@@ -29,7 +29,7 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
     class BeforeAfterRenderer {
 
         /**
-         * Where the divider stands before a visitor moves it: the share of the before image, in percent.
+         * Where the divider stands without a setting: the share of the before image, in percent.
          *
          * @since 1.2.6
          *
@@ -60,8 +60,9 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
             unset( $content, $block );
 
             $items = isset( $attributes['items'] ) && is_array( $attributes['items'] ) ? $attributes['items'] : array();
+            $start = self::start_positions( $attributes );
             foreach ( $items as $item ) {
-                $comparison = is_array( $item ) ? self::render_comparison( $item ) : '';
+                $comparison = is_array( $item ) ? self::render_comparison( $item, $start['desktop'] ) : '';
                 if ( '' !== $comparison ) {
                     return '<div ' . self::wrapper_attributes( $attributes ) . '>' . $comparison . '</div>';
                 }
@@ -106,10 +107,11 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
          *
          * @since 1.2.6
          *
-         * @param array $item Stored item.
+         * @param array $item  Stored item.
+         * @param int   $start Start position on a desktop. The script puts in the one of a smaller screen.
          * @return string The figure, or an empty string when an image is missing.
          */
-        private static function render_comparison( array $item ): string {
+        private static function render_comparison( array $item, int $start ): string {
             $before = self::render_image( $item, 'before' );
             $after  = self::render_image( $item, 'after' );
             if ( '' === $before || '' === $after ) {
@@ -125,9 +127,9 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
             $output .= '<span class="gslider-before-after-label is-after">' . esc_html( __( 'After', 'gslider-blocks' ) ) . '</span>';
             // The divider follows the input: the focus ring of the handle needs this order.
             // Without autocomplete="off" a browser puts the old value back after its Back button, but not the divider.
-            $output .= '<input type="range" class="gslider-before-after-range" min="0" max="100" step="1" autocomplete="off" value="' . esc_attr( (string) self::START_POSITION ) . '"';
+            $output .= '<input type="range" class="gslider-before-after-range" min="0" max="100" step="1" autocomplete="off" value="' . esc_attr( (string) $start ) . '"';
             $output .= ' aria-label="' . esc_attr( __( 'Compare before and after', 'gslider-blocks' ) ) . '"';
-            $output .= ' aria-valuetext="' . esc_attr( str_replace( '{value}', (string) self::START_POSITION, $value_text ) ) . '"';
+            $output .= ' aria-valuetext="' . esc_attr( str_replace( '{value}', (string) $start, $value_text ) ) . '"';
             $output .= ' data-value-text="' . esc_attr( $value_text ) . '">';
             $output .= '<div class="gslider-before-after-divider" aria-hidden="true"><span class="gslider-before-after-handle"></span></div>';
             $output .= '</div></figure>';
@@ -185,6 +187,35 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
         }
 
         /**
+         * Where the divider stands before a visitor moves it: the share of the before image, in percent.
+         *
+         * An empty tablet or phone value takes the one of the next larger device. A value that is
+         * no number from 0 to 100 counts as the middle.
+         *
+         * @since 1.2.6
+         *
+         * @param array $attributes Block attributes.
+         * @return array{desktop: int, tablet: int, mobile: int} Whole numbers from 0 to 100.
+         */
+        private static function start_positions( array $attributes ): array {
+            $stored    = $attributes['startPosition'] ?? array();
+            $stored    = is_array( $stored ) ? $stored : array();
+            $positions = array();
+            $position  = self::START_POSITION;
+            foreach ( array( 'Desktop', 'Tablet', 'Mobile' ) as $device ) {
+                $value = $stored[ $device ] ?? '';
+                if ( '' !== $value ) {
+                    // The control stores a number as a string.
+                    $is_number = ( is_int( $value ) || is_float( $value ) || is_string( $value ) ) && 1 === preg_match( '/^\d+(\.\d+)?$/D', (string) $value );
+                    $position  = $is_number && (float) $value <= 100 ? (int) round( (float) $value ) : self::START_POSITION;
+                }
+                $positions[ strtolower( $device ) ] = $position;
+            }
+
+            return $positions;
+        }
+
+        /**
          * The classes that tell the script how the divider moves. A drag has none.
          *
          * @since 1.2.6
@@ -223,8 +254,8 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
 
             // The stylesheet takes the one that fits the screen. Always with the percent sign.
             $start = array();
-            foreach ( array( 'desktop', 'tablet', 'mobile' ) as $device ) {
-                $start[] = '--gslider-ba-start-' . $device . ':' . self::START_POSITION . '%';
+            foreach ( self::start_positions( $attributes ) as $device => $position ) {
+                $start[] = '--gslider-ba-start-' . $device . ':' . $position . '%';
             }
 
             return WrapperBuilder::attributes(

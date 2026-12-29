@@ -51,7 +51,7 @@ const add = ( { inside, direction = 'ltr', start = '50%' } = {} ) => {
 	let captured = null;
 	frame.setPointerCapture = jest.fn( ( id ) => ( captured = id ) );
 	frame.hasPointerCapture = ( id ) => captured === id;
-	started.set( frame, { start } );
+	started.set( wrapper, { start } );
 	const stop = initComparison( wrapper );
 	stops.push( stop );
 	const input = find( 'range' );
@@ -70,7 +70,7 @@ const add = ( { inside, direction = 'ltr', start = '50%' } = {} ) => {
 			captured = null;
 			wrapper.remove();
 		},
-		startsAt: ( value ) => started.set( frame, { start: value } ),
+		startsAt: ( value ) => started.set( wrapper, { start: value } ),
 	};
 };
 
@@ -127,7 +127,11 @@ beforeEach( () => {
 				getPropertyValue: ( name ) =>
 					name === '--gslider-ba-position'
 						? element.style.getPropertyValue( name ) ||
-						  started.get( element ).start
+						  started.get(
+								element.closest(
+									'.gslider-before-after-wrapper'
+								)
+						  ).start
 						: style.getPropertyValue( name ),
 			};
 		}
@@ -145,6 +149,45 @@ describe( 'at start', () => {
 		expect( says() ).toEqual( [ '30', '30% before' ] );
 		// The start values stay in charge until the visitor moves the divider.
 		expect( moved() ).toBe( '' );
+	} );
+
+	it( 'tells the start, not a place on the way to it', () => {
+		const { wrapper, frame, input, stop, startsAt } = add();
+		stop();
+		startsAt( '30%' );
+		// The frame still glides there.
+		const { getComputedStyle } = window;
+		window.getComputedStyle = ( element ) =>
+			element === frame
+				? { direction: 'ltr', getPropertyValue: () => '44%' }
+				: getComputedStyle( element );
+		stops.push( initComparison( wrapper ) );
+		window.getComputedStyle = getComputedStyle;
+		expect( input.value ).toBe( '30' );
+	} );
+
+	it( 'takes the start of another screen until the visitor moved the divider', () => {
+		const { picture, frame, startsAt, says, moved, stop } = add( {
+			start: '30%',
+		} );
+		const resize = () =>
+			window.dispatchEvent( new window.Event( 'resize' ) );
+		startsAt( '70%' );
+		resize();
+		expect( says() ).toEqual( [ '70', '70% before' ] );
+		expect( moved() ).toBe( '' );
+
+		send( picture, 'down', 100, 40 );
+		send( frame, 'up', 100, 40 );
+		startsAt( '30%' );
+		resize();
+		expect( says() ).toEqual( [ '25', '25% before' ] );
+		expect( moved() ).toBe( '25%' );
+
+		frame.style.removeProperty( '--gslider-ba-position' );
+		stop();
+		resize();
+		expect( says() ).toEqual( [ '25', '25% before' ] );
 	} );
 
 	it( 'does nothing without a frame', () => {

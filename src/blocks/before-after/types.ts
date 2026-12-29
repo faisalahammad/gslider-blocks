@@ -1,5 +1,5 @@
 import type { GlobalAttributes } from '@Carousel/types';
-import type { AttributeValue, Device } from '@Utils/types';
+import type { AttributeValue, Device, Responsive } from '@Utils/types';
 import type attributes from './attributes';
 
 export type { Device };
@@ -23,6 +23,8 @@ export type Side = 'before' | 'after';
 /** What the default of an attribute does not tell. */
 interface SavedValues {
 	items: ComparisonItem[];
+	/** The control stores a string, the default is a number. */
+	startPosition: Responsive< string | number >;
 }
 
 export type BeforeAfterAttributes = {

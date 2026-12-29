@@ -681,3 +681,43 @@ test.describe( 'before-after on a phone, by hover or click', () => {
 		}
 	} );
 } );
+
+/** The start position on a desktop and on a phone. */
+const STARTS = [
+	[ { width: 1280, height: 900 }, 30 ],
+	[ { width: 390, height: 844 }, 70 ],
+];
+
+test( 'before-after: starts at the position of the device, until it is moved', async ( {
+	page,
+} ) => {
+	const comparison = await open( page, 'before-after-start' );
+	for ( const [ viewport, start ] of STARTS ) {
+		await page.setViewportSize( viewport );
+		await comparison.show();
+		await comparison.expectAt( start );
+	}
+	await comparison.drag( 40 );
+	await page.setViewportSize( STARTS[ 0 ][ 0 ] );
+	await comparison.show();
+	await comparison.expectAt( 40 );
+	await comparison.drag( 60 );
+} );
+
+test.describe( 'before-after without scripts, with a start position', () => {
+	test.use( { javaScriptEnabled: false } );
+
+	test( 'both images are cut at the one of the device', async ( {
+		page,
+	} ) => {
+		for ( const [ viewport, start ] of STARTS ) {
+			await page.setViewportSize( viewport );
+			const comparison = await open( page, 'before-after-start' );
+			expect( await comparison.look() ).toMatchObject( {
+				before: start,
+				isAfterThere: true,
+				isHandleThere: true,
+			} );
+		}
+	} );
+} );

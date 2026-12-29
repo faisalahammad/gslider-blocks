@@ -22,6 +22,7 @@ import Edit from '../edit';
 
 const mockPlaceholders = {};
 const mockUploads = [];
+let mockDevice = 'Desktop';
 const mockUndoSteps = jest.fn();
 const mockStop = jest.fn();
 const mockStart = jest.fn( () => mockStop );
@@ -63,6 +64,9 @@ jest.mock( '@wordpress/block-editor', () => {
 		},
 	};
 } );
+jest.mock( '@Utils/displayType', () => ( {
+	useDeviceType: () => mockDevice,
+} ) );
 jest.mock( '../inspector', () => () => null );
 jest.mock( '../comparison', () => ( {
 	initComparison: ( wrapper ) => mockStart( wrapper ),
@@ -145,6 +149,7 @@ beforeEach( () => {
 	setAttributes.mockClear();
 	createErrorNotice.mockClear();
 	mockUploads.length = 0;
+	mockDevice = 'Desktop';
 	mockUndoSteps.mockClear();
 	mockStart.mockClear();
 	mockStop.mockClear();
@@ -446,4 +451,26 @@ it( 'adds a class while the sides are swapped', () => {
 	attributes.swapSides = 'false';
 	render();
 	expect( classes() ).not.toContain( 'is-swapped' );
+} );
+
+it( 'starts again for another start position or another device', () => {
+	attributes = { ...attributes, items: [ BOTH ] };
+	render();
+	render();
+	const starts = () => mockStart.mock.calls.length;
+	const set = ( startPosition ) => {
+		attributes = { ...attributes, startPosition };
+		render();
+	};
+	const before = starts();
+	set( { Desktop: 50, Tablet: '', Mobile: '' } );
+	expect( starts() ).toBe( before );
+	set( { Desktop: '30', Tablet: '', Mobile: '' } );
+	expect( starts() ).toBe( before + 1 );
+	set( { Desktop: '30', Tablet: '', Mobile: '70' } );
+	expect( starts() ).toBe( before + 2 );
+	mockDevice = 'Mobile';
+	render();
+	render();
+	expect( starts() ).toBe( before + 3 );
 } );

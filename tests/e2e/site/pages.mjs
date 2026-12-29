@@ -1681,6 +1681,11 @@ const PAGES = {
 		comparison( { moveOn: 'click' } ),
 		'<!-- wp:html --><div style="height: 1500px"></div><!-- /wp:html -->',
 	],
+	'before-after-start': [
+		comparison( {
+			startPosition: { Desktop: '30', Tablet: '', Mobile: '70' },
+		} ),
+	],
 	'two-sliders': [
 		[ 'post-carousel', POSTS ],
 		[ 'product-carousel', PRODUCTS ],

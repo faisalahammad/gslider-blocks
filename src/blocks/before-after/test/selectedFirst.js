@@ -17,9 +17,9 @@ import useTryDivider from '../useTryDivider';
 
 const items = [ { beforeUrl: 'a.jpg', afterUrl: 'b.jpg' } ];
 
-const Block = ( { isSelected } ) => {
+const Block = ( { isSelected, start = '' } ) => {
 	const ref = useRef( null );
-	useTryDivider( ref, isSelected );
+	useTryDivider( ref, isSelected, start );
 	return createElement(
 		'div',
 		{ ref, draggable: true },
@@ -32,8 +32,8 @@ let container;
 let bound;
 const { addEventListener, removeEventListener } = window.EventTarget.prototype;
 
-const render = ( isSelected ) =>
-	act( () => root.render( createElement( Block, { isSelected } ) ) );
+const render = ( isSelected, start ) =>
+	act( () => root.render( createElement( Block, { isSelected, start } ) ) );
 
 /** Listeners on the block and in it. React binds its own to the container. */
 const count = () => bound.length;
@@ -149,4 +149,45 @@ it( 'keeps the click that ends a drag from the block, and no other click', () =>
 	expect( seen ).toHaveBeenCalledTimes( 1 );
 	block.removeEventListener( 'click', seen );
 	act( () => root.unmount() );
+} );
+
+it( 'goes to a new start position, also after the author moved the divider', () => {
+	const position = '--gslider-ba-position';
+	render( true, '50' );
+	const { style } = container.querySelector( '.gslider-before-after-frame' );
+	style.setProperty( position, '80%' );
+	render( false, '50' );
+	render( true, '50' );
+	expect( style.getPropertyValue( position ) ).toBe( '80%' );
+	render( true, '30' );
+	expect( style.getPropertyValue( position ) ).toBe( '' );
+	// Back at the first value, after another try.
+	style.setProperty( position, '80%' );
+	render( true, '50' );
+	expect( style.getPropertyValue( position ) ).toBe( '' );
+	style.setProperty( position, '80%' );
+	render( true, '50' );
+	expect( style.getPropertyValue( position ) ).toBe( '80%' );
+	act( () => root.unmount() );
+} );
+
+it( 'tells the input a new start position', () => {
+	let start = '50%';
+	const { getComputedStyle } = window;
+	const spy = jest
+		.spyOn( window, 'getComputedStyle' )
+		.mockImplementation( ( element ) => ( {
+			direction: getComputedStyle( element ).direction,
+			getPropertyValue: ( name ) =>
+				name === '--gslider-ba-position' ? start : '',
+		} ) );
+	render( true, '50' );
+	const input = container.querySelector( 'input' );
+	expect( input.value ).toBe( '50' );
+	start = '30%';
+	render( true, '30' );
+	expect( input.value ).toBe( '30' );
+	expect( input.getAttribute( 'aria-valuetext' ) ).toBe( '30% before' );
+	act( () => root.unmount() );
+	spy.mockRestore();
 } );

@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { START_POSITION } from './position';
+import startPositions from './startPosition';
 import type { BeforeAfterAttributes } from './types';
 
 /**
@@ -31,13 +31,14 @@ const moveClasses = ( moveOn: string, hoverReturn: boolean ) => {
  * The attributes of the wrapper, as BeforeAfterRenderer::wrapper_attributes()
  * prints them. WordPress adds the class of the block itself.
  *
- * @param attributes             Block attributes.
- * @param attributes.blockId     ID of the block.
- * @param attributes.globalClass Custom classes.
- * @param attributes.globalID    Custom HTML ID.
- * @param attributes.swapSides   Whether the after image stands at the start.
- * @param attributes.moveOn      `drag`, `hover` or `click`.
- * @param attributes.hoverReturn Whether the divider goes back after a hover.
+ * @param attributes               Block attributes.
+ * @param attributes.blockId       ID of the block.
+ * @param attributes.globalClass   Custom classes.
+ * @param attributes.globalID      Custom HTML ID.
+ * @param attributes.swapSides     Whether the after image stands at the start.
+ * @param attributes.moveOn        `drag`, `hover` or `click`.
+ * @param attributes.hoverReturn   Whether the divider goes back after a hover.
+ * @param attributes.startPosition Share of the before image at first, per device.
  * @return Class names, style and, when there is one, the ID.
  */
 const wrapperProps = ( {
@@ -47,6 +48,7 @@ const wrapperProps = ( {
 	swapSides,
 	moveOn,
 	hoverReturn,
+	startPosition,
 }: Pick<
 	BeforeAfterAttributes,
 	| 'blockId'
@@ -55,9 +57,10 @@ const wrapperProps = ( {
 	| 'swapSides'
 	| 'moveOn'
 	| 'hoverReturn'
+	| 'startPosition'
 > ) => {
 	const id = cleanName( globalID );
-	const start = `${ START_POSITION }%`;
+	const { desktop, tablet, mobile } = startPositions( startPosition );
 
 	return {
 		className: [
@@ -73,9 +76,9 @@ const wrapperProps = ( {
 			.filter( ( name ) => name && name !== '0' )
 			.join( ' ' ),
 		style: {
-			'--gslider-ba-start-desktop': start,
-			'--gslider-ba-start-tablet': start,
-			'--gslider-ba-start-mobile': start,
+			'--gslider-ba-start-desktop': `${ desktop }%`,
+			'--gslider-ba-start-tablet': `${ tablet }%`,
+			'--gslider-ba-start-mobile': `${ mobile }%`,
 		} as CSSProperties,
 		...( id && { id } ),
 	};
