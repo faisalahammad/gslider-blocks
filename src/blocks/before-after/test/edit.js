@@ -1014,31 +1014,40 @@ describe( 'Several cases', () => {
 		);
 	} );
 
-	it( 'are shown as selected after the press on a dot that selects the block', () => {
-		jest.useFakeTimers();
-		renderThree( { collectionLayout: 'carousel' } );
-		const selected = () =>
-			container.querySelectorAll( '.is-selected-case' ).length;
-		const dots = container.querySelector( '.swiper-pagination' );
-		const send = ( name ) =>
-			act( () => {
-				dots.dispatchEvent( new Event( name, { bubbles: true } ) );
-			} );
-		// With the block selected, nothing goes.
-		send( 'pointerdown' );
-		expect( selected() ).toBe( 1 );
-		send( 'pointerup' );
-		act( () => jest.runAllTimers() );
+	it.each( [
+		[ 'a dot', '.swiper-pagination', 0 ],
+		[ 'an arrow', '.swiper-button-next', 0 ],
+		[ 'a slide, at once', '.swiper-slide', 1 ],
+	] )(
+		'are shown as selected after the press on %s that selects the block',
+		( name, selector, during ) => {
+			jest.useFakeTimers();
+			renderThree( { collectionLayout: 'carousel' } );
+			const selected = () =>
+				container.querySelectorAll( '.is-selected-case' ).length;
+			const control = container.querySelector( selector );
+			const send = ( type ) =>
+				act( () => {
+					control.dispatchEvent(
+						new Event( type, { bubbles: true } )
+					);
+				} );
+			// With the block selected, nothing goes.
+			send( 'pointerdown' );
+			expect( selected() ).toBe( 1 );
+			send( 'pointerup' );
+			act( () => jest.runAllTimers() );
 
-		render( false );
-		send( 'pointerdown' );
-		render();
-		expect( selected() ).toBe( 0 );
-		send( 'pointerup' );
-		act( () => jest.runAllTimers() );
-		expect( selected() ).toBe( 1 );
-		jest.useRealTimers();
-	} );
+			render( false );
+			send( 'pointerdown' );
+			render();
+			expect( selected() ).toBe( during );
+			send( 'pointerup' );
+			act( () => jest.runAllTimers() );
+			expect( selected() ).toBe( 1 );
+			jest.useRealTimers();
+		}
+	);
 
 	it( 'start with one more pair of placeholders, which is selected', () => {
 		attributes = { ...attributes, items: [ BOTH ] };

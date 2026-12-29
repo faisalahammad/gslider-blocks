@@ -2141,7 +2141,9 @@ var casesCarouselAttributes = {
     type: "object",
     default: { Desktop: true, Tablet: true, Mobile: true }
   },
-  paginationPositionType: { type: "string", default: "outside" }
+  paginationPositionType: { type: "string", default: "outside" },
+  /** "01 / 04" beside the arrows. */
+  showCaseCount: { type: "boolean", default: false }
 };
 var casesCarouselAttributes_default = casesCarouselAttributes;
 
@@ -3189,6 +3191,7 @@ var import_i18n = require("@wordpress/i18n");
 var PAGINATION_CLASS = "gslider-before-after-pagination";
 var SCROLLBAR_CLASS = "gslider-carousel-scrollbar";
 var MANY_CASES = 9;
+var MAX_DOTS_WITH_COUNT = 5;
 var cleanName = (name = "") => name.replace(/%[a-f0-9]{2}/gi, "").replace(/[^a-z0-9_-]/gi, "");
 var isCarousel = ({
   collectionLayout
@@ -3206,7 +3209,7 @@ var perDevice = (stored, defaults, isValid) => {
   };
 };
 var isAnyOn = (values) => Object.values(values).some(Boolean);
-var carouselControls = (attributes2) => {
+var carouselControls = (attributes2, count) => {
   const arrows = perDevice(
     attributes2.showNavigation,
     [true, true, false],
@@ -3218,7 +3221,9 @@ var carouselControls = (attributes2) => {
     isBoolean
   );
   const hasAny = isAnyOn(arrows) || isAnyOn(wanted);
-  const keep = (device) => wanted[device] || hasAny && !arrows[device];
+  const hasCount = attributes2.showCaseCount === true;
+  const isCountEnough = hasCount && count > MAX_DOTS_WITH_COUNT;
+  const keep = (device) => arrows[device] ? wanted[device] && !isCountEnough : wanted[device] || hasAny;
   const pagination = {
     Desktop: keep("Desktop"),
     Tablet: keep("Tablet"),
@@ -3231,6 +3236,7 @@ var carouselControls = (attributes2) => {
     pagination,
     hasArrows: isAnyOn(arrows),
     hasPagination: isAnyOn(pagination),
+    hasCount,
     arrowSide: sideOf(attributes2.navigationArrowPositionType),
     arrowPosition: typeof position === "string" ? cleanName(position) : "center",
     isOnHover: attributes2.navigationArrowVisibility === "hover",
@@ -3252,7 +3258,7 @@ var stepOf = (stored, device, perView) => {
   return Math.min(Math.max(1, step), whole);
 };
 var editorCarouselSettings = (attributes2, device, count) => {
-  const controls = carouselControls(attributes2);
+  const controls = carouselControls(attributes2, count);
   const { paginationType: type } = controls;
   const blockId = cleanName(String(attributes2.blockId ?? ""));
   const scope = blockId ? `.${blockId} ` : "";
@@ -3315,13 +3321,44 @@ var editorCarouselSettings = (attributes2, device, count) => {
 };
 
 // ../../src/blocks/before-after/styling/carouselStyles.ts
+var NO_ROOM = { Desktop: "0", Tablet: "0", Mobile: "0" };
 var WRAPPER_CLASS = "gslider-before-after-wrapper";
+var countRow = (attributes2, device, hasArrows) => {
+  const {
+    navigationArrowPositionOutsidePadding: room,
+    navigationArrowPositionOutsidePaddingUnits: roomUnits,
+    navigationArrowPositionBottomOffset: offset,
+    navigationArrowPositionBottomOffsetUnits: offsetUnits,
+    navigationArrowHeight: height,
+    navigationArrowHeightUnits: heightUnits,
+    paginationOutsideOffset: dotsRoom,
+    paginationOutsideOffsetUnits: dotsRoomUnits
+  } = attributes2;
+  const length = (value, unit, fallback) => value === void 0 || value === "" ? fallback : `${value}${unit}`;
+  const inLine = (value, unit, fallback) => unit === "%" ? fallback : length(value, unit, fallback);
+  const row = hasArrows ? length(room[device], roomUnits[device], "56px") : length(dotsRoom[device], dotsRoomUnits[device], "30px");
+  const middle = hasArrows ? `calc(${inLine(
+    offset[device],
+    offsetUnits[device],
+    "0px"
+  )} + ${inLine(
+    height[device],
+    heightUnits[device],
+    "44px"
+  )} / 2)` : `calc(${inLine(
+    dotsRoom[device],
+    dotsRoomUnits[device],
+    "30px"
+  )} / 2)`;
+  return `--gslider-ba-count-row: ${row}; --gslider-ba-count-middle: ${middle};`;
+};
 var buildCarouselStyles = (attributes2, device) => {
   const count = attributes2.items.length;
   if (!isCarousel(attributes2) || count < 2) {
     return "";
   }
-  const { arrows, pagination } = carouselControls(attributes2);
+  const { arrows, pagination, hasCount, arrowSide, arrowPosition } = carouselControls(attributes2, count);
+  const isArrowRow = hasCount && arrowSide === "outside" && arrowPosition.startsWith("bottom-");
   const { slidesPerView, spaceBetween } = editorCarouselSettings(
     attributes2,
     device,
@@ -3332,11 +3369,21 @@ var buildCarouselStyles = (attributes2, device) => {
     equalHeight: true,
     // The room for them is on the devices where the page has them.
     showNavigation: arrows,
-    showPagination: pagination
+    showPagination: pagination,
+    // The row of the count is their room.
+    ...isArrowRow && {
+      navigationArrowPositionOutsidePadding: NO_ROOM
+    },
+    ...hasCount && { paginationOutsideOffset: NO_ROOM }
   };
   return `
 		.${attributes2.blockId}.${WRAPPER_CLASS} {
 			${preInitProperties(slidesPerView, spaceBetween)}
+			${hasCount ? countRow(
+    attributes2,
+    device,
+    isArrowRow && arrows[device]
+  ) : ""}
 		}
 		${buildNavigationStyles(shared, device, WRAPPER_CLASS)}
 		${buildPaginationStyles(shared, device, WRAPPER_CLASS)}

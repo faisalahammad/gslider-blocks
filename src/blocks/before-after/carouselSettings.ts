@@ -21,7 +21,8 @@ type CarouselSource = Partial<
 		| 'showPagination'
 		| 'navigationArrowPosition'
 		| 'navigationArrowPositionType'
-		| 'navigationArrowVisibility',
+		| 'navigationArrowVisibility'
+		| 'showCaseCount',
 		unknown
 	>
 >;
@@ -34,6 +35,9 @@ export const SCROLLBAR_CLASS = 'gslider-carousel-scrollbar';
 
 /** From this many cases on the dots are dynamic, as in SwiperSettingsBuilder. */
 const MANY_CASES = 9;
+
+/** With more cases the count takes the place of the dots, as in BeforeAfterRenderer. */
+const MAX_DOTS_WITH_COUNT = 5;
 
 /**
  * Cleans a class name or an ID as sanitize_html_class() of WordPress does.
@@ -100,8 +104,12 @@ const isAnyOn = ( values: PerDevice< boolean > ) =>
  * device has one of them.
  *
  * @param attributes Block attributes.
+ * @param count      How many cases there are.
  */
-export const carouselControls = ( attributes: CarouselSource ) => {
+export const carouselControls = (
+	attributes: CarouselSource,
+	count: number
+) => {
 	const arrows = perDevice(
 		attributes.showNavigation,
 		[ true, true, false ],
@@ -113,8 +121,12 @@ export const carouselControls = ( attributes: CarouselSource ) => {
 		isBoolean
 	);
 	const hasAny = isAnyOn( arrows ) || isAnyOn( wanted );
+	const hasCount = attributes.showCaseCount === true;
+	const isCountEnough = hasCount && count > MAX_DOTS_WITH_COUNT;
 	const keep = ( device: Device ) =>
-		wanted[ device ] || ( hasAny && ! arrows[ device ] );
+		arrows[ device ]
+			? wanted[ device ] && ! isCountEnough
+			: wanted[ device ] || hasAny;
 	const pagination = {
 		Desktop: keep( 'Desktop' ),
 		Tablet: keep( 'Tablet' ),
@@ -130,6 +142,7 @@ export const carouselControls = ( attributes: CarouselSource ) => {
 		pagination,
 		hasArrows: isAnyOn( arrows ),
 		hasPagination: isAnyOn( pagination ),
+		hasCount,
 		arrowSide: sideOf( attributes.navigationArrowPositionType ),
 		arrowPosition:
 			typeof position === 'string' ? cleanName( position ) : 'center',
@@ -177,7 +190,7 @@ export const editorCarouselSettings = (
 	device: Device,
 	count: number
 ) => {
-	const controls = carouselControls( attributes );
+	const controls = carouselControls( attributes, count );
 	const { paginationType: type } = controls;
 	const blockId = cleanName( String( attributes.blockId ?? '' ) );
 	const scope = blockId ? `.${ blockId } ` : '';

@@ -69,7 +69,7 @@ const print = ( { attributes: stored, media } ) => {
 	const Cases = isCarousel( attributes ) ? CaseCarousel : CaseList;
 	const { className, ...props } = wrapperProps(
 		{ ...attributes, compareType: shown[ 0 ]?.compareType },
-		isListed
+		shown.length
 	);
 	return renderToStaticMarkup(
 		<div

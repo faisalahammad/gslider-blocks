@@ -112,6 +112,72 @@ describe( 'Before/After blockStyle', () => {
 			] );
 		} );
 
+		it( 'has one row for the count, the dots and arrows at the bottom', () => {
+			const read = ( attributes ) => {
+				const text = css( {
+					navigationArrowPositionType: 'outside',
+					navigationArrowPosition: 'bottom-right',
+					showNavigation: {
+						Desktop: true,
+						Tablet: true,
+						Mobile: false,
+					},
+					showCaseCount: true,
+					...attributes,
+				} );
+				return {
+					rows: [
+						...text.matchAll( /--gslider-ba-count-row: (.+?);/g ),
+					].map( ( [ , row ] ) => row ),
+					middles: [
+						...text.matchAll(
+							/--gslider-ba-count-middle: (.+?);/g
+						),
+					].map( ( [ , middle ] ) => middle ),
+					room: [
+						...text.matchAll(
+							/(?:padding: 0 0|margin-bottom:) (\w+)/g
+						),
+					].map( ( [ , room ] ) => room ),
+				};
+			};
+			expect( read( {} ) ).toEqual( {
+				rows: [ '56px', '56px', '30px' ],
+				middles: [
+					'calc(0px + 46px / 2)',
+					'calc(0px + 46px / 2)',
+					'calc(30px / 2)',
+				],
+				room: [ '0px', '0px', '0px', '0px', '0px' ],
+			} );
+			// An offset in percent moves the arrows alone.
+			const five = { Desktop: '5', Tablet: '5', Mobile: '5' };
+			const units = { Desktop: '%', Tablet: 'em', Mobile: '%' };
+			expect(
+				read( {
+					navigationArrowPositionBottomOffset: five,
+					navigationArrowPositionBottomOffsetUnits: units,
+					paginationOutsideOffset: five,
+					paginationOutsideOffsetUnits: units,
+				} )
+			).toMatchObject( {
+				rows: [ '56px', '56px', '5%' ],
+				middles: [
+					'calc(0px + 46px / 2)',
+					'calc(5em + 46px / 2)',
+					'calc(30px / 2)',
+				],
+			} );
+			// The arrows beside the slides keep their room.
+			expect(
+				read( { navigationArrowPosition: 'center' } ).rows
+			).toEqual( [ '30px', '30px', '30px' ] );
+			expect( read( { showCaseCount: false } ) ).toMatchObject( {
+				rows: [],
+				room: [ '56px', '56px', '30px', '30px', '30px' ],
+			} );
+		} );
+
 		it( 'keeps room beside and under the cases only where a control is outside', () => {
 			const room = ( attributes ) => {
 				const text = css( attributes );

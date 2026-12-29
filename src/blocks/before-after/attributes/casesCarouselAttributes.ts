@@ -25,6 +25,9 @@ const casesCarouselAttributes = {
 		default: { Desktop: true, Tablet: true, Mobile: true },
 	},
 	paginationPositionType: { type: 'string', default: 'outside' },
+
+	/** "01 / 04" beside the arrows. */
+	showCaseCount: { type: 'boolean', default: false },
 };
 
 export default casesCarouselAttributes;

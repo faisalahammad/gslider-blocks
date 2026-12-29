@@ -5,7 +5,9 @@
 
 /* eslint-disable import/no-unresolved */
 import initCarousels from '@Carousel/view';
+import { onReducedMotionChange } from '@Utils/animation-utils';
 import alignArrows from './arrowOffset';
+import { bindCaseCount } from './caseCount';
 
 const WRAPPER = '.gslider-before-after-wrapper.is-cases-carousel';
 const PAUSE = 'gslider-play-pause';
@@ -19,7 +21,13 @@ document.addEventListener( 'DOMContentLoaded', () => {
 	initCarousels( WRAPPER );
 	buttons.forEach( ( { classList } ) => classList.add( PAUSE ) );
 
-	document
-		.querySelectorAll< HTMLElement >( WRAPPER )
-		.forEach( ( wrapper ) => alignArrows( wrapper ) );
+	const wrappers = document.querySelectorAll< HTMLElement >( WRAPPER );
+	wrappers.forEach( ( wrapper ) => alignArrows( wrapper ) );
+	wrappers.forEach( bindCaseCount );
+	// The shared code starts a new Swiper when motion is allowed again.
+	onReducedMotionChange( ( isReduced ) => {
+		if ( ! isReduced ) {
+			wrappers.forEach( bindCaseCount );
+		}
+	} );
 } );

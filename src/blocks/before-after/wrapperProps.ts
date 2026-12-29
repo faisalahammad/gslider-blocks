@@ -70,6 +70,7 @@ type CarouselClassAttributes = Pick<
 	| 'navigationArrowPosition'
 	| 'navigationArrowPositionType'
 	| 'navigationArrowVisibility'
+	| 'showCaseCount'
 >;
 
 /**
@@ -100,7 +101,7 @@ type CarouselClassAttributes = Pick<
  * @param attributes.autoSweepTo      The other end.
  * @param attributes.moveWithScroll   Whether the page scroll moves the divider.
  * @param attributes.layoutAttributes What contentClasses() and carouselControls() read.
- * @param isList                      Whether the block shows several cases.
+ * @param count                       How many cases the block shows.
  * @return Class names, style and, when there are any, the path and the ID.
  */
 const wrapperProps = (
@@ -155,8 +156,9 @@ const wrapperProps = (
 			| 'autoSweepTo'
 			| 'moveWithScroll'
 		>,
-	isList = false
+	count = 1
 ) => {
+	const isList = count > 1;
 	const uses = ( feature: Parameters< typeof usesFeature >[ 1 ] ) =>
 		usesFeature( compareType, feature );
 	const hasHandle = uses( 'handle' );
@@ -174,7 +176,7 @@ const wrapperProps = (
 	const ratios = resolveByDevice( aspectRatio );
 	const controls =
 		isList && isCarousel( layoutAttributes )
-			? carouselControls( layoutAttributes )
+			? carouselControls( layoutAttributes, count )
 			: null;
 
 	return {

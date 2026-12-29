@@ -2284,6 +2284,54 @@ test( 'the cases of a carousel are chosen with its arrows and changed in their s
 	);
 	await expectShown( 0 );
 
+	// The count is level with the arrows at the bottom, also when their height
+	// follows the text. An offset in percent moves the arrows alone.
+	const set = ( value, units, name ) =>
+		page.evaluate(
+			( [ number, unit, key ] ) => {
+				const { select, dispatch } = window.wp.data;
+				const all = ( item ) => ( {
+					Desktop: item,
+					Tablet: item,
+					Mobile: item,
+				} );
+				dispatch( 'core/block-editor' ).updateBlockAttributes(
+					select( 'core/block-editor' ).getSelectedBlockClientId(),
+					{
+						showCaseCount: true,
+						navigationArrowPosition: 'bottom-right',
+						[ key ]: all( number ),
+						[ `${ key }Units` ]: all( unit ),
+					}
+				);
+			},
+			[ value, units, name ]
+		);
+	const countRow = async () => {
+		const [ count, arrow, slider ] = await Promise.all(
+			[
+				'.gslider-before-after-count',
+				'.swiper-button-next',
+				'.swiper',
+			].map( ( selector ) => canvas.locator( selector ).boundingBox() )
+		);
+		const offset = count.y + count.height / 2 - arrow.y - arrow.height / 2;
+		return {
+			isLevel: Math.abs( offset ) <= 2,
+			isUnder: count.y >= slider.y + slider.height - 1,
+		};
+	};
+	await set( '3', 'em', 'navigationArrowHeight' );
+	await expect.poll( countRow ).toEqual( { isLevel: true, isUnder: true } );
+	await set( '10', '%', 'navigationArrowPositionBottomOffset' );
+	await expect.poll( countRow ).toEqual( { isLevel: false, isUnder: true } );
+	// An arrow counts with the press that selects the block, as a dot does.
+	await page.evaluate( () =>
+		window.wp.data.dispatch( 'core/block-editor' ).clearSelectedBlock()
+	);
+	await button( 'Next case' ).click();
+	await expectShown( 1 );
+
 	const link = await page.evaluate( async () => {
 		const { select, dispatch } = window.wp.data;
 		await dispatch( 'core/editor' ).editPost( {

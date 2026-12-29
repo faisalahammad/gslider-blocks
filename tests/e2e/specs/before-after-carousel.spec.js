@@ -9,10 +9,16 @@ const { Comparison } = require( '../comparison' );
  * @param {Object}  page       Playwright page.
  * @param {number}  index      Which block, in the order of the page.
  * @param {boolean} isVertical Whether its dividers go up and down.
+ * @param {string}  path       Which page.
  * @return {Promise<Object>} The slider, its first case, and the place of the slide in view.
  */
-const open = async ( page, index = 0, isVertical = false ) => {
-	await page.goto( '/before-after-carousel/' );
+const open = async (
+	page,
+	index = 0,
+	isVertical = false,
+	path = 'before-after-carousel'
+) => {
+	await page.goto( `/${ path }/` );
 	const slider = new Slider( page, 'before-after' );
 	const root = page.locator( '.gslider-before-after-wrapper' ).nth( index );
 	Object.assign( slider, {
@@ -195,10 +201,13 @@ test( 'the pause button of a case pauses its divider alone', async ( {
 	expect( ( await values() )[ 0 ] ).toBe( paused );
 } );
 
-test( 'from right to left the first case is at the right', async ( {
-	page,
-} ) => {
-	await page.route( '**/before-after-carousel/', async ( route ) => {
+/**
+ * Has the page from right to left.
+ *
+ * @param {Object} page Playwright page.
+ */
+const mirror = ( page ) =>
+	page.route( '**/before-after-*/', async ( route ) => {
 		const response = await route.fetch();
 		const html = await response.text();
 		await route.fulfill( {
@@ -206,6 +215,11 @@ test( 'from right to left the first case is at the right', async ( {
 			body: html.replace( '<html ', '<html dir="rtl" ' ),
 		} );
 	} );
+
+test( 'from right to left the first case is at the right', async ( {
+	page,
+} ) => {
+	await mirror( page );
 	const { slider, first, place } = await open( page );
 	const left = ( index ) =>
 		slider.root
@@ -244,5 +258,104 @@ test.describe( 'with a finger', () => {
 		);
 		await expect.poll( place ).toBe( 1 );
 		await expect( first.input ).toHaveValue( '20' );
+	} );
+} );
+
+test.describe( 'the count', () => {
+	const openCount = async ( page, index ) => {
+		const { slider, place } = await open(
+			page,
+			index,
+			false,
+			'before-after-count'
+		);
+		return {
+			slider,
+			place,
+			count: slider.root.locator( '.gslider-before-after-count' ),
+		};
+	};
+	const boxes = ( ...locators ) =>
+		Promise.all( locators.map( ( locator ) => locator.boundingBox() ) );
+	const middle = ( { y, height } ) => y + height / 2;
+
+	for ( const isMirrored of [ false, true ] ) {
+		test( `stands in one row with the dots and the arrows${
+			isMirrored ? ', from right to left' : ''
+		}`, async ( { page } ) => {
+			if ( isMirrored ) {
+				await mirror( page );
+			}
+			const { slider, count } = await openCount( page, 0 );
+			await expect( count ).toHaveText( '01 / 04' );
+			await expect( slider.dots ).toHaveCount( 4 );
+			const all = await boxes( count, slider.dots.nth( 1 ), slider.next );
+			const [ text, dot, arrow ] = all;
+			all.forEach( ( box ) =>
+				expect(
+					Math.abs( middle( box ) - middle( arrow ) )
+				).toBeLessThanOrEqual( 2 )
+			);
+			const [ first, second, third ] = isMirrored
+				? [ arrow, dot, text ]
+				: [ text, dot, arrow ];
+			expect( first.x + first.width ).toBeLessThan( second.x );
+			expect( second.x + second.width ).toBeLessThan( third.x );
+
+			await slider.next.click();
+			await expect( count ).toHaveText( '02 / 04' );
+			await slider.dots.nth( 3 ).click();
+			await expect( count ).toHaveText( '04 / 04' );
+		} );
+	}
+
+	test( 'takes the place of the dots, and goes around with a loop', async ( {
+		page,
+	} ) => {
+		const { slider, count } = await openCount( page, 1 );
+		await expect( slider.dots.first() ).toBeHidden();
+		await expect( count ).toHaveText( '01 / 07' );
+		await slider.press( slider.prev );
+		await expect( count ).toHaveText( '07 / 07' );
+		await slider.press( slider.next );
+		await slider.press( slider.next );
+		await expect( count ).toHaveText( '02 / 07' );
+		await expect(
+			page.locator( '.gslider-before-after-count' ).first()
+		).toHaveText( '01 / 04' );
+	} );
+
+	test( 'goes on when motion is reduced and allowed again', async ( {
+		page,
+	} ) => {
+		const { slider, count } = await openCount( page, 0 );
+		await page.emulateMedia( { reducedMotion: 'reduce' } );
+		await slider.next.click();
+		await expect( count ).toHaveText( '02 / 04' );
+		await page.emulateMedia( { reducedMotion: 'no-preference' } );
+		await slider.next.click();
+		await expect( count ).toHaveText( '03 / 04' );
+	} );
+
+	test( 'leaves the dots on a phone, beside it', async ( { page } ) => {
+		await page.setViewportSize( { width: 390, height: 844 } );
+		const { slider, count } = await openCount( page, 1 );
+		await expect( slider.next ).toBeHidden();
+		await expect( slider.dots ).toHaveCount( 7 );
+		const [ text, first, last, track ] = await boxes(
+			count,
+			slider.dots.first(),
+			slider.dots.last(),
+			slider.track
+		);
+		expect( text.x + text.width ).toBeLessThan( first.x );
+		expect( last.x + last.width ).toBeLessThanOrEqual(
+			track.x + track.width
+		);
+		expect( Math.abs( middle( text ) - middle( first ) ) ).toBeLessThan(
+			3
+		);
+		await slider.dots.nth( 4 ).click();
+		await expect( count ).toHaveText( '05 / 07' );
 	} );
 } );

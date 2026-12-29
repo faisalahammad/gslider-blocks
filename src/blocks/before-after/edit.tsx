@@ -129,7 +129,7 @@ export default function Edit( {
 	const shownItems = preview ? [ sampleItem() ] : items;
 	const count = Math.max( 1, shownItems.length );
 	const isListed = count > 1;
-	const blockProps = useBlockProps( wrapperProps( attributes, isListed ) );
+	const blockProps = useBlockProps( wrapperProps( attributes, count ) );
 	const wrapperRef = useRef< HTMLDivElement >( null );
 	SwitchToBlockSettings( wrapperRef );
 	const mergedRef = useMergeRefs( [ blockProps.ref, wrapperRef ] );
@@ -278,24 +278,28 @@ export default function Edit( {
 	};
 
 	// A press that selects the block shows its fields only when it is over. Shown
-	// before, they move the dot away from under the pointer.
-	const [ isOnDot, setIsOnDot ] = useState( false );
+	// before, they move the dot or the arrow away from under the pointer.
+	const [ isOnControl, setIsOnControl ] = useState( false );
 	const onPointerDownCapture = ( {
 		target,
 	}: PointerEvent< HTMLElement > ) => {
-		const dots = ( target as Element ).closest( `.${ PAGINATION_CLASS }` );
-		if ( isSelected || ! dots ) {
+		const control = ( target as Element ).closest(
+			`.${ PAGINATION_CLASS }, .swiper-button-prev, .swiper-button-next`
+		);
+		if ( isSelected || ! control ) {
 			return;
 		}
-		setIsOnDot( true );
+		setIsOnControl( true );
 		// The click comes right after.
-		const release = () => setTimeout( () => setIsOnDot( false ) );
+		const release = () => setTimeout( () => setIsOnControl( false ) );
 		[ 'pointerup', 'pointercancel' ].forEach( ( name ) =>
-			dots.ownerDocument.addEventListener( name, release, { once: true } )
+			control.ownerDocument.addEventListener( name, release, {
+				once: true,
+			} )
 		);
 	};
 
-	const isActive = isSelected && ! preview && ! isOnDot;
+	const isActive = isSelected && ! preview && ! isOnControl;
 	// A new block starts with its two placeholders and nothing else.
 	const hasButtons = isActive && items.length > 0;
 	useTabInside( wrapperRef, hasButtons );

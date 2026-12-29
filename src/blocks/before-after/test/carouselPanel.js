@@ -166,6 +166,20 @@ it( 'stores each setting of the carousel', async () => {
 	expect( setAttributes ).toHaveBeenLastCalledWith( { showNavigation: OFF } );
 	mockToggles[ 'Show Pagination' ].setToggleValue( OFF );
 	expect( setAttributes ).toHaveBeenLastCalledWith( { showPagination: OFF } );
+	const label = [ ...container.querySelectorAll( 'label' ) ].find(
+		( { textContent } ) => textContent === 'Show Case Count'
+	);
+	expect( label.control.checked ).toBe( false );
+	await act( async () => label.control.click() );
+	expect( setAttributes ).toHaveBeenLastCalledWith( { showCaseCount: true } );
+} );
+
+it( 'has no settings of the dots where the count takes their place', async () => {
+	const items = [ 'a', 'b', 'c', 'd', 'e', 'f' ].map( ( id ) => ( { id } ) );
+	await render( { items, showCaseCount: true } );
+	expect( panels( 'general' ) ).toEqual( [ 'Carousel', 'Navigation' ] );
+	await render( { deviceType: 'Mobile' } );
+	expect( panels( 'general' ) ).toEqual( [ 'Carousel', 'Pagination' ] );
 } );
 
 it( 'has no thumbnail strip among the settings of the arrows', async () => {

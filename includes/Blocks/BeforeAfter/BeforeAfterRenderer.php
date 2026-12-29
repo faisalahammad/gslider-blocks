@@ -196,6 +196,15 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
         private const PAGINATION_CLASS = 'gslider-before-after-pagination';
 
         /**
+         * With more cases the count takes the place of the dots where arrows are.
+         *
+         * @since 1.2.6
+         *
+         * @var int
+         */
+        private const MAX_DOTS_WITH_COUNT = 5;
+
+        /**
          * Renders the block.
          *
          * @since 1.2.6
@@ -295,7 +304,21 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
 
             return '<div ' . self::wrapper_attributes( $attributes, array( 'is-cases-carousel' ), $context ) . '>'
                 . '<div class="swiper" role="region" aria-label="' . esc_attr( __( 'Before and after cases', 'gslider-blocks' ) ) . '">'
-                . '<div class="swiper-wrapper">' . $slides . '</div>' . $controls['inside'] . '</div>' . $controls['outside'] . '</div>';
+                . '<div class="swiper-wrapper">' . $slides . '</div>' . $controls['inside'] . '</div>'
+                . ( self::shows_case_count( $attributes ) ? sprintf( '<span class="gslider-before-after-count" aria-hidden="true" dir="ltr">01 / %02d</span>', $count ) : '' )
+                . $controls['outside'] . '</div>';
+        }
+
+        /**
+         * Whether the number of the case in view stands beside the controls.
+         *
+         * @since 1.2.6
+         *
+         * @param array $attributes Block attributes.
+         * @return bool
+         */
+        private static function shows_case_count( array $attributes ): bool {
+            return true === ( $attributes['showCaseCount'] ?? false );
         }
 
         /**
@@ -327,7 +350,14 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
             };
             // A finger swipes and has the dots: no arrows on a phone.
             $arrows     = self::per_device( $attributes['showNavigation'] ?? null, array( true, true, false ), 'is_bool' );
-            $pagination = AttributeSanitizer::keep_a_way_to_move( $arrows, self::per_device( $attributes['showPagination'] ?? null, array( true, true, true ), 'is_bool' ) );
+            $pagination = self::per_device( $attributes['showPagination'] ?? null, array( true, true, true ), 'is_bool' );
+            if ( $count > self::MAX_DOTS_WITH_COUNT && self::shows_case_count( $attributes ) ) {
+                // The count and the arrows do the same in less room.
+                foreach ( array_keys( array_filter( $arrows ) ) as $device ) {
+                    $pagination[ $device ] = false;
+                }
+            }
+            $pagination = AttributeSanitizer::keep_a_way_to_move( $arrows, $pagination );
             $has_arrows = AttributeSanitizer::is_any_breakpoint_enabled( $arrows );
             $labels     = self::arrow_labels();
 

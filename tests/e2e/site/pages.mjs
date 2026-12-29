@@ -2124,6 +2124,26 @@ const PAGES = {
 			)
 		),
 	],
+	// The count of a carousel: up to five cases it has the dots beside it, with
+	// more it takes their place. In one row with the arrows and beside them.
+	'before-after-count': [
+		comparisons(
+			{
+				collectionLayout: 'carousel',
+				showCaseCount: true,
+				navigationArrowPosition: 'bottom-right',
+			},
+			...Array( 4 ).fill( {} )
+		),
+		comparisons(
+			{
+				collectionLayout: 'carousel',
+				showCaseCount: true,
+				infiniteLoop: true,
+			},
+			...Array( 7 ).fill( {} )
+		),
+	],
 	// The content of a case beside its comparison: as it is, the content first,
 	// in a column of 700 px, and with each other type. Wide, so that all but the
 	// third one have room.

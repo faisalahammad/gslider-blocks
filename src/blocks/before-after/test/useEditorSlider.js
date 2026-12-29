@@ -12,6 +12,7 @@ import { createElement, createRoot, useRef } from '@wordpress/element';
  * Internal dependencies
  */
 import attributeDefinitions from '../attributes';
+import { firstOf } from '../caseCount';
 import useEditorSlider from '../components/useEditorSlider';
 
 global.IS_REACT_ACT_ENVIRONMENT = true;
@@ -23,10 +24,12 @@ const started = [];
 class FakeSwiper {
 	constructor( el, params ) {
 		this.el = el;
+		el.swiper = this;
 		this.params = params;
 		this.slides = [ ...el.querySelectorAll( '.swiper-slide' ) ];
 		this.listeners = {};
 		this.activeIndex = params.initialSlide;
+		this.realIndex = params.initialSlide;
 		this.place();
 		this.destroy = jest.fn();
 		started.push( this );
@@ -47,7 +50,9 @@ class FakeSwiper {
 	slideTo( index ) {
 		if ( index !== this.activeIndex ) {
 			this.activeIndex = index;
+			this.realIndex = index;
 			this.place();
+			this.listeners.realIndexChange?.();
 			this.listeners.slideChange();
 		}
 	}
@@ -86,7 +91,13 @@ const Canvas = ( { keys, selectedCase = 0, deviceType, ...attributes } ) => {
 					)
 				)
 			),
-		createElement( 'div', { className: 'swiper-pagination' } )
+		createElement( 'div', { className: 'swiper-pagination' } ),
+		attributes.showCaseCount &&
+			createElement(
+				'span',
+				{ className: 'gslider-before-after-count' },
+				firstOf( keys.length )
+			)
 	);
 };
 
@@ -183,6 +194,20 @@ it( 'shows the selected case, and selects the one that an arrow shows', () => {
 	expect( onShowCase ).not.toHaveBeenCalled();
 	act( () => last().slideTo( 1 ) );
 	expect( onShowCase ).toHaveBeenCalledWith( 1 );
+} );
+
+it( 'keeps the count at the case in view, also with another case', () => {
+	const text = () => container.querySelector( 'span' ).textContent;
+	render( { showCaseCount: true, selectedCase: 1 } );
+	expect( text() ).toBe( '02 / 03' );
+	act( () => last().slideTo( 2 ) );
+	expect( text() ).toBe( '03 / 03' );
+	render( {
+		showCaseCount: true,
+		selectedCase: 2,
+		keys: [ ...KEYS, 'd' ],
+	} );
+	expect( text() ).toBe( '03 / 04' );
 } );
 
 it( 'keeps the selection when Swiper goes to the case with the focus', () => {

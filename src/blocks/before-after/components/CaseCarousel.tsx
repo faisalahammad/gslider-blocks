@@ -1,4 +1,5 @@
 /* eslint-disable import/no-unresolved */
+import { Children } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import generateSvgIcon from '@Utils/generateSvgIcon';
 import type { ReactNode, Ref } from 'react';
@@ -8,6 +9,7 @@ import {
 	PAGINATION_CLASS,
 	SCROLLBAR_CLASS,
 } from '../carouselSettings';
+import { firstOf } from '../caseCount';
 import { cleanAddress } from '../imageOf';
 import type { BeforeAfterAttributes } from '../types';
 
@@ -169,7 +171,8 @@ const CaseCarousel = ( {
 	swiperRef,
 	children,
 }: CaseCarouselProps ) => {
-	const controls = carouselControls( attributes );
+	const count = Children.count( children );
+	const controls = carouselControls( attributes, count );
 	const { arrowSide, paginationSide, paginationType: type } = controls;
 	const arrows = controls.hasArrows && (
 		<Arrows
@@ -199,6 +202,15 @@ const CaseCarousel = ( {
 				{ arrowSide === 'inside' && arrows }
 				{ paginationSide === 'inside' && pagination }
 			</div>
+			{ controls.hasCount && (
+				<span
+					className="gslider-before-after-count"
+					aria-hidden="true"
+					dir="ltr"
+				>
+					{ firstOf( count ) }
+				</span>
+			) }
 			{ arrowSide === 'outside' && arrows }
 			{ paginationSide === 'outside' && pagination }
 		</>

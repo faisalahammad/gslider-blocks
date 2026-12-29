@@ -1146,6 +1146,7 @@ return [
 		'Mobile' => true,
 	],
 	'paginationPositionType' => 'outside',
+	'showCaseCount' => false,
 	'globalMarginUnits' => [
 		'Desktop' => 'px',
 		'Tablet' => 'px',

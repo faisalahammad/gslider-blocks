@@ -1,5 +1,5 @@
 /* eslint-disable import/no-unresolved */
-import { PanelBody } from '@wordpress/components';
+import { PanelBody, ToggleControl } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
 import ResponsiveRangeControl from '@Components/responsive-range-control';
 import ResponsiveToggleControl from '@Components/responsive-toggle-control';
@@ -88,6 +88,17 @@ const CarouselPanel = ( {
 					'gslider-blocks'
 				) }
 			</p>
+			<ToggleControl
+				label={ __( 'Show Case Count', 'gslider-blocks' ) }
+				help={ __(
+					'Shows a count such as 01 / 04. With more than five cases it takes the place of the pagination on every device that has arrows.',
+					'gslider-blocks'
+				) }
+				checked={ attributes.showCaseCount === true }
+				onChange={ ( value ) =>
+					setAttributes( { showCaseCount: value } )
+				}
+			/>
 		</PanelBody>
 	);
 };

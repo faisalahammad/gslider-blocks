@@ -70,7 +70,7 @@ const Inspector = ( {
 	const isInCarousel =
 		attributes.items.length > 1 && isCarousel( attributes );
 	// What the previewed device has, also where the pagination stays on.
-	const controls = carouselControls( attributes );
+	const controls = carouselControls( attributes, attributes.items.length );
 	const hasArrows = isInCarousel && controls.arrows[ deviceType ];
 	const hasPagination = isInCarousel && controls.pagination[ deviceType ];
 	// The shared panels ask for it. The cases of a carousel have one height.

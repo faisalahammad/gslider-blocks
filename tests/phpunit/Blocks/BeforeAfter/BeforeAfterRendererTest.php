@@ -381,6 +381,7 @@ class BeforeAfterRendererTest {
 		$this->test_missing_images();
 		$this->test_cases();
 		$this->test_carousel();
+		$this->test_case_count();
 		$this->test_image_of_a_side();
 		$this->test_image_size();
 		$this->test_sizes();
@@ -1388,6 +1389,55 @@ class BeforeAfterRendererTest {
 
 		$single = array( 'items' => array( $titled ) );
 		$this->assert_same( BeforeAfterRenderer::render( $single ), BeforeAfterRenderer::render( $single + array( 'collectionLayout' => 'carousel' ) ), 'One case is no carousel' );
+		$GLOBALS['is_admin_mock'] = null;
+	}
+
+	/**
+	 * The count beside the controls of a carousel, and the dots it takes the place of.
+	 *
+	 * @return void
+	 */
+	public function test_case_count(): void {
+		$GLOBALS['is_admin_mock'] = true;
+
+		$render = static function ( int $count, array $attributes = array() ): string {
+			return BeforeAfterRenderer::render(
+				$attributes + array(
+					'blockId'          => 'gslider-1a2b3c4d',
+					'collectionLayout' => 'carousel',
+					'showCaseCount'    => true,
+					'items'            => array_merge( array( array( 'title' => 'Not shown' ) ), array_fill( 0, $count, self::BY_URL ) ),
+				)
+			);
+		};
+		$dots   = static function ( string $html ): array {
+			preg_match( '/ data-swiper-settings="([^"]*)"/', $html, $found );
+			$settings = json_decode( html_entity_decode( $found[1] ?? '', ENT_QUOTES ), true );
+			return array_map( static fn( $width ) => $width['pagination']['enabled'], array_values( $settings['breakpoints'] ) );
+		};
+
+		$four = $render( 4 );
+		$this->assert_same( 1, preg_match( '#</div></div><span class="gslider-before-after-count" aria-hidden="true" dir="ltr">01 / 04</span><div class="gslider-navigation-#', $four ), 'The count of the printed cases stands under the slides' );
+		$this->assert_same( array( true, true, true ), $dots( $four ), 'Up to five cases have their dots too' );
+		$this->assert_same( array( true, true, true ), $dots( $render( 5 ) ), 'Five cases as well' );
+		$this->assert_same( 1, substr_count( $render( 12 ), '>01 / 12</span>' ), 'Two digits stay two' );
+
+		$six = $render( 6 );
+		$this->assert_same( array( true, false, false ), $dots( $six ), 'From six cases on the dots are only where no arrows are' );
+		$this->assert_true( false !== strpos( $six, ' has-pagination' ) && false !== strpos( $six, 'class="swiper-pagination ' ), 'The dots of the phone are printed' );
+		$all_on = array( 'showNavigation' => array( 'Desktop' => true, 'Tablet' => true, 'Mobile' => true ) );
+		$this->assert_same( 0, preg_match( '/swiper-pagination|has-pagination/', $render( 6, $all_on ) ), 'With arrows on every device no dots are printed' );
+		$off = array( 'Desktop' => false, 'Tablet' => false, 'Mobile' => false );
+		$this->assert_same( array( true, true, true ), $dots( $render( 6, array( 'showNavigation' => $off ) ) ), 'Without arrows the dots stay on every device' );
+		$this->assert_same( array( true, false, false ), $dots( $render( 6, array( 'showPagination' => $off ) ) ), 'No device is left without a way to move' );
+
+		foreach ( array( 'one case' => $render( 1 ), 'a stack' => $render( 3, array( 'collectionLayout' => 'stack' ) ), 'an unknown layout' => $render( 3, array( 'collectionLayout' => 'grid' ) ) ) as $name => $html ) {
+			$this->assert_true( '' !== $html && false === strpos( $html, 'gslider-before-after-count' ), "No count: {$name}" );
+		}
+		$without = $render( 6, array( 'showCaseCount' => false ) );
+		$this->assert_same( $without, $render( 6, array( 'showCaseCount' => 'yes' ) ), 'Only true switches it on' );
+		$this->assert_same( array( true, true, true ), $dots( $without ), 'Without the count the dots stay' );
+		$this->assert_same( $four, str_replace( '</div><div class="gslider-navigation-', '</div><span class="gslider-before-after-count" aria-hidden="true" dir="ltr">01 / 04</span><div class="gslider-navigation-', $render( 4, array( 'showCaseCount' => false ) ) ), 'The count is all that the setting adds' );
 		$GLOBALS['is_admin_mock'] = null;
 	}
 

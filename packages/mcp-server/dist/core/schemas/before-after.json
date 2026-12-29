@@ -8,7 +8,7 @@
   "slideField": "items",
   "presets": [],
   "allowedEffects": {},
-  "totalAttributes": 472,
+  "totalAttributes": 473,
   "slideItemSchema": {
     "type": "object",
     "properties": {
@@ -2791,6 +2791,10 @@
     "paginationPositionType": {
       "type": "string",
       "default": "outside"
+    },
+    "showCaseCount": {
+      "type": "boolean",
+      "default": false
     },
     "globalMarginUnits": {
       "type": "object",

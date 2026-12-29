@@ -11,6 +11,7 @@ import type { RefObject } from 'react';
 import type { Swiper, SwiperOptions } from 'swiper/types';
 import alignArrows from '../arrowOffset';
 import { editorCarouselSettings } from '../carouselSettings';
+import { bindCaseCount } from '../caseCount';
 import type { BeforeAfterAttributes, Device } from '../types';
 
 const CONTROLS = '.swiper-pagination, .swiper-scrollbar';
@@ -92,6 +93,7 @@ const useEditorSlider = ( {
 		attributes.paginationType,
 		attributes.showNavigation,
 		attributes.showPagination,
+		attributes.showCaseCount,
 		deviceType,
 		settings,
 		keys,
@@ -129,6 +131,7 @@ const useEditorSlider = ( {
 			deviceType === 'Mobile' ? Infinity : 0
 		);
 		bindScrollbar( swiper );
+		bindCaseCount( wrapper );
 		swiperInstance.current = swiper;
 		swiper.on( 'slideChange', () => {
 			// Swiper also goes to a case that gets the focus. That one is

@@ -25,7 +25,7 @@ $room: 30px;
 $dots: ".swiper-pagination:not(.swiper-pagination-progressbar, .swiper-pagination-disabled, .swiper-pagination-lock)";
 
 /* The settings write this room too. */
-.gslider-before-after-wrapper:where(.is-cases-carousel:has(> #{$dots})) {
+.gslider-before-after-wrapper:where(.is-cases-carousel:has(> #{$dots}):not(:has(> .gslider-before-after-count))) {
 	margin-bottom: $room;
 }
 
@@ -42,6 +42,12 @@ $dots: ".swiper-pagination:not(.swiper-pagination-progressbar, .swiper-paginatio
 	/* The slides have one height. A short text must not move its picture down. */
 	&.is-content-split .gslider-before-after-case {
 		align-content: flex-start;
+	}
+
+	/* A split and a hero stretch what is in them. That would center the arrows. */
+	> .gslider-navigation-default-icon-wrapper,
+	> .gslider-navigation-custom-icon-wrapper {
+		width: auto;
 	}
 
 	/* Swiper hides these only in the slider, and they are beside it. */
@@ -79,12 +85,134 @@ $dots: ".swiper-pagination:not(.swiper-pagination-progressbar, .swiper-paginatio
 			display: none;
 		}
 
-		&:has(> #{$dots}) {
+		&:has(> #{$dots}):not(:has(> .gslider-before-after-count)) {
 			margin-bottom: 0;
 		}
 
 		> .swiper:has(> #{$dots}) {
 			padding-bottom: 0;
+		}
+	}
+}
+
+/*
+ * As lengths, an em in them is one of the block, as it is for the arrows. The
+ * smaller text of the count would make it shorter.
+ */
+@property --gslider-ba-count-row {
+	syntax: "<length-percentage>";
+	inherits: true;
+	initial-value: 30px;
+}
+
+@property --gslider-ba-count-middle {
+	syntax: "<length>";
+	inherits: true;
+	initial-value: 15px;
+}
+
+/* The count looks like the text around it. */
+:where(.gslider-before-after-count) {
+	font-size: 12px;
+	font-variant-numeric: tabular-nums;
+}
+
+/*
+ * The count under the slides, in one row with an outside pagination and with
+ * outside arrows at the bottom. The settings write the height of the row, and
+ * how high in it the middle of the arrows is.
+ */
+.gslider-before-after-wrapper.is-cases-carousel:has(> .gslider-before-after-count) {
+	--gslider-ba-middle: var(--gslider-ba-count-middle, 15px);
+
+	> .gslider-before-after-count {
+		display: block;
+		// So it stands where a line of the page begins, whatever its own direction.
+		width: fit-content;
+		// Never up into the slides, however high the arrows are.
+		margin-top: max(0px, var(--gslider-ba-count-row, 30px) - 2 * var(--gslider-ba-middle));
+		line-height: calc(2 * var(--gslider-ba-middle));
+		white-space: nowrap;
+
+		/* Nothing counts without scripts. */
+		@media (scripting: none) {
+			display: none;
+		}
+	}
+
+	/* The settings use this word too. A progress bar is not in the row. */
+	> .swiper-pagination.swiper-pagination:not(.swiper-pagination-progressbar) {
+		bottom: var(--gslider-ba-middle) !important;
+		translate: 0 50%;
+	}
+
+	/* A line of text would hold them lower than its middle. */
+	> .swiper-pagination-bullets:not(.swiper-pagination-bullets-dynamic, .swiper-pagination-lock) {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+	}
+
+	/* Back up into the row, between the count and the arrows or the end. */
+	> .swiper-scrollbar.swiper-scrollbar.is-outside {
+		bottom: calc(var(--gslider-ba-middle) - 3px);
+		width: auto;
+		margin: -6px 0 0;
+		margin-inline-start: 72px;
+	}
+
+	/* So many dots would reach the count on a phone. */
+	> .swiper-pagination:has(> .swiper-pagination-bullet:nth-child(6)) {
+
+		@media (max-width: 767px) {
+			box-sizing: border-box;
+			padding-inline-start: 64px;
+		}
+	}
+
+	&.outside.bottom-right > .swiper-scrollbar.swiper-scrollbar.is-outside {
+		margin-inline-end: 120px;
+	}
+
+	&.outside.bottom-left {
+
+		> .swiper-scrollbar.swiper-scrollbar.is-outside {
+			margin-inline: 120px 72px;
+		}
+
+		/*
+		 * The arrows have its place. Only a grid puts it at the end of a line of
+		 * the page: a margin would follow its own direction.
+		 */
+		&:not(.is-content-split, .is-content-hero) {
+			display: grid;
+			grid-template-columns: minmax(0, 1fr);
+
+			/* Its auto margins would leave it the width of its content. */
+			> .swiper {
+				width: 100%;
+			}
+		}
+
+		> .gslider-before-after-count {
+			justify-self: end;
+		}
+	}
+
+	&.outside.bottom-center {
+
+		> .swiper-scrollbar.swiper-scrollbar.is-outside {
+			margin-inline-start: calc(50% + 72px);
+		}
+
+		> .swiper-pagination.swiper-pagination {
+			justify-content: flex-end;
+			text-align: end;
+		}
+
+		> .swiper-pagination.swiper-pagination.swiper-pagination-bullets-dynamic {
+			inset-inline: auto 0;
+			transform: none;
 		}
 	}
 }
