@@ -32,6 +32,14 @@
 		isolation: isolate;
 		overflow: hidden;
 		direction: var(--gslider-ba-flow);
+
+		/* A finger that goes up or down scrolls the page, two fingers zoom it. */
+		touch-action: pan-y pinch-zoom;
+		user-select: none;
+	}
+
+	&.is-dragging .gslider-before-after-frame {
+		cursor: ew-resize;
 	}
 
 	/*
@@ -156,6 +164,8 @@
 		background: #fff;
 		box-shadow: 0 0 0 1.5px rgba(14, 18, 22, 0.7), 0 6px 16px -2px rgba(14, 18, 22, 0.4);
 		color: #0e1216;
+		cursor: ew-resize;
+		pointer-events: auto;
 
 		/* The two arrows: a corner of a square, turned. */
 		&::before,
