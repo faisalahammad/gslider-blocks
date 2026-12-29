@@ -357,6 +357,7 @@ test( 'before-after: two on a page move on their own', async ( { page } ) => {
 for ( const [ slug, files ] of [
 	[ 'before-after', [] ],
 	[ 'before-after-cases', [] ],
+	[ 'before-after-grid', [] ],
 	[
 		'before-after-carousel',
 		[
@@ -471,6 +472,259 @@ for ( const direction of [ 'ltr', 'rtl' ] ) {
 		await first.expectAt( 50 );
 	} );
 }
+
+/**
+ * Where the cases of a grid stand, and what is in them, in whole px.
+ *
+ * @param {Object} page  Playwright page.
+ * @param {number} index Which block of the page "before-after-grid".
+ * @return {Promise<Object[]>} The cells, in the order of the markup.
+ */
+const cellsOf = ( page, index ) =>
+	page
+		.locator( '.gslider-before-after-wrapper' )
+		.nth( index )
+		.locator( '.gslider-before-after-case' )
+		.evaluateAll( ( cells ) => {
+			const boxOf = ( element ) => {
+				const box = element?.getBoundingClientRect();
+				return (
+					box && {
+						left: Math.round( box.left ),
+						top: Math.round( box.top ),
+						width: Math.round( box.width ),
+						bottom: Math.round( box.bottom ),
+					}
+				);
+			};
+			return cells.map( ( cell ) => ( {
+				...boxOf( cell ),
+				frame: boxOf(
+					cell.querySelector( '.gslider-before-after-frame' )
+				),
+				button: boxOf(
+					cell.querySelector( '.gslider-before-after-button' )
+				),
+			} ) );
+		} );
+const different = ( cells, key ) =>
+	new Set( cells.map( ( cell ) => cell[ key ] ) ).size;
+
+test( 'before-after: a grid has its columns on each device, and one height for each row', async ( {
+	page,
+} ) => {
+	await page.goto( '/before-after-grid/' );
+	for ( const [ width, columns, set ] of [
+		[ 1280, 3, 6 ],
+		[ 820, 2, 4 ],
+		[ 390, 1, 2 ],
+	] ) {
+		await page.setViewportSize( { width, height: 900 } );
+		const cells = await cellsOf( page, 0 );
+		expect( cells ).toHaveLength( 7 );
+		// The last row too, which is not full.
+		expect( different( cells, 'left' ), `at ${ width }` ).toBe( columns );
+		expect( different( cells, 'width' ) ).toBe( 1 );
+		expect( cells.at( -1 ).left ).toBe( cells[ 0 ].left );
+		for ( let from = 0; from < cells.length; from += columns ) {
+			const row = cells.slice( from, from + columns );
+			expect( different( row, 'top' ) ).toBe( 1 );
+			expect( different( row, 'bottom' ) ).toBe( 1 );
+			// 16px is the padding of the card.
+			row.filter( ( { button } ) => button ).forEach( ( cell ) =>
+				expect(
+					Math.abs( cell.bottom - 16 - cell.button.bottom )
+				).toBeLessThanOrEqual( 1 )
+			);
+		}
+		expect( different( await cellsOf( page, 1 ), 'left' ) ).toBe( set );
+		expect(
+			await page.evaluate(
+				() => document.documentElement.scrollWidth <= window.innerWidth
+			)
+		).toBe( true );
+	}
+} );
+
+for ( const [ index, name ] of [
+	[ 4, 'switch' ],
+	[ 5, 'reveal' ],
+] ) {
+	test( `before-after: the button of a preset is under a small picture: ${ name }`, async ( {
+		page,
+	} ) => {
+		await page.setViewportSize( { width: 1280, height: 900 } );
+		await page.goto( '/before-after-grid/' );
+		const block = page
+			.locator( '.gslider-before-after-wrapper' )
+			.nth( index );
+		await block.scrollIntoViewIfNeeded();
+		const box = ( part ) =>
+			block
+				.locator( `.gslider-before-after-${ part }` )
+				.first()
+				.boundingBox();
+		const [ frame, button, caption ] = [
+			await box( 'frame' ),
+			await box( name ),
+			await box( 'caption' ),
+		];
+		expect( frame.width ).toBeLessThan( 220 );
+		expect( button.y ).toBeGreaterThan( frame.y + frame.height );
+		expect( button.y + button.height ).toBeLessThanOrEqual( caption.y );
+		expect( button.x ).toBeCloseTo( frame.x, 0 );
+		expect( button.width ).toBeCloseTo( frame.width, 0 );
+		// Each word in one line.
+		expect( button.height ).toBeLessThan( 60 );
+	} );
+}
+
+test( 'before-after: a grid beside a word in a row has the rest of the width', async ( {
+	page,
+} ) => {
+	await page.goto( '/before-after-grid/' );
+	const [ row, block, word ] = await page
+		.locator( '.gslider-before-after-wrapper' )
+		.nth( 1 )
+		.evaluate( ( wrapper ) => {
+			const group = document.createElement( 'div' );
+			group.style.display = 'flex';
+			const text = document.createElement( 'p' );
+			text.textContent = 'Beside';
+			wrapper.before( group );
+			group.append( text, wrapper );
+			return [ group, wrapper, text ].map(
+				( element ) => element.getBoundingClientRect().width
+			);
+		} );
+	expect( word ).toBeGreaterThan( 0 );
+	expect( block ).toBeCloseTo( row - word, 0 );
+} );
+
+test( 'before-after: over the picture, each picture of a row fills its cell', async ( {
+	page,
+} ) => {
+	await page.goto( '/before-after-grid/' );
+	const expectFilled = async () => {
+		const cells = await cellsOf( page, 3 );
+		const [ first, second, third, withoutText ] = cells;
+		expect( first.bottom ).toBe( second.bottom );
+		if ( third.top === withoutText.top ) {
+			expect( third.bottom ).toBe( withoutText.bottom );
+		}
+		cells.forEach( ( { frame, ...cell } ) =>
+			expect( frame ).toEqual( {
+				left: cell.left,
+				top: cell.top,
+				width: cell.width,
+				bottom: cell.bottom,
+			} )
+		);
+		return second.bottom - second.top;
+	};
+	expect( await expectFilled() ).toBe( 480 );
+
+	const square = new Comparison(
+		page,
+		17,
+		false,
+		'.gslider-before-after-case'
+	);
+	await square.ready();
+	// So wide that the square picture is higher than that.
+	const block = page.locator( '.gslider-before-after-wrapper' ).nth( 3 );
+	await block.evaluate( ( { style } ) => {
+		style.cssText +=
+			'; width: 1200px; max-width: none; margin-inline: calc(50% - 600px) !important; --gslider-ba-columns: 2';
+	} );
+	expect( await expectFilled() ).toBeGreaterThan( 500 );
+	const image = block.locator( '.is-after.gslider-before-after-image' );
+	expect( ( await image.first().boundingBox() ).height ).toBeGreaterThan(
+		500
+	);
+} );
+
+for ( const direction of [ 'ltr', 'rtl' ] ) {
+	test( `before-after: each case of a grid moves alone: ${ direction }`, async ( {
+		page,
+	} ) => {
+		await page.goto( '/before-after-grid/' );
+		const isMirrored = direction === 'rtl';
+		await page
+			.locator( '.gslider-before-after-wrapper' )
+			.first()
+			.evaluate( ( root, dir ) => {
+				root.parentElement.dir = dir;
+			}, direction );
+		const cells = await cellsOf( page, 0 );
+		expect( cells[ 0 ].left > cells[ 1 ].left ).toBe( isMirrored );
+		expect( cells[ 0 ].top ).toBe( cells[ 1 ].top );
+
+		const block = page.locator( '.gslider-before-after-wrapper' ).first();
+		const values = () =>
+			block
+				.locator( '.gslider-before-after-range' )
+				.evaluateAll( ( inputs ) =>
+					inputs.map( ( { value } ) => Number( value ) )
+				);
+		const second = await new Comparison(
+			page,
+			1,
+			false,
+			'.gslider-before-after-case'
+		).ready();
+		const { x, y, width, height } = await second.handle.boundingBox();
+		await page.mouse.move( x + width / 2, y + height / 2 );
+		await page.mouse.down();
+		await page.mouse.move( ...( await second.point( 30, 50 ) ), {
+			steps: 6,
+		} );
+		await page.mouse.up();
+		const [ before, moved, ...others ] = await values();
+		// One px of so small a picture is more than half a percent.
+		expect(
+			Math.abs( moved - ( isMirrored ? 70 : 30 ) )
+		).toBeLessThanOrEqual( 1 );
+		expect( [ before, ...others ] ).toEqual( Array( 6 ).fill( 50 ) );
+
+		await block.getByRole( 'slider' ).nth( 4 ).focus();
+		await page.keyboard.press( 'ArrowRight' );
+		expect( await values() ).toEqual( [
+			50,
+			moved,
+			50,
+			50,
+			isMirrored ? 49 : 51,
+			50,
+			50,
+		] );
+	} );
+}
+
+test( 'before-after: in a cell of 100 px the handle and the button are apart', async ( {
+	page,
+} ) => {
+	await page.goto( '/before-after-grid/' );
+	const block = page.locator( '.gslider-before-after-wrapper' ).nth( 1 );
+	const [ frame, handle, button ] = await Promise.all(
+		[ 'frame', 'handle', 'expand' ].map( ( name ) =>
+			block
+				.locator( `.gslider-before-after-${ name }` )
+				.first()
+				.boundingBox()
+		)
+	);
+	expect( frame.width ).toBeLessThan( 110 );
+	expect( button.width ).toBeGreaterThanOrEqual( 24 );
+	expect( button.height ).toBeGreaterThanOrEqual( 24 );
+	// Two circles.
+	expect(
+		Math.hypot(
+			button.x + button.width / 2 - handle.x - handle.width / 2,
+			button.y + button.height / 2 - handle.y - handle.height / 2
+		)
+	).toBeGreaterThan( ( button.width + handle.width ) / 2 );
+} );
 
 test( 'before-after: every type and movement works in each case alone', async ( {
 	page,
@@ -2728,6 +2982,60 @@ for ( const width of [ 1280, 820, 390 ] ) {
 		expect(
 			Math.abs( ( seam[ 0 ] + seam[ 1 ] ) / 2 - ( handle.x + 22 - x ) )
 		).toBeLessThan( 4 );
+	} );
+}
+
+for ( const width of [ 194, 279, 311 ] ) {
+	test( `before-after: Case with Hero has whole words in a picture of ${ width } px`, async ( {
+		page,
+	} ) => {
+		await open( page, CASE_HERO );
+		await page.addStyleTag( {
+			content: `main .gslider-before-after-wrapper { width: ${ width }px; }`,
+		} );
+		for ( const index of [ AT_START, AT_END ] ) {
+			const root = page
+				.locator( '.gslider-before-after-wrapper' )
+				.nth( index );
+			await root.scrollIntoViewIfNeeded();
+			const box = ( name ) => root.locator( name ).first().boundingBox();
+			const frame = await box( '.gslider-before-after-frame' );
+			expect( frame.width ).toBeCloseTo( width, 0 );
+			const link = await box( '.gslider-before-after-button' );
+			// One line.
+			expect( link.height ).toBe( 46 );
+			const inset = width < 280 ? 16 : 36;
+			expect( link.x - frame.x ).toBeCloseTo( inset, 0 );
+			await expect(
+				root.locator( '.gslider-before-after-title' )
+			).toHaveCSS( 'font-size', width < 280 ? '22px' : '40px' );
+
+			const pause = await box( '.gslider-play-pause' );
+			if ( width < 280 ) {
+				expect( pause.y - frame.y ).toBeCloseTo( 12, 0 );
+			} else {
+				expect( pause.x ).toBeGreaterThan( link.x + link.width );
+				expect( pause.y + 22 ).toBeCloseTo( link.y + 23, 0 );
+			}
+			// In view, no label is under a button.
+			const controls = [ pause ];
+			if ( index === AT_END ) {
+				controls.push( await box( '.gslider-before-after-expand' ) );
+			}
+			for ( const name of [ 'before', 'after' ] ) {
+				const label = await box(
+					`.gslider-before-after-label.is-${ name }`
+				);
+				controls.forEach( ( one ) =>
+					expect(
+						label.x + label.width <= one.x ||
+							label.x >= one.x + one.width ||
+							label.y + label.height <= one.y ||
+							label.y >= one.y + one.height
+					).toBe( true )
+				);
+			}
+		}
 	} );
 }
 

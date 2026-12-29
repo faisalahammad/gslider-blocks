@@ -2516,6 +2516,28 @@
 		}
 	},
 	{
+		"name": "cases-grid",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"collectionLayout": "grid",
+			"gridColumns": { "Desktop": "4", "Tablet": "", "Mobile": "" },
+			"contentLayout": "card",
+			"items": [
+				{
+					"id": "case1",
+					"beforeUrl": "https://example.com/before.jpg",
+					"afterUrl": "https://example.com/after.jpg",
+					"title": "Hall"
+				},
+				{
+					"id": "case2",
+					"beforeUrl": "https://example.com/before.jpg",
+					"afterUrl": "https://example.com/after.jpg"
+				}
+			]
+		}
+	},
+	{
 		"name": "carousel",
 		"attributes": {
 			"blockId": "gslider-before-after-1a2b3c4d",

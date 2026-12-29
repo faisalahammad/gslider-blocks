@@ -84,6 +84,38 @@ describe( 'Before/After blockStyle', () => {
 		);
 	} );
 
+	it( 'has the columns of a grid from the first device with a number on', () => {
+		const { attributes: grid } = cases.find(
+			( { name } ) => name === 'grid'
+		);
+		const columns = ( gridColumns, attributes ) =>
+			(
+				generateBeforeAfterStyle( {
+					...grid,
+					gridColumns,
+					...attributes,
+				} ).match( /--gslider-ba-columns: \d+/g ) ?? []
+			).map( ( text ) => Number( text.split( ' ' )[ 1 ] ) );
+		const only = ( Desktop, Tablet = '', Mobile = '' ) => ( {
+			Desktop,
+			Tablet,
+			Mobile,
+		} );
+		expect( columns( only( '' ) ) ).toEqual( [] );
+		expect( columns( null ) ).toEqual( [] );
+		expect( columns( only( 'x', null, [] ) ) ).toEqual( [] );
+		// Without a number a smaller device does not get as many.
+		expect( columns( only( '4' ) ) ).toEqual( [ 4, 2, 1 ] );
+		expect( columns( only( 1 ) ) ).toEqual( [ 1, 1, 1 ] );
+		expect( columns( only( '', 4 ) ) ).toEqual( [ 4, 1 ] );
+		expect( columns( only( '', '', '2' ) ) ).toEqual( [ 2 ] );
+		expect( columns( only( 9, 60, 0 ) ) ).toEqual( [ 6, 6, 1 ] );
+		expect( columns( only( 4 ), { items: [ {} ] } ) ).toEqual( [] );
+		expect( columns( only( 4 ), { collectionLayout: 'stack' } ) ).toEqual(
+			[]
+		);
+	} );
+
 	describe( 'a carousel of cases', () => {
 		const { attributes: carousel } = cases.find(
 			( { name } ) => name === 'carousel'

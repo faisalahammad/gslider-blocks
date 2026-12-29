@@ -50,8 +50,13 @@ const caseAttributes = {
 	heroContentPaddingMobileCssStyle: { type: 'string', default: '' },
 	heroContentPaddingLink: { type: 'boolean', default: true },
 
-	/** How several cases stand: `stack` or `carousel`. A value that is not known counts as `stack` */
+	/** How several cases stand: `stack`, `grid` or `carousel`. A value that is not known counts as `stack` */
 	collectionLayout: { type: 'string', default: 'stack' },
+	/** For `grid`, from 1 to 6. Empty has the one of the stylesheet, or fewer below a device with fewer */
+	gridColumns: {
+		type: 'object',
+		default: { Desktop: '', Tablet: '', Mobile: '' },
+	},
 	/** Space between the cases in px. Empty has the one of the stylesheet */
 	casesGap: {
 		type: 'object',

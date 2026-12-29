@@ -19,12 +19,24 @@ const ICONS = {
 	remove: <ToolbarDeleteIcon />,
 };
 
-const labelOf = ( action: CaseAction, place: number ) =>
+const labelOf = ( action: CaseAction, place: number, isSideways: boolean ) =>
 	( {
-		/* translators: %d: the place of a comparison, such as 2. */
-		up: sprintf( __( 'Move case %d up', 'gslider-blocks' ), place ),
-		/* translators: %d: the place of a comparison, such as 2. */
-		down: sprintf( __( 'Move case %d down', 'gslider-blocks' ), place ),
+		up: isSideways
+			? sprintf(
+					/* translators: %d: the place of a comparison, such as 2. */
+					__( 'Move case %d earlier', 'gslider-blocks' ),
+					place
+			  )
+			: /* translators: %d: the place of a comparison, such as 2. */
+			  sprintf( __( 'Move case %d up', 'gslider-blocks' ), place ),
+		down: isSideways
+			? sprintf(
+					/* translators: %d: the place of a comparison, such as 2. */
+					__( 'Move case %d later', 'gslider-blocks' ),
+					place
+			  )
+			: /* translators: %d: the place of a comparison, such as 2. */
+			  sprintf( __( 'Move case %d down', 'gslider-blocks' ), place ),
 		duplicate: sprintf(
 			/* translators: %d: the place of a comparison, such as 2. */
 			__( 'Duplicate case %d', 'gslider-blocks' ),
@@ -40,6 +52,8 @@ interface CaseButtonsProps {
 	count: number;
 	/** Whether they only keep their room. */
 	isHidden: boolean;
+	/** Whether the cases stand beside each other. */
+	isSideways: boolean;
 	onPress: ( action: CaseAction ) => void;
 	/** More buttons after them. */
 	children?: ReactNode;
@@ -48,18 +62,20 @@ interface CaseButtonsProps {
 /**
  * The buttons of one case on the canvas.
  *
- * @param props          Component properties.
- * @param props.place    Its place among the cases, from 1.
- * @param props.count    How many there are.
- * @param props.isHidden Whether they only keep their room.
- * @param props.onPress  Gets the name of the button.
- * @param props.children More buttons.
+ * @param props            Component properties.
+ * @param props.place      Its place among the cases, from 1.
+ * @param props.count      How many there are.
+ * @param props.isHidden   Whether they only keep their room.
+ * @param props.isSideways Whether the cases stand beside each other.
+ * @param props.onPress    Gets the name of the button.
+ * @param props.children   More buttons.
  * @return The buttons.
  */
 const CaseButtons = ( {
 	place,
 	count,
 	isHidden,
+	isSideways,
 	onPress,
 	children,
 }: CaseButtonsProps ) => {
@@ -79,7 +95,7 @@ const CaseButtons = ( {
 					key={ action }
 					className={ `is-${ action }` }
 					icon={ ICONS[ action ] }
-					label={ labelOf( action, place ) }
+					label={ labelOf( action, place, isSideways ) }
 					// Not `disabled`: at the end of its way the button keeps the focus.
 					aria-disabled={ isOff[ action ] || undefined }
 					onClick={ () => ! isOff[ action ] && onPress( action ) }

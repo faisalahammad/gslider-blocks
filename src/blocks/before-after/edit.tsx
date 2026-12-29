@@ -18,6 +18,7 @@ import SwitchToBlockSettings from '@Utils/switchToBlockSettings';
 import useDerivedAttributes from '@Carousel/inspector/useDerivedAttributes';
 import useIconMarkup from '@Carousel/inspector/useIconMarkup';
 import { isCarousel, PAGINATION_CLASS } from './carouselSettings';
+import { isGrid } from './casesGrid';
 import { compareTypeOf, hasLabels } from './compareTypes/features';
 import CaseButtons from './components/CaseButtons';
 import type { CaseAction } from './components/CaseButtons';
@@ -337,6 +338,9 @@ export default function Edit( {
 					isHidden={ ! hasButtons }
 					place={ index + 1 }
 					count={ count }
+					isSideways={
+						isListed && ( isInCarousel || isGrid( attributes ) )
+					}
 					onPress={ ( action ) => onCaseButton( index, action ) }
 				>
 					{ isInCarousel && index === selectedCase && addButton }

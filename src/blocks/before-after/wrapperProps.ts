@@ -6,6 +6,7 @@ import type { CSSProperties } from 'react';
 import { contentClasses } from './caseLayout';
 import { carouselControls, cleanName, isCarousel } from './carouselSettings';
 import type { LayoutAttributes } from './caseLayout';
+import { isGrid } from './casesGrid';
 import { typeClass, compareTypeOf, usesFeature } from './compareTypes/features';
 import presetName from './presetName';
 import { startProperties } from './startPosition';
@@ -223,7 +224,9 @@ const wrapperProps = (
 				: '',
 			...contentClasses( { compareType, ...layoutAttributes } ),
 			// An unknown value is a stack.
-			isList && ! controls ? 'is-cases-stack' : '',
+			isList && ! controls
+				? `is-cases-${ isGrid( layoutAttributes ) ? 'grid' : 'stack' }`
+				: '',
 			...( controls
 				? [
 						'is-cases-carousel',

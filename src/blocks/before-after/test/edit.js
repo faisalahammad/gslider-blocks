@@ -1250,6 +1250,25 @@ describe( 'Several cases', () => {
 		rects.mockRestore();
 	} );
 
+	it( 'move earlier and later where they stand beside each other', () => {
+		const labels = () =>
+			[ '.is-up', '.is-down' ].map( ( name ) =>
+				rows()[ 1 ].querySelector( name ).getAttribute( 'aria-label' )
+			);
+		renderThree();
+		expect( labels() ).toEqual( [ 'Move case 2 up', 'Move case 2 down' ] );
+		[ 'grid', 'carousel' ].forEach( ( collectionLayout ) => {
+			attributes = { ...attributes, collectionLayout };
+			render();
+			expect( labels() ).toEqual( [
+				'Move case 2 earlier',
+				'Move case 2 later',
+			] );
+		} );
+		press( 'Move case 2 later' );
+		expect( names() ).toEqual( [ 'One', 'Three', 'Two' ] );
+	} );
+
 	it( 'have "Add case" in the selected slide of a carousel', () => {
 		renderThree( { collectionLayout: 'carousel' } );
 		const slides = () => [

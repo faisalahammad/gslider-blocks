@@ -28,6 +28,9 @@ $around: "(var(--gslider-ba-handle-size, 44px) / 2 + 8px)";
 $above: "(#{$handle} + #{$around})";
 $space: "var(--gslider-ba-hero-space, 0px)";
 
+/* Under this width of the picture, only one button fits into a line. */
+$small: 280px;
+
 $layout: ":where(.gslider-before-after-wrapper).is-preset-case:where(.has-layout-hero)";
 $strong: ".gslider-before-after-wrapper.is-preset-case.has-layout-hero";
 $at-end: ".is-hero-top-end, .is-hero-bottom-end";
@@ -289,32 +292,35 @@ $pausing: ".gslider-before-after:has(.gslider-play-pause:not([hidden]))";
 
 		/*
 		 * The pause button is level with the button, at the other side. With the
-		 * box at the top it stays with the labels.
+		 * box at the top, or in a small picture, it stays with the labels.
 		 */
-		&:where(:not(#{$at-top})) .gslider-before-after-stage .gslider-play-pause {
-			inset-block: auto calc(var(--gslider-ba-hero-inset) + 1px);
-			inset-inline: auto var(--gslider-ba-hero-inset);
-			width: 44px;
-			min-width: 0;
-			height: 44px;
-			min-height: 0;
-			background: #fff;
-			box-shadow: 0 0 0 1.5px rgb(14 18 22 / 70%), 0 6px 16px -2px rgb(14 18 22 / 40%);
-			color: #0e1216;
+		@container gslider-ba-stage (min-width: #{$small}) {
 
-			/* The dark ring of the focus again, for a light picture. */
-			&:focus-visible {
-				box-shadow: 0 0 0 4px #111c2d;
-			}
+			&:where(:not(#{$at-top})) .gslider-before-after-stage .gslider-play-pause {
+				inset-block: auto calc(var(--gslider-ba-hero-inset) + 1px);
+				inset-inline: auto var(--gslider-ba-hero-inset);
+				width: 44px;
+				min-width: 0;
+				height: 44px;
+				min-height: 0;
+				background: #fff;
+				box-shadow: 0 0 0 1.5px rgb(14 18 22 / 70%), 0 6px 16px -2px rgb(14 18 22 / 40%);
+				color: #0e1216;
 
-			&::after {
-				inset: 0;
-			}
+				/* The dark ring of the focus again, for a light picture. */
+				&:focus-visible {
+					box-shadow: 0 0 0 4px #111c2d;
+				}
 
-			@media (forced-colors: active) {
-				border: 2px solid ButtonText;
-				background: ButtonFace;
-				color: ButtonText;
+				&::after {
+					inset: 0;
+				}
+
+				@media (forced-colors: active) {
+					border: 2px solid ButtonText;
+					background: ButtonFace;
+					color: ButtonText;
+				}
 			}
 		}
 
@@ -337,7 +343,7 @@ $pausing: ".gslider-before-after:has(.gslider-play-pause:not([hidden]))";
 	@include across {
 
 		/* The label at the top has the corner for itself, or with one button. */
-		&:where(:not(#{$at-top})) .gslider-before-after {
+		&:where(:not(#{$at-top})) .gslider-before-after:has(.gslider-before-after-stage) {
 			--gslider-ba-buttons: initial;
 
 			&:has(.gslider-before-after-expand) {
@@ -346,8 +352,23 @@ $pausing: ".gslider-before-after:has(.gslider-play-pause:not([hidden]))";
 		}
 
 		/* A watermark in a lower corner stands above the pause button. */
-		&:where(:not(#{$at-top})) #{$pausing} .gslider-before-after-stage .gslider-before-after-watermark:is(.is-bottom-start, .is-bottom-end) {
-			--gslider-ba-mark-bottom: max(var(--gslider-ba-mark-edge), calc(var(--gslider-ba-hero-inset) + 53px));
+		@container gslider-ba-stage (min-width: #{$small}) {
+
+			&:where(:not(#{$at-top})) #{$pausing} .gslider-before-after-stage .gslider-before-after-watermark:is(.is-bottom-start, .is-bottom-end) {
+				--gslider-ba-mark-bottom: max(var(--gslider-ba-mark-edge), calc(var(--gslider-ba-hero-inset) + 53px));
+			}
+		}
+
+		/* There the label at the top makes room for it again. */
+		@container gslider-ba-stage (max-width: #{$small - 0.02px}) {
+
+			&:where(:not(#{$at-top})) #{$pausing} .gslider-before-after-frame {
+				--gslider-ba-buttons: 48px;
+			}
+
+			&:where(:not(#{$at-top})) #{$pausing}:has(.gslider-before-after-expand) .gslider-before-after-frame {
+				--gslider-ba-buttons: 92px;
+			}
 		}
 
 		/* A wide box of the author ends before the pause button. */
@@ -358,7 +379,7 @@ $pausing: ".gslider-before-after:has(.gslider-play-pause:not([hidden]))";
 			}
 		}
 
-		@container gslider-ba-stage (max-width: 599.98px) {
+		@container gslider-ba-stage (min-width: #{$small}) and (max-width: 599.98px) {
 
 			/* The two buttons are beside each other, however the text is aligned. */
 			&:where(:not(#{$at-top})) #{$pausing} .gslider-before-after-stage .gslider-before-after-content {
@@ -372,6 +393,19 @@ $pausing: ".gslider-before-after:has(.gslider-play-pause:not([hidden]))";
 				&:not(:has(.gslider-before-after-button)) {
 					padding-block-end: calc(var(--gslider-ba-hero-inset) + 57px);
 				}
+			}
+		}
+	}
+
+	/* As in a grid. The sizes of the settings would break the words there. */
+	@container gslider-ba-stage (max-width: #{$small - 0.02px}) {
+
+		.gslider-before-after-stage .gslider-before-after-content {
+			--gslider-ba-hero-inset: 16px;
+			--gslider-ba-hero-padding: 16px;
+
+			> .gslider-before-after-title {
+				font-size: 22px;
 			}
 		}
 	}

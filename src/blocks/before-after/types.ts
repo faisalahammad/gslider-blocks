@@ -3,7 +3,7 @@ import type { CarouselAttributes, GlobalAttributes } from '@Carousel/types';
 import type { AttributeValue, Device, Responsive } from '@Utils/types';
 import type attributes from './attributes';
 
-export type { Device };
+export type { Device, Responsive };
 
 /** A place in an image, in percent from its left and its top edge. */
 export interface Focus {
@@ -71,6 +71,7 @@ interface SavedValues {
 	splitMediaWidth: Responsive< string | number >;
 	splitGap: Responsive< string | number >;
 	heroContentWidth: Responsive< string | number >;
+	gridColumns: Responsive< string | number >;
 	casesGap: Responsive< string | number >;
 	frameBoxShadowValues: ShadowValues;
 }

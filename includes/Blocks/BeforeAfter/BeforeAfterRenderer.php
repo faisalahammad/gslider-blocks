@@ -205,6 +205,19 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
         private const MAX_DOTS_WITH_COUNT = 5;
 
         /**
+         * Columns of a grid without a number of its own, as in the stylesheet.
+         *
+         * @since 1.2.6
+         *
+         * @var array<string, int>
+         */
+        private const GRID_COLUMNS = array(
+            'Desktop' => 3,
+            'Tablet'  => 2,
+            'Mobile'  => 1,
+        );
+
+        /**
          * Renders the block.
          *
          * @since 1.2.6
@@ -253,6 +266,8 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
             $items = array_values( $items );
             $count = count( $items );
             if ( 1 === $count ) {
+                // The only case has no layout of several.
+                unset( $attributes['collectionLayout'] );
                 return '<div ' . self::wrapper_attributes( $attributes ) . '>' . self::render_case( $items[0], $size, $attributes ) . '</div>';
             }
 
@@ -264,7 +279,8 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
             if ( $is_carousel ) {
                 return self::render_carousel( $cases, $attributes, $count );
             }
-            return '<div ' . self::wrapper_attributes( $attributes, array( 'is-cases-stack' ) ) . '><div class="gslider-before-after-cases" role="list">' . $cases . '</div></div>';
+            $layout = self::is_grid( $attributes ) ? 'is-cases-grid' : 'is-cases-stack';
+            return '<div ' . self::wrapper_attributes( $attributes, array( $layout ) ) . '><div class="gslider-before-after-cases" role="list">' . $cases . '</div></div>';
         }
 
         /**
@@ -277,6 +293,40 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
          */
         public static function is_carousel( array $attributes ): bool {
             return 'carousel' === ( $attributes['collectionLayout'] ?? '' );
+        }
+
+        /**
+         * Whether several cases stand in a grid.
+         *
+         * @since 1.2.6
+         *
+         * @param array $attributes Block attributes.
+         * @return bool
+         */
+        private static function is_grid( array $attributes ): bool {
+            return 'grid' === ( $attributes['collectionLayout'] ?? '' );
+        }
+
+        /**
+         * How many cases stand beside each other on each device. gridColumns() of the editor decides the same.
+         *
+         * @since 1.2.6
+         *
+         * @param array $attributes Block attributes.
+         * @return array<string, int> From 1 to 6, and 1 in another layout.
+         */
+        private static function grid_columns( array $attributes ): array {
+            $stored  = self::is_grid( $attributes ) ? $attributes['gridColumns'] ?? array() : array();
+            $largest = self::is_grid( $attributes ) ? self::GRID_COLUMNS : array_fill_keys( array( 'Desktop', 'Tablet', 'Mobile' ), 1 );
+            $columns = array();
+            $larger  = 6;
+            foreach ( $largest as $device => $most ) {
+                $own = is_array( $stored ) ? $stored[ $device ] ?? null : null;
+                // A device without a number never has more than the next larger one.
+                $larger             = is_numeric( $own ) ? max( 1, min( 6, (int) $own ) ) : min( $larger, $most );
+                $columns[ $device ] = $larger;
+            }
+            return $columns;
         }
 
         /**
@@ -1507,7 +1557,7 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
         }
 
         /**
-         * The `sizes` of a library image. Only a largest width in px and a content beside it make the frame narrower than the window.
+         * The `sizes` of a library image. Only a largest width in px, a content beside it and the columns of a grid make the frame narrower than the window.
          *
          * @since 1.2.6
          *
@@ -1517,11 +1567,12 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
          * @return string Value of the attribute.
          */
         private static function image_sizes( array $attributes, array $image_widths, int $least = 0 ): string {
-            $widths = $attributes['frameMaxWidth'] ?? array();
-            $units  = $attributes['frameMaxWidthUnits'] ?? array();
-            $shares = self::split_shares( $attributes );
-            $limit  = 0;
-            $sizes  = array();
+            $widths  = $attributes['frameMaxWidth'] ?? array();
+            $units   = $attributes['frameMaxWidthUnits'] ?? array();
+            $shares  = self::split_shares( $attributes );
+            $columns = self::grid_columns( $attributes );
+            $limit   = 0;
+            $sizes   = array();
             foreach ( $image_widths as $device => $percent ) {
                 $width = is_array( $widths ) ? $widths[ $device ] ?? '' : '';
                 // A device without a width has the one of the next larger device, and 0 is no limit, as in the stylesheet.
@@ -1529,10 +1580,10 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
                     $unit  = is_array( $units ) ? $units[ $device ] ?? '' : '';
                     $limit = in_array( $unit, array( '', 'px' ), true ) ? (float) $width : 0;
                 }
-                $size = $percent . 'vw';
+                $size = (int) ceil( round( $percent / $columns[ $device ], 2 ) ) . 'vw';
                 if ( $shares[ $device ] < 100 && ( $limit <= 0 || $limit > self::SPLIT_WIDTH ) ) {
                     // The window does not tell how wide the case is. In a narrow one the image has its whole width, which is less than this many px.
-                    $size = 'max(' . (int) ceil( round( $shares[ $device ] * $percent / 100, 2 ) ) . "vw, min({$size}, " . (int) ceil( round( self::SPLIT_WIDTH * $percent / 100, 2 ) ) . 'px))';
+                    $size = 'max(' . (int) ceil( round( $shares[ $device ] * $percent / 100 / $columns[ $device ], 2 ) ) . "vw, min({$size}, " . (int) ceil( round( self::SPLIT_WIDTH * $percent / 100, 2 ) ) . 'px))';
                 }
                 $sizes[ $device ] = $limit > 0 ? "min({$size}, " . (int) ceil( round( $limit * $percent / 100, 2 ) ) . 'px)' : $size;
                 if ( $least > 0 ) {

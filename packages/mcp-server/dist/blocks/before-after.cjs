@@ -1891,8 +1891,13 @@ var caseAttributes = {
   },
   heroContentPaddingMobileCssStyle: { type: "string", default: "" },
   heroContentPaddingLink: { type: "boolean", default: true },
-  /** How several cases stand: `stack` or `carousel`. A value that is not known counts as `stack` */
+  /** How several cases stand: `stack`, `grid` or `carousel`. A value that is not known counts as `stack` */
   collectionLayout: { type: "string", default: "stack" },
+  /** For `grid`, from 1 to 6. Empty has the one of the stylesheet, or fewer below a device with fewer */
+  gridColumns: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
   /** Space between the cases in px. Empty has the one of the stylesheet */
   casesGap: {
     type: "object",
@@ -3400,6 +3405,28 @@ var buildCarouselStyles = (attributes2, device) => {
 	`;
 };
 
+// ../../src/blocks/before-after/casesGrid.ts
+var DEFAULT_COLUMNS2 = { Desktop: 3, Tablet: 2, Mobile: 1 };
+var MAX_COLUMNS = 6;
+var isGrid = ({
+  collectionLayout
+}) => collectionLayout === "grid";
+var ownColumns = (value) => {
+  const isSet = typeof value === "number" || typeof value === "string" && value.trim() !== "";
+  const count = isSet ? Math.trunc(Number(value)) : NaN;
+  return Number.isFinite(count) ? Math.min(MAX_COLUMNS, Math.max(1, count)) : 0;
+};
+var gridColumns = (stored) => {
+  const desktop = ownColumns(stored?.Desktop) || DEFAULT_COLUMNS2.Desktop;
+  const tablet = ownColumns(stored?.Tablet) || Math.min(desktop, DEFAULT_COLUMNS2.Tablet);
+  const mobile = ownColumns(stored?.Mobile) || Math.min(tablet, DEFAULT_COLUMNS2.Mobile);
+  return { Desktop: desktop, Tablet: tablet, Mobile: mobile };
+};
+var savedColumns = (stored, device) => {
+  const devices = ["Desktop", "Tablet", "Mobile"];
+  return devices.slice(0, devices.indexOf(device) + 1).some((name) => ownColumns(stored?.[name])) ? gridColumns(stored)[device] : "";
+};
+
 // ../../src/blocks/before-after/styling/buildCaseStyles.ts
 var withUnit = (value, unit) => value === void 0 || value === "" ? "" : `${value}${unit}`;
 var caseScope = (attributes2) => `.${attributes2.blockId}.gslider-before-after-wrapper${contentLayout(attributes2) === "hero" ? " .gslider-before-after-stage" : ""}`;
@@ -3430,6 +3457,10 @@ var buildCaseStyles = (attributes2, device) => {
     declare(
       "--gslider-ba-split-gap",
       isSplit ? withUnit(attributes2.splitGap?.[device], "px") : ""
+    ),
+    declare(
+      "--gslider-ba-columns",
+      attributes2.items.length > 1 && isGrid(attributes2) ? savedColumns(attributes2.gridColumns, device) : ""
     ),
     declare(
       "--gslider-ba-cases-gap",
@@ -3513,7 +3544,7 @@ var buildCaseButtonStyles = (attributes2, device) => {
     Tablet: attributes2.caseButtonPaddingTabletCssStyle,
     Mobile: attributes2.caseButtonPaddingMobileCssStyle
   }[device];
-  const align = contentLayout(attributes2) === "hero" ? attributes2.caseContentAlign?.[device] : "";
+  const align = contentLayout(attributes2) === "hero" || attributes2.items.length > 1 && isGrid(attributes2) ? attributes2.caseContentAlign?.[device] : "";
   return [
     rule(button, [
       isDesktop ? declare("color", attributes2.caseButtonColor) : "",

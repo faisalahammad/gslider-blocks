@@ -7,6 +7,7 @@ import ResponsiveRangeControl from '@Components/responsive-range-control';
 import SwitcherControl from '@Components/switcher-control';
 import savedText from '@Carousel/savedText';
 import { isCarousel } from '../../carouselSettings';
+import { isGrid } from '../../casesGrid';
 import { cleanAddress } from '../../imageOf';
 import { completeItem, reorderItems } from '../../items';
 import useChangeImage from '../../useChangeImage';
@@ -15,6 +16,7 @@ import type { ComparisonItem, Device, PanelProps } from '../../types';
 /** How several cases stand. */
 const LAYOUTS = [
 	{ label: __( 'Stack', 'gslider-blocks' ), value: 'stack' },
+	{ label: __( 'Grid', 'gslider-blocks' ), value: 'grid' },
 	{ label: __( 'Carousel', 'gslider-blocks' ), value: 'carousel' },
 ];
 
@@ -122,6 +124,21 @@ const CasesPanel = ( {
 				order={ places }
 				onChange={ handleChange }
 			/>
+			{ items.length > 1 && isGrid( attributes ) && (
+				<ResponsiveRangeControl
+					label={ __( 'Columns', 'gslider-blocks' ) }
+					min={ 1 }
+					max={ 6 }
+					step={ 1 }
+					rangeValue={ attributes.gridColumns }
+					onChangeValue={ ( value ) =>
+						setAttributes( { gridColumns: value } )
+					}
+					deviceType={ attributes.deviceType as Device }
+					resetFallbackValue=""
+					isRangeUnit={ false }
+				/>
+			) }
 			{ items.length > 1 && ! isCarousel( attributes ) && (
 				<ResponsiveRangeControl
 					label={ __( 'Gap (px)', 'gslider-blocks' ) }

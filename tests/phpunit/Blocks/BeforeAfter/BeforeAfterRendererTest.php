@@ -395,6 +395,7 @@ class BeforeAfterRendererTest {
 		$this->test_content_layout();
 		$this->test_split_layout();
 		$this->test_split_sizes();
+		$this->test_grid();
 		$this->test_hero_layout();
 		$this->test_hero_sizes();
 		$this->test_escaping();
@@ -1308,6 +1309,52 @@ class BeforeAfterRendererTest {
 	}
 
 	/**
+	 * Several cases in a grid: the class, and images as wide as a cell.
+	 *
+	 * @return void
+	 */
+	public function test_grid(): void {
+		$GLOBALS['gslider_test_attachments'] = array(
+			12 => array(
+				'url'    => 'https://example.com/wide.jpg',
+				'width'  => 1920,
+				'height' => 1080,
+			),
+		);
+		$case   = array( 'beforeId' => 12, 'title' => 'Hall' ) + self::BY_URL;
+		$render = static function ( int $count, array $attributes = array() ) use ( $case ): string {
+			return BeforeAfterRenderer::render( $attributes + array( 'collectionLayout' => 'grid', 'items' => array_fill( 0, $count, $case ) ) );
+		};
+		$sizes  = function ( $columns, array $attributes = array(), int $count = 3 ) use ( $render ) {
+			$stored = is_array( $columns ) ? array_combine( array( 'Desktop', 'Tablet', 'Mobile' ), $columns ) : $columns;
+			preg_match( '/ sizes="(?:auto, )?([^"]*)"/', $this->image( $render( $count, $attributes + array( 'gridColumns' => $stored ) ), 'before' ), $match );
+			return $match[1] ?? null;
+		};
+
+		$grid  = $render( 3 );
+		$stack = $render( 3, array( 'collectionLayout' => 'stack' ) );
+		$own   = static fn( $html ) => preg_replace( array( '/ is-cases-(grid|stack)/', '/ sizes="[^"]*"/' ), '', $html );
+		$this->assert_same( 1, substr_count( $grid, ' is-cases-grid' ), 'The class of the grid' );
+		$this->assert_same( $own( $stack ), $own( $grid ), 'The list and the cases are the ones of a stack' );
+		$this->assert_same( $stack, $render( 3, array( 'collectionLayout' => 'Grid' ) ), 'An unknown layout is a stack' );
+		$this->assert_same( $render( 1, array( 'collectionLayout' => 'stack' ) ), $render( 1 ), 'One case is no grid' );
+		$this->assert_same( $stack, $render( 3, array( 'collectionLayout' => 'stack', 'gridColumns' => array( 'Desktop' => 4 ) ) ), 'A stack has no columns' );
+
+		$none = '(max-width: 767px) 100vw, (max-width: 1024px) 50vw, 34vw';
+		$this->assert_same( $none, $sizes( array( '', '', '' ) ), 'Three columns, two and one' );
+		foreach ( array( 'x', null, array( 'x', null, array( 2 ) ) ) as $wrong ) {
+			$this->assert_same( $none, $sizes( $wrong ), 'No number: ' . json_encode( $wrong ) );
+		}
+		$this->assert_same( '(max-width: 767px) 100vw, (max-width: 1024px) 50vw, 25vw', $sizes( array( '4', '', '' ) ), 'More columns only on the desktop' );
+		$this->assert_same( '100vw', $sizes( array( 1, '', '' ) ), 'One column on the desktop is one on every device' );
+		$this->assert_same( '(max-width: 767px) 50vw, (max-width: 1024px) 34vw, 50vw', $sizes( array( 2, 3, 2 ) ), 'A number for each device' );
+		$this->assert_same( '(max-width: 767px) 100vw, 17vw', $sizes( array( 9, 60, 0 ) ), 'Never more than six and never less than one' );
+		$this->assert_same( '100vw', $sizes( array( 4, 4, 4 ), array(), 1 ), 'The only case has the whole width' );
+		$this->assert_same( '(max-width: 767px) 178vw, (max-width: 1024px) 89vw, 60vw', $sizes( array( '', '', '' ), array( 'aspectRatio' => array( 'Desktop' => '1/1' ) ) ), 'A cut image is as much wider in a cell' );
+		$this->assert_same( '(max-width: 767px) 100vw, (max-width: 1024px) max(25vw, min(50vw, 760px)), max(17vw, min(34vw, 760px))', $sizes( array( '', '', '' ), array( 'contentLayout' => 'split' ) ), 'Half of a cell, or all of a narrow one' );
+	}
+
+	/**
 	 * Several cases in a carousel. The files it loads are in CarouselAssetsTest.
 	 *
 	 * @return void
@@ -1452,7 +1499,7 @@ class BeforeAfterRendererTest {
 		$this->assert_same( array( true, true, true ), $dots( $render( 6, array( 'showNavigation' => $off ) ) ), 'Without arrows the dots stay on every device' );
 		$this->assert_same( array( true, false, false ), $dots( $render( 6, array( 'showPagination' => $off ) ) ), 'No device is left without a way to move' );
 
-		foreach ( array( 'one case' => $render( 1 ), 'a stack' => $render( 3, array( 'collectionLayout' => 'stack' ) ), 'an unknown layout' => $render( 3, array( 'collectionLayout' => 'grid' ) ) ) as $name => $html ) {
+		foreach ( array( 'one case' => $render( 1 ), 'a stack' => $render( 3, array( 'collectionLayout' => 'stack' ) ), 'an unknown layout' => $render( 3, array( 'collectionLayout' => 'x' ) ) ) as $name => $html ) {
 			$this->assert_true( '' !== $html && false === strpos( $html, 'gslider-before-after-count' ), "No count: {$name}" );
 		}
 		$without = $render( 6, array( 'showCaseCount' => false ) );

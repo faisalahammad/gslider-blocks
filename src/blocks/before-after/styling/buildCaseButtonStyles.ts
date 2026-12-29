@@ -4,6 +4,7 @@
  */
 
 import { contentLayout } from '../caseLayout';
+import { isGrid } from '../casesGrid';
 import { caseScope } from './buildCaseStyles';
 import { buildCaseTypography } from './buildCaseTypography';
 import { declare, rule } from './buildGlobalStyles';
@@ -27,10 +28,11 @@ export const buildCaseButtonStyles = (
 		Tablet: attributes.caseButtonPaddingTabletCssStyle,
 		Mobile: attributes.caseButtonPaddingMobileCssStyle,
 	}[ device ];
-	// Over the picture the button is no part of a line, so the alignment of the
-	// text does not move it.
+	// Over the picture and at the bottom of a cell the button is no part of a
+	// line, so the alignment of the text does not move it.
 	const align =
-		contentLayout( attributes ) === 'hero'
+		contentLayout( attributes ) === 'hero' ||
+		( attributes.items.length > 1 && isGrid( attributes ) )
 			? attributes.caseContentAlign?.[ device ]
 			: '';
 

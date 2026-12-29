@@ -112,8 +112,20 @@ it( 'has the layout, which is a stack until another one is chosen', async () => 
 	// The carousel has a gap of its own.
 	expect( mockRanges ).not.toHaveProperty( 'Gap (px)' );
 
-	await render( { items: [ { id: 'a' } ] } );
+	mockRanges = {};
+	await press( 'Grid' );
+	expect( attributes.collectionLayout ).toBe( 'grid' );
+	expect( mockRanges ).toHaveProperty( 'Gap (px)' );
+	expect( mockRanges.Columns ).toMatchObject( { min: 1, max: 6 } );
+	mockRanges.Columns.onChangeValue( { Desktop: '4' } );
+	expect( attributes.gridColumns ).toEqual( { Desktop: '4' } );
+	mockRanges = {};
+	await render( { collectionLayout: 'stack' } );
+	expect( mockRanges ).not.toHaveProperty( 'Columns' );
+
+	await render( { collectionLayout: 'grid', items: [ { id: 'a' } ] } );
 	expect( active() ).toBeNull();
+	expect( mockRanges ).not.toHaveProperty( 'Columns' );
 } );
 
 it( 'shows the panels only for several cases in a carousel', async () => {

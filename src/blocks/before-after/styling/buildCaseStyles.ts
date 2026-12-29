@@ -1,11 +1,12 @@
 /**
- * The space between several cases. The comparison and its content: beside each
+ * The space between several cases, and the columns of a grid. The comparison and its content: beside each
  * other, the share of the comparison and the space between the two; over each
  * other, the box of the content. The stylesheet reads the custom properties and
  * decides where each counts.
  */
 
 import { contentLayout } from '../caseLayout';
+import { isGrid, savedColumns } from '../casesGrid';
 import { declare, rule } from './buildGlobalStyles';
 import type { BeforeAfterAttributes, Device } from '../types';
 
@@ -75,6 +76,12 @@ export const buildCaseStyles = (
 		declare(
 			'--gslider-ba-split-gap',
 			isSplit ? withUnit( attributes.splitGap?.[ device ], 'px' ) : ''
+		),
+		declare(
+			'--gslider-ba-columns',
+			attributes.items.length > 1 && isGrid( attributes )
+				? savedColumns( attributes.gridColumns, device )
+				: ''
 		),
 		declare(
 			'--gslider-ba-cases-gap',

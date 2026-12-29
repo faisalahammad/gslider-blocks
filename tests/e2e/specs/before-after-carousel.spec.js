@@ -527,6 +527,30 @@ test.describe( 'with a finger', () => {
 	} );
 } );
 
+for ( const [ index, layout ] of [
+	[ 2, 'split' ],
+	[ 3, 'hero' ],
+] ) {
+	test( `arrows in a corner stay there: ${ layout }`, async ( { page } ) => {
+		const { slider } = await open(
+			page,
+			index,
+			false,
+			'before-after-count'
+		);
+		const [ block, prev, next ] = await Promise.all(
+			[ slider.root, slider.prev, slider.next ].map( ( locator ) =>
+				locator.boundingBox()
+			)
+		);
+		expect(
+			Math.abs( block.x + block.width - next.x - next.width )
+		).toBeLessThanOrEqual( 2 );
+		expect( next.x - prev.x - prev.width ).toBeLessThan( 30 );
+		expect( next.x ).toBeGreaterThan( prev.x );
+	} );
+}
+
 test.describe( 'the count', () => {
 	const openCount = async ( page, index ) => {
 		const { slider, place } = await open(

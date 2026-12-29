@@ -2507,11 +2507,11 @@ test( 'the cases of a carousel are chosen with its arrows and changed in their s
 	await page.evaluate( () =>
 		window.wp.data.dispatch( 'core/block-editor' ).clearSelectedBlock()
 	);
-	await expect( button( 'Move case 2 up' ) ).toBeHidden();
+	await expect( button( 'Move case 2 earlier' ) ).toBeHidden();
 	const dots = canvas.locator( '.swiper-pagination-bullet' );
 	await dots.nth( 2 ).click();
 	await expectShown( 2 );
-	await expect( button( 'Move case 3 up' ) ).toBeVisible();
+	await expect( button( 'Move case 3 earlier' ) ).toBeVisible();
 	await dots.nth( 1 ).click();
 	await expectShown( 1 );
 
@@ -2536,9 +2536,9 @@ test( 'the cases of a carousel are chosen with its arrows and changed in their s
 	await expectShown( 1 );
 
 	// The slide goes with the case, and comes back with undo.
-	await button( 'Move case 2 up' ).focus();
+	await button( 'Move case 2 earlier' ).focus();
 	await page.keyboard.press( 'Enter' );
-	await expect( button( 'Move case 1 up' ) ).toBeFocused();
+	await expect( button( 'Move case 1 earlier' ) ).toBeFocused();
 	await expectShown( 0 );
 	await page.evaluate( () =>
 		window.wp.data.dispatch( 'core/editor' ).undo()

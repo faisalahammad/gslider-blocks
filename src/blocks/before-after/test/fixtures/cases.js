@@ -385,6 +385,17 @@ export default [
 	{ name: 'case-look', attributes: { ...defaults, ...caseLook.shown } },
 
 	{
+		// The control stores a text. The phone has one column again.
+		name: 'grid',
+		attributes: {
+			...defaults,
+			collectionLayout: 'grid',
+			gridColumns: { Desktop: '', Tablet: '4', Mobile: '' },
+			caseContentAlign: { Desktop: 'center', Tablet: '', Mobile: '' },
+			items: [ {}, {} ],
+		},
+	},
+	{
 		name: 'carousel',
 		attributes: {
 			...defaults,

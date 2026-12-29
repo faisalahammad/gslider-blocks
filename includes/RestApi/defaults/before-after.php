@@ -359,6 +359,11 @@ return [
 	'heroContentPaddingMobileCssStyle' => '',
 	'heroContentPaddingLink' => true,
 	'collectionLayout' => 'stack',
+	'gridColumns' => [
+		'Desktop' => '',
+		'Tablet' => '',
+		'Mobile' => '',
+	],
 	'casesGap' => [
 		'Desktop' => '',
 		'Tablet' => '',

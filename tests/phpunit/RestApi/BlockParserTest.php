@@ -1834,7 +1834,7 @@ class BlockParserTest {
 			'beforeUrl' => 'https://example.org/before.jpg',
 			'afterUrl'  => 'https://example.org/after.jpg',
 		];
-		foreach ( [ 'stack' => 2, 'x' => 2, 'carousel' => 1 ] as $layout => $count ) {
+		foreach ( [ 'stack' => 2, 'grid' => 2, 'x' => 2, 'carousel' => 1 ] as $layout => $count ) {
 			$config = $this->normalize( [ 'collectionLayout' => $layout, 'items' => array_fill( 0, $count, $pair ) ], $name )['swiperConfig'];
 			$this->assert_true( [] === (array) $config, "before-after has no slider to configure: {$layout} with {$count}" );
 		}

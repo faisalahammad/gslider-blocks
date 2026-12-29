@@ -1,0 +1,116 @@
+/*
+ * The cases in a grid. The settings write the number of columns from the first
+ * device on that has one: these are the ones of a block without any.
+ */
+
+/* The round buttons on a small picture: the least a finger needs. */
+$small: 24px;
+$small-edge: 4px;
+
+.gslider-before-after-wrapper.is-cases-grid {
+
+	.gslider-before-after-cases {
+		grid-template-columns: repeat(var(--gslider-ba-columns, 3), minmax(0, 1fr));
+
+		@media (max-width: 1024px) {
+			grid-template-columns: repeat(var(--gslider-ba-columns, 2), minmax(0, 1fr));
+		}
+
+		@media (max-width: 767px) {
+			grid-template-columns: repeat(var(--gslider-ba-columns, 1), minmax(0, 1fr));
+		}
+	}
+
+	/* For the round buttons, at the end. */
+	.gslider-before-after-case > .gslider-before-after {
+		container: gslider-ba-cell / inline-size;
+	}
+
+	/* A row has one height. A short text must not move its picture down. */
+	&.is-content-split .gslider-before-after-case {
+		align-content: flex-start;
+	}
+
+	&:not(.is-content-split) .gslider-before-after-case {
+		display: flex;
+		flex-direction: column;
+
+		/* The button is at the bottom of the row. */
+		> .gslider-before-after-content {
+			display: flex;
+			flex-direction: column;
+			flex-grow: 1;
+
+			> .gslider-before-after-button {
+				align-self: flex-start;
+				margin-block-start: auto;
+			}
+
+			> :has(+ .gslider-before-after-button) {
+				margin-block-end: 16px;
+			}
+		}
+	}
+
+	/* Over the picture: a lower one is cut at its sides, to fill its cell. */
+	&.is-content-hero .gslider-before-after-case {
+
+		> .gslider-before-after,
+		.gslider-before-after-stage {
+			display: flex;
+			flex-direction: column;
+			flex-grow: 1;
+			box-sizing: border-box;
+
+			/* Its auto margins would leave the stage no width. */
+			width: 100%;
+		}
+
+		/* Without a content, the frame is in no stage. */
+		:is(.gslider-before-after-stage, .gslider-before-after) > .gslider-before-after-frame {
+			display: grid;
+			flex-grow: 1;
+			width: 100%;
+
+			> .gslider-before-after-image.is-after {
+				align-self: stretch;
+			}
+		}
+	}
+
+	/* In a cell of a few columns the round buttons would lie on the handle. */
+	@container gslider-ba-cell (max-width: 180px) {
+
+		.gslider-before-after-case .gslider-before-after :is(.gslider-before-after-expand, .gslider-play-pause) {
+			top: $small-edge;
+			inset-inline-end: $small-edge;
+			width: $small;
+			min-width: 0;
+			height: $small;
+			min-height: 0;
+
+			/* So small, it is only as large as it looks: the handle is near. */
+			&::after {
+				inset: 0;
+			}
+
+			svg {
+				width: 12px;
+				height: 12px;
+			}
+		}
+
+		.gslider-before-after-case .gslider-before-after :has(.gslider-before-after-expand) > .gslider-play-pause {
+			inset-inline-end: 2 * $small-edge + $small;
+		}
+
+		/* What the labels leave free for them. The large view has its own. */
+		.gslider-before-after > :not(.gslider-before-after-dialog):has(.gslider-before-after-expand, .gslider-play-pause:not([hidden])) {
+			--gslider-ba-buttons: #{2 * $small-edge + $small};
+
+			&:has(.gslider-before-after-expand):has(.gslider-play-pause:not([hidden])) {
+				--gslider-ba-buttons: #{3 * $small-edge + 2 * $small};
+			}
+		}
+	}
+}

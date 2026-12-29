@@ -15,7 +15,7 @@
     "collection"
   ],
   "allowedEffects": {},
-  "totalAttributes": 475,
+  "totalAttributes": 476,
   "slideItemSchema": {
     "type": "object",
     "properties": {
@@ -142,6 +142,7 @@
     ],
     "collectionLayout": [
       "stack",
+      "grid",
       "carousel"
     ],
     "compareType": [
@@ -1186,6 +1187,14 @@
     "collectionLayout": {
       "type": "string",
       "default": "stack"
+    },
+    "gridColumns": {
+      "type": "object",
+      "default": {
+        "Desktop": "",
+        "Tablet": "",
+        "Mobile": ""
+      }
     },
     "casesGap": {
       "type": "object",

@@ -266,6 +266,12 @@ const PITCH = {
 		'We measured, built and fitted it. You cooked in the next room, and no one had to move out for a day.',
 };
 
+/** Pictures as high as they are wide. */
+const SQUARE = {
+	beforeUrl: `${ IMAGES }/product-1.svg`,
+	afterUrl: `${ IMAGES }/product-2.svg`,
+};
+
 /** Slides of the Image Slider: two looping videos, an image, a video with a play button. */
 const LOOPS = SLIDES[ 'image-slider' ]
 	.slice( 0, 4 )
@@ -2440,6 +2446,62 @@ const PAGES = {
 				infiniteLoop: true,
 			},
 			...Array( 7 ).fill( {} )
+		),
+		// Arrows in a corner, where the layout stretches what is in the block.
+		...[ 'split', 'hero' ].map( ( contentLayout ) =>
+			comparisons(
+				{
+					collectionLayout: 'carousel',
+					contentLayout,
+					navigationArrowPosition: 'bottom-right',
+				},
+				HERO,
+				HERO
+			)
+		),
+	],
+	// Seven cases in a grid: one with a square picture, and one without content.
+	// Then cells of 200 px and less, and the content beside and over the picture.
+	'before-after-grid': [
+		comparisons(
+			{ collectionLayout: 'grid', ...CASE_CARD },
+			{ ...CASE, title: 'Kitchen' },
+			{ ...HERO, ...SQUARE },
+			{},
+			...[ 'Hall', 'Garden', 'Attic', 'Bathroom' ].map( ( title ) => ( {
+				...CASE,
+				title,
+			} ) )
+		),
+		comparisons(
+			{
+				collectionLayout: 'grid',
+				gridColumns: { Desktop: 6, Tablet: 4, Mobile: 2 },
+				casesGap: { Desktop: 8, Tablet: '', Mobile: '' },
+				showExpandButton: true,
+			},
+			...Array( 6 ).fill( {} )
+		),
+		...[ 'split', 'hero' ].map( ( contentLayout ) =>
+			comparisons(
+				{ collectionLayout: 'grid', contentLayout },
+				HERO,
+				{ ...CASE, ...SQUARE },
+				HERO,
+				// A picture without a text.
+				...( contentLayout === 'hero' ? [ {} ] : [] )
+			)
+		),
+		// Presets with buttons on the picture, in cells too small for them.
+		...[ SWITCH, SPOTLIGHT ].map( ( values ) =>
+			comparisons(
+				{
+					...values,
+					collectionLayout: 'grid',
+					gridColumns: { Desktop: 4, Tablet: '', Mobile: '' },
+				},
+				...Array( 4 ).fill( { captionHtml: 'A house' } )
+			)
 		),
 	],
 	// The content of a case beside its comparison: as it is, the content first,
