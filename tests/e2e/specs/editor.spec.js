@@ -2309,6 +2309,52 @@ test( 'a comparison that is switched off leaves the inserter and stays on its pa
 	);
 } );
 
+test( 'two Image blocks become a comparison and two Image blocks again', async ( {
+	page,
+} ) => {
+	await openEditor( page, '/wp-admin/post-new.php' );
+	const files = [ 'before-after-1-before.svg', 'before-after-1-after.svg' ];
+	await page.evaluate( ( names ) => {
+		const { createBlock } = window.wp.blocks;
+		const { insertBlocks, multiSelect } =
+			window.wp.data.dispatch( 'core/block-editor' );
+		const images = names.map( ( name ) =>
+			createBlock( 'core/image', {
+				url: `${ window.location.origin }/wp-content/plugins/gslider-blocks/assets/images/patterns/${ name }`,
+			} )
+		);
+		insertBlocks( images );
+		multiSelect( images[ 0 ].clientId, images[ 1 ].clientId );
+	}, files );
+	const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
+	const shown = ( selector ) =>
+		canvas
+			.locator( selector )
+			.evaluateAll( ( all ) =>
+				all.map( ( { src } ) => src.split( '/' ).pop() )
+			);
+	const turnInto = async ( button, name ) => {
+		await page
+			.getByRole( 'toolbar', { name: 'Block tools' } )
+			.getByRole( 'button', { name: button } )
+			.click();
+		await page.getByRole( 'menuitem', { name, exact: true } ).click();
+	};
+
+	await turnInto( 'Multiple blocks selected', 'Before/After' );
+	await expect
+		.poll( () => shown( '.gslider-before-after-image' ) )
+		.toEqual( files );
+
+	await turnInto( 'Before/After', 'Image' );
+	await expect
+		.poll( () => shown( '[data-type="core/image"] img' ) )
+		.toEqual( files );
+	await expect( canvas.locator( '.gslider-before-after-frame' ) ).toHaveCount(
+		0
+	);
+} );
+
 /**
  * Uploads the test clip and adds an Image Slider with two slides.
  *

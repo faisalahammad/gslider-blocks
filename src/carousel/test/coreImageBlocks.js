@@ -5,6 +5,7 @@ import {
 	createItemIds,
 	hasBindings,
 	isImageCover,
+	isUploading,
 	toPlainText,
 } from '../coreImageBlocks';
 
@@ -86,5 +87,15 @@ describe( 'Shared carousel: core image blocks', () => {
 		[ undefined, false ],
 	] )( 'tells whether a cover has an image: %j', ( attributes, expected ) => {
 		expect( isImageCover( attributes ) ).toBe( expected );
+	} );
+
+	it.each( [
+		[ 'blob:https://example.com/1234', true ],
+		[ url, false ],
+		[ 'https://example.com/blob:a.jpg', false ],
+		[ '', false ],
+		[ undefined, false ],
+	] )( 'tells whether a file is uploading: %j', ( address, expected ) => {
+		expect( isUploading( address ) ).toBe( expected );
 	} );
 } );

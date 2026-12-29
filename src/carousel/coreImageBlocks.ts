@@ -82,3 +82,12 @@ export const hasBindings = ( attributes?: CoreBlockAttributes ) => {
 export const isImageCover = ( attributes?: CoreBlockAttributes ) =>
 	!! attributes?.url &&
 	( ! attributes.backgroundType || attributes.backgroundType === 'image' );
+
+/**
+ * Whether a file is still on its way to the media library. Its address works in
+ * this browser tab only.
+ *
+ * @param url Address of the image.
+ * @return True for a `blob:` URL.
+ */
+export const isUploading = ( url?: string ) => !! url?.startsWith( 'blob:' );

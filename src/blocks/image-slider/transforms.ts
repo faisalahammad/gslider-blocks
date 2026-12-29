@@ -4,6 +4,7 @@ import {
 	createItemIds,
 	hasBindings,
 	isImageCover,
+	isUploading,
 	toPlainText,
 } from '@Carousel/coreImageBlocks';
 
@@ -123,15 +124,6 @@ const toImageSlider = (
 		},
 	} );
 };
-
-/**
- * Whether a file is still on its way to the media library. Its address works in
- * this browser tab only.
- *
- * @param url Address of the image.
- * @return True for a `blob:` URL.
- */
-const isUploading = ( url?: string ) => !! url?.startsWith( 'blob:' );
 
 /**
  * Whether an Image block can become a slide.

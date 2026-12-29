@@ -10,6 +10,7 @@ import save from './save';
 import metadata from './block.json';
 import attributes from './attributes';
 import icon from './icon';
+import transforms from './transforms';
 import deprecated from './deprecated';
 import type { BlockConfiguration } from '@wordpress/blocks';
 
@@ -18,5 +19,6 @@ registerBlockType( metadata.name, {
 	edit: Edit,
 	save,
 	icon,
+	transforms,
 	deprecated,
 } as unknown as BlockConfiguration );

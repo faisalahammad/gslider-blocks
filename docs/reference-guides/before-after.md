@@ -69,6 +69,7 @@ The block is in the inserter, unless it is switched off in the dashboard. Its pr
 | `src/blocks/before-after/style.scss` | Structure and look of the comparison, on the page and in the canvas |
 | `src/blocks/before-after/editor.scss` | Styles of the placeholders |
 | `src/blocks/before-after/save.ts` | Returns `null` |
+| `src/blocks/before-after/transforms.ts` | From two Image blocks or a Gallery of two, and back to two Image blocks |
 | `src/blocks/before-after/deprecated.ts` | An empty list: the post holds no markup that could change |
 | `src/blocks/before-after/render.php` | Hands over to the renderer |
 | `includes/Blocks/BeforeAfter/BeforeAfterRenderer.php` | Front-end markup |
