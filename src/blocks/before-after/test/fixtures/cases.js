@@ -406,4 +406,11 @@ export default [
 			...BEFORE_AFTER_PRESETS[ 0 ].layouts[ 1 ].styles,
 		},
 	},
+	{
+		name: 'preset-fade-track',
+		attributes: {
+			...defaults,
+			...buildPresetUpdates( 'fade', defaults, BEFORE_AFTER_PRESETS ),
+		},
+	},
 ];

@@ -147,6 +147,7 @@ const presetValues = ( name ) => {
 /** The values a block from the inserter has. */
 const CLASSIC = presetValues( 'slider-classic' );
 const EDITORIAL = presetValues( 'slider-editorial' );
+const TRACK = presetValues( 'fade-track' );
 
 /** Room to scroll. */
 const SPACER =
@@ -1851,6 +1852,17 @@ const PAGES = {
 			} )
 		),
 		comparison( { ...EDITORIAL, contentLayout: 'hero' }, HERO ),
+		SPACER,
+	],
+	'before-after-preset-fade-track': [
+		comparison( TRACK ),
+		comparison( {
+			...TRACK,
+			globalClass: 'alignfull',
+			showExpandButton: true,
+			beforeLabel: 'The old kitchen with its first tiles, in 2019',
+			afterLabel: 'The new kitchen with an oak worktop, in 2024',
+		} ),
 		SPACER,
 	],
 	'before-after-swapped': [ comparison( { swapSides: true } ) ],

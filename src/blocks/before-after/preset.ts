@@ -6,13 +6,14 @@
  */
 
 import type { Preset, PresetStyles } from './presets/baseStyles';
+import presetFade from './presets/presetFade';
 import presetSlider from './presets/presetSlider';
 
 /** The preset of a new block, and what the reset button of the picker sets. */
 export const DEFAULT_PRESET = 'slider';
 
 /** The presets in the order of the picker and of the toolbar menu, the default first. */
-export const BEFORE_AFTER_PRESETS: Preset[] = [ presetSlider ];
+export const BEFORE_AFTER_PRESETS: Preset[] = [ presetSlider, presetFade ];
 
 /** The values of each preset by its name: those of its first layout. */
 export const presetStyles: Record< string, PresetStyles > = Object.fromEntries(

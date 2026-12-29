@@ -1,0 +1,132 @@
+@use "fit-screen" as *;
+
+/*
+ * The preset Fade, layout Track: what no setting says. The rest of its look is
+ * in the values of `presets/presetFade.tsx`, and how it works in
+ * `_type-fade.scss`, whose rules these have to win over.
+ */
+
+$ink: #0e1216;
+$rail: 6px;
+$thumb: 28px;
+
+/* Around the control and its words: what a finger needs. */
+$press: 44px;
+
+/* A mark under the rail, below the middle of the thumb at that place. */
+@function mark($place) {
+
+	@return linear-gradient(#76808c, #76808c) calc(#{$place}) calc(50% + 11px) / 2px 5px no-repeat;
+}
+
+@mixin rail {
+	height: $rail;
+
+	/* The system draws its own edge, and keeps the one of the type. */
+	@media not (forced-colors: active) {
+		border: 0;
+		background-color: #76808c;
+		background-image: linear-gradient($ink, $ink);
+	}
+}
+
+@mixin thumb {
+	width: $thumb;
+	height: $thumb;
+
+	@media not (forced-colors: active) {
+		border: 3px solid #fff;
+		background: $ink;
+		box-shadow: 0 0 0 1.5px rgba(14, 18, 22, 0.7), 0 2px 6px rgba(14, 18, 22, 0.3);
+	}
+}
+
+.is-preset-fade.has-layout-track {
+
+	@include fit-screen;
+}
+
+.gslider-before-after-wrapper.is-preset-fade.has-layout-track.is-type-fade {
+
+	/* The outer side of each word: a text has a direction of its own. */
+	--gslider-ba-before-side: left;
+	--gslider-ba-after-side: right;
+
+	&:dir(rtl) {
+		--gslider-ba-before-side: right;
+		--gslider-ba-after-side: left;
+	}
+
+	/* The words and the track: 14px, 44px, 44px, less the 6px they share. */
+	.gslider-before-after-dialog {
+		--gslider-ba-below: 1.5;
+	}
+
+	.gslider-before-after-ends {
+		margin-block-start: 14px;
+	}
+
+	.gslider-before-after-end {
+		min-width: $press;
+		max-width: calc(50% - 8px);
+		min-height: $press;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+
+		/* Some themes give these to their buttons. */
+		width: auto;
+		text-shadow: none;
+		transform: none;
+
+		&.is-before {
+			text-align: var(--gslider-ba-before-side);
+		}
+
+		&.is-after {
+			text-align: var(--gslider-ba-after-side);
+		}
+	}
+
+	.gslider-before-after-range {
+		height: $press;
+		min-height: 0;
+		margin-block-start: 0;
+		background: mark(#{$thumb * 0.5 - 1px}), mark(50%), mark(100% - #{$thumb * 0.5 - 1px});
+
+		&::-webkit-slider-runnable-track {
+
+			@include rail;
+		}
+
+		&::-moz-range-track {
+
+			@include rail;
+		}
+
+		&::-webkit-slider-thumb {
+			margin-block-start: ($rail - $thumb) * 0.5;
+
+			@include thumb;
+
+			/* Inside the edge of the rail. */
+			@media (forced-colors: active) {
+				margin-block-start: ($rail - $thumb) * 0.5 - 1px;
+			}
+		}
+
+		&::-moz-range-thumb {
+
+			@include thumb;
+		}
+	}
+
+	/* Below the words, which have room of their own. */
+	.gslider-before-after-ends + .gslider-before-after-range {
+		margin-block-start: -6px;
+	}
+}
+
+.gslider-before-after-wrapper:where(.is-preset-fade.has-layout-track.is-type-fade) .gslider-before-after-frame {
+	cursor: ew-resize;
+}

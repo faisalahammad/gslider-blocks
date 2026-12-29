@@ -1580,44 +1580,64 @@ test.describe( 'before-after: Slider with Classic on a phone', () => {
 const EDITORIAL = 'before-after-preset-slider-editorial';
 
 /**
- * Where the marker is drawn on the rule under the picture, read from a picture of it.
+ * How bright a part of the page is, read from a picture of it.
  *
- * @param {Comparison} comparison The comparison.
- * @return {Promise<number[]>} Left and right end in px from the left of the frame.
+ * @param {Object} page Playwright page.
+ * @param {Object} clip The part: `x`, `y`, `width` and `height` in px.
+ * @return {Promise<number[][]>} Rows of numbers from 0 to 255, one for each px.
  */
-const markerOf = async ( { page, frame } ) => {
-	const box = await frame.boundingBox();
-	const strip = await page.screenshot( {
+const brightnessOf = async ( page, clip ) => {
+	const picture = await page.screenshot( {
 		// A pixel for each px, also on a screen with more.
 		scale: 'css',
-		clip: {
-			x: Math.round( box.x ),
-			y: Math.round( box.y + box.height + 12 ),
-			width: Math.round( box.width ),
-			height: 10,
-		},
+		clip: Object.fromEntries(
+			Object.entries( clip ).map( ( [ name, value ] ) => [
+				name,
+				Math.round( value ),
+			] )
+		),
 	} );
 	return page.evaluate( async ( file ) => {
 		const image = new window.Image();
 		image.src = `data:image/png;base64,${ file }`;
 		await image.decode();
+		const { width, height } = image;
 		const canvas = document.createElement( 'canvas' );
-		canvas.width = image.width;
-		canvas.height = image.height;
+		Object.assign( canvas, { width, height } );
 		const context = canvas.getContext( '2d' );
 		context.drawImage( image, 0, 0 );
-		const { data } = context.getImageData( 0, 0, canvas.width, 10 );
-		// A column of the marker has three dark pixels, one of the rule has none.
-		const isMarker = ( x ) =>
-			Array.from( { length: 10 }, ( _, y ) => y ).filter(
-				( y ) => data[ ( y * canvas.width + x ) * 4 ] < 90
-			).length >= 2;
-		const dark = Array.from(
-			{ length: canvas.width },
-			( _, x ) => x
-		).filter( isMarker );
-		return [ dark[ 0 ], dark.at( -1 ) + 1 ];
-	}, strip.toString( 'base64' ) );
+		const { data } = context.getImageData( 0, 0, width, height );
+		return Array.from( { length: height }, ( row, y ) =>
+			Array.from(
+				{ length: width },
+				( column, x ) => data[ ( y * width + x ) * 4 ]
+			)
+		);
+	}, picture.toString( 'base64' ) );
+};
+
+/**
+ * Where the marker is drawn on the rule under the picture.
+ *
+ * @param {Comparison} comparison The comparison.
+ * @return {Promise<number[]>} Left and right end in px from the left of the frame.
+ */
+const markerOf = async ( { page, frame } ) => {
+	const { x, y, width, height } = await frame.boundingBox();
+	const rows = await brightnessOf( page, {
+		x,
+		y: y + height + 12,
+		width,
+		height: 10,
+	} );
+	// A column of the marker has three dark pixels, one of the rule has none.
+	const dark = rows[ 0 ]
+		.map( ( first, column ) => column )
+		.filter(
+			( column ) =>
+				rows.filter( ( row ) => row[ column ] < 90 ).length >= 2
+		);
+	return [ dark[ 0 ], dark.at( -1 ) + 1 ];
 };
 
 /**
@@ -1794,5 +1814,183 @@ test.describe( 'before-after: Slider with Editorial on a phone', () => {
 		await expect
 			.poll( async () => Number( await comparison.input.inputValue() ) )
 			.toBeGreaterThan( 70 );
+	} );
+} );
+
+/** What some themes have for all their buttons and inputs. */
+const STRICT_THEME = `
+	main button, main input {
+		width: 100%;
+		min-height: 60px;
+		text-shadow: 0 1px #000;
+		text-transform: uppercase;
+	}
+	main button:hover, main button:focus { transform: translateY(-4px); }
+`;
+
+/** The page of the preset Fade, layout Track. */
+const TRACK = 'before-after-preset-fade-track';
+
+for ( const width of [ 1280, 820, 390 ] ) {
+	test( `before-after: Fade with Track has its track under the picture at ${ width } px`, async ( {
+		page,
+	} ) => {
+		await page.setViewportSize( { width, height: 900 } );
+		await page.emulateMedia( { reducedMotion: 'reduce' } );
+		await page.goto( `/${ TRACK }/` );
+		const placesOf = ( { root } ) =>
+			root.evaluate( ( wrapper ) => {
+				const find = ( name ) =>
+					wrapper.querySelector( `.gslider-before-after-${ name }` );
+				const frame = find( 'frame' ).getBoundingClientRect();
+				return Object.fromEntries(
+					[
+						'frame',
+						'readout',
+						'end.is-before',
+						'end.is-after',
+						'range',
+					].map( ( name ) => {
+						const box = find( name ).getBoundingClientRect();
+						return [
+							name,
+							{
+								left: Math.round( box.left - frame.left ),
+								right: Math.round( frame.right - box.right ),
+								top: Math.round( box.top - frame.top ),
+								below: Math.round( box.top - frame.bottom ),
+								width: box.width,
+								height: Math.round( box.height ),
+							},
+						];
+					} )
+				);
+			} );
+		await page.addStyleTag( { content: STRICT_THEME } );
+		const comparison = await new Comparison( page ).ready();
+		const button = comparison.root.getByRole( 'button', {
+			name: 'Before',
+		} );
+		await button.hover();
+		for ( const name of [ 'text-shadow', 'text-transform', 'transform' ] ) {
+			await expect( button ).toHaveCSS( name, 'none' );
+		}
+		const look = await placesOf( comparison );
+		const ratio = width === 390 ? 4 / 3 : 16 / 9;
+		expect( look.frame.width / look.frame.height ).toBeCloseTo( ratio, 1 );
+		await expect( comparison.frame ).toHaveCSS( 'border-radius', '16px' );
+		expect( look.readout ).toMatchObject( { left: 14, top: 14 } );
+		const before = look[ 'end.is-before' ];
+		const after = look[ 'end.is-after' ];
+		expect( before ).toMatchObject( { left: 0, below: 14, height: 44 } );
+		// As wide as its word, with 44 px or more.
+		expect( before.width ).toBeLessThan( 80 );
+		expect( after ).toMatchObject( { right: 0, below: 14, height: 44 } );
+		expect( look.range ).toMatchObject( { left: 0, right: 0, height: 44 } );
+
+		// Long labels stay beside each other, each in one line.
+		const long = await placesOf( await new Comparison( page, 1 ).ready() );
+		for ( const side of [ 'before', 'after' ] ) {
+			const word = long[ `end.is-${ side }` ];
+			expect( word.height ).toBe( 44 );
+			expect( word.width ).toBeLessThanOrEqual( long.frame.width / 2 );
+		}
+		expect(
+			await page.evaluate(
+				() =>
+					document.documentElement.scrollWidth <=
+					document.documentElement.clientWidth
+			)
+		).toBe( true );
+	} );
+}
+
+for ( const dir of [ 'ltr', 'rtl' ] ) {
+	test( `before-after: Fade with Track is filled up to its thumb, and its words show one image, ${ dir }`, async ( {
+		page,
+	} ) => {
+		await page.emulateMedia( { reducedMotion: 'reduce' } );
+		const comparison =
+			dir === 'rtl'
+				? await openRightToLeft( page, TRACK )
+				: await open( page, TRACK );
+		const { root, input } = comparison;
+		const image = comparison.images.first();
+		await expect( image ).toHaveCSS( 'opacity', '0' );
+		await expect( input ).toHaveValue( '0' );
+
+		const word = root.getByRole( 'button', { name: 'Before' } );
+		const frame = await comparison.frame.boundingBox();
+		const box = await word.boundingBox();
+		expect( box.x < frame.x + frame.width / 2 ).toBe( dir === 'ltr' );
+		// The shorter word is narrower than its button, and still at its end.
+		const after = await root
+			.getByRole( 'button', { name: 'After' } )
+			.evaluate( ( button ) => {
+				const text = document.createRange();
+				text.selectNodeContents( button );
+				const { left, right } = text.getBoundingClientRect();
+				return { left, right };
+			} );
+		expect(
+			dir === 'rtl'
+				? after.left - frame.x
+				: frame.x + frame.width - after.right
+		).toBeCloseTo( 0, 0 );
+		await word.click();
+		await expect( image ).toHaveCSS( 'opacity', '1' );
+		await expect( input ).toHaveValue( '100' );
+
+		// The share of the before image, then px from the word "Before".
+		await input.fill( '40' );
+		const track = await input.boundingBox();
+		const [ row ] = await brightnessOf( page, {
+			...track,
+			y: track.y + track.height / 2,
+			height: 1,
+		} );
+		const fromBefore = dir === 'rtl' ? row.reverse() : row;
+		const middle = 14 + ( track.width - 28 ) * 0.6;
+		const at = ( place ) => fromBefore[ Math.round( place ) ];
+		expect( at( 20 ) ).toBeLessThan( 40 );
+		expect( at( middle - 20 ) ).toBeLessThan( 40 );
+		// The thumb is dark, with a white ring.
+		expect( at( middle ) ).toBeLessThan( 40 );
+		for ( const side of [ -1, 1 ] ) {
+			const ring = [ 11, 12, 13 ].map( ( far ) =>
+				at( middle + side * far )
+			);
+			expect( Math.max( ...ring ) ).toBeGreaterThan( 230 );
+		}
+		expect( at( middle + 20 ) ).toBeGreaterThan( 90 );
+		expect( at( track.width - 20 ) ).toBeGreaterThan( 90 );
+	} );
+}
+
+test.describe( 'before-after: Fade with Track on a phone', () => {
+	test.use( { viewport: { width: 390, height: 844 }, hasTouch: true } );
+
+	test( 'a finger that goes up scrolls the page', async ( {
+		page,
+		browserName,
+	} ) => {
+		test.skip( browserName !== 'chromium', 'No finger can be sent.' );
+		await page.emulateMedia( { reducedMotion: 'reduce' } );
+		const comparison = await open( page, TRACK );
+		await comparison.scrollWithFinger( 70, 220 );
+		await expect( comparison.input ).toHaveValue( '0' );
+	} );
+} );
+
+test.describe( 'before-after: Fade with Track without scripts', () => {
+	test.use( { javaScriptEnabled: false } );
+
+	test( 'only the after image shows', async ( { page } ) => {
+		const comparison = await open( page, TRACK );
+		await expect( comparison.images.first() ).toHaveCSS( 'opacity', '0' );
+		await expect(
+			comparison.root.locator( '.gslider-before-after-readout' )
+		).toHaveText( 'After' );
+		await expect( comparison.input ).toBeHidden();
 	} );
 } );
