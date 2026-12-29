@@ -2303,6 +2303,48 @@ const PAGES = {
 		comparison( { showExpandButton: true, compareType: 'sideBySide' } ),
 		'<!-- wp:html --><p style="height:900px">Below</p><!-- /wp:html -->',
 	],
+	// Several cases with the large view: under each other with pictures of another
+	// shape and a long title, in a grid with categories that is a row on a phone,
+	// mirrored, in a carousel, and two pictures side by side.
+	'before-after-expand-cases': [
+		'<!-- wp:html --><p style="height:900px">Above</p><!-- /wp:html -->',
+		comparisons(
+			{ showExpandButton: true },
+			{ title: 'Kitchen', eyebrow: 'Home' },
+			{ ...SQUARE, title: HERO.title.repeat( 3 ) },
+			{}
+		),
+		comparisons(
+			{
+				collectionLayout: 'grid',
+				showExpandButton: true,
+				showCategoryFilter: true,
+				gridPhoneRow: true,
+			},
+			{ title: 'Beach', categories: [ 'Coast' ] },
+			{ title: 'Square', categories: [ 'Town' ] },
+			{ title: 'Pier', categories: [ 'Coast' ] },
+			{ title: 'Hill', categories: [ 'Green' ] }
+		),
+		'<!-- wp:html --><div dir="rtl"><!-- /wp:html -->',
+		comparisons(
+			{ showExpandButton: true, collectionLayout: 'grid' },
+			{ title: 'Hall' },
+			{ title: 'Attic' }
+		),
+		'<!-- wp:html --></div><!-- /wp:html -->',
+		comparisons(
+			{ showExpandButton: true, collectionLayout: 'carousel' },
+			{ title: 'Garden' },
+			{}
+		),
+		comparisons(
+			{ showExpandButton: true, compareType: 'sideBySide' },
+			{ title: 'Roof' },
+			{ title: 'Cellar' }
+		),
+		'<!-- wp:html --><p style="height:900px">Below</p><!-- /wp:html -->',
+	],
 	// The content of a case under its comparison, both in one card, and a card of
 	// each other type.
 	'before-after-case': [

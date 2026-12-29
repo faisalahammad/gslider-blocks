@@ -9,6 +9,10 @@
 $button: 36px;
 $edge: 12px;
 
+/* The head of one of several cases, with two lines of its title. */
+$head: 76px;
+$press: 44px;
+
 /* Seen on any picture: white, with a dark edge and a dark sign. */
 @mixin round-button {
 	display: grid;
@@ -180,10 +184,106 @@ $edge: 12px;
 		max-width: none;
 	}
 
+	.gslider-before-after-previous,
+	.gslider-before-after-next,
 	.gslider-before-after-close {
 		z-index: 5;
 
 		@include round-button;
+	}
+
+	/*
+	 * One of several cases. The head keeps its place at the top of the window, so
+	 * Next is under the pointer again when the next picture has another shape. The
+	 * dialog is still only as large as the comparison, in the middle of the rest.
+	 */
+	.gslider-before-after-dialog.has-head {
+		--gslider-ba-room: calc(100vh - #{$head} - 16px);
+		--gslider-ba-buttons: initial;
+
+		inset-block: $head 0;
+
+		@supports (height: 1dvh) {
+			--gslider-ba-room: calc(100dvh - #{$head} - 16px);
+		}
+	}
+
+	.gslider-before-after-dialog-head {
+		position: fixed;
+		z-index: 5;
+		inset-block-start: 0;
+		inset-inline: 0;
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		box-sizing: border-box;
+		height: $head;
+		padding-inline: 16px;
+
+		/* The backdrop alone lets the texts of the page through. */
+		background: rgba(14, 18, 22, 0.75);
+
+		.gslider-before-after-previous,
+		.gslider-before-after-next,
+		.gslider-before-after-close {
+			flex: none;
+
+			&,
+			&:hover,
+			&:focus,
+			&:active {
+				position: relative;
+				inset: auto;
+				width: $press;
+				height: $press;
+			}
+
+			&::after {
+				content: none;
+			}
+
+			&[hidden] {
+				display: none;
+			}
+		}
+	}
+
+	&:dir(rtl) .gslider-before-after-dialog-head :not(.gslider-before-after-close) > svg {
+		scale: -1 1;
+	}
+
+	.gslider-before-after-dialog-name {
+		flex: 1;
+		min-width: 0;
+	}
+
+	/* The look of the headings of a theme is for a light page. */
+	.gslider-before-after-dialog .gslider-before-after-dialog-eyebrow,
+	.gslider-before-after-dialog .gslider-before-after-dialog-title {
+		margin: 0;
+		padding: 0;
+		border: 0;
+		background: none;
+		color: #fff;
+		text-align: start;
+		overflow: hidden;
+	}
+
+	.gslider-before-after-dialog .gslider-before-after-dialog-eyebrow {
+		font-size: 13px;
+		line-height: 1.3;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.gslider-before-after-dialog .gslider-before-after-dialog-title {
+		display: -webkit-box;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 2;
+		font-size: 18px;
+		font-weight: 600;
+		line-height: 1.25;
+		overflow-wrap: anywhere;
 	}
 
 	/* The two buttons of a switch are above the frame: this one is beside them. */
@@ -195,11 +295,20 @@ $edge: 12px;
 		}
 	}
 
+	.gslider-before-after-dialog.has-head .gslider-before-after-switch {
+		padding-inline: 0;
+	}
+
 	@media (prefers-reduced-motion: no-preference) {
 
 		.gslider-before-after-dialog[open],
 		.gslider-before-after-dialog[open]::backdrop {
 			animation: gslider-ba-open 200ms ease-out;
+		}
+
+		.gslider-before-after-dialog.is-taking-over,
+		.gslider-before-after-dialog.is-taking-over::backdrop {
+			animation: none;
 		}
 	}
 }

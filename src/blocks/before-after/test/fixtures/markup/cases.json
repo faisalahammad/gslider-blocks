@@ -2592,6 +2592,28 @@
 		}
 	},
 	{
+		"name": "expand-cases",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"collectionLayout": "grid",
+			"showExpandButton": true,
+			"items": [
+				{
+					"id": "case1",
+					"beforeUrl": "https://example.com/before.jpg",
+					"afterUrl": "https://example.com/after.jpg",
+					"eyebrow": "Home &amp; garden",
+					"title": "The &lt;b>old&lt;/b> \"kitchen\" "
+				},
+				{
+					"id": "case2",
+					"beforeUrl": "https://example.com/before.jpg",
+					"afterUrl": "https://example.com/after.jpg"
+				}
+			]
+		}
+	},
+	{
 		"name": "carousel",
 		"attributes": {
 			"blockId": "gslider-before-after-1a2b3c4d",

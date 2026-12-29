@@ -5,6 +5,7 @@
  */
 
 import { drawAt, positionOf } from './comparison';
+import { scrollRowTo } from './gridRow';
 import { POSITION, SECOND_POSITION } from './position';
 import { focusInPlace, holdAutoplay } from './slider';
 
@@ -15,6 +16,12 @@ const EXPAND = '.gslider-before-after-expand';
 const STAGE = '.gslider-before-after-stage';
 const DIALOG = '.gslider-before-after-dialog';
 const CLOSE = '.gslider-before-after-close';
+/** Over the comparison in the dialog of one of several cases. */
+const HEAD = '.gslider-before-after-dialog-head';
+const PREVIOUS = '.gslider-before-after-previous';
+const NEXT = '.gslider-before-after-next';
+/** Cases beside each other, which can be one row to scroll on a phone. */
+const ROW = '.is-grid-row .gslider-before-after-cases';
 /** Of a divider, or of the lens of a Spotlight. */
 const RANGE = 'input[type="range"]';
 
@@ -29,6 +36,9 @@ const TALL = 'is-tall';
 
 /** Hides the ring after a press, as for the divider, until a key is used. */
 const POINTER_FOCUS = 'is-pointer-focus';
+
+/** The dialog takes the place of another one: it is there at once. */
+const TAKES_OVER = 'is-taking-over';
 
 /** The visitor has zoomed in with two fingers: one finger moves the view then. */
 const ZOOMED = 'is-zoomed';
@@ -281,6 +291,75 @@ const holdPage = ( dialog: HTMLElement, frame: HTMLElement ) => {
 	};
 };
 
+/** How the visitor came to the dialog of a case: with one of these buttons. */
+type Step = typeof PREVIOUS | typeof NEXT;
+
+/** Opens the dialog of a case in place of another one, and gives its button for the focus. */
+type Opener = ( step: Step ) => HTMLElement | null;
+
+const openers = new WeakMap< Element, Opener >();
+
+/**
+ * The cases a visitor can go through: those of the list that show, in their
+ * order. A category can hide some.
+ *
+ * @param element One case.
+ * @return The cases.
+ */
+const shownCases = ( element: HTMLElement ) =>
+	(
+		[ ...( element.parentElement?.children ?? [] ) ] as HTMLElement[]
+	 ).filter( ( one ) => ! one.hidden && openers.has( one ) );
+
+/**
+ * Shows the comparison the visitor saw last: another one than the page was at.
+ *
+ * @param element Its case.
+ * @param frame   Its frame.
+ * @param button  The button in the frame.
+ */
+const bringIntoView = (
+	element: HTMLElement,
+	frame: HTMLElement,
+	button: HTMLElement
+) => {
+	const row = element.closest< HTMLElement >( ROW );
+	if ( row ) {
+		scrollRowTo( row, element, 'instant' );
+	}
+	const { innerHeight } = frame.ownerDocument.defaultView ?? window;
+	const { top, bottom, height } = frame.getBoundingClientRect();
+	if ( top < 0 || bottom > innerHeight ) {
+		// In the middle, where no bar of the theme covers it.
+		( height < innerHeight ? frame : button ).scrollIntoView( {
+			block: 'center',
+			inline: 'nearest',
+			behavior: 'instant',
+		} );
+	}
+};
+
+/**
+ * Lets the title name its dialog, also where another block of the page has the
+ * same ID, as in a list of posts.
+ *
+ * @param dialog The dialog.
+ */
+const nameDialog = ( dialog: HTMLElement ) => {
+	const id = dialog.getAttribute( 'aria-labelledby' );
+	const title = dialog.querySelector( 'h2' );
+	const { ownerDocument } = dialog;
+	if ( ! id || ! title || ownerDocument.getElementById( id ) === title ) {
+		return;
+	}
+	let count = 2;
+	while ( ownerDocument.getElementById( `${ id }-${ count }` ) ) {
+		count++;
+	}
+	title.id = `${ id }-${ count }`;
+	dialog.setAttribute( 'aria-labelledby', title.id );
+};
+
 /**
  * Starts the button of one comparison.
  *
@@ -300,8 +379,15 @@ const initExpand = ( wrapper: HTMLElement, button: HTMLElement ) => {
 	}
 
 	const view = frame.ownerDocument.defaultView ?? window;
+	const head = dialog.querySelector< HTMLElement >( HEAD );
+	const steps = [ PREVIOUS, NEXT ].map( ( step ) =>
+		dialog.querySelector< HTMLElement >( step )
+	);
+	nameDialog( dialog );
 	/** Brings everything back. Only while the dialog is open. */
 	let putBack: ( () => void ) | null = null;
+	/** Whether it took the place of another one, somewhere else on the page. */
+	let hasTakenOver = false;
 
 	// Another device can have another ratio, and an image can arrive late.
 	let ratio = 0;
@@ -319,10 +405,7 @@ const initExpand = ( wrapper: HTMLElement, button: HTMLElement ) => {
 		);
 	};
 
-	const open = ( { detail }: MouseEvent ) => {
-		if ( putBack ) {
-			return;
-		}
+	const show = () => {
 		const parts = partsOf( frame, dialog );
 		const placeholder = placeholderFor( frame, parts );
 		ratio = 0;
@@ -346,7 +429,16 @@ const initExpand = ( wrapper: HTMLElement, button: HTMLElement ) => {
 
 		parts[ 0 ].before( placeholder );
 		const putPageBack = holdPlace( placeholder );
-		dialog.prepend( ...parts );
+		if ( head ) {
+			head.after( ...parts );
+			const isAlone = shownCases( wrapper ).length < 2;
+			steps.forEach(
+				( step ) => step?.toggleAttribute( 'hidden', isAlone )
+			);
+		} else {
+			dialog.prepend( ...parts );
+		}
+		dialog.classList.toggle( TAKES_OVER, hasTakenOver );
 		dialog.showModal();
 		// In a query container, Safari first lays the placeholder out without a
 		// height, which scrolls a page near its end.
@@ -355,7 +447,14 @@ const initExpand = ( wrapper: HTMLElement, button: HTMLElement ) => {
 		// in here.
 		tellRatio();
 		releases.push( askForLargeFiles( frame, ratio ) );
+	};
 
+	const open = ( { detail }: MouseEvent ) => {
+		if ( putBack ) {
+			return;
+		}
+		hasTakenOver = false;
+		show();
 		const input = dialog.querySelector< HTMLElement >( RANGE );
 		( input ?? close ).focus( { preventScroll: true } );
 		// A key has no `detail`.
@@ -370,7 +469,39 @@ const initExpand = ( wrapper: HTMLElement, button: HTMLElement ) => {
 		}
 		dialog.close();
 		putBack();
+		if ( hasTakenOver ) {
+			bringIntoView( wrapper, frame, button );
+		}
 		focusInPlace( button );
+	};
+
+	// The next dialog opens before this one closes, all in one task: the page is
+	// never seen between the two, and gets no focus.
+	const goTo = ( step: Step ) => {
+		const cases = shownCases( wrapper );
+		const place = cases.indexOf( wrapper ) + ( step === NEXT ? 1 : -1 );
+		const next = cases[ ( place + cases.length ) % cases.length ];
+		if ( ! putBack || ! next || next === wrapper ) {
+			return;
+		}
+		const target = openers.get( next )?.( step );
+		dialog.close();
+		putBack();
+		target?.focus( { preventScroll: true } );
+	};
+	openers.set( wrapper, ( step ) => {
+		hasTakenOver = true;
+		show();
+		return dialog.querySelector< HTMLElement >( step );
+	} );
+
+	const onStep = ( { target }: MouseEvent ) => {
+		const step = ( [ PREVIOUS, NEXT ] as const ).find( ( name ) =>
+			( target as Element ).closest( name )
+		);
+		if ( step ) {
+			goTo( step );
+		}
 	};
 
 	// Closed by something else. The event comes late: the dialog can be open
@@ -425,6 +556,7 @@ const initExpand = ( wrapper: HTMLElement, button: HTMLElement ) => {
 	const listeners: [ HTMLElement, string, ( event: any ) => void ][] = [
 		[ button, 'click', open ],
 		[ close, 'click', shut ],
+		[ dialog, 'click', onStep ],
 		[ dialog, 'cancel', onCancel ],
 		[ dialog, 'close', onClosed ],
 		[ dialog, 'pointerdown', onDown ],
@@ -446,6 +578,7 @@ const initExpand = ( wrapper: HTMLElement, button: HTMLElement ) => {
 		dialog.removeEventListener( 'wheel', keep );
 		view.removeEventListener( 'beforeprint', shut );
 		button.hidden = true;
+		openers.delete( wrapper );
 		if ( putBack ) {
 			dialog.close();
 			putBack();

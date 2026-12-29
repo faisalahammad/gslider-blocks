@@ -448,6 +448,7 @@ class BeforeAfterRendererTest {
 		$this->test_spotlight();
 		$this->test_filter();
 		$this->test_expand();
+		$this->test_expand_cases();
 		$this->test_videos();
 		$this->test_editor_preview_markup();
 
@@ -2277,6 +2278,48 @@ class BeforeAfterRendererTest {
 
 		$html = $this->render( array(), array( 'compareType' => 'sideBySide', 'swapSides' => true, 'showExpandButton' => true ) );
 		$this->assert_same( 1, preg_match( '~is-before"[^>]*><button[^>]*expand~', $html ), 'Swapped images have the button in their end corner too' );
+	}
+
+	/**
+	 * The large view of one of several cases has a head, that of the only one is as before.
+	 *
+	 * @return void
+	 */
+	public function test_expand_cases(): void {
+		$item = array(
+			'beforeUrl' => 'https://example.com/before.jpg',
+			'afterUrl'  => 'https://example.com/after.jpg',
+		);
+		$dialogs = static function ( array $attributes, array ...$items ) use ( $item ): array {
+			$items = array_map(
+				static function ( array $more ) use ( $item ): array {
+					return $more + $item;
+				},
+				$items
+			);
+			preg_match_all( '~<dialog.*?</dialog>~', BeforeAfterRenderer::render( $attributes + array( 'blockId' => 'gslider-x"1', 'showExpandButton' => true, 'items' => $items ) ), $found );
+			return $found[0];
+		};
+		$alone = $dialogs( array(), array() );
+		$this->assert_same( $alone, $dialogs( array( 'collectionLayout' => 'grid' ), array( 'title' => 'Hall' ) ), 'The only case has the dialog without a head' );
+		$this->assert_same( $alone, $dialogs( array(), array( 'title' => 'Hall' ), array( 'afterUrl' => '' ) ), 'So has the only one with both images' );
+
+		$GLOBALS['gslider_test_translations'] = array(
+			'Previous case'      => 'Back "<b>',
+			'Next case'          => 'On "<b>',
+			'Case %1$d of %2$d' => 'Nr. %1$d/%2$d <b>',
+		);
+		$cases = array( array( 'title' => 'A &lt;i>hall&lt;/i> <u>x</u>', 'eyebrow' => 'Town & sea' ), array() );
+		foreach ( array( 'stack', 'grid', 'carousel', 'unknown' ) as $layout ) {
+			$found = $dialogs( array( 'collectionLayout' => $layout ), ...$cases );
+			$this->assert_same( 2, count( $found ), "$layout: each case has its own dialog" );
+			$this->assert_same( 1, preg_match( '~^<dialog class="gslider-before-after-dialog has-head swiper-no-swiping" aria-labelledby="gslider-x1-large-1"><div class="gslider-before-after-dialog-head"><div class="gslider-before-after-dialog-name"><p class="gslider-before-after-dialog-eyebrow">Town &amp; sea</p><h2 class="gslider-before-after-dialog-title" id="gslider-x1-large-1">A &lt;i&gt;hall&lt;/i&gt; [^<]*</h2></div><button~', $found[0] ), "$layout: the title names the dialog and is text" );
+			$this->assert_true( false !== strpos( $found[1], 'aria-labelledby="gslider-x1-large-2"><div class="gslider-before-after-dialog-head"><div class="gslider-before-after-dialog-name"><h2 class="gslider-before-after-dialog-title" id="gslider-x1-large-2">Nr. 2/2 &lt;b&gt;</h2></div>' ), "$layout: without a title it is the place" );
+			$steps = 'carousel' === $layout ? 0 : 1;
+			$this->assert_same( $steps, preg_match( '~</div><button type="button" class="gslider-before-after-previous" aria-label="Back &quot;&lt;b&gt;">.*?</button><button type="button" class="gslider-before-after-next" aria-label="On &quot;&lt;b&gt;">.*?</button><button type="button" class="gslider-before-after-close"~', $found[0] ), "$layout: the buttons to the other cases" );
+			$this->assert_same( 1 + 2 * $steps, substr_count( $found[0], '<button' ), "$layout: no other button" );
+		}
+		$GLOBALS['gslider_test_translations'] = array();
 	}
 
 	/**

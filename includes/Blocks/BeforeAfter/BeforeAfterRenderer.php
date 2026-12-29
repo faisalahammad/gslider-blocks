@@ -289,7 +289,7 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
             $is_carousel = self::is_carousel( $attributes );
             $cases = '';
             foreach ( $items as $index => $item ) {
-                $cases .= self::render_case( $item, $size, $attributes, self::case_name( $item, $index + 1, $count ), $is_carousel, '' !== $filter ? array_keys( CategoryFilter::categories( $item ) ) : array() );
+                $cases .= self::render_case( $item, $size, $attributes, self::case_name( $item, $index + 1, $count ), $is_carousel, '' !== $filter ? array_keys( CategoryFilter::categories( $item ) ) : array(), array( $index + 1, $count ) );
             }
             if ( $is_carousel ) {
                 return self::render_carousel( $cases, $attributes, $count );
@@ -668,9 +668,10 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
          * @param string $case_name  Its name in a list of cases, or an empty string for the only one.
          * @param bool   $is_slide   Whether it is a slide of the carousel, and not an item of the list.
          * @param array  $categories Slugs of its categories, when the filter needs them.
+         * @param int[]  $place      Its place from 1 and how many cases there are, or empty for the only one.
          * @return string The case, the figure alone when there is nothing around it, or an empty string when an image is missing.
          */
-        private static function render_case( array $item, string $size, array $attributes, string $case_name = '', bool $is_slide = false, array $categories = array() ): string {
+        private static function render_case( array $item, string $size, array $attributes, string $case_name = '', bool $is_slide = false, array $categories = array(), array $place = array() ): string {
             $layout  = self::content_layout( $attributes );
             $content = self::render_content( ItemDefaults::complete( $item ), $attributes );
             if ( '' === $content && 'card' !== $layout ) {
@@ -679,7 +680,7 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
             }
 
             $is_hero = 'hero' === $layout;
-            $figure  = self::render_comparison( $item, $size, $attributes, $is_hero ? $content : '', $case_name );
+            $figure  = self::render_comparison( $item, $size, $attributes, $is_hero ? $content : '', $case_name, $place );
             if ( '' === $figure ) {
                 return '';
             }
@@ -884,9 +885,10 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
          * @param array  $attributes Block attributes.
          * @param string $content    Content element that stands over the picture, or an empty string.
          * @param string $case_name  Its name in a list of cases, or an empty string for the only one.
+         * @param int[]  $place      Its place from 1 and how many cases there are, or empty for the only one.
          * @return string The figure, or an empty string when an image is missing.
          */
-        private static function render_comparison( array $item, string $size, array $attributes, string $content, string $case_name ): string {
+        private static function render_comparison( array $item, string $size, array $attributes, string $content, string $case_name, array $place ): string {
             $item   = FilterType::item( $item, $attributes );
             $before = self::render_image( $item, 'before', $size, $attributes );
             $after  = self::render_image( $item, 'after', $size, $attributes );
@@ -964,7 +966,7 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
                 $picture = '<div class="gslider-before-after-stage">' . $picture . $content . '</div>';
             }
 
-            return '<figure class="gslider-before-after">' . $picture . ( $is_expandable ? self::render_dialog() : '' ) . self::render_caption( ItemDefaults::complete( $item ), $names ) . '</figure>';
+            return '<figure class="gslider-before-after">' . $picture . ( $is_expandable ? self::render_dialog( $item, $attributes, $place ) : '' ) . self::render_caption( ItemDefaults::complete( $item ), $names ) . '</figure>';
         }
 
         /**
@@ -984,13 +986,39 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
          *
          * @since 1.2.6
          *
-         * @return string The dialog.
+         * @param array $item       Stored item.
+         * @param array $attributes Block attributes.
+         * @param int[] $place      Its place from 1 and how many cases there are, or empty for the only one.
+         * @return string The dialog. One of several cases has a head that tells which one it is.
          */
-        private static function render_dialog(): string {
+        private static function render_dialog( array $item, array $attributes, array $place ): string {
+            $button = static function ( string $name, string $label, string $path ): string {
+                return '<button type="button" class="gslider-before-after-' . $name . '" aria-label="' . esc_attr( $label ) . '">'
+                    . '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' . $path . '"/></svg></button>';
+            };
+            $close  = $button( 'close', __( 'Close', 'gslider-blocks' ), 'M5 5l14 14M19 5L5 19' );
             // It stands in the slide around it too: a press in it is none for the slider.
-            return '<dialog class="gslider-before-after-dialog swiper-no-swiping" aria-label="' . esc_attr( __( 'Enlarged comparison', 'gslider-blocks' ) ) . '">'
-                . '<button type="button" class="gslider-before-after-close" aria-label="' . esc_attr( __( 'Close', 'gslider-blocks' ) ) . '">'
-                . '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></dialog>';
+            if ( ! $place ) {
+                return '<dialog class="gslider-before-after-dialog swiper-no-swiping" aria-label="' . esc_attr( __( 'Enlarged comparison', 'gslider-blocks' ) ) . '">' . $close . '</dialog>';
+            }
+
+            $item     = ItemDefaults::complete( $item );
+            $eyebrow  = self::plain_text( $item['eyebrow'] );
+            $title    = self::plain_text( $item['title'] );
+            $block_id = $attributes['blockId'] ?? '';
+            $id       = ( is_string( $block_id ) ? sanitize_html_class( $block_id ) : '' ) . '-large-' . $place[0];
+            if ( '' === $title ) {
+                /* translators: 1: the place of a comparison in a list. 2: how many there are. */
+                $title = sprintf( __( 'Case %1$d of %2$d', 'gslider-blocks' ), $place[0], $place[1] );
+            }
+            // The other cases of a carousel are out of view, and so would be their dialogs.
+            $steps = self::is_carousel( $attributes ) ? '' : $button( 'previous', __( 'Previous case', 'gslider-blocks' ), 'M15 5l-7 7 7 7' )
+                . $button( 'next', __( 'Next case', 'gslider-blocks' ), 'M9 5l7 7-7 7' );
+            return '<dialog class="gslider-before-after-dialog has-head swiper-no-swiping" aria-labelledby="' . esc_attr( $id ) . '">'
+                . '<div class="gslider-before-after-dialog-head"><div class="gslider-before-after-dialog-name">'
+                . ( '' !== $eyebrow ? '<p class="gslider-before-after-dialog-eyebrow">' . esc_html( $eyebrow ) . '</p>' : '' )
+                . '<h2 class="gslider-before-after-dialog-title" id="' . esc_attr( $id ) . '">' . esc_html( $title ) . '</h2></div>'
+                . $steps . $close . '</div></dialog>';
         }
 
         /**

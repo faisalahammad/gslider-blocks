@@ -558,3 +558,191 @@ it( 'leaves the button hidden in a browser without a dialog, and does nothing wi
 	button.remove();
 	expect( startExpand( wrapper ) ).toEqual( expect.any( Function ) );
 } );
+
+describe( 'With several cases', () => {
+	let cases;
+
+	/** Three cases, each with its own frame and dialog. */
+	const addCases = () => {
+		document.body.innerHTML = `<div class="gslider-before-after-wrapper"><div class="gslider-before-after-cases">${ [
+			1, 2, 3,
+		]
+			.map(
+				( number ) => `<div class="gslider-before-after-case">
+					<figure class="gslider-before-after"><div class="gslider-before-after-frame">
+						<button type="button" class="gslider-before-after-expand" hidden></button>${ RANGE }
+					</div><dialog class="gslider-before-after-dialog has-head" aria-labelledby="x-large-${ number }">
+						<div class="gslider-before-after-dialog-head">
+							<h2 id="x-large-${ number }">Case ${ number }</h2>
+							<button type="button" class="gslider-before-after-previous"></button>
+							<button type="button" class="gslider-before-after-next"><svg></svg></button>
+							<button type="button" class="gslider-before-after-close"></button>
+						</div>
+					</dialog></figure>
+				</div>`
+			)
+			.join( '' ) }</div></div>`;
+		cases = [
+			...document.querySelectorAll( '.gslider-before-after-case' ),
+		].map( ( element ) => {
+			const find = ( name ) =>
+				element.querySelector( `.gslider-before-after-${ name }` );
+			const one = {
+				element,
+				frame: find( 'frame' ),
+				dialog: find( 'dialog' ),
+				head: find( 'dialog-head' ),
+				button: find( 'expand' ),
+				previous: find( 'previous' ),
+				next: find( 'next' ),
+				close: find( 'close' ),
+				input: find( 'range' ),
+			};
+			place( one.frame, 'frame' );
+			one.frame.scrollIntoView = jest.fn();
+			one.dialog.showModal = jest.fn( () => {
+				one.dialog.setAttribute( 'open', '' );
+			} );
+			one.dialog.close = jest.fn( () => {
+				one.dialog.removeAttribute( 'open' );
+			} );
+			return one;
+		} );
+		const stops = cases.map( ( { element } ) => startExpand( element ) );
+		stop = () => stops.forEach( ( stopOne ) => stopOne() );
+		return cases;
+	};
+
+	/** The places of the open dialogs, and of the frames that are in one. */
+	const state = () => ( {
+		open: cases.flatMap( ( { dialog }, index ) =>
+			dialog.open ? [ index + 1 ] : []
+		),
+		out: cases.flatMap( ( { dialog, frame }, index ) =>
+			dialog.contains( frame ) ? [ index + 1 ] : []
+		),
+	} );
+	const only = ( number ) => ( { open: [ number ], out: [ number ] } );
+
+	it( 'goes to the next and the previous one, round both ends, with the focus on the same button', () => {
+		const [ first, second, third ] = addCases();
+		second.button.click();
+		expect( state() ).toEqual( only( 2 ) );
+		expect( second.head.nextElementSibling ).toBe( second.frame );
+		expect( document.activeElement ).toBe( second.input );
+		second.next.firstElementChild.dispatchEvent(
+			new window.MouseEvent( 'click', { bubbles: true } )
+		);
+		expect( state() ).toEqual( only( 3 ) );
+		expect( second.dialog.previousElementSibling ).toBe( second.frame );
+		expect( document.activeElement ).toBe( third.next );
+		third.next.click();
+		expect( state() ).toEqual( only( 1 ) );
+		expect( document.activeElement ).toBe( first.next );
+		first.previous.click();
+		expect( state() ).toEqual( only( 3 ) );
+		expect( document.activeElement ).toBe( third.previous );
+	} );
+
+	it( 'opens the next dialog before the other one closes, without the movement', () => {
+		const [ first, second ] = addCases();
+		first.button.click();
+		expect( first.dialog.className ).not.toContain( 'is-taking-over' );
+		first.dialog.close.mockImplementation( () => {
+			expect( second.dialog.open ).toBe( true );
+			first.dialog.removeAttribute( 'open' );
+		} );
+		first.next.click();
+		expect( first.dialog.close ).toHaveBeenCalledTimes( 1 );
+		expect( second.dialog.className ).toContain( 'is-taking-over' );
+		second.close.click();
+		second.button.click();
+		expect( second.dialog.className ).not.toContain( 'is-taking-over' );
+		expect.assertions( 5 );
+	} );
+
+	it( 'leaves out a hidden case, and hides the buttons with one left', () => {
+		const [ first, second, third ] = addCases();
+		second.element.hidden = true;
+		first.button.click();
+		expect( first.next.hidden ).toBe( false );
+		first.next.click();
+		expect( state() ).toEqual( only( 3 ) );
+		third.close.click();
+		first.element.hidden = true;
+		third.button.click();
+		expect( [ third.previous.hidden, third.next.hidden ] ).toEqual( [
+			true,
+			true,
+		] );
+		third.next.click();
+		expect( state() ).toEqual( only( 3 ) );
+		third.close.click();
+		first.element.hidden = false;
+		third.button.click();
+		expect( third.next.hidden ).toBe( false );
+	} );
+
+	it( 'closes at the case shown last: its button has the focus, and it is in view', () => {
+		const [ first, second ] = addCases();
+		first.button.click();
+		first.next.click();
+		// The first one is let go with the page as it was.
+		expect( first.frame.scrollIntoView ).not.toHaveBeenCalled();
+		rects.frame.top = 2000;
+		second.dialog.dispatchEvent(
+			new window.Event( 'cancel', { cancelable: true } )
+		);
+		expect( state() ).toEqual( { open: [], out: [] } );
+		expect( document.activeElement ).toBe( second.button );
+		expect( second.frame.scrollIntoView ).toHaveBeenCalledTimes( 1 );
+
+		// One that was opened itself does not scroll the page.
+		second.button.click();
+		second.close.click();
+		expect( second.frame.scrollIntoView ).toHaveBeenCalledTimes( 1 );
+		rects.frame.top = 100;
+	} );
+
+	it( 'keeps the page still through every change and lets it go once', () => {
+		const [ first, second, third ] = addCases();
+		const isStopped = () => {
+			const event = new window.WheelEvent( 'wheel', {
+				bubbles: true,
+				cancelable: true,
+			} );
+			document.body.dispatchEvent( event );
+			return event.defaultPrevented;
+		};
+		first.button.click();
+		expect( isStopped() ).toBe( true );
+		first.next.click();
+		second.next.click();
+		expect( isStopped() ).toBe( true );
+		third.close.click();
+		expect( isStopped() ).toBe( false );
+	} );
+
+	it( 'names each dialog by its own title, also with the same ID twice on the page', () => {
+		addCases();
+		const copy = document.body.innerHTML;
+		stop();
+		document.body.innerHTML = copy + copy;
+		const elements = [
+			...document.querySelectorAll( '.gslider-before-after-case' ),
+		];
+		elements.forEach( ( { lastElementChild } ) => {
+			lastElementChild.querySelector( 'dialog' ).showModal = () => {};
+		} );
+		const stops = elements.map( ( element ) => startExpand( element ) );
+		elements.forEach( ( element ) => {
+			const dialog = element.querySelector( 'dialog' );
+			expect(
+				document.getElementById(
+					dialog.getAttribute( 'aria-labelledby' )
+				)
+			).toBe( dialog.querySelector( 'h2' ) );
+		} );
+		stop = () => stops.forEach( ( stopOne ) => stopOne() );
+	} );
+} );

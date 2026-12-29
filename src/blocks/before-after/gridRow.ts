@@ -10,6 +10,26 @@ import { prefersReducedMotion } from '@Utils/animation-utils';
 const MOST = 0.6;
 
 /**
+ * Brings one case of a row into view, from the side where people begin to read.
+ *
+ * @param row      The row.
+ * @param element  The case.
+ * @param behavior How the row moves.
+ */
+export const scrollRowTo = (
+	row: HTMLElement,
+	element: HTMLElement,
+	behavior: ScrollBehavior
+) => {
+	const from = row.getBoundingClientRect();
+	const to = element.getBoundingClientRect();
+	const isMirrored = window.getComputedStyle( row ).direction === 'rtl';
+	const way = isMirrored ? to.right - from.right : to.left - from.left;
+	// Not by a distance: that stops at each case, as a swipe does.
+	row.scrollTo( { left: row.scrollLeft + way, behavior } );
+};
+
+/**
  * Starts the row of one block.
  *
  * @param wrapper Wrapper of the block.
@@ -37,18 +57,7 @@ export const startGridRow = ( wrapper: HTMLElement ) => {
 		element: HTMLElement,
 		// Not `auto`: a theme can make every scroll a smooth one.
 		behavior: ScrollBehavior = prefersReducedMotion() ? 'instant' : 'smooth'
-	) => {
-		const from = row.getBoundingClientRect();
-		const to = element.getBoundingClientRect();
-		// From the side where people begin to read.
-		const isMirrored = window.getComputedStyle( row ).direction === 'rtl';
-		const way = isMirrored ? to.right - from.right : to.left - from.left;
-		// Not by a distance: that stops at each case, as a swipe does.
-		row.scrollTo( {
-			left: row.scrollLeft + way,
-			behavior,
-		} );
-	};
+	) => scrollRowTo( row, element, behavior );
 
 	let current = cases[ 0 ];
 	const setCurrent = ( element: HTMLElement ) => {

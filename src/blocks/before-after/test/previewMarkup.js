@@ -106,6 +106,7 @@ const print = ( { attributes: stored, media } ) => {
 								index + 1,
 								shown.length
 							) }
+							place={ [ index + 1, shown.length ] }
 						/>
 					) ) }
 				</Cases>

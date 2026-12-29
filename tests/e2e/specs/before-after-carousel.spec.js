@@ -336,7 +336,7 @@ test( 'a drag in the large view leaves the slide where it is', async ( {
 	await expect( input ).toHaveValue( '21' );
 	await page.keyboard.press( 'ArrowLeft' );
 	await expect( input ).toHaveValue( '20' );
-	await page.locator( 'dialog[open] button' ).last().focus();
+	await page.locator( 'dialog[open] .gslider-before-after-close' ).focus();
 	await page.keyboard.press( 'ArrowRight' );
 	expect( await place() ).toBe( 1 );
 	await page.keyboard.press( 'Escape' );

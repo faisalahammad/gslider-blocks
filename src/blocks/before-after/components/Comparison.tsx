@@ -12,6 +12,7 @@ import videosOf from '../videosOf';
 import type { BeforeAfterAttributes, Focus, ImageSide } from '../types';
 import Caption from './Caption';
 import { ExpandButton, ExpandDialog } from './Expand';
+import type { Place } from './Expand';
 import FadeStage from './stages/FadeStage';
 import SideBySideStage from './stages/SideBySideStage';
 import SpotlightStage from './stages/SpotlightStage';
@@ -59,6 +60,8 @@ export interface ComparisonProps {
 				| 'showExpandButton'
 				| 'videoAutoplay'
 				| 'videoLoop'
+				| 'blockId'
+				| 'collectionLayout'
 			>
 		> &
 		WatermarkAttributes;
@@ -67,6 +70,8 @@ export interface ComparisonProps {
 	overlay?: ReactNode;
 	/** What `caseName()` gives. Only with several cases. */
 	caseName?: string;
+	/** Only with several cases. */
+	place?: Place;
 }
 
 /**
@@ -79,6 +84,7 @@ export interface ComparisonProps {
  * @param props.media      What the media library knows about the images.
  * @param props.overlay    What stands over the picture.
  * @param props.caseName   Its name, when it is one of several cases.
+ * @param props.place      Its place then.
  * @return The figure, or nothing without a complete item.
  */
 const Comparison = ( {
@@ -86,6 +92,7 @@ const Comparison = ( {
 	media = {},
 	overlay,
 	caseName,
+	place,
 }: ComparisonProps ) => {
 	const [ shown ] = shownComparisons( attributes, media );
 	if ( ! shown ) {
@@ -199,7 +206,13 @@ const Comparison = ( {
 			) : (
 				picture
 			) }
-			{ isExpandable && <ExpandDialog /> }
+			{ isExpandable && (
+				<ExpandDialog
+					item={ item }
+					attributes={ attributes }
+					place={ place }
+				/>
+			) }
 			<Caption
 				item={ item }
 				typedLabels={ typedLabels }

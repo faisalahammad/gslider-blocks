@@ -151,6 +151,7 @@ const EditorCase = ( {
 						: {}
 				}
 				caseName={ name }
+				place={ isListed ? [ index + 1, count ] : undefined }
 				caseRef={ caseRef }
 			/>
 		);

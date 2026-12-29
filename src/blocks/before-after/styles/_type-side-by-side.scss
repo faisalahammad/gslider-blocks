@@ -98,17 +98,24 @@ $close: 48px;
 	 * closes it has a row of its own, and stays.
 	 */
 	.gslider-before-after-dialog {
+		--gslider-ba-close: #{$close};
 		width: min(1600px, 100vw - 32px);
 		padding-block-start: $close;
 
+		/* The button stands in the head of the dialog, over it. */
+		&.has-head {
+			--gslider-ba-close: 60px;
+			padding-block-start: 0;
+		}
+
 		.gslider-before-after-frame {
-			max-height: calc(100vh - 32px - #{$close});
+			max-height: calc(100vh - 32px - var(--gslider-ba-close));
 			overflow: hidden auto;
 			overscroll-behavior: contain;
 			touch-action: pinch-zoom;
 
 			@supports (height: 1dvh) {
-				max-height: calc(100dvh - 32px - #{$close});
+				max-height: calc(100dvh - 32px - var(--gslider-ba-close));
 			}
 
 			@media (max-width: 599px) {
@@ -137,7 +144,7 @@ $close: 48px;
 			color: #fff;
 		}
 
-		.gslider-before-after-close {
+		> .gslider-before-after-close {
 			top: 0;
 			inset-inline-end: 0;
 		}

@@ -40,6 +40,7 @@ interface CaseProps extends ComparisonProps {
  * @param props.media      What the media library knows about the images.
  * @param props.fields     What is typed on the canvas.
  * @param props.caseName   Its name, when it is one of several cases.
+ * @param props.place      Its place then.
  * @param props.caseRef    Gets its element then.
  * @return The case, the figure alone when there is nothing around it, or
  *         nothing without a complete item.
@@ -49,6 +50,7 @@ const Case = ( {
 	media = {},
 	fields,
 	caseName,
+	place,
 	caseRef,
 }: CaseProps ) => {
 	const [ shown ] = shownComparisons( attributes, media );
@@ -75,6 +77,7 @@ const Case = ( {
 			media={ media }
 			overlay={ isHero && part }
 			caseName={ caseName }
+			place={ place }
 		/>
 	);
 	if ( isAlone && layout !== 'card' && ! caseName ) {

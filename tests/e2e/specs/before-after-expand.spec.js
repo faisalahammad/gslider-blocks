@@ -197,6 +197,24 @@ test( 'a picture that two fingers zoomed can be moved, and the page is where it 
 		}
 		await touch( 'touchEnd', [] );
 		await page.waitForTimeout( 500 );
+		// The view moves on after a pinch, for a second or more.
+		let top;
+		await expect
+			.poll(
+				async () => {
+					const last = top;
+					top = await page.evaluate(
+						() => window.visualViewport.pageTop
+					);
+					return top === last;
+				},
+				{
+					message: 'the view comes to rest after the fingers lift',
+					intervals: [ 200 ],
+					timeout: 5000,
+				}
+			)
+			.toBe( true );
 	};
 	const view = () =>
 		page.evaluate( () => {
@@ -636,4 +654,240 @@ test( 'both buttons can be seen in forced colors', async ( { page } ) => {
 	expect( await edge( button ) ).toEqual( [ '2px', 'solid' ] );
 	await button.click();
 	expect( await edge( close ) ).toEqual( [ '2px', 'solid' ] );
+} );
+
+test.describe( 'Several cases', () => {
+	const [ STACK, GRID, RTL, SLIDES, PAIRS ] = [ 0, 1, 2, 3, 4 ];
+
+	/**
+	 * All pictures have to be there: one that comes later moves the page.
+	 *
+	 * @param {Object} page Playwright page.
+	 */
+	const placeOfBlocks = async ( page ) => {
+		await page
+			.locator( '.gslider-before-after-frame img' )
+			.evaluateAll( ( images ) =>
+				Promise.all(
+					images.map( ( image ) => {
+						image.loading = 'eager';
+						return image.decode();
+					} )
+				)
+			);
+		return page.locator( 'figure' ).evaluateAll( ( figures ) => [
+			window.scrollX,
+			window.scrollY,
+			...figures.flatMap( ( element ) => {
+				const { left, top } = element.getBoundingClientRect();
+				return [ Math.round( left ), Math.round( top ) ];
+			} ),
+		] );
+	};
+
+	const block = async ( page, index ) => {
+		await page.goto( '/before-after-expand-cases/' );
+		const root = page
+			.locator( '.gslider-before-after-wrapper' )
+			.nth( index );
+		const buttons = root.locator( '.gslider-before-after-expand' );
+		const dialog = page.locator( 'dialog[open]' );
+		await expect( buttons.first() ).toBeVisible();
+		return {
+			root,
+			dialog,
+			buttons,
+			previous: dialog.getByRole( 'button', { name: 'Previous case' } ),
+			next: dialog.getByRole( 'button', { name: 'Next case' } ),
+			range: dialog.getByRole( 'slider' ),
+			named: ( name ) =>
+				page.getByRole( 'dialog', { name, exact: true } ),
+			show: ( place ) =>
+				buttons.nth( place ).evaluate( ( element ) =>
+					element.closest( 'figure' ).scrollIntoView( {
+						block: 'center',
+						behavior: 'instant',
+					} )
+				),
+		};
+	};
+
+	for ( const width of [ 1280, 390 ] ) {
+		test( `Next and Previous go round, each divider keeps its place, and the page stands still, at ${ width } px`, async ( {
+			page,
+		} ) => {
+			await page.setViewportSize( { width, height: 800 } );
+			const { dialog, buttons, next, previous, range, named, show } =
+				await block( page, STACK );
+			await placeOfBlocks( page );
+			await show( 1 );
+			const before = await placeOfBlocks( page );
+			await buttons.nth( 1 ).click();
+			await expect( range ).toBeFocused();
+			const place = await next.boundingBox();
+			expect( place.width ).toBeGreaterThanOrEqual( 44 );
+
+			// Without a move of the mouse, although the pictures have two shapes.
+			await next.hover();
+			const press = async () => {
+				await page.mouse.down();
+				await page.mouse.up();
+			};
+			await press();
+			await expect( named( 'Case 3 of 3' ) ).toBeVisible();
+			await expect( next ).toBeFocused();
+			expect( await next.boundingBox() ).toEqual( place );
+			await press();
+			await expect( named( 'Kitchen' ) ).toBeVisible();
+			await expect( dialog ).toHaveCount( 1 );
+			expect( await placeOfBlocks( page ) ).toEqual( before );
+
+			await range.fill( '20' );
+			await next.click();
+			await previous.click();
+			await expect( previous ).toBeFocused();
+			await expect( range ).toHaveValue( '20' );
+			const [ frame, head ] = [
+				await dialog
+					.locator( '.gslider-before-after-frame' )
+					.boundingBox(),
+				await dialog
+					.locator( '.gslider-before-after-dialog-head' )
+					.boundingBox(),
+			];
+			expect( frame.y ).toBeGreaterThanOrEqual( head.y + head.height );
+			expect( frame.y + frame.height ).toBeLessThanOrEqual( 800 );
+			expect( await placeOfBlocks( page ) ).toEqual( before );
+
+			await page.keyboard.press( 'Escape' );
+			await expect( dialog ).toHaveCount( 0 );
+			await expect( buttons.first() ).toBeFocused();
+			await expect( buttons.first() ).toBeInViewport( { ratio: 1 } );
+		} );
+	}
+
+	test( 'works by keyboard alone, also when Next and Escape come at once', async ( {
+		page,
+		browserName,
+	} ) => {
+		const { dialog, buttons, next, named } = await block( page, STACK );
+		await buttons.first().focus();
+		await page.keyboard.press( 'Enter' );
+		await expect( named( 'Kitchen' ) ).toBeVisible();
+		// Safari takes Alt for a button.
+		const back = browserName === 'webkit' ? 'Alt+Shift+Tab' : 'Shift+Tab';
+		await page.keyboard.press( back );
+		await page.keyboard.press( back );
+		await expect( next ).toBeFocused();
+		await page.keyboard.press( 'ArrowRight' );
+		await expect( named( 'Kitchen' ) ).toBeVisible();
+		for ( let time = 0; time < 5; time++ ) {
+			await page.keyboard.press( 'Enter' );
+		}
+		await expect( named( 'Case 3 of 3' ) ).toBeVisible();
+		await expect( next ).toHaveCSS( 'outline-style', 'solid' );
+
+		// All in one task.
+		await next.evaluate( ( element ) => {
+			element.click();
+			document
+				.querySelector( 'dialog[open]' )
+				.dispatchEvent(
+					new window.Event( 'cancel', { cancelable: true } )
+				);
+		} );
+		await expect( dialog ).toHaveCount( 0 );
+		await expect( buttons.first() ).toBeFocused();
+		await expect(
+			page.locator( 'figure > .gslider-before-after-frame' )
+		).toHaveCount( await page.locator( 'figure' ).count() );
+	} );
+
+	test( 'stays inside a category, and the row of a phone ends at the case shown last', async ( {
+		page,
+	} ) => {
+		await page.setViewportSize( { width: 390, height: 800 } );
+		const { root, dialog, buttons, next, named, show } = await block(
+			page,
+			GRID
+		);
+		await show( 0 );
+		await buttons.first().click();
+		await next.click();
+		await next.click();
+		await page.keyboard.press( 'Escape' );
+		await expect( buttons.nth( 2 ) ).toBeFocused();
+		await expect( buttons.nth( 2 ) ).toBeInViewport( { ratio: 1 } );
+		await expect(
+			root.locator( '.gslider-before-after-row-dot' ).nth( 2 )
+		).toHaveAttribute( 'aria-current', 'true' );
+
+		await root.getByRole( 'button', { name: /^Coast/ } ).click();
+		await buttons.first().click();
+		await next.click();
+		await expect( named( 'Pier' ) ).toBeVisible();
+		await next.click();
+		await expect( named( 'Beach' ) ).toBeVisible();
+		await page.keyboard.press( 'Escape' );
+		await root.getByRole( 'button', { name: /^Town/ } ).click();
+		await buttons.nth( 1 ).click();
+		await expect( named( 'Square' ) ).toBeVisible();
+		await expect( dialog.getByRole( 'button' ) ).toHaveCount( 1 );
+	} );
+
+	test( 'is mirrored from right to left', async ( { page } ) => {
+		const { dialog, buttons, next, previous, named, show } = await block(
+			page,
+			RTL
+		);
+		await show( 0 );
+		await buttons.first().click();
+		const [ title, back, on ] = await Promise.all(
+			[ dialog.getByRole( 'heading' ), previous, next ].map(
+				( element ) => element.boundingBox()
+			)
+		);
+		expect( title.x ).toBeGreaterThan( back.x );
+		expect( back.x ).toBeGreaterThan( on.x );
+		await expect( next.locator( 'svg' ) ).toHaveCSS( 'scale', '-1 1' );
+		await next.click();
+		await expect( named( 'Attic' ) ).toBeVisible();
+	} );
+
+	test( 'a carousel has only the title', async ( { page } ) => {
+		const { dialog, buttons, named, show } = await block( page, SLIDES );
+		await show( 0 );
+		await buttons.first().click();
+		await expect( named( 'Garden' ) ).toBeVisible();
+		await expect( dialog.getByRole( 'button' ) ).toHaveCount( 1 );
+		await page.keyboard.press( 'Escape' );
+		await expect( buttons.first() ).toBeFocused();
+	} );
+
+	test( 'the head stays while two pictures side by side scroll', async ( {
+		page,
+	} ) => {
+		await page.setViewportSize( { width: 390, height: 500 } );
+		const { dialog, buttons, next, named, show } = await block(
+			page,
+			PAIRS
+		);
+		await show( 0 );
+		await buttons.first().click();
+		await next.click();
+		await expect( named( 'Cellar' ) ).toBeVisible();
+		const frame = dialog.locator( '.gslider-before-after-frame' );
+		await page.keyboard.press( 'End' );
+		await expect
+			.poll( () => frame.evaluate( ( { scrollTop } ) => scrollTop ) )
+			.toBeGreaterThan( 50 );
+		await expect( next ).toBeInViewport( { ratio: 1 } );
+		const [ { y }, head ] = [
+			await frame.boundingBox(),
+			await dialog
+				.locator( '.gslider-before-after-dialog-head' )
+				.boundingBox(),
+		];
+		expect( y ).toBeGreaterThanOrEqual( head.y + head.height );
+	} );
 } );
