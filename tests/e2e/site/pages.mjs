@@ -153,6 +153,7 @@ const SPOTLIGHT = presetValues( 'spotlight-standard' );
 const SIDE_BY_SIDE = presetValues( 'side-by-side-standard' );
 const SPLIT = presetValues( 'case-split' );
 const PRESET_HERO = presetValues( 'case-hero' );
+const COLLECTION = presetValues( 'collection-carousel' );
 
 /** Groups that are 1100 px and 700 px wide in a wide window. */
 const PLACES =
@@ -2034,6 +2035,19 @@ const PAGES = {
 			}
 		),
 		'</div><!-- /wp:group -->',
+		SPACER,
+	],
+	'before-after-preset-collection-carousel': [
+		...[ 4, 2, 3, 7, 1 ].map( ( count ) =>
+			comparisons(
+				COLLECTION,
+				...Array.from( { length: count }, ( _, index ) => ( {
+					title: `Kitchen ${ index + 1 }`,
+					textHtml: 'New fronts and a <a href="/ready/">plan</a>.',
+				} ) )
+			)
+		),
+		comparisons( { ...COLLECTION, contentLayout: 'hero' }, HERO, HERO, HERO ),
 		SPACER,
 	],
 	'before-after-swapped': [ comparison( { swapSides: true } ) ],

@@ -11,7 +11,8 @@
     "fade",
     "spotlight",
     "side-by-side",
-    "case"
+    "case",
+    "collection"
   ],
   "allowedEffects": {},
   "totalAttributes": 475,

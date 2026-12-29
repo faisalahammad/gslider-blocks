@@ -2254,6 +2254,108 @@ test( 'a comparison lists its presets in the panel and in the toolbar', async ( 
 	await expect.poll( type ).toBe( 'fade' );
 } );
 
+test( 'the preset Collection puts the cases in a carousel, and one undo takes them back', async ( {
+	page,
+} ) => {
+	const { frame } = await newComparison( page );
+	const change = ( attributes ) =>
+		page.evaluate( ( changed ) => {
+			const { select, dispatch } = window.wp.data;
+			const [ block ] = select( 'core/block-editor' )
+				.getBlocks()
+				.filter(
+					( { name } ) => name === 'gslider-blocks/before-after'
+				);
+			dispatch( 'core/block-editor' ).selectBlock( block.clientId );
+			if ( changed ) {
+				dispatch( 'core/block-editor' ).updateBlockAttributes(
+					block.clientId,
+					{
+						...changed,
+						items: [ 'One', 'Two', 'Three' ].map(
+							( title, index ) => ( {
+								...block.attributes.items[ 0 ],
+								id: `case${ index }`,
+								title,
+							} )
+						),
+					}
+				);
+			}
+			return select( 'core/block-editor' ).getBlock( block.clientId )
+				.attributes;
+		}, attributes );
+	await change( {
+		showNavigation: { Desktop: false, Tablet: false, Mobile: false },
+	} );
+	await expect( frame ).toHaveCount( 3 );
+	const first = await change();
+	const pick = async ( name ) => {
+		await page
+			.getByRole( 'toolbar', { name: 'Block tools' } )
+			.getByRole( 'button', { name: 'Preset', exact: true } )
+			.click();
+		await page
+			.getByRole( 'menu', { name: 'Preset', exact: true } )
+			.getByRole( 'menuitem', { name } )
+			.click();
+	};
+	await pick( 'Collection' );
+	const wrapper = frame
+		.first()
+		.locator(
+			'xpath=ancestor::*[contains(@class, "gslider-before-after-wrapper")]'
+		);
+	await expect( wrapper ).toHaveClass( /has-layout-carousel/ );
+	const track = wrapper.locator( '.swiper.swiper-initialized' );
+	await expect( track ).toBeVisible();
+	const count = wrapper.locator( '.gslider-before-after-count' );
+	await expect( count ).toHaveText( '01 / 03' );
+	// What shows of each case.
+	const widths = () =>
+		track.evaluate( ( element ) => {
+			const frameBox = element.getBoundingClientRect();
+			return [ ...element.querySelectorAll( '.swiper-slide' ) ].map(
+				( slide ) => {
+					const box = slide.getBoundingClientRect();
+					return Math.max(
+						0,
+						Math.round(
+							Math.min( box.right, frameBox.right ) -
+								Math.max( box.left, frameBox.left )
+						)
+					);
+				}
+			);
+		} );
+	const whole =
+		( await track.evaluate( ( { clientWidth } ) => clientWidth ) ) - 36;
+	await expect.poll( widths ).toEqual( [ whole, 24, 0 ] );
+	// The canvas does not go around: the last case has the one before it.
+	await wrapper.locator( '.swiper-pagination-bullet' ).nth( 2 ).click();
+	await expect( count ).toHaveText( '03 / 03' );
+	await expect.poll( widths ).toEqual( [ 0, 24, whole ] );
+
+	await page.evaluate( () =>
+		window.wp.data.dispatch( 'core/editor' ).undo()
+	);
+	await expect( wrapper ).not.toHaveClass( /is-cases-carousel/ );
+	expect( await change() ).toEqual( first );
+
+	// The default preset leaves nothing of the carousel behind.
+	await pick( 'Collection' );
+	await expect( track ).toBeVisible();
+	await pick( 'Slider' );
+	await expect( wrapper ).toHaveClass( /is-cases-stack/ );
+	expect( await change() ).toMatchObject( {
+		collectionLayout: 'stack',
+		infiniteLoop: false,
+		showCaseCount: false,
+		showNavigation: { Desktop: true, Tablet: true, Mobile: false },
+		navigationArrowPosition: 'center',
+	} );
+} );
+
 test( 'a comparison from the inserter has the look of the default preset, an older one keeps its own', async ( {
 	page,
 } ) => {

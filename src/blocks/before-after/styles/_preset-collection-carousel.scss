@@ -1,0 +1,139 @@
+@use "fit-screen" as *;
+
+/*
+ * The preset Collection, layout Carousel: one large case, the edge of the next
+ * one beside it, and one row with the count, the dots and the arrows. The rest
+ * of its look is in the values of `presets/presetCollection.tsx`. A single case
+ * is no carousel: it has the full width and no controls.
+ */
+
+/* 0 with one case in view. With more of them no edge shows, and this is 1. */
+$many: clamp(0, var(--gslider-per-view, 1) - 1, 1);
+
+/* The gap between two cases, and what shows of the next one. */
+$edge: calc(36px * (1 - #{$many}));
+
+/* A pause button of a case is no dot and no arrow. */
+$arrows: ".swiper-button-prev, .swiper-button-next";
+$dots: "> .swiper-pagination-bullets:not(.swiper-pagination-bullets-dynamic, .is-numbers, .is-lines)";
+
+/* The settings write a border for the arrows, but not how wide it is. */
+:where(.is-preset-collection.has-layout-carousel.is-cases-carousel) :where(#{$arrows}) {
+	box-shadow: inset 0 0 0 1px #c3c9d0;
+}
+
+:where(.is-preset-collection.has-layout-carousel) .gslider-before-after-count {
+	font-weight: 700;
+}
+
+.is-preset-collection.has-layout-carousel {
+
+	@include fit-screen;
+}
+
+.is-preset-collection.has-layout-carousel.is-cases-carousel {
+
+	/* Swiper takes it off the width of a slide. */
+	> .swiper {
+		// A split and a hero give it a width, which has to hold the edge too.
+		box-sizing: border-box;
+		padding-inline-end: $edge;
+	}
+
+	/*
+	 * No case follows the last one with two cases, which cannot go around, and
+	 * in the canvas, which never does. The last one then stands at the end of
+	 * the row, and the edge of the one before it shows.
+	 */
+	> .swiper > .swiper-wrapper {
+		// Swiper sets how long, for both.
+		transition-property: transform, translate;
+
+		&:has(> .swiper-slide-active:last-child) {
+			translate: 36px 0;
+
+			&:dir(rtl) {
+				translate: -36px 0;
+			}
+		}
+	}
+
+	.swiper-slide {
+		transition: opacity 300ms;
+
+		/* The first one is in view until Swiper has started. */
+		&:not(.swiper-slide-active, :where(.swiper:not(.swiper-initialized) > * > :first-child)) {
+			opacity: calc(0.55 + 0.45 * #{$many});
+
+			.gslider-before-after-label {
+				opacity: calc(var(--gslider-ba-label-opacity, 1) * #{$many});
+			}
+		}
+	}
+
+	/*
+	 * The edge is there to be seen: a press on it moves no divider. The script
+	 * marks the controls of a case that is out of view.
+	 */
+	.swiper-slide:not(.swiper-slide-active):has([data-gslider-tabindex]) {
+		pointer-events: none;
+	}
+
+	/* The dots follow the count. */
+	#{$dots} {
+		--swiper-pagination-bullet-horizontal-gap: 7px;
+
+		box-sizing: border-box;
+		justify-content: flex-start;
+		padding-inline-start: 56px;
+
+		.swiper-pagination-bullet {
+			position: relative;
+			transform: none;
+
+			/* 24px wide and 44px high to press. Two of them never overlap. */
+			&::after {
+				content: "";
+				position: absolute;
+				inset: -17px -7px;
+			}
+		}
+	}
+
+	/* Without scripts the row scrolls sideways, and each case is whole then. */
+	@media (scripting: none) {
+
+		> .swiper {
+			padding-inline-end: 0;
+		}
+
+		.swiper-slide:nth-child(n),
+		.swiper-slide:nth-child(n) .gslider-before-after-label {
+			opacity: 1;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+
+		.swiper-slide {
+			transition: none;
+		}
+	}
+
+	/* The system takes the backgrounds and the shadow away. */
+	@media (forced-colors: active) {
+
+		:is(#{$arrows}) {
+			border: 1px solid;
+		}
+
+		.swiper-pagination-bullet {
+			background: ButtonText;
+			forced-color-adjust: none;
+
+			&-active {
+				background: Highlight;
+			}
+		}
+	}
+}

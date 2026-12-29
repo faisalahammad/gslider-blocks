@@ -156,6 +156,48 @@ export const baseStyles = {
 	collectionLayout: 'stack',
 	casesGap: unset,
 
+	/* Carousel of the cases, as far as a preset sets it */
+	carouselPerColumn: allDevices( 1 ),
+	carouselPerColumnGap: { Desktop: 24, Tablet: 24, Mobile: 16 },
+	infiniteLoop: false,
+	speed: allDevices( 800 ),
+	showNavigation: { Desktop: true, Tablet: true, Mobile: false },
+	showPagination: allDevices( true ),
+	showCaseCount: false,
+
+	/* Its arrows */
+	navigationArrowPositionType: 'outside',
+	navigationArrowPosition: 'center',
+	navigationArrowPositionOutsidePadding: {
+		Desktop: '56',
+		Tablet: '56',
+		Mobile: '40',
+	},
+	navigationArrowPositionOutsidePaddingUnits: allDevices( 'px' ),
+	navigationArrowWidth: { Desktop: '46', Tablet: '46', Mobile: '32' },
+	navigationArrowWidthUnits: allDevices( 'px' ),
+	navigationArrowHeight: { Desktop: '46', Tablet: '46', Mobile: '32' },
+	navigationArrowHeightUnits: allDevices( 'px' ),
+	navigationArrowSize: { Desktop: '16', Tablet: '16', Mobile: '14' },
+	navigationArrowSizeUnits: allDevices( 'px' ),
+	navigationArrowColor: '#333333',
+	navigationArrowNormalClassicColor: '#d2d2d2c7',
+	navigationArrowHoverClassicColor: '#787878b8',
+
+	/* Its pagination */
+	paginationType: 'bullets',
+	paginationPositionType: 'outside',
+	paginationNormalDotsBgColor: '#333333',
+	paginationActiveDotsBgColor: '',
+	paginationNormalDotsWidth: unset,
+	paginationNormalDotsWidthUnits: allDevices( 'px' ),
+	paginationNormalDotsHeight: unset,
+	paginationNormalDotsHeightUnits: allDevices( 'px' ),
+	paginationActiveDotsWidth: unset,
+	paginationActiveDotsWidthUnits: allDevices( 'px' ),
+	paginationActiveDotsHeight: unset,
+	paginationActiveDotsHeightUnits: allDevices( 'px' ),
+
 	/* Card of the case */
 	caseCardBackgroundColor: '',
 	caseCardPaddingUnits: allDevices( 'px' ),

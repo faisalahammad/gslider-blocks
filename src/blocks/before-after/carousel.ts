@@ -4,6 +4,7 @@
  */
 
 /* eslint-disable import/no-unresolved */
+import type { SwiperElement } from '@Carousel/types';
 import initCarousels from '@Carousel/view';
 import { onReducedMotionChange } from '@Utils/animation-utils';
 import alignArrows from './arrowOffset';
@@ -11,6 +12,56 @@ import { bindCaseCount } from './caseCount';
 
 const WRAPPER = '.gslider-before-after-wrapper.is-cases-carousel';
 const PAUSE = 'gslider-play-pause';
+
+/**
+ * Has a case after the one in view at all times, for a carousel that shows its
+ * edge. A loop of Swiper goes on to its last slide, and only moves the first one
+ * behind it on the next step. Here that is done before the step.
+ * Its option `loopAdditionalSlides` does this only from six cases on: with
+ * fewer, `loopFix()` lowers the number of slides it keeps ahead to one.
+ *
+ * Two cases have none to spare. The same for a dot that goes from the first
+ * slide to the last one: the first is still in view then.
+ *
+ * @param wrapper Wrapper of the block.
+ */
+const keepNextCase = ( wrapper: HTMLElement ) => {
+	const swiper = wrapper.querySelector< SwiperElement >( '.swiper' )?.swiper;
+	if ( ! swiper ) {
+		return;
+	}
+	const { slideTo } = swiper;
+	swiper.slideTo = ( index = 0, ...rest ) => {
+		const { activeIndex, params, slides } = swiper;
+		const target = slides[ index ];
+		if (
+			params.loop &&
+			params.slidesPerView === 1 &&
+			slides.length > 2 &&
+			index === slides.length - 1 &&
+			activeIndex > 0
+		) {
+			// Where the slides are now, also in the middle of a swipe.
+			const from = swiper.getTranslate();
+			const start = swiper.slidesGrid[ activeIndex ];
+			swiper.loopFix( {
+				direction: 'next',
+				activeSlideIndex: index,
+				slideTo: false,
+			} );
+			const place = Array.from( swiper.slides ).indexOf( target );
+			const moved = index - place;
+			const shift = start - swiper.slidesGrid[ activeIndex - moved ];
+			swiper.activeIndex = activeIndex - moved;
+			swiper.setTransition( 0 );
+			swiper.setTranslate( from + shift );
+			// The browser has to see this place before the glide begins.
+			wrapper.getBoundingClientRect();
+			return slideTo.call( swiper, place, ...rest );
+		}
+		return slideTo.call( swiper, index, ...rest );
+	};
+};
 
 document.addEventListener( 'DOMContentLoaded', () => {
 	// The start-up takes the first button of this class for the one that pauses
@@ -23,11 +74,15 @@ document.addEventListener( 'DOMContentLoaded', () => {
 
 	const wrappers = document.querySelectorAll< HTMLElement >( WRAPPER );
 	wrappers.forEach( ( wrapper ) => alignArrows( wrapper ) );
-	wrappers.forEach( bindCaseCount );
+	const bind = () => {
+		wrappers.forEach( bindCaseCount );
+		wrappers.forEach( keepNextCase );
+	};
+	bind();
 	// The shared code starts a new Swiper when motion is allowed again.
 	onReducedMotionChange( ( isReduced ) => {
 		if ( ! isReduced ) {
-			wrappers.forEach( bindCaseCount );
+			bind();
 		}
 	} );
 } );

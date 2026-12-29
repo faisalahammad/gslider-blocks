@@ -625,3 +625,310 @@ test.describe( 'the count', () => {
 		await expect( count ).toHaveText( '05 / 07' );
 	} );
 } );
+
+test.describe( 'the preset Collection', () => {
+	const PATH = 'before-after-preset-collection-carousel';
+	/** How many cases the blocks of the page have. */
+	const COUNTS = [ 4, 2, 3, 7 ];
+
+	/**
+	 * What shows of the cases, from the start of a line on.
+	 *
+	 * @param {Object} slider The slider.
+	 * @return {Promise<string[]>} The place of each one from 1, its width, and a mark on the case in view.
+	 */
+	const shown = ( slider ) =>
+		slider.track.evaluate( ( element ) => {
+			const frame = element.getBoundingClientRect();
+			const { direction } =
+				element.ownerDocument.defaultView.getComputedStyle( element );
+			return [ ...element.querySelectorAll( '.swiper-slide' ) ]
+				.map( ( slide ) => {
+					const box = slide.getBoundingClientRect();
+					const width =
+						Math.min( box.right, frame.right ) -
+						Math.max( box.left, frame.left );
+					return {
+						left: box.left,
+						width,
+						text: `${
+							slide.textContent.match( /Kitchen (\d)/ )[ 1 ]
+						}${
+							slide.classList.contains( 'swiper-slide-active' )
+								? '*'
+								: ''
+						} ${ Math.round( width ) }`,
+					};
+				} )
+				.filter( ( { width } ) => width > 1 )
+				.sort(
+					( a, b ) =>
+						( a.left - b.left ) * ( direction === 'rtl' ? -1 : 1 )
+				)
+				.map( ( { text } ) => text );
+		} );
+
+	for ( const [ dir, width ] of [
+		[ 'ltr', 1280 ],
+		[ 'rtl', 820 ],
+		[ 'ltr', 390 ],
+	] ) {
+		test( `shows the edge of the next case at every step, ${ dir } at ${ width } px`, async ( {
+			page,
+		} ) => {
+			await page.setViewportSize( { width, height: 900 } );
+			// Each step is over at once. A test below looks at one that moves.
+			await page.emulateMedia( { reducedMotion: 'reduce' } );
+			if ( dir === 'rtl' ) {
+				await mirror( page );
+			}
+			for ( const [ index, count ] of COUNTS.entries() ) {
+				const { slider } = await open( page, index, false, PATH );
+				const whole =
+					( await slider.track.evaluate(
+						( { clientWidth } ) => clientWidth
+					) ) - 36;
+				let current = 1;
+				let isAtEnd = false;
+				const expectEdge = async () => {
+					const next = ( current % count ) + 1;
+					// Two cases have none to spare: the last one has the other at its side.
+					await expect
+						.poll( () => shown( slider ) )
+						.toEqual(
+							count === 2 && isAtEnd
+								? [ `${ next } 24`, `${ current }* ${ whole }` ]
+								: [ `${ current }* ${ whole }`, `${ next } 24` ]
+						);
+				};
+				await expectEdge();
+				for ( let step = 0; step <= count; step++ ) {
+					await slider.next.click();
+					current = ( current % count ) + 1;
+					isAtEnd = true;
+					await expectEdge();
+				}
+				isAtEnd = false;
+				for ( let step = 0; step < 2; step++ ) {
+					await slider.prev.click();
+					current = ( ( current - 2 + count ) % count ) + 1;
+					await expectEdge();
+				}
+			}
+		} );
+	}
+
+	for ( const width of [ 1280, 390 ] ) {
+		test( `has its look at ${ width } px, with one row under the cases`, async ( {
+			page,
+		} ) => {
+			await page.setViewportSize( { width, height: 900 } );
+			const { slider, first } = await open( page, 0, false, PATH );
+			const { root, dots } = slider;
+			const count = root.locator( '.gslider-before-after-count' );
+			const frame = await first.frame.boundingBox();
+			expect( frame.width / frame.height ).toBeCloseTo(
+				width === 390 ? 1 : 16 / 9,
+				1
+			);
+			const next = root.locator( '.swiper-slide' ).nth( 1 );
+			await expect( next ).toHaveCSS( 'opacity', '0.55' );
+			await expect(
+				next.locator( '.gslider-before-after-label' ).first()
+			).toHaveCSS( 'opacity', '0' );
+			await expect( slider.next ).toHaveCSS( 'box-shadow', /inset/ );
+
+			const [ text, active, dot, last, prev, arrow, slides ] =
+				await Promise.all(
+					[
+						count,
+						dots.nth( 0 ),
+						dots.nth( 1 ),
+						dots.nth( 3 ),
+						slider.prev,
+						slider.next,
+						slider.track,
+					].map( ( locator ) => locator.boundingBox() )
+				);
+			expect( [ active.width, active.height ] ).toEqual( [ 24, 10 ] );
+			expect( [ dot.width, dot.height ] ).toEqual( [ 10, 10 ] );
+			expect( [ arrow.width, arrow.height ] ).toEqual( [ 44, 44 ] );
+			expect( text.x ).toBeCloseTo( slides.x, 0 );
+			expect( text.x + text.width ).toBeLessThan( active.x );
+			expect( last.x + last.width + 7 ).toBeLessThan( prev.x );
+			expect( arrow.x + arrow.width ).toBeCloseTo(
+				slides.x + slides.width,
+				0
+			);
+			const middle = arrow.y + 22;
+			for ( const box of [ text, active, dot ] ) {
+				expect(
+					Math.abs( box.y + box.height / 2 - middle )
+				).toBeLessThanOrEqual( 1 );
+			}
+			expect( text.y ).toBeGreaterThan( slides.y + slides.height );
+
+			// At the corner of its press area, not on the dot.
+			await page.mouse.click( dot.x - 5, dot.y - 15 );
+			await expect( count ).toHaveText( '02 / 04' );
+
+			// More cases have no dots, and a single one has no controls.
+			const blocks = page.locator( '.gslider-before-after-wrapper' );
+			// With the content over the picture the edge is in the block too.
+			const hero = await Promise.all(
+				[ blocks.nth( 5 ), blocks.nth( 5 ).locator( '.swiper' ) ].map(
+					( locator ) => locator.boundingBox()
+				)
+			);
+			expect( hero[ 1 ].width ).toBeCloseTo( hero[ 0 ].width, 0 );
+
+			await expect(
+				blocks.nth( 3 ).locator( '.swiper-pagination' )
+			).toBeHidden();
+			const single = blocks.nth( 4 );
+			await expect( single ).not.toHaveClass( /is-cases-carousel/ );
+			await expect( single.locator( '.swiper-button-next' ) ).toHaveCount(
+				0
+			);
+			expect(
+				(
+					await single
+						.locator( '.gslider-before-after-frame' )
+						.boundingBox()
+				).width
+			).toBeCloseTo( slides.width, 0 );
+		} );
+	}
+
+	for ( const dir of [ 'ltr', 'rtl' ] ) {
+		test( `leaves the picture to the divider and the edge alone, ${ dir }`, async ( {
+			page,
+			browserName,
+		} ) => {
+			if ( dir === 'rtl' ) {
+				await mirror( page );
+			}
+			const { slider, first } = await open( page, 0, false, PATH );
+			first.isMirrored = dir === 'rtl';
+			const before = await shown( slider );
+			await first.drag( 20 );
+			await page.mouse.click( ...( await first.point( 70, 60 ) ) );
+			expect( await shown( slider ) ).toEqual( before );
+			const values = await valuesOf( slider.root );
+			expect( values[ 0 ] ).not.toBe( '50' );
+
+			const box = await slider.track.boundingBox();
+			await page.mouse.click(
+				dir === 'rtl' ? box.x + 10 : box.x + box.width - 10,
+				box.y + 100
+			);
+			await slider.settle();
+			expect( await valuesOf( slider.root ) ).toEqual( values );
+			expect( await shown( slider ) ).toEqual( before );
+
+			// From its last link to the arrows, not to the case at the edge.
+			await slider.press( slider.next );
+			const link = slider.root.locator( '.swiper-slide-active a' );
+			await link.focus();
+			// Safari goes to links and buttons with Option and Tab only.
+			const key = browserName === 'webkit' ? 'Alt+Tab' : 'Tab';
+			await page.keyboard.press( key );
+			await expect( slider.prev ).toBeFocused();
+			await page.keyboard.press( `Shift+${ key }` );
+			await expect( link ).toBeFocused();
+			expect( await valuesOf( slider.root ) ).toEqual( values );
+		} );
+	}
+
+	test( 'never has an empty place beside the case while it moves', async ( {
+		page,
+	} ) => {
+		const { slider } = await open( page, 2, false, PATH );
+		const holes = await slider.root.evaluate( async ( root ) => {
+			const { requestAnimationFrame } = root.ownerDocument.defaultView;
+			const track = root.querySelector( '.swiper' );
+			const slides = [ ...root.querySelectorAll( '.swiper-slide' ) ];
+			const found = [];
+			for ( let press = 0; press < 5; press++ ) {
+				root.querySelector( '.swiper-button-next' ).click();
+				const start = Date.now();
+				let most = 0;
+				while ( Date.now() - start < 700 ) {
+					await new Promise( requestAnimationFrame );
+					const { left, right } = track.getBoundingClientRect();
+					const seen = slides
+						.map( ( slide ) => slide.getBoundingClientRect() )
+						.filter(
+							( box ) =>
+								box.right > left + 1 && box.left < right - 1
+						);
+					const empty =
+						right -
+						left -
+						seen.reduce(
+							( sum, box ) =>
+								sum +
+								Math.min( box.right, right ) -
+								Math.max( box.left, left ),
+							0
+						);
+					most = Math.max( most, empty );
+				}
+				found.push( Math.round( most ) );
+			}
+			return found;
+		} );
+		// Only the gaps: at most two of 12 px are in view, and a rounding.
+		holes.forEach( ( hole ) => expect( hole ).toBeLessThanOrEqual( 26 ) );
+	} );
+
+	for ( const dir of [ 'ltr', 'rtl' ] ) {
+		test( `goes on from where a swipe on the text ends, ${ dir }`, async ( {
+			page,
+		} ) => {
+			const way = dir === 'rtl' ? 1 : -1;
+			if ( dir === 'rtl' ) {
+				await mirror( page );
+			}
+			const { slider } = await open( page, 0, false, PATH );
+			await slider.press( slider.next );
+			await slider.press( slider.next );
+			const title = await slider.root
+				.locator( '.swiper-slide-active .gslider-before-after-title' )
+				.boundingBox();
+			const x = title.x + title.width / 2 - way * 100;
+			const y = title.y + title.height / 2;
+			await page.mouse.move( x, y );
+			await page.mouse.down();
+			await page.mouse.move( x + way * 200, y, { steps: 8 } );
+			const left = () =>
+				slider.track.evaluate(
+					( { swiper, ownerDocument } ) =>
+						new Promise( ( done ) =>
+							ownerDocument.defaultView.requestAnimationFrame(
+								() =>
+									done(
+										[ ...swiper.slides ]
+											.find( ( { textContent } ) =>
+												textContent.includes(
+													'Kitchen 4'
+												)
+											)
+											.getBoundingClientRect().left
+									)
+							)
+						)
+				);
+			const held = await left();
+			// The last case is the one it goes to: the first moves behind it here.
+			await page.mouse.up();
+			const released = await left();
+			const further = ( released - held ) * way;
+			expect( further ).toBeGreaterThanOrEqual( -1 );
+			expect( further ).toBeLessThan( 250 );
+			await expect
+				.poll( async () => ( await shown( slider ) )[ 0 ] )
+				.toMatch( /^4\*/ );
+		} );
+	}
+} );

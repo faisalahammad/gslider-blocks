@@ -223,10 +223,11 @@ const STAYS = [
 	// Made from the spacing boxes, or the state of a control.
 	/(CssStyle|Switcher|Link)$/,
 ];
-/** How the author has set the carousel. No preset uses it yet. */
+/** The shared carousel has many settings: those that no preset needs stay. */
 const carousel = { ...carouselAttributes, ...casesCarouselAttributes };
 const stays = ( name ) =>
-	name in carousel || STAYS.some( ( pattern ) => pattern.test( name ) );
+	( name in carousel && ! ( name in baseStyles ) ) ||
+	STAYS.some( ( pattern ) => pattern.test( name ) );
 
 describe( 'Every attribute', () => {
 	it( 'is set by the presets or stays, so a new one has to choose', () => {

@@ -465,4 +465,16 @@ export default [
 			),
 		},
 	},
+	{
+		name: 'preset-collection-carousel',
+		attributes: {
+			...defaults,
+			...buildPresetUpdates(
+				'collection',
+				defaults,
+				BEFORE_AFTER_PRESETS
+			),
+			items: [ {}, {} ],
+		},
+	},
 ];

@@ -3199,5 +3199,145 @@
 				}
 			]
 		}
+	},
+	{
+		"name": "preset-collection-carousel",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"presetStyle": "collection",
+			"presetLayout": "carousel",
+			"collectionLayout": "carousel",
+			"carouselPerColumnGap": {
+				"Desktop": 12,
+				"Tablet": 12,
+				"Mobile": 12
+			},
+			"infiniteLoop": true,
+			"speed": {
+				"Desktop": 550,
+				"Tablet": 550,
+				"Mobile": 550
+			},
+			"showNavigation": {
+				"Desktop": true,
+				"Tablet": true,
+				"Mobile": true
+			},
+			"showCaseCount": true,
+			"navigationArrowPosition": "bottom-right",
+			"navigationArrowPositionOutsidePadding": {
+				"Desktop": "64",
+				"Tablet": "64",
+				"Mobile": "64"
+			},
+			"navigationArrowWidth": {
+				"Desktop": "44",
+				"Tablet": "44",
+				"Mobile": "44"
+			},
+			"navigationArrowHeight": {
+				"Desktop": "44",
+				"Tablet": "44",
+				"Mobile": "44"
+			},
+			"navigationArrowSize": {
+				"Desktop": "18",
+				"Tablet": "18",
+				"Mobile": "18"
+			},
+			"navigationArrowColor": "#0e1216",
+			"navigationArrowNormalClassicColor": "#ffffff",
+			"navigationArrowHoverClassicColor": "#eceef1",
+			"paginationNormalDotsBgColor": "#76808c",
+			"paginationActiveDotsBgColor": "#0e1216",
+			"paginationNormalDotsWidth": {
+				"Desktop": "10",
+				"Tablet": "10",
+				"Mobile": "10"
+			},
+			"paginationNormalDotsHeight": {
+				"Desktop": "10",
+				"Tablet": "10",
+				"Mobile": "10"
+			},
+			"paginationActiveDotsWidth": {
+				"Desktop": "24",
+				"Tablet": "24",
+				"Mobile": "24"
+			},
+			"paginationActiveDotsHeight": {
+				"Desktop": "10",
+				"Tablet": "10",
+				"Mobile": "10"
+			},
+			"aspectRatio": {
+				"Desktop": "16/9",
+				"Tablet": "16/9",
+				"Mobile": "1/1"
+			},
+			"frameBorderRadiusDesktop": {
+				"top": "16",
+				"right": "16",
+				"bottom": "16",
+				"left": "16"
+			},
+			"frameBorderRadiusDesktopCssStyle": "16px 16px 16px 16px",
+			"frameBorderRadiusTablet": {
+				"top": "16",
+				"right": "16",
+				"bottom": "16",
+				"left": "16"
+			},
+			"frameBorderRadiusTabletCssStyle": "16px 16px 16px 16px",
+			"frameBorderRadiusMobile": {
+				"top": "16",
+				"right": "16",
+				"bottom": "16",
+				"left": "16"
+			},
+			"frameBorderRadiusMobileCssStyle": "16px 16px 16px 16px",
+			"handleSize": {
+				"Desktop": "44",
+				"Tablet": "44",
+				"Mobile": "44"
+			},
+			"labelColor": "#ffffff",
+			"labelBackgroundColor": "#0e1216b3",
+			"labelFontSize": {
+				"Desktop": "13",
+				"Tablet": "13",
+				"Mobile": "13"
+			},
+			"labelFontWeight": "600",
+			"caseTitleFontSize": {
+				"Desktop": "18",
+				"Tablet": "18",
+				"Mobile": "18"
+			},
+			"caseTitleFontWeight": "700",
+			"items": [
+				{
+					"id": "case1",
+					"beforeUrl": "https://example.com/before.jpg",
+					"afterUrl": "https://example.com/after.jpg",
+					"title": "North wall",
+					"textHtml": "Two days of work."
+				},
+				{
+					"id": "case2",
+					"beforeUrl": "https://example.com/before.jpg",
+					"afterUrl": "https://example.com/after.jpg",
+					"title": "Kitchen",
+					"textHtml": "New fronts, old floor."
+				},
+				{
+					"id": "case3",
+					"beforeUrl": "https://example.com/before.jpg",
+					"afterUrl": "https://example.com/after.jpg",
+					"title": "Garden",
+					"textHtml": ""
+				}
+			]
+		}
 	}
 ]
