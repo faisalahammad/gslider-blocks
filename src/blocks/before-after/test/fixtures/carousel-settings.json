@@ -1,0 +1,292 @@
+[
+	{
+		"name": "defaults, many cases",
+		"count": 9,
+		"attributes": {
+			"blockId": "gslider-1a2b3c4d"
+		},
+		"settings": {
+			"effect": "slide",
+			"breakpoints": {
+				"0": {
+					"slidesPerView": 1,
+					"spaceBetween": 16,
+					"speed": 800,
+					"autoplay": false,
+					"navigation": {
+						"enabled": false
+					},
+					"pagination": {
+						"enabled": true
+					}
+				},
+				"768": {
+					"slidesPerView": 1,
+					"spaceBetween": 24,
+					"speed": 800,
+					"autoplay": false,
+					"navigation": {
+						"enabled": true
+					},
+					"pagination": {
+						"enabled": true
+					}
+				},
+				"1025": {
+					"slidesPerView": 1,
+					"spaceBetween": 24,
+					"speed": 800,
+					"autoplay": false,
+					"navigation": {
+						"enabled": true
+					},
+					"pagination": {
+						"enabled": true
+					}
+				}
+			},
+			"loop": false,
+			"autoplay": false,
+			"allowTouchMove": true,
+			"mousewheel": false,
+			"keyboard": false,
+			"navigation": {
+				"enabled": true,
+				"nextEl": ".gslider-1a2b3c4d .swiper-button-next",
+				"prevEl": ".gslider-1a2b3c4d .swiper-button-prev",
+				"addIcons": false
+			},
+			"pagination": {
+				"enabled": true,
+				"el": ".gslider-1a2b3c4d .gslider-before-after-pagination",
+				"type": "bullets",
+				"dynamicBullets": true,
+				"clickable": true
+			},
+			"a11y": {
+				"prevSlideMessage": "Previous case",
+				"nextSlideMessage": "Next case"
+			}
+		}
+	},
+	{
+		"name": "numbers, two in view",
+		"count": 4,
+		"attributes": {
+			"blockId": "gslider-1a2b3c4d",
+			"carouselPerColumn": {
+				"Desktop": "2.5",
+				"Tablet": 2,
+				"Mobile": ""
+			},
+			"carouselPerColumnGap": {
+				"Desktop": "30",
+				"Tablet": 0,
+				"Mobile": "x"
+			},
+			"speed": {
+				"Desktop": 400,
+				"Tablet": "600"
+			},
+			"slidesPerStep": {
+				"Desktop": 0,
+				"Tablet": 5,
+				"Mobile": -1
+			},
+			"infiniteLoop": true,
+			"keyboardNavigation": true,
+			"dynamicBullets": true,
+			"showNavigation": {
+				"Desktop": true,
+				"Tablet": false,
+				"Mobile": false
+			},
+			"showPagination": {
+				"Desktop": false,
+				"Tablet": false,
+				"Mobile": false
+			},
+			"paginationType": "numbers"
+		},
+		"settings": {
+			"effect": "slide",
+			"breakpoints": {
+				"0": {
+					"slidesPerView": 1,
+					"spaceBetween": 16,
+					"speed": 800,
+					"autoplay": false,
+					"navigation": {
+						"enabled": false
+					},
+					"pagination": {
+						"enabled": true
+					},
+					"slidesPerGroup": 1
+				},
+				"768": {
+					"slidesPerView": 2,
+					"spaceBetween": 0,
+					"speed": 600,
+					"autoplay": false,
+					"navigation": {
+						"enabled": false
+					},
+					"pagination": {
+						"enabled": true
+					},
+					"slidesPerGroup": 2
+				},
+				"1025": {
+					"slidesPerView": 2.5,
+					"spaceBetween": 30,
+					"speed": 400,
+					"autoplay": false,
+					"navigation": {
+						"enabled": true
+					},
+					"pagination": {
+						"enabled": false
+					},
+					"slidesPerGroup": 2
+				}
+			},
+			"loop": true,
+			"autoplay": false,
+			"allowTouchMove": true,
+			"mousewheel": false,
+			"keyboard": {
+				"enabled": true,
+				"onlyInViewport": true,
+				"pageUpDown": false
+			},
+			"navigation": {
+				"enabled": true,
+				"nextEl": ".gslider-1a2b3c4d .swiper-button-next",
+				"prevEl": ".gslider-1a2b3c4d .swiper-button-prev",
+				"addIcons": false
+			},
+			"pagination": {
+				"enabled": true,
+				"el": ".gslider-1a2b3c4d .gslider-before-after-pagination",
+				"type": "bullets",
+				"dynamicBullets": false,
+				"clickable": true,
+				"renderNumbers": true
+			},
+			"a11y": {
+				"prevSlideMessage": "Previous case",
+				"nextSlideMessage": "Next case"
+			}
+		}
+	},
+	{
+		"name": "a scrollbar, centered, with a wheel",
+		"count": 3,
+		"attributes": {
+			"carouselPerColumn": {
+				"Desktop": 3,
+				"Tablet": 3,
+				"Mobile": 1
+			},
+			"slidesPerStep": {
+				"Desktop": 2,
+				"Tablet": 2,
+				"Mobile": 1
+			},
+			"centeredSlides": true,
+			"mousewheelControl": true,
+			"showNavigation": {
+				"Desktop": false,
+				"Tablet": false,
+				"Mobile": false
+			},
+			"showPagination": {
+				"Desktop": true,
+				"Tablet": true,
+				"Mobile": false
+			},
+			"paginationType": "scrollbar"
+		},
+		"settings": {
+			"effect": "slide",
+			"breakpoints": {
+				"0": {
+					"slidesPerView": 1,
+					"spaceBetween": 16,
+					"speed": 800,
+					"autoplay": false,
+					"navigation": {
+						"enabled": false
+					},
+					"pagination": {
+						"enabled": false
+					},
+					"scrollbar": {
+						"enabled": true
+					}
+				},
+				"768": {
+					"slidesPerView": 3,
+					"spaceBetween": 24,
+					"speed": 800,
+					"autoplay": false,
+					"navigation": {
+						"enabled": false
+					},
+					"pagination": {
+						"enabled": false
+					},
+					"scrollbar": {
+						"enabled": true
+					}
+				},
+				"1025": {
+					"slidesPerView": 3,
+					"spaceBetween": 24,
+					"speed": 800,
+					"autoplay": false,
+					"navigation": {
+						"enabled": false
+					},
+					"pagination": {
+						"enabled": false
+					},
+					"scrollbar": {
+						"enabled": true
+					}
+				}
+			},
+			"loop": false,
+			"autoplay": false,
+			"allowTouchMove": true,
+			"mousewheel": true,
+			"keyboard": false,
+			"navigation": {
+				"enabled": false,
+				"nextEl": ".swiper-button-next",
+				"prevEl": ".swiper-button-prev",
+				"addIcons": false
+			},
+			"pagination": {
+				"enabled": false,
+				"el": ".gslider-before-after-pagination",
+				"type": "scrollbar",
+				"dynamicBullets": false,
+				"clickable": true
+			},
+			"scrollbar": {
+				"enabled": true,
+				"el": ".gslider-carousel-scrollbar",
+				"draggable": true,
+				"hide": false,
+				"snapOnRelease": true
+			},
+			"centeredSlides": true,
+			"a11y": {
+				"prevSlideMessage": "Previous case",
+				"nextSlideMessage": "Next case"
+			}
+		}
+	}
+]

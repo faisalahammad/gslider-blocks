@@ -1,5 +1,6 @@
 import { Button } from '@wordpress/components';
 import { __, sprintf } from '@wordpress/i18n';
+import type { ReactNode } from 'react';
 import {
 	ToolbarDeleteIcon,
 	ToolbarDuplicateIcon,
@@ -37,19 +38,31 @@ interface CaseButtonsProps {
 	/** Its place, from 1. */
 	place: number;
 	count: number;
+	/** Whether they only keep their room. */
+	isHidden: boolean;
 	onPress: ( action: CaseAction ) => void;
+	/** More buttons after them. */
+	children?: ReactNode;
 }
 
 /**
  * The buttons of one case on the canvas.
  *
- * @param props         Component properties.
- * @param props.place   Its place among the cases, from 1.
- * @param props.count   How many there are.
- * @param props.onPress Gets the name of the button.
+ * @param props          Component properties.
+ * @param props.place    Its place among the cases, from 1.
+ * @param props.count    How many there are.
+ * @param props.isHidden Whether they only keep their room.
+ * @param props.onPress  Gets the name of the button.
+ * @param props.children More buttons.
  * @return The buttons.
  */
-const CaseButtons = ( { place, count, onPress }: CaseButtonsProps ) => {
+const CaseButtons = ( {
+	place,
+	count,
+	isHidden,
+	onPress,
+	children,
+}: CaseButtonsProps ) => {
 	const isOff = {
 		up: place === 1,
 		down: place === count,
@@ -57,7 +70,10 @@ const CaseButtons = ( { place, count, onPress }: CaseButtonsProps ) => {
 		remove: count === 1,
 	};
 	return (
-		<div className="gslider-before-after-case-buttons">
+		<div
+			className="gslider-before-after-case-buttons"
+			style={ isHidden ? { visibility: 'hidden' } : undefined }
+		>
 			{ ( Object.keys( ICONS ) as CaseAction[] ).map( ( action ) => (
 				<Button
 					key={ action }
@@ -69,6 +85,7 @@ const CaseButtons = ( { place, count, onPress }: CaseButtonsProps ) => {
 					onClick={ () => ! isOff[ action ] && onPress( action ) }
 				/>
 			) ) }
+			{ children }
 		</div>
 	);
 };

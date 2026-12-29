@@ -17,12 +17,15 @@ import LoadGoogleFont from '@Utils/loadGoogleFont';
 import SwitchToBlockSettings from '@Utils/switchToBlockSettings';
 import useDerivedAttributes from '@Carousel/inspector/useDerivedAttributes';
 import useIconMarkup from '@Carousel/inspector/useIconMarkup';
+import { isCarousel, PAGINATION_CLASS } from './carouselSettings';
 import { compareTypeOf, hasLabels } from './compareTypes/features';
 import CaseButtons from './components/CaseButtons';
 import type { CaseAction } from './components/CaseButtons';
+import CaseCarousel from './components/CaseCarousel';
 import CaseList from './components/CaseList';
 import EditorCase from './components/EditorCase';
 import ImageToolbar from './components/ImageToolbar';
+import useEditorSlider from './components/useEditorSlider';
 import { chosenSides, imagesOf, shownItem } from './filterType';
 import Inspector from './inspector';
 import {
@@ -40,6 +43,7 @@ import useImageSize from './useImageSize';
 import useLibraryImages from './useLibraryImages';
 import useTabInside from './useTabInside';
 import wrapperProps from './wrapperProps';
+import type { PointerEvent } from 'react';
 import type { ComparisonItem, Device, EditProps } from './types';
 
 /** Editor-only attributes that must not make useBlockIdGenerator issue a new ID. */
@@ -139,6 +143,17 @@ export default function Edit( {
 		chosenPlace < 0 ? Math.min( chosenCase.place, count - 1 ) : chosenPlace;
 	const selectCase = ( place: number, changed = shownItems ) =>
 		setChosenCase( { key: keysOf( changed )[ place ] ?? '', place } );
+
+	const isInCarousel = isListed && isCarousel( attributes );
+	const swiperRef = useRef< HTMLDivElement >( null );
+	useEditorSlider( {
+		swiperRef,
+		attributes,
+		deviceType,
+		keys,
+		selectedCase,
+		onShowCase: selectCase,
+	} );
 
 	const imageSize = useImageSize( attributes.imageSize );
 	const shownAttributes = { ...attributes, items: shownItems, imageSize };
@@ -262,10 +277,40 @@ export default function Edit( {
 		);
 	};
 
-	const isActive = isSelected && ! preview;
+	// A press that selects the block shows its fields only when it is over. Shown
+	// before, they move the dot away from under the pointer.
+	const [ isOnDot, setIsOnDot ] = useState( false );
+	const onPointerDownCapture = ( {
+		target,
+	}: PointerEvent< HTMLElement > ) => {
+		const dots = ( target as Element ).closest( `.${ PAGINATION_CLASS }` );
+		if ( isSelected || ! dots ) {
+			return;
+		}
+		setIsOnDot( true );
+		// The click comes right after.
+		const release = () => setTimeout( () => setIsOnDot( false ) );
+		[ 'pointerup', 'pointercancel' ].forEach( ( name ) =>
+			dots.ownerDocument.addEventListener( name, release, { once: true } )
+		);
+	};
+
+	const isActive = isSelected && ! preview && ! isOnDot;
 	// A new block starts with its two placeholders and nothing else.
 	const hasButtons = isActive && items.length > 0;
 	useTabInside( wrapperRef, hasButtons );
+	// In a carousel they keep their room: the press that selects the block must
+	// not move a dot away under the pointer.
+	const hasButtonRow = isInCarousel ? ! preview : hasButtons;
+	const addButton = (
+		<Button
+			variant="secondary"
+			className="gslider-before-after-add-case"
+			onClick={ onAddCase }
+		>
+			{ __( 'Add case', 'gslider-blocks' ) }
+		</Button>
+	);
 	const renderCase = ( index: number ) => (
 		<>
 			<EditorCase
@@ -282,15 +327,44 @@ export default function Edit( {
 				onError={ showError }
 				wrapperRef={ wrapperRef }
 			/>
-			{ hasButtons && (
+			{ hasButtonRow && (
 				<CaseButtons
+					isHidden={ ! hasButtons }
 					place={ index + 1 }
 					count={ count }
 					onPress={ ( action ) => onCaseButton( index, action ) }
-				/>
+				>
+					{ isInCarousel && index === selectedCase && addButton }
+				</CaseButtons>
 			) }
 		</>
 	);
+
+	const itemClass = `gslider-before-after-item${
+		isInCarousel ? ' swiper-slide' : ''
+	}`;
+	const shownCases = keys.map( ( key, index ) => (
+		// The buttons in it take the keys, it only listens.
+		// eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions
+		<div
+			// React moves a case with its element, so that its images are not
+			// loaded again.
+			key={ key }
+			// Swiper gives a slide its role.
+			role={ isInCarousel ? undefined : 'presentation' }
+			className={
+				isActive && index === selectedCase
+					? `${ itemClass } is-selected-case`
+					: itemClass
+			}
+			// Not on the press: a field of the sidebar stores its text for the
+			// old case as it loses the focus.
+			onFocusCapture={ () => selectCase( index ) }
+			onClickCapture={ () => selectCase( index ) }
+		>
+			{ renderCase( index ) }
+		</div>
+	) );
 
 	return (
 		<>
@@ -311,43 +385,25 @@ export default function Edit( {
 			{ attributes.blockStyle && (
 				<style>{ attributes.blockStyle }</style>
 			) }
-			<div { ...blockProps } ref={ mergedRef }>
-				{ isListed ? (
-					<CaseList>
-						{ keys.map( ( key, index ) => (
-							// The buttons in it take the keys, it only listens.
-							// eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions
-							<div
-								// React moves a case with its element, so that its
-								// images are not loaded again.
-								key={ key }
-								role="presentation"
-								className={ `gslider-before-after-item${
-									isActive && index === selectedCase
-										? ' is-selected-case'
-										: ''
-								}` }
-								// Not on the press: a field of the sidebar stores its
-								// text for the old case as it loses the focus.
-								onFocusCapture={ () => selectCase( index ) }
-								onClickCapture={ () => selectCase( index ) }
-							>
-								{ renderCase( index ) }
-							</div>
-						) ) }
-					</CaseList>
-				) : (
-					renderCase( 0 )
-				) }
-				{ hasButtons && (
-					<Button
-						variant="secondary"
-						className="gslider-before-after-add-case"
-						onClick={ onAddCase }
+			<div
+				{ ...blockProps }
+				ref={ mergedRef }
+				onPointerDownCapture={ onPointerDownCapture }
+			>
+				{ isInCarousel && (
+					<CaseCarousel
+						attributes={ attributes }
+						swiperRef={ swiperRef }
 					>
-						{ __( 'Add case', 'gslider-blocks' ) }
-					</Button>
+						{ shownCases }
+					</CaseCarousel>
 				) }
+				{ isListed && ! isInCarousel && (
+					<CaseList>{ shownCases }</CaseList>
+				) }
+				{ ! isListed && renderCase( 0 ) }
+				{ /* A carousel has it in the slide: under the slider are the dots. */ }
+				{ hasButtons && ! isInCarousel && addButton }
 			</div>
 		</>
 	);

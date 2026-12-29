@@ -54,8 +54,9 @@ export const arrowOffset = ( wrapper: HTMLElement ): string => {
  * Keeps the arrows level with the picture.
  *
  * @param wrapper Wrapper of the block.
+ * @return Function that stops it.
  */
-const alignArrows = ( wrapper: HTMLElement ) => {
+const alignArrows = ( wrapper: HTMLElement ): ( () => void ) => {
 	const align = () => {
 		const offset = arrowOffset( wrapper );
 		if ( offset ) {
@@ -65,12 +66,14 @@ const alignArrows = ( wrapper: HTMLElement ) => {
 		}
 	};
 	align();
-	if ( window.ResizeObserver ) {
-		const observer = new window.ResizeObserver( align );
-		[ wrapper, ...wrapper.querySelectorAll( FRAME ) ].forEach(
-			( element ) => observer.observe( element )
-		);
+	if ( ! window.ResizeObserver ) {
+		return () => {};
 	}
+	const observer = new window.ResizeObserver( align );
+	[ wrapper, ...wrapper.querySelectorAll( FRAME ) ].forEach( ( element ) =>
+		observer.observe( element )
+	);
+	return () => observer.disconnect();
 };
 
 export default alignArrows;

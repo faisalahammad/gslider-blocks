@@ -88,6 +88,41 @@
 		outline-offset: 6px;
 	}
 
+	/* A slide of the carousel, which cuts off what is outside of it. */
+	&.is-cases-carousel .gslider-before-after-item {
+		display: flex;
+		flex-direction: column;
+		height: auto;
+
+		/* An outline would lie on the text, which begins at the edge. */
+		&.is-selected-case {
+			outline: 0;
+			box-shadow: inset 0 -2px var(--wp-admin-theme-color, #3858e9);
+		}
+
+		> .gslider-before-after-case {
+			flex-grow: 1;
+		}
+
+		> .gslider-before-after-case-buttons {
+			flex-wrap: wrap;
+			padding: 0 6px 6px;
+		}
+	}
+
+	/* Free of the arrows, and of a progress bar at the top. */
+	&.is-cases-carousel .gslider-before-after-sides {
+
+		@media (min-width: 768px) {
+			padding-inline: 44px;
+		}
+	}
+
+	.gslider-before-after-case-buttons > .gslider-before-after-add-case.components-button {
+		margin-block-start: 0;
+		padding-inline: 12px;
+	}
+
 	.gslider-before-after-not-shown {
 		margin: 0 0 8px;
 		padding: 8px 12px;
@@ -96,6 +131,10 @@
 		color: #1e1e1e;
 		font-size: 13px;
 		line-height: 1.5;
+	}
+
+	&.is-cases-carousel .gslider-before-after-not-shown {
+		margin-block-start: 8px;
 	}
 
 	/* The author sees the button also with reduced motion: here nothing moves. */

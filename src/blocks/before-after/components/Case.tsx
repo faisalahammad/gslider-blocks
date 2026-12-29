@@ -1,6 +1,7 @@
 import { Fragment } from '@wordpress/element';
 import type { Ref } from 'react';
 import { contentLayout } from '../caseLayout';
+import { isCarousel } from '../carouselSettings';
 import shownComparisons from '../shownComparisons';
 import type { BeforeAfterAttributes } from '../types';
 import CaseContent from './CaseContent';
@@ -13,7 +14,10 @@ interface CaseProps extends ComparisonProps {
 		Partial<
 			Pick<
 				BeforeAfterAttributes,
-				'contentLayout' | 'caseTitleTag' | 'splitReverse'
+				| 'contentLayout'
+				| 'caseTitleTag'
+				| 'splitReverse'
+				| 'collectionLayout'
 			>
 		>;
 	/**
@@ -78,11 +82,15 @@ const Case = ( {
 	}
 
 	// The keys keep the figure when the two change places.
+	const isInCarousel = !! caseName && isCarousel( attributes );
 	const parts = isHero ? [ figure ] : [ figure, part ];
 	return (
 		<div
-			className="gslider-before-after-case"
-			role={ caseName ? 'listitem' : undefined }
+			// On the canvas the slide is the element around it, with the buttons.
+			className={ `${
+				isInCarousel && ! fields ? 'swiper-slide ' : ''
+			}gslider-before-after-case` }
+			role={ caseName && ! isInCarousel ? 'listitem' : undefined }
 			ref={ caseRef }
 		>
 			{ layout === 'split' && attributes.splitReverse === true

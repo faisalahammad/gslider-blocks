@@ -2514,5 +2514,41 @@
 				}
 			]
 		}
+	},
+	{
+		"name": "carousel",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"collectionLayout": "carousel",
+			"contentLayout": "card",
+			"globalClass": "mine two",
+			"showNavigation": {
+				"Desktop": true,
+				"Tablet": false,
+				"Mobile": false
+			},
+			"navigationArrowPositionType": "inside",
+			"navigationArrowPosition": "bottom-right",
+			"navigationArrowVisibility": "hover",
+			"paginationType": "lines",
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeUrl": "https://example.com/before.jpg",
+					"afterUrl": "https://example.com/after.jpg",
+					"title": "Kitchen"
+				},
+				{
+					"id": "missing1",
+					"beforeUrl": "https://example.com/lonely.jpg",
+					"title": "Not shown"
+				},
+				{
+					"id": "b7d2m4rt",
+					"beforeUrl": "https://example.com/second-before.jpg",
+					"afterUrl": "https://example.com/second-after.jpg"
+				}
+			]
+		}
 	}
 ]

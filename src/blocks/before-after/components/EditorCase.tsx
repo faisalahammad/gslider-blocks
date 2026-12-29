@@ -2,6 +2,7 @@ import { useEffect, useRef } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import type { RefObject } from 'react';
 import { contentLayout } from '../caseLayout';
+import { isCarousel } from '../carouselSettings';
 import { caseName } from '../caseName';
 import { canMove } from '../compareTypes';
 import { compareTypeOf } from '../compareTypes/features';
@@ -168,7 +169,7 @@ const EditorCase = ( {
 		<div
 			ref={ caseRef }
 			className="gslider-before-after-case"
-			role="listitem"
+			role={ isCarousel( attributes ) ? undefined : 'listitem' }
 		>
 			{ ! isShown && (
 				<p className="gslider-before-after-not-shown">

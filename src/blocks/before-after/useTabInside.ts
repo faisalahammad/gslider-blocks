@@ -3,7 +3,7 @@ import type { RefObject } from 'react';
 
 /** What the Tab key can reach in the block. */
 const STOPS =
-	'a[href], button:not([disabled]), input:not([disabled]), [contenteditable="true"]';
+	'a[href], button:not([disabled]), input:not([disabled]), [contenteditable="true"], [role="button"][tabindex="0"]';
 
 /**
  * Lets the Tab key go through the whole block. The editor sends it to the

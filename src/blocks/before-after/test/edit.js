@@ -991,6 +991,55 @@ describe( 'Several cases', () => {
 		expect( buttons() ).toBe( 0 );
 	} );
 
+	it( 'keep the room of their buttons in a carousel that is not selected', () => {
+		renderThree( { collectionLayout: 'carousel' } );
+		const rooms = () =>
+			[
+				...container.querySelectorAll(
+					'.gslider-before-after-case-buttons'
+				),
+			].map( ( row ) => [
+				row.style.visibility,
+				row.querySelectorAll( 'button' ).length,
+			] );
+		const shown = [
+			[ '', 5 ],
+			[ '', 4 ],
+			[ '', 4 ],
+		];
+		expect( rooms() ).toEqual( shown );
+		render( false );
+		expect( rooms() ).toEqual(
+			shown.map( ( [ , count ] ) => [ 'hidden', count ] )
+		);
+	} );
+
+	it( 'are shown as selected after the press on a dot that selects the block', () => {
+		jest.useFakeTimers();
+		renderThree( { collectionLayout: 'carousel' } );
+		const selected = () =>
+			container.querySelectorAll( '.is-selected-case' ).length;
+		const dots = container.querySelector( '.swiper-pagination' );
+		const send = ( name ) =>
+			act( () => {
+				dots.dispatchEvent( new Event( name, { bubbles: true } ) );
+			} );
+		// With the block selected, nothing goes.
+		send( 'pointerdown' );
+		expect( selected() ).toBe( 1 );
+		send( 'pointerup' );
+		act( () => jest.runAllTimers() );
+
+		render( false );
+		send( 'pointerdown' );
+		render();
+		expect( selected() ).toBe( 0 );
+		send( 'pointerup' );
+		act( () => jest.runAllTimers() );
+		expect( selected() ).toBe( 1 );
+		jest.useRealTimers();
+	} );
+
 	it( 'start with one more pair of placeholders, which is selected', () => {
 		attributes = { ...attributes, items: [ BOTH ] };
 		render();
@@ -1187,6 +1236,52 @@ describe( 'Several cases', () => {
 				container.querySelector( '.gslider-before-after-add-case' )
 			)
 		).toBe( true );
+		rects.mockRestore();
+	} );
+
+	it( 'have "Add case" in the selected slide of a carousel', () => {
+		renderThree( { collectionLayout: 'carousel' } );
+		const slides = () => [
+			...container.querySelectorAll( '.swiper-slide' ),
+		];
+		const places = () =>
+			slides().map(
+				( slide ) =>
+					slide.querySelector( '.gslider-before-after-add-case' ) !==
+					null
+			);
+		expect( places() ).toEqual( [ true, false, false ] );
+		act( () => slides()[ 2 ].click() );
+		expect( places() ).toEqual( [ false, false, true ] );
+		expect(
+			container.querySelectorAll( '.gslider-before-after-add-case' )
+		).toHaveLength( 1 );
+	} );
+
+	it( 'let the Tab key go on to the dots of a carousel', () => {
+		renderThree( { collectionLayout: 'carousel' } );
+		// This environment has no Swiper and draws nothing.
+		container.querySelector( '.swiper-pagination' ).innerHTML =
+			'<span role="button" tabindex="0"></span>';
+		const rects = jest
+			.spyOn( window.Element.prototype, 'getClientRects' )
+			.mockReturnValue( [ {} ] );
+		const onKeyDown = jest.fn();
+		container.addEventListener( 'keydown', onKeyDown );
+		const tabFrom = ( selector ) =>
+			[ ...container.querySelectorAll( selector ) ]
+				.at( -1 )
+				.dispatchEvent(
+					new window.KeyboardEvent( 'keydown', {
+						key: 'Tab',
+						bubbles: true,
+					} )
+				);
+		tabFrom( '.gslider-before-after-case-buttons button' );
+		expect( onKeyDown ).not.toHaveBeenCalled();
+		tabFrom( '.swiper-pagination span' );
+		expect( onKeyDown ).toHaveBeenCalledTimes( 1 );
+		container.removeEventListener( 'keydown', onKeyDown );
 		rects.mockRestore();
 	} );
 

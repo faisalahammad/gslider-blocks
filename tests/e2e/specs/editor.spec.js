@@ -2192,6 +2192,113 @@ test( 'the images of a comparison can be changed in a locked pattern', async ( {
 	await expect.poll( images ).toEqual( [ after, before ] );
 } );
 
+test( 'the cases of a carousel are chosen with its arrows and changed in their slides', async ( {
+	page,
+} ) => {
+	await openEditor( page, '/wp-admin/post-new.php' );
+	await page.evaluate( () => {
+		const images =
+			'/wp-content/plugins/gslider-blocks/assets/images/patterns';
+		window.wp.data.dispatch( 'core/block-editor' ).insertBlock(
+			window.wp.blocks.createBlock( 'gslider-blocks/before-after', {
+				collectionLayout: 'carousel',
+				items: [ 'One', 'Two', 'Three' ].map( ( title, index ) => ( {
+					id: `case000${ index }`,
+					beforeUrl: `${ images }/before-after-1-before.svg`,
+					afterUrl: `${ images }/before-after-1-after.svg`,
+					title,
+				} ) ),
+			} )
+		);
+	} );
+	const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
+	const cases = canvas.locator( '.gslider-before-after-item' );
+	const button = ( name ) =>
+		canvas.getByRole( 'button', { name, exact: true } );
+	// One case is in the slider, and it is the selected one.
+	const expectShown = async ( index ) => {
+		await expect( cases.nth( index ) ).toHaveClass( /is-selected-case/ );
+		await expect
+			.poll( () =>
+				cases.evaluateAll( ( slides ) => {
+					const { left } = slides[ 0 ]
+						.closest( '.swiper' )
+						.getBoundingClientRect();
+					return slides.findIndex(
+						( slide ) =>
+							Math.abs(
+								slide.getBoundingClientRect().left - left
+							) < 1
+					);
+				} )
+			)
+			.toBe( index );
+	};
+	await expectShown( 0 );
+	await button( 'Next case' ).click();
+	await expectShown( 1 );
+
+	// The first press on a dot selects the block too, and the dot stays there.
+	await page.evaluate( () =>
+		window.wp.data.dispatch( 'core/block-editor' ).clearSelectedBlock()
+	);
+	await expect( button( 'Move case 2 up' ) ).toBeHidden();
+	const dots = canvas.locator( '.swiper-pagination-bullet' );
+	await dots.nth( 2 ).click();
+	await expectShown( 2 );
+	await expect( button( 'Move case 3 up' ) ).toBeVisible();
+	await dots.nth( 1 ).click();
+	await expectShown( 1 );
+
+	const title = cases.nth( 1 ).locator( '.gslider-before-after-title' );
+	await title.click();
+	await page.keyboard.press( 'End' );
+	await page.keyboard.type( ' new' );
+	// The key stays in the text.
+	await page.keyboard.press( 'ArrowLeft' );
+	await expect( title ).toHaveText( 'Two new' );
+	await expectShown( 1 );
+
+	const frame = cases.nth( 1 ).locator( '.gslider-before-after-frame' );
+	await frame.scrollIntoViewIfNeeded();
+	const box = await frame.boundingBox();
+	const y = box.y + box.height / 2;
+	await page.mouse.move( box.x + box.width / 2, y );
+	await page.mouse.down();
+	await page.mouse.move( box.x + box.width * 0.2, y, { steps: 8 } );
+	await page.mouse.up();
+	await expect( cases.nth( 1 ).getByRole( 'slider' ) ).toHaveValue( '20' );
+	await expectShown( 1 );
+
+	// The slide goes with the case, and comes back with undo.
+	await button( 'Move case 2 up' ).focus();
+	await page.keyboard.press( 'Enter' );
+	await expect( button( 'Move case 1 up' ) ).toBeFocused();
+	await expectShown( 0 );
+	await page.evaluate( () =>
+		window.wp.data.dispatch( 'core/editor' ).undo()
+	);
+	await expectShown( 1 );
+	await page.evaluate( () =>
+		window.wp.data.dispatch( 'core/editor' ).redo()
+	);
+	await expectShown( 0 );
+
+	const link = await page.evaluate( async () => {
+		const { select, dispatch } = window.wp.data;
+		await dispatch( 'core/editor' ).editPost( {
+			title: 'Carousel of cases',
+			status: 'publish',
+		} );
+		await dispatch( 'core/editor' ).savePost();
+		return select( 'core/editor' ).getPermalink();
+	} );
+	await page.goto( link );
+	await expect(
+		page.locator( '.swiper-slide .gslider-before-after-title' )
+	).toHaveText( [ 'Two new', 'One', 'Three' ] );
+} );
+
 test( 'the cases of a comparison are added, copied, moved and removed with the keyboard', async ( {
 	page,
 } ) => {

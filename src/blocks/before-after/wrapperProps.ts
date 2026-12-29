@@ -4,6 +4,7 @@ import {
 } from '@Carousel/styling/mediaFrame';
 import type { CSSProperties } from 'react';
 import { contentClasses } from './caseLayout';
+import { carouselControls, cleanName, isCarousel } from './carouselSettings';
 import type { LayoutAttributes } from './caseLayout';
 import { typeClass, compareTypeOf, usesFeature } from './compareTypes/features';
 import { startProperties } from './startPosition';
@@ -11,15 +12,6 @@ import sweepPath from './sweepPath';
 import verticalClasses from './verticalClasses';
 import { handleShape as shapeOf } from './handleShape';
 import type { BeforeAfterAttributes } from './types';
-
-/**
- * Cleans a class name or an ID as sanitize_html_class() of WordPress does.
- *
- * @param name The name.
- * @return The name without percent-encoded signs and signs a name cannot have.
- */
-const cleanName = ( name = '' ) =>
-	name.replace( /%[a-f0-9]{2}/gi, '' ).replace( /[^a-z0-9_-]/gi, '' );
 
 /**
  * The classes that tell the script how the divider moves.
@@ -69,6 +61,17 @@ const labelClasses = ( {
 		: '',
 ];
 
+/** What carouselControls() reads for a class. */
+type CarouselClassAttributes = Pick<
+	BeforeAfterAttributes,
+	| 'collectionLayout'
+	| 'showNavigation'
+	| 'showPagination'
+	| 'navigationArrowPosition'
+	| 'navigationArrowPositionType'
+	| 'navigationArrowVisibility'
+>;
+
 /**
  * The attributes of the wrapper, as BeforeAfterRenderer::wrapper_attributes()
  * prints them. WordPress adds the class of the block itself.
@@ -96,7 +99,7 @@ const labelClasses = ( {
  * @param attributes.autoSweepFrom    One end of its path.
  * @param attributes.autoSweepTo      The other end.
  * @param attributes.moveWithScroll   Whether the page scroll moves the divider.
- * @param attributes.layoutAttributes What contentClasses() reads.
+ * @param attributes.layoutAttributes What contentClasses() and carouselControls() read.
  * @param isList                      Whether the block shows several cases.
  * @return Class names, style and, when there are any, the path and the ID.
  */
@@ -126,6 +129,7 @@ const wrapperProps = (
 		moveWithScroll,
 		...layoutAttributes
 	}: Omit< LayoutAttributes, 'compareType' > &
+		Partial< CarouselClassAttributes > &
 		Pick<
 			BeforeAfterAttributes,
 			| 'blockId'
@@ -168,6 +172,10 @@ const wrapperProps = (
 	} );
 	const scrolls = uses( 'movement' ) && moveWithScroll === true;
 	const ratios = resolveByDevice( aspectRatio );
+	const controls =
+		isList && isCarousel( layoutAttributes )
+			? carouselControls( layoutAttributes )
+			: null;
 
 	return {
 		className: [
@@ -202,10 +210,22 @@ const wrapperProps = (
 				? 'has-hint'
 				: '',
 			...contentClasses( { compareType, ...layoutAttributes } ),
-			// Also for a carousel, which the preview does not show yet. An unknown value is a stack.
-			isList ? 'is-cases-stack' : '',
+			// An unknown value is a stack.
+			isList && ! controls ? 'is-cases-stack' : '',
+			...( controls
+				? [
+						'is-cases-carousel',
+						'is-mode-carousel',
+						controls.arrowSide,
+						controls.arrowPosition,
+				  ]
+				: [] ),
 			// Only the white space PHP splits at: a no-break space is no gap.
 			...globalClass.split( /[ \t\n\v\f\r]+/ ).map( cleanName ),
+			controls?.hasArrows && controls.isOnHover
+				? 'has-arrows-on-hover'
+				: '',
+			controls?.hasPagination ? 'has-pagination' : '',
 		]
 			// PHP takes a class named 0 for an empty one.
 			.filter( ( name ) => name && name !== '0' )

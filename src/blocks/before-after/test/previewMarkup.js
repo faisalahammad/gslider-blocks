@@ -25,8 +25,10 @@ import { resetLocaleData, setLocaleData } from '@wordpress/i18n';
  * Internal dependencies
  */
 import attributeDefinitions from '../attributes';
+import { isCarousel } from '../carouselSettings';
 import { caseName } from '../caseName';
 import Case from '../components/Case';
+import CaseCarousel from '../components/CaseCarousel';
 import CaseList from '../components/CaseList';
 import shownComparisons from '../shownComparisons';
 import wrapperProps from '../wrapperProps';
@@ -44,8 +46,11 @@ const { renderToStaticMarkup } = require( 'react-dom/server' );
 
 const FOLDER = path.join( __dirname, 'fixtures/markup' );
 
-/** The media library adds these on the page only. */
-const PAGE_ONLY = { img: [ 'srcset', 'sizes', 'width', 'height' ] };
+/** The media library adds the first on the page only. The slider of the canvas has no settings in the markup. */
+const PAGE_ONLY = {
+	img: [ 'srcset', 'sizes', 'width', 'height' ],
+	div: [ 'data-swiper-settings' ],
+};
 
 // The editor draws an icon from the library, PHP prints the saved markup.
 keepLibrary( require( '../../../../assets/icon-library/font-awesome.json' ) );
@@ -61,6 +66,7 @@ const print = ( { attributes: stored, media } ) => {
 	const attributes = { ...defaults, ...stored };
 	const shown = shownComparisons( attributes, media );
 	const isListed = shown.length > 1;
+	const Cases = isCarousel( attributes ) ? CaseCarousel : CaseList;
 	const { className, ...props } = wrapperProps(
 		{ ...attributes, compareType: shown[ 0 ]?.compareType },
 		isListed
@@ -71,7 +77,7 @@ const print = ( { attributes: stored, media } ) => {
 			className={ `${ className } wp-block-gslider-blocks-before-after` }
 		>
 			{ isListed ? (
-				<CaseList>
+				<Cases attributes={ attributes }>
 					{ shown.map( ( { item, compareType, ...kept }, index ) => (
 						<Case
 							key={ index }
@@ -88,7 +94,7 @@ const print = ( { attributes: stored, media } ) => {
 							) }
 						/>
 					) ) }
-				</CaseList>
+				</Cases>
 			) : (
 				<Case attributes={ attributes } media={ media } />
 			) }
@@ -165,6 +171,32 @@ describe( 'The markup of the editor preview', () => {
 			'Pause videos, Hall',
 			'Pause videos, case 2 of 2',
 		] );
+	} );
+
+	it( 'has the arrows and the pagination of a carousel in or under the slider', () => {
+		const { attributes } = cases.find(
+			( { name } ) => name === 'carousel'
+		);
+		const print2 = ( more ) =>
+			print( { attributes: { ...attributes, ...more } } );
+		// As test_carousel() of BeforeAfterRendererTest checks it.
+		const defaultPlaces = print2( {
+			showNavigation: undefined,
+			navigationArrowPositionType: 'outside',
+			navigationArrowPosition: undefined,
+			paginationType: 'bullets',
+			paginationPositionType: 'inside',
+		} );
+		expect( defaultPlaces ).toMatch(
+			/<\/div><div class="swiper-pagination gslider-before-after-pagination" aria-label="Carousel pagination"><\/div><\/div><div class="gslider-navigation-default-icon-wrapper outside center">.*<\/div><\/div><\/div>$/
+		);
+		const off = { Desktop: false, Tablet: false, Mobile: false };
+		expect(
+			print2( { showNavigation: off, showPagination: off } )
+		).not.toMatch( /class="[^"]*(swiper-button|pagination|on-hover)/ );
+		expect( print2( { paginationType: 'scrollbar' } ) ).toContain(
+			'<div class="swiper-scrollbar gslider-carousel-scrollbar is-outside" data-label="Carousel position" data-value-text="Slide %1$s of %2$s"></div>'
+		);
 	} );
 
 	it( 'draws an icon as it is saved for the page', () => {

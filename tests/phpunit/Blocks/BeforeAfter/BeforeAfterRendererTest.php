@@ -1381,6 +1381,11 @@ class BeforeAfterRendererTest {
 		$inside = $render( array( 'navigationArrowPositionType' => 'inside', 'paginationPositionType' => 'inside', 'navigationArrowsIconSwitcher' => true ) );
 		$this->assert_same( 1, preg_match( '#</figure></div></div><div class="gslider-navigation-custom-icon-wrapper inside center">.*<svg.*<svg.*</div><div class="swiper-pagination gslider-before-after-pagination" [^>]*></div></div></div>$#s', $inside ), 'Inside, both stand in the slider, with own icons' );
 
+		// The editor builds the same: carouselSettings.js reads this file too.
+		foreach ( json_decode( $this->read_file( ABSPATH . 'src/blocks/before-after/test/fixtures/carousel-settings.json' ), true ) as $case ) {
+			$this->assert_same( $case['settings'], json_decode( (string) wp_json_encode( BeforeAfterRenderer::build_settings( $case['attributes'], $case['count'] ) ), true ), "The settings are the ones of the frozen file: {$case['name']}" );
+		}
+
 		$single = array( 'items' => array( $titled ) );
 		$this->assert_same( BeforeAfterRenderer::render( $single ), BeforeAfterRenderer::render( $single + array( 'collectionLayout' => 'carousel' ) ), 'One case is no carousel' );
 		$GLOBALS['is_admin_mock'] = null;
@@ -2077,8 +2082,11 @@ class BeforeAfterRendererTest {
 			$this->assert_true( in_array( $type, $with_case, true ), "There is a markup case of the type {$type}" );
 		}
 
-		// The media library adds the first four on the page only; the last one is of the stub above.
-		$left_out = array( 'img' => array( 'srcset', 'sizes', 'width', 'height', 'data-size' ) );
+		// The media library adds the first four on the page only; the fifth is of the stub above. The editor starts Swiper itself.
+		$left_out = array(
+			'img' => array( 'srcset', 'sizes', 'width', 'height', 'data-size' ),
+			'div' => array( 'data-swiper-settings' ),
+		);
 		foreach ( $cases as $case ) {
 			$GLOBALS['gslider_test_attachments'] = $case['media'] ?? array();
 			$this->assert_same(
