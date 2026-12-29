@@ -37,6 +37,8 @@ const expectWholeHint = async ( comparison ) => {
 	expect( says ).toEqual( [ '50|50% before' ] );
 	expect( time ).toBeGreaterThan( 1000 );
 	expect( time ).toBeLessThan( 2000 );
+	// A scroll with a finger can leave the top of the picture out of view.
+	await comparison.show();
 	await comparison.expectAt( 50 );
 };
 
