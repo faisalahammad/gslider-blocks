@@ -15,6 +15,7 @@ import ImageSettingsPanel from './inspector/general/ImageSettingsPanel';
 import ImagesPanel from './inspector/general/ImagesPanel';
 import LabelsPanel from './inspector/general/LabelsPanel';
 import MotionPanel from './inspector/general/MotionPanel';
+import WatermarkPanel from './inspector/general/WatermarkPanel';
 import CaptionStylePanel from './inspector/styles/CaptionStylePanel';
 import FrameStylePanel from './inspector/styles/FrameStylePanel';
 import HandleStylePanel from './inspector/styles/HandleStylePanel';
@@ -90,6 +91,12 @@ const Inspector = ( { attributes, setAttributes }: InspectorProps ) => {
 							onTogglePanel={ togglePanel }
 						/>
 					) }
+					<WatermarkPanel
+						attributes={ attributes }
+						setAttributes={ setAttributes }
+						openPanel={ openPanel }
+						onTogglePanel={ togglePanel }
+					/>
 				</>
 			}
 			styleControls={

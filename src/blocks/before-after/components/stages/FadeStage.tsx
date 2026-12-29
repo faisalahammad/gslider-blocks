@@ -9,6 +9,7 @@ import type { StageProps } from './types';
  * @param props            Component properties.
  * @param props.images     Both images.
  * @param props.labels     The label of each side, or `null`.
+ * @param props.watermark  The mark over both images.
  * @param props.start      Start position on the desktop.
  * @param props.valueText  Value text of the control.
  * @param props.attributes Block attributes.
@@ -17,6 +18,7 @@ import type { StageProps } from './types';
 const FadeStage = ( {
 	images,
 	labels,
+	watermark,
 	start,
 	valueText,
 	attributes,
@@ -42,6 +44,7 @@ const FadeStage = ( {
 								.join( String( start ) ) }
 					</span>
 				) }
+				{ watermark }
 				<PauseButton attributes={ attributes } />
 			</div>
 			{ labels && (

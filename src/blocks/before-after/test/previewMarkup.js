@@ -121,6 +121,25 @@ describe( 'The markup of the editor preview', () => {
 		expect( typed ).not.toBe( html() );
 	} );
 
+	it( 'has the stored address of a watermark that is gone, in the last corner for a place it does not know', () => {
+		const { attributes, media } = cases.find(
+			( { name } ) => name === 'watermark-image'
+		);
+		const html = print( {
+			attributes: {
+				...attributes,
+				watermarkImageId: 99,
+				watermarkImageUrl: 'https://example.com/a.png?a=1&amp;b=2',
+				watermarkPosition: 'middle',
+			},
+			media,
+		} );
+		expect( html ).toContain(
+			'<span class="gslider-before-after-watermark is-bottom-end" aria-hidden="true"><img src="https://example.com/a.png?a=1&amp;b=2" alt="" '
+		);
+		expect( html ).not.toMatch( /watermark.*(width|height)=/ );
+	} );
+
 	it.each( [ 'first-complete-item', 'type-fade' ] )(
 		'has one more class while the page scroll moves it, instead of the sweep and the hint: %s',
 		( file ) => {

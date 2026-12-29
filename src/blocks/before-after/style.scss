@@ -10,6 +10,7 @@
 @use "styles/type-switch";
 @use "styles/pause-button";
 @use "styles/scroll-move";
+@use "styles/watermark";
 
 /*
  * The divider is a line across: the before image is the upper part. Here once,
@@ -33,6 +34,7 @@
 	@include image.up-down;
 	@include labels.up-down;
 	@include pause-button.up-down;
+	@include watermark.up-down;
 
 	/* The after image is the upper part, and the share counts from below. */
 	&.is-swapped {

@@ -71,6 +71,35 @@ describe( 'Before/After blockStyle', () => {
 		).toBe( '' );
 	} );
 
+	it( 'has the watermark of one device, and takes 0 for a value', () => {
+		const css = ( watermarkOffset ) =>
+			generateBeforeAfterStyle( {
+				...defaults,
+				watermarkType: 'image',
+				watermarkOffset,
+			} );
+		const offset = /[^{}]*\{ --gslider-ba-mark-offset: (\d+)px; \}/g;
+		const found = ( ...values ) =>
+			[
+				...css( {
+					Desktop: values[ 0 ],
+					Tablet: values[ 1 ],
+					Mobile: values[ 2 ],
+				} ).matchAll( offset ),
+			].map( ( [ , value ] ) => value );
+		expect( found( 0, '0', '' ) ).toEqual( [ '0', '0' ] );
+		expect( found( 8, '', '' ) ).toEqual( [ '8' ] );
+		expect( css( { Desktop: 8, Tablet: '', Mobile: '' } ) ).not.toContain(
+			'@media'
+		);
+		expect( css( { Desktop: '', Tablet: 8, Mobile: '' } ) ).toMatch(
+			/^@media only screen and \(max-width: 1024px\)/
+		);
+		expect( css( { Desktop: '', Tablet: '', Mobile: 8 } ) ).toMatch(
+			/^@media only screen and \(max-width: 767px\)/
+		);
+	} );
+
 	it( 'keeps to the selectors that the page prints', () => {
 		for ( const { name, attributes } of cases ) {
 			const css = generateBeforeAfterStyle( attributes );

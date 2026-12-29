@@ -1558,6 +1558,9 @@
 			},
 			"imageFit": "contain",
 			"globalClass": "mine",
+			"watermarkType": "text",
+			"watermarkText": " <b>Clinic</b> &amp; Sons ",
+			"watermarkPosition": "top-center",
 			"items": [
 				{
 					"id": "k3v9x2pq",
@@ -1695,6 +1698,9 @@
 			"showDivider": false,
 			"autoSweep": true,
 			"moveWithScroll": true,
+			"watermarkType": "image",
+			"watermarkImageId": 22,
+			"watermarkPosition": "center-start",
 			"items": [
 				{
 					"id": "k3v9x2pq",
@@ -1702,6 +1708,14 @@
 					"afterUrl": "https://example.com/after.jpg"
 				}
 			]
+		},
+		"media": {
+			"22": {
+				"url": "https://example.com/small.png",
+				"width": 200,
+				"height": 100,
+				"alt": "Not read"
+			}
 		}
 	},
 	{
@@ -1768,6 +1782,111 @@
 					"afterUrl": "https://example.com/after.jpg"
 				}
 			]
+		}
+	},
+	{
+		"name": "watermark-text",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"watermarkType": "text",
+			"watermarkText": "1 &lt;= 2 and 3 >= 2, \"salt\" & pepper",
+			"watermarkPosition": "top-start",
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeUrl": "https://example.com/before.jpg",
+					"afterUrl": "https://example.com/after.jpg"
+				}
+			]
+		}
+	},
+	{
+		"name": "watermark-image",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"watermarkType": "image",
+			"watermarkImageId": 21,
+			"watermarkImageUrl": "https://example.com/stored.png",
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeUrl": "https://example.com/before.jpg",
+					"afterUrl": "https://example.com/after.jpg"
+				}
+			]
+		},
+		"media": {
+			"21": {
+				"url": "https://example.com/logo.png",
+				"width": 3000,
+				"height": 1500,
+				"alt": "Not read",
+				"sizes": {
+					"large": {
+						"url": "https://example.com/logo-1024.png",
+						"width": 1024,
+						"height": 512
+					}
+				}
+			}
+		}
+	},
+	{
+		"name": "watermark-refused-address",
+		"sameAs": "first-complete-item",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"watermarkType": "image",
+			"watermarkImageUrl": "javascript:alert(1)",
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeUrl": "https://example.com/before.jpg",
+					"afterUrl": "https://example.com/after.jpg"
+				}
+			]
+		}
+	},
+	{
+		"name": "watermark-text-of-spaces",
+		"sameAs": "first-complete-item",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"watermarkType": "text",
+			"watermarkText": " &nbsp; ",
+			"watermarkImageUrl": "https://example.com/stored.png",
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeUrl": "https://example.com/before.jpg",
+					"afterUrl": "https://example.com/after.jpg"
+				}
+			]
+		}
+	},
+	{
+		"name": "watermark-none",
+		"sameAs": "first-complete-item",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"watermarkText": "Clinic",
+			"watermarkImageId": 21,
+			"watermarkImageUrl": "https://example.com/stored.png",
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeUrl": "https://example.com/before.jpg",
+					"afterUrl": "https://example.com/after.jpg"
+				}
+			]
+		},
+		"media": {
+			"21": {
+				"url": "https://example.com/logo.png",
+				"width": 3000,
+				"height": 1500,
+				"alt": "Not read"
+			}
 		}
 	}
 ]

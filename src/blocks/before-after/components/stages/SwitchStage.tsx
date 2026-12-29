@@ -8,11 +8,18 @@ import type { StageProps } from './types';
  * @param props            Component properties.
  * @param props.images     Both images.
  * @param props.labels     The label of each side, or `null`.
+ * @param props.watermark  The mark over both images.
  * @param props.words      The name of each side, also while the labels are off.
  * @param props.attributes Block attributes.
  * @return The frame and its buttons.
  */
-const SwitchStage = ( { images, labels, words, attributes }: StageProps ) => {
+const SwitchStage = ( {
+	images,
+	labels,
+	watermark,
+	words,
+	attributes,
+}: StageProps ) => {
 	const isHold = attributes.switchMode === 'hold';
 
 	return (
@@ -48,6 +55,7 @@ const SwitchStage = ( { images, labels, words, attributes }: StageProps ) => {
 						</span>
 					</>
 				) }
+				{ watermark }
 			</div>
 			{ isHold && (
 				<button

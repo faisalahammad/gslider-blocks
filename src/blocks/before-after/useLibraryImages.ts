@@ -30,13 +30,14 @@ interface CoreSelectors {
 }
 
 /**
- * Asks the media library for the two images of a comparison.
+ * Asks the media library for the two images of a comparison and the watermark.
  *
- * @param item The comparison.
+ * @param item        The comparison.
+ * @param watermarkId Attachment ID of the watermark, 0 without one.
  * @return Per attachment ID what is known. An image that is still loading, was
  *         deleted or is no image has no entry.
  */
-const useLibraryImages = ( item?: ComparisonItem ) => {
+const useLibraryImages = ( item?: ComparisonItem, watermarkId = 0 ) => {
 	const useAttachment = ( id = 0 ) =>
 		useSelect(
 			( select ) =>
@@ -55,6 +56,7 @@ const useLibraryImages = ( item?: ComparisonItem ) => {
 	const afterId = item?.afterId;
 	const before = useAttachment( beforeId );
 	const after = useAttachment( afterId );
+	const watermark = useAttachment( watermarkId );
 
 	return useMemo( () => {
 		const images: Record< number, LibraryImage > = {};
@@ -78,8 +80,9 @@ const useLibraryImages = ( item?: ComparisonItem ) => {
 		};
 		add( beforeId, before );
 		add( afterId, after );
+		add( watermarkId, watermark );
 		return images;
-	}, [ beforeId, before, afterId, after ] );
+	}, [ beforeId, before, afterId, after, watermarkId, watermark ] );
 };
 
 export default useLibraryImages;

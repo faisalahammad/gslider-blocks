@@ -16,6 +16,7 @@
  * 10. The markup is the one of the editor preview, for each case in src/blocks/before-after/test/fixtures/markup/.
  * 11. The type Fade has two words and the range input under the frame, a text on the picture, and nothing of a setting it does not use.
  * 12. Each shape of the handle has its class, and the range input is the same in every one; a picked icon is sanitized.
+ * 13. The watermark: a text or an image over both pictures, hidden from screen readers; without either, the markup is the one of a block without it.
  *
  * The files of these cases are checked here and by src/blocks/before-after/test/previewMarkup.js.
  * An issue that adds or changes markup adds a case to cases.json, with its setting on. A .html
@@ -370,6 +371,7 @@ class BeforeAfterRendererTest {
 		$this->test_escaping();
 		$this->test_labels();
 		$this->test_handle();
+		$this->test_watermark();
 		$this->test_right_to_left();
 		$this->test_render_file();
 		$this->test_markup_form();
@@ -1075,6 +1077,107 @@ class BeforeAfterRendererTest {
 		foreach ( array( 'bar', 'none' ) as $shape ) {
 			$this->assert_true( false === strpos( $with_icon( '<svg><path d="M0 0"></path></svg>', $shape ), '<svg' ), "The shape {$shape} has no room for an icon" );
 		}
+	}
+
+	/**
+	 * The watermark over the images.
+	 *
+	 * @return void
+	 */
+	public function test_watermark(): void {
+		$size = static function ( $name, $width ) {
+			return array(
+				'url'    => "https://example.com/{$name}.png",
+				'width'  => $width,
+				'height' => $width / 2,
+			);
+		};
+		$GLOBALS['gslider_test_attachments'] = array(
+			21 => $size( 'logo', 3000 ) + array(
+				'alt'   => 'Not read',
+				'sizes' => array( 'large' => $size( 'logo-1024', 1024 ) ),
+			),
+			22 => $size( 'small', 200 ),
+			23 => array(
+				'url'    => 'https://example.com/logo.svg',
+				'width'  => 0,
+				'height' => 0,
+			),
+		);
+		$render = function ( array $attributes ): string {
+			return $this->render( array(), $attributes );
+		};
+		$mark   = static function ( array $attributes ) use ( $render ): string {
+			preg_match( '~</span>(<span class="gslider-before-after-watermark .*?</span>)<input ~', $render( $attributes ), $match );
+			return $match[1] ?? 'none';
+		};
+		$text   = array(
+			'watermarkType' => 'text',
+			'watermarkText' => 'Clinic',
+		);
+		$image  = static function ( $id, array $more = array() ): array {
+			return $more + array(
+				'watermarkType'     => 'image',
+				'watermarkImageId'  => $id,
+				'watermarkImageUrl' => 'https://example.com/stored.png',
+			);
+		};
+
+		$old = $render( array() );
+		foreach (
+			array(
+				array( 'watermarkType' => 'none' ) + $text + $image( 21 ),
+				array( 'watermarkType' => 'Text' ) + $text,
+				array( 'watermarkType' => array( 'text' ) ) + $text,
+				array( 'watermarkType' => 'text' ),
+				array( 'watermarkText' => " \u{a0}&nbsp;\n" ) + $text,
+				array( 'watermarkText' => array( 'Clinic' ) ) + $text,
+				array( 'watermarkType' => 'image' ),
+				$image( 99, array( 'watermarkImageUrl' => '' ) ),
+				$image( 0, array( 'watermarkImageUrl' => 'javascript:alert(1)' ) ),
+				$image( array( 21 ), array( 'watermarkImageUrl' => array( 'x' ) ) ),
+			) as $attributes
+		) {
+			$this->assert_same( $old, $render( $attributes ), 'Without a watermark the markup is the old one: ' . json_encode( $attributes ) );
+		}
+
+		$span = '<span class="gslider-before-after-watermark is-bottom-end" aria-hidden="true">';
+		$this->assert_same( $span . 'Clinic</span>', $mark( $text ), 'A text, after the labels and before the control' );
+		$this->assert_same( $old, str_replace( $mark( $text ), '', $render( $text ) ), 'Nothing else changes' );
+		$this->assert_same( $span . '&lt;b onclick=&quot;x&quot;&gt;A&lt;/b&gt; &amp; B</span>', $mark( array( 'watermarkText' => ' <b onclick="x">A</b> &amp; B ' ) + $text ), 'Markup in the text comes out as text' );
+
+		foreach ( array( 'top', 'center', 'bottom' ) as $row ) {
+			foreach ( array( 'start', 'center', 'end' ) as $column ) {
+				$this->assert_true( false !== strpos( $mark( array( 'watermarkPosition' => "{$row}-{$column}" ) + $text ), " is-{$row}-{$column}\"" ), "The place {$row}-{$column} has its class" );
+			}
+		}
+		foreach ( array( '', 'center', 'top-end"x', array( 'top-end' ), 0, null ) as $place ) {
+			$this->assert_same( $span . 'Clinic</span>', $mark( array( 'watermarkPosition' => $place ) + $text ), 'Another place counts as bottom-end: ' . json_encode( $place ) );
+		}
+
+		$by_url = '<img src="https://example.com/stored.png" class="gslider-before-after-watermark-image" alt="" loading="lazy" decoding="async" draggable="false">';
+		$this->assert_same( $span . $by_url . '</span>', $mark( $image( 0 ) ), 'An image by address' );
+		$this->assert_same( $span . $by_url . '</span>', $mark( $image( 99 ) ), 'A deleted attachment falls back to the stored address' );
+		$this->assert_same(
+			$span . '<img width="1024" height="512" src="https://example.com/logo-1024.png" srcset="https://example.com/logo-1024.png 1200w" data-size="large" class="gslider-before-after-watermark-image" loading="lazy" decoding="async" draggable="false" alt="" sizes="auto, (max-width: 767px) 25vw, 20vw" /></span>',
+			$mark( $image( 21 ) ),
+			'WordPress prints a library image, without the full file and without its alt text'
+		);
+		$this->assert_true( false !== strpos( $mark( $image( 22 ) ), ' src="https://example.com/small.png"' ), 'An image without a large file shows the one it has' );
+		$svg = $mark( $image( 23 ) );
+		$this->assert_true( false !== strpos( $svg, 'logo.svg' ) && false === strpos( $svg, 'sizes=' ), 'An image without a size of its own gets no sizes attribute' );
+
+		$sizes = static function ( $widths, array $more = array() ) use ( $mark, $image ) {
+			preg_match( '/ sizes="auto, ([^"]*)"/', $mark( $image( 21, array( 'watermarkImageWidth' => $widths ) + $more ) ), $match );
+			return $match[1] ?? null;
+		};
+		$this->assert_same( '40vw', $sizes( array( 'Desktop' => '40', 'Tablet' => '', 'Mobile' => '' ) ), 'A smaller screen has the width of the larger one' );
+		$this->assert_same( '(max-width: 767px) 50vw, (max-width: 1024px) 30vw, 20vw', $sizes( array( 'Desktop' => '', 'Tablet' => 30, 'Mobile' => '50' ) ), 'A width for each device' );
+		foreach ( array( 'x', array( 'Desktop' => 'x', 'Tablet' => -5, 'Mobile' => array( 5 ) ), array( 'Desktop' => '500' ) ) as $widths ) {
+			$this->assert_same( '(max-width: 767px) 25vw, 20vw', $sizes( $widths ), 'A wrong width counts as none: ' . json_encode( $widths ) );
+		}
+		$this->assert_same( 'min(10vw, 60px)', $sizes( array( 'Desktop' => 10 ), array( 'frameMaxWidth' => array( 'Desktop' => 600 ) ) ), 'A share of the largest width of the frame' );
+		$GLOBALS['gslider_test_attachments'] = array();
 	}
 
 	/**

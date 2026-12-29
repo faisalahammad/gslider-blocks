@@ -17,6 +17,7 @@ import definitions from '../attributes';
 import captionHtml from '../captionHtml';
 import Inspector from '../inspector';
 import LabelsPanel from '../inspector/general/LabelsPanel';
+import WatermarkPanel from '../inspector/general/WatermarkPanel';
 import { storedHtml, storedText, typedHtml } from '../typedText';
 import cases from './fixtures/markup/cases.json';
 
@@ -26,6 +27,9 @@ jest.mock(
 		( { generalControls } ) =>
 			generalControls
 );
+
+// It asks the editor for the colors of the theme.
+jest.mock( '@Components/color-control', () => () => null );
 
 const SIGNS = '1 <= 2 and 3 >= 2, "salt" & pepper';
 
@@ -166,7 +170,7 @@ describe( 'Every field for text', () => {
 	let container;
 	let root;
 	let opened = 0;
-	const show = ( component, attributes ) =>
+	const show = ( component, attributes, openPanel = 'labels' ) =>
 		act( () =>
 			root.render(
 				createElement( component, {
@@ -184,7 +188,7 @@ describe( 'Every field for text', () => {
 						...attributes,
 					},
 					setAttributes,
-					openPanel: 'labels',
+					openPanel,
 					onTogglePanel: () => {},
 				} )
 			)
@@ -247,5 +251,24 @@ describe( 'Every field for text', () => {
 		} );
 		// The shared switcher uses a button group that WordPress will replace.
 		expect( console ).toHaveWarned();
+	} );
+
+	it( 'the watermark too', () => {
+		const { watermarkText } = cases.find(
+			( { name } ) => name === 'watermark-text'
+		).attributes;
+		const field = () =>
+			container.querySelector( '.gslider-setting-label-text input' );
+		const open = ( text ) =>
+			show(
+				WatermarkPanel,
+				{ watermarkType: 'text', watermarkText: text },
+				'watermark'
+			);
+		open( '' );
+		type( field(), SIGNS );
+		expect( setAttributes ).toHaveBeenLastCalledWith( { watermarkText } );
+		open( watermarkText );
+		expect( field().value ).toBe( SIGNS );
 	} );
 } );

@@ -254,6 +254,32 @@ return [
 		'Mobile' => 4,
 	],
 	'showPauseButton' => true,
+	'watermarkType' => 'none',
+	'watermarkText' => '',
+	'watermarkImageId' => 0,
+	'watermarkImageUrl' => '',
+	'watermarkPosition' => 'bottom-end',
+	'watermarkOffset' => [
+		'Desktop' => '',
+		'Tablet' => '',
+		'Mobile' => '',
+	],
+	'watermarkImageWidth' => [
+		'Desktop' => '',
+		'Tablet' => '',
+		'Mobile' => '',
+	],
+	'watermarkTextSize' => [
+		'Desktop' => '',
+		'Tablet' => '',
+		'Mobile' => '',
+	],
+	'watermarkOpacity' => [
+		'Desktop' => '',
+		'Tablet' => '',
+		'Mobile' => '',
+	],
+	'watermarkColor' => '',
 	'globalMarginUnits' => [
 		'Desktop' => 'px',
 		'Tablet' => 'px',

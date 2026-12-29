@@ -1,0 +1,170 @@
+/*
+ * The watermark: above both images, which it covers without being cut by the
+ * divider, and under the labels, the line and the handle. The block writes the
+ * values that are set on its wrapper.
+ */
+
+/* The space a label takes at its edge: 14px, its 28px, and 8px between. */
+$label: 50px;
+
+/* The same for the pause button: 12px, its 36px, and 8px. */
+$button: 56px;
+
+/* For a divider that goes up and down: there is a label at both edges. */
+@mixin up-down {
+	--gslider-ba-labels-top: #{$label};
+	--gslider-ba-labels-bottom: #{$label};
+}
+
+.gslider-before-after-wrapper {
+
+	/* The edges with labels. `initial` stands for an edge without one. */
+	--gslider-ba-labels-bottom: #{$label};
+
+	&.is-labels-start {
+		--gslider-ba-labels-top: #{$label};
+		--gslider-ba-labels-bottom: initial;
+	}
+
+	&.is-labels-center {
+		--gslider-ba-labels-bottom: initial;
+	}
+
+	/* A fade has one text, at the top. */
+	&.is-type-fade {
+		--gslider-ba-labels-top: #{$label};
+		--gslider-ba-labels-bottom: initial;
+	}
+
+	.gslider-before-after-watermark {
+
+		/* That of the page: swapped sides turn the frame around, not the mark. */
+		--gslider-ba-mark-flow: ltr;
+		--gslider-ba-mark-start: left;
+		--gslider-ba-mark-end: right;
+		--gslider-ba-mark-side: var(--gslider-ba-mark-end);
+		--gslider-ba-mark-edge: var(--gslider-ba-mark-offset, 16px);
+		--gslider-ba-mark-top: var(--gslider-ba-mark-edge);
+		--gslider-ba-mark-bottom: var(--gslider-ba-mark-edge);
+
+		position: absolute;
+		z-index: 1;
+		inset: 0;
+		box-sizing: border-box;
+		display: flex;
+		align-items: flex-end;
+		justify-content: flex-end;
+		padding: var(--gslider-ba-mark-top) var(--gslider-ba-mark-edge) var(--gslider-ba-mark-bottom);
+		direction: var(--gslider-ba-mark-flow);
+		color: var(--gslider-ba-mark-color, #fff);
+		font-size: var(--gslider-ba-mark-size, 18px);
+		font-weight: 600;
+		line-height: 1.3;
+		text-align: end;
+		text-shadow: 0 1px 3px rgba(14, 18, 22, 0.6);
+		overflow-wrap: anywhere;
+		opacity: var(--gslider-ba-mark-opacity, 60%);
+		pointer-events: none;
+		user-select: none;
+
+		/* A text has its own direction, whatever that of the page. */
+		unicode-bidi: plaintext;
+
+		/* A part of the picture, which keeps its colors in both. */
+		forced-color-adjust: none;
+		print-color-adjust: exact;
+
+		@media (max-width: 1024px) {
+			font-size: var(--gslider-ba-mark-size, 16px);
+		}
+
+		@media (max-width: 767px) {
+			--gslider-ba-mark-edge: var(--gslider-ba-mark-offset, 12px);
+
+			font-size: var(--gslider-ba-mark-size, 14px);
+		}
+
+		&.is-top-start,
+		&.is-top-center,
+		&.is-top-end {
+			align-items: flex-start;
+		}
+
+		&.is-center-start,
+		&.is-center-center,
+		&.is-center-end {
+			align-items: center;
+		}
+
+		&.is-top-start,
+		&.is-center-start,
+		&.is-bottom-start {
+			--gslider-ba-mark-side: var(--gslider-ba-mark-start);
+
+			justify-content: flex-start;
+			text-align: start;
+		}
+
+		&.is-top-center,
+		&.is-center-center,
+		&.is-bottom-center {
+			--gslider-ba-mark-side: center;
+
+			justify-content: center;
+			text-align: center;
+		}
+	}
+
+	&:dir(rtl) .gslider-before-after-watermark {
+		--gslider-ba-mark-flow: rtl;
+		--gslider-ba-mark-start: right;
+		--gslider-ba-mark-end: left;
+	}
+
+	/*
+	 * A share of the frame, not of the space inside the offset. A theme can
+	 * write a size into the style attribute, as for the two images.
+	 */
+	.gslider-before-after-watermark .gslider-before-after-watermark-image {
+		--gslider-ba-mark-frame: (100% + 2 * var(--gslider-ba-mark-edge));
+
+		flex: none;
+		width: calc(var(--gslider-ba-mark-frame) * var(--gslider-ba-mark-width, 20) / 100) !important;
+		max-width: 100% !important;
+		height: auto !important;
+		max-height: 100% !important;
+		margin: 0;
+		padding: 0;
+		border: 0;
+		border-radius: 0;
+		box-shadow: none;
+
+		/* Higher than its room, it keeps its shape at the side of its place. */
+		object-fit: contain;
+		object-position: var(--gslider-ba-mark-side);
+
+		@media (max-width: 767px) {
+			width: calc(var(--gslider-ba-mark-frame) * var(--gslider-ba-mark-width, 25) / 100) !important;
+		}
+	}
+
+	/* The mark keeps clear of labels at the top and bottom: they cover it. */
+	.gslider-before-after-label ~ .gslider-before-after-watermark,
+	.gslider-before-after-readout ~ .gslider-before-after-watermark {
+		--gslider-ba-mark-top: max(var(--gslider-ba-mark-edge), var(--gslider-ba-labels-top, 0px));
+		--gslider-ba-mark-bottom: max(var(--gslider-ba-mark-edge), var(--gslider-ba-labels-bottom, 0px));
+
+		/* The middle stays the middle. */
+		&.is-center-start,
+		&.is-center-center,
+		&.is-center-end {
+			--gslider-ba-mark-top: var(--gslider-ba-mark-edge);
+			--gslider-ba-mark-bottom: var(--gslider-ba-mark-edge);
+		}
+	}
+
+	/* In the corner of the pause button it stands below it. */
+	&:has(.gslider-play-pause:not([hidden])) .gslider-before-after-watermark.is-top-end {
+		--gslider-ba-mark-top: max(var(--gslider-ba-mark-edge), #{$button});
+	}
+}

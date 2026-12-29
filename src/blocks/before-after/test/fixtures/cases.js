@@ -14,6 +14,7 @@ import handleDefinitions from '../../attributes/handleAttributes';
 import frameDefinitions from '../../attributes/frameAttributes';
 import captionDefinitions from '../../attributes/captionAttributes';
 import motionDefinitions from '../../attributes/motionAttributes';
+import watermarkDefinitions from '../../attributes/watermarkAttributes';
 import {
 	attributeSets,
 	DEVICES,
@@ -43,6 +44,7 @@ const sets = attributeSets(
 		...frameDefinitions,
 		...captionDefinitions,
 		...motionDefinitions,
+		...watermarkDefinitions,
 	} ),
 	BLOCK_ID,
 	{}
@@ -51,6 +53,7 @@ const handle = attributeSets( handleDefinitions, BLOCK_ID, {} );
 const labels = attributeSets( labelDefinitions, BLOCK_ID, {} );
 const frame = attributeSets( frameDefinitions, BLOCK_ID, {} );
 const caption = attributeSets( captionDefinitions, BLOCK_ID, {} );
+const watermark = attributeSets( watermarkDefinitions, BLOCK_ID, {} );
 const { shown, empty, withoutDevices, onlyOn, everyBackground } = sets;
 
 /** Cases with the CSS of another case, which share its file. */
@@ -65,6 +68,8 @@ export const sameAs = {
 	'caption-empty': 'defaults',
 	'caption-without-devices': 'defaults',
 	'sweep-too-short': 'defaults',
+	'watermark-none': 'defaults',
+	'watermark-without-devices': 'defaults',
 };
 
 export default [
@@ -276,6 +281,18 @@ export default [
 			...handle.shown,
 			...frame.shown,
 			compareType: 'fade',
+		},
+	},
+	...[ 'none', 'text', 'image' ].map( ( watermarkType ) => ( {
+		name: `watermark-${ watermarkType }`,
+		attributes: { ...defaults, ...watermark.shown, watermarkType },
+	} ) ),
+	{
+		name: 'watermark-without-devices',
+		attributes: {
+			...defaults,
+			...watermark.withoutDevices,
+			watermarkType: 'image',
 		},
 	},
 ];

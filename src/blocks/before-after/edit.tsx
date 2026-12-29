@@ -116,7 +116,10 @@ export default function Edit( {
 
 	const shownItems = preview ? [ sampleItem() ] : items;
 	const item = completeItem( shownItems[ 0 ] );
-	const media = useLibraryImages( item );
+	const media = useLibraryImages(
+		item,
+		attributes.watermarkType === 'image' ? attributes.watermarkImageId : 0
+	);
 	const imageSize = useImageSize( attributes.imageSize );
 	const images = {
 		before: imageOf( item, 'before', media, imageSize ),

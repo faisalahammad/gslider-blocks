@@ -17,6 +17,7 @@ import { buildLabelStyles } from './styling/buildLabelStyles';
 import { buildHandleStyles } from './styling/buildHandleStyles';
 import { buildImageStyles } from './styling/buildImageStyles';
 import { buildMotionStyles } from './styling/buildMotionStyles';
+import { buildWatermarkStyles } from './styling/buildWatermarkStyles';
 import type { BeforeAfterAttributes, Device } from './types';
 
 /**
@@ -35,6 +36,7 @@ const rulesFor = ( attributes: BeforeAfterAttributes, device: Device ) =>
 		buildFrameStyles( attributes, device ),
 		buildCaptionStyles( attributes, device ),
 		buildMotionStyles( attributes, device ),
+		buildWatermarkStyles( attributes, device ),
 	]
 		.join( ' ' )
 		.trim();

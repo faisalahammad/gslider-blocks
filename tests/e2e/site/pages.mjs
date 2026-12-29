@@ -1897,6 +1897,40 @@ const PAGES = {
 		comparison( { compareType: 'switch', switchMode: 'hold' } ),
 		'<!-- wp:html --><div style="height: 1500px"></div><!-- /wp:html -->',
 	],
+	// The watermark of the Before/After block: a text, an image in the middle of a
+	// divider that goes up and down, a text in the corner of a label, an image that
+	// is higher than its room, a text in the corner of the one of a fade, and one
+	// in the corner of the pause button.
+	'before-after-watermark': [
+		comparison( {
+			watermarkType: 'text',
+			watermarkText: 'Studio',
+			showLabels: false,
+		} ),
+		comparison( {
+			watermarkType: 'image',
+			watermarkImageUrl: `${ IMAGES }/before-after-1-after.svg`,
+			watermarkPosition: 'center-center',
+			orientation: { Desktop: 'vertical', Tablet: '', Mobile: '' },
+		} ),
+		comparison( { watermarkType: 'text', watermarkText: 'Studio' } ),
+		comparison( {
+			watermarkType: 'image',
+			watermarkImageUrl: `${ IMAGES }/author-1.svg`,
+		} ),
+		comparison( {
+			compareType: 'fade',
+			watermarkType: 'text',
+			watermarkText: 'Studio',
+			watermarkPosition: 'top-start',
+		} ),
+		comparison( {
+			autoSweep: true,
+			watermarkType: 'text',
+			watermarkText: 'Studio',
+			watermarkPosition: 'top-end',
+		} ),
+	],
 	'two-sliders': [
 		[ 'post-carousel', POSTS ],
 		[ 'product-carousel', PRODUCTS ],

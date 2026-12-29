@@ -11,6 +11,7 @@ import type { StageProps } from './types';
  * @param props            Component properties.
  * @param props.images     Both images.
  * @param props.labels     The label of each side, or `null`.
+ * @param props.watermark  The mark over both images.
  * @param props.start      Start position on the desktop.
  * @param props.valueText  Value text of the control.
  * @param props.attributes Block attributes.
@@ -19,6 +20,7 @@ import type { StageProps } from './types';
 const WipeStage = ( {
 	images,
 	labels,
+	watermark,
 	start,
 	valueText,
 	attributes,
@@ -43,6 +45,7 @@ const WipeStage = ( {
 					</span>
 				</>
 			) }
+			{ watermark }
 			<RangeInput
 				className="gslider-before-after-range"
 				start={ start }

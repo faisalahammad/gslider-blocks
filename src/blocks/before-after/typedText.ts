@@ -11,7 +11,7 @@ import { decodeEntities } from '@wordpress/html-entities';
 const ENTITY = '(?:#\\d+|#x[\\da-f]+|[a-z][a-z\\d]*);';
 
 /**
- * Stores a plain text: an alt text, a credit or a label. `savedText()` gives it
+ * Stores a plain text: an alt text, a credit, a label or the watermark. `savedText()` gives it
  * back as it was typed, also an entity.
  *
  * @param typed The text of the field.

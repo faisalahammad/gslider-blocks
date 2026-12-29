@@ -300,6 +300,47 @@ it( 'gives the focus to the block when its placeholder is gone', () => {
 	field.remove();
 } );
 
+it( 'asks the media library for the image of the watermark, only while it shows', () => {
+	attributes.items = [ BOTH ];
+	attributes.watermarkImageId = 21;
+	attributes.watermarkImageUrl = 'https://example.com/stored.png';
+	library = {
+		21: {
+			source_url: 'https://example.com/logo.png',
+			media_type: 'image',
+			media_details: {
+				width: 3000,
+				height: 1500,
+				sizes: {
+					large: {
+						source_url: 'https://example.com/logo-1024.png',
+						width: 1024,
+						height: 512,
+					},
+				},
+			},
+		},
+	};
+	const mark = () =>
+		container.querySelector( '.gslider-before-after-watermark img' );
+	render();
+	expect( mark() ).toBeNull();
+
+	attributes.watermarkType = 'image';
+	render();
+	expect( mark().getAttribute( 'src' ) ).toBe(
+		'https://example.com/logo-1024.png'
+	);
+	expect( mark().getAttribute( 'alt' ) ).toBe( '' );
+
+	library = {};
+	attributes.watermarkImageId = 22;
+	render();
+	expect( mark().getAttribute( 'src' ) ).toBe(
+		'https://example.com/stored.png'
+	);
+} );
+
 it( 'shows what the media library has: address, text and size', () => {
 	attributes.items = [
 		{ ...BOTH, beforeAlt: '', beforeId: 12, afterId: 99 },

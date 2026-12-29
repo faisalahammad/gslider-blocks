@@ -113,6 +113,15 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
         private const REMOVED_ELEMENTS = array( 'iframe', 'math', 'noembed', 'noframes', 'noscript', 'object', 'plaintext', 'script', 'style', 'svg', 'template', 'textarea', 'title', 'xmp' );
 
         /**
+         * Places of the watermark. An unknown one counts as the last.
+         *
+         * @since 1.2.6
+         *
+         * @var string[]
+         */
+        private const WATERMARK_PLACES = array( 'top-start', 'top-center', 'top-end', 'center-start', 'center-center', 'center-end', 'bottom-start', 'bottom-center', 'bottom-end' );
+
+        /**
          * Renders the block.
          *
          * @since 1.2.6
@@ -191,8 +200,8 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
                 return '';
             }
 
-            $before_label = self::typed_label( $attributes, 'before' );
-            $after_label  = self::typed_label( $attributes, 'after' );
+            $before_label = self::typed_text( $attributes, 'beforeLabel' );
+            $after_label  = self::typed_text( $attributes, 'afterLabel' );
 
             if ( '' !== $before_label ) {
                 /* translators: {value} is a number from 0 to 100, {label} a text of the author, such as 2019. Both stay as they are: how much of this image shows. */
@@ -243,6 +252,7 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
             foreach ( $labels as $side => $label ) {
                 $output .= '<span class="gslider-before-after-label is-' . $side . '">' . esc_html( $label ) . '</span>';
             }
+            $output .= self::render_watermark( $attributes );
             // The divider follows the input: the focus ring of the handle needs this order.
             $output .= self::render_range( 'gslider-before-after-range', $start, $value_text );
             $output .= '<div class="gslider-before-after-divider" aria-hidden="true"><span class="gslider-before-after-handle">' . self::render_handle_icon( $attributes ) . '</span></div>';
@@ -265,7 +275,7 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
         private static function render_fade( string $images, array $labels, int $start, string $value_text, array $attributes ): string {
             $output = '<div class="gslider-before-after-frame swiper-no-swiping">' . $images;
             if ( ! $labels ) {
-                return $output . self::render_pause_button( $attributes ) . '</div>' . self::render_range( 'gslider-before-after-range swiper-no-swiping', $start, $value_text );
+                return $output . self::render_watermark( $attributes ) . self::render_pause_button( $attributes ) . '</div>' . self::render_range( 'gslider-before-after-range swiper-no-swiping', $start, $value_text );
             }
 
             // What is drawn: one image alone, or how much of the first one. The script keeps it up to date.
@@ -275,7 +285,7 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
             );
             $text  = $drawn[ $start ] ?? str_replace( '{value}', (string) $start, $value_text );
 
-            $output .= '<span class="gslider-before-after-readout" aria-hidden="true">' . esc_html( $text ) . '</span>' . self::render_pause_button( $attributes ) . '</div>';
+            $output .= '<span class="gslider-before-after-readout" aria-hidden="true">' . esc_html( $text ) . '</span>' . self::render_watermark( $attributes ) . self::render_pause_button( $attributes ) . '</div>';
             $output .= '<div class="gslider-before-after-ends swiper-no-swiping">';
             foreach ( $labels as $side => $label ) {
                 $output .= '<button type="button" class="gslider-before-after-end is-' . $side . '">' . esc_html( $label ) . '</button>';
@@ -299,6 +309,7 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
             foreach ( $labels as $side => $label ) {
                 $images .= '<span class="gslider-before-after-label is-' . $side . '">' . esc_html( $label ) . '</span>';
             }
+            $images .= self::render_watermark( $attributes );
 
             if ( 'hold' === ( $attributes['switchMode'] ?? 'buttons' ) ) {
                 return '<div class="gslider-before-after-frame is-hold swiper-no-swiping">' . $images . '</div>'
@@ -330,16 +341,16 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
         }
 
         /**
-         * The label the author typed for one side.
+         * A text the author typed, such as a label.
          *
          * @since 1.2.6
          *
          * @param array  $attributes Block attributes.
-         * @param string $side       `before` or `after`.
-         * @return string Text for esc_html() or esc_attr(), empty when the translated word shows.
+         * @param string $key        Name of the attribute.
+         * @return string Text for esc_html() or esc_attr(), empty when none was typed.
          */
-        private static function typed_label( array $attributes, string $side ): string {
-            $label = $attributes[ $side . 'Label' ] ?? '';
+        private static function typed_text( array $attributes, string $key ): string {
+            $label = $attributes[ $key ] ?? '';
             if ( ! is_string( $label ) ) {
                 return '';
             }
@@ -350,6 +361,88 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
 
             // esc_html() and esc_attr() leave an entity as it is. This text has none left.
             return str_replace( '&', '&amp;', $label );
+        }
+
+        /**
+         * Renders the watermark. It is decoration: a screen reader does not hear it.
+         *
+         * @since 1.2.6
+         *
+         * @param array $attributes Block attributes.
+         * @return string The mark, or an empty string without a text or an image.
+         */
+        private static function render_watermark( array $attributes ): string {
+            $type = $attributes['watermarkType'] ?? '';
+            $mark = '';
+            if ( 'text' === $type ) {
+                $mark = esc_html( self::typed_text( $attributes, 'watermarkText' ) );
+            } elseif ( 'image' === $type ) {
+                $mark = self::render_watermark_image( $attributes );
+            }
+            if ( '' === $mark ) {
+                return '';
+            }
+
+            $place = $attributes['watermarkPosition'] ?? '';
+            $place = in_array( $place, self::WATERMARK_PLACES, true ) ? $place : 'bottom-end';
+            return '<span class="gslider-before-after-watermark is-' . $place . '" aria-hidden="true">' . $mark . '</span>';
+        }
+
+        /**
+         * Renders the image of the watermark.
+         *
+         * @since 1.2.6
+         *
+         * @param array $attributes Block attributes.
+         * @return string The image, or an empty string without one.
+         */
+        private static function render_watermark_image( array $attributes ): string {
+            $item  = array(
+                'beforeId'  => $attributes['watermarkImageId'] ?? 0,
+                'beforeUrl' => $attributes['watermarkImageUrl'] ?? '',
+            );
+            $image = self::image_of( $item, 'before', 'large' );
+            $class = 'gslider-before-after-watermark-image';
+
+            if ( $image['id'] > 0 ) {
+                $attr = array(
+                    'class'     => $class,
+                    'loading'   => 'lazy',
+                    'decoding'  => 'async',
+                    'draggable' => 'false',
+                    'alt'       => '',
+                );
+                $source = wp_get_attachment_image_src( $image['id'], 'full' );
+                $file   = self::file_of_size( $image['id'], (string) ( $source[0] ?? '' ), 'large' );
+                // Of its small share of the frame, so that the browser takes a small file.
+                if ( ! empty( $source[1] ) && ! empty( $source[2] ) ) {
+                    $attr['sizes'] = self::image_sizes( $attributes, self::watermark_widths( $attributes ) );
+                }
+                return (string) wp_get_attachment_image( $image['id'], $file ? 'large' : 'full', false, $attr );
+            }
+
+            return '' !== $image['url'] ? '<img src="' . esc_url( $image['url'], self::PROTOCOLS ) . '" class="' . $class . '" alt="" loading="lazy" decoding="async" draggable="false">' : '';
+        }
+
+        /**
+         * How wide the image of the watermark is on each device, in percent of the frame.
+         *
+         * @since 1.2.6
+         *
+         * @param array $attributes Block attributes.
+         * @return array<string, int> Without a setting, the widths of the stylesheet.
+         */
+        private static function watermark_widths( array $attributes ): array {
+            $stored = $attributes['watermarkImageWidth'] ?? array();
+            $width  = 0;
+            $widths = array();
+            foreach ( array( 'Desktop' => 20, 'Tablet' => 20, 'Mobile' => 25 ) as $device => $default ) {
+                // An empty value has the width of the next larger device.
+                $own               = is_array( $stored ) ? $stored[ $device ] ?? '' : '';
+                $width             = is_numeric( $own ) && $own > 0 && $own <= 100 ? (int) ceil( (float) $own ) : $width;
+                $widths[ $device ] = $width > 0 ? $width : $default;
+            }
+            return $widths;
         }
 
         /**
@@ -412,7 +505,7 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
          * @since 1.2.6
          *
          * @param array  $item         Item with every key.
-         * @param string $before_label Typed label of the before image, as typed_label() gives it.
+         * @param string $before_label Typed label of the before image, as typed_text() gives it.
          * @param string $after_label  Typed label of the after image.
          * @return string The caption of the figure, or an empty string without a text.
          */

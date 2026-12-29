@@ -8,7 +8,7 @@
   "slideField": "items",
   "presets": [],
   "allowedEffects": {},
-  "totalAttributes": 155,
+  "totalAttributes": 165,
   "slideItemSchema": {
     "type": "object",
     "properties": {
@@ -131,6 +131,22 @@
     "switchMode": [
       "buttons",
       "hold"
+    ],
+    "watermarkPosition": [
+      "top-start",
+      "top-center",
+      "top-end",
+      "center-start",
+      "center-center",
+      "center-end",
+      "bottom-start",
+      "bottom-center",
+      "bottom-end"
+    ],
+    "watermarkType": [
+      "none",
+      "text",
+      "image"
     ]
   },
   "attributes": {
@@ -673,6 +689,62 @@
     "showPauseButton": {
       "type": "boolean",
       "default": true
+    },
+    "watermarkType": {
+      "type": "string",
+      "default": "none"
+    },
+    "watermarkText": {
+      "type": "string",
+      "default": ""
+    },
+    "watermarkImageId": {
+      "type": "number",
+      "default": 0
+    },
+    "watermarkImageUrl": {
+      "type": "string",
+      "default": ""
+    },
+    "watermarkPosition": {
+      "type": "string",
+      "default": "bottom-end"
+    },
+    "watermarkOffset": {
+      "type": "object",
+      "default": {
+        "Desktop": "",
+        "Tablet": "",
+        "Mobile": ""
+      }
+    },
+    "watermarkImageWidth": {
+      "type": "object",
+      "default": {
+        "Desktop": "",
+        "Tablet": "",
+        "Mobile": ""
+      }
+    },
+    "watermarkTextSize": {
+      "type": "object",
+      "default": {
+        "Desktop": "",
+        "Tablet": "",
+        "Mobile": ""
+      }
+    },
+    "watermarkOpacity": {
+      "type": "object",
+      "default": {
+        "Desktop": "",
+        "Tablet": "",
+        "Mobile": ""
+      }
+    },
+    "watermarkColor": {
+      "type": "string",
+      "default": ""
     },
     "globalMarginUnits": {
       "type": "object",

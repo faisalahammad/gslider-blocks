@@ -748,6 +748,40 @@ var motionAttributes = {
 };
 var motionAttributes_default = motionAttributes;
 
+// ../../src/blocks/before-after/attributes/watermarkAttributes.ts
+var watermarkAttributes = {
+  /** `none`, `text` or `image` */
+  watermarkType: { type: "string", default: "none" },
+  watermarkText: { type: "string", default: "" },
+  /** 0 without an attachment */
+  watermarkImageId: { type: "number", default: 0 },
+  watermarkImageUrl: { type: "string", default: "" },
+  /** `top`, `center` or `bottom`, joined with `start`, `center` or `end` */
+  watermarkPosition: { type: "string", default: "bottom-end" },
+  /** To the edges of the frame, in px */
+  watermarkOffset: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  /** Percent of the width of the frame */
+  watermarkImageWidth: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  /** In px */
+  watermarkTextSize: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  /** In percent */
+  watermarkOpacity: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  watermarkColor: { type: "string", default: "" }
+};
+var watermarkAttributes_default = watermarkAttributes;
+
 // ../../src/blocks/before-after/attributes.ts
 var { enableSchemaMarkup, ...globalAttributes2 } = globalAttributes_default;
 var attributes = {
@@ -763,6 +797,7 @@ var attributes = {
   ...frameAttributes_default,
   ...captionAttributes_default,
   ...motionAttributes_default,
+  ...watermarkAttributes_default,
   ...globalAttributes2
 };
 var attributes_default = attributes;
@@ -1114,6 +1149,37 @@ var buildMotionStyles = (attributes2, device) => {
   return `.${attributes2.blockId}.gslider-before-after-wrapper { --gslider-ba-sweep-time: ${seconds}s; }`;
 };
 
+// ../../src/blocks/before-after/styling/buildWatermarkStyles.ts
+var withUnit = (value, unit) => value === void 0 || value === "" ? "" : `${value}${unit}`;
+var buildWatermarkStyles = (attributes2, device) => {
+  const isText = attributes2.watermarkType === "text";
+  if (!isText && attributes2.watermarkType !== "image") {
+    return "";
+  }
+  return rule(`.${attributes2.blockId}.gslider-before-after-wrapper`, [
+    declare(
+      "--gslider-ba-mark-offset",
+      withUnit(attributes2.watermarkOffset?.[device], "px")
+    ),
+    declare(
+      "--gslider-ba-mark-opacity",
+      withUnit(attributes2.watermarkOpacity?.[device], "%")
+    ),
+    isText ? declare(
+      "--gslider-ba-mark-size",
+      withUnit(attributes2.watermarkTextSize?.[device], "px")
+    ) : (
+      // Without the percent sign: the stylesheet calculates with it.
+      declare(
+        "--gslider-ba-mark-width",
+        withUnit(attributes2.watermarkImageWidth?.[device], "")
+      )
+    ),
+    // The same on every device.
+    isText && device === "Desktop" ? declare("--gslider-ba-mark-color", attributes2.watermarkColor) : ""
+  ]);
+};
+
 // ../../src/blocks/before-after/styling.ts
 var rulesFor = (attributes2, device) => [
   buildGlobalStyles(attributes2, device),
@@ -1122,7 +1188,8 @@ var rulesFor = (attributes2, device) => [
   buildImageStyles(attributes2, device),
   buildFrameStyles(attributes2, device),
   buildCaptionStyles(attributes2, device),
-  buildMotionStyles(attributes2, device)
+  buildMotionStyles(attributes2, device),
+  buildWatermarkStyles(attributes2, device)
 ].join(" ").trim();
 var generateBeforeAfterStyle = (attributes2) => {
   const desktop = rulesFor(attributes2, "Desktop");

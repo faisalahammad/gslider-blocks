@@ -10,6 +10,8 @@ export interface StageProps {
 	labels: Record< Side, string > | null;
 	/** The name of each side, also while the labels are off. */
 	words: Record< Side, string >;
+	/** The mark over both images. It goes after the labels, which its style looks for. */
+	watermark: ReactNode;
 	/** Start position on the desktop, in percent. The script puts in the one of a smaller screen. */
 	start: number;
 	/** Value text with `{value}` in it. */

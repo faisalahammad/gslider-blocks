@@ -14,6 +14,8 @@ import FadeStage from './stages/FadeStage';
 import SwitchStage from './stages/SwitchStage';
 import WipeStage from './stages/WipeStage';
 import type { StageProps } from './stages/types';
+import Watermark from './Watermark';
+import type { WatermarkAttributes } from './Watermark';
 
 /** What each type prints in the figure. */
 const STAGES: Record< CompareType, ComponentType< StageProps > > = {
@@ -41,7 +43,8 @@ interface ComparisonProps {
 				| 'showPauseButton'
 				| 'moveWithScroll'
 			>
-		>;
+		> &
+		WatermarkAttributes;
 	media?: LibraryImages;
 }
 
@@ -117,6 +120,9 @@ const Comparison = ( { attributes, media = {} }: ComparisonProps ) => {
 				}
 				labels={ showLabels !== false ? words : null }
 				words={ words }
+				watermark={
+					<Watermark attributes={ attributes } media={ media } />
+				}
 				start={ desktop }
 				valueText={ valueText }
 				attributes={ attributes }
