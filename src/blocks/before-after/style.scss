@@ -5,6 +5,7 @@
 @use "styles/case";
 @use "styles/cases-grid";
 @use "styles/category-filter";
+@use "styles/grid-row";
 @use "styles/expand";
 @use "styles/frame";
 @use "styles/handle";
@@ -42,6 +43,9 @@
  */
 @mixin up-down {
 	--gslider-ba-axis: y;
+
+	/* In a row of cases: no scroll of the page or the row takes the handle. */
+	--gslider-ba-grip: none;
 
 	/* Up and down do not turn around with the text. */
 	--gslider-ba-flow: ltr;

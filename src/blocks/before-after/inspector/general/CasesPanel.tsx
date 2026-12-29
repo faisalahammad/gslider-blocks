@@ -142,6 +142,22 @@ const CasesPanel = ( {
 					isRangeUnit={ false }
 				/>
 			) }
+			{ items.length > 1 && isGrid( attributes ) && (
+				<ToggleControl
+					label={ __(
+						'Scroll Sideways on Phones',
+						'gslider-blocks'
+					) }
+					help={ __(
+						'Where the block is narrower than 520 px, the cases stand in one row, and the edge of the next one shows.',
+						'gslider-blocks'
+					) }
+					checked={ attributes.gridPhoneRow === true }
+					onChange={ ( value ) =>
+						setAttributes( { gridPhoneRow: value } )
+					}
+				/>
+			) }
 			{ items.length > 1 && ! isCarousel( attributes ) && (
 				<ResponsiveRangeControl
 					label={ __( 'Gap (px)', 'gslider-blocks' ) }

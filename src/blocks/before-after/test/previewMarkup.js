@@ -33,6 +33,7 @@ import { caseName } from '../caseName';
 import Case from '../components/Case';
 import CaseCarousel from '../components/CaseCarousel';
 import CategoryFilter from '../components/CategoryFilter';
+import RowDots from '../components/RowDots';
 import CaseList from '../components/CaseList';
 import shownComparisons from '../shownComparisons';
 import wrapperProps from '../wrapperProps';
@@ -111,6 +112,7 @@ const print = ( { attributes: stored, media } ) => {
 			) : (
 				<Case attributes={ attributes } media={ media } />
 			) }
+			<RowDots attributes={ attributes } count={ shown.length } />
 		</div>
 	);
 };

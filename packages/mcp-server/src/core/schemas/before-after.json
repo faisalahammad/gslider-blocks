@@ -15,7 +15,7 @@
     "collection"
   ],
   "allowedEffects": {},
-  "totalAttributes": 496,
+  "totalAttributes": 497,
   "slideItemSchema": {
     "type": "object",
     "properties": {
@@ -1206,6 +1206,10 @@
         "Tablet": "",
         "Mobile": ""
       }
+    },
+    "gridPhoneRow": {
+      "type": "boolean",
+      "default": false
     },
     "casesGap": {
       "type": "object",

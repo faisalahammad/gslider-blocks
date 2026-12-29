@@ -6,7 +6,7 @@ import type { CSSProperties } from 'react';
 import { contentClasses } from './caseLayout';
 import { carouselControls, cleanName, isCarousel } from './carouselSettings';
 import type { LayoutAttributes } from './caseLayout';
-import { isGrid } from './casesGrid';
+import { isGrid, isGridRow } from './casesGrid';
 import { typeClass, compareTypeOf, usesFeature } from './compareTypes/features';
 import presetName from './presetName';
 import { startProperties } from './startPosition';
@@ -67,6 +67,7 @@ const labelClasses = ( {
 type CarouselClassAttributes = Pick<
 	BeforeAfterAttributes,
 	| 'collectionLayout'
+	| 'gridPhoneRow'
 	| 'showNavigation'
 	| 'showPagination'
 	| 'navigationArrowPosition'
@@ -227,6 +228,7 @@ const wrapperProps = (
 			isList && ! controls
 				? `is-cases-${ isGrid( layoutAttributes ) ? 'grid' : 'stack' }`
 				: '',
+			isGridRow( layoutAttributes, count ) ? 'is-grid-row' : '',
 			...( controls
 				? [
 						'is-cases-carousel',

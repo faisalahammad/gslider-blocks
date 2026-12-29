@@ -26,6 +26,7 @@ import type { CaseAction } from './components/CaseButtons';
 import CaseCarousel from './components/CaseCarousel';
 import CaseList from './components/CaseList';
 import CategoryFilter from './components/CategoryFilter';
+import RowDots from './components/RowDots';
 import EditorCase from './components/EditorCase';
 import ImageToolbar from './components/ImageToolbar';
 import PresetToolbar from './components/PresetToolbar';
@@ -424,6 +425,10 @@ export default function Edit( {
 				{ isListed && ! isInCarousel && (
 					<CaseList>{ shownCases }</CaseList>
 				) }
+				<RowDots
+					attributes={ attributes }
+					count={ comparisons.length }
+				/>
 				{ ! isListed && renderCase( 0 ) }
 				{ /* A carousel has it in the slide: under the slider are the dots. */ }
 				{ hasButtons && ! isInCarousel && addButton }

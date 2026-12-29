@@ -1,0 +1,139 @@
+@use "../../../carousel/styles/focus-ring" as *;
+
+/*
+ * A grid as one row that scrolls sideways, where the block is narrow: on a
+ * phone, or in a small column. The browser does the scrolling.
+ */
+
+/* So much of the next case shows. */
+$next: 36px;
+
+.gslider-before-after-wrapper .gslider-before-after-row-dots {
+	display: none;
+}
+
+.gslider-before-after-wrapper.is-cases-grid.is-grid-row {
+	container: gslider-ba-grid / inline-size;
+
+	/* Paper does not scroll: it has the grid, with every case. */
+	@media not print {
+
+		@container gslider-ba-grid (max-width: 519.98px) {
+
+			.gslider-before-after-cases {
+
+				/* Read by the script: the picture belongs to the row. */
+				--gslider-ba-drag: handle;
+
+				display: flex;
+				overflow: auto hidden;
+				overscroll-behavior-x: contain;
+				scroll-snap-type: x mandatory;
+				scrollbar-width: none;
+
+				&::-webkit-scrollbar {
+					display: none;
+				}
+
+				/* In the editor an element with the buttons is around each case. */
+				> * {
+
+					/* Alone in view it grows: it needs no edge of another one. */
+					flex: 1 0 calc(100% - #{$next});
+					min-width: 0;
+					scroll-snap-align: start;
+					scroll-snap-stop: always;
+				}
+			}
+
+			/* A swipe scrolls the row or the page, two fingers zoom it. */
+			.gslider-before-after-cases .gslider-before-after-frame {
+				touch-action: pan-x pan-y pinch-zoom;
+			}
+
+			&:not(.is-move-click) .gslider-before-after-cases :is(.gslider-before-after-divider, .gslider-before-after-handle) {
+				touch-action: var(--gslider-ba-grip, pan-y pinch-zoom);
+			}
+
+			/* The row cuts what is around its cases. */
+			.gslider-before-after-cases .gslider-before-after-button:focus-visible {
+
+				@include focus-ring($inset: true);
+			}
+
+			.gslider-before-after-row-dots:not([hidden]) {
+				display: flex;
+				justify-content: center;
+				margin-block-start: 8px;
+			}
+		}
+	}
+
+	/* The large view is no part of the row. */
+	.gslider-before-after-dialog {
+		--gslider-ba-drag: initial;
+	}
+
+	.gslider-before-after-row-dot {
+
+		&,
+		&:hover,
+		&:focus,
+		&:active {
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			box-sizing: border-box;
+			width: 24px;
+			min-width: 0;
+			height: 44px;
+			min-height: 0;
+			margin: 0;
+			padding: 0;
+			border: 0;
+			border-radius: 8px;
+			background: none;
+			box-shadow: none;
+			color: inherit;
+			cursor: pointer;
+
+			/* Some themes move their buttons. */
+			transform: none;
+		}
+
+		&::before {
+			content: "";
+			width: 8px;
+			height: 8px;
+			border-radius: 4px;
+			background: currentcolor;
+			opacity: 0.6;
+		}
+
+		&[aria-current] {
+			width: 36px;
+
+			&::before {
+				width: 24px;
+				opacity: 1;
+			}
+		}
+
+		&[hidden] {
+			display: none;
+		}
+
+		&:focus-visible {
+
+			@include focus-ring($inset: true);
+		}
+
+		/* A background has no color of its own there. */
+		@media (forced-colors: active) {
+
+			&::before {
+				background: ButtonText;
+			}
+		}
+	}
+}

@@ -364,6 +364,7 @@ return [
 		'Tablet' => '',
 		'Mobile' => '',
 	],
+	'gridPhoneRow' => false,
 	'casesGap' => [
 		'Desktop' => '',
 		'Tablet' => '',

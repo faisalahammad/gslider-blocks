@@ -1898,6 +1898,8 @@ var caseAttributes = {
     type: "object",
     default: { Desktop: "", Tablet: "", Mobile: "" }
   },
+  /** For `grid`: one row that scrolls sideways where the block is narrow, as on a phone */
+  gridPhoneRow: { type: "boolean", default: false },
   /** Space between the cases in px. Empty has the one of the stylesheet */
   casesGap: {
     type: "object",

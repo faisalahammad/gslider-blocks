@@ -218,6 +218,15 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
         );
 
         /**
+         * Above this the dots of a row would not fit on a phone.
+         *
+         * @since 1.2.6
+         *
+         * @var int
+         */
+        private const MAX_ROW_DOTS = 8;
+
+        /**
          * Renders the block.
          *
          * @since 1.2.6
@@ -285,8 +294,10 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
             if ( $is_carousel ) {
                 return self::render_carousel( $cases, $attributes, $count );
             }
-            $layout = self::is_grid( $attributes ) ? 'is-cases-grid' : 'is-cases-stack';
-            return '<div ' . self::wrapper_attributes( $attributes, array( $layout ) ) . '>' . $filter . '<div class="gslider-before-after-cases" role="list">' . $cases . '</div></div>';
+            $is_row = self::is_grid_row( $attributes );
+            $layout = array( self::is_grid( $attributes ) ? 'is-cases-grid' : 'is-cases-stack', $is_row ? 'is-grid-row' : '' );
+            return '<div ' . self::wrapper_attributes( $attributes, $layout ) . '>' . $filter . '<div class="gslider-before-after-cases" role="list">' . $cases . '</div>'
+                . ( $is_row && $count <= self::MAX_ROW_DOTS ? self::render_row_dots( $count ) : '' ) . '</div>';
         }
 
         /**
@@ -314,6 +325,36 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
         }
 
         /**
+         * Whether the grid is a row that scrolls sideways where the block is narrow, as on a phone.
+         *
+         * @since 1.2.6
+         *
+         * @param array $attributes Block attributes.
+         * @return bool
+         */
+        private static function is_grid_row( array $attributes ): bool {
+            return self::is_grid( $attributes ) && true === ( $attributes['gridPhoneRow'] ?? false );
+        }
+
+        /**
+         * Renders a dot for each case of such a row. The script takes the attribute `hidden` away.
+         *
+         * @since 1.2.6
+         *
+         * @param int $count How many cases there are.
+         * @return string The dots.
+         */
+        private static function render_row_dots( int $count ): string {
+            $dots = '';
+            for ( $place = 1; $place <= $count; $place++ ) {
+                /* translators: 1: the place of a comparison. 2: how many there are. */
+                $label = sprintf( __( 'Show case %1$d of %2$d', 'gslider-blocks' ), $place, $count );
+                $dots .= '<button type="button" class="gslider-before-after-row-dot"' . ( 1 === $place ? ' aria-current="true"' : '' ) . ' aria-label="' . esc_attr( $label ) . '"></button>';
+            }
+            return '<div class="gslider-before-after-row-dots" role="group" aria-label="' . esc_attr__( 'Choose a case', 'gslider-blocks' ) . '" hidden>' . $dots . '</div>';
+        }
+
+        /**
          * How many cases stand beside each other on each device. gridColumns() of the editor decides the same.
          *
          * @since 1.2.6
@@ -331,6 +372,10 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
                 // A device without a number never has more than the next larger one.
                 $larger             = is_numeric( $own ) ? max( 1, min( 6, (int) $own ) ) : min( $larger, $most );
                 $columns[ $device ] = $larger;
+            }
+            if ( self::is_grid_row( $attributes ) ) {
+                // One case is nearly as wide as the row.
+                $columns['Mobile'] = 1;
             }
             return $columns;
         }

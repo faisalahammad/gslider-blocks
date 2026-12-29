@@ -8,6 +8,7 @@
  */
 
 import { settingsOf } from './cases';
+import isHandleOnly from './dragArea';
 import followMouse from './hover';
 import {
 	directionOfTravel,
@@ -68,6 +69,8 @@ interface Press {
 	edges: Edges;
 	direction: string;
 	isVertical: boolean;
+	/** The row of the cases scrolls sideways under a finger on the picture. */
+	isInRow: boolean;
 	/** The position the script had written before, or an empty string. */
 	written: string;
 	isDragging: boolean;
@@ -288,14 +291,16 @@ export const initComparison = (
 		return {
 			isVertical,
 			direction: isVertical ? upright : style.direction,
+			isInRow: isHandleOnly( style ),
 		};
 	};
 
 	const way = () => {
-		const { isVertical, direction } = lay();
+		const { isVertical, direction, isInRow } = lay();
 		return {
 			isVertical,
 			direction,
+			isInRow,
 			edges: pictureEdges( frame, isVertical ),
 		};
 	};
@@ -545,11 +550,11 @@ export const initComparison = (
 				event.clientX - press.x,
 				event.clientY - press.y
 			);
-			// Up and down is the way of the page scroll too: there a finger or a
-			// pen drags the handle only.
+			// Up and down is the way of the page scroll too, and in a row sideways
+			// is the way of the row: there a finger or a pen drags the handle only.
 			if (
 				press.isClickOnly ||
-				( press.isVertical && ! press.isMouse )
+				( ( press.isVertical || press.isInRow ) && ! press.isMouse )
 			) {
 				if ( travel ) {
 					forget();

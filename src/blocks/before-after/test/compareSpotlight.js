@@ -280,6 +280,22 @@ it( 'stands 72 px above a finger that moves sideways', () => {
 	expect( place() ).toEqual( [ '40%', '0%' ] );
 } );
 
+it( 'leaves a finger beside the lens to a row that scrolls sideways', () => {
+	parts.frame.style.setProperty( '--gslider-ba-drag', 'handle' );
+	send( parts.picture, 'down', 40, 90 );
+	send( parts.picture, 'move', 60, 92 );
+	send( parts.picture, 'move', 90, 92 );
+	send( parts.picture, 'up', 90, 92 );
+	arrive();
+	expect( place() ).toEqual( [ '', '' ] );
+	expect( parts.frame.setPointerCapture ).not.toHaveBeenCalled();
+	// A tap still places it.
+	send( parts.picture, 'down', 40, 80 );
+	send( parts.picture, 'up', 40, 80 );
+	arrive();
+	expect( place() ).toEqual( [ '20%', '80%' ] );
+} );
+
 it( 'leaves a finger that moves up to the page', () => {
 	send( parts.picture, 'down', 40, 90 );
 	send( parts.picture, 'move', 42, 70 );

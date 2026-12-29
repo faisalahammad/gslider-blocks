@@ -9,6 +9,7 @@ import { startCategoryFilter } from './categoryFilter';
 import { comparisonsOf, settingsOf } from './cases';
 import { followComparison, startComparison } from './compareTypes';
 import { startExpand } from './expand';
+import { startGridRow } from './gridRow';
 import initHint from './hint';
 import initScrollMove from './scrollMove';
 import { startVideos } from './video';
@@ -63,7 +64,7 @@ const start = () => {
 				startVideos( comparison ),
 			];
 		} );
-		stops.push( startCategoryFilter( wrapper ) );
+		stops.push( startCategoryFilter( wrapper ), startGridRow( wrapper ) );
 		started.set( wrapper, () => stops.forEach( ( stop ) => stop?.() ) );
 	} );
 };

@@ -209,6 +209,29 @@ it( 'stores the markup of the arrow icons for a carousel only', async () => {
 	expect( attributes.navigationArrowsIconRightHtml ).toMatch( /^<svg/ );
 } );
 
+/**
+ * The switch with a label.
+ *
+ * @param {string} name The label.
+ */
+const toggleOf = ( name ) =>
+	[ ...container.querySelectorAll( 'label' ) ].find(
+		( { textContent } ) => textContent === name
+	)?.control ?? null;
+
+it( 'offers a row on phones only for several cases in a grid', async () => {
+	const toggle = () => toggleOf( 'Scroll Sideways on Phones' );
+	await render( { collectionLayout: 'grid' } );
+	await press( 'Cases' );
+	expect( toggle().checked ).toBe( false );
+	await act( async () => toggle().click() );
+	expect( attributes.gridPhoneRow ).toBe( true );
+	await render( { collectionLayout: 'stack' } );
+	expect( toggle() ).toBeNull();
+	await render( { collectionLayout: 'grid', items: [ { id: 'a' } ] } );
+	expect( toggle() ).toBeNull();
+} );
+
 it( 'has the category filter only for several cases in a grid', async () => {
 	const field = () =>
 		container.querySelector(
@@ -218,7 +241,7 @@ it( 'has the category filter only for several cases in a grid', async () => {
 		buttons( '.styles h2' ).some(
 			( { textContent } ) => textContent === 'Category Filter'
 		);
-	const toggle = () => container.querySelector( 'input[type="checkbox"]' );
+	const toggle = () => toggleOf( 'Filter by Category' );
 	await render( { collectionLayout: 'grid' } );
 	await press( 'Cases' );
 	expect( [ field(), hasStyles() ] ).toEqual( [ null, false ] );

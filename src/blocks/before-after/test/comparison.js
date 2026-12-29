@@ -215,6 +215,44 @@ describe( 'at start', () => {
 	} );
 } );
 
+describe( 'in a row that scrolls sideways', () => {
+	const addInRow = () => {
+		const parts = add();
+		parts.frame.style.setProperty( '--gslider-ba-drag', 'handle' );
+		return parts;
+	};
+
+	it.each( [
+		[ 'a finger', FINGER ],
+		[ 'a pen', PEN ],
+	] )( 'leaves the picture to the row: %s', ( _, pointer ) => {
+		const { wrapper, picture, frame, handle, moved } = addInRow();
+		send( picture, 'down', 300, 40, pointer );
+		send( frame, 'move', 200, 42, pointer );
+		expect( wrapper.classList ).not.toContain( 'is-dragging' );
+		send( frame, 'move', 100, 42, pointer );
+		send( frame, 'up', 100, 42, pointer );
+		expect( moved() ).toBe( '' );
+
+		// A tap and the handle still move the divider.
+		send( picture, 'down', 300, 40, pointer );
+		send( frame, 'up', 300, 40, pointer );
+		expect( moved() ).toBe( '75%' );
+		send( handle, 'down', 300, 150, pointer );
+		send( frame, 'move', 100, 150, pointer );
+		send( frame, 'up', 100, 150, pointer );
+		expect( moved() ).not.toBe( '75%' );
+	} );
+
+	it( 'lets a mouse drag from the picture', () => {
+		const { picture, frame, moved } = addInRow();
+		send( picture, 'down', 300, 40 );
+		send( frame, 'move', 100, 40 );
+		send( frame, 'up', 100, 40 );
+		expect( moved() ).toBe( '25%' );
+	} );
+} );
+
 describe( 'with a mouse', () => {
 	it( 'drags the handle at once, also outside the picture', () => {
 		const { wrapper, frame, handle, moved, says } = add();

@@ -155,6 +155,7 @@ export const baseStyles = {
 	/* Several cases */
 	collectionLayout: 'stack',
 	gridColumns: unset,
+	gridPhoneRow: false,
 	casesGap: unset,
 
 	/* Carousel of the cases, as far as a preset sets it */

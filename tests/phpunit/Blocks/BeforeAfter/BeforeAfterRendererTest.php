@@ -23,6 +23,7 @@
  * 17. The button and the dialog of the large view print only with the setting on, with escaped names; without them the markup is the old one.
  * 18. Several complete items print a list with a name for each range input, and one prints the markup without a list.
  * 19. The buttons of the categories print over a grid with at least two, with escaped names; without them the markup is the old one.
+ * 20. The dots of a grid that is a row on a phone print for up to eight cases, with their names; without the setting the markup is the old one.
  *
  * The files of these cases are checked here and by src/blocks/before-after/test/previewMarkup.js.
  * An issue that adds or changes markup adds a case to cases.json, with its setting on. A .html
@@ -431,6 +432,7 @@ class BeforeAfterRendererTest {
 		$this->test_split_sizes();
 		$this->test_grid();
 		$this->test_category_filter();
+		$this->test_grid_row();
 		$this->test_hero_layout();
 		$this->test_hero_sizes();
 		$this->test_escaping();
@@ -1458,6 +1460,58 @@ class BeforeAfterRendererTest {
 			BeforeAfterRenderer::render( $block->parsed_block['attrs'] + $on + array( 'items' => array( array( 'categories' => array( 'A', 'B' ) ) + self::BY_URL, self::BY_URL ) ), '', $block );
 			$this->assert_same( $shows, isset( $block->parsed_block['attrs']['filterButtonFontFamily'] ), 'The font of the buttons loads only with them' );
 		}
+	}
+
+	/**
+	 * A grid that is one row on a phone.
+	 *
+	 * @return void
+	 */
+	public function test_grid_row(): void {
+		$render = static function ( int $count, array $attributes = array() ): string {
+			return BeforeAfterRenderer::render( $attributes + array( 'collectionLayout' => 'grid', 'gridPhoneRow' => true, 'items' => array_fill( 0, $count, self::BY_URL ) ) );
+		};
+		$plain  = static function ( string $html ): string {
+			return preg_replace( array( '/ is-grid-row/', '#<div class="gslider-before-after-row-dots".*</div>(?=</div>$)#s' ), '', $html );
+		};
+		$off    = array( 'gridPhoneRow' => false );
+
+		$html = $render( 3 );
+		$this->assert_same( 1, substr_count( $html, ' is-cases-grid is-grid-row ' ), 'The class of the row' );
+		preg_match( '#</div>(<div class="gslider-before-after-row-dots".*)</div>$#s', $html, $dots );
+		$this->assert_same(
+			'<div class="gslider-before-after-row-dots" role="group" aria-label="Choose a case" hidden>'
+			. '<button type="button" class="gslider-before-after-row-dot" aria-current="true" aria-label="Show case 1 of 3"></button>'
+			. '<button type="button" class="gslider-before-after-row-dot" aria-label="Show case 2 of 3"></button>'
+			. '<button type="button" class="gslider-before-after-row-dot" aria-label="Show case 3 of 3"></button></div>',
+			$dots[1],
+			'A dot for each case, after the list'
+		);
+		$this->assert_same( $render( 3, $off ), $plain( $html ), 'Nothing else changes' );
+		$this->assert_same( 8, substr_count( $render( 8 ), 'row-dot"' ), 'Eight cases have dots' );
+		$nine = $render( 9 );
+		$this->assert_true( false === strpos( $nine, 'row-dot' ) && false !== strpos( $nine, ' is-grid-row' ), 'Nine cases have a row without dots' );
+
+		foreach ( array( 'true', 1, null ) as $value ) {
+			$this->assert_same( $render( 3, $off ), $render( 3, array( 'gridPhoneRow' => $value ) ), 'Only true turns it on: ' . json_encode( $value ) );
+		}
+		foreach ( array( 'stack', 'carousel', 'x' ) as $layout ) {
+			$this->assert_same( $render( 3, $off + array( 'collectionLayout' => $layout ) ), $render( 3, array( 'collectionLayout' => $layout ) ), "No row in the layout {$layout}" );
+		}
+		$this->assert_same( $render( 1, $off ), $render( 1 ), 'One case is no row' );
+
+		$GLOBALS['gslider_test_attachments'] = array(
+			12 => array(
+				'url'    => 'https://example.com/wide.jpg',
+				'width'  => 1920,
+				'height' => 1080,
+			),
+		);
+		$columns = array( 'Desktop' => 4, 'Tablet' => 2, 'Mobile' => 2 );
+		$library = $render( 2, array( 'gridColumns' => $columns, 'items' => array_fill( 0, 2, array( 'beforeId' => 12 ) + self::BY_URL ) ) );
+		preg_match( '/ sizes="(?:auto, )?([^"]*)"/', $this->image( $library, 'before' ), $sizes );
+		$this->assert_same( '(max-width: 767px) 100vw, (max-width: 1024px) 50vw, 25vw', $sizes[1], 'On a phone an image is as wide as the row, whatever the columns' );
+		$GLOBALS['gslider_test_attachments'] = array();
 	}
 
 	/**

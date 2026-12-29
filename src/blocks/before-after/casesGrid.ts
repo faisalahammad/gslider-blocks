@@ -18,6 +18,33 @@ export const isGrid = ( {
 }: Partial< Pick< BeforeAfterAttributes, 'collectionLayout' > > ) =>
 	collectionLayout === 'grid';
 
+/** Above this the dots of a row would not fit on a phone. */
+const MAX_ROW_DOTS = 8;
+
+/**
+ * Whether the grid is a row that scrolls sideways where the block is narrow.
+ *
+ * @param attributes Block attributes.
+ * @param count      How many cases the block shows.
+ */
+export const isGridRow = (
+	attributes: Partial<
+		Pick< BeforeAfterAttributes, 'collectionLayout' | 'gridPhoneRow' >
+	>,
+	count: number
+) => count > 1 && isGrid( attributes ) && attributes.gridPhoneRow === true;
+
+/**
+ * Whether the row has a dot for each case.
+ *
+ * @param attributes Block attributes.
+ * @param count      How many cases the page prints.
+ */
+export const hasRowDots = (
+	attributes: Parameters< typeof isGridRow >[ 0 ],
+	count: number
+) => isGridRow( attributes, count ) && count <= MAX_ROW_DOTS;
+
 /**
  * The number an author set for one device.
  *

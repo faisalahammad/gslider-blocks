@@ -864,6 +864,318 @@ test.describe( 'before-after: a grid with categories, without scripts', () => {
 	} );
 } );
 
+/**
+ * A block of the page "before-after-grid-row".
+ *
+ * @param {Object} page      Playwright page.
+ * @param {number} index     Which block.
+ * @param {string} direction `ltr` or `rtl`, for the element around it.
+ * @return {Promise<Object>} The block, its list, its dots and where the list is.
+ */
+const openRow = async ( page, index = 0, direction = 'ltr' ) => {
+	await page.goto( '/before-after-grid-row/' );
+	const block = page.locator( '.gslider-before-after-wrapper' ).nth( index );
+	await block.evaluate( ( root, dir ) => {
+		root.parentElement.dir = dir;
+	}, direction );
+	await block.scrollIntoViewIfNeeded();
+	return {
+		block,
+		list: block.locator( '.gslider-before-after-cases' ),
+		dots: block.locator( '.gslider-before-after-row-dot' ),
+		/** Which case is at the start of the row, from 0. -1 between two. */
+		first: () =>
+			block.evaluate( ( root ) => {
+				const list = root.querySelector(
+					'.gslider-before-after-cases'
+				);
+				const side =
+					window.getComputedStyle( list ).direction === 'rtl'
+						? 'right'
+						: 'left';
+				const start = list.getBoundingClientRect()[ side ];
+				return [ ...list.children ]
+					.filter( ( { hidden } ) => ! hidden )
+					.findIndex(
+						( element ) =>
+							Math.abs(
+								element.getBoundingClientRect()[ side ] - start
+							) < 2
+					);
+			} ),
+		scrolled: () =>
+			block
+				.locator( '.gslider-before-after-cases' )
+				.evaluate( ( { scrollLeft } ) => Math.abs( scrollLeft ) ),
+	};
+};
+
+/**
+ * What the script reads: `handle` where a finger drags the handle only.
+ *
+ * @param {Object} block Locator of the block.
+ */
+const dragArea = ( block ) =>
+	block
+		.locator( '.gslider-before-after-frame' )
+		.first()
+		.evaluate( ( frame ) =>
+			window
+				.getComputedStyle( frame )
+				.getPropertyValue( '--gslider-ba-drag' )
+		);
+const isPageAsWide = ( page ) =>
+	page.evaluate( () => {
+		window.scrollBy( { left: 50, behavior: 'instant' } );
+		return window.scrollX === 0;
+	} );
+
+for ( const [ width, columns ] of [
+	[ 1280, 3 ],
+	[ 820, 2 ],
+] ) {
+	test( `before-after: a row on phones is a grid on a wide screen: ${ width }`, async ( {
+		page,
+	} ) => {
+		await page.setViewportSize( { width, height: 900 } );
+		const { block, dots } = await openRow( page );
+		const cells = await cellsOf( page, 0 );
+		expect( different( cells, 'left' ) ).toBe( columns );
+		expect( different( cells, 'width' ) ).toBe( 1 );
+		await expect( dots.first() ).toBeHidden();
+		// The picture belongs to the divider.
+		expect( await dragArea( block ) ).toBe( '' );
+	} );
+}
+
+for ( const direction of [ 'ltr', 'rtl' ] ) {
+	test.describe( `before-after: a grid as a row on a phone: ${ direction }`, () => {
+		test.use( { viewport: { width: 390, height: 844 }, hasTouch: true } );
+		const isMirrored = direction === 'rtl';
+
+		test( 'the dots and the keys reach every case', async ( { page } ) => {
+			const { block, list, dots, first } = await openRow(
+				page,
+				0,
+				direction
+			);
+			const [ one, two ] = await cellsOf( page, 0 );
+			const row = await list.boundingBox();
+			// The edge of the next case shows.
+			expect( Math.round( row.width - one.width ) ).toBe( 36 );
+			expect( two.top ).toBe( one.top );
+			expect( two.left > one.left ).toBe( ! isMirrored );
+			expect( await isPageAsWide( page ) ).toBe( true );
+
+			await expect( dots ).toHaveCount( 3 );
+			const boxes = await dots.evaluateAll( ( all ) =>
+				all.map( ( dot ) => dot.getBoundingClientRect().toJSON() )
+			);
+			boxes.forEach( ( box ) => {
+				expect( box.width ).toBeGreaterThanOrEqual( 24 );
+				expect( box.height ).toBeGreaterThanOrEqual( 44 );
+			} );
+			expect( boxes[ 1 ].left > boxes[ 0 ].left ).toBe( ! isMirrored );
+			expect( boxes[ 0 ].width ).toBeGreaterThan( boxes[ 1 ].width );
+
+			const current = block.locator(
+				'.gslider-before-after-row-dot[aria-current]'
+			);
+			await block
+				.getByRole( 'button', { name: 'Show case 3 of 3' } )
+				.click();
+			// The last one stands at the end of the row.
+			await expect( current ).toHaveAccessibleName( 'Show case 3 of 3' );
+			await expect
+				.poll( async () => {
+					const cells = await cellsOf( page, 0 );
+					return Math.abs(
+						isMirrored
+							? cells[ 2 ].left - row.x
+							: cells[ 2 ].left +
+									cells[ 2 ].width -
+									row.x -
+									row.width
+					);
+				} )
+				.toBeLessThanOrEqual( 1 );
+			await dots.nth( 1 ).click();
+			await expect.poll( first ).toBe( 1 );
+			await expect( current ).toHaveAccessibleName( 'Show case 2 of 3' );
+			await dots.first().click();
+			await expect.poll( first ).toBe( 0 );
+
+			// Tab goes through the case, and then to the next one. WebKit goes
+			// past links and buttons.
+			const next = block.getByRole( 'slider' ).nth( 1 );
+			await block.getByRole( 'slider' ).first().focus();
+			await expect( async () => {
+				await page.keyboard.press( 'Tab' );
+				await expect( next ).toBeFocused( { timeout: 100 } );
+			} ).toPass( { timeout: 5000 } );
+			await expect.poll( first ).toBe( 1 );
+		} );
+
+		test( 'a swipe on the picture moves the row, and the handle moves the divider', async ( {
+			page,
+			browserName,
+		} ) => {
+			test.skip( browserName !== 'chromium', 'No finger can be sent.' );
+			const {
+				block,
+				first,
+				scrolled: rowScrolled,
+			} = await openRow( page, 0, direction );
+			const comparison = new Comparison(
+				page,
+				0,
+				false,
+				'.gslider-before-after-case'
+			);
+			comparison.isMirrored = isMirrored;
+			await comparison.ready();
+
+			// The script knows it before the browser takes the swipe.
+			expect( await dragArea( block ) ).toBe( 'handle' );
+
+			// The handle first: the row stays.
+			const [ from, to ] = isMirrored ? [ 50, 75 ] : [ 50, 25 ];
+			await comparison.swipe(
+				await comparison.point( from, 50 ),
+				await comparison.point( to, 50 )
+			);
+			await comparison.expectAt( 25 );
+			expect( await rowScrolled() ).toBe( 0 );
+			await page.touchscreen.tap(
+				...( await comparison.point( isMirrored ? 40 : 60 ) )
+			);
+			await comparison.expectAt( 60 );
+			expect( await rowScrolled() ).toBe( 0 );
+
+			// Up: the page.
+			const top = await scrolled( page );
+			const [ x, y ] = await comparison.point( 80, 70 );
+			await comparison.swipe( [ x, y ], [ x, y - 220 ] );
+			await expect
+				.poll( () => scrolled( page ) )
+				.toBeGreaterThan( top + 100 );
+			await comparison.show();
+			await comparison.expectAt( 60 );
+
+			// Sideways on the picture: one case on, and the divider stays.
+			const ends = isMirrored ? [ 15, 85 ] : [ 85, 15 ];
+			await comparison.swipe(
+				await comparison.point( ends[ 0 ], 20 ),
+				await comparison.point( ends[ 1 ], 20 )
+			);
+			await expect.poll( first ).toBe( 1 );
+			await expect( comparison.input ).toHaveValue( '60' );
+			expect( await isPageAsWide( page ) ).toBe( true );
+		} );
+
+		test( 'a phone that is turned and turned back shows the case it had', async ( {
+			page,
+		} ) => {
+			const { dots, first } = await openRow( page, 0, direction );
+			await dots.nth( 1 ).click();
+			await expect.poll( first ).toBe( 1 );
+			await page.setViewportSize( { width: 844, height: 390 } );
+			await expect( dots.first() ).toBeHidden();
+			await page.setViewportSize( { width: 390, height: 844 } );
+			await expect.poll( first ).toBe( 1 );
+			await expect( dots.nth( 1 ) ).toHaveAttribute(
+				'aria-current',
+				'true'
+			);
+
+			// A theme does not move a dot with the focus.
+			await dots.nth( 1 ).focus();
+			const { y } = await dots.nth( 1 ).boundingBox();
+			await page.addStyleTag( { content: STRICT_THEME } );
+			expect( ( await dots.nth( 1 ).boundingBox() ).y ).toBe( y );
+
+			// Paper does not scroll, so every case is under the one before.
+			await page.emulateMedia( { media: 'print' } );
+			await expect( dots.first() ).toBeHidden();
+			const cells = await cellsOf( page, 0 );
+			expect( cells[ 2 ].top ).toBeGreaterThan( cells[ 0 ].top );
+		} );
+
+		test( 'a category takes its cases to the start', async ( { page } ) => {
+			const { block, dots, first } = await openRow( page, 1, direction );
+			await dots.nth( 2 ).click();
+			await expect( dots.nth( 2 ) ).toHaveAttribute(
+				'aria-current',
+				'true'
+			);
+			await block
+				.getByRole( 'button', { name: 'Coast, 2 cases' } )
+				.click();
+			await expect.poll( first ).toBe( 0 );
+			await expect( block.getByRole( 'listitem' ) ).toHaveCount( 2 );
+			await expect( dots.nth( 1 ) ).toBeHidden();
+			await expect( dots.first() ).toHaveAttribute(
+				'aria-current',
+				'true'
+			);
+
+			// Also while the row still glides to a dot.
+			await block.getByRole( 'button', { name: 'All, 3 cases' } ).click();
+			await expect( dots.nth( 1 ) ).toBeVisible();
+			await block.evaluate( async ( root ) => {
+				const wait = ( time ) =>
+					new Promise( ( resolve ) => setTimeout( resolve, time ) );
+				root.querySelectorAll(
+					'.gslider-before-after-row-dot'
+				)[ 2 ].click();
+				await wait( 120 );
+				root.querySelector( '[data-category="coast"]' ).click();
+				await wait( 300 );
+			} );
+			expect( await first() ).toBe( 0 );
+
+			// One case needs no dots, and has the whole width.
+			await block.getByRole( 'button', { name: 'Town, 1 case' } ).click();
+			await expect( dots.nth( 1 ) ).toBeHidden();
+			const width = ( element ) =>
+				element.evaluate( ( { offsetWidth } ) => offsetWidth );
+			expect( await width( block.getByRole( 'listitem' ) ) ).toBe(
+				await width( block )
+			);
+		} );
+	} );
+}
+
+test.describe( 'before-after: a grid as a row, without scripts', () => {
+	test.use( {
+		viewport: { width: 390, height: 844 },
+		javaScriptEnabled: false,
+	} );
+
+	test( 'scrolls and has no dots', async ( { page } ) => {
+		await page.goto( '/before-after-grid-row/' );
+		const list = page.locator( '.gslider-before-after-cases' ).first();
+		await expect(
+			page.locator( '.gslider-before-after-row-dots' )
+		).toHaveCount( 2 );
+		await expect(
+			page.locator( '.gslider-before-after-row-dots' ).first()
+		).toBeHidden();
+		await list.hover();
+		// Less than a case: it snaps to the next one.
+		await page.mouse.wheel( 250, 0 );
+		const second = list.getByRole( 'listitem' ).nth( 1 );
+		await expect
+			.poll( async () =>
+				Math.abs(
+					( await second.boundingBox() ).x -
+						( await list.boundingBox() ).x
+				)
+			)
+			.toBeLessThan( 2 );
+	} );
+} );
+
 test( 'before-after: every type and movement works in each case alone', async ( {
 	page,
 } ) => {

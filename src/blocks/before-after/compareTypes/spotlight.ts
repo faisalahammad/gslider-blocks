@@ -4,6 +4,7 @@
  * range inputs move it by key, and a button shows the whole after image.
  */
 
+import isHandleOnly from '../dragArea';
 import { directionOfTravel, pictureEdges } from '../position';
 import type { Edges } from '../position';
 import { holdAutoplay, shareSwipe } from '../slider';
@@ -275,8 +276,14 @@ export const initSpotlight = ( wrapper: HTMLElement ): ( () => void ) => {
 		}
 		if ( ! press.isDragging ) {
 			const travel = travelOf( event, press );
-			// A finger that goes up or down beside the lens scrolls the page.
-			if ( travel === 'across' && ! press.grip ) {
+			// A finger that goes up or down beside the lens scrolls the page, and
+			// one that goes sideways scrolls the row of the cases, if they are one.
+			if (
+				travel &&
+				! press.grip &&
+				( travel === 'across' ||
+					isHandleOnly( view.getComputedStyle( frame ) ) )
+			) {
 				press = null;
 				letGo();
 			}
