@@ -370,6 +370,26 @@ it( 'fades the labels of every block that shows a comparison', () => {
 	expect( mockStopFade ).toHaveBeenCalledTimes( 1 );
 } );
 
+it( 'starts the comparison again for another type', () => {
+	attributes.items = [ BOTH ];
+	render( true );
+	const wrapper = container.querySelector( '.gslider-before-after-wrapper' );
+	expect( wrapper.classList ).toContain( 'is-type-wipe' );
+	expect( mockFade ).toHaveBeenCalledTimes( 1 );
+
+	attributes.compareType = 'fade';
+	render( true );
+	expect( wrapper.classList ).toContain( 'is-type-fade' );
+	expect( mockStopFade ).toHaveBeenCalledTimes( 1 );
+	expect(
+		container.querySelector( '.gslider-before-after-readout' ).textContent
+	).toBe( '50% before' );
+
+	attributes.compareType = 'wipe';
+	render( true );
+	expect( mockFade ).toHaveBeenCalledTimes( 2 );
+} );
+
 it( 'loads the fonts of the caption, and of the labels while they show', () => {
 	attributes.labelFontFamily = 'Lobster';
 	render();

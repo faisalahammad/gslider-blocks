@@ -471,6 +471,8 @@ var globalAttributes_default = globalAttributes;
 
 // ../../src/blocks/before-after/attributes/comparisonAttributes.ts
 var comparisonAttributes = {
+  /** `wipe` or `fade`. Any other value counts as `wipe`. */
+  compareType: { type: "string", default: "wipe" },
   /** The after image stands at the start: on the left, or on top */
   swapSides: { type: "boolean", default: false },
   /**
@@ -754,6 +756,24 @@ function save() {
   return null;
 }
 
+// ../../src/blocks/before-after/compareTypes/features.ts
+var FEATURES = [
+  "startPosition",
+  "direction",
+  "swapSides",
+  "handle",
+  "moveOn",
+  "movement",
+  "labelPlace"
+];
+var USES = {
+  wipe: FEATURES,
+  fade: ["startPosition", "moveOn", "movement"]
+};
+var COMPARE_TYPES = Object.keys(USES);
+var compareTypeOf = (stored) => COMPARE_TYPES.find((type) => type === stored) ?? "wipe";
+var usesFeature = (stored, feature) => USES[compareTypeOf(stored)].includes(feature);
+
 // ../../src/blocks/before-after/styling/buildGlobalStyles.ts
 var declare = (property, value) => value !== void 0 && value !== null && value !== "" ? `${property}: ${value};` : "";
 var rule = (selector, declarations) => {
@@ -893,27 +913,33 @@ var buildFrameStyles = (attributes2, device) => {
     Tablet: attributes2.frameBorderTabletCssStyle,
     Mobile: attributes2.frameBorderMobileCssStyle
   }[device];
-  return rule(
-    `.${attributes2.blockId}.gslider-before-after-wrapper .gslider-before-after-frame`,
-    [
-      declare(
-        "max-width",
-        largest(
-          attributes2.frameMaxWidth?.[device],
-          attributes2.frameMaxWidthUnits?.[device]
-        )
-      ),
-      declare("border-radius", borderRadius),
-      isDesktop && hasBorder ? declare("border-style", attributes2.frameBorder) : "",
-      declare("border-width", borderWidth),
-      hasBorder ? declare("--gslider-ba-frame-border", upright(borderWidth)) : "",
-      isDesktop ? declare("border-color", attributes2.frameBorderColor) : "",
-      isDesktop ? declare(
-        "box-shadow",
-        shadow(attributes2.frameBoxShadowCssValue)
-      ) : ""
-    ]
+  const width = declare(
+    "max-width",
+    largest(
+      attributes2.frameMaxWidth?.[device],
+      attributes2.frameMaxWidthUnits?.[device]
+    )
   );
+  const wrapper = `.${attributes2.blockId}.gslider-before-after-wrapper`;
+  const frame = rule(`${wrapper} .gslider-before-after-frame`, [
+    width,
+    declare("border-radius", borderRadius),
+    isDesktop && hasBorder ? declare("border-style", attributes2.frameBorder) : "",
+    declare("border-width", borderWidth),
+    hasBorder ? declare("--gslider-ba-frame-border", upright(borderWidth)) : "",
+    isDesktop ? declare("border-color", attributes2.frameBorderColor) : "",
+    isDesktop ? declare(
+      "box-shadow",
+      shadow(attributes2.frameBoxShadowCssValue)
+    ) : ""
+  ]);
+  return compareTypeOf(attributes2.compareType) === "fade" ? [
+    frame,
+    rule(
+      `${wrapper} .gslider-before-after-ends, ${wrapper} .gslider-before-after-range`,
+      [width]
+    )
+  ].join(" ") : frame;
 };
 
 // ../../src/carousel/styling/styleHelpers.ts
@@ -980,7 +1006,8 @@ var buildLabelStyles = (attributes2, device) => {
     isDesktop && labelBackgroundColor ? `background: ${labelBackgroundColor};` : "",
     buildTypographyCss(attributes2, "label", device).trim()
   ].filter(Boolean).join(" ");
-  return body ? `.${blockId}.gslider-before-after-wrapper .gslider-before-after-label { ${body} }` : "";
+  const text = compareTypeOf(attributes2.compareType) === "fade" ? "readout" : "label";
+  return body ? `.${blockId}.gslider-before-after-wrapper .gslider-before-after-${text} { ${body} }` : "";
 };
 
 // ../../src/blocks/before-after/styling/buildHandleStyles.ts
@@ -995,6 +1022,9 @@ var buildHandleStyles = (attributes2, device) => {
     dividerWidth,
     dividerColor
   } = attributes2;
+  if (!usesFeature(attributes2.compareType, "handle")) {
+    return "";
+  }
   const colors = device === "Desktop" ? [
     declare("--gslider-ba-line-color", dividerColor),
     declare("--gslider-ba-handle-color", handleColor),

@@ -121,3 +121,14 @@ it( 'shows a label as its author wrote it', () => {
 		container.querySelector( 'input:not([type=checkbox])' ).value
 	).toBe( 'Salt & pepper' );
 } );
+
+it( 'keeps only the words for a type without labels on the picture', () => {
+	expect( container.textContent ).toContain( 'Visibility' );
+	attributes.compareType = 'fade';
+	render();
+	expect( container.textContent ).not.toContain( 'Visibility' );
+	expect( container.textContent ).not.toContain( 'Position' );
+	expect(
+		container.querySelectorAll( 'input:not([type="checkbox"])' )
+	).toHaveLength( 2 );
+} );

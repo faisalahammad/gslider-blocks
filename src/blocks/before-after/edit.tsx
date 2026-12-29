@@ -14,6 +14,7 @@ import LoadGoogleFont from '@Utils/loadGoogleFont';
 import SwitchToBlockSettings from '@Utils/switchToBlockSettings';
 import useDerivedAttributes from '@Carousel/inspector/useDerivedAttributes';
 import useIconMarkup from '@Carousel/inspector/useIconMarkup';
+import { compareTypeOf } from './compareTypes/features';
 import Comparison from './components/Comparison';
 import ImagePlaceholders from './components/ImagePlaceholders';
 import ImageToolbar from './components/ImageToolbar';
@@ -24,8 +25,8 @@ import { completeItem } from './items';
 import startPositions from './startPosition';
 import generateBeforeAfterStyle from './styling';
 import useChangeImage from './useChangeImage';
+import useFollowComparison from './useFollowComparison';
 import useImageSize from './useImageSize';
-import useLabelFade from './useLabelFade';
 import useLibraryImages from './useLibraryImages';
 import useTryDivider from './useTryDivider';
 import verticalClasses from './verticalClasses';
@@ -141,16 +142,18 @@ export default function Edit( {
 		lastShownCount.current = shownCount;
 	}, [ shownCount, isSelected ] );
 
+	const compareType = compareTypeOf( attributes.compareType );
 	useTryDivider(
 		wrapperRef,
 		isSelected && shownCount === SIDES.length,
 		[
+			compareType,
 			deviceType,
 			...Object.values( startPositions( attributes.startPosition ) ),
 			...verticalClasses( attributes.orientation ),
 		].join()
 	);
-	useLabelFade( wrapperRef, shownCount === SIDES.length );
+	useFollowComparison( wrapperRef, shownCount === SIDES.length, compareType );
 
 	return (
 		<>

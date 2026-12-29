@@ -1,6 +1,7 @@
 import { useEffect, useRef } from '@wordpress/element';
 import type { RefObject } from 'react';
-import { initComparison, POSITION } from './comparison';
+import { POSITION } from './comparison';
+import { startComparison } from './compareTypes';
 
 /** Travel in px after which a press is a drag and its click is none. */
 const DRAG = 3;
@@ -11,8 +12,8 @@ const DRAG = 3;
  *
  * @param wrapperRef Wrapper of the block.
  * @param isActive   Whether the block is selected and shows a comparison.
- * @param start      Changes with the start position, the direction of the divider
- *                   and the previewed device.
+ * @param start      Changes with the type of the comparison, the start position,
+ *                   the direction of the divider and the previewed device.
  *                   The divider goes there, also after the author moved it.
  */
 const useTryDivider = (
@@ -73,7 +74,7 @@ const useTryDivider = (
 		wrapper.addEventListener( 'pointerdown', onDown, true );
 		wrapper.addEventListener( 'pointermove', onMove, true );
 		wrapper.addEventListener( 'click', onClick, true );
-		const stopComparison = initComparison( wrapper );
+		const stopComparison = startComparison( wrapper );
 		return () => {
 			wrapper.removeEventListener( 'dragstart', stopBlockDrag, true );
 			wrapper.removeEventListener( 'pointerdown', onDown, true );

@@ -5,6 +5,7 @@ import InputControls from '@Components/input-control';
 import SwitcherControl from '@Components/switcher-control';
 import savedText from '@Carousel/savedText';
 import { storedText } from '../../typedText';
+import { usesFeature } from '../../compareTypes/features';
 import type { PanelProps } from '../../types';
 
 /**
@@ -70,58 +71,69 @@ const LabelsPanel = ( {
 							'gslider-blocks'
 						) }
 					/>
-					<SwitcherControl
-						label={ __( 'Visibility', 'gslider-blocks' ) }
-						options={ [
-							{
-								label: __( 'Always', 'gslider-blocks' ),
-								value: 'always',
-							},
-							{
-								label: __( 'On hover', 'gslider-blocks' ),
-								value: 'hover',
-							},
-						] }
-						value={
-							labelVisibility === 'hover' ? 'hover' : 'always'
-						}
-						onChange={ ( value: string ) =>
-							setAttributes( { labelVisibility: value } )
-						}
-						help={
-							labelVisibility === 'hover'
-								? __(
-										'On touch screens the labels always show.',
-										'gslider-blocks'
-								  )
-								: ''
-						}
-					/>
-					<SwitcherControl
-						label={ __( 'Position', 'gslider-blocks' ) }
-						options={ [
-							{
-								label: __( 'Start', 'gslider-blocks' ),
-								value: 'start',
-							},
-							{
-								label: __( 'Center', 'gslider-blocks' ),
-								value: 'center',
-							},
-							{
-								label: __( 'End', 'gslider-blocks' ),
-								value: 'end',
-							},
-						] }
-						value={
-							[ 'start', 'center' ].includes( labelPosition )
-								? labelPosition
-								: 'end'
-						}
-						onChange={ ( value: string ) =>
-							setAttributes( { labelPosition: value } )
-						}
-					/>
+					{ usesFeature( attributes.compareType, 'labelPlace' ) && (
+						<>
+							<SwitcherControl
+								label={ __( 'Visibility', 'gslider-blocks' ) }
+								options={ [
+									{
+										label: __( 'Always', 'gslider-blocks' ),
+										value: 'always',
+									},
+									{
+										label: __(
+											'On hover',
+											'gslider-blocks'
+										),
+										value: 'hover',
+									},
+								] }
+								value={
+									labelVisibility === 'hover'
+										? 'hover'
+										: 'always'
+								}
+								onChange={ ( value: string ) =>
+									setAttributes( { labelVisibility: value } )
+								}
+								help={
+									labelVisibility === 'hover'
+										? __(
+												'On touch screens the labels always show.',
+												'gslider-blocks'
+										  )
+										: ''
+								}
+							/>
+							<SwitcherControl
+								label={ __( 'Position', 'gslider-blocks' ) }
+								options={ [
+									{
+										label: __( 'Start', 'gslider-blocks' ),
+										value: 'start',
+									},
+									{
+										label: __( 'Center', 'gslider-blocks' ),
+										value: 'center',
+									},
+									{
+										label: __( 'End', 'gslider-blocks' ),
+										value: 'end',
+									},
+								] }
+								value={
+									[ 'start', 'center' ].includes(
+										labelPosition
+									)
+										? labelPosition
+										: 'end'
+								}
+								onChange={ ( value: string ) =>
+									setAttributes( { labelPosition: value } )
+								}
+							/>
+						</>
+					) }
 				</>
 			) }
 		</PanelBody>

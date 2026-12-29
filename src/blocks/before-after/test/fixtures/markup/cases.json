@@ -1496,5 +1496,162 @@
 				}
 			]
 		}
+	},
+	{
+		"name": "type-fade",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"compareType": "fade",
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeUrl": "https://example.com/before.jpg",
+					"afterUrl": "https://example.com/after.jpg"
+				}
+			]
+		}
+	},
+	{
+		"name": "type-fade-unused-settings",
+		"sameAs": "type-fade",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"compareType": "fade",
+			"swapSides": true,
+			"orientation": {
+				"Desktop": "vertical",
+				"Tablet": "",
+				"Mobile": ""
+			},
+			"handleShape": "pill",
+			"showDivider": false,
+			"labelVisibility": "hover",
+			"labelPosition": "center",
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeUrl": "https://example.com/before.jpg",
+					"afterUrl": "https://example.com/after.jpg"
+				}
+			]
+		}
+	},
+	{
+		"name": "type-fade-every-setting",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"compareType": "fade",
+			"startPosition": {
+				"Desktop": 30,
+				"Tablet": "",
+				"Mobile": "60"
+			},
+			"moveOn": "hover",
+			"hoverReturn": true,
+			"hintOnView": true,
+			"beforeLabel": "2019 <b>",
+			"afterLabel": "A & B",
+			"aspectRatio": {
+				"Desktop": "16/9",
+				"Tablet": "",
+				"Mobile": ""
+			},
+			"imageFit": "contain",
+			"globalClass": "mine",
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeUrl": "https://example.com/before.jpg",
+					"afterUrl": "https://example.com/after.jpg",
+					"captionHtml": "The <b>hall</b>"
+				}
+			]
+		}
+	},
+	{
+		"name": "type-fade-at-before",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"compareType": "fade",
+			"startPosition": {
+				"Desktop": 100,
+				"Tablet": "",
+				"Mobile": ""
+			},
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeUrl": "https://example.com/before.jpg",
+					"afterUrl": "https://example.com/after.jpg"
+				}
+			]
+		}
+	},
+	{
+		"name": "type-fade-at-after",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"compareType": "fade",
+			"startPosition": {
+				"Desktop": 0,
+				"Tablet": "",
+				"Mobile": ""
+			},
+			"afterLabel": "2024",
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeUrl": "https://example.com/before.jpg",
+					"afterUrl": "https://example.com/after.jpg"
+				}
+			]
+		}
+	},
+	{
+		"name": "type-fade-labels-off",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"compareType": "fade",
+			"showLabels": false,
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeUrl": "https://example.com/before.jpg",
+					"afterUrl": "https://example.com/after.jpg"
+				}
+			]
+		}
+	},
+	{
+		"name": "type-unknown",
+		"sameAs": "first-complete-item",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"compareType": "Fade",
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeUrl": "https://example.com/before.jpg",
+					"afterUrl": "https://example.com/after.jpg"
+				}
+			]
+		}
+	},
+	{
+		"name": "type-no-text",
+		"sameAs": "first-complete-item",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"compareType": [
+				"fade"
+			],
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeUrl": "https://example.com/before.jpg",
+					"afterUrl": "https://example.com/after.jpg"
+				}
+			]
+		}
 	}
 ]

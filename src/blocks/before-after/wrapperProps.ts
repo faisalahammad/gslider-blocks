@@ -3,6 +3,7 @@ import {
 	resolveByDevice,
 } from '@Carousel/styling/mediaFrame';
 import type { CSSProperties } from 'react';
+import { typeClass, compareTypeOf, usesFeature } from './compareTypes/features';
 import startPositions from './startPosition';
 import verticalClasses from './verticalClasses';
 import { handleShape as shapeOf } from './handleShape';
@@ -59,6 +60,7 @@ const labelClasses = ( {
  * @param attributes.blockId         ID of the block.
  * @param attributes.globalClass     Custom classes.
  * @param attributes.globalID        Custom HTML ID.
+ * @param attributes.compareType     Type of the comparison.
  * @param attributes.swapSides       Whether the after image stands at the start.
  * @param attributes.moveOn          `drag`, `hover` or `click`.
  * @param attributes.hoverReturn     Whether the divider goes back after a hover.
@@ -77,6 +79,7 @@ const wrapperProps = ( {
 	blockId,
 	globalClass = '',
 	globalID,
+	compareType,
 	swapSides,
 	moveOn,
 	hoverReturn,
@@ -94,6 +97,7 @@ const wrapperProps = ( {
 	| 'blockId'
 	| 'globalClass'
 	| 'globalID'
+	| 'compareType'
 	| 'swapSides'
 	| 'moveOn'
 	| 'hoverReturn'
@@ -107,7 +111,10 @@ const wrapperProps = ( {
 	| 'imageFit'
 	| 'hintOnView'
 > ) => {
-	const shape = shapeOf( handleShape );
+	const uses = ( feature: Parameters< typeof usesFeature >[ 1 ] ) =>
+		usesFeature( compareType, feature );
+	const hasHandle = uses( 'handle' );
+	const shape = hasHandle ? shapeOf( handleShape ) : 'circle';
 	const id = cleanName( globalID );
 	const { desktop, tablet, mobile } = startPositions( startPosition );
 	const ratios = resolveByDevice( aspectRatio );
@@ -116,29 +123,33 @@ const wrapperProps = ( {
 		className: [
 			'gslider-before-after-wrapper',
 			cleanName( blockId ),
-			'is-type-wipe',
-			swapSides === true ? 'is-swapped' : '',
-			...verticalClasses( orientation ),
-			...moveClasses( moveOn, hoverReturn ),
-			...labelClasses( { labelVisibility, labelPosition } ),
+			typeClass( compareTypeOf( compareType ) ),
+			uses( 'swapSides' ) && swapSides === true ? 'is-swapped' : '',
+			...( uses( 'direction' ) ? verticalClasses( orientation ) : [] ),
+			...( uses( 'moveOn' ) ? moveClasses( moveOn, hoverReturn ) : [] ),
+			...( uses( 'labelPlace' )
+				? labelClasses( { labelVisibility, labelPosition } )
+				: [] ),
 			shape === 'circle' ? '' : `is-handle-${ shape }`,
-			showDivider === false ? 'has-no-divider' : '',
+			hasHandle && showDivider === false ? 'has-no-divider' : '',
 			frameDeclarations( ratios.Desktop ) && 'has-ratio-desktop',
 			frameDeclarations( ratios.Tablet ) && 'has-ratio-tablet',
 			frameDeclarations( ratios.Mobile ) && 'has-ratio-mobile',
 			imageFit === 'contain' ? 'is-fit-contain' : '',
-			hintOnView === true ? 'has-hint' : '',
+			uses( 'movement' ) && hintOnView === true ? 'has-hint' : '',
 			// Only the white space PHP splits at: a no-break space is no gap.
 			...globalClass.split( /[ \t\n\v\f\r]+/ ).map( cleanName ),
 		]
 			// PHP takes a class named 0 for an empty one.
 			.filter( ( name ) => name && name !== '0' )
 			.join( ' ' ),
-		style: {
-			'--gslider-ba-start-desktop': `${ desktop }%`,
-			'--gslider-ba-start-tablet': `${ tablet }%`,
-			'--gslider-ba-start-mobile': `${ mobile }%`,
-		} as CSSProperties,
+		...( uses( 'startPosition' ) && {
+			style: {
+				'--gslider-ba-start-desktop': `${ desktop }%`,
+				'--gslider-ba-start-tablet': `${ tablet }%`,
+				'--gslider-ba-start-mobile': `${ mobile }%`,
+			} as CSSProperties,
+		} ),
 		...( id && { id } ),
 	};
 };

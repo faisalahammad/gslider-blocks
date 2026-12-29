@@ -3,8 +3,15 @@ import { __ } from '@wordpress/i18n';
 import { PanelBody, ToggleControl } from '@wordpress/components';
 import ResponsiveAlignmentControl from '@Components/responsive-alignment-control';
 import ResponsiveRangeControl from '@Components/responsive-range-control';
+import SelectControls from '@Components/select-controls';
 import SwitcherControl from '@Components/switcher-control';
+import { compareTypeOf, usesFeature } from '../../compareTypes/features';
 import type { Device, PanelProps } from '../../types';
+
+const TYPE_OPTIONS = [
+	{ label: __( 'Wipe', 'gslider-blocks' ), value: 'wipe' },
+	{ label: __( 'Fade', 'gslider-blocks' ), value: 'fade' },
+];
 
 const DIRECTION_OPTIONS = [
 	{ label: __( 'Left/Right', 'gslider-blocks' ), value: 'horizontal' },
@@ -33,8 +40,16 @@ const ComparisonPanel = ( {
 	openPanel,
 	onTogglePanel,
 }: PanelProps ) => {
-	const { orientation, swapSides, startPosition, moveOn, hoverReturn } =
-		attributes;
+	const {
+		compareType,
+		orientation,
+		swapSides,
+		startPosition,
+		moveOn,
+		hoverReturn,
+	} = attributes;
+	const uses = ( feature: Parameters< typeof usesFeature >[ 1 ] ) =>
+		usesFeature( compareType, feature );
 	const deviceType = attributes.deviceType as Device;
 	const isHover = moveOn === 'hover';
 
@@ -44,66 +59,90 @@ const ComparisonPanel = ( {
 			opened={ openPanel === 'comparison' }
 			onToggle={ () => onTogglePanel( 'comparison' ) }
 		>
-			<ResponsiveAlignmentControl
-				label={ __( 'Divider Direction', 'gslider-blocks' ) }
-				options={ DIRECTION_OPTIONS }
-				alignmentValue={ orientation }
-				setAlignmentValue={ ( value ) =>
-					setAttributes( { orientation: value } )
-				}
-				deviceType={ deviceType }
-				// The control also writes a name of its own, which is no attribute.
-				setAttributes={ () => {} }
-			/>
-			<ToggleControl
-				label={ __( 'Swap Sides', 'gslider-blocks' ) }
-				help={ __(
-					'Puts the after image where the before image stands. The labels go with their images.',
-					'gslider-blocks'
-				) }
-				checked={ swapSides === true }
-				onChange={ ( value ) => setAttributes( { swapSides: value } ) }
-			/>
-			<ResponsiveRangeControl
-				label={ __( 'Start Position', 'gslider-blocks' ) }
-				min={ 0 }
-				max={ 100 }
-				step={ 1 }
-				rangeValue={ startPosition }
-				onChangeValue={ ( value ) =>
-					setAttributes( { startPosition: value } )
-				}
-				deviceType={ deviceType }
-				// An empty tablet or phone value follows the larger device.
-				resetFallbackValue={ deviceType === 'Desktop' ? 50 : '' }
-				isRangeUnit={ false }
-			/>
-			<SwitcherControl
-				label={ __( 'Move On', 'gslider-blocks' ) }
-				options={ MOVE_ON_OPTIONS }
-				value={ isHover || moveOn === 'click' ? moveOn : 'drag' }
-				onChange={ ( value ) => setAttributes( { moveOn: value } ) }
-				help={
-					isHover
-						? __(
-								'On touch screens visitors drag or tap.',
-								'gslider-blocks'
-						  )
-						: undefined
+			<SelectControls
+				label={ __( 'Comparison Type', 'gslider-blocks' ) }
+				options={ TYPE_OPTIONS }
+				value={ compareTypeOf( compareType ) }
+				onChange={ ( value ) =>
+					setAttributes( { compareType: value } )
 				}
 			/>
-			{ isHover && (
+			{ uses( 'direction' ) && (
+				<ResponsiveAlignmentControl
+					label={ __( 'Divider Direction', 'gslider-blocks' ) }
+					options={ DIRECTION_OPTIONS }
+					alignmentValue={ orientation }
+					setAlignmentValue={ ( value ) =>
+						setAttributes( { orientation: value } )
+					}
+					deviceType={ deviceType }
+					// The control also writes a name of its own, which is no attribute.
+					setAttributes={ () => {} }
+				/>
+			) }
+			{ uses( 'swapSides' ) && (
 				<ToggleControl
-					label={ __( 'Return to Start', 'gslider-blocks' ) }
+					label={ __( 'Swap Sides', 'gslider-blocks' ) }
 					help={ __(
-						'The divider goes back after the mouse has left the picture.',
+						'Puts the after image where the before image stands. The labels go with their images.',
 						'gslider-blocks'
 					) }
-					checked={ hoverReturn }
+					checked={ swapSides === true }
 					onChange={ ( value ) =>
-						setAttributes( { hoverReturn: value } )
+						setAttributes( { swapSides: value } )
 					}
 				/>
+			) }
+			{ uses( 'startPosition' ) && (
+				<ResponsiveRangeControl
+					label={ __( 'Start Position', 'gslider-blocks' ) }
+					min={ 0 }
+					max={ 100 }
+					step={ 1 }
+					rangeValue={ startPosition }
+					onChangeValue={ ( value ) =>
+						setAttributes( { startPosition: value } )
+					}
+					deviceType={ deviceType }
+					// An empty tablet or phone value follows the larger device.
+					resetFallbackValue={ deviceType === 'Desktop' ? 50 : '' }
+					isRangeUnit={ false }
+				/>
+			) }
+			{ uses( 'moveOn' ) && (
+				<>
+					<SwitcherControl
+						label={ __( 'Move On', 'gslider-blocks' ) }
+						options={ MOVE_ON_OPTIONS }
+						value={
+							isHover || moveOn === 'click' ? moveOn : 'drag'
+						}
+						onChange={ ( value ) =>
+							setAttributes( { moveOn: value } )
+						}
+						help={
+							isHover
+								? __(
+										'On touch screens visitors drag or tap.',
+										'gslider-blocks'
+								  )
+								: undefined
+						}
+					/>
+					{ isHover && (
+						<ToggleControl
+							label={ __( 'Return to Start', 'gslider-blocks' ) }
+							help={ __(
+								'The comparison goes back after the mouse has left the picture.',
+								'gslider-blocks'
+							) }
+							checked={ hoverReturn }
+							onChange={ ( value ) =>
+								setAttributes( { hoverReturn: value } )
+							}
+						/>
+					) }
+				</>
 			) }
 		</PanelBody>
 	);

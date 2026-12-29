@@ -1,0 +1,63 @@
+import RangeInput from '../RangeInput';
+import type { StageProps } from './types';
+
+/**
+ * The type Fade: one image blends into the other. The control is under the
+ * picture, below two words that go to its ends.
+ *
+ * @param props           Component properties.
+ * @param props.images    Both images.
+ * @param props.labels    The label of each side, or `null`.
+ * @param props.start     Start position on the desktop.
+ * @param props.valueText Value text of the control.
+ * @return The frame and what is under it.
+ */
+const FadeStage = ( { images, labels, start, valueText }: StageProps ) => {
+	// One image alone, or how much of the first one. The script goes on from here.
+	const drawn: Record< number, string | undefined > = {
+		0: labels?.after,
+		100: labels?.before,
+	};
+
+	return (
+		<>
+			<div className="gslider-before-after-frame swiper-no-swiping">
+				{ images }
+				{ labels && (
+					<span
+						className="gslider-before-after-readout"
+						aria-hidden="true"
+					>
+						{ drawn[ start ] ??
+							valueText
+								.split( '{value}' )
+								.join( String( start ) ) }
+					</span>
+				) }
+			</div>
+			{ labels && (
+				<div className="gslider-before-after-ends swiper-no-swiping">
+					<button
+						type="button"
+						className="gslider-before-after-end is-before"
+					>
+						{ labels.before }
+					</button>
+					<button
+						type="button"
+						className="gslider-before-after-end is-after"
+					>
+						{ labels.after }
+					</button>
+				</div>
+			) }
+			<RangeInput
+				className="gslider-before-after-range swiper-no-swiping"
+				start={ start }
+				valueText={ valueText }
+			/>
+		</>
+	);
+};
+
+export default FadeStage;

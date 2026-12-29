@@ -1,0 +1,18 @@
+{
+	"wipe": {
+		"class": "is-type-wipe",
+		"uses": [
+			"startPosition",
+			"direction",
+			"swapSides",
+			"handle",
+			"moveOn",
+			"movement",
+			"labelPlace"
+		]
+	},
+	"fade": {
+		"class": "is-type-fade",
+		"uses": [ "startPosition", "moveOn", "movement" ]
+	}
+}

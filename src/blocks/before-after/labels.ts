@@ -5,6 +5,7 @@
  * it: a pointer, a key, or a glide of the stylesheet.
  */
 
+import isGliding from './gliding';
 import { START_POSITION } from './position';
 import type { Side } from './types';
 
@@ -91,13 +92,6 @@ export const fadeLabels = ( wrapper: HTMLElement ): ( () => void ) => {
 	let places: { x: Places; y: Places } | null = null;
 	let nextFrame = 0;
 
-	const isGliding = () =>
-		( frame.getAnimations?.() ?? [] ).some(
-			( animation ) =>
-				( animation as CSSTransition ).transitionProperty ===
-					POSITION && animation.playState === 'running'
-		);
-
 	const draw = () => {
 		view.cancelAnimationFrame( nextFrame );
 		if ( ! labels || ! places ) {
@@ -125,7 +119,7 @@ export const fadeLabels = ( wrapper: HTMLElement ): ( () => void ) => {
 			OPACITY,
 			String( +opacity.after.toFixed( 3 ) )
 		);
-		if ( isGliding() ) {
+		if ( isGliding( frame ) ) {
 			nextFrame = view.requestAnimationFrame( draw );
 		}
 	};

@@ -31,6 +31,7 @@ return [
 	'blockStyle' => '',
 	'preview' => false,
 	'items' => [],
+	'compareType' => 'wipe',
 	'swapSides' => false,
 	'orientation' => [
 		'Desktop' => 'horizontal',

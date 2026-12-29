@@ -14,11 +14,12 @@ import HandlePanel from './inspector/general/HandlePanel';
 import ImageSettingsPanel from './inspector/general/ImageSettingsPanel';
 import ImagesPanel from './inspector/general/ImagesPanel';
 import LabelsPanel from './inspector/general/LabelsPanel';
+import MotionPanel from './inspector/general/MotionPanel';
 import CaptionStylePanel from './inspector/styles/CaptionStylePanel';
 import FrameStylePanel from './inspector/styles/FrameStylePanel';
 import HandleStylePanel from './inspector/styles/HandleStylePanel';
 import LabelsStylePanel from './inspector/styles/LabelsStylePanel';
-import MotionPanel from './inspector/general/MotionPanel';
+import { usesFeature } from './compareTypes/features';
 import type { Device, InspectorProps } from './types';
 
 /**
@@ -30,6 +31,7 @@ import type { Device, InspectorProps } from './types';
  * @return Inspector tabs.
  */
 const Inspector = ( { attributes, setAttributes }: InspectorProps ) => {
+	const hasHandle = usesFeature( attributes.compareType, 'handle' );
 	const [ openPanel, setOpenPanel ] = useState< string | null >( 'images' );
 	const togglePanel = ( panel: string ) =>
 		setOpenPanel( ( open ) => ( open === panel ? null : panel ) );
@@ -66,24 +68,28 @@ const Inspector = ( { attributes, setAttributes }: InspectorProps ) => {
 						openPanel={ openPanel }
 						onTogglePanel={ togglePanel }
 					/>
-					<HandlePanel
-						attributes={ attributes }
-						setAttributes={ setAttributes }
-						openPanel={ openPanel }
-						onTogglePanel={ togglePanel }
-					/>
+					{ hasHandle && (
+						<HandlePanel
+							attributes={ attributes }
+							setAttributes={ setAttributes }
+							openPanel={ openPanel }
+							onTogglePanel={ togglePanel }
+						/>
+					) }
 					<LabelsPanel
 						attributes={ attributes }
 						setAttributes={ setAttributes }
 						openPanel={ openPanel }
 						onTogglePanel={ togglePanel }
 					/>
-					<MotionPanel
-						attributes={ attributes }
-						setAttributes={ setAttributes }
-						openPanel={ openPanel }
-						onTogglePanel={ togglePanel }
-					/>
+					{ usesFeature( attributes.compareType, 'movement' ) && (
+						<MotionPanel
+							attributes={ attributes }
+							setAttributes={ setAttributes }
+							openPanel={ openPanel }
+							onTogglePanel={ togglePanel }
+						/>
+					) }
 				</>
 			}
 			styleControls={
@@ -94,12 +100,14 @@ const Inspector = ( { attributes, setAttributes }: InspectorProps ) => {
 						openPanel={ openStylePanel }
 						onTogglePanel={ toggleStylePanel }
 					/>
-					<HandleStylePanel
-						attributes={ attributes }
-						setAttributes={ setAttributes }
-						openPanel={ openStylePanel }
-						onTogglePanel={ toggleStylePanel }
-					/>
+					{ hasHandle && (
+						<HandleStylePanel
+							attributes={ attributes }
+							setAttributes={ setAttributes }
+							openPanel={ openStylePanel }
+							onTogglePanel={ toggleStylePanel }
+						/>
+					) }
 					<LabelsStylePanel
 						attributes={ attributes }
 						setAttributes={ setAttributes }

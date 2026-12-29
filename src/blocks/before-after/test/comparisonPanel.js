@@ -12,6 +12,7 @@ import { createRoot } from 'react-dom/client';
  * Internal dependencies
  */
 import ComparisonPanel from '../inspector/general/ComparisonPanel';
+import types from './fixtures/compareTypes.json';
 
 let root;
 let container;
@@ -125,4 +126,36 @@ it( 'sets the direction of the previewed device, and nothing else', () => {
 			},
 		],
 	] );
+} );
+
+it( 'chooses the type, and takes an unknown one for a wipe', () => {
+	render( { compareType: 'later' } );
+	const select = container.querySelector( 'select' );
+	expect( select.value ).toBe( 'wipe' );
+	expect( [ ...select.options ].map( ( { value } ) => value ) ).toEqual(
+		Object.keys( types )
+	);
+	act( () => {
+		select.value = 'fade';
+		select.dispatchEvent( new window.Event( 'change', { bubbles: true } ) );
+	} );
+	expect( setAttributes.mock.calls ).toEqual( [
+		[ { compareType: 'fade' } ],
+	] );
+} );
+
+it( 'hides what a fade does not use', () => {
+	const shown = () =>
+		[
+			'Divider Direction',
+			'Swap Sides',
+			'Start Position',
+			'Move On',
+		].filter( ( name ) => container.textContent.includes( name ) );
+	render( {} );
+	expect( shown() ).toHaveLength( 4 );
+	render( { compareType: 'fade', moveOn: 'hover' } );
+	expect( shown() ).toEqual( [ 'Start Position', 'Move On' ] );
+	expect( toggle( 'Return to Start' ) ).toBeTruthy();
+	expect( setAttributes ).not.toHaveBeenCalled();
 } );

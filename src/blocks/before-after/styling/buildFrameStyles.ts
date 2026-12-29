@@ -3,6 +3,7 @@
  * The four sides are the ones the author set, also on a right-to-left page.
  */
 
+import { compareTypeOf } from '../compareTypes/features';
 import { declare, rule, shadow } from './buildGlobalStyles';
 import type { BeforeAfterAttributes, Device } from '../types';
 
@@ -68,34 +69,41 @@ export const buildFrameStyles = (
 		Mobile: attributes.frameBorderMobileCssStyle,
 	}[ device ];
 
-	// The style, the color and the shadow are the same on every device.
-	return rule(
-		`.${ attributes.blockId }.gslider-before-after-wrapper .gslider-before-after-frame`,
-		[
-			declare(
-				'max-width',
-				largest(
-					attributes.frameMaxWidth?.[ device ],
-					attributes.frameMaxWidthUnits?.[ device ]
-				)
-			),
-			declare( 'border-radius', borderRadius ),
-			isDesktop && hasBorder
-				? declare( 'border-style', attributes.frameBorder )
-				: '',
-			declare( 'border-width', borderWidth ),
-			hasBorder
-				? declare( '--gslider-ba-frame-border', upright( borderWidth ) )
-				: '',
-			isDesktop
-				? declare( 'border-color', attributes.frameBorderColor )
-				: '',
-			isDesktop
-				? declare(
-						'box-shadow',
-						shadow( attributes.frameBoxShadowCssValue )
-				  )
-				: '',
-		]
+	const width = declare(
+		'max-width',
+		largest(
+			attributes.frameMaxWidth?.[ device ],
+			attributes.frameMaxWidthUnits?.[ device ]
+		)
 	);
+	const wrapper = `.${ attributes.blockId }.gslider-before-after-wrapper`;
+	// The style, the color and the shadow are the same on every device.
+	const frame = rule( `${ wrapper } .gslider-before-after-frame`, [
+		width,
+		declare( 'border-radius', borderRadius ),
+		isDesktop && hasBorder
+			? declare( 'border-style', attributes.frameBorder )
+			: '',
+		declare( 'border-width', borderWidth ),
+		hasBorder
+			? declare( '--gslider-ba-frame-border', upright( borderWidth ) )
+			: '',
+		isDesktop ? declare( 'border-color', attributes.frameBorderColor ) : '',
+		isDesktop
+			? declare(
+					'box-shadow',
+					shadow( attributes.frameBoxShadowCssValue )
+			  )
+			: '',
+	] );
+	// The track of a fade is as wide as its picture.
+	return compareTypeOf( attributes.compareType ) === 'fade'
+		? [
+				frame,
+				rule(
+					`${ wrapper } .gslider-before-after-ends, ${ wrapper } .gslider-before-after-range`,
+					[ width ]
+				),
+		  ].join( ' ' )
+		: frame;
 };

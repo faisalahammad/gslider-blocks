@@ -1,0 +1,60 @@
+/**
+ * The script of each type of comparison, by the class of its wrapper.
+ */
+
+import { initComparison } from '../comparison';
+import { fadeLabels } from '../labels';
+import { followFade, initFade } from './fade';
+import type { TypeClass } from './features';
+
+/**
+ * Starts something in a wrapper, and returns how to stop it. `beforeMove` is
+ * called each time before the visitor moves the comparison.
+ */
+type Start = ( wrapper: HTMLElement, beforeMove?: () => void ) => () => void;
+
+/** Empty for a type that needs none. */
+interface TypeScript {
+	/** The pointer and the keys. */
+	start?: Start;
+	/** What goes along with the share that is drawn, whoever changes it. */
+	follow?: Start;
+}
+
+export const SCRIPTS: Record< TypeClass, TypeScript > = {
+	'is-type-wipe': { start: initComparison, follow: fadeLabels },
+	'is-type-fade': { start: initFade, follow: followFade },
+};
+
+/**
+ * The class of the type stands before the custom ones.
+ *
+ * @param wrapper Wrapper of the block.
+ * @return The script of its type, that of a wipe for a type that is not known.
+ */
+const scriptOf = ( wrapper: HTMLElement ) => {
+	const name = [ ...wrapper.classList ].find(
+		( className ): className is TypeClass =>
+			Object.keys( SCRIPTS ).includes( className )
+	);
+	return SCRIPTS[ name ?? 'is-type-wipe' ];
+};
+
+/**
+ * Lets a visitor compare the images.
+ *
+ * @param wrapper    Wrapper of the block.
+ * @param beforeMove Called each time before the visitor moves the comparison.
+ * @return Function that stops it.
+ */
+export const startComparison: Start = ( wrapper, beforeMove ) =>
+	scriptOf( wrapper ).start?.( wrapper, beforeMove ) ?? ( () => {} );
+
+/**
+ * Keeps the texts on the picture in step with it.
+ *
+ * @param wrapper Wrapper of the block.
+ * @return Function that stops it.
+ */
+export const followComparison: Start = ( wrapper ) =>
+	scriptOf( wrapper ).follow?.( wrapper ) ?? ( () => {} );

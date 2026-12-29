@@ -1,9 +1,10 @@
 /* eslint-disable import/no-unresolved */
 /**
- * The labels: colors and typography.
+ * The labels, or the text on the picture of a fade: colors and typography.
  */
 
 import { buildTypographyCss } from '@Carousel/styling/styleHelpers';
+import { compareTypeOf } from '../compareTypes/features';
 import type { BeforeAfterAttributes, Device } from '../types';
 
 /**
@@ -30,7 +31,11 @@ export const buildLabelStyles = (
 		.filter( Boolean )
 		.join( ' ' );
 
+	const text =
+		compareTypeOf( attributes.compareType ) === 'fade'
+			? 'readout'
+			: 'label';
 	return body
-		? `.${ blockId }.gslider-before-after-wrapper .gslider-before-after-label { ${ body } }`
+		? `.${ blockId }.gslider-before-after-wrapper .gslider-before-after-${ text } { ${ body } }`
 		: '';
 };

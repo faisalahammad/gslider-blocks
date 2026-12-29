@@ -14,7 +14,8 @@
  * 9. The markup is the same on a right-to-left page.
  * 10. render.php prints what the renderer returns.
  * 10. The markup is the one of the editor preview, for each case in src/blocks/before-after/test/fixtures/markup/.
- * 11. Each shape of the handle has its class, and the range input is the same in every one; a picked icon is sanitized.
+ * 11. The type Fade has two words and the range input under the frame, a text on the picture, and nothing of a setting it does not use.
+ * 12. Each shape of the handle has its class, and the range input is the same in every one; a picked icon is sanitized.
  *
  * The files of these cases are checked here and by src/blocks/before-after/test/previewMarkup.js.
  * An issue that adds or changes markup adds a case to cases.json, with its setting on. A .html
@@ -274,6 +275,7 @@ require_once ABSPATH . 'includes/Blocks/BeforeAfter/ItemDefaults.php';
 require_once ABSPATH . 'includes/Blocks/BeforeAfter/BeforeAfterRenderer.php';
 
 use GSlider\Blocks\BeforeAfter\BeforeAfterRenderer;
+use GSlider\Blocks\BeforeAfter\CompareType;
 use GSlider\Carousel\ResponsiveImages;
 
 /**
@@ -368,6 +370,7 @@ class BeforeAfterRendererTest {
 		$this->test_right_to_left();
 		$this->test_render_file();
 		$this->test_markup_form();
+		$this->test_compare_type();
 		$this->test_editor_preview_markup();
 
 		echo "\nAll BeforeAfterRenderer unit tests passed successfully!\n";
@@ -1071,6 +1074,26 @@ class BeforeAfterRendererTest {
 	}
 
 	/**
+	 * The type of comparison. A wipe prints what it printed before there were types.
+	 *
+	 * @return void
+	 */
+	public function test_compare_type(): void {
+		$wipe = $this->render();
+		foreach ( array( 'wipe', '', 'Fade', 'slide', 7, true, null, array( 'fade' ) ) as $type ) {
+			$this->assert_same( $wipe, $this->render( array(), array( 'compareType' => $type ) ), 'A wipe is unchanged: ' . json_encode( $type ) );
+		}
+
+		$fade = $this->render( array(), array( 'compareType' => 'fade' ) );
+		$frame = strstr( $fade, '</div>', true );
+		$under = (string) strstr( $fade, '</div>' );
+		$this->assert_true( false !== strpos( $frame, 'aria-hidden="true">50% before</span>' ) && false === strpos( $frame, '<input' ), 'The text is on the picture, and the range input is not' );
+		$this->assert_true( 1 === preg_match( '~^</div><div class="gslider-before-after-ends[^"]*"><button type="button" class="gslider-before-after-end is-before">Before</button><button type="button" class="gslider-before-after-end is-after">After</button></div><input type="range" ~', $under ), 'Under the frame are two buttons, then the range input' );
+		$this->assert_same( 0, preg_match( '/gslider-before-after-(divider|handle|label)/', $fade ), 'Nothing is printed for the divider, the handle and the labels of a wipe' );
+		$this->assert_same( strstr( (string) strstr( $wipe, 'min="0"' ), '>', true ), strstr( (string) strstr( $fade, 'min="0"' ), '>', true ), 'The range input has the same value, name and value text' );
+	}
+
+	/**
 	 * The markup cases that the JavaScript test of the editor preview checks too.
 	 *
 	 * @return void
@@ -1079,6 +1102,17 @@ class BeforeAfterRendererTest {
 		$folder = ABSPATH . 'src/blocks/before-after/test/fixtures/markup/';
 		$cases  = json_decode( $this->read_file( $folder . 'cases.json' ), true );
 		$this->assert_true( is_array( $cases ) && array() !== $cases, 'cases.json has markup cases' );
+
+		// Without one, a type that PHP does not print would pass as a wipe.
+		$with_case = array_map(
+			static function ( array $case ): string {
+				return CompareType::resolve( $case['attributes'] );
+			},
+			$cases
+		);
+		foreach ( array_keys( json_decode( $this->read_file( dirname( $folder ) . '/compareTypes.json' ), true ) ) as $type ) {
+			$this->assert_true( in_array( $type, $with_case, true ), "There is a markup case of the type {$type}" );
+		}
 
 		// The media library adds the first four on the page only; the last one is of the stub above.
 		$left_out = array( 'img' => array( 'srcset', 'sizes', 'width', 'height', 'data-size' ) );

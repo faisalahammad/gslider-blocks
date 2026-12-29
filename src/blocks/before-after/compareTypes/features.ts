@@ -1,0 +1,72 @@
+/**
+ * What each type of comparison uses. The inspector hides the settings of the
+ * rest, and the page has no class for them; their stored values stay.
+ *
+ * PHP has the same list in includes/Blocks/BeforeAfter/CompareType.php. Both are
+ * tested against `test/fixtures/compareTypes.json`.
+ */
+
+/** `labelPlace`: when and where the labels show on the picture. */
+export const FEATURES = [
+	'startPosition',
+	'direction',
+	'swapSides',
+	'handle',
+	'moveOn',
+	'movement',
+	'labelPlace',
+] as const;
+
+type Feature = ( typeof FEATURES )[ number ];
+
+export type CompareType = 'wipe' | 'fade';
+
+const USES: Record< CompareType, readonly Feature[] > = {
+	wipe: FEATURES,
+	fade: [ 'startPosition', 'moveOn', 'movement' ],
+};
+
+/** The names of all types. */
+export const COMPARE_TYPES = Object.keys( USES ) as CompareType[];
+
+/** `sideBySide` becomes `side-by-side`. */
+type Kebab< Name extends string > =
+	Name extends `${ infer First }${ infer Rest }`
+		? `${ First extends Lowercase< First >
+				? First
+				: `-${ Lowercase< First > }` }${ Kebab< Rest > }`
+		: Name;
+
+/** The class of each type, for lists that must not leave one out. */
+export type TypeClass = `is-type-${ Kebab< CompareType > }`;
+
+/**
+ * The type of a block.
+ *
+ * @param stored The attribute `compareType`.
+ * @return The type, `wipe` for a value that is none.
+ */
+export const compareTypeOf = ( stored: unknown ): CompareType =>
+	COMPARE_TYPES.find( ( type ) => type === stored ) ?? 'wipe';
+
+/**
+ * The class of the wrapper, by which the script and the stylesheet know the type.
+ *
+ * @param type Name of a type.
+ * @return Class name.
+ */
+export const typeClass = ( type: string ) =>
+	`is-type-${ type.replace(
+		/[A-Z]/g,
+		( letter ) => `-${ letter.toLowerCase() }`
+	) }`;
+
+/**
+ * Whether a block uses a setting.
+ *
+ * @param stored  The attribute `compareType`.
+ * @param feature Name of the setting.
+ * @return False when its type leaves the setting out.
+ */
+export const usesFeature = ( stored: unknown, feature: Feature ) =>
+	USES[ compareTypeOf( stored ) ].includes( feature );

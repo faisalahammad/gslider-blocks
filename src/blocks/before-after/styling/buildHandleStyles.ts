@@ -4,6 +4,7 @@
  * and every type of comparison draws its seam from the same two of the line.
  */
 
+import { usesFeature } from '../compareTypes/features';
 import { declare, rule } from './buildGlobalStyles';
 import type { BeforeAfterAttributes, Device } from '../types';
 
@@ -30,6 +31,9 @@ export const buildHandleStyles = (
 		dividerWidth,
 		dividerColor,
 	} = attributes;
+	if ( ! usesFeature( attributes.compareType, 'handle' ) ) {
+		return '';
+	}
 
 	// The colors are the same on every device.
 	const colors =

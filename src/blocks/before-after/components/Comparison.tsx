@@ -1,21 +1,31 @@
 /* eslint-disable import/no-unresolved */
 import { __ } from '@wordpress/i18n';
-import type { CSSProperties } from 'react';
+import type { ComponentType, CSSProperties } from 'react';
 import savedText from '@Carousel/savedText';
-import generateSvgIcon from '@Utils/generateSvgIcon';
-import { hasHandleIcon } from '../handleShape';
+import { compareTypeOf } from '../compareTypes/features';
+import type { CompareType } from '../compareTypes/features';
 import imageOf from '../imageOf';
 import type { LibraryImages } from '../imageOf';
 import { CENTER, completeItem } from '../items';
 import startPositions from '../startPosition';
 import type { BeforeAfterAttributes, Focus, Side } from '../types';
 import Caption from './Caption';
+import FadeStage from './stages/FadeStage';
+import WipeStage from './stages/WipeStage';
+import type { StageProps } from './stages/types';
+
+/** What each type prints in the figure. */
+const STAGES: Record< CompareType, ComponentType< StageProps > > = {
+	wipe: WipeStage,
+	fade: FadeStage,
+};
 
 interface ComparisonProps {
 	attributes: Pick< BeforeAfterAttributes, 'items' | 'startPosition' > &
 		Partial<
 			Pick<
 				BeforeAfterAttributes,
+				| 'compareType'
 				| 'showLabels'
 				| 'beforeLabel'
 				| 'afterLabel'
@@ -52,12 +62,6 @@ const Comparison = ( { attributes, media = {} }: ComparisonProps ) => {
 		return null;
 	}
 
-	// Drawn from the icon library of the plugin. The saved markup of the icon is
-	// for PHP, which cleans it: in the editor it could hold a script.
-	const icon = hasHandleIcon( attributes.handleShape )
-		? generateSvgIcon( attributes.handleIcon )
-		: '';
-
 	// The script puts in the value of a smaller screen.
 	const { desktop } = startPositions( attributes.startPosition );
 	const { showLabels, beforeLabel = '', afterLabel = '' } = attributes;
@@ -88,57 +92,33 @@ const Comparison = ( { attributes, media = {} }: ComparisonProps ) => {
 		/>
 	);
 
+	const Stage = STAGES[ compareTypeOf( attributes.compareType ) ];
+
 	return (
 		<figure className="gslider-before-after">
-			{ /* A press in here moves the divider, not the slide around it. */ }
-			<div className="gslider-before-after-frame swiper-no-swiping">
-				{ image( 'before' ) }
-				{ image( 'after' ) }
-				{ showLabels !== false && (
+			<Stage
+				images={
 					<>
-						<span className="gslider-before-after-label is-before">
-							{ typedLabels.before ||
-								__( 'Before', 'gslider-blocks' ) }
-						</span>
-						<span className="gslider-before-after-label is-after">
-							{ typedLabels.after ||
-								__( 'After', 'gslider-blocks' ) }
-						</span>
+						{ image( 'before' ) }
+						{ image( 'after' ) }
 					</>
-				) }
-				<input
-					type="range"
-					className="gslider-before-after-range"
-					min="0"
-					max="100"
-					step="1"
-					// A browser would put the old value back, but not the divider.
-					autoComplete="off"
-					// Not `value`: the script moves the input, React does not.
-					defaultValue={ desktop }
-					aria-label={ __(
-						'Compare before and after',
-						'gslider-blocks'
-					) }
-					aria-valuetext={ valueText
-						.split( '{value}' )
-						.join( String( desktop ) ) }
-					data-value-text={ valueText }
-				/>
-				<div
-					className="gslider-before-after-divider"
-					aria-hidden="true"
-				>
-					<span className="gslider-before-after-handle">
-						{ icon && (
-							<span
-								className="gslider-before-after-handle-icon"
-								dangerouslySetInnerHTML={ { __html: icon } }
-							/>
-						) }
-					</span>
-				</div>
-			</div>
+				}
+				labels={
+					showLabels !== false
+						? {
+								before:
+									typedLabels.before ||
+									__( 'Before', 'gslider-blocks' ),
+								after:
+									typedLabels.after ||
+									__( 'After', 'gslider-blocks' ),
+						  }
+						: null
+				}
+				start={ desktop }
+				valueText={ valueText }
+				attributes={ attributes }
+			/>
 			<Caption item={ images.item } typedLabels={ typedLabels } />
 		</figure>
 	);

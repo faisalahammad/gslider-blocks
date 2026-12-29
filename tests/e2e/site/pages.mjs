@@ -70,7 +70,10 @@ const SLIDES = {
 	} ) ),
 };
 
-/** The two sample pictures of the plugin, by address. */
+/**
+ * The two sample pictures of the plugin, by address.
+ * @param attributes
+ */
 const comparison = ( attributes = {} ) => [
 	'before-after',
 	attributes,
@@ -151,7 +154,10 @@ const naturalSlide = ( name, index ) => ( {
 /**
  * Give every slide a link on its image and a button.
  *
- * @param {Array} block Name, attributes and slides.
+ * @param {Array} block     Name, attributes and slides.
+ * @param         block."0"
+ * @param         block."1"
+ * @param         block."2"
  * @return {Array} The same with the links.
  */
 const withLinks = ( [ name, attributes, slides ] ) => [
@@ -187,7 +193,11 @@ const fewCentered = ( attributes, slides ) => [
 	slides,
 ];
 
-/** A slider with narrow doors, on every device the same height. */
+/**
+ * A slider with narrow doors, on every device the same height.
+ * @param count
+ * @param attributes
+ */
 const doors = ( count, attributes ) => [
 	'image-slider',
 	{
@@ -209,7 +219,12 @@ const doors = ( count, attributes ) => [
 	} ) ),
 ];
 
-/** An image slider with the settings of a preset, as its saved fixture has them. */
+/**
+ * An image slider with the settings of a preset, as its saved fixture has them.
+ * @param name
+ * @param slides
+ * @param attributes
+ */
 const preset = ( name, slides, attributes ) => {
 	const [ , saved ] = readFileSync(
 		new URL(
@@ -253,7 +268,10 @@ const titledSlide = ( n ) => ( {
 
 const titledSlides = times( 6, titledSlide );
 
-/** As the editor sets it up. One long caption, and one image without any. */
+/**
+ * As the editor sets it up. One long caption, and one image without any.
+ * @param attributes
+ */
 const captionsBelow = ( attributes ) => [
 	'image-slider',
 	{
@@ -797,7 +815,10 @@ const PAGES = {
 					...slide,
 					...[
 						{},
-						{ caption: 'First ' + 'a long line of text '.repeat( 18 ) },
+						{
+							caption:
+								'First ' + 'a long line of text '.repeat( 18 ),
+						},
 						{ caption: 'Uninterrupted'.repeat( 4 ) },
 					][ index ],
 				} ) )
@@ -1799,6 +1820,10 @@ const PAGES = {
 	'before-after-hint': [
 		'<!-- wp:html --><div style="height: 2500px"></div><!-- /wp:html -->',
 		comparison( { hintOnView: true } ),
+		'<!-- wp:html --><div style="height: 1500px"></div><!-- /wp:html -->',
+	],
+	'before-after-fade': [
+		comparison( { compareType: 'fade' } ),
 		'<!-- wp:html --><div style="height: 1500px"></div><!-- /wp:html -->',
 	],
 	'two-sliders': [

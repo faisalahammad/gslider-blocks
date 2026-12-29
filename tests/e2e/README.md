@@ -62,6 +62,6 @@ An entry of that list has the case, the WordPress versions it fails on, what the
 
 Add a page to `PAGES` in `site/pages.mjs` and a line to `SLIDERS` in `specs/sliders.spec.js`. The arrow, dot, swipe and phone tests then run for it. A new pattern in `patterns/` is tested without any change.
 
-The Before/After block is not a slider. Its tests are in `specs/before-after.spec.js`, on the pages `before-after*`. A new setting gets its own test there, and a page of its own when it needs one.
+The Before/After block is not a slider; its pages are `before-after*`. Its tests are in `specs/before-after.spec.js`, and those of the comparison types other than Wipe in `specs/before-after-types.spec.js`. A new setting gets its own test there, and a page of its own when it needs one.
 
 Check what can be seen, not what Swiper reports: a slider can be on the right slide by its own count and still show an empty slot.

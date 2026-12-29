@@ -1,0 +1,228 @@
+/*
+ * The type Fade: the before image lies over the after image, and its opacity
+ * is its share. The control is a track under the picture, below two words.
+ */
+
+@use "../../../carousel/styles/focus-ring" as *;
+@use "labels";
+
+$thumb: 24px;
+$dark: #111c2d;
+
+/* A light rail with a dark edge and a light line around: seen on any page. */
+@mixin rail {
+	box-sizing: border-box;
+	height: 8px;
+	border: 1px solid $dark;
+	border-radius: 999px;
+
+	/* Filled from the word "Before" to the thumb. */
+	background: linear-gradient($dark, $dark) no-repeat #fff;
+	background-position: var(--gslider-ba-filled-from);
+	background-size: calc(100% - var(--gslider-ba-position)) 100%;
+	box-shadow: 0 0 0 1px #fff;
+
+	/* The browser would drop the gradient, and with it the filled part. */
+	@media (forced-colors: active) {
+		forced-color-adjust: none;
+		border-color: CanvasText;
+		background-color: Canvas;
+		background-image: linear-gradient(CanvasText, CanvasText);
+		box-shadow: none;
+	}
+}
+
+@mixin thumb {
+	box-sizing: border-box;
+	width: $thumb;
+	height: $thumb;
+	border: 2px solid $dark;
+	border-radius: 50%;
+	background: #fff;
+	box-shadow: 0 0 0 1px #fff;
+
+	@media (forced-colors: active) {
+		border-color: CanvasText;
+		background: Canvas;
+	}
+}
+
+/*
+ * The text on the picture, in the start corner: the frame goes the other way.
+ * Fewer classes than the label style of the author has, which goes before.
+ */
+.is-type-fade .gslider-before-after-readout {
+	position: absolute;
+	z-index: 2;
+	top: 14px;
+	inset-inline-end: 14px;
+	box-sizing: border-box;
+	max-width: calc(100% - 28px);
+
+	@include labels.pill;
+	font-variant-numeric: tabular-nums;
+}
+
+.gslider-before-after-wrapper.is-type-fade {
+
+	/*
+	 * The before image is alone at the start, where people begin to read. So the
+	 * share counts from the other edge, and the words stand the other way.
+	 */
+	--gslider-ba-flow: rtl;
+	--gslider-ba-mirrored: 1;
+	--gslider-ba-reading: ltr;
+
+	&:dir(rtl) {
+		--gslider-ba-flow: ltr;
+		--gslider-ba-mirrored: 0;
+		--gslider-ba-reading: rtl;
+	}
+
+	.gslider-before-after-frame .gslider-before-after-image.is-before {
+		clip-path: none;
+		opacity: var(--gslider-ba-position);
+	}
+
+	/* An empty part beside one image would show the other one: both blend. */
+	&.is-fit-contain .gslider-before-after-frame .gslider-before-after-image {
+
+		&.is-before {
+			mix-blend-mode: plus-lighter;
+		}
+
+		&.is-after {
+			clip-path: none;
+			opacity: calc(100% - var(--gslider-ba-position));
+		}
+	}
+
+	.gslider-before-after-ends,
+	.gslider-before-after-range {
+		box-sizing: border-box;
+		width: 100%;
+		margin-inline: auto;
+	}
+
+	/* Each word is above the end where its picture shows alone. */
+	.gslider-before-after-ends {
+		display: flex;
+		justify-content: space-between;
+		gap: 16px;
+		margin-block: 8px 0;
+		direction: var(--gslider-ba-reading);
+	}
+
+	.gslider-before-after-end {
+
+		&,
+		&:hover,
+		&:focus,
+		&:active {
+			min-width: 24px;
+			min-height: 28px;
+			margin: 0;
+			padding: 4px 0;
+			border: 0;
+			border-radius: 2px;
+			background: none;
+			box-shadow: none;
+			color: inherit;
+			font: inherit;
+			font-size: 14px;
+			font-weight: 600;
+			letter-spacing: inherit;
+			line-height: 1.4;
+			text-decoration: none;
+			text-transform: none;
+			overflow-wrap: anywhere;
+			unicode-bidi: plaintext;
+			cursor: pointer;
+		}
+
+		&:hover {
+			text-decoration: underline;
+		}
+
+		&:focus-visible {
+
+			@include focus-ring;
+		}
+	}
+
+	.gslider-before-after-range {
+		display: block;
+		height: $thumb;
+		margin-block: 4px 0;
+		padding: 0;
+		border: 0;
+		background: none;
+		box-shadow: none;
+		outline: 0;
+		appearance: none;
+		direction: var(--gslider-ba-flow);
+
+		/* The edge from which the share does not count, for the filled part. */
+		--gslider-ba-filled-from: calc(100% * (1 - var(--gslider-ba-mirrored))) 0;
+
+		/* A finger that goes up or down scrolls the page, two fingers zoom it. */
+		touch-action: pan-y pinch-zoom;
+		cursor: pointer;
+
+		&::-webkit-slider-runnable-track {
+
+			@include rail;
+		}
+
+		&::-moz-range-track {
+
+			@include rail;
+		}
+
+		&::-webkit-slider-thumb {
+			appearance: none;
+
+			/* In the middle of the rail, inside its edge. */
+			margin-block-start: calc((6px - #{$thumb}) / 2);
+
+			@include thumb;
+		}
+
+		&::-moz-range-thumb {
+
+			@include thumb;
+		}
+	}
+
+	&:not(.is-pointer-focus) .gslider-before-after-range:focus-visible {
+
+		&::-webkit-slider-thumb {
+
+			@include focus-ring;
+		}
+
+		&::-moz-range-thumb {
+
+			@include focus-ring;
+		}
+	}
+
+	/* Without its script the control would move and change nothing. */
+	@media (scripting: none) {
+
+		.gslider-before-after-ends,
+		.gslider-before-after-range {
+			display: none;
+		}
+	}
+
+	/* Paper without background graphics would leave pale text on the photo. */
+	@media print {
+
+		.gslider-before-after-readout {
+			background: #fff !important;
+			color: #0e1216 !important;
+			print-color-adjust: exact;
+		}
+	}
+}

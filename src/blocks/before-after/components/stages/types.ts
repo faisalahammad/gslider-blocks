@@ -1,0 +1,17 @@
+import type { ReactNode } from 'react';
+import type { BeforeAfterAttributes, Side } from '../../types';
+
+/** What the part of a type gets to print. */
+export interface StageProps {
+	/** Both images. */
+	images: ReactNode;
+	/** The label of each side, or `null` when the labels are off. */
+	labels: Record< Side, string > | null;
+	/** Start position on the desktop, in percent. The script puts in the one of a smaller screen. */
+	start: number;
+	/** Value text with `{value}` in it. */
+	valueText: string;
+	attributes: Partial<
+		Pick< BeforeAfterAttributes, 'handleShape' | 'handleIcon' >
+	>;
+}

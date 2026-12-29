@@ -251,4 +251,16 @@ export default [
 		name: 'caption-without-devices',
 		attributes: { ...defaults, ...caption.withoutDevices },
 	},
+	{
+		// The text on the picture has the look of the labels, the track has the
+		// width of the picture, and there is no handle.
+		name: 'type-fade',
+		attributes: {
+			...defaults,
+			...labels.shown,
+			...handle.shown,
+			...frame.shown,
+			compareType: 'fade',
+		},
+	},
 ];

@@ -4,9 +4,8 @@
  * example in a tab that loads its content. Stops one that leaves the page.
  */
 
-import { initComparison } from './comparison';
+import { followComparison, startComparison } from './compareTypes';
 import initHint from './hint';
-import { fadeLabels } from './labels';
 
 const WRAPPER = '.gslider-before-after-wrapper';
 
@@ -30,8 +29,8 @@ const start = () => {
 			? initHint( wrapper )
 			: undefined;
 		const stops = [
-			initComparison( wrapper, stopHint ),
-			fadeLabels( wrapper ),
+			startComparison( wrapper, stopHint ),
+			followComparison( wrapper ),
 			stopHint,
 		];
 		started.set( wrapper, () => stops.forEach( ( stop ) => stop?.() ) );

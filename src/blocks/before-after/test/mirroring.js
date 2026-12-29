@@ -73,3 +73,18 @@ it.each( [
 		glides === 'glides'
 	);
 } );
+
+it( 'leaves the text of a fade to the label style of the author', () => {
+	// The block CSS has three classes. With as many here, the stylesheet that is
+	// printed last would win.
+	const selectors = css
+		.replace( /\/\*[\s\S]*?\*\//g, '' )
+		.split( /[{}]/ )
+		.map( ( part ) => part.trim() )
+		.filter( ( part ) => part.endsWith( '-readout' ) );
+	// The second one is for paper, where the colors of the author do not count.
+	expect( selectors ).toEqual( [
+		'.is-type-fade .gslider-before-after-readout',
+		'.gslider-before-after-wrapper.is-type-fade .gslider-before-after-readout',
+	] );
+} );
