@@ -2337,5 +2337,41 @@
 				}
 			]
 		}
+	},
+	{
+		"name": "split",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"contentLayout": "split",
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeUrl": "https://example.com/before.jpg",
+					"afterUrl": "https://example.com/after.jpg",
+					"title": "Whitening",
+					"buttonText": "Book",
+					"buttonUrl": "/book"
+				}
+			]
+		}
+	},
+	{
+		"name": "split-reverse-top",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"contentLayout": "split",
+			"splitReverse": true,
+			"splitVerticalAlign": "top",
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeUrl": "https://example.com/before.jpg",
+					"afterUrl": "https://example.com/after.jpg",
+					"title": "Whitening",
+					"buttonText": "Book",
+					"buttonUrl": "/book"
+				}
+			]
+		}
 	}
 ]

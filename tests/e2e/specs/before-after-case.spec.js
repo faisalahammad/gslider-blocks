@@ -220,3 +220,227 @@ test( 'the button shows its own focus ring in a theme with a rule for every link
 	await expect( button ).toHaveCSS( 'outline-width', '2px' );
 	await expect( button ).not.toHaveCSS( 'box-shadow', 'none' );
 } );
+
+/* The content beside the comparison: `contentLayout` is `split`. */
+
+const [ NORMAL, REVERSED, COLUMN ] = [ 0, 1, 2 ];
+
+const openSplit = async ( page, width ) => {
+	await page.setViewportSize( { width, height: 900 } );
+	await page.goto( '/before-after-split/' );
+	return ( index ) =>
+		page.locator( '.gslider-before-after-wrapper' ).nth( index );
+};
+
+/**
+ * Where the content is, seen from the comparison.
+ *
+ * @param {Object} root Locator of the wrapper.
+ * @return {Promise<string>} `left`, `right`, `above` or `below`.
+ */
+const placeOfContent = ( root ) =>
+	root.evaluate( ( wrapper ) => {
+		const [ figure, content ] = [
+			'figure',
+			'.gslider-before-after-content',
+		]
+			.map( ( name ) => wrapper.querySelector( name ) )
+			.map( ( element ) => element.getBoundingClientRect() );
+		if ( content.left >= figure.right ) {
+			return 'right';
+		}
+		if ( content.right <= figure.left ) {
+			return 'left';
+		}
+		return content.top >= figure.bottom ? 'below' : 'above';
+	} );
+
+test( 'split: the two stand beside each other where the case has room', async ( {
+	page,
+} ) => {
+	const root = await openSplit( page, 1280 );
+	expect( await placeOfContent( root( NORMAL ) ) ).toBe( 'right' );
+	expect( await placeOfContent( root( REVERSED ) ) ).toBe( 'left' );
+	expect( await placeOfContent( root( COLUMN ) ) ).toBe( 'below' );
+
+	const { frame, wrapper } = await root( NORMAL ).evaluate( ( element ) => ( {
+		frame: element.querySelector( 'figure' ).getBoundingClientRect().width,
+		wrapper: element.getBoundingClientRect().width,
+	} ) );
+	expect( frame ).toBeCloseTo( ( wrapper - 40 ) / 2, 0 );
+} );
+
+test( 'split: with every type the content stands beside, and stays there while the comparison is large', async ( {
+	page,
+} ) => {
+	const root = await openSplit( page, 1280 );
+	const count = await page.locator( '.gslider-before-after-wrapper' ).count();
+	expect( count ).toBe( COLUMN + 1 + 8 );
+	for ( let index = COLUMN + 1; index < count; index++ ) {
+		const type = await root( index ).getAttribute( 'class' );
+		expect( await placeOfContent( root( index ) ), type ).toBe( 'right' );
+		const content = root( index ).locator(
+			'.gslider-before-after-content'
+		);
+		await content.scrollIntoViewIfNeeded();
+		if ( type.includes( 'is-type-side-by-side' ) ) {
+			continue;
+		}
+		const size = () =>
+			root( index )
+				.locator( '.gslider-before-after-case' )
+				.evaluate( ( element ) => {
+					const { width, height } = element.getBoundingClientRect();
+					return [ width, height ].map( Math.round );
+				} );
+		const before = await size();
+		await root( index ).locator( '.gslider-before-after-expand' ).click();
+		const dialog = root( index ).locator( 'dialog' );
+		await expect(
+			dialog.locator( '.gslider-before-after-frame' )
+		).toBeVisible();
+		const { width } = await dialog
+			.locator( '.gslider-before-after-frame' )
+			.boundingBox();
+		expect( width, type ).toBeGreaterThan( before[ 0 ] / 2 );
+		await expect(
+			dialog.locator( '.gslider-before-after-content' )
+		).toHaveCount( 0 );
+		expect( await placeOfContent( root( index ) ), type ).toBe( 'right' );
+		expect( await size(), type ).toEqual( before );
+		await page.keyboard.press( 'Escape' );
+		await expect( dialog ).toBeHidden();
+	}
+} );
+
+test( 'split: on a phone they stand in the order of the markup', async ( {
+	page,
+} ) => {
+	const root = await openSplit( page, 390 );
+	expect( await placeOfContent( root( NORMAL ) ) ).toBe( 'below' );
+	expect( await placeOfContent( root( REVERSED ) ) ).toBe( 'above' );
+	expect( await placeOfContent( root( COLUMN ) ) ).toBe( 'below' );
+	expect(
+		await page.evaluate(
+			() =>
+				document.documentElement.scrollWidth -
+				document.documentElement.clientWidth
+		)
+	).toBe( 0 );
+} );
+
+test( 'split: with the content first, Tab reaches the button before the range input', async ( {
+	page,
+	browserName,
+} ) => {
+	const root = await openSplit( page, 1280 );
+	const parts = ( index ) => [
+		root( index ).locator( 'input[type="range"]' ),
+		root( index ).locator( '.gslider-before-after-button' ),
+	];
+	const [ range, button ] = parts( NORMAL );
+	await range.focus();
+	await tab( page, browserName );
+	await expect( button ).toBeFocused();
+	const [ lateRange, firstButton ] = parts( REVERSED );
+	await tab( page, browserName );
+	await expect( firstButton ).toBeFocused();
+	await tab( page, browserName );
+	await expect( lateRange ).toBeFocused();
+} );
+
+test( 'split: in a right-to-left element the comparison is on the right', async ( {
+	page,
+} ) => {
+	const root = await openSplit( page, 1280 );
+	await root( NORMAL ).evaluate( ( wrapper ) => {
+		wrapper.parentElement.dir = 'rtl';
+	} );
+	expect( await placeOfContent( root( NORMAL ) ) ).toBe( 'left' );
+	expect( await placeOfContent( root( REVERSED ) ) ).toBe( 'right' );
+} );
+
+for ( const width of [ 1280, 390 ] ) {
+	test( `split: it has the width of a Stack, a float and a row at ${ width } px`, async ( {
+		page,
+	} ) => {
+		await page.setViewportSize( { width, height: 900 } );
+		await page.goto( '/before-after-split-places/' );
+		const widths = await page
+			.locator( '.gslider-before-after-wrapper' )
+			.evaluateAll( ( wrappers ) =>
+				wrappers.map( ( wrapper ) =>
+					Math.round( wrapper.getBoundingClientRect().width )
+				)
+			);
+		const column = await page
+			.locator( '.entry-content' )
+			.evaluate( ( element ) =>
+				Math.round(
+					element.querySelector( 'p' ).parentElement.clientWidth
+				)
+			);
+		// Alone in a wide Row it fills the Row, and not only its first column.
+		const alone = widths.pop();
+		const wide = await page
+			.locator( '.gslider-before-after-wrapper' )
+			.last()
+			.evaluate( ( wrapper ) => wrapper.parentElement.clientWidth );
+		expect( alone ).toBe( wide );
+		expect( wide > 760 ).toBe( width === 1280 );
+		const [ high, withMargins ] = widths.splice( -2 );
+		const row = widths.pop();
+		expect( widths ).toEqual( Array( 5 ).fill( column ) );
+		expect( high ).toBe( column );
+		expect( withMargins ).toBe( column - 60 );
+		expect( row ).toBeGreaterThan( column / 2 );
+		expect( row ).toBeLessThan( column );
+	} );
+}
+
+for ( const [ width, gap ] of [
+	[ 1280, 40 ],
+	[ 820, 32 ],
+	[ 390, 24 ],
+] ) {
+	test( `split: in a Stack it is as high as its content at ${ width } px`, async ( {
+		page,
+	} ) => {
+		await page.setViewportSize( { width, height: 900 } );
+		await page.goto( '/before-after-split-places/' );
+		const blocks = await page
+			.locator( '.is-vertical > .gslider-before-after-wrapper' )
+			.evaluateAll( ( wrappers ) =>
+				wrappers.map( ( wrapper ) => {
+					const [ figure, content ] = [
+						'figure',
+						'.gslider-before-after-content',
+					].map( ( name ) =>
+						wrapper.querySelector( name ).getBoundingClientRect()
+					);
+					const block = wrapper.getBoundingClientRect();
+					return {
+						below: Math.round( block.bottom - content.bottom ),
+						gap: Math.round( content.top - figure.bottom ),
+					};
+				} )
+			);
+		expect( blocks ).toEqual( Array( 6 ).fill( { below: 0, gap } ) );
+	} );
+}
+
+test( 'split: a theme that centers the parts of a block does not make it narrower', async ( {
+	page,
+} ) => {
+	const root = await openSplit( page, 1280 );
+	await page.addStyleTag( {
+		content:
+			'body .gslider-before-after-wrapper > .gslider-before-after-case { margin-inline: auto; }',
+	} );
+	const [ block, inner ] = await root( NORMAL ).evaluate( ( wrapper ) =>
+		[ wrapper, wrapper.firstElementChild ].map(
+			( element ) => element.getBoundingClientRect().width
+		)
+	);
+	expect( inner ).toBe( block );
+} );

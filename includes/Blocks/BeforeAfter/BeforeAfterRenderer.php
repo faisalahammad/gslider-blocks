@@ -77,6 +77,33 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
         private const PROTOCOLS = array( 'http', 'https' );
 
         /**
+         * Layouts of a comparison and its content that have a class of their own.
+         *
+         * @since 1.2.6
+         *
+         * @var string[]
+         */
+        private const CONTENT_LAYOUTS = array( 'card', 'split' );
+
+        /**
+         * Width in px from which a comparison and its content stand beside each other, as in styles/_case.scss.
+         *
+         * @since 1.2.6
+         *
+         * @var int
+         */
+        private const SPLIT_WIDTH = 760;
+
+        /**
+         * Share of the comparison beside its content without a setting, in percent, as in styles/_case.scss.
+         *
+         * @since 1.2.6
+         *
+         * @var int
+         */
+        private const SPLIT_SHARE = 50;
+
+        /**
          * Shapes of the handle that have a class of their own.
          *
          * @since 1.2.6
@@ -221,17 +248,23 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
          * @return string The case, the figure alone when there is nothing around it, or an empty string when an image is missing.
          */
         private static function render_case( array $item, string $size, array $attributes ): string {
+            $layout  = self::content_layout( $attributes );
+            $content = self::render_content( ItemDefaults::complete( $item ), $attributes );
+            if ( '' === $content && 'split' === $layout ) {
+                // Nothing stands beside the comparison: it has the whole width.
+                $attributes['contentLayout'] = 'plain';
+            }
+
             $figure = self::render_comparison( $item, $size, $attributes );
             if ( '' === $figure ) {
                 return '';
             }
-
-            $content = self::render_content( ItemDefaults::complete( $item ), $attributes );
-            if ( '' === $content && ! self::is_card( $attributes ) ) {
+            if ( '' === $content && 'card' !== $layout ) {
                 return $figure;
             }
 
-            return '<div class="gslider-before-after-case">' . $figure . $content . '</div>';
+            $is_reversed = 'split' === $layout && self::is_split_reverse( $attributes );
+            return '<div class="gslider-before-after-case">' . ( $is_reversed ? $content . $figure : $figure . $content ) . '</div>';
         }
 
         /**
@@ -311,15 +344,84 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
         }
 
         /**
-         * Whether the comparison and its content stand in one card.
+         * How the comparison and its content stand to each other.
          *
          * @since 1.2.6
          *
          * @param array $attributes Block attributes.
-         * @return bool False for `plain` and for a value that is not known.
+         * @return string `plain`, `card` or `split`; an unknown value is `plain`.
          */
-        private static function is_card( array $attributes ): bool {
-            return 'card' === ( $attributes['contentLayout'] ?? '' );
+        private static function content_layout( array $attributes ): string {
+            $layout = $attributes['contentLayout'] ?? '';
+            return in_array( $layout, self::CONTENT_LAYOUTS, true ) ? $layout : 'plain';
+        }
+
+        /**
+         * Whether the content comes before the comparison that it stands beside.
+         *
+         * @since 1.2.6
+         *
+         * @param array $attributes Block attributes.
+         * @return bool True for the content first.
+         */
+        private static function is_split_reverse( array $attributes ): bool {
+            return true === ( $attributes['splitReverse'] ?? false );
+        }
+
+        /**
+         * The classes of the layout. The default has none.
+         *
+         * @since 1.2.6
+         *
+         * @param array $attributes Block attributes.
+         * @return string Class names with a space between them, or an empty string.
+         */
+        private static function content_classes( array $attributes ): string {
+            $layout = self::content_layout( $attributes );
+            if ( 'plain' === $layout ) {
+                return '';
+            }
+
+            $classes = array( 'is-content-' . $layout );
+            if ( 'split' === $layout ) {
+                if ( self::is_split_reverse( $attributes ) ) {
+                    $classes[] = 'is-split-reverse';
+                }
+                $align = $attributes['splitVerticalAlign'] ?? '';
+                if ( 'top' === $align || 'bottom' === $align ) {
+                    $classes[] = 'is-split-' . $align;
+                }
+            }
+            return implode( ' ', $classes );
+        }
+
+        /**
+         * The share of a comparison beside its content, on each device.
+         *
+         * @since 1.2.6
+         *
+         * @param array $attributes Block attributes.
+         * @return array<string, int> Percent. A phone is too narrow for two, so it has 100, as every device has in another layout.
+         */
+        private static function split_shares( array $attributes ): array {
+            $shares = array(
+                'Desktop' => 100,
+                'Tablet'  => 100,
+                'Mobile'  => 100,
+            );
+            if ( 'split' !== self::content_layout( $attributes ) ) {
+                return $shares;
+            }
+
+            $stored = $attributes['splitMediaWidth'] ?? array();
+            $share  = self::SPLIT_SHARE;
+            foreach ( array( 'Desktop', 'Tablet' ) as $device ) {
+                // An empty value has the share of the next larger device.
+                $own               = is_array( $stored ) && is_numeric( $stored[ $device ] ?? null ) ? (int) $stored[ $device ] : 0;
+                $share             = $own > 0 && $own <= 100 ? $own : $share;
+                $shares[ $device ] = $share;
+            }
+            return $shares;
         }
 
         /**
@@ -980,7 +1082,7 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
         }
 
         /**
-         * The `sizes` of a library image. Only a largest width in px makes the frame narrower than the window.
+         * The `sizes` of a library image. Only a largest width in px and a content beside it make the frame narrower than the window.
          *
          * @since 1.2.6
          *
@@ -991,6 +1093,7 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
         private static function image_sizes( array $attributes, array $image_widths ): string {
             $widths = $attributes['frameMaxWidth'] ?? array();
             $units  = $attributes['frameMaxWidthUnits'] ?? array();
+            $shares = self::split_shares( $attributes );
             $limit  = 0;
             $sizes  = array();
             foreach ( $image_widths as $device => $percent ) {
@@ -1000,7 +1103,12 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
                     $unit  = is_array( $units ) ? $units[ $device ] ?? '' : '';
                     $limit = in_array( $unit, array( '', 'px' ), true ) ? (float) $width : 0;
                 }
-                $sizes[ $device ] = $limit > 0 ? "min({$percent}vw, " . (int) ceil( round( $limit * $percent / 100, 2 ) ) . 'px)' : $percent . 'vw';
+                $size = $percent . 'vw';
+                if ( $shares[ $device ] < 100 && ( $limit <= 0 || $limit > self::SPLIT_WIDTH ) ) {
+                    // The window does not tell how wide the case is. In a narrow one the image has its whole width, which is less than this many px.
+                    $size = 'max(' . (int) ceil( round( $shares[ $device ] * $percent / 100, 2 ) ) . "vw, min({$size}, " . (int) ceil( round( self::SPLIT_WIDTH * $percent / 100, 2 ) ) . 'px))';
+                }
+                $sizes[ $device ] = $limit > 0 ? "min({$size}, " . (int) ceil( round( $limit * $percent / 100, 2 ) ) . 'px)' : $size;
             }
 
             // The browser takes the first one that fits. The media queries are the ones of the stylesheet.
@@ -1210,7 +1318,7 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
                 $sweep ? 'has-auto-sweep' : '',
                 // A divider that moves needs no hint.
                 CompareType::uses( $type, 'movement' ) && ! $sweep && ! $scrolls && true === ( $attributes['hintOnView'] ?? false ) ? 'has-hint' : '',
-                self::is_card( $attributes ) ? 'is-content-card' : '',
+                self::content_classes( $attributes ),
                 AttributeSanitizer::sanitize_global_classes( $attributes['globalClass'] ?? '' ),
             );
 

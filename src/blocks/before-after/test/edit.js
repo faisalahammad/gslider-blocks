@@ -813,6 +813,13 @@ describe( 'The content of the case', () => {
 		attributes.items = [ { ...BOTH, title: 'A' } ];
 		render( false );
 		expect( container.querySelector( 'figure' ) ).toBe( figure );
+		attributes.contentLayout = 'split';
+		attributes.splitReverse = true;
+		render( false );
+		expect( container.querySelector( 'figure' ) ).toBe( figure );
+		expect( figure.previousElementSibling.className ).toBe(
+			'gslider-before-after-content'
+		);
 	} );
 
 	it.each( [

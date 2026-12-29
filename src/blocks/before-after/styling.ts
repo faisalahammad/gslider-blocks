@@ -11,6 +11,7 @@
  */
 
 import { buildFrameStyles } from './styling/buildFrameStyles';
+import { buildCaseStyles } from './styling/buildCaseStyles';
 import { buildCaptionStyles } from './styling/buildCaptionStyles';
 import { buildGlobalStyles } from './styling/buildGlobalStyles';
 import { buildLabelStyles } from './styling/buildLabelStyles';
@@ -45,6 +46,7 @@ const rulesFor = ( attributes: BeforeAfterAttributes, device: Device ) =>
 		buildSideBySideStyles( attributes, device ),
 		buildSpotlightStyles( attributes, device ),
 		buildFilterStyles( attributes, device ),
+		buildCaseStyles( attributes, device ),
 	]
 		.join( ' ' )
 		.trim();

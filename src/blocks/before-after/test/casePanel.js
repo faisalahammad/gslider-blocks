@@ -84,6 +84,9 @@ beforeEach( () => {
 		items: [ ITEM, SECOND ],
 		contentLayout: 'plain',
 		caseTitleTag: 'h3',
+		deviceType: 'Desktop',
+		splitMediaWidth: { Desktop: '', Tablet: '', Mobile: '' },
+		splitGap: { Desktop: '', Tablet: '', Mobile: '' },
 	};
 	container = document.body.appendChild( document.createElement( 'div' ) );
 	root = createRoot( container );
@@ -202,6 +205,22 @@ it( 'sets the layout and the tag of the title', () => {
 	] );
 	expect( button( 'Card' ).className ).toContain( 'active' );
 	expect( button( 'H2' ).className ).toContain( 'active' );
+} );
+
+it( 'has the controls of the split layout in that layout only', () => {
+	const labels = [ 'Content First', 'Comparison Width', 'Gap', 'Bottom' ];
+	const shown = () =>
+		labels.filter( ( label ) => container.textContent.includes( label ) );
+	expect( shown() ).toEqual( [] );
+	press( 'Split' );
+	expect( shown() ).toEqual( labels );
+	press( 'Bottom' );
+	act( () => container.querySelector( 'input[type="checkbox"]' ).click() );
+	expect( attributes ).toMatchObject( {
+		contentLayout: 'split',
+		splitVerticalAlign: 'bottom',
+		splitReverse: true,
+	} );
 } );
 
 it( 'has only the layout before there is a comparison to tell about', () => {

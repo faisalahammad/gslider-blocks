@@ -678,9 +678,23 @@ var captionAttributes_default = captionAttributes;
 
 // ../../src/blocks/before-after/attributes/caseAttributes.ts
 var caseAttributes = {
-  /** `plain` or `card`. A value that is not known counts as `plain` */
+  /** `plain`, `card` or `split`. A value that is not known counts as `plain` */
   contentLayout: { type: "string", default: "plain" },
-  caseTitleTag: { type: "string", default: "h3" }
+  caseTitleTag: { type: "string", default: "h3" },
+  /** For `split`: the content comes first, also for a screen reader and the Tab key */
+  splitReverse: { type: "boolean", default: false },
+  /** Share of the comparison in percent. Empty has the one of the stylesheet */
+  splitMediaWidth: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  /** Space between the two in px. Empty has the one of the stylesheet */
+  splitGap: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  /** `top`, `center` or `bottom` */
+  splitVerticalAlign: { type: "string", default: "center" }
 };
 var caseAttributes_default = caseAttributes;
 
@@ -1121,6 +1135,27 @@ var buildFrameStyles = (attributes2, device) => {
   ].join(" ") : framed;
 };
 
+// ../../src/blocks/before-after/caseLayout.ts
+var contentLayout = (stored) => stored === "card" || stored === "split" ? stored : "plain";
+
+// ../../src/blocks/before-after/styling/buildCaseStyles.ts
+var buildCaseStyles = (attributes2, device) => {
+  if (contentLayout(attributes2.contentLayout) !== "split") {
+    return "";
+  }
+  const withUnit2 = (value, unit) => value === void 0 || value === "" ? "" : `${value}${unit}`;
+  return rule(`.${attributes2.blockId}.gslider-before-after-wrapper`, [
+    declare(
+      "--gslider-ba-split-media",
+      withUnit2(attributes2.splitMediaWidth?.[device], "%")
+    ),
+    declare(
+      "--gslider-ba-split-gap",
+      withUnit2(attributes2.splitGap?.[device], "px")
+    )
+  ]);
+};
+
 // ../../src/carousel/styling/styleHelpers.ts
 var buildTypographyCss = (attributes2, prefix, device = "Desktop", textDecorationImportant = false) => {
   const fontFamily = attributes2[`${prefix}FontFamily`];
@@ -1396,7 +1431,8 @@ var rulesFor = (attributes2, device) => [
   buildWatermarkStyles(attributes2, device),
   buildSideBySideStyles(attributes2, device),
   buildSpotlightStyles(attributes2, device),
-  buildFilterStyles(attributes2, device)
+  buildFilterStyles(attributes2, device),
+  buildCaseStyles(attributes2, device)
 ].join(" ").trim();
 var generateBeforeAfterStyle = (attributes2) => {
   const desktop = rulesFor(attributes2, "Desktop");

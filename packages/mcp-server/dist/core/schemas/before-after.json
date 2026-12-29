@@ -8,7 +8,7 @@
   "slideField": "items",
   "presets": [],
   "allowedEffects": {},
-  "totalAttributes": 176,
+  "totalAttributes": 180,
   "slideItemSchema": {
     "type": "object",
     "properties": {
@@ -131,7 +131,8 @@
     ],
     "contentLayout": [
       "plain",
-      "card"
+      "card",
+      "split"
     ],
     "curveShape": [
       "wave",
@@ -200,6 +201,11 @@
     "orientation": [
       "horizontal",
       "vertical"
+    ],
+    "splitVerticalAlign": [
+      "top",
+      "center",
+      "bottom"
     ],
     "switchMode": [
       "buttons",
@@ -920,6 +926,30 @@
     "caseTitleTag": {
       "type": "string",
       "default": "h3"
+    },
+    "splitReverse": {
+      "type": "boolean",
+      "default": false
+    },
+    "splitMediaWidth": {
+      "type": "object",
+      "default": {
+        "Desktop": "",
+        "Tablet": "",
+        "Mobile": ""
+      }
+    },
+    "splitGap": {
+      "type": "object",
+      "default": {
+        "Desktop": "",
+        "Tablet": "",
+        "Mobile": ""
+      }
+    },
+    "splitVerticalAlign": {
+      "type": "string",
+      "default": "center"
     },
     "globalMarginUnits": {
       "type": "object",

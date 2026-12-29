@@ -17,9 +17,12 @@ import { compile } from 'sass';
 
 const { css } = compile( resolve( __dirname, '../style.scss' ) );
 
-// The test browser does not know `:dir()`. A class stands for it.
+// The test browser does not know `:dir()`, a class stands for it. And it cannot
+// read a container query.
 const { window } = new JSDOM(
-	`<style>${ css.replaceAll( ':dir(rtl)', '.in-rtl' ) }</style>`
+	`<style>${ css
+		.replaceAll( ':dir(rtl)', '.in-rtl' )
+		.replace( /@container [\w-]+/g, '@media' ) }</style>`
 );
 
 it.each( [

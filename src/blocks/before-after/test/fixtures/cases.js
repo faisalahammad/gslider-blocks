@@ -342,4 +342,14 @@ export default [
 			filterAmount: { Desktop: '30', Tablet: '', Mobile: '0' },
 		},
 	},
+	{
+		// The range controls store a text. An empty device has no rule.
+		name: 'split',
+		attributes: {
+			...defaults,
+			contentLayout: 'split',
+			splitMediaWidth: { Desktop: '40', Tablet: 60, Mobile: '' },
+			splitGap: { Desktop: 0, Tablet: '', Mobile: '16' },
+		},
+	},
 ];

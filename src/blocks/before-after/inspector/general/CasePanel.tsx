@@ -1,17 +1,18 @@
 /* eslint-disable import/no-unresolved */
-import { Button, PanelBody } from '@wordpress/components';
+import { Button, PanelBody, ToggleControl } from '@wordpress/components';
 import { useEffect, useRef } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 import HtmlTagControl from '@Components/html-tag-control';
 import InputControl from '@Components/input-control';
+import ResponsiveRangeControl from '@Components/responsive-range-control';
 import SwitcherControl from '@Components/switcher-control';
 import UrlControl from '@Components/url-control';
 import { HTML_TAGS } from '@Constants';
 import savedText from '@Carousel/savedText';
-import { isCard, titleTag } from '../../caseLayout';
+import { contentLayout, titleTag } from '../../caseLayout';
 import { completeItem } from '../../items';
 import useChangeImage from '../../useChangeImage';
-import type { PanelProps } from '../../types';
+import type { Device, PanelProps } from '../../types';
 
 /**
  * General tab: the content of the comparison. Its title and its text are typed
@@ -30,7 +31,9 @@ const CasePanel = ( {
 	openPanel,
 	onTogglePanel,
 }: PanelProps ) => {
-	const { items, contentLayout, caseTitleTag } = attributes;
+	const { items, caseTitleTag, splitVerticalAlign } = attributes;
+	const layout = contentLayout( attributes.contentLayout );
+	const deviceType = attributes.deviceType as Device;
 	const item = completeItem( items[ 0 ] );
 	const { storeText, storeSwitch, storeDetail, addDetail, removeDetail } =
 		useChangeImage( { attributes, setAttributes } );
@@ -75,21 +78,84 @@ const CasePanel = ( {
 						value: 'plain',
 					},
 					{ label: __( 'Card', 'gslider-blocks' ), value: 'card' },
+					{ label: __( 'Split', 'gslider-blocks' ), value: 'split' },
 				] }
-				value={ isCard( contentLayout ) ? 'card' : 'plain' }
+				value={ layout }
 				onChange={ ( value: string ) =>
 					setAttributes( { contentLayout: value } )
 				}
 				help={ __(
-					'A card has a background around the comparison and its content.',
+					'Card puts a background around the comparison and its content. Split puts them beside each other where there is room.',
 					'gslider-blocks'
 				) }
 			/>
+			{ layout === 'split' && (
+				<>
+					<ToggleControl
+						label={ __( 'Content First', 'gslider-blocks' ) }
+						checked={ attributes.splitReverse === true }
+						onChange={ ( value ) =>
+							setAttributes( { splitReverse: value } )
+						}
+					/>
+					<ResponsiveRangeControl
+						label={ __( 'Comparison Width (%)', 'gslider-blocks' ) }
+						min={ 30 }
+						max={ 70 }
+						step={ 1 }
+						rangeValue={ attributes.splitMediaWidth }
+						onChangeValue={ ( value ) =>
+							setAttributes( { splitMediaWidth: value } )
+						}
+						deviceType={ deviceType }
+						resetFallbackValue=""
+						isRangeUnit={ false }
+					/>
+					<ResponsiveRangeControl
+						label={ __( 'Gap (px)', 'gslider-blocks' ) }
+						min={ 0 }
+						max={ 120 }
+						step={ 1 }
+						rangeValue={ attributes.splitGap }
+						onChangeValue={ ( value ) =>
+							setAttributes( { splitGap: value } )
+						}
+						deviceType={ deviceType }
+						resetFallbackValue=""
+						isRangeUnit={ false }
+					/>
+					<SwitcherControl
+						label={ __( 'Vertical Alignment', 'gslider-blocks' ) }
+						options={ [
+							{
+								label: __( 'Top', 'gslider-blocks' ),
+								value: 'top',
+							},
+							{
+								label: __( 'Center', 'gslider-blocks' ),
+								value: 'center',
+							},
+							{
+								label: __( 'Bottom', 'gslider-blocks' ),
+								value: 'bottom',
+							},
+						] }
+						value={
+							[ 'top', 'bottom' ].includes( splitVerticalAlign )
+								? splitVerticalAlign
+								: 'center'
+						}
+						onChange={ ( value: string ) =>
+							setAttributes( { splitVerticalAlign: value } )
+						}
+					/>
+				</>
+			) }
 			{ items[ 0 ] && (
 				<>
 					<p>
 						{ __(
-							'Type the title and the text under the comparison.',
+							'Type the title and the text in the block itself.',
 							'gslider-blocks'
 						) }
 					</p>

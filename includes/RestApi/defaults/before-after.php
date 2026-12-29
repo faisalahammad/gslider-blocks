@@ -307,6 +307,18 @@ return [
 	'watermarkColor' => '',
 	'contentLayout' => 'plain',
 	'caseTitleTag' => 'h3',
+	'splitReverse' => false,
+	'splitMediaWidth' => [
+		'Desktop' => '',
+		'Tablet' => '',
+		'Mobile' => '',
+	],
+	'splitGap' => [
+		'Desktop' => '',
+		'Tablet' => '',
+		'Mobile' => '',
+	],
+	'splitVerticalAlign' => 'center',
 	'globalMarginUnits' => [
 		'Desktop' => 'px',
 		'Tablet' => 'px',

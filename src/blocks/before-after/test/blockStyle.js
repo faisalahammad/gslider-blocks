@@ -57,6 +57,17 @@ describe( 'Before/After blockStyle', () => {
 		expect( style( '0px 0px 0px 2px #000', '' ) ).toContain( 'box-shadow' );
 	} );
 
+	it( 'has the share and the gap of a split case only when they are set, and in that layout', () => {
+		const split = cases.find( ( { name } ) => name === 'split' ).attributes;
+		const style = ( attributes ) =>
+			generateBeforeAfterStyle( { ...split, ...attributes } );
+		expect( style( {} ) ).not.toBe( '' );
+		expect( style( { contentLayout: 'card' } ) ).toBe( '' );
+		expect( style( { splitMediaWidth: null, splitGap: undefined } ) ).toBe(
+			''
+		);
+	} );
+
 	it( 'has the time of the sweep per device, and only for a type that moves', () => {
 		const sweep = { ...defaults, autoSweep: true };
 		const css = generateBeforeAfterStyle( sweep );

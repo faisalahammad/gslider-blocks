@@ -375,6 +375,8 @@ class BeforeAfterRendererTest {
 		$this->test_case_content();
 		$this->test_case_button();
 		$this->test_content_layout();
+		$this->test_split_layout();
+		$this->test_split_sizes();
 		$this->test_escaping();
 		$this->test_labels();
 		$this->test_handle();
@@ -1019,6 +1021,70 @@ class BeforeAfterRendererTest {
 		}
 		$this->assert_true( 1 === preg_match( '~<div class="gslider-before-after-case"><figure.*</figure></div></div>$~s', $this->render( array(), array( 'contentLayout' => 'card' ) ) ), 'A card without content holds the comparison alone' );
 		$this->assert_same( '', BeforeAfterRenderer::render( array( 'contentLayout' => 'card', 'items' => array( array( 'title' => 'A' ) ) ) ), 'Without images there is no case' );
+	}
+
+	/**
+	 * The comparison beside its content: the classes, and the order of the two.
+	 *
+	 * @return void
+	 */
+	public function test_split_layout(): void {
+		$classes = function ( array $attributes ): string {
+			preg_match( '/^<div class="([^"]*)"/', $this->render( array( 'title' => 'A' ), $attributes ), $match );
+			preg_match_all( '/is-(?:content|split)-[a-z]+/', $match[1], $found );
+			return implode( ' ', $found[0] );
+		};
+		$split = array( 'contentLayout' => 'split' );
+		$this->assert_same( 'is-content-split', $classes( $split ), 'Beside each other, in the middle' );
+		$this->assert_same( 'is-content-split is-split-reverse', $classes( $split + array( 'splitReverse' => true ) ), 'The content first' );
+		foreach ( array( 'top' => ' is-split-top', 'bottom' => ' is-split-bottom', 'center' => '', 'middle' => '', '' => '' ) as $align => $class ) {
+			$this->assert_same( 'is-content-split' . $class, $classes( $split + array( 'splitVerticalAlign' => $align ) ), 'How the two line up: ' . $align );
+		}
+		$this->assert_same( 'is-content-split', $classes( $split + array( 'splitReverse' => 'true', 'splitVerticalAlign' => array( 'top' ) ) ), 'Values of another type' );
+		$set = array( 'splitReverse' => true, 'splitVerticalAlign' => 'top', 'splitMediaWidth' => array( 'Desktop' => 40 ), 'splitGap' => array( 'Desktop' => 10 ) );
+		$this->assert_same( '', $classes( array( 'contentLayout' => 'plain' ) + $set ), 'Not under each other' );
+		$this->assert_same( 'is-content-card', $classes( array( 'contentLayout' => 'card' ) + $set ), 'Not in a card' );
+
+		$item  = array( 'title' => 'A' );
+		$plain = $this->render( $item );
+		$this->assert_same( $plain, $this->render( $item, $set ), 'The settings change nothing in another layout' );
+		$this->assert_same( str_replace( ' is-type-wipe', ' is-type-wipe is-content-split', $plain ), $this->render( $item, $split ), 'The markup is the one of the plain layout' );
+		$this->assert_true( 1 === preg_match( '~<div class="gslider-before-after-case"><div class="gslider-before-after-content"><h3[^>]*>A</h3></div><figure.*</figure></div></div>$~s', $this->render( $item, $split + $set ) ), 'Reversed, the content comes before the figure' );
+		$this->assert_true( 1 === preg_match( '~^<div[^>]*><figure.*</figure></div>$~s', $this->render( array(), $split + $set ) ), 'Without content the comparison is alone' );
+	}
+
+	/**
+	 * How wide a library image beside its content is.
+	 *
+	 * @return void
+	 */
+	public function test_split_sizes(): void {
+		$GLOBALS['gslider_test_attachments'] = array(
+			12 => array(
+				'url'    => 'https://example.com/wide.jpg',
+				'width'  => 1920,
+				'height' => 1080,
+			),
+		);
+		$sizes = function ( array $attributes, array $item = array( 'title' => 'A' ) ) {
+			preg_match( '/ sizes="([^"]*)"/', $this->image( $this->render( array( 'beforeId' => 12 ) + $item, $attributes + array( 'contentLayout' => 'split' ) ), 'before' ), $match );
+			return $match[1] ?? null;
+		};
+		$share = static function ( $desktop, $tablet = '', $mobile = '' ) {
+			return array( 'splitMediaWidth' => array( 'Desktop' => $desktop, 'Tablet' => $tablet, 'Mobile' => $mobile ) );
+		};
+
+		$this->assert_same( 'auto, (max-width: 767px) 100vw, max(50vw, min(100vw, 760px))', $sizes( array() ), 'Half of the window, or all of a case that is too narrow for two' );
+		$this->assert_same( 'auto, (max-width: 767px) 100vw, max(40vw, min(100vw, 760px))', $sizes( $share( '40' ) ), 'A share of 40' );
+		$this->assert_same( 'auto, (max-width: 767px) 100vw, (max-width: 1024px) max(60vw, min(100vw, 760px)), max(40vw, min(100vw, 760px))', $sizes( $share( 40, 60, 30 ) ), 'A share for each device, and none on a phone' );
+		foreach ( array( 'x', 0, -40, 140, array( 40 ), null ) as $wrong ) {
+			$this->assert_same( $sizes( array() ), $sizes( $share( $wrong ) ), 'No share: ' . json_encode( $wrong ) );
+		}
+		$this->assert_same( 'auto, 100vw', $sizes( $share( 40 ), array() ), 'Without content the comparison has the whole width' );
+		$this->assert_same( 'auto, 100vw', $sizes( $share( 40 ) + array( 'contentLayout' => 'plain' ) ), 'And in another layout' );
+		$this->assert_same( 'auto, min(100vw, 600px)', $sizes( array( 'frameMaxWidth' => array( 'Desktop' => 600 ) ) ), 'A largest width below that of a narrow case' );
+		$this->assert_same( 'auto, (max-width: 767px) min(100vw, 900px), min(max(50vw, min(100vw, 760px)), 900px)', $sizes( array( 'frameMaxWidth' => array( 'Desktop' => 900 ) ) ), 'A largest width above it' );
+		$this->assert_same( '(max-width: 767px) 178vw, max(89vw, min(178vw, 1353px))', $sizes( array( 'aspectRatio' => array( 'Desktop' => '1/1' ) ) ), 'An image that is cut at its sides' );
 	}
 
 	/**

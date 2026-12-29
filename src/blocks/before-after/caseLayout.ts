@@ -1,3 +1,5 @@
+import type { BeforeAfterAttributes } from './types';
+
 /** Tags that AttributeSanitizer of PHP lets a title have. */
 const TITLE_TAGS = [
 	'h1',
@@ -13,13 +15,51 @@ const TITLE_TAGS = [
 
 export type TitleTag = ( typeof TITLE_TAGS )[ number ];
 
+/** How the comparison and its content stand to each other. */
+export type ContentLayout = 'plain' | 'card' | 'split';
+
 /**
- * Whether the comparison and its content stand in one card.
+ * Reads the layout.
  *
- * @param contentLayout Stored value.
- * @return False for `plain` and for a value that is not known.
+ * @param stored Stored value.
+ * @return The layout, `plain` for a value that is not known.
  */
-export const isCard = ( contentLayout?: unknown ) => contentLayout === 'card';
+export const contentLayout = ( stored?: unknown ): ContentLayout =>
+	stored === 'card' || stored === 'split' ? stored : 'plain';
+
+/**
+ * The classes of the layout, as BeforeAfterRenderer::content_classes() prints
+ * them. The default has none.
+ *
+ * @param attributes                    Block attributes.
+ * @param attributes.contentLayout      Stored layout.
+ * @param attributes.splitReverse       Whether the content comes first.
+ * @param attributes.splitVerticalAlign `top`, `center` or `bottom`.
+ * @return Class names.
+ */
+export const contentClasses = ( {
+	contentLayout: stored,
+	splitReverse,
+	splitVerticalAlign,
+}: Partial<
+	Pick<
+		BeforeAfterAttributes,
+		'contentLayout' | 'splitReverse' | 'splitVerticalAlign'
+	>
+> ) => {
+	const layout = contentLayout( stored );
+	if ( layout === 'plain' ) {
+		return [];
+	}
+	return [
+		`is-content-${ layout }`,
+		layout === 'split' && splitReverse === true ? 'is-split-reverse' : '',
+		layout === 'split' &&
+		( splitVerticalAlign === 'top' || splitVerticalAlign === 'bottom' )
+			? `is-split-${ splitVerticalAlign }`
+			: '',
+	];
+};
 
 /**
  * The tag of a title, as validate_html_tag() of PHP reads it.

@@ -145,6 +145,7 @@ const CASE = {
 	buttonText: 'Book a visit',
 	buttonUrl: '/ready/?case=1',
 };
+const CASE_SPLIT = { contentLayout: 'split', showExpandButton: true };
 const CASE_CARD = { contentLayout: 'card', showExpandButton: true };
 
 /** Slides of the Image Slider: two looping videos, an image, a video with a play button. */
@@ -1978,6 +1979,69 @@ const PAGES = {
 		...[ 'sideBySide', 'spotlight', 'filter' ].map( ( compareType ) =>
 			comparison( { ...CASE_CARD, compareType }, CASE )
 		),
+	],
+	// The content of a case beside its comparison: as it is, the content first,
+	// in a column of 700 px, and with each other type. Wide, so that all but the
+	// third one have room.
+	'before-after-split': [
+		'<!-- wp:html --><style>@media (min-width: 1200px) { body .e2e-wide { width: 1100px; max-width: none; margin-inline: calc(50% - 550px); } body .e2e-column { width: 700px; max-width: none; } }</style><!-- /wp:html -->',
+		'<!-- wp:group {"className":"e2e-wide"} --><div class="wp-block-group e2e-wide">',
+		comparison( { contentLayout: 'split' }, CASE ),
+		comparison( { contentLayout: 'split', splitReverse: true }, CASE ),
+		'</div><!-- /wp:group -->',
+		'<!-- wp:group {"className":"e2e-column"} --><div class="wp-block-group e2e-column">',
+		comparison( { contentLayout: 'split' }, CASE ),
+		'</div><!-- /wp:group -->',
+		'<!-- wp:group {"className":"e2e-wide"} --><div class="wp-block-group e2e-wide">',
+		...[
+			'fade',
+			'switch',
+			'diagonal',
+			'curve',
+			'sideBySide',
+			'spotlight',
+			'filter',
+		].map( ( compareType ) =>
+			comparison( { ...CASE_SPLIT, compareType }, CASE )
+		),
+		threeImages( CASE_SPLIT, { ...PICTURES, ...CASE } ),
+		'</div><!-- /wp:group -->',
+	],
+	// The same in places that ask a block how wide it is: a Stack with each
+	// justification, a floated group and a row beside a paragraph. Then two
+	// Stacks that are higher than the block, which has margins in the second one,
+	// and a Row that is wider than 760 px on a desktop, with nothing beside it.
+	'before-after-split-places': [
+		...[ 'left', 'center', 'right', 'stretch' ].flatMap(
+			( justify ) => [
+				`<!-- wp:group ${ JSON.stringify( {
+					layout: {
+						type: 'flex',
+						orientation: 'vertical',
+						justifyContent: justify,
+					},
+				} ) } --><div class="wp-block-group">`,
+				comparison( { contentLayout: 'split' }, CASE ),
+				'</div><!-- /wp:group -->',
+			]
+		),
+		'<!-- wp:html --><div style="float:left"><!-- /wp:html -->',
+		comparison( { contentLayout: 'split' }, CASE ),
+		'<!-- wp:html --></div><div style="clear:both"></div><!-- /wp:html -->',
+		'<!-- wp:group {"layout":{"type":"flex","flexWrap":"nowrap"}} --><div class="wp-block-group"><!-- wp:paragraph --><p>Beside it</p><!-- /wp:paragraph -->',
+		comparison( { contentLayout: 'split' }, CASE ),
+		'</div><!-- /wp:group -->',
+		...[ {}, { globalMarginDesktopCssStyle: '10px 30px' } ].flatMap(
+			( attributes ) => [
+				'<!-- wp:group {"style":{"dimensions":{"minHeight":"1500px"}},"layout":{"type":"flex","orientation":"vertical","justifyContent":"left"}} --><div class="wp-block-group" style="min-height:1500px">',
+				comparison( { ...attributes, contentLayout: 'split' }, CASE ),
+				'</div><!-- /wp:group -->',
+			]
+		),
+		'<!-- wp:html --><div style="max-width:none"><!-- /wp:html -->',
+		'<!-- wp:group {"layout":{"type":"flex","flexWrap":"nowrap"}} --><div class="wp-block-group">',
+		comparison( { contentLayout: 'split' }, CASE ),
+		'</div><!-- /wp:group --><!-- wp:html --></div><!-- /wp:html -->',
 	],
 	// Saved in the editor: a Flexi Content slider with the keyboard on. Two slides
 	// hold a comparison, the third one holds it in a closed Details block.

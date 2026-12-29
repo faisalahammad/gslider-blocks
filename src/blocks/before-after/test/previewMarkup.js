@@ -326,6 +326,38 @@ describe( 'The markup of the editor preview', () => {
 			);
 		} );
 
+		it( 'stands beside the comparison only with a content, and in the order that is set', () => {
+			const split = { contentLayout: 'split' };
+			const card = { contentLayout: 'card', splitReverse: true };
+			const title = { title: 'A' };
+			const below = page( title );
+			const beside = page( title, split );
+			expect( beside ).toBe(
+				below.replace( ' wp-block', ' is-content-split wp-block' )
+			);
+			expect(
+				page( title, {
+					...split,
+					splitReverse: 'true',
+					splitVerticalAlign: [ 'top' ],
+				} )
+			).toBe( beside );
+			expect(
+				page( title, { ...split, splitVerticalAlign: 'bottom' } )
+			).toBe(
+				beside.replace( ' wp-block', ' is-split-bottom wp-block' )
+			);
+			expect( page( {}, { ...split, splitReverse: true } ) ).toBe(
+				plain.replace(
+					' wp-block',
+					' is-content-split is-split-reverse wp-block'
+				)
+			);
+			expect( page( title, card ) ).toBe(
+				page( title, { contentLayout: 'card' } )
+			);
+		} );
+
 		const signs = '1 &lt;= 2 and 3 >= 2, "salt" & pepper';
 		const printed =
 			'1 &lt;= 2 and 3 &gt;= 2, &quot;salt&quot; &amp; pepper';

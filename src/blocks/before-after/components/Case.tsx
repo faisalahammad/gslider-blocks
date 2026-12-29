@@ -1,4 +1,5 @@
-import { isCard } from '../caseLayout';
+import { Fragment } from '@wordpress/element';
+import { contentLayout } from '../caseLayout';
 import shownComparison from '../shownComparison';
 import type { BeforeAfterAttributes } from '../types';
 import CaseContent from './CaseContent';
@@ -9,7 +10,10 @@ import type { ComparisonProps } from './Comparison';
 interface CaseProps extends ComparisonProps {
 	attributes: ComparisonProps[ 'attributes' ] &
 		Partial<
-			Pick< BeforeAfterAttributes, 'contentLayout' | 'caseTitleTag' >
+			Pick<
+				BeforeAfterAttributes,
+				'contentLayout' | 'caseTitleTag' | 'splitReverse'
+			>
 		>;
 	/**
 	 * The canvas passes them, empty in a block that is not selected. Its case
@@ -37,20 +41,28 @@ const Case = ( { attributes, media = {}, fields }: CaseProps ) => {
 		return null;
 	}
 
-	const figure = <Comparison attributes={ attributes } media={ media } />;
+	const layout = contentLayout( attributes.contentLayout );
+	const figure = (
+		<Comparison key="figure" attributes={ attributes } media={ media } />
+	);
 	// Called and not drawn: only its result tells whether there is content.
 	const content = CaseContent( {
 		item: shown.item,
 		caseTitleTag: attributes.caseTitleTag,
 		fields,
 	} );
-	return content || fields || isCard( attributes.contentLayout ) ? (
+	if ( ! content && ! fields && layout !== 'card' ) {
+		return figure;
+	}
+
+	// The keys keep the figure when the two change places.
+	const parts = [ figure, <Fragment key="content">{ content }</Fragment> ];
+	return (
 		<div className="gslider-before-after-case">
-			{ figure }
-			{ content }
+			{ layout === 'split' && attributes.splitReverse === true
+				? parts.reverse()
+				: parts }
 		</div>
-	) : (
-		figure
 	);
 };
 
