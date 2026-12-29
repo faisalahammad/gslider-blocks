@@ -130,6 +130,8 @@ it( 'registers no percentage that the build shortens to a plain 0', () => {
 		'13.4%',
 		'50%',
 		'50%',
+		// Of a length or a percentage, for which it is a value.
+		'0',
 		'67%',
 		'50%',
 	] );

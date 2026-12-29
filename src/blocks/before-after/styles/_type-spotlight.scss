@@ -13,7 +13,10 @@ $dark: #111c2d;
  * first percentage counts from the width, the second one from the height.
  */
 $radius: min(var(--gslider-ba-lens-size) / 2, 40%);
-$ellipse: $radius $radius;
+
+/* A preset can open the lens over the whole picture softly. */
+$opening: calc(#{$radius} + var(--gslider-ba-open, 0px));
+$ellipse: $opening $opening;
 $place: var(--gslider-ba-x, 50%) var(--gslider-ba-y, 50%);
 
 /* Registered, so that the lens can go back softly. An older browser jumps. */
@@ -27,6 +30,12 @@ $place: var(--gslider-ba-x, 50%) var(--gslider-ba-y, 50%);
 	syntax: "<percentage>";
 	inherits: true;
 	initial-value: 50%;
+}
+
+@property --gslider-ba-open {
+	syntax: "<length-percentage>";
+	inherits: true;
+	initial-value: 0;
 }
 
 .gslider-before-after-wrapper.is-type-spotlight {

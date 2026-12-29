@@ -1,6 +1,7 @@
 @use "../../../carousel/styles/focus-ring" as *;
 @use "fit-screen" as *;
 @use "labels";
+@use "on-picture" as *;
 
 /*
  * The preset Fade, layout Switch: what no setting says. The rest of its look is
@@ -10,8 +11,7 @@
 
 $ink: #0e1216;
 
-/* From the switch to the lower edge of the picture, and around its buttons. */
-$edge: 12px;
+/* Around the buttons. */
 $padding: 4px;
 $button: 44px;
 
@@ -42,12 +42,9 @@ $inside: "var(--gslider-ba-frame-width, 100%) - #{2 * $edge}";
 
 /* On the picture, at its lower edge. */
 @mixin place {
-	position: relative;
-	z-index: 1;
-	grid-area: 1 / 1;
+
+	@include at-lower-edge;
 	place-self: end center;
-	box-sizing: border-box;
-	margin: 0 0 calc(#{$edge} + var(--gslider-ba-border-below, 0px));
 	padding: $padding;
 	border-radius: $button * 0.5 + $padding;
 
@@ -79,32 +76,15 @@ $inside: "var(--gslider-ba-frame-width, 100%) - #{2 * $edge}";
 		--gslider-ba-slide: -100%;
 	}
 
-	/* The large view has the parts of the figure in it. */
-	.gslider-before-after,
-	.gslider-before-after-dialog[open] {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr);
-	}
+	@include on-picture;
 
+	/* The width of the author is the one of the picture on the page. */
 	.gslider-before-after-dialog {
-		--gslider-ba-below: 0;
-
-		/* The width of the author is the one of the picture on the page. */
 		--gslider-ba-frame-width: 100%;
 	}
 
 	.gslider-before-after-switch ~ .gslider-before-after-close {
 		top: $edge;
-	}
-
-	.gslider-before-after-frame {
-		grid-area: 1 / 1;
-		box-sizing: border-box;
-		width: 100%;
-	}
-
-	.gslider-before-after-caption {
-		grid-area: 2 / 1;
 	}
 
 	/* Two equal halves, 104px each or more. */
@@ -226,9 +206,7 @@ $inside: "var(--gslider-ba-frame-width, 100%) - #{2 * $edge}";
 		bottom: $room;
 	}
 
-	.gslider-before-after-watermark:is(.is-bottom-start, .is-bottom-center, .is-bottom-end) {
-		--gslider-ba-mark-bottom: max(var(--gslider-ba-mark-edge), #{$room});
-	}
+	@include lift-watermark($room);
 
 	/* And above a label there: its 28px, and 8px between. */
 	&:not(.is-labels-start, .is-labels-center) .gslider-before-after-label ~ .gslider-before-after-watermark:is(.is-bottom-start, .is-bottom-center, .is-bottom-end) {

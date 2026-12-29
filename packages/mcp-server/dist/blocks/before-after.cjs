@@ -3613,6 +3613,20 @@ var buildOpenFrameStyles = (attributes2, device) => {
       )
     ]);
   }
+  if (attributes2.presetStyle === "spotlight" && attributes2.presetLayout === "standard" && compareTypeOf(attributes2.compareType) === "spotlight") {
+    return rule(wrapper, [
+      borderBelow,
+      declare("--gslider-ba-border-right", four(border)[1]),
+      declare("--gslider-ba-border-left", four(border)[3]),
+      declare(
+        "--gslider-ba-frame-width",
+        largest(
+          attributes2.frameMaxWidth?.[device],
+          attributes2.frameMaxWidthUnits?.[device]
+        )
+      )
+    ]);
+  }
   if (attributes2.presetStyle !== "slider" || attributes2.presetLayout !== "editorial" || !TYPES.includes(compareTypeOf(attributes2.compareType)) || ["start", "center"].includes(attributes2.labelPosition) || contentLayout(attributes2) === "hero") {
     return "";
   }

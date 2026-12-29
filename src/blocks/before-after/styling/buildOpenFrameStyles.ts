@@ -4,9 +4,9 @@
  * picture, so its frame is open. The stylesheet needs three things from here
  * that a closed frame does by itself: the room for the author's line of text,
  * which is no part of the flow, the corners inside of the author's border, and
- * the width of that border below the picture. The switch of the preset Fade lies
- * on the picture without being in the frame, and needs that width too, and the
- * largest width of the frame.
+ * the width of that border below the picture. The switch of the preset Fade and
+ * the button of the preset Spotlight lie on the picture without being in the
+ * frame, and need its border and its largest width too.
  */
 
 import { resolveByDevice } from '@Carousel/styling/mediaFrame';
@@ -101,6 +101,24 @@ export const buildOpenFrameStyles = (
 	) {
 		return rule( wrapper, [
 			borderBelow,
+			declare(
+				'--gslider-ba-frame-width',
+				largest(
+					attributes.frameMaxWidth?.[ device ],
+					attributes.frameMaxWidthUnits?.[ device ]
+				)
+			),
+		] );
+	}
+	if (
+		attributes.presetStyle === 'spotlight' &&
+		attributes.presetLayout === 'standard' &&
+		compareTypeOf( attributes.compareType ) === 'spotlight'
+	) {
+		return rule( wrapper, [
+			borderBelow,
+			declare( '--gslider-ba-border-right', four( border )[ 1 ] ),
+			declare( '--gslider-ba-border-left', four( border )[ 3 ] ),
 			declare(
 				'--gslider-ba-frame-width',
 				largest(

@@ -2866,5 +2866,52 @@
 				}
 			]
 		}
+	},
+	{
+		"name": "preset-spotlight-standard",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"presetStyle": "spotlight",
+			"presetLayout": "standard",
+			"compareType": "spotlight",
+			"aspectRatio": {
+				"Desktop": "16/9",
+				"Tablet": "16/9",
+				"Mobile": "4/3"
+			},
+			"frameBorderRadiusDesktop": {
+				"top": "16",
+				"right": "16",
+				"bottom": "16",
+				"left": "16"
+			},
+			"frameBorderRadiusDesktopCssStyle": "16px 16px 16px 16px",
+			"frameBorderRadiusTablet": {
+				"top": "16",
+				"right": "16",
+				"bottom": "16",
+				"left": "16"
+			},
+			"frameBorderRadiusTabletCssStyle": "16px 16px 16px 16px",
+			"frameBorderRadiusMobile": {
+				"top": "16",
+				"right": "16",
+				"bottom": "16",
+				"left": "16"
+			},
+			"frameBorderRadiusMobileCssStyle": "16px 16px 16px 16px",
+			"spotlightSize": {
+				"Desktop": 240,
+				"Tablet": 200,
+				"Mobile": 130
+			},
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeUrl": "https://example.com/before.jpg",
+					"afterUrl": "https://example.com/after.jpg"
+				}
+			]
+		}
 	}
 ]

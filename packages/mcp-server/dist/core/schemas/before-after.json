@@ -8,7 +8,8 @@
   "slideField": "items",
   "presets": [
     "slider",
-    "fade"
+    "fade",
+    "spotlight"
   ],
   "allowedEffects": {},
   "totalAttributes": 475,

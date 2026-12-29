@@ -149,6 +149,7 @@ const CLASSIC = presetValues( 'slider-classic' );
 const EDITORIAL = presetValues( 'slider-editorial' );
 const TRACK = presetValues( 'fade-track' );
 const SWITCH = presetValues( 'fade-switch' );
+const SPOTLIGHT = presetValues( 'spotlight-standard' );
 
 /** A frame that is narrower than the block. */
 const NARROW = {
@@ -1896,6 +1897,28 @@ const PAGES = {
 				left: '0',
 			},
 			frameBorderDesktopCssStyle: '4px 0 40px 0',
+			watermarkType: 'text',
+			watermarkText: 'Studio',
+		} ),
+		SPACER,
+	],
+	'before-after-preset-spotlight': [
+		comparison( SPOTLIGHT ),
+		comparison(
+			{ ...SPOTLIGHT, showExpandButton: true },
+			{ captionHtml: 'The arch before and after the work.' }
+		),
+		comparison( {
+			...SPOTLIGHT,
+			frameMaxWidth: { Desktop: 420, Tablet: 420, Mobile: 300 },
+			frameBorder: 'solid',
+			frameBorderDesktop: {
+				top: '4',
+				right: '30',
+				bottom: '40',
+				left: '0',
+			},
+			frameBorderDesktopCssStyle: '4px 30px 40px 0',
 			watermarkType: 'text',
 			watermarkText: 'Studio',
 		} ),

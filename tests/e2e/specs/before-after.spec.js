@@ -2182,3 +2182,187 @@ test.describe( 'before-after: Fade with Switch on a phone', () => {
 		await expect( comparison.images.first() ).toHaveCSS( 'opacity', '0' );
 	} );
 } );
+
+/** The page of the preset Spotlight. */
+const SPOTLIGHT = 'before-after-preset-spotlight';
+
+/**
+ * Where a part of a comparison stands in its frame.
+ *
+ * @param {Object} root Locator of the block.
+ * @param {string} name Class name of the part.
+ * @return {Promise<Object>} Its size, and px from the edges of the frame.
+ */
+const insideOf = async ( root, name ) => {
+	const frame = await root
+		.locator( '.gslider-before-after-frame' )
+		.boundingBox();
+	const box = await root.locator( name ).boundingBox();
+	return {
+		frame,
+		width: box.width,
+		height: box.height,
+		left: box.x - frame.x,
+		right: frame.x + frame.width - box.x - box.width,
+		bottom: frame.y + frame.height - box.y - box.height,
+	};
+};
+
+const LENS = '.gslider-before-after-lens';
+const REVEAL = '.gslider-before-after-reveal';
+
+for ( const [ width, lensSize ] of [
+	[ 1280, 240 ],
+	[ 820, 200 ],
+	[ 390, 130 ],
+] ) {
+	test( `before-after: Spotlight has its lens and its button on the picture at ${ width } px`, async ( {
+		page,
+	} ) => {
+		await page.setViewportSize( { width, height: 900 } );
+		await page.goto( `/${ SPOTLIGHT }/` );
+		const roots = page.locator( '.gslider-before-after-wrapper' );
+		const lens = await insideOf( roots.first(), LENS );
+		expect( lens.frame.width / lens.frame.height ).toBeCloseTo(
+			width === 390 ? 4 / 3 : 16 / 9,
+			1
+		);
+		expect( [ lens.width, lens.height ].map( Math.round ) ).toEqual( [
+			lensSize,
+			lensSize,
+		] );
+		expect( lens.left ).toBeCloseTo( lens.right, 0 );
+		// The second one has a caption, which keeps its own row.
+		for ( const index of [ 0, 1 ] ) {
+			const button = await insideOf( roots.nth( index ), REVEAL );
+			expect( button.right ).toBeCloseTo( 12, 0 );
+			expect( button.bottom ).toBeCloseTo( 12, 0 );
+			expect( button.height ).toBeCloseTo( 44, 0 );
+			expect( button.left ).toBeGreaterThan( 12 );
+		}
+		const caption = await insideOf( roots.nth( 1 ), 'figcaption' );
+		expect( caption.bottom ).toBeLessThan( 0 );
+		// A narrow frame with 30px of border at the right and 40px below.
+		const inner = await insideOf( roots.nth( 2 ), REVEAL );
+		expect( inner.right ).toBeCloseTo( 42, 0 );
+		expect( inner.bottom ).toBeCloseTo( 52, 0 );
+		await expect(
+			page.locator( '.gslider-before-after-watermark' )
+		).toHaveCSS( 'padding-bottom', '64px' );
+	} );
+}
+
+for ( const dir of [ 'ltr', 'rtl' ] ) {
+	test( `before-after: Spotlight shows the whole after image with its button, ${ dir }`, async ( {
+		page,
+	} ) => {
+		const { root, images } =
+			dir === 'rtl'
+				? await openRightToLeft( page, SPOTLIGHT )
+				: await open( page, SPOTLIGHT );
+		const button = root.locator( REVEAL );
+		const place = await insideOf( root, REVEAL );
+		const near = dir === 'rtl' ? place.left : place.right;
+		expect( near ).toBeCloseTo( 12, 0 );
+		// Under the narrow frame too, whose sides are not the same.
+		const inner = await insideOf(
+			page.locator( '.gslider-before-after-wrapper' ).nth( 2 ),
+			REVEAL
+		);
+		expect( dir === 'rtl' ? inner.left : inner.right ).toBeCloseTo(
+			dir === 'rtl' ? 12 : 42,
+			0
+		);
+
+		/** The cut of the after image, and whether the other one shows. */
+		const look = () =>
+			images.evaluateAll( ( [ before, after ] ) => [
+				window
+					.getComputedStyle( after )
+					.clipPath.startsWith( 'ellipse(150% 150%' ),
+				window.getComputedStyle( before ).visibility,
+			] );
+		await button.click();
+		await expect.poll( look ).toEqual( [ true, 'hidden' ] );
+		await expect( root.locator( LENS ) ).toBeHidden();
+		// No control that is not seen gets the focus.
+		await button.focus();
+		await page.keyboard.press( 'Shift+Tab' );
+		await expect( button ).not.toBeFocused();
+		await expect( root.locator( `${ LENS } :focus` ) ).toHaveCount( 0 );
+		await button.focus();
+		await page.keyboard.press( 'Enter' );
+		await expect.poll( look ).toEqual( [ false, 'visible' ] );
+		await expect( root.locator( LENS ) ).toBeVisible();
+		await page.keyboard.press( 'Shift+Tab' );
+		await expect( root.locator( LENS ) ).toHaveCSS(
+			'outline-width',
+			'2px'
+		);
+	} );
+}
+
+test( 'before-after: Spotlight opens softly, and at once with reduced motion', async ( {
+	page,
+} ) => {
+	const { root } = await open( page, SPOTLIGHT );
+	const figure = root.locator( '.gslider-before-after' );
+	const time = () =>
+		figure.evaluate(
+			( element ) => window.getComputedStyle( element ).transitionDuration
+		);
+	expect( await time() ).toBe( '0.3s' );
+	// As some themes have it for all their buttons.
+	await page.addStyleTag( {
+		content: `${ STRICT_THEME } main button { transition: all 0.3s }`,
+	} );
+	const button = root.locator( REVEAL );
+	await button.hover();
+	for ( const name of [ 'text-shadow', 'text-transform', 'transform' ] ) {
+		await expect( button ).toHaveCSS( name, 'none' );
+	}
+	expect( ( await button.boundingBox() ).height ).toBe( 44 );
+	await expect( button ).toHaveCSS( 'transition-duration', '0s' );
+	await button.click();
+	expect( await time() ).toBe( '0.45s' );
+	await page.emulateMedia( { reducedMotion: 'reduce' } );
+	expect( await time() ).toBe( '0s' );
+} );
+
+test( 'before-after: Spotlight leaves its whole place on the page while it is open large', async ( {
+	page,
+} ) => {
+	await page.goto( `/${ SPOTLIGHT }/` );
+	const { root } = await new Comparison( page, 1 ).ready();
+	const { height } = await root.boundingBox();
+	await root.locator( '.gslider-before-after-expand' ).click();
+	await expect( root.locator( 'dialog' ) ).toBeVisible();
+	expect( ( await root.boundingBox() ).height ).toBeCloseTo( height, 0 );
+	const button = await insideOf( root, REVEAL );
+	expect( [ button.right, button.bottom ].map( Math.round ) ).toEqual( [
+		12, 12,
+	] );
+} );
+
+test.describe( 'before-after: Spotlight on a phone', () => {
+	test.use( { viewport: { width: 390, height: 844 }, hasTouch: true } );
+
+	test( 'a tap on the button is none on the picture, and a finger that goes up scrolls the page', async ( {
+		page,
+		browserName,
+	} ) => {
+		await page.emulateMedia( { reducedMotion: 'reduce' } );
+		const comparison = await open( page, SPOTLIGHT );
+		const { root, frame } = comparison;
+		await root.locator( REVEAL ).tap();
+		await expect( root.locator( REVEAL ) ).toHaveAttribute(
+			'aria-pressed',
+			'true'
+		);
+		await expect( frame ).not.toHaveAttribute( 'style', /gslider-ba-x/ );
+		await root.locator( REVEAL ).tap();
+		test.skip( browserName !== 'chromium', 'No finger can be sent.' );
+		await comparison.scrollWithFinger( 10, 220 );
+		await expect( frame ).not.toHaveAttribute( 'style', /gslider-ba-x/ );
+	} );
+} );

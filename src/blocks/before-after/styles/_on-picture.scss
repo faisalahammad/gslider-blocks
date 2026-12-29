@@ -1,0 +1,48 @@
+/*
+ * For a layout of a preset with its buttons on the picture: frame and buttons
+ * share the first row of the figure. The buttons are no part of the frame, so
+ * a press on them is none on the picture. The large view has the same parts.
+ */
+
+/* From the buttons to the edges of the picture. */
+$edge: 12px;
+
+@mixin on-picture {
+
+	.gslider-before-after,
+	.gslider-before-after-dialog[open] {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.gslider-before-after-dialog {
+		--gslider-ba-below: 0;
+	}
+
+	.gslider-before-after-frame {
+		grid-area: 1 / 1;
+		box-sizing: border-box;
+		width: 100%;
+	}
+
+	.gslider-before-after-caption {
+		grid-area: 2 / 1;
+	}
+}
+
+/* A button, or a group of them, at the lower edge of the picture. */
+@mixin at-lower-edge {
+	position: relative;
+	z-index: 1;
+	grid-area: 1 / 1;
+	box-sizing: border-box;
+	margin: 0 0 calc(#{$edge} + var(--gslider-ba-border-below, 0px));
+}
+
+/* A watermark at the lower edge stands above the buttons. */
+@mixin lift-watermark($room) {
+
+	.gslider-before-after-watermark:is(.is-bottom-start, .is-bottom-center, .is-bottom-end) {
+		--gslider-ba-mark-bottom: max(var(--gslider-ba-mark-edge), #{$room});
+	}
+}

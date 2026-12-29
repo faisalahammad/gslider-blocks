@@ -424,4 +424,15 @@ export default [
 			),
 		},
 	},
+	{
+		name: 'preset-spotlight-standard',
+		attributes: {
+			...defaults,
+			...buildPresetUpdates(
+				'spotlight',
+				defaults,
+				BEFORE_AFTER_PRESETS
+			),
+		},
+	},
 ];

@@ -1,0 +1,151 @@
+@use "../../../carousel/styles/focus-ring" as *;
+@use "fit-screen" as *;
+@use "on-picture" as *;
+
+/*
+ * The preset Spotlight: what no setting says. The rest of its look is in the
+ * values of `presets/presetSpotlight.tsx`, and how it works in
+ * `_type-spotlight.scss`, whose rules these have to win over.
+ */
+
+$ink: #0e1216;
+$rim: rgba(14, 18, 22, 0.7);
+$button: 44px;
+
+.is-preset-spotlight.has-layout-standard {
+
+	@include fit-screen;
+}
+
+.gslider-before-after-wrapper.is-preset-spotlight.has-layout-standard.is-type-spotlight {
+
+	/* The sides of the author's border by the direction of the text. */
+	--gslider-ba-border-end: var(--gslider-ba-border-right);
+
+	&:dir(rtl) {
+		--gslider-ba-border-end: var(--gslider-ba-border-left);
+	}
+
+	@include on-picture;
+
+	/* What the button takes from the picture, with 8px above. */
+	@include lift-watermark($edge + $button + 8px);
+
+	/* A narrower frame stands in the middle, but not in the large view. */
+	.gslider-before-after-dialog {
+		--gslider-ba-frame-width: 100%;
+	}
+
+	.gslider-before-after-lens {
+		box-shadow:
+			0 0 0 1.5px $rim,
+			inset 0 0 0 1.5px $rim,
+			0 16px 40px -8px rgba(14, 18, 22, 0.5);
+
+		@media (forced-colors: active) {
+			box-shadow:
+				0 0 0 1px Canvas,
+				inset 0 0 0 1px Canvas;
+		}
+	}
+
+	.gslider-before-after-lens:has(:focus-visible):not(.is-pointer-focus *) {
+
+		@include focus-ring;
+	}
+
+	.gslider-before-after-reveal {
+
+		/* Some themes give these to their buttons. */
+		transition: none;
+		text-shadow: none;
+		transform: none;
+
+		--gslider-ba-beside: calc((100% - var(--gslider-ba-frame-width, 100%)) / 2 + #{$edge});
+
+		&,
+		&:hover,
+		&:focus,
+		&:active {
+
+			@include at-lower-edge;
+			place-self: end;
+			min-width: 0;
+			max-width: calc(var(--gslider-ba-frame-width, 100%) - #{2 * $edge});
+			min-height: $button;
+			margin-inline-end: calc(var(--gslider-ba-beside) + var(--gslider-ba-border-end, 0px));
+			padding: 8px 18px;
+			border: 0;
+			border-radius: $button * 0.5;
+			background: #fff;
+			box-shadow: 0 0 0 1.5px $rim;
+			color: $ink;
+			font-size: 13px;
+			line-height: 1.3;
+		}
+
+		/* A light edge on a dark photo. */
+		&[aria-pressed="true"] {
+			background: $ink;
+			box-shadow: 0 0 0 1.5px #fff;
+			color: #fff;
+		}
+
+		&:focus-visible {
+
+			@include focus-ring;
+		}
+
+		@media (forced-colors: active) {
+
+			&,
+			&:hover,
+			&:focus,
+			&:active {
+				border: 1px solid ButtonText;
+			}
+
+			&[aria-pressed="true"] {
+				background: SelectedItem;
+				color: SelectedItemText;
+			}
+		}
+	}
+
+	/* From every place the lens then reaches the corner that is farthest. */
+	.is-revealed {
+		--gslider-ba-open: 150%;
+
+		.gslider-before-after-frame .gslider-before-after-image.is-after {
+			clip-path: ellipse(var(--gslider-ba-open) var(--gslider-ba-open) at var(--gslider-ba-x, 50%) var(--gslider-ba-y, 50%));
+		}
+
+		.gslider-before-after-lens {
+			opacity: 0;
+		}
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+
+		.gslider-before-after {
+			transition: --gslider-ba-open 300ms cubic-bezier(0.4, 0, 0.2, 1);
+		}
+
+		.gslider-before-after-lens {
+			transition: opacity 200ms 100ms;
+		}
+
+		.is-revealed {
+			transition-duration: 450ms;
+
+			/* It shows around the lens until that has opened. */
+			.gslider-before-after-frame .gslider-before-after-image.is-before {
+				transition: visibility 0s 450ms;
+			}
+
+			.gslider-before-after-lens {
+				transition: opacity 200ms, visibility 0s 200ms;
+			}
+		}
+	}
+}
