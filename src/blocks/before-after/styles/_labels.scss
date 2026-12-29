@@ -28,6 +28,11 @@
 	unicode-bidi: plaintext;
 }
 
+/* For a small picture: 20px high with a text of 11px. */
+@mixin small-pill {
+	padding: max(0px, (20px - 1.3em) / 2) 8px;
+}
+
 /*
  * From the divider to a label that is seen whole. Registered, so that the
  * script reads px. An older browser fades the labels as for the first handle.

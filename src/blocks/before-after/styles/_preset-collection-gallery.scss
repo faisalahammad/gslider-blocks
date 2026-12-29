@@ -1,0 +1,145 @@
+@use "../../../carousel/styles/focus-ring" as *;
+@use "case-parts";
+@use "cases-grid";
+@use "fit-screen" as *;
+@use "labels";
+
+/*
+ * The preset Collection, layout Gallery: many small pictures under the buttons
+ * of their categories, and each one opens large. The rest of its look is in the
+ * values of `presets/presetCollection.tsx`.
+ */
+
+/* The button that opens a picture, and what a finger needs. */
+$expand: 28px;
+$press: 44px;
+
+:where(.gslider-before-after-wrapper).is-preset-collection:where(.has-layout-gallery) .gslider-before-after-content {
+
+	> :where(.gslider-before-after-eyebrow) {
+
+		@include case-parts.eyebrow;
+	}
+
+	> :where(.gslider-before-after-title) {
+		line-height: 1.35;
+	}
+
+	> :where(.gslider-before-after-eyebrow + .gslider-before-after-title) {
+		margin-block-start: 4px;
+	}
+}
+
+.gslider-before-after-wrapper.is-preset-collection.has-layout-gallery {
+
+	@include fit-screen;
+	@include cases-grid.fewer-columns;
+
+	.gslider-before-after-label {
+
+		@include labels.small-pill;
+	}
+
+	/* A press takes the handle on 44px, though it is drawn smaller. */
+	.gslider-before-after-divider::after {
+		width: $press;
+		height: $press;
+		margin-block-start: -0.5 * $press;
+		margin-inline-start: -0.5 * $press;
+	}
+
+	.gslider-before-after-filter {
+		margin-block-end: 24px;
+
+		/* One row to scroll, with the first button in view. */
+		@media (max-width: 767px) {
+			flex-wrap: nowrap;
+
+			/* A name longer than the row takes two lines, and the others do not grow. */
+			align-items: center;
+			justify-content: flex-start;
+
+			/* The light line around a button. */
+			padding: 1px;
+			overflow: auto hidden;
+			overscroll-behavior-x: contain;
+			scrollbar-width: none;
+
+			&::-webkit-scrollbar {
+				display: none;
+			}
+		}
+	}
+
+	.gslider-before-after-filter-button {
+
+		&,
+		&:hover,
+		&:focus,
+		&:active {
+			min-height: $press;
+			padding: 6px 18px;
+			border-color: #c3c9d0;
+		}
+
+		&:hover {
+			border-color: currentcolor;
+		}
+
+		&[aria-pressed="true"] {
+			border-color: transparent;
+		}
+
+		@media (max-width: 767px) {
+			flex: none;
+
+			/* The row cuts what is around it. */
+			&:focus-visible {
+
+				@include focus-ring($inset: true);
+			}
+		}
+	}
+
+	.gslider-before-after-filter-count {
+		font-size: 0.86em;
+	}
+
+	/* The large view has buttons of its own size. */
+	.gslider-before-after-expand {
+
+		&,
+		&:hover,
+		&:focus,
+		&:active {
+			width: $expand;
+			height: $expand;
+		}
+
+		&::after {
+			inset: -0.5 * ($press - $expand);
+		}
+
+		svg {
+			width: 14px;
+			height: 14px;
+		}
+	}
+
+	/* A laptop with a touch screen has a finger too: it always shows there. */
+	@media (hover: hover) and (not (any-pointer: coarse)) {
+
+		.gslider-before-after-expand {
+			transition: opacity 150ms;
+
+			@media (prefers-reduced-motion: reduce) {
+				transition: none;
+			}
+		}
+
+		/* A single case has no element around it. */
+		:is(.gslider-before-after-case, .gslider-before-after:not(.gslider-before-after-case > *)):not(:hover) .gslider-before-after-expand:not(:focus) {
+			opacity: 0;
+		}
+	}
+}

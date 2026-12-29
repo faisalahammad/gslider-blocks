@@ -499,4 +499,18 @@ export default [
 			items: [ {}, {} ],
 		},
 	},
+	{
+		name: 'preset-collection-gallery',
+		attributes: {
+			...defaults,
+			...buildPresetUpdates(
+				'gallery',
+				defaults,
+				BEFORE_AFTER_PRESETS.find(
+					( { value } ) => value === 'collection'
+				).layouts
+			),
+			items: [ {}, {} ],
+		},
+	},
 ];

@@ -52,6 +52,47 @@ const carouselStyles: PresetStyles = {
 	caseTitleFontWeight: '700',
 };
 
+/** The corners of a small picture. */
+const smallCorners = box( '12' );
+
+/**
+ * Many small pictures with the buttons of their categories, each with a large
+ * view. What no setting can say is in `styles/_preset-collection-gallery.scss`.
+ */
+const galleryStyles: PresetStyles = {
+	...baseStyles,
+	presetStyle: 'collection',
+	presetLayout: 'gallery',
+
+	collectionLayout: 'grid',
+	gridColumns: { Desktop: 3, Tablet: 2, Mobile: 1 },
+	casesGap: { Desktop: 24, Tablet: 20, Mobile: 24 },
+	showExpandButton: true,
+
+	showCategoryFilter: true,
+	filterAlign: allDevices( 'left' ),
+	filterButtonColor: '#30363d',
+	filterButtonBackgroundColor: '#ffffff',
+	filterButtonActiveColor: '#ffffff',
+	filterButtonActiveBackgroundColor: '#0e1216',
+	filterButtonFontSize: allDevices( '14' ),
+	filterButtonFontWeight: '600',
+
+	aspectRatio: allDevices( '4/3' ),
+	frameBorderRadiusDesktop: smallCorners,
+	frameBorderRadiusTablet: smallCorners,
+	frameBorderRadiusMobile: smallCorners,
+
+	handleSize: allDevices( '32' ),
+	labelColor: '#ffffff',
+	labelBackgroundColor: '#0e1216b3',
+	labelFontSize: allDevices( '11' ),
+	labelFontWeight: '600',
+
+	caseTitleFontSize: allDevices( '16' ),
+	caseTitleFontWeight: '700',
+};
+
 /**
  * Picker thumbnail: a comparison with the edge of the next one, and under it the
  * dots and the two arrows.
@@ -101,6 +142,11 @@ const presetCollection: Preset = {
 			value: 'carousel',
 			label: __( 'Carousel', 'gslider-blocks' ),
 			styles: carouselStyles,
+		},
+		{
+			value: 'gallery',
+			label: __( 'Gallery', 'gslider-blocks' ),
+			styles: galleryStyles,
 		},
 	],
 	styles: carouselStyles,

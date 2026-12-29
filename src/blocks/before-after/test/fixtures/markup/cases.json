@@ -3483,5 +3483,107 @@
 				}
 			]
 		}
+	},
+	{
+		"name": "preset-collection-gallery",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"presetStyle": "collection",
+			"presetLayout": "gallery",
+			"collectionLayout": "grid",
+			"gridColumns": {
+				"Desktop": 3,
+				"Tablet": 2,
+				"Mobile": 1
+			},
+			"casesGap": {
+				"Desktop": 24,
+				"Tablet": 20,
+				"Mobile": 24
+			},
+			"showExpandButton": true,
+			"showCategoryFilter": true,
+			"filterAlign": {
+				"Desktop": "left",
+				"Tablet": "left",
+				"Mobile": "left"
+			},
+			"filterButtonColor": "#30363d",
+			"filterButtonBackgroundColor": "#ffffff",
+			"filterButtonActiveColor": "#ffffff",
+			"filterButtonActiveBackgroundColor": "#0e1216",
+			"filterButtonFontSize": {
+				"Desktop": "14",
+				"Tablet": "14",
+				"Mobile": "14"
+			},
+			"filterButtonFontWeight": "600",
+			"aspectRatio": {
+				"Desktop": "4/3",
+				"Tablet": "4/3",
+				"Mobile": "4/3"
+			},
+			"frameBorderRadiusDesktop": {
+				"top": "12",
+				"right": "12",
+				"bottom": "12",
+				"left": "12"
+			},
+			"frameBorderRadiusDesktopCssStyle": "12px 12px 12px 12px",
+			"frameBorderRadiusTablet": {
+				"top": "12",
+				"right": "12",
+				"bottom": "12",
+				"left": "12"
+			},
+			"frameBorderRadiusTabletCssStyle": "12px 12px 12px 12px",
+			"frameBorderRadiusMobile": {
+				"top": "12",
+				"right": "12",
+				"bottom": "12",
+				"left": "12"
+			},
+			"frameBorderRadiusMobileCssStyle": "12px 12px 12px 12px",
+			"handleSize": {
+				"Desktop": "32",
+				"Tablet": "32",
+				"Mobile": "32"
+			},
+			"labelColor": "#ffffff",
+			"labelBackgroundColor": "#0e1216b3",
+			"labelFontSize": {
+				"Desktop": "11",
+				"Tablet": "11",
+				"Mobile": "11"
+			},
+			"labelFontWeight": "600",
+			"caseTitleFontSize": {
+				"Desktop": "16",
+				"Tablet": "16",
+				"Mobile": "16"
+			},
+			"caseTitleFontWeight": "700",
+			"items": [
+				{
+					"id": "case1",
+					"beforeUrl": "https://example.com/before.jpg",
+					"afterUrl": "https://example.com/after.jpg",
+					"eyebrow": "Interior",
+					"title": "North wall",
+					"categories": [
+						"Interior"
+					]
+				},
+				{
+					"id": "case2",
+					"beforeUrl": "https://example.com/before.jpg",
+					"afterUrl": "https://example.com/after.jpg",
+					"title": "Garden",
+					"categories": [
+						"Outside"
+					]
+				}
+			]
+		}
 	}
 ]

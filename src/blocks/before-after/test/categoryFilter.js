@@ -62,6 +62,37 @@ it( 'shows the cases of the pressed category, and all with the first button', ()
 	expect( status().textContent ).toBe( '4 of 4 cases shown' );
 } );
 
+it( 'brings a button that the row cuts into view, by a key and by a click', () => {
+	const row = wrapper.firstElementChild;
+	const [ first, coast, city ] = all( 'button' );
+	const place = ( element, left, right ) => {
+		element.getBoundingClientRect = () => ( { left, right } );
+	};
+	place( row, 0, 100 );
+	place( first, -30, 20 );
+	place( coast, 30, 90 );
+	place( city, 95, 150 );
+	city.click();
+	expect( row.scrollLeft ).toBe( 50 );
+	coast.click();
+	expect( row.scrollLeft ).toBe( 50 );
+
+	const focus = ( element, isByKey ) => {
+		element.matches = () => isByKey;
+		element.dispatchEvent(
+			new window.FocusEvent( 'focusin', { bubbles: true } )
+		);
+	};
+	// A press gives the focus too, before its click.
+	focus( first, false );
+	expect( row.scrollLeft ).toBe( 50 );
+	focus( first, true );
+	expect( row.scrollLeft ).toBe( 20 );
+	stop();
+	focus( city, true );
+	expect( row.scrollLeft ).toBe( 20 );
+} );
+
 it( 'writes the message as text, and changes nothing between the buttons', () => {
 	status().dataset.text = '<b>{shown}</b>';
 	wrapper.firstElementChild.click();

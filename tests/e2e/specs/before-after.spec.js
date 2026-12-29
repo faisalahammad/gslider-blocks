@@ -3625,3 +3625,231 @@ for ( const [ slug, from, name ] of [
 		expect( wide.bottom ).toBeCloseTo( 12, 0 );
 	} );
 }
+
+/** The page of the preset Collection with Gallery, and what is on it. */
+const GALLERY = 'before-after-preset-collection-gallery';
+const [ GALLERY_OF_SEVEN, MIRRORED_GALLERY, GALLERY_OF_THREE ] = [ 0, 1, 2 ];
+
+/**
+ * A gallery on its page.
+ *
+ * @param {Object} page  Playwright page.
+ * @param {number} index Which one.
+ * @return {Object} Locators, and a function that measures the pictures.
+ */
+const galleryOn = ( page, index ) => {
+	const root = page.locator( '.gslider-before-after-wrapper' ).nth( index );
+	return {
+		root,
+		filter: root.locator( '.gslider-before-after-filter' ),
+		cases: root.locator( '.gslider-before-after-case' ),
+		expand: root.locator( '.gslider-before-after-expand' ),
+		pictures: () =>
+			root
+				.locator( '.gslider-before-after-frame:visible' )
+				.evaluateAll( ( frames ) =>
+					frames.map( ( frame ) => {
+						const box = frame.getBoundingClientRect();
+						return {
+							left: Math.round( box.left ),
+							top: Math.round( box.top ),
+							width: Math.round( box.width ),
+							ratio: box.width / box.height,
+						};
+					} )
+				),
+	};
+};
+
+for ( const [ width, columns, gap ] of [
+	[ 1280, 3, 24 ],
+	[ 820, 2, 20 ],
+	[ 390, 1, 24 ],
+] ) {
+	test( `before-after: Collection with Gallery has ${ columns } columns at ${ width } px, with every number of cases`, async ( {
+		page,
+	} ) => {
+		await page.setViewportSize( { width, height: 900 } );
+		await page.goto( `/${ GALLERY }/` );
+		for ( const [ index, count ] of [ 7, 4, 3, 2 ].entries() ) {
+			const pictures = await galleryOn( page, index ).pictures();
+			expect( pictures ).toHaveLength( count );
+			// The last row keeps the width of a column.
+			expect( new Set( pictures.map( ( one ) => one.width ) ).size ).toBe(
+				1
+			);
+			expect( pictures[ 0 ].ratio ).toBeCloseTo( 4 / 3, 1 );
+			// The last two have no room for three columns.
+			const most = index < 2 ? columns : Math.min( columns, 2 );
+			expect(
+				pictures.filter( ( { top } ) => top === pictures[ 0 ].top )
+			).toHaveLength( Math.min( count, most ) );
+		}
+		const { root, filter, pictures } = galleryOn( page, GALLERY_OF_SEVEN );
+		const [ first, second ] = await pictures();
+		if ( columns > 1 ) {
+			expect(
+				Math.abs( second.left - first.left - first.width - gap )
+			).toBeLessThanOrEqual( 1 );
+		}
+
+		// A narrow place in a wide window has one.
+		if ( columns === 3 ) {
+			const narrow = galleryOn( page, GALLERY_OF_THREE );
+			await narrow.root.evaluate( ( element ) => {
+				element.style.width = '500px';
+			} );
+			expect(
+				( await narrow.pictures() ).map( ( one ) => one.width )
+			).toEqual( [ 500, 500, 500 ] );
+		}
+
+		// The buttons take a press on 44px, in one row on a phone.
+		const button = filter.getByRole( 'button' );
+		for ( const box of await button.evaluateAll( ( all ) =>
+			all.map( ( one ) => one.getBoundingClientRect().toJSON() )
+		) ) {
+			expect( box.height ).toBeGreaterThanOrEqual( 44 );
+		}
+		const { scrollable, isRow } = await filter.evaluate( ( row ) => ( {
+			scrollable: row.scrollWidth > row.clientWidth,
+			isRow: row.clientHeight < 60,
+		} ) );
+		expect( [ scrollable, isRow ] ).toEqual( [
+			width === 390,
+			width !== 820,
+		] );
+		expect( await isPageAsWide( page ) ).toBe( true );
+
+		// The last one comes into view by keyboard.
+		await button.last().focus();
+		await expect( button.last() ).toBeInViewport( { ratio: 0.99 } );
+
+		// No category, no row and no space for one.
+		const plain = galleryOn( page, GALLERY_OF_THREE );
+		await expect( plain.filter ).toHaveCount( 0 );
+		expect( ( await plain.pictures() )[ 0 ].top ).toBe(
+			Math.round( ( await plain.root.boundingBox() ).y )
+		);
+		const label = root.locator( '.gslider-before-after-label' ).first();
+		expect( ( await label.boundingBox() ).height ).toBeCloseTo( 20, 0 );
+	} );
+}
+
+test( 'before-after: Collection with Gallery closes up for a category, and the large view stays in it', async ( {
+	page,
+} ) => {
+	await page.goto( `/${ GALLERY }/` );
+	const { root, filter, cases, expand, pictures } = galleryOn(
+		page,
+		GALLERY_OF_SEVEN
+	);
+	await expect( filter ).toBeVisible();
+	const columns = async () =>
+		( await pictures() ).map( ( { left, width } ) => [ left, width ] );
+	const all = await columns();
+	await filter.getByRole( 'button', { name: /^Outside/ } ).click();
+	expect( await columns() ).toEqual( all.slice( 0, 2 ) );
+
+	await cases.nth( 1 ).hover();
+	await expect( expand.nth( 1 ) ).toHaveCSS( 'opacity', '1' );
+	await expand.nth( 1 ).click();
+	const dialog = page.locator( 'dialog[open]' );
+	await expect( dialog.getByRole( 'slider' ) ).toBeFocused();
+	const title = dialog.getByRole( 'heading' );
+	const next = dialog.getByRole( 'button', { name: 'Next case' } );
+	await expect( title ).toHaveText( 'Garden' );
+	await next.click();
+	await expect( title ).toHaveText( 'Terrace' );
+	await next.click();
+	await expect( title ).toHaveText( 'Garden' );
+	await page.keyboard.press( 'Escape' );
+	await expect( expand.nth( 1 ) ).toBeFocused();
+
+	// A category with one case has nowhere to go.
+	await filter.getByRole( 'button', { name: /^Facades/ } ).click();
+	expect( await columns() ).toEqual( all.slice( 0, 1 ) );
+	await cases.nth( 5 ).hover();
+	await expand.nth( 5 ).click();
+	await expect( title ).toHaveText( 'Roof' );
+	await expect( next ).toBeHidden();
+	await page.keyboard.press( 'Escape' );
+	await expect( root.locator( 'dialog[open]' ) ).toHaveCount( 0 );
+} );
+
+test( 'before-after: Collection with Gallery shows the button of the large view on hover and focus, and always with a touch screen', async ( {
+	page,
+	browser,
+} ) => {
+	await page.goto( `/${ GALLERY }/` );
+	const { cases, expand } = galleryOn( page, GALLERY_OF_SEVEN );
+	const opacity = ( place, value ) =>
+		expect( expand.nth( place ) ).toHaveCSS( 'opacity', value );
+	await opacity( 0, '0' );
+	await cases.first().hover();
+	await opacity( 0, '1' );
+	await opacity( 1, '0' );
+	await expand.nth( 1 ).focus();
+	await opacity( 1, '1' );
+	const area = await expand.first().evaluate( ( button ) => {
+		const { width, height } = window.getComputedStyle( button, '::after' );
+		return [ button.offsetWidth, width, height ];
+	} );
+	expect( area ).toEqual( [ 28, '44px', '44px' ] );
+
+	// As wide as a laptop, and with a finger.
+	const context = await browser.newContext( {
+		viewport: { width: 1280, height: 800 },
+		hasTouch: true,
+	} );
+	const laptop = await context.newPage();
+	await laptop.goto( `/${ GALLERY }/` );
+	const touched = galleryOn( laptop, GALLERY_OF_SEVEN ).expand.last();
+	await expect( touched ).toHaveCSS( 'opacity', '1' );
+	await touched.tap();
+	await expect( laptop.locator( 'dialog[open]' ) ).toBeVisible();
+	await context.close();
+} );
+
+test( 'before-after: Collection with Gallery is mirrored, and scrolls its categories the other way', async ( {
+	page,
+} ) => {
+	await page.setViewportSize( { width: 1280, height: 900 } );
+	await page.goto( `/${ GALLERY }/` );
+	const { filter, expand, pictures } = galleryOn( page, MIRRORED_GALLERY );
+	const [ first, second ] = await pictures();
+	expect( first.left ).toBeGreaterThan( second.left );
+	const left = async ( locator ) => ( await locator.boundingBox() ).x;
+	const buttons = filter.getByRole( 'button' );
+	expect( await left( buttons.first() ) ).toBeGreaterThan(
+		await left( buttons.nth( 1 ) )
+	);
+	expect(
+		Math.abs( ( await left( expand.first() ) ) - first.left - 12 )
+	).toBeLessThan( 1 );
+
+	await page.setViewportSize( { width: 280, height: 700 } );
+	await buttons.last().focus();
+	expect(
+		await filter.evaluate( ( { scrollLeft } ) => scrollLeft )
+	).toBeLessThan( 0 );
+} );
+
+test( 'before-after: Collection with Gallery keeps its look on a dark page and in a strict theme', async ( {
+	page,
+} ) => {
+	await page.goto( `/${ GALLERY }/` );
+	await page.addStyleTag( {
+		content: `${ STRICT_THEME } body { background: #111; color: #eee; }`,
+	} );
+	const { filter, expand } = galleryOn( page, GALLERY_OF_SEVEN );
+	const [ all, other ] = [ 0, 1 ].map( ( place ) =>
+		filter.getByRole( 'button' ).nth( place )
+	);
+	await expect( all ).toHaveCSS( 'background-color', 'rgb(14, 18, 22)' );
+	await expect( all ).toHaveCSS( 'text-decoration-line', 'underline' );
+	await expect( other ).toHaveCSS( 'background-color', 'rgb(255, 255, 255)' );
+	await expect( other ).toHaveCSS( 'color', 'rgb(48, 54, 61)' );
+	expect( ( await other.boundingBox() ).height ).toBe( 44 );
+	expect( ( await expand.first().boundingBox() ).height ).toBe( 28 );
+} );

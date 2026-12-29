@@ -154,6 +154,7 @@ const SIDE_BY_SIDE = presetValues( 'side-by-side-standard' );
 const SPLIT = presetValues( 'case-split' );
 const PRESET_HERO = presetValues( 'case-hero' );
 const COLLECTION = presetValues( 'collection-carousel' );
+const GALLERY = presetValues( 'collection-gallery' );
 
 /** Groups that are 1100 px and 700 px wide in a wide window. */
 const PLACES =
@@ -193,6 +194,21 @@ const NARROW = {
 	frameMaxWidth: { Desktop: '60', Tablet: '', Mobile: '' },
 	frameMaxWidthUnits: { Desktop: '%', Tablet: '%', Mobile: '%' },
 };
+
+/** Cases of three categories: four, two and one of them. */
+const GALLERY_CASES = [
+	[ 'Kitchen', 'Interior' ],
+	[ 'Garden', 'Outside' ],
+	[ 'Bathroom', 'Interior' ],
+	[ 'Hall', 'Interior' ],
+	[ 'Terrace', 'Outside' ],
+	[ 'Roof', 'Facades, roofs and everything that keeps the rain out' ],
+	[ 'Attic', 'Interior' ],
+].map( ( [ title, name ] ) => ( {
+	eyebrow: 'Finished in May',
+	title,
+	categories: [ name ],
+} ) );
 
 /** Room to scroll. */
 const SPACER =
@@ -2055,6 +2071,27 @@ const PAGES = {
 			)
 		),
 		comparisons( { ...COLLECTION, contentLayout: 'hero' }, HERO, HERO, HERO ),
+		SPACER,
+	],
+	// Seven cases of three categories, one of them with a long name and a single
+	// case, wide and in a mirrored place. Then three, two and one, without a
+	// category.
+	'before-after-preset-collection-gallery': [
+		PLACES,
+		'<!-- wp:group {"className":"e2e-wide"} --><div class="wp-block-group e2e-wide">',
+		comparisons( GALLERY, ...GALLERY_CASES ),
+		'</div><!-- /wp:group -->',
+		'<!-- wp:html --><div class="e2e-wide" dir="rtl"><!-- /wp:html -->',
+		comparisons( GALLERY, ...GALLERY_CASES.slice( 0, 4 ) ),
+		'<!-- wp:html --></div><!-- /wp:html -->',
+		...[ 3, 2, 1 ].map( ( count ) =>
+			comparisons(
+				GALLERY,
+				...GALLERY_CASES.slice( 0, count ).map( ( { title } ) => ( {
+					title,
+				} ) )
+			)
+		),
 		SPACER,
 	],
 	'before-after-swapped': [ comparison( { swapSides: true } ) ],

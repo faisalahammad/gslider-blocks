@@ -27,6 +27,24 @@ export const startCategoryFilter = ( wrapper: HTMLElement ) => {
 	];
 	const buttons = [ ...row.querySelectorAll( 'button' ) ];
 
+	// Where the row scrolls, a browser leaves a button cut that shows a part.
+	const showWhole = ( button: Element ) => {
+		const { left, right } = row.getBoundingClientRect();
+		const box = button.getBoundingClientRect();
+		if ( box.right > right ) {
+			row.scrollLeft += box.right - right;
+		} else if ( box.left < left ) {
+			row.scrollLeft += box.left - left;
+		}
+	};
+	// Not after a press: the button would leave the pointer before the click.
+	const onFocus = ( { target }: FocusEvent ) => {
+		const button = target as Element;
+		if ( button.matches( ':focus-visible' ) ) {
+			showWhole( button );
+		}
+	};
+
 	const onClick = ( { target }: MouseEvent ) => {
 		const pressed = buttons.find( ( button ) =>
 			button.contains( target as Node )
@@ -34,6 +52,7 @@ export const startCategoryFilter = ( wrapper: HTMLElement ) => {
 		if ( ! pressed ) {
 			return;
 		}
+		showWhole( pressed );
 		buttons.forEach( ( button ) =>
 			button.setAttribute( 'aria-pressed', String( button === pressed ) )
 		);
@@ -53,5 +72,9 @@ export const startCategoryFilter = ( wrapper: HTMLElement ) => {
 
 	row.hidden = false;
 	row.addEventListener( 'click', onClick );
-	return () => row.removeEventListener( 'click', onClick );
+	row.addEventListener( 'focusin', onFocus );
+	return () => {
+		row.removeEventListener( 'click', onClick );
+		row.removeEventListener( 'focusin', onFocus );
+	};
 };
