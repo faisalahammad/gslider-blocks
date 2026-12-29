@@ -57,11 +57,13 @@ describe( 'the button of the page', () => {
 				configurable: true,
 				get: () => state.time,
 				set: ( time ) => {
+					video.jumps++;
 					state.time = Math.min( time, duration );
 					state.ended = false;
 				},
 			},
 		} );
+		video.jumps = 0;
 		video.play = jest.fn( async () => {
 			state.paused = false;
 		} );
@@ -121,6 +123,68 @@ describe( 'the button of the page', () => {
 		expect( name() ).toBe( 'Play' );
 	} );
 
+	it.each( [
+		[ 'ahead', 5, 2, 2.24, 1.999 ],
+		[ 'behind', 5, 2, 1.99, 1.999 ],
+		[ 'at the same time', 5, 2, 2, 1.999 ],
+		[ 'at the beginning', 5, 0, 0, 0 ],
+		[ 'shorter and near its end', 3, 3.5, 2.9, 3 ],
+	] )(
+		'shows one moment once both rest, with the second %s',
+		async ( where, duration, time, stopsAt, end ) => {
+			makePlayable( second, duration );
+			await press();
+			first.currentTime = time;
+			// WebKit tells the time of the stop with the event.
+			const onStop = ( { target } ) => {
+				if ( target === second ) {
+					second.currentTime = stopsAt;
+					first.jumps = 0;
+					second.jumps = 0;
+				}
+			};
+			document.addEventListener( 'pause', onStop, true );
+			await press();
+			document.removeEventListener( 'pause', onStop, true );
+			// A jump to the same time does not draw the picture again.
+			expect( first.currentTime ).toBe( Math.max( 0, time - 0.001 ) );
+			expect( second.currentTime ).toBe( end );
+			[ 'seeked', 'pause' ].forEach( ( type ) =>
+				second.dispatchEvent( new window.Event( type ) )
+			);
+			expect( [ first.jumps, second.jumps ] ).toEqual( [ 1, 1 ] );
+			expect( paused() ).toEqual( [ true, true ] );
+		}
+	);
+
+	it( 'leaves a second one that is over at its last picture', async () => {
+		makePlayable( second, 3 );
+		await press();
+		first.currentTime = 3.5;
+		second.end();
+		second.jumps = 0;
+		await press();
+		expect( second.jumps ).toBe( 0 );
+		expect( second.ended ).toBe( true );
+	} );
+
+	it( 'keeps the first at its end, where the next start begins again', async () => {
+		await press();
+		second.currentTime = 4.9;
+		first.end();
+		expect( [ first.ended, second.currentTime ] ).toEqual( [ true, 5 ] );
+	} );
+
+	it( 'jumps to no other moment when a late pause comes after the next start', async () => {
+		await press();
+		first.currentTime = 2;
+		second.currentTime = 2.1;
+		second.jumps = 0;
+		second.dispatchEvent( new window.Event( 'pause' ) );
+		expect( second.jumps ).toBe( 0 );
+		expect( paused() ).toEqual( [ false, false ] );
+	} );
+
 	it( 'keeps the shape of the poster, which the file can change', async () => {
 		second.getBoundingClientRect = () => ( { width: 600, height: 400 } );
 		await press();
@@ -148,6 +212,9 @@ describe( 'the button of the page', () => {
 		await press();
 		expect( second.currentTime ).toBe( 1 );
 		expect( paused() ).toEqual( [ false, false ] );
+		await press();
+		expect( second.currentTime ).toBe( 1 );
+		await press();
 		first.end();
 		await press();
 		expect( [ first.currentTime, second.currentTime ] ).toEqual( [ 0, 0 ] );
@@ -352,7 +419,10 @@ describe( 'the button of the page', () => {
 			await press();
 			change( second, { readyState: 1 } );
 			await look();
+			first.currentTime = 2;
+			second.currentTime = 2.1;
 			await press();
+			expect( second.currentTime ).toBe( 1.999 );
 			change( second, { readyState: 4 } );
 			await look();
 			expect( paused() ).toEqual( [ true, true ] );

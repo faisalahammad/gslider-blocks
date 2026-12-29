@@ -42,6 +42,11 @@ const statesOf = ( videos ) =>
 		all.map( ( { paused, currentTime } ) => ( { paused, currentTime } ) )
 	);
 
+const differenceOf = async ( videos ) => {
+	const [ first, second ] = await statesOf( videos );
+	return Math.abs( first.currentTime - second.currentTime );
+};
+
 const expectPlaying = ( videos ) =>
 	expect
 		.poll( async () =>
@@ -56,6 +61,23 @@ const expectPaused = async ( videos ) => {
 		( state ) => state.paused
 	);
 	expect( paused ).toEqual( [ true, true ] );
+	// Each one stops at a time of its own.
+	await expect.poll( () => differenceOf( videos ) ).toBeLessThan( 0.005 );
+	await expect
+		.poll( () =>
+			videos.evaluateAll( ( all ) => {
+				const [ first, second ] = all.map( ( video ) => {
+					const canvas = document.createElement( 'canvas' );
+					const context = canvas.getContext( '2d' );
+					context.drawImage( video, 0, 0, 160, 90 );
+					return context.getImageData( 0, 0, 160, 90 ).data;
+				} );
+				return first.every(
+					( value, index ) => value === second[ index ]
+				);
+			} )
+		)
+		.toBe( true );
 };
 
 test( 'nothing plays by itself, and one button plays and pauses both', async ( {
@@ -75,9 +97,18 @@ test( 'nothing plays by itself, and one button plays and pauses both', async ( {
 	await expectPlaying( videos );
 	// The clip has another shape than its poster.
 	expect( await frame.boundingBox() ).toEqual( shape );
+	await videos.evaluateAll( ( all ) => {
+		window.jumps = 0;
+		all.forEach( ( video ) =>
+			video.addEventListener( 'seeking', () => window.jumps++ )
+		);
+	} );
 	await button.click();
 	await expect( button ).toHaveAccessibleName( 'Play videos' );
 	await expectPaused( videos );
+	await page.waitForTimeout( 1000 );
+	await expectPaused( videos );
+	expect( await page.evaluate( () => window.jumps ) ).toBe( 2 );
 } );
 
 for ( const [ name, index ] of Object.entries( {
@@ -176,11 +207,6 @@ test( 'the button works in the large view, also by key', async ( { page } ) => {
 	await page.keyboard.press( 'Enter' );
 	await expectPaused( videos );
 } );
-
-const differenceOf = async ( videos ) => {
-	const [ first, second ] = await statesOf( videos );
-	return Math.abs( first.currentTime - second.currentTime );
-};
 
 // Out of view. Gives back the way to it.
 const lookAway = async ( page, frame ) => {
@@ -341,7 +367,7 @@ test( 'the button leaves with a file that does not load', async ( {
 		video.src = video.poster;
 	} );
 	await expect( button ).toBeHidden();
-	await expectPaused( videos );
+	expect( ( await statesOf( videos ) )[ 0 ].paused ).toBe( true );
 } );
 
 for ( const width of [ 1280, 820, 390 ] ) {

@@ -1,6 +1,7 @@
 /**
  * Before/After Block - Keeps two playing videos in step. The first one leads,
- * and when one of them has nothing to show, both wait.
+ * and when one of them has nothing to show, both wait. Paused, both show one
+ * moment.
  */
 
 /** Seconds apart that nobody sees. */
@@ -20,6 +21,9 @@ const LOW = 0.3;
 
 /** Seconds of loaded video with which they go on. */
 const ENOUGH = 1;
+
+/** Seconds that a paused pair goes back: Chrome ignores a jump to the same time. */
+const STEP_BACK = 0.001;
 
 /** The events that can start or end the wait before the next look. */
 const NEWS = [ 'waiting', 'seeked', 'canplay', 'progress' ];
@@ -109,6 +113,8 @@ export const pairVideos = (
 	let isWaiting = false;
 	/** Whether the last correction was a jump: some servers allow none. */
 	let hasJumped = false;
+	/** Whether both have jumped to one time since they rest. */
+	let hasMet = true;
 	let timer = 0;
 	const videos = [ first, second ];
 
@@ -158,10 +164,33 @@ export const pairVideos = (
 		}
 	};
 
+	/**
+	 * Shows one moment on both sides once they rest. Each video stops at a time
+	 * of its own, and WebKit tells it only with the event, so not in `pause()`.
+	 * The first one jumps too: the picture that a pause leaves can be the one
+	 * before or after its time.
+	 */
+	const meet = () => {
+		if ( hasMet || ! videos.every( ( video ) => video.paused ) ) {
+			return;
+		}
+		hasMet = true;
+		let time = first.currentTime;
+		if ( ! first.ended ) {
+			time = Math.max( 0, time - STEP_BACK );
+			jumpTo( first, time );
+		}
+		if ( ! second.ended || time < second.duration ) {
+			jumpTo( second, time );
+		}
+	};
+
 	const pause = () => {
 		isOn = false;
 		window.clearInterval( timer );
 		second.playbackRate = 1;
+		// Two that wait rest already, and get no event.
+		meet();
 		videos.forEach( ( video ) => video.pause() );
 	};
 
@@ -174,6 +203,7 @@ export const pairVideos = (
 		}
 		isOn = true;
 		hasJumped = false;
+		hasMet = false;
 		// A paused one has to load on while both wait.
 		videos.forEach( ( video ) => ( video.preload = 'auto' ) );
 		run();
@@ -182,9 +212,12 @@ export const pairVideos = (
 	};
 
 	const onPause = ( { target }: Event ) => {
+		if ( ! isOn ) {
+			meet();
+			return;
+		}
 		// The event can come after the next start.
 		if (
-			isOn &&
 			! isWaiting &&
 			running().some( ( video ) => video === target && video.paused )
 		) {
