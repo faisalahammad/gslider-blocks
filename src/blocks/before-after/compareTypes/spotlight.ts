@@ -22,6 +22,9 @@ const CENTER: Place = { x: 50, y: 50 };
 const RETURNING = 'is-lens-returning';
 const REVEALED = 'is-revealed';
 
+/** Hides the ring of a focus that a press gave, until a key is used. */
+const POINTER_FOCUS = 'is-pointer-focus';
+
 /** Time constants of the way to a mouse and to a finger, in ms. */
 const MOUSE_PACE = 35;
 const FINGER_PACE = 70;
@@ -190,7 +193,14 @@ export const initSpotlight = ( wrapper: HTMLElement ): ( () => void ) => {
 	const isOther = ( { pointerId }: PointerEvent ) =>
 		pointerId !== press?.pointerId;
 
+	const isOnButton = ( { target: element }: Event ) =>
+		!! ( element as Element ).closest( 'button' );
+
 	const onDown = ( event: PointerEvent ) => {
+		// A tap on a button in the frame is none on the picture.
+		if ( isOnButton( event ) ) {
+			return;
+		}
 		if ( ! event.isPrimary ) {
 			// Two fingers zoom the page. The first one is no tap and no drag then.
 			if ( ! press?.isDragging ) {
@@ -235,13 +245,27 @@ export const initSpotlight = ( wrapper: HTMLElement ): ( () => void ) => {
 		}
 	};
 
+	const onLeave = ( { pointerType }: PointerEvent ) => {
+		// The keys go on from where the lens is.
+		if (
+			pointerType === 'mouse' &&
+			! isRevealed() &&
+			( wrapper.classList.contains( POINTER_FOCUS ) ||
+				! lens.querySelector( ':focus-visible' ) )
+		) {
+			goBack();
+		}
+	};
+
 	const onMove = ( event: PointerEvent ) => {
 		if ( event.pointerType === 'mouse' ) {
 			// The release can get lost, for example to a context menu.
 			if ( ! event.buttons ) {
 				letGo();
 			}
-			if ( ! isRevealed() ) {
+			if ( isOnButton( event ) ) {
+				onLeave( event );
+			} else if ( ! isRevealed() ) {
 				goTo( placeOf( event ), MOUSE_PACE );
 			}
 			return;
@@ -306,16 +330,8 @@ export const initSpotlight = ( wrapper: HTMLElement ): ( () => void ) => {
 		}
 	};
 
-	const onLeave = ( { pointerType }: PointerEvent ) => {
-		// The keys go on from where the lens is.
-		if (
-			pointerType === 'mouse' &&
-			! isRevealed() &&
-			! lens.querySelector( ':focus-visible' )
-		) {
-			goBack();
-		}
-	};
+	// The large view gives the focus first, and then the class.
+	const showFocus = () => wrapper.classList.remove( POINTER_FOCUS );
 
 	const onInput = ( { target: input }: Event ) => {
 		rest();
@@ -352,6 +368,8 @@ export const initSpotlight = ( wrapper: HTMLElement ): ( () => void ) => {
 	view.addEventListener( 'pointerup', onEnd, true );
 	view.addEventListener( 'pointercancel', onEnd, true );
 	lens.addEventListener( 'input', onInput );
+	lens.addEventListener( 'keydown', showFocus );
+	lens.addEventListener( 'focusin', showFocus );
 	button.addEventListener( 'click', onPress );
 
 	return () => {
@@ -361,6 +379,8 @@ export const initSpotlight = ( wrapper: HTMLElement ): ( () => void ) => {
 		view.removeEventListener( 'pointerup', onEnd, true );
 		view.removeEventListener( 'pointercancel', onEnd, true );
 		lens.removeEventListener( 'input', onInput );
+		lens.removeEventListener( 'keydown', showFocus );
+		lens.removeEventListener( 'focusin', showFocus );
 		button.removeEventListener( 'click', onPress );
 		letGo();
 		rest();

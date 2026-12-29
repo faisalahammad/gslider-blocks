@@ -1913,6 +1913,41 @@ const PAGES = {
 		// Room below, so that a swipe can scroll the page.
 		'<!-- wp:html --><div style="height: 1500px"></div><!-- /wp:html -->',
 	],
+	// Comparisons that open large: a wipe, a fade, an up/down one, a switch, one that
+	// travels by itself, a wipe in a right-to-left element, and the other types: Side
+	// by Side has no large view. Text above and below, so that the page can scroll.
+	'before-after-expand': [
+		'<!-- wp:html --><p style="height:900px">Above</p><!-- /wp:html -->',
+		comparison( { showExpandButton: true } ),
+		comparison( { showExpandButton: true, compareType: 'fade' } ),
+		comparison( {
+			showExpandButton: true,
+			orientation: { Desktop: 'vertical', Tablet: '', Mobile: '' },
+		} ),
+		comparison( { showExpandButton: true, compareType: 'switch' } ),
+		comparison( {
+			...SWEEP,
+			showExpandButton: true,
+			labelPosition: 'start',
+		} ),
+		'<!-- wp:html --><div dir="rtl"><!-- /wp:html -->',
+		comparison( { showExpandButton: true } ),
+		'<!-- wp:html --></div><!-- /wp:html -->',
+		comparison( { showExpandButton: true, compareType: 'diagonal' } ),
+		threeImages(
+			{ showExpandButton: true },
+			{
+				beforeUrl: `${ IMAGES }/before-after-1-before.svg`,
+				middleUrl: `${ IMAGES }/hero-slide-1.svg`,
+				afterUrl: `${ IMAGES }/before-after-1-after.svg`,
+			}
+		),
+		comparison( { showExpandButton: true, compareType: 'spotlight' } ),
+		comparison( { showExpandButton: true, compareType: 'filter' } ),
+		comparison( { showExpandButton: true, compareType: 'curve' } ),
+		comparison( { showExpandButton: true, compareType: 'sideBySide' } ),
+		'<!-- wp:html --><p style="height:900px">Below</p><!-- /wp:html -->',
+	],
 	// Saved in the editor: a Flexi Content slider with the keyboard on. Two slides
 	// hold a comparison, the third one holds it in a closed Details block.
 	'before-after-in-slider': 'before-after-in-slider.html',
@@ -1953,7 +1988,8 @@ const PAGES = {
 			watermarkType: 'text',
 			watermarkText: 'Studio',
 			watermarkPosition: 'bottom-start',
-			beforeLabel: 'A label that is long enough for two lines of text or more',
+			beforeLabel:
+				'A label that is long enough for two lines of text or more',
 		} ),
 		comparison( { compareType: 'sideBySide', sideStack: false } ),
 	],

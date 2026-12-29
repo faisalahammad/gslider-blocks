@@ -4,6 +4,7 @@
 import initAutoSweep from '../autoSweep';
 import initScrollMove from '../scrollMove';
 import { initComparison } from '../comparison';
+import { startExpand } from '../expand';
 import initHint from '../hint';
 import { fadeLabels } from '../labels';
 
@@ -17,6 +18,11 @@ jest.mock( '../scrollMove', () => jest.fn() );
 jest.mock( '../hint', () => jest.fn( () => () => {} ) );
 jest.mock( '../labels', () => ( {
 	fadeLabels: jest.fn( () => () => mockStopFade() ),
+} ) );
+
+const mockStopExpand = jest.fn();
+jest.mock( '../expand', () => ( {
+	startExpand: jest.fn( () => () => mockStopExpand() ),
 } ) );
 
 const load = () => jest.isolateModules( () => require( '../view' ) );
@@ -45,8 +51,10 @@ beforeEach( () => {
 		initAutoSweep,
 		initScrollMove,
 		fadeLabels,
+		startExpand,
 		mockStop,
 		mockStopFade,
+		mockStopExpand,
 	].forEach( ( mock ) => mock.mockClear() );
 	document.body.innerHTML = MARKUP.repeat( 2 );
 	observe = jest.spyOn( window.MutationObserver.prototype, 'observe' );
@@ -124,6 +132,8 @@ it( 'stops a comparison that leaves the page, and starts it when it is back', as
 	await settle();
 	expect( mockStop ).toHaveBeenCalledTimes( 1 );
 	expect( mockStopFade ).toHaveBeenCalledTimes( 1 );
+	expect( wrappersOf( startExpand ) ).toEqual( wrappersOf( initComparison ) );
+	expect( mockStopExpand ).toHaveBeenCalledTimes( 1 );
 
 	document.body.append( first );
 	await settle();

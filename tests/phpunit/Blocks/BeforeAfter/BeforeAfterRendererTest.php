@@ -20,6 +20,7 @@
  * 14. The type Side by Side has two groups of a label and an image, and nothing to move.
  * 15. The type Spotlight has a lens with two named range inputs and a button, and no divider, handle or label.
  * 16. The type Filter shows the after image twice, the second time without a text.
+ * 17. The button and the dialog of the large view print only with the setting on, with escaped names; without them the markup is the old one.
  *
  * The files of these cases are checked here and by src/blocks/before-after/test/previewMarkup.js.
  * An issue that adds or changes markup adds a case to cases.json, with its setting on. A .html
@@ -383,6 +384,7 @@ class BeforeAfterRendererTest {
 		$this->test_side_by_side();
 		$this->test_spotlight();
 		$this->test_filter();
+		$this->test_expand();
 		$this->test_editor_preview_markup();
 
 		echo "\nAll BeforeAfterRenderer unit tests passed successfully!\n";
@@ -1488,6 +1490,39 @@ class BeforeAfterRendererTest {
 		$html                                 = $this->render( array(), array( 'compareType' => 'spotlight' ) );
 		$GLOBALS['gslider_test_translations'] = array();
 		$this->assert_true( false !== strpos( $html, 'aria-label="A &quot;&lt;b&gt;"' ) && false !== strpos( $html, '&lt;i&gt;All&lt;/i&gt;' ), 'Translations are escaped' );
+	}
+
+	/**
+	 * The large view: a hidden button in the frame, and an empty dialog before the caption.
+	 *
+	 * @return void
+	 */
+	public function test_expand(): void {
+		foreach ( array( array(), array( 'compareType' => 'fade' ), array( 'compareType' => 'switch' ), array( 'autoSweep' => true ), array( 'compareType' => 'diagonal' ), array( 'compareType' => 'three' ), array( 'compareType' => 'spotlight' ), array( 'compareType' => 'filter' ) ) as $type ) {
+			$item = array( 'captionHtml' => 'The kitchen', 'middleUrl' => 'https://example.com/middle.jpg' );
+			$old  = $this->render( $item, $type );
+			foreach ( array( false, 'true', 1, null, array( true ) ) as $value ) {
+				$this->assert_same( $old, $this->render( $item, $type + array( 'showExpandButton' => $value ) ), 'Without the setting nothing is printed: ' . json_encode( $value ) );
+			}
+
+			$GLOBALS['gslider_test_translations'] = array(
+				'Enlarge comparison'  => 'Large "<b>',
+				'Enlarged comparison' => 'Big "<b>',
+				'Close'               => 'Shut "<b>',
+			);
+			$html = $this->render( $item, $type + array( 'showExpandButton' => true ) );
+			$GLOBALS['gslider_test_translations'] = array();
+
+			$found = array();
+			$this->assert_same( 1, preg_match( '~<button type="button" class="gslider-before-after-expand" aria-haspopup="dialog" aria-label="Large &quot;&lt;b&gt;" hidden>.*?</button>~', $html, $found ), 'The button is hidden until the script shows it, and its name is escaped' );
+			$button = $found[0] ?? '';
+			$this->assert_same( 1, preg_match( '~<dialog class="gslider-before-after-dialog swiper-no-swiping" aria-label="Big &quot;&lt;b&gt;"><button type="button" class="gslider-before-after-close" aria-label="Shut &quot;&lt;b&gt;">.*?</button></dialog>(?=<figcaption)~', $html, $found ), 'The dialog has only a button and stands before the caption' );
+			$this->assert_same( $old, str_replace( array( $button, $found[0] ?? '' ), '', $html ), 'All the rest is as before' );
+			$this->assert_same( 1, preg_match( '~is-after"[^>]*>' . preg_quote( $button, '~' ) . '~', $html ), 'The button follows the images in the frame' );
+		}
+
+		$type = array( 'compareType' => 'sideBySide' );
+		$this->assert_same( $this->render( array(), $type ), $this->render( array(), $type + array( 'showExpandButton' => true ) ), 'Side by Side has no large view' );
 	}
 
 	/**

@@ -58,6 +58,8 @@ const comparisonAttributes = {
 		type: 'object',
 		default: { Desktop: 100, Tablet: 100, Mobile: 100 },
 	},
+	/** A button in the corner of the frame opens the comparison large */
+	showExpandButton: { type: 'boolean', default: false },
 };
 
 export default comparisonAttributes;

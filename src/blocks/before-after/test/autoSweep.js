@@ -57,6 +57,15 @@ const add = ( {
 	frame.getBoundingClientRect = () => ( { left: 0, right: 400 } );
 	frame.setPointerCapture = () => {};
 	frame.hasPointerCapture = () => true;
+	// The test page has no mouse.
+	[ frame, wrapper ].forEach( ( element ) => {
+		let isOver = false;
+		element.addEventListener( 'pointerenter', () => ( isOver = true ) );
+		element.addEventListener( 'pointerleave', () => ( isOver = false ) );
+		const { matches } = element;
+		element.matches = ( list ) =>
+			list === ':hover' ? isOver : matches.call( element, list );
+	} );
 	const { onUse, stop } = initAutoSweep( wrapper );
 	stops.push( initComparison( wrapper, onUse ), stop );
 	const at = () =>
@@ -772,4 +781,24 @@ it( 'hears nothing after it was stopped', () => {
 it( 'moves without IntersectionObserver', () => {
 	delete window.IntersectionObserver;
 	expect( add().isMoving() ).toBe( true );
+} );
+
+it( 'stands still in the large view, and goes on after it', () => {
+	const { frame, wrapper, input, isMoving, watch } = addMoving();
+	const dialog = document.createElement( 'dialog' );
+	wrapper.append( dialog );
+	dialog.append( frame );
+	send( frame, 'pointerenter' );
+	wrapper.classList.add( 'is-pointer-focus' );
+	input.focus();
+	expect( isMoving() ).toBe( false );
+	watch( 6000 );
+	expect( isMoving() ).toBe( false );
+	// No event tells that the picture is not under the mouse any more.
+	wrapper.prepend( frame );
+	frame.matches = () => false;
+	wrapper.classList.add( 'is-pointer-focus' );
+	input.focus();
+	watch( 1000 );
+	expect( isMoving() ).toBe( true );
 } );

@@ -368,7 +368,9 @@
 					"beforeUrl": "https://example.com/before.jpg",
 					"afterUrl": "https://example.com/after.jpg",
 					"beforeId": "0xC",
-					"afterId": [ 12 ]
+					"afterId": [
+						12
+					]
 				}
 			]
 		},
@@ -2230,6 +2232,37 @@
 				"width": 1200,
 				"height": 800
 			}
+		}
+	},
+	{
+		"name": "expand",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"showExpandButton": true,
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeUrl": "https://example.com/before.jpg",
+					"afterUrl": "https://example.com/after.jpg",
+					"captionHtml": "The kitchen"
+				}
+			]
+		}
+	},
+	{
+		"name": "expand-fade",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"showExpandButton": true,
+			"compareType": "fade",
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeUrl": "https://example.com/before.jpg",
+					"afterUrl": "https://example.com/after.jpg",
+					"captionHtml": "The kitchen"
+				}
+			]
 		}
 	}
 ]

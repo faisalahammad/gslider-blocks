@@ -527,7 +527,9 @@ var comparisonAttributes = {
   filterAmount: {
     type: "object",
     default: { Desktop: 100, Tablet: 100, Mobile: 100 }
-  }
+  },
+  /** A button in the corner of the frame opens the comparison large */
+  showExpandButton: { type: "boolean", default: false }
 };
 var comparisonAttributes_default = comparisonAttributes;
 
@@ -856,17 +858,25 @@ var FEATURES = [
   "moveOn",
   "hover",
   "movement",
-  "labelPlace"
+  "labelPlace",
+  "expand"
 ];
 var USES = {
   wipe: FEATURES,
-  fade: ["startPosition", "moveOn", "hover", "movement"],
-  switch: ["labelPlace"],
+  fade: ["startPosition", "moveOn", "hover", "movement", "expand"],
+  switch: ["labelPlace", "expand"],
   diagonal: FEATURES,
   curve: FEATURES,
-  three: ["direction", "swapSides", "handle", "moveOn", "labelPlace"],
+  three: [
+    "direction",
+    "swapSides",
+    "handle",
+    "moveOn",
+    "labelPlace",
+    "expand"
+  ],
   sideBySide: ["swapSides"],
-  spotlight: [],
+  spotlight: ["expand"],
   filter: FEATURES
 };
 var COMPARE_TYPES = Object.keys(USES);

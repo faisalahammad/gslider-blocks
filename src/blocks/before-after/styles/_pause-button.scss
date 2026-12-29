@@ -8,9 +8,8 @@
 
 @include play-pause.styles(".gslider-before-after-wrapper");
 
-/* Width of the button and its distance to a label. */
-$room: 48px;
-$shown: ":has(.gslider-play-pause:not([hidden]))";
+/* What a label leaves free for the buttons in its corner, if there are any. */
+$room: var(--gslider-ba-buttons, 0px);
 
 /*
  * For a divider that goes up and down. Its frame always goes from left to
@@ -22,20 +21,20 @@ $shown: ":has(.gslider-play-pause:not([hidden]))";
 		--gslider-ba-button-room: initial;
 	}
 
-	&:dir(ltr).is-swapped:not(.is-labels-start):not(.is-labels-center)#{$shown} .gslider-before-after-label.is-after {
+	&:dir(rtl).is-swapped.is-labels-start .gslider-before-after-label.is-after {
 		--gslider-ba-button-room: #{$room};
 	}
 
-	&:dir(rtl):not(.is-swapped):not(.is-labels-center)#{$shown} .gslider-before-after-label.is-before {
+	&:dir(ltr).is-swapped:not(.is-labels-start):not(.is-labels-center) .gslider-before-after-label.is-after {
 		--gslider-ba-button-room: #{$room};
 	}
 
-	&:dir(rtl).is-swapped.is-labels-start#{$shown} .gslider-before-after-label.is-after {
+	&:dir(rtl):not(.is-swapped):not(.is-labels-center) .gslider-before-after-label.is-before {
 		--gslider-ba-button-room: #{$room};
 	}
 
 	/* In the middle, the label keeps clear of the button on both sides. */
-	&.is-labels-center#{$shown} .gslider-before-after-label {
+	&.is-labels-center .gslider-before-after-label {
 		max-width: calc(100% - 28px - 2 * #{$room});
 	}
 }
@@ -49,14 +48,19 @@ $shown: ":has(.gslider-play-pause:not([hidden]))";
 		--gslider-ba-page-flow: rtl;
 	}
 
+	/* Width of the button and its distance to a label. */
+	&:has(.gslider-play-pause:not([hidden])) {
+		--gslider-ba-buttons: 48px;
+	}
+
 	/* No more specific than the class of the label: up and down has its own. */
-	:where(&.is-labels-start:not(.is-swapped)#{$shown}) .gslider-before-after-label:where(.is-after),
-	:where(&.is-labels-start.is-swapped#{$shown}) .gslider-before-after-label:where(.is-before) {
+	:where(&.is-labels-start:not(.is-swapped)) .gslider-before-after-label:where(.is-after),
+	:where(&.is-labels-start.is-swapped) .gslider-before-after-label:where(.is-before) {
 		--gslider-ba-button-room: #{$room};
 	}
 
 	/* The text of a fade is in the other upper corner. */
-	&.is-type-fade#{$shown} .gslider-before-after-frame {
+	&.is-type-fade .gslider-before-after-frame {
 		--gslider-ba-button-room: #{$room};
 	}
 

@@ -87,3 +87,28 @@ export const holdAutoplay = ( frame: HTMLElement ): ( () => void ) => {
 	}
 	return () => releases.forEach( ( release ) => release() );
 };
+
+/**
+ * Gives an element the focus, and leaves every slider around it where it is. A
+ * slider goes to the slide of an element that gets the focus, also when that
+ * slide can be seen beside others.
+ *
+ * @param element The element.
+ */
+export const focusInPlace = ( element: HTMLElement ) => {
+	const held: { scrollOnFocus?: boolean }[] = [];
+	let around = element.closest< SwiperElement >( '.swiper' );
+	while ( around ) {
+		const a11y = around.swiper?.params?.a11y;
+		if ( a11y && typeof a11y === 'object' && a11y.scrollOnFocus ) {
+			a11y.scrollOnFocus = false;
+			held.push( a11y );
+		}
+		around =
+			around.parentElement?.closest< SwiperElement >( '.swiper' ) ?? null;
+	}
+	element.focus( { preventScroll: true } );
+	held.forEach( ( a11y ) => {
+		a11y.scrollOnFocus = true;
+	} );
+};

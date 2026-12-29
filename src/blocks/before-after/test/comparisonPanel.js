@@ -300,3 +300,22 @@ it( 'has the size of the lens only for a Spotlight, and none of the other settin
 		spotlightSize: { Desktop: 220, Tablet: 180, Mobile: '200' },
 	} );
 } );
+
+it( 'has a switch for the large view in every type that uses it', () => {
+	for ( const [ compareType, { uses } ] of Object.entries( types ) ) {
+		render( {
+			compareType,
+			diagonalAngle: {},
+			sideGap: {},
+			spotlightSize: {},
+			filterAmount: {},
+		} );
+		expect( container.textContent.includes( 'Show Expand Button' ) ).toBe(
+			uses.includes( 'expand' )
+		);
+	}
+	render( {} );
+	expect( toggle( 'Show Expand Button' ).checked ).toBe( false );
+	act( () => toggle( 'Show Expand Button' ).click() );
+	expect( setAttributes ).toHaveBeenCalledWith( { showExpandButton: true } );
+} );

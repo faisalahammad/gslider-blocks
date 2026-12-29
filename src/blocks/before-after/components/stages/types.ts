@@ -4,7 +4,7 @@ import type { BeforeAfterAttributes, ImageSide, Side } from '../../types';
 
 /** What the part of a type gets to print. */
 export interface StageProps {
-	/** The images of the type. */
+	/** The images of the type, and the button that opens them large. */
 	images: ReactNode;
 	/** The image of one side alone. */
 	image: ( side: Side ) => ReactNode;

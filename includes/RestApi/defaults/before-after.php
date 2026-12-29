@@ -69,6 +69,7 @@ return [
 		'Tablet' => 100,
 		'Mobile' => 100,
 	],
+	'showExpandButton' => false,
 	'showLabels' => true,
 	'beforeLabel' => '',
 	'middleLabel' => '',

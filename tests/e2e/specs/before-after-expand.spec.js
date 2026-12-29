@@ -1,0 +1,589 @@
+/**
+ * A Before/After comparison that opens large: the same one in a dialog, with its
+ * divider, its keys and its words, while the page behind stands still.
+ */
+const { test, expect, Slider } = require( '../slider' );
+
+// Playwright hides the scroll bars of Chromium.
+test.use( {
+	launchOptions: [
+		( { launchOptions }, use ) =>
+			use( {
+				...launchOptions,
+				ignoreDefaultArgs: [ '--hide-scrollbars' ],
+			} ),
+		{ scope: 'worker', option: true },
+	],
+} );
+
+const [ WIPE, FADE, UPRIGHT, SWITCH, SWEEP, MIRRORED ] = [ 0, 1, 2, 3, 4, 5 ];
+const [ DIAGONAL, THREE, SPOTLIGHT, FILTER, CURVE, SIDE_BY_SIDE ] = [
+	6, 7, 8, 9, 10, 11,
+];
+
+const at = async ( page, index ) => {
+	await page.goto( '/before-after-expand/' );
+	const root = page.locator( '.gslider-before-after-wrapper' ).nth( index );
+	const parts = {
+		root,
+		frame: root.locator( '.gslider-before-after-frame' ),
+		range: root.getByRole( 'slider' ),
+		button: root.locator( '.gslider-before-after-expand' ),
+		dialog: root.locator( 'dialog' ),
+		close: root.locator( '.gslider-before-after-close' ),
+	};
+	await expect( parts.button ).toBeVisible();
+	await parts.frame.evaluate( ( element ) =>
+		element.scrollIntoView( { block: 'center', behavior: 'instant' } )
+	);
+	return parts;
+};
+
+/**
+ * Where the page stands: its scroll, and the edges of what is behind.
+ *
+ * @param {Object} page The page.
+ * @return {Promise<number[]>} Numbers in px.
+ */
+const placeOfPage = ( page ) =>
+	page.evaluate( () =>
+		[ ...document.querySelectorAll( 'p, .gslider-before-after' ) ]
+			.flatMap( ( element ) => {
+				const { left, top } = element.getBoundingClientRect();
+				return [ left, top ];
+			} )
+			.concat( window.scrollY )
+			.map( Math.round )
+	);
+
+test( 'the divider keeps its place and works in the dialog', async ( {
+	page,
+} ) => {
+	const { frame, range, button, dialog } = await at( page, WIPE );
+	const small = await frame.boundingBox();
+	await page.mouse.click(
+		small.x + small.width * 0.3,
+		small.y + small.height / 2
+	);
+	await expect( range ).toHaveValue( '30' );
+	const before = await placeOfPage( page );
+
+	await button.click();
+	await expect( dialog ).toBeVisible();
+	await expect( range ).toHaveValue( '30' );
+	await expect( range ).toBeFocused();
+	const large = await frame.boundingBox();
+	const { width, height } = page.viewportSize();
+	expect( large.width ).toBeGreaterThan( small.width );
+	expect( large.width ).toBeLessThanOrEqual( width * 0.92 + 1 );
+	expect( large.height ).toBeLessThanOrEqual( height * 0.88 + 1 );
+	// In the middle of the window.
+	expect( large.y + large.height / 2 ).toBeCloseTo( height / 2, 0 );
+
+	await page.keyboard.press( 'ArrowRight' );
+	await expect( range ).toHaveValue( '31' );
+	const x = large.x + large.width / 4;
+	await page.mouse.click( x, large.y + large.height / 2 );
+	await expect( range ).toHaveValue( '25' );
+
+	await page.mouse.wheel( 0, 600 );
+	expect( await placeOfPage( page ) ).toEqual( before );
+	await page.keyboard.press( 'Escape' );
+	await expect( dialog ).toBeHidden();
+	await expect( button ).toBeFocused();
+	await expect( range ).toHaveValue( '25' );
+	expect( await placeOfPage( page ) ).toEqual( before );
+	expect( ( await frame.boundingBox() ).width ).toBe( small.width );
+} );
+
+for ( const [ name, css ] of [
+	[ 'cuts what is too wide', 'body { overflow-x: hidden }' ],
+	[
+		'scrolls by itself',
+		'html, body { height: 100% } body { overflow-y: auto }',
+	],
+] ) {
+	test( `nothing moves on a page with a wide scroll bar whose body ${ name }`, async ( {
+		page,
+	} ) => {
+		await page.route( '**/before-after-expand/', async ( route ) => {
+			const response = await route.fetch();
+			const html = await response.text();
+			await route.fulfill( {
+				response,
+				body: html
+					.replace(
+						'</head>',
+						`<style>::-webkit-scrollbar { width: 15px } ${ css }</style></head>`
+					)
+					.replace(
+						/<body[^>]*>/,
+						`$&<p id="fixed" style="position: fixed; inset: 0 0 auto; margin: 0">Fixed</p>
+						<p style="position: sticky; top: 0; margin: 0">Sticky</p>`
+					),
+			} );
+		} );
+		const { frame, button, dialog } = await at( page, FADE );
+		const look = async () => [
+			...( await placeOfPage( page ) ),
+			...( await page.evaluate( () => [
+				window.innerWidth - document.documentElement.clientWidth,
+				document.getElementById( 'fixed' ).offsetWidth,
+				document.documentElement.getAttribute( 'style' ),
+				document.body.getAttribute( 'style' ),
+			] ) ),
+		];
+		const before = await look();
+		const [ scrolled, bar ] = before.slice( -5 );
+		expect( bar ).toBe( 15 );
+		// Twice: the first time must leave nothing behind.
+		for ( let time = 0; time < 2; time++ ) {
+			await button.click();
+			await expect( dialog ).toBeVisible();
+			expect( await look() ).toEqual( before );
+			const { x, y } = await frame.boundingBox();
+			for ( const place of [
+				[ x + 20, y + 20 ],
+				[ 5, 5 ],
+			] ) {
+				await page.mouse.move( ...place );
+				await page.mouse.wheel( 0, 300 );
+			}
+			await page.keyboard.press( 'PageDown' );
+			await dialog.locator( '.gslider-before-after-close' ).focus();
+			await page.keyboard.press( 'PageDown' );
+			// The scroll of a wheel or a key takes a moment.
+			await page.waitForTimeout( 300 );
+			expect( await look() ).toEqual( before );
+			await page.keyboard.press( 'Escape' );
+			await expect( dialog ).toBeHidden();
+			expect( await look() ).toEqual( before );
+		}
+		await page.mouse.wheel( 0, 300 );
+		await expect
+			.poll( () => page.evaluate( () => window.scrollY ) )
+			.not.toBe( scrolled );
+	} );
+}
+
+test( 'a picture that two fingers zoomed can be moved, and the page is where it was', async ( {
+	browser,
+	browserName,
+} ) => {
+	test.skip( browserName !== 'chromium', 'Only Chromium has two fingers.' );
+	const context = await browser.newContext( {
+		viewport: { width: 390, height: 844 },
+		hasTouch: true,
+		isMobile: true,
+	} );
+	const page = await context.newPage();
+	const { range, button, dialog, close } = await at( page, WIPE );
+	const session = await context.newCDPSession( page );
+	// Each finger goes from the first place to the second one.
+	const move = async ( ...fingers ) => {
+		const steps = 15;
+		const touch = ( type, touchPoints ) =>
+			session.send( 'Input.dispatchTouchEvent', { type, touchPoints } );
+		const points = ( step ) =>
+			fingers.map( ( [ [ x, y ], [ toX, toY ] ], id ) => ( {
+				id,
+				x: x + ( ( toX - x ) * step ) / steps,
+				y: y + ( ( toY - y ) * step ) / steps,
+			} ) );
+		await touch( 'touchStart', points( 0 ) );
+		for ( let step = 1; step <= steps; step++ ) {
+			await touch( 'touchMove', points( step ) );
+			await page.waitForTimeout( 16 );
+		}
+		await touch( 'touchEnd', [] );
+		await page.waitForTimeout( 500 );
+	};
+	const view = () =>
+		page.evaluate( () => {
+			const { scale, pageTop } = window.visualViewport;
+			return { scale, pageTop };
+		} );
+
+	const before = await placeOfPage( page );
+	await button.tap();
+	await expect( dialog ).toBeVisible();
+	// Without a zoom one finger moves nothing.
+	const { pageTop } = await view();
+	await move( [
+		[ 200, 700 ],
+		[ 200, 500 ],
+	] );
+	expect( await view() ).toEqual( { scale: 1, pageTop } );
+
+	await move(
+		[
+			[ 160, 420 ],
+			[ 95, 420 ],
+		],
+		[
+			[ 230, 420 ],
+			[ 295, 420 ],
+		]
+	);
+	const zoomed = await view();
+	expect( zoomed.scale ).toBeGreaterThan( 1.2 );
+	await move( [
+		[ 60, 500 ],
+		[ 60, 380 ],
+	] );
+	const moved = await view();
+	expect( moved.pageTop ).toBeGreaterThan( zoomed.pageTop + 20 );
+	await expect( range ).toHaveValue( '50' );
+
+	// Until the page behind has moved too.
+	await move( [
+		[ 60, 700 ],
+		[ 60, 100 ],
+	] );
+	await move( [
+		[ 60, 700 ],
+		[ 60, 100 ],
+	] );
+	// The page rolls on after a swipe. A tap would stop it, this click does not.
+	let rolling;
+	await expect
+		.poll(
+			async () => {
+				const last = rolling;
+				rolling = ( await placeOfPage( page ) ).join();
+				return rolling === last;
+			},
+			{ intervals: [ 300 ] }
+		)
+		.toBe( true );
+	expect( rolling ).not.toBe( before.join() );
+	await close.evaluate( ( element ) => element.click() );
+	await expect( dialog ).toBeHidden();
+	expect( await placeOfPage( page ) ).toEqual( before );
+	await context.close();
+} );
+
+test( 'the wheel moves a zoomed view, and a page that scrolls smoothly is back at once', async ( {
+	page,
+} ) => {
+	const { button, dialog } = await at( page, FADE );
+	await page.addStyleTag( { content: 'html { scroll-behavior: smooth }' } );
+	const before = await placeOfPage( page );
+	await button.click();
+	await expect( dialog ).toBeVisible();
+	// No test browser zooms with a touchpad: the page itself scrolls here.
+	await page.evaluate( () => {
+		Object.defineProperty( window.visualViewport, 'scale', { value: 2 } );
+		window.visualViewport.dispatchEvent( new window.Event( 'resize' ) );
+	} );
+	await page.mouse.wheel( 0, 300 );
+	await expect
+		.poll( () => page.evaluate( () => window.scrollY ) )
+		.toBeGreaterThan( before[ before.length - 1 ] + 100 );
+	const after = await dialog.evaluate( ( element ) => {
+		element.querySelector( '.gslider-before-after-close' ).click();
+		return window.scrollY;
+	} );
+	expect( Math.round( after ) ).toBe( before[ before.length - 1 ] );
+	await page.waitForTimeout( 300 );
+	expect( await placeOfPage( page ) ).toEqual( before );
+} );
+
+test( 'a slider with a loop stays at its slide', async ( { page } ) => {
+	await page.goto( '/before-after-in-slider/' );
+	const slider = await new Slider( page, 'flexi-content' ).ready();
+	const button = slider.track.locator( '.gslider-before-after-expand' );
+	const dialog = slider.track.locator( 'dialog' );
+	await slider.next.click();
+	const places = () =>
+		slider.track.evaluate( ( track ) =>
+			[ ...track.querySelectorAll( '.swiper-slide' ) ].map( ( slide ) =>
+				Math.round( slide.getBoundingClientRect().left )
+			)
+		);
+	await expect( button ).toBeInViewport( { ratio: 1 } );
+	// The slides move for 0.8 seconds.
+	await page.waitForTimeout( 1000 );
+	const before = await places();
+	await button.click();
+	await expect( dialog ).toBeVisible();
+	await page.mouse.wheel( 300, 0 );
+	await page.waitForTimeout( 1000 );
+	expect( await places() ).toEqual( before );
+	await page.keyboard.press( 'Escape' );
+	await expect( dialog ).toBeHidden();
+	await page.waitForTimeout( 1000 );
+	expect( await places() ).toEqual( before );
+} );
+
+for ( const [ name, index ] of Object.entries( {
+	Wipe: WIPE,
+	Fade: FADE,
+	Switch: SWITCH,
+	Diagonal: DIAGONAL,
+	'Three Images': THREE,
+	Spotlight: SPOTLIGHT,
+	Filter: FILTER,
+	Curve: CURVE,
+} ) ) {
+	test( `${ name } fits into the window, on a desktop and on a phone, and works there`, async ( {
+		page,
+	} ) => {
+		for ( const [ width, height ] of [
+			[ 1280, 900 ],
+			[ 390, 800 ],
+		] ) {
+			await page.setViewportSize( { width, height } );
+			const { root, frame, button, dialog, close } = await at(
+				page,
+				index
+			);
+			const ranges = root.locator( 'input[type="range"]' );
+			const values = () =>
+				ranges.evaluateAll( ( inputs ) =>
+					inputs.map( ( { value } ) => Number( value ) )
+				);
+			const small = await frame.boundingBox();
+			await button.focus();
+			const before = [ await placeOfPage( page ), await values() ];
+			await page.keyboard.press( 'Enter' );
+			await expect( dialog ).toBeVisible();
+			expect( await values() ).toEqual( before[ 1 ] );
+
+			const large = await frame.boundingBox();
+			expect( large.width ).toBeGreaterThan( small.width );
+			expect( large.width / large.height ).toBeCloseTo(
+				small.width / small.height,
+				1
+			);
+			// With what stands above or under the picture.
+			const inside = await dialog.evaluate( ( element ) =>
+				[ element, ...element.children ].every( ( child ) => {
+					const box = child.getBoundingClientRect();
+					return (
+						box.left >= 0 &&
+						box.top >= 0 &&
+						box.right <= window.innerWidth &&
+						box.bottom <= window.innerHeight
+					);
+				} )
+			);
+			expect( inside ).toBe( true );
+
+			const [ first, ...others ] = await values();
+			if ( first === undefined ) {
+				await expect( close ).toBeFocused();
+			} else {
+				await expect( ranges.first() ).toBeFocused();
+				await page.keyboard.press( 'ArrowRight' );
+				// In a Fade this arrow goes to the after image: one less.
+				expect( await values() ).toEqual( [
+					index === FADE ? first - 1 : first + 1,
+					...others,
+				] );
+				await page.keyboard.press( 'ArrowLeft' );
+			}
+			await page.keyboard.press( 'Escape' );
+			await expect( dialog ).toBeHidden();
+			await expect( button ).toBeFocused();
+			expect( [ await placeOfPage( page ), await values() ] ).toEqual(
+				before
+			);
+		}
+	} );
+}
+
+test( 'Three Images keep both dividers where the visitor left them', async ( {
+	page,
+} ) => {
+	const { root, frame, button, dialog } = await at( page, THREE );
+	const [ first, second ] = [
+		root.getByRole( 'slider' ).first(),
+		root.getByRole( 'slider' ).last(),
+	];
+	const { x, y, width, height } = await frame.boundingBox();
+	await page.mouse.click( x + width * 0.8, y + height / 2 );
+	await expect( second ).toHaveValue( '80' );
+	await button.click();
+	await expect( first ).toHaveValue( '33' );
+	await expect( second ).toHaveValue( '80' );
+	const large = await frame.boundingBox();
+	await page.mouse.click( large.x + large.width / 5, large.y + 200 );
+	await expect( first ).toHaveValue( '20' );
+	await page.keyboard.press( 'Escape' );
+	await expect( dialog ).toBeHidden();
+	await expect( first ).toHaveValue( '20' );
+	await expect( second ).toHaveValue( '80' );
+} );
+
+test( 'a Spotlight has a larger lens in the dialog, and its button and keys work', async ( {
+	page,
+} ) => {
+	const { root, button, dialog } = await at( page, SPOTLIGHT );
+	const lens = root.locator( '.gslider-before-after-lens' );
+	const small = await lens.boundingBox();
+	// The mouse takes the lens along, but not into the corner of the button.
+	await button.click();
+	await expect( dialog ).toBeVisible();
+	for ( const range of await dialog.getByRole( 'slider' ).all() ) {
+		await expect( range ).toHaveValue( '50' );
+	}
+	await page.keyboard.press( 'Escape' );
+	await expect( dialog ).toBeHidden();
+
+	await button.focus();
+	await page.keyboard.press( 'Enter' );
+	await expect( dialog ).toBeVisible();
+	const large = await lens.boundingBox();
+	expect( large.width ).toBeGreaterThan( small.width );
+	expect( large.width ).toBeCloseTo( large.height, 0 );
+	await page.keyboard.press( 'Tab' );
+	await page.keyboard.press( 'PageUp' );
+	const up = dialog.getByRole( 'slider' ).last();
+	await expect( up ).toBeFocused();
+	expect( Number( await up.inputValue() ) ).toBeGreaterThan( 50 );
+	expect( ( await lens.boundingBox() ).y ).toBeLessThan( large.y );
+
+	const reveal = dialog.getByRole( 'button', { name: 'Show whole picture' } );
+	await reveal.focus();
+	await page.keyboard.press( 'Space' );
+	await expect( reveal ).toHaveAttribute( 'aria-pressed', 'true' );
+	await expect( lens ).toBeHidden();
+	await page.keyboard.press( 'Escape' );
+	await expect( dialog ).toBeHidden();
+	await expect( root.locator( 'figure > button' ) ).toHaveAttribute(
+		'aria-pressed',
+		'true'
+	);
+} );
+
+test( 'Side by Side has no large view', async ( { page } ) => {
+	await page.goto( '/before-after-expand/' );
+	const root = page
+		.locator( '.gslider-before-after-wrapper' )
+		.nth( SIDE_BY_SIDE );
+	await expect( root ).toHaveClass( /is-type-side-by-side/ );
+	await expect( root.locator( 'button, dialog' ) ).toHaveCount( 0 );
+} );
+
+test( 'the words and the track of a fade come along', async ( { page } ) => {
+	const { root, range, button, dialog, close } = await at( page, FADE );
+	await button.click();
+	await expect( range ).toBeFocused();
+	await dialog.getByRole( 'button', { name: 'After' } ).click();
+	await expect( range ).toHaveValue( '0' );
+	await close.click();
+	await expect( dialog ).toBeHidden();
+	await expect( root.getByRole( 'button', { name: 'After' } ) ).toBeVisible();
+} );
+
+test( 'the buttons of a switch come along, and the first focus is on Close', async ( {
+	page,
+} ) => {
+	const { root, button, dialog, close } = await at( page, SWITCH );
+	await button.click();
+	await expect( close ).toBeFocused();
+	const after = dialog.getByRole( 'button', { name: 'After' } );
+	await after.click();
+	await expect( after ).toHaveAttribute( 'aria-pressed', 'true' );
+	const [ word, sign ] = [
+		await after.boundingBox(),
+		await close.boundingBox(),
+	];
+	expect( word.x + word.width ).toBeLessThan( sign.x );
+	await close.click();
+	await expect( root.locator( 'figure > div' ).first() ).toContainText(
+		'After'
+	);
+} );
+
+test( 'a divider that travels by itself waits while it is large', async ( {
+	page,
+} ) => {
+	const { root, frame, button, dialog } = await at( page, SWEEP );
+	const pause = root.locator( '.gslider-play-pause' );
+	const [ first, second, label ] = [
+		await pause.boundingBox(),
+		await button.boundingBox(),
+		await root.locator( '.is-after' ).last().boundingBox(),
+	];
+	expect( label.x + label.width ).toBeLessThan( first.x );
+	expect( first.x + first.width ).toBeLessThan( second.x );
+	await expect( root ).toHaveClass( /is-sweeping/ );
+
+	await button.click();
+	await expect( dialog ).toBeVisible();
+	await expect( root ).not.toHaveClass( /is-sweeping/ );
+	await expect( pause ).toBeHidden();
+	const large = await frame.boundingBox();
+	await page.mouse.move( large.x + 10, large.y + large.height - 10 );
+	await page.keyboard.press( 'Escape' );
+	await expect( dialog ).toBeHidden();
+	// The keyboard focus holds it too.
+	await button.evaluate( ( element ) => element.blur() );
+	await expect( root ).toHaveClass( /is-sweeping/ );
+} );
+
+test( 'a press beside the comparison closes it, a drag that ends there does not', async ( {
+	page,
+} ) => {
+	const { frame, range, button, dialog } = await at( page, UPRIGHT );
+	await button.click();
+	await expect( range ).toBeFocused();
+	const box = await frame.boundingBox();
+	await page.mouse.move( box.x + box.width / 2, box.y + box.height / 2 );
+	await page.mouse.down();
+	await page.mouse.move( box.x + box.width / 2, 2, { steps: 5 } );
+	await page.mouse.up();
+	await expect( range ).toHaveValue( '0' );
+	await expect( dialog ).toBeVisible();
+	await page.mouse.click( box.x + box.width / 2, box.y - 10 );
+	await expect( dialog ).toBeHidden();
+} );
+
+test( 'in a right-to-left element it is mirrored, on the page and in the dialog', async ( {
+	page,
+} ) => {
+	const { frame, range, button, close } = await at( page, MIRRORED );
+	const isOnTheLeft = async ( element ) => {
+		const [ inner, outer ] = [
+			await element.boundingBox(),
+			await frame.boundingBox(),
+		];
+		return inner.x - outer.x < outer.width / 2;
+	};
+	expect( await isOnTheLeft( button ) ).toBe( true );
+	await button.click();
+	await expect( range ).toBeFocused();
+	expect( await isOnTheLeft( close ) ).toBe( true );
+	const { x, y, width, height } = await frame.boundingBox();
+	await page.mouse.click( x + width * 0.8, y + height / 2 );
+	await expect( range ).toHaveValue( '20' );
+} );
+
+test( 'without scripts there is no button', async ( { browser } ) => {
+	const context = await browser.newContext( { javaScriptEnabled: false } );
+	const page = await context.newPage();
+	await page.goto( '/before-after-expand/' );
+	const button = page.locator( '.gslider-before-after-expand' ).first();
+	await expect( button ).toBeAttached();
+	await expect( button ).toBeHidden();
+	await context.close();
+} );
+
+test( 'both buttons can be seen in forced colors', async ( { page } ) => {
+	await page.emulateMedia( { forcedColors: 'active' } );
+	const { button, close } = await at( page, WIPE );
+	const edge = ( element ) =>
+		element.evaluate( ( node ) => {
+			const style = window.getComputedStyle( node );
+			return [ style.borderTopWidth, style.borderTopStyle ];
+		} );
+	const isForced = await page.evaluate(
+		() => window.matchMedia( '(forced-colors: active)' ).matches
+	);
+	test.skip( ! isForced, 'This browser has no forced colors.' );
+	expect( await edge( button ) ).toEqual( [ '2px', 'solid' ] );
+	await button.click();
+	expect( await edge( close ) ).toEqual( [ '2px', 'solid' ] );
+} );

@@ -6,6 +6,7 @@
 
 import initAutoSweep from './autoSweep';
 import { followComparison, startComparison } from './compareTypes';
+import { startExpand } from './expand';
 import initHint from './hint';
 import initScrollMove from './scrollMove';
 
@@ -53,6 +54,7 @@ const start = () => {
 			startComparison( wrapper, motion?.onUse ),
 			followComparison( wrapper ),
 			motion?.stop,
+			startExpand( wrapper ),
 		];
 		started.set( wrapper, () => stops.forEach( ( stop ) => stop?.() ) );
 	} );

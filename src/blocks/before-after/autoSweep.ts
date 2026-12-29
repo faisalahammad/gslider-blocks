@@ -218,6 +218,9 @@ const initAutoSweep = ( wrapper: HTMLElement ) => {
 		if (
 			isReduced ||
 			isPaused ||
+			// The large view: the visitor looks at the details there. The focus
+			// goes into it and out of it, which calls this.
+			frame.closest( 'dialog' ) ||
 			! isInView ||
 			document.hidden ||
 			( isHovered && ! isHoverFree ) ||
@@ -306,6 +309,9 @@ const initAutoSweep = ( wrapper: HTMLElement ) => {
 
 	const onFocus = () => {
 		isFocusFree = false;
+		// The large view moves the picture away from under the mouse, and back.
+		// No event tells that the mouse has left it then.
+		isHovered = isHovered && area.matches( ':hover' );
 		sync();
 	};
 

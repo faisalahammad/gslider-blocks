@@ -255,31 +255,60 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
 
             $labels = false !== ( $attributes['showLabels'] ?? true ) ? $names : array();
 
+            $is_expandable = CompareType::uses( $type, 'expand' ) && true === ( $attributes['showExpandButton'] ?? false );
+            $middle        = 'three' === $type ? self::render_image( $item, 'middle', $size, $attributes ) : '';
+            $images        = $before . $middle . $after . ( $is_expandable ? self::render_expand_button() : '' );
+
             switch ( $type ) {
                 case 'fade':
-                    $picture = self::render_fade( $before . $after, $labels, $start, $value_text, $attributes );
+                    $picture = self::render_fade( $images, $labels, $start, $value_text, $attributes );
                     break;
                 case 'switch':
-                    $picture = self::render_switch( $before . $after, $labels, $names, $attributes );
+                    $picture = self::render_switch( $images, $labels, $names, $attributes );
                     break;
                 case 'three':
-                    $images  = $before . self::render_image( $item, 'middle', $size, $attributes ) . $after;
                     $picture = self::render_three( $images, $labels, $before_label, $after_label, $attributes );
                     break;
                 case 'sideBySide':
                     $picture = SideBySide::render( compact( 'before', 'after' ), $labels, self::size_of( self::image_of( $item, 'after', $size ), $size ), self::render_watermark( $attributes ) );
                     break;
                 case 'spotlight':
-                    $picture = self::render_spotlight( $before . $after, self::render_watermark( $attributes ) );
+                    $picture = self::render_spotlight( $images, self::render_watermark( $attributes ) );
                     break;
                 case 'diagonal': // The stylesheet cuts it another way.
                 case 'curve':
                 case 'filter': // The stylesheet has the filter.
                 default:
-                    $picture = self::render_wipe( $before . $after, $labels, $start, $value_text, $attributes );
+                    $picture = self::render_wipe( $images, $labels, $start, $value_text, $attributes );
             }
 
-            return '<figure class="gslider-before-after">' . $picture . self::render_caption( ItemDefaults::complete( $item ), $names ) . '</figure>';
+            return '<figure class="gslider-before-after">' . $picture . ( $is_expandable ? self::render_dialog() : '' ) . self::render_caption( ItemDefaults::complete( $item ), $names ) . '</figure>';
+        }
+
+        /**
+         * Renders the button that opens the comparison large. The script shows it: without one it would do nothing.
+         *
+         * @since 1.2.6
+         *
+         * @return string The button.
+         */
+        private static function render_expand_button(): string {
+            return '<button type="button" class="gslider-before-after-expand" aria-haspopup="dialog" aria-label="' . esc_attr( __( 'Enlarge comparison', 'gslider-blocks' ) ) . '" hidden>'
+                . '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button>';
+        }
+
+        /**
+         * Renders the empty dialog of the large view. The script moves the comparison into it.
+         *
+         * @since 1.2.6
+         *
+         * @return string The dialog.
+         */
+        private static function render_dialog(): string {
+            // It stands in the slide around it too: a press in it is none for the slider.
+            return '<dialog class="gslider-before-after-dialog swiper-no-swiping" aria-label="' . esc_attr( __( 'Enlarged comparison', 'gslider-blocks' ) ) . '">'
+                . '<button type="button" class="gslider-before-after-close" aria-label="' . esc_attr( __( 'Close', 'gslider-blocks' ) ) . '">'
+                . '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></dialog>';
         }
 
         /**
@@ -287,7 +316,7 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
          *
          * @since 1.2.6
          *
-         * @param string                $images     Both images.
+         * @param string                $images     Both images, and the button that opens them large.
          * @param array<string, string> $labels     The label of each side, empty when they are off.
          * @param int                   $start      Start position on the desktop, in percent.
          * @param string                $value_text Value text with `{value}` in it.
@@ -307,7 +336,7 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
          *
          * @since 1.2.6
          *
-         * @param string                $images       The three images.
+         * @param string                $images       The three images, and the button that opens them large.
          * @param array<string, string> $labels       The label of each image, empty when they are off.
          * @param string                $before_label Typed label of the before image, as typed_text() gives it.
          * @param string                $after_label  Typed label of the after image.
@@ -375,7 +404,7 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
          *
          * @since 1.2.6
          *
-         * @param string                $images     Both images.
+         * @param string                $images     Both images, and the button that opens them large.
          * @param array<string, string> $labels     The label of each side, empty when they are off.
          * @param int                   $start      Start position on the desktop, in percent.
          * @param string                $value_text Value text with `{value}` in it.
@@ -409,7 +438,7 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
          *
          * @since 1.2.6
          *
-         * @param string $images Both images.
+         * @param string $images Both images, and the button that opens them large.
          * @param string $mark   The watermark, or an empty string.
          * @return string The frame and the button.
          */
@@ -433,7 +462,7 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
          *
          * @since 1.2.6
          *
-         * @param string                $images     Both images.
+         * @param string                $images     Both images, and the button that opens them large.
          * @param array<string, string> $labels     The label of each side, empty when they are off.
          * @param array<string, string> $words      The name of each side, also when the labels are off.
          * @param array                 $attributes Block attributes.

@@ -9,6 +9,8 @@
 /**
  * `hover`: the comparison follows the mouse, one way of `moveOn`.
  * `labelPlace`: when and where the labels show on the picture.
+ * `expand`: a button opens the comparison large. Side by Side has two pictures and
+ * nothing to move: on a phone they would hardly get larger.
  */
 export const FEATURES = [
 	'startPosition',
@@ -19,6 +21,7 @@ export const FEATURES = [
 	'hover',
 	'movement',
 	'labelPlace',
+	'expand',
 ] as const;
 
 type Feature = ( typeof FEATURES )[ number ];
@@ -36,13 +39,20 @@ export type CompareType =
 
 const USES: Record< CompareType, readonly Feature[] > = {
 	wipe: FEATURES,
-	fade: [ 'startPosition', 'moveOn', 'hover', 'movement' ],
-	switch: [ 'labelPlace' ],
+	fade: [ 'startPosition', 'moveOn', 'hover', 'movement', 'expand' ],
+	switch: [ 'labelPlace', 'expand' ],
 	diagonal: FEATURES,
 	curve: FEATURES,
-	three: [ 'direction', 'swapSides', 'handle', 'moveOn', 'labelPlace' ],
+	three: [
+		'direction',
+		'swapSides',
+		'handle',
+		'moveOn',
+		'labelPlace',
+		'expand',
+	],
 	sideBySide: [ 'swapSides' ],
-	spotlight: [],
+	spotlight: [ 'expand' ],
 	filter: FEATURES,
 };
 

@@ -36,4 +36,9 @@
 	&.has-scroll-move figure.gslider-before-after {
 		animation: none;
 	}
+
+	/* The script of the page shows it. Here it opens nothing. */
+	.gslider-before-after-frame .gslider-before-after-expand[hidden] {
+		display: grid;
+	}
 }

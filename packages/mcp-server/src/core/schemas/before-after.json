@@ -8,7 +8,7 @@
   "slideField": "items",
   "presets": [],
   "allowedEffects": {},
-  "totalAttributes": 173,
+  "totalAttributes": 174,
   "slideItemSchema": {
     "type": "object",
     "properties": {
@@ -338,6 +338,10 @@
         "Tablet": 100,
         "Mobile": 100
       }
+    },
+    "showExpandButton": {
+      "type": "boolean",
+      "default": false
     },
     "showLabels": {
       "type": "boolean",

@@ -70,6 +70,7 @@ const ComparisonPanel = ( {
 		startPosition,
 		moveOn,
 		hoverReturn,
+		showExpandButton,
 	} = attributes;
 	const uses = ( feature: Parameters< typeof usesFeature >[ 1 ] ) =>
 		usesFeature( compareType, feature );
@@ -223,6 +224,19 @@ const ComparisonPanel = ( {
 						/>
 					) }
 				</>
+			) }
+			{ uses( 'expand' ) && (
+				<ToggleControl
+					label={ __( 'Show Expand Button', 'gslider-blocks' ) }
+					help={ __(
+						'A button in the corner opens the comparison large. It works the same there.',
+						'gslider-blocks'
+					) }
+					checked={ showExpandButton === true }
+					onChange={ ( value ) =>
+						setAttributes( { showExpandButton: value } )
+					}
+				/>
 			) }
 		</PanelBody>
 	);

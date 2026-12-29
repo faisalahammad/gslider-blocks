@@ -2,6 +2,7 @@
 import { __ } from '@wordpress/i18n';
 import type { ComponentType, CSSProperties } from 'react';
 import savedText from '@Carousel/savedText';
+import { usesFeature } from '../compareTypes/features';
 import type { CompareType } from '../compareTypes/features';
 import type { LibraryImages } from '../imageOf';
 import { CENTER } from '../items';
@@ -9,6 +10,7 @@ import shownComparison from '../shownComparison';
 import startPositions from '../startPosition';
 import type { BeforeAfterAttributes, Focus, ImageSide } from '../types';
 import Caption from './Caption';
+import { ExpandButton, ExpandDialog } from './Expand';
 import FadeStage from './stages/FadeStage';
 import SideBySideStage from './stages/SideBySideStage';
 import SpotlightStage from './stages/SpotlightStage';
@@ -52,6 +54,7 @@ interface ComparisonProps {
 				| 'autoSweepTo'
 				| 'showPauseButton'
 				| 'moveWithScroll'
+				| 'showExpandButton'
 			>
 		> &
 		WatermarkAttributes;
@@ -117,6 +120,9 @@ const Comparison = ( { attributes, media = {} }: ComparisonProps ) => {
 		/>
 	);
 
+	const isExpandable =
+		usesFeature( compareType, 'expand' ) &&
+		attributes.showExpandButton === true;
 	const Stage = STAGES[ compareType ];
 
 	return (
@@ -127,6 +133,7 @@ const Comparison = ( { attributes, media = {} }: ComparisonProps ) => {
 						{ image( 'before' ) }
 						{ isThree && image( 'middle' ) }
 						{ image( 'after' ) }
+						{ isExpandable && <ExpandButton /> }
 					</>
 				}
 				image={ image }
@@ -145,6 +152,7 @@ const Comparison = ( { attributes, media = {} }: ComparisonProps ) => {
 				valueText={ valueText }
 				attributes={ attributes }
 			/>
+			{ isExpandable && <ExpandDialog /> }
 			<Caption
 				item={ item }
 				typedLabels={ typedLabels }

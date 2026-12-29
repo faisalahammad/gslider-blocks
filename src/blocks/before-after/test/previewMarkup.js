@@ -267,6 +267,16 @@ describe( 'The markup of the editor preview', () => {
 		expect( html.match( /<img /g ) ).toHaveLength( 2 );
 	} );
 
+	it( 'has a button for the large view only when the setting is on', () => {
+		const [ { attributes } ] = cases;
+		const off = print( { attributes } );
+		for ( const showExpandButton of [ false, 'true', 1, null ] ) {
+			expect(
+				print( { attributes: { ...attributes, showExpandButton } } )
+			).toBe( off );
+		}
+	} );
+
 	it( 'is empty without a complete comparison', () => {
 		expect(
 			renderToStaticMarkup( <Comparison attributes={ defaults } /> )

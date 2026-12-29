@@ -1,0 +1,212 @@
+/*
+ * The large view: a button in the top end corner of the frame, and the dialog
+ * into which the script moves the comparison. The labels make room for the
+ * button as for the pause button, see `_pause-button.scss`.
+ */
+
+@use "../../../carousel/styles/focus-ring" as *;
+
+$button: 36px;
+$edge: 12px;
+
+/* Seen on any picture: white, with a dark edge and a dark sign. */
+@mixin round-button {
+	display: grid;
+	place-items: center;
+
+	&,
+	&:hover,
+	&:focus,
+	&:active {
+		position: absolute;
+		top: $edge;
+		inset-inline-end: $edge;
+		box-sizing: border-box;
+		width: $button;
+		min-width: 0;
+		height: $button;
+		min-height: 0;
+		margin: 0;
+		padding: 0;
+		border: 0;
+		border-radius: 50%;
+		background: #fff;
+		box-shadow: 0 0 0 1.5px rgba(14, 18, 22, 0.7);
+		color: #0e1216;
+		cursor: pointer;
+	}
+
+	/* A finger needs 44px. */
+	&::after {
+		content: "";
+		position: absolute;
+		inset: -4px;
+	}
+
+	svg {
+		display: block;
+		width: 16px;
+		height: 16px;
+		fill: none;
+		stroke: currentcolor;
+		stroke-width: 2;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+		pointer-events: none;
+	}
+
+	&:focus-visible {
+
+		@include focus-ring;
+	}
+
+	@media (forced-colors: active) {
+
+		&,
+		&:hover,
+		&:focus,
+		&:active {
+			border: 2px solid ButtonText;
+			background: ButtonFace;
+			color: ButtonText;
+		}
+	}
+}
+
+.gslider-before-after-wrapper {
+
+	.gslider-before-after-expand {
+		z-index: 4;
+
+		@include round-button;
+
+		/* The end of the page, whichever way the frame goes. */
+		direction: var(--gslider-ba-page-flow);
+
+		&[hidden] {
+			display: none;
+		}
+
+		@media print {
+			display: none;
+		}
+	}
+
+	&:has(.gslider-before-after-expand) {
+		--gslider-ba-buttons: 48px;
+
+		/* Both buttons: the pause button stands beside this one. */
+		&:has(.gslider-play-pause:not([hidden])) {
+			--gslider-ba-buttons: 92px;
+		}
+
+		.gslider-play-pause {
+			inset-inline-end: $edge + $button + 8px;
+		}
+
+		/* A watermark in the same corner stands below the button. */
+		.gslider-before-after-watermark.is-top-end {
+			--gslider-ba-mark-top: max(var(--gslider-ba-mark-edge), #{$edge + $button + 8px});
+		}
+	}
+
+	.gslider-before-after-dialog {
+
+		/* 1 for a type with words or buttons above or under the frame. */
+		--gslider-ba-below: 0;
+		--gslider-ba-room: 88vh;
+
+		/* Only the button that closes it. */
+		--gslider-ba-buttons: 48px;
+
+		box-sizing: border-box;
+		width: min(92vw, (var(--gslider-ba-room) - var(--gslider-ba-below) * 64px) * var(--gslider-ba-ratio, 1.5));
+		max-width: none;
+
+		/* As high as the comparison: a press beside it closes the dialog. */
+		height: fit-content;
+		max-height: none;
+		margin: auto;
+		padding: 0;
+		border: 0;
+		background: none;
+		color: #fff;
+		overflow: visible;
+
+		/* A finger does not scroll the page behind. */
+		&,
+		&::backdrop {
+			touch-action: pinch-zoom;
+		}
+
+		/* It moves a zoomed view, by the rules of the picture on the page. */
+		&.is-zoomed,
+		&.is-zoomed::backdrop {
+			touch-action: auto;
+		}
+
+		/* Safari gives it the focus after a tap on the picture. */
+		&:focus {
+			outline: none;
+		}
+
+		/* Without the bar of the browser at the bottom of a phone. */
+		@supports (height: 1dvh) {
+			--gslider-ba-room: 88dvh;
+		}
+
+		&::backdrop {
+			background: rgba(14, 18, 22, 0.88);
+		}
+
+		/* No movement goes on in here, so there is nothing to pause. */
+		.gslider-before-after-expand,
+		.gslider-play-pause {
+			display: none;
+		}
+	}
+
+	&:is(.is-type-fade, .is-type-switch, .is-type-spotlight) .gslider-before-after-dialog {
+		--gslider-ba-below: 1;
+	}
+
+	/* The lens grows with the window, and is never smaller than on the page. */
+	&.is-type-spotlight .gslider-before-after-dialog {
+		--gslider-ba-lens-size: max(var(--gslider-ba-lens, var(--gslider-ba-lens-default)), 30vmin);
+	}
+
+	/* The largest width of the block is for its place on the page. */
+	.gslider-before-after-dialog[open] > :not(button) {
+		max-width: none;
+	}
+
+	.gslider-before-after-close {
+		z-index: 5;
+
+		@include round-button;
+	}
+
+	/* The two buttons of a switch are above the frame: this one is beside them. */
+	.gslider-before-after-dialog .gslider-before-after-switch {
+		padding-inline: $edge + $button + 8px;
+
+		~ .gslider-before-after-close {
+			top: 0;
+		}
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+
+		.gslider-before-after-dialog[open],
+		.gslider-before-after-dialog[open]::backdrop {
+			animation: gslider-ba-open 200ms ease-out;
+		}
+	}
+}
+
+@keyframes gslider-ba-open {
+
+	from {
+		opacity: 0;
+	}
+}

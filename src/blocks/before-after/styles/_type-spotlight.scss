@@ -116,11 +116,11 @@ $place: var(--gslider-ba-x, 50%) var(--gslider-ba-y, 50%);
 				0 0 0 1px Canvas,
 				inset 0 0 0 1px Canvas;
 		}
+	}
 
-		&:has(:focus-visible) {
+	&:not(.is-pointer-focus) .gslider-before-after-lens:has(:focus-visible) {
 
-			@include focus-ring;
-		}
+		@include focus-ring;
 	}
 
 	/* The keys and a screen reader use them. Each has a half of the lens. */
