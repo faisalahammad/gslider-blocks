@@ -157,7 +157,7 @@ const COLLECTION = presetValues( 'collection-carousel' );
 
 /** Groups that are 1100 px and 700 px wide in a wide window. */
 const PLACES =
-	'<!-- wp:html --><style>@media (min-width: 1200px) { body .e2e-wide { width: 1100px; max-width: none; margin-inline: calc(50% - 550px); } body .e2e-column { width: 700px; max-width: none; } }</style><!-- /wp:html -->';
+	'<!-- wp:html --><style>@media (min-width: 1200px) { body .e2e-wide { width: 1100px; max-width: none; margin-inline: calc(50% - 550px); } body .e2e-column { width: 700px; max-width: none; } } body .e2e-small { width: 180px; }</style><!-- /wp:html -->';
 
 /**
  * A preset with a button on the picture, where the picture is small: in a
@@ -168,7 +168,8 @@ const PLACES =
  * @return {Array} Blocks and the markup around them.
  */
 const smallPlaces = ( values ) => [
-	'<!-- wp:group --><div class="wp-block-group" style="width: 180px">',
+	PLACES,
+	'<!-- wp:group {"className":"e2e-small"} --><div class="wp-block-group e2e-small">',
 	comparison( values, { captionHtml: 'A kitchen.' } ),
 	'</div><!-- /wp:group -->',
 	comparisons(

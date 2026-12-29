@@ -2659,7 +2659,10 @@ test.describe( 'an image slider with autoplay stands still', () => {
 			content: 'body { padding-bottom: 3000px }',
 		} );
 		await expectMoves( slider );
-		await page.evaluate( () => window.scrollTo( 0, 2500 ) );
+		// From the slider on: the menu above it grows with every test page.
+		await slider.root.evaluate( ( element ) =>
+			window.scrollBy( 0, element.getBoundingClientRect().bottom + 200 )
+		);
 		await expectStill( page, slider );
 		// Not to the top: the menu there lists every test page, so it can be
 		// higher than the window.
