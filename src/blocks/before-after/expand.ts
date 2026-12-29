@@ -301,7 +301,8 @@ const initExpand = ( wrapper: HTMLElement, button: HTMLElement ) => {
 		// In a query container, Safari first lays the placeholder out without a
 		// height, which scrolls a page near its end.
 		putPageBack();
-		// Under a content the frame has another ratio than in here.
+		// Under a content, or wide on the page, the frame has another ratio than
+		// in here.
 		tellRatio();
 		releases.push( askForLargeFiles( frame, ratio ) );
 

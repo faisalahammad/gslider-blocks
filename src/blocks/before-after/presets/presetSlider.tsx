@@ -1,12 +1,32 @@
 import { __ } from '@wordpress/i18n';
-import { baseStyles, presetAttributes } from './baseStyles';
+import { allDevices, baseStyles, box, presetAttributes } from './baseStyles';
 import type { Preset, PresetStyles } from './baseStyles';
 
-/** The look of a new block. */
+/** The corners of the frame. */
+const corners = box( '16' );
+
+/**
+ * The look of a new block. What no setting can say is in
+ * `styles/_preset-slider-classic.scss`.
+ */
 const classicStyles: PresetStyles = {
 	...baseStyles,
 	presetStyle: 'slider',
 	presetLayout: 'classic',
+
+	aspectRatio: { Desktop: '16/9', Tablet: '16/9', Mobile: '4/3' },
+	frameBorderRadiusDesktop: corners,
+	frameBorderRadiusTablet: corners,
+	frameBorderRadiusMobile: corners,
+
+	handleSize: allDevices( '44' ),
+	dividerWidth: allDevices( '2' ),
+	hintOnView: true,
+
+	labelColor: '#ffffff',
+	labelBackgroundColor: '#0e1216b3',
+	labelFontSize: allDevices( '13' ),
+	labelFontWeight: '600',
 };
 
 /**

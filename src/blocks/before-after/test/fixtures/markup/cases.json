@@ -2651,5 +2651,63 @@
 				}
 			]
 		}
+	},
+	{
+		"name": "preset-slider-classic",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"aspectRatio": {
+				"Desktop": "16/9",
+				"Tablet": "16/9",
+				"Mobile": "4/3"
+			},
+			"frameBorderRadiusDesktop": {
+				"top": "16",
+				"right": "16",
+				"bottom": "16",
+				"left": "16"
+			},
+			"frameBorderRadiusDesktopCssStyle": "16px 16px 16px 16px",
+			"frameBorderRadiusTablet": {
+				"top": "16",
+				"right": "16",
+				"bottom": "16",
+				"left": "16"
+			},
+			"frameBorderRadiusTabletCssStyle": "16px 16px 16px 16px",
+			"frameBorderRadiusMobile": {
+				"top": "16",
+				"right": "16",
+				"bottom": "16",
+				"left": "16"
+			},
+			"frameBorderRadiusMobileCssStyle": "16px 16px 16px 16px",
+			"handleSize": {
+				"Desktop": "44",
+				"Tablet": "44",
+				"Mobile": "44"
+			},
+			"dividerWidth": {
+				"Desktop": "2",
+				"Tablet": "2",
+				"Mobile": "2"
+			},
+			"hintOnView": true,
+			"labelColor": "#ffffff",
+			"labelBackgroundColor": "#0e1216b3",
+			"labelFontSize": {
+				"Desktop": "13",
+				"Tablet": "13",
+				"Mobile": "13"
+			},
+			"labelFontWeight": "600",
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeUrl": "https://example.com/before.jpg",
+					"afterUrl": "https://example.com/after.jpg"
+				}
+			]
+		}
 	}
 ]

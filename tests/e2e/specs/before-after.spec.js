@@ -980,14 +980,18 @@ test( 'before-after: an up/down divider is the same on a right-to-left page', as
 	expect( await look( comparison ) ).toBe( expected );
 } );
 
-for ( const colorScheme of [ 'light', 'dark' ] ) {
-	test( `before-after: shows its control in forced colors: ${ colorScheme }`, async ( {
+for ( const [ colorScheme, slug ] of [
+	[ 'light', 'before-after' ],
+	[ 'dark', 'before-after' ],
+	[ 'light', 'before-after-preset-slider-classic' ],
+] ) {
+	test( `before-after: shows its control in forced colors: ${ colorScheme }, ${ slug }`, async ( {
 		page,
 		browserName,
 	} ) => {
 		test.skip( browserName === 'webkit', 'It has no forced colors.' );
 		await page.emulateMedia( { forcedColors: 'active', colorScheme } );
-		const comparison = await open( page );
+		const comparison = await open( page, slug );
 		// With a key, so that the ring shows.
 		await comparison.input.focus();
 		await page.keyboard.press( 'ArrowRight' );
@@ -1376,4 +1380,166 @@ test( 'before-after: a caption and the credits stand under the picture, without 
 	const box = await caption.boundingBox();
 	expect( box.y ).toBeGreaterThanOrEqual( frame.y + frame.height );
 	await comparison.drag( 30 );
+} );
+
+/** The page of the preset Slider, layout Classic. */
+const CLASSIC = 'before-after-preset-slider-classic';
+
+/**
+ * Size and corners of the frame, and where the labels and the handle stand in it.
+ *
+ * @param {Comparison} comparison The comparison.
+ * @return {Promise<Object>} In px; `room` is the width the frame could have.
+ */
+const lookOf = ( { root } ) =>
+	root.evaluate( ( wrapper ) => {
+		const find = ( name ) =>
+			wrapper.querySelector( `.gslider-before-after-${ name }` );
+		const frame = find( 'frame' ).getBoundingClientRect();
+		const inFrame = ( name ) => {
+			const box = find( name ).getBoundingClientRect();
+			return {
+				left: Math.round( box.left - frame.left ),
+				right: Math.round( frame.right - box.right ),
+				top: Math.round( box.top - frame.top ),
+				bottom: Math.round( frame.bottom - box.bottom ),
+				height: Math.round( box.height ),
+			};
+		};
+		return {
+			room: Math.round( wrapper.getBoundingClientRect().width ),
+			width: Math.round( frame.width ),
+			height: Math.round( frame.height ),
+			ratio: frame.width / frame.height,
+			corners: window.getComputedStyle( find( 'frame' ) ).borderRadius,
+			before: inFrame( 'label.is-before' ),
+			after: inFrame( 'label.is-after' ),
+			handle: inFrame( 'handle' ),
+		};
+	} );
+
+for ( const [ width, ratio ] of [
+	[ 1280, 16 / 9 ],
+	[ 820, 16 / 9 ],
+	[ 390, 4 / 3 ],
+] ) {
+	test( `before-after: Slider with Classic has its look at ${ width } px`, async ( {
+		page,
+	} ) => {
+		await page.setViewportSize( { width, height: 900 } );
+		await page.goto( `/${ CLASSIC }/` );
+		const look = await lookOf( await new Comparison( page ).ready() );
+		expect( look.width ).toBe( look.room );
+		expect( look.ratio ).toBeCloseTo( ratio, 1 );
+		expect( look.corners ).toBe( '16px' );
+		expect( look.handle.height ).toBe( 44 );
+		expect( look.before ).toMatchObject( {
+			left: 14,
+			bottom: 14,
+			height: 28,
+		} );
+		expect( look.after ).toMatchObject( {
+			right: 14,
+			bottom: 14,
+			height: 28,
+		} );
+
+		// Up and down, each label stands in a corner of its own image.
+		const upright = await lookOf(
+			await new Comparison( page, 2, true ).ready()
+		);
+		expect( upright.before ).toMatchObject( { left: 14, top: 14 } );
+		expect( upright.after ).toMatchObject( { right: 14, bottom: 14 } );
+	} );
+}
+
+test( 'before-after: Slider with Classic at full width fits a low window, not in the large view', async ( {
+	page,
+} ) => {
+	await page.setViewportSize( { width: 1280, height: 400 } );
+	await page.goto( `/${ CLASSIC }/` );
+	const comparison = await new Comparison( page, 1 ).ready();
+	const look = await lookOf( comparison );
+	expect( look.height ).toBe( 320 );
+	expect( look.width ).toBeGreaterThan( 1200 );
+	expect( look.width ).toBe( look.room );
+	await comparison.root.locator( '.gslider-before-after-expand' ).click();
+	await expect
+		.poll( async () => ( await lookOf( comparison ) ).height )
+		.toBeGreaterThan( 330 );
+	await page.keyboard.press( 'Escape' );
+
+	// At normal width the author's ratio holds, however high it is.
+	for ( const [ index, ratio ] of [
+		[ 3, 3 / 4 ],
+		[ 4, 9 / 16 ],
+	] ) {
+		const upright = await lookOf(
+			await new Comparison( page, index ).ready()
+		);
+		expect( upright.ratio ).toBeCloseTo( ratio, 2 );
+		expect( upright.width ).toBe( upright.room );
+	}
+
+	// Without a ratio the picture gives the height, and is not cut.
+	await page.goto( '/before-after/' );
+	const plain = await lookOf( await new Comparison( page ).ready() );
+	expect( plain.height ).toBeGreaterThan( 330 );
+	expect( plain.corners ).toBe( '0px' );
+} );
+
+for ( const dir of [ 'ltr', 'rtl' ] ) {
+	test( `before-after: Slider with Classic works with the mouse and keys, ${ dir }`, async ( {
+		page,
+	} ) => {
+		// Without the hint, which moves the divider by itself.
+		await page.emulateMedia( { reducedMotion: 'reduce' } );
+		const comparison =
+			dir === 'rtl'
+				? await openRightToLeft( page, CLASSIC )
+				: await open( page, CLASSIC );
+		const { before } = await lookOf( comparison );
+		expect( before[ dir === 'rtl' ? 'right' : 'left' ] ).toBe( 14 );
+
+		await comparison.drag( 30, 70 );
+		await page.mouse.click( ...( await comparison.point( 20 ) ) );
+		await comparison.expectAt( dir === 'rtl' ? 80 : 20 );
+
+		// The whole handle stays in the frame at both ends.
+		for ( const [ key, value ] of [
+			[ 'Home', 0 ],
+			[ 'End', 100 ],
+		] ) {
+			await comparison.input.press( key );
+			await comparison.expectAt( value );
+			const { handle } = await lookOf( comparison );
+			expect( Math.min( handle.left, handle.right ) ).toBe( 6 );
+		}
+		// Towards the side of the before image.
+		await comparison.input.press(
+			dir === 'rtl' ? 'ArrowRight' : 'ArrowLeft'
+		);
+		await expect( comparison.input ).not.toHaveValue( '100' );
+
+		// It gives way while it is held.
+		await expect( comparison.handle ).toHaveCSS( 'scale', 'none' );
+		const box = await comparison.handle.boundingBox();
+		await page.mouse.move( box.x + 22, box.y + 22 );
+		await page.mouse.down();
+		await page.mouse.move( ...( await comparison.point( 50 ) ) );
+		await expect( comparison.handle ).toHaveCSS( 'scale', '0.94' );
+		await page.mouse.up();
+		await expect( comparison.handle ).toHaveCSS( 'scale', 'none' );
+	} );
+}
+
+test.describe( 'before-after: Slider with Classic on a phone', () => {
+	test.use( { viewport: { width: 390, height: 844 }, hasTouch: true } );
+
+	test( 'a tap moves the divider', async ( { page } ) => {
+		await page.emulateMedia( { reducedMotion: 'reduce' } );
+		const comparison = await open( page, CLASSIC );
+		await page.touchscreen.tap( ...( await comparison.point( 25 ) ) );
+		await comparison.expectAt( 25 );
+	} );
 } );

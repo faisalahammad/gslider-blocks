@@ -8,7 +8,9 @@
 /**
  * Internal dependencies
  */
+import buildPresetUpdates from '../../../../carousel/inspector/buildPresetUpdates';
 import allDefinitions from '../../attributes';
+import { BEFORE_AFTER_PRESETS } from '../../preset';
 import labelDefinitions from '../../attributes/labelAttributes';
 import handleDefinitions from '../../attributes/handleAttributes';
 import frameDefinitions from '../../attributes/frameAttributes';
@@ -388,6 +390,13 @@ export default [
 			...defaults,
 			collectionLayout: 'carousel',
 			items: [ {}, {} ],
+		},
+	},
+	{
+		name: 'preset-slider-classic',
+		attributes: {
+			...defaults,
+			...buildPresetUpdates( 'slider', defaults, BEFORE_AFTER_PRESETS ),
 		},
 	},
 ];

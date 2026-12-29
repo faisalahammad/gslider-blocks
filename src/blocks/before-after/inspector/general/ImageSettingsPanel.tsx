@@ -73,7 +73,7 @@ const ImageSettingsPanel = ( {
 			/>
 			<p className="components-base-control__help">
 				{ __(
-					'Original has the ratio of the after image. On a tablet or a phone it means: as on the larger device.',
+					'Original has the ratio of the after image. On a tablet or a phone it means: as on the larger device. A wide or full-width frame is never higher than the screen allows.',
 					'gslider-blocks'
 				) }
 			</p>

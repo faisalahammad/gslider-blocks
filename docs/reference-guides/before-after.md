@@ -51,6 +51,9 @@ The block is in the inserter, unless it is switched off in the dashboard. Its pr
 | `src/blocks/before-after/expand.ts`, `components/Expand.tsx`, `styles/_expand.scss` | The setting "Show Expand Button": `startExpand()` moves the comparison into a dialog and back |
 | `components/Case.tsx`, `components/CaseContent.tsx`, `styles/_case.scss` | The comparison with its content, as `BeforeAfterRenderer::render_case()` prints it |
 | `src/blocks/before-after/preset.ts`, `presets/` | The presets with their layouts, and in `presets/baseStyles.ts` the values each one starts from |
+| `src/blocks/before-after/variations.ts` | What the inserter adds: the block with the values of Slider with Classic, made from the preset itself |
+| `src/blocks/before-after/styles/_preset-slider-classic.scss` | What no setting says of Slider with Classic: the handle while it is held, and the limit of `styles/_fit-screen.scss` |
+| `src/blocks/before-after/styles/_fit-screen.scss` | A wide or full-width frame with a ratio is never higher than the screen allows; at normal width the ratio always holds |
 | `src/blocks/before-after/presetName.ts`, `attributes/presetAttributes.ts` | The names of the preset and the layout; mirrors `BeforeAfterRenderer::preset_classes()` |
 | `inspector/general/PresetPanel.tsx`, `inspector/general/LayoutControls.tsx`, `components/PresetToolbar.tsx`, `useApplyPreset.ts` | Panel "Presets", the choice of a layout, the same presets in the toolbar, and one undo step per choice |
 | `components/caseFields.tsx` | The fields for the title and the text in the canvas of a selected block |
@@ -234,7 +237,7 @@ So structure and behavior belong in `style.scss` and in the script. `blockStyle`
 | `tests/phpunit/RestApi/BlockParserTest.php` | The REST output and the generated defaults (`composer test`) |
 | `tests/e2e/specs/before-after.spec.js` | The block in a real browser, on the pages `before-after*` of `tests/e2e/site/`: mouse, finger, keys, Back button, two blocks, hidden containers, late images, a sticky bar, right-to-left, forced colors, reduced motion, no scripts (`npm run test:e2e -- -g before-after`) |
 | `tests/e2e/specs/before-after-video.spec.js` | Two videos: the button, the divider while they play, the step, the loop, the start in view, the large view and the place of the button. WebKit for Linux plays no files, so it skips them |
-| `tests/e2e/specs/editor.spec.js` | The inserter offers the block, and not while it is switched off in the dashboard; the first click only selects the block; a drag does not mark the post as changed; the images can be changed in a locked pattern; the presets in the panel and in the toolbar |
+| `tests/e2e/specs/editor.spec.js` | The inserter offers the block, and not while it is switched off in the dashboard; the first click only selects the block; a drag does not mark the post as changed; the images can be changed in a locked pattern; the presets in the panel and in the toolbar; a block from the inserter has the look of the default preset, and an older one keeps its own |
 
 `test/fixtures/content/author.html` holds a block as the editor saves it. The browser tests store it as an Author, whose content WordPress filters, and the test "works on a page that an Author saves" uses that page. A new setting gets its own test in `before-after.spec.js`, and a page of its own when it needs one. See the [README of the browser tests](../../tests/e2e/README.md).
 
@@ -242,7 +245,7 @@ So structure and behavior belong in `style.scss` and in the script. `blockStyle`
 
 ## 9. Rules for a pull request
 
-1. PHP renders the block. A released attribute is never renamed, retyped or given a new default.
+1. PHP renders the block. A released attribute is never renamed, retyped or given a new default. A block without a preset prints the classes of Slider with Classic, so once the block is released, a rule under these two classes reaches every live block that has no other preset.
 2. The editor and PHP print the same markup. New markup comes with a new case in the markup files.
 3. Every setting uses a control from `src/components/` as it is. Nothing in that folder changes.
 4. Code another block could use goes to `src/carousel/` or `includes/Carousel/` and names no block. An edit to a shared file comes with proof that the other blocks are unchanged.

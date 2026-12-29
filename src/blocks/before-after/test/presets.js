@@ -30,8 +30,10 @@ import PresetPanel from '../inspector/general/PresetPanel';
 import { BEFORE_AFTER_PRESETS, DEFAULT_PRESET, presetStyles } from '../preset';
 import { baseStyles, box } from '../presets/baseStyles';
 import save from '../save';
+import variations from '../variations';
 import wrapperProps from '../wrapperProps';
 import carouselAttributes from '../../../carousel/attributes/carouselAttributes';
+import cases from './fixtures/markup/cases.json';
 import { registerForTest } from '../../../test/helpers/savedContent';
 
 const defaults = Object.fromEntries(
@@ -62,7 +64,7 @@ const MADE_UP = [
 		value: 'one',
 		label: 'One',
 		styles: {
-			...presetStyles[ DEFAULT_PRESET ],
+			...baseStyles,
 			presetStyle: 'made-up',
 			presetLayout: 'one',
 			compareType: 'fade',
@@ -73,7 +75,7 @@ const MADE_UP = [
 		value: 'two',
 		label: 'Two',
 		styles: {
-			...presetStyles[ DEFAULT_PRESET ],
+			...baseStyles,
 			presetStyle: 'made-up',
 			presetLayout: 'two',
 			labelColor: '#111111',
@@ -160,10 +162,7 @@ describe( 'A layout', () => {
 		);
 	} );
 
-	it( 'is a new block for Slider with Classic', () => {
-		expect(
-			apply( defaults, BEFORE_AFTER_PRESETS[ 0 ].layouts[ 0 ] )
-		).toEqual( defaults );
+	it( 'starts from the defaults', () => {
 		// A post leaves out a value that reads the same as the default.
 		Object.entries( baseStyles ).forEach( ( [ name, value ] ) =>
 			expect( [ name, JSON.stringify( value ) ] ).toEqual( [
@@ -171,6 +170,26 @@ describe( 'A layout', () => {
 				JSON.stringify( defaults[ name ] ),
 			] )
 		);
+	} );
+} );
+
+describe( 'A block from the inserter', () => {
+	const picked = apply( defaults, BEFORE_AFTER_PRESETS[ 0 ].layouts[ 0 ] );
+
+	it( 'is one with the default preset picked, and is named as the block', () => {
+		expect( variations ).toHaveLength( 1 );
+		const [ { isDefault, title, attributes: values } ] = variations;
+		expect( isDefault ).toBe( true );
+		expect( title ).toBe( metadata.title );
+		expect( { ...defaults, ...values } ).toEqual( picked );
+	} );
+
+	// The browser tests take their page from the same case.
+	it( 'has the values of the markup case', () => {
+		const { blockId, items, ...values } = cases.find(
+			( { name } ) => name === 'preset-slider-classic'
+		).attributes;
+		expect( { ...defaults, ...values } ).toEqual( picked );
 	} );
 } );
 
@@ -347,7 +366,10 @@ describe( 'The panel', () => {
 			container.querySelector( '.gslider-preset-selector-card' ).click()
 		);
 		expect( [ writes, isStep() ] ).toEqual( [ 1, true ] );
-		expect( stored() ).toEqual( { ...defaults, ...own } );
+		expect( stored() ).toEqual( {
+			...apply( defaults, BEFORE_AFTER_PRESETS[ 0 ].layouts[ 0 ] ),
+			...own,
+		} );
 		render();
 		expect( writes ).toBe( 1 );
 	} );

@@ -80,12 +80,12 @@ class Comparison {
 				// Counts from the side of the before image.
 				const turn = ( place ) =>
 					isMirrored ? length - place : place;
-				// An image is not hit where it is cut off.
+				// An image is not hit where it is cut off, by a round corner too.
 				const imageAt = ( place ) => {
 					const image = document
 						.elementsFromPoint(
-							box.left + ( isVertical ? 10 : turn( place ) ),
-							box.top + ( isVertical ? turn( place ) : 10 )
+							box.left + ( isVertical ? 20 : turn( place ) ),
+							box.top + ( isVertical ? turn( place ) : 20 )
 						)
 						.find( ( element ) =>
 							element.matches( '.gslider-before-after-image' )

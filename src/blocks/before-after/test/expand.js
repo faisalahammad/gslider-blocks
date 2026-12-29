@@ -505,6 +505,21 @@ it( 'fits the dialog to a frame that gets another shape', () => {
 	expect( ratio() ).not.toBe( '1.5' );
 } );
 
+it( 'fits a frame that is lower on the page than in the dialog', () => {
+	const { button, dialog } = add();
+	const { height } = rects.frame;
+	const showModal = dialog.showModal;
+	rects.frame.height = 200.5;
+	dialog.showModal = () => {
+		showModal.call( dialog );
+		rects.frame.height = 400;
+	};
+	button.click();
+	rects.frame.height = height;
+	const ratio = dialog.style.getPropertyValue( '--gslider-ba-ratio' );
+	expect( Number( ratio ) ).toBeLessThan( 1 );
+} );
+
 it( 'closes before the page is printed', () => {
 	const { button, frame, figure } = add();
 	button.click();

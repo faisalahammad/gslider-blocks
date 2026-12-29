@@ -1,0 +1,58 @@
+/*
+ * A wide or full-width frame that still fits the screen, for the layouts of
+ * a preset. At the normal width the ratio always holds. The frame keeps its
+ * width: without one, its ratio would make it narrower as well.
+ *
+ * Not without a ratio: the picture gives the frame its height then, and would
+ * be cut. Side by Side has no frame around its two pictures.
+ */
+
+/*
+ * The alignment is a class of the block. In the canvas of a classic theme it is
+ * an attribute of the element around it.
+ */
+$aligned: ".alignwide, .alignfull, [data-align='wide'] > *, [data-align='full'] > *";
+
+@mixin limit {
+
+	:where(.gslider-before-after-frame) {
+		width: 100%;
+		max-height: 900px;
+
+		@supports (height: 1svh) {
+			max-height: min(80svh, 900px);
+		}
+	}
+}
+
+@mixin fit-screen {
+
+	&:not(.is-type-side-by-side):where(#{$aligned}) {
+
+		&.has-ratio-desktop {
+
+			@include limit;
+		}
+
+		&.has-ratio-tablet {
+
+			@media (max-width: 1024px) {
+
+				@include limit;
+			}
+		}
+
+		&.has-ratio-mobile {
+
+			@media (max-width: 767px) {
+
+				@include limit;
+			}
+		}
+	}
+
+	/* The large view has a height of its own. */
+	.gslider-before-after-dialog .gslider-before-after-frame {
+		max-height: none;
+	}
+}

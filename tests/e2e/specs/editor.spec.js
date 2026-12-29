@@ -2245,6 +2245,77 @@ test( 'a comparison lists its presets in the panel and in the toolbar', async ( 
 	await expect.poll( type ).toBe( 'fade' );
 } );
 
+test( 'a comparison from the inserter has the look of the default preset, an older one keeps its own', async ( {
+	page,
+} ) => {
+	const { frame, isChanged } = await newComparison( page );
+	// The older one is saved, and opened again.
+	await page.evaluate( () =>
+		window.wp.data.dispatch( 'core/editor' ).savePost()
+	);
+	await page.reload();
+	await editorReady( page );
+	await expect( frame ).toHaveCSS( 'border-radius', '0px' );
+	expect( await isChanged() ).toBe( false );
+	const comparisons = () =>
+		page.evaluate( () =>
+			window.wp.data
+				.select( 'core/block-editor' )
+				.getBlocks()
+				.filter(
+					( { name } ) => name === 'gslider-blocks/before-after'
+				)
+				.map( ( { clientId, attributes } ) => ( {
+					clientId,
+					attributes,
+				} ) )
+		);
+	const [ older ] = await comparisons();
+
+	await page
+		.getByRole( 'button', { name: 'Block Inserter', exact: true } )
+		.click();
+	const library = page.getByRole( 'region', { name: 'Block Library' } );
+	await library.getByRole( 'searchbox' ).fill( 'before after' );
+	await library
+		.getByRole( 'option', { name: 'Before/After', exact: true } )
+		.first()
+		.click();
+	await expect.poll( async () => ( await comparisons() ).length ).toBe( 2 );
+	await page.evaluate(
+		( [ from, to ] ) =>
+			window.wp.data
+				.dispatch( 'core/block-editor' )
+				.updateBlockAttributes( to.clientId, {
+					items: from.attributes.items,
+				} ),
+		[
+			older,
+			( await comparisons() ).find(
+				( { clientId } ) => clientId !== older.clientId
+			),
+		]
+	);
+	await expect( frame ).toHaveCount( 2 );
+	const corners = () =>
+		frame.evaluateAll( ( all ) =>
+			all.map(
+				( element ) =>
+					element.ownerDocument.defaultView.getComputedStyle(
+						element
+					).borderRadius
+			)
+		);
+	await expect
+		.poll( async () => ( await corners() ).sort() )
+		.toEqual( [ '0px', '16px' ] );
+	expect(
+		( await comparisons() ).find(
+			( { clientId } ) => clientId === older.clientId
+		)
+	).toEqual( older );
+} );
+
 test( 'the images of a comparison can be changed in a locked pattern', async ( {
 	page,
 } ) => {

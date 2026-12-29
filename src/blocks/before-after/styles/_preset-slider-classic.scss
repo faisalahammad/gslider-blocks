@@ -1,0 +1,30 @@
+@use "fit-screen" as *;
+
+/*
+ * The preset Slider, layout Classic: what no setting says. The rest of its
+ * look is in the values of `presets/presetSlider.tsx` and in the look that
+ * every handle and label has.
+ *
+ * A block without a preset has these two classes as well, so a rule here is
+ * also for a block with nothing but its images.
+ */
+
+.is-preset-slider.has-layout-classic {
+
+	@include fit-screen;
+
+	/* The handle gives way under the finger or the mouse. */
+	.gslider-before-after-handle {
+		transition: scale 200ms cubic-bezier(0.22, 0.9, 0.24, 1);
+
+		@media (prefers-reduced-motion: reduce) {
+			transition: none;
+		}
+	}
+
+	/* The block with one case, or one case of several. */
+	&.is-dragging .gslider-before-after-handle,
+	.gslider-before-after-case.is-dragging .gslider-before-after-handle {
+		scale: 0.94;
+	}
+}

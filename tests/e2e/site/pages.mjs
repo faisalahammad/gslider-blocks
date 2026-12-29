@@ -121,6 +121,17 @@ const VIDEOS = {
 const videos = ( attributes, item = {} ) =>
 	comparison( attributes, { ...VIDEOS, ...item } );
 
+/** The values a block from the inserter has: those of the markup case. */
+const { items, blockId, ...CLASSIC } = JSON.parse(
+	readFileSync(
+		new URL(
+			'../../../src/blocks/before-after/test/fixtures/markup/cases.json',
+			import.meta.url
+		),
+		'utf8'
+	)
+).find( ( { name } ) => name === 'preset-slider-classic' ).attributes;
+
 /** Room to scroll. */
 const SPACER =
 	'<!-- wp:html --><div style="height: 1500px"></div><!-- /wp:html -->';
@@ -1770,6 +1781,31 @@ const PAGES = {
 	'image-lightbox-old': 'image-lightbox-old.html',
 	'before-after': [ COMPARISON ],
 	'before-after-two': [ COMPARISON, COMPARISON ],
+	// The second one is full width, with the class of the alignment, and has a
+	// large view. The third goes up and down, the last two are upright.
+	'before-after-preset-slider-classic': [
+		comparison( CLASSIC ),
+		comparison( {
+			...CLASSIC,
+			globalClass: 'alignfull',
+			showExpandButton: true,
+		} ),
+		comparison( {
+			...CLASSIC,
+			orientation: {
+				Desktop: 'vertical',
+				Tablet: 'vertical',
+				Mobile: 'vertical',
+			},
+		} ),
+		...[ '3/4', '9/16' ].map( ( ratio ) =>
+			comparison( {
+				...CLASSIC,
+				aspectRatio: { Desktop: ratio, Tablet: ratio, Mobile: ratio },
+			} )
+		),
+		SPACER,
+	],
 	'before-after-swapped': [ comparison( { swapSides: true } ) ],
 	// One in a closed Details block, one in a Group that the test shows.
 	'before-after-hidden': [
