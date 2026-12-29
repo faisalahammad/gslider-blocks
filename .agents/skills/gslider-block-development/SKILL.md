@@ -31,7 +31,7 @@ src/blocks/<block-slug>/
 └── icon.js          # Block icon React component (SVG icon)
 ```
 
-Image Slider, News Ticker, Post Carousel and Product Carousel are TypeScript: the same names, ending in `.ts`, or in `.tsx` with JSX, and the types in `types.ts`. Base, Flexi Content, Flexi Content Item, Logo Carousel and Testimonial are JavaScript. Where this guide names a file such as `edit.js`, it means the TypeScript file too.
+Before/After, Image Slider, News Ticker, Post Carousel and Product Carousel are TypeScript: the same names, ending in `.ts`, or in `.tsx` with JSX, and the types in `types.ts`. Base, Flexi Content, Flexi Content Item, Logo Carousel and Testimonial are JavaScript. Where this guide names a file such as `edit.js`, it means the TypeScript file too.
 
 > 📄 **Production Boilerplate for All 12 Files**: See [`references/file-templates-and-patterns.md`](./references/file-templates-and-patterns.md) for copy-paste ready, standard boilerplate code for each of the 12 files.
 

@@ -22,6 +22,8 @@ docs/
 │   ├── rest-api-schemas.md            # REST API endpoints & JSON response schemas
 │   ├── block-attributes.md            # Standardized spacing, typography & color schemas
 │   ├── post-carousel.md               # Post Carousel block: files, pipeline, presets, behaviour
+│   ├── news-ticker.md                 # News Ticker block: files, markup, ticker styles, pausing
+│   ├── before-after.md                # Before/After block: files, markup, reveal, items, rules
 │   ├── product-carousel.md            # Product Carousel block: features, attributes, sources, and events
 │   └── php-hooks.md                   # WordPress actions & filters reference
 └── getting-started/                   # Onboarding & environment setup guides
@@ -61,9 +63,13 @@ Exhaustive technical references for APIs, schemas, and extension points.
 - 🔌 **[REST API Schemas & Endpoints Reference](reference-guides/rest-api-schemas.md)**
   Complete OpenAPI/JSON schema definitions, parameter types, authentication checks, and `swiperConfig` specifications for `/wp-json/gslider/v1/blocks/{id}` and `gslider_blocks`.
 - 📐 **[Block Attributes & Schema Conventions](reference-guides/block-attributes.md)**
-  Standardized 8-key spacing pattern, 13-key typography pattern, 3-key color pattern, responsive object rules, and block-specific slide structures across all 5 blocks.
+  Standardized 8-key spacing pattern, 13-key typography pattern, 3-key color pattern, responsive object rules, and block-specific slide structures.
 - 📰 **[Post Carousel Block Reference](reference-guides/post-carousel.md)**
   File map, editor and frontend rendering pipeline, layout modes and presets, carousel and query rules, right-to-left behaviour, and the rules for changing the block.
+- **[News Ticker Block Reference](reference-guides/news-ticker.md)**
+  File map, markup, the four ticker styles, autoplay and pausing, and the REST output.
+- **[Before/After Block Reference](reference-guides/before-after.md)**
+  File map, markup, how the divider moves, the shape of a comparison, and the rules for changing the block.
 - 🛒 **[Product Carousel Block Reference](reference-guides/product-carousel.md)**
   Features, requirements, attributes, product sources and filters, and the WooCommerce product events the carousel sends for analytics extensions.
 - 🪝 **[PHP Actions & Filters Reference](reference-guides/php-hooks.md)**

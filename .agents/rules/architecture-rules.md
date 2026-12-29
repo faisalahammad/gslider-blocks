@@ -36,7 +36,7 @@ The following architectural rules MUST be preserved across all tasks, refactors,
 
 1. **Block Folder**: `src/blocks/<slug>/`
    - Must contain: `block.json`, `index.js`, `attributes.js`, `edit.js`, `save.js`, `styling.js`, `view.js`, `inspector.js`, `style.scss`, `editor.scss`, `deprecated.js`, `icon.js`.
-   - Image Slider, News Ticker, Post Carousel and Product Carousel are TypeScript: the same names, ending in `.ts`, or in `.tsx` with JSX, and the types in `types.ts`. Base, Flexi Content, Flexi Content Item, Logo Carousel and Testimonial are JavaScript.
+   - Before/After, Image Slider, News Ticker, Post Carousel and Product Carousel are TypeScript: the same names, ending in `.ts`, or in `.tsx` with JSX, and the types in `types.ts`. Base, Flexi Content, Flexi Content Item, Logo Carousel and Testimonial are JavaScript.
 
 2. **PHP Services**: `includes/Classes/`
    - Must follow PSR-4, declare `namespace GSlider\Classes;`, and use `SingletonTrait`.

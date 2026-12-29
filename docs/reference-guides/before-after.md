@@ -1,0 +1,176 @@
+# Before/After Block Reference
+
+`gslider-blocks/before-after` shows two pictures of the same thing on top of each other, before and after, with a divider the visitor moves. It has a label on each side and a handle on the divider.
+
+The block is dynamic: `save` returns `null` and `render.php` calls `BeforeAfterRenderer::render()`. It does not load the slider library: `block.json` does not name the Swiper handle in `viewScript`.
+
+The block is hidden from the inserter (`"inserter": false` in `block.json`). A block that is already in a post opens, saves and shows as usual.
+
+## 1. Files
+
+| File | Responsibility |
+| :--- | :--- |
+| `src/blocks/before-after/block.json` | Name, supports, view script and `render.php` |
+| `src/blocks/before-after/index.ts` | Registers the block |
+| `src/blocks/before-after/icon.tsx` | Icon of the block |
+| `src/blocks/before-after/types.ts` | Types of the attributes, of a comparison and of the props |
+| `src/blocks/before-after/attributes.ts` | `blockId`, `deviceType`, `blockStyle`, `preview`, the attributes in `attributes/` and the shared global attributes |
+| `src/blocks/before-after/attributes/itemsAttributes.ts` | The attribute `items` and the keys of a comparison |
+| `src/blocks/before-after/items.ts` | `completeItem()` gives a comparison every key; `setImage()` sets or removes one image |
+| `src/blocks/before-after/edit.tsx` | Canvas: placeholders until both images are there, then the comparison |
+| `src/blocks/before-after/components/Comparison.tsx` | The same figure as PHP |
+| `src/blocks/before-after/components/ImagePlaceholders.tsx` | The place to choose a missing image |
+| `src/blocks/before-after/components/ReplaceToolbar.tsx` | Toolbar buttons that replace an image |
+| `src/blocks/before-after/wrapperProps.ts` | Classes, ID and start position of the wrapper; mirrors `BeforeAfterRenderer::wrapper_attributes()` |
+| `src/blocks/before-after/imageOf.ts` | Which image and alt text a side shows; mirrors `BeforeAfterRenderer::image_of()` |
+| `src/blocks/before-after/useLibraryImages.ts` | Asks the media library for the two images |
+| `src/blocks/before-after/useChangeImage.ts` | The one way a control changes an image; refuses a file that is no image |
+| `src/blocks/before-after/useTryDivider.ts` | Lets the author move the divider in a selected block |
+| `src/blocks/before-after/focus.ts` | `isFocusLost()`: whether the editor may move the focus after a change |
+| `src/blocks/before-after/inspector.tsx` | Settings sidebar: the General and Advanced tabs, and which panel is open. The Advanced tab is the shared `src/carousel/inspector/AdvancedTab.tsx` |
+| `src/blocks/before-after/inspector/general/ImagesPanel.tsx` | Panel "Images" with the two image controls |
+| `src/blocks/before-after/comparison.ts` | `initComparison()` binds one comparison to the pointer and to the range input; used by `view.ts` and `useTryDivider.ts` |
+| `src/blocks/before-after/position.ts` | The math of the divider, without the page |
+| `src/blocks/before-after/view.ts` | Starts every comparison on the page once |
+| `src/blocks/before-after/styling.ts` | Puts together the block CSS (`blockStyle`) for the three devices; empty while nothing is set |
+| `src/blocks/before-after/styling/buildGlobalStyles.ts` | CSS of the Advanced tab: spacing, stacking order, background, border and shadow of the wrapper |
+| `src/blocks/before-after/style.scss` | Structure and look of the comparison, on the page and in the canvas |
+| `src/blocks/before-after/editor.scss` | Styles of the placeholders |
+| `src/blocks/before-after/save.ts` | Returns `null` |
+| `src/blocks/before-after/deprecated.ts` | An empty list: the post holds no markup that could change |
+| `src/blocks/before-after/render.php` | Hands over to the renderer |
+| `includes/Blocks/BeforeAfter/BeforeAfterRenderer.php` | Front-end markup |
+| `includes/Blocks/BeforeAfter/ItemDefaults.php` | Every key of a comparison with its default and type |
+
+There is one file per panel. Its attributes go into a file in `attributes/`, the panel into a file in `inspector/`, and its CSS into a file in `styling/`, so two changes to different panels do not meet.
+
+## 2. Markup
+
+```html
+<div class="gslider-before-after-wrapper {blockId} is-type-wipe {globalClass} wp-block-gslider-blocks-before-after" id="{globalID}"
+  style="--gslider-ba-start-desktop:50%;--gslider-ba-start-tablet:50%;--gslider-ba-start-mobile:50%">
+  <figure class="gslider-before-after">
+    <div class="gslider-before-after-frame">
+      <img class="gslider-before-after-image is-before" …>
+      <img class="gslider-before-after-image is-after" …>
+      <span class="gslider-before-after-label is-before">Before</span>
+      <span class="gslider-before-after-label is-after">After</span>
+      <input type="range" class="gslider-before-after-range" min="0" max="100" step="1" autocomplete="off" value="50"
+        aria-label="Compare before and after" aria-valuetext="50% before" data-value-text="{value}% before">
+      <div class="gslider-before-after-divider" aria-hidden="true">
+        <span class="gslider-before-after-handle"></span>
+      </div>
+    </div>
+  </figure>
+</div>
+```
+
+- **Which comparison:** the block prints the first entry of `items` that has both images. Without one it prints nothing.
+- **Which image:** `BeforeAfterRenderer::image_of()` decides. The attachment comes first; the stored address is used when the ID is 0 or the attachment is gone. An address that `esc_url()` refuses counts as no image.
+- **Library image:** printed by `wp_get_attachment_image()`, with `srcset`, `sizes`, `width` and `height`. An image without a stored size, such as an SVG, gets no `sizes`, so that the browser keeps its ratio.
+- **Image by address:** has none of these four attributes.
+- **Alt text:** the text of the comparison first, then the one of the media library.
+- **Order:** the before image comes first in the markup and lies on top. The divider follows the input directly.
+- **Handle:** decoration, hidden from assistive technology. The control is the range input.
+- **`autocomplete="off"`:** without it, a browser puts the old value back into the input after its Back button, but not the divider.
+
+## 3. How the reveal works
+
+1. PHP writes the start position for each device on the wrapper: `--gslider-ba-start-desktop`, `--gslider-ba-start-tablet` and `--gslider-ba-start-mobile`. All three are 50%.
+2. `style.scss` sets `--gslider-ba-position` on the wrapper from the one that fits the screen: tablet up to 1024px, mobile up to 767px.
+3. The before image is cut with `clip-path` at `--gslider-ba-position`. The line and the handle stand at the same place.
+4. When the visitor moves the divider, `comparison.ts` writes `--gslider-ba-position` on the frame. That value is nearer to the images, so it wins over the one of the wrapper.
+
+The value is the share of the before image, from 0% to 100%, always with the percent sign. The page shows the comparison at its start position without any script.
+
+**Sizes come from CSS.** The after image gives the frame its height, and the before image fills the frame with `object-fit: cover`. The script reads no image size and waits for no image. A library image with a stored size holds its place before it arrives. The size of an image by address is not known: it holds a place of 3:2, and the frame takes the real height when the image arrives.
+
+`style.scss` uses `!important` for the width and height of the images, because some themes write a size into the `style` attribute of library images.
+
+## 4. Behavior
+
+- **Mouse:** a press on the handle drags it. A press on the picture brings the divider to the pointer when the pointer moves, or on release. Only the main button does this.
+- **Finger or pen:** a press on the handle drags it at once. On the picture, a drag starts after 8px of travel to the side, and a tap (under 8px and under 300 ms) brings the divider to that point.
+- **Page scroll:** a swipe up or down that starts on the picture scrolls the page and does not move the divider. The frame has `touch-action: pan-y pinch-zoom`, and the script never prevents the default of a touch. A second finger ends a press that is not a drag yet, so two fingers can zoom.
+- **A press the browser cancels** puts the divider back where it was.
+- **Both ends:** a drag reaches 0 and 100 wherever the handle was taken: the last 8px before an edge count as the end, and over the last 48px the divider can move faster or slower than the pointer to get there. The center of the handle stays 28px away from the edges, so the whole handle shows at both ends.
+- **Links and buttons:** only a press on an image, on the bare frame, or on the handle and the area around it starts anything. That area is 24 by 24px, also when the handle is drawn smaller.
+- **Range input:** each move of the divider writes the rounded number into `value`, and into `aria-valuetext` through the pattern in `data-value-text`.
+- **While dragging** the wrapper has the class `is-dragging`.
+- **Several blocks on a page** move independently.
+- **Right-to-left pages:** the comparison looks the same as on a left-to-right page. The frame has `direction: ltr` (`--gslider-ba-flow`), so the before image stays on the left. The script reads the direction of the frame at each press.
+- **Keyboard and screen readers:** the range input takes the focus and the keys. The script handles only the Left and Right arrow keys: the divider goes to the side of the key, one step at a time, in every browser and in both directions of the frame. With Ctrl, Alt or Meta they stay with the browser. All other keys, and the gestures of a screen reader, change the input by themselves; the script moves the divider on the `input` event.
+- **Focus:** the handle shows the shared focus ring while the input has `:focus-visible`. A click, a tap or a drag gives the input the focus too, so the arrow keys go on from there. The class `is-pointer-focus` hides the ring until a key is used.
+- **Glide:** a tap, a click or a key moves the divider in 450 ms. While a key is held down (`is-key-held`) it takes 90 ms. A drag does not glide, and nothing does under `prefers-reduced-motion: reduce`. `--gslider-ba-position` is registered as a percentage for this; a browser without `@property` jumps.
+- **Forced colors:** the line and the handle get borders in a system color, and the focus ring is drawn inside the handle, where no photo can hide it.
+
+**In the editor:** the first click only selects the block. In a selected block the author can move the divider; that position is a preview and is not stored. Each choice of an image is an undo step of its own. A file that is no image is refused with a notice.
+
+## 5. The attribute `items`
+
+`items` is a list. One entry is one comparison:
+
+| Key | Type | Meaning |
+| :--- | :--- | :--- |
+| `id` | string | A short random string, made with the first image. It never changes |
+| `beforeId`, `afterId` | number | Attachment ID, 0 for an image by address |
+| `beforeUrl`, `afterUrl` | string | Address of the image, empty without one |
+| `beforeAlt`, `afterAlt` | string | Alt text. Empty shows the text of the media library |
+
+- The controls of the block edit the first entry.
+- `ItemDefaults::complete()` in PHP and `completeItem()` in `items.ts` give an entry every key with its default and type. A new key is added to both, to `itemsAttributes.ts` and to the page generator of the MCP server.
+- A key is never renamed, because saved posts and PHP read it by name.
+- A key that holds formatted text ends in `Html`. Every other text key is plain text.
+
+## 6. What reaches a page without saving it again
+
+| Part | Reaches old posts |
+| :--- | :--- |
+| Markup from `BeforeAfterRenderer` | Yes |
+| `view.ts`, `comparison.ts`, `position.ts` | Yes |
+| `style.scss` | Yes |
+| `blockStyle` from `styling.ts` | No, the post stores it. The editor writes it again when the post is opened and saved |
+
+So structure and behavior belong in `style.scss` and in the script. `blockStyle` is only for what the author set.
+
+## 7. Dashboard, REST and MCP
+
+- **Dashboard:** `DashboardController` lists the block, and its switch works like those of the other blocks. A block that is switched off still shows on its pages. The count of sliders takes one per block, however many comparisons it holds.
+- **REST:** `BlockParser::normalize_before_after()` returns one entry in `slides` for each comparison with both images, also for those the page does not print. An entry has every key of section 5, with the addresses and alt texts the page would show. `sliderType` is `before-after`, and `swiperConfig` is an empty object. `attrs.items` holds every stored comparison, also one with a missing image. See the [REST reference](rest-api-schemas.md).
+  - `BlockParser::clean_before_after_item()` cleans a text by the ending of its key: `Url` is an address, `Html` is formatted text, and all others are plain text.
+  - In the filter `gslider_normalized_block_data`, `swiperConfig` is an object for this block and an array for all others. A filter that writes into it checks `blockName` first.
+  - The defaults are in `includes/RestApi/defaults/before-after.php`, a generated file (`npm run mcp:build`, then `npm run defaults:generate`).
+- **MCP server:** the schema is `packages/mcp-server/src/core/schemas/before-after.json`. `gslider_generate_block` takes one object per comparison in `slides`; `beforeUrl` and `afterUrl` are required. It takes no `layout`. See the [MCP server README](../../packages/mcp-server/README.md).
+
+## 8. Tests
+
+| Where | What |
+| :--- | :--- |
+| `src/blocks/before-after/test/` | Unit tests of the script, the math, the editor and the saved content (`npm run test:js`) |
+| `src/blocks/before-after/test/fixtures/markup/` | The markup files: `cases.json` holds the attributes, one `.html` file per case the markup |
+| `src/blocks/before-after/test/blockStyle.js`, `test/fixtures/cases.js`, `test/fixtures/style/` | The block CSS for sets of attributes, one frozen `.txt` file per case |
+| `src/blocks/before-after/test/fixtures/attributes.contract.json` | The released attributes; empty until the block is released |
+| `tests/phpunit/Blocks/BeforeAfter/` | PHP tests of the renderer and of `ItemDefaults` (`composer test`) |
+| `packages/mcp-server/scripts/test-generate.js` | The page generator (`npm --prefix packages/mcp-server run test:generate`) |
+| `tests/phpunit/RestApi/BlockParserTest.php` | The REST output and the generated defaults (`composer test`) |
+| `tests/e2e/specs/before-after.spec.js` | The block in a real browser, on the pages `before-after*` of `tests/e2e/site/`: mouse, finger, keys, Back button, two blocks, hidden containers, late images, a sticky bar, right-to-left, forced colors, reduced motion, no scripts (`npm run test:e2e -- -g before-after`) |
+| `tests/e2e/specs/editor.spec.js` | The first click only selects the block, and a drag does not mark the post as changed |
+
+`test/fixtures/content/author.html` holds a block as the editor saves it. The browser tests store it as an Author, whose content WordPress filters, and the test "works on a page that an Author saves" uses that page. A new setting gets its own test in `before-after.spec.js`, and a page of its own when it needs one. See the [README of the browser tests](../../tests/e2e/README.md).
+
+`test/previewMarkup.js` checks the editor against the markup files, and `BeforeAfterRendererTest.php` checks PHP against the same files. A change to the markup adds a case to `cases.json`. A `.html` file is never edited by hand: delete it, run `test/previewMarkup.js`, which writes it again, then run the PHP test.
+
+## 9. Rules for a pull request
+
+1. PHP renders the block. A released attribute is never renamed, retyped or given a new default.
+2. The editor and PHP print the same markup. New markup comes with a new case in the markup files.
+3. Every setting uses a control from `src/components/` as it is. Nothing in that folder changes.
+4. Code another block could use goes to `src/carousel/` or `includes/Carousel/` and names no block. An edit to a shared file comes with proof that the other blocks are unchanged.
+5. Sizes come from CSS. The script reads no image size and waits for no image.
+6. Structure and behavior live in `style.scss`, and `blockStyle` holds only what the author set.
+7. The control is the native range input, and the handle is decoration. Every way to move the divider has a way without dragging. Motion honors reduced motion, and motion longer than five seconds has a pause button.
+8. Say how the change behaves on a right-to-left page, and test it.
+9. Text is escaped when it is printed. The script writes text only as text. Translated text is never stored.
+10. Scripts and styles load only on pages that have the block. A single comparison never loads the slider library.
+11. A new key of a comparison is added to `ItemDefaults`, to `items.ts` and to the page generator.
+12. Generated files are committed with the change: `npm run mcp:build`, `npm run defaults:generate`, `npm run makepot` when strings move, `npm run admin:build` when the dashboard changes.

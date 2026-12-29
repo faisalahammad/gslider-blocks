@@ -14,7 +14,7 @@ This skill documents the complete open-source workflow, PR conventions, AI usage
 > [!CAUTION]
 > ## 🔒 PROTECTED CORE DIRECTORY: `src/components/` (Maintainer-Only)
 > **The 23 UI controls in `src/components/` form the foundational Design System of GSlider Blocks.**
-> All 4+ Gutenberg blocks (`image-slider`, `testimonial`, `logo-carousel`, `flexi-content`, `post-carousel`) depend directly on these components. Any uncontrolled edit will cause cascading regressions across 2,000+ live websites.
+> All Gutenberg blocks of the plugin depend directly on these components. Any uncontrolled edit will cause cascading regressions across 2,000+ live websites.
 >
 > 1. **Modification Lock:** **NO ONE EXCEPT `@noruzzamans` IS PERMITTED TO EDIT OR ADD CODE TO `src/components/`.**
 > 2. **Automatic Rejection:** Any external PR or AI-generated contribution that modifies files in `src/components/` without explicit, prior written approval from `@noruzzamans` **WILL BE AUTOMATICALLY REJECTED**.

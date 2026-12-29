@@ -1,6 +1,6 @@
 # Comprehensive GSlider Block Attribute Patterns & Taxonomies
 
-This document catalogs every attribute pattern, data structure, and UI control schema across all 6 existing GSlider blocks:
+This document catalogs every attribute pattern, data structure, and UI control schema across these GSlider blocks:
 1. **Base Slider** (`src/blocks/base/attributes.js`)
 2. **Flexi Content Container** (`src/blocks/flexi-content/attributes.js`)
 3. **Flexi Content Item** (`src/blocks/flexi-content-item/attributes.js`)

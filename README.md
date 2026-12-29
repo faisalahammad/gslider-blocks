@@ -119,10 +119,11 @@ GSlider Blocks features an enterprise **23-component design system** modeled dir
 | 6 | 📰 **Post Carousel** | Posts, pages or any custom post type from a query, as a carousel, grid or marquee, with 13 presets | ✅ Production |
 | 7 | 🗞️ **News Ticker** | The latest headlines on one line, with step, marquee, vertical and typewriter styles | ✅ Production |
 | 8 | 🛒 **Product Carousel** | Products from your WooCommerce store as a carousel of product cards: 16 sources, many filters, 13 presets, 6 shop sections, quick view, variation swatches and add to cart, every feature free (needs WooCommerce 9.8 or newer) | ✅ Production |
-| 9 | 👥 **Team Carousel** | Staff & member profiles with bios, social links, and modal popups | 📋 Roadmap |
-| 10 | 🎥 **Video Carousel** | Responsive video sliders for YouTube, Vimeo & self-hosted MP4 videos | 📋 Roadmap |
-| 11 | 📊 **Stats Carousel** | Animated milestone metric counters and achievement sliders | 📋 Roadmap |
-| 12 | 🏆 **Awards Carousel** | Certification badges, client honors & industry recognition sliders | 📋 Roadmap |
+| 9 | **Before/After** | Two pictures of the same thing on top of each other, with a divider the visitor moves | Not in the inserter yet |
+| 10 | 👥 **Team Carousel** | Staff & member profiles with bios, social links, and modal popups | 📋 Roadmap |
+| 11 | 🎥 **Video Carousel** | Responsive video sliders for YouTube, Vimeo & self-hosted MP4 videos | 📋 Roadmap |
+| 12 | 📊 **Stats Carousel** | Animated milestone metric counters and achievement sliders | 📋 Roadmap |
+| 13 | 🏆 **Awards Carousel** | Certification badges, client honors & industry recognition sliders | 📋 Roadmap |
 
 > [!TIP]
 > ### ⭐ Love GSlider Blocks? Give it a Star on GitHub!

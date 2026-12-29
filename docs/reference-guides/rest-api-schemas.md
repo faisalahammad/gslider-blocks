@@ -76,7 +76,7 @@ This document provides exhaustive technical specifications, JSON schema definiti
           },
           "sliderType": {
             "type": "string",
-            "description": "Slider layout mode ('slider' or 'carousel')."
+            "description": "Block name without its namespace (e.g., 'image-slider', 'before-after'). The layout mode of a block that has one is in 'attrs.sliderType'."
           },
           "totalSlides": {
             "type": "integer",
@@ -84,7 +84,7 @@ This document provides exhaustive technical specifications, JSON schema definiti
           },
           "swiperConfig": {
             "type": "object",
-            "description": "Pre-parsed Swiper.js options ready for frontend initialization."
+            "description": "Pre-parsed Swiper.js options ready for frontend initialization. An empty object for Before/After, which is not a slider."
           },
           "css": {
             "type": "string",
@@ -109,7 +109,7 @@ This document provides exhaustive technical specifications, JSON schema definiti
 
 ### `swiperConfig` Specification Table
 
-Every block instance returned in `blocks[i].swiperConfig` contains server-compiled Swiper.js options:
+Every block instance except Before/After, whose `swiperConfig` is an empty object, returns server-compiled Swiper.js options in `blocks[i].swiperConfig`:
 
 | Property | Type | Default | Description |
 | :--- | :---: | :---: | :--- |
@@ -180,6 +180,19 @@ For block-based sliders such as `gslider-blocks/flexi-content`, each element in 
 
 ---
 
+### `slides` Specification Table (Before/After REST Output)
+
+For `gslider-blocks/before-after`, each element in `blocks[i].slides` is one comparison with both images. A comparison with a missing image is left out here and stays in `attrs.items`. The page shows the first one.
+
+| Property | Type | Description |
+| :--- | :---: | :--- |
+| `id` | `string` | Identifier of the comparison, a short random string. |
+| `beforeId`, `afterId` | `integer` | Attachment ID as stored, `0` for an image by address. |
+| `beforeUrl`, `afterUrl` | `string` | Address of the image, as the page shows it. |
+| `beforeAlt`, `afterAlt` | `string` | Alt text, as the page shows it: the text of the comparison, or the one of the media library. |
+
+---
+
 ## 📌 Core Field: `gslider_blocks`
 
 When fetching standard WordPress post or page endpoints:
@@ -201,7 +214,7 @@ The response includes the `gslider_blocks` field containing the exact same `bloc
     {
       "blockId": "gslider-1a2b3c4d",
       "blockName": "gslider-blocks/base",
-      "sliderType": "slider",
+      "sliderType": "base",
       "totalSlides": 3,
       "swiperConfig": { ... },
       "css": "...",

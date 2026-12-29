@@ -6,7 +6,7 @@
 [![MCP Compliant](https://img.shields.io/badge/MCP-1.6.1-purple.svg?style=flat-square)](https://modelcontextprotocol.io)
 [![WordPress](https://img.shields.io/badge/WordPress-6.0+-blue.svg?style=flat-square&logo=wordpress)](https://wordpress.org/plugins/gslider-blocks/)
 
-> Official Model Context Protocol (MCP) server for **GSlider Blocks** — lets AI assistants (Claude, OpenAI, Cursor, Antigravity, Copilot, Windsurf, etc.) list the GSlider blocks, read each block's attribute schema and defaults, and load starter templates, locally with **$0 cloud cost**. `gslider_generate_block` can write base, testimonial, image-slider, logo-carousel, flexi-content, post-carousel, news-ticker, and product-carousel markup. `gslider_get_block_schema` also describes the `flexi-content-item` child block.
+> Official Model Context Protocol (MCP) server for **GSlider Blocks** — lets AI assistants (Claude, OpenAI, Cursor, Antigravity, Copilot, Windsurf, etc.) list the GSlider blocks, read each block's attribute schema and defaults, and load starter templates, locally with **$0 cloud cost**. `gslider_generate_block` can write base, testimonial, image-slider, logo-carousel, flexi-content, post-carousel, news-ticker, product-carousel, and before-after markup. `gslider_get_block_schema` also describes the `flexi-content-item` child block.
 
 ---
 
@@ -220,7 +220,7 @@ All tools follow a uniform `gslider_<verb>_<noun>` namespace pattern for clean s
 | `gslider_ping` | Health-check tool verifying server connection. Returns the MCP server's own version (`1.0.0`), not the plugin version. | ✅ Available |
 | `gslider_list_blocks` | Lists all registered slider blocks and supported features. | ✅ Available |
 | `gslider_get_block_schema` | Returns JSON schema, attribute defaults, and slide structure for a block. | ✅ Available |
-| `gslider_generate_block` | Generates paste-ready block markup for base, testimonial, image-slider, logo-carousel, flexi-content, post-carousel, news-ticker, and product-carousel, using each block's own save and styling. | ✅ Available |
+| `gslider_generate_block` | Generates paste-ready block markup for base, testimonial, image-slider, logo-carousel, flexi-content, post-carousel, news-ticker, product-carousel, and before-after, using each block's own save and styling. | ✅ Available |
 | `gslider_validate_block` | Checks markup or attributes: unknown keys, types, effects, blockId, and validateBlock. | ✅ Available |
 
 > [!NOTE]
@@ -245,6 +245,8 @@ Errors are rejected with a message that names what was wrong:
 - an unknown source;
 - `preset` or `source` given for another block;
 - an unknown attribute key, which is named.
+
+`before-after` takes one object per comparison in `slides`: `beforeUrl` and `afterUrl` are required, `beforeAlt`, `afterAlt`, `beforeId` and `afterId` are optional. It takes no `layout`. The page shows the first comparison only.
 
 `gslider_generate_block` also accepts `flexi-content`. Each slide is a `blocks` array of `paragraph`, `heading`, `image`, or `button`. Those become `gslider-blocks/flexi-content-item` child blocks. A lone `flexi-content-item` is rejected.
 

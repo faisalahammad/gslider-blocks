@@ -249,13 +249,14 @@ Lists all available GSlider blocks and their high-level capabilities.
   - `gslider-blocks/image-slider`: Image carousels with lightbox and captions.
   - `gslider-blocks/logo-carousel`: Partner brand showcases with grayscale-to-color hover effects.
   - `gslider-blocks/flexi-content`: Dynamic container nesting arbitrary Gutenberg inner blocks.
+  - `gslider-blocks/before-after`: Two images on top of each other with a divider the visitor moves.
 
 ---
 
 ### 3. `gslider_get_block_schema`
 Fetches complete JSON attribute schema, responsive object keys, defaults, and slide structures for a specific block.
 - **Parameters**:
-  - `blockSlug` (*string*, required): Block slug (`base`, `testimonial`, `image-slider`, `logo-carousel`, `flexi-content`, or `flexi-content-item`).
+  - `blockSlug` (*string*, required): Block slug (`base`, `testimonial`, `image-slider`, `logo-carousel`, `flexi-content`, `flexi-content-item`, `post-carousel`, `news-ticker`, `product-carousel`, or `before-after`).
 - **Returns**: Complete JSON schema including all 8-key spacing definitions, 13-key typography rules, and Swiper layout options.
 
 ---
@@ -264,8 +265,8 @@ Fetches complete JSON attribute schema, responsive object keys, defaults, and sl
 Generates paste-ready Gutenberg block markup with valid delimiter comments (`<!-- wp:gslider-blocks/... -->`), auto-generated unique `blockId`, sanitized scoped CSS (`blockStyle`), and normalized attributes.
 - **Parameters**:
   - `blockSlug` (*string*, required): Target block slug.
-  - `slides` (*array*): Array of slide content items. Required for the static blocks; left out for the dynamic `post-carousel` and `news-ticker`, which render posts from their query attributes.
-  - `layout` (*object*, optional): High-level layout configuration (`columns`, `gap`, `speed`, `autoplay`, `effect`, `navigation`, `pagination`). `news-ticker` takes only `effect` (`slide` or `fade`), `speed`, `autoplay`, `autoplayDelay`, `pauseOnHover` and `navigation` (one boolean); its style (`step`, `marquee`, `vertical`, `typewriter`) is the `tickerStyle` attribute.
+  - `slides` (*array*): Array of slide content items. Required for the static blocks and for `before-after`, which takes one object per comparison (`beforeUrl` and `afterUrl`, optionally `beforeAlt`, `afterAlt`, `beforeId`, `afterId`); left out for the dynamic `post-carousel`, `news-ticker` and `product-carousel`, which render posts or products from their query attributes.
+  - `layout` (*object*, optional): High-level layout configuration (`columns`, `gap`, `speed`, `autoplay`, `effect`, `navigation`, `pagination`). `news-ticker` takes only `effect` (`slide` or `fade`), `speed`, `autoplay`, `autoplayDelay`, `pauseOnHover` and `navigation` (one boolean); its style (`step`, `marquee`, `vertical`, `typewriter`) is the `tickerStyle` attribute. `before-after` takes no `layout`.
   - `attributes` (*object*, optional): Raw block attributes overrides.
 - **Returns**:
   ```json

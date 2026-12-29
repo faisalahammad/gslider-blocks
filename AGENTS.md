@@ -19,7 +19,7 @@ gslider-blocks/
 ├── includes/                  # PHP Backend Services (PSR-4, Singleton Pattern)
 │   ├── Plugin.php             # Core bootstrap on `plugins_loaded`
 │   ├── Assets/                # Asset managers (FrontendAssets, AdminAssets)
-│   ├── Blocks/                # Server renderers, one folder per dynamic block (PostCarousel, NewsTicker, ProductCarousel, Testimonial)
+│   ├── Blocks/                # Server renderers, one folder per dynamic block (PostCarousel, NewsTicker, ProductCarousel, Testimonial, BeforeAfter)
 │   ├── Carousel/              # Shared PHP for every server-rendered slider (Swiper settings, wrapper, thumbnail strip, icon markup)
 │   ├── Classes/               # Service classes (RegistrationBlocks, StyleGenerator, FontLoader, SupportSVG, RegistrationPatterns)
 │   ├── Query/                 # Post and product query builders
@@ -27,7 +27,7 @@ gslider-blocks/
 │   ├── Traits/                # Reusable traits (SingletonTrait)
 │   └── Utils/                 # Utility services (Helper, CssSanitizer, legacy tracking cleanup)
 ├── src/                       # Gutenberg React Frontend Source
-│   ├── blocks/                # Block modules (base, flexi-content, image-slider, logo-carousel, testimonial, post-carousel, news-ticker, product-carousel)
+│   ├── blocks/                # Block modules (base, flexi-content, image-slider, logo-carousel, testimonial, post-carousel, news-ticker, product-carousel, before-after)
 │   ├── carousel/              # Shared slider code (alias `@Carousel`): front-end runtime, inspector panels, attribute sets, style builders
 │   ├── components/            # 23+ Reusable UI controls (Responsive controls, color, typography, etc.)
 │   ├── constants/             # Global options, bounds, alignment definitions, font lists
@@ -93,7 +93,7 @@ When developing or modifying code in this repository, reference the dedicated wo
 
 1. **Strict Block Directory Structure**: Every block in `src/blocks/<slug>/` MUST contain:
    - `block.json`, `index.js`, `attributes.js`, `edit.js`, `save.js`, `styling.js`, `view.js`, `inspector.js`, `style.scss`, `editor.scss`, `deprecated.js`, `icon.js`.
-   - Image Slider, News Ticker, Post Carousel and Product Carousel are TypeScript: the files have the same names and end in `.ts`, or in `.tsx` when they hold JSX, and the types are in `types.ts`. Base, Flexi Content, Flexi Content Item, Logo Carousel and Testimonial are JavaScript.
+   - Before/After, Image Slider, News Ticker, Post Carousel and Product Carousel are TypeScript: the files have the same names and end in `.ts`, or in `.tsx` when they hold JSX, and the types are in `types.ts`. Base, Flexi Content, Flexi Content Item, Logo Carousel and Testimonial are JavaScript.
    - Where a rule names a file of every block, such as `edit.js`, it means the TypeScript file too. The built files are always `index.js` and `view.js`.
 2. **Standardized Attribute Schemas**: Every `attributes.js` file must strictly follow the existing blocks' attribute conventions:
    - **Spacing**: 8-key pattern (`<prefix>PaddingUnits`, `<prefix>PaddingDesktop`, `<prefix>PaddingDesktopCssStyle`, `<prefix>PaddingTablet`, `<prefix>PaddingTabletCssStyle`, `<prefix>PaddingMobile`, `<prefix>PaddingMobileCssStyle`, `<prefix>PaddingLink`).
