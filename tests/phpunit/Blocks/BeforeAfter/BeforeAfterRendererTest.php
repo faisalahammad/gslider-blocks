@@ -12,6 +12,12 @@
  * 7. An alt text, a class and a translated label with markup in them come out escaped, and a script address prints nothing.
  * 8. The markup is the same on a right-to-left page.
  * 9. render.php prints what the renderer returns.
+ * 10. The markup is the one of the editor preview, for each case in src/blocks/before-after/test/fixtures/markup/.
+ *
+ * The files of these cases are checked here and by src/blocks/before-after/test/previewMarkup.js.
+ * An issue that adds or changes markup adds a case to cases.json, with its setting on. A .html
+ * file is never edited by hand: to change one, delete it and run the JavaScript test, which
+ * writes it again. This test writes no file.
  *
  * @package GSlider\Tests\Blocks
  */
@@ -62,23 +68,24 @@ function esc_attr( $text ) {
 }
 
 /**
- * Stub for WordPress esc_url(): drops a script address and escapes the rest.
+ * Stub for WordPress esc_url(): refuses a scheme that no image on a page has, and escapes the rest.
  *
  * @param string $url Address.
  * @return string Escaped address.
  */
 function esc_url( $url ) {
-	return preg_match( '/^\s*javascript:/i', (string) $url ) ? '' : str_replace( array( '&', "'", '"', '<', '>', ' ' ), array( '&#038;', '&#039;', '', '', '', '%20' ), (string) $url );
+	$url = trim( (string) $url );
+	return preg_match( '/^(?!(?:https?|ftps?):)[a-z][a-z\d+.-]*:/i', $url ) ? '' : str_replace( array( '&', "'", '"', '<', '>', ' ' ), array( '&#038;', '&#039;', '', '', '', '%20' ), $url );
 }
 
 /**
- * Stub for WordPress sanitize_html_class().
+ * Stub for WordPress sanitize_html_class(): percent-encoded signs go first, then signs a class cannot have.
  *
  * @param string $classname Class name.
  * @return string Sanitized class name.
  */
 function sanitize_html_class( $classname ) {
-	return (string) preg_replace( '/[^A-Za-z0-9_-]/', '', (string) $classname );
+	return (string) preg_replace( array( '/%[a-fA-F0-9]{2}/', '/[^A-Za-z0-9_-]/' ), '', (string) $classname );
 }
 
 /**
@@ -243,6 +250,8 @@ class BeforeAfterRendererTest {
 		$this->test_escaping();
 		$this->test_right_to_left();
 		$this->test_render_file();
+		$this->test_markup_form();
+		$this->test_editor_preview_markup();
 
 		echo "\nAll BeforeAfterRenderer unit tests passed successfully!\n";
 	}
@@ -457,6 +466,152 @@ class BeforeAfterRendererTest {
 		};
 		$this->assert_same( $this->render(), $print( array( 'items' => array( self::BY_URL ) ) ), 'render.php prints what the renderer returns' );
 		$this->assert_same( '', $print( null ), 'render.php prints nothing without attributes' );
+	}
+
+	/**
+	 * The normal form keeps a space that shows on the page, and no other. The same pairs as in src/test/markupForm.js.
+	 *
+	 * @return void
+	 */
+	public function test_markup_form(): void {
+		foreach (
+			array(
+				'<p>Photo by <a>Ann</a></p>'  => '<p>Photo by<a>Ann</a></p>',
+				'<p><a>Ann</a> took it</p>'   => '<p><a>Ann</a>took it</p>',
+				'<p>by<a> Ann</a></p>'        => '<p>by<a>Ann</a></p>',
+				'<p><a>Ann </a>took it</p>'   => '<p><a>Ann</a>took it</p>',
+				'<p><b>a</b> <i>b</i></p>'    => '<p><b>a</b><i>b</i></p>',
+			) as $spaced => $joined
+		) {
+			$form = $this->markup_form( $spaced, array() );
+			$this->assert_true( $form !== $this->markup_form( $joined, array() ), "A space at an inline element counts: {$spaced}" );
+			$this->assert_same( $form, $this->markup_form( str_replace( ' ', " \n\t", $spaced ), array() ), 'More white space is the same as one space' );
+		}
+		$this->assert_same( "<p>\nOne \n<b>\ntwo\n</b>\n<br>\nthree\n</p>\n<hr>\n", $this->markup_form( '<p>One <b>two</b><br/>three</p><!-- note --><hr>', array() ), 'One tag or text per line' );
+		$this->assert_same( "<p>\na b\n</p>\n<div>\n<p>\n\u{a0}\n</p>\n</div>\n", $this->markup_form( "<p> \n a \t b </p> <div> <p>\u{a0}</p>\n</div>", array() ), 'Other text is trimmed, a no-break space stays' );
+	}
+
+	/**
+	 * The markup cases that the JavaScript test of the editor preview checks too.
+	 *
+	 * @return void
+	 */
+	public function test_editor_preview_markup(): void {
+		$folder = ABSPATH . 'src/blocks/before-after/test/fixtures/markup/';
+		$cases  = json_decode( $this->read_file( $folder . 'cases.json' ), true );
+		$this->assert_true( is_array( $cases ) && array() !== $cases, 'cases.json has markup cases' );
+
+		// The media library adds the first four on the page only; the last one is of the stub above.
+		$left_out = array( 'img' => array( 'srcset', 'sizes', 'width', 'height', 'data-size' ) );
+		foreach ( $cases as $case ) {
+			$GLOBALS['gslider_test_attachments'] = $case['media'] ?? array();
+			$this->assert_same(
+				$this->read_file( $folder . $case['name'] . '.html' ),
+				$this->markup_form( BeforeAfterRenderer::render( $case['attributes'] ), $left_out ),
+				"The page has the markup of the editor preview: {$case['name']}"
+			);
+		}
+		$GLOBALS['gslider_test_attachments'] = array();
+	}
+
+	/**
+	 * Reads a file, or stops the run without it.
+	 *
+	 * @param string $path Path of the file.
+	 * @return string Content.
+	 */
+	private function read_file( string $path ): string {
+		$this->assert_true( is_file( $path ), basename( $path ) . ' is there' );
+		return (string) file_get_contents( $path );
+	}
+
+	/**
+	 * Brings markup into the normal form of src/test/helpers/markupForm.js, which lists its rules.
+	 *
+	 * @param string                  $html     Markup.
+	 * @param array<string, string[]> $left_out Per tag name, the attributes that only one side knows.
+	 * @return string The normal form, with a line break at the end.
+	 */
+	private function markup_form( string $html, array $left_out ): string {
+		$previous_errors = libxml_use_internal_errors( true );
+		$doc             = new DOMDocument();
+		$doc->loadHTML( '<?xml encoding="utf-8" ?><div>' . $html . '</div>', LIBXML_NONET | LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD | LIBXML_NOERROR | LIBXML_NOWARNING );
+		libxml_clear_errors();
+		libxml_use_internal_errors( $previous_errors );
+
+		$form = '';
+		foreach ( $doc->getElementsByTagName( 'div' )->item( 0 )->childNodes as $node ) {
+			$form .= $this->node_form( $node, $left_out );
+		}
+		return $form;
+	}
+
+	/**
+	 * The normal form of a text: a space at its edge stays where it touches an inline element.
+	 *
+	 * @param DOMText $node Text.
+	 * @return string Text, empty when it shows nothing.
+	 */
+	private function text_form( DOMText $node ): string {
+		$is_inline = static function ( ?DOMNode $element ): bool {
+			$tags = array( 'a', 'abbr', 'b', 'bdi', 'bdo', 'button', 'cite', 'code', 'del', 'em', 'i', 'img', 'input', 'ins', 'kbd', 'mark', 'q', 's', 'small', 'span', 'strong', 'sub', 'sup', 'svg', 'time', 'u' );
+			return $element && in_array( strtolower( $element->nodeName ), $tags, true );
+		};
+
+		$text = (string) preg_replace( '/[ \t\n\f\r]+/', ' ', $node->data );
+		if ( ' ' === $text ) {
+			return $is_inline( $node->previousSibling ) && $is_inline( $node->nextSibling ) ? $text : '';
+		}
+		$text = $is_inline( $node->previousSibling ?? $node->parentNode ) ? $text : ltrim( $text, ' ' );
+		return $is_inline( $node->nextSibling ?? $node->parentNode ) ? $text : rtrim( $text, ' ' );
+	}
+
+	/**
+	 * The normal form of one node with all inside it.
+	 *
+	 * @param DOMNode                 $node     Node.
+	 * @param array<string, string[]> $left_out Per tag name, the attributes that only one side knows.
+	 * @return string Lines.
+	 */
+	private function node_form( DOMNode $node, array $left_out ): string {
+		$single_spaced = static function ( string $text ): string {
+			return trim( (string) preg_replace( '/[ \t\n\f\r]+/', ' ', $text ), ' ' );
+		};
+		$escaped       = static function ( string $text ): string {
+			return htmlspecialchars( $text, ENT_COMPAT, 'UTF-8' );
+		};
+
+		if ( $node instanceof DOMText ) {
+			$text = $this->text_form( $node );
+			return '' === $text ? '' : $escaped( $text ) . "\n";
+		}
+		if ( ! $node instanceof DOMElement ) {
+			return '';
+		}
+
+		$tag        = strtolower( $node->nodeName );
+		$attributes = array();
+		foreach ( $node->attributes as $attribute ) {
+			$name  = strtolower( $attribute->nodeName );
+			$value = (string) $attribute->nodeValue;
+			if ( in_array( $name, $left_out[ $tag ] ?? array(), true ) ) {
+				continue;
+			}
+			if ( 'class' === $name ) {
+				$value = $single_spaced( $value );
+			} elseif ( 'style' === $name ) {
+				$value = implode( ';', array_filter( array_map( $single_spaced, explode( ';', $value ) ), 'strlen' ) );
+			}
+			$attributes[ $name ] = " {$name}=\"" . $escaped( $value ) . '"';
+		}
+		ksort( $attributes, SORT_STRING );
+
+		$form = "<{$tag}" . implode( '', $attributes ) . ">\n";
+		foreach ( $node->childNodes as $child ) {
+			$form .= $this->node_form( $child, $left_out );
+		}
+		$void_tags = array( 'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr' );
+		return in_array( $tag, $void_tags, true ) ? $form : $form . "</{$tag}>\n";
 	}
 }
 

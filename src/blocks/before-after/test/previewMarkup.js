@@ -1,0 +1,130 @@
+/**
+ * The editor preview prints the markup that PHP prints on the page.
+ *
+ * Both sides are checked against the files in `fixtures/markup/`: this test,
+ * and tests/phpunit/Blocks/BeforeAfter/BeforeAfterRendererTest.php.
+ *
+ * An issue that adds or changes markup adds a case to `cases.json`, with its
+ * setting on. A `.html` file is never edited by hand: to change one, delete it
+ * and run this test, which writes it again. Then run the PHP test.
+ */
+
+/**
+ * External dependencies
+ */
+const fs = require( 'fs' );
+const path = require( 'path' );
+
+/**
+ * WordPress dependencies
+ */
+import { resetLocaleData, setLocaleData } from '@wordpress/i18n';
+
+/**
+ * Internal dependencies
+ */
+import attributeDefinitions from '../attributes';
+import Comparison from '../components/Comparison';
+import wrapperProps from '../wrapperProps';
+import { expectFrozenFile } from '../../../test/helpers/frozenFile';
+import { markupForm } from '../../../test/helpers/markupForm';
+import cases from './fixtures/markup/cases.json';
+
+// React needs it to load, and the test environment has none. An import would
+// run before this line.
+global.TextEncoder = require( 'util' ).TextEncoder;
+const { renderToStaticMarkup } = require( 'react-dom/server' );
+
+const FOLDER = path.join( __dirname, 'fixtures/markup' );
+
+/** The media library adds these on the page only. */
+const PAGE_ONLY = { img: [ 'srcset', 'sizes', 'width', 'height' ] };
+
+const defaults = Object.fromEntries(
+	Object.entries( attributeDefinitions ).map( ( [ name, definition ] ) => [
+		name,
+		definition.default,
+	] )
+);
+
+const print = ( { attributes: stored, media } ) => {
+	const attributes = { ...defaults, ...stored };
+	const { className, ...props } = wrapperProps( attributes );
+	return renderToStaticMarkup(
+		<div
+			{ ...props }
+			className={ `${ className } wp-block-gslider-blocks-before-after` }
+		>
+			<Comparison attributes={ attributes } media={ media } />
+		</div>
+	);
+};
+
+describe( 'The markup of the editor preview', () => {
+	it.each( cases.map( ( markupCase ) => [ markupCase.name, markupCase ] ) )(
+		'is the one of the page: %s',
+		( name, markupCase ) => {
+			expect( () =>
+				expectFrozenFile(
+					path.join( FOLDER, `${ name }.html` ),
+					markupForm( print( markupCase ), PAGE_ONLY )
+				)
+			).not.toThrow();
+		}
+	);
+
+	it( 'has one file for each case and no other', () => {
+		expect(
+			fs
+				.readdirSync( FOLDER )
+				.filter( ( file ) => file !== 'cases.json' )
+				.sort()
+		).toEqual( cases.map( ( { name } ) => `${ name }.html` ).sort() );
+	} );
+
+	it( 'has the size of a library image, which keeps its place while it loads', () => {
+		const html = print(
+			cases.find( ( { name } ) => name === 'library-images' )
+		);
+		expect( html.match( / width="1600" height="900"/g ) ).toHaveLength( 2 );
+	} );
+
+	it( 'has no size for a library image without a stored one', () => {
+		const html = print( {
+			attributes: {
+				items: [
+					{ beforeId: 12, afterUrl: 'https://example.com/a.jpg' },
+				],
+			},
+			media: {
+				12: {
+					url: 'https://example.com/drawing.svg',
+					alt: '',
+					width: 0,
+					height: 0,
+				},
+			},
+		} );
+		expect( html ).toContain( 'src="https://example.com/drawing.svg"' );
+		expect( html ).not.toMatch( / (width|height)=/ );
+	} );
+
+	it( 'fills in the start position wherever a translation has it', () => {
+		setLocaleData(
+			{ '{value}% before': [ '{value} % avant ({value})' ] },
+			'gslider-blocks'
+		);
+		const html = print( cases[ 0 ] );
+		resetLocaleData( {}, 'gslider-blocks' );
+		expect( html ).toContain( 'aria-valuetext="50 % avant (50)"' );
+		expect( html ).toContain(
+			'data-value-text="{value} % avant ({value})"'
+		);
+	} );
+
+	it( 'is empty without a complete comparison', () => {
+		expect(
+			renderToStaticMarkup( <Comparison attributes={ defaults } /> )
+		).toBe( '' );
+	} );
+} );

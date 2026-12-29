@@ -1,0 +1,258 @@
+[
+	{
+		"name": "images-by-url",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeId": 0,
+					"beforeUrl": "https://example.com/before.jpg?w=1200&q=80",
+					"beforeAlt": "The old kitchen",
+					"afterId": 0,
+					"afterUrl": "https://example.com/after.jpg",
+					"afterAlt": ""
+				}
+			]
+		}
+	},
+	{
+		"name": "library-images",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeId": 12,
+					"beforeUrl": "https://example.com/stored-before.jpg",
+					"beforeAlt": "",
+					"afterId": 13,
+					"afterUrl": "https://example.com/stored-after.jpg",
+					"afterAlt": "Text of the item"
+				}
+			]
+		},
+		"media": {
+			"12": {
+				"url": "https://example.com/library-before.jpg",
+				"alt": " Text of <b class=\"x>y\">the</b> library, 5 < 6 ",
+				"width": 1600,
+				"height": 900
+			},
+			"13": {
+				"url": "https://example.com/library-after.jpg",
+				"alt": "Not shown",
+				"width": 1600,
+				"height": 900
+			}
+		}
+	},
+	{
+		"name": "deleted-attachment",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeId": 99,
+					"beforeUrl": "https://example.com/stored-before.jpg",
+					"beforeAlt": "",
+					"afterId": 13,
+					"afterUrl": "https://example.com/stored-after.jpg",
+					"afterAlt": ""
+				}
+			]
+		},
+		"media": {
+			"13": {
+				"url": "https://example.com/library-after.jpg",
+				"alt": "",
+				"width": 1600,
+				"height": 900
+			}
+		}
+	},
+	{
+		"name": "first-complete-item",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"items": [
+				{
+					"id": "onlyone1",
+					"beforeUrl": "https://example.com/lonely.jpg"
+				},
+				{
+					"id": "k3v9x2pq",
+					"beforeUrl": "https://example.com/before.jpg",
+					"afterUrl": "https://example.com/after.jpg"
+				},
+				{
+					"id": "notshown",
+					"beforeUrl": "https://example.com/third-before.jpg",
+					"afterUrl": "https://example.com/third-after.jpg"
+				}
+			]
+		}
+	},
+	{
+		"name": "escaped-text",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeId": 0,
+					"beforeUrl": "https://example.com/before.jpg",
+					"beforeAlt": "\"Salt\" & pepper, 5 < 6, it's <b>bold</b>",
+					"afterId": 13,
+					"afterUrl": "https://example.com/stored-after.jpg",
+					"afterAlt": ""
+				}
+			]
+		},
+		"media": {
+			"13": {
+				"url": "https://example.com/library-after.jpg",
+				"alt": "\"Sugar\" & spice, 5 < 6",
+				"width": 1600,
+				"height": 900
+			}
+		}
+	},
+	{
+		"name": "text-not-ascii",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeId": 0,
+					"beforeUrl": "https://example.com/before.jpg",
+					"beforeAlt": "পুরোনো রান্নাঘর",
+					"afterId": 0,
+					"afterUrl": "https://example.com/after.jpg",
+					"afterAlt": "Küche – fertig 🎉"
+				}
+			]
+		}
+	},
+	{
+		"name": "custom-class-and-id",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"globalID": "top\"pair%20",
+			"globalClass": " mine  \"><b> 0 half%2Fwidth no\u00a0gap other ",
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeId": 0,
+					"beforeUrl": "https://example.com/before.jpg",
+					"beforeAlt": "",
+					"afterId": 0,
+					"afterUrl": "https://example.com/after.jpg",
+					"afterAlt": ""
+				}
+			]
+		}
+	},
+	{
+		"name": "refused-addresses",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"items": [
+				{
+					"id": "refused0",
+					"beforeUrl": "javascript:alert(1)",
+					"afterUrl": "https://example.com/not-shown.jpg"
+				},
+				{
+					"id": "refused1",
+					"beforeUrl": " JavaScript:alert(1)",
+					"afterUrl": "https://example.com/not-shown.jpg"
+				},
+				{
+					"id": "refused2",
+					"beforeUrl": "data:image/png;base64,AAAA",
+					"afterUrl": "https://example.com/not-shown.jpg"
+				},
+				{
+					"id": "refused3",
+					"beforeUrl": "blob:https://example.com/1",
+					"afterUrl": "https://example.com/not-shown.jpg"
+				},
+				{
+					"id": "refused4",
+					"beforeUrl": "vbscript:x",
+					"afterUrl": "https://example.com/not-shown.jpg"
+				},
+				{
+					"id": "refused5",
+					"beforeUrl": "   ",
+					"afterUrl": "https://example.com/not-shown.jpg"
+				},
+				{
+					"id": "k3v9x2pq",
+					"beforeUrl": "https://example.com/before.jpg",
+					"afterUrl": "https://example.com/after.jpg"
+				}
+			]
+		}
+	},
+	{
+		"name": "id-without-address",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeId": 12,
+					"beforeUrl": "",
+					"beforeAlt": "",
+					"afterId": 13,
+					"afterUrl": "",
+					"afterAlt": ""
+				}
+			]
+		},
+		"media": {
+			"12": {
+				"url": "https://example.com/library-before.jpg",
+				"alt": "",
+				"width": 1600,
+				"height": 900
+			},
+			"13": {
+				"url": "https://example.com/library-after.jpg",
+				"alt": "",
+				"width": 1600,
+				"height": 900
+			}
+		}
+	},
+	{
+		"name": "values-of-another-type",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"items": [
+				null,
+				{
+					"id": "k3v9x2pq",
+					"beforeUrl": "https://example.com/before.jpg",
+					"afterUrl": "https://example.com/after.jpg",
+					"beforeId": null,
+					"beforeAlt": null,
+					"afterId": "13",
+					"afterAlt": 1900
+				}
+			]
+		},
+		"media": {
+			"13": {
+				"url": "https://example.com/library-after.jpg",
+				"alt": "Not shown",
+				"width": 1600,
+				"height": 900
+			}
+		}
+	}
+]

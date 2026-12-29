@@ -10,6 +10,32 @@ const EMPTY_ITEM: ComparisonItem = {
 	afterAlt: '',
 };
 
+/**
+ * Returns an item with every key, its default and its type, as ItemDefaults of
+ * PHP does.
+ *
+ * @param stored Stored item.
+ * @return Complete item.
+ */
+export const completeItem = ( stored?: Partial< ComparisonItem > | null ) =>
+	Object.fromEntries(
+		Object.entries( EMPTY_ITEM ).map( ( [ key, empty ] ) => {
+			const value: unknown = stored?.[ key as keyof ComparisonItem ];
+			if ( typeof empty === 'number' ) {
+				return [
+					key,
+					Math.max( 0, Math.trunc( Number( value ) ) || 0 ),
+				];
+			}
+			return [
+				key,
+				typeof value === 'string' || typeof value === 'number'
+					? String( value )
+					: empty,
+			];
+		} )
+	) as unknown as ComparisonItem;
+
 const randomId = () => Math.random().toString( 36 ).slice( 2, 10 );
 
 /**
