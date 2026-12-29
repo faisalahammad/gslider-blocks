@@ -286,3 +286,226 @@ it( 'shows an address that WordPress stored with entities', () => {
 			.backgroundImage
 	).toContain( 'a.jpg?w=1&h=2' );
 } );
+
+/** The text fields in their order: before address, before alt text, and so on. */
+const fields = () => [
+	...container.querySelectorAll( '.gslider-setting-label-text input' ),
+];
+
+const type = ( field, text ) => {
+	act( () => {
+		Object.getOwnPropertyDescriptor(
+			window.HTMLInputElement.prototype,
+			'value'
+		).set.call( field, text );
+		field.dispatchEvent( new window.Event( 'input', { bubbles: true } ) );
+	} );
+	render();
+};
+
+const leave = ( field ) => {
+	act( () => {
+		field.focus();
+		field.blur();
+	} );
+	render();
+};
+
+const BOTH = {
+	id: 'k3v9x2pq',
+	beforeId: 12,
+	beforeUrl: 'https://example.com/old.jpg',
+	beforeAlt: 'Old',
+	afterId: 13,
+	afterUrl: 'https://example.com/new.jpg',
+	afterAlt: 'New',
+};
+
+it( 'has a field for each address, and one for the text of each image', () => {
+	const labels = () =>
+		[ ...container.querySelectorAll( '.gslider-setting-label-text' ) ].map(
+			( { textContent } ) => textContent.replace( /(URL|Text).*/, '$1' )
+		);
+	expect( labels() ).toEqual( [ 'Before Image URL', 'After Image URL' ] );
+	items = [ BOTH ];
+	render();
+	expect( labels() ).toEqual( [
+		'Before Image URL',
+		'Before Alt Text',
+		'After Image URL',
+		'After Alt Text',
+	] );
+	expect( fields().map( ( { value } ) => value ) ).toEqual( [
+		BOTH.beforeUrl,
+		'Old',
+		BOTH.afterUrl,
+		'New',
+	] );
+} );
+
+it( 'stores a typed address when the field is left, with the ID 0 and no alt text', () => {
+	items = [ BOTH ];
+	render();
+	type( fields()[ 0 ], 'https://example.com/typed.jpg' );
+	expect( setAttributes ).not.toHaveBeenCalled();
+	leave( fields()[ 0 ] );
+	expect( setAttributes ).toHaveBeenCalledTimes( 1 );
+	expect( items ).toEqual( [
+		{
+			...BOTH,
+			beforeId: 0,
+			beforeUrl: 'https://example.com/typed.jpg',
+			beforeAlt: '',
+		},
+	] );
+} );
+
+it( 'stores a typed address on Enter, once', () => {
+	const [ field ] = fields();
+	type( field, 'example.com/a.jpg' );
+	act( () => {
+		field.dispatchEvent(
+			new window.KeyboardEvent( 'keydown', {
+				key: 'Enter',
+				bubbles: true,
+			} )
+		);
+	} );
+	render();
+	expect( setAttributes ).toHaveBeenCalledTimes( 1 );
+	leave( fields()[ 0 ] );
+	expect( setAttributes ).toHaveBeenCalledTimes( 1 );
+	expect( items[ 0 ].beforeUrl ).toBe( 'http://example.com/a.jpg' );
+	expect( fields()[ 0 ].value ).toBe( 'http://example.com/a.jpg' );
+} );
+
+it( 'changes nothing when a field is left as it was, or with a refused address', () => {
+	items = [ { ...BOTH, beforeUrl: 'https://example.com/a.jpg?w=1&amp;h=2' } ];
+	render();
+	leave( fields()[ 0 ] );
+	type( fields()[ 0 ], ' https://example.com/a.jpg?w=1&h=2' );
+	leave( fields()[ 0 ] );
+	type( fields()[ 0 ], 'data:image/png;base64,AAAA' );
+	leave( fields()[ 0 ] );
+	expect( setAttributes ).not.toHaveBeenCalled();
+	expect( fields()[ 0 ].value ).toBe( 'https://example.com/a.jpg?w=1&h=2' );
+	expect(
+		selectStore( 'core/notices' ).getNotices().at( -1 ).content
+	).toContain( 'This address cannot be used for an image.' );
+} );
+
+it( 'removes the image when its address is emptied, and keeps the other one', () => {
+	items = [ BOTH ];
+	render();
+	type( fields()[ 0 ], '' );
+	leave( fields()[ 0 ] );
+	expect( items ).toEqual( [
+		{ ...BOTH, beforeId: 0, beforeUrl: '', beforeAlt: '' },
+	] );
+} );
+
+it( 'stores the alt text while it is typed, and shows it without entities', () => {
+	items = [ { ...BOTH, afterAlt: 'Fish &amp; chips' } ];
+	render();
+	expect( fields()[ 3 ].value ).toBe( 'Fish & chips' );
+	type( fields()[ 1 ], 'The old kitchen' );
+	expect( items[ 0 ] ).toEqual( {
+		...BOTH,
+		beforeAlt: 'The old kitchen',
+		afterAlt: 'Fish &amp; chips',
+	} );
+} );
+
+it( 'shows the Comparison panel with the switch for the sides', () => {
+	const panel = [ ...container.querySelectorAll( 'h2 button' ) ].find(
+		( { textContent } ) => textContent === 'Comparison'
+	);
+	act( () => panel.click() );
+	const toggle = container.querySelector( 'input[type="checkbox"]' );
+	expect( toggle.checked ).toBe( false );
+	act( () => toggle.click() );
+	expect( setAttributes ).toHaveBeenCalledWith( { swapSides: true } );
+} );
+
+it( 'writes the fields of the after image to the after image', () => {
+	items = [ BOTH ];
+	render();
+	type( fields()[ 3 ], 'The new kitchen' );
+	expect( items ).toEqual( [ { ...BOTH, afterAlt: 'The new kitchen' } ] );
+	type( fields()[ 2 ], 'https://example.com/typed.jpg' );
+	leave( fields()[ 2 ] );
+	expect( items ).toEqual( [
+		{
+			...BOTH,
+			afterId: 0,
+			afterUrl: 'https://example.com/typed.jpg',
+			afterAlt: '',
+		},
+	] );
+} );
+
+it.each( [ { ctrlKey: true }, { metaKey: true } ] )(
+	'stores a typed address before the post is saved with %j and S',
+	( modifier ) => {
+		const [ field ] = fields();
+		type( field, 'https://example.com/typed.jpg' );
+		const hold = ( more ) =>
+			act( () => {
+				field.dispatchEvent(
+					new window.KeyboardEvent( 'keydown', {
+						key: 's',
+						bubbles: true,
+						...more,
+					} )
+				);
+			} );
+		hold();
+		expect( setAttributes ).not.toHaveBeenCalled();
+		hold( modifier );
+		expect( items[ 0 ].beforeUrl ).toBe( 'https://example.com/typed.jpg' );
+	}
+);
+
+it( 'drops the spaces around a pasted address', () => {
+	type( fields()[ 0 ], ' https://example.com/a.jpg \n' );
+	leave( fields()[ 0 ] );
+	expect( items[ 0 ].beforeUrl ).toBe( 'https://example.com/a.jpg' );
+} );
+
+it( 'keeps the image of the library when its own address is pasted', () => {
+	items = [
+		{ ...BOTH, beforeUrl: 'https://example.com/a b.jpg?w=1&amp;h=2' },
+	];
+	render();
+	for ( const pasted of [
+		'https://example.com/a%20b.jpg?w=1&h=2',
+		'https://example.com/a b.jpg?w=1&amp;h=2 ',
+	] ) {
+		type( fields()[ 0 ], pasted );
+		leave( fields()[ 0 ] );
+	}
+	expect( setAttributes ).not.toHaveBeenCalled();
+} );
+
+it( 'can clear an address that is no image', () => {
+	items = [ { ...BOTH, beforeId: 0, beforeUrl: 'javascript:x' } ];
+	render();
+	type( fields()[ 0 ], '' );
+	leave( fields()[ 0 ] );
+	expect( items[ 0 ].beforeUrl ).toBe( '' );
+} );
+
+it( 'gives each text field a name', () => {
+	items = [ BOTH ];
+	render();
+	expect(
+		fields().map( ( field ) =>
+			field.closest( '[role="group"]' ).getAttribute( 'aria-label' )
+		)
+	).toEqual( [
+		'Before Image URL',
+		'Before Alt Text',
+		'After Image URL',
+		'After Alt Text',
+	] );
+} );

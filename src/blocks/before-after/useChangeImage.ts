@@ -5,8 +5,10 @@ import { useDispatch, useRegistry } from '@wordpress/data';
 import { useRef } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import isImageFile from '@Carousel/isImageFile';
-import { setImage } from './items';
-import type { InspectorProps, Side } from './types';
+import savedText from '@Carousel/savedText';
+import { cleanAddress } from './imageOf';
+import { setAlt, setImage, swapItem } from './items';
+import type { ComparisonItem, InspectorProps, Side } from './types';
 
 interface NoticeActions {
 	createErrorNotice: ( text: string, options: { type: string } ) => void;
@@ -20,15 +22,19 @@ interface NoticeActions {
  * @param props.setAttributes Attribute setter.
  * @return `storeImage()` sets an address with its attachment, or removes the
  *         image without one. `chooseImage()` takes a file of the editor and
- *         tells whether the block changed. `showError()` shows a notice.
+ *         `chooseAddress()` a typed address; both tell whether the block changed.
+ *         `storeAlt()` describes an image, `swapImages()` exchanges the two and
+ *         `showError()` shows a notice.
  */
 const useChangeImage = ( { attributes, setAttributes }: InspectorProps ) => {
 	const { createErrorNotice } = useDispatch(
 		'core/notices'
 	) as unknown as NoticeActions;
 	const registry = useRegistry();
-	const { __unstableMarkLastChangeAsPersistent } =
-		useDispatch( blockEditorStore );
+	const {
+		__unstableMarkLastChangeAsPersistent,
+		__unstableMarkNextChangeAsNotPersistent,
+	} = useDispatch( blockEditorStore );
 	// An upload can end long after another image was chosen.
 	const items = useRef( attributes.items );
 	items.current = attributes.items;
@@ -38,23 +44,67 @@ const useChangeImage = ( { attributes, setAttributes }: InspectorProps ) => {
 			type: 'snackbar',
 		} );
 
-	const storeImage = (
-		side: Side,
-		url: string | null,
-		id: number | null
-	) => {
+	/** The alt text that was typed last: its letters are one undo step. */
+	const typedSide = useRef< Side | null >( null );
+	// The canvas and the panel both use this hook. A change by the other one ends
+	// the typing.
+	const written = useRef< ComparisonItem[] | null >( null );
+
+	const write = ( changed: ComparisonItem[], typed: Side | null = null ) => {
+		const isTyping =
+			typed !== null &&
+			typed === typedSide.current &&
+			items.current === written.current;
+		typedSide.current = typed;
+		written.current = changed;
 		// A second image can come before the block is drawn again.
-		items.current = setImage( items.current, side, url, id );
-		// The editor would put one choice right after another into one undo step.
+		items.current = changed;
 		registry.batch( () => {
-			setAttributes( { items: items.current } );
+			if ( isTyping ) {
+				__unstableMarkNextChangeAsNotPersistent();
+				setAttributes( { items: changed } );
+				return;
+			}
+			setAttributes( { items: changed } );
+			// The editor would put one choice right after another into one undo step.
 			__unstableMarkLastChangeAsPersistent();
 		} );
 	};
 
+	const storeImage = ( side: Side, url: string | null, id: number | null ) =>
+		write( setImage( items.current, side, url, id ) );
+
 	return {
 		showError,
 		storeImage,
+		storeAlt: ( side: Side, alt: string ) =>
+			write( setAlt( items.current, side, alt ), side ),
+		swapImages: () => {
+			const [ first, ...others ] = items.current;
+			write( [ swapItem( first ), ...others ] );
+		},
+		chooseAddress: ( side: Side, typed: string ) => {
+			// A copied address often has a space at its end.
+			const wanted = typed.trim();
+			const address = cleanAddress( wanted );
+			if ( wanted && ! address ) {
+				showError(
+					__(
+						'This address cannot be used for an image. Use one that starts with https://.',
+						'gslider-blocks'
+					)
+				);
+				return false;
+			}
+			const stored = items.current[ 0 ]?.[ `${ side }Url` ] ?? '';
+			const asShown = ( url: string ) => savedText( cleanAddress( url ) );
+			// The same address keeps the image of the library.
+			if ( wanted ? asShown( wanted ) === asShown( stored ) : ! stored ) {
+				return false;
+			}
+			storeImage( side, address, null );
+			return true;
+		},
 		chooseImage: ( side: Side, media?: Media ) => {
 			// While a file is on its way, the editor hands it over without an ID.
 			if ( ! media?.id ) {

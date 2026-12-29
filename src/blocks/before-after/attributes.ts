@@ -1,5 +1,6 @@
 /* eslint-disable import/no-unresolved */
 import sharedGlobalAttributes from '@Carousel/attributes/globalAttributes';
+import comparisonAttributes from './attributes/comparisonAttributes';
 import itemsAttributes from './attributes/itemsAttributes';
 
 // The block prints no schema markup, so it has no switch for it.
@@ -12,6 +13,7 @@ const attributes = {
 	preview: { type: 'boolean', default: false },
 
 	...itemsAttributes,
+	...comparisonAttributes,
 	...globalAttributes,
 };
 

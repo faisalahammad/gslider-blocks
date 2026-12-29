@@ -71,9 +71,9 @@ const SLIDES = {
 };
 
 /** The two sample pictures of the plugin, by address. */
-const COMPARISON = [
+const comparison = ( attributes = {} ) => [
 	'before-after',
-	{},
+	attributes,
 	[
 		{
 			beforeUrl: `${ IMAGES }/before-after-1-before.svg`,
@@ -83,6 +83,7 @@ const COMPARISON = [
 		},
 	],
 ];
+const COMPARISON = comparison();
 
 /** Slides of the Image Slider: two looping videos, an image, a video with a play button. */
 const LOOPS = SLIDES[ 'image-slider' ]
@@ -1650,6 +1651,7 @@ const PAGES = {
 	'image-lightbox-old': 'image-lightbox-old.html',
 	'before-after': [ COMPARISON ],
 	'before-after-two': [ COMPARISON, COMPARISON ],
+	'before-after-swapped': [ comparison( { swapSides: true } ) ],
 	// One in a closed Details block, one in a Group that the test shows.
 	'before-after-hidden': [
 		'<!-- wp:html --><style>.e2e-hidden { display: none; }</style><!-- /wp:html -->',

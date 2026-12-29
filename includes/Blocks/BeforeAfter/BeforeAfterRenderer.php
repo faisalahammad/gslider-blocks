@@ -38,6 +38,15 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
         private const START_POSITION = 50;
 
         /**
+         * Schemes the address of an image can have. The editor refuses the same ones.
+         *
+         * @since 1.2.6
+         *
+         * @var string[]
+         */
+        private const PROTOCOLS = array( 'http', 'https' );
+
+        /**
          * Renders the block.
          *
          * @since 1.2.6
@@ -87,7 +96,7 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
 
             return array(
                 'id'  => 0,
-                'url' => '' !== esc_url( $item[ $side . 'Url' ] ) ? $item[ $side . 'Url' ] : '',
+                'url' => '' !== esc_url( $item[ $side . 'Url' ], self::PROTOCOLS ) ? $item[ $side . 'Url' ] : '',
                 'alt' => $alt,
             );
         }
@@ -161,7 +170,7 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
                 return '';
             }
 
-            return '<img src="' . esc_url( $image['url'] ) . '" class="' . esc_attr( $class ) . '" alt="' . esc_attr( $image['alt'] ) . '" loading="lazy" decoding="async" draggable="false">';
+            return '<img src="' . esc_url( $image['url'], self::PROTOCOLS ) . '" class="' . esc_attr( $class ) . '" alt="' . esc_attr( $image['alt'] ) . '" loading="lazy" decoding="async" draggable="false">';
         }
 
         /**
@@ -190,6 +199,7 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
                 'gslider-before-after-wrapper',
                 is_string( $block_id ) ? sanitize_html_class( $block_id ) : '',
                 'is-type-wipe',
+                true === ( $attributes['swapSides'] ?? false ) ? 'is-swapped' : '',
                 AttributeSanitizer::sanitize_global_classes( $attributes['globalClass'] ?? '' ),
             );
 

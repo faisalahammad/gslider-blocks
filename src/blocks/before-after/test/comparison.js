@@ -879,3 +879,16 @@ it( 'writes a pattern with markup in it as text', () => {
 	);
 	expect( input.children ).toHaveLength( 0 );
 } );
+
+it( 'keeps the share of the before image when the sides are swapped', () => {
+	// The stylesheet turns the frame of a swapped comparison around.
+	const { picture, input, moved, says, frame } = add( {
+		direction: 'rtl',
+		start: '30%',
+	} );
+	expect( says() ).toEqual( [ '30', '30% before' ] );
+	send( picture, 'down', 100, 150 );
+	send( frame, 'up', 100, 150 );
+	expect( moved() ).toBe( '75%' );
+	expect( input.value ).toBe( '75' );
+} );

@@ -2104,6 +2104,43 @@ test( 'a drag on a comparison does not mark the post as changed', async ( {
 	expect( await isChanged() ).toBe( false );
 } );
 
+test( 'a comparison takes an alternative text and swaps its images', async ( {
+	page,
+} ) => {
+	const { frame, selected } = await openComparison( page );
+	await frame.click( { position: { x: 20, y: 20 } } );
+	await expect.poll( selected ).toBe( 'gslider-blocks/before-after' );
+	await page.evaluate( () =>
+		window.wp.data
+			.dispatch( 'core/edit-post' )
+			.openGeneralSidebar( 'edit-post/block' )
+	);
+	const images = () =>
+		frame
+			.locator( '.gslider-before-after-image' )
+			.evaluateAll( ( all ) =>
+				all.map( ( { src, alt } ) => [ src.split( '/' ).pop(), alt ] )
+			);
+
+	await page
+		.getByRole( 'group', { name: 'Before Alt Text' } )
+		.getByRole( 'textbox' )
+		.fill( 'Kitchen in 2019' );
+	const typed = [
+		[ 'before-after-1-before.svg', 'Kitchen in 2019' ],
+		[ 'before-after-1-after.svg', 'New kitchen' ],
+	];
+	await expect.poll( images ).toEqual( typed );
+
+	// The text goes with its image, and one undo takes both back.
+	await page.getByRole( 'button', { name: 'Swap images' } ).click();
+	await expect.poll( images ).toEqual( [ ...typed ].reverse() );
+	await page.evaluate( () =>
+		window.wp.data.dispatch( 'core/editor' ).undo()
+	);
+	await expect.poll( images ).toEqual( typed );
+} );
+
 /**
  * Uploads the test clip and adds an Image Slider with two slides.
  *

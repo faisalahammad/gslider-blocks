@@ -18,11 +18,23 @@
 .gslider-before-after-wrapper {
 	--gslider-ba-flow: ltr;
 
+	/* The arrows of the handle are drawn the same way in every frame. */
+	--gslider-ba-arrows: ltr;
+
 	/* The share of the before image, always with a percent sign. */
 	--gslider-ba-position: var(--gslider-ba-start-desktop, 50%);
 
 	position: relative;
 	box-sizing: border-box;
+
+	/*
+	 * The after image stands at the start. The frame goes the other way, and
+	 * with it the labels, the divider, the script and the control. Safari does
+	 * not turn the arrow keys of a control around.
+	 */
+	&.is-swapped {
+		--gslider-ba-flow: rtl;
+	}
 
 	@media (max-width: 1024px) {
 		--gslider-ba-position: var(--gslider-ba-start-tablet, 50%);
@@ -107,6 +119,10 @@
 		}
 	}
 
+	&.is-swapped .gslider-before-after-frame .gslider-before-after-image.is-before {
+		clip-path: inset(0 0 0 calc(100% - var(--gslider-ba-position)));
+	}
+
 	.gslider-before-after-label {
 		position: absolute;
 		z-index: 2;
@@ -127,6 +143,9 @@
 		text-overflow: ellipsis;
 		white-space: nowrap;
 		pointer-events: none;
+
+		/* A text has its own direction, whatever that of the frame. */
+		unicode-bidi: plaintext;
 
 		&.is-before {
 			inset-inline-start: 14px;
@@ -218,6 +237,7 @@
 			position: absolute;
 			top: 50%;
 			box-sizing: border-box;
+			direction: var(--gslider-ba-arrows);
 			width: 8px;
 			height: 8px;
 			margin-block-start: -4px;

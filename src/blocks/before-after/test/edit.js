@@ -108,9 +108,9 @@ const itemWrites = () =>
 	setAttributes.mock.calls.filter( ( [ changed ] ) => 'items' in changed );
 
 const titles = () =>
-	[ ...container.querySelectorAll( 'nav ~ div button, div > div button' ) ]
-		.map( ( { textContent } ) => textContent )
-		.filter( ( text ) => ! text.startsWith( 'Replace' ) );
+	[
+		...container.querySelectorAll( '.gslider-before-after-wrapper button' ),
+	].map( ( { textContent } ) => textContent );
 
 const toolbar = () =>
 	[ ...container.querySelectorAll( 'nav button' ) ].map(
@@ -177,13 +177,14 @@ it( 'has a placeholder for each missing image, then the comparison', () => {
 	choose( 'After image', uploaded( 7 ) );
 	expect( titles() ).toEqual( [ 'Before image' ] );
 	expect( container.querySelectorAll( 'img' ) ).toHaveLength( 1 );
-	expect( toolbar() ).toEqual( [ 'Replace after image' ] );
+	expect( toolbar() ).toEqual( [ 'Swap images', 'Replace after image' ] );
 
 	const { id } = attributes.items[ 0 ];
 	choose( 'Before image', uploaded( 8 ) );
 	expect( titles() ).toEqual( [] );
 	expect( container.querySelectorAll( 'figure img' ) ).toHaveLength( 2 );
 	expect( toolbar() ).toEqual( [
+		'Swap images',
 		'Replace before image',
 		'Replace after image',
 	] );
@@ -309,14 +310,16 @@ it( 'has the classes and the start position of the page on the wrapper', () => {
 
 it( 'shows the two sample pictures in the inserter preview', () => {
 	attributes.preview = true;
+	window.GSliderBlocksData = { pluginUrl: 'https://example.com/plugin/' };
 	render( false );
+	delete window.GSliderBlocksData;
 	expect(
 		[ ...container.querySelectorAll( 'figure img' ) ].map( ( image ) =>
 			image.getAttribute( 'src' )
 		)
 	).toEqual( [
-		'assets/images/patterns/before-after-1-before.svg',
-		'assets/images/patterns/before-after-1-after.svg',
+		'https://example.com/plugin/assets/images/patterns/before-after-1-before.svg',
+		'https://example.com/plugin/assets/images/patterns/before-after-1-after.svg',
 	] );
 	expect( toolbar() ).toEqual( [] );
 } );
@@ -385,4 +388,62 @@ it( 'stores the style of the settings and prints it in the canvas', () => {
 		attributes.blockStyle
 	);
 	expect( mockUndoSteps ).not.toHaveBeenCalled();
+} );
+
+it( 'swaps the images with one press, which is one undo step', () => {
+	const second = { ...BOTH, id: 'second' };
+	attributes.items = [ BOTH, second ];
+	render();
+	const press = () => {
+		act( () => container.querySelector( 'nav button' ).click() );
+		render();
+	};
+	press();
+	expect( attributes.items ).toEqual( [
+		{
+			...BOTH,
+			beforeUrl: BOTH.afterUrl,
+			beforeAlt: '',
+			afterUrl: BOTH.beforeUrl,
+			afterAlt: 'Old',
+		},
+		second,
+	] );
+	expect( container.querySelector( 'img.is-before' ).src ).toBe(
+		BOTH.afterUrl
+	);
+	expect( itemWrites() ).toHaveLength( 1 );
+	expect( mockUndoSteps ).toHaveBeenCalledTimes( 1 );
+	press();
+	expect( attributes.items ).toEqual( [ BOTH, second ] );
+} );
+
+it( 'takes a typed address in a placeholder, and refuses one the page leaves out', () => {
+	render();
+	const type = ( address ) => {
+		act( () => mockPlaceholders[ 'Before image' ].onSelectURL( address ) );
+		render();
+	};
+	type( 'data:image/png;base64,AAAA' );
+	expect( itemWrites() ).toEqual( [] );
+	expect( createErrorNotice ).toHaveBeenCalledTimes( 1 );
+	type( ' https://example.com/typed.jpg' );
+	expect( attributes.items[ 0 ] ).toMatchObject( {
+		beforeId: 0,
+		beforeUrl: 'https://example.com/typed.jpg',
+	} );
+	expect( titles() ).toEqual( [ 'After image' ] );
+} );
+
+it( 'adds a class while the sides are swapped', () => {
+	attributes.items = [ BOTH ];
+	const classes = () =>
+		container.querySelector( '.gslider-before-after-wrapper' ).className;
+	attributes.swapSides = true;
+	render();
+	expect( classes() ).toContain( ' is-type-wipe is-swapped' );
+	// PHP asks for `true` too: any other value is no setting.
+	attributes.swapSides = 'false';
+	render();
+	expect( classes() ).not.toContain( 'is-swapped' );
 } );

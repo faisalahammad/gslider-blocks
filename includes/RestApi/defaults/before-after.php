@@ -31,6 +31,7 @@ return [
 	'blockStyle' => '',
 	'preview' => false,
 	'items' => [],
+	'swapSides' => false,
 	'globalMarginUnits' => [
 		'Desktop' => 'px',
 		'Tablet' => 'px',

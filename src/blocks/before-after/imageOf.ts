@@ -12,18 +12,43 @@ export interface LibraryImage {
 /** Per attachment ID. An attachment that is not in it shows its stored address. */
 export type LibraryImages = Partial< Record< number, LibraryImage > >;
 
-/** An address with a scheme, other than those an image on a page can have. */
-const REFUSED = /^(?!(?:https?|ftps?):)[a-z][a-z\d+.-]*:/i;
+/** A colon, also as the number of its sign. */
+const COLON = /:|&#(?:0*58|x0*3a);/i;
 
 /**
- * Cleans an address as esc_url() does, as far as it decides whether there is an image.
+ * Cleans an address as esc_url() does with the schemes `http` and `https`. The
+ * page prints it that way, so the canvas shows the same image, or none.
  *
- * @param url Stored address.
+ * @param url Stored or typed address.
  * @return The address, empty when WordPress refuses it.
  */
-const cleanUrl = ( url: string ) => {
-	const address = url.trim();
-	return REFUSED.test( address ) ? '' : address;
+export const cleanAddress = ( url: string ) => {
+	let address = url
+		.replace( /^[ \t\n\r\v]+/, '' )
+		.replace( / /g, '%20' )
+		// The signs that WordPress leaves in an address.
+		.replace( /[^a-z\d\-~+_.?#=!&;,/:%@$|*'()[\]\u0080-\uffff]/gi, '' );
+	// Encoded line breaks, also one that appears when another is gone.
+	while ( /%0[ad]/i.test( address ) ) {
+		address = address.replace( /%0[ad]/gi, '' );
+	}
+	address = address.replace( /;\/\//g, '://' );
+	if ( ! address || address.startsWith( '/' ) ) {
+		return address;
+	}
+	// WordPress takes a name without a colon for one of a site.
+	if (
+		! address.includes( ':' ) &&
+		! /^(?:[#?]|[a-z\d-]+\.php)/i.test( address )
+	) {
+		return `http://${ address }`;
+	}
+	// A colon ends the scheme, unless a query has begun before it.
+	const colon = address.search( COLON );
+	const scheme = address.slice( 0, colon );
+	return colon < 0 || scheme.includes( '/?' ) || /^https?:/i.test( address )
+		? address
+		: '';
 };
 
 /**
@@ -36,7 +61,8 @@ const cleanUrl = ( url: string ) => {
 const stripTags = ( text: string ) =>
 	text
 		.replace( /<(script|style)[^>]*>.*?<\/\1>/gis, '' )
-		.replace( /<(?!\s)(?:"[^"]*"|'[^']*'|[^>"'])*(?:>|$)/g, '' )
+		.replace( /<!--.*?(?:-->|$)/gs, '' )
+		.replace( /<(?!\s)(?:"[^"]*(?:"|$)|'[^']*(?:'|$)|[^>"'])*(?:>|$)/g, '' )
 		.trim();
 
 /**
@@ -58,7 +84,7 @@ const imageOf = ( item: ComparisonItem, side: Side, media: LibraryImages ) => {
 				width: library.width || undefined,
 				height: library.height || undefined,
 		  }
-		: { src: cleanUrl( savedText( item[ `${ side }Url` ] ) ), alt };
+		: { src: savedText( cleanAddress( item[ `${ side }Url` ] ) ), alt };
 };
 
 export default imageOf;

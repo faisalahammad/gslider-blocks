@@ -3,13 +3,16 @@ import { __ } from '@wordpress/i18n';
 import { PanelBody } from '@wordpress/components';
 import { useEffect, useRef } from '@wordpress/element';
 import ImageControl from '@Components/image-control';
+import InputControl from '@Components/input-control';
 import savedText from '@Carousel/savedText';
+import AddressField from '../../components/AddressField';
 import { isFocusLost } from '../../focus';
 import useChangeImage from '../../useChangeImage';
 import type { PanelProps, Side } from '../../types';
 
 /**
- * General tab: the before image and the after image.
+ * General tab: the before image and the after image, each with its address and
+ * its alt text.
  *
  * @param props               Component properties.
  * @param props.attributes    Block attributes.
@@ -26,10 +29,15 @@ const ImagesPanel = ( {
 }: PanelProps ) => {
 	const { items } = attributes;
 	const item = items[ 0 ];
-	const { chooseImage, storeImage } = useChangeImage( {
-		attributes,
-		setAttributes,
-	} );
+	const { chooseImage, chooseAddress, storeImage, storeAlt } = useChangeImage(
+		{ attributes, setAttributes }
+	);
+	const beforeUrl = savedText( item?.beforeUrl ?? '' );
+	const afterUrl = savedText( item?.afterUrl ?? '' );
+	const altHelp = __(
+		'Describes the image to people who cannot see it. Empty uses the text of the media library.',
+		'gslider-blocks'
+	);
 	// The control tells the address first and the ID last, one by one. The item
 	// is written once, with the ID: a second write would undo the first.
 	const chosenUrl = useRef< string | null >( null );
@@ -41,10 +49,14 @@ const ImagesPanel = ( {
 
 	const change = ( side: Side, id?: number | null ) => {
 		const url = chosenUrl.current;
-		// Removed, or a file that is not in the library: its type is not known.
-		if ( ! id || ! url ) {
-			storeImage( side, url, null );
+		if ( ! url ) {
+			storeImage( side, null, null );
 			changedSide.current = side;
+			return;
+		}
+		// Not in the library: it has nothing but its address.
+		if ( ! id ) {
+			changedSide.current = chooseAddress( side, url ) ? side : null;
 			return;
 		}
 		// The control does not tell the type of the file, the library does.
@@ -83,7 +95,7 @@ const ImagesPanel = ( {
 		>
 			<ImageControl
 				label={ __( 'Before image', 'gslider-blocks' ) }
-				imageUrl={ savedText( item?.beforeUrl ?? '' ) }
+				imageUrl={ beforeUrl }
 				setImageUrl={ keepUrl }
 				// The page reads the text of the media library itself.
 				setImageAlt={ () => {} }
@@ -91,15 +103,56 @@ const ImagesPanel = ( {
 				setImageID={ ( id ) => change( 'before', id ) }
 				isImageSize={ false }
 			/>
+			<AddressField
+				label={ __( 'Before Image URL', 'gslider-blocks' ) }
+				value={ beforeUrl }
+				onCommit={ ( address ) => chooseAddress( 'before', address ) }
+			/>
+			{ /* The control prints its label as plain text, so the group has the name. */ }
+			{ ( beforeUrl || !! item?.beforeId ) && (
+				<div
+					role="group"
+					aria-label={ __( 'Before Alt Text', 'gslider-blocks' ) }
+				>
+					<InputControl
+						label={ __( 'Before Alt Text', 'gslider-blocks' ) }
+						value={ savedText( item?.beforeAlt ?? '' ) }
+						onChangeValue={ ( alt?: string ) =>
+							storeAlt( 'before', alt ?? '' )
+						}
+						helpText={ altHelp }
+					/>
+				</div>
+			) }
 			<ImageControl
 				label={ __( 'After image', 'gslider-blocks' ) }
-				imageUrl={ savedText( item?.afterUrl ?? '' ) }
+				imageUrl={ afterUrl }
 				setImageUrl={ keepUrl }
 				setImageAlt={ () => {} }
 				imageID={ item?.afterId }
 				setImageID={ ( id ) => change( 'after', id ) }
 				isImageSize={ false }
 			/>
+			<AddressField
+				label={ __( 'After Image URL', 'gslider-blocks' ) }
+				value={ afterUrl }
+				onCommit={ ( address ) => chooseAddress( 'after', address ) }
+			/>
+			{ ( afterUrl || !! item?.afterId ) && (
+				<div
+					role="group"
+					aria-label={ __( 'After Alt Text', 'gslider-blocks' ) }
+				>
+					<InputControl
+						label={ __( 'After Alt Text', 'gslider-blocks' ) }
+						value={ savedText( item?.afterAlt ?? '' ) }
+						onChangeValue={ ( alt?: string ) =>
+							storeAlt( 'after', alt ?? '' )
+						}
+						helpText={ altHelp }
+					/>
+				</div>
+			) }
 		</PanelBody>
 	);
 };

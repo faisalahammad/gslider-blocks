@@ -68,14 +68,27 @@ function esc_attr( $text ) {
 }
 
 /**
- * Stub for WordPress esc_url(): refuses a scheme that no image on a page has, and escapes the rest.
+ * Stub for WordPress esc_url(): drops the signs an address cannot have, puts http:// before a name
+ * without a scheme, and refuses every scheme that is not in the list.
  *
- * @param string $url Address.
+ * @param string   $url       Address.
+ * @param string[] $protocols Allowed schemes.
  * @return string Escaped address.
  */
-function esc_url( $url ) {
-	$url = trim( (string) $url );
-	return preg_match( '/^(?!(?:https?|ftps?):)[a-z][a-z\d+.-]*:/i', $url ) ? '' : str_replace( array( '&amp;', '&', "'", '"', '<', '>', ' ' ), array( '&', '&#038;', '&#039;', '', '', '', '%20' ), $url );
+function esc_url( $url, $protocols = array( 'http', 'https', 'mailto' ) ) {
+	$url = str_replace( ' ', '%20', ltrim( (string) $url ) );
+	$url = (string) preg_replace( '|[^a-z0-9-~+_.?#=!&;,/:%@$\|*\'()\[\]\\x80-\\xff]|i', '', $url );
+	$url = str_replace( ';//', '://', $url );
+	if ( '' === $url ) {
+		return '';
+	}
+	if ( false === strpos( $url, ':' ) && ! preg_match( '/^(?:[\/#?]|[a-z0-9-]+\.php)/i', $url ) ) {
+		$url = 'http://' . $url;
+	}
+	if ( '/' !== $url[0] && false !== strpos( $url, ':' ) && ! in_array( strtolower( (string) strstr( $url, ':', true ) ), $protocols, true ) ) {
+		return '';
+	}
+	return str_replace( array( '&amp;', '&', "'" ), array( '&', '&#038;', '&#039;' ), $url );
 }
 
 /**
@@ -303,9 +316,15 @@ class BeforeAfterRendererTest {
 				'blockId'     => array( 'x' ),
 				'globalID'    => array( 'x' ),
 				'globalClass' => 5,
+				'swapSides'   => 'false',
 			)
 		);
 		$this->assert_true( 0 === strpos( $wrong, '<div class="gslider-before-after-wrapper is-type-wipe wp-block-' ) && false === strpos( $wrong, ' id=' ), 'Attributes of another shape are left out' );
+
+		$swapped = $this->render( array(), array( 'swapSides' => true ) );
+		$this->assert_true( 0 === strpos( $swapped, '<div class="gslider-before-after-wrapper is-type-wipe is-swapped wp-block-' ), 'Swap Sides adds a class' );
+		$this->assert_same( $this->render(), str_replace( ' is-swapped', '', $swapped ), 'Swap Sides changes nothing else in the markup' );
+		$this->assert_same( $this->render(), $this->render( array(), array( 'swapSides' => false ) ), 'Without Swap Sides nothing is added' );
 	}
 
 	/**
@@ -373,6 +392,7 @@ class BeforeAfterRendererTest {
 		$this->assert_same( '', $this->render( array( 'beforeUrl' => '' ) ), 'Without the before image nothing is printed' );
 		$this->assert_same( '', $this->render( array( 'afterUrl' => '' ) ), 'Without the after image nothing is printed' );
 		$this->assert_same( '', $this->render( array( 'afterUrl' => 'javascript:alert(1)' ) ), 'A script address counts as a missing image' );
+		$this->assert_same( '', $this->render( array( 'afterUrl' => 'mailto:me@example.com' ) ), 'An address of another scheme that WordPress knows is no image' );
 		foreach ( array( array(), array( 'items' => array() ), array( 'items' => 'x' ), array( 'items' => array( 'x', null ) ) ) as $attributes ) {
 			$this->assert_same( '', BeforeAfterRenderer::render( $attributes ), 'Nothing is printed for ' . json_encode( $attributes ) );
 		}

@@ -468,6 +468,13 @@ var globalAttributes = {
 };
 var globalAttributes_default = globalAttributes;
 
+// ../../src/blocks/before-after/attributes/comparisonAttributes.ts
+var comparisonAttributes = {
+  /** The after image stands at the start, on the left */
+  swapSides: { type: "boolean", default: false }
+};
+var comparisonAttributes_default = comparisonAttributes;
+
 // ../../src/blocks/before-after/attributes/itemsAttributes.ts
 var itemsAttributes = {
   items: {
@@ -500,6 +507,7 @@ var attributes = {
   blockStyle: { type: "string", default: "" },
   preview: { type: "boolean", default: false },
   ...itemsAttributes_default,
+  ...comparisonAttributes_default,
   ...globalAttributes2
 };
 var attributes_default = attributes;

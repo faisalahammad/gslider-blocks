@@ -8,6 +8,7 @@ interface ImagePlaceholdersProps {
 	/** The image of each side; its address is empty without an image. */
 	images: Record< Side, ReturnType< typeof imageOf > >;
 	onSelect: ( side: Side, media?: Media ) => void;
+	onSelectAddress: ( side: Side, address: string ) => void;
 	onError: ( error: string | Error ) => void;
 }
 
@@ -15,15 +16,17 @@ interface ImagePlaceholdersProps {
  * The canvas while an image is missing: a place to choose it, and the other
  * image when there is one.
  *
- * @param props          Component properties.
- * @param props.images   The image of each side.
- * @param props.onSelect Gets the side and the chosen or uploaded file.
- * @param props.onError  Gets the message of a failed upload.
+ * @param props                 Component properties.
+ * @param props.images          The image of each side.
+ * @param props.onSelect        Gets the side and the chosen or uploaded file.
+ * @param props.onSelectAddress Gets the side and a typed address.
+ * @param props.onError         Gets the message of a failed upload.
  * @return Both sides next to each other.
  */
 const ImagePlaceholders = ( {
 	images,
 	onSelect,
+	onSelectAddress,
 	onError,
 }: ImagePlaceholdersProps ) => (
 	<div className="gslider-before-after-sides">
@@ -45,6 +48,9 @@ const ImagePlaceholders = ( {
 						),
 					} }
 					onSelect={ ( media ) => onSelect( side, media as Media ) }
+					onSelectURL={ ( address ) =>
+						onSelectAddress( side, address )
+					}
 					onError={ onError }
 					accept="image/*"
 					allowedTypes={ [ 'image' ] }

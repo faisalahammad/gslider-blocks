@@ -141,7 +141,7 @@
 		"attributes": {
 			"blockId": "gslider-before-after-1a2b3c4d",
 			"globalID": "top\"pair%20",
-			"globalClass": " mine  \"><b> 0 half%2Fwidth no\u00a0gap other ",
+			"globalClass": " mine  \"><b> 0 half%2Fwidth no gap other ",
 			"items": [
 				{
 					"id": "k3v9x2pq",
@@ -275,6 +275,107 @@
 			"13": {
 				"url": "https://example.com/library-after.jpg",
 				"alt": "Salt &amp; vinegar",
+				"width": 1600,
+				"height": 900
+			}
+		}
+	},
+	{
+		"name": "swapped-sides",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"swapSides": true,
+			"globalClass": "mine",
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeUrl": "https://example.com/before.jpg",
+					"afterUrl": "https://example.com/after.jpg"
+				}
+			]
+		}
+	},
+	{
+		"name": "typed-addresses",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"items": [
+				{
+					"id": "refused0",
+					"beforeUrl": "java\tscript:x",
+					"afterUrl": "https://example.com/not-shown.jpg"
+				},
+				{
+					"id": "refused1",
+					"beforeUrl": "mailto:me@example.com",
+					"afterUrl": "https://example.com/not-shown.jpg"
+				},
+				{
+					"id": "refused2",
+					"beforeUrl": "photo 1:2.jpg",
+					"afterUrl": "https://example.com/not-shown.jpg"
+				},
+				{
+					"id": "k3v9x2pq",
+					"beforeId": 0,
+					"beforeUrl": "example.com/old kitchen.jpg",
+					"beforeAlt": "The old kitchen",
+					"afterId": 0,
+					"afterUrl": "//example.com/after.jpg",
+					"afterAlt": "The new kitchen"
+				}
+			]
+		}
+	},
+	{
+		"name": "library-text-with-comment",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeUrl": "https://example.com/before.jpg",
+					"afterUrl": "https://example.com/after.jpg",
+					"beforeId": 12,
+					"afterId": 13
+				}
+			]
+		},
+		"media": {
+			"12": {
+				"url": "https://example.com/library-before.jpg",
+				"alt": "The old <!-- a > b, <i>not</i> shown --> kitchen",
+				"width": 1600,
+				"height": 900
+			},
+			"13": {
+				"url": "https://example.com/library-after.jpg",
+				"alt": "New <!-- never closed",
+				"width": 1600,
+				"height": 900
+			}
+		}
+	},
+	{
+		"name": "ids-that-are-no-numbers",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeUrl": "https://example.com/before.jpg",
+					"afterUrl": "https://example.com/after.jpg",
+					"beforeId": "0xC",
+					"afterId": [
+						12
+					]
+				}
+			]
+		},
+		"media": {
+			"12": {
+				"url": "https://example.com/not-shown.jpg",
+				"alt": "",
 				"width": 1600,
 				"height": 900
 			}

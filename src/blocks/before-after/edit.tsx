@@ -14,7 +14,7 @@ import SwitchToBlockSettings from '@Utils/switchToBlockSettings';
 import useDerivedAttributes from '@Carousel/inspector/useDerivedAttributes';
 import Comparison from './components/Comparison';
 import ImagePlaceholders from './components/ImagePlaceholders';
-import ReplaceToolbar from './components/ReplaceToolbar';
+import ImageToolbar from './components/ImageToolbar';
 import { isFocusLost } from './focus';
 import imageOf from './imageOf';
 import Inspector from './inspector';
@@ -109,10 +109,8 @@ export default function Edit( {
 	};
 	const shownSides = SIDES.filter( ( side ) => images[ side ].src );
 
-	const { chooseImage, showError } = useChangeImage( {
-		attributes,
-		setAttributes,
-	} );
+	const { chooseImage, chooseAddress, swapImages, showError } =
+		useChangeImage( { attributes, setAttributes } );
 	// The placeholder that had the focus is gone after a choice.
 	const shownCount = shownSides.length;
 	const lastShownCount = useRef( shownCount );
@@ -138,10 +136,11 @@ export default function Edit( {
 				setAttributes={ setAttributes }
 			/>
 			{ ! preview && shownCount > 0 && (
-				<ReplaceToolbar
+				<ImageToolbar
 					item={ item }
 					sides={ shownSides }
 					onSelect={ chooseImage }
+					onSwap={ swapImages }
 				/>
 			) }
 			{ attributes.blockStyle && (
@@ -157,6 +156,7 @@ export default function Edit( {
 					<ImagePlaceholders
 						images={ images }
 						onSelect={ chooseImage }
+						onSelectAddress={ chooseAddress }
 						onError={ showError }
 					/>
 				) }

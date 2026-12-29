@@ -19,13 +19,18 @@ const cleanName = ( name = '' ) =>
  * @param attributes.blockId     ID of the block.
  * @param attributes.globalClass Custom classes.
  * @param attributes.globalID    Custom HTML ID.
+ * @param attributes.swapSides   Whether the after image stands at the start.
  * @return Class names, style and, when there is one, the ID.
  */
 const wrapperProps = ( {
 	blockId,
 	globalClass = '',
 	globalID,
-}: Pick< BeforeAfterAttributes, 'blockId' | 'globalClass' | 'globalID' > ) => {
+	swapSides,
+}: Pick<
+	BeforeAfterAttributes,
+	'blockId' | 'globalClass' | 'globalID' | 'swapSides'
+> ) => {
 	const id = cleanName( globalID );
 	const start = `${ START_POSITION }%`;
 
@@ -34,6 +39,7 @@ const wrapperProps = ( {
 			'gslider-before-after-wrapper',
 			cleanName( blockId ),
 			'is-type-wipe',
+			swapSides === true ? 'is-swapped' : '',
 			// Only the white space PHP splits at: a no-break space is no gap.
 			...globalClass.split( /[ \t\n\v\f\r]+/ ).map( cleanName ),
 		]

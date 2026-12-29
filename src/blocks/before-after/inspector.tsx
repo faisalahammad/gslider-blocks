@@ -1,13 +1,14 @@
 /* eslint-disable import/no-unresolved */
 /**
  * Before/After Block - Inspector
- * General tab: the images. Advanced tab: the wrapper, as in every block. The
- * Style tab shows once it has a setting.
+ * General tab: the images and how they are compared. Advanced tab: the wrapper,
+ * as in every block. The Style tab shows once it has a setting.
  */
 
 import { useState, memo } from '@wordpress/element';
 import InspectorControl from '@Components/inspector-controls';
 import AdvancedTab from '@Carousel/inspector/AdvancedTab';
+import ComparisonPanel from './inspector/general/ComparisonPanel';
 import ImagesPanel from './inspector/general/ImagesPanel';
 import type { Device, InspectorProps } from './types';
 
@@ -32,12 +33,20 @@ const Inspector = ( { attributes, setAttributes }: InspectorProps ) => {
 	return (
 		<InspectorControl
 			generalControls={
-				<ImagesPanel
-					attributes={ attributes }
-					setAttributes={ setAttributes }
-					openPanel={ openPanel }
-					onTogglePanel={ togglePanel }
-				/>
+				<>
+					<ImagesPanel
+						attributes={ attributes }
+						setAttributes={ setAttributes }
+						openPanel={ openPanel }
+						onTogglePanel={ togglePanel }
+					/>
+					<ComparisonPanel
+						attributes={ attributes }
+						setAttributes={ setAttributes }
+						openPanel={ openPanel }
+						onTogglePanel={ togglePanel }
+					/>
+				</>
 			}
 			advancedControls={
 				<AdvancedTab
