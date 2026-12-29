@@ -2550,5 +2550,30 @@
 				}
 			]
 		}
+	},
+	{
+		"name": "carousel-icons",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"collectionLayout": "carousel",
+			"navigationArrowsIconSwitcher": true,
+			"navigationArrowsIconLeft": "bookmark",
+			"navigationArrowsIconLeftHtml": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 384 512\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M384 48V512l-192-112L0 512V48C0 21.5 21.5 0 48 0h288C362.5 0 384 21.5 384 48z\"></path></svg>",
+			"navigationArrowsIconRightAlign": "image",
+			"navigationArrowsIconRightImageUrl": "https://example.com/next arrow.svg",
+			"navigationArrowsIconRightImageAlt": "Go & see",
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeUrl": "https://example.com/first-before.jpg",
+					"afterUrl": "https://example.com/first-after.jpg"
+				},
+				{
+					"id": "b7d2m4rt",
+					"beforeUrl": "https://example.com/second-before.jpg",
+					"afterUrl": "https://example.com/second-after.jpg"
+				}
+			]
+		}
 	}
 ]

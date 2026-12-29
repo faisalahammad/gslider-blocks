@@ -11,6 +11,7 @@
  */
 
 import { buildFrameStyles } from './styling/buildFrameStyles';
+import { buildCarouselStyles } from './styling/carouselStyles';
 import { buildCaseStyles } from './styling/buildCaseStyles';
 import { buildCaseCardStyles } from './styling/buildCaseCardStyles';
 import { buildCaseTextStyles } from './styling/buildCaseTextStyles';
@@ -53,6 +54,7 @@ const rulesFor = ( attributes: BeforeAfterAttributes, device: Device ) =>
 		buildCaseCardStyles( attributes, device ),
 		buildCaseTextStyles( attributes, device ),
 		buildCaseButtonStyles( attributes, device ),
+		buildCarouselStyles( attributes, device ),
 	]
 		.join( ' ' )
 		.trim();

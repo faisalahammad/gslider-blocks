@@ -110,6 +110,11 @@
 		}
 	}
 
+	/* Arrows at the bottom of the slider have their place under the buttons. */
+	&.is-cases-carousel.inside:is(.bottom-left, .bottom-center, .bottom-right) .gslider-before-after-case-buttons {
+		padding-block-end: 60px;
+	}
+
 	/* Free of the arrows, and of a progress bar at the top. */
 	&.is-cases-carousel .gslider-before-after-sides {
 

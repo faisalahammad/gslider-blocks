@@ -14,15 +14,22 @@
 	}
 }
 
+/* Under one class: the settings write the look of the dots with two. */
+.gslider-before-after-wrapper:where(.is-cases-carousel) {
+
+	@include navigation-pagination.base;
+}
+
+/* Room for the pagination: under the slider, or in it under the cases. */
+$room: 30px;
+$dots: ".swiper-pagination:not(.swiper-pagination-progressbar, .swiper-pagination-disabled, .swiper-pagination-lock)";
+
+/* The settings write this room too. */
+.gslider-before-after-wrapper:where(.is-cases-carousel:has(> #{$dots})) {
+	margin-bottom: $room;
+}
+
 .gslider-before-after-wrapper.is-cases-carousel {
-
-	/* Room for the pagination: under the slider, or in it under the cases. */
-	$room: 30px;
-	$dots: ".swiper-pagination:not(.swiper-pagination-progressbar, .swiper-pagination-disabled, .swiper-pagination-lock)";
-
-	&:has(> #{$dots}) {
-		margin-bottom: $room;
-	}
 
 	> .swiper-pagination:not(.swiper-pagination-progressbar) {
 		bottom: -$room;
@@ -37,7 +44,12 @@
 		align-content: flex-start;
 	}
 
-	@include navigation-pagination.base;
+	/* Swiper hides these only in the slider, and they are beside it. */
+	&:has(> .swiper.swiper-pagination-disabled) > .swiper-pagination,
+	&:has(> .swiper.swiper-scrollbar-disabled) > .swiper-scrollbar {
+		display: none !important;
+	}
+
 	@include navigation-pagination.unavailable-arrows;
 	@include pre-init.styles;
 

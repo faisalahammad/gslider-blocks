@@ -4,11 +4,19 @@ import { PanelBody } from '@wordpress/components';
 import { __, sprintf } from '@wordpress/i18n';
 import ContentOrderControl from '@Components/content-order-control';
 import ResponsiveRangeControl from '@Components/responsive-range-control';
+import SwitcherControl from '@Components/switcher-control';
 import savedText from '@Carousel/savedText';
+import { isCarousel } from '../../carouselSettings';
 import { cleanAddress } from '../../imageOf';
 import { completeItem, reorderItems } from '../../items';
 import useChangeImage from '../../useChangeImage';
 import type { ComparisonItem, Device, PanelProps } from '../../types';
+
+/** How several cases stand. */
+const LAYOUTS = [
+	{ label: __( 'Stack', 'gslider-blocks' ), value: 'stack' },
+	{ label: __( 'Carousel', 'gslider-blocks' ), value: 'carousel' },
+];
 
 /**
  * The picture of a case in its row.
@@ -32,7 +40,8 @@ interface CasesPanelProps extends PanelProps {
 }
 
 /**
- * General tab: the order of the cases and the space between them.
+ * General tab: how the cases stand, their order and the space between them. The
+ * space in a carousel is in the panel "Carousel".
  *
  * A row is known by its place: the drag library reads the key of a row to a
  * screen reader, and an item that was not made here can have no ID.
@@ -74,6 +83,22 @@ const CasesPanel = ( {
 			opened={ openPanel === 'cases' }
 			onToggle={ () => onTogglePanel( 'cases' ) }
 		>
+			{ items.length > 1 && (
+				<SwitcherControl
+					label={ __( 'Layout', 'gslider-blocks' ) }
+					options={ LAYOUTS }
+					// The page shows an unknown layout as a stack.
+					value={
+						LAYOUTS.find(
+							( { value } ) =>
+								value === attributes.collectionLayout
+						)?.value ?? 'stack'
+					}
+					onChange={ ( value ) =>
+						setAttributes( { collectionLayout: value } )
+					}
+				/>
+			) }
 			<ContentOrderControl
 				label={ __( 'Case Order', 'gslider-blocks' ) }
 				help={ __(
@@ -97,7 +122,7 @@ const CasesPanel = ( {
 				order={ places }
 				onChange={ handleChange }
 			/>
-			{ items.length > 1 && (
+			{ items.length > 1 && ! isCarousel( attributes ) && (
 				<ResponsiveRangeControl
 					label={ __( 'Gap (px)', 'gslider-blocks' ) }
 					min={ 0 }

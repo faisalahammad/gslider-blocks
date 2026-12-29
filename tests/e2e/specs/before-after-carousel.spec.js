@@ -118,6 +118,14 @@ for ( const isVertical of [ false, true ] ) {
 	} );
 }
 
+test( 'a scrollbar shows only on a device that has it', async ( { page } ) => {
+	const { slider } = await open( page, 2, true );
+	const line = slider.root.locator( '.swiper-scrollbar' );
+	await expect( line ).toBeHidden();
+	await page.setViewportSize( { width: 390, height: 844 } );
+	await expect( line ).toBeVisible();
+} );
+
 test( 'a drag in the large view leaves the slide where it is', async ( {
 	page,
 } ) => {

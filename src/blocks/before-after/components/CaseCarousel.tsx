@@ -1,4 +1,6 @@
+/* eslint-disable import/no-unresolved */
 import { __ } from '@wordpress/i18n';
+import generateSvgIcon from '@Utils/generateSvgIcon';
 import type { ReactNode, Ref } from 'react';
 import {
 	carouselControls,
@@ -6,6 +8,7 @@ import {
 	PAGINATION_CLASS,
 	SCROLLBAR_CLASS,
 } from '../carouselSettings';
+import { cleanAddress } from '../imageOf';
 import type { BeforeAfterAttributes } from '../types';
 
 interface CaseCarouselProps {
@@ -15,31 +18,100 @@ interface CaseCarouselProps {
 	children: ReactNode;
 }
 
+interface ArrowProps {
+	name: 'prev' | 'next';
+	label: string;
+	/** What stands in it instead of the arrow of Swiper. */
+	icon?: { as: string; name: string; url: string | null; alt: string };
+}
+
+/**
+ * One arrow, as NavigationBuilder::render_arrow_button() prints it. The icon is
+ * drawn from the library: its saved markup is for PHP, which cleans it.
+ *
+ * @param props       Component properties.
+ * @param props.name  Which one.
+ * @param props.label Name for assistive technology.
+ * @param props.icon  Own icon or image.
+ */
+const Arrow = ( { name, label, icon }: ArrowProps ) => {
+	const button = {
+		className: `swiper-button-${ name }`,
+		role: 'button',
+		tabIndex: 0,
+		'aria-label': label,
+	};
+	if ( icon?.as === 'icon' ) {
+		return (
+			<div
+				{ ...button }
+				dangerouslySetInnerHTML={ {
+					__html: generateSvgIcon( icon.name ),
+				} }
+			/>
+		);
+	}
+	return (
+		<div { ...button }>
+			{ icon?.as === 'image' && icon.url && (
+				<img src={ cleanAddress( icon.url ) } alt={ icon.alt } />
+			) }
+		</div>
+	);
+};
+
 /**
  * The arrows, as NavigationBuilder::render_navigation() prints them.
  *
- * @param props          Component properties.
- * @param props.side     `inside` or `outside` of the slider.
- * @param props.position Where they stand, such as `center`.
+ * @param props            Component properties.
+ * @param props.attributes Block attributes.
+ * @param props.side       `inside` or `outside` of the slider.
+ * @param props.position   Where they stand, such as `center`.
  */
-const Arrows = ( { side, position }: { side: string; position: string } ) => (
-	<div
-		className={ `gslider-navigation-default-icon-wrapper ${ side } ${ position }` }
-	>
+const Arrows = ( {
+	attributes,
+	side,
+	position,
+}: {
+	attributes: BeforeAfterAttributes;
+	side: string;
+	position: string;
+} ) => {
+	const hasOwnIcons = attributes.navigationArrowsIconSwitcher === true;
+	const left = {
+		as: attributes.navigationArrowsIconLeftAlign,
+		name: attributes.navigationArrowsIconLeft,
+		url: attributes.navigationArrowsIconLeftImageUrl,
+		alt:
+			attributes.navigationArrowsIconLeftImageAlt ??
+			__( 'Left Arrow', 'gslider-blocks' ),
+	};
+	const right = {
+		as: attributes.navigationArrowsIconRightAlign,
+		name: attributes.navigationArrowsIconRight,
+		url: attributes.navigationArrowsIconRightImageUrl,
+		alt:
+			attributes.navigationArrowsIconRightImageAlt ??
+			__( 'Right Arrow', 'gslider-blocks' ),
+	};
+	const kind = hasOwnIcons ? 'custom' : 'default';
+	return (
 		<div
-			className="swiper-button-prev"
-			role="button"
-			tabIndex={ 0 }
-			aria-label={ __( 'Previous case', 'gslider-blocks' ) }
-		/>
-		<div
-			className="swiper-button-next"
-			role="button"
-			tabIndex={ 0 }
-			aria-label={ __( 'Next case', 'gslider-blocks' ) }
-		/>
-	</div>
-);
+			className={ `gslider-navigation-${ kind }-icon-wrapper ${ side } ${ position }` }
+		>
+			<Arrow
+				name="prev"
+				label={ __( 'Previous case', 'gslider-blocks' ) }
+				icon={ hasOwnIcons ? left : undefined }
+			/>
+			<Arrow
+				name="next"
+				label={ __( 'Next case', 'gslider-blocks' ) }
+				icon={ hasOwnIcons ? right : undefined }
+			/>
+		</div>
+	);
+};
 
 /**
  * What Swiper fills, as NavigationBuilder::render_pagination() prints it.
@@ -85,7 +157,7 @@ const Pagination = ( {
 
 /**
  * Several cases in a carousel, as BeforeAfterRenderer::render_carousel() prints
- * it. The arrows are the default ones.
+ * it.
  *
  * @param props            Component properties.
  * @param props.attributes Block attributes.
@@ -100,7 +172,11 @@ const CaseCarousel = ( {
 	const controls = carouselControls( attributes );
 	const { arrowSide, paginationSide, paginationType: type } = controls;
 	const arrows = controls.hasArrows && (
-		<Arrows side={ arrowSide } position={ controls.arrowPosition } />
+		<Arrows
+			attributes={ attributes }
+			side={ arrowSide }
+			position={ controls.arrowPosition }
+		/>
 	);
 	const pagination = controls.hasPagination && (
 		// Swiper fills it: another type gets a new element.

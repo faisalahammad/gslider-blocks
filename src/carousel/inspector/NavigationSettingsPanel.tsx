@@ -187,13 +187,14 @@ const ArrowMediaControl = ( {
 /**
  * General inspector panel for navigation arrow icons, positioning, offsets, and gap.
  *
- * @param props               Component properties.
- * @param props.attributes    Current block attributes.
- * @param props.setAttributes Block attribute setter callback.
- * @param props.deviceType    Active responsive viewport.
- * @param props.isOpen        Whether panel is expanded.
- * @param props.onToggle      Panel toggle callback.
- * @param props.layout        What the block's layout fixes (see carouselEffect.ts).
+ * @param props                Component properties.
+ * @param props.attributes     Current block attributes.
+ * @param props.setAttributes  Block attribute setter callback.
+ * @param props.deviceType     Active responsive viewport.
+ * @param props.isOpen         Whether panel is expanded.
+ * @param props.onToggle       Panel toggle callback.
+ * @param props.layout         What the block's layout fixes (see carouselEffect.ts).
+ * @param props.hideThumbStrip Whether the block has no thumbnail strip.
  * @return Navigation settings panel element.
  */
 const NavigationSettingsPanel = ( {
@@ -203,7 +204,8 @@ const NavigationSettingsPanel = ( {
 	isOpen,
 	onToggle,
 	layout = {},
-}: PanelProps & { layout?: SlideLayout } ) => {
+	hideThumbStrip = false,
+}: PanelProps & { layout?: SlideLayout; hideThumbStrip?: boolean } ) => {
 	const {
 		showThumbsNav,
 		thumbStripSize,
@@ -225,36 +227,43 @@ const NavigationSettingsPanel = ( {
 			opened={ isOpen }
 			onToggle={ onToggle }
 		>
-			<ToggleControl
-				label={ __( 'Thumbnail Strip', 'gslider-blocks' ) }
-				help={ __(
-					'A row of post images under the slider; click one to show its post.',
-					'gslider-blocks'
-				) }
-				checked={ Boolean( showThumbsNav ) }
-				onChange={ ( value ) =>
-					setAttributes( { showThumbsNav: value } )
-				}
-			/>
-			{ showThumbsNav && ! showsThumbStrip( attributes, layout ) && (
-				<p className="components-base-control__help">
-					{ THUMB_STRIP_NOTE }
-				</p>
-			) }
-			{ showsThumbStrip( attributes, layout ) && (
-				<SwitcherControl
-					label={ __( 'Thumbnail Size', 'gslider-blocks' ) }
-					options={ THUMB_SIZE_OPTIONS }
-					value={ thumbStripSize === 'fill' ? 'fill' : 'small' }
-					onChange={ ( value ) =>
-						setAttributes( { thumbStripSize: value } )
-					}
-					help={
-						THUMB_SIZE_HELP[
-							thumbStripSize === 'fill' ? 'fill' : 'small'
-						]
-					}
-				/>
+			{ ! hideThumbStrip && (
+				<>
+					<ToggleControl
+						label={ __( 'Thumbnail Strip', 'gslider-blocks' ) }
+						help={ __(
+							'A row of post images under the slider; click one to show its post.',
+							'gslider-blocks'
+						) }
+						checked={ Boolean( showThumbsNav ) }
+						onChange={ ( value ) =>
+							setAttributes( { showThumbsNav: value } )
+						}
+					/>
+					{ showThumbsNav &&
+						! showsThumbStrip( attributes, layout ) && (
+							<p className="components-base-control__help">
+								{ THUMB_STRIP_NOTE }
+							</p>
+						) }
+					{ showsThumbStrip( attributes, layout ) && (
+						<SwitcherControl
+							label={ __( 'Thumbnail Size', 'gslider-blocks' ) }
+							options={ THUMB_SIZE_OPTIONS }
+							value={
+								thumbStripSize === 'fill' ? 'fill' : 'small'
+							}
+							onChange={ ( value ) =>
+								setAttributes( { thumbStripSize: value } )
+							}
+							help={
+								THUMB_SIZE_HELP[
+									thumbStripSize === 'fill' ? 'fill' : 'small'
+								]
+							}
+						/>
+					) }
+				</>
 			) }
 			<ToggleControl
 				label={ __( 'Custom Icon', 'gslider-blocks' ) }

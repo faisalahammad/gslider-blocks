@@ -2299,6 +2299,112 @@ test( 'the cases of a carousel are chosen with its arrows and changed in their s
 	).toHaveText( [ 'Two new', 'One', 'Three' ] );
 } );
 
+test( 'the carousel of a comparison is chosen and set in the sidebar, and the page has it', async ( {
+	page,
+} ) => {
+	await openEditor( page, '/wp-admin/post-new.php' );
+	await page.evaluate( () => {
+		const images =
+			'/wp-content/plugins/gslider-blocks/assets/images/patterns';
+		const all = ( value ) => ( {
+			Desktop: value,
+			Tablet: value,
+			Mobile: value,
+		} );
+		const { dispatch } = window.wp.data;
+		dispatch( 'core/block-editor' ).insertBlock(
+			window.wp.blocks.createBlock( 'gslider-blocks/before-after', {
+				items: [ 'One', 'Two', 'Three' ].map( ( title, index ) => ( {
+					id: `case000${ index }`,
+					beforeUrl: `${ images }/before-after-1-before.svg`,
+					afterUrl: `${ images }/before-after-1-after.svg`,
+					title,
+				} ) ),
+				paginationNormalDotsHeight: all( '6' ),
+				paginationActiveDotsHeight: all( '6' ),
+				paginationOutsideOffset: all( '50' ),
+			} )
+		);
+		dispatch( 'core/edit-post' ).openGeneralSidebar( 'edit-post/block' );
+	} );
+	const sidebar = page.getByRole( 'region', { name: 'Editor settings' } );
+	const panel = ( name ) =>
+		sidebar.locator( 'h2' ).getByRole( 'button', { name, exact: true } );
+	const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
+	const preview = ( device ) =>
+		page.evaluate(
+			( type ) =>
+				window.wp.data.dispatch( 'core/editor' ).setDeviceType( type ),
+			device
+		);
+	const toggle = ( name ) =>
+		sidebar
+			.locator( '.gslider-responsive-toggle-control-wrapper' )
+			.filter( { hasText: name } )
+			.getByRole( 'checkbox' );
+	// What a visitor or the author sees of the carousel.
+	const shown = ( scope ) =>
+		scope
+			.locator( '.gslider-before-after-wrapper' )
+			.evaluate( ( wrapper ) => {
+				const { swiper } = wrapper.querySelector( '.swiper' );
+				const dot = wrapper.querySelector(
+					'.swiper-pagination-bullet'
+				);
+				const isDrawn = ( selector ) =>
+					wrapper.querySelector( selector ).getClientRects().length >
+					0;
+				return {
+					perView: swiper?.params.slidesPerView,
+					arrows: isDrawn( '.swiper-button-next' ),
+					dots: isDrawn( '.swiper-pagination-bullet' ),
+					// The stylesheet of the block has a size and a room as well.
+					dotHeight: dot?.offsetHeight,
+					room: window.getComputedStyle( wrapper ).marginBottom,
+				};
+			} );
+	const DOTS = { dots: true, dotHeight: 6, room: '50px' };
+	const DESKTOP = { perView: 2, arrows: false, ...DOTS };
+	const PHONE = { perView: 1, arrows: true, ...DOTS };
+
+	await panel( 'Cases' ).click();
+	await sidebar
+		.locator( '.gslider-setting-switcher-panel-btn-switcher' )
+		.filter( { hasText: 'Carousel' } )
+		.click();
+	await panel( 'Carousel' ).click();
+	await sidebar.getByRole( 'spinbutton' ).first().fill( '2' );
+	await expect( panel( 'Navigation' ) ).toBeVisible();
+	await toggle( 'Show Arrows' ).uncheck();
+	await expect( panel( 'Navigation' ) ).toBeHidden();
+	await expect.poll( () => shown( canvas ) ).toEqual( DESKTOP );
+
+	// A phone has no arrows until the author wants them.
+	await preview( 'Mobile' );
+	await toggle( 'Show Arrows' ).check();
+	await expect( panel( 'Navigation' ) ).toBeVisible();
+	await expect.poll( () => shown( canvas ) ).toEqual( PHONE );
+	await preview( 'Desktop' );
+
+	const link = await page.evaluate( async () => {
+		const { select, dispatch } = window.wp.data;
+		await dispatch( 'core/editor' ).editPost( {
+			title: 'Carousel with settings',
+			status: 'publish',
+		} );
+		await dispatch( 'core/editor' ).savePost();
+		return select( 'core/editor' ).getPermalink();
+	} );
+	for ( const [ width, expected ] of [
+		[ 1280, DESKTOP ],
+		[ 390, PHONE ],
+	] ) {
+		await page.setViewportSize( { width, height: 900 } );
+		await page.goto( link );
+		await expect.poll( () => shown( page ) ).toEqual( expected );
+	}
+} );
+
 test( 'the cases of a comparison are added, copied, moved and removed with the keyboard', async ( {
 	page,
 } ) => {

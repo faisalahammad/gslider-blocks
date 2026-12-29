@@ -1,0 +1,184 @@
+/**
+ * The settings of the carousel: when its panels show and what they store.
+ */
+
+/**
+ * External dependencies
+ */
+import { act, createElement } from 'react';
+import { createRoot } from 'react-dom/client';
+
+/**
+ * Internal dependencies
+ */
+import attributeDefinitions from '../attributes';
+import Inspector from '../inspector';
+import { keepLibrary } from '../../../utils/iconLibrary';
+
+keepLibrary( require( '../../../../assets/icon-library/font-awesome.json' ) );
+
+jest.mock( '@Components/inspector-controls', () => ( props ) => (
+	<>
+		<div className="general">{ props.generalControls }</div>
+		<div className="styles">{ props.styleControls }</div>
+	</>
+) );
+jest.mock( '@Components/color-control', () => () => null );
+let mockRanges;
+jest.mock( '@Components/responsive-range-control', () => ( props ) => {
+	mockRanges[ props.label ] = props;
+	return null;
+} );
+let mockToggles;
+jest.mock( '@Components/responsive-toggle-control', () => ( props ) => {
+	mockToggles[ props.label ] = props;
+	return null;
+} );
+
+const defaults = Object.fromEntries(
+	Object.entries( attributeDefinitions ).map( ( [ name, definition ] ) => [
+		name,
+		definition.default,
+	] )
+);
+const OFF = { Desktop: false, Tablet: false, Mobile: false };
+
+let root;
+let container;
+let attributes;
+const setAttributes = jest.fn( ( changed ) => {
+	attributes = { ...attributes, ...changed };
+} );
+
+const render = async ( changed = {} ) => {
+	attributes = { ...attributes, ...changed };
+	mockRanges = {};
+	mockToggles = {};
+	await act( async () =>
+		root.render( createElement( Inspector, { attributes, setAttributes } ) )
+	);
+};
+const buttons = ( tab = '' ) => [
+	...container.querySelectorAll( `${ tab } button` ),
+];
+const NAMES = [ 'Carousel', 'Navigation', 'Pagination' ];
+// The panels of the carousel that a tab has.
+const panels = ( tab ) =>
+	buttons( `.${ tab } h2` )
+		.map( ( { textContent } ) => textContent )
+		.filter( ( name ) => /Carousel|Navigation|Pagination/.test( name ) );
+const press = async ( name ) => {
+	await act( async () =>
+		buttons()
+			.find( ( { textContent } ) => textContent === name )
+			.click()
+	);
+	await render();
+};
+
+beforeEach( () => {
+	global.IS_REACT_ACT_ENVIRONMENT = true;
+	setAttributes.mockClear();
+	attributes = {
+		...defaults,
+		collectionLayout: 'carousel',
+		deviceType: 'Desktop',
+		items: [ { id: 'a' }, { id: 'b' } ],
+	};
+	container = document.body.appendChild( document.createElement( 'div' ) );
+	root = createRoot( container );
+} );
+
+afterEach( () => {
+	act( () => root.unmount() );
+	container.remove();
+	delete global.IS_REACT_ACT_ENVIRONMENT;
+} );
+
+it( 'has the layout, which is a stack until another one is chosen', async () => {
+	await render( { collectionLayout: 'unknown' } );
+	await press( 'Cases' );
+	// The button group is an older component of WordPress.
+	expect( console ).toHaveWarned();
+	expect( mockRanges ).toHaveProperty( 'Gap (px)' );
+	const active = () =>
+		container.querySelector(
+			'.active.gslider-setting-switcher-panel-btn-switcher'
+		);
+	expect( active().textContent ).toBe( 'Stack' );
+	await press( 'Carousel' );
+	expect( attributes.collectionLayout ).toBe( 'carousel' );
+	expect( active().textContent ).toBe( 'Carousel' );
+	// The carousel has a gap of its own.
+	expect( mockRanges ).not.toHaveProperty( 'Gap (px)' );
+
+	await render( { items: [ { id: 'a' } ] } );
+	expect( active() ).toBeNull();
+} );
+
+it( 'shows the panels only for several cases in a carousel', async () => {
+	await render();
+	expect( panels( 'general' ) ).toEqual( NAMES );
+	expect( panels( 'styles' ) ).toHaveLength( 2 );
+	await render( { collectionLayout: 'stack' } );
+	expect( panels( 'general' ) ).toEqual( [] );
+	expect( panels( 'styles' ) ).toEqual( [] );
+	await render( { collectionLayout: 'carousel', items: [ { id: 'a' } ] } );
+	expect( panels( 'general' ) ).toEqual( [] );
+	expect( panels( 'styles' ) ).toEqual( [] );
+} );
+
+it( 'shows the arrows and the pagination where the previewed device has them', async () => {
+	await render( { deviceType: 'Mobile' } );
+	expect( panels( 'general' ) ).toEqual( [ 'Carousel', 'Pagination' ] );
+	expect( panels( 'styles' ) ).toHaveLength( 1 );
+	// Both are off on the phone: the page keeps the pagination there.
+	await render( { showPagination: OFF } );
+	expect( panels( 'general' ) ).toEqual( [ 'Carousel', 'Pagination' ] );
+	await render( { showNavigation: OFF } );
+	expect( panels( 'general' ) ).toEqual( [ 'Carousel' ] );
+	expect( panels( 'styles' ) ).toEqual( [] );
+} );
+
+it( 'stores each setting of the carousel', async () => {
+	await render();
+	await press( 'Carousel' );
+	expect( mockRanges[ 'Cases per View' ] ).toMatchObject( {
+		min: 1,
+		max: 3,
+		rangeValue: defaults.carouselPerColumn,
+	} );
+	expect( mockRanges[ 'Gap (px)' ] ).toMatchObject( {
+		min: 0,
+		max: 80,
+		rangeValue: defaults.carouselPerColumnGap,
+	} );
+	const value = { Desktop: 2, Tablet: 1, Mobile: 1 };
+	mockRanges[ 'Cases per View' ].onChangeValue( value );
+	expect( setAttributes ).toHaveBeenLastCalledWith( {
+		carouselPerColumn: value,
+	} );
+	mockRanges[ 'Gap (px)' ].onChangeValue( value );
+	expect( setAttributes ).toHaveBeenLastCalledWith( {
+		carouselPerColumnGap: value,
+	} );
+	mockToggles[ 'Show Arrows' ].setToggleValue( OFF );
+	expect( setAttributes ).toHaveBeenLastCalledWith( { showNavigation: OFF } );
+	mockToggles[ 'Show Pagination' ].setToggleValue( OFF );
+	expect( setAttributes ).toHaveBeenLastCalledWith( { showPagination: OFF } );
+} );
+
+it( 'has no thumbnail strip among the settings of the arrows', async () => {
+	await render();
+	await press( 'Navigation' );
+	expect( container.textContent ).toContain( 'Custom Icon' );
+	expect( container.textContent ).not.toContain( 'Thumbnail' );
+} );
+
+it( 'stores the markup of the arrow icons for a carousel only', async () => {
+	await render( { collectionLayout: 'stack' } );
+	expect( attributes.navigationArrowsIconLeftHtml ).toBe( '' );
+	await render( { collectionLayout: 'carousel' } );
+	expect( attributes.navigationArrowsIconLeftHtml ).toMatch( /^<svg/ );
+	expect( attributes.navigationArrowsIconRightHtml ).toMatch( /^<svg/ );
+} );

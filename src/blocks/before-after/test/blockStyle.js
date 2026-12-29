@@ -84,6 +84,90 @@ describe( 'Before/After blockStyle', () => {
 		);
 	} );
 
+	describe( 'a carousel of cases', () => {
+		const { attributes: carousel } = cases.find(
+			( { name } ) => name === 'carousel'
+		);
+		const css = ( attributes ) =>
+			generateBeforeAfterStyle( { ...carousel, ...attributes } );
+
+		it.each( [
+			[ 'a stack', { collectionLayout: 'stack' } ],
+			[ 'an unknown layout', { collectionLayout: 'marquee' } ],
+			[ 'a single case', { items: [ {} ] } ],
+		] )( 'is the only one with these rules, not %s', ( name, other ) => {
+			expect( css( {} ) ).not.toBe( '' );
+			expect( css( other ) ).toBe( '' );
+		} );
+
+		it( 'has the width of a slide on each device, as the page has it', () => {
+			const found = css( {
+				carouselPerColumn: { Desktop: '3', Tablet: 2, Mobile: '' },
+				carouselPerColumnGap: { Desktop: 0, Tablet: '', Mobile: '8' },
+			} ).matchAll( /--gslider-per-view: (.+?); --gslider-gap: (.+?);/g );
+			expect( [ ...found ].map( ( [ , ...all ] ) => all ) ).toEqual( [
+				[ '3', '0px' ],
+				[ '2', '24px' ],
+				[ '1', '8px' ],
+			] );
+		} );
+
+		it( 'keeps room beside and under the cases only where a control is outside', () => {
+			const room = ( attributes ) => {
+				const text = css( attributes );
+				return [
+					( text.match( /\.outside \{ padding/g ) ?? [] ).length,
+					( text.match( /has-pagination \{ margin-bottom/g ) ?? [] )
+						.length,
+				];
+			};
+			// The arrows are off on phones.
+			expect( room( {} ) ).toEqual( [ 2, 3 ] );
+			expect( room( { paginationPositionType: 'inside' } ) ).toEqual( [
+				2, 0,
+			] );
+			expect(
+				css( { navigationArrowPositionType: 'inside' } )
+			).toContain( '-icon-wrapper.inside.center {' );
+			const off = { Desktop: true, Tablet: false, Mobile: false };
+			// The page keeps the pagination where both are off.
+			expect(
+				room( { showNavigation: off, showPagination: off } )
+			).toEqual( [ 1, 3 ] );
+		} );
+
+		it.each( [
+			[
+				'bullets',
+				/pagination-bullet-active \{ background-color: blue;/,
+			],
+			[
+				'numbers',
+				/is-numbers .swiper-pagination-bullet \{.*color: red;/,
+			],
+			[ 'lines', /pagination-bullet \{ background-color: red;/ ],
+			[ 'scrollbar', /scrollbar.*\{.*background(-color)?: blue;/ ],
+			[ 'fraction', /pagination-fraction \{[^}]*color: green;/ ],
+			[ 'progressbar', /progressbar-fill \{ background-color: orange;/ ],
+		] )( 'has the own colors of the pagination: %s', ( type, rule ) => {
+			expect(
+				css( {
+					paginationType: type,
+					paginationNormalDotsBgColor: 'red',
+					paginationActiveDotsBgColor: 'blue',
+					paginationFractionColor: 'green',
+					paginationProgressbarBGActiveColor: 'orange',
+				} )
+			).toMatch( rule );
+		} );
+
+		it( 'has the own color of the arrows', () => {
+			expect( css( { navigationArrowColor: 'red' } ) ).toMatch(
+				/swiper-button-next \{ color: red;/
+			);
+		} );
+	} );
+
 	it( 'has the box of a hero only in that layout, and only for a type that has one', () => {
 		const hero = cases.find( ( { name } ) => name === 'hero' ).attributes;
 		const style = ( attributes ) =>
@@ -338,7 +422,8 @@ describe( 'Before/After blockStyle', () => {
 				expect( [ name, selector.trim() ] ).toEqual( [
 					name,
 					expect.stringMatching(
-						/^\.gslider-before-after-test0001\.gslider-before-after-wrapper(?!.*(:(not|has|is|where)\b|[+~]))/
+						// The shared rules of the arrows and the pagination name the block only.
+						/^\.gslider-before-after-test0001(\.gslider-before-after-wrapper| \.swiper-| \.gslider-(navigation|carousel-scrollbar))(?!.*(:(not|has|is|where)\b|[+~]))/
 					),
 				] );
 			}

@@ -2,7 +2,7 @@
 
 `gslider-blocks/before-after` shows two pictures of the same thing on top of each other, before and after, with a divider the visitor moves. It has a label on each side and a handle on the divider.
 
-The block is dynamic: `save` returns `null` and `render.php` calls `BeforeAfterRenderer::render()`. It does not load the slider library: `block.json` does not name the Swiper handle in `viewScript`.
+The block is dynamic: `save` returns `null` and `render.php` calls `BeforeAfterRenderer::render()`. It loads the slider library only for several cases in a carousel: `block.json` does not name the Swiper handle in `viewScript`.
 
 The block is in the inserter, unless it is switched off in the dashboard. Its preview shows two sample pictures from `assets/images/patterns/`.
 
@@ -19,7 +19,10 @@ The block is in the inserter, unless it is switched off in the dashboard. Its pr
 | `src/blocks/before-after/items.ts` | `completeItem()` gives a comparison every key; `setImage()` sets or removes one image; `addItem()`, `duplicateItem()`, `removeItem()`, `moveItem()` and `reorderItems()` change the list |
 | `src/blocks/before-after/edit.tsx` | Canvas: the cases, which one is selected, and what adds, moves and removes them |
 | `components/EditorCase.tsx` | One case in the canvas: placeholders until its images are there, then the comparison |
-| `components/CaseList.tsx`, `components/CaseButtons.tsx`, `inspector/general/CasesPanel.tsx` | The list of several cases, the buttons of each one in the canvas, and the panel "Cases" |
+| `components/CaseList.tsx`, `components/CaseButtons.tsx`, `inspector/general/CasesPanel.tsx` | The list of several cases, the buttons of each one in the canvas, and the panel "Cases" with the layout and the order |
+| `carouselSettings.ts`, `components/CaseCarousel.tsx`, `components/useEditorSlider.ts` | The carousel in the canvas: the settings of the page for the previewed device, its markup, and Swiper |
+| `inspector/general/CarouselPanel.tsx`, `styling/carouselStyles.ts` | The panel "Carousel", and the CSS of its arrows and its pagination, which the shared code in `src/carousel/` builds |
+| `carousel.ts`, `arrowOffset.ts`, `styles/_carousel.scss` | The carousel on the page: its start, the height of centered arrows, and the look before Swiper starts |
 | `src/blocks/before-after/cases.ts` | `comparisonsOf()`: the elements that the scripts start on; `settingsOf()`: the wrapper with the settings |
 | `src/blocks/before-after/caseName.ts` | The name of a case, and of a control in it; mirrors `case_name()` and `control_name()` of the renderer |
 | `src/blocks/before-after/components/Comparison.tsx` | The same figure as PHP; the part of each type is in `components/stages/` |
@@ -101,7 +104,7 @@ There is one file per panel. Its attributes go into a file in `attributes/`, the
 ```
 
 - **Which comparisons:** the block prints every entry of `items` that has both images. Without one it prints nothing. With three images an entry without the middle one is left out too, unless none has one: then all are a wipe.
-- **Several cases:** with more than one, the wrapper has the class `is-cases-stack` and holds `<div class="gslider-before-after-cases" role="list">`, with one `<div class="gslider-before-after-case" role="listitem">` per case, with or without content. One case prints no list. The name of each range input ends in the title of its case, or in "case 2 of 5", where only the printed cases count.
+- **Several cases:** with more than one, the wrapper has the class `is-cases-stack` and holds `<div class="gslider-before-after-cases" role="list">`, with one `<div class="gslider-before-after-case" role="listitem">` per case, with or without content. One case prints no list. In a carousel the class is `is-cases-carousel`, and the cases are the slides of a `.swiper` region with arrows and pagination. The name of each range input ends in the title of its case, or in "case 2 of 5", where only the printed cases count.
 - **Which image:** `BeforeAfterRenderer::image_of()` decides. The attachment comes first; the stored address is used when the ID is 0 or the attachment is gone. An address that `esc_url()` refuses counts as no image.
 - **Library image:** printed by `wp_get_attachment_image()`, with `srcset`, `sizes`, `width` and `height`. An image without a stored size, such as an SVG, gets no `sizes`, so that the browser keeps its ratio.
 - **Image by address:** has none of these four attributes.
@@ -134,7 +137,8 @@ The value is the share of the before image, from 0% to 100%, always with the per
 - **Range input:** each move of the divider writes the rounded number into `value`, and into `aria-valuetext` through the pattern in `data-value-text`.
 - **State classes:** the classes of a state in this list, such as `is-dragging` while dragging, are on the wrapper. With several cases they are on the element of the case, and so is `has-hint` once the script has started. The settings are always on the wrapper.
 - **Several blocks on a page, and several cases in a block,** move independently. A script starts once for each element that `comparisonsOf()` gives.
-- **Space between the cases:** `casesGap` per device; without it 32px, and 24px up to 1024px. `collectionLayout` has one value, `stack`, and no control yet.
+- **Space between the cases:** `casesGap` per device; without it 32px, and 24px up to 1024px. The space in a carousel is `carouselPerColumnGap`.
+- **Layout of the cases:** `collectionLayout` is `stack` or `carousel`, chosen in the panel "Cases" with more than one case. An unknown value is a stack. The panel "Carousel" has the cases per view, the gap, the arrows and the pagination per device. Where a device has neither arrows nor pagination while another one has, PHP keeps the pagination there. A carousel of cases has no autoplay, no free scroll and one row, whatever is stored.
 - **Right-to-left pages:** the comparison looks the same as on a left-to-right page. The frame has `direction: ltr` (`--gslider-ba-flow`), so the before image stays on the left. The script reads the direction of the frame at each press.
 - **Keyboard and screen readers:** the range input takes the focus and the keys. The script handles only the Left and Right arrow keys: the divider goes to the side of the key, one step at a time, in every browser and in both directions of the frame. With Ctrl, Alt or Meta they stay with the browser. All other keys, and the gestures of a screen reader, change the input by themselves; the script moves the divider on the `input` event.
 - **Focus:** the handle shows the shared focus ring while the input has `:focus-visible`. A click, a tap or a drag gives the input the focus too, so the arrow keys go on from there. The class `is-pointer-focus` hides the ring until a key is used.

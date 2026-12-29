@@ -2109,6 +2109,8 @@ const PAGES = {
 					Tablet: 'vertical',
 					Mobile: 'vertical',
 				},
+				paginationType: 'scrollbar',
+				showPagination: { Desktop: false, Tablet: true, Mobile: true },
 			},
 			{ title: 'Up and down' },
 			{ title: 'The next one' }

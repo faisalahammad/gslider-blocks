@@ -381,4 +381,13 @@ export default [
 		},
 	},
 	{ name: 'case-look', attributes: { ...defaults, ...caseLook.shown } },
+
+	{
+		name: 'carousel',
+		attributes: {
+			...defaults,
+			collectionLayout: 'carousel',
+			items: [ {}, {} ],
+		},
+	},
 ];

@@ -2518,6 +2518,11 @@ var frameDeclarations = (ratio) => {
   const sides = /^([1-9]\d*)\/([1-9]\d*)$/.exec(ratio);
   return sides ? `aspect-ratio: ${sides[1]} / ${sides[2]}; height: auto;` : "";
 };
+var preInitProperties = (perView, gap) => {
+  const columns = Math.max(1, parseFloat(String(perView)) || 1);
+  const space = parseInt(String(gap), 10) || 0;
+  return `--gslider-per-view: ${columns}; --gslider-gap: ${space}px;`;
+};
 
 // ../../src/blocks/before-after/styling/buildSideBySideStyles.ts
 var pictureSelector = (attributes2) => {
@@ -2621,6 +2626,723 @@ var buildFrameStyles = (attributes2, device) => {
   ].join(" ") : framed;
 };
 
+// ../../src/carousel/styling/styleHelpers.ts
+var buildGradientOrClassicBackground = (attributes2, prefix, state = "Normal") => {
+  const bgType = attributes2[`${prefix}${state}BackgroundType`];
+  const bgColor = attributes2[`${prefix}${state}ClassicColor`];
+  const bgGradient = attributes2[`${prefix}${state}GradientColor`];
+  const customGradient = attributes2[`${prefix}${state}CustomGradientInputValue`];
+  const customGradientEnabled = attributes2[`${prefix}${state}CustomGradientSwitcher`];
+  if (bgType === "gradient") {
+    let resolved = bgColor;
+    if (customGradientEnabled && customGradient) {
+      resolved = customGradient;
+    } else if (bgGradient) {
+      resolved = bgGradient;
+    }
+    return `background: ${resolved};`;
+  }
+  return bgColor ? `background: ${bgColor};` : "";
+};
+var buildTypographyCss = (attributes2, prefix, device = "Desktop", textDecorationImportant = false) => {
+  const fontFamily = attributes2[`${prefix}FontFamily`];
+  const fontSize = attributes2[`${prefix}FontSize`]?.[device];
+  const fontSizeUnit = attributes2[`${prefix}FontSizeUnits`]?.[device];
+  const fontWeight = attributes2[`${prefix}FontWeight`];
+  const fontStyle = attributes2[`${prefix}FontStyle`];
+  const textTransform = attributes2[`${prefix}TextTransform`];
+  const textDecoration = attributes2[`${prefix}TextDecoration`];
+  const lineHeight = attributes2[`${prefix}LineHeight`]?.[device];
+  const lineHeightUnit = attributes2[`${prefix}LineHeightUnits`]?.[device];
+  const letterSpacing = attributes2[`${prefix}LetterSpacing`]?.[device];
+  const letterSpacingUnit = attributes2[`${prefix}LetterSpacingUnits`]?.[device];
+  const wordSpacing = attributes2[`${prefix}WordSpacing`]?.[device];
+  const wordSpacingUnit = attributes2[`${prefix}WordSpacingUnits`]?.[device];
+  if (device !== "Desktop") {
+    return `
+			${fontSize && fontSizeUnit ? `font-size: ${fontSize}${fontSizeUnit};` : ""}
+			${lineHeight && lineHeightUnit ? `line-height: ${lineHeight}${lineHeightUnit};` : ""}
+			${letterSpacing && letterSpacingUnit ? `letter-spacing: ${letterSpacing}${letterSpacingUnit};` : ""}
+			${wordSpacing && wordSpacingUnit ? `word-spacing: ${wordSpacing}${wordSpacingUnit};` : ""}
+		`;
+  }
+  const textDecorationSuffix = textDecorationImportant ? " !important" : "";
+  return `
+		${fontFamily ? `font-family: ${fontFamily};` : ""}
+		${fontSize && fontSizeUnit ? `font-size: ${fontSize}${fontSizeUnit};` : ""}
+		${fontWeight ? `font-weight: ${fontWeight};` : ""}
+		${fontStyle ? `font-style: ${fontStyle};` : ""}
+		${textTransform ? `text-transform: ${textTransform};` : ""}
+		${textDecoration ? `text-decoration: ${textDecoration}${textDecorationSuffix};` : ""}
+		${lineHeight && lineHeightUnit ? `line-height: ${lineHeight}${lineHeightUnit};` : ""}
+		${letterSpacing && letterSpacingUnit ? `letter-spacing: ${letterSpacing}${letterSpacingUnit};` : ""}
+		${wordSpacing && wordSpacingUnit ? `word-spacing: ${wordSpacing}${wordSpacingUnit};` : ""}
+	`;
+};
+var buildNavArrowBorderRadius = (attributes2, device) => {
+  const cssStyle = attributes2[`navigationArrow${device}BorderRadiusCssStyle`];
+  if (cssStyle) {
+    return `border-radius: ${cssStyle};`;
+  }
+  const obj = attributes2[`navigationArrow${device}BorderRadius`];
+  if (obj) {
+    return `border-radius: ${obj.top}px ${obj.right}px ${obj.bottom}px ${obj.left}px;`;
+  }
+  return "border-radius: 50px 50px 50px 50px;";
+};
+
+// ../../src/carousel/carouselEffect.ts
+var EFFECTS = ["slide", "coverflow", "fade", "cube", "flip", "cards"];
+var SINGLE_POST_EFFECTS = ["fade", "cube", "flip", "cards"];
+var DEFAULT_COLUMNS = { Desktop: 3, Tablet: 2, Mobile: 1 };
+var showsOnePost = (perColumn) => Object.keys(DEFAULT_COLUMNS).every(
+  (device) => parseInt(
+    perColumn?.[device] ?? DEFAULT_COLUMNS[device],
+    10
+  ) === 1
+);
+var canFade = (attributes2 = {}, layout = {}) => {
+  const { carouselMode, enableSpotlight, carouselPerColumn } = attributes2;
+  if (layout.paged) {
+    return true;
+  }
+  if (["marquee", "mobile-only"].includes(carouselMode) || enableSpotlight) {
+    return false;
+  }
+  return Boolean(layout.stage) || showsOnePost(carouselPerColumn);
+};
+var resolveCarouselEffect = (attributes2 = {}, layout = {}) => {
+  const effect = EFFECTS.includes(attributes2.carouselEffect) ? attributes2.carouselEffect : "slide";
+  return SINGLE_POST_EFFECTS.includes(effect) && !canFade(attributes2, layout) ? "slide" : effect;
+};
+var HORIZONTAL_ONLY_EFFECTS = ["coverflow", "cube", "flip", "cards"];
+var resolveCarouselDirection = (attributes2 = {}, layout = {}) => {
+  const { carouselDirection, carouselMode, enableSpotlight } = attributes2;
+  if (carouselDirection !== "vertical" || (carouselMode || "carousel") !== "carousel" || enableSpotlight || layout.paged || layout.stage || HORIZONTAL_ONLY_EFFECTS.includes(
+    resolveCarouselEffect(attributes2, layout)
+  )) {
+    return "horizontal";
+  }
+  return "vertical";
+};
+
+// ../../src/carousel/styling/buildNavPaginationStyles.ts
+var DEVICES = ["Desktop", "Tablet", "Mobile"];
+var DEVICE_MEDIA = {
+  Desktop: "(min-width: 1025px)",
+  Tablet: "(min-width: 768px) and (max-width: 1024px)",
+  Mobile: "(max-width: 767px)"
+};
+var rendersControl = (attributes2, toggle, device) => attributes2.carouselMode !== "marquee" && !(attributes2.carouselMode === "mobile-only" && device === "Desktop") && Boolean(toggle?.[device]);
+var scopeToDevice = (device, rule2) => `
+    @media only screen and ${DEVICE_MEDIA[device]} {
+        ${rule2}
+    }
+`;
+var buildOutsideWrapperPaddingRule = (attributes2, device, wrapperClass, layout) => {
+  const {
+    blockId,
+    navigationArrowPosition,
+    navigationArrowPositionOutsidePadding,
+    navigationArrowPositionOutsidePaddingUnits
+  } = attributes2;
+  const offsetVal = `${navigationArrowPositionOutsidePadding[device]}${navigationArrowPositionOutsidePaddingUnits[device]}`;
+  let paddingRule = "";
+  if (navigationArrowPosition === "top-left" || navigationArrowPosition === "top-center" || navigationArrowPosition === "top-right") {
+    paddingRule = `padding: ${offsetVal} 0 0;`;
+  } else if (navigationArrowPosition === "bottom-left" || navigationArrowPosition === "bottom-center" || navigationArrowPosition === "bottom-right") {
+    paddingRule = `padding: 0 0 ${offsetVal};`;
+  } else if (navigationArrowPosition === "center") {
+    paddingRule = resolveCarouselDirection(attributes2, layout) === "vertical" ? `padding: ${offsetVal} 0;` : `padding: 0 ${offsetVal};`;
+  }
+  return `
+        .${blockId}.${wrapperClass}.outside {
+            ${paddingRule}
+        }
+	`;
+};
+var buildOutsideWrapperPadding = (attributes2, wrapperClass, layout) => DEVICES.filter(
+  (device) => rendersControl(attributes2, attributes2.showNavigation, device)
+).map(
+  (device) => scopeToDevice(
+    device,
+    buildOutsideWrapperPaddingRule(
+      attributes2,
+      device,
+      wrapperClass,
+      layout
+    )
+  )
+).join("");
+var buildNavigationOffsets = (attributes2, device) => {
+  const {
+    navigationArrowPosition,
+    navigationArrowPositionTopOffset,
+    navigationArrowPositionTopOffsetUnits,
+    navigationArrowPositionLeftOffset,
+    navigationArrowPositionLeftOffsetUnits,
+    navigationArrowPositionRightOffset,
+    navigationArrowPositionRightOffsetUnits,
+    navigationArrowPositionBottomOffset,
+    navigationArrowPositionBottomOffsetUnits
+  } = attributes2;
+  const topVal = navigationArrowPositionTopOffset[device] ? `${navigationArrowPositionTopOffset[device]}${navigationArrowPositionTopOffsetUnits[device]}` : "0";
+  const leftVal = navigationArrowPositionLeftOffset[device] ? `${navigationArrowPositionLeftOffset[device]}${navigationArrowPositionLeftOffsetUnits[device]}` : "0";
+  const leftCenterVal = navigationArrowPositionLeftOffset[device] ? `${navigationArrowPositionLeftOffset[device]}${navigationArrowPositionLeftOffsetUnits[device]}` : "50%";
+  const rightVal = navigationArrowPositionRightOffset[device] ? `${navigationArrowPositionRightOffset[device]}${navigationArrowPositionRightOffsetUnits[device]}` : "0";
+  const bottomVal = navigationArrowPositionBottomOffset[device] ? `${navigationArrowPositionBottomOffset[device]}${navigationArrowPositionBottomOffsetUnits[device]}` : "0";
+  switch (navigationArrowPosition) {
+    case "top-left":
+      return `top: ${topVal}; inset-inline-start: ${leftVal};`;
+    case "top-center":
+      return `top: ${topVal}; left: ${leftCenterVal}; transform: translateX(-50%);`;
+    case "top-right":
+      return `top: ${topVal}; inset-inline-end: ${rightVal};`;
+    case "bottom-left":
+      return `bottom: ${bottomVal}; inset-inline-start: ${leftVal};`;
+    case "bottom-center":
+      return `bottom: ${bottomVal}; left: ${leftCenterVal}; transform: translateX(-50%);`;
+    case "bottom-right":
+      return `bottom: ${bottomVal}; inset-inline-end: ${rightVal};`;
+    default:
+      return "";
+  }
+};
+var buildNavigationStyles = (attributes2, device, wrapperClass, layout = {}) => {
+  const {
+    blockId,
+    navigationArrowPositionType,
+    navigationArrowPosition,
+    navigationArrowDirection,
+    navigationArrowGap,
+    navigationArrowGapUnits,
+    navigationArrowColor,
+    navigationArrowColorHover,
+    navigationArrowBorder,
+    navigationArrowBorderColor,
+    navigationArrowBorderHoverColor,
+    navigationArrowBoxShadowCssValue,
+    navigationArrowBoxShadowHoverCssValue,
+    navigationArrowWidth,
+    navigationArrowWidthUnits,
+    navigationArrowHeight,
+    navigationArrowHeightUnits,
+    navigationArrowSize,
+    navigationArrowSizeUnits
+  } = attributes2;
+  const isDesktop = device === "Desktop";
+  const wrapperSelector = `.${blockId} .gslider-navigation-default-icon-wrapper.${navigationArrowPositionType}.${navigationArrowPosition}, .${blockId} .gslider-navigation-custom-icon-wrapper.${navigationArrowPositionType}.${navigationArrowPosition}`;
+  const borderWidth = attributes2[`navigationArrow${device}BorderCssStyle`];
+  const borderRadiusRule = buildNavArrowBorderRadius(attributes2, device);
+  const gapVal = navigationArrowGap[device] ? `${navigationArrowGap[device]}${navigationArrowGapUnits[device]}` : "10px";
+  const arrowWidth = navigationArrowWidth[device] ? `width: ${navigationArrowWidth[device]}${navigationArrowWidthUnits[device]};` : "";
+  const arrowHeight = navigationArrowHeight[device] ? `height: ${navigationArrowHeight[device]}${navigationArrowHeightUnits[device]};` : "";
+  const iconWidth = navigationArrowSize[device] ? `width: ${navigationArrowSize[device]}${navigationArrowSizeUnits[device]};` : "";
+  const iconHeight = navigationArrowSize[device] ? `height: ${navigationArrowSize[device]}${navigationArrowSizeUnits[device]};` : "";
+  const iconFontSize = navigationArrowSize[device] ? `font-size: ${navigationArrowSize[device]}${navigationArrowSizeUnits[device]};` : "";
+  if (!isDesktop) {
+    return `
+            ${navigationArrowPosition && navigationArrowPosition !== "center" ? `
+                ${wrapperSelector} {
+                    gap: ${gapVal};
+                    ${buildNavigationOffsets(attributes2, device)}
+                }
+            ` : ""}
+
+            .${blockId} .swiper-button-prev,
+            .${blockId} .swiper-button-next {
+                ${borderWidth ? `border-width: ${borderWidth};` : ""}
+                ${borderRadiusRule}
+                ${arrowWidth}
+                ${arrowHeight}
+            }
+
+            .${blockId} .gslider-navigation-custom-icon-wrapper .swiper-button-prev svg,
+            .${blockId} .gslider-navigation-custom-icon-wrapper .swiper-button-next svg {
+                ${iconWidth}
+                ${iconHeight}
+            }
+
+            .${blockId} .gslider-navigation-custom-icon-wrapper .swiper-button-prev img,
+            .${blockId} .gslider-navigation-custom-icon-wrapper .swiper-button-next img {
+                ${iconWidth}
+                ${iconHeight}
+            }
+
+            .${blockId} .swiper-button-prev:after,
+            .${blockId} .swiper-button-next:after {
+                ${iconFontSize}
+            }
+		`;
+  }
+  const bgNormal = buildGradientOrClassicBackground(
+    attributes2,
+    "navigationArrow",
+    "Normal"
+  );
+  const bgHover = buildGradientOrClassicBackground(
+    attributes2,
+    "navigationArrow",
+    "Hover"
+  );
+  return `
+        ${buildOutsideWrapperPadding(attributes2, wrapperClass, layout)}
+
+        ${wrapperSelector} {
+            z-index: 100 !important;
+        }
+
+        ${navigationArrowPosition && navigationArrowPosition !== "center" ? `
+            ${wrapperSelector} {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                flex-direction: ${navigationArrowDirection};
+                gap: ${gapVal};
+                position: absolute;
+                z-index: 100;
+                ${buildNavigationOffsets(attributes2, "Desktop")}
+            }
+
+            .${blockId} .gslider-navigation-default-icon-wrapper.${navigationArrowPositionType}.${navigationArrowPosition} .swiper-button-prev,
+            .${blockId} .gslider-navigation-default-icon-wrapper.${navigationArrowPositionType}.${navigationArrowPosition} .swiper-button-next,
+            .${blockId} .gslider-navigation-custom-icon-wrapper.${navigationArrowPositionType}.${navigationArrowPosition} .swiper-button-prev,
+            .${blockId} .gslider-navigation-custom-icon-wrapper.${navigationArrowPositionType}.${navigationArrowPosition} .swiper-button-next {
+                position: relative;
+                top: auto;
+                right: auto;
+                bottom: auto;
+                left: auto;
+                margin: 0 !important;
+            }
+        ` : ""}
+
+        .${blockId} .gslider-navigation-custom-icon-wrapper .swiper-button-prev:after,
+        .${blockId} .gslider-navigation-custom-icon-wrapper .swiper-button-next:after {
+            display: none !important;
+        }
+
+        .${blockId} .swiper-button-prev,
+        .${blockId} .swiper-button-next {
+            ${navigationArrowColor ? `color: ${navigationArrowColor};` : ""}
+            ${bgNormal}
+            ${navigationArrowBorder ? `border: ${navigationArrowBorder};` : ""}
+            ${borderWidth ? `border-width: ${borderWidth};` : ""}
+            ${borderRadiusRule}
+            ${navigationArrowBorderColor ? `border-color: ${navigationArrowBorderColor};` : ""}
+            ${navigationArrowBoxShadowCssValue ? `box-shadow: ${navigationArrowBoxShadowCssValue};` : ""}
+            ${arrowWidth}
+            ${arrowHeight}
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            line-height: 1;
+            cursor: pointer;
+            appearance: none;
+            -webkit-appearance: none;
+            transition: all .3s ease-in-out;
+        }
+        .${blockId} .swiper-button-prev:focus-visible,
+        .${blockId} .swiper-button-next:focus-visible {
+            outline: 2px solid currentColor;
+            outline-offset: 2px;
+        }
+        .${blockId} .swiper-button-prev.swiper-button-disabled,
+        .${blockId} .swiper-button-next.swiper-button-disabled {
+            cursor: default;
+            opacity: 0.45;
+        }
+        .${blockId} .swiper-button-prev:hover,
+        .${blockId} .swiper-button-next:hover {
+            ${navigationArrowColorHover ? `color: ${navigationArrowColorHover};` : ""}
+            ${bgHover}
+            ${navigationArrowBorderHoverColor ? `border-color: ${navigationArrowBorderHoverColor};` : ""}
+            ${navigationArrowBoxShadowHoverCssValue ? `box-shadow: ${navigationArrowBoxShadowHoverCssValue};` : ""}
+        }
+
+        .${blockId} .gslider-navigation-custom-icon-wrapper .swiper-button-prev svg,
+        .${blockId} .gslider-navigation-custom-icon-wrapper .swiper-button-next svg {
+            ${navigationArrowColor ? `fill: ${navigationArrowColor};` : ""}
+            ${iconWidth}
+            ${iconHeight}
+        }
+
+        .${blockId} .gslider-navigation-custom-icon-wrapper .swiper-button-prev img,
+        .${blockId} .gslider-navigation-custom-icon-wrapper .swiper-button-next img {
+            ${iconWidth}
+            ${iconHeight}
+        }
+
+        .${blockId} .gslider-navigation-custom-icon-wrapper .swiper-button-prev:hover svg,
+        .${blockId} .gslider-navigation-custom-icon-wrapper .swiper-button-next:hover svg {
+            ${navigationArrowColorHover ? `fill: ${navigationArrowColorHover};` : ""}
+        }
+
+        .${blockId} .swiper-button-prev:after,
+        .${blockId} .swiper-button-next:after {
+            ${iconFontSize}
+        }
+	`;
+};
+var buildPaginationPositionRule = (attributes2, device) => {
+  const {
+    paginationType,
+    paginationProgressbarPosition,
+    paginationProgressbarPositionUnits,
+    paginationDotsPosition,
+    paginationDotsPositionUnits
+  } = attributes2;
+  if (paginationType === "progressbar") {
+    return paginationProgressbarPosition[device] ? `top: ${paginationProgressbarPosition[device]}${paginationProgressbarPositionUnits[device]} !important;` : "";
+  }
+  return paginationDotsPosition[device] ? `bottom: ${paginationDotsPosition[device]}${paginationDotsPositionUnits[device]} !important;` : "";
+};
+var buildPaginationStyles = (attributes2, device, wrapperClass) => {
+  const {
+    blockId,
+    paginationPositionType,
+    paginationOutsideOffset,
+    paginationOutsideOffsetUnits,
+    paginationNormalDotsBgColor,
+    paginationNormalDotsBorder,
+    paginationNormalDotsBorderColor,
+    paginationNormalDotsWidth,
+    paginationNormalDotsWidthUnits,
+    paginationNormalDotsHeight,
+    paginationNormalDotsHeightUnits,
+    paginationActiveDotsBgColor,
+    paginationActiveDotsBorder,
+    paginationActiveDotsBorderColor,
+    paginationActiveDotsWidth,
+    paginationActiveDotsWidthUnits,
+    paginationActiveDotsHeight,
+    paginationActiveDotsHeightUnits,
+    paginationFractionColor,
+    paginationFractionColorHover,
+    paginationProgressbarBGColor,
+    paginationProgressbarBGActiveColor,
+    paginationProgressbarHeight,
+    paginationProgressbarHeightUnits
+  } = attributes2;
+  const isDesktop = device === "Desktop";
+  const dotsMargin = attributes2[`paginationDots${device}MarginCssStyle`];
+  const normalBorderWidth = attributes2[`paginationNormalDots${device}BorderCssStyle`];
+  const normalBorderRadius = attributes2[`paginationNormalDots${device}BorderRadiusCssStyle`];
+  const activeBorderWidth = attributes2[`paginationActiveDots${device}BorderCssStyle`];
+  const activeBorderRadius = attributes2[`paginationActiveDots${device}BorderRadiusCssStyle`];
+  const outsideOffset = paginationOutsideOffset[device] ? `${paginationOutsideOffset[device]}${paginationOutsideOffsetUnits[device]}` : "30px";
+  const outsideBulletsRule = `
+        .${blockId}.${wrapperClass} .swiper-horizontal>.swiper-pagination-bullets,
+        .${blockId}.${wrapperClass} .swiper-pagination-bullets.swiper-pagination-horizontal,
+        .${blockId}.${wrapperClass}.is-direction-vertical .swiper-pagination-bullets.swiper-pagination-vertical,
+        .${blockId}.${wrapperClass} .swiper-pagination-custom,
+        .${blockId}.${wrapperClass} .swiper-pagination-fraction {
+            bottom: -${outsideOffset} !important;
+        }
+	`;
+  const hasPaginationRule = paginationPositionType === "outside" ? DEVICES.filter(
+    (target) => rendersControl(
+      attributes2,
+      attributes2.showPagination,
+      target
+    )
+  ).map(
+    (target) => scopeToDevice(
+      target,
+      `.${blockId}.${wrapperClass}.has-pagination {
+                                margin-bottom: ${paginationOutsideOffset[target] ? `${paginationOutsideOffset[target]}${paginationOutsideOffsetUnits[target]}` : "30px"};
+                            }`
+    )
+  ).join("") : "";
+  if (!isDesktop) {
+    return `
+            .${blockId} .swiper-pagination {
+                ${buildPaginationPositionRule(attributes2, device)}
+                ${dotsMargin ? `margin: ${dotsMargin};` : ""}
+            }
+
+            .${blockId} .swiper-pagination-bullet {
+                ${normalBorderWidth ? `border-width: ${normalBorderWidth};` : ""}
+                ${normalBorderRadius ? `border-radius: ${normalBorderRadius};` : ""}
+                ${paginationNormalDotsWidth[device] ? `width: ${paginationNormalDotsWidth[device]}${paginationNormalDotsWidthUnits[device]};` : ""}
+                ${paginationNormalDotsHeight[device] ? `height: ${paginationNormalDotsHeight[device]}${paginationNormalDotsHeightUnits[device]};` : ""}
+            }
+
+            .${blockId} .swiper-pagination-bullet-active {
+                ${activeBorderWidth ? `border-width: ${activeBorderWidth};` : ""}
+                ${activeBorderRadius ? `border-radius: ${activeBorderRadius};` : ""}
+                ${paginationActiveDotsWidth[device] ? `width: ${paginationActiveDotsWidth[device]}${paginationActiveDotsWidthUnits[device]};` : ""}
+                ${paginationActiveDotsHeight[device] ? `height: ${paginationActiveDotsHeight[device]}${paginationActiveDotsHeightUnits[device]};` : ""}
+            }
+
+            .${blockId} .swiper-pagination-fraction {
+                ${buildTypographyCss(
+      attributes2,
+      "paginationFraction",
+      device
+    )}
+            }
+
+            .${blockId} .swiper-pagination-progressbar {
+                ${paginationProgressbarHeight[device] ? `height: ${paginationProgressbarHeight[device]}${paginationProgressbarHeightUnits[device]};` : ""}
+            }
+
+            ${paginationPositionType === "outside" ? outsideBulletsRule : ""}
+		`;
+  }
+  return `
+        .${blockId} .swiper-pagination {
+            ${buildPaginationPositionRule(attributes2, "Desktop")}
+            ${dotsMargin ? `margin: ${dotsMargin};` : ""}
+        }
+
+        .${blockId} .swiper-pagination-bullet {
+            ${paginationNormalDotsBgColor ? `background-color: ${paginationNormalDotsBgColor};` : ""}
+            ${paginationNormalDotsBorder ? `border: ${paginationNormalDotsBorder};` : ""}
+            ${normalBorderWidth ? `border-width: ${normalBorderWidth};` : ""}
+            ${normalBorderRadius ? `border-radius: ${normalBorderRadius};` : ""}
+            ${paginationNormalDotsBorderColor ? `border-color: ${paginationNormalDotsBorderColor};` : ""}
+            ${paginationNormalDotsWidth.Desktop ? `width: ${paginationNormalDotsWidth.Desktop}${paginationNormalDotsWidthUnits.Desktop};` : ""}
+            ${paginationNormalDotsHeight.Desktop ? `height: ${paginationNormalDotsHeight.Desktop}${paginationNormalDotsHeightUnits.Desktop};` : ""}
+        }
+
+        .${blockId} .swiper-pagination-bullet-active {
+            ${paginationActiveDotsBgColor ? `background-color: ${paginationActiveDotsBgColor};` : ""}
+            ${paginationActiveDotsBorder ? `border: ${paginationActiveDotsBorder};` : ""}
+            ${activeBorderWidth ? `border-width: ${activeBorderWidth};` : ""}
+            ${activeBorderRadius ? `border-radius: ${activeBorderRadius};` : ""}
+            ${paginationActiveDotsBorderColor ? `border-color: ${paginationActiveDotsBorderColor};` : ""}
+            ${paginationActiveDotsWidth.Desktop ? `width: ${paginationActiveDotsWidth.Desktop}${paginationActiveDotsWidthUnits.Desktop};` : ""}
+            ${paginationActiveDotsHeight.Desktop ? `height: ${paginationActiveDotsHeight.Desktop}${paginationActiveDotsHeightUnits.Desktop};` : ""}
+        }
+
+        .${blockId} .swiper-pagination-fraction {
+            ${buildTypographyCss(
+    attributes2,
+    "paginationFraction",
+    "Desktop"
+  )}
+            ${paginationFractionColor ? `color: ${paginationFractionColor};` : ""}
+            transition: all .3s ease-in-out;
+        }
+
+        .${blockId} .swiper-pagination-fraction:hover {
+            ${paginationFractionColorHover ? `color: ${paginationFractionColorHover};` : ""}
+        }
+
+        .${blockId} .swiper-pagination-progressbar {
+            ${paginationProgressbarBGColor ? `background-color: ${paginationProgressbarBGColor};` : ""}
+            ${paginationProgressbarHeight.Desktop ? `height: ${paginationProgressbarHeight.Desktop}${paginationProgressbarHeightUnits.Desktop};` : ""}
+        }
+
+        .${blockId} .swiper-pagination-progressbar .swiper-pagination-progressbar-fill {
+            ${paginationProgressbarBGActiveColor ? `background-color: ${paginationProgressbarBGActiveColor};` : ""}
+        }
+
+        ${paginationPositionType === "outside" ? outsideBulletsRule : ""}
+
+        ${hasPaginationRule}
+
+        ${buildPaginationStyleColors(attributes2)}
+	`;
+};
+var buildPaginationStyleColors = (attributes2) => {
+  const {
+    blockId,
+    paginationType,
+    paginationNormalDotsBgColor,
+    paginationActiveDotsBgColor
+  } = attributes2;
+  const normal = paginationNormalDotsBgColor || "#333333";
+  if (paginationType === "numbers") {
+    return `
+        .${blockId} .swiper-pagination.is-numbers .swiper-pagination-bullet {
+            background-color: transparent;
+            color: ${normal};
+            box-shadow: inset 0 0 0 1px ${normal};
+        }
+
+        .${blockId} .swiper-pagination.is-numbers .swiper-pagination-bullet-active {
+            background-color: ${paginationActiveDotsBgColor || "#1e1e1e"};
+            color: #ffffff;
+            box-shadow: none;
+        }
+		`;
+  }
+  if (paginationType === "scrollbar") {
+    return `
+        .${blockId} .gslider-carousel-scrollbar {
+            background-color: color-mix(in srgb, ${normal} 20%, transparent);
+        }
+
+        .${blockId} .gslider-carousel-scrollbar .swiper-scrollbar-drag {
+            background-color: ${paginationActiveDotsBgColor || normal};
+        }
+		`;
+  }
+  return "";
+};
+
+// ../../src/blocks/before-after/carouselSettings.ts
+var import_i18n = require("@wordpress/i18n");
+var PAGINATION_CLASS = "gslider-before-after-pagination";
+var SCROLLBAR_CLASS = "gslider-carousel-scrollbar";
+var MANY_CASES = 9;
+var cleanName = (name = "") => name.replace(/%[a-f0-9]{2}/gi, "").replace(/[^a-z0-9_-]/gi, "");
+var isCarousel = ({
+  collectionLayout
+}) => collectionLayout === "carousel";
+var isNumeric = (value) => (typeof value === "number" || typeof value === "string" && value.trim() !== "") && Number.isFinite(Number(value));
+var isBoolean = (value) => typeof value === "boolean";
+var toInt = (value) => Math.trunc(Number(value)) || 0;
+var perDevice = (stored, defaults, isValid) => {
+  const values = stored ?? {};
+  const pick = (device, fallback) => isValid(values[device]) ? values[device] : fallback;
+  return {
+    Desktop: pick("Desktop", defaults[0]),
+    Tablet: pick("Tablet", defaults[1]),
+    Mobile: pick("Mobile", defaults[2])
+  };
+};
+var isAnyOn = (values) => Object.values(values).some(Boolean);
+var carouselControls = (attributes2) => {
+  const arrows = perDevice(
+    attributes2.showNavigation,
+    [true, true, false],
+    isBoolean
+  );
+  const wanted = perDevice(
+    attributes2.showPagination,
+    [true, true, true],
+    isBoolean
+  );
+  const hasAny = isAnyOn(arrows) || isAnyOn(wanted);
+  const keep = (device) => wanted[device] || hasAny && !arrows[device];
+  const pagination = {
+    Desktop: keep("Desktop"),
+    Tablet: keep("Tablet"),
+    Mobile: keep("Mobile")
+  };
+  const { navigationArrowPosition: position, paginationType: type } = attributes2;
+  const sideOf = (stored) => stored === "inside" ? "inside" : "outside";
+  return {
+    arrows,
+    pagination,
+    hasArrows: isAnyOn(arrows),
+    hasPagination: isAnyOn(pagination),
+    arrowSide: sideOf(attributes2.navigationArrowPositionType),
+    arrowPosition: typeof position === "string" ? cleanName(position) : "center",
+    isOnHover: attributes2.navigationArrowVisibility === "hover",
+    paginationSide: sideOf(attributes2.paginationPositionType),
+    paginationType: typeof type === "string" ? type : "bullets"
+  };
+};
+var stepOf = (stored, device, perView) => {
+  const steps = perDevice(stored, [1, 1, 1], isNumeric);
+  const numbers = Object.values(steps).map(toInt);
+  if (numbers.every((step2) => step2 === 1 || step2 < 0)) {
+    return void 0;
+  }
+  const step = toInt(steps[device]);
+  const whole = Math.max(1, Math.floor(perView));
+  if (step === 0) {
+    return whole;
+  }
+  return Math.min(Math.max(1, step), whole);
+};
+var editorCarouselSettings = (attributes2, device, count) => {
+  const controls = carouselControls(attributes2);
+  const { paginationType: type } = controls;
+  const blockId = cleanName(String(attributes2.blockId ?? ""));
+  const scope = blockId ? `.${blockId} ` : "";
+  const columns = perDevice(
+    attributes2.carouselPerColumn,
+    [1, 1, 1],
+    isNumeric
+  );
+  const gaps = perDevice(
+    attributes2.carouselPerColumnGap,
+    [24, 24, 16],
+    isNumeric
+  );
+  const speeds = attributes2.speed;
+  const slidesPerView = Math.round(Math.max(1, Number(columns[device])) * 100) / 100;
+  const isCentered = !!attributes2.centeredSlides;
+  const step = isCentered ? void 0 : stepOf(attributes2.slidesPerStep, device, slidesPerView);
+  const isStyled = type === "numbers" || type === "lines";
+  const isScrollbar = type === "scrollbar";
+  return {
+    effect: "slide",
+    slidesPerView,
+    spaceBetween: toInt(gaps[device]),
+    speed: toInt(speeds?.[device] ?? 800),
+    ...step !== void 0 && { slidesPerGroup: step },
+    ...isCentered && { centeredSlides: true },
+    loop: false,
+    autoplay: false,
+    allowTouchMove: false,
+    mousewheel: !!attributes2.mousewheelControl,
+    keyboard: false,
+    navigation: {
+      enabled: controls.arrows[device],
+      nextEl: `${scope}.swiper-button-next`,
+      prevEl: `${scope}.swiper-button-prev`,
+      addIcons: false
+    },
+    pagination: {
+      enabled: !isScrollbar && controls.pagination[device],
+      el: `${scope}.${PAGINATION_CLASS}`,
+      type: isStyled ? "bullets" : type,
+      dynamicBullets: type === "bullets" && (!!attributes2.dynamicBullets || count >= MANY_CASES),
+      clickable: true,
+      ...type === "numbers" && { renderNumbers: true }
+    },
+    ...isScrollbar && {
+      scrollbar: {
+        enabled: controls.pagination[device],
+        el: `${scope}.${SCROLLBAR_CLASS}`,
+        draggable: true,
+        hide: false,
+        snapOnRelease: true
+      }
+    },
+    a11y: {
+      prevSlideMessage: (0, import_i18n.__)("Previous case", "gslider-blocks"),
+      nextSlideMessage: (0, import_i18n.__)("Next case", "gslider-blocks")
+    }
+  };
+};
+
+// ../../src/blocks/before-after/styling/carouselStyles.ts
+var WRAPPER_CLASS = "gslider-before-after-wrapper";
+var buildCarouselStyles = (attributes2, device) => {
+  const count = attributes2.items.length;
+  if (!isCarousel(attributes2) || count < 2) {
+    return "";
+  }
+  const { arrows, pagination } = carouselControls(attributes2);
+  const { slidesPerView, spaceBetween } = editorCarouselSettings(
+    attributes2,
+    device,
+    count
+  );
+  const shared = {
+    ...attributes2,
+    equalHeight: true,
+    // The room for them is on the devices where the page has them.
+    showNavigation: arrows,
+    showPagination: pagination
+  };
+  return `
+		.${attributes2.blockId}.${WRAPPER_CLASS} {
+			${preInitProperties(slidesPerView, spaceBetween)}
+		}
+		${buildNavigationStyles(shared, device, WRAPPER_CLASS)}
+		${buildPaginationStyles(shared, device, WRAPPER_CLASS)}
+	`;
+};
+
 // ../../src/blocks/before-after/styling/buildCaseStyles.ts
 var withUnit = (value, unit) => value === void 0 || value === "" ? "" : `${value}${unit}`;
 var caseScope = (attributes2) => `.${attributes2.blockId}.gslider-before-after-wrapper${contentLayout(attributes2) === "hero" ? " .gslider-before-after-stage" : ""}`;
@@ -2679,43 +3401,6 @@ var buildCaseCardStyles = (attributes2, device) => {
       declare("padding", padding)
     ]
   );
-};
-
-// ../../src/carousel/styling/styleHelpers.ts
-var buildTypographyCss = (attributes2, prefix, device = "Desktop", textDecorationImportant = false) => {
-  const fontFamily = attributes2[`${prefix}FontFamily`];
-  const fontSize = attributes2[`${prefix}FontSize`]?.[device];
-  const fontSizeUnit = attributes2[`${prefix}FontSizeUnits`]?.[device];
-  const fontWeight = attributes2[`${prefix}FontWeight`];
-  const fontStyle = attributes2[`${prefix}FontStyle`];
-  const textTransform = attributes2[`${prefix}TextTransform`];
-  const textDecoration = attributes2[`${prefix}TextDecoration`];
-  const lineHeight = attributes2[`${prefix}LineHeight`]?.[device];
-  const lineHeightUnit = attributes2[`${prefix}LineHeightUnits`]?.[device];
-  const letterSpacing = attributes2[`${prefix}LetterSpacing`]?.[device];
-  const letterSpacingUnit = attributes2[`${prefix}LetterSpacingUnits`]?.[device];
-  const wordSpacing = attributes2[`${prefix}WordSpacing`]?.[device];
-  const wordSpacingUnit = attributes2[`${prefix}WordSpacingUnits`]?.[device];
-  if (device !== "Desktop") {
-    return `
-			${fontSize && fontSizeUnit ? `font-size: ${fontSize}${fontSizeUnit};` : ""}
-			${lineHeight && lineHeightUnit ? `line-height: ${lineHeight}${lineHeightUnit};` : ""}
-			${letterSpacing && letterSpacingUnit ? `letter-spacing: ${letterSpacing}${letterSpacingUnit};` : ""}
-			${wordSpacing && wordSpacingUnit ? `word-spacing: ${wordSpacing}${wordSpacingUnit};` : ""}
-		`;
-  }
-  const textDecorationSuffix = textDecorationImportant ? " !important" : "";
-  return `
-		${fontFamily ? `font-family: ${fontFamily};` : ""}
-		${fontSize && fontSizeUnit ? `font-size: ${fontSize}${fontSizeUnit};` : ""}
-		${fontWeight ? `font-weight: ${fontWeight};` : ""}
-		${fontStyle ? `font-style: ${fontStyle};` : ""}
-		${textTransform ? `text-transform: ${textTransform};` : ""}
-		${textDecoration ? `text-decoration: ${textDecoration}${textDecorationSuffix};` : ""}
-		${lineHeight && lineHeightUnit ? `line-height: ${lineHeight}${lineHeightUnit};` : ""}
-		${letterSpacing && letterSpacingUnit ? `letter-spacing: ${letterSpacing}${letterSpacingUnit};` : ""}
-		${wordSpacing && wordSpacingUnit ? `word-spacing: ${wordSpacing}${wordSpacingUnit};` : ""}
-	`;
 };
 
 // ../../src/blocks/before-after/styling/buildCaseTypography.ts
@@ -2984,13 +3669,13 @@ var buildWatermarkStyles = (attributes2, device) => {
 };
 
 // ../../src/blocks/before-after/slant.ts
-var DEVICES = ["Desktop", "Tablet", "Mobile"];
+var DEVICES2 = ["Desktop", "Tablet", "Mobile"];
 var LARGEST = 45;
 var DEFAULT = 15;
 var slants = (angles) => {
   let angle = DEFAULT;
   const all = {};
-  for (const device of DEVICES) {
+  for (const device of DEVICES2) {
     const stored = String(angles?.[device] ?? "");
     if (/^-?\d+(\.\d+)?$/.test(stored)) {
       angle = Math.min(Math.max(Number(stored), -LARGEST), LARGEST);
@@ -3034,7 +3719,8 @@ var rulesFor = (attributes2, device) => [
   buildCaseStyles(attributes2, device),
   buildCaseCardStyles(attributes2, device),
   buildCaseTextStyles(attributes2, device),
-  buildCaseButtonStyles(attributes2, device)
+  buildCaseButtonStyles(attributes2, device),
+  buildCarouselStyles(attributes2, device)
 ].join(" ").trim();
 var generateBeforeAfterStyle = (attributes2) => {
   const desktop = rulesFor(attributes2, "Desktop");
