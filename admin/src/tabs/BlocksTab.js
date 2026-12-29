@@ -13,6 +13,7 @@ import apiFetch from '@wordpress/api-fetch';
 import ToggleSwitch from '../components/ToggleSwitch';
 import {
 	BaseSliderIcon,
+	BeforeAfterIcon,
 	FlexiSliderIcon,
 	ImageSliderIcon,
 	LogoCarouselIcon,
@@ -26,7 +27,7 @@ import {
 } from '../icons';
 
 /**
- * Returns metadata for all 8 top-level GSlider blocks in alphabetical order.
+ * Returns metadata for all 9 top-level GSlider blocks in alphabetical order.
  *
  * Evaluated lazily at call time so the `__()` name and description lookups
  * run after WordPress has injected the script translations locale data.
@@ -42,6 +43,15 @@ const getBlocksMetadata = () => [
 			'gslider-blocks'
 		),
 		icon: <BaseSliderIcon />,
+	},
+	{
+		slug: 'before-after',
+		name: __( 'Before/After', 'gslider-blocks' ),
+		description: __(
+			'Two pictures of the same thing, before and after, with a divider the visitor moves.',
+			'gslider-blocks'
+		),
+		icon: <BeforeAfterIcon />,
 	},
 	{
 		slug: 'flexi-content',

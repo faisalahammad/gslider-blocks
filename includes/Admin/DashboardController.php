@@ -246,6 +246,7 @@ if ( ! class_exists( DashboardController::class, false ) ) {
 					} else {
 						$disabled_blocks = [
 							'gslider-blocks/base',
+							'gslider-blocks/before-after',
 							'gslider-blocks/flexi-content',
 							'gslider-blocks/flexi-content-item',
 							'gslider-blocks/image-slider',
@@ -408,7 +409,7 @@ if ( ! class_exists( DashboardController::class, false ) ) {
 		 *
 		 * Queries published posts and pages containing GSlider block markup and
 		 * counts each individual slider block instance (image-slider, testimonial,
-		 * logo-carousel, flexi-content, post-carousel, news-ticker, product-carousel, base) while excluding child slide items.
+		 * logo-carousel, flexi-content, post-carousel, news-ticker, product-carousel, before-after, base) while excluding child slide items.
 		 *
 		 * To avoid expensive table scans on high-traffic sites, the count is
 		 * cached in a transient and flushed automatically on save_post and deleted_post.
@@ -452,7 +453,7 @@ if ( ! class_exists( DashboardController::class, false ) ) {
 					// Count every top-level GSlider slider block instance (excluding child items).
 					$matches = null;
 					$matched = preg_match_all(
-						'/<!--\s+wp:gslider-blocks\/(image-slider|testimonial|logo-carousel|flexi-content|post-carousel|news-ticker|product-carousel|base)(?![-\w])/i',
+						'/<!--\s+wp:gslider-blocks\/(image-slider|testimonial|logo-carousel|flexi-content|post-carousel|news-ticker|product-carousel|before-after|base)(?![-\w])/i',
 						$content,
 						$matches
 					);
@@ -517,6 +518,11 @@ if ( ! class_exists( DashboardController::class, false ) ) {
 					'slug'    => 'base',
 					'name'    => __( 'Base', 'gslider-blocks' ),
 					'enabled' => $this->is_block_enabled( 'base', $disabled_blocks ),
+				],
+				[
+					'slug'    => 'before-after',
+					'name'    => __( 'Before/After', 'gslider-blocks' ),
+					'enabled' => $this->is_block_enabled( 'before-after', $disabled_blocks ),
 				],
 				[
 					'slug'    => 'flexi-content',

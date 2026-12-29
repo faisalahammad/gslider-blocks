@@ -25,6 +25,7 @@ export { default as ChevronRightIcon } from './ChevronRightIcon';
 
 // Blocks Tab Icons
 export { default as BaseSliderIcon } from './BaseSliderIcon';
+export { default as BeforeAfterIcon } from './BeforeAfterIcon';
 export { default as FlexiSliderIcon } from './FlexiSliderIcon';
 export { default as ImageSliderIcon } from './ImageSliderIcon';
 export { default as LogoCarouselIcon } from './LogoCarouselIcon';

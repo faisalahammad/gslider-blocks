@@ -304,6 +304,30 @@ class DashboardControllerTest {
 			exit( 1 );
 		}
 		echo "OK: Refreshed fetch retrieves updated value after transient flush\n";
+
+		// A comparison counts once, however many items it holds.
+		$wpdb->return_col = [ '<!-- wp:gslider-blocks/before-after {"blockId":"gslider-before-after-1","items":[{"id":"a"},{"id":"b"}]} /-->' ];
+		$controller->flush_slider_count_cache();
+		$comparison_count = $controller->get_sliders_count();
+
+		if ( 1 !== $comparison_count ) {
+			fwrite( STDERR, "FAIL: One Before/After block with two items expected 1, got {$comparison_count}\n" );
+			exit( 1 );
+		}
+		echo "OK: One Before/After block counts as one\n";
+
+		// A name that only starts with before-after is another block.
+		$wpdb->return_col = [ '<!-- wp:gslider-blocks/before-after-item /--> <!-- wp:gslider-blocks/before-after2 /-->' ];
+		$controller->flush_slider_count_cache();
+		$other_count = $controller->get_sliders_count();
+
+		if ( 0 !== $other_count ) {
+			fwrite( STDERR, "FAIL: Names that only start with before-after expected 0, got {$other_count}\n" );
+			exit( 1 );
+		}
+		echo "OK: A name that only starts with before-after is not counted\n";
+
+		$controller->flush_slider_count_cache();
 	}
 
 	/**
@@ -317,7 +341,7 @@ class DashboardControllerTest {
 		$controller     = DashboardController::getInstance();
 		$wp_options     = [];
 		$blocks         = $controller->get_blocks_status();
-		$expected_slugs = [ 'base', 'flexi-content', 'image-slider', 'logo-carousel', 'post-carousel', 'news-ticker', 'product-carousel', 'testimonial' ];
+		$expected_slugs = [ 'base', 'before-after', 'flexi-content', 'image-slider', 'logo-carousel', 'post-carousel', 'news-ticker', 'product-carousel', 'testimonial' ];
 		$actual_slugs   = array_column( $blocks, 'slug' );
 
 		if ( $expected_slugs !== $actual_slugs ) {
@@ -427,7 +451,7 @@ class DashboardControllerTest {
 		}
 		echo "OK: Response sliders_count matches cached value\n";
 
-		if ( ! is_array( $data['blocks'] ) || 8 !== count( $data['blocks'] ) ) {
+		if ( ! is_array( $data['blocks'] ) || 9 !== count( $data['blocks'] ) ) {
 			fwrite( STDERR, "FAIL: Response blocks array mismatch\n" );
 			exit( 1 );
 		}
@@ -500,6 +524,28 @@ class DashboardControllerTest {
 		}
 		echo "OK: toggle_block re-enables single block\n";
 
+		// The Before/After block switches like the others, and leaves their entries alone.
+		update_option( 'gslider_disabled_blocks', [ 'gslider-blocks/news-ticker' ] );
+		foreach ( [ false, true ] as $enabled ) {
+			$request_comparison = new WP_REST_Request( 'POST', '/gslider/v1/dashboard/toggle-block' );
+			$request_comparison->set_param( 'slug', 'before-after' );
+			$request_comparison->set_param( 'enabled', $enabled );
+
+			$response_comparison = $controller->toggle_block( $request_comparison );
+			$expected_disabled   = $enabled ? [ 'gslider-blocks/news-ticker' ] : [ 'gslider-blocks/news-ticker', 'gslider-blocks/before-after' ];
+			if ( $response_comparison instanceof WP_Error || $expected_disabled !== get_option( 'gslider_disabled_blocks' ) ) {
+				fwrite( STDERR, "FAIL: before-after switch stored " . json_encode( get_option( 'gslider_disabled_blocks' ) ) . "\n" );
+				exit( 1 );
+			}
+			$status = array_column( $response_comparison->get_data()['blocks'], 'enabled', 'slug' );
+			if ( $enabled !== $status['before-after'] ) {
+				fwrite( STDERR, "FAIL: before-after switch did not report its new state\n" );
+				exit( 1 );
+			}
+		}
+		delete_option( 'gslider_disabled_blocks' );
+		echo "OK: toggle_block switches before-after off and on\n";
+
 		// 4. Toggle flexi-content automatically handles flexi-content-item.
 		$request_flexi = new WP_REST_Request( 'POST', '/gslider/v1/dashboard/toggle-block' );
 		$request_flexi->set_param( 'slug', 'flexi-content' );
@@ -526,6 +572,7 @@ class DashboardControllerTest {
 		$data_all_off     = $response_all_off->get_data();
 		$expected_all_disabled = [
 			'gslider-blocks/base',
+			'gslider-blocks/before-after',
 			'gslider-blocks/flexi-content',
 			'gslider-blocks/flexi-content-item',
 			'gslider-blocks/image-slider',
@@ -536,7 +583,7 @@ class DashboardControllerTest {
 			'gslider-blocks/testimonial',
 		];
 		if ( $expected_all_disabled !== $data_all_off['disabled_blocks'] ) {
-			fwrite( STDERR, "FAIL: toggle 'all' off expected exact 9 disabled slugs, got: " . json_encode( $data_all_off['disabled_blocks'] ) . "\n" );
+			fwrite( STDERR, "FAIL: toggle 'all' off expected exact 10 disabled slugs, got: " . json_encode( $data_all_off['disabled_blocks'] ) . "\n" );
 			exit( 1 );
 		}
 		if ( $expected_all_disabled !== get_option( 'gslider_disabled_blocks' ) ) {
@@ -840,7 +887,7 @@ class DashboardControllerTest {
 		$steps = [
 			[ 'base', false, 1 ],
 			[ 'base', true, 0 ],
-			[ 'all', false, 9 ],
+			[ 'all', false, 10 ],
 			[ 'all', true, 0 ],
 		];
 		foreach ( $steps as list( $slug, $enabled, $expected_count ) ) {
@@ -944,6 +991,7 @@ class DashboardControllerTest {
 
 		$expected = [
 			'gslider-blocks/base',
+			'gslider-blocks/before-after',
 			'gslider-blocks/flexi-content',
 			'gslider-blocks/flexi-content-item',
 			'gslider-blocks/image-slider',
@@ -954,7 +1002,7 @@ class DashboardControllerTest {
 			'gslider-blocks/testimonial',
 		];
 		if ( $expected !== $data['disabled_blocks'] ) {
-			fwrite( STDERR, "FAIL: toggle 'all' under lock expected 9 slugs, got: " . json_encode( $data['disabled_blocks'] ) . "\n" );
+			fwrite( STDERR, "FAIL: toggle 'all' under lock expected 10 slugs, got: " . json_encode( $data['disabled_blocks'] ) . "\n" );
 			exit( 1 );
 		}
 
