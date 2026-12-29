@@ -1,5 +1,5 @@
 /**
- * What a caption can hold. The page has the same lists in
+ * What a caption and the text of a case can hold. The page has the same lists in
  * BeforeAfterRenderer.php, and test/captionHtml.js compares them.
  */
 
@@ -110,17 +110,40 @@ const copyAllowed = ( from: Node, to: Element ) => {
 };
 
 /**
- * The caption as the canvas can print it. The HTML is only read in a document
- * of its own, which runs no script and loads no file.
+ * Read HTML in a document of its own, which runs no script and loads no file.
+ *
+ * @param html Stored HTML, which can hold anything.
+ * @return An element with what is stored, and one with what can stay of it.
+ */
+const read = ( html: string ) => {
+	const { body } = document.implementation.createHTMLDocument( '' );
+	const stored = body.ownerDocument.createElement( 'div' );
+	const copy = body.ownerDocument.createElement( 'div' );
+	stored.innerHTML = html;
+	copyAllowed( stored, copy );
+	return { stored, copy };
+};
+
+/**
+ * The text as a field of the canvas can hold it. What is typed there comes back
+ * as it is, with the space at its end.
+ *
+ * @param html The stored text, which can hold anything.
+ * @return Safe HTML.
+ */
+export const editableHtml = ( html: string ) => {
+	const { stored, copy } = read( html );
+	return stored.isEqualNode( copy ) ? html : copy.innerHTML;
+};
+
+/**
+ * The caption as the canvas can print it.
  *
  * @param html The stored caption, which can hold anything.
  * @return Safe HTML, empty without a text to see.
  */
 const captionHtml = ( html: string ) => {
-	const { body } = document.implementation.createHTMLDocument( '' );
-	body.innerHTML = html;
-	const copy = body.ownerDocument.createElement( 'div' );
-	copyAllowed( body, copy );
+	const { copy } = read( html );
 	return VISIBLE.test( copy.textContent ?? '' ) ? copy.innerHTML.trim() : '';
 };
 

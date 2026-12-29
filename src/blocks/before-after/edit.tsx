@@ -16,7 +16,8 @@ import useDerivedAttributes from '@Carousel/inspector/useDerivedAttributes';
 import useIconMarkup from '@Carousel/inspector/useIconMarkup';
 import { canMove } from './compareTypes';
 import { compareTypeOf, hasLabels } from './compareTypes/features';
-import Comparison from './components/Comparison';
+import Case from './components/Case';
+import caseFields from './components/caseFields';
 import ImagePlaceholders from './components/ImagePlaceholders';
 import ImageToolbar from './components/ImageToolbar';
 import { isFocusLost } from './focus';
@@ -127,7 +128,7 @@ export default function Edit( {
 	const sides = chosenSides( compareType );
 	const shownSides = sides.filter( ( side ) => images[ side ].src );
 
-	const { chooseImage, chooseAddress, swapImages, showError } =
+	const { chooseImage, chooseAddress, storeText, swapImages, showError } =
 		useChangeImage( { attributes, setAttributes } );
 	// The placeholder that had the focus is gone after a choice.
 	const shownCount = shownSides.length;
@@ -178,13 +179,22 @@ export default function Edit( {
 			) }
 			<div { ...blockProps } ref={ mergedRef }>
 				{ isComplete ? (
-					<Comparison
+					<Case
 						attributes={ {
 							...attributes,
 							items: shownItems,
 							imageSize,
 						} }
 						media={ media }
+						fields={
+							isSelected && ! preview
+								? caseFields(
+										item,
+										attributes.caseTitleTag,
+										storeText
+								  )
+								: {}
+						}
 					/>
 				) : (
 					<ImagePlaceholders

@@ -22,6 +22,7 @@ jest.mock( '@Components/inspector-controls', () => ( props ) => (
 	</>
 ) );
 jest.mock( '@Carousel/inspector/AdvancedTab', () => () => null );
+jest.mock( '../inspector/general/CasePanel', () => () => null );
 jest.mock( '../inspector/general/ComparisonPanel', () => () => null );
 jest.mock( '../inspector/general/HandlePanel', () => () => null );
 jest.mock( '../inspector/general/ImageSettingsPanel', () => () => null );
@@ -487,7 +488,11 @@ it.each( [
 		act( () =>
 			root.render(
 				createElement( Inspector, {
-					attributes: { compareType, deviceType: 'Desktop' },
+					attributes: {
+						compareType,
+						deviceType: 'Desktop',
+						items: [],
+					},
 					setAttributes: () => {},
 				} )
 			)

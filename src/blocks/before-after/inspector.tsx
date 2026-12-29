@@ -1,14 +1,15 @@
 /* eslint-disable import/no-unresolved */
 /**
  * Before/After Block - Inspector
- * General tab: the images with their texts, how they are compared, what stands
- * on them and how the divider moves by itself. Style tab: how that looks.
- * Advanced tab: the wrapper, as in every block.
+ * General tab: the images with their texts, the case around them, how they are
+ * compared, what stands on them and how the divider moves by itself. Style tab:
+ * how that looks. Advanced tab: the wrapper, as in every block.
  */
 
 import { useState, memo } from '@wordpress/element';
 import InspectorControl from '@Components/inspector-controls';
 import AdvancedTab from '@Carousel/inspector/AdvancedTab';
+import CasePanel from './inspector/general/CasePanel';
 import ComparisonPanel from './inspector/general/ComparisonPanel';
 import HandlePanel from './inspector/general/HandlePanel';
 import ImageSettingsPanel from './inspector/general/ImageSettingsPanel';
@@ -53,6 +54,12 @@ const Inspector = ( { attributes, setAttributes }: InspectorProps ) => {
 			generalControls={
 				<>
 					<ImagesPanel
+						attributes={ attributes }
+						setAttributes={ setAttributes }
+						openPanel={ openPanel }
+						onTogglePanel={ togglePanel }
+					/>
+					<CasePanel
 						attributes={ attributes }
 						setAttributes={ setAttributes }
 						openPanel={ openPanel }

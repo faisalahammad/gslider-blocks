@@ -36,6 +36,19 @@ const itemsAttributes = {
 				afterCredit: { type: 'string' },
 				/** Can hold a link, bold and italic text */
 				captionHtml: { type: 'string' },
+				/** The short line above the title */
+				eyebrow: { type: 'string' },
+				title: { type: 'string' },
+				/** Can hold the same tags as the caption */
+				textHtml: { type: 'string' },
+				/** A list of `{ label, value }`, such as Duration and 2 weeks */
+				details: { type: 'array' },
+				buttonText: { type: 'string' },
+				/** A site, `tel:`, `mailto:` or `#place`. Without an address there is no button */
+				buttonUrl: { type: 'string' },
+				buttonNewTab: { type: 'boolean' },
+				buttonNofollow: { type: 'boolean' },
+				buttonSponsored: { type: 'boolean' },
 			},
 		},
 	},

@@ -1,18 +1,8 @@
 import { __, sprintf } from '@wordpress/i18n';
-import type { MouseEvent } from 'react';
 import savedText from '@Carousel/savedText';
 import captionHtml from '../captionHtml';
+import stayInEditor from '../stayInEditor';
 import type { ComparisonItem, ImageSide } from '../types';
-
-/**
- * A link in the canvas would take the author out of the editor.
- * @param event
- */
-const stayInEditor = ( event: MouseEvent< HTMLElement > ) => {
-	if ( ( event.target as Element ).closest( 'a' ) ) {
-		event.preventDefault();
-	}
-};
 
 interface CaptionProps {
 	item: ComparisonItem;

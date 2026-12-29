@@ -7,16 +7,31 @@ import { __ } from '@wordpress/i18n';
 import isImageFile from '@Carousel/isImageFile';
 import savedText from '@Carousel/savedText';
 import { cleanAddress } from './imageOf';
-import { setAlt, setFocus, setImage, setText, swapItem } from './items';
-import type { TextKey } from './items';
-import type { ComparisonItem, Focus, ImageSide, InspectorProps } from './types';
+import {
+	changeDetails,
+	setAlt,
+	setFocus,
+	setImage,
+	setSwitch,
+	setText,
+	swapItem,
+} from './items';
+import { storedText } from './typedText';
+import type { SwitchKey, TextKey } from './items';
+import type {
+	ComparisonItem,
+	Detail,
+	Focus,
+	ImageSide,
+	InspectorProps,
+} from './types';
 
 interface NoticeActions {
 	createErrorNotice: ( text: string, options: { type: string } ) => void;
 }
 
 /**
- * The one way a control changes an image, in the canvas and in the inspector.
+ * The one way a control changes an image or a text, in the canvas and in the inspector.
  *
  * @param props               Component properties.
  * @param props.attributes    Block attributes.
@@ -25,8 +40,10 @@ interface NoticeActions {
  *         image without one. `chooseImage()` takes a file of the editor and
  *         `chooseAddress()` a typed address; both tell whether the block changed.
  *         `storeAlt()` describes an image, `storeFocus()` keeps a part of it in
- *         view, `storeText()` sets the caption or a credit, `swapImages()`
- *         exchanges the two and `showError()` shows a notice.
+ *         view, `storeText()` sets a text, `swapImages()` exchanges the two and
+ *         `showError()` shows a notice. `storeSwitch()` is for the link of the
+ *         button; `storeDetail()`, `addDetail()` and `removeDetail()` are for
+ *         the rows of the details.
  */
 const useChangeImage = ( { attributes, setAttributes }: InspectorProps ) => {
 	const { createErrorNotice } = useDispatch(
@@ -94,6 +111,32 @@ const useChangeImage = ( { attributes, setAttributes }: InspectorProps ) => {
 			),
 		storeText: ( key: TextKey, text: string ) =>
 			write( setText( items.current, key, text ), key ),
+		storeSwitch: ( key: SwitchKey, isOn: boolean ) =>
+			write( setSwitch( items.current, key, isOn ) ),
+		storeDetail: ( row: number, key: keyof Detail, text: string ) =>
+			write(
+				changeDetails( items.current, ( details ) =>
+					details.map( ( detail, index ) =>
+						index === row
+							? { ...detail, [ key ]: storedText( text ) }
+							: detail
+					)
+				),
+				`detail${ row }${ key }`
+			),
+		addDetail: () =>
+			write(
+				changeDetails( items.current, ( details ) => [
+					...details,
+					{ label: '', value: '' },
+				] )
+			),
+		removeDetail: ( row: number ) =>
+			write(
+				changeDetails( items.current, ( details ) =>
+					details.filter( ( detail, index ) => index !== row )
+				)
+			),
 		swapImages: () => {
 			const [ first, ...others ] = items.current;
 			write( [ swapItem( first ), ...others ] );

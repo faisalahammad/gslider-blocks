@@ -1,0 +1,267 @@
+/* eslint-disable import/no-unresolved */
+import { Button, PanelBody } from '@wordpress/components';
+import { useEffect, useRef } from '@wordpress/element';
+import { __, sprintf } from '@wordpress/i18n';
+import HtmlTagControl from '@Components/html-tag-control';
+import InputControl from '@Components/input-control';
+import SwitcherControl from '@Components/switcher-control';
+import UrlControl from '@Components/url-control';
+import { HTML_TAGS } from '@Constants';
+import savedText from '@Carousel/savedText';
+import { isCard, titleTag } from '../../caseLayout';
+import { completeItem } from '../../items';
+import useChangeImage from '../../useChangeImage';
+import type { PanelProps } from '../../types';
+
+/**
+ * General tab: the content of the comparison. Its title and its text are typed
+ * on the canvas.
+ *
+ * @param props               Component properties.
+ * @param props.attributes    Block attributes.
+ * @param props.setAttributes Attribute setter.
+ * @param props.openPanel     Open panel key.
+ * @param props.onTogglePanel Panel toggle callback.
+ * @return The panel.
+ */
+const CasePanel = ( {
+	attributes,
+	setAttributes,
+	openPanel,
+	onTogglePanel,
+}: PanelProps ) => {
+	const { items, contentLayout, caseTitleTag } = attributes;
+	const item = completeItem( items[ 0 ] );
+	const { storeText, storeSwitch, storeDetail, addDetail, removeDetail } =
+		useChangeImage( { attributes, setAttributes } );
+
+	// A new row gets the focus. The button that removes a row goes with it.
+	const rowsRef = useRef< HTMLDivElement >( null );
+	const nextFocus = useRef< 'row' | 'add' | null >( null );
+	const rows = item.details.length;
+	useEffect( () => {
+		const wanted = nextFocus.current;
+		nextFocus.current = null;
+		if ( wanted === 'row' ) {
+			[
+				...( rowsRef.current?.querySelectorAll< HTMLElement >(
+					'.gslider-before-after-detail'
+				) ?? [] ),
+			]
+				.pop()
+				?.querySelector( 'input' )
+				?.focus();
+		} else if ( wanted === 'add' ) {
+			rowsRef.current
+				?.querySelector< HTMLElement >(
+					'.gslider-before-after-add-detail'
+				)
+				?.focus();
+		}
+	}, [ rows ] );
+
+	/* The controls print their label as plain text, so a group has the name. */
+	return (
+		<PanelBody
+			title={ __( 'Case', 'gslider-blocks' ) }
+			opened={ openPanel === 'case' }
+			onToggle={ () => onTogglePanel( 'case' ) }
+		>
+			<SwitcherControl
+				label={ __( 'Layout', 'gslider-blocks' ) }
+				options={ [
+					{
+						label: __( 'Plain', 'gslider-blocks' ),
+						value: 'plain',
+					},
+					{ label: __( 'Card', 'gslider-blocks' ), value: 'card' },
+				] }
+				value={ isCard( contentLayout ) ? 'card' : 'plain' }
+				onChange={ ( value: string ) =>
+					setAttributes( { contentLayout: value } )
+				}
+				help={ __(
+					'A card has a background around the comparison and its content.',
+					'gslider-blocks'
+				) }
+			/>
+			{ items[ 0 ] && (
+				<>
+					<p>
+						{ __(
+							'Type the title and the text under the comparison.',
+							'gslider-blocks'
+						) }
+					</p>
+					<HtmlTagControl
+						label={ __( 'Title Tag', 'gslider-blocks' ) }
+						options={ HTML_TAGS }
+						value={ titleTag( caseTitleTag ) }
+						onChange={ ( value: string ) =>
+							setAttributes( { caseTitleTag: value } )
+						}
+					/>
+					<div
+						role="group"
+						aria-label={ __( 'Eyebrow', 'gslider-blocks' ) }
+					>
+						<InputControl
+							label={ __( 'Eyebrow', 'gslider-blocks' ) }
+							value={ savedText( item.eyebrow ) }
+							onChangeValue={ ( text?: string ) =>
+								storeText( 'eyebrow', text ?? '' )
+							}
+							helpText={ __(
+								'A short line above the title.',
+								'gslider-blocks'
+							) }
+						/>
+					</div>
+					<div
+						ref={ rowsRef }
+						role="group"
+						aria-label={ __( 'Details', 'gslider-blocks' ) }
+					>
+						{ item.details.map( ( { label, value }, row ) => {
+							const names = {
+								label: sprintf(
+									/* translators: %d: the number of a detail, such as 2. */
+									__( 'Detail %d Label', 'gslider-blocks' ),
+									row + 1
+								),
+								value: sprintf(
+									/* translators: %d: the number of a detail, such as 2. */
+									__( 'Detail %d Value', 'gslider-blocks' ),
+									row + 1
+								),
+							};
+							return (
+								<div
+									key={ row }
+									className="gslider-before-after-detail"
+								>
+									<div
+										role="group"
+										aria-label={ names.label }
+									>
+										<InputControl
+											label={ names.label }
+											value={ savedText( label ) }
+											onChangeValue={ ( text?: string ) =>
+												storeDetail(
+													row,
+													'label',
+													text ?? ''
+												)
+											}
+										/>
+									</div>
+									<div
+										role="group"
+										aria-label={ names.value }
+									>
+										<InputControl
+											label={ names.value }
+											value={ savedText( value ) }
+											onChangeValue={ ( text?: string ) =>
+												storeDetail(
+													row,
+													'value',
+													text ?? ''
+												)
+											}
+										/>
+									</div>
+									<p>
+										<Button
+											variant="link"
+											isDestructive
+											onClick={ () => {
+												nextFocus.current = 'add';
+												removeDetail( row );
+											} }
+										>
+											{ sprintf(
+												/* translators: %d: the number of a detail, such as 2. */
+												__(
+													'Remove Detail %d',
+													'gslider-blocks'
+												),
+												row + 1
+											) }
+										</Button>
+									</p>
+								</div>
+							);
+						} ) }
+						<Button
+							variant="secondary"
+							className="gslider-before-after-add-detail"
+							onClick={ () => {
+								nextFocus.current = 'row';
+								addDetail();
+							} }
+						>
+							{ __( 'Add Detail', 'gslider-blocks' ) }
+						</Button>
+						<p>
+							{ __(
+								'A fact with a label, such as "Duration", and a value, such as "2 weeks". It shows once both are filled in.',
+								'gslider-blocks'
+							) }
+						</p>
+					</div>
+					<div
+						role="group"
+						aria-label={ __( 'Button Text', 'gslider-blocks' ) }
+					>
+						<InputControl
+							label={ __( 'Button Text', 'gslider-blocks' ) }
+							value={ savedText( item.buttonText ) }
+							onChangeValue={ ( text?: string ) =>
+								storeText( 'buttonText', text ?? '' )
+							}
+							helpText={ __(
+								'The button shows once it has a text and a link.',
+								'gslider-blocks'
+							) }
+						/>
+					</div>
+					<div
+						role="group"
+						aria-label={ __( 'Button Link', 'gslider-blocks' ) }
+					>
+						<UrlControl
+							label={ __( 'Button Link', 'gslider-blocks' ) }
+							url={ savedText( item.buttonUrl ) }
+							// A copied address often has a space at its end.
+							onChangeUrl={ ( url: string ) =>
+								storeText( 'buttonUrl', url.trim() )
+							}
+							openInNewTab={ item.buttonNewTab }
+							onChangeOpenInNewTab={ ( isOn: boolean ) =>
+								storeSwitch( 'buttonNewTab', isOn )
+							}
+							nofollow={ item.buttonNofollow }
+							onChangeNofollow={ ( isOn: boolean ) =>
+								storeSwitch( 'buttonNofollow', isOn )
+							}
+							sponsored={ item.buttonSponsored }
+							onChangeSponsored={ ( isOn: boolean ) =>
+								storeSwitch( 'buttonSponsored', isOn )
+							}
+						/>
+						<p>
+							{ __(
+								'A web address, "tel:" with a phone number, "mailto:" with an email address, or "#" with the anchor of a block on this page.',
+								'gslider-blocks'
+							) }
+						</p>
+					</div>
+				</>
+			) }
+		</PanelBody>
+	);
+};
+
+export default CasePanel;

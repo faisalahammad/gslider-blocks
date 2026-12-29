@@ -8,6 +8,7 @@
  */
 import { act, createElement } from 'react';
 import { createRoot } from 'react-dom/client';
+import { create, toHTMLString } from '@wordpress/rich-text';
 
 /**
  * WordPress dependencies
@@ -32,6 +33,7 @@ const NO_MIDDLE = {
 
 const mockPlaceholders = {};
 const mockUploads = [];
+const mockFields = {};
 const mockImageSizes = [ { slug: 'medium', name: 'Medium' } ];
 let mockDevice = 'Desktop';
 const mockUndoSteps = jest.fn();
@@ -66,6 +68,14 @@ jest.mock( '@wordpress/block-editor', () => {
 		} ),
 		BlockControls: ( { children } ) => el( 'nav', null, children ),
 		MediaUploadCheck: ( { children } ) => children,
+		PlainText: ( props ) => {
+			mockFields.title = props;
+			return el( props.tagName, { className: props.className } );
+		},
+		RichText: ( props ) => {
+			mockFields.textHtml = props;
+			return el( props.tagName, { className: props.className } );
+		},
 		MediaUpload: ( props ) => {
 			mockUploads.push( props );
 			return props.render( { open: () => {} } );
@@ -169,6 +179,15 @@ const BOTH = {
 	afterCredit: '',
 	...NO_MIDDLE,
 	captionHtml: '',
+	eyebrow: '',
+	title: '',
+	textHtml: '',
+	details: [],
+	buttonText: '',
+	buttonUrl: '',
+	buttonNewTab: false,
+	buttonNofollow: false,
+	buttonSponsored: false,
 };
 
 beforeEach( () => {
@@ -280,6 +299,15 @@ it( 'has a placeholder for each missing image, then the comparison', () => {
 			afterCredit: '',
 			...NO_MIDDLE,
 			captionHtml: '',
+			eyebrow: '',
+			title: '',
+			textHtml: '',
+			details: [],
+			buttonText: '',
+			buttonUrl: '',
+			buttonNewTab: false,
+			buttonNofollow: false,
+			buttonSponsored: false,
 		},
 	] );
 	expect( itemWrites() ).toHaveLength( 2 );
@@ -749,4 +777,121 @@ it( 'starts again for another start position or another device', () => {
 	render();
 	render();
 	expect( starts() ).toBe( before + 3 );
+} );
+
+describe( 'The content of the case', () => {
+	const content = () =>
+		[
+			...container.querySelectorAll(
+				'.gslider-before-after-content > *'
+			),
+		].map(
+			( { localName, className } ) => `${ localName }.${ className }`
+		);
+
+	it( 'has fields for the title and the text in a selected block only', () => {
+		attributes.items = [ BOTH ];
+		attributes.caseTitleTag = 'h2';
+		render( false );
+		expect( content() ).toEqual( [] );
+		render();
+		expect( content() ).toEqual( [
+			'h2.gslider-before-after-title',
+			'p.gslider-before-after-text',
+		] );
+		attributes.preview = true;
+		render();
+		expect( content() ).toEqual( [] );
+	} );
+
+	it( 'keeps the figure when the block is selected or left', () => {
+		attributes.items = [ BOTH ];
+		render( false );
+		const figure = container.querySelector( 'figure' );
+		render();
+		expect( container.querySelector( 'figure' ) ).toBe( figure );
+		attributes.items = [ { ...BOTH, title: 'A' } ];
+		render( false );
+		expect( container.querySelector( 'figure' ) ).toBe( figure );
+	} );
+
+	it.each( [
+		[ 'title', 'title' ],
+		[ 'textHtml', 'textHtml' ],
+	] )( 'stores what is typed in the field %s', ( field, key ) => {
+		attributes.items = [ BOTH, { id: 'second' } ];
+		render();
+		act( () => mockFields[ field ].onChange( 'New ' ) );
+		expect( attributes.items ).toEqual( [
+			{ ...BOTH, [ key ]: 'New ' },
+			{ id: 'second' },
+		] );
+		render();
+		expect( mockFields[ field ].value ).toBe( 'New ' );
+	} );
+
+	it( 'keeps a title with signs when an author saves', () => {
+		attributes.items = [ BOTH ];
+		render();
+		act( () => mockFields.title.onChange( '1 <= 2 and 3 >= 2, &amp;' ) );
+		expect( attributes.items ).toEqual( [
+			{ ...BOTH, title: '1 &lt;= 2 and 3 >= 2, &amp;amp;' },
+		] );
+		render();
+		expect( mockFields.title.value ).toBe(
+			'1 &lt;= 2 and 3 >= 2, &amp;amp;'
+		);
+	} );
+
+	it( 'gives the field of the text back what it wrote, with signs in it', () => {
+		// What the real field writes for a text with a bold word.
+		const typed = '1 <= 2 and 3 >= 2, R&D &amp; <b>x</b> ';
+		const value = create( { text: typed } );
+		value.formats[ 7 ] = value.formats[ 8 ] = [ { type: 'strong' } ];
+		const written = toHTMLString( { value } );
+		expect( written ).toBe(
+			'1 &lt;= 2 <strong>an</strong>d 3 >= 2, R&amp;D &amp;amp; &lt;b>x&lt;/b> '
+		);
+		attributes.items = [ BOTH ];
+		render();
+		act( () => mockFields.textHtml.onChange( written ) );
+		expect( attributes.items ).toEqual( [
+			{ ...BOTH, textHtml: written },
+		] );
+		render();
+		expect( mockFields.textHtml.value ).toBe( written );
+	} );
+
+	it( 'gives the field of the title its text and no markup', () => {
+		attributes.items = [
+			{ ...BOTH, title: '<img src="x" onerror="x()"> &amp; B ' },
+		];
+		render();
+		expect( mockFields.title.value ).toBe(
+			'&lt;img src="x" onerror="x()"> &amp; B '
+		);
+	} );
+
+	it( 'gives the field of the text nothing that could run', () => {
+		attributes.items = [
+			{ ...BOTH, textHtml: '<b>a</b><img src="x" onerror="x()">' },
+		];
+		render();
+		expect( mockFields.textHtml.value ).toBe( '<b>a</b>' );
+	} );
+
+	it( 'does not follow its button', () => {
+		attributes.items = [ { ...BOTH, buttonText: 'Book', buttonUrl: '/a' } ];
+		render();
+		const event = new window.MouseEvent( 'click', {
+			bubbles: true,
+			cancelable: true,
+		} );
+		act( () => {
+			container
+				.querySelector( '.gslider-before-after-button' )
+				.dispatchEvent( event );
+		} );
+		expect( event.defaultPrevented ).toBe( true );
+	} );
 } );

@@ -83,6 +83,29 @@ declare module '@wordpress/block-editor' {
 
 	export const MediaUploadCheck: ComponentType< { children: ReactNode } >;
 
+	/** The props that both text fields of the canvas have. */
+	interface TextFieldProps {
+		value: string;
+		onChange: ( value: string ) => void;
+		/** Tells the fields of one block apart. */
+		identifier?: string;
+		tagName?: string;
+		className?: string;
+		placeholder?: string;
+		'aria-label'?: string;
+		disableLineBreaks?: boolean;
+		preserveWhiteSpace?: boolean;
+	}
+
+	/** Version 2 has a tag of its own, reads its value as HTML and gives plain text. */
+	export const PlainText: ComponentType<
+		TextFieldProps & { __experimentalVersion: 2 }
+	>;
+
+	export const RichText: ComponentType<
+		TextFieldProps & { allowedFormats?: string[] }
+	>;
+
 	export const useBlockProps: {
 		(
 			props?: HTMLAttributes< HTMLElement > & {

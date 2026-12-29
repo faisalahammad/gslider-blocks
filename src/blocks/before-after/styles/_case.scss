@@ -1,0 +1,89 @@
+@use "../../../carousel/styles/focus-ring" as *;
+
+/*
+ * The content of a case: its default look, which a setting of the block
+ * replaces. Fonts and text colors are the ones of the theme. It is not in the
+ * frame, so it has the direction of the text around it.
+ */
+.gslider-before-after-wrapper {
+
+	/* Gray that lets the page through: it is a surface on light and on dark. */
+	&.is-content-card :where(.gslider-before-after-case) {
+		box-sizing: border-box;
+		padding: 16px;
+		border-radius: 8px;
+		background-color: rgb(128 128 128 / 12%);
+	}
+
+	:where(.gslider-before-after-content) {
+		margin-block-start: 16px;
+		text-align: start;
+		overflow-wrap: anywhere;
+	}
+
+	.gslider-before-after-content {
+
+		:where(p, .gslider-before-after-title, dl, dt, dd) {
+			display: block;
+			margin: 0;
+			padding: 0;
+		}
+
+		> :where(* + *) {
+			margin-block-start: 8px;
+		}
+
+		/* Only after another part: the content has its own space above. */
+		> :where(* + .gslider-before-after-details, * + .gslider-before-after-button) {
+			margin-block-start: 16px;
+		}
+
+		:where(.gslider-before-after-eyebrow) {
+			font-size: 12px;
+			line-height: 1.5;
+		}
+
+		:where(.gslider-before-after-details) {
+			display: grid;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: 8px 24px;
+		}
+
+		:where(dt) {
+			font-size: 12px;
+			font-weight: 400;
+			line-height: 1.5;
+		}
+
+		:where(dd) {
+			font-weight: 600;
+		}
+
+		/* White on black with a white edge is a button on every page color. */
+		:where(.gslider-before-after-button) {
+			display: inline-block;
+			box-sizing: border-box;
+			min-width: 24px;
+			min-height: 24px;
+			padding: 10px 20px;
+			border: 1px solid #fff;
+			border-radius: 4px;
+			background-color: #1e1e1e;
+			color: #fff;
+			line-height: 1.5;
+			text-align: center;
+			text-decoration: none;
+		}
+
+		:where(.gslider-before-after-button:hover) {
+			background-color: #3c3c3c;
+			color: #fff;
+		}
+
+		/* Stronger than the rule of a theme for every link: the ring must show. */
+		.gslider-before-after-button:focus-visible {
+
+			@include focus-ring;
+		}
+	}
+}

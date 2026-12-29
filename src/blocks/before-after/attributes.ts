@@ -5,6 +5,7 @@ import handleAttributes from './attributes/handleAttributes';
 import imageAttributes from './attributes/imageAttributes';
 import frameAttributes from './attributes/frameAttributes';
 import captionAttributes from './attributes/captionAttributes';
+import caseAttributes from './attributes/caseAttributes';
 import itemsAttributes from './attributes/itemsAttributes';
 import labelAttributes from './attributes/labelAttributes';
 import motionAttributes from './attributes/motionAttributes';
@@ -28,6 +29,7 @@ const attributes = {
 	...captionAttributes,
 	...motionAttributes,
 	...watermarkAttributes,
+	...caseAttributes,
 	...globalAttributes,
 };
 

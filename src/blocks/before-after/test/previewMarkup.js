@@ -25,7 +25,7 @@ import { resetLocaleData, setLocaleData } from '@wordpress/i18n';
  * Internal dependencies
  */
 import attributeDefinitions from '../attributes';
-import Comparison from '../components/Comparison';
+import Case from '../components/Case';
 import shownComparison from '../shownComparison';
 import wrapperProps from '../wrapperProps';
 import generateSvgIcon from '../../../utils/generateSvgIcon';
@@ -65,7 +65,7 @@ const print = ( { attributes: stored, media } ) => {
 			{ ...props }
 			className={ `${ className } wp-block-gslider-blocks-before-after` }
 		>
-			<Comparison attributes={ attributes } media={ media } />
+			<Case attributes={ attributes } media={ media } />
 		</div>
 	);
 };
@@ -277,9 +277,132 @@ describe( 'The markup of the editor preview', () => {
 		}
 	} );
 
+	describe( 'The content of a case', () => {
+		const [ { attributes } ] = cases;
+		const [ item ] = attributes.items;
+		const plain = print( { attributes } );
+		const page = ( keys, more ) =>
+			print( {
+				attributes: {
+					...attributes,
+					...more,
+					items: [ { ...item, ...keys } ],
+				},
+			} );
+		// BeforeAfterRendererTest::content() cuts out the same.
+		const content = ( keys, more ) =>
+			page( keys, more ).match(
+				/<\/figure><div class="gslider-before-after-content">(.*)<\/div><\/div><\/div>$/s
+			)?.[ 1 ];
+		const part = ( tag, name, text ) =>
+			`<${ tag } class="gslider-before-after-${ name }">${ text }</${ tag }>`;
+
+		it( 'leaves the comparison as it was without a part to print', () => {
+			expect(
+				page(
+					{
+						eyebrow: ' ',
+						title: '&nbsp;',
+						textHtml: '<b> </b>',
+						details: [ { label: 'Duration', value: ' ' }, 'x' ],
+						buttonText: 'Book',
+						buttonUrl: 'javascript:x()',
+						buttonNewTab: true,
+					},
+					{ contentLayout: 'cards', caseTitleTag: 'h2' }
+				)
+			).toBe( plain );
+		} );
+
+		it( 'has the comparison alone in a card without content', () => {
+			const [ figure ] = plain.match( /<figure.*<\/figure>/s );
+			expect( page( {}, { contentLayout: 'card' } ) ).toBe(
+				plain
+					.replace( ' wp-block', ' is-content-card wp-block' )
+					.replace(
+						figure,
+						`<div class="gslider-before-after-case">${ figure }</div>`
+					)
+			);
+		} );
+
+		const signs = '1 &lt;= 2 and 3 >= 2, "salt" & pepper';
+		const printed =
+			'1 &lt;= 2 and 3 &gt;= 2, &quot;salt&quot; &amp; pepper';
+		it.each( [
+			[
+				'a title with markup, under a tag that is not allowed',
+				{ title: ' <b>Tom</b> &amp; "Ann" ' },
+				part(
+					'h3',
+					'title',
+					'&lt;b&gt;Tom&lt;/b&gt; &amp; &quot;Ann&quot;'
+				),
+				{ caseTitleTag: 'script' },
+			],
+			[
+				'a text with code in it',
+				{
+					textHtml:
+						'<h2>a <b onclick="x()">b</b></h2><script>x()</script>',
+				},
+				part( 'p', 'text', 'a <b>b</b>' ),
+			],
+			[
+				'plain texts with signs',
+				{
+					eyebrow: signs,
+					title: signs,
+					details: [ { label: signs, value: signs } ],
+				},
+				part( 'p', 'eyebrow', printed ) +
+					part( 'h3', 'title', printed ) +
+					part(
+						'dl',
+						'details',
+						`<div><dt>${ printed }</dt><dd>${ printed }</dd></div>`
+					),
+			],
+			[
+				'values of another type',
+				{
+					eyebrow: 7,
+					title: [ 'x' ],
+					details: { label: 'a', value: 'b' },
+					buttonText: 'Book',
+					buttonUrl: 'example.com',
+					buttonNewTab: 'true',
+					buttonNofollow: 1,
+				},
+				part( 'p', 'eyebrow', '7' ) +
+					'<a class="gslider-before-after-button" href="http://example.com">Book</a>',
+				{ caseTitleTag: [ 'h2' ], contentLayout: [ 'card' ] },
+			],
+			...[
+				[ '#book' ],
+				[ 'tel:+88-017' ],
+				[
+					'mailto:a@example.com?subject=A b',
+					'mailto:a@example.com?subject=A%20b',
+				],
+			].map( ( [ buttonUrl, address = buttonUrl ] ) => [
+				`a button to ${ buttonUrl }, without a tab and a rel`,
+				{
+					buttonText: 'Book',
+					buttonUrl,
+					buttonNewTab: true,
+					buttonNofollow: true,
+				},
+				`<a class="gslider-before-after-button" href="${ address }">Book</a>`,
+			] ),
+		] )( 'prints %s', ( name, keys, html, more = {} ) => {
+			expect( content( keys, more ) ).toBe( html );
+		} );
+	} );
+
 	it( 'is empty without a complete comparison', () => {
-		expect(
-			renderToStaticMarkup( <Comparison attributes={ defaults } /> )
-		).toBe( '' );
+		expect( renderToStaticMarkup( <Case attributes={ defaults } /> ) ).toBe(
+			''
+		);
 	} );
 } );

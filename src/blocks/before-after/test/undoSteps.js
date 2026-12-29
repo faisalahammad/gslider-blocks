@@ -151,3 +151,40 @@ it( 'takes back the way of one handle of a focus point', () => {
 		isStep( () => change.storeFocus( 'before', { x: 52, y: 52 }, 'Y' ) ),
 	] ).toEqual( [ true, false, true, false ] );
 } );
+
+it( 'takes back each text of the case, each switch and each row of the details on its own', () => {
+	isStep( () => change.chooseImage( 'before', image( 1 ) ) );
+	const steps = [
+		[ () => change.storeText( 'title', 'A' ), true ],
+		[ () => change.storeText( 'title', 'A b' ), false ],
+		[ () => toolbar.storeText( 'eyebrow', 'C' ), true ],
+		[ () => change.storeText( 'textHtml', 'D' ), true ],
+		[ () => change.storeText( 'textHtml', '<b>D</b>' ), false ],
+		[ () => change.addDetail(), true ],
+		[ () => change.addDetail(), true ],
+		[ () => change.storeDetail( 1, 'label', 'E' ), true ],
+		[ () => change.storeDetail( 1, 'label', 'Ef' ), false ],
+		[ () => change.storeDetail( 1, 'value', 'G' ), true ],
+		[ () => change.storeDetail( 0, 'value', 'H' ), true ],
+		[ () => change.removeDetail( 0 ), true ],
+		[ () => change.storeText( 'buttonUrl', '/' ), true ],
+		[ () => change.storeText( 'buttonUrl', '/a' ), false ],
+		[ () => change.storeSwitch( 'buttonNewTab', true ), true ],
+		[ () => change.storeSwitch( 'buttonNewTab', false ), true ],
+		[ () => change.storeSwitch( 'buttonNofollow', true ), true ],
+		[ () => change.swapImages(), true ],
+	];
+	expect( steps.map( ( [ action ] ) => isStep( action ) ) ).toEqual(
+		steps.map( ( [ , expected ] ) => expected )
+	);
+	expect( stored().items[ 0 ] ).toMatchObject( {
+		afterId: 1,
+		eyebrow: 'C',
+		title: 'A b',
+		textHtml: '<b>D</b>',
+		details: [ { label: 'Ef', value: 'G' } ],
+		buttonUrl: '/a',
+		buttonNewTab: false,
+		buttonNofollow: true,
+	} );
+} );

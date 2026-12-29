@@ -40,6 +40,9 @@ The block is in the inserter, unless it is switched off in the dashboard. Its pr
 | `src/blocks/before-after/scrollMove.ts`, `styles/_scroll-move.scss` | The setting "Move With Scroll": the stylesheet moves the divider where the browser can, the script elsewhere |
 | `src/blocks/before-after/followScroll.ts` | Draws the labels of a wipe and the control of a fade again during that scroll |
 | `src/blocks/before-after/expand.ts`, `components/Expand.tsx`, `styles/_expand.scss` | The setting "Show Expand Button": `startExpand()` moves the comparison into a dialog and back |
+| `components/Case.tsx`, `components/CaseContent.tsx`, `styles/_case.scss` | The comparison with its content, as `BeforeAfterRenderer::render_case()` prints it |
+| `components/caseFields.tsx` | The fields for the title and the text in the canvas of a selected block |
+| `caseLayout.ts`, `attributes/caseAttributes.ts`, `inspector/general/CasePanel.tsx` | The card, the tag of the title, and the panel "Case" |
 | `src/blocks/before-after/isShown.ts` | Whether a slide or a tab hides the comparison with a style |
 | `src/blocks/before-after/compareTypes/features.ts` | The types of comparison and which settings each one uses; PHP has the same list in `CompareType.php` |
 | `src/blocks/before-after/compareTypes/index.ts` | Starts the script of the type that the wrapper has |
@@ -130,6 +133,7 @@ The value is the share of the before image, from 0% to 100%, always with the per
 - **Move with scroll:** with `moveWithScroll` the wrapper has the class `has-scroll-move`, and gets neither the sweep nor the hint. The divider goes from "before", when the whole figure has come into view, to "after", when it starts to leave at the top. The position is on the figure, so what a visitor sets on the frame wins, until the comparison has left the screen. The range input is told when the page rests. With reduced motion the divider stays at its start. The canvas shows the start position.
 - **Watermark:** a text or an image at one of nine places, in every type of comparison. It is above both images and under the labels, the line and the handle, and keeps clear of a label at its edge, so it stands after the labels in the markup. It takes no press, and `aria-hidden` keeps it from screen readers. Swapped sides do not move it.
 - **Large view:** with `showExpandButton` a button in the top end corner opens the comparison in a `<dialog>` that PHP prints before the caption. The script shows the button. It moves the frame itself, with what stands above and under it for its type, and an empty element keeps the place on the page. So the divider keeps its position, its range input and its listeners. The images get `sizes="100vw"` until it closes, or more where the frame cuts them at the sides. While it is open the wheel, the keys and a finger do not scroll the page, the sliders around it wait and the sweep stands still. Escape, the Close button, a press beside the comparison or printing closes it, and the focus goes back to the button. In a view that two fingers zoomed (`is-zoomed` on the dialog) the wheel and one finger move the view, and the page is put back when it closes. Nothing is written on `html` or `body`: the scroll bar stays, and a slider would take such a change for an update. The lens of a Spotlight is at least 30% of the shorter side of the window there. Side by Side has no large view: the setting is hidden and nothing is printed. In the canvas the button opens nothing.
+- **Content of the case:** a comparison can have an eyebrow, a title, a text, details (a list of label and value) and a button. They stand in `gslider-before-after-content` after the figure, and never in the frame, so they look the same with every type and stay on the page while the large view is open. A part prints only when it is filled in: a detail needs both texts, and the button a text and an address (`http`, `https`, `mailto`, `tel` or a place on the page). Without content and card the block prints the figure alone; otherwise both are in `gslider-before-after-case`. `contentLayout` is `plain` or `card` (`is-content-card`), and `caseTitleTag` is the tag of the title.
 - **Forced colors:** the line and the handle get borders in a system color, and the focus ring is drawn inside the handle, where no photo can hide it.
 
 **In the editor:** the first click only selects the block. In a selected block the author can move the divider; that position is a preview and is not stored. Each choice of an image is an undo step of its own. A file that is no image is refused with a notice.
@@ -159,6 +163,11 @@ The value is the share of the before image, from 0% to 100%, always with the per
 | `beforeId`, `afterId` | number | Attachment ID, 0 for an image by address |
 | `beforeUrl`, `afterUrl` | string | Address of the image, empty without one |
 | `beforeAlt`, `afterAlt` | string | Alt text. Empty shows the text of the media library |
+| `eyebrow`, `title`, `buttonText` | string | Plain texts of the case |
+| `textHtml` | string | Its text, with links, bold and italic text |
+| `details` | array | Rows of `label` and `value` |
+| `buttonUrl` | string | Address of the button |
+| `buttonNewTab`, `buttonNofollow`, `buttonSponsored` | boolean | What the link of the button does |
 
 - The controls of the block edit the first entry.
 - `items` has `role: 'content'`. In a pattern that is locked to its content, the author can still swap and replace the images with the toolbar.

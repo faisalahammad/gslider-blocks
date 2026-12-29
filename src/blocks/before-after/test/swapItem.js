@@ -34,10 +34,20 @@ const item = {
 	afterFocus: CENTER,
 	afterCredit: 'Ann',
 	captionHtml: 'A <b>street</b>',
+	eyebrow: 'Dental care',
+	title: 'Whitening',
+	textHtml: 'Two <b>visits</b>',
+	details: [ { label: 'Duration', value: '2 weeks' } ],
+	buttonText: 'Book',
+	buttonUrl: '/book',
+	buttonNewTab: true,
+	buttonNofollow: false,
+	buttonSponsored: true,
 };
 
-it( 'exchanges the images with everything that belongs to them', () => {
+it( 'exchanges the images with everything that belongs to them, and leaves the content of the case', () => {
 	expect( swapItem( item ) ).toEqual( {
+		...item,
 		id: 'k3v9x2pq',
 		beforeId: 0,
 		beforeUrl: 'https://example.com/new.jpg',

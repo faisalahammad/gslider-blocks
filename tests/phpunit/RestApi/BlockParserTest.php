@@ -97,11 +97,11 @@ if ( ! function_exists( 'esc_url_raw' ) ) {
 	 * @param string $url Raw URL.
 	 * @return string The URL, or an empty string for a scheme outside http, https, mailto and tel.
 	 */
-	function esc_url_raw( $url ) {
+	function esc_url_raw( $url, $protocols = null ) {
 		$url    = (string) $url;
 		$scheme = [];
 		if ( preg_match( '/^([a-z][a-z0-9+.\-]*):/i', preg_replace( '/[\x00-\x20]+/', '', $url ), $scheme )
-			&& ! in_array( strtolower( $scheme[1] ), [ 'http', 'https', 'mailto', 'tel' ], true ) ) {
+			&& ! in_array( strtolower( $scheme[1] ), $protocols ?? [ 'http', 'https', 'mailto', 'tel', 'ftp', 'sms' ], true ) ) {
 			return '';
 		}
 		return $url;
@@ -1735,6 +1735,13 @@ class BlockParserTest {
 			'captionHtml'  => '1 <= 2 <!-- <i>x</i> --><b onclick="x">street</b>',
 			'afterUrl'     => 'https://example.org/after.jpg',
 			'afterAlt'     => '<b>New</b> kitchen',
+			'eyebrow'      => '<i>Dental</i> care',
+			'title'        => '<b>Whitening</b>',
+			'textHtml'     => '<h2>Two <b onclick="x">visits</b></h2>',
+			'details'      => [ [ 'label' => '<b>Duration</b>', 'value' => '2 weeks', 'x' => 1 ] ],
+			'buttonText'   => '<b>Book</b>',
+			'buttonUrl'    => 'javascript:alert(1)',
+			'buttonNewTab' => true,
 			'unknown'      => 'x',
 		];
 		$bad   = [
@@ -1797,6 +1804,15 @@ class BlockParserTest {
 				'afterFocus'   => [ 'x' => 50, 'y' => 50 ],
 				'afterCredit'  => '',
 				'captionHtml'  => '1 &lt;= 2 <b>street</b>',
+				'eyebrow'      => 'Dental care',
+				'title'        => 'Whitening',
+				'textHtml'     => 'Two <b>visits</b>',
+				'details'      => [ [ 'label' => 'Duration', 'value' => '2 weeks' ] ],
+				'buttonText'   => 'Book',
+				'buttonUrl'    => '',
+				'buttonNewTab' => true,
+				'buttonNofollow' => false,
+				'buttonSponsored' => false,
 			] === $block['slides'][0],
 			'a comparison has every key, the image and text of the library, and plain text'
 		);
@@ -1832,6 +1848,15 @@ class BlockParserTest {
 				'afterFocus'   => [ 'x' => 50, 'y' => 50 ],
 				'afterCredit'  => '',
 				'captionHtml'  => '1 &lt;= 2 <b>street</b>',
+				'eyebrow'      => 'Dental care',
+				'title'        => 'Whitening',
+				'textHtml'     => 'Two <b>visits</b>',
+				'details'      => [ [ 'label' => 'Duration', 'value' => '2 weeks' ] ],
+				'buttonText'   => 'Book',
+				'buttonUrl'    => '',
+				'buttonNewTab' => true,
+				'buttonNofollow' => false,
+				'buttonSponsored' => false,
 			] === $items[0],
 			'attrs.items is completed and cleaned, with the stored images'
 		);
@@ -1883,6 +1908,10 @@ class BlockParserTest {
 
 		$broken = $this->normalize( [ 'items' => 'text' ], $name );
 		$this->assert_true( [] === $broken['slides'] && [] === $broken['attrs']['items'], 'items that are not a list give none' );
+
+		foreach ( [ 'tel:123' => 'tel:123', 'mailto:a@example.org' => 'mailto:a@example.org', '#book' => '#book', '/book' => '/book', 'sms:123' => '', 'ftp://example.org/' => '', 'javascript:x()' => '' ] as $stored => $given ) {
+			$this->assert_true( $given === BlockParser::clean_before_after_item( [ 'buttonUrl' => $stored ] )['buttonUrl'], "the button has the address of the page: {$stored}" );
+		}
 
 		$cleaned = BlockParser::clean_before_after_item(
 			[

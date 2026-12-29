@@ -1,5 +1,5 @@
 import { storedHtml, storedText } from './typedText';
-import type { ComparisonItem, Focus, ImageSide } from './types';
+import type { ComparisonItem, Detail, Focus, ImageSide } from './types';
 
 /** The middle of an image. */
 export const CENTER: Focus = { x: 50, y: 50 };
@@ -22,6 +22,15 @@ const EMPTY_ITEM: ComparisonItem = {
 	afterFocus: CENTER,
 	afterCredit: '',
 	captionHtml: '',
+	eyebrow: '',
+	title: '',
+	textHtml: '',
+	details: [],
+	buttonText: '',
+	buttonUrl: '',
+	buttonNewTab: false,
+	buttonNofollow: false,
+	buttonSponsored: false,
 };
 
 /**
@@ -61,6 +70,33 @@ const toId = ( value: unknown ) => {
 };
 
 /**
+ * Reads a text.
+ *
+ * @param value Stored value.
+ * @return The text, empty for anything but a text or a number.
+ */
+const toText = ( value: unknown ) =>
+	typeof value === 'string' || typeof value === 'number'
+		? String( value )
+		: '';
+
+/**
+ * Reads the details of a case.
+ *
+ * @param value Stored value.
+ * @return The rows, also one that is still empty.
+ */
+const toDetails = ( value: unknown ): Detail[] =>
+	Array.isArray( value )
+		? value
+				.filter( ( row ) => row && typeof row === 'object' )
+				.map( ( row ) => ( {
+					label: toText( row.label ),
+					value: toText( row.value ),
+				} ) )
+		: [];
+
+/**
  * Returns an item with every key, its default and its type, as ItemDefaults of
  * PHP does.
  *
@@ -74,15 +110,16 @@ export const completeItem = ( stored?: Partial< ComparisonItem > | null ) =>
 			if ( typeof empty === 'number' ) {
 				return [ key, toId( value ) ];
 			}
+			if ( typeof empty === 'boolean' ) {
+				return [ key, value === true ];
+			}
+			if ( Array.isArray( empty ) ) {
+				return [ key, toDetails( value ) ];
+			}
 			if ( typeof empty === 'object' ) {
 				return [ key, toFocus( value ) ];
 			}
-			return [
-				key,
-				typeof value === 'string' || typeof value === 'number'
-					? String( value )
-					: empty,
-			];
+			return [ key, toText( value ) ];
 		} )
 	) as unknown as ComparisonItem;
 
@@ -105,11 +142,29 @@ const changeFirst = (
 	return [ { ...item, id: item.id || randomId(), ...changes }, ...others ];
 };
 
-/** The texts of a comparison under its picture. */
-export type TextKey = 'captionHtml' | `${ ImageSide }Credit`;
+/** The texts of a comparison: under its picture, and in its content. */
+export type TextKey =
+	| 'captionHtml'
+	| `${ ImageSide }Credit`
+	| 'eyebrow'
+	| 'title'
+	| 'textHtml'
+	| 'buttonText'
+	| 'buttonUrl';
+
+/** How a text is stored that is no plain one. */
+const STORED: Partial< Record< TextKey, ( text: string ) => string > > = {
+	captionHtml: storedHtml,
+	// The field of the canvas gives HTML, with a typed `<` as an entity.
+	textHtml: ( html ) => html,
+	buttonUrl: ( address ) => address,
+};
+
+/** What the link of the button does. */
+export type SwitchKey = 'buttonNewTab' | 'buttonNofollow' | 'buttonSponsored';
 
 /**
- * Sets the caption or a credit of the first comparison.
+ * Sets one text of the first comparison.
  *
  * @param items The comparisons.
  * @param key   Which text.
@@ -122,8 +177,36 @@ export const setText = (
 	text: string
 ) =>
 	changeFirst( items, {
-		[ key ]:
-			key === 'captionHtml' ? storedHtml( text ) : storedText( text ),
+		[ key ]: STORED[ key ]?.( text ) ?? storedText( text ),
+	} );
+
+/**
+ * Turns a switch of the button on or off.
+ *
+ * @param items The comparisons.
+ * @param key   Which switch.
+ * @param isOn  Whether it is on.
+ * @return The comparisons with the change.
+ */
+export const setSwitch = (
+	items: ComparisonItem[],
+	key: SwitchKey,
+	isOn: boolean
+) => changeFirst( items, { [ key ]: isOn } );
+
+/**
+ * Changes the details of the first comparison.
+ *
+ * @param items  The comparisons.
+ * @param change Gets the rows and returns the new ones.
+ * @return The comparisons with the change.
+ */
+export const changeDetails = (
+	items: ComparisonItem[],
+	change: ( details: Detail[] ) => Detail[]
+) =>
+	changeFirst( items, {
+		details: change( completeItem( items[ 0 ] ).details ),
 	} );
 
 /**

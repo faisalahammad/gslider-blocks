@@ -2,6 +2,7 @@
  * Internal dependencies
  */
 import imageOf, { cleanAddress } from '../imageOf';
+import { LINK_PROTOCOLS } from '../captionHtml';
 import { completeItem } from '../items';
 
 const addressOf = ( beforeUrl ) =>
@@ -57,6 +58,25 @@ it.each( [
 	'',
 ] )( 'refuses %j', ( typed ) => {
 	expect( cleanAddress( typed ) ).toBe( '' );
+} );
+
+// The same, with the schemes of a link.
+it.each( [
+	[ 'tel:+88-017' ],
+	[ 'mailto:a@example.com?body=b%0Ac' ],
+	[ '#place' ],
+	[ '/a' ],
+	[ 'https://example.com/' ],
+	[ 'example.com', 'http://example.com' ],
+	[ 'tel:+88 (017)', 'tel:+88%20(017)' ],
+	[ 'tel:1%0a2', 'tel:12' ],
+	[ 'javascript:x', '' ],
+	[ 'java&#115;cript:x', '' ],
+	[ 'data:text/html,x', '' ],
+	[ 'sms:1', '' ],
+	[ 'ftp://example.com/', '' ],
+] )( 'reads the link %j', ( typed, address = typed ) => {
+	expect( cleanAddress( typed, LINK_PROTOCOLS ) ).toBe( address );
 } );
 
 it.each( [

@@ -99,6 +99,15 @@ const SLIDE_FIELDS: Record< GeneratableSlug, string[] > = {
 		'middleCredit',
 		'afterCredit',
 		'captionHtml',
+		'eyebrow',
+		'title',
+		'textHtml',
+		'details',
+		'buttonText',
+		'buttonUrl',
+		'buttonNewTab',
+		'buttonNofollow',
+		'buttonSponsored',
 	],
 };
 
@@ -158,6 +167,11 @@ const focusSchema = z
 	} )
 	.strict();
 
+/** One fact of a case, such as Duration and 2 weeks. */
+const detailSchema = z
+	.object( { label: z.string(), value: z.string() } )
+	.strict();
+
 const slideSchema = z
 	.object( {
 		subTitle: z.string().optional(),
@@ -214,6 +228,10 @@ const slideSchema = z
 		middleCredit: z.string().optional(),
 		afterCredit: z.string().optional(),
 		captionHtml: z.string().optional(),
+		eyebrow: z.string().optional(),
+		textHtml: z.string().optional(),
+		details: z.array( detailSchema ).optional(),
+		buttonNewTab: z.boolean().optional(),
 		blocks: z
 			.array(
 				z
@@ -363,7 +381,7 @@ export const generateBlockToolDefinition = {
 				type: 'array',
 				minItems: 1,
 				description:
-					'One object per slide (required for base, testimonial, image-slider, logo-carousel, flexi-content, before-after; omit for the dynamic post-carousel, news-ticker and product-carousel). Fields must belong to the chosen block. before-after takes one object per comparison: beforeUrl and afterUrl (both required; with attributes.compareType filter only afterUrl), beforeAlt, afterAlt, beforeId, afterId, beforeFocus and afterFocus (x and y from 0 to 100: the part of the image that stays in view when it is cut), beforeCredit and afterCredit (plain text), captionHtml (links, bold and italic text). With the attribute compareType three, a middle image shows between the two: middleUrl, middleAlt, middleId, middleFocus, middleCredit. For now the page shows the first comparison only.',
+					'One object per slide (required for base, testimonial, image-slider, logo-carousel, flexi-content, before-after; omit for the dynamic post-carousel, news-ticker and product-carousel). Fields must belong to the chosen block. before-after takes one object per comparison: beforeUrl and afterUrl (both required; with attributes.compareType filter only afterUrl), beforeAlt, afterAlt, beforeId, afterId, beforeFocus and afterFocus (x and y from 0 to 100: the part of the image that stays in view when it is cut), beforeCredit and afterCredit (plain text), captionHtml (links, bold and italic text). The content under the comparison: eyebrow, title, textHtml (as captionHtml), details (a list of label and value), buttonText, buttonUrl, buttonNewTab, buttonNofollow, buttonSponsored. With the attribute compareType three, a middle image shows between the two: middleUrl, middleAlt, middleId, middleFocus, middleCredit. For now the page shows the first comparison only.',
 				items: { type: 'object' },
 			},
 			layout: {
@@ -484,6 +502,9 @@ function buildSlide(
 					: 'Each before-after slide needs a beforeUrl and an afterUrl. The generator does not upload media.'
 			);
 		}
+		// As the page and the canvas print it.
+		const clean = ( html = '' ) =>
+			loadBundledBlock( slug ).cleanCaption?.( html ) ?? '';
 		return {
 			id: randomBytes( 4 ).toString( 'hex' ),
 			beforeId: slide.beforeId ?? 0,
@@ -501,11 +522,16 @@ function buildSlide(
 			afterAlt: slide.afterAlt ?? '',
 			afterFocus: slide.afterFocus ?? { x: 50, y: 50 },
 			afterCredit: slide.afterCredit ?? '',
-			// As the page and the canvas print it.
-			captionHtml:
-				loadBundledBlock( slug ).cleanCaption?.(
-					slide.captionHtml ?? ''
-				) ?? '',
+			captionHtml: clean( slide.captionHtml ),
+			eyebrow: slide.eyebrow ?? '',
+			title: slide.title ?? '',
+			textHtml: clean( slide.textHtml ),
+			details: slide.details ?? [],
+			buttonText: slide.buttonText ?? '',
+			buttonUrl: slide.buttonUrl ?? '',
+			buttonNewTab: slide.buttonNewTab ?? false,
+			buttonNofollow: slide.buttonNofollow ?? false,
+			buttonSponsored: slide.buttonSponsored ?? false,
 		};
 	}
 

@@ -1572,9 +1572,9 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 		/**
 		 * Cleans one item of a Before/After block by the ending of its keys.
 		 *
-		 * `...Url` is an address, `captionHtml` is cleaned as on the page, any other
-		 * `...Html` is formatted text, and every other string is plain text. Numbers, booleans and null keep their value and
-		 * type. List items and per-device values use the key of the array that
+		 * `buttonUrl` is the link of the page, any other `...Url` is an address, `captionHtml` and `textHtml` are cleaned as on the
+		 * page, any other `...Html` is formatted text, and every other string is plain
+		 * text. Numbers, booleans and null keep their value and type. List items and per-device values use the key of the array that
 		 * holds them. An entry whose key contains `<` is dropped.
 		 *
 		 * @since 1.2.6
@@ -1614,11 +1614,15 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 				return $value;
 			}
 
+			if ( 'buttonUrl' === $key ) {
+				return BeforeAfterRenderer::clean_link( $value );
+			}
+
 			if ( 'Url' === substr( $key, -3 ) ) {
 				return esc_url_raw( $value );
 			}
 
-			if ( 'captionHtml' === $key ) {
+			if ( in_array( $key, [ 'captionHtml', 'textHtml' ], true ) ) {
 				return BeforeAfterRenderer::clean_caption( $value );
 			}
 

@@ -372,6 +372,9 @@ class BeforeAfterRendererTest {
 		$this->test_frame();
 		$this->test_focus();
 		$this->test_caption();
+		$this->test_case_content();
+		$this->test_case_button();
+		$this->test_content_layout();
 		$this->test_escaping();
 		$this->test_labels();
 		$this->test_handle();
@@ -879,6 +882,143 @@ class BeforeAfterRendererTest {
 		$GLOBALS['gslider_test_translations'] = array( 'Before' => 'Avant', '%1$s: %2$s' => '%2$s (%1$s)' );
 		$this->assert_true( false !== strpos( $caption( array( 'beforeCredit' => 'Ann' ) ), '>Ann (Avant)<' ), 'The label and the order are translated' );
 		$GLOBALS['gslider_test_translations'] = array();
+	}
+
+	/**
+	 * Cuts the content of a case out of the markup.
+	 *
+	 * @param array $item       Item, over a comparison of two addresses.
+	 * @param array $attributes Other block attributes.
+	 * @return string What stands in the content element, or `none` without one.
+	 */
+	private function content( array $item, array $attributes = array() ): string {
+		preg_match( '~</figure><div class="gslider-before-after-content">(.*)</div></div></div>$~s', $this->render( $item, $attributes ), $match );
+		return $match[1] ?? 'none';
+	}
+
+	/**
+	 * The texts and the details of a case.
+	 *
+	 * @return void
+	 */
+	public function test_case_content(): void {
+		$empty = array(
+			array(),
+			array( 'eyebrow' => '', 'title' => ' ', 'textHtml' => "\n", 'details' => array(), 'buttonText' => '', 'buttonUrl' => '' ),
+			array( 'eyebrow' => '&nbsp;', 'title' => array( 'x' ), 'textHtml' => '<b> </b>', 'details' => 'x' ),
+			array( 'textHtml' => '<script>alert(1)</script>', 'details' => array( 'x', array(), array( 'label' => 'Duration' ), array( 'value' => '2 weeks' ), array( 'label' => ' ', 'value' => '2 weeks' ) ) ),
+			array( 'details' => array( 'first' => array( 'label' => 'Duration', 'value' => '2 weeks' ) ) ),
+			array( 'buttonNewTab' => true, 'buttonNofollow' => true, 'buttonSponsored' => true ),
+		);
+		$old = $this->render();
+		$this->assert_true( false === strpos( $old, 'gslider-before-after-c' ), 'A comparison without content has no case element' );
+		foreach ( $empty as $item ) {
+			$this->assert_same( $old, $this->render( $item ), 'Without content the markup is the old one: ' . json_encode( $item ) );
+			$this->assert_same( $old, $this->render( $item, array( 'contentLayout' => 'plain', 'caseTitleTag' => 'h2' ) ), 'Also with the settings of a case: ' . json_encode( $item ) );
+		}
+
+		$parts = array(
+			'<p class="gslider-before-after-eyebrow">Dental care</p>' => array( 'eyebrow' => ' Dental care ' ),
+			'<h3 class="gslider-before-after-title">Whitening</h3>' => array( 'title' => 'Whitening' ),
+			'<p class="gslider-before-after-text">Two <b>visits</b></p>' => array( 'textHtml' => 'Two <b onclick="x()">visits</b>' ),
+			'<dl class="gslider-before-after-details"><div><dt>Duration</dt><dd>2 weeks</dd></div><div><dt>Visits</dt><dd>0</dd></div></dl>' => array(
+				'details' => array(
+					array( 'label' => 'Duration', 'value' => '2 weeks' ),
+					array( 'label' => 'Price', 'value' => '' ),
+					array( 'label' => 'Visits', 'value' => 0 ),
+				),
+			),
+			'<a class="gslider-before-after-button" href="https://example.com/book">Book a visit</a>' => array( 'buttonText' => 'Book a visit', 'buttonUrl' => 'https://example.com/book' ),
+		);
+		$all   = array();
+		foreach ( $parts as $html => $item ) {
+			$this->assert_same( $html, $this->content( $item ), 'A part alone: ' . key( $item ) );
+			$all += $item;
+		}
+		$this->assert_same( implode( '', array_keys( $parts ) ), $this->content( array_reverse( $all, true ) ), 'All parts, in the order of the page' );
+		preg_match( '~<figure.*</figure>~s', $old, $figure );
+		$this->assert_same(
+			str_replace( $figure[0], '<div class="gslider-before-after-case">' . $figure[0] . '<div class="gslider-before-after-content"><h3 class="gslider-before-after-title">Whitening</h3></div></div>', $old ),
+			$this->render( array( 'title' => 'Whitening' ) ),
+			'The content follows the figure, which stays as it is, outside the frame'
+		);
+
+		foreach ( array( 'h1' => 'h1', 'H2' => 'h2', 'span' => 'span', 'script' => 'h3', 'h2 onclick=x' => 'h3', '' => 'h3' ) as $stored => $tag ) {
+			$this->assert_same( "<{$tag} class=\"gslider-before-after-title\">A</{$tag}>", $this->content( array( 'title' => 'A' ), array( 'caseTitleTag' => $stored ) ), 'The tag of the title: ' . $stored );
+		}
+		$this->assert_same( '<h3 class="gslider-before-after-title">A</h3>', $this->content( array( 'title' => 'A' ), array( 'caseTitleTag' => array( 'h2' ) ) ), 'A tag that is no text' );
+
+		$markup  = '<b onclick="x()">A</b> & "B" &amp; C';
+		$escaped = '&lt;b onclick=&quot;x()&quot;&gt;A&lt;/b&gt; &amp; &quot;B&quot; &amp; C';
+		$this->assert_same(
+			'<p class="gslider-before-after-eyebrow">' . $escaped . '</p><h3 class="gslider-before-after-title">' . $escaped . '</h3><dl class="gslider-before-after-details"><div><dt>' . $escaped . '</dt><dd>' . $escaped . '</dd></div></dl><a class="gslider-before-after-button" href="/a">' . $escaped . '</a>',
+			$this->content( array( 'eyebrow' => $markup, 'title' => $markup, 'details' => array( array( 'label' => $markup, 'value' => $markup ) ), 'buttonText' => $markup, 'buttonUrl' => '/a' ) ),
+			'Markup in a plain field comes out as text'
+		);
+
+		// previewMarkup.js checks the same strings for the editor.
+		$signs   = '1 &lt;= 2 and 3 >= 2, "salt" & pepper';
+		$printed = '1 &lt;= 2 and 3 &gt;= 2, &quot;salt&quot; &amp; pepper';
+		$this->assert_same(
+			'<p class="gslider-before-after-eyebrow">' . $printed . '</p><h3 class="gslider-before-after-title">' . $printed . '</h3><dl class="gslider-before-after-details"><div><dt>' . $printed . '</dt><dd>' . $printed . '</dd></div></dl>',
+			$this->content( array( 'eyebrow' => $signs, 'title' => $signs, 'details' => array( array( 'label' => $signs, 'value' => $signs ) ) ) ),
+			'Signs that an author typed stay'
+		);
+		$this->assert_same( '<p class="gslider-before-after-eyebrow">7</p>', $this->content( array( 'eyebrow' => 7, 'title' => array( 'x' ) ) ), 'A number is a text' );
+
+		foreach ( array( 'a<script>x()</script>b', '<h2>a</h2><img src="x" onerror="x()">', 'a</p></div><b>b', '<a href="tel:1">a</a>', 'a<!-- b --> 1 < 2' ) as $html ) {
+			$this->assert_same( '<p class="gslider-before-after-text">' . BeforeAfterRenderer::clean_caption( $html ) . '</p>', $this->content( array( 'textHtml' => $html ) ), 'The text is cleaned as a caption: ' . $html );
+		}
+		$this->assert_same( '<p class="gslider-before-after-text">ab</p>', $this->content( array( 'textHtml' => 'a<script>x()</script>b' ) ), 'A script goes with what is in it' );
+	}
+
+	/**
+	 * The button of a case: when it shows, and what its link says.
+	 *
+	 * @return void
+	 */
+	public function test_case_button(): void {
+		$button = function ( array $item ): string {
+			return $this->content( $item + array( 'buttonText' => 'Book', 'buttonUrl' => 'https://example.com/' ) );
+		};
+		foreach ( array( array( 'buttonText' => ' ' ), array( 'buttonUrl' => '' ), array( 'buttonUrl' => 'javascript:alert(1)' ), array( 'buttonUrl' => 'data:text/html,x' ), array( 'buttonUrl' => 'ftp://example.com/' ), array( 'buttonUrl' => 'sms:123' ), array( 'buttonUrl' => 'java&#115;cript:x()' ), array( 'buttonUrl' => array( '/a' ) ) ) as $item ) {
+			$this->assert_same( 'none', $button( $item ), 'No button: ' . json_encode( $item ) );
+		}
+		foreach ( array( '/a?b=1&c=2' => '/a?b=1&#038;c=2', '/a?b=1&amp;c=2' => '/a?b=1&#038;c=2', '#book' => '#book', 'tel:+88-017' => 'tel:+88-017', 'mailto:a@example.com?subject=A b' => 'mailto:a@example.com?subject=A%20b', 'example.com' => 'http://example.com' ) as $stored => $printed ) {
+			$this->assert_same( '<a class="gslider-before-after-button" href="' . $printed . '">Book</a>', $button( array( 'buttonUrl' => $stored ) ), 'The address of the button: ' . $stored );
+		}
+		foreach (
+			array(
+				' target="_blank" rel="noopener noreferrer"' => array( 'buttonNewTab' => true ),
+				' rel="nofollow"'                => array( 'buttonNofollow' => true ),
+				' rel="sponsored"'               => array( 'buttonSponsored' => true ),
+				' target="_blank" rel="nofollow sponsored noopener noreferrer"' => array( 'buttonNewTab' => true, 'buttonNofollow' => true, 'buttonSponsored' => true ),
+				''                               => array( 'buttonNewTab' => 'false', 'buttonNofollow' => 1, 'buttonSponsored' => null ),
+			) as $printed => $item
+		) {
+			$this->assert_same( '<a class="gslider-before-after-button" href="https://example.com/"' . $printed . '>Book</a>', $button( $item ), 'The link of the button: ' . json_encode( $item ) );
+		}
+		foreach ( array( '#book', 'tel:123', 'mailto:a@example.com' ) as $url ) {
+			$this->assert_same( '<a class="gslider-before-after-button" href="' . $url . '">Book</a>', $button( array( 'buttonUrl' => $url, 'buttonNewTab' => true, 'buttonNofollow' => true, 'buttonSponsored' => true ) ), 'No tab and no rel: ' . $url );
+		}
+		$this->assert_same( '', $this->render( array( 'beforeUrl' => 'tel:123' ) ), 'An image has no such address' );
+	}
+
+	/**
+	 * The card around a comparison and its content.
+	 *
+	 * @return void
+	 */
+	public function test_content_layout(): void {
+		$has_class = function ( array $attributes ): bool {
+			return 1 === preg_match( '/^<div class="[^"]* is-content-card[ "]/', $this->render( array( 'title' => 'A' ), $attributes ) );
+		};
+		$this->assert_true( $has_class( array( 'contentLayout' => 'card' ) ), 'A card has a class' );
+		foreach ( array( 'plain', '', 'cards', null, array( 'card' ) ) as $layout ) {
+			$this->assert_true( ! $has_class( array( 'contentLayout' => $layout ) ), 'No class: ' . json_encode( $layout ) );
+		}
+		$this->assert_true( 1 === preg_match( '~<div class="gslider-before-after-case"><figure.*</figure></div></div>$~s', $this->render( array(), array( 'contentLayout' => 'card' ) ) ), 'A card without content holds the comparison alone' );
+		$this->assert_same( '', BeforeAfterRenderer::render( array( 'contentLayout' => 'card', 'items' => array( array( 'title' => 'A' ) ) ) ), 'Without images there is no case' );
 	}
 
 	/**

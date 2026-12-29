@@ -86,7 +86,7 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
         private const HANDLE_SHAPES = array( 'pill', 'bar', 'arrows', 'none' );
 
         /**
-         * Tags that stay in a caption. Of any other, the contents stay. The editor has the same lists in src/blocks/before-after/captionHtml.ts.
+         * Tags that stay in a caption and in the text of a case. Of any other, the contents stay. The editor has the same lists in src/blocks/before-after/captionHtml.ts.
          *
          * @since 1.2.6
          *
@@ -113,7 +113,7 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
         private const LINK_ATTRIBUTES = array( 'href', 'rel', 'target' );
 
         /**
-         * Protocols of a link in a caption. An address without one stays too.
+         * Protocols of a link in a caption and of the button. An address without one stays too.
          *
          * @since 1.2.6
          *
@@ -169,9 +169,9 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
                 if ( 'three' === CompareType::resolve( $attributes ) && '' === self::image_of( $item, 'middle', $size )['url'] ) {
                     $printed['compareType'] = 'wipe';
                 }
-                $comparison = self::render_comparison( $item, $size, $printed );
-                if ( '' !== $comparison ) {
-                    return '<div ' . self::wrapper_attributes( $printed ) . '>' . $comparison . '</div>';
+                $case = self::render_case( $item, $size, $printed );
+                if ( '' !== $case ) {
+                    return '<div ' . self::wrapper_attributes( $printed ) . '>' . $case . '</div>';
                 }
             }
 
@@ -208,6 +208,118 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
                 'url' => '' !== esc_url( $item[ $side . 'Url' ], self::PROTOCOLS ) ? $item[ $side . 'Url' ] : '',
                 'alt' => $alt,
             );
+        }
+
+        /**
+         * Renders one comparison with its content.
+         *
+         * @since 1.2.6
+         *
+         * @param array  $item       Stored item.
+         * @param string $size       Registered image size.
+         * @param array  $attributes Block attributes.
+         * @return string The case, the figure alone when there is nothing around it, or an empty string when an image is missing.
+         */
+        private static function render_case( array $item, string $size, array $attributes ): string {
+            $figure = self::render_comparison( $item, $size, $attributes );
+            if ( '' === $figure ) {
+                return '';
+            }
+
+            $content = self::render_content( ItemDefaults::complete( $item ), $attributes );
+            if ( '' === $content && ! self::is_card( $attributes ) ) {
+                return $figure;
+            }
+
+            return '<div class="gslider-before-after-case">' . $figure . $content . '</div>';
+        }
+
+        /**
+         * Renders what the author tells about a comparison: only the parts that are filled in.
+         *
+         * @since 1.2.6
+         *
+         * @param array $item       Item with every key.
+         * @param array $attributes Block attributes.
+         * @return string The content element, or an empty string without a part.
+         */
+        private static function render_content( array $item, array $attributes ): string {
+            $eyebrow = self::plain_text( $item['eyebrow'] );
+            $title   = self::plain_text( $item['title'] );
+            $text    = self::clean_caption( $item['textHtml'] );
+            $tag     = AttributeSanitizer::validate_html_tag( $attributes['caseTitleTag'] ?? '', 'h3' );
+            $details = '';
+            foreach ( $item['details'] as $detail ) {
+                $label = self::plain_text( $detail['label'] );
+                $value = self::plain_text( $detail['value'] );
+                if ( '' !== $label && '' !== $value ) {
+                    $details .= '<div><dt>' . esc_html( $label ) . '</dt><dd>' . esc_html( $value ) . '</dd></div>';
+                }
+            }
+
+            $output  = '' !== $eyebrow ? '<p class="gslider-before-after-eyebrow">' . esc_html( $eyebrow ) . '</p>' : '';
+            $output .= '' !== $title ? '<' . $tag . ' class="gslider-before-after-title">' . esc_html( $title ) . '</' . $tag . '>' : '';
+            $output .= '' !== $text ? '<p class="gslider-before-after-text">' . $text . '</p>' : '';
+            $output .= '' !== $details ? '<dl class="gslider-before-after-details">' . $details . '</dl>' : '';
+            $output .= self::render_button( $item );
+            return '' !== $output ? '<div class="gslider-before-after-content">' . $output . '</div>' : '';
+        }
+
+        /**
+         * Renders the button of a case.
+         *
+         * @since 1.2.6
+         *
+         * @param array $item Item with every key.
+         * @return string The link, or an empty string without a text or an address.
+         */
+        private static function render_button( array $item ): string {
+            $text = self::plain_text( $item['buttonText'] );
+            $url  = esc_url( $item['buttonUrl'], self::LINK_PROTOCOLS );
+            if ( '' === $text || '' === $url ) {
+                return '';
+            }
+
+            // A call, a mail and a place on the same page open no tab and are no link to a site.
+            $is_site = 1 !== preg_match( '/^(?:#|mailto:|tel:)/i', $url );
+            $new_tab = $is_site && $item['buttonNewTab'];
+            // The same order as linkRel() of the editor.
+            $rel = array_filter(
+                array(
+                    $is_site && $item['buttonNofollow'] ? 'nofollow' : '',
+                    $is_site && $item['buttonSponsored'] ? 'sponsored' : '',
+                    $new_tab ? 'noopener noreferrer' : '',
+                )
+            );
+
+            $output  = '<a class="gslider-before-after-button" href="' . $url . '"';
+            $output .= $new_tab ? ' target="_blank"' : '';
+            $output .= $rel ? ' rel="' . esc_attr( implode( ' ', $rel ) ) . '"' : '';
+            return $output . '>' . esc_html( $text ) . '</a>';
+        }
+
+        /**
+         * Cleans the address of the button for REST, with the check of the page.
+         *
+         * @since 1.2.6
+         *
+         * @param string $url Stored address.
+         * @return string The address, not escaped for HTML, or an empty string for a scheme that is not in the list.
+         */
+        public static function clean_link( string $url ): string {
+            return esc_url_raw( $url, self::LINK_PROTOCOLS );
+        }
+
+        /**
+         * Whether the comparison and its content stand in one card.
+         *
+         * @since 1.2.6
+         *
+         * @param array $attributes Block attributes.
+         * @return bool False for `plain` and for a value that is not known.
+         */
+        private static function is_card( array $attributes ): bool {
+            return 'card' === ( $attributes['contentLayout'] ?? '' );
         }
 
         /**
@@ -515,16 +627,24 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
          */
         private static function typed_text( array $attributes, string $key ): string {
             $label = $attributes[ $key ] ?? '';
-            if ( ! is_string( $label ) ) {
-                return '';
-            }
+            return is_string( $label ) ? self::plain_text( $label ) : '';
+        }
 
+        /**
+         * A text as its author wrote it, without the spaces around it.
+         *
+         * @since 1.2.6
+         *
+         * @param string $text Stored text, which can have entities.
+         * @return string Text for esc_html() or esc_attr().
+         */
+        private static function plain_text( string $text ): string {
             // The same as savedText() and trim() of the editor: every space of Unicode counts, also one that is stored as an entity.
-            $label = html_entity_decode( $label, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
-            $label = (string) preg_replace( '/^[\s\p{Z}\x{FEFF}]+|[\s\p{Z}\x{FEFF}]+$/u', '', $label );
+            $text = html_entity_decode( $text, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+            $text = (string) preg_replace( '/^[\s\p{Z}\x{FEFF}]+|[\s\p{Z}\x{FEFF}]+$/u', '', $text );
 
             // esc_html() and esc_attr() leave an entity as it is. This text has none left.
-            return str_replace( '&', '&amp;', $label );
+            return str_replace( '&', '&amp;', $text );
         }
 
         /**
@@ -693,11 +813,11 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
         }
 
         /**
-         * Takes out of a caption what the lists do not name.
+         * Takes out of a caption, or of the text of a case, what the lists do not name.
          *
          * @since 1.2.6
          *
-         * @param string $html Stored caption, which can hold anything.
+         * @param string $html Stored text, which can hold anything.
          * @return string Safe HTML, or an empty string without a text to see.
          */
         public static function clean_caption( string $html ): string {
@@ -1090,6 +1210,7 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
                 $sweep ? 'has-auto-sweep' : '',
                 // A divider that moves needs no hint.
                 CompareType::uses( $type, 'movement' ) && ! $sweep && ! $scrolls && true === ( $attributes['hintOnView'] ?? false ) ? 'has-hint' : '',
+                self::is_card( $attributes ) ? 'is-content-card' : '',
                 AttributeSanitizer::sanitize_global_classes( $attributes['globalClass'] ?? '' ),
             );
 

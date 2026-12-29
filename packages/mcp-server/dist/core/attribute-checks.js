@@ -13,7 +13,7 @@ const DEVICES = ['Desktop', 'Tablet', 'Mobile'];
 /** Attributes and slide fields that hold a URL. */
 const URL_KEY = /(?:^url|Url|^link|ButtonLink|^reviewLink)$/;
 /** The URL fields a reader follows; the others load an image or a video. */
-const LINK_KEY = /(?:^link|ButtonLink)$/;
+const LINK_KEY = /(?:^link|ButtonLink|^buttonUrl)$/;
 /** Images written into the CSS as `url(…)`, without quotes. */
 const CSS_URL_KEY = /BackgroundImageUrl$/;
 /** What ends a declaration or a rule, or hides the rest of it. */

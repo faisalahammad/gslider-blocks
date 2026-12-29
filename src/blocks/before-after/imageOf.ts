@@ -22,20 +22,25 @@ export type LibraryImages = Partial< Record< number, LibraryImage > >;
 const COLON = /:|&#(?:0*58|x0*3a);/i;
 
 /**
- * Cleans an address as esc_url() does with the schemes `http` and `https`. The
- * page prints it that way, so the canvas shows the same image, or none.
+ * Cleans an address as esc_url() does. The page prints it that way, so the
+ * canvas shows the same image, or none.
  *
- * @param url Stored or typed address.
+ * @param url       Stored or typed address.
+ * @param protocols Schemes the address can have. Without others, those of an image.
  * @return The address, empty when WordPress refuses it.
  */
-export const cleanAddress = ( url: string ) => {
+export const cleanAddress = (
+	url: string,
+	protocols: string[] = [ 'http', 'https' ]
+) => {
 	let address = url
 		.replace( /^[ \t\n\r\v]+/, '' )
 		.replace( / /g, '%20' )
 		// The signs that WordPress leaves in an address.
 		.replace( /[^a-z\d\-~+_.?#=!&;,/:%@$|*'()[\]\u0080-\uffff]/gi, '' );
 	// Encoded line breaks, also one that appears when another is gone.
-	while ( /%0[ad]/i.test( address ) ) {
+	// WordPress keeps them in the text of a mail.
+	while ( ! /^mailto:/i.test( address ) && /%0[ad]/i.test( address ) ) {
 		address = address.replace( /%0[ad]/gi, '' );
 	}
 	address = address.replace( /;\/\//g, '://' );
@@ -52,7 +57,10 @@ export const cleanAddress = ( url: string ) => {
 	// A colon ends the scheme, unless a query has begun before it.
 	const colon = address.search( COLON );
 	const scheme = address.slice( 0, colon );
-	return colon < 0 || scheme.includes( '/?' ) || /^https?:/i.test( address )
+	return colon < 0 ||
+		scheme.includes( '/?' ) ||
+		( address[ colon ] === ':' &&
+			protocols.includes( scheme.toLowerCase() ) )
 		? address
 		: '';
 };

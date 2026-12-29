@@ -35,7 +35,7 @@ const STAGES: Record< CompareType, ComponentType< StageProps > > = {
 	filter: WipeStage,
 };
 
-interface ComparisonProps {
+export interface ComparisonProps {
 	attributes: Pick< BeforeAfterAttributes, 'items' | 'startPosition' > &
 		Partial<
 			Pick<

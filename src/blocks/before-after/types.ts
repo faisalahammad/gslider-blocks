@@ -11,6 +11,12 @@ export interface Focus {
 	y: number;
 }
 
+/** One fact of a case, such as Duration and 2 weeks. */
+export interface Detail {
+	label: string;
+	value: string;
+}
+
 /** One comparison. */
 export interface ComparisonItem {
 	id: string;
@@ -33,6 +39,15 @@ export interface ComparisonItem {
 	afterFocus: Focus;
 	afterCredit: string;
 	captionHtml: string;
+	eyebrow: string;
+	title: string;
+	textHtml: string;
+	details: Detail[];
+	buttonText: string;
+	buttonUrl: string;
+	buttonNewTab: boolean;
+	buttonNofollow: boolean;
+	buttonSponsored: boolean;
 }
 
 /** Which of the two images. */

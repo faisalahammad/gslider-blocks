@@ -676,6 +676,14 @@ var captionAttributes = {
 };
 var captionAttributes_default = captionAttributes;
 
+// ../../src/blocks/before-after/attributes/caseAttributes.ts
+var caseAttributes = {
+  /** `plain` or `card`. A value that is not known counts as `plain` */
+  contentLayout: { type: "string", default: "plain" },
+  caseTitleTag: { type: "string", default: "h3" }
+};
+var caseAttributes_default = caseAttributes;
+
 // ../../src/blocks/before-after/attributes/itemsAttributes.ts
 var itemsAttributes = {
   items: {
@@ -709,7 +717,20 @@ var itemsAttributes = {
         afterFocus: { type: "object" },
         afterCredit: { type: "string" },
         /** Can hold a link, bold and italic text */
-        captionHtml: { type: "string" }
+        captionHtml: { type: "string" },
+        /** The short line above the title */
+        eyebrow: { type: "string" },
+        title: { type: "string" },
+        /** Can hold the same tags as the caption */
+        textHtml: { type: "string" },
+        /** A list of `{ label, value }`, such as Duration and 2 weeks */
+        details: { type: "array" },
+        buttonText: { type: "string" },
+        /** A site, `tel:`, `mailto:` or `#place`. Without an address there is no button */
+        buttonUrl: { type: "string" },
+        buttonNewTab: { type: "boolean" },
+        buttonNofollow: { type: "boolean" },
+        buttonSponsored: { type: "boolean" }
       }
     }
   }
@@ -840,6 +861,7 @@ var attributes = {
   ...captionAttributes_default,
   ...motionAttributes_default,
   ...watermarkAttributes_default,
+  ...caseAttributes_default,
   ...globalAttributes2
 };
 var attributes_default = attributes;
@@ -1467,11 +1489,16 @@ var copyAllowed = (from, to) => {
     to.append(copy);
   });
 };
-var captionHtml = (html) => {
+var read = (html) => {
   const { body } = document.implementation.createHTMLDocument("");
-  body.innerHTML = html;
+  const stored = body.ownerDocument.createElement("div");
   const copy = body.ownerDocument.createElement("div");
-  copyAllowed(body, copy);
+  stored.innerHTML = html;
+  copyAllowed(stored, copy);
+  return { stored, copy };
+};
+var captionHtml = (html) => {
+  const { copy } = read(html);
   return VISIBLE.test(copy.textContent ?? "") ? copy.innerHTML.trim() : "";
 };
 var captionHtml_default = captionHtml;

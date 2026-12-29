@@ -52,6 +52,15 @@ class ItemDefaultsTest {
 		'afterFocus' => array( 'x' => 50, 'y' => 50 ),
 		'afterCredit' => '',
 		'captionHtml' => '',
+		'eyebrow'   => '',
+		'title'     => '',
+		'textHtml'  => '',
+		'details'   => array(),
+		'buttonText' => '',
+		'buttonUrl' => '',
+		'buttonNewTab' => false,
+		'buttonNofollow' => false,
+		'buttonSponsored' => false,
 	);
 
 	/**
@@ -79,10 +88,10 @@ class ItemDefaultsTest {
 		$this->assert_same( self::EMPTY_ITEM, ItemDefaults::complete( array() ), 'An empty item gets every key with its default' );
 
 		$source = (string) file_get_contents( ABSPATH . 'src/blocks/before-after/attributes/itemsAttributes.ts' );
-		preg_match_all( "/^\t+(\w+): \{ type: '(string|number|object)' \},$/m", $source, $declared );
+		preg_match_all( "/^\t+(\w+): \{ type: '(string|number|object|boolean|array)' \},$/m", $source, $declared );
 		$types = array();
 		foreach ( ItemDefaults::complete( array() ) as $key => $value ) {
-			$types[ $key ] = is_array( $value ) ? 'object' : ( is_int( $value ) ? 'number' : 'string' );
+			$types[ $key ] = array() === $value ? 'array' : array( 'array' => 'object', 'integer' => 'number' )[ gettype( $value ) ] ?? gettype( $value );
 		}
 		$this->assert_same( array_combine( $declared[1], $declared[2] ), $types, 'The keys and types are the ones the block declares' );
 
@@ -104,6 +113,15 @@ class ItemDefaultsTest {
 			'afterFocus' => array( 'x' => 0, 'y' => 100 ),
 			'afterCredit' => 'Ann',
 			'captionHtml' => 'A <b>street</b>',
+			'eyebrow'   => 'Dental care',
+			'title'     => 'Whitening',
+			'textHtml'  => 'Two <b>visits</b>',
+			'details'   => array( array( 'label' => 'Duration', 'value' => '2 weeks' ), array( 'label' => '', 'value' => '' ) ),
+			'buttonText' => 'Book',
+			'buttonUrl' => '/book',
+			'buttonNewTab' => true,
+			'buttonNofollow' => true,
+			'buttonSponsored' => true,
 		);
 		$this->assert_same( $item, ItemDefaults::complete( array_reverse( $item, true ) ), 'Stored values are kept, in the fixed order' );
 
@@ -146,6 +164,18 @@ class ItemDefaultsTest {
 		);
 		foreach ( $focus_points as list( $stored, $expected ) ) {
 			$this->assert_same( $expected, ItemDefaults::complete( array( 'afterFocus' => $stored ) )['afterFocus'], 'A focus point is two whole numbers from 0 to 100, or the middle: ' . json_encode( $stored ) );
+		}
+
+		$this->assert_same(
+			array( array( 'label' => '7', 'value' => '' ), array( 'label' => '', 'value' => 'x' ) ),
+			ItemDefaults::complete( array( 'details' => array( 'text', array( 'label' => 7, 'value' => array( 'x' ), 'more' => 1 ), null, array( 'value' => 'x' ) ) ) )['details'],
+			'A detail is a label and a value, and anything else in the list goes'
+		);
+		foreach ( array( 'text', 7, true, array( 'label' => 'a', 'value' => 'b' ), array( 'a' => array( 'label' => 'a', 'value' => 'b' ) ) ) as $stored ) {
+			$this->assert_same( array(), ItemDefaults::complete( array( 'details' => $stored ) )['details'], 'Only a list holds details: ' . json_encode( $stored ) );
+		}
+		foreach ( array( 'true', 1, array( true ), null ) as $stored ) {
+			$this->assert_same( false, ItemDefaults::complete( array( 'buttonNewTab' => $stored ) )['buttonNewTab'], 'Only true turns a switch on: ' . json_encode( $stored ) );
 		}
 
 		echo "\nAll ItemDefaults unit tests passed successfully!\n";

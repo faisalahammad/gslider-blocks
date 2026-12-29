@@ -22,7 +22,7 @@ import {
  */
 import attributes from '../attributes';
 import Inspector from '../inspector';
-import { CENTER } from '../items';
+import { CENTER, completeItem } from '../items';
 
 // The tabs need the block editor around them; the panel does not.
 jest.mock(
@@ -184,6 +184,15 @@ it( 'makes the first item with the first image, without its library text', () =>
 			afterCredit: '',
 			...NO_MIDDLE,
 			captionHtml: '',
+			eyebrow: '',
+			title: '',
+			textHtml: '',
+			details: [],
+			buttonText: '',
+			buttonUrl: '',
+			buttonNewTab: false,
+			buttonNofollow: false,
+			buttonSponsored: false,
 		},
 	] );
 	// Every key is one that the attribute declares.
@@ -272,6 +281,15 @@ it( 'stores a removed image as 0 and an empty address', () => {
 			afterCredit: '',
 			...NO_MIDDLE,
 			captionHtml: '',
+			eyebrow: '',
+			title: '',
+			textHtml: '',
+			details: [],
+			buttonText: '',
+			buttonUrl: '',
+			buttonNewTab: false,
+			buttonNofollow: false,
+			buttonSponsored: false,
 		},
 	] );
 } );
@@ -293,6 +311,15 @@ it( 'drops the alt text of a replaced image and leaves other keys and items', ()
 			afterCredit: '',
 			...NO_MIDDLE,
 			captionHtml: '',
+			eyebrow: '',
+			title: '',
+			textHtml: '',
+			details: [],
+			buttonText: '',
+			buttonUrl: '',
+			buttonNewTab: false,
+			buttonNofollow: false,
+			buttonSponsored: false,
 			later: 'kept',
 		},
 		second,
@@ -314,6 +341,15 @@ it( 'drops the alt text of a replaced image and leaves other keys and items', ()
 			afterCredit: '',
 			...NO_MIDDLE,
 			captionHtml: '',
+			eyebrow: '',
+			title: '',
+			textHtml: '',
+			details: [],
+			buttonText: '',
+			buttonUrl: '',
+			buttonNewTab: false,
+			buttonNofollow: false,
+			buttonSponsored: false,
 			later: 'kept',
 		},
 		second,
@@ -371,7 +407,7 @@ it( 'stores each key with the type that the attribute declares', () => {
 		Object.fromEntries(
 			Object.entries( item ).map( ( [ key, value ] ) => [
 				key,
-				{ type: typeof value },
+				{ type: Array.isArray( value ) ? 'array' : typeof value },
 			] )
 		);
 	const declared = attributes.items.items.properties;
@@ -414,7 +450,7 @@ const leave = ( field ) => {
 	render();
 };
 
-const BOTH = {
+const BOTH = completeItem( {
 	id: 'k3v9x2pq',
 	beforeId: 12,
 	beforeUrl: 'https://example.com/old.jpg',
@@ -428,7 +464,7 @@ const BOTH = {
 	afterCredit: 'Ann',
 	...NO_MIDDLE,
 	captionHtml: 'One <b>street</b>',
-};
+} );
 
 it( 'has a field for each address, and one for the text of each image', () => {
 	const labels = () =>

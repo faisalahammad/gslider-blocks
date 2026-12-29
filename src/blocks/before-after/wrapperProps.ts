@@ -3,6 +3,7 @@ import {
 	resolveByDevice,
 } from '@Carousel/styling/mediaFrame';
 import type { CSSProperties } from 'react';
+import { isCard } from './caseLayout';
 import { typeClass, compareTypeOf, usesFeature } from './compareTypes/features';
 import { startProperties } from './startPosition';
 import sweepPath from './sweepPath';
@@ -94,6 +95,7 @@ const labelClasses = ( {
  * @param attributes.autoSweepFrom   One end of its path.
  * @param attributes.autoSweepTo     The other end.
  * @param attributes.moveWithScroll  Whether the page scroll moves the divider.
+ * @param attributes.contentLayout   `plain` or `card`.
  * @return Class names, style and, when there are any, the path and the ID.
  */
 const wrapperProps = ( {
@@ -119,6 +121,7 @@ const wrapperProps = ( {
 	autoSweepFrom,
 	autoSweepTo,
 	moveWithScroll,
+	contentLayout,
 }: Pick<
 	BeforeAfterAttributes,
 	| 'blockId'
@@ -143,6 +146,7 @@ const wrapperProps = ( {
 	| 'autoSweepFrom'
 	| 'autoSweepTo'
 	| 'moveWithScroll'
+	| 'contentLayout'
 > ) => {
 	const uses = ( feature: Parameters< typeof usesFeature >[ 1 ] ) =>
 		usesFeature( compareType, feature );
@@ -192,6 +196,7 @@ const wrapperProps = ( {
 			uses( 'movement' ) && hintOnView === true && ! path && ! scrolls
 				? 'has-hint'
 				: '',
+			isCard( contentLayout ) ? 'is-content-card' : '',
 			// Only the white space PHP splits at: a no-break space is no gap.
 			...globalClass.split( /[ \t\n\v\f\r]+/ ).map( cleanName ),
 		]

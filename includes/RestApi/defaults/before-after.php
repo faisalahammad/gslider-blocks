@@ -305,6 +305,8 @@ return [
 		'Mobile' => '',
 	],
 	'watermarkColor' => '',
+	'contentLayout' => 'plain',
+	'caseTitleTag' => 'h3',
 	'globalMarginUnits' => [
 		'Desktop' => 'px',
 		'Tablet' => 'px',

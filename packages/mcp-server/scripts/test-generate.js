@@ -1108,11 +1108,20 @@ for ( const comparisons of [
 			middleUrl: 'https://example.com/half.jpg',
 			middleAlt: 'Kitchen, half done',
 			middleCredit: 'Bo',
+			eyebrow: 'Dental care',
+			title: 'Whitening <b>',
+			textHtml: 'Two <b onclick="x()">visits</b>',
+			details: [ { label: 'Duration', value: '2 weeks' } ],
+			buttonText: 'Book',
+			buttonUrl: '/book',
+			buttonNewTab: true,
+			buttonNofollow: true,
+			buttonSponsored: true,
 			afterId: 12,
 			afterAlt: 'Kitchen, new',
 		},
-		comparison,
-		comparison,
+		{ ...comparison, buttonText: 'Call us', buttonUrl: 'tel:+88-017' },
+		{ ...comparison, buttonText: 'Down', buttonUrl: '#place' },
 	],
 ] ) {
 	const result = await generate( {
@@ -1160,12 +1169,20 @@ for ( const comparisons of [
 			afterFocus: { x: 50, y: 50 },
 			afterCredit: '',
 			captionHtml: '',
+			eyebrow: '',
+			title: '',
+			textHtml: '',
+			details: [],
+			buttonText: '',
+			buttonUrl: '',
+			buttonNewTab: false,
+			buttonNofollow: false,
+			buttonSponsored: false,
 			...comparisons[ index ],
 		};
-		expected.captionHtml = expected.captionHtml.replace(
-			' onclick="x()"',
-			''
-		);
+		for ( const key of [ 'captionHtml', 'textHtml' ] ) {
+			expected[ key ] = expected[ key ].replace( ' onclick="x()"', '' );
+		}
 		if ( ! isDeepStrictEqual( stored, expected ) ) {
 			fail( `before-after item ${ JSON.stringify( item ) }` );
 		}
@@ -1249,6 +1266,19 @@ for ( const [ input, needle ] of [
 	[
 		{ slides: [ { ...comparison, afterUrl: 'javascript:alert(1)' } ] },
 		'afterUrl',
+	],
+	[
+		{ slides: [ { ...comparison, buttonUrl: 'javascript:alert(1)' } ] },
+		'buttonUrl',
+	],
+	[
+		{ slides: [ { ...comparison, buttonUrl: 'ftp://example.com' } ] },
+		'buttonUrl',
+	],
+	[ { slides: [ { ...comparison, afterUrl: 'tel:123' } ] }, 'afterUrl' ],
+	[
+		{ slides: [ { ...comparison, details: [ { label: 'A' } ] } ] },
+		'slides.0.details.0.value: ',
 	],
 	[
 		{ slides: [ comparison ], layout: { speed: 500 } },

@@ -13,6 +13,8 @@ const path = require( 'path' );
  */
 import captionHtml, * as lists from '../captionHtml';
 
+const { editableHtml } = lists;
+
 const PHP = fs.readFileSync(
 	path.join(
 		__dirname,
@@ -175,4 +177,25 @@ it( 'does not build unchecked HTML in the document of the editor', () => {
 	expect( owners ).toHaveLength( 1 );
 	expect( owners[ 0 ] ).not.toBe( inEditor.ownerDocument );
 	expect( owners[ 0 ].defaultView ).toBeNull();
+} );
+
+describe( 'A field of the canvas', () => {
+	it.each( [
+		'a ',
+		' ',
+		'5 &lt; 6 &amp; 7 > 6',
+		'a\u00a0b',
+		'<b>a</b> <a href="/b" target="_blank" rel="noopener">b</a> ',
+	] )( 'gets back what was typed in it: %j', ( html ) => {
+		expect( editableHtml( html ) ).toBe( html );
+	} );
+
+	it.each( [
+		[ 'a<img src="x" onerror="x()"> ', 'a ' ],
+		[ '<b onclick="x()">a</b>', '<b>a</b>' ],
+		[ '<a href="javascript:x()">a</a>', '<a>a</a>' ],
+		[ '<h2>a</h2><script>x()</script>', 'a' ],
+	] )( 'gets nothing that the page would not print: %s', ( html, safe ) => {
+		expect( editableHtml( html ) ).toBe( safe );
+	} );
 } );

@@ -72,9 +72,12 @@ const SLIDES = {
 
 /**
  * The two sample pictures of the plugin, by address.
- * @param attributes
+ *
+ * @param {Object} [attributes] Attributes that are not the default.
+ * @param {Object} [item]       Keys of the item besides its images.
+ * @return {Array} The block, for the generator.
  */
-const comparison = ( attributes = {} ) => [
+const comparison = ( attributes = {}, item = {} ) => [
 	'before-after',
 	attributes,
 	[
@@ -83,6 +86,7 @@ const comparison = ( attributes = {} ) => [
 			beforeAlt: 'Old kitchen',
 			afterUrl: `${ IMAGES }/before-after-1-after.svg`,
 			afterAlt: 'New kitchen',
+			...item,
 		},
 	],
 ];
@@ -121,6 +125,27 @@ const threeImages = ( attributes, item = {} ) =>
 			},
 		],
 	} ) } /-->`;
+
+/** The three images as pictures of the plugin, which load without a route. */
+const PICTURES = {
+	beforeUrl: `${ IMAGES }/before-after-1-before.svg`,
+	middleUrl: `${ IMAGES }/hero-slide-1.svg`,
+	afterUrl: `${ IMAGES }/before-after-1-after.svg`,
+};
+
+/** The content of a case, with every part. */
+const CASE = {
+	eyebrow: 'Dental care',
+	title: 'Whitening',
+	textHtml: 'Two visits and a <strong>plan</strong> for home.',
+	details: [
+		{ label: 'Duration', value: '2 weeks' },
+		{ label: 'Visits', value: '2' },
+	],
+	buttonText: 'Book a visit',
+	buttonUrl: '/ready/?case=1',
+};
+const CASE_CARD = { contentLayout: 'card', showExpandButton: true };
 
 /** Slides of the Image Slider: two looping videos, an image, a video with a play button. */
 const LOOPS = SLIDES[ 'image-slider' ]
@@ -1934,19 +1959,25 @@ const PAGES = {
 		comparison( { showExpandButton: true } ),
 		'<!-- wp:html --></div><!-- /wp:html -->',
 		comparison( { showExpandButton: true, compareType: 'diagonal' } ),
-		threeImages(
-			{ showExpandButton: true },
-			{
-				beforeUrl: `${ IMAGES }/before-after-1-before.svg`,
-				middleUrl: `${ IMAGES }/hero-slide-1.svg`,
-				afterUrl: `${ IMAGES }/before-after-1-after.svg`,
-			}
-		),
+		threeImages( { showExpandButton: true }, PICTURES ),
 		comparison( { showExpandButton: true, compareType: 'spotlight' } ),
 		comparison( { showExpandButton: true, compareType: 'filter' } ),
 		comparison( { showExpandButton: true, compareType: 'curve' } ),
 		comparison( { showExpandButton: true, compareType: 'sideBySide' } ),
 		'<!-- wp:html --><p style="height:900px">Below</p><!-- /wp:html -->',
+	],
+	// The content of a case under its comparison, both in one card, and a card of
+	// each other type.
+	'before-after-case': [
+		comparison( { showExpandButton: true }, CASE ),
+		comparison( CASE_CARD, CASE ),
+		...[ 'fade', 'switch', 'diagonal', 'curve' ].map( ( compareType ) =>
+			comparison( { ...CASE_CARD, compareType }, CASE )
+		),
+		threeImages( CASE_CARD, { ...PICTURES, ...CASE } ),
+		...[ 'sideBySide', 'spotlight', 'filter' ].map( ( compareType ) =>
+			comparison( { ...CASE_CARD, compareType }, CASE )
+		),
 	],
 	// Saved in the editor: a Flexi Content slider with the keyboard on. Two slides
 	// hold a comparison, the third one holds it in a closed Details block.
