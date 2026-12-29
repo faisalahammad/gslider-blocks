@@ -260,3 +260,16 @@ it( 'starts each case of a list, with the settings of the block', () => {
 		)
 	).toEqual( Array( 2 ).fill( 'gslider-before-after-case has-hint' ) );
 } );
+
+it( 'starts the filter of a grid once, and stops it when the block goes', async () => {
+	document.body.innerHTML =
+		'<div class="gslider-before-after-wrapper"><div class="gslider-before-after-filter" hidden><button data-category="a"></button></div><div class="gslider-before-after-case"></div></div>';
+	const wrapper = document.body.firstElementChild;
+	const [ row, element ] = wrapper.children;
+	load();
+	expect( row.hidden ).toBe( false );
+	wrapper.remove();
+	await settle();
+	row.firstElementChild.click();
+	expect( element.hidden ).toBe( false );
+} );

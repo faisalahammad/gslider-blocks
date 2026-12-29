@@ -208,3 +208,45 @@ it( 'stores the markup of the arrow icons for a carousel only', async () => {
 	expect( attributes.navigationArrowsIconLeftHtml ).toMatch( /^<svg/ );
 	expect( attributes.navigationArrowsIconRightHtml ).toMatch( /^<svg/ );
 } );
+
+it( 'has the category filter only for several cases in a grid', async () => {
+	const field = () =>
+		container.querySelector(
+			'[role="group"][aria-label="Label of the First Button"] input'
+		);
+	const hasStyles = () =>
+		buttons( '.styles h2' ).some(
+			( { textContent } ) => textContent === 'Category Filter'
+		);
+	const toggle = () => container.querySelector( 'input[type="checkbox"]' );
+	await render( { collectionLayout: 'grid' } );
+	await press( 'Cases' );
+	expect( [ field(), hasStyles() ] ).toEqual( [ null, false ] );
+	await act( async () => toggle().click() );
+	expect( attributes.showCategoryFilter ).toBe( true );
+	await render();
+	expect( hasStyles() ).toBe( true );
+
+	await act( async () => {
+		Object.getOwnPropertyDescriptor(
+			window.HTMLInputElement.prototype,
+			'value'
+		).set.call( field(), 'All <b>' );
+		field().dispatchEvent( new window.Event( 'input', { bubbles: true } ) );
+	} );
+	expect( attributes.categoryAllLabel ).toBe( 'All &lt;b>' );
+	await render();
+	expect( field().value ).toBe( 'All <b>' );
+
+	for ( const other of [
+		{ collectionLayout: 'stack' },
+		{ collectionLayout: 'grid', items: [ { id: 'a' } ] },
+	] ) {
+		await render( other );
+		expect( [ toggle(), field(), hasStyles() ] ).toEqual( [
+			null,
+			null,
+			false,
+		] );
+	}
+} );

@@ -52,6 +52,8 @@ const itemsAttributes = {
 				buttonNewTab: { type: 'boolean' },
 				buttonNofollow: { type: 'boolean' },
 				buttonSponsored: { type: 'boolean' },
+				/** Names, for the filter over a grid */
+				categories: { type: 'array' },
 			},
 		},
 	},

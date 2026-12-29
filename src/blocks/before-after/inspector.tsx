@@ -29,10 +29,12 @@ import WatermarkPanel from './inspector/general/WatermarkPanel';
 import CaseCardStylePanel from './inspector/styles/CaseCardStylePanel';
 import CaseTextStylePanel from './inspector/styles/CaseTextStylePanel';
 import CaseButtonStylePanel from './inspector/styles/CaseButtonStylePanel';
+import CategoryFilterStylePanel from './inspector/styles/CategoryFilterStylePanel';
 import CaptionStylePanel from './inspector/styles/CaptionStylePanel';
 import FrameStylePanel from './inspector/styles/FrameStylePanel';
 import HandleStylePanel from './inspector/styles/HandleStylePanel';
 import LabelsStylePanel from './inspector/styles/LabelsStylePanel';
+import { hasCategoryFilter } from './categories';
 import { contentLayout } from './caseLayout';
 import CaseContent, { hasCaseButton } from './components/CaseContent';
 import { completeItem } from './items';
@@ -246,6 +248,14 @@ const Inspector = ( {
 					) }
 					{ cases.some( hasCaseButton ) && (
 						<CaseButtonStylePanel
+							attributes={ attributes }
+							setAttributes={ setAttributes }
+							openPanel={ openStylePanel }
+							onTogglePanel={ toggleStylePanel }
+						/>
+					) }
+					{ hasCategoryFilter( attributes ) && (
+						<CategoryFilterStylePanel
 							attributes={ attributes }
 							setAttributes={ setAttributes }
 							openPanel={ openStylePanel }

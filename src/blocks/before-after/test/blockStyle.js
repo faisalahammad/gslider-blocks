@@ -68,6 +68,27 @@ describe( 'Before/After blockStyle', () => {
 		);
 	} );
 
+	it( 'has the look of the category buttons only where a page can have them', () => {
+		const on = cases.find(
+			( { name } ) => name === 'category-filter'
+		).attributes;
+		const style = ( attributes ) =>
+			generateBeforeAfterStyle( { ...on, ...attributes } );
+		const look = style( {} );
+		expect( look ).toContain( '-filter { justify-content: ' );
+		expect( look ).toContain(
+			'-filter-button[aria-pressed="true"] { color'
+		);
+		for ( const off of [
+			{ showCategoryFilter: false },
+			{ collectionLayout: 'stack' },
+			{ collectionLayout: 'carousel' },
+			{ items: [ {} ] },
+		] ) {
+			expect( style( off ) ).not.toContain( '-filter' );
+		}
+	} );
+
 	it( 'has the space between the cases only for several, and only when it is set', () => {
 		const css = ( count, casesGap ) =>
 			generateBeforeAfterStyle( {

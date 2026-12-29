@@ -2152,6 +2152,59 @@ var casesCarouselAttributes = {
 };
 var casesCarouselAttributes_default = casesCarouselAttributes;
 
+// ../../src/blocks/before-after/attributes/categoryFilterAttributes.ts
+var categoryFilterAttributes = {
+  showCategoryFilter: { type: "boolean", default: false },
+  /** Empty prints a translated "All" */
+  categoryAllLabel: { type: "string", default: "" },
+  filterAlign: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  filterButtonColor: { type: "string", default: "" },
+  filterButtonBackgroundColor: { type: "string", default: "" },
+  filterButtonActiveColor: { type: "string", default: "" },
+  filterButtonActiveBackgroundColor: { type: "string", default: "" },
+  filterButtonFontFamily: { type: "string", default: "" },
+  filterButtonFontSize: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  filterButtonFontSizeUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
+  filterButtonFontWeight: { type: "string", default: "" },
+  filterButtonFontStyle: { type: "string", default: "" },
+  filterButtonTextTransform: { type: "string", default: "" },
+  filterButtonTextDecoration: { type: "string", default: "" },
+  filterButtonLineHeight: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  filterButtonLineHeightUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
+  filterButtonLetterSpacing: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  filterButtonLetterSpacingUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
+  filterButtonWordSpacing: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  filterButtonWordSpacingUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  }
+};
+var categoryFilterAttributes_default = categoryFilterAttributes;
+
 // ../../src/blocks/before-after/attributes/itemsAttributes.ts
 var itemsAttributes = {
   items: {
@@ -2201,7 +2254,9 @@ var itemsAttributes = {
         buttonUrl: { type: "string" },
         buttonNewTab: { type: "boolean" },
         buttonNofollow: { type: "boolean" },
-        buttonSponsored: { type: "boolean" }
+        buttonSponsored: { type: "boolean" },
+        /** Names, for the filter over a grid */
+        categories: { type: "array" }
       }
     }
   }
@@ -2352,6 +2407,7 @@ var attributes = {
   ...caseButtonAttributes_default,
   ...carouselAttributes_default,
   ...casesCarouselAttributes_default,
+  ...categoryFilterAttributes_default,
   ...globalAttributes2
 };
 var attributes_default = attributes;
@@ -2695,6 +2751,18 @@ var buildTypographyCss = (attributes2, prefix, device = "Desktop", textDecoratio
 		${letterSpacing && letterSpacingUnit ? `letter-spacing: ${letterSpacing}${letterSpacingUnit};` : ""}
 		${wordSpacing && wordSpacingUnit ? `word-spacing: ${wordSpacing}${wordSpacingUnit};` : ""}
 	`;
+};
+var buildFlexJustify = (align) => {
+  if (!align) {
+    return "";
+  }
+  if (align === "left") {
+    return "justify-content: flex-start;";
+  }
+  if (align === "right") {
+    return "justify-content: flex-end;";
+  }
+  return "justify-content: center;";
 };
 var buildNavArrowBorderRadius = (attributes2, device) => {
   const cssStyle = attributes2[`navigationArrow${device}BorderRadiusCssStyle`];
@@ -3573,6 +3641,40 @@ var buildCaseButtonStyles = (attributes2, device) => {
   ].filter(Boolean).join(" ");
 };
 
+// ../../src/carousel/savedText.ts
+var import_html_entities = require("@wordpress/html-entities");
+
+// ../../src/blocks/before-after/categories.ts
+var hasCategoryFilter = (attributes2) => attributes2.showCategoryFilter === true && isGrid(attributes2) && (attributes2.items?.length ?? 0) > 1;
+
+// ../../src/blocks/before-after/styling/buildCategoryFilterStyles.ts
+var buildCategoryFilterStyles = (attributes2, device) => {
+  if (!hasCategoryFilter(attributes2)) {
+    return "";
+  }
+  const row = `.${attributes2.blockId}.gslider-before-after-wrapper .gslider-before-after-filter`;
+  const button = `${row} .gslider-before-after-filter-button`;
+  const isDesktop = device === "Desktop";
+  return [
+    rule(row, [buildFlexJustify(attributes2.filterAlign?.[device])]),
+    rule(button, [
+      isDesktop ? declare("color", attributes2.filterButtonColor) : "",
+      isDesktop ? declare(
+        "background-color",
+        attributes2.filterButtonBackgroundColor
+      ) : "",
+      buildCaseTypography(attributes2, "filterButton", device)
+    ]),
+    isDesktop ? rule(`${button}[aria-pressed="true"]`, [
+      declare("color", attributes2.filterButtonActiveColor),
+      declare(
+        "background-color",
+        attributes2.filterButtonActiveBackgroundColor
+      )
+    ]) : ""
+  ].filter(Boolean).join(" ");
+};
+
 // ../../src/blocks/before-after/styling/buildCaptionStyles.ts
 var buildCaptionStyles = (attributes2, device) => {
   const wrapper = `.${attributes2.blockId}.gslider-before-after-wrapper`;
@@ -3752,9 +3854,6 @@ var buildImageStyles = ({ blockId, aspectRatio, compareType }, device) => {
   return ratio && (!larger || ratios[device] !== ratios[larger]) ? `.${blockId}.gslider-before-after-wrapper .gslider-before-after-frame { ${ratio} }` : "";
 };
 
-// ../../src/carousel/savedText.ts
-var import_html_entities = require("@wordpress/html-entities");
-
 // ../../src/blocks/before-after/filterType.ts
 var FILTERS = {
   grayscale: (amount) => `grayscale(${amount}%)`,
@@ -3911,7 +4010,8 @@ var rulesFor = (attributes2, device) => [
   buildCaseCardStyles(attributes2, device),
   buildCaseTextStyles(attributes2, device),
   buildCaseButtonStyles(attributes2, device),
-  buildCarouselStyles(attributes2, device)
+  buildCarouselStyles(attributes2, device),
+  buildCategoryFilterStyles(attributes2, device)
 ].join(" ").trim();
 var generateBeforeAfterStyle = (attributes2) => {
   const desktop = rulesFor(attributes2, "Desktop");

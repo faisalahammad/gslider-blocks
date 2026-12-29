@@ -51,6 +51,8 @@ export interface ComparisonItem {
 	buttonNewTab: boolean;
 	buttonNofollow: boolean;
 	buttonSponsored: boolean;
+	/** Names, for the filter over a grid. */
+	categories: string[];
 }
 
 /** Which of the two images. */

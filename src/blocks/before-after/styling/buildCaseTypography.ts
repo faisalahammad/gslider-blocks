@@ -3,7 +3,7 @@ import { buildTypographyCss } from '@Carousel/styling/styleHelpers';
 import type { BeforeAfterAttributes, Device } from '../types';
 
 /**
- * The typography of a part of a case. The control stores `inherit` for the
+ * The typography of a part of a case, or of the buttons over a grid. The control stores `inherit` for the
  * weight "Default", which would take the bold of a title or of a value away. So
  * it counts as not set, and the part has the weight of the stylesheet or theme.
  *
@@ -14,7 +14,12 @@ import type { BeforeAfterAttributes, Device } from '../types';
  */
 export const buildCaseTypography = (
 	attributes: BeforeAfterAttributes,
-	part: 'caseTitle' | 'caseText' | 'caseDetails' | 'caseButton',
+	part:
+		| 'caseTitle'
+		| 'caseText'
+		| 'caseDetails'
+		| 'caseButton'
+		| 'filterButton',
 	device: Device
 ) => {
 	const weight = `${ part }FontWeight` as const;

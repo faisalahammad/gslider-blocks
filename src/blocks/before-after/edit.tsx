@@ -19,11 +19,13 @@ import useDerivedAttributes from '@Carousel/inspector/useDerivedAttributes';
 import useIconMarkup from '@Carousel/inspector/useIconMarkup';
 import { isCarousel, PAGINATION_CLASS } from './carouselSettings';
 import { isGrid } from './casesGrid';
+import { hasCategoryFilter } from './categories';
 import { compareTypeOf, hasLabels } from './compareTypes/features';
 import CaseButtons from './components/CaseButtons';
 import type { CaseAction } from './components/CaseButtons';
 import CaseCarousel from './components/CaseCarousel';
 import CaseList from './components/CaseList';
+import CategoryFilter from './components/CategoryFilter';
 import EditorCase from './components/EditorCase';
 import ImageToolbar from './components/ImageToolbar';
 import PresetToolbar from './components/PresetToolbar';
@@ -124,6 +126,9 @@ export default function Edit( {
 	LoadGoogleFont( attributes.caseTextFontFamily );
 	LoadGoogleFont( attributes.caseDetailsFontFamily );
 	LoadGoogleFont( attributes.caseButtonFontFamily );
+	LoadGoogleFont(
+		hasCategoryFilter( attributes ) ? attributes.filterButtonFontFamily : ''
+	);
 	// Here and not in the inspector: the canvas draws the icon once the library is
 	// loaded.
 	useIconMarkup( attributes, setAttributes, ICON_KEYS );
@@ -164,9 +169,8 @@ export default function Edit( {
 		shownItems.map( completeItem ),
 		attributes.watermarkType === 'image' ? attributes.watermarkImageId : 0
 	);
-	const printed = shownComparisons( shownAttributes, media ).map(
-		( { stored } ) => stored
-	);
+	const comparisons = shownComparisons( shownAttributes, media );
+	const printed = comparisons.map( ( { stored } ) => stored );
 	const item = shownItem(
 		completeItem( shownItems[ selectedCase ] ),
 		compareType
@@ -413,6 +417,10 @@ export default function Edit( {
 						{ shownCases }
 					</CaseCarousel>
 				) }
+				<CategoryFilter
+					attributes={ shownAttributes }
+					items={ comparisons.map( ( shown ) => shown.item ) }
+				/>
 				{ isListed && ! isInCarousel && (
 					<CaseList>{ shownCases }</CaseList>
 				) }

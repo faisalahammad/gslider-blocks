@@ -33,6 +33,7 @@ const EMPTY_ITEM: ComparisonItem = {
 	buttonNewTab: false,
 	buttonNofollow: false,
 	buttonSponsored: false,
+	categories: [],
 };
 
 /**
@@ -99,6 +100,17 @@ const toDetails = ( value: unknown ): Detail[] =>
 		: [];
 
 /**
+ * Reads the categories of a case.
+ *
+ * @param value Stored value.
+ * @return The names, without empty ones.
+ */
+const toCategories = ( value: unknown ): string[] =>
+	Array.isArray( value )
+		? value.map( toText ).filter( ( name ) => name.trim() )
+		: [];
+
+/**
  * Returns an item with every key, its default and its type, as ItemDefaults of
  * PHP does.
  *
@@ -114,6 +126,9 @@ export const completeItem = ( stored?: Partial< ComparisonItem > | null ) =>
 			}
 			if ( typeof empty === 'boolean' ) {
 				return [ key, value === true ];
+			}
+			if ( key === 'categories' ) {
+				return [ key, toCategories( value ) ];
 			}
 			if ( Array.isArray( empty ) ) {
 				return [ key, toDetails( value ) ];
@@ -303,6 +318,20 @@ export const changeDetails = (
 		{ details: change( completeItem( items[ index ] ).details ) },
 		index
 	);
+
+/**
+ * Stores the categories of one comparison.
+ *
+ * @param items The comparisons.
+ * @param names The names as they were typed.
+ * @param index Which comparison, from 0.
+ * @return The comparisons with the change.
+ */
+export const setCategories = (
+	items: ComparisonItem[],
+	names: string[],
+	index = 0
+) => changeItem( items, { categories: names.map( storedText ) }, index );
 
 /**
  * Sets or removes one image of one comparison. The alt text, the

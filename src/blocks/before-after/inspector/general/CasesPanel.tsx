@@ -1,15 +1,18 @@
 /* eslint-disable import/no-unresolved */
 import { speak } from '@wordpress/a11y';
-import { PanelBody } from '@wordpress/components';
+import { PanelBody, ToggleControl } from '@wordpress/components';
 import { __, sprintf } from '@wordpress/i18n';
 import ContentOrderControl from '@Components/content-order-control';
+import InputControl from '@Components/input-control';
 import ResponsiveRangeControl from '@Components/responsive-range-control';
 import SwitcherControl from '@Components/switcher-control';
 import savedText from '@Carousel/savedText';
 import { isCarousel } from '../../carouselSettings';
+import { hasCategoryFilter } from '../../categories';
 import { isGrid } from '../../casesGrid';
 import { cleanAddress } from '../../imageOf';
 import { completeItem, reorderItems } from '../../items';
+import { storedText } from '../../typedText';
 import useChangeImage from '../../useChangeImage';
 import type { ComparisonItem, Device, PanelProps } from '../../types';
 
@@ -42,8 +45,8 @@ interface CasesPanelProps extends PanelProps {
 }
 
 /**
- * General tab: how the cases stand, their order and the space between them. The
- * space in a carousel is in the panel "Carousel".
+ * General tab: how the cases stand, their order, the space between them and the
+ * filter over a grid. The space in a carousel is in the panel "Carousel".
  *
  * A row is known by its place: the drag library reads the key of a row to a
  * screen reader, and an item that was not made here can have no ID.
@@ -153,6 +156,45 @@ const CasesPanel = ( {
 					resetFallbackValue=""
 					isRangeUnit={ false }
 				/>
+			) }
+			{ items.length > 1 && isGrid( attributes ) && (
+				<ToggleControl
+					label={ __( 'Filter by Category', 'gslider-blocks' ) }
+					help={ __(
+						'Prints a button for each category over the grid, once the cases have two different ones. Type them in the panel "Case".',
+						'gslider-blocks'
+					) }
+					checked={ attributes.showCategoryFilter === true }
+					onChange={ ( value ) =>
+						setAttributes( { showCategoryFilter: value } )
+					}
+				/>
+			) }
+			{ hasCategoryFilter( attributes ) && (
+				<div
+					role="group"
+					aria-label={ __(
+						'Label of the First Button',
+						'gslider-blocks'
+					) }
+				>
+					<InputControl
+						label={ __(
+							'Label of the First Button',
+							'gslider-blocks'
+						) }
+						value={ savedText( attributes.categoryAllLabel ) }
+						onChangeValue={ ( text?: string ) =>
+							setAttributes( {
+								categoryAllLabel: storedText( text ?? '' ),
+							} )
+						}
+						helpText={ __(
+							'It shows every case. Without a text it is "All".',
+							'gslider-blocks'
+						) }
+					/>
+				</div>
 			) }
 		</PanelBody>
 	);

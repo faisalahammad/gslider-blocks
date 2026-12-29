@@ -20,10 +20,12 @@ import { speak } from '@wordpress/a11y';
  */
 import allAttributes from '../attributes';
 import caseButtonAttributes from '../attributes/caseButtonAttributes';
+import categoryFilterAttributes from '../attributes/categoryFilterAttributes';
 import caseCardAttributes from '../attributes/caseCardAttributes';
 import caseTextAttributes from '../attributes/caseTextAttributes';
 import Inspector from '../inspector';
 import CaseButtonStylePanel from '../inspector/styles/CaseButtonStylePanel';
+import CategoryFilterStylePanel from '../inspector/styles/CategoryFilterStylePanel';
 import CaseCardStylePanel from '../inspector/styles/CaseCardStylePanel';
 import CaseTextStylePanel from '../inspector/styles/CaseTextStylePanel';
 import CasePanel from '../inspector/general/CasePanel';
@@ -162,6 +164,7 @@ it( 'names every field', () => {
 			.filter( Boolean )
 	).toEqual( [
 		'Eyebrow',
+		'Categories',
 		'Details',
 		'Detail 1 Label',
 		'Detail 1 Value',
@@ -216,6 +219,29 @@ it.each( [
 	expect( attributes.items ).toEqual( [ { ...ITEM, ...change( stored ) } ] );
 	render();
 	expect( input( label ).value ).toBe( typed );
+} );
+
+it( 'leaves the field of the categories as it is typed', () => {
+	const steps = [
+		[ 'Coast', [ 'Coast' ] ],
+		[ 'Coast,', [ 'Coast' ] ],
+		[ 'Coast,R', [ 'Coast', 'R' ] ],
+		[ 'Coast, ', [ 'Coast' ] ],
+		[ 'Coast, R&D <', [ 'Coast', 'R&D &lt;' ] ],
+	];
+	steps.forEach( ( [ text, categories ] ) => {
+		type( input( 'Categories' ), text );
+		render();
+		expect( input( 'Categories' ).value ).toBe( text );
+		expect( attributes.items ).toEqual( [
+			{ ...ITEM, categories },
+			SECOND,
+		] );
+	} );
+	// Undo, or another case: what is stored counts.
+	attributes.items = [ { ...ITEM, categories: [ 'City', 'Hill' ] }, SECOND ];
+	render();
+	expect( input( 'Categories' ).value ).toBe( 'City, Hill' );
 } );
 
 it.each( [
@@ -418,6 +444,7 @@ describe( 'the look of a case', () => {
 			...caseCardAttributes,
 			...caseTextAttributes,
 			...caseButtonAttributes,
+			...categoryFilterAttributes,
 		} ).map( ( name ) => [ name, name ] )
 	);
 	const show = ( Panel, openPanel, changes ) => {
@@ -587,6 +614,27 @@ describe( 'the look of a case', () => {
 				'caseButtonColorSwitcher',
 			].sort()
 		).toEqual( Object.keys( caseButtonAttributes ).sort() );
+	} );
+
+	it( 'the buttons over a grid', () => {
+		show( CategoryFilterStylePanel, 'categoryFilter' );
+		const { found, wanted, names } = wires( [
+			[ 'Alignment', ALIGN, 'filterAlign' ],
+			[ 'Text Color', COLOR, 'filterButtonColor' ],
+			[ 'Background Color', COLOR, 'filterButtonBackgroundColor' ],
+			[ 'Active Text Color', COLOR, 'filterButtonActiveColor' ],
+			[
+				'Active Background Color',
+				COLOR,
+				'filterButtonActiveBackgroundColor',
+			],
+			[ 'Typography', FONT, 'filterButton' ],
+		] );
+		expect( found ).toEqual( wanted );
+		// The other two are in the General tab.
+		expect(
+			[ ...names, 'showCategoryFilter', 'categoryAllLabel' ].sort()
+		).toEqual( Object.keys( categoryFilterAttributes ).sort() );
 	} );
 
 	it.each( [

@@ -1743,6 +1743,7 @@ class BlockParserTest {
 			'buttonText'   => '<b>Book</b>',
 			'buttonUrl'    => 'javascript:alert(1)',
 			'buttonNewTab' => true,
+			'categories'   => [ '<b>Coast</b>', [ 'x' ], 'City' ],
 			'unknown'      => 'x',
 		];
 		$bad   = [
@@ -1816,6 +1817,7 @@ class BlockParserTest {
 				'buttonNewTab' => true,
 				'buttonNofollow' => false,
 				'buttonSponsored' => false,
+				'categories'   => [ 'Coast', 'City' ],
 			] === $block['slides'][0],
 			'a comparison has every key, the image and text of the library, and plain text'
 		);
@@ -1873,6 +1875,7 @@ class BlockParserTest {
 				'buttonNewTab' => true,
 				'buttonNofollow' => false,
 				'buttonSponsored' => false,
+				'categories'   => [ 'Coast', 'City' ],
 			] === $items[0],
 			'attrs.items is completed and cleaned, with the stored images'
 		);

@@ -94,6 +94,7 @@ const SLIDE_FIELDS = {
         'buttonNewTab',
         'buttonNofollow',
         'buttonSponsored',
+        'categories',
     ],
 };
 /** Dynamic blocks: the server renders posts from a query, so they take no slides. */
@@ -211,6 +212,7 @@ const slideSchema = z
     textHtml: z.string().optional(),
     details: z.array(detailSchema).optional(),
     buttonNewTab: z.boolean().optional(),
+    categories: z.array(z.string()).optional(),
     blocks: z
         .array(z
         .object({
@@ -338,7 +340,7 @@ export const generateBlockToolDefinition = {
             slides: {
                 type: 'array',
                 minItems: 1,
-                description: 'One object per slide (required for base, testimonial, image-slider, logo-carousel, flexi-content, before-after; omit for the dynamic post-carousel, news-ticker and product-carousel). Fields must belong to the chosen block. before-after takes one object per comparison: beforeUrl and afterUrl (both required; with attributes.compareType filter only afterUrl), beforeAlt, afterAlt, beforeId, afterId, beforeFocus and afterFocus (x and y from 0 to 100: the part of the image that stays in view when it is cut), beforeCredit and afterCredit (plain text), captionHtml (links, bold and italic text). The content under the comparison: eyebrow, title, textHtml (as captionHtml), details (a list of label and value), buttonText, buttonUrl, buttonNewTab, buttonNofollow, buttonSponsored. With the attribute compareType three, a middle image shows between the two: middleUrl, middleAlt, middleId, middleFocus, middleCredit. With the types wipe, fade, diagonal and curve, beforeVideoUrl and afterVideoUrl (absolute addresses of video files: mp4, webm, ogg or mov) together show two videos with one play button; the images are their posters and stay required.',
+                description: 'One object per slide (required for base, testimonial, image-slider, logo-carousel, flexi-content, before-after; omit for the dynamic post-carousel, news-ticker and product-carousel). Fields must belong to the chosen block. before-after takes one object per comparison: beforeUrl and afterUrl (both required; with attributes.compareType filter only afterUrl), beforeAlt, afterAlt, beforeId, afterId, beforeFocus and afterFocus (x and y from 0 to 100: the part of the image that stays in view when it is cut), beforeCredit and afterCredit (plain text), captionHtml (links, bold and italic text). The content under the comparison: eyebrow, title, textHtml (as captionHtml), details (a list of label and value), buttonText, buttonUrl, buttonNewTab, buttonNofollow, buttonSponsored. categories (a list of names) with attributes.collectionLayout grid and attributes.showCategoryFilter true prints a button for each category. With the attribute compareType three, a middle image shows between the two: middleUrl, middleAlt, middleId, middleFocus, middleCredit. With the types wipe, fade, diagonal and curve, beforeVideoUrl and afterVideoUrl (absolute addresses of video files: mp4, webm, ogg or mov) together show two videos with one play button; the images are their posters and stay required.',
                 items: { type: 'object' },
             },
             layout: {
@@ -459,6 +461,7 @@ function buildSlide(slug, slide, index, fallback, overrides) {
             buttonNewTab: slide.buttonNewTab ?? false,
             buttonNofollow: slide.buttonNofollow ?? false,
             buttonSponsored: slide.buttonSponsored ?? false,
+            categories: slide.categories ?? [],
         };
     }
     const item = fallback

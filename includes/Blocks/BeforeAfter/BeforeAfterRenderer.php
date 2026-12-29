@@ -268,19 +268,25 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
             if ( 1 === $count ) {
                 // The only case has no layout of several.
                 unset( $attributes['collectionLayout'] );
+            }
+            $filter = self::is_grid( $attributes ) ? CategoryFilter::render( $items, $attributes ) : '';
+            if ( '' === $filter && $block instanceof \WP_Block ) {
+                unset( $block->parsed_block['attrs']['filterButtonFontFamily'] );
+            }
+            if ( 1 === $count ) {
                 return '<div ' . self::wrapper_attributes( $attributes ) . '>' . self::render_case( $items[0], $size, $attributes ) . '</div>';
             }
 
             $is_carousel = self::is_carousel( $attributes );
             $cases = '';
             foreach ( $items as $index => $item ) {
-                $cases .= self::render_case( $item, $size, $attributes, self::case_name( $item, $index + 1, $count ), $is_carousel );
+                $cases .= self::render_case( $item, $size, $attributes, self::case_name( $item, $index + 1, $count ), $is_carousel, '' !== $filter ? array_keys( CategoryFilter::categories( $item ) ) : array() );
             }
             if ( $is_carousel ) {
                 return self::render_carousel( $cases, $attributes, $count );
             }
             $layout = self::is_grid( $attributes ) ? 'is-cases-grid' : 'is-cases-stack';
-            return '<div ' . self::wrapper_attributes( $attributes, array( $layout ) ) . '><div class="gslider-before-after-cases" role="list">' . $cases . '</div></div>';
+            return '<div ' . self::wrapper_attributes( $attributes, array( $layout ) ) . '>' . $filter . '<div class="gslider-before-after-cases" role="list">' . $cases . '</div></div>';
         }
 
         /**
@@ -616,9 +622,10 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
          * @param array  $attributes Block attributes.
          * @param string $case_name  Its name in a list of cases, or an empty string for the only one.
          * @param bool   $is_slide   Whether it is a slide of the carousel, and not an item of the list.
+         * @param array  $categories Slugs of its categories, when the filter needs them.
          * @return string The case, the figure alone when there is nothing around it, or an empty string when an image is missing.
          */
-        private static function render_case( array $item, string $size, array $attributes, string $case_name = '', bool $is_slide = false ): string {
+        private static function render_case( array $item, string $size, array $attributes, string $case_name = '', bool $is_slide = false, array $categories = array() ): string {
             $layout  = self::content_layout( $attributes );
             $content = self::render_content( ItemDefaults::complete( $item ), $attributes );
             if ( '' === $content && 'card' !== $layout ) {
@@ -640,7 +647,8 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
             }
 
             $is_reversed = 'split' === $layout && self::is_split_reverse( $attributes );
-            $case        = '<div class="gslider-before-after-case"' . ( '' !== $case_name ? ' role="listitem"' : '' ) . '>';
+            $case        = '<div class="gslider-before-after-case"' . ( '' !== $case_name ? ' role="listitem"' : '' )
+                . ( $categories ? ' data-categories="' . esc_attr( implode( ' ', $categories ) ) . '"' : '' ) . '>';
             if ( $is_slide ) {
                 // Swiper gives it a role and its place.
                 $case = '<div class="swiper-slide gslider-before-after-case">';
@@ -1150,7 +1158,7 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
          * @param string $key        Name of the attribute.
          * @return string Text for esc_html() or esc_attr(), empty when none was typed.
          */
-        private static function typed_text( array $attributes, string $key ): string {
+        public static function typed_text( array $attributes, string $key ): string {
             $label = $attributes[ $key ] ?? '';
             return is_string( $label ) ? self::plain_text( $label ) : '';
         }
@@ -1163,7 +1171,7 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
          * @param string $text Stored text, which can have entities.
          * @return string Text for esc_html() or esc_attr().
          */
-        private static function plain_text( string $text ): string {
+        public static function plain_text( string $text ): string {
             // The same as savedText() and trim() of the editor: every space of Unicode counts, also one that is stored as an entity.
             $text = html_entity_decode( $text, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
             $text = (string) preg_replace( '/^[\s\p{Z}\x{FEFF}]+|[\s\p{Z}\x{FEFF}]+$/u', '', $text );

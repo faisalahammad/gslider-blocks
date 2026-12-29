@@ -45,6 +45,7 @@ const item = {
 	buttonNewTab: true,
 	buttonNofollow: false,
 	buttonSponsored: true,
+	categories: [],
 };
 
 it( 'exchanges the images with everything that belongs to them, and leaves the content of the case', () => {

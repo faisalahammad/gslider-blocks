@@ -726,6 +726,144 @@ test( 'before-after: in a cell of 100 px the handle and the button are apart', a
 	).toBeGreaterThan( ( button.width + handle.width ) / 2 );
 } );
 
+/**
+ * The row of buttons on the page "before-after-filter".
+ *
+ * @param {Object} page Playwright page.
+ * @return {Promise<Object>} The block, its row and what shows.
+ */
+const openFilter = async ( page ) => {
+	await page.goto( '/before-after-filter/' );
+	const block = page.locator( '.gslider-before-after-wrapper' );
+	const row = block.getByRole( 'group', {
+		name: 'Filter cases by category',
+	} );
+	return {
+		block,
+		row,
+		// By role: what a screen reader still finds.
+		titles: () => block.getByRole( 'heading' ).allTextContents(),
+		pressed: () =>
+			row
+				.locator( '[aria-pressed="true"]' )
+				.evaluateAll( ( all ) =>
+					all.map( ( one ) => one.getAttribute( 'aria-label' ) )
+				),
+		status: block.getByRole( 'status' ),
+	};
+};
+
+const ALL_TITLES = [
+	'Beach',
+	'Hall',
+	'Harbor',
+	'Pier',
+	'Attic',
+	'Garden',
+	'Square',
+];
+
+test( 'before-after: the buttons over a grid show the cases of one category', async ( {
+	page,
+} ) => {
+	const { block, row, titles, pressed, status } = await openFilter( page );
+	await expect( row.getByRole( 'button' ) ).toHaveText( [
+		'All7',
+		'Coast3',
+		'Old Town3',
+		'Green & wild1',
+	] );
+	expect( await titles() ).toEqual( ALL_TITLES );
+	expect( await pressed() ).toEqual( [ 'All, 7 cases' ] );
+	await expect( status ).toHaveText( '' );
+
+	// With the keys. The row is before the cases.
+	await row.getByRole( 'button' ).first().focus();
+	await page.keyboard.press( 'Tab' );
+	await page.keyboard.press( 'Enter' );
+	expect( await pressed() ).toEqual( [ 'Coast, 3 cases' ] );
+	expect( await titles() ).toEqual( [ 'Beach', 'Harbor', 'Pier' ] );
+	await expect( block.getByRole( 'slider' ) ).toHaveCount( 3 );
+	await expect( block.getByRole( 'listitem' ) ).toHaveCount( 3 );
+	await expect( status ).toHaveText( '3 of 7 cases shown' );
+	const button = row.getByRole( 'button', { name: 'Coast, 3 cases' } );
+	await expect( button ).toBeFocused();
+	expect(
+		await button.evaluate( ( element ) => {
+			const style = window.getComputedStyle( element );
+			return [ style.outlineStyle, style.textDecorationLine ];
+		} )
+	).toEqual( [ 'solid', 'underline' ] );
+	// The shown ones stand together.
+	const cells = ( await cellsOf( page, 0 ) ).filter( ( { width } ) => width );
+	expect( different( cells, 'top' ) ).toBe( 1 );
+	expect( different( cells, 'left' ) ).toBe( 3 );
+
+	await page.keyboard.press( 'Tab' );
+	await page.keyboard.press( 'Tab' );
+	await page.keyboard.press( 'Space' );
+	expect( await titles() ).toEqual( [ 'Garden' ] );
+	await expect( status ).toHaveText( '1 of 7 cases shown' );
+
+	await row.getByRole( 'button', { name: 'All, 7 cases' } ).click();
+	expect( await titles() ).toEqual( ALL_TITLES );
+	await expect( status ).toHaveText( '7 of 7 cases shown' );
+} );
+
+for ( const width of [ 1280, 390 ] ) {
+	test( `before-after: the buttons of the categories have room and start at the side people read from: ${ width }`, async ( {
+		page,
+	} ) => {
+		await page.setViewportSize( { width, height: 900 } );
+		const { block, row } = await openFilter( page );
+		const boxes = () =>
+			row
+				.locator( 'button' )
+				.evaluateAll( ( all ) =>
+					all.map( ( one ) => one.getBoundingClientRect().toJSON() )
+				);
+		const frame = await row.boundingBox();
+		const [ first, second ] = await boxes();
+		expect( Math.abs( first.left - frame.x ) ).toBeLessThan( 1 );
+		expect( second.left ).toBeGreaterThan( first.right );
+		( await boxes() ).forEach( ( box ) => {
+			expect( Math.min( box.width, box.height ) ).toBeGreaterThanOrEqual(
+				24
+			);
+			expect( box.right ).toBeLessThanOrEqual( width );
+		} );
+
+		// A theme neither widens a button nor moves the one with the focus.
+		const button = row.locator( 'button' ).first();
+		await button.focus();
+		const own = await boxes();
+		await page.addStyleTag( { content: STRICT_THEME } );
+		expect( await boxes() ).toEqual( own );
+		await expect( button ).toHaveCSS( 'text-shadow', 'none' );
+
+		await block.evaluate( ( root ) => {
+			root.parentElement.dir = 'rtl';
+		} );
+		const [ all, next ] = await boxes();
+		expect( Math.abs( all.right - frame.x - frame.width ) ).toBeLessThan(
+			1
+		);
+		expect( next.right ).toBeLessThan( all.left );
+	} );
+}
+
+test.describe( 'before-after: a grid with categories, without scripts', () => {
+	test.use( { javaScriptEnabled: false } );
+
+	test( 'has every case and no buttons', async ( { page } ) => {
+		await page.goto( '/before-after-filter/' );
+		await expect(
+			page.locator( '.gslider-before-after-filter' )
+		).toBeHidden();
+		await expect( page.getByRole( 'slider' ) ).toHaveCount( 7 );
+	} );
+} );
+
 test( 'before-after: every type and movement works in each case alone', async ( {
 	page,
 } ) => {

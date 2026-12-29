@@ -22,6 +22,7 @@
  * 16. The type Filter shows the after image twice, the second time without a text.
  * 17. The button and the dialog of the large view print only with the setting on, with escaped names; without them the markup is the old one.
  * 18. Several complete items print a list with a name for each range input, and one prints the markup without a list.
+ * 19. The buttons of the categories print over a grid with at least two, with escaped names; without them the markup is the old one.
  *
  * The files of these cases are checked here and by src/blocks/before-after/test/previewMarkup.js.
  * An issue that adds or changes markup adds a case to cases.json, with its setting on. A .html
@@ -35,6 +36,39 @@
 $GLOBALS['gslider_test_is_rtl']       = false;
 $GLOBALS['gslider_test_translations'] = array();
 $GLOBALS['gslider_test_attachments']  = array();
+
+if ( ! function_exists( 'sanitize_title' ) ) {
+	/**
+	 * Stub for WordPress sanitize_title(): no tags and entities, lower case, dashes for spaces, and other letters encoded, up to 200 bytes.
+	 *
+	 * @param string $title Title.
+	 * @return string
+	 */
+	function sanitize_title( $title ) {
+		$title = preg_replace( '/&.+?;/', '', strip_tags( (string) $title ) );
+		$slug  = '';
+		foreach ( preg_split( '//u', $title, -1, PREG_SPLIT_NO_EMPTY ) as $letter ) {
+			$letter = strlen( $letter ) > 1 ? rawurlencode( $letter ) : $letter;
+			if ( strlen( $slug . $letter ) > 200 ) {
+				break;
+			}
+			$slug .= $letter;
+		}
+		return trim( preg_replace( '/[^a-z0-9%_-]+/', '-', strtolower( $slug ) ), '-' );
+	}
+}
+
+if ( ! function_exists( 'remove_accents' ) ) {
+	/**
+	 * Stub for WordPress remove_accents(): one letter is enough here.
+	 *
+	 * @param string $text Text.
+	 * @return string
+	 */
+	function remove_accents( $text ) {
+		return str_replace( "\u{e9}", 'e', $text );
+	}
+}
 
 /**
  * Stub for WordPress is_rtl().
@@ -396,6 +430,7 @@ class BeforeAfterRendererTest {
 		$this->test_split_layout();
 		$this->test_split_sizes();
 		$this->test_grid();
+		$this->test_category_filter();
 		$this->test_hero_layout();
 		$this->test_hero_sizes();
 		$this->test_escaping();
@@ -1355,6 +1390,77 @@ class BeforeAfterRendererTest {
 	}
 
 	/**
+	 * The buttons over a grid that show the cases of one category.
+	 *
+	 * @return void
+	 */
+	public function test_category_filter(): void {
+		$on     = array(
+			'collectionLayout'   => 'grid',
+			'showCategoryFilter' => true,
+		);
+		$render = static function ( array $lists, array $attributes = array() ) use ( $on ): string {
+			$items = array_map( static fn( $list ) => array( 'categories' => $list ) + self::BY_URL, $lists );
+			return BeforeAfterRenderer::render( $attributes + $on + array( 'items' => $items ) );
+		};
+		$button = static function ( string $slug, string $name, int $count, ?string $label = null ): string {
+			$label = $label ?? $name . ', ' . $count . ( 1 === $count ? ' case' : ' cases' );
+			return '<button type="button" class="gslider-before-after-filter-button" aria-pressed="' . ( '' === $slug ? 'true' : 'false' ) . '" aria-label="' . $label . '" data-category="' . $slug . '">'
+				. $name . '<span class="gslider-before-after-filter-count">' . $count . '</span></button>';
+		};
+		$row    = static function ( string $html ): string {
+			preg_match( '#-wrapper [^>]*>(.*?)<div class="gslider-before-after-cases" role="list">#s', $html, $found );
+			return $found[1];
+		};
+
+		$lists = array( array( 'Old Town', 'Coast' ), array( 'coast', ' ', 'COAST', '', 7 ), array(), array( 'old-town ' ) );
+		$html  = $render( $lists );
+		$this->assert_same(
+			'<div class="gslider-before-after-filter" role="group" aria-label="Filter cases by category" hidden>'
+			. $button( '', 'All', 4 ) . $button( 'old-town', 'Old Town', 2 ) . $button( 'coast', 'Coast', 2 ) . $button( '7', '7', 1 ) . '</div>'
+			. '<p class="gslider-before-after-filter-status" role="status" data-text="{shown} of {total} cases shown"></p>',
+			$row( $html ),
+			'One button for each category in the order of first use, with its first spelling and its number of cases'
+		);
+		preg_match_all( '/<div class="gslider-before-after-case" role="listitem"([^>]*)>/', $html, $cases );
+		$this->assert_same( array( ' data-categories="old-town coast"', ' data-categories="coast 7"', '', ' data-categories="old-town"' ), $cases[1], 'Each case has its slugs' );
+
+		$plain = $render( array( null, null, null, null ), array( 'showCategoryFilter' => false ) );
+		$this->assert_same( $plain, str_replace( array_merge( array( $row( $html ) ), array_filter( $cases[1] ) ), '', $html ), 'Nothing else changes' );
+		foreach ( array( false, 'true', 1, null ) as $off ) {
+			$this->assert_same( $plain, $render( $lists, array( 'showCategoryFilter' => $off ) ), 'Without the setting the markup is the old one: ' . json_encode( $off ) );
+		}
+		$this->assert_same( $plain, $render( array( array( 'Coast' ), array( 'coast' ), 'City', array( 'a' => 'Hill' ) ) ), 'One category needs no buttons, and a value that is no list has none' );
+		foreach ( array( 'stack', 'carousel', 'x' ) as $layout ) {
+			$this->assert_same( 0, preg_match( '/-filter|data-categories/', $render( $lists, array( 'collectionLayout' => $layout ) ) ), "No buttons in the layout {$layout}" );
+		}
+		$this->assert_same( 0, preg_match( '/-filter|data-categories/', $render( array( array( 'A', 'B' ) ) ) ), 'One case has no buttons' );
+
+		$hostile = $row( $render( array( array( '<img src=x onerror="x()">Hall', 'R&D &lt;i&gt; "a"' ), array() ), array( 'categoryAllLabel' => ' <b>Every</b> ' ) ) );
+		$this->assert_same( 0, preg_match( '/<(img|i|b)\b/', $hostile ), 'Markup in a name is no element' );
+		$this->assert_true( false !== strpos( $hostile, $button( 'img-src-x-onerror-x-hall', '&lt;img src=x onerror=&quot;x()&quot;&gt;Hall', 1 ) ), 'It shows as text' );
+		$this->assert_true( false !== strpos( $hostile, '>R&amp;D &lt;i&gt; &quot;a&quot;<span' ), 'A stored entity is the sign it stands for' );
+		$this->assert_true( false !== strpos( $hostile, $button( '', '&lt;b&gt;Every&lt;/b&gt;', 2 ) ), 'The typed name of the first button' );
+
+		// More than 200 bytes in the address, where WordPress cuts a slug. The names are the ones in categoryFilter.js.
+		$start = "\u{9b0}\u{9be}\u{9a8}\u{9cd}\u{9a8}\u{9be}\u{998}\u{9b0} \u{993} \u{996}\u{9be}\u{9ac}\u{9be}\u{9b0} \u{998}\u{9b0}\u{9c7}\u{9b0} \u{9b8}\u{9ae}\u{9cd}\u{9aa}\u{9c2}\u{9b0}\u{9cd}\u{9a3} ";
+		$long  = str_repeat( "Caf\u{e9} ", 50 );
+		$names = $render( array( array( $start . "\u{9a8}\u{9a4}\u{9c1}\u{9a8}", $long . 'A' ), array( $start . "\u{9b8}\u{982}\u{9b8}\u{9cd}\u{995}\u{9be}\u{9b0}", $long . 'B', "Don't" ), array( str_replace( ' ', '  ', $start ) . "\u{9a8}\u{9a4}\u{9c1}\u{9a8}!", strtoupper( str_repeat( 'cafe-', 50 ) ) . 'a', "don\u{2019}t" ) ) );
+		preg_match_all( '#filter-count">(\d+)</span>#', $names, $counts );
+		$this->assert_same( array( '3', '2', '2', '1', '1', '2' ), $counts[1], 'Long names are one category only when the whole name is the same' );
+		preg_match_all( '/data-categories="([^"]*)"/', $names, $slugs );
+		$slugs = array_map( static fn( $list ) => explode( ' ', $list ), $slugs[1] );
+		$this->assert_same( array( $slugs[0][0], $slugs[0][1], $slugs[1][2] ), $slugs[2], 'The slug of a case is the one of its button' );
+
+		foreach ( array( true, false ) as $shows ) {
+			$block               = new WP_Block();
+			$block->parsed_block = array( 'attrs' => array( 'showCategoryFilter' => $shows, 'filterButtonFontFamily' => 'Lobster' ) );
+			BeforeAfterRenderer::render( $block->parsed_block['attrs'] + $on + array( 'items' => array( array( 'categories' => array( 'A', 'B' ) ) + self::BY_URL, self::BY_URL ) ), '', $block );
+			$this->assert_same( $shows, isset( $block->parsed_block['attrs']['filterButtonFontFamily'] ), 'The font of the buttons loads only with them' );
+		}
+	}
+
+	/**
 	 * Several cases in a carousel. The files it loads are in CarouselAssetsTest.
 	 *
 	 * @return void
@@ -2203,7 +2309,8 @@ class BeforeAfterRendererTest {
 		// The media library adds the first four on the page only; the fifth is of the stub above. The editor starts Swiper itself.
 		$left_out = array(
 			'img' => array( 'srcset', 'sizes', 'width', 'height', 'data-size' ),
-			'div' => array( 'data-swiper-settings' ),
+			'div'    => array( 'data-swiper-settings', 'hidden', 'data-categories' ),
+			'button' => array( 'data-category' ),
 		);
 		foreach ( $cases as $case ) {
 			$GLOBALS['gslider_test_attachments'] = $case['media'] ?? array();

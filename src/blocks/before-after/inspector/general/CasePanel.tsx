@@ -12,6 +12,7 @@ import SwitcherControl from '@Components/switcher-control';
 import UrlControl from '@Components/url-control';
 import { HTML_TAGS } from '@Constants';
 import savedText from '@Carousel/savedText';
+import { typedCategories } from '../../categories';
 import {
 	contentLayout,
 	heroOverlay,
@@ -48,8 +49,14 @@ const CasePanel = ( {
 	const hasHero = usesFeature( attributes.compareType, 'hero' );
 	const deviceType = attributes.deviceType as Device;
 	const item = completeItem( items[ selectedCase ] );
-	const { storeText, storeSwitch, storeDetail, addDetail, removeDetail } =
-		useChangeImage( { attributes, setAttributes }, selectedCase );
+	const {
+		storeText,
+		storeSwitch,
+		storeCategories,
+		storeDetail,
+		addDetail,
+		removeDetail,
+	} = useChangeImage( { attributes, setAttributes }, selectedCase );
 
 	// A new row gets the focus. The button that removes a row goes with it.
 	const rowsRef = useRef< HTMLDivElement >( null );
@@ -335,6 +342,25 @@ const CasePanel = ( {
 							}
 							helpText={ __(
 								'A short line above the title.',
+								'gslider-blocks'
+							) }
+						/>
+					</div>
+					<div
+						role="group"
+						aria-label={ __( 'Categories', 'gslider-blocks' ) }
+					>
+						<InputControl
+							label={ __( 'Categories', 'gslider-blocks' ) }
+							// The field keeps its commas while someone types.
+							value={ item.categories
+								.map( savedText )
+								.join( ', ' ) }
+							onChangeValue={ ( text?: string ) =>
+								storeCategories( typedCategories( text ?? '' ) )
+							}
+							helpText={ __(
+								'Names with commas between them. The buttons over a grid use them, see "Filter by Category" in the panel "Cases".',
 								'gslider-blocks'
 							) }
 						/>

@@ -10,6 +10,7 @@ import { cleanAddress } from './imageOf';
 import {
 	changeDetails,
 	setAlt,
+	setCategories,
 	setFocus,
 	setImage,
 	setSwitch,
@@ -149,6 +150,11 @@ const useChangeImage = (
 				),
 			storeText: ( key: TextKey, text: string ) =>
 				change( ( all, at ) => setText( all, key, text, at ), key ),
+			storeCategories: ( names: string[] ) =>
+				change(
+					( all, at ) => setCategories( all, names, at ),
+					'categories'
+				),
 			storeSwitch: ( key: SwitchKey, isOn: boolean ) =>
 				change( ( all, at ) => setSwitch( all, key, isOn, at ) ),
 			storeDetail: ( row: number, key: keyof Detail, text: string ) =>

@@ -69,6 +69,7 @@ if ( ! class_exists( ItemDefaults::class, false ) ) {
             'buttonNewTab'    => false,
             'buttonNofollow'  => false,
             'buttonSponsored' => false,
+            'categories'      => array(),
         );
 
         /**
@@ -85,6 +86,8 @@ if ( ! class_exists( ItemDefaults::class, false ) ) {
                 $value = $item[ $key ] ?? $default;
                 if ( self::CENTER === $default ) {
                     $complete[ $key ] = self::focus( $value );
+                } elseif ( 'categories' === $key ) {
+                    $complete[ $key ] = self::categories( $value );
                 } elseif ( is_array( $default ) ) {
                     $complete[ $key ] = self::details( $value );
                 } elseif ( is_bool( $default ) ) {
@@ -133,6 +136,29 @@ if ( ! class_exists( ItemDefaults::class, false ) ) {
                     );
                 },
                 array_values( array_filter( $value, 'is_array' ) )
+            );
+        }
+
+        /**
+         * Reads the categories of a case.
+         *
+         * @since 1.2.6
+         *
+         * @param mixed $value Stored value.
+         * @return string[] The names, without empty ones.
+         */
+        private static function categories( $value ): array {
+            if ( ! is_array( $value ) || array_values( $value ) !== $value ) {
+                return array();
+            }
+
+            return array_values(
+                array_filter(
+                    array_map( array( self::class, 'text' ), $value ),
+                    static function ( string $name ): bool {
+                        return '' !== trim( $name );
+                    }
+                )
             );
         }
 

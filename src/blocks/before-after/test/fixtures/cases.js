@@ -19,6 +19,7 @@ import caseCardDefinitions from '../../attributes/caseCardAttributes';
 import caseTextDefinitions from '../../attributes/caseTextAttributes';
 import caseButtonDefinitions from '../../attributes/caseButtonAttributes';
 import motionDefinitions from '../../attributes/motionAttributes';
+import categoryFilterDefinitions from '../../attributes/categoryFilterAttributes';
 import watermarkDefinitions from '../../attributes/watermarkAttributes';
 import {
 	attributeSets,
@@ -53,6 +54,7 @@ const sets = attributeSets(
 		...caseCardDefinitions,
 		...caseTextDefinitions,
 		...caseButtonDefinitions,
+		...categoryFilterDefinitions,
 	} ),
 	BLOCK_ID,
 	{}
@@ -62,6 +64,11 @@ const labels = attributeSets( labelDefinitions, BLOCK_ID, {} );
 const frame = attributeSets( frameDefinitions, BLOCK_ID, {} );
 const caption = attributeSets( captionDefinitions, BLOCK_ID, {} );
 const watermark = attributeSets( watermarkDefinitions, BLOCK_ID, {} );
+const categoryFilter = attributeSets( categoryFilterDefinitions, BLOCK_ID, {
+	showCategoryFilter: true,
+	collectionLayout: 'grid',
+	items: [ {}, {} ],
+} );
 export const caseLook = attributeSets(
 	{
 		...caseCardDefinitions,
@@ -394,6 +401,10 @@ export default [
 			caseContentAlign: { Desktop: 'center', Tablet: '', Mobile: '' },
 			items: [ {}, {} ],
 		},
+	},
+	{
+		name: 'category-filter',
+		attributes: { ...defaults, ...categoryFilter.shown },
 	},
 	{
 		name: 'carousel',

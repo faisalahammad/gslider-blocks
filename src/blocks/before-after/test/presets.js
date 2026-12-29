@@ -209,7 +209,7 @@ describe( 'The markup cases of the presets', () => {
 const STAYS = [
 	// The block and its content.
 	/^(blockId|blockStyle|deviceType|preview|items)$/,
-	/^(before|middle|after)Label$/,
+	/^(before|middle|after|categoryAll)Label$/,
 	/^swapSides$/,
 	/^watermark/,
 	/^global/,

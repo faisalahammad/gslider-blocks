@@ -199,6 +199,27 @@ export const baseStyles = {
 	paginationActiveDotsHeight: unset,
 	paginationActiveDotsHeightUnits: allDevices( 'px' ),
 
+	/* Buttons of the categories */
+	showCategoryFilter: false,
+	filterAlign: unset,
+	filterButtonColor: '',
+	filterButtonBackgroundColor: '',
+	filterButtonActiveColor: '',
+	filterButtonActiveBackgroundColor: '',
+	filterButtonFontFamily: '',
+	filterButtonFontSize: unset,
+	filterButtonFontSizeUnits: allDevices( 'px' ),
+	filterButtonFontWeight: '',
+	filterButtonFontStyle: '',
+	filterButtonTextTransform: '',
+	filterButtonTextDecoration: '',
+	filterButtonLineHeight: unset,
+	filterButtonLineHeightUnits: allDevices( 'px' ),
+	filterButtonLetterSpacing: unset,
+	filterButtonLetterSpacingUnits: allDevices( 'px' ),
+	filterButtonWordSpacing: unset,
+	filterButtonWordSpacingUnits: allDevices( 'px' ),
+
 	/* Card of the case */
 	caseCardBackgroundColor: '',
 	caseCardPaddingUnits: allDevices( 'px' ),

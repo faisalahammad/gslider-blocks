@@ -11,6 +11,7 @@ import caseCardAttributes from './attributes/caseCardAttributes';
 import caseTextAttributes from './attributes/caseTextAttributes';
 import caseButtonAttributes from './attributes/caseButtonAttributes';
 import casesCarouselAttributes from './attributes/casesCarouselAttributes';
+import categoryFilterAttributes from './attributes/categoryFilterAttributes';
 import itemsAttributes from './attributes/itemsAttributes';
 import labelAttributes from './attributes/labelAttributes';
 import motionAttributes from './attributes/motionAttributes';
@@ -42,6 +43,7 @@ const attributes = {
 	...caseButtonAttributes,
 	...carouselAttributes,
 	...casesCarouselAttributes,
+	...categoryFilterAttributes,
 	...globalAttributes,
 };
 

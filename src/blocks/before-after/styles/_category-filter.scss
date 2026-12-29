@@ -1,0 +1,101 @@
+/*
+ * The buttons over a grid that show the cases of one category. The settings
+ * write the colors, the typography and where the row stands.
+ */
+
+@use "../../../carousel/styles/focus-ring" as *;
+
+$dark: #111c2d;
+
+.gslider-before-after-wrapper.is-cases-grid {
+
+	.gslider-before-after-filter {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: flex-start;
+		gap: 8px;
+		margin-block: 0 20px;
+	}
+
+	/* The script takes the attribute away, and gives it to a case. */
+	.gslider-before-after-filter[hidden],
+	.gslider-before-after-case[hidden] {
+		display: none;
+	}
+
+	/* Paper has no use for them. */
+	@media print {
+
+		.gslider-before-after-filter {
+			display: none;
+		}
+	}
+
+	/* Heard when its text changes, never seen. */
+	.gslider-before-after-filter-status {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		margin: 0;
+		padding: 0;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+}
+
+.gslider-before-after-wrapper .gslider-before-after-filter-button {
+
+	/* Seen on any page: a dark edge with a light line around. */
+	&,
+	&:hover,
+	&:focus,
+	&:active {
+		box-sizing: border-box;
+		width: auto;
+		min-width: 44px;
+		max-width: 100%;
+		min-height: 36px;
+		margin: 0;
+		padding: 6px 16px;
+		border: 1px solid currentcolor;
+		border-radius: 999px;
+		background: #fff;
+		box-shadow: 0 0 0 1px #fff;
+		color: $dark;
+		font: inherit;
+		font-size: 14px;
+		font-weight: 600;
+		letter-spacing: inherit;
+		line-height: 1.4;
+		text-decoration: none;
+		text-transform: none;
+		overflow-wrap: anywhere;
+		cursor: pointer;
+
+		/* Some themes give these to their buttons. */
+		text-shadow: none;
+		transform: none;
+	}
+
+	/* The line stays whatever colors are set: not only a color tells it. */
+	&[aria-pressed="true"] {
+		border-color: transparent;
+		background: $dark;
+		color: #fff;
+		text-decoration-line: underline !important;
+		text-underline-offset: 3px;
+	}
+
+	&:focus-visible {
+
+		@include focus-ring;
+	}
+
+	/* No part of the line under the name. */
+	.gslider-before-after-filter-count {
+		display: inline-block;
+		margin-inline-start: 6px;
+		font-weight: 400;
+	}
+}

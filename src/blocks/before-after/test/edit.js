@@ -200,6 +200,7 @@ const BOTH = {
 	buttonNewTab: false,
 	buttonNofollow: false,
 	buttonSponsored: false,
+	categories: [],
 };
 
 beforeEach( () => {
@@ -323,6 +324,7 @@ it( 'has a placeholder for each missing image, then the comparison', () => {
 			buttonNewTab: false,
 			buttonNofollow: false,
 			buttonSponsored: false,
+			categories: [],
 		},
 	] );
 	expect( itemWrites() ).toHaveLength( 2 );

@@ -1118,6 +1118,7 @@ for ( const comparisons of [
 			buttonNewTab: true,
 			buttonNofollow: true,
 			buttonSponsored: true,
+			categories: [ 'Coast', 'City' ],
 			afterId: 12,
 			afterAlt: 'Kitchen, new',
 			afterVideoUrl: 'https://example.com/after.webm',
@@ -1182,6 +1183,7 @@ for ( const comparisons of [
 			buttonNewTab: false,
 			buttonNofollow: false,
 			buttonSponsored: false,
+			categories: [],
 			...comparisons[ index ],
 		};
 		for ( const key of [ 'captionHtml', 'textHtml' ] ) {

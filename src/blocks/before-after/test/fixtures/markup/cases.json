@@ -2538,6 +2538,39 @@
 		}
 	},
 	{
+		"name": "category-filter",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"collectionLayout": "grid",
+			"showCategoryFilter": true,
+			"categoryAllLabel": "Every &lt;b> place",
+			"items": [
+				{
+					"id": "case1",
+					"beforeUrl": "https://example.com/before.jpg",
+					"afterUrl": "https://example.com/after.jpg",
+					"categories": [ "Coast &amp; sea", "City" ]
+				},
+				{
+					"id": "missing1",
+					"beforeUrl": "https://example.com/lonely.jpg",
+					"categories": [ "Not shown" ]
+				},
+				{
+					"id": "case2",
+					"beforeUrl": "https://example.com/before.jpg",
+					"afterUrl": "https://example.com/after.jpg"
+				},
+				{
+					"id": "case3",
+					"beforeUrl": "https://example.com/before.jpg",
+					"afterUrl": "https://example.com/after.jpg",
+					"categories": [ "city", "CITY", " ", "&lt;b>Hill&lt;/b>" ]
+				}
+			]
+		}
+	},
+	{
 		"name": "carousel",
 		"attributes": {
 			"blockId": "gslider-before-after-1a2b3c4d",

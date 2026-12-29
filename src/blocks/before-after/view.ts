@@ -5,6 +5,7 @@
  */
 
 import initAutoSweep from './autoSweep';
+import { startCategoryFilter } from './categoryFilter';
 import { comparisonsOf, settingsOf } from './cases';
 import { followComparison, startComparison } from './compareTypes';
 import { startExpand } from './expand';
@@ -62,6 +63,7 @@ const start = () => {
 				startVideos( comparison ),
 			];
 		} );
+		stops.push( startCategoryFilter( wrapper ) );
 		started.set( wrapper, () => stops.forEach( ( stop ) => stop?.() ) );
 	} );
 };

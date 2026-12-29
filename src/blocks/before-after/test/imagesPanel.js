@@ -195,6 +195,7 @@ it( 'makes the first item with the first image, without its library text', () =>
 			buttonNewTab: false,
 			buttonNofollow: false,
 			buttonSponsored: false,
+			categories: [],
 		},
 	] );
 	// Every key is one that the attribute declares.
@@ -294,6 +295,7 @@ it( 'stores a removed image as 0 and an empty address', () => {
 			buttonNewTab: false,
 			buttonNofollow: false,
 			buttonSponsored: false,
+			categories: [],
 		},
 	] );
 } );
@@ -326,6 +328,7 @@ it( 'drops the alt text of a replaced image and leaves other keys and items', ()
 			buttonNewTab: false,
 			buttonNofollow: false,
 			buttonSponsored: false,
+			categories: [],
 			later: 'kept',
 		},
 		second,
@@ -358,6 +361,7 @@ it( 'drops the alt text of a replaced image and leaves other keys and items', ()
 			buttonNewTab: false,
 			buttonNofollow: false,
 			buttonSponsored: false,
+			categories: [],
 			later: 'kept',
 		},
 		second,

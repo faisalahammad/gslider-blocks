@@ -63,6 +63,7 @@ class ItemDefaultsTest {
 		'buttonNewTab' => false,
 		'buttonNofollow' => false,
 		'buttonSponsored' => false,
+		'categories' => array(),
 	);
 
 	/**
@@ -126,6 +127,7 @@ class ItemDefaultsTest {
 			'buttonNewTab' => true,
 			'buttonNofollow' => true,
 			'buttonSponsored' => true,
+			'categories' => array( 'Coast', ' City' ),
 		);
 		$this->assert_same( $item, ItemDefaults::complete( array_reverse( $item, true ) ), 'Stored values are kept, in the fixed order' );
 
@@ -175,6 +177,10 @@ class ItemDefaultsTest {
 			ItemDefaults::complete( array( 'details' => array( 'text', array( 'label' => 7, 'value' => array( 'x' ), 'more' => 1 ), null, array( 'value' => 'x' ) ) ) )['details'],
 			'A detail is a label and a value, and anything else in the list goes'
 		);
+		$this->assert_same( array( 'Coast', '7' ), ItemDefaults::complete( array( 'categories' => array( 'Coast', '', ' ', 7, null, array( 'x' ) ) ) )['categories'], 'A category is a text that is not empty' );
+		foreach ( array( 'Coast', 7, true, array( 'a' => 'Coast' ) ) as $stored ) {
+			$this->assert_same( array(), ItemDefaults::complete( array( 'categories' => $stored ) )['categories'], 'Only a list holds categories: ' . json_encode( $stored ) );
+		}
 		foreach ( array( 'text', 7, true, array( 'label' => 'a', 'value' => 'b' ), array( 'a' => array( 'label' => 'a', 'value' => 'b' ) ) ) as $stored ) {
 			$this->assert_same( array(), ItemDefaults::complete( array( 'details' => $stored ) )['details'], 'Only a list holds details: ' . json_encode( $stored ) );
 		}

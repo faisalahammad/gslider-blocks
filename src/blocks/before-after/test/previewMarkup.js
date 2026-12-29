@@ -32,6 +32,7 @@ import { isCarousel } from '../carouselSettings';
 import { caseName } from '../caseName';
 import Case from '../components/Case';
 import CaseCarousel from '../components/CaseCarousel';
+import CategoryFilter from '../components/CategoryFilter';
 import CaseList from '../components/CaseList';
 import shownComparisons from '../shownComparisons';
 import wrapperProps from '../wrapperProps';
@@ -52,7 +53,9 @@ const FOLDER = path.join( __dirname, 'fixtures/markup' );
 /** The media library adds the first on the page only. The slider of the canvas has no settings in the markup. */
 const PAGE_ONLY = {
 	img: [ 'srcset', 'sizes', 'width', 'height' ],
-	div: [ 'data-swiper-settings' ],
+	// The script shows the row, and the editor has no slugs.
+	div: [ 'data-swiper-settings', 'hidden', 'data-categories' ],
+	button: [ 'data-category' ],
 };
 
 // The editor draws an icon from the library, PHP prints the saved markup.
@@ -82,6 +85,10 @@ const print = ( { attributes: stored, media } ) => {
 			{ ...props }
 			className={ `${ className } wp-block-gslider-blocks-before-after` }
 		>
+			<CategoryFilter
+				attributes={ attributes }
+				items={ shown.map( ( { item } ) => item ) }
+			/>
 			{ isListed ? (
 				<Cases attributes={ attributes }>
 					{ shown.map( ( { item, compareType, ...kept }, index ) => (

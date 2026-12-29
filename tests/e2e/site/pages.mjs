@@ -2504,6 +2504,19 @@ const PAGES = {
 			)
 		),
 	],
+	// Seven cases of three categories: one has two, and one has none.
+	'before-after-filter': [
+		comparisons(
+			{ collectionLayout: 'grid', showCategoryFilter: true },
+			{ title: 'Beach', categories: [ 'Coast' ] },
+			{ title: 'Hall', categories: [ 'Old Town' ] },
+			{ title: 'Harbor', categories: [ 'coast', 'Old town' ] },
+			{ title: 'Pier', categories: [ 'Coast' ] },
+			{ title: 'Attic' },
+			{ title: 'Garden', categories: [ 'Green &amp; wild' ] },
+			{ title: 'Square', categories: [ 'Old Town' ] }
+		),
+	],
 	// The content of a case beside its comparison: as it is, the content first,
 	// in a column of 700 px, and with each other type. Wide, so that all but the
 	// third one have room.
