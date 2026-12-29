@@ -51,6 +51,19 @@ const frame = attributeSets( frameDefinitions, BLOCK_ID, {} );
 const caption = attributeSets( captionDefinitions, BLOCK_ID, {} );
 const { shown, empty, withoutDevices, onlyOn, everyBackground } = sets;
 
+/** Cases with the CSS of another case, which share its file. */
+export const sameAs = {
+	'gradient-custom-empty': 'gradient-picked',
+	empty: 'defaults',
+	'without-devices': 'defaults',
+	'labels-without-devices': 'defaults',
+	'handle-empty': 'defaults',
+	'frame-shadow-reset': 'defaults',
+	'frame-without-devices': 'defaults',
+	'caption-empty': 'defaults',
+	'caption-without-devices': 'defaults',
+};
+
 export default [
 	{ name: 'defaults', attributes: defaults },
 	{ name: 'shown', attributes: { ...defaults, ...shown } },

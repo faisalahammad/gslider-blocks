@@ -5,8 +5,9 @@
  * and tests/phpunit/Blocks/BeforeAfter/BeforeAfterRendererTest.php.
  *
  * An issue that adds or changes markup adds a case to `cases.json`, with its
- * setting on. A `.html` file is never edited by hand: to change one, delete it
- * and run this test, which writes it again. Then run the PHP test.
+ * setting on. A case that prints the markup of another one names it in `sameAs`
+ * and has no file. A `.html` file is never edited by hand: to change one, delete
+ * it and run this test, which writes it again. Then run the PHP test.
  */
 
 /**
@@ -71,7 +72,7 @@ describe( 'The markup of the editor preview', () => {
 		( name, markupCase ) => {
 			expect( () =>
 				expectFrozenFile(
-					path.join( FOLDER, `${ name }.html` ),
+					path.join( FOLDER, `${ markupCase.sameAs ?? name }.html` ),
 					markupForm( print( markupCase ), PAGE_ONLY )
 				)
 			).not.toThrow();
@@ -104,13 +105,18 @@ describe( 'The markup of the editor preview', () => {
 		);
 	} );
 
-	it( 'has one file for each case and no other', () => {
+	it( 'has one file for each different markup and no other', () => {
 		expect(
 			fs
 				.readdirSync( FOLDER )
 				.filter( ( file ) => file !== 'cases.json' )
 				.sort()
-		).toEqual( cases.map( ( { name } ) => `${ name }.html` ).sort() );
+		).toEqual(
+			cases
+				.filter( ( { sameAs } ) => ! sameAs )
+				.map( ( { name } ) => `${ name }.html` )
+				.sort()
+		);
 	} );
 
 	it( 'has the size of a library image, which keeps its place while it loads', () => {

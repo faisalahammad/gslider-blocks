@@ -157,6 +157,7 @@
 	},
 	{
 		"name": "refused-addresses",
+		"sameAs": "first-complete-item",
 		"attributes": {
 			"blockId": "gslider-before-after-1a2b3c4d",
 			"items": [
@@ -358,6 +359,7 @@
 	},
 	{
 		"name": "ids-that-are-no-numbers",
+		"sameAs": "first-complete-item",
 		"attributes": {
 			"blockId": "gslider-before-after-1a2b3c4d",
 			"items": [
@@ -426,6 +428,7 @@
 	},
 	{
 		"name": "move-on-unknown",
+		"sameAs": "first-complete-item",
 		"attributes": {
 			"blockId": "gslider-before-after-1a2b3c4d",
 			"moveOn": "swipe",
@@ -527,6 +530,7 @@
 	},
 	{
 		"name": "start-wrong-values",
+		"sameAs": "first-complete-item",
 		"attributes": {
 			"blockId": "gslider-before-after-1a2b3c4d",
 			"startPosition": {
@@ -618,6 +622,7 @@
 	},
 	{
 		"name": "direction-wrong-value",
+		"sameAs": "first-complete-item",
 		"attributes": {
 			"blockId": "gslider-before-after-1a2b3c4d",
 			"orientation": {
@@ -863,6 +868,7 @@
 	},
 	{
 		"name": "labels-unknown-values",
+		"sameAs": "first-complete-item",
 		"attributes": {
 			"blockId": "gslider-before-after-1a2b3c4d",
 			"labelPosition": "middle",
@@ -954,6 +960,7 @@
 	},
 	{
 		"name": "handle-unknown-shape",
+		"sameAs": "images-by-url",
 		"attributes": {
 			"blockId": "gslider-before-after-1a2b3c4d",
 			"items": [
@@ -1049,6 +1056,7 @@
 	},
 	{
 		"name": "handle-icon-without-room",
+		"sameAs": "handle-bar",
 		"attributes": {
 			"blockId": "gslider-before-after-1a2b3c4d",
 			"items": [
@@ -1225,6 +1233,7 @@
 	},
 	{
 		"name": "focus-point-none",
+		"sameAs": "first-complete-item",
 		"attributes": {
 			"blockId": "gslider-before-after-1a2b3c4d",
 			"items": [
@@ -1288,6 +1297,7 @@
 	},
 	{
 		"name": "caption-of-code-alone",
+		"sameAs": "first-complete-item",
 		"attributes": {
 			"blockId": "gslider-before-after-1a2b3c4d",
 			"items": [
@@ -1303,6 +1313,7 @@
 	},
 	{
 		"name": "caption-without-text",
+		"sameAs": "first-complete-item",
 		"attributes": {
 			"blockId": "gslider-before-after-1a2b3c4d",
 			"items": [

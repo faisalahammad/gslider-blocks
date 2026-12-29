@@ -147,8 +147,8 @@ So structure and behavior belong in `style.scss` and in the script. `blockStyle`
 | Where | What |
 | :--- | :--- |
 | `src/blocks/before-after/test/` | Unit tests of the script, the math, the editor and the saved content (`npm run test:js`) |
-| `src/blocks/before-after/test/fixtures/markup/` | The markup files: `cases.json` holds the attributes, one `.html` file per case the markup |
-| `src/blocks/before-after/test/blockStyle.js`, `test/fixtures/cases.js`, `test/fixtures/style/` | The block CSS for sets of attributes, one frozen `.txt` file per case |
+| `src/blocks/before-after/test/fixtures/markup/` | The markup files: `cases.json` holds the attributes, one `.html` file per case the markup. A case with the markup of another one names it in `sameAs` and has no file |
+| `src/blocks/before-after/test/blockStyle.js`, `test/fixtures/cases.js`, `test/fixtures/style/` | The block CSS for sets of attributes, one frozen `.txt` file per case. `sameAs` in `cases.js` lists the cases that share a file |
 | `src/blocks/before-after/test/fixtures/attributes.contract.json` | The released attributes; empty until the block is released |
 | `tests/phpunit/Blocks/BeforeAfter/` | PHP tests of the renderer and of `ItemDefaults` (`composer test`) |
 | `packages/mcp-server/scripts/test-generate.js` | The page generator (`npm --prefix packages/mcp-server run test:generate`) |

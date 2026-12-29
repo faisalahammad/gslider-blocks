@@ -44,5 +44,9 @@ build/
 # Storybook build output
 storybook-static/
 
+# Type declarations and source maps of the MCP server: built with it, not needed to run it
+/packages/mcp-server/dist/**/*.d.ts
+/packages/mcp-server/dist/**/*.map
+
 # Browser tests
 /tests/e2e/artifacts/

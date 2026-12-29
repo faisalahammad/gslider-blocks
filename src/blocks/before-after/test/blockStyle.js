@@ -6,22 +6,34 @@
 /**
  * External dependencies
  */
+const fs = require( 'fs' );
 const path = require( 'path' );
 
 /**
  * Internal dependencies
  */
 import generateBeforeAfterStyle from '../styling';
-import cases, { defaults } from './fixtures/cases';
+import cases, { defaults, sameAs } from './fixtures/cases';
 import { expectFrozenFile } from '../../../test/helpers/frozenFile';
+
+const FOLDER = path.join( __dirname, 'fixtures', 'style' );
 
 describe( 'Before/After blockStyle', () => {
 	// The helper throws when the text differs.
 	// eslint-disable-next-line jest/expect-expect
 	it.each( cases )( 'is the frozen one: $name', ( { name, attributes } ) => {
 		expectFrozenFile(
-			path.join( __dirname, 'fixtures', 'style', `${ name }.txt` ),
+			path.join( FOLDER, `${ sameAs[ name ] ?? name }.txt` ),
 			generateBeforeAfterStyle( attributes )
+		);
+	} );
+
+	it( 'has one file for each different CSS and no other', () => {
+		expect( fs.readdirSync( FOLDER ).sort() ).toEqual(
+			cases
+				.filter( ( { name } ) => ! sameAs[ name ] )
+				.map( ( { name } ) => `${ name }.txt` )
+				.sort()
 		);
 	} );
 

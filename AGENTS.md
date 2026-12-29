@@ -128,7 +128,7 @@ When developing or modifying code in this repository, reference the dedicated wo
     - `packages/mcp-server/`: Local Model Context Protocol (MCP) server for AI tool introspection.
       - Communicates over local `stdio` (zero cloud cost).
       - Exposes tools (`gslider_ping`, `gslider_list_blocks`, `gslider_get_block_schema`) and template resources (`gslider://templates/*`).
-      - Compiled output in `packages/mcp-server/dist/` is intentionally tracked in git for zero-build external AI execution.
+      - Compiled output in `packages/mcp-server/dist/` is intentionally tracked in git for zero-build external AI execution, without its type declarations and source maps.
       - Always run `npm test` inside `packages/mcp-server` to verify zero schema drift when updating block attributes.
     - `packages/zenlightbox/`: ZenLightbox, the lightbox library in TypeScript. It must be able to move to its own repository with no code change.
       - It is self-contained TypeScript: it imports nothing from `src/`, `includes/`, `@wordpress/*`, a plugin alias or Swiper, reads no path outside its folder, has no runtime dependency and names no block. No attribute name of old content is passed into it.

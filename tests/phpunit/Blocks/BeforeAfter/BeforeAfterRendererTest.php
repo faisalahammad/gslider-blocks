@@ -1071,7 +1071,7 @@ class BeforeAfterRendererTest {
 		foreach ( $cases as $case ) {
 			$GLOBALS['gslider_test_attachments'] = $case['media'] ?? array();
 			$this->assert_same(
-				$this->read_file( $folder . $case['name'] . '.html' ),
+				$this->read_file( $folder . ( $case['sameAs'] ?? $case['name'] ) . '.html' ),
 				$this->markup_form( BeforeAfterRenderer::render( $case['attributes'] ), $left_out ),
 				"The page has the markup of the editor preview: {$case['name']}"
 			);
