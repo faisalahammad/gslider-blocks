@@ -44,12 +44,6 @@ $dots: ".swiper-pagination:not(.swiper-pagination-progressbar, .swiper-paginatio
 		align-content: flex-start;
 	}
 
-	/* A split and a hero stretch what is in them. That would center the arrows. */
-	> .gslider-navigation-default-icon-wrapper,
-	> .gslider-navigation-custom-icon-wrapper {
-		width: auto;
-	}
-
 	/* Swiper hides these only in the slider, and they are beside it. */
 	&:has(> .swiper.swiper-pagination-disabled) > .swiper-pagination,
 	&:has(> .swiper.swiper-scrollbar-disabled) > .swiper-scrollbar {

@@ -96,6 +96,13 @@ test( 'the arrows and the dots show one case after the other', async ( {
 		)
 	).toBeLessThanOrEqual( 2 );
 
+	// The row of the dots has the whole block, also under arrows outside.
+	const [ block, row ] = [
+		await slider.root.boundingBox(),
+		await slider.root.locator( '> .swiper-pagination' ).boundingBox(),
+	];
+	expect( [ row.x, row.width ] ).toEqual( [ block.x, block.width ] );
+
 	await slider.next.click();
 	await expect.poll( place ).toBe( 1 );
 	await expect( slides.nth( 1 ) ).toBeInViewport( { ratio: 0.5 } );

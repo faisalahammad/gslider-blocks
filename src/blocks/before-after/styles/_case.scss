@@ -1,6 +1,39 @@
 @use "../../../carousel/styles/focus-ring" as *;
 
 /*
+ * A width for a block whose content has none. In a Row, a Stack or a floated
+ * group, which ask for one, it would be 0px wide, or as wide as its labels.
+ * The first column gives it one that can shrink, and the second one fills
+ * wider places.
+ */
+@mixin room {
+	display: grid;
+	grid-template-columns: minmax(0, 760px) minmax(0, 1fr);
+	flex-grow: 1;
+
+	/*
+	 * A theme can give it auto margins, which would leave it no width here. The
+	 * arrows and the pagination of a carousel have their place from the whole
+	 * block, and not from the columns, which end where its padding begins.
+	 */
+	> :where(:not(.swiper-pagination, [class*="icon-wrapper"])) {
+		grid-column: 1 / -1;
+		width: 100%;
+	}
+
+	/*
+	 * In a vertical Stack: as wide as the Stack, less its own margins, so that
+	 * its height is the one of its content. There, growing would make it higher.
+	 */
+	.is-vertical > & {
+		flex-grow: 0;
+		box-sizing: border-box;
+		width: 100%;
+		width: stretch;
+	}
+}
+
+/*
  * The content of a case: its default look, which a setting of the block
  * replaces. Fonts and text colors are the ones of the theme. It is not in the
  * frame, so it has the direction of the text around it.
@@ -26,22 +59,36 @@
 		background-color: rgb(128 128 128 / 12%);
 	}
 
+	/*
+	 * A query container has no width of its own, and a slider takes the one that
+	 * it has given to its slides.
+	 */
 	&.is-content-split,
-	&.is-content-hero {
+	&.is-content-hero,
+	&.is-cases-carousel {
 
-		/*
-		 * A query container has no width of its own. In a Stack or in a floated
-		 * group, which ask for one, the block would be 0px wide. The first column
-		 * gives it one that can shrink, and the second one fills wider places.
-		 */
-		display: grid;
-		grid-template-columns: minmax(0, 760px) minmax(0, 1fr);
-		flex-grow: 1;
+		@include room;
+	}
 
-		/* A theme can give it auto margins, which would leave it no width here. */
-		> * {
-			grid-column: 1 / -1;
-			width: 100%;
+	/* The pictures lie in a frame with a ratio, and give it no width. */
+	&.has-ratio-desktop {
+
+		@include room;
+	}
+
+	&.has-ratio-tablet {
+
+		@media (max-width: 1024px) {
+
+			@include room;
+		}
+	}
+
+	&.has-ratio-mobile {
+
+		@media (max-width: 767px) {
+
+			@include room;
 		}
 	}
 
@@ -97,18 +144,6 @@
 		&.is-split-bottom .gslider-before-after-case {
 			align-items: flex-end;
 		}
-	}
-
-	/*
-	 * In a vertical Stack: as wide as the Stack, less its own margins, so that
-	 * its height is the one of its content. There, growing would make it higher.
-	 */
-	.is-vertical > &.is-content-split,
-	.is-vertical > &.is-content-hero {
-		flex-grow: 0;
-		box-sizing: border-box;
-		width: 100%;
-		width: stretch;
 	}
 
 	:where(.gslider-before-after-content) {

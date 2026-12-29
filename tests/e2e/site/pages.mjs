@@ -1954,6 +1954,17 @@ const PAGES = {
 					...settings,
 				} )
 		),
+		// In a Row, which asks for a width: one with a ratio, and a carousel.
+		...[
+			comparison( {
+				aspectRatio: { Desktop: '16/9', Tablet: '', Mobile: '' },
+			} ),
+			comparisons( { collectionLayout: 'carousel' }, {}, {}, {} ),
+		].flatMap( ( block ) => [
+			'<!-- wp:group {"layout":{"type":"flex","flexWrap":"nowrap"}} --><div class="wp-block-group">',
+			block,
+			'</div><!-- /wp:group -->',
+		] ),
 	],
 	'before-after-frame': [
 		comparison( {

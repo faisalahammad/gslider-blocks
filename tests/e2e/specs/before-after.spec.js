@@ -1295,6 +1295,38 @@ test( 'before-after: the frame has the ratio of the device before the images arr
 	release();
 } );
 
+test( 'before-after: a frame with a ratio and a carousel fill a Row', async ( {
+	page,
+} ) => {
+	for ( const width of [ 1280, 390 ] ) {
+		await page.setViewportSize( { width, height: 844 } );
+		await page.goto( '/before-after-ratio/' );
+		const blocks = page.locator(
+			'.is-layout-flex > .gslider-before-after-wrapper'
+		);
+		await expect( blocks ).toHaveCount( 2 );
+		for ( const block of await blocks.all() ) {
+			await block.scrollIntoViewIfNeeded();
+			await expect
+				.poll( () =>
+					block.evaluate(
+						( wrapper ) =>
+							wrapper.offsetWidth -
+							wrapper.parentElement.clientWidth
+					)
+				)
+				.toBe( 0 );
+			// The arrows of the carousel stand beside its picture.
+			const frame = block
+				.locator( '.gslider-before-after-frame' )
+				.first();
+			expect( ( await frame.boundingBox() ).width ).toBeGreaterThan(
+				( await block.boundingBox() ).width * 0.8
+			);
+		}
+	}
+} );
+
 test( 'before-after: the browser loads a file as wide as the image is drawn', async ( {
 	page,
 } ) => {
