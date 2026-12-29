@@ -28,6 +28,7 @@ jest.mock( '../inspector/general/HandlePanel', () => () => null );
 jest.mock( '../inspector/general/ImageSettingsPanel', () => () => null );
 jest.mock( '../inspector/general/ImagesPanel', () => () => null );
 jest.mock( '../inspector/general/MotionPanel', () => () => null );
+jest.mock( '../inspector/general/PresetPanel', () => () => null );
 jest.mock( '../inspector/general/WatermarkPanel', () => () => null );
 jest.mock( '../inspector/styles/CaptionStylePanel', () => () => null );
 jest.mock( '../inspector/styles/FrameStylePanel', () => () => null );

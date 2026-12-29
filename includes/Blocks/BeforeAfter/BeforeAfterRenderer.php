@@ -1714,6 +1714,26 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
         }
 
         /**
+         * The classes of the preset and of its layout.
+         *
+         * They stay when the preset left the list. A name that is empty, or has other signs than
+         * lower-case letters, digits and hyphens, counts as the one of a block without it.
+         *
+         * @since 1.2.6
+         *
+         * @param array $attributes Block attributes.
+         * @return string Class names.
+         */
+        private static function preset_classes( array $attributes ): string {
+            $name_or = static function ( $name, string $fallback ): string {
+                return is_string( $name ) && preg_match( '/^[a-z0-9-]+$/D', $name ) ? sanitize_html_class( $name ) : $fallback;
+            };
+
+            return 'is-preset-' . $name_or( $attributes['presetStyle'] ?? '', 'slider' )
+                . ' has-layout-' . $name_or( $attributes['presetLayout'] ?? '', 'classic' );
+        }
+
+        /**
          * Builds the attributes of the wrapper.
          *
          * @since 1.2.6
@@ -1732,6 +1752,7 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
             $sweep     = self::sweep_path( $attributes );
             $scrolls   = CompareType::uses( $type, 'movement' ) && true === ( $attributes['moveWithScroll'] ?? false );
             $states    = array(
+                self::preset_classes( $attributes ),
                 CompareType::class_name( $type ),
                 'curve' === $type ? ( 'arc' === ( $attributes['curveShape'] ?? '' ) ? 'is-curve-arc' : 'is-curve-wave' ) : '',
                 CompareType::uses( $type, 'swapSides' ) && true === ( $attributes['swapSides'] ?? false ) ? 'is-swapped' : '',

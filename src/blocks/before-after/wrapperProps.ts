@@ -7,6 +7,7 @@ import { contentClasses } from './caseLayout';
 import { carouselControls, cleanName, isCarousel } from './carouselSettings';
 import type { LayoutAttributes } from './caseLayout';
 import { typeClass, compareTypeOf, usesFeature } from './compareTypes/features';
+import presetName from './presetName';
 import { startProperties } from './startPosition';
 import sweepPath from './sweepPath';
 import verticalClasses from './verticalClasses';
@@ -81,6 +82,8 @@ type CarouselClassAttributes = Pick<
  * @param attributes.blockId          ID of the block.
  * @param attributes.globalClass      Custom classes.
  * @param attributes.globalID         Custom HTML ID.
+ * @param attributes.presetStyle      Name of the preset.
+ * @param attributes.presetLayout     Name of its layout.
  * @param attributes.compareType      Type of the comparison.
  * @param attributes.curveShape       `wave` or `arc`.
  * @param attributes.swapSides        Whether the after image stands at the start.
@@ -109,6 +112,8 @@ const wrapperProps = (
 		blockId,
 		globalClass = '',
 		globalID,
+		presetStyle,
+		presetLayout,
 		compareType,
 		curveShape,
 		swapSides,
@@ -136,6 +141,8 @@ const wrapperProps = (
 			| 'blockId'
 			| 'globalClass'
 			| 'globalID'
+			| 'presetStyle'
+			| 'presetLayout'
 			| 'compareType'
 			| 'curveShape'
 			| 'swapSides'
@@ -173,6 +180,7 @@ const wrapperProps = (
 		moveWithScroll,
 	} );
 	const scrolls = uses( 'movement' ) && moveWithScroll === true;
+	const { preset, layout } = presetName( { presetStyle, presetLayout } );
 	const ratios = resolveByDevice( aspectRatio );
 	const controls =
 		isList && isCarousel( layoutAttributes )
@@ -183,6 +191,8 @@ const wrapperProps = (
 		className: [
 			'gslider-before-after-wrapper',
 			cleanName( blockId ),
+			`is-preset-${ preset }`,
+			`has-layout-${ layout }`,
 			typeClass( compareTypeOf( compareType ) ),
 			curveClass( compareType, curveShape ),
 			uses( 'swapSides' ) && swapSides === true ? 'is-swapped' : '',

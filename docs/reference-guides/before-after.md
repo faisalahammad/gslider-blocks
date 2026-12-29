@@ -50,6 +50,9 @@ The block is in the inserter, unless it is switched off in the dashboard. Its pr
 | `src/blocks/before-after/followScroll.ts` | Draws the labels of a wipe and the control of a fade again during that scroll |
 | `src/blocks/before-after/expand.ts`, `components/Expand.tsx`, `styles/_expand.scss` | The setting "Show Expand Button": `startExpand()` moves the comparison into a dialog and back |
 | `components/Case.tsx`, `components/CaseContent.tsx`, `styles/_case.scss` | The comparison with its content, as `BeforeAfterRenderer::render_case()` prints it |
+| `src/blocks/before-after/preset.ts`, `presets/` | The presets with their layouts, and in `presets/baseStyles.ts` the values each one starts from |
+| `src/blocks/before-after/presetName.ts`, `attributes/presetAttributes.ts` | The names of the preset and the layout; mirrors `BeforeAfterRenderer::preset_classes()` |
+| `inspector/general/PresetPanel.tsx`, `inspector/general/LayoutControls.tsx`, `components/PresetToolbar.tsx`, `useApplyPreset.ts` | Panel "Presets", the choice of a layout, the same presets in the toolbar, and one undo step per choice |
 | `components/caseFields.tsx` | The fields for the title and the text in the canvas of a selected block |
 | `caseLayout.ts`, `attributes/caseAttributes.ts`, `inspector/general/CasePanel.tsx` | The card, the tag of the title, and the panel "Case"; the CSS of a split case and of a hero is in `styling/buildCaseStyles.ts` |
 | `attributes/case{Card,Text,Button}Attributes.ts`, `styling/buildCase{Card,Text,Button}Styles.ts`, `styling/buildCaseTypography.ts`, `inspector/styles/Case{Card,Text,Button}StylePanel.tsx` | The look of the case: the three panels of the Styles tab |
@@ -86,7 +89,7 @@ There is one file per panel. Its attributes go into a file in `attributes/`, the
 ## 2. Markup
 
 ```html
-<div class="gslider-before-after-wrapper {blockId} is-type-wipe {globalClass} wp-block-gslider-blocks-before-after" id="{globalID}"
+<div class="gslider-before-after-wrapper {blockId} is-preset-slider has-layout-classic is-type-wipe {globalClass} wp-block-gslider-blocks-before-after" id="{globalID}"
   style="--gslider-ba-start-desktop:50%;--gslider-ba-start-tablet:50%;--gslider-ba-start-mobile:50%">
   <figure class="gslider-before-after">
     <div class="gslider-before-after-frame">
@@ -106,6 +109,7 @@ There is one file per panel. Its attributes go into a file in `attributes/`, the
 
 - **Which comparisons:** the block prints every entry of `items` that has both images. Without one it prints nothing. With three images an entry without the middle one is left out too, unless none has one: then all are a wipe.
 - **Several cases:** with more than one, the wrapper has the class `is-cases-stack` and holds `<div class="gslider-before-after-cases" role="list">`, with one `<div class="gslider-before-after-case" role="listitem">` per case, with or without content. One case prints no list. In a carousel the class is `is-cases-carousel`, and the cases are the slides of a `.swiper` region with arrows and pagination. The name of each range input ends in the title of its case, or in "case 2 of 5", where only the printed cases count.
+- **Preset and layout:** the two classes come from `presetStyle` and `presetLayout`, also when the preset left the list. A name that is empty, or has other signs than lower-case letters, digits and hyphens, counts as `slider` or `classic`. No other class of the wrapper starts with `has-layout-`.
 - **Which image:** `BeforeAfterRenderer::image_of()` decides. The attachment comes first; the stored address is used when the ID is 0 or the attachment is gone. An address that `esc_url()` refuses counts as no image.
 - **Library image:** printed by `wp_get_attachment_image()`, with `srcset`, `sizes`, `width` and `height`. An image without a stored size, such as an SVG, gets no `sizes`, so that the browser keeps its ratio.
 - **Image by address:** has none of these four attributes.
@@ -222,7 +226,7 @@ So structure and behavior belong in `style.scss` and in the script. `blockStyle`
 | Where | What |
 | :--- | :--- |
 | `src/blocks/before-after/test/` | Unit tests of the script, the math, the editor and the saved content (`npm run test:js`) |
-| `src/blocks/before-after/test/fixtures/markup/` | The markup files: `cases.json` holds the attributes, one `.html` file per case the markup. A case with the markup of another one names it in `sameAs` and has no file |
+| `src/blocks/before-after/test/fixtures/markup/` | The markup files: `cases.json` holds the attributes, one `.html` file per case the markup. A case with the markup of another one names it in `sameAs` and has no file. The files leave out the two classes of the default preset; both tests check them apart |
 | `src/blocks/before-after/test/blockStyle.js`, `test/fixtures/cases.js`, `test/fixtures/style/` | The block CSS for sets of attributes, one frozen `.txt` file per case. `sameAs` in `cases.js` lists the cases that share a file |
 | `src/blocks/before-after/test/fixtures/attributes.contract.json` | The released attributes; empty until the block is released |
 | `tests/phpunit/Blocks/BeforeAfter/` | PHP tests of the renderer and of `ItemDefaults` (`composer test`) |
@@ -230,7 +234,7 @@ So structure and behavior belong in `style.scss` and in the script. `blockStyle`
 | `tests/phpunit/RestApi/BlockParserTest.php` | The REST output and the generated defaults (`composer test`) |
 | `tests/e2e/specs/before-after.spec.js` | The block in a real browser, on the pages `before-after*` of `tests/e2e/site/`: mouse, finger, keys, Back button, two blocks, hidden containers, late images, a sticky bar, right-to-left, forced colors, reduced motion, no scripts (`npm run test:e2e -- -g before-after`) |
 | `tests/e2e/specs/before-after-video.spec.js` | Two videos: the button, the divider while they play, the step, the loop, the start in view, the large view and the place of the button. WebKit for Linux plays no files, so it skips them |
-| `tests/e2e/specs/editor.spec.js` | The inserter offers the block, and not while it is switched off in the dashboard; the first click only selects the block; a drag does not mark the post as changed; the images can be changed in a locked pattern |
+| `tests/e2e/specs/editor.spec.js` | The inserter offers the block, and not while it is switched off in the dashboard; the first click only selects the block; a drag does not mark the post as changed; the images can be changed in a locked pattern; the presets in the panel and in the toolbar |
 
 `test/fixtures/content/author.html` holds a block as the editor saves it. The browser tests store it as an Author, whose content WordPress filters, and the test "works on a page that an Author saves" uses that page. A new setting gets its own test in `before-after.spec.js`, and a page of its own when it needs one. See the [README of the browser tests](../../tests/e2e/README.md).
 
@@ -249,4 +253,5 @@ So structure and behavior belong in `style.scss` and in the script. `blockStyle`
 9. Text is escaped when it is printed. The script writes text only as text. Translated text is never stored.
 10. Scripts and styles load only on pages that have the block. A single comparison never loads the slider library.
 11. A new key of a comparison is added to `ItemDefaults`, to `items.ts` and to the page generator.
-12. Generated files are committed with the change: `npm run mcp:build`, `npm run defaults:generate`, `npm run makepot` when strings move, `npm run admin:build` when the dashboard changes.
+12. A preset is another design, and related designs are layouts of one preset. All of them set the same attributes, those of `presets/baseStyles.ts`. A new attribute goes there when it is look or layout, or into the list of `test/presets.js` when it is the author's own; the test names the one that is in neither.
+13. Generated files are committed with the change: `npm run mcp:build`, `npm run defaults:generate`, `npm run makepot` when strings move, `npm run admin:build` when the dashboard changes.

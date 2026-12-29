@@ -6,9 +6,11 @@
   "category": "gslider-blocks",
   "isDynamic": true,
   "slideField": "items",
-  "presets": [],
+  "presets": [
+    "slider"
+  ],
   "allowedEffects": {},
-  "totalAttributes": 473,
+  "totalAttributes": 475,
   "slideItemSchema": {
     "type": "object",
     "properties": {
@@ -470,6 +472,14 @@
           }
         }
       }
+    },
+    "presetStyle": {
+      "type": "string",
+      "default": "slider"
+    },
+    "presetLayout": {
+      "type": "string",
+      "default": "classic"
     },
     "compareType": {
       "type": "string",

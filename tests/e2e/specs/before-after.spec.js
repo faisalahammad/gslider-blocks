@@ -160,6 +160,18 @@ test( 'before-after: the keys of a range input move the divider, not the page', 
 	expect( await scrolled( page ) ).toBe( top );
 } );
 
+test( 'before-after: a block without a preset is a Slider with Classic', async ( {
+	page,
+} ) => {
+	const comparison = await open( page );
+	await expect( comparison.root ).toHaveClass(
+		/ is-preset-slider has-layout-classic /
+	);
+	await comparison.input.focus();
+	await page.keyboard.press( 'ArrowRight' );
+	await comparison.expectAt( 51 );
+} );
+
 test( 'before-after: the control and the divider agree after the Back button', async ( {
 	page,
 } ) => {

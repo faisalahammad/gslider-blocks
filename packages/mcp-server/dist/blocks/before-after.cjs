@@ -2281,6 +2281,15 @@ var motionAttributes = {
 };
 var motionAttributes_default = motionAttributes;
 
+// ../../src/blocks/before-after/attributes/presetAttributes.ts
+var presetAttributes = {
+  /** Name of the preset. An empty or unsafe one counts as `slider`. */
+  presetStyle: { type: "string", default: "slider" },
+  /** Name of its layout. An empty or unsafe one counts as `classic`. */
+  presetLayout: { type: "string", default: "classic" }
+};
+var presetAttributes_default = presetAttributes;
+
 // ../../src/blocks/before-after/attributes/watermarkAttributes.ts
 var watermarkAttributes = {
   /** `none`, `text` or `image` */
@@ -2323,6 +2332,7 @@ var attributes = {
   blockStyle: { type: "string", default: "" },
   preview: { type: "boolean", default: false },
   ...itemsAttributes_default,
+  ...presetAttributes_default,
   ...comparisonAttributes_default,
   ...labelAttributes_default,
   ...handleAttributes_default,

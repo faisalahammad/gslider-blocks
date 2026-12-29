@@ -31,6 +31,8 @@ return [
 	'blockStyle' => '',
 	'preview' => false,
 	'items' => [],
+	'presetStyle' => 'slider',
+	'presetLayout' => 'classic',
 	'compareType' => 'wipe',
 	'switchMode' => 'buttons',
 	'diagonalAngle' => [

@@ -1,10 +1,10 @@
 /* eslint-disable import/no-unresolved */
 /**
  * Before/After Block - Inspector
- * General tab: the images with their texts, the order of the cases and their
- * carousel, the case around them, how they are compared, what stands on them and
- * how the divider moves by itself. Style tab: how that looks. Advanced tab: the
- * wrapper, as in every block.
+ * General tab: the presets, the images with their texts, the order of the cases
+ * and their carousel, the case around them, how they are compared, what stands on
+ * them and how the divider moves by itself. Style tab: how that looks. Advanced
+ * tab: the wrapper, as in every block.
  */
 
 import { useState, memo } from '@wordpress/element';
@@ -24,6 +24,7 @@ import ImageSettingsPanel from './inspector/general/ImageSettingsPanel';
 import ImagesPanel from './inspector/general/ImagesPanel';
 import LabelsPanel from './inspector/general/LabelsPanel';
 import MotionPanel from './inspector/general/MotionPanel';
+import PresetPanel from './inspector/general/PresetPanel';
 import WatermarkPanel from './inspector/general/WatermarkPanel';
 import CaseCardStylePanel from './inspector/styles/CaseCardStylePanel';
 import CaseTextStylePanel from './inspector/styles/CaseTextStylePanel';
@@ -94,6 +95,12 @@ const Inspector = ( {
 		<InspectorControl
 			generalControls={
 				<>
+					<PresetPanel
+						attributes={ attributes }
+						setAttributes={ setAttributes }
+						openPanel={ openPanel }
+						onTogglePanel={ togglePanel }
+					/>
 					<ImagesPanel
 						// A half typed address belongs to the case it was typed for.
 						key={ `images-${ selectedCase }` }

@@ -2044,19 +2044,12 @@ test( 'a mouse press on a slide or a thumbnail selects the image slider', async 
 } );
 
 /**
- * Opens the page "before-after" in the editor.
+ * The comparison in the editor that is open.
  *
  * @param {Object} page Playwright page.
- * @return {Promise<Object>} The frame of the comparison, and what the editor says.
+ * @return {Promise<Object>} Its frame, and what the editor says.
  */
-const openComparison = async ( page ) => {
-	await signIn( page );
-	const response = await page.request.get(
-		'/wp-json/wp/v2/pages?slug=before-after'
-	);
-	const [ { id } ] = await response.json();
-	await page.goto( `/wp-admin/post.php?post=${ id }&action=edit` );
-	await editorReady( page );
+const comparisonIn = async ( page ) => {
 	const frame = page
 		.frameLocator( 'iframe[name="editor-canvas"]' )
 		.locator( '.gslider-before-after-frame' );
@@ -2085,6 +2078,38 @@ const openComparison = async ( page ) => {
 				window.wp.data.select( 'core/editor' ).isEditedPostDirty()
 			),
 	};
+};
+
+// Opens the page "before-after" in the editor.
+const openComparison = async ( page ) => {
+	await signIn( page );
+	const response = await page.request.get(
+		'/wp-json/wp/v2/pages?slug=before-after'
+	);
+	const [ { id } ] = await response.json();
+	await page.goto( `/wp-admin/post.php?post=${ id }&action=edit` );
+	await editorReady( page );
+	return comparisonIn( page );
+};
+
+// Puts a comparison into a new post.
+const newComparison = async ( page ) => {
+	await openEditor( page, '/wp-admin/post-new.php' );
+	await page.evaluate( () => {
+		const images = '/wp-content/plugins/gslider-blocks/assets/images';
+		window.wp.data.dispatch( 'core/block-editor' ).insertBlock(
+			window.wp.blocks.createBlock( 'gslider-blocks/before-after', {
+				items: [
+					{
+						id: 'k3v9x2pq',
+						beforeUrl: `${ images }/patterns/before-after-1-before.svg`,
+						afterUrl: `${ images }/patterns/before-after-1-after.svg`,
+					},
+				],
+			} )
+		);
+	} );
+	return comparisonIn( page );
 };
 
 test( 'the first click on a comparison only selects the block', async ( {
@@ -2160,6 +2185,64 @@ test( 'a comparison takes an alternative text and swaps its images', async ( {
 		window.wp.data.dispatch( 'core/editor' ).undo()
 	);
 	await expect.poll( images ).toEqual( typed );
+} );
+
+test( 'a comparison lists its presets in the panel and in the toolbar', async ( {
+	page,
+} ) => {
+	const { frame, selected } = await newComparison( page );
+	await frame.click( { position: { x: 20, y: 20 } } );
+	await expect.poll( selected ).toBe( 'gslider-blocks/before-after' );
+	await page.evaluate( () =>
+		window.wp.data
+			.dispatch( 'core/edit-post' )
+			.openGeneralSidebar( 'edit-post/block' )
+	);
+	const settings = page.getByRole( 'region', { name: 'Editor settings' } );
+	await settings
+		.getByRole( 'button', { name: 'Presets', exact: true } )
+		.click();
+	const cards = settings.locator( '.gslider-preset-selector-card' );
+	await expect( cards.first() ).toHaveAttribute( 'aria-pressed', 'true' );
+	const names = await settings
+		.locator( '.gslider-preset-selector-label' )
+		.allTextContents();
+	expect( names[ 0 ] ).toBe( 'Slider' );
+	// The label of a select is not tied to it.
+	const layout = settings
+		.locator( '.gslider-select-control' )
+		.filter( { hasText: 'Layout' } )
+		.locator( 'select' );
+	await expect( layout ).toHaveCount( 0 );
+
+	// A setting that is no longer the one of the preset, then the preset again.
+	const type = () =>
+		page.evaluate(
+			() =>
+				window.wp.data.select( 'core/block-editor' ).getSelectedBlock()
+					.attributes.compareType
+		);
+	await page.evaluate( () => {
+		const { select, dispatch } = window.wp.data;
+		dispatch( 'core/block-editor' ).updateBlockAttributes(
+			select( 'core/block-editor' ).getSelectedBlockClientId(),
+			{ compareType: 'fade' }
+		);
+	} );
+	await page
+		.getByRole( 'toolbar', { name: 'Block tools' } )
+		.getByRole( 'button', { name: 'Preset', exact: true } )
+		.click();
+	const entries = page
+		.getByRole( 'menu', { name: 'Preset', exact: true } )
+		.getByRole( 'menuitem' );
+	expect( await entries.allTextContents() ).toEqual( names );
+	await entries.first().click();
+	await expect.poll( type ).toBe( 'wipe' );
+	await page.evaluate( () =>
+		window.wp.data.dispatch( 'core/editor' ).undo()
+	);
+	await expect.poll( type ).toBe( 'fade' );
 } );
 
 test( 'the images of a comparison can be changed in a locked pattern', async ( {

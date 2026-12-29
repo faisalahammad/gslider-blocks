@@ -22,6 +22,7 @@ import { createReduxStore, register } from '@wordpress/data';
 import attributeDefinitions from '../attributes';
 import Edit from '../edit';
 import { CENTER } from '../items';
+import { BEFORE_AFTER_PRESETS } from '../preset';
 
 /** The keys of the middle image in a comparison of two images. */
 const NO_MIDDLE = {
@@ -155,8 +156,9 @@ const titles = () =>
 		...container.querySelectorAll( '.gslider-before-after-sides button' ),
 	].map( ( { textContent } ) => textContent );
 
+/** The buttons for the images: the menu of the presets has an icon. */
 const toolbar = () =>
-	[ ...container.querySelectorAll( 'nav button' ) ].map(
+	[ ...container.querySelectorAll( 'nav button:not([aria-label])' ) ].map(
 		( { textContent } ) => textContent
 	);
 
@@ -466,7 +468,7 @@ it( 'has the classes and the start position of the page on the wrapper', () => {
 	render();
 	const wrapper = container.querySelector( '.gslider-before-after-wrapper' );
 	expect( wrapper.className ).toBe(
-		'gslider-before-after-wrapper gslider-before-after-abcdef12 is-type-wipe mine other'
+		'gslider-before-after-wrapper gslider-before-after-abcdef12 is-preset-slider has-layout-classic is-type-wipe mine other'
 	);
 	expect(
 		wrapper.style.getPropertyValue( '--gslider-ba-start-mobile' )
@@ -1311,4 +1313,27 @@ describe( 'Several cases', () => {
 		renderThree( { compareType: 'three', items: THREE.slice( 0, 2 ) } );
 		expect( hint() ).toEqual( [ false, false ] );
 	} );
+} );
+
+it( 'has the presets as a menu in the toolbar, also before the images are there', async () => {
+	attributes = { ...attributes, compareType: 'fade', beforeLabel: '2019' };
+	render();
+	const menu = () =>
+		container.querySelector( 'nav button[aria-label="Preset"]' );
+	await act( async () => menu().click() );
+	const entries = [ ...document.querySelectorAll( '[role^="menuitem"]' ) ];
+	expect( entries.map( ( { textContent } ) => textContent ) ).toEqual(
+		BEFORE_AFTER_PRESETS.map( ( { label } ) => label )
+	);
+	await act( async () => entries[ 0 ].click() );
+	expect( attributes ).toMatchObject( {
+		compareType: 'wipe',
+		beforeLabel: '2019',
+		presetStyle: 'slider',
+		presetLayout: 'classic',
+	} );
+
+	attributes = { ...attributes, preview: true };
+	render();
+	expect( menu() ).toBeNull();
 } );

@@ -25,6 +25,7 @@ import CaseCarousel from './components/CaseCarousel';
 import CaseList from './components/CaseList';
 import EditorCase from './components/EditorCase';
 import ImageToolbar from './components/ImageToolbar';
+import PresetToolbar from './components/PresetToolbar';
 import useEditorSlider from './components/useEditorSlider';
 import { chosenSides, imagesOf, shownItem } from './filterType';
 import Inspector from './inspector';
@@ -384,6 +385,12 @@ export default function Edit( {
 					sides={ shownSides }
 					onSelect={ chooseImage }
 					onSwap={ sides.length > 1 ? swapImages : undefined }
+				/>
+			) }
+			{ ! preview && (
+				<PresetToolbar
+					attributes={ attributes }
+					setAttributes={ setAttributes }
 				/>
 			) }
 			{ attributes.blockStyle && (

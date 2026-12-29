@@ -26,7 +26,8 @@
  * The files of these cases are checked here and by src/blocks/before-after/test/previewMarkup.js.
  * An issue that adds or changes markup adds a case to cases.json, with its setting on. A .html
  * file is never edited by hand: to change one, delete it and run the JavaScript test, which
- * writes it again. This test writes no file.
+ * writes it again. This test writes no file. The files leave out the classes of the default
+ * preset, which nearly every case has.
  *
  * @package GSlider\Tests\Blocks
  */
@@ -369,6 +370,7 @@ class BeforeAfterRendererTest {
 	public function run_all_tests(): void {
 		$this->test_markup();
 		$this->test_wrapper();
+		$this->test_preset();
 		$this->test_direction();
 		$this->test_start_position();
 		$this->test_move_on();
@@ -422,7 +424,7 @@ class BeforeAfterRendererTest {
 	public function test_markup(): void {
 		$html = $this->render( array(), array( 'blockId' => 'gslider-before-after-1a2b3c4d' ) );
 		$this->assert_same(
-			'<div class="gslider-before-after-wrapper gslider-before-after-1a2b3c4d is-type-wipe wp-block-gslider-blocks-before-after" style="--gslider-ba-start-desktop:50%;--gslider-ba-start-tablet:50%;--gslider-ba-start-mobile:50%">'
+			'<div class="gslider-before-after-wrapper gslider-before-after-1a2b3c4d is-preset-slider has-layout-classic is-type-wipe wp-block-gslider-blocks-before-after" style="--gslider-ba-start-desktop:50%;--gslider-ba-start-tablet:50%;--gslider-ba-start-mobile:50%">'
 			. '<figure class="gslider-before-after">'
 			. '<div class="gslider-before-after-frame swiper-no-swiping">'
 			. '<img src="https://example.com/before.jpg" class="gslider-before-after-image is-before" alt="" loading="lazy" decoding="async" draggable="false">'
@@ -452,7 +454,7 @@ class BeforeAfterRendererTest {
 				'globalID'    => 'top"pair',
 			)
 		);
-		$this->assert_true( false !== strpos( $html, 'class="gslider-before-after-wrapper gslider-before-after-1a2b3c4donclickx is-type-wipe mine script other wp-block-' ), 'The block ID and the custom classes are sanitized' );
+		$this->assert_true( false !== strpos( $html, 'class="gslider-before-after-wrapper gslider-before-after-1a2b3c4donclickx is-preset-slider has-layout-classic is-type-wipe mine script other wp-block-' ), 'The block ID and the custom classes are sanitized' );
 		$this->assert_true( false !== strpos( $html, ' id="toppair"' ), 'The custom ID is sanitized' );
 
 		$wrong = $this->render(
@@ -464,12 +466,31 @@ class BeforeAfterRendererTest {
 				'swapSides'   => 'false',
 			)
 		);
-		$this->assert_true( 0 === strpos( $wrong, '<div class="gslider-before-after-wrapper is-type-wipe wp-block-' ) && false === strpos( $wrong, ' id=' ), 'Attributes of another shape are left out' );
+		$this->assert_true( 0 === strpos( $wrong, '<div class="gslider-before-after-wrapper is-preset-slider has-layout-classic is-type-wipe wp-block-' ) && false === strpos( $wrong, ' id=' ), 'Attributes of another shape are left out' );
 
 		$swapped = $this->render( array(), array( 'swapSides' => true ) );
-		$this->assert_true( 0 === strpos( $swapped, '<div class="gslider-before-after-wrapper is-type-wipe is-swapped wp-block-' ), 'Swap Sides adds a class' );
+		$this->assert_true( 0 === strpos( $swapped, '<div class="gslider-before-after-wrapper is-preset-slider has-layout-classic is-type-wipe is-swapped wp-block-' ), 'Swap Sides adds a class' );
 		$this->assert_same( $this->render(), str_replace( ' is-swapped', '', $swapped ), 'Swap Sides changes nothing else in the markup' );
 		$this->assert_same( $this->render(), $this->render( array(), array( 'swapSides' => false ) ), 'Without Swap Sides nothing is added' );
+	}
+
+	/**
+	 * The classes of the preset and its layout.
+	 *
+	 * @return void
+	 */
+	public function test_preset(): void {
+		$classes = function ( array $attributes ): string {
+			preg_match( '/^<div class="gslider-before-after-wrapper (.*?) is-type-wipe /', $this->render( array(), $attributes ), $match );
+			return $match[1] ?? 'no wrapper';
+		};
+		$default = 'is-preset-slider has-layout-classic';
+		$this->assert_same( $default, $classes( array() ), 'A block saved without a preset has the classes of the default' );
+		$this->assert_same( 'is-preset-side-by-side has-layout-cards-2', $classes( array( 'presetStyle' => 'side-by-side', 'presetLayout' => 'cards-2' ) ), 'Valid names are printed, also of a preset that is not in the list' );
+		foreach ( array( '', 'Case', 'a b', "fade\n", 'x" onclick="y', '%41', array( 'fade' ), 5, null ) as $name ) {
+			$this->assert_same( $default, $classes( array( 'presetStyle' => $name, 'presetLayout' => $name ) ), 'Any other name counts as the default' );
+		}
+		$this->assert_same( 'is-preset-slider has-layout-track', $classes( array( 'presetStyle' => 'A', 'presetLayout' => 'track' ) ), 'Each name is checked by itself' );
 	}
 
 	/**
@@ -1318,7 +1339,7 @@ class BeforeAfterRendererTest {
 		);
 
 		preg_match( '/^<div ([^>]*)>/', $html, $wrapper );
-		$this->assert_true( false !== strpos( $wrapper[1], 'class="gslider-before-after-wrapper gslider-1a2b3c4d is-type-wipe is-cases-carousel is-mode-carousel outside center mine two has-pagination wp-block-gslider-blocks-before-after"' ), 'The classes of the wrapper, in the order of every carousel' );
+		$this->assert_true( false !== strpos( $wrapper[1], 'class="gslider-before-after-wrapper gslider-1a2b3c4d is-preset-slider has-layout-classic is-type-wipe is-cases-carousel is-mode-carousel outside center mine two has-pagination wp-block-gslider-blocks-before-after"' ), 'The classes of the wrapper, in the order of every carousel' );
 		$this->assert_true( false !== strpos( $wrapper[1], ' id="cases"' ) && false !== strpos( $wrapper[1], '--gslider-ba-start-desktop:50%' ), 'The wrapper has the ID and the start position' );
 		$this->assert_true( false !== strpos( $html, '><div class="swiper" role="region" aria-label="Before and after cases"><div class="swiper-wrapper"><div class="swiper-slide gslider-before-after-case"><figure' ), 'The slides are in a region with a name' );
 		$this->assert_same( 0, preg_match( '/role="list/', $html ), 'It is no list' );
@@ -1565,7 +1586,7 @@ class BeforeAfterRendererTest {
 	 */
 	public function test_handle(): void {
 		$classes = static function ( string $html ): string {
-			preg_match( '/^<div class="gslider-before-after-wrapper is-type-wipe ?(.*?) ?wp-block-/', $html, $match );
+			preg_match( '/^<div class="gslider-before-after-wrapper is-preset-slider has-layout-classic is-type-wipe ?(.*?) ?wp-block-/', $html, $match );
 			return $match[1] ?? 'no wrapper';
 		};
 		$input = static function ( string $html ): string {
@@ -1778,7 +1799,7 @@ class BeforeAfterRendererTest {
 		$side = array( 'compareType' => 'sideBySide' );
 		$html = $this->render( array(), array( 'afterLabel' => '<b>New</b>' ) + $side );
 		$this->assert_same(
-			'<div class="gslider-before-after-wrapper is-type-side-by-side wp-block-gslider-blocks-before-after">'
+			'<div class="gslider-before-after-wrapper is-preset-slider has-layout-classic is-type-side-by-side wp-block-gslider-blocks-before-after">'
 			. '<figure class="gslider-before-after"><div class="gslider-before-after-frame">'
 			. '<div class="gslider-before-after-side is-before"><span class="gslider-before-after-label is-before">Before</span>' . $this->image( $html, 'before' ) . '</div>'
 			. '<div class="gslider-before-after-side is-after"><span class="gslider-before-after-label is-after">&lt;b&gt;New&lt;/b&gt;</span>' . $this->image( $html, 'after' ) . '</div>'
@@ -1959,7 +1980,7 @@ class BeforeAfterRendererTest {
 				'moveOn'        => 'hover',
 			)
 		);
-		$this->assert_true( 0 === strpos( $html, '<div class="gslider-before-after-wrapper is-type-three wp-block-' ), 'It has the class of its type, and none for a hover' );
+		$this->assert_true( 0 === strpos( $html, '<div class="gslider-before-after-wrapper is-preset-slider has-layout-classic is-type-three wp-block-' ), 'It has the class of its type, and none for a hover' );
 		$this->assert_true( false !== strpos( $html, 'style="--gslider-ba-start-desktop:33%;--gslider-ba-start-tablet:33%;--gslider-ba-start-mobile:33%;--gslider-ba-position-2:67%"' ), 'The dividers start at 33 and 67, whatever start is stored' );
 		preg_match_all( '/<img[^>]* class="([^"]*)" alt="([^"]*)"/', $html, $images );
 		$this->assert_same( array( 'Old', 'Half &quot;done&quot;', 'New' ), $images[2], 'Three images in their order, with their alt texts' );
@@ -2139,9 +2160,19 @@ class BeforeAfterRendererTest {
 		);
 		foreach ( $cases as $case ) {
 			$GLOBALS['gslider_test_attachments'] = $case['media'] ?? array();
+			$html = BeforeAfterRenderer::render( $case['attributes'] );
+			if ( ! isset( $case['attributes']['presetStyle'] ) && ! isset( $case['attributes']['presetLayout'] ) ) {
+				$this->assert_true(
+					1 === preg_match( '/^<div class="gslider-before-after-wrapper( gslider-before-after-[a-z0-9]+)? is-preset-slider has-layout-classic is-type-/', $html )
+						&& 2 === preg_match_all( '/is-preset-|has-layout-/', $html ),
+					"The classes of the default preset are there once, after the block ID: {$case['name']}"
+				);
+			}
+			// A sample would say the two classes again and again. The check above has them.
+			$html = str_replace( ' is-preset-slider has-layout-classic', '', $html );
 			$this->assert_same(
 				$this->read_file( $folder . ( $case['sameAs'] ?? $case['name'] ) . '.html' ),
-				$this->markup_form( BeforeAfterRenderer::render( $case['attributes'] ), $left_out ),
+				$this->markup_form( $html, $left_out ),
 				"The page has the markup of the editor preview: {$case['name']}"
 			);
 		}

@@ -8,6 +8,9 @@
  * setting on. A case that prints the markup of another one names it in `sameAs`
  * and has no file. A `.html` file is never edited by hand: to change one, delete
  * it and run this test, which writes it again. Then run the PHP test.
+ *
+ * The files leave out the classes of the default preset, which nearly every case
+ * has. A case with another preset or layout keeps its classes.
  */
 
 /**
@@ -54,6 +57,9 @@ const PAGE_ONLY = {
 
 // The editor draws an icon from the library, PHP prints the saved markup.
 keepLibrary( require( '../../../../assets/icon-library/font-awesome.json' ) );
+
+/** What both tests take out of the wrapper: a sample would say it again and again. */
+const DEFAULT_PRESET_CLASSES = ' is-preset-slider has-layout-classic';
 
 const defaults = Object.fromEntries(
 	Object.entries( attributeDefinitions ).map( ( [ name, definition ] ) => [
@@ -109,7 +115,13 @@ describe( 'The markup of the editor preview', () => {
 			expect( () =>
 				expectFrozenFile(
 					path.join( FOLDER, `${ markupCase.sameAs ?? name }.html` ),
-					markupForm( print( markupCase ), PAGE_ONLY )
+					markupForm(
+						print( markupCase ).replace(
+							DEFAULT_PRESET_CLASSES,
+							''
+						),
+						PAGE_ONLY
+					)
 				)
 			).not.toThrow();
 		}
@@ -197,6 +209,23 @@ describe( 'The markup of the editor preview', () => {
 		expect( print2( { paginationType: 'scrollbar' } ) ).toContain(
 			'<div class="swiper-scrollbar gslider-carousel-scrollbar is-outside" data-label="Carousel position" data-value-text="Slide %1$s of %2$s"></div>'
 		);
+	} );
+
+	it( 'has the classes of the default preset once in every case, after the block ID', () => {
+		cases
+			.filter(
+				( { attributes: { presetStyle, presetLayout } } ) =>
+					! presetStyle && ! presetLayout
+			)
+			.forEach( ( markupCase ) => {
+				const html = print( markupCase );
+				expect( html ).toMatch(
+					/^<div [^>]*class="gslider-before-after-wrapper( gslider-before-after-[a-z0-9]+)? is-preset-slider has-layout-classic is-type-/
+				);
+				expect( html.match( /is-preset-|has-layout-/g ) ).toHaveLength(
+					2
+				);
+			} );
 	} );
 
 	it( 'draws an icon as it is saved for the page', () => {
