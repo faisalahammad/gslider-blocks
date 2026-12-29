@@ -55,7 +55,12 @@ const FOLDER = path.join( __dirname, 'fixtures/markup' );
 const PAGE_ONLY = {
 	img: [ 'srcset', 'sizes', 'width', 'height' ],
 	// The script shows the row, and the editor has no slugs.
-	div: [ 'data-swiper-settings', 'hidden', 'data-categories' ],
+	div: [
+		'data-swiper-settings',
+		'hidden',
+		'data-categories',
+		'data-slide-index',
+	],
 	button: [ 'data-category' ],
 };
 
@@ -91,7 +96,11 @@ const print = ( { attributes: stored, media } ) => {
 				items={ shown.map( ( { item } ) => item ) }
 			/>
 			{ isListed ? (
-				<Cases attributes={ attributes }>
+				<Cases
+					attributes={ attributes }
+					items={ shown.map( ( { item } ) => item ) }
+					media={ media }
+				>
 					{ shown.map( ( { item, compareType, ...kept }, index ) => (
 						<Case
 							key={ index }

@@ -74,6 +74,8 @@ type CarouselClassAttributes = Pick<
 	| 'navigationArrowPositionType'
 	| 'navigationArrowVisibility'
 	| 'showCaseCount'
+	| 'showThumbsNav'
+	| 'thumbStripSize'
 >;
 
 /**
@@ -242,6 +244,8 @@ const wrapperProps = (
 			controls?.hasArrows && controls.isOnHover
 				? 'has-arrows-on-hover'
 				: '',
+			controls?.hasThumbs ? 'has-thumb-strip' : '',
+			controls?.isThumbsFill ? 'is-thumbs-fill' : '',
 			controls?.hasPagination ? 'has-pagination' : '',
 		]
 			// PHP takes a class named 0 for an empty one.

@@ -419,6 +419,7 @@ class BeforeAfterRendererTest {
 		$this->test_cases();
 		$this->test_carousel();
 		$this->test_case_count();
+		$this->test_thumb_strip();
 		$this->test_image_of_a_side();
 		$this->test_image_size();
 		$this->test_sizes();
@@ -1600,7 +1601,6 @@ class BeforeAfterRendererTest {
 			'carouselMode'      => 'marquee',
 			'carouselEffect'    => 'fade',
 			'carouselDirection' => 'vertical',
-			'showThumbsNav'     => true,
 		);
 		$this->assert_same( $render(), $render( $moving ), 'What this block has no setting for changes nothing' );
 
@@ -1668,6 +1668,71 @@ class BeforeAfterRendererTest {
 		$this->assert_same( array( true, true, true ), $dots( $without ), 'Without the count the dots stay' );
 		$this->assert_same( $four, str_replace( '</div><div class="gslider-navigation-', '</div><span class="gslider-before-after-count" aria-hidden="true" dir="ltr">01 / 04</span><div class="gslider-navigation-', $render( 4, array( 'showCaseCount' => false ) ) ), 'The count is all that the setting adds' );
 		$GLOBALS['is_admin_mock'] = null;
+	}
+
+	/**
+	 * The thumbnails under a carousel. The markup of the strip is in ThumbStripBuilderTest.
+	 *
+	 * @return void
+	 */
+	public function test_thumb_strip(): void {
+		$library                             = $GLOBALS['gslider_test_attachments'];
+		$GLOBALS['is_admin_mock']            = true;
+		$GLOBALS['gslider_test_attachments'] = array(
+			13 => array(
+				'url'   => 'https://example.com/library.jpg',
+				'alt'   => 'From the library',
+				'sizes' => array(
+					'thumbnail' => array(
+						'url'    => 'https://example.com/library-150x150.jpg',
+						'width'  => 150,
+						'height' => 150,
+					),
+				),
+			),
+		);
+
+		$items  = array(
+			array( 'title' => 'Hall & <b>stairs</b>' ) + self::BY_URL,
+			array( 'title' => 'Not shown' ),
+			array( 'afterId' => 13 ) + self::BY_URL,
+			array( 'title' => 'Garden' ) + self::BY_URL,
+		);
+		$render = static function ( array $attributes = array() ) use ( $items ): string {
+			return BeforeAfterRenderer::render(
+				$attributes + array(
+					'blockId'          => 'gslider-1a2b3c4d',
+					'collectionLayout' => 'carousel',
+					'showThumbsNav'    => true,
+					'items'            => $items,
+				)
+			);
+		};
+		$html   = $render();
+
+		$this->assert_same( 1, preg_match( '#</div></div>\s*<aside class="gslider-post-thumbs gslider-before-after-thumbs swiper" aria-label="Case thumbnails">(.*)</aside>\s*<div class="gslider-navigation-#s', $html, $strip ), 'The strip stands between the slides and the controls' );
+		preg_match_all( '/ data-slide-index="(\d+)"/', $strip[1], $places );
+		preg_match_all( '#<div class="gslider-queue-thumb"><img [^>]*src="([^"]*)"#', $strip[1], $images );
+		preg_match_all( '#<h4 class="gslider-queue-title">(.*?)</h4>#', $strip[1], $labels );
+		$this->assert_same( array( '0', '1', '2' ), $places[1], 'A case that is left out has no thumbnail, and takes no number' );
+		$this->assert_same( 3, substr_count( $html, '"swiper-slide gslider-before-after-case"' ), 'There are as many slides' );
+		$this->assert_same( array( self::BY_URL['afterUrl'], 'https://example.com/library-150x150.jpg', self::BY_URL['afterUrl'] ), $images[1], 'They show the after images, small ones of the library' );
+		$this->assert_same( array( 'Hall &amp; &lt;b&gt;stairs&lt;/b&gt;', 'Case 2', 'Garden' ), $labels[1], 'Each has the title of its case, as text, or its place' );
+		$this->assert_same( array( 3, 3 ), array( substr_count( $strip[1], ' alt=""' ), substr_count( $strip[1], ' loading="lazy"' ) ), 'The images are decoration and load late' );
+		$this->assert_true( false !== strpos( $html, ' is-mode-carousel outside center has-thumb-strip has-pagination ' ), 'The wrapper has the class of the strip' );
+		$this->assert_true( false !== strpos( $render( array( 'thumbStripSize' => 'fill' ) ), ' has-thumb-strip is-thumbs-fill ' ), 'And the one of its size' );
+		$this->assert_same( $html, $render( array( 'thumbStripSize' => 'x', 'carouselMode' => 'marquee' ) ), 'An unknown size is small, and a stored mode does not count' );
+
+		$without = $render( array( 'showThumbsNav' => false ) );
+		$this->assert_same( $without, str_replace( ' has-thumb-strip', '', (string) preg_replace( '#\s*<aside .*</aside>\n#s', '', $html ) ), 'The strip and its class are all that the setting adds' );
+		$this->assert_same( $without, $render( array( 'showThumbsNav' => 'yes' ) ), 'Only true switches it on' );
+
+		foreach ( array( 'a stack' => array( 'collectionLayout' => 'stack' ), 'a grid' => array( 'collectionLayout' => 'grid' ), 'one case' => array( 'items' => array( $items[0], $items[1] ) ) ) as $name => $attributes ) {
+			$other = $render( $attributes );
+			$this->assert_true( '' !== $other && 0 === preg_match( '/<aside|thumb-strip/', $other ), "No strip: {$name}" );
+		}
+		$GLOBALS['gslider_test_attachments'] = $library;
+		$GLOBALS['is_admin_mock']            = null;
 	}
 
 	/**
@@ -2406,7 +2471,7 @@ class BeforeAfterRendererTest {
 		// The media library adds the first four on the page only; the fifth is of the stub above. The editor starts Swiper itself.
 		$left_out = array(
 			'img' => array( 'srcset', 'sizes', 'width', 'height', 'data-size' ),
-			'div'    => array( 'data-swiper-settings', 'hidden', 'data-categories' ),
+			'div'    => array( 'data-swiper-settings', 'hidden', 'data-categories', 'data-slide-index' ),
 			'button' => array( 'data-category' ),
 		);
 		foreach ( $cases as $case ) {

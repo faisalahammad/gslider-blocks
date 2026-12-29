@@ -1,5 +1,5 @@
 /**
- * The panel of the arrows, with and without its switch for the thumbnail strip.
+ * The panel of the arrows: what it says about the thumbnail strip.
  */
 
 /**
@@ -57,30 +57,6 @@ const render = ( attributes, props ) => {
 	return controls;
 };
 
-const variants = [
-	[ 'the defaults', {}, 1 ],
-	// With the size of the thumbnails.
-	[ 'the strip on', { showThumbsNav: true }, 2 ],
-	// With the note why it does not show.
-	[
-		'a strip that the marquee does not have',
-		{ showThumbsNav: true, carouselMode: 'marquee' },
-		2,
-	],
-	[
-		'own icons in a corner',
-		{
-			showThumbsNav: true,
-			thumbStripSize: 'fill',
-			navigationArrowsIconSwitcher: true,
-			navigationArrowsIconRightAlign: 'image',
-			navigationArrowPosition: 'bottom-right',
-			navigationArrowVisibility: 'hover',
-		},
-		2,
-	],
-];
-
 beforeAll( () => {
 	global.IS_REACT_ACT_ENVIRONMENT = true;
 } );
@@ -89,24 +65,24 @@ afterAll( () => {
 	delete global.IS_REACT_ACT_ENVIRONMENT;
 } );
 
-it( 'has the switch for the strip while the block does not say otherwise', () => {
-	expect( render( {}, { hideThumbStrip: false } ) ).toEqual( render( {} ) );
-	expect( render( {} )[ 1 ] ).toContain( 'Thumbnail Strip' );
+it( 'speaks of posts, or as the block says', () => {
+	const strip =
+		'A row of post images under the slider; click one to show its post.';
+	const small = 'Small thumbnails side by side; many posts fit in one row.';
+	const own = { thumbStripHelp: 'Own one.', smallThumbsHelp: 'Own two.' };
+	[
+		[ {}, [ strip ] ],
+		[ { showThumbsNav: true }, [ strip, small ] ],
+		[ { showThumbsNav: true, thumbStripSize: 'fill' }, [ strip ] ],
+		[ { showThumbsNav: true, carouselMode: 'marquee' }, [ strip ] ],
+	].forEach( ( [ attributes, texts ] ) => {
+		const html = render( attributes ).join();
+		texts.forEach( ( text ) => expect( html ).toContain( text ) );
+		// Nothing else changes.
+		expect( render( attributes, own ).join() ).toBe(
+			html.replace( strip, 'Own one.' ).replace( small, 'Own two.' )
+		);
+	} );
 	// The switcher is an older component of WordPress, which warns once.
 	expect( console ).toHaveWarned();
 } );
-
-// The heading of the panel comes first, then what belongs to the strip.
-it.each( variants )(
-	'leaves out only the thumbnail strip: %s',
-	( name, attributes, count ) => {
-		const [ heading, ...controls ] = render( attributes );
-		const strip = controls.slice( 0, count );
-		expect( strip[ 0 ] ).toContain( 'Thumbnail Strip' );
-		expect( controls[ count ] ).toContain( 'Custom Icon' );
-		expect( render( attributes, { hideThumbStrip: true } ) ).toEqual( [
-			heading,
-			...controls.slice( count ),
-		] );
-	}
-);

@@ -1,5 +1,6 @@
 @use "../../../carousel/styles/navigation-pagination";
 @use "../../../carousel/styles/pre-init";
+@use "../../../carousel/styles/thumb-strip";
 
 /*
  * The cases in a carousel. The settings write the same two properties: these
@@ -75,6 +76,7 @@ $dots: ".swiper-pagination:not(.swiper-pagination-progressbar, .swiper-paginatio
 
 		.gslider-navigation-default-icon-wrapper,
 		.gslider-navigation-custom-icon-wrapper,
+		.gslider-post-thumbs,
 		.swiper-pagination {
 			display: none;
 		}
@@ -86,6 +88,16 @@ $dots: ".swiper-pagination:not(.swiper-pagination-progressbar, .swiper-paginatio
 		> .swiper:has(> #{$dots}) {
 			padding-bottom: 0;
 		}
+	}
+}
+
+.gslider-before-after-wrapper.has-thumb-strip {
+
+	@include thumb-strip.thumb-strip;
+
+	/* The gap that Swiper gives the thumbnails, until it has started too. */
+	> .gslider-post-thumbs {
+		--gslider-gap: 10px;
 	}
 }
 

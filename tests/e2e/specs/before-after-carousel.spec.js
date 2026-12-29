@@ -23,7 +23,7 @@ const open = async (
 	const root = page.locator( '.gslider-before-after-wrapper' ).nth( index );
 	Object.assign( slider, {
 		root,
-		track: root.locator( '.swiper' ),
+		track: root.locator( '> .swiper:not(.gslider-post-thumbs)' ),
 		next: root.locator( '.swiper-button-next' ),
 		prev: root.locator( '.swiper-button-prev' ),
 		dots: root.locator( '.swiper-pagination-bullet' ),
@@ -550,6 +550,141 @@ for ( const [ index, layout ] of [
 		expect( next.x ).toBeGreaterThan( prev.x );
 	} );
 }
+
+test.describe( 'the thumbnails', () => {
+	const openThumbs = async ( page, index ) => {
+		const opened = await open( page, index, false, 'before-after-thumbs' );
+		const strip = opened.slider.root.getByRole( 'complementary', {
+			name: 'Case thumbnails',
+		} );
+		const thumbs = strip.getByRole( 'button' );
+		// Which ones are marked as the case in view.
+		const marked = () =>
+			thumbs.evaluateAll( ( buttons ) =>
+				buttons.flatMap( ( { classList }, place ) =>
+					classList.contains( 'swiper-slide-thumb-active' )
+						? [ place ]
+						: []
+				)
+			);
+		return { ...opened, strip, thumbs, marked };
+	};
+
+	test( 'show a case with a click, Enter and Space, and follow the arrows', async ( {
+		page,
+	} ) => {
+		const { slider, thumbs, marked, place } = await openThumbs( page );
+		await expect( thumbs ).toHaveCount( 8 );
+		await expect( thumbs.nth( 2 ) ).toHaveAccessibleName( 'Room 3' );
+		expect( await marked() ).toEqual( [ 0 ] );
+
+		await thumbs.nth( 2 ).click();
+		await expect.poll( place ).toBe( 2 );
+		await expectInView( slider, 'Room 3' );
+		expect( await marked() ).toEqual( [ 2 ] );
+		for ( const key of [ 'Enter', 'Space' ] ) {
+			await slider.prev.click();
+			await expect.poll( place ).toBe( 1 );
+			expect( await marked() ).toEqual( [ 1 ] );
+			const { y } = await thumbs.nth( 2 ).boundingBox();
+			await thumbs.nth( 2 ).focus();
+			await page.keyboard.press( key );
+			await expect.poll( place ).toBe( 2 );
+			expect( await marked() ).toEqual( [ 2 ] );
+			// The key does not scroll the page.
+			expect( ( await thumbs.nth( 2 ).boundingBox() ).y ).toBe( y );
+		}
+
+		// The strip brings the one of the last case along.
+		await expect( thumbs.nth( 7 ) ).not.toBeInViewport();
+		for ( let next = 3; next < 8; next++ ) {
+			await slider.next.click();
+			await expect.poll( place ).toBe( next );
+		}
+		await expect( thumbs.nth( 7 ) ).toBeInViewport( { ratio: 0.9 } );
+		expect( await marked() ).toEqual( [ 7 ] );
+	} );
+
+	test( 'stay buttons with the names of their cases', async ( { page } ) => {
+		const { slider, thumbs, marked } = await openThumbs( page );
+		const expectNames = async () => {
+			await expect( thumbs ).toHaveCount( 8 );
+			for ( const place of [ 0, 1, 7 ] ) {
+				await expect( thumbs.nth( place ) ).toHaveAccessibleName(
+					`Room ${ place + 1 }`
+				);
+			}
+		};
+		await expectNames();
+		await slider.next.click();
+		await expect.poll( marked ).toEqual( [ 1 ] );
+		await expectNames();
+		await page.emulateMedia( { reducedMotion: 'reduce' } );
+		await expectNames();
+		await page.emulateMedia( { reducedMotion: 'no-preference' } );
+		await slider.next.click();
+		await expect.poll( marked ).toEqual( [ 2 ] );
+		await expectNames();
+	} );
+
+	test( 'stay where they are while the divider is dragged', async ( {
+		page,
+	} ) => {
+		const { slider, first, strip, marked, place } =
+			await openThumbs( page );
+		const shift = () =>
+			strip.evaluate( ( { swiper } ) => swiper.translate );
+		await first.drag( 30 );
+		expect( await place() ).toBe( 0 );
+		expect( [ await shift(), await marked() ] ).toEqual( [ 0, [ 0 ] ] );
+		expect( ( await valuesOf( slider.root ) )[ 0 ] ).toBe( '30' );
+	} );
+
+	test( 'begin at the right from right to left', async ( { page } ) => {
+		const { slider, thumbs, marked, place } = await openThumbs( page, 1 );
+		const boxes = await thumbs.evaluateAll( ( all ) =>
+			all.map( ( one ) => one.getBoundingClientRect().right )
+		);
+		expect( boxes ).toEqual( [ ...boxes ].sort( ( a, b ) => b - a ) );
+		const track = await slider.track.boundingBox();
+		expect( boxes[ 0 ] ).toBeCloseTo( track.x + track.width, 0 );
+		await thumbs.nth( 2 ).click();
+		await expect.poll( place ).toBe( 2 );
+		await expect(
+			slider.track.locator( '.swiper-slide' ).nth( 2 )
+		).toBeInViewport( { ratio: 0.5 } );
+		expect( await marked() ).toEqual( [ 2 ] );
+	} );
+
+	test( 'stand between the slides and the row of the controls', async ( {
+		page,
+	} ) => {
+		const { slider, strip } = await openThumbs( page, 2 );
+		const [ track, row, count, next ] = await Promise.all(
+			[
+				slider.track,
+				strip,
+				slider.root.locator( '.gslider-before-after-count' ),
+				slider.next,
+			].map( ( locator ) => locator.boundingBox() )
+		);
+		expect( row.y ).toBeGreaterThanOrEqual( track.y + track.height );
+		expect( [ row.x, row.width ] ).toEqual( [ track.x, track.width ] );
+		expect( count.y ).toBeGreaterThanOrEqual( row.y + row.height );
+		expect( next.y ).toBeGreaterThanOrEqual( row.y + row.height );
+	} );
+
+	test.describe( 'without scripts', () => {
+		test.use( { javaScriptEnabled: false } );
+
+		test( 'are not there, as nothing would happen', async ( { page } ) => {
+			await page.goto( '/before-after-thumbs/' );
+			const strips = page.locator( '.gslider-post-thumbs' );
+			await expect( strips ).toHaveCount( 3 );
+			await expect( strips.first() ).toBeHidden();
+		} );
+	} );
+} );
 
 test.describe( 'the count', () => {
 	const openCount = async ( page, index ) => {

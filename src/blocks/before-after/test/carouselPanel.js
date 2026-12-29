@@ -194,11 +194,21 @@ it( 'has no settings of the dots where the count takes their place', async () =>
 	expect( panels( 'general' ) ).toEqual( [ 'Carousel', 'Pagination' ] );
 } );
 
-it( 'has no thumbnail strip among the settings of the arrows', async () => {
-	await render();
+it( 'has the thumbnails among the settings of the arrows, and names its cases there', async () => {
+	// No other block's mode counts.
+	await render( { carouselMode: 'marquee' } );
 	await press( 'Navigation' );
-	expect( container.textContent ).toContain( 'Custom Icon' );
-	expect( container.textContent ).not.toContain( 'Thumbnail' );
+	const text = () => container.querySelector( '.general' ).textContent;
+	expect( text() ).toContain( 'click one to show its case.' );
+	expect( text() ).not.toContain( 'Thumbnail Size' );
+	await act( async () => toggleOf( 'Thumbnail Strip' ).click() );
+	expect( attributes.showThumbsNav ).toBe( true );
+	await render();
+	expect( text() ).toContain( 'many cases fit in one row.' );
+	await press( 'Fill Width' );
+	expect( attributes.thumbStripSize ).toBe( 'fill' );
+	expect( text() ).toContain( 'Equal thumbnails across the width' );
+	expect( text() ).not.toMatch( /\bposts?\b/ );
 } );
 
 it( 'stores the markup of the arrow icons for a carousel only', async () => {

@@ -36,10 +36,15 @@ import type { SwiperElement } from './types';
  * @param options               What differs per block.
  * @param options.imageSelector Selector of the card image that centred
  *                              arrows line up with (see arrowPosition.ts).
+ * @param options.thumbsA11y    Accessibility options of the thumbnail strip.
+ *                              Without them it has the ones of Swiper.
  */
 const initCarousels = (
 	wrapperSelector: string,
-	{ imageSelector }: { imageSelector?: string } = {}
+	{
+		imageSelector,
+		thumbsA11y,
+	}: { imageSelector?: string; thumbsA11y?: SwiperOptions[ 'a11y' ] } = {}
 ) => {
 	/**
 	 * Initialize every carousel of the block on the page idempotently.
@@ -195,6 +200,7 @@ const initCarousels = (
 									spaceBetween: 10,
 									watchSlidesProgress: true,
 									slideToClickedSlide: true,
+									...( thumbsA11y && { a11y: thumbsA11y } ),
 							  } )
 							: null;
 

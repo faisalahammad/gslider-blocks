@@ -22,7 +22,9 @@ type CarouselSource = Partial<
 		| 'navigationArrowPosition'
 		| 'navigationArrowPositionType'
 		| 'navigationArrowVisibility'
-		| 'showCaseCount',
+		| 'showCaseCount'
+		| 'showThumbsNav'
+		| 'thumbStripSize',
 		unknown
 	>
 >;
@@ -32,6 +34,9 @@ export const PAGINATION_CLASS = 'gslider-before-after-pagination';
 
 /** Class of the scrollbar, as in SwiperSettingsBuilder. */
 export const SCROLLBAR_CLASS = 'gslider-carousel-scrollbar';
+
+/** The thumbnails stay buttons with the names of their cases: Swiper would call them groups with numbers. */
+export const THUMBS_A11Y = { slideRole: '', slideLabelMessage: '' };
 
 /** From this many cases on the dots are dynamic, as in SwiperSettingsBuilder. */
 const MANY_CASES = 9;
@@ -122,6 +127,7 @@ export const carouselControls = (
 	);
 	const hasAny = isAnyOn( arrows ) || isAnyOn( wanted );
 	const hasCount = attributes.showCaseCount === true;
+	const hasThumbs = attributes.showThumbsNav === true;
 	const isCountEnough = hasCount && count > MAX_DOTS_WITH_COUNT;
 	const keep = ( device: Device ) =>
 		arrows[ device ]
@@ -143,6 +149,8 @@ export const carouselControls = (
 		hasArrows: isAnyOn( arrows ),
 		hasPagination: isAnyOn( pagination ),
 		hasCount,
+		hasThumbs,
+		isThumbsFill: hasThumbs && attributes.thumbStripSize === 'fill',
 		arrowSide: sideOf( attributes.navigationArrowPositionType ),
 		arrowPosition:
 			typeof position === 'string' ? cleanName( position ) : 'center',

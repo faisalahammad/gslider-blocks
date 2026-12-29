@@ -291,7 +291,7 @@ export default function Edit( {
 		target,
 	}: PointerEvent< HTMLElement > ) => {
 		const control = ( target as Element ).closest(
-			`.${ PAGINATION_CLASS }, .swiper-button-prev, .swiper-button-next`
+			`.${ PAGINATION_CLASS }, .swiper-button-prev, .swiper-button-next, .gslider-post-thumbs`
 		);
 		if ( isSelected || ! control ) {
 			return;
@@ -414,6 +414,9 @@ export default function Edit( {
 					<CaseCarousel
 						attributes={ attributes }
 						swiperRef={ swiperRef }
+						items={ shownItems.map( completeItem ) }
+						media={ media }
+						onSelectCase={ selectCase }
 					>
 						{ shownCases }
 					</CaseCarousel>

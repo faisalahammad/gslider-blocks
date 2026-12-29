@@ -35,7 +35,7 @@ class FakeSwiper {
 		started.push( this );
 	}
 	on( name, listener ) {
-		this.listeners[ name ] = listener;
+		( this.listeners[ name ] ??= [] ).push( listener );
 	}
 	place() {
 		this.el.getBoundingClientRect = () => ( { left: 0, right: WIDTH } );
@@ -52,8 +52,9 @@ class FakeSwiper {
 			this.activeIndex = index;
 			this.realIndex = index;
 			this.place();
-			this.listeners.realIndexChange?.();
-			this.listeners.slideChange();
+			[ 'realIndexChange', 'slideChange' ].forEach( ( name ) =>
+				this.listeners[ name ]?.forEach( ( listener ) => listener() )
+			);
 		}
 	}
 }
@@ -89,6 +90,18 @@ const Canvas = ( { keys, selectedCase = 0, deviceType, ...attributes } ) => {
 						{ key, className: 'swiper-slide' },
 						createElement( 'button' )
 					)
+				)
+			),
+		attributes.showThumbsNav &&
+			createElement(
+				'aside',
+				{ className: 'gslider-post-thumbs swiper' },
+				keys.map( ( key ) =>
+					createElement( 'div', {
+						key,
+						className: 'swiper-slide',
+						tabIndex: 0,
+					} )
 				)
 			),
 		createElement( 'div', { className: 'swiper-pagination' } ),
@@ -208,6 +221,28 @@ it( 'keeps the count at the case in view, also with another case', () => {
 		keys: [ ...KEYS, 'd' ],
 	} );
 	expect( text() ).toBe( '03 / 04' );
+} );
+
+it( 'runs the thumbnails with the carousel, and marks the case in view', () => {
+	render( { showThumbsNav: true, selectedCase: 1 } );
+	const [ strip, main ] = started;
+	expect( strip.el.className ).toContain( 'gslider-post-thumbs' );
+	expect( main.params.thumbs.swiper ).toBe( strip );
+	const marked = () =>
+		strip.slides.map( ( { classList } ) =>
+			classList.contains( 'swiper-slide-thumb-active' )
+		);
+	expect( marked() ).toEqual( [ false, true, false ] );
+	// The focus on a thumbnail is not one in a case.
+	strip.slides[ 2 ].focus();
+	act( () => main.slideTo( 2 ) );
+	expect( onShowCase ).toHaveBeenCalledWith( 2 );
+	expect( marked() ).toEqual( [ false, false, true ] );
+
+	render( { showThumbsNav: false, selectedCase: 2 } );
+	expect( strip.destroy ).toHaveBeenCalledWith( true, true );
+	expect( started ).toHaveLength( 3 );
+	expect( last().params ).not.toHaveProperty( 'thumbs' );
 } );
 
 it( 'keeps the selection when Swiper goes to the case with the focus', () => {

@@ -8,6 +8,7 @@
  */
 
 import { useState, memo } from '@wordpress/element';
+import { __ } from '@wordpress/i18n';
 import InspectorControl from '@Components/inspector-controls';
 import AdvancedTab from '@Carousel/inspector/AdvancedTab';
 import NavigationSettingsPanel from '@Carousel/inspector/NavigationSettingsPanel';
@@ -76,8 +77,13 @@ const Inspector = ( {
 	const controls = carouselControls( attributes, attributes.items.length );
 	const hasArrows = isInCarousel && controls.arrows[ deviceType ];
 	const hasPagination = isInCarousel && controls.pagination[ deviceType ];
-	// The shared panels ask for it. The cases of a carousel have one height.
-	const carouselAttributes = { ...attributes, equalHeight: true };
+	// The shared panels ask for both. The cases of a carousel have one height, and
+	// there is no other mode.
+	const carouselAttributes = {
+		...attributes,
+		equalHeight: true,
+		carouselMode: 'carousel',
+	};
 	const isLabeled = hasLabels( attributes.compareType );
 	const [ openPanel, setOpenPanel ] = useState< string | null >( 'images' );
 	const togglePanel = ( panel: string ) =>
@@ -137,7 +143,14 @@ const Inspector = ( {
 							deviceType={ deviceType }
 							isOpen={ openPanel === 'navigation' }
 							onToggle={ () => togglePanel( 'navigation' ) }
-							hideThumbStrip
+							thumbStripHelp={ __(
+								'A row of after images under the slider; click one to show its case.',
+								'gslider-blocks'
+							) }
+							smallThumbsHelp={ __(
+								'Small thumbnails side by side; many cases fit in one row.',
+								'gslider-blocks'
+							) }
 						/>
 					) }
 					{ hasPagination && (

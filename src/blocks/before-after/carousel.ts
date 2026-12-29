@@ -8,6 +8,7 @@ import type { SwiperElement } from '@Carousel/types';
 import initCarousels from '@Carousel/view';
 import { onReducedMotionChange } from '@Utils/animation-utils';
 import alignArrows from './arrowOffset';
+import { THUMBS_A11Y } from './carouselSettings';
 import { bindCaseCount } from './caseCount';
 
 const WRAPPER = '.gslider-before-after-wrapper.is-cases-carousel';
@@ -69,7 +70,7 @@ document.addEventListener( 'DOMContentLoaded', () => {
 	// never moves by itself: it must not find them.
 	const buttons = document.querySelectorAll( `${ WRAPPER } .${ PAUSE }` );
 	buttons.forEach( ( { classList } ) => classList.remove( PAUSE ) );
-	initCarousels( WRAPPER );
+	initCarousels( WRAPPER, { thumbsA11y: THUMBS_A11Y } );
 	buttons.forEach( ( { classList } ) => classList.add( PAUSE ) );
 
 	const wrappers = document.querySelectorAll< HTMLElement >( WRAPPER );

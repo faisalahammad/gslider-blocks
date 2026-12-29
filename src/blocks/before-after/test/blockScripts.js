@@ -73,6 +73,10 @@ describe( 'the carousel of cases', () => {
 		document.dispatchEvent( new window.Event( 'DOMContentLoaded' ) );
 		expect( found ).toEqual( [ 0 ] );
 		expect( buttons() ).toBe( 2 );
+		// The thumbnails keep their role and their names.
+		expect( initCarousels ).toHaveBeenCalledWith( expect.any( String ), {
+			thumbsA11y: { slideRole: '', slideLabelMessage: '' },
+		} );
 	} );
 
 	/**

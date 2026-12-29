@@ -1,6 +1,8 @@
 /* eslint-disable import/no-unresolved */
+import savedText from '@Carousel/savedText';
+import ThumbnailStrip from '@Carousel/ThumbnailStrip';
 import { Children } from '@wordpress/element';
-import { __ } from '@wordpress/i18n';
+import { __, sprintf } from '@wordpress/i18n';
 import generateSvgIcon from '@Utils/generateSvgIcon';
 import type { ReactNode, Ref } from 'react';
 import {
@@ -10,13 +12,19 @@ import {
 	SCROLLBAR_CLASS,
 } from '../carouselSettings';
 import { firstOf } from '../caseCount';
-import { cleanAddress } from '../imageOf';
-import type { BeforeAfterAttributes } from '../types';
+import imageOf, { cleanAddress } from '../imageOf';
+import type { LibraryImages } from '../imageOf';
+import type { BeforeAfterAttributes, ComparisonItem } from '../types';
 
 interface CaseCarouselProps {
 	attributes: BeforeAfterAttributes;
 	/** Gets the element that Swiper starts on. */
 	swiperRef?: Ref< HTMLDivElement >;
+	/** The comparison of each slide, with every key. */
+	items: ComparisonItem[];
+	media?: LibraryImages;
+	/** Gets the place of the case whose thumbnail is chosen. */
+	onSelectCase?: ( place: number ) => void;
 	children: ReactNode;
 }
 
@@ -158,17 +166,54 @@ const Pagination = ( {
 };
 
 /**
+ * The thumbnails, as BeforeAfterRenderer::render_thumb_strip() prints them.
+ *
+ * @param props              Component properties.
+ * @param props.items        The comparison of each slide.
+ * @param props.media        What the media library knows about the images.
+ * @param props.onSelectCase Selects a case.
+ */
+const Thumbnails = ( {
+	items,
+	media = {},
+	onSelectCase,
+}: Pick< CaseCarouselProps, 'items' | 'media' | 'onSelectCase' > ) => (
+	<ThumbnailStrip
+		className="gslider-post-thumbs gslider-before-after-thumbs swiper"
+		label={ __( 'Case thumbnails', 'gslider-blocks' ) }
+		items={ items.map( ( item, index ) => ( {
+			key: index,
+			image: imageOf( item, 'after', media, 'thumbnail' ).src,
+			label:
+				savedText( item.title ).trim() ||
+				sprintf(
+					/* translators: %d: the place of a comparison in a list. */
+					__( 'Case %d', 'gslider-blocks' ),
+					index + 1
+				),
+		} ) ) }
+		onSelectIndex={ onSelectCase }
+	/>
+);
+
+/**
  * Several cases in a carousel, as BeforeAfterRenderer::render_carousel() prints
  * it.
  *
- * @param props            Component properties.
- * @param props.attributes Block attributes.
- * @param props.swiperRef  Gets the element of the slider.
- * @param props.children   The slides.
+ * @param props              Component properties.
+ * @param props.attributes   Block attributes.
+ * @param props.swiperRef    Gets the element of the slider.
+ * @param props.items        The comparison of each slide.
+ * @param props.media        What the media library knows about the images.
+ * @param props.onSelectCase Selects a case.
+ * @param props.children     The slides.
  */
 const CaseCarousel = ( {
 	attributes,
 	swiperRef,
+	items,
+	media,
+	onSelectCase,
 	children,
 }: CaseCarouselProps ) => {
 	const count = Children.count( children );
@@ -202,6 +247,13 @@ const CaseCarousel = ( {
 				{ arrowSide === 'inside' && arrows }
 				{ paginationSide === 'inside' && pagination }
 			</div>
+			{ controls.hasThumbs && (
+				<Thumbnails
+					items={ items }
+					media={ media }
+					onSelectCase={ onSelectCase }
+				/>
+			) }
 			{ controls.hasCount && (
 				<span
 					className="gslider-before-after-count"

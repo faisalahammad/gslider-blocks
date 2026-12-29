@@ -2470,6 +2470,38 @@ const PAGES = {
 			)
 		),
 	],
+	// The thumbnails of a carousel: eight on a phone are more than fit. Then from
+	// right to left, and across the width over a count, with a case of its own shape.
+	'before-after-thumbs': [
+		comparisons(
+			{ collectionLayout: 'carousel', showThumbsNav: true },
+			...Array.from( { length: 8 }, ( _, index ) => ( {
+				title: `Room ${ index + 1 }`,
+			} ) )
+		),
+		'<!-- wp:html --><div dir="rtl"><!-- /wp:html -->',
+		comparisons(
+			{ collectionLayout: 'carousel', showThumbsNav: true },
+			{},
+			{},
+			{},
+			{}
+		),
+		'<!-- wp:html --></div><!-- /wp:html -->',
+		comparisons(
+			{
+				collectionLayout: 'carousel',
+				contentLayout: 'split',
+				showThumbsNav: true,
+				thumbStripSize: 'fill',
+				showCaseCount: true,
+				navigationArrowPosition: 'bottom-right',
+			},
+			HERO,
+			{},
+			HERO
+		),
+	],
 	// The count of a carousel: up to five cases it has the dots beside it, with
 	// more it takes their place. In one row with the arrows and beside them.
 	'before-after-count': [

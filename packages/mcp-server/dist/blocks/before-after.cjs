@@ -3307,6 +3307,7 @@ var carouselControls = (attributes2, count) => {
   );
   const hasAny = isAnyOn(arrows) || isAnyOn(wanted);
   const hasCount = attributes2.showCaseCount === true;
+  const hasThumbs = attributes2.showThumbsNav === true;
   const isCountEnough = hasCount && count > MAX_DOTS_WITH_COUNT;
   const keep = (device) => arrows[device] ? wanted[device] && !isCountEnough : wanted[device] || hasAny;
   const pagination = {
@@ -3322,6 +3323,8 @@ var carouselControls = (attributes2, count) => {
     hasArrows: isAnyOn(arrows),
     hasPagination: isAnyOn(pagination),
     hasCount,
+    hasThumbs,
+    isThumbsFill: hasThumbs && attributes2.thumbStripSize === "fill",
     arrowSide: sideOf(attributes2.navigationArrowPositionType),
     arrowPosition: typeof position === "string" ? cleanName(position) : "center",
     isOnHover: attributes2.navigationArrowVisibility === "hover",

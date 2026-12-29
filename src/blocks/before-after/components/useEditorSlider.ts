@@ -5,12 +5,13 @@ import {
 	applyPaginationStyle,
 	bindScrollbar,
 } from '@Carousel/paginationStyles';
+import { bindThumbStrip } from '@Carousel/thumbStrip';
 import { applyReducedMotionSwiperSettings } from '@Utils/animation-utils';
 import { useLayoutEffect, useRef } from '@wordpress/element';
 import type { RefObject } from 'react';
 import type { Swiper, SwiperOptions } from 'swiper/types';
 import alignArrows from '../arrowOffset';
-import { editorCarouselSettings } from '../carouselSettings';
+import { editorCarouselSettings, THUMBS_A11Y } from '../carouselSettings';
 import { bindCaseCount } from '../caseCount';
 import type { BeforeAfterAttributes, Device } from '../types';
 
@@ -29,7 +30,7 @@ interface EditorSliderProps {
 	/** What the editor knows the cases by, in their order. */
 	keys: string[];
 	selectedCase: number;
-	/** Gets the place of the case that an arrow or a dot has shown. */
+	/** Gets the place of the case that a control has shown. */
 	onShowCase: ( place: number ) => void;
 }
 
@@ -46,12 +47,14 @@ const isInView = ( slide: HTMLElement, slider: HTMLElement ) => {
 };
 
 /**
- * Whether something in a slide has the focus, not an arrow or a dot.
+ * Whether something in a slide has the focus, not an arrow, a dot or a thumbnail.
  *
  * @param slider The slider.
  */
 const hasFocusInSlide = ( slider: HTMLElement ) =>
-	!! slider.ownerDocument.activeElement?.closest( '.swiper-slide' );
+	slider.contains(
+		slider.ownerDocument.activeElement?.closest( '.swiper-slide' ) ?? null
+	);
 
 /**
  * Runs Swiper on the carousel of the canvas. It starts again when the cases,
@@ -94,6 +97,8 @@ const useEditorSlider = ( {
 		attributes.showNavigation,
 		attributes.showPagination,
 		attributes.showCaseCount,
+		attributes.showThumbsNav,
+		attributes.thumbStripSize,
 		deviceType,
 		settings,
 		keys,
@@ -108,10 +113,27 @@ const useEditorSlider = ( {
 			return undefined;
 		}
 
+		// As the start-up of the page has it, but for the drag.
+		const strip = wrapper.querySelector< HTMLElement >(
+			'.gslider-post-thumbs'
+		);
+		const thumbs = strip
+			? new SwiperClass( strip, {
+					slidesPerView: 'auto',
+					spaceBetween: 10,
+					watchSlidesProgress: true,
+					slideToClickedSlide: true,
+					a11y: THUMBS_A11Y,
+					// A drag would keep the press from selecting the block.
+					allowTouchMove: false,
+			  } )
+			: null;
+
 		const { slidesPerView, spaceBetween, slidesPerGroup } = settings;
 		const options: SwiperOptions = {
 			...settings,
 			initialSlide: latest.current.selectedCase,
+			...( thumbs && { thumbs: { swiper: thumbs } } ),
 			// One for every width. The shared code fits its columns to the canvas.
 			breakpoints: {
 				0: {
@@ -130,6 +152,7 @@ const useEditorSlider = ( {
 			options,
 			deviceType === 'Mobile' ? Infinity : 0
 		);
+		bindThumbStrip( swiper, thumbs );
 		bindScrollbar( swiper );
 		bindCaseCount( wrapper );
 		swiperInstance.current = swiper;
@@ -144,6 +167,7 @@ const useEditorSlider = ( {
 		return () => {
 			swiperInstance.current = null;
 			swiper.destroy( true, true );
+			thumbs?.destroy( true, true );
 			// Swiper leaves its classes and what it has drawn, and the next
 			// device can have the arrows, or no dots.
 			const controls = [ ...wrapper.querySelectorAll( CONTROLS ) ];

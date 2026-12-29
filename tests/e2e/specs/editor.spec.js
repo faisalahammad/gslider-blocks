@@ -2597,6 +2597,37 @@ test( 'the cases of a carousel are chosen with its arrows and changed in their s
 	await button( 'Next case' ).click();
 	await expectShown( 1 );
 
+	// A thumbnail does too, and the strip stays in step with the cases.
+	const thumbs = canvas.locator( '.gslider-post-thumbs [role="button"]' );
+	await page.evaluate( () => {
+		const { select, dispatch } = window.wp.data;
+		const { selectBlock, updateBlockAttributes, clearSelectedBlock } =
+			dispatch( 'core/block-editor' );
+		const [ id ] = select( 'core/block-editor' )
+			.getBlockOrder()
+			.slice( -1 );
+		selectBlock( id );
+		updateBlockAttributes( id, { showThumbsNav: true } );
+		clearSelectedBlock();
+	} );
+	await expect( thumbs ).toHaveText( [ 'Two new', 'One', 'Three' ] );
+	const isMarked = /swiper-slide-thumb-active/;
+	await expect( thumbs.nth( 1 ) ).toHaveClass( isMarked );
+	await thumbs.nth( 2 ).click();
+	await expectShown( 2 );
+	await expect( thumbs.nth( 2 ) ).toHaveClass( isMarked );
+	await thumbs.nth( 0 ).focus();
+	await page.keyboard.press( 'Enter' );
+	await expectShown( 0 );
+	await expect( thumbs.nth( 0 ) ).toHaveClass( isMarked );
+	await button( 'Move case 1 later' ).click();
+	await expect( thumbs ).toHaveText( [ 'One', 'Two new', 'Three' ] );
+	await expectShown( 1 );
+	await expect( thumbs.nth( 1 ) ).toHaveClass( isMarked );
+	await expect( thumbs.nth( 0 ) ).not.toHaveClass( isMarked );
+	await button( 'Move case 2 earlier' ).click();
+	await expectShown( 0 );
+
 	const link = await page.evaluate( async () => {
 		const { select, dispatch } = window.wp.data;
 		await dispatch( 'core/editor' ).editPost( {

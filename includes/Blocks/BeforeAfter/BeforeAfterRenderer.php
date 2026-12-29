@@ -13,11 +13,13 @@
 namespace GSlider\Blocks\BeforeAfter;
 
 use GSlider\Carousel\AttributeSanitizer;
+use GSlider\Carousel\CarouselEffect;
 use GSlider\Carousel\IconMarkup;
 use GSlider\Carousel\NavigationBuilder;
 use GSlider\Carousel\RequestContext;
 use GSlider\Carousel\ResponsiveImages;
 use GSlider\Carousel\SwiperSettingsBuilder;
+use GSlider\Carousel\ThumbStripBuilder;
 use GSlider\Carousel\WrapperBuilder;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -292,7 +294,7 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
                 $cases .= self::render_case( $item, $size, $attributes, self::case_name( $item, $index + 1, $count ), $is_carousel, '' !== $filter ? array_keys( CategoryFilter::categories( $item ) ) : array(), array( $index + 1, $count ) );
             }
             if ( $is_carousel ) {
-                return self::render_carousel( $cases, $attributes, $count );
+                return self::render_carousel( $cases, $attributes, $items );
             }
             $is_row = self::is_grid_row( $attributes );
             $layout = array( self::is_grid( $attributes ) ? 'is-cases-grid' : 'is-cases-stack', $is_row ? 'is-grid-row' : '' );
@@ -385,16 +387,17 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
          *
          * @since 1.2.6
          *
-         * @param string $slides     Markup of the cases.
-         * @param array  $attributes Block attributes.
-         * @param int    $count      How many cases there are.
+         * @param string  $slides     Markup of the cases.
+         * @param array   $attributes Block attributes.
+         * @param array[] $items      The stored item of each case.
          * @return string The block.
          */
-        private static function render_carousel( string $slides, array $attributes, int $count ): string {
+        private static function render_carousel( string $slides, array $attributes, array $items ): string {
             if ( RequestContext::is_frontend_request() ) {
                 CarouselAssets::load();
             }
 
+            $count    = count( $items );
             $context  = self::build_render_context( $attributes, $count );
             $style    = SwiperSettingsBuilder::pagination_style( $attributes['paginationType'] ?? '' );
             $controls = array();
@@ -406,8 +409,41 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
             return '<div ' . self::wrapper_attributes( $attributes, array( 'is-cases-carousel' ), $context ) . '>'
                 . '<div class="swiper" role="region" aria-label="' . esc_attr( __( 'Before and after cases', 'gslider-blocks' ) ) . '">'
                 . '<div class="swiper-wrapper">' . $slides . '</div>' . $controls['inside'] . '</div>'
+                . ( $context['show_thumb_strip'] ? self::render_thumb_strip( $items ) : '' )
                 . ( self::shows_case_count( $attributes ) ? sprintf( '<span class="gslider-before-after-count" aria-hidden="true" dir="ltr">01 / %02d</span>', $count ) : '' )
                 . $controls['outside'] . '</div>';
+        }
+
+        /**
+         * Renders the thumbnails under the carousel: the after image of each case.
+         *
+         * @since 1.2.6
+         *
+         * @param array[] $items The stored item of each case, in the order of the slides.
+         * @return string The strip.
+         */
+        private static function render_thumb_strip( array $items ): string {
+            $thumbs = array();
+            foreach ( $items as $index => $item ) {
+                $title    = self::plain_text( ItemDefaults::complete( $item )['title'] );
+                $image    = self::image_of( $item, 'after' );
+                $thumbs[] = array(
+                    'image' => $image['id'] > 0
+                        ? (string) wp_get_attachment_image(
+                            $image['id'],
+                            'thumbnail',
+                            false,
+                            array(
+                                'alt'     => '',
+                                'loading' => 'lazy',
+                            )
+                        )
+                        : '<img src="' . esc_url( $image['url'], self::PROTOCOLS ) . '" alt="" loading="lazy">',
+                    /* translators: %d: the place of a comparison in a list. */
+                    'label' => '' !== $title ? $title : sprintf( __( 'Case %d', 'gslider-blocks' ), $index + 1 ),
+                );
+            }
+            return ThumbStripBuilder::render( $thumbs, 'gslider-post-thumbs gslider-before-after-thumbs swiper', __( 'Case thumbnails', 'gslider-blocks' ) );
         }
 
         /**
@@ -470,7 +506,9 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
                 'carousel_effect'          => 'slide',
                 'carousel_direction'       => 'horizontal',
                 'slide_count'              => $count,
-                'show_thumb_strip'         => false,
+                // Whatever mode is stored, this is a carousel.
+                'show_thumb_strip'         => CarouselEffect::shows_thumb_strip( array( 'showThumbsNav' => true === ( $attributes['showThumbsNav'] ?? false ) ) ),
+                'thumb_strip_size'         => 'fill' === ( $attributes['thumbStripSize'] ?? '' ) ? 'fill' : 'small',
                 'enable_spotlight'         => false,
                 'show_play_pause'          => false,
                 'any_navigation_enabled'   => $has_arrows,
