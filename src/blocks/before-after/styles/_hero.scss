@@ -62,6 +62,22 @@ $space: "var(--gslider-ba-hero-space, 0px)";
 /* The label beside the buttons makes room for them. */
 $edge: "calc(var(--gslider-ba-label-edge) + var(--gslider-ba-hero-room, 0px))";
 
+/* The handle is on the seam, which is not straight. */
+@mixin on-seam($lean, $wave, $arc) {
+
+	&:where(.is-type-diagonal, .is-type-curve) .gslider-before-after-stage .gslider-before-after-divider {
+		--gslider-ba-place: calc(var(--gslider-ba-position) + var(--gslider-ba-hero-upper, 1) * (1 - 2 * var(--gslider-ba-mirrored)) * #{$lean} * var(--gslider-ba-lean));
+	}
+
+	&:where(.is-type-curve) .gslider-before-after-stage .gslider-before-after-divider {
+		--gslider-ba-place: calc(var(--gslider-ba-position) + var(--gslider-ba-hero-upper, 1) * #{$wave} * var(--gslider-ba-rise, 0%));
+	}
+
+	&:where(.is-curve-arc) .gslider-before-after-stage .gslider-before-after-divider {
+		--gslider-ba-place: calc(var(--gslider-ba-position) + #{$arc} * var(--gslider-ba-rise, 0%));
+	}
+}
+
 /* For a divider that goes up and down. */
 @mixin up-down {
 
@@ -419,18 +435,7 @@ $edge: "calc(var(--gslider-ba-label-edge) + var(--gslider-ba-hero-room, 0px))";
 			max-width: max(24px + 3.4em, 50% - 14px - var(--gslider-ba-label-room) - var(--gslider-ba-button-room, 0px));
 		}
 
-		/* The handle is on the seam, which is not straight. */
-		&:where(.is-type-diagonal, .is-type-curve) .gslider-before-after-stage .gslider-before-after-divider {
-			--gslider-ba-place: calc(var(--gslider-ba-position) + var(--gslider-ba-hero-upper, 1) * (1 - 2 * var(--gslider-ba-mirrored)) * #{$leans} * var(--gslider-ba-lean));
-		}
-
-		&:where(.is-type-curve) .gslider-before-after-stage .gslider-before-after-divider {
-			--gslider-ba-place: calc(var(--gslider-ba-position) + var(--gslider-ba-hero-upper, 1) * #{$waves} * var(--gslider-ba-rise, 0%));
-		}
-
-		&:where(.is-curve-arc) .gslider-before-after-stage .gslider-before-after-divider {
-			--gslider-ba-place: calc(var(--gslider-ba-position) + #{$arcs} * var(--gslider-ba-rise, 0%));
-		}
+		@include on-seam($leans, $waves, $arcs);
 
 		&:where(.is-hero-top-start, .is-hero-top-end) .gslider-before-after-stage .gslider-before-after-handle,
 		&:where(.is-hero-top-start, .is-hero-top-end) .gslider-before-after-stage .gslider-before-after-divider::after {

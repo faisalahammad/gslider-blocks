@@ -59,7 +59,8 @@ The block is in the inserter, unless it is switched off in the dashboard. Its pr
 | `src/blocks/before-after/styles/_preset-spotlight.scss` | Spotlight: the ring of the lens, how it opens over the whole picture, and its button on the picture |
 | `src/blocks/before-after/styles/_preset-side-by-side.scss` | Side by Side: the arrow between the pictures, and labels of one line |
 | `src/blocks/before-after/styles/_preset-case-split.scss` | Case with Split: the texts, the row of figures and the button beside the comparison |
-| `src/blocks/before-after/styles/_case-parts.scss` | Mixins for the layouts of the preset Case: the short line and the arrow of the button |
+| `src/blocks/before-after/styles/_preset-case-hero.scss` | Case with Hero: the dark layer over the full height, the handle under the labels, the height of the box and the place of the pause button |
+| `src/blocks/before-after/styles/_case-parts.scss` | Mixins for the layouts of the preset Case: the short line and the button with its arrow |
 | `src/blocks/before-after/styles/_on-picture.scss` | Mixins for the presets with buttons on the picture: Fade with Switch and Spotlight |
 | `src/blocks/before-after/styles/_fit-screen.scss` | A wide or full-width frame with a ratio is never higher than the screen allows; at normal width the ratio always holds |
 | `src/blocks/before-after/presetName.ts`, `attributes/presetAttributes.ts` | The names of the preset and the layout; mirrors `BeforeAfterRenderer::preset_classes()` |

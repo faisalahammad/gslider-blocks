@@ -29,8 +29,9 @@
 @use "styles/video";
 @use "styles/watermark";
 
-/* Last: at the same strength, it wins over the handle and the labels. */
+/* Last: at the same strength, they win over the handle and the labels. */
 @use "styles/hero";
+@use "styles/preset-case-hero";
 
 /*
  * The divider is a line across: the before image is the upper part. Here once,

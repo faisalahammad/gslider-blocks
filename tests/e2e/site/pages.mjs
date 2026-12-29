@@ -152,6 +152,7 @@ const SWITCH = presetValues( 'fade-switch' );
 const SPOTLIGHT = presetValues( 'spotlight-standard' );
 const SIDE_BY_SIDE = presetValues( 'side-by-side-standard' );
 const SPLIT = presetValues( 'case-split' );
+const PRESET_HERO = presetValues( 'case-hero' );
 
 /** Groups that are 1100 px and 700 px wide in a wide window. */
 const PLACES =
@@ -226,6 +227,13 @@ const HERO = {
 	title: 'A whole new kitchen in three weeks, without any dust in the house',
 	textHtml:
 		'We measured, built and fitted it. You cooked in the next room the whole time, and on the last evening the new oven was warm. No one had to move out for a single day.',
+};
+
+/** A title of two lines and a text of two or three, with a large type. */
+const PITCH = {
+	title: 'A new kitchen in three weeks',
+	textHtml:
+		'We measured, built and fitted it. You cooked in the next room, and no one had to move out for a day.',
 };
 
 /** Slides of the Image Slider: two looping videos, an image, a video with a play button. */
@@ -1966,6 +1974,37 @@ const PAGES = {
 		comparison( SPLIT, CASE ),
 		comparison( SPLIT, { title: CASE.title } ),
 		'</div><!-- /wp:group -->',
+	],
+	// The second one has the text in the other corner, a watermark and the button
+	// for the large view.
+	// The third one leans and has more to say.
+	'before-after-preset-case-hero': [
+		PLACES,
+		'<!-- wp:group {"className":"e2e-wide"} --><div class="wp-block-group e2e-wide">',
+		comparison( PRESET_HERO, { ...CASE, ...PITCH } ),
+		comparison(
+			{
+				...PRESET_HERO,
+				heroContentPosition: 'bottom-end',
+				showExpandButton: true,
+				watermarkType: 'text',
+				watermarkText: 'Studio',
+				watermarkPosition: 'bottom-start',
+			},
+			{ ...CASE, ...PITCH }
+		),
+		comparison(
+			{ ...PRESET_HERO, compareType: 'diagonal' },
+			{
+				...CASE,
+				...PITCH,
+				title: 'A new kitchen in three weeks and nobody had to move out',
+				buttonText:
+					'Book a first visit with us and tell us everything about the kitchen you have now',
+			}
+		),
+		'</div><!-- /wp:group -->',
+		SPACER,
 	],
 	'before-after-swapped': [ comparison( { swapSides: true } ) ],
 	// One in a closed Details block, one in a Group that the test shows.

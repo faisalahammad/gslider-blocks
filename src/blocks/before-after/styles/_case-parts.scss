@@ -7,8 +7,11 @@
 	text-transform: uppercase;
 }
 
-/* 46px high, with an arrow after the text, to the end of the line. */
-@mixin button {
+/*
+ * 46px high, with an arrow after the text, to the end of the line. `before`
+ * is for a button that can be cut: its arrow floats in the first line.
+ */
+@mixin button($arrow: after) {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
@@ -26,7 +29,7 @@
 	text-transform: none;
 	transform: none;
 
-	&::after {
+	&::#{$arrow} {
 		content: "";
 		display: inline-block;
 		flex: none;
@@ -44,7 +47,7 @@
 		}
 	}
 
-	&:dir(rtl)::after {
+	&:dir(rtl)::#{$arrow} {
 		scale: -1 1;
 	}
 }

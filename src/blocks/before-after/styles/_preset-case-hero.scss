@@ -1,0 +1,378 @@
+@use "case-parts";
+@use "hero";
+
+/*
+ * The preset Case, layout Hero: what no setting says. The rest of its look is
+ * in the values of `presets/presetCase.tsx`. Loaded after `_hero.scss`, whose
+ * rules have three classes as most of these here: so both lose against a
+ * setting of the author, which has four.
+ *
+ * The handle rides at the free edge under the labels, and not in the middle of
+ * the height, so the box may be nearly as high as the picture. Only for a
+ * divider that goes left and right: up and down has the box of `_hero.scss`.
+ */
+
+/*
+ * From the free edge to the center of the handle: 85px, and as a share of the
+ * height for a seam that leans or bends. With 30px for the handle, a title of
+ * three lines and a text of two fit into 440px. See `$free` in `_hero.scss`.
+ */
+$handle: "var(--gslider-ba-hero-handle)";
+$share: 19.318%;
+$lean: 0.61364;
+$wave: 0.95341;
+$arc: -0.35982;
+
+/* From the center of the handle to its focus ring, and some air. */
+$around: "(var(--gslider-ba-handle-size, 44px) / 2 + 8px)";
+$above: "(#{$handle} + #{$around})";
+$space: "var(--gslider-ba-hero-space, 0px)";
+
+$layout: ":where(.gslider-before-after-wrapper).is-preset-case:where(.has-layout-hero)";
+$strong: ".gslider-before-after-wrapper.is-preset-case.has-layout-hero";
+$at-end: ".is-hero-top-end, .is-hero-bottom-end";
+$at-top: ".is-hero-top-start, .is-hero-top-end";
+$pausing: ".gslider-before-after:has(.gslider-play-pause:not([hidden]))";
+
+/* For each device where the divider goes left and right. */
+@mixin across {
+
+	@media (min-width: 1024.01px) {
+
+		&:where(:not(.is-vertical-desktop)) {
+
+			@content;
+		}
+	}
+
+	@media (min-width: 767.01px) and (max-width: 1024px) {
+
+		&:where(:not(.is-vertical-tablet)) {
+
+			@content;
+		}
+	}
+
+	@media (max-width: 767px) {
+
+		&:where(:not(.is-vertical-mobile)) {
+
+			@content;
+		}
+	}
+}
+
+#{$layout} {
+
+	/* The padding of the box, which the pause button has as well. */
+	--gslider-ba-hero-inset: 36px;
+
+	/* The place of the handle on a wide stage. */
+	--gslider-ba-hero-handle: 85px;
+
+	/* The width of the box in the values of the layout. */
+	--gslider-ba-hero-usual: 40%;
+
+	/*
+	 * Not more than 420px of text and its padding, and in a narrow column not
+	 * less than 328px. An author who asks for more or less than the layout has it.
+	 */
+	--gslider-ba-hero-least: min(400px, (var(--gslider-ba-hero-share) - var(--gslider-ba-hero-usual) + 1px) * 999);
+	--gslider-ba-hero-box: min(max(var(--gslider-ba-hero-share), var(--gslider-ba-hero-least)), max(492px, (var(--gslider-ba-hero-share) - var(--gslider-ba-hero-usual)) * 999));
+
+	/* The layer fades out from the end of the text, and the way it goes. */
+	--gslider-ba-hero-even: max(36%, var(--gslider-ba-hero-box) - var(--gslider-ba-hero-inset));
+	--gslider-ba-hero-way: 90deg;
+
+	@media (max-width: 1024px) {
+		--gslider-ba-hero-inset: 28px;
+		--gslider-ba-hero-usual: 60%;
+	}
+
+	@media (max-width: 767px) {
+		--gslider-ba-hero-inset: 20px;
+		--gslider-ba-hero-usual: 100%;
+	}
+
+	&:where(.is-type-diagonal, .is-type-curve) {
+		--gslider-ba-hero-handle: #{$share};
+	}
+
+	&:where(#{$at-end}) {
+		--gslider-ba-hero-way: 270deg;
+	}
+
+	&:dir(rtl) {
+		--gslider-ba-hero-way: 270deg;
+	}
+
+	/* One rule for each: an older browser drops a list with a direction. */
+	@each $side in top, bottom {
+
+		&:where(.is-hero-#{$side}-end):dir(rtl) {
+			--gslider-ba-hero-way: 90deg;
+		}
+	}
+
+	/* The parts, also with a type that has them under the picture. */
+	.gslider-before-after-content > :where(.gslider-before-after-eyebrow) {
+
+		@include case-parts.eyebrow;
+	}
+
+	.gslider-before-after-content > :where(.gslider-before-after-title) {
+		letter-spacing: -0.03em;
+		line-height: 1.05;
+		text-wrap: balance;
+	}
+
+	/* The dark edge shows on a white page. */
+	.gslider-before-after-content > :where(.gslider-before-after-button) {
+
+		@include case-parts.button(before);
+		border-color: rgb(14 18 22 / 70%);
+
+		/* The last one where the button is a row. */
+		&::before {
+			float: inline-end;
+			order: 1;
+			height: 1lh;
+		}
+	}
+
+	.gslider-before-after-stage .gslider-before-after-frame {
+		min-height: 440px;
+	}
+
+	/* Every ratio is higher, so it counts in the large view only. */
+	&:where(.has-ratio-desktop) .gslider-before-after-stage .gslider-before-after-frame {
+		width: 100%;
+		max-height: clamp(440px, 46cqi, 560px);
+	}
+
+	.gslider-before-after-stage .gslider-before-after-content {
+		width: min(var(--gslider-ba-hero-box), 100% - 2 * #{$space});
+
+		/* The text gives way first, but keeps a line. */
+		grid-template-rows: auto minmax(0, max-content) minmax(auto, 1fr) auto;
+
+		/* Room for the tails of the letters in the last line, which is low. */
+		> :where(.gslider-before-after-title) {
+			--gslider-ba-hero-lines: 3;
+
+			box-sizing: content-box;
+			margin-block-end: -0.12em;
+			padding-block-end: 0.12em;
+			line-height: 1.05;
+		}
+
+		> :where(.gslider-before-after-eyebrow + .gslider-before-after-title) {
+			--gslider-ba-hero-above: 10px;
+		}
+
+		> :where(.gslider-before-after-text) {
+			--gslider-ba-hero-lines: 3;
+
+			min-height: 1lh;
+			line-height: 1.5;
+
+			/* No color of the theme behind white letters. */
+			a:is(:hover, :focus) {
+				background: none;
+			}
+		}
+
+		> :where(* + .gslider-before-after-text) {
+			--gslider-ba-hero-above: 14px;
+		}
+
+		/* One or two lines, see `_hero.scss`. */
+		> :where(.gslider-before-after-button) {
+			min-height: 0;
+			padding: 11px 22px;
+			line-height: 22px;
+		}
+
+		> :where(* + .gslider-before-after-button) {
+			margin-block-start: 24px;
+		}
+	}
+
+	@container gslider-ba-stage (min-width: 600px) {
+
+		/*
+		 * The dark layer goes over the full height, from the side of the text to
+		 * the other one. It is over the line of the divider and under the box.
+		 */
+		&:where(.has-hero-gradient) .gslider-before-after-stage::after {
+			content: "";
+			position: absolute;
+			z-index: 1;
+			inset: 0;
+			background: var(--gslider-ba-hero-overlay, rgb(6 9 12 / 74%));
+			mask-image: linear-gradient(var(--gslider-ba-hero-way), #000 var(--gslider-ba-hero-even), rgb(0 0 0 / 89%) calc(var(--gslider-ba-hero-even) + 5%), rgb(0 0 0 / 62%) calc(var(--gslider-ba-hero-even) + 10%), rgb(0 0 0 / 30%) calc(var(--gslider-ba-hero-even) + 15%), rgb(0 0 0 / 9%) calc(var(--gslider-ba-hero-even) + 19%), transparent calc(var(--gslider-ba-hero-even) + 22%));
+			pointer-events: none;
+			print-color-adjust: exact;
+
+			@media (forced-colors: active) {
+				display: none;
+			}
+		}
+
+		&:where(.has-hero-gradient) .gslider-before-after-stage .gslider-before-after-content::before {
+			display: none;
+		}
+	}
+
+	@container gslider-ba-stage (max-width: 599.98px) {
+
+		.gslider-before-after-stage .gslider-before-after-frame {
+			min-height: 480px;
+		}
+
+		&:where(.has-ratio-desktop) .gslider-before-after-stage .gslider-before-after-frame {
+			max-height: 480px;
+		}
+
+		.gslider-before-after-stage .gslider-before-after-content {
+			width: auto;
+		}
+	}
+
+	@include across {
+
+		/* No empty strip in the box, so that the text has the whole height. */
+		&:where(:not(.has-hero-panel)) .gslider-before-after-stage .gslider-before-after-content {
+			padding-block-start: 0;
+		}
+
+		&:where(:not(.has-hero-panel)):where(#{$at-top}) .gslider-before-after-stage .gslider-before-after-content {
+			padding-block: var(--gslider-ba-hero-inset) 0;
+		}
+
+		@container gslider-ba-stage (min-width: 600px) {
+
+			@include hero.on-seam($lean, $wave, $arc);
+
+			.gslider-before-after-stage {
+
+				.gslider-before-after-frame {
+					--gslider-ba-label-room: 8px;
+				}
+
+				.gslider-before-after-content {
+					max-height: calc(100% - #{$above} - #{$space});
+				}
+
+				.gslider-before-after-handle,
+				.gslider-before-after-divider::after {
+					inset-block: #{$handle} auto;
+				}
+
+				.gslider-before-after-handle {
+					margin-block: calc(min(var(--gslider-ba-height), 100% - 12px) / -2);
+				}
+
+				.gslider-before-after-divider::after {
+					margin-block: -12px;
+				}
+			}
+
+			&:where(#{$at-top}) .gslider-before-after-stage {
+
+				.gslider-before-after-handle,
+				.gslider-before-after-divider::after {
+					inset-block: auto #{$handle};
+				}
+			}
+		}
+
+		/*
+		 * The pause button is level with the button, at the other side. With the
+		 * box at the top it stays with the labels.
+		 */
+		&:where(:not(#{$at-top})) .gslider-before-after-stage .gslider-play-pause {
+			inset-block: auto calc(var(--gslider-ba-hero-inset) + 1px);
+			inset-inline: auto var(--gslider-ba-hero-inset);
+			width: 44px;
+			min-width: 0;
+			height: 44px;
+			min-height: 0;
+			background: #fff;
+			box-shadow: 0 0 0 1.5px rgb(14 18 22 / 70%), 0 6px 16px -2px rgb(14 18 22 / 40%);
+			color: #0e1216;
+
+			/* The dark ring of the focus again, for a light picture. */
+			&:focus-visible {
+				box-shadow: 0 0 0 4px #111c2d;
+			}
+
+			&::after {
+				inset: 0;
+			}
+
+			@media (forced-colors: active) {
+				border: 2px solid ButtonText;
+				background: ButtonFace;
+				color: ButtonText;
+			}
+		}
+
+		@container gslider-ba-stage (min-width: 600px) {
+
+			&:where(.is-hero-bottom-end) .gslider-before-after-stage .gslider-play-pause {
+				inset-inline: var(--gslider-ba-hero-inset) auto;
+			}
+		}
+	}
+}
+
+#{$strong} {
+
+	/* As high as the frame, whatever its smallest height is. */
+	.gslider-before-after-stage .gslider-before-after-frame .gslider-before-after-image.is-after {
+		min-height: inherit;
+	}
+
+	@include across {
+
+		/* The label at the top has the corner for itself, or with one button. */
+		&:where(:not(#{$at-top})) .gslider-before-after {
+			--gslider-ba-buttons: initial;
+
+			&:has(.gslider-before-after-expand) {
+				--gslider-ba-buttons: 48px;
+			}
+		}
+
+		/* A watermark in a lower corner stands above the pause button. */
+		&:where(:not(#{$at-top})) #{$pausing} .gslider-before-after-stage .gslider-before-after-watermark:is(.is-bottom-start, .is-bottom-end) {
+			--gslider-ba-mark-bottom: max(var(--gslider-ba-mark-edge), calc(var(--gslider-ba-hero-inset) + 53px));
+		}
+
+		/* A wide box of the author ends before the pause button. */
+		@container gslider-ba-stage (min-width: 600px) {
+
+			&:where(:not(#{$at-top})) #{$pausing} .gslider-before-after-stage .gslider-before-after-content {
+				max-width: calc(100% - var(--gslider-ba-hero-inset) - 52px);
+			}
+		}
+
+		@container gslider-ba-stage (max-width: 599.98px) {
+
+			/* The two buttons are beside each other, however the text is aligned. */
+			&:where(:not(#{$at-top})) #{$pausing} .gslider-before-after-stage .gslider-before-after-content {
+				grid-template-columns: minmax(0, 1fr) 44px;
+				column-gap: 16px;
+
+				> :where(:not(.gslider-before-after-button)) {
+					grid-column: 1 / -1;
+				}
+
+				&:not(:has(.gslider-before-after-button)) {
+					padding-block-end: calc(var(--gslider-ba-hero-inset) + 57px);
+				}
+			}
+		}
+	}
+}

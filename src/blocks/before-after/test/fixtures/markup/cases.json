@@ -3097,5 +3097,107 @@
 				}
 			]
 		}
+	},
+	{
+		"name": "preset-case-hero",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"presetStyle": "case",
+			"presetLayout": "hero",
+			"startPosition": {
+				"Desktop": 73,
+				"Tablet": "",
+				"Mobile": ""
+			},
+			"labelColor": "#ffffff",
+			"labelBackgroundColor": "#0e1216b3",
+			"labelFontSize": {
+				"Desktop": "13",
+				"Tablet": "13",
+				"Mobile": "13"
+			},
+			"labelFontWeight": "600",
+			"handleSize": {
+				"Desktop": "44",
+				"Tablet": "44",
+				"Mobile": "44"
+			},
+			"aspectRatio": {
+				"Desktop": "16/9",
+				"Tablet": "16/9",
+				"Mobile": "4/3"
+			},
+			"autoSweep": true,
+			"autoSweepFrom": 56,
+			"autoSweepTo": 90,
+			"autoSweepSpeed": {
+				"Desktop": 6,
+				"Tablet": 6,
+				"Mobile": 6
+			},
+			"contentLayout": "hero",
+			"heroContentWidth": {
+				"Desktop": "40",
+				"Tablet": "60",
+				"Mobile": "100"
+			},
+			"heroOverlayColor": "#06090cbd",
+			"heroContentPaddingDesktop": {
+				"top": "36",
+				"right": "36",
+				"bottom": "36",
+				"left": "36"
+			},
+			"heroContentPaddingDesktopCssStyle": "36px 36px 36px 36px",
+			"heroContentPaddingTablet": {
+				"top": "28",
+				"right": "28",
+				"bottom": "28",
+				"left": "28"
+			},
+			"heroContentPaddingTabletCssStyle": "28px 28px 28px 28px",
+			"heroContentPaddingMobile": {
+				"top": "20",
+				"right": "20",
+				"bottom": "20",
+				"left": "20"
+			},
+			"heroContentPaddingMobileCssStyle": "20px 20px 20px 20px",
+			"caseTitleFontSize": {
+				"Desktop": "40",
+				"Tablet": "36",
+				"Mobile": "30"
+			},
+			"caseTitleFontWeight": "700",
+			"caseTextFontSize": {
+				"Desktop": "17",
+				"Tablet": "16",
+				"Mobile": "16"
+			},
+			"caseButtonColor": "#0e1216",
+			"caseButtonBackgroundColor": "#ffffff",
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeUrl": "https://example.com/before.jpg",
+					"afterUrl": "https://example.com/after.jpg",
+					"eyebrow": "Kitchen",
+					"title": "From bare walls to a warm kitchen",
+					"textHtml": "Planned in a week and built in three.",
+					"details": [
+						{
+							"label": "Area",
+							"value": "24 m²"
+						},
+						{
+							"label": "Time",
+							"value": "3 weeks"
+						}
+					],
+					"buttonText": "See the project",
+					"buttonUrl": "https://example.com/kitchen/"
+				}
+			]
+		}
 	}
 ]

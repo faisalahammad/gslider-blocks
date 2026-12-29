@@ -8,6 +8,14 @@ const corners = box( '16' );
 /** The space in the button. */
 const buttonPadding = { top: '8', right: '22', bottom: '8', left: '22' };
 
+/** The look of the labels, which both layouts have. */
+const labels = {
+	labelColor: '#ffffff',
+	labelBackgroundColor: '#0e1216b3',
+	labelFontSize: allDevices( '13' ),
+	labelFontWeight: '600',
+};
+
 /**
  * The comparison beside its text, its figures and its button. What no setting
  * can say is in `styles/_preset-case-split.scss`.
@@ -28,10 +36,7 @@ const splitStyles: PresetStyles = {
 	frameBorderRadiusMobile: corners,
 
 	handleSize: allDevices( '44' ),
-	labelColor: '#ffffff',
-	labelBackgroundColor: '#0e1216b3',
-	labelFontSize: allDevices( '13' ),
-	labelFontWeight: '600',
+	...labels,
 
 	caseTitleFontSize: { Desktop: '36', Tablet: '30', Mobile: '28' },
 	caseTitleFontWeight: '700',
@@ -46,6 +51,40 @@ const splitStyles: PresetStyles = {
 	caseButtonPaddingDesktop: buttonPadding,
 	caseButtonPaddingTablet: buttonPadding,
 	caseButtonPaddingMobile: buttonPadding,
+};
+
+/**
+ * The text over the picture, in a dark layer, and beside it a divider that
+ * travels by itself. What no setting can say is in
+ * `styles/_preset-case-hero.scss`.
+ */
+const heroStyles: PresetStyles = {
+	...baseStyles,
+	presetStyle: 'case',
+	presetLayout: 'hero',
+
+	contentLayout: 'hero',
+	heroContentWidth: { Desktop: '40', Tablet: '60', Mobile: '100' },
+	heroOverlayColor: '#06090cbd',
+	heroContentPaddingDesktop: box( '36' ),
+	heroContentPaddingTablet: box( '28' ),
+	heroContentPaddingMobile: box( '20' ),
+
+	startPosition: { Desktop: 73, Tablet: '', Mobile: '' },
+	autoSweep: true,
+	autoSweepFrom: 56,
+	autoSweepTo: 90,
+	autoSweepSpeed: allDevices( 6 ),
+
+	aspectRatio: { Desktop: '16/9', Tablet: '16/9', Mobile: '4/3' },
+	handleSize: allDevices( '44' ),
+	...labels,
+
+	caseTitleFontSize: { Desktop: '40', Tablet: '36', Mobile: '30' },
+	caseTitleFontWeight: '700',
+	caseTextFontSize: { Desktop: '17', Tablet: '16', Mobile: '16' },
+	caseButtonColor: '#0e1216',
+	caseButtonBackgroundColor: '#ffffff',
 };
 
 /**
@@ -88,6 +127,11 @@ const presetCase: Preset = {
 			value: 'split',
 			label: __( 'Split', 'gslider-blocks' ),
 			styles: splitStyles,
+		},
+		{
+			value: 'hero',
+			label: __( 'Hero', 'gslider-blocks' ),
+			styles: heroStyles,
 		},
 	],
 	styles: splitStyles,

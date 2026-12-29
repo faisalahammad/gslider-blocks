@@ -453,4 +453,16 @@ export default [
 			...buildPresetUpdates( 'case', defaults, BEFORE_AFTER_PRESETS ),
 		},
 	},
+	{
+		name: 'preset-case-hero',
+		attributes: {
+			...defaults,
+			...buildPresetUpdates(
+				'hero',
+				defaults,
+				BEFORE_AFTER_PRESETS.find( ( { value } ) => value === 'case' )
+					.layouts
+			),
+		},
+	},
 ];

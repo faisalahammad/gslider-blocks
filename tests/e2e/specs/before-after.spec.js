@@ -2498,3 +2498,336 @@ test.describe( 'before-after: Side by Side without scripts', () => {
 		await expect( root.locator( 'button:visible' ) ).toHaveCount( 0 );
 	} );
 } );
+
+/** The page of the preset Case with Hero. */
+const CASE_HERO = 'before-after-preset-case-hero';
+
+/** The three comparisons on it. */
+const [ AT_START, AT_END, LEANING ] = [ 0, 1, 2 ];
+
+/**
+ * Makes both pictures white, which is the worst for white text.
+ *
+ * @param {Object} page Playwright page.
+ */
+const whiten = ( page ) =>
+	page.route( '**/before-after-1-*.svg*', ( route ) =>
+		route.fulfill( {
+			contentType: 'image/svg+xml',
+			body: '<svg xmlns="http://www.w3.org/2000/svg" width="900" height="600"><rect width="100%" height="100%" fill="#fff"/></svg>',
+		} )
+	);
+
+/**
+ * The contrast of white text on the lightest place behind it.
+ *
+ * @param {Object} page  Playwright page.
+ * @param {Object} root  Locator of the wrapper.
+ * @param {string} names Selector of the texts.
+ * @return {Promise<number>} The ratio, such as 4.5.
+ */
+const contrastOf = async ( page, root, names ) => {
+	const texts = root.locator( names );
+	await texts.evaluateAll( ( all ) =>
+		all.forEach( ( text ) =>
+			text.style.setProperty( 'color', 'transparent', 'important' )
+		)
+	);
+	const lightest = [];
+	for ( const text of await texts.all() ) {
+		const rows = await brightnessOf( page, await text.boundingBox() );
+		lightest.push( ...rows.map( ( row ) => Math.max( ...row ) ) );
+	}
+	const share = Math.max( ...lightest ) / 255;
+	return 1.05 / ( ( ( share + 0.055 ) / 1.055 ) ** 2.4 + 0.05 );
+};
+
+for ( const width of [ 1280, 820, 390 ] ) {
+	test( `before-after: Case with Hero has its whole text on a dark layer at ${ width } px, clear of the handle`, async ( {
+		page,
+	} ) => {
+		await page.setViewportSize( { width, height: 900 } );
+		await page.emulateMedia( { reducedMotion: 'reduce' } );
+		await whiten( page );
+		await open( page, CASE_HERO );
+		for ( const index of [ AT_START, AT_END ] ) {
+			const comparison = new Comparison( page, index );
+			await comparison.show();
+			const { root, frame } = comparison;
+			const { height } = await frame.boundingBox();
+			expect( height ).toBeGreaterThanOrEqual( 440 );
+			expect( height ).toBeLessThanOrEqual( 560 );
+
+			const parts = await root.evaluate( ( wrapper ) => {
+				const find = ( name ) =>
+					wrapper.querySelector( `.gslider-before-after-${ name }` );
+				const lines = ( name ) => {
+					const range = document.createRange();
+					range.selectNodeContents( find( name ) );
+					return new Set(
+						[ ...range.getClientRects() ].map( ( { top } ) =>
+							Math.round( top )
+						)
+					).size;
+				};
+				const room = ( name ) => {
+					const element = find( name );
+					const style = window.getComputedStyle( element );
+					return Math.round(
+						( element.clientHeight -
+							parseFloat( style.paddingBottom ) ) /
+							parseFloat( style.lineHeight )
+					);
+				};
+				return {
+					title: [ lines( 'title' ), room( 'title' ) ],
+					text: [ lines( 'text' ), room( 'text' ) ],
+					button: find( 'button' ).offsetHeight,
+				};
+			} );
+			expect( parts.title ).toEqual( [ 2, 2 ] );
+			expect( parts.text[ 0 ] ).toBe( parts.text[ 1 ] );
+			expect( parts.button ).toBe( 46 );
+
+			for ( const value of [ 0, 50, 100 ] ) {
+				await comparison.input.fill( String( value ) );
+				const handle = await comparison.handle.boundingBox();
+				const boxes = await root
+					.locator(
+						'.gslider-before-after-content > :visible, .gslider-before-after-label'
+					)
+					.evaluateAll( ( all ) =>
+						all.map( ( one ) => {
+							const { top, bottom } = one.getBoundingClientRect();
+							return [ top, bottom ];
+						} )
+					);
+				expect( boxes ).toHaveLength( 6 );
+				// Below the labels and above the text, wherever it is.
+				for ( const [ top, bottom ] of boxes ) {
+					expect(
+						bottom <= handle.y || top >= handle.y + handle.height
+					).toBe( true );
+				}
+			}
+			expect(
+				await contrastOf(
+					page,
+					root,
+					'.gslider-before-after-content > :is(p, h3)'
+				)
+			).toBeGreaterThan( 8 );
+		}
+	} );
+
+	test( `before-after: Case with Hero has the pause button beside the text at ${ width } px`, async ( {
+		page,
+	} ) => {
+		await page.setViewportSize( { width, height: 900 } );
+		await open( page, CASE_HERO );
+		await page.addStyleTag( {
+			content: `${ STRICT_THEME } main a { width: 100%; transform: translateY(-4px); }`,
+		} );
+		for ( const index of [ AT_START, AT_END ] ) {
+			const root = page
+				.locator( '.gslider-before-after-wrapper' )
+				.nth( index );
+			await root.scrollIntoViewIfNeeded();
+			const box = ( name ) => root.locator( name ).boundingBox();
+			const pause = await box( '.gslider-play-pause' );
+			const link = await box( '.gslider-before-after-button' );
+			const frame = await box( '.gslider-before-after-frame' );
+			expect( [ pause.width, pause.height ] ).toEqual( [ 44, 44 ] );
+			expect( pause.y + 22 ).toBeCloseTo( link.y + link.height / 2, 0 );
+			const isAtStart = index === AT_END && width > 390;
+			if ( isAtStart ) {
+				expect( pause.x + 44 ).toBeLessThan( link.x );
+			} else {
+				expect( pause.x ).toBeGreaterThan( link.x + link.width );
+			}
+			const edge = { 1280: 36, 820: 28, 390: 20 }[ width ];
+			expect(
+				isAtStart
+					? pause.x - frame.x
+					: frame.x + frame.width - pause.x - 44
+			).toBeCloseTo( edge, 0 );
+		}
+		// The dark ring of the focus, which shows on a light picture.
+		const button = page.locator( '.gslider-play-pause' ).first();
+		await button.focus();
+		await page.keyboard.press( 'Shift+Tab' );
+		await page.keyboard.press( 'Tab' );
+		await expect( button ).toBeFocused();
+		await expect( button ).toHaveCSS(
+			'box-shadow',
+			'rgb(17, 28, 45) 0px 0px 0px 4px'
+		);
+	} );
+
+	test( `before-after: Case with Hero has room for a long title beside a seam that leans at ${ width } px`, async ( {
+		page,
+	} ) => {
+		await page.setViewportSize( { width, height: 900 } );
+		await page.emulateMedia( { reducedMotion: 'reduce' } );
+		await page.route( '**/before-after-1-*.svg*', ( route ) =>
+			route.fulfill( {
+				contentType: 'image/svg+xml',
+				body: `<svg xmlns="http://www.w3.org/2000/svg" width="900" height="600"><rect width="100%" height="100%" fill="${
+					route.request().url().includes( 'before.svg' )
+						? '#333'
+						: '#fff'
+				}"/></svg>`,
+			} )
+		);
+		await open( page, CASE_HERO );
+		const comparison = new Comparison( page, LEANING );
+		await comparison.show();
+		const { root, frame } = comparison;
+		const linesOf = ( name ) =>
+			root
+				.locator( `.gslider-before-after-${ name }` )
+				.evaluate( ( element ) => {
+					const style = window.getComputedStyle( element );
+					return Math.round(
+						( element.clientHeight -
+							parseFloat( style.paddingTop ) -
+							parseFloat( style.paddingBottom ) ) /
+							parseFloat( style.lineHeight )
+					);
+				} );
+		expect( await linesOf( 'title' ) ).toBe( 3 );
+		expect( await linesOf( 'text' ) ).toBeGreaterThan( 0 );
+		expect( await linesOf( 'button' ) ).toBe( 2 );
+
+		// The arrow, in the first line of a button that is cut.
+		const link = await root
+			.locator( '.gslider-before-after-button' )
+			.boundingBox();
+		const arrow = await brightnessOf( page, {
+			x: link.x + link.width - 40,
+			y: link.y + 12,
+			width: 18,
+			height: 22,
+		} );
+		expect( Math.min( ...arrow.flat() ) ).toBeLessThan( 100 );
+
+		// The handle is on the seam: halfway between the places above and below.
+		const handle = await comparison.handle.boundingBox();
+		const { x, width: whole } = await frame.boundingBox();
+		const seam = [];
+		for ( const y of [ handle.y - 8, handle.y + handle.height + 8 ] ) {
+			const [ row ] = await brightnessOf( page, {
+				x,
+				y,
+				width: whole,
+				height: 1,
+			} );
+			seam.push( row.findLastIndex( ( light ) => light < 90 ) );
+		}
+		expect( seam[ 0 ] ).toBeGreaterThan( seam[ 1 ] );
+		expect(
+			Math.abs( ( seam[ 0 ] + seam[ 1 ] ) / 2 - ( handle.x + 22 - x ) )
+		).toBeLessThan( 4 );
+	} );
+}
+
+test( 'before-after: Case with Hero has room for its text in the column of a post', async ( {
+	page,
+} ) => {
+	const { root } = await open( page, CASE_HERO );
+	await page.addStyleTag( {
+		content: 'main .gslider-before-after-wrapper { width: 645px; }',
+	} );
+	const box = root.locator( '.gslider-before-after-content' );
+	// 40 % would be 258 px.
+	await expect( box ).toHaveCSS( 'width', '400px' );
+} );
+
+test( 'before-after: Case with Hero moves beside its text, waits after a drag, and stops for good with the button', async ( {
+	page,
+} ) => {
+	const comparison = await open( page, CASE_HERO );
+	const { root } = comparison;
+	const place = async () => ( await comparison.look() ).before;
+	const watch = async ( time ) => {
+		const seen = [];
+		for ( const end = Date.now() + time; Date.now() < end;  ) {
+			seen.push( await place() );
+			await page.waitForTimeout( 100 );
+		}
+		return [ Math.min( ...seen ), Math.max( ...seen ) ];
+	};
+	// Six seconds from one end to the other.
+	const [ least, most ] = await watch( 13000 );
+	expect( least ).toBeGreaterThanOrEqual( 56 );
+	expect( least ).toBeLessThan( 60 );
+	expect( most ).toBeLessThanOrEqual( 90 );
+	expect( most ).toBeGreaterThan( 86 );
+
+	const { mouse } = page;
+	const handle = await comparison.handle.boundingBox();
+	await mouse.move( handle.x + 22, handle.y + 22 );
+	await mouse.down();
+	await mouse.move( ...( await comparison.point( 30 ) ), { steps: 5 } );
+	await mouse.up();
+	await mouse.move( 1, 1 );
+	await comparison.expectAt( 30 );
+	expect( await watch( 2000 ) ).toEqual( [ 30, 30 ] );
+	await expect.poll( place, { timeout: 8000 } ).toBeGreaterThan( 32 );
+
+	await root.locator( '.gslider-play-pause' ).click();
+	await mouse.move( 1, 1 );
+	const [ from, to ] = await watch( 5000 );
+	expect( from ).toBe( to );
+} );
+
+test( 'before-after: Case with Hero turns its text and its layer around, and rests with reduced motion', async ( {
+	page,
+} ) => {
+	await page.emulateMedia( { reducedMotion: 'reduce' } );
+	await whiten( page );
+	const sides = async () => {
+		const { frame, root } = new Comparison( page, AT_START );
+		await frame.scrollIntoViewIfNeeded();
+		const { x, y, width, height } = await frame.boundingBox();
+		// Between the labels and the text, one px high.
+		const [ row ] = await brightnessOf( page, {
+			x,
+			y: y + height / 3,
+			width,
+			height: 1,
+		} );
+		const text = await root
+			.locator( '.gslider-before-after-title' )
+			.boundingBox();
+		return {
+			isLeftDark: row[ 10 ] < 90,
+			isRightDark: row[ row.length - 10 ] < 90,
+			isTextLeft: text.x + text.width / 2 < x + width / 2,
+			arrow: await root
+				.locator( '.gslider-before-after-button' )
+				.evaluate(
+					( link ) =>
+						window.getComputedStyle( link, '::before' ).scale
+				),
+		};
+	};
+	const comparison = await open( page, CASE_HERO );
+	await comparison.expectAt( 73 );
+	await expect(
+		comparison.root.locator( '.gslider-play-pause' )
+	).toBeHidden();
+	expect( await sides() ).toEqual( {
+		isLeftDark: true,
+		isRightDark: false,
+		isTextLeft: true,
+		arrow: 'none',
+	} );
+	await openRightToLeft( page, CASE_HERO );
+	expect( await sides() ).toEqual( {
+		isLeftDark: false,
+		isRightDark: true,
+		isTextLeft: false,
+		arrow: '-1 1',
+	} );
+} );
