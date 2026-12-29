@@ -1,7 +1,9 @@
 /** How a visitor compares the images, and how they stand in the frame. */
 const comparisonAttributes = {
-	/** `wipe` or `fade`. Any other value counts as `wipe`. */
+	/** `wipe`, `fade` or `switch`. Any other value counts as `wipe`. */
 	compareType: { type: 'string', default: 'wipe' },
+	/** `buttons` or `hold`, for `switch` only. Any other value counts as `buttons`. */
+	switchMode: { type: 'string', default: 'buttons' },
 	/** The after image stands at the start: on the left, or on top */
 	swapSides: { type: 'boolean', default: false },
 	/**

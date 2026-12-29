@@ -1080,7 +1080,7 @@ class BeforeAfterRendererTest {
 	 */
 	public function test_compare_type(): void {
 		$wipe = $this->render();
-		foreach ( array( 'wipe', '', 'Fade', 'slide', 7, true, null, array( 'fade' ) ) as $type ) {
+		foreach ( array( 'wipe', '', 'Fade', 'slide', 'Switch', 7, true, null, array( 'fade' ) ) as $type ) {
 			$this->assert_same( $wipe, $this->render( array(), array( 'compareType' => $type ) ), 'A wipe is unchanged: ' . json_encode( $type ) );
 		}
 
@@ -1090,6 +1090,17 @@ class BeforeAfterRendererTest {
 		$this->assert_true( false !== strpos( $frame, 'aria-hidden="true">50% before</span>' ) && false === strpos( $frame, '<input' ), 'The text is on the picture, and the range input is not' );
 		$this->assert_true( 1 === preg_match( '~^</div><div class="gslider-before-after-ends[^"]*"><button type="button" class="gslider-before-after-end is-before">Before</button><button type="button" class="gslider-before-after-end is-after">After</button></div><input type="range" ~', $under ), 'Under the frame are two buttons, then the range input' );
 		$this->assert_same( 0, preg_match( '/gslider-before-after-(divider|handle|label)/', $fade ), 'Nothing is printed for the divider, the handle and the labels of a wipe' );
+		$buttons = $this->render( array(), array( 'compareType' => 'switch' ) );
+		$hold    = $this->render( array(), array( 'compareType' => 'switch', 'switchMode' => 'hold' ) );
+		foreach ( array( 'buttons', '', 'Hold', 7, true, array( 'hold' ) ) as $mode ) {
+			$this->assert_same( $buttons, $this->render( array(), array( 'compareType' => 'switch', 'switchMode' => $mode ) ), 'A switch has buttons: ' . json_encode( $mode ) );
+		}
+		$this->assert_same( 2, substr_count( $buttons, '<button type="button" aria-pressed=' ), 'A switch has two buttons' );
+		$this->assert_true( strpos( $buttons, '</button></div><div class="gslider-before-after-frame">' ) > 0, 'They stand above the frame' );
+		$this->assert_true( 1 === substr_count( $hold, '<button' ) && strpos( $hold, '</div><button type="button" class="gslider-before-after-hold' ) > 0, 'Press and hold has one button, below the frame' );
+		$this->assert_same( 0, preg_match( '/<input|gslider-before-after-(range|divider|handle)|--gslider-ba-start/', $buttons . $hold ), 'A switch is no slider and has no start position' );
+		$typed = $this->render( array(), array( 'compareType' => 'switch', 'showLabels' => false, 'beforeLabel' => '<i>2019' ) );
+		$this->assert_true( strpos( $typed, 'aria-pressed="true">&lt;i&gt;2019</button>' ) > 0 && false === strpos( $typed, 'gslider-before-after-label' ), 'Its buttons have the typed words, escaped, also without labels' );
 		$this->assert_same( strstr( (string) strstr( $wipe, 'min="0"' ), '>', true ), strstr( (string) strstr( $fade, 'min="0"' ), '>', true ), 'The range input has the same value, name and value text' );
 	}
 

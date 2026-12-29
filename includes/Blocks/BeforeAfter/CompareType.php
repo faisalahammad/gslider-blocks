@@ -41,8 +41,9 @@ if ( ! class_exists( CompareType::class, false ) ) {
          * @var array<string, string[]>
          */
         public const USES = array(
-            'wipe' => array( 'startPosition', 'direction', 'swapSides', 'handle', 'moveOn', 'movement', 'labelPlace' ),
-            'fade' => array( 'startPosition', 'moveOn', 'movement' ),
+            'wipe'   => array( 'startPosition', 'direction', 'swapSides', 'handle', 'moveOn', 'movement', 'labelPlace' ),
+            'fade'   => array( 'startPosition', 'moveOn', 'movement' ),
+            'switch' => array( 'labelPlace' ),
         );
 
         /**

@@ -1,0 +1,211 @@
+/*
+ * The type Switch: one image at a time. The class of the figure says which one,
+ * and the images, their labels and nothing else follow it.
+ */
+
+@use "../../../carousel/styles/focus-ring" as *;
+
+$dark: #111c2d;
+$time: 300ms;
+
+/* Seen on any page: a light button with a dark edge and a light line around. */
+@mixin button {
+	box-sizing: border-box;
+	min-width: 44px;
+	min-height: 36px;
+	margin: 0;
+	padding: 6px 16px;
+	border: 1px solid $dark;
+	border-radius: 999px;
+	background: #fff;
+	box-shadow: 0 0 0 1px #fff;
+	color: $dark;
+	font: inherit;
+	font-size: 14px;
+	font-weight: 600;
+	letter-spacing: inherit;
+	line-height: 1.4;
+	text-decoration: none;
+	text-transform: none;
+	overflow-wrap: anywhere;
+	cursor: pointer;
+}
+
+@mixin pressed {
+	background: $dark;
+	color: #fff;
+
+	/* Paper without background graphics would leave the word pale on white. */
+	@media print {
+		background: #fff !important;
+		color: #0e1216 !important;
+		print-color-adjust: exact;
+	}
+}
+
+.gslider-before-after-wrapper.is-type-switch {
+
+	/*
+	 * Each image is there with its share of the light, and the two shares make
+	 * one: nothing of the hidden image shows, and the change does not flicker.
+	 */
+	.gslider-before-after-frame .gslider-before-after-image {
+		cursor: pointer;
+		transition: opacity $time linear;
+
+		&.is-before {
+			clip-path: var(--gslider-ba-half, none);
+			mix-blend-mode: plus-lighter;
+		}
+
+		&.is-after {
+			clip-path: var(--gslider-ba-half, none);
+			opacity: 0;
+		}
+	}
+
+	&.is-fit-contain .gslider-before-after-frame .gslider-before-after-image.is-after {
+		clip-path: var(--gslider-ba-half, none);
+	}
+
+	.gslider-before-after-label {
+		transition: opacity $time linear;
+
+		&.is-after {
+			--gslider-ba-label-opacity: 0;
+		}
+	}
+
+	.is-showing-after {
+
+		.gslider-before-after-image.is-before {
+			opacity: 0;
+		}
+
+		.gslider-before-after-frame .gslider-before-after-image.is-after {
+			opacity: 1;
+		}
+
+		.gslider-before-after-label.is-before {
+			--gslider-ba-label-opacity: 0;
+		}
+
+		.gslider-before-after-label.is-after {
+			--gslider-ba-label-opacity: 1;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+
+		.gslider-before-after-frame .gslider-before-after-image,
+		.gslider-before-after-label {
+			transition: none;
+		}
+	}
+
+	/* The menu of a phone would come up over the held image. */
+	.gslider-before-after-frame.is-hold {
+		-webkit-touch-callout: none;
+	}
+
+	/* The first button is at the side where people begin to read. */
+	.gslider-before-after-switch {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 8px;
+		margin-block: 0 12px;
+
+		button {
+
+			&,
+			&:hover,
+			&:focus,
+			&:active {
+
+				@include button;
+			}
+
+			/* Hollow, and filled in the pressed one: not only a color. */
+			&::before {
+				content: "";
+				display: inline-block;
+				box-sizing: border-box;
+				width: 10px;
+				height: 10px;
+				margin-inline-end: 8px;
+				border: 1.5px solid currentcolor;
+				border-radius: 50%;
+			}
+
+			&[aria-pressed="true"] {
+
+				@include pressed;
+
+				&::before {
+					border-width: 5px;
+				}
+			}
+		}
+	}
+
+	.gslider-before-after-hold {
+
+		&,
+		&:hover,
+		&:focus,
+		&:active {
+
+			@include button;
+			display: block;
+			max-width: 100%;
+			margin: 12px auto 0;
+			user-select: none;
+			-webkit-touch-callout: none;
+
+			/* A finger that goes up or down scrolls the page. */
+			touch-action: pan-y pinch-zoom;
+		}
+
+		&[aria-pressed="true"] {
+
+			@include pressed;
+			text-decoration: underline;
+		}
+	}
+
+	.gslider-before-after-switch button:focus-visible,
+	.gslider-before-after-hold:focus-visible {
+
+		@include focus-ring;
+	}
+
+	/*
+	 * Without its script nothing would change the image. Both show then, each
+	 * with its half of the picture, and the buttons are gone.
+	 */
+	@media (scripting: none) {
+
+		.gslider-before-after-switch,
+		.gslider-before-after-hold {
+			display: none;
+		}
+
+		.gslider-before-after-frame .gslider-before-after-image {
+			cursor: auto;
+
+			&.is-before {
+				--gslider-ba-half: inset(0 calc(50% * (1 - var(--gslider-ba-mirrored))) 0 calc(50% * var(--gslider-ba-mirrored)));
+			}
+
+			&.is-after {
+				opacity: 1;
+				--gslider-ba-half: inset(0 calc(50% * var(--gslider-ba-mirrored)) 0 calc(50% * (1 - var(--gslider-ba-mirrored))));
+			}
+		}
+
+		.gslider-before-after-label.is-after {
+			--gslider-ba-label-opacity: 1;
+		}
+	}
+}

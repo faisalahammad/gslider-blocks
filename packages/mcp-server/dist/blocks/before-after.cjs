@@ -470,8 +470,10 @@ var globalAttributes_default = globalAttributes;
 
 // ../../src/blocks/before-after/attributes/comparisonAttributes.ts
 var comparisonAttributes = {
-  /** `wipe` or `fade`. Any other value counts as `wipe`. */
+  /** `wipe`, `fade` or `switch`. Any other value counts as `wipe`. */
   compareType: { type: "string", default: "wipe" },
+  /** `buttons` or `hold`, for `switch` only. Any other value counts as `buttons`. */
+  switchMode: { type: "string", default: "buttons" },
   /** The after image stands at the start: on the left, or on top */
   swapSides: { type: "boolean", default: false },
   /**
@@ -769,7 +771,8 @@ var FEATURES = [
 ];
 var USES = {
   wipe: FEATURES,
-  fade: ["startPosition", "moveOn", "movement"]
+  fade: ["startPosition", "moveOn", "movement"],
+  switch: ["labelPlace"]
 };
 var COMPARE_TYPES = Object.keys(USES);
 var compareTypeOf = (stored) => COMPARE_TYPES.find((type) => type === stored) ?? "wipe";

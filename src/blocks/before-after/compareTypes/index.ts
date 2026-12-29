@@ -6,6 +6,7 @@ import { initComparison } from '../comparison';
 import { fadeLabels } from '../labels';
 import { followFade, initFade } from './fade';
 import type { TypeClass } from './features';
+import { initSwitch } from './switch';
 
 /**
  * Starts something in a wrapper, and returns how to stop it. `beforeMove` is
@@ -24,6 +25,7 @@ interface TypeScript {
 export const SCRIPTS: Record< TypeClass, TypeScript > = {
 	'is-type-wipe': { start: initComparison, follow: fadeLabels },
 	'is-type-fade': { start: initFade, follow: followFade },
+	'is-type-switch': { start: initSwitch },
 };
 
 /**

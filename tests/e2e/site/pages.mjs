@@ -1826,6 +1826,19 @@ const PAGES = {
 		comparison( { compareType: 'fade' } ),
 		'<!-- wp:html --><div style="height: 1500px"></div><!-- /wp:html -->',
 	],
+	// Below the screen, as above.
+	'before-after-fade-hint': [
+		'<!-- wp:html --><div style="height: 2500px"></div><!-- /wp:html -->',
+		comparison( { compareType: 'fade', hintOnView: true } ),
+	],
+	'before-after-switch': [
+		comparison( { compareType: 'switch' } ),
+		'<!-- wp:html --><div style="height: 1500px"></div><!-- /wp:html -->',
+	],
+	'before-after-switch-hold': [
+		comparison( { compareType: 'switch', switchMode: 'hold' } ),
+		'<!-- wp:html --><div style="height: 1500px"></div><!-- /wp:html -->',
+	],
 	'two-sliders': [
 		[ 'post-carousel', POSTS ],
 		[ 'product-carousel', PRODUCTS ],

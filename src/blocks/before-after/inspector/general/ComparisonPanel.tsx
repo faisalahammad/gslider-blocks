@@ -11,6 +11,12 @@ import type { Device, PanelProps } from '../../types';
 const TYPE_OPTIONS = [
 	{ label: __( 'Wipe', 'gslider-blocks' ), value: 'wipe' },
 	{ label: __( 'Fade', 'gslider-blocks' ), value: 'fade' },
+	{ label: __( 'Switch', 'gslider-blocks' ), value: 'switch' },
+];
+
+const SWITCH_OPTIONS = [
+	{ label: __( 'Buttons', 'gslider-blocks' ), value: 'buttons' },
+	{ label: __( 'Press and Hold', 'gslider-blocks' ), value: 'hold' },
 ];
 
 const DIRECTION_OPTIONS = [
@@ -42,6 +48,7 @@ const ComparisonPanel = ( {
 }: PanelProps ) => {
 	const {
 		compareType,
+		switchMode,
 		orientation,
 		swapSides,
 		startPosition,
@@ -67,6 +74,16 @@ const ComparisonPanel = ( {
 					setAttributes( { compareType: value } )
 				}
 			/>
+			{ compareTypeOf( compareType ) === 'switch' && (
+				<SwitcherControl
+					label={ __( 'Switch With', 'gslider-blocks' ) }
+					options={ SWITCH_OPTIONS }
+					value={ switchMode === 'hold' ? 'hold' : 'buttons' }
+					onChange={ ( value ) =>
+						setAttributes( { switchMode: value } )
+					}
+				/>
+			) }
 			{ uses( 'direction' ) && (
 				<ResponsiveAlignmentControl
 					label={ __( 'Divider Direction', 'gslider-blocks' ) }

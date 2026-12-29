@@ -159,3 +159,17 @@ it( 'hides what a fade does not use', () => {
 	expect( toggle( 'Return to Start' ) ).toBeTruthy();
 	expect( setAttributes ).not.toHaveBeenCalled();
 } );
+
+it( 'has only the way of switching for a switch', () => {
+	render( { compareType: 'switch', switchMode: 'later' } );
+	expect( active() ).toBe( 'Buttons' );
+	for ( const name of [ 'Divider', 'Swap', 'Start Position', 'Move On' ] ) {
+		expect( container.textContent ).not.toContain( name );
+	}
+	act( () => button( 'Press and Hold' ).click() );
+	expect( setAttributes.mock.calls ).toEqual( [
+		[ { switchMode: 'hold' } ],
+	] );
+	render( { compareType: 'wipe', switchMode: 'hold' } );
+	expect( container.textContent ).not.toContain( 'Switch With' );
+} );

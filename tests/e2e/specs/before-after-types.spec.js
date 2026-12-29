@@ -211,6 +211,48 @@ test.describe( 'before-after as a fade', () => {
 		expect( text ).toBe( 'After' );
 	} );
 
+	test( 'the hint moves the picture and its text, not the thumb', async ( {
+		page,
+	} ) => {
+		await page.goto( '/before-after-fade-hint/' );
+		const comparison = new Comparison( page );
+		await comparison.root.evaluate( ( root ) => {
+			const find = ( name ) =>
+				root.querySelector( `.gslider-before-after-${ name }` );
+			const input = find( 'range' );
+			root.e2eSeen = { blends: [], texts: [], controls: [] };
+			const add = ( list, value ) =>
+				list.includes( value ) || list.push( value );
+			const note = () => {
+				const { blends, texts, controls } = root.e2eSeen;
+				const { opacity } = window.getComputedStyle(
+					find( 'image.is-before' )
+				);
+				add( blends, Math.round( opacity * 100 ) );
+				add( texts, find( 'readout' ).textContent );
+				// The thumb, what it says, and where the track is filled to.
+				const filled = window
+					.getComputedStyle( input )
+					.getPropertyValue( '--gslider-ba-position' );
+				const says = input.getAttribute( 'aria-valuetext' );
+				add( controls, `${ input.value }|${ says }|${ filled }` );
+				window.requestAnimationFrame( note );
+			};
+			note();
+		} );
+		await comparison.show();
+		const { root } = comparison;
+		await expect( root ).toHaveClass( /is-hinting/ );
+		await expect( root ).not.toHaveClass( /is-hinting/ );
+		await expectBlend( comparison, 50 );
+
+		const seen = await root.evaluate( ( { e2eSeen } ) => e2eSeen );
+		expect( Math.max( ...seen.blends ) ).toBeGreaterThanOrEqual( 57 );
+		expect( Math.min( ...seen.blends ) ).toBeLessThanOrEqual( 43 );
+		expect( seen.texts.length ).toBeGreaterThan( 3 );
+		expect( seen.controls ).toEqual( [ '50|50% before|50%' ] );
+	} );
+
 	test.describe( 'on a phone', () => {
 		test.use( { viewport: { width: 390, height: 844 }, hasTouch: true } );
 
@@ -247,6 +289,198 @@ test.describe( 'before-after as a fade', () => {
 			await expect(
 				comparison.root.locator( '.gslider-before-after-ends' )
 			).toBeHidden();
+		} );
+	} );
+} );
+
+test.describe( 'before-after as a switch', () => {
+	/**
+	 * Which image and which label a visitor sees, and what the buttons say.
+	 *
+	 * @param {Comparison} comparison Comparison on the page.
+	 * @return {Promise<Array>} Opacity of the four parts, state of each button.
+	 */
+	const look = ( { root } ) =>
+		root.evaluate( ( wrapper ) => [
+			...[
+				'image.is-before',
+				'image.is-after',
+				'label.is-before',
+				'label.is-after',
+			].map( ( name ) => {
+				const { opacity, clipPath } = window.getComputedStyle(
+					wrapper.querySelector( `.gslider-before-after-${ name }` )
+				);
+				return clipPath === 'none' ? Number( opacity ) : clipPath;
+			} ),
+			...[ ...wrapper.querySelectorAll( 'button' ) ].map(
+				( button ) => button.ariaPressed
+			),
+		] );
+	const expectLook = ( comparison, ...parts ) =>
+		expect.poll( () => look( comparison ) ).toEqual( parts );
+	const BEFORE = [ 1, 0, 1, 0 ];
+	const AFTER = [ 0, 1, 0, 1 ];
+
+	test( 'the buttons change the image with the mouse and with keys', async ( {
+		page,
+	} ) => {
+		const comparison = await open( page, 'before-after-switch' );
+		const group = page.getByRole( 'group', { name: 'Image shown' } );
+		const before = group.getByRole( 'button', { name: 'Before' } );
+		const after = group.getByRole( 'button', { name: 'After' } );
+		await expectLook( comparison, ...BEFORE, 'true', 'false' );
+		await after.click();
+		await expectLook( comparison, ...AFTER, 'false', 'true' );
+		await page.keyboard.press( 'Shift+Tab' );
+		await expect( before ).toBeFocused();
+		await page.keyboard.press( 'Enter' );
+		await expectLook( comparison, ...BEFORE, 'true', 'false' );
+		await after.focus();
+		await page.keyboard.press( 'Space' );
+		await expectLook( comparison, ...AFTER, 'false', 'true' );
+	} );
+
+	test( 'a click on the picture changes it too, softly', async ( {
+		page,
+	} ) => {
+		const comparison = await open( page, 'before-after-switch' );
+		await expect( comparison.images.first() ).toHaveCSS(
+			'transition-duration',
+			'0.3s'
+		);
+		await page.mouse.click( ...( await comparison.point( 50 ) ) );
+		await expectLook( comparison, ...AFTER, 'false', 'true' );
+		await page.mouse.click( ...( await comparison.point( 20 ) ) );
+		await expectLook( comparison, ...BEFORE, 'true', 'false' );
+	} );
+
+	test( 'changes at once with reduced motion', async ( { page } ) => {
+		await page.emulateMedia( { reducedMotion: 'reduce' } );
+		const comparison = await open( page, 'before-after-switch' );
+		await page.mouse.click( ...( await comparison.point( 50 ) ) );
+		expect( await look( comparison ) ).toEqual( [
+			...AFTER,
+			'false',
+			'true',
+		] );
+	} );
+
+	test( 'the before button is the right one on a right-to-left page', async ( {
+		page,
+	} ) => {
+		const places = async () => {
+			const { root } = await open( page, 'before-after-switch' );
+			return root
+				.locator( 'button' )
+				.evaluateAll( ( buttons ) =>
+					buttons.map(
+						( button ) => button.getBoundingClientRect().left
+					)
+				);
+		};
+		let [ before, after ] = await places();
+		expect( before ).toBeLessThan( after );
+		await page.route( '**/before-after-switch/', async ( route ) => {
+			const response = await route.fetch();
+			await route.fulfill( {
+				response,
+				body: ( await response.text() ).replace(
+					'<html ',
+					'<html dir="rtl" '
+				),
+			} );
+		} );
+		[ before, after ] = await places();
+		expect( before ).toBeGreaterThan( after );
+	} );
+
+	test( 'shows the after image while the mouse or a key is held', async ( {
+		page,
+	} ) => {
+		const comparison = await open( page, 'before-after-switch-hold' );
+		const button = page.getByRole( 'button', {
+			name: 'Hold to see after',
+		} );
+		const box = await button.boundingBox();
+		await expectLook( comparison, ...BEFORE, 'false' );
+		for ( const place of [
+			await comparison.point( 50 ),
+			[ box.x + box.width / 2, box.y + box.height / 2 ],
+		] ) {
+			await page.mouse.move( ...place );
+			await page.mouse.down();
+			await expectLook( comparison, ...AFTER, 'true' );
+			// The release can be anywhere.
+			await page.mouse.move( 5, 5 );
+			await page.mouse.up();
+			await expectLook( comparison, ...BEFORE, 'false' );
+		}
+		await button.focus();
+		for ( const key of [ 'Space', 'Enter' ] ) {
+			await page.keyboard.down( key );
+			await page.keyboard.down( key );
+			await expectLook( comparison, ...AFTER, 'true' );
+			await page.keyboard.up( key );
+			await expectLook( comparison, ...BEFORE, 'false' );
+		}
+		// As a screen reader does it.
+		await page.waitForTimeout( 600 );
+		await button.evaluate( ( element ) => element.click() );
+		await expectLook( comparison, ...AFTER, 'true' );
+	} );
+
+	test.describe( 'on a phone', () => {
+		test.use( { viewport: { width: 390, height: 844 }, hasTouch: true } );
+
+		for ( const [ slug, states ] of [
+			[ 'before-after-switch', [ 'true', 'false' ] ],
+			[ 'before-after-switch-hold', [ 'false' ] ],
+		] ) {
+			test( `a swipe up on the picture scrolls the page: ${ slug }`, async ( {
+				page,
+				browserName,
+			} ) => {
+				test.skip(
+					browserName !== 'chromium',
+					'No finger can be sent.'
+				);
+				const comparison = await open( page, slug );
+				await comparison.scrollWithFinger( 70, 220 );
+				await expectLook( comparison, ...BEFORE, ...states );
+			} );
+		}
+
+		test( 'a tap on the picture changes the image and the button', async ( {
+			page,
+		} ) => {
+			const comparison = await open( page, 'before-after-switch' );
+			await page.touchscreen.tap( ...( await comparison.point( 40 ) ) );
+			await expectLook( comparison, ...AFTER, 'false', 'true' );
+		} );
+	} );
+
+	test.describe( 'without scripts', () => {
+		test.use( { javaScriptEnabled: false } );
+
+		test( 'each image has its half, and no button does nothing', async ( {
+			page,
+		} ) => {
+			const comparison = await open( page, 'before-after-switch' );
+			await expect( comparison.root.locator( 'button' ) ).toHaveCount(
+				2
+			);
+			await expect(
+				comparison.root.locator( 'button' ).first()
+			).toBeHidden();
+			await expect( comparison.images.first() ).toHaveCSS(
+				'clip-path',
+				'inset(0px 50% 0px 0%)'
+			);
+			await expect( comparison.images.last() ).toHaveCSS(
+				'opacity',
+				'1'
+			);
 		} );
 	} );
 } );

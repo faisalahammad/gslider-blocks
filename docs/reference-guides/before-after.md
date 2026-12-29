@@ -36,6 +36,7 @@ The block is in the inserter, unless it is switched off in the dashboard. Its pr
 | `src/blocks/before-after/compareTypes/features.ts` | The types of comparison and which settings each one uses; PHP has the same list in `CompareType.php` |
 | `src/blocks/before-after/compareTypes/index.ts` | Starts the script of the type that the wrapper has |
 | `src/blocks/before-after/compareTypes/fade.ts` | The type Fade: track, words and the text on the picture |
+| `src/blocks/before-after/compareTypes/switch.ts` | The type Switch: two buttons, or press and hold |
 | `src/blocks/before-after/position.ts` | The math of the divider, without the page |
 | `src/blocks/before-after/view.ts` | Starts every comparison on the page once |
 | `src/blocks/before-after/styling.ts` | Puts together the block CSS (`blockStyle`) for the three devices; empty while nothing is set |
@@ -119,6 +120,7 @@ The value is the share of the before image, from 0% to 100%, always with the per
 `compareType` picks how the two images are compared. The wrapper has the class of the type, such as `is-type-wipe`. A value that is not known is a wipe. All of the above describes the wipe.
 
 - **Fade** (`is-type-fade`): the before image blends into the after image. The range input is a track under the picture, between two buttons with the label texts, and a text on the picture says what is drawn. "Before" is at the side where people start to read. A drag that ends within 4 points of an end goes there.
+- **Switch** (`is-type-switch`): the whole image changes. `switchMode` is `buttons` (two buttons above the picture; a press on the picture changes it too) or `hold` (the after image shows while the picture or the button below it is held down). The figure has the class `is-showing-after` while the after image shows. There is no divider and no range input, so the start position, the way to move and the hint do not apply. Without scripts each image has its half.
 - A setting that a type does not use has no control in the editor and no class on the page. Its stored value stays.
 - `test/fixtures/compareTypes.json` lists what each type uses. The tests of both sides read it, so a new type is added there, in `features.ts`, in `CompareType.php`, in the script, in the renderer and in `components/stages/`.
 

@@ -148,6 +148,7 @@ export default function Edit( {
 		isSelected && shownCount === SIDES.length,
 		[
 			compareType,
+			attributes.switchMode,
 			deviceType,
 			...Object.values( startPositions( attributes.startPosition ) ),
 			...verticalClasses( attributes.orientation ),

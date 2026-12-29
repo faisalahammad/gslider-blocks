@@ -195,17 +195,18 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
             // The script puts in the one of a smaller screen.
             $start = self::start_positions( $attributes )['desktop'];
 
-            $labels = array();
-            if ( false !== ( $attributes['showLabels'] ?? true ) ) {
-                $labels = array(
-                    'before' => '' !== $before_label ? $before_label : __( 'Before', 'gslider-blocks' ),
-                    'after'  => '' !== $after_label ? $after_label : __( 'After', 'gslider-blocks' ),
-                );
-            }
+            $words  = array(
+                'before' => '' !== $before_label ? $before_label : __( 'Before', 'gslider-blocks' ),
+                'after'  => '' !== $after_label ? $after_label : __( 'After', 'gslider-blocks' ),
+            );
+            $labels = false !== ( $attributes['showLabels'] ?? true ) ? $words : array();
 
             switch ( CompareType::resolve( $attributes ) ) {
                 case 'fade':
                     $picture = self::render_fade( $before . $after, $labels, $start, $value_text );
+                    break;
+                case 'switch':
+                    $picture = self::render_switch( $before . $after, $labels, $words, $attributes );
                     break;
                 default:
                     $picture = self::render_wipe( $before . $after, $labels, $start, $value_text, $attributes );
@@ -269,6 +270,34 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
                 $output .= '<button type="button" class="gslider-before-after-end is-' . $side . '">' . esc_html( $label ) . '</button>';
             }
             return $output . '</div>' . self::render_range( 'gslider-before-after-range swiper-no-swiping', $start, $value_text );
+        }
+
+        /**
+         * Renders the type Switch: the whole image changes, with two buttons above the picture or
+         * with one below it that is held down.
+         *
+         * @since 1.2.6
+         *
+         * @param string                $images     Both images.
+         * @param array<string, string> $labels     The label of each side, empty when they are off.
+         * @param array<string, string> $words      The name of each side, also when the labels are off.
+         * @param array                 $attributes Block attributes.
+         * @return string The frame and its buttons.
+         */
+        private static function render_switch( string $images, array $labels, array $words, array $attributes ): string {
+            foreach ( $labels as $side => $label ) {
+                $images .= '<span class="gslider-before-after-label is-' . $side . '">' . esc_html( $label ) . '</span>';
+            }
+
+            if ( 'hold' === ( $attributes['switchMode'] ?? 'buttons' ) ) {
+                return '<div class="gslider-before-after-frame is-hold swiper-no-swiping">' . $images . '</div>'
+                    . '<button type="button" class="gslider-before-after-hold swiper-no-swiping" aria-pressed="false">' . esc_html__( 'Hold to see after', 'gslider-blocks' ) . '</button>';
+            }
+
+            return '<div class="gslider-before-after-switch" role="group" aria-label="' . esc_attr__( 'Image shown', 'gslider-blocks' ) . '">'
+                . '<button type="button" aria-pressed="true">' . esc_html( $words['before'] ) . '</button>'
+                . '<button type="button" aria-pressed="false">' . esc_html( $words['after'] ) . '</button></div>'
+                . '<div class="gslider-before-after-frame">' . $images . '</div>';
         }
 
         /**

@@ -11,6 +11,7 @@ import startPositions from '../startPosition';
 import type { BeforeAfterAttributes, Focus, Side } from '../types';
 import Caption from './Caption';
 import FadeStage from './stages/FadeStage';
+import SwitchStage from './stages/SwitchStage';
 import WipeStage from './stages/WipeStage';
 import type { StageProps } from './stages/types';
 
@@ -18,6 +19,7 @@ import type { StageProps } from './stages/types';
 const STAGES: Record< CompareType, ComponentType< StageProps > > = {
 	wipe: WipeStage,
 	fade: FadeStage,
+	switch: SwitchStage,
 };
 
 interface ComparisonProps {
@@ -26,6 +28,7 @@ interface ComparisonProps {
 			Pick<
 				BeforeAfterAttributes,
 				| 'compareType'
+				| 'switchMode'
 				| 'showLabels'
 				| 'beforeLabel'
 				| 'afterLabel'
@@ -69,6 +72,10 @@ const Comparison = ( { attributes, media = {} }: ComparisonProps ) => {
 		before: savedText( beforeLabel ).trim(),
 		after: savedText( afterLabel ).trim(),
 	};
+	const words = {
+		before: typedLabels.before || __( 'Before', 'gslider-blocks' ),
+		after: typedLabels.after || __( 'After', 'gslider-blocks' ),
+	};
 	const valueText = typedLabels.before
 		? /* translators: {value} is a number from 0 to 100, {label} a text of the author, such as 2019. Both stay as they are: how much of this image shows. */
 		  __( '{value}% {label}', 'gslider-blocks' )
@@ -103,18 +110,8 @@ const Comparison = ( { attributes, media = {} }: ComparisonProps ) => {
 						{ image( 'after' ) }
 					</>
 				}
-				labels={
-					showLabels !== false
-						? {
-								before:
-									typedLabels.before ||
-									__( 'Before', 'gslider-blocks' ),
-								after:
-									typedLabels.after ||
-									__( 'After', 'gslider-blocks' ),
-						  }
-						: null
-				}
+				labels={ showLabels !== false ? words : null }
+				words={ words }
 				start={ desktop }
 				valueText={ valueText }
 				attributes={ attributes }

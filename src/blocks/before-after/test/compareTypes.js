@@ -17,6 +17,7 @@ import {
 import { initComparison } from '../comparison';
 import { fadeLabels } from '../labels';
 import { followFade, initFade } from '../compareTypes/fade';
+import { initSwitch } from '../compareTypes/switch';
 import types from './fixtures/compareTypes.json';
 import markupCases from './fixtures/markup/cases.json';
 
@@ -29,6 +30,10 @@ jest.mock( '../labels', () => ( {
 jest.mock( '../compareTypes/fade', () => ( {
 	initFade: jest.fn( () => 'stop fade' ),
 	followFade: jest.fn( () => 'stop text' ),
+} ) );
+
+jest.mock( '../compareTypes/switch', () => ( {
+	initSwitch: jest.fn( () => 'stop switch' ),
 } ) );
 
 const wrapperOf = ( classes ) => {
@@ -111,6 +116,11 @@ it( 'starts each type with its own script', () => {
 	expect( followComparison( fade ) ).toBe( 'stop text' );
 	expect( initFade ).toHaveBeenCalledWith( fade, beforeMove );
 	expect( followFade ).toHaveBeenCalledWith( fade );
+
+	const change = wrapperOf( 'one is-type-switch' );
+	expect( startComparison( change ) ).toBe( 'stop switch' );
+	expect( initSwitch ).toHaveBeenCalledWith( change, undefined );
+	expect( followComparison( change ) ).not.toThrow();
 } );
 
 it( 'starts a wipe without a class it knows, and ignores a custom class after its own', () => {

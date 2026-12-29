@@ -105,6 +105,22 @@ describe( 'The markup of the editor preview', () => {
 		);
 	} );
 
+	it( 'has the typed words on the buttons of a switch, also without labels', () => {
+		const { attributes } = cases.find(
+			( { name } ) => name === 'type-switch'
+		);
+		const html = ( more ) =>
+			print( { attributes: { ...attributes, ...more } } );
+		expect( html( { switchMode: 'later' } ) ).toBe( html() );
+		const typed = html( { showLabels: false, beforeLabel: '<i>2019' } );
+		expect( typed ).toBe(
+			html()
+				.replace( /<span class="[^"]*-label .*?<\/span>/g, '' )
+				.replace( '>Before</button>', '>&lt;i&gt;2019</button>' )
+		);
+		expect( typed ).not.toBe( html() );
+	} );
+
 	it( 'has one file for each different markup and no other', () => {
 		expect(
 			fs

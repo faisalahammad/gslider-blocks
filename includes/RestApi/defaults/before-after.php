@@ -32,6 +32,7 @@ return [
 	'preview' => false,
 	'items' => [],
 	'compareType' => 'wipe',
+	'switchMode' => 'buttons',
 	'swapSides' => false,
 	'orientation' => [
 		'Desktop' => 'horizontal',

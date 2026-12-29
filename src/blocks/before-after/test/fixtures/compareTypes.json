@@ -14,5 +14,9 @@
 	"fade": {
 		"class": "is-type-fade",
 		"uses": [ "startPosition", "moveOn", "movement" ]
+	},
+	"switch": {
+		"class": "is-type-switch",
+		"uses": [ "labelPlace" ]
 	}
 }
