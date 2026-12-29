@@ -16,7 +16,8 @@
  * 11. Post Carousel preserves enclosing host post context across multiple carousels and restores prior post state.
  * 12. Reusable block (synced pattern) expansion only happens for published, unprotected, or readable wp_block posts.
  * 13. Testimonial vertical direction reaches swiperConfig and turns off autoHeight.
- * 14. attrs, the Flexi Content innerBlocks tree and slide ids are sanitized like slides, and ordinary values are unchanged.
+ * 14. Before/After returns one entry per complete comparison with the images the page shows, cleaned by the rule of its keys, and an empty swiperConfig.
+ * 15. attrs, the Flexi Content innerBlocks tree and slide ids are sanitized like slides, and ordinary values are unchanged.
  *
  * @package GSlider\Tests\RestApi
  */
@@ -730,6 +731,7 @@ class BlockParserTest {
 		$this->test_post_carousel_normalization();
 		$this->test_post_carousel_host_post_context_and_restoration();
 		$this->test_product_carousel_without_woocommerce();
+		$this->test_before_after_normalization();
 		$this->test_reusable_block_expansion_gating();
 		$this->test_attrs_sanitization();
 
@@ -811,7 +813,7 @@ class BlockParserTest {
 	 */
 	public function test_attribute_defaults_matching_schemas(): void {
 		$schemas_dir = GSLIDER_DIR_PATH . 'packages/mcp-server/src/core/schemas';
-		$slugs       = [ 'base', 'testimonial', 'image-slider', 'logo-carousel', 'flexi-content', 'post-carousel', 'news-ticker', 'product-carousel' ];
+		$slugs       = [ 'base', 'testimonial', 'image-slider', 'logo-carousel', 'flexi-content', 'post-carousel', 'news-ticker', 'product-carousel', 'before-after' ];
 
 		// Every generated defaults file is checked, so a new block cannot be left out of this test.
 		$generated = array_map(
@@ -1715,6 +1717,144 @@ class BlockParserTest {
 
 		$empty_ticker = $this->normalize( [], 'gslider-blocks/news-ticker' );
 		$this->assert_true( 0 === $empty_ticker['totalSlides'] && false === $empty_ticker['swiperConfig']['autoplay'], 'news-ticker without posts has no slides and does not autoplay' );
+	}
+
+	/**
+	 * Before/After: comparisons, their images, the cleaning rule and the empty slider config.
+	 *
+	 * @return void
+	 */
+	public function test_before_after_normalization(): void {
+		$name  = 'gslider-blocks/before-after';
+		$first = [
+			'id'        => 'aaaa1111',
+			'beforeId'  => 41,
+			'beforeUrl' => 'https://old.example.org/before.jpg',
+			'afterUrl'  => 'https://example.org/after.jpg',
+			'afterAlt'  => '<b>New</b> kitchen',
+			'unknown'   => 'x',
+		];
+		$bad   = [
+			'id'        => 'cccc3333',
+			'beforeUrl' => 'javascript:alert(1)',
+			'afterUrl'  => 'https://example.org/after.jpg',
+		];
+
+		$GLOBALS['attachment_image_src_mock']  = [ 41 => [ 'https://example.org/library.jpg', 1200, 800, false ] ];
+		$GLOBALS['gslider_test_bp_thumb_alts'] = [ 41 => 'Library text' ];
+
+		$block = $this->normalize(
+			[
+				'blockId' => 'gslider-before-after-11111111',
+				'items'   => [
+					$first,
+					[
+						'id'       => 'bbbb2222',
+						'afterUrl' => 'https://example.org/after.jpg',
+					],
+					'not an item',
+					[
+						'id'        => 'dddd4444',
+						'beforeId'  => 99,
+						'beforeUrl' => 'https://example.org/stored.jpg',
+						'beforeAlt' => 'Own text',
+						'afterId'   => 41,
+						'afterUrl'  => '',
+						'afterAlt'  => 'Own words',
+					],
+				],
+			],
+			$name
+		);
+
+		$GLOBALS['attachment_image_src_mock']  = [];
+		$GLOBALS['gslider_test_bp_thumb_alts'] = [];
+
+		$this->assert_true( [ 'blockId', 'blockName', 'sliderType', 'totalSlides', 'swiperConfig', 'css', 'slides', 'attrs' ] === array_keys( $block ), 'before-after has the eight keys of every block' );
+		$this->assert_true( 'before-after' === $block['sliderType'] && 2 === $block['totalSlides'], 'before-after leaves out a comparison with a missing image' );
+		$this->assert_true(
+			[
+				'id'        => 'aaaa1111',
+				'beforeId'  => 41,
+				'beforeUrl' => 'https://example.org/library.jpg',
+				'beforeAlt' => 'Library text',
+				'afterId'   => 0,
+				'afterUrl'  => 'https://example.org/after.jpg',
+				'afterAlt'  => 'New kitchen',
+			] === $block['slides'][0],
+			'a comparison has every key, the image and text of the library, and plain text'
+		);
+		$this->assert_true(
+			'https://example.org/stored.jpg' === $block['slides'][1]['beforeUrl'] && 'Own text' === $block['slides'][1]['beforeAlt']
+				&& 'https://example.org/library.jpg' === $block['slides'][1]['afterUrl'] && 'Own words' === $block['slides'][1]['afterAlt'],
+			'a deleted attachment falls back to the stored address, and the own text wins'
+		);
+		$this->assert_true( false !== strpos( (string) json_encode( $block ), '"swiperConfig":{}' ), 'before-after swiperConfig is an empty JSON object' );
+
+		$items = $block['attrs']['items'];
+		$this->assert_true( [ 'aaaa1111', 'bbbb2222', 'dddd4444' ] === array_column( $items, 'id' ), 'attrs.items holds every stored item, in order' );
+		$this->assert_true(
+			[
+				'id'        => 'aaaa1111',
+				'beforeId'  => 41,
+				'beforeUrl' => 'https://old.example.org/before.jpg',
+				'beforeAlt' => '',
+				'afterId'   => 0,
+				'afterUrl'  => 'https://example.org/after.jpg',
+				'afterAlt'  => 'New kitchen',
+			] === $items[0],
+			'attrs.items is completed and cleaned, with the stored images'
+		);
+
+		$unsafe = $this->normalize( [ 'items' => [ $bad ] ], $name );
+		$this->assert_true( '' === $unsafe['attrs']['items'][0]['beforeUrl'], 'a script address comes out empty' );
+		$this->assert_true( [] === $unsafe['slides'] && 0 === $unsafe['totalSlides'], 'a comparison with a script address is left out' );
+
+		$broken = $this->normalize( [ 'items' => 'text' ], $name );
+		$this->assert_true( [] === $broken['slides'] && [] === $broken['attrs']['items'], 'items that are not a list give none' );
+
+		$cleaned = BlockParser::clean_before_after_item(
+			[
+				'title'       => 'A <em>plain</em> title',
+				'captionHtml' => '<a href="https://example.org/">Link</a><script>alert(1)</script>',
+				'linkUrl'     => 'javascript:alert(1)',
+				'start'       => 37.5,
+				'isOpen'      => false,
+				'nothing'     => null,
+				'badges'      => [
+					[
+						'text'     => '<b>New</b>',
+						'iconUrl'  => 'javascript:alert(1)',
+						'bodyHtml' => '<b>Bold</b><script>alert(1)</script>',
+						'size'     => 2,
+					],
+				],
+				'photoUrl'    => [ 'Desktop' => 'javascript:alert(1)' ],
+				'moreUrl'     => [ 'javascript:alert(1)', 'https://example.org/a.jpg' ],
+				'<b>'         => 'x',
+			]
+		);
+		$this->assert_true(
+			[
+				'title'       => 'A plain title',
+				'captionHtml' => '<a href="https://example.org/">Link</a>',
+				'linkUrl'     => '',
+				'start'       => 37.5,
+				'isOpen'      => false,
+				'nothing'     => null,
+				'badges'      => [
+					[
+						'text'     => 'New',
+						'iconUrl'  => '',
+						'bodyHtml' => '<b>Bold</b>',
+						'size'     => 2,
+					],
+				],
+				'photoUrl'    => [ 'Desktop' => '' ],
+				'moreUrl'     => [ '', 'https://example.org/a.jpg' ],
+			] === $cleaned,
+			'an item is cleaned by the ending of each key, at any depth'
+		);
 	}
 
 	/**

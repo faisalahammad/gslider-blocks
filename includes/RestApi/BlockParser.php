@@ -11,6 +11,8 @@
 
 namespace GSlider\RestApi;
 
+use GSlider\Blocks\BeforeAfter\BeforeAfterRenderer;
+use GSlider\Blocks\BeforeAfter\ItemDefaults;
 use GSlider\Blocks\ImageSlider\SlideEffect;
 use GSlider\Blocks\NewsTicker\NewsTickerRenderer;
 use GSlider\Blocks\PostCarousel\CardMarkupBuilder;
@@ -322,6 +324,7 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 
 			$block_id = isset( $attrs['blockId'] ) ? sanitize_key( $attrs['blockId'] ) : '';
 			$slides   = [];
+			$items    = null;
 
 			switch ( $block_name ) {
 				case 'gslider-blocks/image-slider':
@@ -357,16 +360,28 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 					$slides = self::normalize_product_carousel( $attrs, $host_post_id );
 					break;
 
+				case 'gslider-blocks/before-after':
+					$slides = self::normalize_before_after( $attrs );
+					$items  = array_map( [ self::class, 'clean_before_after_item' ], self::before_after_items( $attrs ) );
+					break;
+
 				default:
 					$slides = [];
 					break;
 			}
 
-			$attrs         = self::sanitize_attrs( $attrs );
-			$swiper_config = 'gslider-blocks/news-ticker' === $block_name && class_exists( NewsTickerRenderer::class )
-				? NewsTickerRenderer::build_settings( $attrs, count( $slides ) )
-				: self::extract_swiper_config( $attrs, $block_name );
-			$css           = $attrs['blockStyle'] ?? '';
+			$attrs = self::sanitize_attrs( $attrs );
+			if ( null !== $items ) {
+				// Before/After: its items have a cleaning rule of their own, and there is no slider to
+				// configure. An object, because an empty array would be `[]` in the JSON.
+				$attrs['items'] = $items;
+				$swiper_config  = new \stdClass();
+			} elseif ( 'gslider-blocks/news-ticker' === $block_name && class_exists( NewsTickerRenderer::class ) ) {
+				$swiper_config = NewsTickerRenderer::build_settings( $attrs, count( $slides ) );
+			} else {
+				$swiper_config = self::extract_swiper_config( $attrs, $block_name );
+			}
+			$css = $attrs['blockStyle'] ?? '';
 
 			$data = [
 				'blockId'      => $block_id,
@@ -1501,6 +1516,103 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 			}
 
 			return $slides;
+		}
+
+		/**
+		 * Normalizes the comparisons of a Before/After block.
+		 *
+		 * One entry per comparison with both images. The images and their alt
+		 * texts are the ones the page shows.
+		 *
+		 * @since 1.2.6
+		 *
+		 * @param array $attrs Block attributes merged with defaults.
+		 * @return array List of comparisons, each with every key of an item.
+		 */
+		public static function normalize_before_after( array $attrs ): array {
+			$slides = [];
+			foreach ( self::before_after_items( $attrs ) as $item ) {
+				$before = BeforeAfterRenderer::image_of( $item, 'before' );
+				$after  = BeforeAfterRenderer::image_of( $item, 'after' );
+				if ( '' === $before['url'] || '' === $after['url'] ) {
+					continue;
+				}
+
+				$item['beforeUrl'] = $before['url'];
+				$item['beforeAlt'] = $before['alt'];
+				$item['afterUrl']  = $after['url'];
+				$item['afterAlt']  = $after['alt'];
+
+				$slides[] = self::clean_before_after_item( $item );
+			}
+
+			return $slides;
+		}
+
+		/**
+		 * The stored items of a Before/After block, each with every key.
+		 *
+		 * @since 1.2.6
+		 *
+		 * @param array $attrs Block attributes.
+		 * @return array List of complete items, not cleaned.
+		 */
+		private static function before_after_items( array $attrs ): array {
+			$items = isset( $attrs['items'] ) && is_array( $attrs['items'] ) ? $attrs['items'] : [];
+
+			return array_map( [ ItemDefaults::class, 'complete' ], array_values( array_filter( $items, 'is_array' ) ) );
+		}
+
+		/**
+		 * Cleans one item of a Before/After block by the ending of its keys.
+		 *
+		 * `...Url` is an address, `...Html` is formatted text, and every other
+		 * string is plain text. Numbers, booleans and null keep their value and
+		 * type. List items and per-device values use the key of the array that
+		 * holds them. An entry whose key contains `<` is dropped.
+		 *
+		 * @since 1.2.6
+		 *
+		 * @param array $item Item, or a list or object inside one.
+		 * @return array Cleaned item.
+		 */
+		public static function clean_before_after_item( array $item ): array {
+			return self::clean_before_after_value( '', $item );
+		}
+
+		/**
+		 * Cleans one value of a Before/After item, walking into nested arrays.
+		 *
+		 * @since 1.2.6
+		 *
+		 * @param string $key   Key that decides the rule.
+		 * @param mixed  $value Value.
+		 * @return mixed Cleaned value.
+		 */
+		private static function clean_before_after_value( string $key, $value ) {
+			if ( is_array( $value ) ) {
+				$clean = [];
+				foreach ( $value as $child_key => $child ) {
+					if ( false !== strpos( (string) $child_key, '<' ) ) {
+						continue;
+					}
+
+					$inherits            = is_int( $child_key ) || in_array( $child_key, [ 'Desktop', 'Tablet', 'Mobile' ], true );
+					$clean[ $child_key ] = self::clean_before_after_value( $inherits ? $key : $child_key, $child );
+				}
+
+				return $clean;
+			}
+
+			if ( ! is_string( $value ) ) {
+				return $value;
+			}
+
+			if ( 'Url' === substr( $key, -3 ) ) {
+				return esc_url_raw( $value );
+			}
+
+			return 'Html' === substr( $key, -4 ) ? wp_kses_post( $value ) : sanitize_text_field( $value );
 		}
 
 		/**
