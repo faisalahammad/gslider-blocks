@@ -3853,3 +3853,272 @@ test( 'before-after: Collection with Gallery keeps its look on a dark page and i
 	expect( ( await other.boundingBox() ).height ).toBe( 44 );
 	expect( ( await expand.first().boundingBox() ).height ).toBe( 28 );
 } );
+
+/** The page of the preset Collection with Cards, and what is on it. */
+const CARDS = 'before-after-preset-collection-cards';
+const [ WIDE_CARDS, CARDS_IN_TEXT, CARDS_WITH_GAPS, SINGLE_CARD ] = [
+	0, 1, 2, 3,
+];
+
+/**
+ * Where the parts of each card are.
+ *
+ * @param {Object} block Locator of the block.
+ * @return {Promise<Object[]>} One for each card, `null` for a part it has not.
+ */
+const cardsOf = ( block ) =>
+	block.locator( '.gslider-before-after-case' ).evaluateAll( ( cards ) =>
+		cards.map( ( card ) => {
+			const place = ( element ) => {
+				const box = element?.getBoundingClientRect();
+				return box
+					? {
+							left: Math.round( box.left ),
+							right: Math.round( box.right ),
+							top: Math.round( box.top ),
+							bottom: Math.round( box.bottom ),
+					  }
+					: null;
+			};
+			const find = ( name ) =>
+				place(
+					card.querySelector( `.gslider-before-after-${ name }` )
+				);
+			return {
+				card: place( card ),
+				frame: find( 'frame' ),
+				title: find( 'title' ),
+				content: find( 'content' ),
+				button: find( 'button' ),
+				rows: [ ...card.querySelectorAll( 'dl > div' ) ].map( place ),
+				label: place( card.querySelector( 'dt' ) ),
+				value: place( card.querySelector( 'dd' ) ),
+			};
+		} )
+	);
+
+for ( const [ width, index, columns ] of [
+	[ 1280, WIDE_CARDS, 3 ],
+	[ 1280, CARDS_IN_TEXT, 2 ],
+	[ 820, WIDE_CARDS, 2 ],
+] ) {
+	test( `before-after: Collection with Cards has ${ columns } columns and one line of facts at ${ width } px, block ${ index }`, async ( {
+		page,
+	} ) => {
+		await page.setViewportSize( { width, height: 900 } );
+		await page.goto( `/${ CARDS }/` );
+		const block = page
+			.locator( '.gslider-before-after-wrapper' )
+			.nth( index );
+		const cards = await cardsOf( block );
+		const line = cards.filter(
+			( { card } ) => card.top === cards[ 0 ].card.top
+		);
+		expect( line ).toHaveLength( columns );
+		expect( line[ 1 ].card.left - line[ 0 ].card.right ).toBe( 20 );
+		for ( const { card, frame, rows, button, label, value } of line ) {
+			expect( card.bottom ).toBe( line[ 0 ].card.bottom );
+			// From edge to edge, inside of the thin border.
+			expect( [
+				frame.left - card.left,
+				card.right - frame.right,
+				frame.top - card.top,
+			] ).toEqual( [ 1, 1, 1 ] );
+			expect(
+				( frame.right - frame.left ) / ( frame.bottom - frame.top )
+			).toBeCloseTo( 3 / 2, 1 );
+			expect( rows ).toHaveLength( 2 );
+			expect( rows.map( ( { top } ) => top ) ).toEqual(
+				line[ 0 ].rows.map( ( { top } ) => top )
+			);
+			expect( label.left - card.left ).toBe( 25 );
+			expect( card.right - value.right ).toBe( 25 );
+			expect( button.bottom - button.top ).toBe( 44 );
+		}
+	} );
+}
+
+test( 'before-after: Collection with Cards leaves no gap for a missing part, and one case is one card', async ( {
+	page,
+} ) => {
+	await page.goto( `/${ CARDS }/` );
+	const blocks = page.locator( '.gslider-before-after-wrapper' );
+	const [ noFacts, noLink, noText, caption ] = await cardsOf(
+		blocks.nth( CARDS_WITH_GAPS )
+	);
+	// The link is where it is in the card beside it.
+	const end = ( { card, button } ) => card.bottom - button.bottom;
+	expect( end( noFacts ) ).toBe( end( noText ) );
+	expect( noLink.card.bottom - noLink.rows[ 1 ].bottom ).toBe( 25 );
+	expect( noText.rows[ 0 ].top ).toBeGreaterThanOrEqual(
+		noText.frame.bottom + 22
+	);
+	expect( caption.content ).toBe( null );
+	const text = blocks
+		.nth( CARDS_WITH_GAPS )
+		.locator( '.gslider-before-after-caption' );
+	expect( ( await text.boundingBox() ).x ).toBeGreaterThanOrEqual(
+		caption.card.left
+	);
+	await expect( text ).toHaveCSS( 'padding-left', '24px' );
+
+	// As the buttons of the categories do it.
+	const last = blocks
+		.nth( CARDS_WITH_GAPS )
+		.locator( '.gslider-before-after-case' )
+		.last();
+	await last.evaluate( ( card ) => card.toggleAttribute( 'hidden', true ) );
+	await expect( last ).toBeHidden();
+
+	const single = blocks.nth( SINGLE_CARD );
+	const [ one, ...others ] = await cardsOf( single );
+	expect( others ).toEqual( [] );
+	const { width } = await single.boundingBox();
+	expect( one.card.right - one.card.left ).toBe( Math.round( width ) );
+	expect( one.rows[ 0 ].top - one.title.bottom ).toBeLessThan( 60 );
+} );
+
+test( 'before-after: Collection with Cards keeps its look on a dark page and in a strict theme, with whole focus rings', async ( {
+	page,
+} ) => {
+	await page.goto( `/${ CARDS }/` );
+	await page.addStyleTag( {
+		content: `${ STRICT_THEME }
+			body { background: #111; color: #eee; }
+			main p, main h3, main dl, main dd, main figure { margin: 20px; color: #fafafa; }
+			main a { width: 100%; color: #ffd54a; transform: translateY(-4px); }`,
+	} );
+	const card = page.locator( '.gslider-before-after-case' ).first();
+	const colorOf = ( name ) => expect( card.locator( name ).first() );
+	const [ ink, gray ] = [ 'rgb(14, 18, 22)', 'rgb(92, 101, 112)' ];
+	await expect( card ).toHaveCSS( 'background-color', 'rgb(255, 255, 255)' );
+	await colorOf( '.gslider-before-after-title' ).toHaveCSS( 'color', ink );
+	await colorOf( 'dt' ).toHaveCSS( 'color', ink );
+	await colorOf( 'dd' ).toHaveCSS( 'color', ink );
+	await colorOf( '.gslider-before-after-button' ).toHaveCSS( 'color', ink );
+	await colorOf( '.gslider-before-after-eyebrow' ).toHaveCSS( 'color', gray );
+	await colorOf( '.gslider-before-after-text' ).toHaveCSS( 'color', gray );
+
+	// The ring takes 6px around, and the card cuts what is outside of it.
+	const isInside = ( name, outer ) =>
+		card.evaluate(
+			( element, [ inner, around ] ) => {
+				const box = element
+					.querySelector( inner )
+					.getBoundingClientRect();
+				const limit = (
+					around ? element.querySelector( around ) : element
+				).getBoundingClientRect();
+				return (
+					box.left - 6 >= limit.left &&
+					box.right + 6 <= limit.right &&
+					box.top - 6 >= limit.top &&
+					box.bottom + 6 <= limit.bottom
+				);
+			},
+			[ name, outer ]
+		);
+	const input = card.locator( '.gslider-before-after-range' );
+	for ( const value of [ '0', '100' ] ) {
+		await input.fill( value );
+		expect(
+			await isInside(
+				'.gslider-before-after-handle',
+				'.gslider-before-after-frame'
+			)
+		).toBe( true );
+	}
+	expect( await isInside( '.gslider-before-after-button' ) ).toBe( true );
+
+	// Its label is small, and a press beside the handle takes it.
+	const label = card.locator( '.gslider-before-after-label' ).first();
+	expect( ( await label.boundingBox() ).height ).toBeCloseTo( 20, 0 );
+	await input.fill( '50' );
+	const area = await card
+		.locator( '.gslider-before-after-divider' )
+		.evaluate( ( divider ) => {
+			const { width, height } = window.getComputedStyle(
+				divider,
+				'::after'
+			);
+			return [ width, height ];
+		} );
+	expect( area ).toEqual( [ '44px', '44px' ] );
+} );
+
+for ( const direction of [ 'ltr', 'rtl' ] ) {
+	test( `before-after: Collection with Cards goes the way of the text: ${ direction }`, async ( {
+		page,
+	} ) => {
+		await page.goto( `/${ CARDS }/` );
+		const block = page
+			.locator( '.gslider-before-after-wrapper' )
+			.nth( WIDE_CARDS );
+		await block.evaluate( ( root, dir ) => {
+			root.parentElement.dir = dir;
+		}, direction );
+		const isMirrored = direction === 'rtl';
+		const [ first, second ] = await cardsOf( block );
+		expect( first.card.left > second.card.left ).toBe( isMirrored );
+		expect( first.label.left > first.value.left ).toBe( isMirrored );
+		const turned = await block
+			.locator( '.gslider-before-after-button' )
+			.first()
+			.evaluate(
+				( link ) => window.getComputedStyle( link, '::after' ).scale
+			);
+		expect( turned ).toBe( isMirrored ? '-1 1' : 'none' );
+	} );
+}
+
+test.describe( 'before-after: Collection with Cards on a phone', () => {
+	test.use( { viewport: { width: 390, height: 844 }, hasTouch: true } );
+
+	test( 'is a row: a swipe on a picture moves it, the handle drags', async ( {
+		page,
+		browserName,
+	} ) => {
+		await page.goto( `/${ CARDS }/` );
+		const block = page
+			.locator( '.gslider-before-after-wrapper' )
+			.nth( WIDE_CARDS );
+		const list = block.locator( '.gslider-before-after-cases' );
+		const row = await list.boundingBox();
+		const [ one, two ] = await cardsOf( block );
+		// The edge of the next card shows, less the gap.
+		expect( Math.round( row.x + row.width ) - two.card.left ).toBe( 24 );
+		expect( two.card.left - one.card.right ).toBe( 12 );
+		expect( await isPageAsWide( page ) ).toBe( true );
+		// The shadow has room, and the ring of the link goes around it.
+		expect( row.y + row.height - one.card.bottom ).toBeGreaterThan( 16 );
+		const link = block.locator( '.gslider-before-after-button' ).first();
+		await block.getByRole( 'slider' ).first().focus();
+		await page.keyboard.press(
+			browserName === 'webkit' ? 'Alt+Tab' : 'Tab'
+		);
+		await expect( link ).toBeFocused();
+		await expect( link ).toHaveCSS( 'outline-offset', '2px' );
+
+		test.skip( browserName !== 'chromium', 'No finger can be sent.' );
+		const comparison = new Comparison(
+			page,
+			0,
+			false,
+			'.gslider-before-after-case'
+		);
+		await comparison.ready();
+		const across = () => list.evaluate( ( { scrollLeft } ) => scrollLeft );
+		await comparison.swipe(
+			await comparison.point( 50, 50 ),
+			await comparison.point( 25, 50 )
+		);
+		await expect( comparison.input ).toHaveValue( '25' );
+		expect( await across() ).toBe( 0 );
+		await comparison.swipe(
+			await comparison.point( 85, 20 ),
+			await comparison.point( 15, 20 )
+		);
+		await expect.poll( across ).toBeGreaterThan( 200 );
+		await expect( comparison.input ).toHaveValue( '25' );
+	} );
+} );

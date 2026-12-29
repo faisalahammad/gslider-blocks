@@ -57,6 +57,7 @@ The block is in the inserter, unless it is switched off in the dashboard. Its pr
 | `src/blocks/before-after/variations.ts` | What the inserter adds: the block with the values of Slider with Classic, made from the preset itself |
 | `src/blocks/before-after/styles/_preset-collection-carousel.scss` | Collection with Carousel: the edge of the next case, and the row with the count, the dots and the arrows. `keepNextCase()` in `carousel.ts` has a case ready after the one in view; two cases and the canvas, which does not loop, show the edge of the one before |
 | `src/blocks/before-after/styles/_preset-collection-gallery.scss` | Collection with Gallery: the pills of the categories, one row to scroll on a phone, the small labels, two columns or one where a wide window has a narrow place for the block (`fewer-columns` in `styles/_cases-grid.scss`), and the button of the large view, which shows on hover and focus where there is only a mouse |
+| `src/blocks/before-after/styles/_preset-collection-cards.scss` | Collection with Cards: the look of a card, its facts and its link at the bottom, and two columns where a wide window has a narrow place for the block |
 | `src/blocks/before-after/styles/_preset-slider-classic.scss` | What no setting says of Slider with Classic: the handle while it is held, and the limit of `styles/_fit-screen.scss` |
 | `src/blocks/before-after/styles/_preset-slider-editorial.scss`, `styling/buildOpenFrameStyles.ts` | Slider with Editorial: the rule with its marker and the labels under the picture, for Wipe, Diagonal and Three Images; the other types keep their labels where they are. The style of the block adds the room for the author's label size and for a border below the picture |
 | `src/blocks/before-after/styles/_preset-fade-track.scss` | Fade with Track: the words, the rail with its marks and the thumb under the picture |
@@ -65,7 +66,7 @@ The block is in the inserter, unless it is switched off in the dashboard. Its pr
 | `src/blocks/before-after/styles/_preset-side-by-side.scss` | Side by Side: the arrow between the pictures, and labels of one line |
 | `src/blocks/before-after/styles/_preset-case-split.scss` | Case with Split: the texts, the row of figures and the button beside the comparison |
 | `src/blocks/before-after/styles/_preset-case-hero.scss` | Case with Hero: the dark layer over the full height, the handle under the labels, the height of the box and the place of the pause button |
-| `src/blocks/before-after/styles/_case-parts.scss` | Mixins for the layouts of the preset Case: the short line and the button with its arrow |
+| `src/blocks/before-after/styles/_case-parts.scss` | Mixins for the presets Case and Collection: the short line and the button with its arrow |
 | `src/blocks/before-after/styles/_on-picture.scss` | Mixins for the presets with buttons on the picture: Fade with Switch and Spotlight |
 | `src/blocks/before-after/styles/_fit-screen.scss` | A wide or full-width frame with a ratio is never higher than the screen allows; at normal width the ratio always holds |
 | `src/blocks/before-after/presetName.ts`, `attributes/presetAttributes.ts` | The names of the preset and the layout; mirrors `BeforeAfterRenderer::preset_classes()` |

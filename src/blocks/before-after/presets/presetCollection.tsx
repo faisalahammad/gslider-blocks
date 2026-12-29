@@ -93,6 +93,55 @@ const galleryStyles: PresetStyles = {
 	caseTitleFontWeight: '700',
 };
 
+/** No space between the edge of a card, or of its link, and what is in it. */
+const flush = box( '0' );
+
+/**
+ * Three cards in a row, each with a comparison, facts and a link. What no
+ * setting can say is in `styles/_preset-collection-cards.scss`.
+ */
+const cardsStyles: PresetStyles = {
+	...baseStyles,
+	presetStyle: 'collection',
+	presetLayout: 'cards',
+
+	collectionLayout: 'grid',
+	contentLayout: 'card',
+	gridColumns: { Desktop: 3, Tablet: 2, Mobile: 1 },
+	gridPhoneRow: true,
+	casesGap: { Desktop: 20, Tablet: 20, Mobile: 12 },
+
+	aspectRatio: allDevices( '3/2' ),
+	handleSize: allDevices( '36' ),
+	labelColor: '#ffffff',
+	labelBackgroundColor: '#0e1216b3',
+	labelFontSize: allDevices( '11' ),
+	labelFontWeight: '600',
+
+	caseCardBackgroundColor: '#ffffff',
+	caseCardPaddingDesktop: flush,
+	caseCardPaddingTablet: flush,
+	caseCardPaddingMobile: flush,
+
+	caseTitleColor: '#0e1216',
+	caseTitleFontSize: allDevices( '21' ),
+	caseTitleFontWeight: '700',
+	caseTextColor: '#5c6570',
+	caseTextFontSize: allDevices( '15' ),
+	caseDetailsColor: '#0e1216',
+	caseDetailsFontSize: allDevices( '14' ),
+
+	caseButtonColor: '#0e1216',
+	caseButtonColorHover: '#0e1216',
+	caseButtonBackgroundColor: 'transparent',
+	caseButtonBackgroundColorHover: 'transparent',
+	caseButtonFontSize: allDevices( '15' ),
+	caseButtonFontWeight: '600',
+	caseButtonPaddingDesktop: flush,
+	caseButtonPaddingTablet: flush,
+	caseButtonPaddingMobile: flush,
+};
+
 /**
  * Picker thumbnail: a comparison with the edge of the next one, and under it the
  * dots and the two arrows.
@@ -147,6 +196,11 @@ const presetCollection: Preset = {
 			value: 'gallery',
 			label: __( 'Gallery', 'gslider-blocks' ),
 			styles: galleryStyles,
+		},
+		{
+			value: 'cards',
+			label: __( 'Cards', 'gslider-blocks' ),
+			styles: cardsStyles,
 		},
 	],
 	styles: carouselStyles,

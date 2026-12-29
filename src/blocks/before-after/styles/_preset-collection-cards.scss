@@ -1,0 +1,225 @@
+@use "../../../carousel/styles/focus-ring" as *;
+@use "case-parts";
+@use "cases-grid";
+@use "fit-screen" as *;
+@use "labels";
+
+/*
+ * The preset Collection, layout Cards: what no setting says. The rest of its
+ * look is in the values of `presets/presetCollection.tsx`, and the row on a
+ * phone in `_grid-row.scss`. Two classes count in the first part, so a setting
+ * of the author, which has three, wins.
+ */
+
+/* The space at the sides of a text. */
+$side: 24px;
+
+$ink: #0e1216;
+$gray: #5c6570;
+$line: #e3e7ec;
+
+:where(.gslider-before-after-wrapper).is-preset-collection:where(.has-layout-cards.is-content-card) {
+
+	/* On white, whatever colors the page has. */
+	.gslider-before-after-content > :where(*) {
+		color: $ink;
+	}
+
+	.gslider-before-after-content > :where(.gslider-before-after-eyebrow) {
+		color: $gray;
+
+		@include case-parts.eyebrow;
+	}
+
+	.gslider-before-after-content > :where(.gslider-before-after-title) {
+		letter-spacing: -0.02em;
+		line-height: 1.25;
+	}
+
+	.gslider-before-after-content > :where(.gslider-before-after-text) {
+		line-height: 1.55;
+	}
+
+	.gslider-before-after-details :where(dt, dd) {
+		line-height: 1.45;
+	}
+
+	.gslider-before-after-content > :where(.gslider-before-after-button) {
+
+		@include case-parts.button;
+
+		/* In a line with the text, so that the arrow follows its last word. */
+		display: block;
+		align-content: center;
+		min-height: 44px;
+		border: 0;
+		border-radius: 4px;
+		text-align: start;
+	}
+}
+
+.gslider-before-after-wrapper.is-preset-collection.has-layout-cards {
+
+	@include fit-screen;
+	@include cases-grid.fewer-columns;
+
+	.gslider-before-after-label {
+
+		@include labels.small-pill;
+	}
+
+	/* A press takes the handle on 44px, though it is drawn smaller. */
+	.gslider-before-after-divider::after {
+		width: 44px;
+		height: 44px;
+		margin-block-start: -22px;
+		margin-inline-start: -22px;
+	}
+
+	/* The row cuts what is around the cards: this is room for their shadow. */
+	&.is-grid-row.is-content-card {
+
+		@media not print {
+
+			@container gslider-ba-grid (max-width: 519.98px) {
+
+				.gslider-before-after-cases {
+					padding-block-end: 20px;
+				}
+
+				.gslider-before-after-row-dots:not([hidden]) {
+					margin-block-start: -8px;
+				}
+
+				/* Inside the card there is room for the whole ring. */
+				.gslider-before-after-cases .gslider-before-after-button:focus-visible {
+
+					@include focus-ring;
+				}
+			}
+		}
+	}
+
+	&.is-content-card .gslider-before-after-case {
+		display: flex;
+		flex-direction: column;
+		overflow: hidden;
+		border: 1px solid $line;
+		border-radius: 24px;
+		box-shadow:
+			0 1px 2px rgb(14 18 22 / 5%),
+			0 10px 24px -12px rgb(14 18 22 / 18%);
+		color: $ink;
+
+		/* Not in the category that is picked. */
+		&[hidden] {
+			display: none;
+		}
+
+		/* From edge to edge, also where a theme gives a figure a margin. */
+		> .gslider-before-after {
+			flex: none;
+			margin: 0;
+
+			/* The controls that a type has above or under the picture. */
+			> .gslider-before-after-switch {
+				margin-block-start: 12px;
+			}
+
+			> .gslider-before-after-ends,
+			> .gslider-before-after-range,
+			> .gslider-before-after-reveal {
+				margin-inline: $side;
+			}
+
+			> .gslider-before-after-ends,
+			> .gslider-before-after-range {
+				width: calc(100% - #{2 * $side});
+			}
+
+			> .gslider-before-after-reveal {
+				max-width: calc(100% - #{2 * $side});
+			}
+
+			/* What stands under the picture is a text of the card. */
+			> .gslider-before-after-caption {
+				padding-inline: $side;
+				color: $gray;
+			}
+		}
+
+		> .gslider-before-after:last-child > .gslider-before-after-caption {
+			padding-block-end: 22px;
+		}
+
+		> .gslider-before-after-content {
+			display: flex;
+			flex-direction: column;
+			flex-grow: 1;
+			box-sizing: border-box;
+			margin-block-start: 0;
+			padding: 22px $side $side;
+
+			/* The facts are at the bottom, in one line with those beside them. */
+			> .gslider-before-after-details {
+				display: block;
+				margin-block-start: auto;
+			}
+
+			> :has(+ .gslider-before-after-details) {
+				margin-block-end: 18px;
+			}
+
+			> :has(+ .gslider-before-after-button) {
+				margin-block-end: 8px;
+			}
+
+			/* Without facts the link takes their place. */
+			> .gslider-before-after-button {
+				align-self: flex-start;
+				max-width: 100%;
+				margin-block: auto -8px;
+			}
+
+			> .gslider-before-after-details + .gslider-before-after-button {
+				margin-block-start: 0;
+			}
+		}
+
+		/* A theme can color its links for a dark page. */
+		:is(.gslider-before-after-text, .gslider-before-after-caption) a {
+			color: inherit;
+		}
+	}
+
+	/* Two pictures below their labels, which the corners would cut. */
+	&.is-content-card.is-type-side-by-side .gslider-before-after-case > .gslider-before-after {
+		padding: 20px $side 0;
+
+		> .gslider-before-after-caption {
+			padding-inline: 0;
+		}
+	}
+
+	&.is-content-card .gslider-before-after-details {
+
+		> div {
+			display: flex;
+			justify-content: space-between;
+			gap: 16px;
+			padding-block: 10px;
+			border-block-start: 1px solid $line;
+		}
+
+		dt {
+			flex: none;
+			max-width: 50%;
+		}
+
+		dd {
+			flex: 1 1 0;
+			min-width: 0;
+			text-align: end;
+		}
+	}
+}

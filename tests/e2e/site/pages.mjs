@@ -155,6 +155,7 @@ const SPLIT = presetValues( 'case-split' );
 const PRESET_HERO = presetValues( 'case-hero' );
 const COLLECTION = presetValues( 'collection-carousel' );
 const GALLERY = presetValues( 'collection-gallery' );
+const CARDS = presetValues( 'collection-cards' );
 
 /** Groups that are 1100 px and 700 px wide in a wide window. */
 const PLACES =
@@ -2092,6 +2093,24 @@ const PAGES = {
 				} ) )
 			)
 		),
+		SPACER,
+	],
+	// Three cards with texts of different lengths, wide and at the normal width.
+	// Then cards that each miss a part, and a single one.
+	'before-after-preset-collection-cards': [
+		PLACES,
+		'<!-- wp:group {"className":"e2e-wide"} --><div class="wp-block-group e2e-wide">',
+		comparisons( CARDS, CASE, { ...CASE, ...PITCH }, HERO ),
+		'</div><!-- /wp:group -->',
+		comparisons( CARDS, CASE, { ...CASE, ...PITCH }, HERO ),
+		comparisons(
+			CARDS,
+			{ ...CASE, details: [] },
+			{ ...CASE, buttonText: '' },
+			{ ...CASE, eyebrow: '', title: '', textHtml: '' },
+			{ captionHtml: 'A <a href="/ready/">caption</a>.' }
+		),
+		comparison( CARDS, CASE ),
 		SPACER,
 	],
 	'before-after-swapped': [ comparison( { swapSides: true } ) ],

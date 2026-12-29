@@ -513,4 +513,18 @@ export default [
 			items: [ {}, {} ],
 		},
 	},
+	{
+		name: 'preset-collection-cards',
+		attributes: {
+			...defaults,
+			...buildPresetUpdates(
+				'cards',
+				defaults,
+				BEFORE_AFTER_PRESETS.find(
+					( { value } ) => value === 'collection'
+				).layouts
+			),
+			items: [ {}, {} ],
+		},
+	},
 ];
