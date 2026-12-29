@@ -5,6 +5,7 @@
  * before image is alone at the start, where a wipe has the value 0.
  */
 
+import { settingsOf } from '../cases';
 import { initComparison } from '../comparison';
 import followScroll from '../followScroll';
 import isGliding from '../gliding';
@@ -36,7 +37,7 @@ const SNAP = 4;
 /**
  * Starts one comparison: the picture, the track and the two words.
  *
- * @param wrapper    Wrapper of the block.
+ * @param wrapper    Wrapper of the block, or one case of several.
  * @param beforeMove Called each time before the visitor moves it.
  * @return Function that stops it.
  */
@@ -195,7 +196,7 @@ export const initFade = (
 /**
  * Keeps the text on the picture and the track in step.
  *
- * @param wrapper Wrapper of the block.
+ * @param wrapper Wrapper of the block, or one case of several.
  * @return Function that stops it.
  */
 export const followFade = ( wrapper: HTMLElement ): ( () => void ) => {
@@ -205,6 +206,7 @@ export const followFade = ( wrapper: HTMLElement ): ( () => void ) => {
 		return () => {};
 	}
 
+	const settings = settingsOf( wrapper );
 	const view = frame.ownerDocument.defaultView ?? window;
 	let nextFrame = 0;
 
@@ -243,9 +245,9 @@ export const followFade = ( wrapper: HTMLElement ): ( () => void ) => {
 		}
 		// The sweep and the page scroll take the thumb along. What the control
 		// says stays as it is, so that no screen reader tells each step.
-		const { classList } = wrapper;
-		const isScrolled = ! written && classList.contains( SCROLLING );
-		if ( isScrolled || classList.contains( SWEEPING ) ) {
+		const isScrolled =
+			! written && settings.classList.contains( SCROLLING );
+		if ( isScrolled || wrapper.classList.contains( SWEEPING ) ) {
 			input.value = String( shareOf( frame ) );
 		}
 		// In the canvas only a selected block has a control that runs, and the
@@ -279,6 +281,10 @@ export const followFade = ( wrapper: HTMLElement ): ( () => void ) => {
 		attributes: true,
 		attributeFilter: [ 'class', 'style', 'data-value-text' ],
 	} );
+	// The editor writes another start on the wrapper of all cases.
+	if ( settings !== wrapper ) {
+		changes.observe( settings, { attributeFilter: [ 'class', 'style' ] } );
+	}
 	// Another device can have another start.
 	view.addEventListener( 'resize', draw );
 	const ignoreScroll = followScroll( wrapper, frame, draw );

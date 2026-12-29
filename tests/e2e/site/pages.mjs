@@ -92,6 +92,19 @@ const comparison = ( attributes = {}, item = {} ) => [
 ];
 const COMPARISON = comparison();
 
+/**
+ * Several cases in one Before/After block.
+ *
+ * @param {Object}    attributes Attributes that are not the default.
+ * @param {...Object} items      Keys of each case besides its images.
+ * @return {Array} The block, for the generator.
+ */
+const comparisons = ( attributes, ...items ) => [
+	'before-after',
+	attributes,
+	items.flatMap( ( item ) => comparison( {}, item )[ 2 ] ),
+];
+
 /** Room to scroll. */
 const SPACER =
 	'<!-- wp:html --><div style="height: 1500px"></div><!-- /wp:html -->';
@@ -2010,6 +2023,56 @@ const PAGES = {
 				caseButtonPaddingDesktopCssStyle: '14px 28px 14px 28px',
 			},
 			CASE
+		),
+	],
+	// Several cases in one block. The second and third block have cases that are not
+	// alike; the others have two of each type and movement.
+	'before-after-cases': [
+		comparisons( {}, { title: 'Kitchen' }, {}, {} ),
+		...[ { contentLayout: 'card' }, { contentLayout: 'split' } ].map(
+			( layout ) =>
+				comparisons(
+					{
+						...layout,
+						...SWEEP,
+						showExpandButton: true,
+						labelPosition: 'start',
+						watermarkType: 'text',
+						watermarkText: 'Studio',
+						watermarkPosition: 'top-end',
+						casesGap: { Desktop: 60, Tablet: '', Mobile: 10 },
+					},
+					{ ...CASE, beforeCredit: 'Ann', captionHtml: 'In May' },
+					{}
+				)
+		),
+		...[
+			{ compareType: 'fade' },
+			{ compareType: 'switch' },
+			{ compareType: 'spotlight' },
+			{ hintOnView: true },
+			{ moveWithScroll: true },
+			{ moveOn: 'hover' },
+		].map( ( attributes ) => comparisons( attributes, {}, {} ) ),
+		comparisons(
+			{ compareType: 'three' },
+			{ middleUrl: PICTURES.middleUrl },
+			{ middleUrl: PICTURES.middleUrl }
+		),
+		SPACER,
+		// Over the picture, and a case between them that has no content.
+		comparisons(
+			{
+				contentLayout: 'hero',
+				heroContentPosition: 'top-start',
+				showExpandButton: true,
+				watermarkType: 'text',
+				watermarkText: 'Studio',
+				watermarkPosition: 'bottom-end',
+			},
+			HERO,
+			{},
+			HERO
 		),
 	],
 	// The content of a case beside its comparison: as it is, the content first,

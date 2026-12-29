@@ -1,6 +1,7 @@
 /**
  * A visitor moves the divider with a mouse, a finger or a pen.
  */
+import { comparisonsOf } from '../cases';
 import { initComparison } from '../comparison';
 
 /** The frame is 400px wide and starts at the left edge: 4px are 1%. */
@@ -1245,5 +1246,81 @@ describe( 'in a slide', () => {
 		);
 		send( picture, 'down', 200, 20, FINGER );
 		expect( frame.classList.contains( 'swiper-no-swiping' ) ).toBe( true );
+	} );
+} );
+
+describe( 'Two cases in one block', () => {
+	const addTwo = ( classes = '' ) => {
+		const place = document.body.appendChild(
+			document.createElement( 'div' )
+		);
+		const figure = markup().match( /<figure.*<\/figure>/s )[ 0 ];
+		place.innerHTML = `<div class="gslider-before-after-wrapper ${ classes }"><div class="gslider-before-after-cases">${ `<div class="gslider-before-after-case">${ figure }</div>`.repeat(
+			2
+		) }</div></div>`;
+		const wrapper = place.firstElementChild;
+		started.set( wrapper, { start: '50%' } );
+		const cases = comparisonsOf( wrapper ).map( ( element ) => {
+			const frame = element.querySelector(
+				'.gslider-before-after-frame'
+			);
+			frame.getBoundingClientRect = () => ( {
+				left: 0,
+				right: WIDTH,
+				top: 0,
+				bottom: HEIGHT,
+				width: WIDTH,
+				height: HEIGHT,
+			} );
+			frame.setPointerCapture = () => {};
+			frame.hasPointerCapture = () => true;
+			const stop = initComparison( element );
+			stops.push( stop );
+			return {
+				element,
+				frame,
+				stop,
+				input: element.querySelector( 'input' ),
+				moved: () =>
+					frame.style.getPropertyValue( '--gslider-ba-position' ),
+			};
+		} );
+		return { wrapper, cases };
+	};
+
+	it( 'keep a value, an input and listeners of their own', () => {
+		const {
+			wrapper,
+			cases: [ first, second ],
+		} = addTwo();
+		send( second.frame, 'down', 200, 20 );
+		send( second.frame, 'move', 100, 20 );
+		expect( second.element.classList ).toContain( 'is-dragging' );
+		expect( first.element.classList ).not.toContain( 'is-dragging' );
+		expect( wrapper.classList ).not.toContain( 'is-dragging' );
+		send( second.frame, 'up', 100, 20 );
+		expect( [ first.moved(), second.moved() ] ).toEqual( [ '', '25%' ] );
+		expect( [ first.input.value, second.input.value ] ).toEqual( [
+			'50',
+			'25',
+		] );
+
+		second.stop();
+		first.input.value = '80';
+		first.input.dispatchEvent(
+			new window.Event( 'input', { bubbles: true } )
+		);
+		send( second.frame, 'down', 200, 20 );
+		send( second.frame, 'move', 300, 20 );
+		expect( [ first.moved(), second.moved() ] ).toEqual( [ '80%', '25%' ] );
+	} );
+
+	it( 'read the settings of the block', () => {
+		const {
+			cases: [ , second ],
+		} = addTwo( 'is-move-click' );
+		send( second.frame, 'down', 200, 20 );
+		send( second.frame, 'move', 100, 20 );
+		expect( second.moved() ).toBe( '' );
 	} );
 } );

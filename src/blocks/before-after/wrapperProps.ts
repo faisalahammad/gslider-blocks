@@ -97,58 +97,62 @@ const labelClasses = ( {
  * @param attributes.autoSweepTo      The other end.
  * @param attributes.moveWithScroll   Whether the page scroll moves the divider.
  * @param attributes.layoutAttributes What contentClasses() reads.
+ * @param isList                      Whether the block shows several cases.
  * @return Class names, style and, when there are any, the path and the ID.
  */
-const wrapperProps = ( {
-	blockId,
-	globalClass = '',
-	globalID,
-	compareType,
-	curveShape,
-	swapSides,
-	moveOn,
-	hoverReturn,
-	startPosition,
-	orientation,
-	labelVisibility,
-	labelPosition,
-	handleShape,
-	showDivider,
-	sideStack,
-	aspectRatio,
-	imageFit,
-	hintOnView,
-	autoSweep,
-	autoSweepFrom,
-	autoSweepTo,
-	moveWithScroll,
-	...layoutAttributes
-}: Omit< LayoutAttributes, 'compareType' > &
-	Pick<
-		BeforeAfterAttributes,
-		| 'blockId'
-		| 'globalClass'
-		| 'globalID'
-		| 'compareType'
-		| 'curveShape'
-		| 'swapSides'
-		| 'moveOn'
-		| 'hoverReturn'
-		| 'startPosition'
-		| 'orientation'
-		| 'labelVisibility'
-		| 'labelPosition'
-		| 'handleShape'
-		| 'showDivider'
-		| 'sideStack'
-		| 'aspectRatio'
-		| 'imageFit'
-		| 'hintOnView'
-		| 'autoSweep'
-		| 'autoSweepFrom'
-		| 'autoSweepTo'
-		| 'moveWithScroll'
-	> ) => {
+const wrapperProps = (
+	{
+		blockId,
+		globalClass = '',
+		globalID,
+		compareType,
+		curveShape,
+		swapSides,
+		moveOn,
+		hoverReturn,
+		startPosition,
+		orientation,
+		labelVisibility,
+		labelPosition,
+		handleShape,
+		showDivider,
+		sideStack,
+		aspectRatio,
+		imageFit,
+		hintOnView,
+		autoSweep,
+		autoSweepFrom,
+		autoSweepTo,
+		moveWithScroll,
+		...layoutAttributes
+	}: Omit< LayoutAttributes, 'compareType' > &
+		Pick<
+			BeforeAfterAttributes,
+			| 'blockId'
+			| 'globalClass'
+			| 'globalID'
+			| 'compareType'
+			| 'curveShape'
+			| 'swapSides'
+			| 'moveOn'
+			| 'hoverReturn'
+			| 'startPosition'
+			| 'orientation'
+			| 'labelVisibility'
+			| 'labelPosition'
+			| 'handleShape'
+			| 'showDivider'
+			| 'sideStack'
+			| 'aspectRatio'
+			| 'imageFit'
+			| 'hintOnView'
+			| 'autoSweep'
+			| 'autoSweepFrom'
+			| 'autoSweepTo'
+			| 'moveWithScroll'
+		>,
+	isList = false
+) => {
 	const uses = ( feature: Parameters< typeof usesFeature >[ 1 ] ) =>
 		usesFeature( compareType, feature );
 	const hasHandle = uses( 'handle' );
@@ -198,6 +202,8 @@ const wrapperProps = ( {
 				? 'has-hint'
 				: '',
 			...contentClasses( { compareType, ...layoutAttributes } ),
+			// The only value of `collectionLayout` so far. An unknown one counts as it.
+			isList ? 'is-cases-stack' : '',
 			// Only the white space PHP splits at: a no-break space is no gap.
 			...globalClass.split( /[ \t\n\v\f\r]+/ ).map( cleanName ),
 		]

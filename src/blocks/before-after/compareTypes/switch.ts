@@ -25,7 +25,7 @@ type Listener = [
 /**
  * Starts one comparison.
  *
- * @param wrapper Wrapper of the block.
+ * @param wrapper Wrapper of the block, or one case of several.
  * @return Function that stops it, with the before image shown again.
  */
 export const initSwitch = ( wrapper: HTMLElement ): ( () => void ) => {

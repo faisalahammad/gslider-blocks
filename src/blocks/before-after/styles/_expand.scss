@@ -92,7 +92,7 @@ $edge: 12px;
 		}
 	}
 
-	&:has(.gslider-before-after-expand) {
+	:where(.gslider-before-after):has(.gslider-before-after-expand) {
 		--gslider-ba-buttons: 48px;
 
 		/* Both buttons: the pause button stands beside this one. */

@@ -7,7 +7,7 @@ import { followComparison } from './compareTypes';
  * true, as on the page. Also in a block that is not selected: its comparison
  * stays where the author left it.
  *
- * @param wrapperRef Wrapper of the block.
+ * @param wrapperRef Wrapper of the block, or one case of several.
  * @param isActive   Whether the block shows a comparison.
  * @param type       The type of the comparison. Each one has markup of its own.
  */

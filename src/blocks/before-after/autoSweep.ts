@@ -9,6 +9,7 @@ import {
 	prefersReducedMotion,
 } from '@Utils/animation-utils';
 import { hasKeyboardFocus } from '@Carousel/focusHold';
+import { settingsOf } from './cases';
 import { drawAt, positionOf, tellInput } from './comparison';
 import isShown from './isShown';
 import { POSITION } from './position';
@@ -54,7 +55,7 @@ interface Glide {
 /**
  * Starts the sweep of one comparison.
  *
- * @param wrapper Wrapper of the block.
+ * @param wrapper Wrapper of the block, or one case of several.
  * @return `onUse()` for each time a visitor moves the divider, and `stop()` that
  *         ends the sweep and removes the listeners.
  */
@@ -73,8 +74,9 @@ const initAutoSweep = ( wrapper: HTMLElement ) => {
 	);
 	// The control can stand under the picture: a mouse there holds it too.
 	const area = frame.contains( input ) ? frame : frame.parentElement ?? frame;
-	const from = Number( wrapper.dataset.sweepFrom );
-	const to = Number( wrapper.dataset.sweepTo );
+	const { sweepFrom, sweepTo } = settingsOf( wrapper ).dataset;
+	const from = Number( sweepFrom );
+	const to = Number( sweepTo );
 	const middle = ( from + to ) / 2;
 	const reach = ( to - from ) / 2;
 

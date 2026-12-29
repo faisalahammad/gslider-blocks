@@ -21,6 +21,7 @@
  * 15. The type Spotlight has a lens with two named range inputs and a button, and no divider, handle or label.
  * 16. The type Filter shows the after image twice, the second time without a text.
  * 17. The button and the dialog of the large view print only with the setting on, with escaped names; without them the markup is the old one.
+ * 18. Several complete items print a list with a name for each range input, and one prints the markup without a list.
  *
  * The files of these cases are checked here and by src/blocks/before-after/test/previewMarkup.js.
  * An issue that adds or changes markup adds a case to cases.json, with its setting on. A .html
@@ -366,6 +367,7 @@ class BeforeAfterRendererTest {
 		$this->test_frame_max_width();
 		$this->test_fallback();
 		$this->test_missing_images();
+		$this->test_cases();
 		$this->test_image_of_a_side();
 		$this->test_image_size();
 		$this->test_sizes();
@@ -1190,8 +1192,72 @@ class BeforeAfterRendererTest {
 			$this->assert_same( '', BeforeAfterRenderer::render( $attributes ), 'Nothing is printed for ' . json_encode( $attributes ) );
 		}
 
-		$html = BeforeAfterRenderer::render( array( 'items' => array( array( 'id' => 'half' ), self::BY_URL, self::BY_URL ) ) );
-		$this->assert_same( 1, substr_count( $html, '<figure' ), 'The first complete item is printed, and only that one' );
+		$html = BeforeAfterRenderer::render( array( 'items' => array( array( 'id' => 'half' ), self::BY_URL, null ) ) );
+		$this->assert_same( $this->render(), $html, 'One complete item among others prints the markup of the only one' );
+	}
+
+	/**
+	 * Several cases.
+	 *
+	 * @return void
+	 */
+	public function test_cases(): void {
+		$items = array(
+			self::BY_URL,
+			array( 'title' => 'Not shown' ),
+			array( 'title' => '<b>Hall</b> "2"' ) + self::BY_URL,
+			array( 'title' => ' ' ) + self::BY_URL,
+		);
+		$html  = BeforeAfterRenderer::render( array( 'items' => $items, 'globalClass' => 'mine' ) );
+		$names = static function ( string $html ): array {
+			preg_match_all( '/<input[^>]* aria-label="([^"]*)"/', $html, $found );
+			return $found[1];
+		};
+		$this->assert_true( false !== strpos( $html, ' is-cases-stack mine ' ), 'The class of the list is before the ones of the author' );
+		$this->assert_true( false !== strpos( $html, '><div class="gslider-before-after-cases" role="list"><div class="gslider-before-after-case" role="listitem"><figure' ), 'A case without content has an element too' );
+		$this->assert_same( 3, substr_count( $html, 'role="listitem"' ), 'An item with a missing image is left out' );
+		$this->assert_same(
+			array(
+				'Compare before and after, case 1 of 3',
+				'Compare before and after, &lt;b&gt;Hall&lt;/b&gt; &quot;2&quot;',
+				'Compare before and after, case 3 of 3',
+			),
+			$names( $html ),
+			'Each input has its own name, which counts the printed cases'
+		);
+		$this->assert_same( $html, BeforeAfterRenderer::render( array( 'items' => $items, 'globalClass' => 'mine', 'collectionLayout' => 'x' ) ), 'An unknown layout is a stack' );
+		foreach ( array( 'fade' => 1, 'spotlight' => 2, 'three' => 2 ) as $type => $inputs ) {
+			$middle = array( 'middleUrl' => 'https://example.com/middle.jpg' );
+			$html   = BeforeAfterRenderer::render( array( 'compareType' => $type, 'items' => array( $middle + self::BY_URL, $middle + self::BY_URL ) ) );
+			$this->assert_same( 2 * $inputs, count( array_unique( $names( $html ) ) ), "Every input of the type {$type} has its own name" );
+		}
+
+		// Three images: the type is the one of the whole block.
+		$three = array( 'compareType' => 'three' );
+		$whole = array( 'middleUrl' => 'https://example.com/middle.jpg' ) + self::BY_URL;
+		$this->assert_same(
+			BeforeAfterRenderer::render( array( 'items' => array( $whole ) ) + $three ),
+			BeforeAfterRenderer::render( array( 'items' => array( self::BY_URL, $whole ) ) + $three ),
+			'A case without its middle image is left out'
+		);
+		$this->assert_same(
+			BeforeAfterRenderer::render( array( 'items' => array( self::BY_URL, self::BY_URL ) ) ),
+			BeforeAfterRenderer::render( array( 'items' => array( self::BY_URL, self::BY_URL ) ) + $three ),
+			'Without any middle image all are a wipe'
+		);
+
+		// Over the picture: each case decides by its own content.
+		$titled = array( 'title' => 'Hall' ) + self::BY_URL;
+		$hero   = array( 'contentLayout' => 'hero' );
+		$html   = BeforeAfterRenderer::render( array( 'items' => array( $titled, self::BY_URL, $titled ) ) + $hero );
+		$found  = explode( 'role="listitem"', $html );
+		$this->assert_same( array( 0, 1, 0, 1 ), array_map( static fn( $part ) => substr_count( $part, 'gslider-before-after-stage' ), $found ), 'A case without content has no stage' );
+		$this->assert_true( false !== strpos( $found[1], 'aria-label="Compare before and after, Hall"' ), 'The control in a stage has the name of its case' );
+		$this->assert_same(
+			BeforeAfterRenderer::render( array( 'items' => array( $titled, $titled ) ) + $three ),
+			BeforeAfterRenderer::render( array( 'items' => array( $titled, $titled ) ) + $three + $hero ),
+			'Three images have no hero, also when they are printed as a wipe'
+		);
 	}
 
 	/**

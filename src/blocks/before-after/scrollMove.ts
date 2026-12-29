@@ -82,7 +82,7 @@ const isMovedByStyle = ( figure: HTMLElement ) => {
 /**
  * Starts the scroll movement of one comparison.
  *
- * @param wrapper Wrapper of the block.
+ * @param wrapper Wrapper of the block, or one case of several.
  * @return `onUse()` for each time a visitor moves the divider, and `stop()` that
  *         removes the listeners.
  */

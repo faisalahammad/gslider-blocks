@@ -287,6 +287,312 @@ test( 'before-after: two on a page move on their own', async ( { page } ) => {
 	await first.expectAt( 30 );
 } );
 
+/**
+ * The cases of one block on the page "before-after-cases".
+ *
+ * @param {Object} page  Playwright page.
+ * @param {number} index Which block, in the order of the page.
+ * @return {Promise<Object>} The block and its cases.
+ */
+const openCases = async ( page, index = 0 ) => {
+	if ( ! page.url().includes( 'before-after-cases' ) ) {
+		await page.goto( '/before-after-cases/' );
+	}
+	const block = page.locator( '.gslider-before-after-wrapper' ).nth( index );
+	// The first block has three cases, the others two.
+	const before = index && 1 + index * 2;
+	const cases = Array.from(
+		{ length: index ? 2 : 3 },
+		( _, place ) =>
+			new Comparison(
+				page,
+				before + place,
+				false,
+				'.gslider-before-after-case'
+			)
+	);
+	await block.scrollIntoViewIfNeeded();
+	return { block, cases };
+};
+
+test( 'before-after: several cases are a list, and each control has its own name', async ( {
+	page,
+} ) => {
+	const { block, cases } = await openCases( page );
+	await expect( block.getByRole( 'listitem' ) ).toHaveCount( 3 );
+	for ( const [ index, name ] of [
+		'Kitchen',
+		'case 2 of 3',
+		'case 3 of 3',
+	].entries() ) {
+		await expect( cases[ index ].input ).toHaveAccessibleName(
+			`Compare before and after, ${ name }`
+		);
+	}
+	const gap = ( list ) =>
+		list
+			.locator( '.gslider-before-after-cases' )
+			.evaluate(
+				( element ) => window.getComputedStyle( element ).rowGap
+			);
+	const set = ( await openCases( page, 1 ) ).block;
+	for ( const [ width, ...gaps ] of [
+		[ 1280, '32px', '60px' ],
+		[ 820, '24px', '60px' ],
+		[ 390, '24px', '10px' ],
+	] ) {
+		await page.setViewportSize( { width, height: 800 } );
+		expect( [ await gap( block ), await gap( set ) ] ).toEqual( gaps );
+	}
+} );
+
+for ( const direction of [ 'ltr', 'rtl' ] ) {
+	test( `before-after: each case moves alone: ${ direction }`, async ( {
+		page,
+	} ) => {
+		const { block, cases } = await openCases( page );
+		await block.evaluate( ( root, dir ) => {
+			root.parentElement.dir = dir;
+		}, direction );
+		const [ first, second, third ] = cases;
+		cases.forEach( ( one ) => {
+			one.isMirrored = direction === 'rtl';
+		} );
+		await second.ready();
+		await second.drag( 30 );
+		const moved = direction === 'rtl' ? 70 : 30;
+		await third.ready();
+		await third.input.focus();
+		await page.keyboard.press( 'ArrowRight' );
+		await page.keyboard.press( 'ArrowRight' );
+		await third.expectAt( direction === 'rtl' ? 48 : 52 );
+		await second.show();
+		await second.expectAt( moved );
+		await first.ready();
+		await first.expectAt( 50 );
+	} );
+}
+
+test( 'before-after: every type and movement works in each case alone', async ( {
+	page,
+} ) => {
+	const pair = async ( index ) => {
+		const { cases } = await openCases( page, index );
+		await cases[ 1 ].show();
+		return cases;
+	};
+	const value = ( input ) => input.inputValue();
+
+	const fade = await pair( 3 );
+	await fade[ 1 ].input.focus();
+	await page.keyboard.press( 'End' );
+	expect( await value( fade[ 0 ].input ) ).toBe( '50' );
+	expect( await value( fade[ 1 ].input ) ).toBe( '100' );
+
+	const pressed = ( { root } ) =>
+		root
+			.getByRole( 'button' )
+			.evaluateAll( ( all ) =>
+				all.map( ( button ) => button.getAttribute( 'aria-pressed' ) )
+			);
+	const switches = await pair( 4 );
+	const rest = await pressed( switches[ 0 ] );
+	await switches[ 1 ].root.getByRole( 'button', { pressed: false } ).click();
+	expect( await pressed( switches[ 0 ] ) ).toEqual( rest );
+	expect( await pressed( switches[ 1 ] ) ).toEqual( [ ...rest ].reverse() );
+
+	const lenses = await pair( 5 );
+	const across = ( { root } ) =>
+		root.getByRole( 'slider', { name: 'Lens, left to right' } );
+	await across( lenses[ 1 ] ).focus();
+	await page.keyboard.press( 'ArrowRight' );
+	expect( await value( across( lenses[ 0 ] ) ) ).toBe( '50' );
+	expect( await value( across( lenses[ 1 ] ) ) ).not.toBe( '50' );
+
+	const position = ( { frame } ) =>
+		// WebKit has the mouse on whole pixels.
+		frame.evaluate( ( element ) =>
+			Math.round(
+				parseFloat(
+					element.style.getPropertyValue( '--gslider-ba-position' )
+				)
+			)
+		);
+	const hovered = await pair( 8 );
+	await hovered[ 1 ].ready();
+	await page.mouse.move( ...( await hovered[ 1 ].point( 50 ) ) );
+	await page.mouse.move( ...( await hovered[ 1 ].point( 20 ) ), {
+		steps: 4,
+	} );
+	await expect.poll( () => position( hovered[ 1 ] ) ).toBe( 20 );
+	expect( await position( hovered[ 0 ] ) ).toBeNaN();
+	await page.mouse.move( 0, 0 );
+
+	const three = await pair( 9 );
+	const values = ( { input } ) =>
+		input.evaluateAll( ( all ) =>
+			all.map( ( one ) => Number( one.value ) )
+		);
+	const [ start, end ] = await values( three[ 0 ] );
+	await three[ 1 ].input.last().focus();
+	await page.keyboard.press( 'ArrowRight' );
+	expect( await values( three[ 0 ] ) ).toEqual( [ start, end ] );
+	expect( await values( three[ 1 ] ) ).toEqual( [ start, end + 1 ] );
+} );
+
+test( 'before-after: each case plays its own hint', async ( { page } ) => {
+	await page.goto( '/before-after-cases/' );
+	const {
+		cases: [ first, second ],
+	} = await openCases( page, 6 );
+	// The classes tell what waits, what plays and what is over.
+	for ( const one of [ first, second ] ) {
+		await one.ready();
+		await expect( one.root ).toHaveClass( /is-hinting/ );
+		await expect( one.root ).not.toHaveClass( /has-hint|is-hinting/ );
+		await one.expectAt( 50 );
+	}
+} );
+
+test( 'before-after: each case follows the scroll at its own place', async ( {
+	page,
+} ) => {
+	const { cases } = await openCases( page, 7 );
+	await cases[ 0 ].ready();
+	await cases[ 1 ].ready();
+	const shown = async ( one ) => ( await one.look() ).before;
+	await expect
+		.poll(
+			async () =>
+				( await shown( cases[ 1 ] ) ) !== ( await shown( cases[ 0 ] ) )
+		)
+		.toBe( true );
+} );
+
+for ( const [ index, layout ] of [
+	[ 1, 'a card' ],
+	[ 2, 'beside the content' ],
+] ) {
+	test( `before-after: two cases that are not alike each have their own room, pause button and large view: ${ layout }`, async ( {
+		page,
+	} ) => {
+		const {
+			block,
+			cases: [ full, bare ],
+		} = await openCases( page, index );
+		await full.ready();
+		await bare.ready();
+		await bare.show();
+
+		// From the edges of the frame: the mark and the after label.
+		const places = ( { root } ) =>
+			root.evaluate( ( element ) => {
+				const find = ( name ) =>
+					element.querySelector( `.gslider-before-after-${ name }` );
+				const frame = find( 'frame' ).getBoundingClientRect();
+				const label = element
+					.querySelector( '.gslider-before-after-label.is-after' )
+					.getBoundingClientRect();
+				return {
+					mark: window.getComputedStyle( find( 'watermark' ) )
+						.paddingTop,
+					label: Math.round( frame.right - label.right ),
+				};
+			} );
+		const room = await places( full );
+		expect( await places( bare ) ).toEqual( room );
+
+		// Without its pause button the first case takes that room back alone.
+		await full.root
+			.locator( '.gslider-play-pause' )
+			.evaluate( ( button ) => {
+				button.hidden = true;
+			} );
+		expect( ( await places( full ) ).label ).toBeLessThan( room.label );
+		expect( await places( bare ) ).toEqual( room );
+		await full.root
+			.locator( '.gslider-play-pause' )
+			.evaluate( ( button ) => {
+				button.hidden = false;
+			} );
+
+		// Only the first one has a content, and only there it takes a part.
+		const widths = await Promise.all(
+			[ full, bare ].map( ( { frame } ) =>
+				frame.evaluate( ( element ) => element.offsetWidth )
+			)
+		);
+		expect( widths[ 0 ] ).toBeLessThanOrEqual( widths[ 1 ] );
+
+		const icon = ( { root } ) =>
+			root.locator( '.gslider-play-pause-icon.is-play' );
+		await bare.root.locator( '.gslider-play-pause' ).click();
+		await expect( icon( bare ) ).toBeVisible();
+		await expect( icon( full ) ).toBeHidden();
+		await expect( block ).not.toHaveClass( /is-paused/ );
+
+		await bare.root.locator( '.gslider-before-after-expand' ).click();
+		await expect( bare.root.locator( 'dialog' ) ).toBeVisible();
+		await expect( full.root.locator( 'dialog' ) ).toBeHidden();
+		await expect(
+			bare.root.locator( 'dialog .gslider-before-after-frame' )
+		).toBeVisible();
+		await page.keyboard.press( 'Escape' );
+		await expect( bare.root.locator( 'dialog' ) ).toBeHidden();
+	} );
+}
+
+test( 'before-after: content over the picture is a matter of each case', async ( {
+	page,
+} ) => {
+	const { block } = await openCases( page, 10 );
+	const [ first, bare, last ] = [ 0, 1, 2 ].map( ( place ) =>
+		block.locator( '.gslider-before-after-case' ).nth( place )
+	);
+	const look = ( root ) =>
+		root.evaluate( ( element ) => {
+			const find = ( name ) =>
+				element.querySelector( `.gslider-before-after-${ name }` );
+			const frame = find( 'frame' ).getBoundingClientRect();
+			const image = find( 'image.is-after' );
+			return {
+				hasStage: !! find( 'stage' ),
+				// 0 for a picture that is not cut.
+				cut: Math.round(
+					frame.height -
+						( frame.width * image.naturalHeight ) /
+							image.naturalWidth
+				),
+				mark: parseFloat(
+					window.getComputedStyle( find( 'watermark' ) ).paddingBottom
+				),
+			};
+		} );
+	await bare.scrollIntoViewIfNeeded();
+	const plain = await look( bare );
+	expect( plain ).toMatchObject( { hasStage: false, cut: 0 } );
+	const over = await look( last );
+	expect( over.hasStage ).toBe( true );
+	expect( over.cut ).toBeGreaterThan( 0 );
+	// The button is in the corner of the mark, which stands above it.
+	expect( over.mark ).toBe( 56 );
+	expect( plain.mark ).toBeLessThan( 56 );
+
+	// Without its button, the mark of one case goes down alone.
+	await first
+		.locator( '.gslider-before-after-expand' )
+		.evaluate( ( button ) => button.remove() );
+	expect( ( await look( first ) ).mark ).toBe( plain.mark );
+	expect( await look( last ) ).toEqual( over );
+
+	await last.locator( '.gslider-before-after-expand' ).click();
+	await expect( last.locator( 'dialog' ) ).toBeVisible();
+	await expect( bare.locator( 'dialog' ) ).toBeHidden();
+	await page.keyboard.press( 'Escape' );
+	await expect( last.locator( 'dialog' ) ).toBeHidden();
+	expect( await look( last ) ).toEqual( over );
+} );
+
 for ( const [ index, name, reveal ] of [
 	[ 0, 'a closed Details block', ( page ) => page.click( 'summary' ) ],
 	[

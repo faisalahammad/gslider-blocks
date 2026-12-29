@@ -3,6 +3,8 @@
  * step aside for them. The stylesheet draws them.
  */
 
+import { settingsOf } from './cases';
+
 /**
  * How far a seam is from the divider.
  *
@@ -63,7 +65,7 @@ const arcBow = ( along: number ) => bow( along, 1, 7.4641 );
 /**
  * The seam of the type Curve.
  *
- * @param wrapper Wrapper of the block.
+ * @param wrapper Wrapper of the block, or one case of several.
  * @return The seam, or nothing in a browser that shows a straight one.
  */
 export const curveSeam = ( wrapper: HTMLElement ): Seam | undefined => {
@@ -72,8 +74,9 @@ export const curveSeam = ( wrapper: HTMLElement ): Seam | undefined => {
 	) {
 		return undefined;
 	}
+	const settings = settingsOf( wrapper );
 	return ( style, value ) => {
-		const isArc = wrapper.classList.contains( 'is-curve-arc' );
+		const isArc = settings.classList.contains( 'is-curve-arc' );
 		const bend = Math.min( BEND, value, 100 - value );
 		return ( along, isMirrored ) => {
 			let offset;

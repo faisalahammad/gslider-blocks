@@ -194,7 +194,7 @@ $dark: #111c2d;
 		}
 	}
 
-	&:not(.is-pointer-focus) .gslider-before-after-range:focus-visible {
+	.gslider-before-after-range:focus-visible:not(.is-pointer-focus *) {
 
 		&::-webkit-slider-thumb {
 

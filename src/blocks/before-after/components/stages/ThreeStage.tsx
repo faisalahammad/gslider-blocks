@@ -1,4 +1,5 @@
 import { __ } from '@wordpress/i18n';
+import { controlName } from '../../caseName';
 import { THREE_STARTS } from '../../startPosition';
 import Divider from '../Divider';
 import RangeInput from '../RangeInput';
@@ -20,6 +21,7 @@ const withLabel = ( pattern: string, label: string ) =>
  * @param props.labels      The label of each image, or `null`.
  * @param props.typedLabels The labels the author typed.
  * @param props.watermark   The mark over the images, or nothing.
+ * @param props.caseName    Name of the case, one of several.
  * @param props.attributes  Block attributes.
  * @return The frame.
  */
@@ -28,6 +30,7 @@ const ThreeStage = ( {
 	labels,
 	typedLabels,
 	watermark,
+	caseName,
 	attributes,
 }: StageProps ) => (
 	<div className="gslider-before-after-frame swiper-no-swiping">
@@ -44,7 +47,10 @@ const ThreeStage = ( {
 		{ watermark }
 		<RangeInput
 			className="gslider-before-after-range"
-			name={ __( 'Divider between before and middle', 'gslider-blocks' ) }
+			name={ controlName(
+				__( 'Divider between before and middle', 'gslider-blocks' ),
+				caseName
+			) }
 			start={ first }
 			max={ second - GAP }
 			valueText={
@@ -61,7 +67,10 @@ const ThreeStage = ( {
 		<Divider attributes={ attributes } />
 		<RangeInput
 			className="gslider-before-after-range"
-			name={ __( 'Divider between middle and after', 'gslider-blocks' ) }
+			name={ controlName(
+				__( 'Divider between middle and after', 'gslider-blocks' ),
+				caseName
+			) }
 			start={ second }
 			min={ first + GAP }
 			valueText={

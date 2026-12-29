@@ -37,7 +37,8 @@
 		clip-path: inset(0 0 calc(100% - var(--gslider-ba-position)) 0);
 	}
 
-	&.is-dragging .gslider-before-after-frame {
+	&.is-dragging .gslider-before-after-frame,
+	:where(.gslider-before-after-case).is-dragging .gslider-before-after-frame {
 		cursor: ns-resize;
 	}
 
@@ -140,30 +141,41 @@
 		transition: --gslider-ba-position 450ms cubic-bezier(0.4, 0, 0.2, 1);
 	}
 
+	/*
+	 * The script writes its state on the wrapper, and with several cases on the
+	 * one that it is about. Both rules count the same.
+	 */
+
 	/* A key that is held down moves on before a longer glide is over. */
-	&.is-key-held .gslider-before-after-frame {
+	&.is-key-held .gslider-before-after-frame,
+	:where(.gslider-before-after-case).is-key-held .gslider-before-after-frame {
 		transition: --gslider-ba-position 90ms linear;
 	}
 
-	&.is-dragging .gslider-before-after-frame {
+	&.is-dragging .gslider-before-after-frame,
+	:where(.gslider-before-after-case).is-dragging .gslider-before-after-frame {
 		cursor: ew-resize;
 		transition: none;
 	}
 
 	/* The script moves the divider softly, frame by frame. */
 	&.is-following .gslider-before-after-frame,
+	:where(.gslider-before-after-case).is-following .gslider-before-after-frame,
 	&.is-hinting .gslider-before-after-frame,
-	&.is-sweeping .gslider-before-after-frame {
+	:where(.gslider-before-after-case).is-hinting .gslider-before-after-frame,
+	&.is-sweeping .gslider-before-after-frame,
+	:where(.gslider-before-after-case).is-sweeping .gslider-before-after-frame {
 		transition: none;
 	}
 
 	/* Back to the start after a hover. The script knows this time too. */
-	&.is-returning .gslider-before-after-frame {
+	&.is-returning .gslider-before-after-frame,
+	:where(.gslider-before-after-case).is-returning .gslider-before-after-frame {
 		transition: --gslider-ba-position 700ms cubic-bezier(0.45, 0, 0.2, 1);
 	}
 
 	/* No glide behind the page scroll, only after a tap or a key. */
-	&.has-scroll-move:not(.is-returning) .gslider-before-after-frame:not([style*="--gslider-ba-position"]) {
+	&.has-scroll-move .gslider-before-after-frame:not([style*="--gslider-ba-position"]):not(.is-returning *) {
 		transition: none;
 	}
 
@@ -171,7 +183,9 @@
 
 		.gslider-before-after-frame,
 		&.is-key-held .gslider-before-after-frame,
-		&.is-returning .gslider-before-after-frame {
+		:where(.gslider-before-after-case).is-key-held .gslider-before-after-frame,
+		&.is-returning .gslider-before-after-frame,
+		:where(.gslider-before-after-case).is-returning .gslider-before-after-frame {
 			transition: none;
 		}
 	}

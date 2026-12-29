@@ -1,7 +1,8 @@
 /**
- * The comparison and its content: beside each other, the share of the comparison
- * and the space between the two; over each other, the box of the content. The
- * stylesheet reads the custom properties and decides where each counts.
+ * The space between several cases. The comparison and its content: beside each
+ * other, the share of the comparison and the space between the two; over each
+ * other, the box of the content. The stylesheet reads the custom properties and
+ * decides where each counts.
  */
 
 import { contentLayout } from '../caseLayout';
@@ -33,7 +34,7 @@ export const caseScope = ( attributes: BeforeAfterAttributes ) =>
 	}`;
 
 /**
- * Build the rule of the layout for one device.
+ * Build the rule of the cases for one device.
  *
  * @param attributes Block attributes.
  * @param device     `Desktop`, `Tablet` or `Mobile`.
@@ -44,40 +45,42 @@ export const buildCaseStyles = (
 	device: Device
 ) => {
 	const layout = contentLayout( attributes );
-	const wrapper = `.${ attributes.blockId }.gslider-before-after-wrapper`;
-	if ( layout === 'hero' ) {
-		const padding = {
-			Desktop: attributes.heroContentPaddingDesktopCssStyle,
-			Tablet: attributes.heroContentPaddingTabletCssStyle,
-			Mobile: attributes.heroContentPaddingMobileCssStyle,
-		}[ device ];
-		return rule( wrapper, [
-			declare(
-				'--gslider-ba-hero-width',
-				withUnit( attributes.heroContentWidth?.[ device ], '%' )
-			),
-			// The color is the same on every device.
-			device === 'Desktop'
-				? declare(
-						'--gslider-ba-hero-overlay',
-						attributes.heroOverlayColor
-				  )
-				: '',
-			declare( '--gslider-ba-hero-padding', padding ),
-		] );
-	}
-	if ( layout !== 'split' ) {
-		return '';
-	}
+	const isSplit = layout === 'split';
+	const isHero = layout === 'hero';
+	const heroPadding = {
+		Desktop: attributes.heroContentPaddingDesktopCssStyle,
+		Tablet: attributes.heroContentPaddingTabletCssStyle,
+		Mobile: attributes.heroContentPaddingMobileCssStyle,
+	}[ device ];
 
-	return rule( wrapper, [
+	return rule( `.${ attributes.blockId }.gslider-before-after-wrapper`, [
+		declare(
+			'--gslider-ba-hero-width',
+			isHero
+				? withUnit( attributes.heroContentWidth?.[ device ], '%' )
+				: ''
+		),
+		// The color is the same on every device.
+		declare(
+			'--gslider-ba-hero-overlay',
+			isHero && device === 'Desktop' ? attributes.heroOverlayColor : ''
+		),
+		declare( '--gslider-ba-hero-padding', isHero ? heroPadding : '' ),
 		declare(
 			'--gslider-ba-split-media',
-			withUnit( attributes.splitMediaWidth?.[ device ], '%' )
+			isSplit
+				? withUnit( attributes.splitMediaWidth?.[ device ], '%' )
+				: ''
 		),
 		declare(
 			'--gslider-ba-split-gap',
-			withUnit( attributes.splitGap?.[ device ], 'px' )
+			isSplit ? withUnit( attributes.splitGap?.[ device ], 'px' ) : ''
+		),
+		declare(
+			'--gslider-ba-cases-gap',
+			attributes.items.length > 1
+				? withUnit( attributes.casesGap?.[ device ], 'px' )
+				: ''
 		),
 	] );
 };

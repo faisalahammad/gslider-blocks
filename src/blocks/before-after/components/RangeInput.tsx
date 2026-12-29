@@ -1,13 +1,11 @@
-import { __ } from '@wordpress/i18n';
-
 interface RangeInputProps {
 	className: string;
 	/** Start position on the desktop, in percent. */
 	start: number;
 	/** Value text with `{value}` in it. */
 	valueText: string;
-	/** Name for a screen reader. The only control of a comparison needs none. */
-	name?: string;
+	/** Name for a screen reader. */
+	name: string;
 	/** Limits, in percent. */
 	min?: number;
 	max?: number;
@@ -44,9 +42,7 @@ const RangeInput = ( {
 		autoComplete="off"
 		// Not `value`: the script moves the input, React does not.
 		defaultValue={ start }
-		aria-label={
-			name ?? __( 'Compare before and after', 'gslider-blocks' )
-		}
+		aria-label={ name }
 		aria-valuetext={ valueText.split( '{value}' ).join( String( start ) ) }
 		data-value-text={ valueText }
 	/>

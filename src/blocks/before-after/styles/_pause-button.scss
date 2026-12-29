@@ -8,6 +8,18 @@
 
 @include play-pause.styles(".gslider-before-after-wrapper");
 
+/* With several cases each one is paused alone. */
+.gslider-before-after-wrapper .gslider-before-after-case.is-paused .gslider-play-pause {
+
+	.gslider-play-pause-icon.is-pause {
+		display: none;
+	}
+
+	.gslider-play-pause-icon.is-play {
+		display: block;
+	}
+}
+
 /* What a label leaves free for the buttons in its corner, if there are any. */
 $room: var(--gslider-ba-buttons, 0px);
 
@@ -49,7 +61,7 @@ $room: var(--gslider-ba-buttons, 0px);
 	}
 
 	/* Width of the button and its distance to a label. */
-	&:has(.gslider-play-pause:not([hidden])) {
+	:where(.gslider-before-after):has(.gslider-play-pause:not([hidden])) {
 		--gslider-ba-buttons: 48px;
 	}
 

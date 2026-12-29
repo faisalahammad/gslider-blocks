@@ -7,6 +7,7 @@
  * image.
  */
 
+import { settingsOf } from './cases';
 import followMouse from './hover';
 import {
 	directionOfTravel,
@@ -129,7 +130,7 @@ export const tellInput = ( input: HTMLInputElement, value: number ) => {
 /**
  * Starts one comparison.
  *
- * @param wrapper    Wrapper of the block.
+ * @param wrapper    Wrapper of the block, or one case of several.
  * @param beforeMove Called each time before the visitor moves the divider: a
  *                   movement of its own ends here.
  * @return Function that removes the listeners.
@@ -457,7 +458,8 @@ export const initComparison = (
 		const target = event.target as Element;
 		const isHandle = !! target.closest( HANDLE );
 		const isMouse = event.pointerType === 'mouse';
-		const isClickOnly = wrapper.classList.contains( 'is-move-click' );
+		const isClickOnly =
+			settingsOf( wrapper ).classList.contains( 'is-move-click' );
 		used = null;
 		let spare: SpareSwipe = 'none';
 		if (

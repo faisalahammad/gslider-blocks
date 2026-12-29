@@ -2192,6 +2192,94 @@ test( 'the images of a comparison can be changed in a locked pattern', async ( {
 	await expect.poll( images ).toEqual( [ after, before ] );
 } );
 
+test( 'the cases of a comparison are added, copied, moved and removed with the keyboard', async ( {
+	page,
+} ) => {
+	await openEditor( page, '/wp-admin/post-new.php' );
+	await page.evaluate( () => {
+		const { createBlock } = window.wp.blocks;
+		const images =
+			'/wp-content/plugins/gslider-blocks/assets/images/patterns';
+		window.wp.data.dispatch( 'core/block-editor' ).insertBlock(
+			createBlock( 'gslider-blocks/before-after', {
+				items: [ 'One', 'Two' ].map( ( title, index ) => ( {
+					id: `case000${ index }`,
+					beforeUrl: `${ images }/before-after-1-before.svg`,
+					afterUrl: `${ images }/before-after-1-after.svg`,
+					title,
+				} ) ),
+			} )
+		);
+	} );
+	const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
+	const button = ( name ) =>
+		canvas.getByRole( 'button', { name, exact: true } );
+	const said = page.locator( '#a11y-speak-polite' );
+	const titles = () =>
+		page.evaluate( () =>
+			window.wp.data
+				.select( 'core/block-editor' )
+				.getBlocks()
+				.at( -1 )
+				.attributes.items.map( ( { title } ) => title )
+		);
+
+	// The Tab key alone goes from the first control through both cases.
+	await expect( button( 'Add case' ) ).toBeVisible();
+	await canvas.getByRole( 'slider' ).first().focus();
+	const tabTo = async ( name ) => {
+		for ( let presses = 0; presses < 20; presses++ ) {
+			if (
+				await button( name ).evaluate(
+					( element ) =>
+						element === element.ownerDocument.activeElement
+				)
+			) {
+				break;
+			}
+			await page.keyboard.press( 'Tab' );
+		}
+		await expect( button( name ) ).toBeFocused();
+	};
+	await tabTo( 'Move case 2 up' );
+	await page.keyboard.press( 'Enter' );
+	await expect( button( 'Move case 1 up' ) ).toBeFocused();
+	await expect( said ).toHaveText( 'Case 2 moved to place 1 of 2.' );
+	expect( await titles() ).toEqual( [ 'Two', 'One' ] );
+
+	await tabTo( 'Duplicate case 2' );
+	await page.keyboard.press( 'Enter' );
+	await expect( button( 'Duplicate case 3' ) ).toBeFocused();
+	expect( await titles() ).toEqual( [ 'Two', 'One', 'One' ] );
+
+	await tabTo( 'Add case' );
+	await page.keyboard.press( 'Enter' );
+	await expect( said ).toHaveText( 'Case 4 added.' );
+	await expect(
+		canvas.getByText( 'This case does not show on the page' )
+	).toBeVisible();
+	await tabTo( 'Remove case 4' );
+	await page.keyboard.press( 'Enter' );
+	await expect( button( 'Remove case 3' ) ).toBeFocused();
+	await expect( said ).toHaveText( 'Case 4 removed.' );
+
+	const link = await page.evaluate( async () => {
+		const { select, dispatch } = window.wp.data;
+		await dispatch( 'core/editor' ).editPost( {
+			title: 'Cases',
+			status: 'publish',
+		} );
+		await dispatch( 'core/editor' ).savePost();
+		return select( 'core/editor' ).getPermalink();
+	} );
+	await page.goto( link );
+	await expect( page.locator( '.gslider-before-after-title' ) ).toHaveText( [
+		'Two',
+		'One',
+		'One',
+	] );
+} );
+
 test( 'a comparison that is switched off leaves the inserter and stays on its page', async ( {
 	page,
 	baseURL,

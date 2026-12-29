@@ -1,6 +1,7 @@
 import { Fragment } from '@wordpress/element';
+import type { Ref } from 'react';
 import { contentLayout } from '../caseLayout';
-import shownComparison from '../shownComparison';
+import shownComparisons from '../shownComparisons';
 import type { BeforeAfterAttributes } from '../types';
 import CaseContent from './CaseContent';
 import type { CaseFields } from './CaseContent';
@@ -21,6 +22,8 @@ interface CaseProps extends ComparisonProps {
 	 * load its images again and lose the divider.
 	 */
 	fields?: CaseFields;
+	/** The element of one of several cases. */
+	caseRef?: Ref< HTMLDivElement >;
 }
 
 /**
@@ -32,11 +35,19 @@ interface CaseProps extends ComparisonProps {
  * @param props.attributes Block attributes.
  * @param props.media      What the media library knows about the images.
  * @param props.fields     What is typed on the canvas.
+ * @param props.caseName   Its name, when it is one of several cases.
+ * @param props.caseRef    Gets its element then.
  * @return The case, the figure alone when there is nothing around it, or
  *         nothing without a complete item.
  */
-const Case = ( { attributes, media = {}, fields }: CaseProps ) => {
-	const shown = shownComparison( attributes, media );
+const Case = ( {
+	attributes,
+	media = {},
+	fields,
+	caseName,
+	caseRef,
+}: CaseProps ) => {
+	const [ shown ] = shownComparisons( attributes, media );
 	if ( ! shown ) {
 		return null;
 	}
@@ -59,16 +70,21 @@ const Case = ( { attributes, media = {}, fields }: CaseProps ) => {
 			attributes={ attributes }
 			media={ media }
 			overlay={ isHero && part }
+			caseName={ caseName }
 		/>
 	);
-	if ( isAlone && layout !== 'card' ) {
+	if ( isAlone && layout !== 'card' && ! caseName ) {
 		return figure;
 	}
 
 	// The keys keep the figure when the two change places.
 	const parts = isHero ? [ figure ] : [ figure, part ];
 	return (
-		<div className="gslider-before-after-case">
+		<div
+			className="gslider-before-after-case"
+			role={ caseName ? 'listitem' : undefined }
+			ref={ caseRef }
+		>
 			{ layout === 'split' && attributes.splitReverse === true
 				? parts.reverse()
 				: parts }

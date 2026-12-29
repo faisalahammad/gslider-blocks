@@ -10,6 +10,7 @@ import savedText from '@Carousel/savedText';
 import AddressField from '../../components/AddressField';
 import { chosenSides } from '../../filterType';
 import { isFocusLost } from '../../focus';
+import SelectedCase from '../../components/SelectedCase';
 import useChangeImage from '../../useChangeImage';
 import { completeItem } from '../../items';
 import { typedHtml } from '../../typedText';
@@ -22,6 +23,7 @@ import type { Device, PanelProps, ImageSide } from '../../types';
  * @param props               Component properties.
  * @param props.attributes    Block attributes.
  * @param props.setAttributes Attribute setter.
+ * @param props.selectedCase  Which case the fields are for, from 0.
  * @param props.openPanel     Open panel key.
  * @param props.onTogglePanel Panel toggle callback.
  * @return The panel.
@@ -29,11 +31,12 @@ import type { Device, PanelProps, ImageSide } from '../../types';
 const ImagesPanel = ( {
 	attributes,
 	setAttributes,
+	selectedCase = 0,
 	openPanel,
 	onTogglePanel,
 }: PanelProps ) => {
 	const { items } = attributes;
-	const item = items[ 0 ];
+	const item = items[ selectedCase ];
 	const sides = chosenSides( attributes.compareType );
 	const {
 		chooseImage,
@@ -42,7 +45,7 @@ const ImagesPanel = ( {
 		storeAlt,
 		storeFocus,
 		storeText,
-	} = useChangeImage( { attributes, setAttributes } );
+	} = useChangeImage( { attributes, setAttributes }, selectedCase );
 	const beforeUrl = savedText( item?.beforeUrl ?? '' );
 	const middleUrl = savedText( item?.middleUrl ?? '' );
 	const afterUrl = savedText( item?.afterUrl ?? '' );
@@ -118,6 +121,7 @@ const ImagesPanel = ( {
 			opened={ openPanel === 'images' }
 			onToggle={ () => onTogglePanel( 'images' ) }
 		>
+			<SelectedCase index={ selectedCase } count={ items.length } />
 			{ sides.includes( 'before' ) ? (
 				<>
 					<ImageControl

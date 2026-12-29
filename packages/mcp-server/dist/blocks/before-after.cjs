@@ -724,7 +724,14 @@ var caseAttributes = {
     default: { top: "", right: "", bottom: "", left: "" }
   },
   heroContentPaddingMobileCssStyle: { type: "string", default: "" },
-  heroContentPaddingLink: { type: "boolean", default: true }
+  heroContentPaddingLink: { type: "boolean", default: true },
+  /** How several cases stand: `stack`. A value that is not known counts as `stack` */
+  collectionLayout: { type: "string", default: "stack" },
+  /** Space between the cases in px. Empty has the one of the stylesheet */
+  casesGap: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  }
 };
 var caseAttributes_default = caseAttributes;
 
@@ -1416,37 +1423,35 @@ var withUnit = (value, unit) => value === void 0 || value === "" ? "" : `${value
 var caseScope = (attributes2) => `.${attributes2.blockId}.gslider-before-after-wrapper${contentLayout(attributes2) === "hero" ? " .gslider-before-after-stage" : ""}`;
 var buildCaseStyles = (attributes2, device) => {
   const layout = contentLayout(attributes2);
-  const wrapper = `.${attributes2.blockId}.gslider-before-after-wrapper`;
-  if (layout === "hero") {
-    const padding = {
-      Desktop: attributes2.heroContentPaddingDesktopCssStyle,
-      Tablet: attributes2.heroContentPaddingTabletCssStyle,
-      Mobile: attributes2.heroContentPaddingMobileCssStyle
-    }[device];
-    return rule(wrapper, [
-      declare(
-        "--gslider-ba-hero-width",
-        withUnit(attributes2.heroContentWidth?.[device], "%")
-      ),
-      // The color is the same on every device.
-      device === "Desktop" ? declare(
-        "--gslider-ba-hero-overlay",
-        attributes2.heroOverlayColor
-      ) : "",
-      declare("--gslider-ba-hero-padding", padding)
-    ]);
-  }
-  if (layout !== "split") {
-    return "";
-  }
-  return rule(wrapper, [
+  const isSplit = layout === "split";
+  const isHero = layout === "hero";
+  const heroPadding = {
+    Desktop: attributes2.heroContentPaddingDesktopCssStyle,
+    Tablet: attributes2.heroContentPaddingTabletCssStyle,
+    Mobile: attributes2.heroContentPaddingMobileCssStyle
+  }[device];
+  return rule(`.${attributes2.blockId}.gslider-before-after-wrapper`, [
+    declare(
+      "--gslider-ba-hero-width",
+      isHero ? withUnit(attributes2.heroContentWidth?.[device], "%") : ""
+    ),
+    // The color is the same on every device.
+    declare(
+      "--gslider-ba-hero-overlay",
+      isHero && device === "Desktop" ? attributes2.heroOverlayColor : ""
+    ),
+    declare("--gslider-ba-hero-padding", isHero ? heroPadding : ""),
     declare(
       "--gslider-ba-split-media",
-      withUnit(attributes2.splitMediaWidth?.[device], "%")
+      isSplit ? withUnit(attributes2.splitMediaWidth?.[device], "%") : ""
     ),
     declare(
       "--gslider-ba-split-gap",
-      withUnit(attributes2.splitGap?.[device], "px")
+      isSplit ? withUnit(attributes2.splitGap?.[device], "px") : ""
+    ),
+    declare(
+      "--gslider-ba-cases-gap",
+      attributes2.items.length > 1 ? withUnit(attributes2.casesGap?.[device], "px") : ""
     )
   ]);
 };

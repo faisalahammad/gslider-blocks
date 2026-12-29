@@ -241,7 +241,7 @@ const holdPage = ( dialog: HTMLElement ) => {
 /**
  * Starts the button of one comparison.
  *
- * @param wrapper Wrapper of the block.
+ * @param wrapper Wrapper of the block, or one case of several.
  * @param button  The button in the frame.
  * @return Function that closes the large view and removes the listeners.
  */
@@ -405,7 +405,7 @@ const initExpand = ( wrapper: HTMLElement, button: HTMLElement ) => {
 /**
  * Starts the large view of every comparison that has a button for it.
  *
- * @param wrapper Wrapper of the block.
+ * @param wrapper Wrapper of the block, or one case of several.
  * @return Function that stops it.
  */
 export const startExpand = ( wrapper: HTMLElement ): ( () => void ) => {

@@ -70,7 +70,7 @@ const movementFrom = ( start: number ) => {
  * Plays the hint of one comparison, once, when it comes into view. The first
  * thing a visitor does with the comparison ends it for good.
  *
- * @param wrapper Wrapper of the block.
+ * @param wrapper Wrapper of the block, or one case of several.
  * @return Function that stops the hint, for whatever moves the divider. The
  *         divider stays where it is.
  */

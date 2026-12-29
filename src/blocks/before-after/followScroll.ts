@@ -4,11 +4,13 @@
  * tells a script.
  */
 
+import { settingsOf } from './cases';
+
 /**
  * Calls a function once per frame of a page scroll, as long as the comparison is
  * in view. Does nothing where the scroll does not move it.
  *
- * @param wrapper Wrapper of the block.
+ * @param wrapper Wrapper of the block, or one case of several.
  * @param frame   The frame.
  * @param draw    Draws what goes along.
  * @return Function that removes the listeners.
@@ -18,7 +20,7 @@ const followScroll = (
 	frame: HTMLElement,
 	draw: () => void
 ): ( () => void ) => {
-	if ( ! wrapper.classList.contains( 'has-scroll-move' ) ) {
+	if ( ! settingsOf( wrapper ).classList.contains( 'has-scroll-move' ) ) {
 		return () => {};
 	}
 

@@ -68,6 +68,7 @@ interface SavedValues {
 	splitMediaWidth: Responsive< string | number >;
 	splitGap: Responsive< string | number >;
 	heroContentWidth: Responsive< string | number >;
+	casesGap: Responsive< string | number >;
 	frameBoxShadowValues: ShadowValues;
 }
 
@@ -94,6 +95,8 @@ export type InspectorProps = Pick< EditProps, 'attributes' | 'setAttributes' >;
 
 /** Props of a panel of the inspector. */
 export interface PanelProps extends InspectorProps {
+	/** Which case the canvas has selected, from 0. */
+	selectedCase?: number;
 	openPanel: string | null;
 	onTogglePanel: ( panel: string ) => void;
 }

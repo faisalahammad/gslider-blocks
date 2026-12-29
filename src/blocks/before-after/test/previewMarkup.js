@@ -25,8 +25,10 @@ import { resetLocaleData, setLocaleData } from '@wordpress/i18n';
  * Internal dependencies
  */
 import attributeDefinitions from '../attributes';
+import { caseName } from '../caseName';
 import Case from '../components/Case';
-import shownComparison from '../shownComparison';
+import CaseList from '../components/CaseList';
+import shownComparisons from '../shownComparisons';
 import wrapperProps from '../wrapperProps';
 import generateSvgIcon from '../../../utils/generateSvgIcon';
 import { keepLibrary } from '../../../utils/iconLibrary';
@@ -57,16 +59,39 @@ const defaults = Object.fromEntries(
 
 const print = ( { attributes: stored, media } ) => {
 	const attributes = { ...defaults, ...stored };
-	const { className, ...props } = wrapperProps( {
-		...attributes,
-		compareType: shownComparison( attributes, media )?.compareType,
-	} );
+	const shown = shownComparisons( attributes, media );
+	const isListed = shown.length > 1;
+	const { className, ...props } = wrapperProps(
+		{ ...attributes, compareType: shown[ 0 ]?.compareType },
+		isListed
+	);
 	return renderToStaticMarkup(
 		<div
 			{ ...props }
 			className={ `${ className } wp-block-gslider-blocks-before-after` }
 		>
-			<Case attributes={ attributes } media={ media } />
+			{ isListed ? (
+				<CaseList>
+					{ shown.map( ( { item, compareType, ...kept }, index ) => (
+						<Case
+							key={ index }
+							attributes={ {
+								...attributes,
+								compareType,
+								items: [ kept.stored ],
+							} }
+							media={ media }
+							caseName={ caseName(
+								item,
+								index + 1,
+								shown.length
+							) }
+						/>
+					) ) }
+				</CaseList>
+			) : (
+				<Case attributes={ attributes } media={ media } />
+			) }
 		</div>
 	);
 };
@@ -96,6 +121,24 @@ describe( 'The markup of the editor preview', () => {
 			} );
 		const details = [ { label: 'Visits', value: '2' } ];
 		expect( html( { details } ) ).toBe( html() );
+	} );
+
+	it( 'has a stage only in a case with content over the picture', () => {
+		const { attributes } = cases.find( ( { name } ) => name === 'hero' );
+		const [ item ] = attributes.items;
+		const { id, beforeUrl, afterUrl } = item;
+		const html = print( {
+			attributes: {
+				...attributes,
+				items: [ item, { id, beforeUrl, afterUrl }, item ],
+			},
+		} );
+		expect(
+			html
+				.split( 'role="listitem"' )
+				.slice( 1 )
+				.map( ( one ) => one.includes( 'gslider-before-after-stage' ) )
+		).toEqual( [ true, false, true ] );
 	} );
 
 	it( 'draws an icon as it is saved for the page', () => {

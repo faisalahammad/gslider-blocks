@@ -11,13 +11,17 @@ class Comparison {
 	 * @param {Object}  page       Playwright page.
 	 * @param {number}  index      Which one on the page.
 	 * @param {boolean} isVertical Whether the divider goes up and down.
+	 * @param {string}  selector   What holds it: the block, or a case of several.
 	 */
-	constructor( page, index = 0, isVertical = false ) {
+	constructor(
+		page,
+		index = 0,
+		isVertical = false,
+		selector = '.gslider-before-after-wrapper'
+	) {
 		this.page = page;
 		this.isVertical = isVertical;
-		this.root = page
-			.locator( '.gslider-before-after-wrapper' )
-			.nth( index );
+		this.root = page.locator( selector ).nth( index );
 		this.frame = this.root.locator( '.gslider-before-after-frame' );
 		this.images = this.root.locator( '.gslider-before-after-image' );
 		this.handle = this.root.locator( '.gslider-before-after-handle' );

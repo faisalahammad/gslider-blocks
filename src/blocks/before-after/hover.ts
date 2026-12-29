@@ -3,6 +3,8 @@
  * A finger and a pen never do this: they drag and tap, as without it.
  */
 
+import { settingsOf } from './cases';
+
 /** Time in ms the mouse has to be gone before the divider goes back. */
 const RETURN_WAIT = 500;
 
@@ -40,11 +42,11 @@ interface Parts {
 }
 
 /**
- * Lets the divider of one comparison follow the mouse, while the wrapper has
- * the class for it.
+ * Lets the divider of one comparison follow the mouse, while the wrapper of
+ * its block has the class for it.
  *
  * @param parts              Parts of the comparison and what it can do.
- * @param parts.wrapper      Wrapper of the block.
+ * @param parts.wrapper      Wrapper of the block, or one case of several.
  * @param parts.input        The range input.
  * @param parts.view         The window that shows the comparison.
  * @param parts.currentValue Tells the position that is seen now.
@@ -67,6 +69,7 @@ const followMouse = ( {
 	goToStart,
 	isPicture,
 }: Parts ) => {
+	const settings = settingsOf( wrapper );
 	let request = 0;
 	let timer = 0;
 	let isFollowing = false;
@@ -117,7 +120,7 @@ const followMouse = ( {
 		if (
 			event.pointerType !== 'mouse' ||
 			event.buttons ||
-			! wrapper.classList.contains( HOVER )
+			! settings.classList.contains( HOVER )
 		) {
 			return;
 		}
@@ -168,8 +171,8 @@ const followMouse = ( {
 		if (
 			isGone &&
 			! timer &&
-			wrapper.classList.contains( HOVER ) &&
-			wrapper.classList.contains( HOVER_RETURN )
+			settings.classList.contains( HOVER ) &&
+			settings.classList.contains( HOVER_RETURN )
 		) {
 			timer = view.setTimeout( goBack, RETURN_WAIT );
 		}

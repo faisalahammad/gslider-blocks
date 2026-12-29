@@ -2,37 +2,43 @@
 /**
  * Before/After Block - Edit Component
  *
- * Shows a placeholder for each missing image, then the comparison of the page.
+ * Shows the cases of the block, and what adds, moves and removes them.
  */
 
+import { speak } from '@wordpress/a11y';
 import { useBlockProps } from '@wordpress/block-editor';
+import { Button } from '@wordpress/components';
 import { useMergeRefs } from '@wordpress/compose';
-import { useEffect, useRef } from '@wordpress/element';
+import { useEffect, useRef, useState } from '@wordpress/element';
+import { __, sprintf } from '@wordpress/i18n';
 import useBlockIdGenerator from '@Utils/useBlockIdGenerator';
 import { useDeviceType } from '@Utils/displayType';
 import LoadGoogleFont from '@Utils/loadGoogleFont';
 import SwitchToBlockSettings from '@Utils/switchToBlockSettings';
 import useDerivedAttributes from '@Carousel/inspector/useDerivedAttributes';
 import useIconMarkup from '@Carousel/inspector/useIconMarkup';
-import { contentLayout } from './caseLayout';
-import { canMove } from './compareTypes';
 import { compareTypeOf, hasLabels } from './compareTypes/features';
-import Case from './components/Case';
-import caseFields from './components/caseFields';
-import ImagePlaceholders from './components/ImagePlaceholders';
+import CaseButtons from './components/CaseButtons';
+import type { CaseAction } from './components/CaseButtons';
+import CaseList from './components/CaseList';
+import EditorCase from './components/EditorCase';
 import ImageToolbar from './components/ImageToolbar';
-import { isFocusLost } from './focus';
 import { chosenSides, imagesOf, shownItem } from './filterType';
 import Inspector from './inspector';
-import { completeItem } from './items';
-import startPositions from './startPosition';
+import {
+	addItem,
+	completeItem,
+	duplicateItem,
+	moveItem,
+	removeItem,
+} from './items';
+import shownComparisons from './shownComparisons';
 import generateBeforeAfterStyle from './styling';
+import useCaseKeys from './useCaseKeys';
 import useChangeImage from './useChangeImage';
-import useFollowComparison from './useFollowComparison';
 import useImageSize from './useImageSize';
 import useLibraryImages from './useLibraryImages';
-import useTryDivider from './useTryDivider';
-import verticalClasses from './verticalClasses';
+import useTabInside from './useTabInside';
 import wrapperProps from './wrapperProps';
 import type { ComparisonItem, Device, EditProps } from './types';
 
@@ -116,64 +122,185 @@ export default function Edit( {
 	// loaded.
 	useIconMarkup( attributes, setAttributes, ICON_KEYS );
 
-	const blockProps = useBlockProps( wrapperProps( attributes ) );
+	const shownItems = preview ? [ sampleItem() ] : items;
+	const count = Math.max( 1, shownItems.length );
+	const isListed = count > 1;
+	const blockProps = useBlockProps( wrapperProps( attributes, isListed ) );
 	const wrapperRef = useRef< HTMLDivElement >( null );
 	SwitchToBlockSettings( wrapperRef );
 	const mergedRef = useMergeRefs( [ blockProps.ref, wrapperRef ] );
 
-	const shownItems = preview ? [ sampleItem() ] : items;
+	// Which case the inspector and the toolbar are for. Undo can move cases, and
+	// take the chosen one away: then its place counts.
+	const { keys, keysOf } = useCaseKeys( shownItems );
+	const [ chosenCase, setChosenCase ] = useState( { key: '', place: 0 } );
+	const chosenPlace = keys.indexOf( chosenCase.key );
+	const selectedCase =
+		chosenPlace < 0 ? Math.min( chosenCase.place, count - 1 ) : chosenPlace;
+	const selectCase = ( place: number, changed = shownItems ) =>
+		setChosenCase( { key: keysOf( changed )[ place ] ?? '', place } );
+
+	const imageSize = useImageSize( attributes.imageSize );
+	const shownAttributes = { ...attributes, items: shownItems, imageSize };
 	const compareType = compareTypeOf( attributes.compareType );
-	const item = shownItem( completeItem( shownItems[ 0 ] ), compareType );
 	const media = useLibraryImages(
-		item,
+		shownItems.map( completeItem ),
 		attributes.watermarkType === 'image' ? attributes.watermarkImageId : 0
 	);
-	const imageSize = useImageSize( attributes.imageSize );
+	const printed = shownComparisons( shownAttributes, media ).map(
+		( { stored } ) => stored
+	);
+	const item = shownItem(
+		completeItem( shownItems[ selectedCase ] ),
+		compareType
+	);
 	const images = imagesOf( item, compareType, media, imageSize );
 	const sides = chosenSides( compareType );
 	const shownSides = sides.filter( ( side ) => images[ side ].src );
 
-	const { chooseImage, chooseAddress, storeText, swapImages, showError } =
-		useChangeImage( { attributes, setAttributes } );
-	// The placeholder that had the focus is gone after a choice.
-	const shownCount = shownSides.length;
-	const isComplete = shownCount === sides.length;
-	const lastShownCount = useRef( shownCount );
+	const { chooseImage, swapImages, changesFor, showError, storeItems } =
+		useChangeImage( { attributes, setAttributes }, selectedCase );
+
+	// What a pressed button leaves to do once its change is drawn: the button is
+	// gone, or belongs to another case.
+	const afterChange = useRef< {
+		index: number;
+		target: string;
+		message: string;
+	} | null >( null );
 	useEffect( () => {
 		const wrapper = wrapperRef.current;
-		if (
-			shownCount > lastShownCount.current &&
-			isSelected &&
-			wrapper &&
-			isFocusLost( wrapper )
-		) {
-			wrapper.focus();
+		if ( ! wrapper || ! afterChange.current ) {
+			return;
 		}
-		lastShownCount.current = shownCount;
-	}, [ shownCount, isSelected ] );
+		const { index, target, message } = afterChange.current;
+		afterChange.current = null;
+		// The only case is not in a list.
+		const row = wrapper.querySelectorAll( '.gslider-before-after-item' )[
+			index
+		];
+		( row ?? wrapper ).querySelector< HTMLElement >( target )?.focus();
+		// Not before: a new placeholder has a message too, and the last one counts.
+		speak( message );
+	}, [ items ] );
 
-	useTryDivider(
-		wrapperRef,
-		isSelected && isComplete && canMove( compareType ),
-		[
-			compareType,
-			attributes.switchMode,
-			deviceType,
-			...Object.values( startPositions( attributes.startPosition ) ),
-			...verticalClasses( attributes.orientation ),
-			// The picture is drawn anew in its stage, and back.
-			contentLayout( attributes ) === 'hero',
-		].join()
+	/**
+	 * Stores a changed list and tells what has changed.
+	 *
+	 * @param changed The comparisons.
+	 * @param index   Which one is selected now, from 0.
+	 * @param target  Selector of the button in it that gets the focus.
+	 * @param message What a screen reader says.
+	 */
+	const changeCases = (
+		changed: ComparisonItem[],
+		index: number,
+		target: string,
+		message: string
+	) => {
+		afterChange.current = { index, target, message };
+		storeItems( changed );
+		selectCase( index, changed );
+	};
+
+	const onCaseButton = ( index: number, action: CaseAction ) => {
+		const target = `.is-${ action }`;
+		const place = index + 1;
+		if ( action === 'duplicate' ) {
+			changeCases(
+				duplicateItem( items, index ),
+				place,
+				target,
+				sprintf(
+					/* translators: 1: the place of a comparison. 2: the place of its copy. */
+					__(
+						'Case %1$d duplicated. The copy is case %2$d.',
+						'gslider-blocks'
+					),
+					place,
+					place + 1
+				)
+			);
+			return;
+		}
+		if ( action === 'remove' ) {
+			changeCases(
+				removeItem( items, index ),
+				Math.min( index, items.length - 2 ),
+				target,
+				/* translators: %d: the place that a comparison had. */
+				sprintf( __( 'Case %d removed.', 'gslider-blocks' ), place )
+			);
+			return;
+		}
+		const to = action === 'up' ? index - 1 : index + 1;
+		changeCases(
+			moveItem( items, index, to ),
+			to,
+			target,
+			sprintf(
+				/* translators: 1: the place that a comparison had. 2: its new place. 3: how many there are. */
+				__(
+					'Case %1$d moved to place %2$d of %3$d.',
+					'gslider-blocks'
+				),
+				place,
+				to + 1,
+				items.length
+			)
+		);
+	};
+
+	const onAddCase = () => {
+		const changed = addItem( items );
+		changeCases(
+			changed,
+			changed.length - 1,
+			'.gslider-before-after-sides button',
+			/* translators: %d: the place of a new comparison. */
+			sprintf( __( 'Case %d added.', 'gslider-blocks' ), changed.length )
+		);
+	};
+
+	const isActive = isSelected && ! preview;
+	// A new block starts with its two placeholders and nothing else.
+	const hasButtons = isActive && items.length > 0;
+	useTabInside( wrapperRef, hasButtons );
+	const renderCase = ( index: number ) => (
+		<>
+			<EditorCase
+				attributes={ shownAttributes }
+				stored={ shownItems[ index ] }
+				index={ index }
+				caseKey={ keys[ index ] }
+				count={ count }
+				media={ media }
+				deviceType={ deviceType }
+				isShown={ printed.includes( shownItems[ index ] ) }
+				isActive={ isActive }
+				changes={ changesFor( index ) }
+				onError={ showError }
+				wrapperRef={ wrapperRef }
+			/>
+			{ hasButtons && (
+				<CaseButtons
+					place={ index + 1 }
+					count={ count }
+					onPress={ ( action ) => onCaseButton( index, action ) }
+				/>
+			) }
+		</>
 	);
-	useFollowComparison( wrapperRef, isComplete, compareType );
 
 	return (
 		<>
 			<Inspector
 				attributes={ attributes }
 				setAttributes={ setAttributes }
+				selectedCase={ selectedCase }
+				onSelectCase={ selectCase }
 			/>
-			{ ! preview && shownCount > 0 && (
+			{ ! preview && shownSides.length > 0 && (
 				<ImageToolbar
 					item={ item }
 					sides={ shownSides }
@@ -185,32 +312,41 @@ export default function Edit( {
 				<style>{ attributes.blockStyle }</style>
 			) }
 			<div { ...blockProps } ref={ mergedRef }>
-				{ isComplete ? (
-					<Case
-						attributes={ {
-							...attributes,
-							items: shownItems,
-							imageSize,
-						} }
-						media={ media }
-						fields={
-							isSelected && ! preview
-								? caseFields(
-										item,
-										attributes.caseTitleTag,
-										storeText
-								  )
-								: {}
-						}
-					/>
+				{ isListed ? (
+					<CaseList>
+						{ keys.map( ( key, index ) => (
+							// The buttons in it take the keys, it only listens.
+							// eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions
+							<div
+								// React moves a case with its element, so that its
+								// images are not loaded again.
+								key={ key }
+								role="presentation"
+								className={ `gslider-before-after-item${
+									isActive && index === selectedCase
+										? ' is-selected-case'
+										: ''
+								}` }
+								// Not on the press: a field of the sidebar stores its
+								// text for the old case as it loses the focus.
+								onFocusCapture={ () => selectCase( index ) }
+								onClickCapture={ () => selectCase( index ) }
+							>
+								{ renderCase( index ) }
+							</div>
+						) ) }
+					</CaseList>
 				) : (
-					<ImagePlaceholders
-						sides={ sides }
-						images={ images }
-						onSelect={ chooseImage }
-						onSelectAddress={ chooseAddress }
-						onError={ showError }
-					/>
+					renderCase( 0 )
+				) }
+				{ hasButtons && (
+					<Button
+						variant="secondary"
+						className="gslider-before-after-add-case"
+						onClick={ onAddCase }
+					>
+						{ __( 'Add case', 'gslider-blocks' ) }
+					</Button>
 				) }
 			</div>
 		</>

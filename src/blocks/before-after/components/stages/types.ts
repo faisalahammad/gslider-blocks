@@ -18,6 +18,8 @@ export interface StageProps {
 	typedLabels: Record< Side, string >;
 	/** The mark over the images. It goes after the labels, which its style looks for. */
 	watermark: ReactNode;
+	/** What `caseName()` gives, for the names of the controls. Only with several cases. */
+	caseName?: string;
 	/** Start position on the desktop, in percent. The script puts in the one of a smaller screen. */
 	start: number;
 	/** Value text with `{value}` in it. */

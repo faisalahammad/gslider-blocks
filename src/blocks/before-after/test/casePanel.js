@@ -11,6 +11,11 @@ import { act, createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 
 /**
+ * WordPress dependencies
+ */
+import { speak } from '@wordpress/a11y';
+
+/**
  * Internal dependencies
  */
 import allAttributes from '../attributes';
@@ -22,10 +27,17 @@ import CaseButtonStylePanel from '../inspector/styles/CaseButtonStylePanel';
 import CaseCardStylePanel from '../inspector/styles/CaseCardStylePanel';
 import CaseTextStylePanel from '../inspector/styles/CaseTextStylePanel';
 import CasePanel from '../inspector/general/CasePanel';
+import CasesPanel from '../inspector/general/CasesPanel';
 import { titleTag } from '../caseLayout';
 import { completeItem } from '../items';
 import types from './fixtures/compareTypes.json';
 
+let mockOrder;
+jest.mock( '@Components/content-order-control', () => ( props ) => {
+	mockOrder = props;
+	return null;
+} );
+jest.mock( '@wordpress/a11y', () => ( { speak: jest.fn() } ) );
 let mockLink;
 jest.mock( '@Components/url-control', () => ( props ) => {
 	mockLink = props;
@@ -345,6 +357,60 @@ it.each( [
 	expect( completeItem( stored ).details ).toEqual( details );
 } );
 
+it( 'shows the fields of the selected case, and which one it is', () => {
+	act( () =>
+		root.render(
+			createElement( CasePanel, {
+				attributes,
+				setAttributes,
+				selectedCase: 1,
+				openPanel: 'case',
+				onTogglePanel: () => {},
+			} )
+		)
+	);
+	expect( input( 'Eyebrow' ).value ).toBe( '' );
+	expect( container.textContent ).toContain( 'Case 2 of 2.' );
+	type( input( 'Eyebrow' ), 'New' );
+	expect( attributes.items[ 0 ] ).toBe( ITEM );
+	expect( attributes.items[ 1 ] ).toMatchObject( {
+		id: 'second',
+		eyebrow: 'New',
+	} );
+} );
+
+it( 'lists the cases, and tells the canvas where the selected one is after a change of the order', () => {
+	const onSelectCase = jest.fn();
+	const renderCases = () =>
+		act( () =>
+			root.render(
+				createElement( CasesPanel, {
+					attributes,
+					setAttributes,
+					selectedCase: 0,
+					onSelectCase,
+					openPanel: 'cases',
+					onTogglePanel: () => {},
+				} )
+			)
+		);
+	attributes = { ...attributes, casesGap: {} };
+	renderCases();
+	expect( mockOrder.items.map( ( { label } ) => label ) ).toEqual( [
+		'Whitening',
+		'Case 2',
+	] );
+	expect( container.textContent ).toContain( 'Gap (px)' );
+	act( () => mockOrder.onChange( [ '2', '1' ] ) );
+	expect( attributes.items ).toEqual( [ SECOND, ITEM ] );
+	expect( onSelectCase ).toHaveBeenCalledWith( 1, [ SECOND, ITEM ] );
+	expect( speak ).toHaveBeenCalledTimes( 1 );
+
+	attributes = { ...attributes, items: [ ITEM ] };
+	renderCases();
+	expect( container.textContent ).not.toContain( 'Gap (px)' );
+} );
+
 describe( 'the look of a case', () => {
 	/** Each attribute holds its own name, so a control shows which one it reads. */
 	const named = Object.fromEntries(
@@ -556,6 +622,17 @@ describe( 'the look of a case', () => {
 			{},
 			{ contentLayout: 'hero', compareType: 'switch' },
 			[],
+		],
+		[
+			'with content and a button in the second case alone',
+			{},
+			{
+				items: [
+					{ id: 'k3v9x2pq' },
+					{ id: 'second', buttonText: 'Book', buttonUrl: '/book' },
+				],
+			},
+			[ 'Case Text', 'Case Button' ],
 		],
 	] )( 'the panels that show %s', ( name, item, changes, panels ) => {
 		show( Inspector, null, {

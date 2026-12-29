@@ -3,6 +3,7 @@ import { __ } from '@wordpress/i18n';
 import savedText from '@Carousel/savedText';
 import { editableHtml } from '../captionHtml';
 import { titleTag } from '../caseLayout';
+import { controlName } from '../caseName';
 import type { TextKey } from '../items';
 import type { ComparisonItem } from '../types';
 import type { CaseFields } from './CaseContent';
@@ -26,21 +27,29 @@ const asHtml = ( text: string ) =>
  * @param item         The comparison, with every key.
  * @param caseTitleTag Tag of the title.
  * @param storeText    Stores a text of the comparison.
+ * @param caseKey      What the editor knows the case by. Its text selection
+ *                     follows the identifier of a field.
+ * @param caseName     Its name, when it is one of several cases.
  * @return The two fields.
  */
 const caseFields = (
 	item: ComparisonItem,
 	caseTitleTag: string,
-	storeText: ( key: TextKey, text: string ) => void
+	storeText: ( key: TextKey, text: string ) => void,
+	caseKey: string,
+	caseName?: string
 ): CaseFields => ( {
 	title: (
 		<PlainText
 			// The one that can have a tag of its own, and not a textarea.
 			__experimentalVersion={ 2 }
-			identifier="title"
+			identifier={ `title-${ caseKey }` }
 			tagName={ titleTag( caseTitleTag ) }
 			className="gslider-before-after-title"
-			aria-label={ __( 'Title', 'gslider-blocks' ) }
+			aria-label={ controlName(
+				__( 'Title', 'gslider-blocks' ),
+				caseName
+			) }
 			placeholder={ __( 'Add title', 'gslider-blocks' ) }
 			value={ asHtml( item.title ) }
 			onChange={ ( text ) => storeText( 'title', text ) }
@@ -51,10 +60,13 @@ const caseFields = (
 	),
 	text: (
 		<RichText
-			identifier="textHtml"
+			identifier={ `textHtml-${ caseKey }` }
 			tagName="p"
 			className="gslider-before-after-text"
-			aria-label={ __( 'Text', 'gslider-blocks' ) }
+			aria-label={ controlName(
+				__( 'Text', 'gslider-blocks' ),
+				caseName
+			) }
 			placeholder={ __( 'Add text', 'gslider-blocks' ) }
 			value={ editableHtml( item.textHtml ) }
 			onChange={ ( html ) => storeText( 'textHtml', html ) }

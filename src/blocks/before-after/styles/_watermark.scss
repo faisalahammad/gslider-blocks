@@ -164,7 +164,7 @@ $button: 56px;
 	}
 
 	/* In the corner of the pause button it stands below it. */
-	&:has(.gslider-play-pause:not([hidden])) .gslider-before-after-watermark.is-top-end {
+	:where(.gslider-before-after):has(.gslider-play-pause:not([hidden])) .gslider-before-after-watermark.is-top-end {
 		--gslider-ba-mark-top: max(var(--gslider-ba-mark-edge), #{$button});
 	}
 }

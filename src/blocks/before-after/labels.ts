@@ -5,6 +5,7 @@
  * it: a pointer, a key, or a glide of the stylesheet.
  */
 
+import { settingsOf } from './cases';
 import followScroll from './followScroll';
 import isGliding from './gliding';
 import { POSITION, SECOND_POSITION, START_POSITION } from './position';
@@ -128,7 +129,7 @@ export const labelOpacity = (
 /**
  * Fades the labels of one comparison from now on.
  *
- * @param wrapper Wrapper of the block.
+ * @param wrapper Wrapper of the block, or one case of several.
  * @param seam    The seam of this type, for one that is not straight.
  * @return Function that stops it. The labels stay as they are, like the divider.
  */
@@ -143,6 +144,7 @@ export const fadeLabels = (
 		return () => {};
 	}
 
+	const settings = settingsOf( wrapper );
 	// The canvas of the editor is a page of its own.
 	const view = frame.ownerDocument.defaultView ?? window;
 	let labels:
@@ -273,7 +275,11 @@ export const fadeLabels = (
 		if ( records.some( ( { type } ) => type === 'childList' ) ) {
 			findLabels();
 			measure();
-		} else if ( records.some( ( { target } ) => target === wrapper ) ) {
+		} else if (
+			records.some(
+				( { target } ) => target === wrapper || target === settings
+			)
+		) {
 			measure();
 		} else {
 			draw();
@@ -285,6 +291,7 @@ export const fadeLabels = (
 	};
 	changes.observe( frame, { ...attributes, childList: true } );
 	changes.observe( wrapper, attributes );
+	changes.observe( settings, attributes );
 	const ignoreScroll = followScroll( wrapper, frame, draw );
 	// Where the stylesheet cannot, the script moves it there.
 	if ( frame.parentElement ) {

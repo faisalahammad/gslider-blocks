@@ -20,6 +20,7 @@ import {
 } from '../../caseLayout';
 import { usesFeature } from '../../compareTypes/features';
 import { completeItem } from '../../items';
+import SelectedCase from '../../components/SelectedCase';
 import useChangeImage from '../../useChangeImage';
 import type { Device, PanelProps } from '../../types';
 
@@ -30,6 +31,7 @@ import type { Device, PanelProps } from '../../types';
  * @param props               Component properties.
  * @param props.attributes    Block attributes.
  * @param props.setAttributes Attribute setter.
+ * @param props.selectedCase  Which case the fields are for, from 0.
  * @param props.openPanel     Open panel key.
  * @param props.onTogglePanel Panel toggle callback.
  * @return The panel.
@@ -37,6 +39,7 @@ import type { Device, PanelProps } from '../../types';
 const CasePanel = ( {
 	attributes,
 	setAttributes,
+	selectedCase = 0,
 	openPanel,
 	onTogglePanel,
 }: PanelProps ) => {
@@ -44,9 +47,9 @@ const CasePanel = ( {
 	const layout = contentLayout( attributes );
 	const hasHero = usesFeature( attributes.compareType, 'hero' );
 	const deviceType = attributes.deviceType as Device;
-	const item = completeItem( items[ 0 ] );
+	const item = completeItem( items[ selectedCase ] );
 	const { storeText, storeSwitch, storeDetail, addDetail, removeDetail } =
-		useChangeImage( { attributes, setAttributes } );
+		useChangeImage( { attributes, setAttributes }, selectedCase );
 
 	// A new row gets the focus. The button that removes a row goes with it.
 	const rowsRef = useRef< HTMLDivElement >( null );
@@ -300,8 +303,12 @@ const CasePanel = ( {
 					/>
 				</>
 			) }
-			{ items[ 0 ] && (
+			{ items[ selectedCase ] && (
 				<>
+					<SelectedCase
+						index={ selectedCase }
+						count={ items.length }
+					/>
 					<p>
 						{ __(
 							'Type the title and the text in the block itself.',

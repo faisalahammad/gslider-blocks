@@ -1,3 +1,5 @@
+import { __ } from '@wordpress/i18n';
+import { controlName } from '../../caseName';
 import PauseButton from '../PauseButton';
 import RangeInput from '../RangeInput';
 import type { StageProps } from './types';
@@ -11,6 +13,7 @@ import type { StageProps } from './types';
  * @param props.labels     The label of each side, or `null`.
  * @param props.watermark  The mark over both images.
  * @param props.start      Start position on the desktop.
+ * @param props.caseName   Name of the case, one of several.
  * @param props.valueText  Value text of the control.
  * @param props.attributes Block attributes.
  * @return The frame and what is under it.
@@ -19,6 +22,7 @@ const FadeStage = ( {
 	images,
 	labels,
 	watermark,
+	caseName,
 	start,
 	valueText,
 	attributes,
@@ -65,6 +69,10 @@ const FadeStage = ( {
 			) }
 			<RangeInput
 				className="gslider-before-after-range swiper-no-swiping"
+				name={ controlName(
+					__( 'Compare before and after', 'gslider-blocks' ),
+					caseName
+				) }
 				start={ start }
 				valueText={ valueText }
 			/>

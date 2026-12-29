@@ -68,6 +68,22 @@ describe( 'Before/After blockStyle', () => {
 		);
 	} );
 
+	it( 'has the space between the cases only for several, and only when it is set', () => {
+		const css = ( count, casesGap ) =>
+			generateBeforeAfterStyle( {
+				...defaults,
+				blockId: 'gslider-before-after-test0001',
+				items: Array( count ).fill( {} ),
+				...( casesGap && { casesGap } ),
+			} );
+		const gap = { Desktop: 0, Tablet: '', Mobile: 40 };
+		expect( css( 1, gap ) ).toBe( '' );
+		expect( css( 2 ) ).toBe( '' );
+		expect( css( 2, gap ).match( /--gslider-ba-cases-gap: \w+/g ) ).toEqual(
+			[ '--gslider-ba-cases-gap: 0px', '--gslider-ba-cases-gap: 40px' ]
+		);
+	} );
+
 	it( 'has the box of a hero only in that layout, and only for a type that has one', () => {
 		const hero = cases.find( ( { name } ) => name === 'hero' ).attributes;
 		const style = ( attributes ) =>

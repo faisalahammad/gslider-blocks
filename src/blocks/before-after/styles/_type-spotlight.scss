@@ -56,7 +56,8 @@ $place: var(--gslider-ba-x, 50%) var(--gslider-ba-y, 50%);
 	}
 
 	/* The script knows this time too. */
-	&.is-lens-returning .gslider-before-after-frame {
+	&.is-lens-returning .gslider-before-after-frame,
+	:where(.gslider-before-after-case).is-lens-returning .gslider-before-after-frame {
 		transition:
 			--gslider-ba-x 200ms ease-out,
 			--gslider-ba-y 200ms ease-out;
@@ -118,7 +119,7 @@ $place: var(--gslider-ba-x, 50%) var(--gslider-ba-y, 50%);
 		}
 	}
 
-	&:not(.is-pointer-focus) .gslider-before-after-lens:has(:focus-visible) {
+	.gslider-before-after-lens:has(:focus-visible):not(.is-pointer-focus *) {
 
 		@include focus-ring;
 	}

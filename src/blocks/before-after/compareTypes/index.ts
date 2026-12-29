@@ -2,6 +2,7 @@
  * The script of each type of comparison, by the class of its wrapper.
  */
 
+import { settingsOf } from '../cases';
 import { initComparison } from '../comparison';
 import { fadeLabels } from '../labels';
 import { curveSeam, diagonalSeam } from '../seam';
@@ -57,11 +58,11 @@ export const SCRIPTS: Record< TypeClass, TypeScript > = {
 /**
  * The class of the type stands before the custom ones.
  *
- * @param wrapper Wrapper of the block.
+ * @param wrapper Wrapper of the block, or one case of several.
  * @return The script of its type, that of a wipe for a type that is not known.
  */
 const scriptOf = ( wrapper: HTMLElement ) => {
-	const name = [ ...wrapper.classList ].find(
+	const name = [ ...settingsOf( wrapper ).classList ].find(
 		( className ): className is TypeClass =>
 			Object.keys( SCRIPTS ).includes( className )
 	);
@@ -71,7 +72,7 @@ const scriptOf = ( wrapper: HTMLElement ) => {
 /**
  * Lets a visitor compare the images.
  *
- * @param wrapper    Wrapper of the block.
+ * @param wrapper    Wrapper of the block, or one case of several.
  * @param beforeMove Called each time before the visitor moves the comparison.
  * @return Function that stops it.
  */
@@ -81,7 +82,7 @@ export const startComparison: Start = ( wrapper, beforeMove ) =>
 /**
  * Keeps the texts on the picture in step with it.
  *
- * @param wrapper Wrapper of the block.
+ * @param wrapper Wrapper of the block, or one case of several.
  * @return Function that stops it.
  */
 export const followComparison: Start = ( wrapper ) =>

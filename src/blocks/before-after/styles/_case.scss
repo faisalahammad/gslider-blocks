@@ -7,6 +7,17 @@
  */
 .gslider-before-after-wrapper {
 
+	/* Several cases, one under the other. They have no side to mirror. */
+	.gslider-before-after-cases {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--gslider-ba-cases-gap, 32px);
+
+		@media (max-width: 1024px) {
+			gap: var(--gslider-ba-cases-gap, 24px);
+		}
+	}
+
 	/* Gray that lets the page through: it is a surface on light and on dark. */
 	&.is-content-card :where(.gslider-before-after-case) {
 		box-sizing: border-box;

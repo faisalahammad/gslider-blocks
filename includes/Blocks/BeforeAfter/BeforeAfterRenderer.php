@@ -205,23 +205,91 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
 
             $size  = self::image_size( $attributes['imageSize'] ?? '' );
             $items = isset( $attributes['items'] ) && is_array( $attributes['items'] ) ? $attributes['items'] : array();
-            foreach ( $items as $item ) {
-                if ( ! is_array( $item ) ) {
-                    continue;
+            $items = array_filter(
+                $items,
+                static function ( $item ) use ( $attributes, $size ) {
+                    return is_array( $item ) && self::has_images( FilterType::item( $item, $attributes ), array( 'before', 'after' ), $size );
                 }
-                // Three images without the middle one are a wipe.
-                $printed = $attributes;
-                if ( 'three' === CompareType::resolve( $attributes ) && '' === self::image_of( $item, 'middle', $size )['url'] ) {
-                    $printed['compareType']   = 'wipe';
-                    $printed['contentLayout'] = self::content_layout( $attributes );
-                }
-                $case = self::render_case( $item, $size, $printed );
-                if ( '' !== $case ) {
-                    return '<div ' . self::wrapper_attributes( $printed ) . '>' . $case . '</div>';
+            );
+            if ( 'three' === CompareType::resolve( $attributes ) ) {
+                $complete = array_filter(
+                    $items,
+                    static function ( $item ) use ( $size ) {
+                        return self::has_images( $item, array( 'middle' ), $size );
+                    }
+                );
+                // The type is the one of the whole block. Without any middle image it is a wipe.
+                $items = $complete ? $complete : $items;
+                if ( ! $complete ) {
+                    // Read before the type changes: three images have no hero, a wipe has one.
+                    $attributes['contentLayout'] = self::content_layout( $attributes );
+                    $attributes['compareType']   = 'wipe';
                 }
             }
+            if ( ! $items ) {
+                return '';
+            }
 
-            return '';
+            $items = array_values( $items );
+            $count = count( $items );
+            if ( 1 === $count ) {
+                return '<div ' . self::wrapper_attributes( $attributes ) . '>' . self::render_case( $items[0], $size, $attributes ) . '</div>';
+            }
+
+            $cases = '';
+            foreach ( $items as $index => $item ) {
+                $cases .= self::render_case( $item, $size, $attributes, self::case_name( $item, $index + 1, $count ) );
+            }
+            return '<div ' . self::wrapper_attributes( $attributes, true ) . '><div class="gslider-before-after-cases" role="list">' . $cases . '</div></div>';
+        }
+
+        /**
+         * Whether an item has an image for each of these sides.
+         *
+         * @since 1.2.6
+         *
+         * @param array    $item  Stored item.
+         * @param string[] $sides `before`, `middle` or `after`.
+         * @param string   $size  Registered image size.
+         * @return bool False when one is missing.
+         */
+        private static function has_images( array $item, array $sides, string $size ): bool {
+            foreach ( $sides as $side ) {
+                if ( '' === self::image_of( $item, $side, $size )['url'] ) {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        /**
+         * What tells a case from the others of its block, for the names of its controls.
+         *
+         * @since 1.2.6
+         *
+         * @param array $item  Stored item.
+         * @param int   $place Its place among the printed cases, from 1.
+         * @param int   $count How many are printed.
+         * @return string Its title, or its place. Text for esc_attr().
+         */
+        private static function case_name( array $item, int $place, int $count ): string {
+            $title = self::plain_text( ItemDefaults::complete( $item )['title'] );
+            /* translators: 1: the place of a comparison in a list. 2: how many there are. */
+            return '' !== $title ? $title : sprintf( __( 'case %1$d of %2$d', 'gslider-blocks' ), $place, $count );
+        }
+
+        /**
+         * The name of a control.
+         *
+         * @since 1.2.6
+         *
+         * @param string $name      What it does.
+         * @param string $case_name What case_name() gives, or an empty string for the only case.
+         * @return string Text for esc_attr().
+         */
+        private static function control_name( string $name, string $case_name ): string {
+            /* translators: 1: what a control does, such as Compare before and after. 2: the title of its comparison, or "case 2 of 5". */
+            return '' === $case_name ? $name : sprintf( __( '%1$s, %2$s', 'gslider-blocks' ), $name, $case_name );
         }
 
         /**
@@ -264,9 +332,10 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
          * @param array  $item       Stored item.
          * @param string $size       Registered image size.
          * @param array  $attributes Block attributes.
+         * @param string $case_name  Its name in a list of cases, or an empty string for the only one.
          * @return string The case, the figure alone when there is nothing around it, or an empty string when an image is missing.
          */
-        private static function render_case( array $item, string $size, array $attributes ): string {
+        private static function render_case( array $item, string $size, array $attributes, string $case_name = '' ): string {
             $layout  = self::content_layout( $attributes );
             $content = self::render_content( ItemDefaults::complete( $item ), $attributes );
             if ( '' === $content && 'card' !== $layout ) {
@@ -275,11 +344,11 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
             }
 
             $is_hero = 'hero' === $layout;
-            $figure  = self::render_comparison( $item, $size, $attributes, $is_hero ? $content : '' );
+            $figure  = self::render_comparison( $item, $size, $attributes, $is_hero ? $content : '', $case_name );
             if ( '' === $figure ) {
                 return '';
             }
-            if ( '' === $content && 'card' !== $layout ) {
+            if ( '' === $content && 'card' !== $layout && '' === $case_name ) {
                 return $figure;
             }
 
@@ -288,7 +357,7 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
             }
 
             $is_reversed = 'split' === $layout && self::is_split_reverse( $attributes );
-            return '<div class="gslider-before-after-case">' . ( $is_reversed ? $content . $figure : $figure . $content ) . '</div>';
+            return '<div class="gslider-before-after-case"' . ( '' !== $case_name ? ' role="listitem"' : '' ) . '>' . ( $is_reversed ? $content . $figure : $figure . $content ) . '</div>';
         }
 
         /**
@@ -473,9 +542,10 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
          * @param string $size       Registered image size.
          * @param array  $attributes Block attributes.
          * @param string $content    Content element that stands over the picture, or an empty string.
+         * @param string $case_name  Its name in a list of cases, or an empty string for the only one.
          * @return string The figure, or an empty string when an image is missing.
          */
-        private static function render_comparison( array $item, string $size, array $attributes, string $content ): string {
+        private static function render_comparison( array $item, string $size, array $attributes, string $content, string $case_name ): string {
             $item   = FilterType::item( $item, $attributes );
             $before = self::render_image( $item, 'before', $size, $attributes );
             $after  = self::render_image( $item, 'after', $size, $attributes );
@@ -516,25 +586,25 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
 
             switch ( $type ) {
                 case 'fade':
-                    $picture = self::render_fade( $images, $labels, $start, $value_text, $attributes );
+                    $picture = self::render_fade( $images, $labels, $start, $value_text, $attributes, $case_name );
                     break;
                 case 'switch':
                     $picture = self::render_switch( $images, $labels, $names, $attributes );
                     break;
                 case 'three':
-                    $picture = self::render_three( $images, $labels, $before_label, $after_label, $attributes );
+                    $picture = self::render_three( $images, $labels, $before_label, $after_label, $attributes, $case_name );
                     break;
                 case 'sideBySide':
                     $picture = SideBySide::render( compact( 'before', 'after' ), $labels, self::size_of( self::image_of( $item, 'after', $size ), $size ), self::render_watermark( $attributes ) );
                     break;
                 case 'spotlight':
-                    $picture = self::render_spotlight( $images, self::render_watermark( $attributes ) );
+                    $picture = self::render_spotlight( $images, self::render_watermark( $attributes ), $case_name );
                     break;
                 case 'diagonal': // The stylesheet cuts it another way.
                 case 'curve':
                 case 'filter': // The stylesheet has the filter.
                 default:
-                    $picture = self::render_wipe( $images, $labels, $start, $value_text, $attributes );
+                    $picture = self::render_wipe( $images, $labels, $start, $value_text, $attributes, $case_name );
             }
 
             if ( '' !== $content ) {
@@ -581,13 +651,15 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
          * @param int                   $start      Start position on the desktop, in percent.
          * @param string                $value_text Value text with `{value}` in it.
          * @param array                 $attributes Block attributes.
+         * @param string                $case_name  Its name in a list of cases, or an empty string for the only one.
          * @return string The frame.
          */
-        private static function render_wipe( string $images, array $labels, int $start, string $value_text, array $attributes ): string {
+        private static function render_wipe( string $images, array $labels, int $start, string $value_text, array $attributes, string $case_name ): string {
+            $name = self::control_name( __( 'Compare before and after', 'gslider-blocks' ), $case_name );
             // Swiper leaves a press alone that starts in an element with its class: in a slide, a drag moves the divider only.
             $output = '<div class="gslider-before-after-frame swiper-no-swiping">' . $images . self::render_labels( $labels ) . self::render_watermark( $attributes );
             // The divider follows the input: the focus ring of the handle needs this order.
-            $output .= self::render_range( 'gslider-before-after-range', $start, $value_text );
+            $output .= self::render_range( 'gslider-before-after-range', $start, $value_text, $name );
             return $output . self::render_divider( $attributes ) . self::render_pause_button( $attributes ) . '</div>';
         }
 
@@ -601,9 +673,10 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
          * @param string                $before_label Typed label of the before image, as typed_text() gives it.
          * @param string                $after_label  Typed label of the after image.
          * @param array                 $attributes   Block attributes.
+         * @param string                $case_name    Its name in a list of cases, or an empty string for the only one.
          * @return string The frame.
          */
-        private static function render_three( string $images, array $labels, string $before_label, string $after_label, array $attributes ): string {
+        private static function render_three( string $images, array $labels, string $before_label, string $after_label, array $attributes, string $case_name ): string {
             if ( '' !== $before_label ) {
                 /* translators: {value} is a number from 0 to 100, {label} a text of the author, such as 2019. Both stay as they are: where the first of three images ends. */
                 $before_text = str_replace( '{label}', $before_label, __( '{label} ends at {value}%', 'gslider-blocks' ) );
@@ -623,9 +696,9 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
 
             // Each divider follows its input. The limits keep the two apart; the script renews them.
             $output  = '<div class="gslider-before-after-frame swiper-no-swiping">' . $images . self::render_labels( $labels ) . self::render_watermark( $attributes );
-            $output .= self::render_range( 'gslider-before-after-range', $first, $before_text, __( 'Divider between before and middle', 'gslider-blocks' ), 0, $second - self::DIVIDER_GAP );
+            $output .= self::render_range( 'gslider-before-after-range', $first, $before_text, self::control_name( __( 'Divider between before and middle', 'gslider-blocks' ), $case_name ), 0, $second - self::DIVIDER_GAP );
             $output .= self::render_divider( $attributes );
-            $output .= self::render_range( 'gslider-before-after-range', $second, $after_text, __( 'Divider between middle and after', 'gslider-blocks' ), $first + self::DIVIDER_GAP );
+            $output .= self::render_range( 'gslider-before-after-range', $second, $after_text, self::control_name( __( 'Divider between middle and after', 'gslider-blocks' ), $case_name ), $first + self::DIVIDER_GAP );
             return $output . self::render_divider( $attributes, ' is-second' ) . '</div>';
         }
 
@@ -669,12 +742,14 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
          * @param int                   $start      Start position on the desktop, in percent.
          * @param string                $value_text Value text with `{value}` in it.
          * @param array                 $attributes Block attributes.
+         * @param string                $case_name  Its name in a list of cases, or an empty string for the only one.
          * @return string The frame and what is under it.
          */
-        private static function render_fade( string $images, array $labels, int $start, string $value_text, array $attributes ): string {
+        private static function render_fade( string $images, array $labels, int $start, string $value_text, array $attributes, string $case_name ): string {
+            $name   = self::control_name( __( 'Compare before and after', 'gslider-blocks' ), $case_name );
             $output = '<div class="gslider-before-after-frame swiper-no-swiping">' . $images;
             if ( ! $labels ) {
-                return $output . self::render_watermark( $attributes ) . self::render_pause_button( $attributes ) . '</div>' . self::render_range( 'gslider-before-after-range swiper-no-swiping', $start, $value_text );
+                return $output . self::render_watermark( $attributes ) . self::render_pause_button( $attributes ) . '</div>' . self::render_range( 'gslider-before-after-range swiper-no-swiping', $start, $value_text, $name );
             }
 
             // What is drawn: one image alone, or how much of the first one. The script keeps it up to date.
@@ -689,7 +764,7 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
             foreach ( $labels as $side => $label ) {
                 $output .= '<button type="button" class="gslider-before-after-end is-' . $side . '">' . esc_html( $label ) . '</button>';
             }
-            return $output . '</div>' . self::render_range( 'gslider-before-after-range swiper-no-swiping', $start, $value_text );
+            return $output . '</div>' . self::render_range( 'gslider-before-after-range swiper-no-swiping', $start, $value_text, $name );
         }
 
         /**
@@ -698,11 +773,12 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
          *
          * @since 1.2.6
          *
-         * @param string $images Both images, and the button that opens them large.
-         * @param string $mark   The watermark, or an empty string.
+         * @param string $images    Both images, and the button that opens them large.
+         * @param string $mark      The watermark, or an empty string.
+         * @param string $case_name Its name in a list of cases, or an empty string for the only one.
          * @return string The frame and the button.
          */
-        private static function render_spotlight( string $images, string $mark ): string {
+        private static function render_spotlight( string $images, string $mark, string $case_name ): string {
             $output = '<div class="gslider-before-after-frame swiper-no-swiping">' . $images . $mark . '<div class="gslider-before-after-lens">';
             $names  = array(
                 'x' => __( 'Lens, left to right', 'gslider-blocks' ),
@@ -711,7 +787,7 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
             foreach ( $names as $axis => $name ) {
                 // The lens is a place on the picture: the left arrow moves it left on every page.
                 $output .= '<input type="range" class="gslider-before-after-lens-range is-' . $axis . '" dir="ltr" min="0" max="100" step="1" autocomplete="off" value="50"';
-                $output .= ( 'y' === $axis ? ' aria-orientation="vertical"' : '' ) . ' aria-label="' . esc_attr( $name ) . '">';
+                $output .= ( 'y' === $axis ? ' aria-orientation="vertical"' : '' ) . ' aria-label="' . esc_attr( self::control_name( $name, $case_name ) ) . '">';
             }
             return $output . '</div></div><button type="button" class="gslider-before-after-reveal swiper-no-swiping" aria-pressed="false">' . esc_html( __( 'Show whole picture', 'gslider-blocks' ) ) . '</button>';
         }
@@ -751,15 +827,15 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
          * @param string $classes    Class names.
          * @param int    $start      Start position on the desktop, in percent.
          * @param string $value_text Value text with `{value}` in it.
-         * @param string $name       Name for a screen reader. The only control of a comparison needs none.
+         * @param string $name       Name for a screen reader.
          * @param int    $min        Lowest value.
          * @param int    $max        Highest value.
          * @return string The input.
          */
-        private static function render_range( string $classes, int $start, string $value_text, string $name = '', int $min = 0, int $max = 100 ): string {
+        private static function render_range( string $classes, int $start, string $value_text, string $name, int $min = 0, int $max = 100 ): string {
             // Without autocomplete="off" a browser puts the old value back after its Back button, but not the divider.
             $output  = '<input type="range" class="' . esc_attr( $classes ) . '" min="' . esc_attr( (string) $min ) . '" max="' . esc_attr( (string) $max ) . '" step="1" autocomplete="off" value="' . esc_attr( (string) $start ) . '"';
-            $output .= ' aria-label="' . esc_attr( '' !== $name ? $name : __( 'Compare before and after', 'gslider-blocks' ) ) . '"';
+            $output .= ' aria-label="' . esc_attr( $name ) . '"';
             $output .= ' aria-valuetext="' . esc_attr( str_replace( '{value}', (string) $start, $value_text ) ) . '"';
             return $output . ' data-value-text="' . esc_attr( $value_text ) . '">';
         }
@@ -1359,9 +1435,10 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
          * @since 1.2.6
          *
          * @param array $attributes Block attributes.
+         * @param bool  $is_list    Whether the block prints several cases.
          * @return string Escaped attribute string.
          */
-        private static function wrapper_attributes( array $attributes ): string {
+        private static function wrapper_attributes( array $attributes, bool $is_list = false ): string {
             $block_id  = $attributes['blockId'] ?? '';
             $global_id = $attributes['globalID'] ?? '';
             $type      = CompareType::resolve( $attributes );
@@ -1387,6 +1464,8 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
                 // A divider that moves needs no hint.
                 CompareType::uses( $type, 'movement' ) && ! $sweep && ! $scrolls && true === ( $attributes['hintOnView'] ?? false ) ? 'has-hint' : '',
                 self::content_classes( $attributes ),
+                // The only value of `collectionLayout` so far. An unknown one counts as it.
+                $is_list ? 'is-cases-stack' : '',
                 AttributeSanitizer::sanitize_global_classes( $attributes['globalClass'] ?? '' ),
             );
 

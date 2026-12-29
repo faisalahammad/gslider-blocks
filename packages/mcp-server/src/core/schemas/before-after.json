@@ -8,7 +8,7 @@
   "slideField": "items",
   "presets": [],
   "allowedEffects": {},
-  "totalAttributes": 270,
+  "totalAttributes": 272,
   "slideItemSchema": {
     "type": "object",
     "properties": {
@@ -1042,6 +1042,18 @@
     "heroContentPaddingLink": {
       "type": "boolean",
       "default": true
+    },
+    "collectionLayout": {
+      "type": "string",
+      "default": "stack"
+    },
+    "casesGap": {
+      "type": "object",
+      "default": {
+        "Desktop": "",
+        "Tablet": "",
+        "Mobile": ""
+      }
     },
     "caseCardBackgroundColor": {
       "type": "string",

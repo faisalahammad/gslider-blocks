@@ -354,6 +354,12 @@ return [
 	],
 	'heroContentPaddingMobileCssStyle' => '',
 	'heroContentPaddingLink' => true,
+	'collectionLayout' => 'stack',
+	'casesGap' => [
+		'Desktop' => '',
+		'Tablet' => '',
+		'Mobile' => '',
+	],
 	'caseCardBackgroundColor' => '',
 	'caseCardPaddingUnits' => [
 		'Desktop' => 'px',

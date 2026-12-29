@@ -22,6 +22,7 @@ import { dispatch, select } from '@wordpress/data';
 import attributes from '../attributes';
 import metadata from '../block.json';
 import deprecated from '../deprecated';
+import { addItem, duplicateItem, moveItem, removeItem } from '../items';
 import save from '../save';
 import useChangeImage from '../useChangeImage';
 import { registerForTest } from '../../../test/helpers/savedContent';
@@ -187,4 +188,35 @@ it( 'takes back each text of the case, each switch and each row of the details o
 		buttonNewTab: false,
 		buttonNofollow: true,
 	} );
+} );
+
+it( 'takes back one change of the list at a time, and the letters of another case on their own', () => {
+	isStep( () => change.chooseImage( 'before', image( 1 ) ) );
+	expect( [
+		isStep( () => change.storeItems( addItem( stored().items ) ) ),
+		isStep( () => change.storeItems( duplicateItem( stored().items, 0 ) ) ),
+		isStep( () => change.storeItems( removeItem( stored().items, 1 ) ) ),
+		isStep( () => change.changesFor( 0 ).storeText( 'title', 'A' ) ),
+		isStep( () => change.changesFor( 1 ).storeText( 'title', 'B' ) ),
+		isStep( () => change.changesFor( 1 ).storeText( 'title', 'Bc' ) ),
+	] ).toEqual( [ true, true, true, true, true, false ] );
+	expect( stored().items.map( ( { title } ) => title ) ).toEqual( [
+		'A',
+		'Bc',
+	] );
+} );
+
+it( 'gives an upload to its case after a move, and to nobody after its removal', () => {
+	isStep( () => change.chooseImage( 'before', image( 1 ) ) );
+	isStep( () => change.storeItems( addItem( stored().items ) ) );
+	const { chooseImage } = change.changesFor( 1 );
+	isStep( () => change.storeItems( moveItem( stored().items, 1, 0 ) ) );
+	isStep( () => chooseImage( 'after', image( 5 ) ) );
+	expect( stored().items.map( ( { afterId } ) => afterId ) ).toEqual( [
+		5, 0,
+	] );
+	isStep( () => change.storeItems( removeItem( stored().items, 0 ) ) );
+	const left = stored().items;
+	isStep( () => chooseImage( 'after', image( 6 ) ) );
+	expect( stored().items ).toEqual( left );
 } );

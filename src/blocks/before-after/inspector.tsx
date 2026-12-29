@@ -1,7 +1,7 @@
 /* eslint-disable import/no-unresolved */
 /**
  * Before/After Block - Inspector
- * General tab: the images with their texts, the case around them, how they are
+ * General tab: the images with their texts, the order of the cases, the case around them, how they are
  * compared, what stands on them and how the divider moves by itself. Style tab:
  * how that looks. Advanced tab: the wrapper, as in every block.
  */
@@ -10,6 +10,7 @@ import { useState, memo } from '@wordpress/element';
 import InspectorControl from '@Components/inspector-controls';
 import AdvancedTab from '@Carousel/inspector/AdvancedTab';
 import CasePanel from './inspector/general/CasePanel';
+import CasesPanel from './inspector/general/CasesPanel';
 import ComparisonPanel from './inspector/general/ComparisonPanel';
 import HandlePanel from './inspector/general/HandlePanel';
 import ImageSettingsPanel from './inspector/general/ImageSettingsPanel';
@@ -28,7 +29,12 @@ import { contentLayout } from './caseLayout';
 import CaseContent, { hasCaseButton } from './components/CaseContent';
 import { completeItem } from './items';
 import { hasLabels, usesFeature } from './compareTypes/features';
-import type { Device, InspectorProps } from './types';
+import type { ComparisonItem, Device, InspectorProps } from './types';
+
+interface BeforeAfterInspectorProps extends InspectorProps {
+	selectedCase?: number;
+	onSelectCase?: ( index: number, changed?: ComparisonItem[] ) => void;
+}
 
 /**
  * Before/After inspector.
@@ -36,14 +42,23 @@ import type { Device, InspectorProps } from './types';
  * @param props               Component properties.
  * @param props.attributes    Block attributes.
  * @param props.setAttributes Attribute setter.
+ * @param props.selectedCase  Which case the canvas has selected, from 0.
+ * @param props.onSelectCase  Selects another one.
  * @return Inspector tabs.
  */
-const Inspector = ( { attributes, setAttributes }: InspectorProps ) => {
+const Inspector = ( {
+	attributes,
+	setAttributes,
+	selectedCase = 0,
+	onSelectCase,
+}: BeforeAfterInspectorProps ) => {
 	const hasHandle = usesFeature( attributes.compareType, 'handle' );
 	const layout = contentLayout( attributes );
-	const item = completeItem( attributes.items[ 0 ] );
+	// The look is the one of every case, so one case with a part is enough.
+	const cases = attributes.items.map( completeItem );
 	// Asked and not drawn: it has the rule for which parts a page shows.
-	const hasCase = layout !== 'plain' || !! CaseContent( { item } );
+	const hasCase =
+		layout !== 'plain' || cases.some( ( item ) => CaseContent( { item } ) );
 	const isLabeled = hasLabels( attributes.compareType );
 	const [ openPanel, setOpenPanel ] = useState< string | null >( 'images' );
 	const togglePanel = ( panel: string ) =>
@@ -64,14 +79,28 @@ const Inspector = ( { attributes, setAttributes }: InspectorProps ) => {
 			generalControls={
 				<>
 					<ImagesPanel
+						// A half typed address belongs to the case it was typed for.
+						key={ `images-${ selectedCase }` }
 						attributes={ attributes }
 						setAttributes={ setAttributes }
+						selectedCase={ selectedCase }
 						openPanel={ openPanel }
 						onTogglePanel={ togglePanel }
 					/>
+					{ attributes.items.length > 0 && (
+						<CasesPanel
+							attributes={ attributes }
+							setAttributes={ setAttributes }
+							selectedCase={ selectedCase }
+							onSelectCase={ onSelectCase }
+							openPanel={ openPanel }
+							onTogglePanel={ togglePanel }
+						/>
+					) }
 					<CasePanel
 						attributes={ attributes }
 						setAttributes={ setAttributes }
+						selectedCase={ selectedCase }
 						openPanel={ openPanel }
 						onTogglePanel={ togglePanel }
 					/>
@@ -166,7 +195,7 @@ const Inspector = ( { attributes, setAttributes }: InspectorProps ) => {
 							onTogglePanel={ toggleStylePanel }
 						/>
 					) }
-					{ hasCaseButton( item ) && (
+					{ cases.some( hasCaseButton ) && (
 						<CaseButtonStylePanel
 							attributes={ attributes }
 							setAttributes={ setAttributes }

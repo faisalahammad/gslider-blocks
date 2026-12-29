@@ -6,7 +6,7 @@ import { usesFeature } from '../compareTypes/features';
 import type { CompareType } from '../compareTypes/features';
 import type { LibraryImages } from '../imageOf';
 import { CENTER } from '../items';
-import shownComparison from '../shownComparison';
+import shownComparisons from '../shownComparisons';
 import startPositions from '../startPosition';
 import type { BeforeAfterAttributes, Focus, ImageSide } from '../types';
 import Caption from './Caption';
@@ -61,10 +61,12 @@ export interface ComparisonProps {
 	media?: LibraryImages;
 	/** What stands over the picture. A stage holds the two, also while it is empty. */
 	overlay?: ReactNode;
+	/** What `caseName()` gives. Only with several cases. */
+	caseName?: string;
 }
 
 /**
- * The comparison as the page shows it: the first item that has both images.
+ * The comparison of the first item that has both images, as the page shows it.
  * BeforeAfterRenderer prints the page, and the markup cases check that both
  * print the same. It has no hook, so that a test can print it.
  *
@@ -72,10 +74,16 @@ export interface ComparisonProps {
  * @param props.attributes Block attributes.
  * @param props.media      What the media library knows about the images.
  * @param props.overlay    What stands over the picture.
+ * @param props.caseName   Its name, when it is one of several cases.
  * @return The figure, or nothing without a complete item.
  */
-const Comparison = ( { attributes, media = {}, overlay }: ComparisonProps ) => {
-	const shown = shownComparison( attributes, media );
+const Comparison = ( {
+	attributes,
+	media = {},
+	overlay,
+	caseName,
+}: ComparisonProps ) => {
+	const [ shown ] = shownComparisons( attributes, media );
 	if ( ! shown ) {
 		return null;
 	}
@@ -150,6 +158,7 @@ const Comparison = ( { attributes, media = {}, overlay }: ComparisonProps ) => {
 				<Watermark attributes={ attributes } media={ media } />
 			}
 			typedLabels={ typedLabels }
+			caseName={ caseName }
 			start={ desktop }
 			valueText={ valueText }
 			attributes={ attributes }

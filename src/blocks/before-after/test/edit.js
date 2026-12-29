@@ -13,6 +13,7 @@ import { create, toHTMLString } from '@wordpress/rich-text';
 /**
  * WordPress dependencies
  */
+import { speak } from '@wordpress/a11y';
 import { createReduxStore, register } from '@wordpress/data';
 
 /**
@@ -34,6 +35,7 @@ const NO_MIDDLE = {
 const mockPlaceholders = {};
 const mockUploads = [];
 const mockFields = {};
+const mockTitles = [];
 const mockImageSizes = [ { slug: 'medium', name: 'Medium' } ];
 let mockDevice = 'Desktop';
 const mockUndoSteps = jest.fn();
@@ -70,6 +72,7 @@ jest.mock( '@wordpress/block-editor', () => {
 		MediaUploadCheck: ( { children } ) => children,
 		PlainText: ( props ) => {
 			mockFields.title = props;
+			mockTitles.push( props );
 			return el( props.tagName, { className: props.className } );
 		},
 		RichText: ( props ) => {
@@ -89,7 +92,12 @@ jest.mock( '@wordpress/block-editor', () => {
 jest.mock( '@Utils/displayType', () => ( {
 	useDeviceType: () => mockDevice,
 } ) );
-jest.mock( '../inspector', () => () => null );
+let mockInspector;
+jest.mock( '../inspector', () => ( props ) => {
+	mockInspector = props;
+	return null;
+} );
+jest.mock( '@wordpress/a11y', () => ( { speak: jest.fn() } ) );
 const mockLoadFont = jest.fn();
 jest.mock( '@Utils/loadGoogleFont', () => ( font ) => mockLoadFont( font ) );
 const mockStopFade = jest.fn();
@@ -144,7 +152,7 @@ const itemWrites = () =>
 
 const titles = () =>
 	[
-		...container.querySelectorAll( '.gslider-before-after-wrapper button' ),
+		...container.querySelectorAll( '.gslider-before-after-sides button' ),
 	].map( ( { textContent } ) => textContent );
 
 const toolbar = () =>
@@ -201,6 +209,7 @@ beforeEach( () => {
 	mockStop.mockClear();
 	mockFade.mockClear();
 	mockStopFade.mockClear();
+	speak.mockClear();
 	library = {};
 	attributes = Object.fromEntries(
 		Object.entries( attributeDefinitions ).map(
@@ -932,5 +941,266 @@ describe( 'The content of the case', () => {
 				.dispatchEvent( event );
 		} );
 		expect( event.defaultPrevented ).toBe( true );
+	} );
+} );
+
+describe( 'Several cases', () => {
+	const press = ( name ) => {
+		act( () =>
+			[ ...container.querySelectorAll( 'button' ) ]
+				.find(
+					( element ) =>
+						( element.getAttribute( 'aria-label' ) ??
+							element.textContent ) === name
+				)
+				.click()
+		);
+		render();
+	};
+	const rows = () => [
+		...container.querySelectorAll( '.gslider-before-after-item' ),
+	];
+	const names = () => attributes.items.map( ( { title } ) => title );
+	const focused = () =>
+		container.ownerDocument.activeElement.getAttribute( 'aria-label' );
+	const THREE = [ 'One', 'Two', 'Three' ].map( ( title, index ) => ( {
+		...BOTH,
+		id: `case000${ index }`,
+		title,
+	} ) );
+	const renderThree = ( changed = {} ) => {
+		attributes = { ...attributes, items: THREE, ...changed };
+		render();
+		render();
+	};
+
+	it( 'have no buttons in a new block, while it is not selected and in a preview', () => {
+		const buttons = () =>
+			container.querySelectorAll(
+				'.gslider-before-after-case-buttons, .gslider-before-after-add-case'
+			).length;
+		render();
+		expect( buttons() ).toBe( 0 );
+		renderThree();
+		expect( buttons() ).toBe( 4 );
+		render( false );
+		expect( buttons() ).toBe( 0 );
+	} );
+
+	it( 'start with one more pair of placeholders, which is selected', () => {
+		attributes = { ...attributes, items: [ BOTH ] };
+		render();
+		press( 'Add case' );
+		expect( attributes.items ).toHaveLength( 2 );
+		expect( rows() ).toHaveLength( 2 );
+		expect( titles() ).toEqual( [ 'Before image', 'After image' ] );
+		expect( mockInspector.selectedCase ).toBe( 1 );
+		expect( rows()[ 1 ].textContent ).toContain(
+			'This case does not show on the page until it has all its images.'
+		);
+		expect( rows()[ 1 ].contains( document.activeElement ) ).toBe( true );
+		expect( speak ).toHaveBeenLastCalledWith( 'Case 2 added.' );
+	} );
+
+	it( 'move, and the focus and the selection go with them', () => {
+		renderThree();
+		const last = rows()[ 2 ];
+		press( 'Move case 3 up' );
+		expect( names() ).toEqual( [ 'One', 'Three', 'Two' ] );
+		expect( rows()[ 1 ] ).toBe( last );
+		expect( focused() ).toBe( 'Move case 2 up' );
+		expect( mockInspector.selectedCase ).toBe( 1 );
+		expect( speak ).toHaveBeenLastCalledWith(
+			'Case 3 moved to place 2 of 3.'
+		);
+		press( 'Move case 2 up' );
+		expect( focused() ).toBe( 'Move case 1 up' );
+		speak.mockClear();
+		press( 'Move case 1 up' );
+		expect( names() ).toEqual( [ 'Three', 'One', 'Two' ] );
+		expect( speak ).not.toHaveBeenCalled();
+		press( 'Move case 1 down' );
+		expect( names() ).toEqual( [ 'One', 'Three', 'Two' ] );
+	} );
+
+	it( 'are copied and removed, down to the only one', () => {
+		renderThree();
+		press( 'Duplicate case 2' );
+		expect( names() ).toEqual( [ 'One', 'Two', 'Two', 'Three' ] );
+		expect( focused() ).toBe( 'Duplicate case 3' );
+		press( 'Remove case 4' );
+		// There is no next one.
+		expect( focused() ).toBe( 'Remove case 3' );
+		expect( speak ).toHaveBeenLastCalledWith( 'Case 4 removed.' );
+		press( 'Remove case 1' );
+		expect( focused() ).toBe( 'Remove case 1' );
+		press( 'Remove case 1' );
+		expect( focused() ).toBe( 'Remove case 1' );
+		press( 'Remove case 1' );
+		expect( names() ).toEqual( [ 'Two' ] );
+	} );
+
+	it( 'give the toolbar and the inspector the one that is used', () => {
+		renderThree();
+		act( () => rows()[ 1 ].querySelector( 'button' ).focus() );
+		expect( mockInspector.selectedCase ).toBe( 1 );
+		expect( rows()[ 1 ].className ).toContain( 'is-selected-case' );
+		act( () => mockUploads.at( -1 ).onSelect( uploaded( 8 ) ) );
+		expect( attributes.items.map( ( { afterId } ) => afterId ) ).toEqual( [
+			0, 8, 0,
+		] );
+		// Undo takes the case away.
+		attributes = { ...attributes, items: THREE.slice( 0, 1 ) };
+		render();
+		expect( mockInspector.selectedCase ).toBe( 0 );
+	} );
+
+	it( 'stay selected at another place, also after undo and a drag in the panel', () => {
+		const selected = () => names()[ mockInspector.selectedCase ];
+		renderThree();
+		const last = rows()[ 2 ];
+		press( 'Move case 3 up' );
+		expect( selected() ).toBe( 'Three' );
+		const moved = attributes.items;
+		// Undo and redo change only the list.
+		renderThree();
+		expect( selected() ).toBe( 'Three' );
+		expect( last.className ).toContain( 'is-selected-case' );
+		renderThree( { items: moved } );
+		expect( selected() ).toBe( 'Three' );
+		// The copy goes, and comes back.
+		press( 'Duplicate case 2' );
+		const copied = attributes.items;
+		renderThree();
+		renderThree( { items: copied } );
+		expect( mockInspector.selectedCase ).toBe( 2 );
+
+		// The panel tells the place in the new list, also for a repeated ID.
+		[ THREE, THREE.map( ( item ) => ( { ...item, id: 'same' } ) ) ].forEach(
+			( items ) => {
+				renderThree( { items } );
+				act( () => rows()[ 2 ].querySelector( 'button' ).focus() );
+				const dragged = [ items[ 1 ], items[ 2 ], items[ 0 ] ];
+				act( () => mockInspector.onSelectCase( 1, dragged ) );
+				renderThree( { items: dragged } );
+				expect( selected() ).toBe( 'Three' );
+			}
+		);
+	} );
+
+	it( 'keep the names of their fields, which the cursor follows', () => {
+		const fields = () =>
+			Object.fromEntries(
+				mockTitles.map( ( { identifier, value } ) => [
+					value,
+					identifier,
+				] )
+			);
+		const fieldsOf = ( items ) => {
+			mockTitles.length = 0;
+			renderThree( { items } );
+			return fields();
+		};
+		const before = fieldsOf( THREE );
+		expect( new Set( Object.values( before ) ).size ).toBe( 3 );
+		expect( fieldsOf( [ THREE[ 1 ], THREE[ 2 ], THREE[ 0 ] ] ) ).toEqual(
+			before
+		);
+
+		// A repeated ID, none and no item: each field has a name of its own, and
+		// the ID that comes with the first change does not change it.
+		const odd = [
+			THREE[ 0 ],
+			{ ...THREE[ 1 ], id: THREE[ 0 ].id },
+			{ ...THREE[ 2 ], id: undefined },
+			null,
+		];
+		const named = fieldsOf( odd );
+		expect( new Set( Object.values( named ) ).size ).toBe( 3 );
+		const row = rows()[ 2 ];
+		expect(
+			fieldsOf( [
+				...odd.slice( 0, 2 ),
+				{ ...THREE[ 2 ], id: 'new00000' },
+				null,
+			] )
+		).toEqual( named );
+		expect( rows()[ 2 ] ).toBe( row );
+	} );
+
+	it( 'keep the focus while their images are chosen', () => {
+		renderThree( {
+			items: [ THREE[ 0 ], { ...BOTH, beforeUrl: '', afterUrl: '' } ],
+		} );
+		act( () => rows()[ 1 ].querySelector( 'button' ).focus() );
+		choose( 'Before image', uploaded( 8 ) );
+		expect( document.activeElement.textContent ).toBe( 'After image' );
+		choose( 'After image', uploaded( 9 ) );
+		expect( focused() ).toBe( 'Move case 2 up' );
+	} );
+
+	it( 'keep the editor from dragging the block while a divider moves', () => {
+		renderThree();
+		const drag = new window.Event( 'dragstart', {
+			bubbles: true,
+			cancelable: true,
+		} );
+		container
+			.querySelector( '.gslider-before-after-wrapper' )
+			.dispatchEvent( drag );
+		expect( drag.defaultPrevented ).toBe( true );
+		expect(
+			mockStart.mock.calls.map( ( [ element ] ) => element )
+		).toEqual( [
+			...container.querySelectorAll( '.gslider-before-after-case' ),
+		] );
+	} );
+
+	it( 'let the Tab key go on inside the block, and out of it at the end', () => {
+		renderThree();
+		const reaches = ( element ) => {
+			let isOut = false;
+			const onKeyDown = () => ( isOut = true );
+			container.addEventListener( 'keydown', onKeyDown );
+			element.dispatchEvent(
+				new window.KeyboardEvent( 'keydown', {
+					key: 'Tab',
+					bubbles: true,
+				} )
+			);
+			container.removeEventListener( 'keydown', onKeyDown );
+			return isOut;
+		};
+		// This environment draws nothing.
+		const rects = jest
+			.spyOn( window.Element.prototype, 'getClientRects' )
+			.mockReturnValue( [ {} ] );
+		expect(
+			reaches( container.querySelector( '.gslider-before-after-title' ) )
+		).toBe( false );
+		expect(
+			reaches(
+				container.querySelector( '.gslider-before-after-add-case' )
+			)
+		).toBe( true );
+		rects.mockRestore();
+	} );
+
+	it( 'tell which one the page leaves out for its middle image', () => {
+		const middle = { middleUrl: 'https://example.com/middle.jpg' };
+		const hint = () =>
+			rows().map(
+				( row ) =>
+					row.querySelector( '.gslider-before-after-not-shown' ) !==
+					null
+			);
+		renderThree( {
+			compareType: 'three',
+			items: [ THREE[ 0 ], { ...THREE[ 1 ], ...middle } ],
+		} );
+		expect( hint() ).toEqual( [ true, false ] );
+		// Without any, the page shows both as two images.
+		renderThree( { compareType: 'three', items: THREE.slice( 0, 2 ) } );
+		expect( hint() ).toEqual( [ false, false ] );
 	} );
 } );

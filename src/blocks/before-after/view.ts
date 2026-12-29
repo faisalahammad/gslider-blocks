@@ -5,6 +5,7 @@
  */
 
 import initAutoSweep from './autoSweep';
+import { comparisonsOf, settingsOf } from './cases';
 import { followComparison, startComparison } from './compareTypes';
 import { startExpand } from './expand';
 import initHint from './hint';
@@ -25,15 +26,16 @@ const started = new Map< Wrapper, () => void >();
 /**
  * Starts what moves the divider without a visitor.
  *
- * @param wrapper Wrapper of the block.
+ * @param wrapper Wrapper of the block, or one case of several.
  * @return What to call when a visitor moves the divider, and when the
  *         comparison leaves the page. Nothing without a movement.
  */
 const startMotion = ( wrapper: HTMLElement ) => {
-	if ( wrapper.classList.contains( 'has-scroll-move' ) ) {
+	const { classList } = settingsOf( wrapper );
+	if ( classList.contains( 'has-scroll-move' ) ) {
 		return initScrollMove( wrapper );
 	}
-	if ( wrapper.classList.contains( 'has-auto-sweep' ) ) {
+	if ( classList.contains( 'has-auto-sweep' ) ) {
 		return initAutoSweep( wrapper );
 	}
 	if ( wrapper.classList.contains( 'has-hint' ) ) {
@@ -49,13 +51,15 @@ const start = () => {
 			return;
 		}
 		wrapper.isComparisonStarted = true;
-		const motion = startMotion( wrapper );
-		const stops = [
-			startComparison( wrapper, motion?.onUse ),
-			followComparison( wrapper ),
-			motion?.stop,
-			startExpand( wrapper ),
-		];
+		const stops = comparisonsOf( wrapper ).flatMap( ( comparison ) => {
+			const motion = startMotion( comparison );
+			return [
+				startComparison( comparison, motion?.onUse ),
+				followComparison( comparison ),
+				motion?.stop,
+				startExpand( comparison ),
+			];
+		} );
 		started.set( wrapper, () => stops.forEach( ( stop ) => stop?.() ) );
 	} );
 };

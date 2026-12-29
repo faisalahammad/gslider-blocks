@@ -61,7 +61,7 @@ const toPercent = ( at: number, { left, right }: Edges ) =>
 /**
  * Starts one comparison.
  *
- * @param wrapper Wrapper of the block.
+ * @param wrapper Wrapper of the block, or one case of several.
  * @return Function that stops it.
  */
 export const initSpotlight = ( wrapper: HTMLElement ): ( () => void ) => {

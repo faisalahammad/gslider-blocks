@@ -227,3 +227,26 @@ it( 'starts the scroll movement only where it is on, instead of a sweep, and sto
 	await settle();
 	expect( stop ).toHaveBeenCalledTimes( 1 );
 } );
+
+it( 'starts each case of a list, with the settings of the block', () => {
+	const list = ( classes ) =>
+		`<div class="gslider-before-after-wrapper ${ classes }"><div class="gslider-before-after-cases">${ '<div class="gslider-before-after-case"></div>'.repeat(
+			2
+		) }</div></div>`;
+	document.body.innerHTML = list( 'has-hint' ) + list( 'has-auto-sweep' );
+	const cases = [
+		...document.querySelectorAll( '.gslider-before-after-case' ),
+	];
+	load();
+	expect( wrappersOf( initComparison ) ).toEqual( cases );
+	expect( wrappersOf( fadeLabels ) ).toEqual( cases );
+	expect( wrappersOf( startExpand ) ).toEqual( cases );
+	expect( wrappersOf( initHint ) ).toEqual( cases.slice( 0, 2 ) );
+	expect( wrappersOf( initAutoSweep ) ).toEqual( cases.slice( 2 ) );
+	// The hint takes the class away when it has played, so each needs its own.
+	expect(
+		[ ...document.querySelectorAll( '.has-hint' ) ].map(
+			( { className } ) => className
+		)
+	).toEqual( Array( 2 ).fill( 'gslider-before-after-case has-hint' ) );
+} );

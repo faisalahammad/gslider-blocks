@@ -1,4 +1,5 @@
 import { __ } from '@wordpress/i18n';
+import { controlName } from '../../caseName';
 import type { StageProps } from './types';
 
 /**
@@ -8,9 +9,10 @@ import type { StageProps } from './types';
  * @param props           Component properties.
  * @param props.images    Both images.
  * @param props.watermark The mark over both images.
+ * @param props.caseName  Name of the case, one of several.
  * @return The frame and the button.
  */
-const SpotlightStage = ( { images, watermark }: StageProps ) => (
+const SpotlightStage = ( { images, watermark, caseName }: StageProps ) => (
 	<>
 		<div className="gslider-before-after-frame swiper-no-swiping">
 			{ images }
@@ -26,7 +28,10 @@ const SpotlightStage = ( { images, watermark }: StageProps ) => (
 					autoComplete="off"
 					// Not `value`: the script moves the inputs, React does not.
 					defaultValue={ 50 }
-					aria-label={ __( 'Lens, left to right', 'gslider-blocks' ) }
+					aria-label={ controlName(
+						__( 'Lens, left to right', 'gslider-blocks' ),
+						caseName
+					) }
 				/>
 				<input
 					type="range"
@@ -38,7 +43,10 @@ const SpotlightStage = ( { images, watermark }: StageProps ) => (
 					autoComplete="off"
 					defaultValue={ 50 }
 					aria-orientation="vertical"
-					aria-label={ __( 'Lens, bottom to top', 'gslider-blocks' ) }
+					aria-label={ controlName(
+						__( 'Lens, bottom to top', 'gslider-blocks' ),
+						caseName
+					) }
 				/>
 			</div>
 		</div>

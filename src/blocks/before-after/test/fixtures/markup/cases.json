@@ -85,11 +85,6 @@
 					"id": "k3v9x2pq",
 					"beforeUrl": "https://example.com/before.jpg",
 					"afterUrl": "https://example.com/after.jpg"
-				},
-				{
-					"id": "notshown",
-					"beforeUrl": "https://example.com/third-before.jpg",
-					"afterUrl": "https://example.com/third-after.jpg"
 				}
 			]
 		}
@@ -2418,6 +2413,38 @@
 						}
 					],
 					"captionHtml": "Clinic"
+				}
+			]
+		}
+	},
+	{
+		"name": "cases",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"globalClass": "mine",
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeUrl": "https://example.com/before.jpg",
+					"beforeCredit": "Ann",
+					"afterUrl": "https://example.com/after.jpg",
+					"title": "The <b>kitchen</b> &amp; \"hall\"",
+					"textHtml": "Two weeks"
+				},
+				{
+					"id": "missing1",
+					"beforeUrl": "https://example.com/lonely.jpg",
+					"title": "Not shown"
+				},
+				{
+					"id": "b7d2m4rt",
+					"beforeUrl": "https://example.com/second-before.jpg",
+					"afterUrl": "https://example.com/second-after.jpg"
+				},
+				{
+					"id": "c1f8w6yz",
+					"beforeUrl": "https://example.com/third-before.jpg",
+					"afterUrl": "https://example.com/third-after.jpg"
 				}
 			]
 		}

@@ -464,7 +464,7 @@ $edge: "calc(var(--gslider-ba-label-edge) + var(--gslider-ba-hero-room, 0px))";
 	}
 
 	/* A watermark in the corner of the buttons stands above them. */
-	&:is(.is-hero-top-start, .is-hero-top-end):has(.gslider-before-after-expand, .gslider-play-pause:not([hidden])) .gslider-before-after-stage .gslider-before-after-watermark.is-bottom-end {
+	&:is(.is-hero-top-start, .is-hero-top-end) .gslider-before-after:has(.gslider-before-after-expand, .gslider-play-pause:not([hidden])) .gslider-before-after-stage .gslider-before-after-watermark.is-bottom-end {
 		--gslider-ba-mark-bottom: max(var(--gslider-ba-mark-edge), #{$button});
 	}
 

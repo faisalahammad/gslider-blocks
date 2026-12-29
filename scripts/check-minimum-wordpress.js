@@ -26,6 +26,7 @@ const HANDLES = [
 	'react',
 	'react-dom',
 	'react-jsx-runtime', // New in 6.6.
+	'wp-a11y',
 	'wp-api-fetch',
 	'wp-block-editor',
 	'wp-blocks',

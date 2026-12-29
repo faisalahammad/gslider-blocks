@@ -36,6 +36,7 @@ interface NoticeActions {
  * @param props               Component properties.
  * @param props.attributes    Block attributes.
  * @param props.setAttributes Attribute setter.
+ * @param selected            Which comparison the controls are for, from 0.
  * @return `storeImage()` sets an address with its attachment, or removes the
  *         image without one. `chooseImage()` takes a file of the editor and
  *         `chooseAddress()` a typed address; both tell whether the block changed.
@@ -43,9 +44,13 @@ interface NoticeActions {
  *         view, `storeText()` sets a text, `swapImages()` exchanges the two and
  *         `showError()` shows a notice. `storeSwitch()` is for the link of the
  *         button; `storeDetail()`, `addDetail()` and `removeDetail()` are for
- *         the rows of the details.
+ *         the rows of the details. `changesFor()` gives all of these for
+ *         another comparison, and `storeItems()` stores a changed list.
  */
-const useChangeImage = ( { attributes, setAttributes }: InspectorProps ) => {
+const useChangeImage = (
+	{ attributes, setAttributes }: InspectorProps,
+	selected = 0
+) => {
 	const { createErrorNotice } = useDispatch(
 		'core/notices'
 	) as unknown as NoticeActions;
@@ -73,6 +78,9 @@ const useChangeImage = ( { attributes, setAttributes }: InspectorProps ) => {
 		changed: ComparisonItem[],
 		field: string | null = null
 	) => {
+		if ( changed === items.current ) {
+			return;
+		}
 		const isTyping =
 			field !== null &&
 			field === lastField.current &&
@@ -93,93 +101,147 @@ const useChangeImage = ( { attributes, setAttributes }: InspectorProps ) => {
 		} );
 	};
 
-	const storeImage = (
-		side: ImageSide,
-		url: string | null,
-		id: number | null
-	) => write( setImage( items.current, side, url, id ) );
+	/**
+	 * What the controls of one comparison do.
+	 *
+	 * @param index Its place when the control was drawn, from 0.
+	 */
+	const changesFor = ( index: number ) => {
+		const caseId = items.current[ index ]?.id;
+		/** An upload can end after the comparison moved. -1 when it is gone. */
+		const placeNow = () =>
+			! caseId || items.current[ index ]?.id === caseId
+				? index
+				: items.current.findIndex( ( item ) => item?.id === caseId );
+		const change = (
+			next: ( all: ComparisonItem[], at: number ) => ComparisonItem[],
+			field: string | null = null
+		) => {
+			const at = placeNow();
+			if ( at in items.current || ( ! at && ! items.current.length ) ) {
+				write(
+					next( items.current, at ),
+					field && `${ at }${ field }`
+				);
+			}
+		};
 
-	return {
-		showError,
-		storeImage,
-		storeAlt: ( side: ImageSide, alt: string ) =>
-			write( setAlt( items.current, side, alt ), `${ side }Alt` ),
-		storeFocus: ( side: ImageSide, focus: Focus, field: 'X' | 'Y' ) =>
-			write(
-				setFocus( items.current, side, focus ),
-				`${ side }Focus${ field }`
-			),
-		storeText: ( key: TextKey, text: string ) =>
-			write( setText( items.current, key, text ), key ),
-		storeSwitch: ( key: SwitchKey, isOn: boolean ) =>
-			write( setSwitch( items.current, key, isOn ) ),
-		storeDetail: ( row: number, key: keyof Detail, text: string ) =>
-			write(
-				changeDetails( items.current, ( details ) =>
-					details.map( ( detail, index ) =>
-						index === row
-							? { ...detail, [ key ]: storedText( text ) }
-							: detail
+		const storeImage = (
+			side: ImageSide,
+			url: string | null,
+			id: number | null
+		) => change( ( all, at ) => setImage( all, side, url, id, at ) );
+
+		return {
+			storeImage,
+			storeAlt: ( side: ImageSide, alt: string ) =>
+				change(
+					( all, at ) => setAlt( all, side, alt, at ),
+					`${ side }Alt`
+				),
+			storeFocus: ( side: ImageSide, focus: Focus, field: 'X' | 'Y' ) =>
+				change(
+					( all, at ) => setFocus( all, side, focus, at ),
+					`${ side }Focus${ field }`
+				),
+			storeText: ( key: TextKey, text: string ) =>
+				change( ( all, at ) => setText( all, key, text, at ), key ),
+			storeSwitch: ( key: SwitchKey, isOn: boolean ) =>
+				change( ( all, at ) => setSwitch( all, key, isOn, at ) ),
+			storeDetail: ( row: number, key: keyof Detail, text: string ) =>
+				change(
+					( all, at ) =>
+						changeDetails(
+							all,
+							( details ) =>
+								details.map( ( detail, place ) =>
+									place === row
+										? {
+												...detail,
+												[ key ]: storedText( text ),
+										  }
+										: detail
+								),
+							at
+						),
+					`detail${ row }${ key }`
+				),
+			addDetail: () =>
+				change( ( all, at ) =>
+					changeDetails(
+						all,
+						( details ) => [ ...details, { label: '', value: '' } ],
+						at
 					)
 				),
-				`detail${ row }${ key }`
-			),
-		addDetail: () =>
-			write(
-				changeDetails( items.current, ( details ) => [
-					...details,
-					{ label: '', value: '' },
-				] )
-			),
-		removeDetail: ( row: number ) =>
-			write(
-				changeDetails( items.current, ( details ) =>
-					details.filter( ( detail, index ) => index !== row )
-				)
-			),
-		swapImages: () => {
-			const [ first, ...others ] = items.current;
-			write( [ swapItem( first ), ...others ] );
-		},
-		chooseAddress: ( side: ImageSide, typed: string ) => {
-			// A copied address often has a space at its end.
-			const wanted = typed.trim();
-			const address = cleanAddress( wanted );
-			if ( wanted && ! address ) {
-				showError(
-					__(
-						'This address cannot be used for an image. Use one that starts with https://.',
-						'gslider-blocks'
+			removeDetail: ( row: number ) =>
+				change( ( all, at ) =>
+					changeDetails(
+						all,
+						( details ) =>
+							details.filter(
+								( detail, place ) => place !== row
+							),
+						at
 					)
-				);
-				return false;
-			}
-			const stored = items.current[ 0 ]?.[ `${ side }Url` ] ?? '';
-			const asShown = ( url: string ) => savedText( cleanAddress( url ) );
-			// The same address keeps the image of the library.
-			if ( wanted ? asShown( wanted ) === asShown( stored ) : ! stored ) {
-				return false;
-			}
-			storeImage( side, address, null );
-			return true;
-		},
-		chooseImage: ( side: ImageSide, media?: Media ) => {
-			// While a file is on its way, the editor hands it over without an ID.
-			if ( ! media?.id ) {
-				return false;
-			}
-			if ( ! isImageFile( media ) ) {
-				showError(
-					__(
-						'This file is not an image. Choose an image file.',
-						'gslider-blocks'
+				),
+			swapImages: () =>
+				change( ( all, at ) =>
+					all.map( ( item, place ) =>
+						place === at ? swapItem( item ) : item
 					)
-				);
-				return false;
-			}
-			storeImage( side, media.url, media.id );
-			return true;
-		},
+				),
+			chooseAddress: ( side: ImageSide, typed: string ) => {
+				// A copied address often has a space at its end.
+				const wanted = typed.trim();
+				const address = cleanAddress( wanted );
+				if ( wanted && ! address ) {
+					showError(
+						__(
+							'This address cannot be used for an image. Use one that starts with https://.',
+							'gslider-blocks'
+						)
+					);
+					return false;
+				}
+				const stored =
+					items.current[ placeNow() ]?.[ `${ side }Url` ] ?? '';
+				const asShown = ( url: string ) =>
+					savedText( cleanAddress( url ) );
+				// The same address keeps the image of the library.
+				if (
+					wanted ? asShown( wanted ) === asShown( stored ) : ! stored
+				) {
+					return false;
+				}
+				storeImage( side, address, null );
+				return true;
+			},
+			chooseImage: ( side: ImageSide, media?: Media ) => {
+				// While a file is on its way, the editor hands it over without an ID.
+				if ( ! media?.id ) {
+					return false;
+				}
+				if ( ! isImageFile( media ) ) {
+					showError(
+						__(
+							'This file is not an image. Choose an image file.',
+							'gslider-blocks'
+						)
+					);
+					return false;
+				}
+				storeImage( side, media.url, media.id );
+				return true;
+			},
+		};
+	};
+
+	return {
+		...changesFor( selected ),
+		changesFor,
+		showError,
+		storeItems: ( changed: ComparisonItem[] ) => write( changed ),
 	};
 };
 

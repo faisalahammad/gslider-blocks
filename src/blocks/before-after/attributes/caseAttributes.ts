@@ -49,6 +49,14 @@ const caseAttributes = {
 	},
 	heroContentPaddingMobileCssStyle: { type: 'string', default: '' },
 	heroContentPaddingLink: { type: 'boolean', default: true },
+
+	/** How several cases stand: `stack`. A value that is not known counts as `stack` */
+	collectionLayout: { type: 'string', default: 'stack' },
+	/** Space between the cases in px. Empty has the one of the stylesheet */
+	casesGap: {
+		type: 'object',
+		default: { Desktop: '', Tablet: '', Mobile: '' },
+	},
 };
 
 export default caseAttributes;

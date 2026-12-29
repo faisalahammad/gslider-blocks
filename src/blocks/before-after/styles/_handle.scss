@@ -310,7 +310,7 @@
 	}
 
 	/* The input is not seen: the handle shows its focus. Not after a press. */
-	&:not(.is-pointer-focus) .gslider-before-after-range:focus-visible + .gslider-before-after-divider .gslider-before-after-handle {
+	.gslider-before-after-range:focus-visible:not(.is-pointer-focus *) + .gslider-before-after-divider .gslider-before-after-handle {
 
 		@include focus-ring;
 	}
@@ -347,7 +347,7 @@
 		 * The ring has one color of the system now, which can be the color of the
 		 * photo. So the border changes too: it stands against the handle.
 		 */
-		&:not(.is-pointer-focus) .gslider-before-after-range:focus-visible + .gslider-before-after-divider .gslider-before-after-handle {
+		.gslider-before-after-range:focus-visible:not(.is-pointer-focus *) + .gslider-before-after-divider .gslider-before-after-handle {
 			border-color: Highlight;
 		}
 
