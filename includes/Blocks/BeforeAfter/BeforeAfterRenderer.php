@@ -829,8 +829,9 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
             $data   = $videos ? VideoPair::frame_attributes( $attributes ) : '';
 
             $is_expandable = CompareType::uses( $type, 'expand' ) && true === ( $attributes['showExpandButton'] ?? false );
+            $expand        = $is_expandable ? self::render_expand_button() : '';
             $middle        = 'three' === $type ? self::render_image( $item, 'middle', $size, $attributes ) : '';
-            $images        = $before . $middle . $after . ( $is_expandable ? self::render_expand_button() : '' );
+            $images        = $before . $middle . $after . $expand;
 
             switch ( $type ) {
                 case 'fade':
@@ -843,7 +844,7 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
                     $picture = self::render_three( $images, $labels, $before_label, $after_label, $attributes, $case_name );
                     break;
                 case 'sideBySide':
-                    $picture = SideBySide::render( compact( 'before', 'after' ), $labels, self::size_of( self::image_of( $item, 'after', $size ), $size ), self::render_watermark( $attributes ) );
+                    $picture = SideBySide::render( compact( 'before', 'after' ), $labels, self::size_of( self::image_of( $item, 'after', $size ), $size ), self::render_watermark( $attributes ), $expand, true === ( $attributes['swapSides'] ?? false ) );
                     break;
                 case 'spotlight':
                     $picture = self::render_spotlight( $images, self::render_watermark( $attributes ), $case_name );

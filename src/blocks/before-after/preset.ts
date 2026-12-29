@@ -7,6 +7,7 @@
 
 import type { Preset, PresetStyles } from './presets/baseStyles';
 import presetFade from './presets/presetFade';
+import presetSideBySide from './presets/presetSideBySide';
 import presetSlider from './presets/presetSlider';
 import presetSpotlight from './presets/presetSpotlight';
 
@@ -18,6 +19,7 @@ export const BEFORE_AFTER_PRESETS: Preset[] = [
 	presetSlider,
 	presetFade,
 	presetSpotlight,
+	presetSideBySide,
 ];
 
 /** The values of each preset by its name: those of its first layout. */

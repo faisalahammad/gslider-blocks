@@ -2366,3 +2366,135 @@ test.describe( 'before-after: Spotlight on a phone', () => {
 		await expect( frame ).not.toHaveAttribute( 'style', /gslider-ba-x/ );
 	} );
 } );
+
+/** The page of the preset Side by Side. */
+const PAIR = 'before-after-preset-side-by-side';
+
+for ( const [ width, gap ] of [
+	[ 1280, 56 ],
+	[ 820, 40 ],
+	[ 390, 12 ],
+] ) {
+	test( `before-after: Side by Side has two equal pictures at ${ width } px, larger in the dialog`, async ( {
+		page,
+	} ) => {
+		await page.setViewportSize( { width, height: 900 } );
+		const { root, images } = await open( page, PAIR );
+		const boxes = async () => [
+			await images.first().boundingBox(),
+			await images.last().boundingBox(),
+		];
+		const [ before, after ] = await boxes();
+		expect( after.y ).toBeCloseTo( before.y, 0 );
+		expect( after.height ).toBeCloseTo( before.height, 0 );
+		expect( after.x - before.x - before.width ).toBeCloseTo( gap, 0 );
+		expect( before.width / before.height ).toBeCloseTo(
+			width === 390 ? 3 / 4 : 4 / 3,
+			1
+		);
+
+		const button = root.locator( '.gslider-before-after-expand' );
+		const sign = await button.boundingBox();
+		expect( sign.y - after.y ).toBeCloseTo( 12, 0 );
+		expect( after.x + after.width - sign.x - sign.width ).toBeCloseTo(
+			12,
+			0
+		);
+		await button.click();
+		await expect(
+			root.locator( '.gslider-before-after-close' )
+		).toBeFocused();
+		const [ first, second ] = await boxes();
+		expect( first.width ).toBeGreaterThan( before.width );
+		expect( second.width ).toBeCloseTo( first.width, 0 );
+		// One above the other on a phone.
+		expect( second.y > first.y + first.height ).toBe( width === 390 );
+		await page.keyboard.press( 'Escape' );
+		await expect( root.locator( 'dialog' ) ).toBeHidden();
+		await expect( button ).toBeFocused();
+	} );
+}
+
+for ( const dir of [ 'ltr', 'rtl' ] ) {
+	test( `before-after: Side by Side has its arrow from before to after, ${ dir }`, async ( {
+		page,
+	} ) => {
+		if ( dir === 'rtl' ) {
+			await openRightToLeft( page, PAIR );
+		} else {
+			await open( page, PAIR );
+		}
+		const roots = page.locator( '.gslider-before-after-wrapper' );
+		// The middle of the arrow from that of the gap, and where it points.
+		const arrow = ( index ) =>
+			roots.nth( index ).evaluate( ( root ) => {
+				const [ before, after ] = [
+					...root.querySelectorAll( '.gslider-before-after-image' ),
+				].map( ( image ) => image.getBoundingClientRect() );
+				const frame = root.querySelector(
+					'.gslider-before-after-frame'
+				);
+				const box = frame.getBoundingClientRect();
+				const style = window.getComputedStyle( frame, '::before' );
+				const [ left, width, bottom, height ] = [
+					style.left,
+					style.width,
+					style.bottom,
+					style.height,
+				].map( parseFloat );
+				return {
+					across: Math.round(
+						box.left +
+							left +
+							width / 2 -
+							( before.left + after.right ) / 2
+					),
+					down: Math.round(
+						box.bottom -
+							bottom -
+							height / 2 -
+							( after.top + after.bottom ) / 2
+					),
+					turned: style.scale.startsWith( '-1' ),
+					isBeforeLeft: before.left < after.left,
+				};
+			} );
+		const isRight = dir === 'ltr';
+		expect( await arrow( 0 ) ).toEqual( {
+			across: 0,
+			down: 0,
+			turned: ! isRight,
+			isBeforeLeft: isRight,
+		} );
+		// The sides of the second one are swapped.
+		expect( await arrow( 1 ) ).toMatchObject( {
+			down: 0,
+			turned: isRight,
+			isBeforeLeft: ! isRight,
+		} );
+		// A long label keeps to one line.
+		const [ long, short ] = await roots
+			.nth( 1 )
+			.locator( '.gslider-before-after-label' )
+			.evaluateAll( ( all ) => all.map( ( one ) => one.offsetHeight ) );
+		expect( long ).toBe( short );
+	} );
+}
+
+test.describe( 'before-after: Side by Side without scripts', () => {
+	test.use( { javaScriptEnabled: false } );
+
+	test( 'both pictures and labels show, and no button', async ( {
+		page,
+	} ) => {
+		await page.goto( `/${ PAIR }/` );
+		const root = page.locator( '.gslider-before-after-wrapper' ).first();
+		for ( const part of [ 'image', 'label' ] ) {
+			const both = root.locator( `.gslider-before-after-${ part }` );
+			await expect( both ).toHaveCount( 2 );
+			await expect( both.first() ).toBeVisible();
+			await expect( both.last() ).toBeVisible();
+		}
+		await expect( root.locator( 'button:visible' ) ).toHaveCount( 0 );
+	} );
+} );

@@ -480,13 +480,40 @@ test( 'a large view that is opened again at once stays open', async ( {
 	await expect( dialog ).toBeVisible();
 } );
 
-test( 'Side by Side has no large view', async ( { page } ) => {
-	await page.goto( '/before-after-expand/' );
-	const root = page
-		.locator( '.gslider-before-after-wrapper' )
-		.nth( SIDE_BY_SIDE );
-	await expect( root ).toHaveClass( /is-type-side-by-side/ );
-	await expect( root.locator( 'button, dialog' ) ).toHaveCount( 0 );
+test( 'Side by Side opens both pictures large, and only they scroll where they are too high', async ( {
+	page,
+} ) => {
+	const { frame, button, dialog, close } = await at( page, SIDE_BY_SIDE );
+	const picture = frame.locator( '.gslider-before-after-image' ).first();
+	const { width } = await picture.boundingBox();
+	await button.click();
+	await expect( close ).toBeFocused();
+	expect( ( await picture.boundingBox() ).width ).toBeGreaterThan( width );
+	await page.keyboard.press( 'Escape' );
+	await expect( dialog ).toBeHidden();
+	await expect( button ).toBeFocused();
+
+	await page.setViewportSize( { width: 390, height: 500 } );
+	await button.click();
+	const before = await placeOfPage( page );
+	const scrolled = () => frame.evaluate( ( { scrollTop } ) => scrollTop );
+	const box = await frame.boundingBox();
+	await page.mouse.move( box.x + 50, box.y + 50 );
+	await page.mouse.wheel( 0, 60 );
+	await expect.poll( scrolled ).toBeGreaterThan( 0 );
+	// With the focus on Close, and further than there is.
+	await page.keyboard.press( 'End' );
+	await page.keyboard.press( 'PageDown' );
+	await page.mouse.wheel( 0, 600 );
+	const last = await frame
+		.locator( '.gslider-before-after-image' )
+		.last()
+		.boundingBox();
+	expect( last.y + last.height ).toBeLessThan( 500 );
+	await page.keyboard.press( 'Home' );
+	await expect.poll( scrolled ).toBe( 0 );
+	await expect( close ).toBeInViewport( { ratio: 1 } );
+	expect( await placeOfPage( page ) ).toEqual( before );
 } );
 
 test( 'the words and the track of a fade come along', async ( { page } ) => {

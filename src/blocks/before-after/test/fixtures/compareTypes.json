@@ -75,7 +75,7 @@
 	},
 	"sideBySide": {
 		"class": "is-type-side-by-side",
-		"uses": [ "swapSides" ]
+		"uses": [ "swapSides", "expand" ]
 	},
 	"spotlight": {
 		"class": "is-type-spotlight",

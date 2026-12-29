@@ -9,8 +9,7 @@
 /**
  * `hover`: the comparison follows the mouse, one way of `moveOn`.
  * `labelPlace`: when and where the labels show on the picture.
- * `expand`: a button opens the comparison large. Side by Side has two pictures and
- * nothing to move: on a phone they would hardly get larger.
+ * `expand`: a button opens the comparison large.
  * `hero`: the content of a case can lie over the picture. The other types have
  * buttons or a track around it, two pictures, two handles, or a lens that goes
  * everywhere.
@@ -58,7 +57,7 @@ const USES: Record< CompareType, readonly Feature[] > = {
 		'labelPlace',
 		'expand',
 	],
-	sideBySide: [ 'swapSides' ],
+	sideBySide: [ 'swapSides', 'expand' ],
 	spotlight: [ 'expand' ],
 	// The before side is made from the after image.
 	filter: FEATURES.filter( ( feature ) => feature !== 'video' ),

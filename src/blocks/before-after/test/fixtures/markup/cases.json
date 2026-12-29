@@ -2913,5 +2913,66 @@
 				}
 			]
 		}
+	},
+	{
+		"name": "preset-side-by-side-standard",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"presetStyle": "side-by-side",
+			"presetLayout": "standard",
+			"compareType": "sideBySide",
+			"aspectRatio": {
+				"Desktop": "4/3",
+				"Tablet": "4/3",
+				"Mobile": "3/4"
+			},
+			"frameBorderRadiusDesktop": {
+				"top": "16",
+				"right": "16",
+				"bottom": "16",
+				"left": "16"
+			},
+			"frameBorderRadiusDesktopCssStyle": "16px 16px 16px 16px",
+			"frameBorderRadiusTablet": {
+				"top": "16",
+				"right": "16",
+				"bottom": "16",
+				"left": "16"
+			},
+			"frameBorderRadiusTabletCssStyle": "16px 16px 16px 16px",
+			"frameBorderRadiusMobile": {
+				"top": "16",
+				"right": "16",
+				"bottom": "16",
+				"left": "16"
+			},
+			"frameBorderRadiusMobileCssStyle": "16px 16px 16px 16px",
+			"sideGap": {
+				"Desktop": 56,
+				"Tablet": 40,
+				"Mobile": 12
+			},
+			"sideStack": false,
+			"showExpandButton": true,
+			"labelFontSize": {
+				"Desktop": "13",
+				"Tablet": "13",
+				"Mobile": "13"
+			},
+			"labelFontWeight": "700",
+			"labelTextTransform": "uppercase",
+			"labelLetterSpacing": {
+				"Desktop": "1",
+				"Tablet": "1",
+				"Mobile": "1"
+			},
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeUrl": "https://example.com/before.jpg",
+					"afterUrl": "https://example.com/after.jpg"
+				}
+			]
+		}
 	}
 ]

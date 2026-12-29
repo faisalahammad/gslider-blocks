@@ -6,6 +6,8 @@ import type { BeforeAfterAttributes, ImageSide, Side } from '../../types';
 export interface StageProps {
 	/** The images of the type, and the button that opens them large. */
 	images: ReactNode;
+	/** That button alone, or `false` without it. */
+	expandButton: ReactNode;
 	/** The image of one side alone. */
 	image: ( side: Side ) => ReactNode;
 	/** Width and height of the after image, as `aspect-ratio` takes them. Empty when they are not known. */
@@ -29,7 +31,11 @@ export interface StageProps {
 	attributes: Partial<
 		Pick<
 			BeforeAfterAttributes,
-			'handleShape' | 'handleIcon' | 'switchMode' | 'showPauseButton'
+			| 'handleShape'
+			| 'handleIcon'
+			| 'switchMode'
+			| 'showPauseButton'
+			| 'swapSides'
 		>
 	> &
 		SweepAttributes;

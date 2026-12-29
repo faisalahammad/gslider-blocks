@@ -1,7 +1,31 @@
+@use "../../../carousel/styles/focus-ring" as *;
+
 /*
  * The type Side by Side: two pictures next to each other, each below its label.
- * Nothing moves, so nothing here depends on a script.
+ * Nothing moves, so only the large view depends on a script.
  */
+
+$close: 48px;
+
+/* Weaker than the style of the block, which can come before this file. */
+.is-type-side-by-side .gslider-before-after-label {
+	position: static;
+	display: block;
+	width: fit-content;
+	max-width: 100%;
+	margin-block-end: 8px;
+	padding: 0;
+	border-radius: 4px;
+	background: none;
+	backdrop-filter: none;
+	color: inherit;
+	font-size: 14px;
+	line-height: 1.4;
+	white-space: normal;
+	overflow-wrap: anywhere;
+	pointer-events: auto;
+	opacity: 1;
+}
 
 .gslider-before-after-wrapper.is-type-side-by-side {
 
@@ -68,30 +92,79 @@
 		}
 	}
 
+	/*
+	 * The large view is as wide as the window allows, not as high: two pictures
+	 * are small in a low window. What is higher than it scrolls. The button that
+	 * closes it has a row of its own, and stays.
+	 */
+	.gslider-before-after-dialog {
+		width: min(1600px, 100vw - 32px);
+		padding-block-start: $close;
+
+		.gslider-before-after-frame {
+			max-height: calc(100vh - 32px - #{$close});
+			overflow: hidden auto;
+			overscroll-behavior: contain;
+			touch-action: pinch-zoom;
+
+			@supports (height: 1dvh) {
+				max-height: calc(100dvh - 32px - #{$close});
+			}
+
+			@media (max-width: 599px) {
+				grid-template-columns: minmax(0, 1fr);
+			}
+
+			/* A browser can give the focus to what scrolls. */
+			&:focus-visible {
+
+				@include focus-ring;
+			}
+		}
+
+		&.is-tall .gslider-before-after-frame {
+			touch-action: pan-y pinch-zoom;
+		}
+
+		&.is-zoomed .gslider-before-after-frame {
+			touch-action: auto;
+		}
+
+		/* The colors of the author are for the page, which is not this dark. */
+		.gslider-before-after-label {
+			padding: 0;
+			background: none;
+			color: #fff;
+		}
+
+		.gslider-before-after-close {
+			top: 0;
+			inset-inline-end: 0;
+		}
+	}
+
+	/* The button that opens both large stands on the picture, below the label. */
+	.gslider-before-after-side:has(> .gslider-before-after-expand) {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+
+		.gslider-before-after-label {
+			grid-row: 1;
+		}
+
+		.gslider-before-after-image {
+			grid-row: 2;
+		}
+
+		.gslider-before-after-expand {
+			grid-area: 2 / 1;
+		}
+	}
+
 	@media print {
 
 		.gslider-before-after-side {
 			break-inside: avoid;
 		}
 	}
-}
-
-/* Weaker than the style of the block, which can come before this file. */
-.is-type-side-by-side .gslider-before-after-label {
-	position: static;
-	display: block;
-	width: fit-content;
-	max-width: 100%;
-	margin-block-end: 8px;
-	padding: 0;
-	border-radius: 4px;
-	background: none;
-	backdrop-filter: none;
-	color: inherit;
-	font-size: 14px;
-	line-height: 1.4;
-	white-space: normal;
-	overflow-wrap: anywhere;
-	pointer-events: auto;
-	opacity: 1;
 }

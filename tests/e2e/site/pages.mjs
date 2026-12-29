@@ -150,6 +150,7 @@ const EDITORIAL = presetValues( 'slider-editorial' );
 const TRACK = presetValues( 'fade-track' );
 const SWITCH = presetValues( 'fade-switch' );
 const SPOTLIGHT = presetValues( 'spotlight-standard' );
+const SIDE_BY_SIDE = presetValues( 'side-by-side-standard' );
 
 /** A frame that is narrower than the block. */
 const NARROW = {
@@ -1924,6 +1925,31 @@ const PAGES = {
 		} ),
 		SPACER,
 	],
+	'before-after-preset-side-by-side': [
+		comparison(
+			SIDE_BY_SIDE,
+			{ captionHtml: 'The arch before and after the work.' }
+		),
+		comparison(
+			{
+				...SIDE_BY_SIDE,
+				beforeLabel:
+					'Before the work on the arch and its columns had begun',
+				swapSides: true,
+				frameBorder: 'solid',
+				frameBorderDesktop: {
+					top: '4',
+					right: '30',
+					bottom: '40',
+					left: '0',
+				},
+				frameBorderDesktopCssStyle: '4px 30px 40px 0',
+				watermarkType: 'text',
+				watermarkText: 'Studio',
+			}
+		),
+		SPACER,
+	],
 	'before-after-swapped': [ comparison( { swapSides: true } ) ],
 	// One in a closed Details block, one in a Group that the test shows.
 	'before-after-hidden': [
@@ -2143,8 +2169,8 @@ const PAGES = {
 		'<!-- wp:html --><div style="height: 1500px"></div><!-- /wp:html -->',
 	],
 	// Comparisons that open large: a wipe, a fade, an up/down one, a switch, one that
-	// travels by itself, a wipe in a right-to-left element, and the other types: Side
-	// by Side has no large view. Text above and below, so that the page can scroll.
+	// travels by itself, a wipe in a right-to-left element, and the other
+	// types. Text above and below, so that the page can scroll.
 	'before-after-expand': [
 		'<!-- wp:html --><p style="height:900px">Above</p><!-- /wp:html -->',
 		comparison( { showExpandButton: true } ),

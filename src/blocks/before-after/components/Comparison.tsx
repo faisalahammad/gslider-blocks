@@ -147,6 +147,7 @@ const Comparison = ( {
 	const isExpandable =
 		usesFeature( compareType, 'expand' ) &&
 		attributes.showExpandButton === true;
+	const expandButton = isExpandable && <ExpandButton />;
 	const Stage = STAGES[ compareType ];
 
 	const picture = (
@@ -157,9 +158,10 @@ const Comparison = ( {
 					{ isThree && image( 'middle' ) }
 					{ image( 'after' ) }
 					{ videos && <PlayButton caseName={ caseName } /> }
-					{ isExpandable && <ExpandButton /> }
+					{ expandButton }
 				</>
 			}
+			expandButton={ expandButton }
 			image={ image }
 			ratio={
 				images.after.width && images.after.height

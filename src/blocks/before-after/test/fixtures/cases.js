@@ -435,4 +435,15 @@ export default [
 			),
 		},
 	},
+	{
+		name: 'preset-side-by-side-standard',
+		attributes: {
+			...defaults,
+			...buildPresetUpdates(
+				'side-by-side',
+				defaults,
+				BEFORE_AFTER_PRESETS
+			),
+		},
+	},
 ];

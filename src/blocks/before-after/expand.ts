@@ -18,8 +18,14 @@ const CLOSE = '.gslider-before-after-close';
 /** Of a divider, or of the lens of a Spotlight. */
 const RANGE = 'input[type="range"]';
 
-/** Width by height of the frame. The stylesheet makes the dialog fit with it. */
+/** Width by height of the frame, or of one of two images. The stylesheet makes the dialog fit with it. */
 const RATIO = '--gslider-ba-ratio';
+
+/** One of two images next to each other: the frame has another ratio than they. */
+const SIDE_IMAGE = '.gslider-before-after-side .gslider-before-after-image';
+
+/** The frame is higher than the window, and its style lets it scroll. */
+const TALL = 'is-tall';
 
 /** Hides the ring after a press, as for the divider, until a key is used. */
 const POINTER_FOCUS = 'is-pointer-focus';
@@ -191,6 +197,29 @@ const holdPlace = ( frame: HTMLElement ) => {
 };
 
 /**
+ * How far a key scrolls a frame that is higher than the window.
+ *
+ * @param event          The key.
+ * @param event.key
+ * @param event.shiftKey
+ * @param frame          The frame.
+ * @return Distance in px, 0 for a key to the side.
+ */
+const scrollOf = ( { key, shiftKey }: KeyboardEvent, frame: HTMLElement ) => {
+	const page = frame.clientHeight * 0.85;
+	const distances: Record< string, number > = {
+		' ': shiftKey ? -page : page,
+		PageUp: -page,
+		PageDown: page,
+		Home: -frame.scrollHeight,
+		End: frame.scrollHeight,
+		ArrowUp: -40,
+		ArrowDown: 40,
+	};
+	return distances[ key ] ?? 0;
+};
+
+/**
  * Keeps the page behind the dialog still. Nothing is written on the page: without
  * its scroll bar it would shift, and a slider takes a changed attribute of an
  * element around it for an update, and can go to another slide. The stylesheet
@@ -198,16 +227,22 @@ const holdPlace = ( frame: HTMLElement ) => {
  * with the same wheel and the same finger.
  *
  * @param dialog The dialog.
+ * @param frame  The frame, which can scroll itself when it is too high.
  * @return Function that lets the page scroll again.
  */
-const holdPage = ( dialog: HTMLElement ) => {
+const holdPage = ( dialog: HTMLElement, frame: HTMLElement ) => {
 	const view = dialog.ownerDocument.defaultView ?? window;
 	const zoom = view.visualViewport;
 	const onZoom = () =>
 		dialog.classList.toggle( ZOOMED, ( zoom?.scale ?? 1 ) > 1.01 );
 	const onWheel = ( event: WheelEvent ) => {
+		const { classList } = dialog;
+		const isUsed =
+			classList.contains( ZOOMED ) ||
+			( classList.contains( TALL ) &&
+				frame.contains( event.target as Node ) );
 		// With Ctrl it is a zoom, as is a pinch on a touchpad.
-		if ( ! event.ctrlKey && ! dialog.classList.contains( ZOOMED ) ) {
+		if ( ! event.ctrlKey && ! isUsed ) {
 			event.preventDefault();
 		}
 	};
@@ -221,6 +256,10 @@ const holdPage = ( dialog: HTMLElement ) => {
 		const isShortcut = event.altKey || event.metaKey;
 		if ( SCROLL_KEYS.includes( event.key ) && ! isUsed && ! isShortcut ) {
 			event.preventDefault();
+			// From the Close button too, which stands beside the frame.
+			if ( dialog.classList.contains( TALL ) ) {
+				frame.scrollTop += scrollOf( event, frame );
+			}
 			// After a press on the picture the focus is on the page, and a slider
 			// there would move.
 			if ( ! isInside ) {
@@ -266,12 +305,18 @@ const initExpand = ( wrapper: HTMLElement, button: HTMLElement ) => {
 
 	// Another device can have another ratio, and an image can arrive late.
 	let ratio = 0;
+	const picture = frame.querySelector< HTMLElement >( SIDE_IMAGE ) ?? frame;
 	const tellRatio = () => {
-		const now = ratioOf( frame );
+		const now = ratioOf( picture );
 		if ( now && Math.abs( now / ratio - 1 ) > SAME ) {
 			ratio = now;
 			dialog.style.setProperty( RATIO, String( +now.toFixed( 4 ) ) );
 		}
+		dialog.classList.toggle(
+			TALL,
+			frame.scrollHeight > frame.clientHeight &&
+				view.getComputedStyle( frame ).overflowY === 'auto'
+		);
 	};
 
 	const open = ( { detail }: MouseEvent ) => {
@@ -286,13 +331,14 @@ const initExpand = ( wrapper: HTMLElement, button: HTMLElement ) => {
 		const releases = [
 			holdPosition( frame ),
 			holdAutoplay( frame ),
-			holdPage( dialog ),
+			holdPage( dialog, frame ),
 			holdPlace( frame ),
 		];
 		const sizes = new view.ResizeObserver( tellRatio );
 		sizes.observe( frame );
 		putBack = () => {
 			putBack = null;
+			dialog.classList.remove( TALL );
 			sizes.disconnect();
 			placeholder.replaceWith( ...parts );
 			releases.forEach( ( release ) => release() );

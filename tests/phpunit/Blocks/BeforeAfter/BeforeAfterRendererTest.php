@@ -2045,7 +2045,7 @@ class BeforeAfterRendererTest {
 	 * @return void
 	 */
 	public function test_expand(): void {
-		foreach ( array( array(), array( 'compareType' => 'fade' ), array( 'compareType' => 'switch' ), array( 'autoSweep' => true ), array( 'compareType' => 'diagonal' ), array( 'compareType' => 'three' ), array( 'compareType' => 'spotlight' ), array( 'compareType' => 'filter' ) ) as $type ) {
+		foreach ( array( array(), array( 'compareType' => 'fade' ), array( 'compareType' => 'switch' ), array( 'autoSweep' => true ), array( 'compareType' => 'diagonal' ), array( 'compareType' => 'three' ), array( 'compareType' => 'spotlight' ), array( 'compareType' => 'filter' ), array( 'compareType' => 'sideBySide' ) ) as $type ) {
 			$item = array( 'captionHtml' => 'The kitchen', 'middleUrl' => 'https://example.com/middle.jpg' );
 			$old  = $this->render( $item, $type );
 			foreach ( array( false, 'true', 1, null, array( true ) ) as $value ) {
@@ -2068,8 +2068,8 @@ class BeforeAfterRendererTest {
 			$this->assert_same( 1, preg_match( '~is-after"[^>]*>' . preg_quote( $button, '~' ) . '~', $html ), 'The button follows the images in the frame' );
 		}
 
-		$type = array( 'compareType' => 'sideBySide' );
-		$this->assert_same( $this->render( array(), $type ), $this->render( array(), $type + array( 'showExpandButton' => true ) ), 'Side by Side has no large view' );
+		$html = $this->render( array(), array( 'compareType' => 'sideBySide', 'swapSides' => true, 'showExpandButton' => true ) );
+		$this->assert_same( 1, preg_match( '~is-before"[^>]*><button[^>]*expand~', $html ), 'Swapped images have the button in their end corner too' );
 	}
 
 	/**

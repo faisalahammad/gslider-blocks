@@ -2384,7 +2384,7 @@ var USES = {
     "labelPlace",
     "expand"
   ],
-  sideBySide: ["swapSides"],
+  sideBySide: ["swapSides", "expand"],
   spotlight: ["expand"],
   // The before side is made from the after image.
   filter: FEATURES.filter((feature) => feature !== "video")

@@ -9,7 +9,8 @@
   "presets": [
     "slider",
     "fade",
-    "spotlight"
+    "spotlight",
+    "side-by-side"
   ],
   "allowedEffects": {},
   "totalAttributes": 475,
