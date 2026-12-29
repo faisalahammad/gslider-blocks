@@ -12,6 +12,7 @@ import type { StageProps } from './types';
  * @param props.images     Both images.
  * @param props.labels     The label of each side, or `null`.
  * @param props.watermark  The mark over both images.
+ * @param props.frameData  What the script of two videos reads from the frame.
  * @param props.start      Start position on the desktop.
  * @param props.caseName   Name of the case, one of several.
  * @param props.valueText  Value text of the control.
@@ -22,13 +23,17 @@ const WipeStage = ( {
 	images,
 	labels,
 	watermark,
+	frameData,
 	caseName,
 	start,
 	valueText,
 	attributes,
 }: StageProps ) => (
 	// A press in here moves the divider, not the slide around it.
-	<div className="gslider-before-after-frame swiper-no-swiping">
+	<div
+		className="gslider-before-after-frame swiper-no-swiping"
+		{ ...frameData }
+	>
 		{ images }
 		{ labels && (
 			<>

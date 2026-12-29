@@ -2275,7 +2275,8 @@ const PAGES = {
 		),
 	],
 	// Two videos under one divider: with every button, a fade, in a right-to-left
-	// element, one that goes up and down, and the two other types that can have them.
+	// element, one that goes up and down, the two other types that can have them, and
+	// one that starts by itself and loops.
 	'before-after-video': [
 		videos( {
 			...SWEEP,
@@ -2319,6 +2320,17 @@ const PAGES = {
 				},
 				HERO
 			)
+		),
+		videos( { compareType: 'fade', videoAutoplay: true, videoLoop: true } ),
+		// Two cases with a window between them.
+		comparisons(
+			{
+				videoAutoplay: true,
+				videoLoop: true,
+				casesGap: { Desktop: 1500, Tablet: '', Mobile: '' },
+			},
+			VIDEOS,
+			VIDEOS
 		),
 	],
 	// Saved in the editor: a Flexi Content slider with the keyboard on. Two slides

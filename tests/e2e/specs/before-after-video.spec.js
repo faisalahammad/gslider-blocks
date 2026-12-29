@@ -1,6 +1,6 @@
 /**
  * A Before/After comparison of two video files: one button plays and pauses
- * both, and the divider works all the time. On Linux, WebKit plays no video
+ * both, they stay in step, and the divider works all the time. On Linux, WebKit plays no video
  * files.
  */
 const { test, expect } = require( '../slider' );
@@ -15,6 +15,8 @@ const [ WIPE, FADE, MIRRORED, UPRIGHT, DIAGONAL, CURVE ] = [ 0, 1, 2, 3, 4, 5 ];
 const CASES = 6;
 /** With the content over the picture: at the bottom, and at the top. */
 const [ HERO, HERO_TOP, HERO_UPRIGHT, HERO_TOP_UPRIGHT ] = [ 7, 8, 9, 10 ];
+/** It starts by itself and loops, and so do two cases that are far apart. */
+const [ LOOP, FAR_APART ] = [ 11, 12 ];
 
 const at = async ( page, index ) => {
 	await page.goto( '/before-after-video/' );
@@ -102,6 +104,8 @@ for ( const [ name, index ] of Object.entries( {
 }
 
 test( 'of two cases each one plays alone', async ( { page } ) => {
+	// Both in view: one that is scrolled away pauses.
+	await page.setViewportSize( { width: 1280, height: 1200 } );
 	const { root } = await at( page, CASES );
 	const [ first, second ] = await root
 		.locator( '.gslider-before-after-case' )
@@ -170,6 +174,139 @@ test( 'the button works in the large view, also by key', async ( { page } ) => {
 	await page.keyboard.press( ' ' );
 	await expectPlaying( videos );
 	await page.keyboard.press( 'Enter' );
+	await expectPaused( videos );
+} );
+
+const differenceOf = async ( videos ) => {
+	const [ first, second ] = await statesOf( videos );
+	return Math.abs( first.currentTime - second.currentTime );
+};
+
+// Out of view. Gives back the way to it.
+const lookAway = async ( page, frame ) => {
+	await page.evaluate( () => window.scrollTo( 0, 0 ) );
+	await expect( frame ).not.toBeInViewport();
+	await page.waitForTimeout( 500 );
+	return () => frame.scrollIntoViewIfNeeded();
+};
+
+test( 'with both options they start in view and stay in step over two loops, and the button stops them', async ( {
+	page,
+} ) => {
+	const { frame, videos, button } = await at( page, LOOP );
+	await expectPlaying( videos );
+	await expect( button ).toHaveAccessibleName( 'Pause videos' );
+	await videos.first().evaluate(
+		( video ) =>
+			new Promise( ( resolve ) => {
+				let loops = 0;
+				video.addEventListener( 'ended', () => {
+					if ( ++loops === 2 ) {
+						resolve();
+					}
+				} );
+			} )
+	);
+	await expectPlaying( videos );
+	expect( await differenceOf( videos ) ).toBeLessThan( 0.1 );
+
+	const back = await lookAway( page, frame );
+	await expectPaused( videos );
+	await back();
+	await expectPlaying( videos );
+
+	await button.click();
+	await expectPaused( videos );
+	await (
+		await lookAway( page, frame )
+	)();
+	await page.waitForTimeout( 1000 );
+	await expectPaused( videos );
+	await expect( button ).toHaveAccessibleName( 'Play videos' );
+} );
+
+test( 'of two cases only the one in view plays, and a pause is for one alone', async ( {
+	page,
+} ) => {
+	const { root } = await at( page, FAR_APART );
+	const [ first, second ] = await root
+		.locator( '.gslider-before-after-case' )
+		.all();
+	const show = ( one ) =>
+		one.locator( '.gslider-before-after-frame' ).evaluate( ( element ) =>
+			element.scrollIntoView( {
+				block: 'center',
+				behavior: 'instant',
+			} )
+		);
+	const expectOnly = async ( one, other ) => {
+		await expectPlaying( one.locator( 'video' ) );
+		await expectPaused( other.locator( 'video' ) );
+	};
+	await expectOnly( first, second );
+	await show( second );
+	await expectOnly( second, first );
+	await second.locator( '.gslider-before-after-play' ).click();
+	await show( first );
+	await expectOnly( first, second );
+	await show( second );
+	await page.waitForTimeout( 1000 );
+	await expectPaused( second.locator( 'video' ) );
+	await expectPaused( first.locator( 'video' ) );
+} );
+
+test( 'nothing starts by itself for less motion, but the button plays', async ( {
+	page,
+} ) => {
+	await page.emulateMedia( { reducedMotion: 'reduce' } );
+	const { videos, button } = await at( page, LOOP );
+	await page.waitForTimeout( 1500 );
+	await expectPaused( videos );
+	await button.click();
+	await expectPlaying( videos );
+} );
+
+for ( const [ late, side ] of [ 'first', 'second' ].entries() ) {
+	test( `both wait while the ${ side } has nothing to show`, async ( {
+		page,
+	} ) => {
+		const { videos, button } = await at( page, FADE );
+		await button.click();
+		await expectPlaying( videos );
+		// A browser tells this of a file that arrives too slowly.
+		const setLoaded = ( isLoaded ) =>
+			videos.nth( late ).evaluate( ( video, isOn ) => {
+				if ( isOn ) {
+					delete video.readyState;
+				} else {
+					Object.defineProperty( video, 'readyState', {
+						value: 2,
+						configurable: true,
+					} );
+				}
+			}, isLoaded );
+		await setLoaded( false );
+		await expect
+			.poll( async () =>
+				( await statesOf( videos ) ).map( ( { paused } ) => paused )
+			)
+			.toEqual( [ true, true ] );
+		await expect( button ).toHaveAccessibleName( 'Pause videos' );
+		await setLoaded( true );
+		await expectPlaying( videos );
+		expect( await differenceOf( videos ) ).toBeLessThan( 0.1 );
+	} );
+}
+
+test( 'the button leaves with a file that does not load', async ( {
+	page,
+} ) => {
+	const { videos, button } = await at( page, FADE );
+	await videos.nth( 1 ).evaluate( ( video ) => {
+		// An image.
+		video.src = video.poster;
+	} );
+	await expect( button ).toBeHidden();
 	await expectPaused( videos );
 } );
 

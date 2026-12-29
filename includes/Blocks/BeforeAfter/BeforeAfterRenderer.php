@@ -593,6 +593,7 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
             $start = self::start_positions( $attributes )['desktop'];
 
             $labels = false !== ( $attributes['showLabels'] ?? true ) ? $names : array();
+            $data   = $videos ? VideoPair::frame_attributes( $attributes ) : '';
 
             $is_expandable = CompareType::uses( $type, 'expand' ) && true === ( $attributes['showExpandButton'] ?? false );
             $middle        = 'three' === $type ? self::render_image( $item, 'middle', $size, $attributes ) : '';
@@ -600,7 +601,7 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
 
             switch ( $type ) {
                 case 'fade':
-                    $picture = self::render_fade( $images, $labels, $start, $value_text, $attributes, $case_name );
+                    $picture = self::render_fade( $images, $labels, $start, $value_text, $attributes, $case_name, $data );
                     break;
                 case 'switch':
                     $picture = self::render_switch( $images, $labels, $names, $attributes );
@@ -618,7 +619,7 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
                 case 'curve':
                 case 'filter': // The stylesheet has the filter.
                 default:
-                    $picture = self::render_wipe( $images, $labels, $start, $value_text, $attributes, $case_name );
+                    $picture = self::render_wipe( $images, $labels, $start, $value_text, $attributes, $case_name, $data );
             }
 
             if ( '' !== $content ) {
@@ -666,12 +667,13 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
          * @param string                $value_text Value text with `{value}` in it.
          * @param array                 $attributes Block attributes.
          * @param string                $case_name  Its name in a list of cases, or an empty string for the only one.
+         * @param string                $data       What the script of two videos reads from the frame.
          * @return string The frame.
          */
-        private static function render_wipe( string $images, array $labels, int $start, string $value_text, array $attributes, string $case_name ): string {
+        private static function render_wipe( string $images, array $labels, int $start, string $value_text, array $attributes, string $case_name, string $data ): string {
             $name = self::control_name( __( 'Compare before and after', 'gslider-blocks' ), $case_name );
             // Swiper leaves a press alone that starts in an element with its class: in a slide, a drag moves the divider only.
-            $output = '<div class="gslider-before-after-frame swiper-no-swiping">' . $images . self::render_labels( $labels ) . self::render_watermark( $attributes );
+            $output = '<div class="gslider-before-after-frame swiper-no-swiping"' . $data . '>' . $images . self::render_labels( $labels ) . self::render_watermark( $attributes );
             // The divider follows the input: the focus ring of the handle needs this order.
             $output .= self::render_range( 'gslider-before-after-range', $start, $value_text, $name );
             return $output . self::render_divider( $attributes ) . self::render_pause_button( $attributes ) . '</div>';
@@ -757,11 +759,12 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
          * @param string                $value_text Value text with `{value}` in it.
          * @param array                 $attributes Block attributes.
          * @param string                $case_name  Its name in a list of cases, or an empty string for the only one.
+         * @param string                $data       What the script of two videos reads from the frame.
          * @return string The frame and what is under it.
          */
-        private static function render_fade( string $images, array $labels, int $start, string $value_text, array $attributes, string $case_name ): string {
+        private static function render_fade( string $images, array $labels, int $start, string $value_text, array $attributes, string $case_name, string $data ): string {
             $name   = self::control_name( __( 'Compare before and after', 'gslider-blocks' ), $case_name );
-            $output = '<div class="gslider-before-after-frame swiper-no-swiping">' . $images;
+            $output = '<div class="gslider-before-after-frame swiper-no-swiping"' . $data . '>' . $images;
             if ( ! $labels ) {
                 return $output . self::render_watermark( $attributes ) . self::render_pause_button( $attributes ) . '</div>' . self::render_range( 'gslider-before-after-range swiper-no-swiping', $start, $value_text, $name );
             }

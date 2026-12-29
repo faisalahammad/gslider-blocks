@@ -279,6 +279,8 @@ return [
 		'Mobile' => 4,
 	],
 	'showPauseButton' => true,
+	'videoAutoplay' => false,
+	'videoLoop' => false,
 	'watermarkType' => 'none',
 	'watermarkText' => '',
 	'watermarkImageId' => 0,

@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 if ( ! class_exists( VideoPair::class, false ) ) {
 
     /**
-     * The videos take the place of the images, with the same classes. Nothing plays by itself: one button plays both.
+     * The videos take the place of the images, with the same classes. One button plays and pauses both.
      *
      * @since 1.2.6
      */
@@ -79,6 +79,19 @@ if ( ! class_exists( VideoPair::class, false ) ) {
             $output .= '' !== $image['alt'] ? ' aria-label="' . esc_attr( $image['alt'] ) . '"' : ' aria-hidden="true"';
             $output .= '' !== $style ? ' style="' . esc_attr( $style ) . '"' : '';
             return $output . ' muted playsinline preload="metadata"></video>';
+        }
+
+        /**
+         * What the script reads from the frame of two videos.
+         *
+         * @since 1.2.6
+         *
+         * @param array $attributes Block attributes.
+         * @return string Attributes for the frame, or an empty string with both options off.
+         */
+        public static function frame_attributes( array $attributes ): string {
+            return ( true === ( $attributes['videoAutoplay'] ?? false ) ? ' data-video-autoplay=""' : '' )
+                . ( true === ( $attributes['videoLoop'] ?? false ) ? ' data-video-loop=""' : '' );
         }
 
         /**

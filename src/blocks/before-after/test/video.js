@@ -22,6 +22,7 @@ import { addFilter, removeFilter } from '@wordpress/hooks';
 import VideoPickers from '../inspector/general/VideoPickers';
 import { completeItem, setImage, setVideo } from '../items';
 import { startVideos } from '../video';
+import { correctionFor, FAR, NEAR, NUDGE } from '../videoSync';
 import videosOf from '../videosOf';
 import cases from './fixtures/markup/cases.json';
 
@@ -43,6 +44,15 @@ describe( 'the button of the page', () => {
 			duration: { value: duration, configurable: true },
 			paused: { get: () => state.paused, configurable: true },
 			ended: { get: () => state.ended, configurable: true },
+			// All of it has loaded, unless a test says otherwise.
+			readyState: { value: 4, writable: true, configurable: true },
+			networkState: { value: 1, writable: true, configurable: true },
+			seeking: { value: false, writable: true, configurable: true },
+			seekable: {
+				value: { length: 1, start: () => 0, end: () => duration },
+				writable: true,
+				configurable: true,
+			},
 			currentTime: {
 				configurable: true,
 				get: () => state.time,
@@ -75,18 +85,23 @@ describe( 'the button of the page', () => {
 	const paused = () => [ first.paused, second.paused ];
 	const name = () => button.getAttribute( 'aria-label' );
 
-	beforeEach( () => {
-		document.body.innerHTML = `<div>
+	const start = ( data = '' ) => {
+		stop?.();
+		document.body.innerHTML = `<div><div class="gslider-before-after-frame" ${ data }>
 			<video class="gslider-before-after-image is-before"></video>
 			<video class="gslider-before-after-image is-after"></video>
 			<button class="gslider-before-after-play" aria-label="Play" data-label-play="Play" data-label-pause="Pause" hidden></button>
-		</div>`;
+		</div></div>`;
 		button = document.querySelector( 'button' );
 		[ first, second ] = document.querySelectorAll( 'video' );
 		makePlayable( first, 5 );
 		makePlayable( second, 5 );
 		stop = startVideos( document.body.firstElementChild );
-	} );
+	};
+
+	beforeEach( () => start() );
+
+	afterEach( () => stop() );
 
 	it( 'shows itself and plays nothing', () => {
 		expect( button.hidden ).toBe( false );
@@ -116,6 +131,29 @@ describe( 'the button of the page', () => {
 		expect( second.style.aspectRatio ).toBe( '600 / 400' );
 	} );
 
+	it( 'jumps to nothing at a press when both are at one time', async () => {
+		await press();
+		await press();
+		first.currentTime = 2;
+		second.currentTime = 2.01;
+		await press();
+		expect( second.currentTime ).toBe( 2.01 );
+	} );
+
+	it( 'jumps only to the beginning where a server allows no jump', async () => {
+		// As a browser tells it: any other time would end at 0.
+		second.seekable = { length: 1, start: () => 0, end: () => 0 };
+		first.currentTime = 2;
+		second.currentTime = 1;
+		await press();
+		expect( second.currentTime ).toBe( 1 );
+		expect( paused() ).toEqual( [ false, false ] );
+		first.end();
+		await press();
+		expect( [ first.currentTime, second.currentTime ] ).toEqual( [ 0, 0 ] );
+		expect( paused() ).toEqual( [ false, false ] );
+	} );
+
 	it.each( [ 'first', 'second' ] )(
 		'leaves both paused when the browser refuses the %s',
 		async ( which ) => {
@@ -135,7 +173,7 @@ describe( 'the button of the page', () => {
 		await press();
 		await press();
 		await press();
-		refuse( new Error( 'interrupted' ) );
+		refuse( new window.DOMException( 'interrupted', 'AbortError' ) );
 		await settle();
 		expect( paused() ).toEqual( [ false, false ] );
 		expect( name() ).toBe( 'Pause' );
@@ -182,12 +220,344 @@ describe( 'the button of the page', () => {
 		expect( paused() ).toEqual( [ true, true ] );
 	} );
 
+	it( 'hides itself when a file does not load', async () => {
+		await press();
+		second.dispatchEvent( new window.Event( 'error' ) );
+		expect( paused() ).toEqual( [ true, true ] );
+		expect( button.hidden ).toBe( true );
+		// It can fail before the script runs.
+		Object.defineProperty( second, 'error', { value: {} } );
+		startVideos( document.body.firstElementChild );
+		expect( button.hidden ).toBe( true );
+	} );
+
+	describe( 'in step', () => {
+		beforeEach( () =>
+			jest.useFakeTimers( { doNotFake: [ 'setTimeout' ] } )
+		);
+		afterEach( () => jest.useRealTimers() );
+
+		const look = async () => {
+			jest.advanceTimersByTime( 250 );
+			await settle();
+		};
+
+		it( 'corrects the second by its rate or a jump, and never the first', async () => {
+			await press();
+			first.currentTime = 2;
+			for ( const [ time, rate, end ] of [
+				[ 2.03, 1, 2.03 ],
+				[ 2.1, 1 - NUDGE, 2.1 ],
+				[ 2, 1, 2 ],
+				[ 1.9, 1 + NUDGE, 1.9 ],
+				[ 2.9, 1 + NUDGE, 2 ],
+			] ) {
+				second.currentTime = time;
+				await look();
+				expect( [ second.playbackRate, second.currentTime ] ).toEqual( [
+					rate,
+					end,
+				] );
+			}
+			expect( [ first.playbackRate, first.currentTime ] ).toEqual( [
+				1, 2,
+			] );
+			await press();
+			expect( second.playbackRate ).toBe( 1 );
+		} );
+
+		it( 'does not jump again and again where a server allows no jump', async () => {
+			await press();
+			first.currentTime = 3;
+			const jump = jest.fn();
+			Object.defineProperty( second, 'currentTime', {
+				get: () => 0,
+				set: jump,
+			} );
+			await look();
+			await look();
+			expect( jump ).toHaveBeenCalledTimes( 1 );
+			expect( paused() ).toEqual( [ false, false ] );
+		} );
+
+		it( 'leaves a drift alone where a server allows no jump', async () => {
+			await press();
+			first.currentTime = 3;
+			second.currentTime = 1;
+			second.seekable = { length: 1, start: () => 0, end: () => 0 };
+			await look();
+			expect( second.currentTime ).toBe( 1 );
+			expect( paused() ).toEqual( [ false, false ] );
+		} );
+
+		const loaded = ( end ) => ( {
+			networkState: 2,
+			buffered: { length: 1, start: () => 0, end: () => end },
+		} );
+		const change = ( video, values ) =>
+			Object.entries( values ).forEach( ( [ key, value ] ) =>
+				Object.defineProperty( video, key, {
+					value,
+					configurable: true,
+				} )
+			);
+
+		it.each( [
+			[ 'first', 'has no data', { readyState: 2 }, { readyState: 4 } ],
+			[ 'second', 'has no data', { readyState: 2 }, { readyState: 4 } ],
+			[ 'first', 'jumps', { seeking: true }, { seeking: false } ],
+			[ 'second', 'jumps', { seeking: true }, { seeking: false } ],
+			// WebKit counts the time on, and says nothing.
+			[
+				'first',
+				'is at the end of its data',
+				loaded( 2.2 ),
+				loaded( 3 ),
+			],
+			[
+				'second',
+				'is at the end of its data',
+				loaded( 2.2 ),
+				loaded( 3 ),
+			],
+		] )( 'both wait while the %s %s', async ( which, why, late, ready ) => {
+			const video = which === 'first' ? first : second;
+			await press();
+			first.currentTime = 2;
+			second.currentTime = 2;
+			change( video, late );
+			await look();
+			expect( paused() ).toEqual( [ true, true ] );
+			expect( name() ).toBe( 'Pause' );
+			change( video, ready );
+			await look();
+			expect( paused() ).toEqual( [ false, false ] );
+		} );
+
+		it( 'both wait for a second of data, but not for more than there is', async () => {
+			await press();
+			change( second, loaded( 0.2 ) );
+			await look();
+			change( second, loaded( 0.9 ) );
+			await look();
+			expect( paused() ).toEqual( [ true, true ] );
+			first.currentTime = 4.5;
+			second.currentTime = 4.5;
+			change( second, loaded( 5 ) );
+			await look();
+			expect( paused() ).toEqual( [ false, false ] );
+		} );
+
+		it( 'a press ends the wait', async () => {
+			await press();
+			change( second, { readyState: 1 } );
+			await look();
+			await press();
+			change( second, { readyState: 4 } );
+			await look();
+			expect( paused() ).toEqual( [ true, true ] );
+			expect( name() ).toBe( 'Play' );
+		} );
+	} );
+
+	it( 'with the loop, both start again together at the end of the first', async () => {
+		start( 'data-video-loop' );
+		makePlayable( second, 3 );
+		await press();
+		second.end();
+		first.end();
+		await settle();
+		expect( [ first.currentTime, second.currentTime ] ).toEqual( [ 0, 0 ] );
+		expect( paused() ).toEqual( [ false, false ] );
+		expect( name() ).toBe( 'Pause' );
+		await press();
+		expect( paused() ).toEqual( [ true, true ] );
+	} );
+
+	describe( 'in and out of view', () => {
+		let isHidden = false;
+		let isReduced = false;
+		let tellMotion;
+		let tellView;
+
+		const view = async ( part, height = 100 ) => {
+			tellView( [
+				{
+					isIntersecting: part > 0,
+					intersectionRatio: part,
+					intersectionRect: { height },
+				},
+			] );
+			await settle();
+		};
+		const tab = async ( isOff ) => {
+			isHidden = isOff;
+			document.dispatchEvent( new window.Event( 'visibilitychange' ) );
+			await settle();
+		};
+		const PLAYS = [ false, false ];
+		const STANDS = [ true, true ];
+
+		beforeEach( () => {
+			isReduced = false;
+			Object.defineProperty( document, 'hidden', {
+				configurable: true,
+				get: () => isHidden,
+			} );
+			window.IntersectionObserver = class {
+				constructor( callback ) {
+					tellView = callback;
+				}
+				observe() {}
+				disconnect() {}
+			};
+			window.matchMedia = () => ( {
+				matches: isReduced,
+				addEventListener: ( type, listener ) =>
+					( tellMotion = ( matches ) => listener( { matches } ) ),
+				removeEventListener: () => {},
+			} );
+			start();
+		} );
+
+		afterEach( () => {
+			stop();
+			isHidden = false;
+			delete document.hidden;
+			delete window.IntersectionObserver;
+			delete window.matchMedia;
+		} );
+
+		it( 'waits out of view and in a hidden tab, and goes on after it', async () => {
+			await view( 1 );
+			expect( paused() ).toEqual( STANDS );
+			await press();
+			await view( 0 );
+			expect( paused() ).toEqual( STANDS );
+			expect( name() ).toBe( 'Pause' );
+			await view( 0.1 );
+			expect( paused() ).toEqual( PLAYS );
+			// A phone pauses them first, and tells after it.
+			isHidden = true;
+			first.pause();
+			await tab( true );
+			expect( paused() ).toEqual( STANDS );
+			await tab( false );
+			expect( paused() ).toEqual( PLAYS );
+		} );
+
+		it( 'waits while a style hides it', async () => {
+			let isShown = true;
+			document.querySelector(
+				'.gslider-before-after-frame'
+			).checkVisibility = () => isShown;
+			await view( 1 );
+			await press();
+			isShown = false;
+			await new Promise( ( resolve ) => setTimeout( resolve, 450 ) );
+			expect( paused() ).toEqual( STANDS );
+			isShown = true;
+			await new Promise( ( resolve ) => setTimeout( resolve, 450 ) );
+			expect( paused() ).toEqual( PLAYS );
+		} );
+
+		it( 'starts by itself with half of it in view, only with that option', async () => {
+			await view( 1 );
+			expect( paused() ).toEqual( STANDS );
+			start( 'data-video-autoplay' );
+			await view( 0.4 );
+			expect( paused() ).toEqual( STANDS );
+			await view( 0.5 );
+			expect( paused() ).toEqual( PLAYS );
+			expect( name() ).toBe( 'Pause' );
+		} );
+
+		it( 'starts by itself when a tall one fills half of the window', async () => {
+			start( 'data-video-autoplay' );
+			await view( 0.2, window.innerHeight / 2 );
+			expect( paused() ).toEqual( PLAYS );
+		} );
+
+		it( 'never starts again by itself after a pause of the visitor', async () => {
+			start( 'data-video-autoplay data-video-loop' );
+			await view( 1 );
+			await press();
+			for ( const change of [
+				() => view( 0 ),
+				() => view( 1 ),
+				() => tab( true ),
+				() => tab( false ),
+				() => tellMotion( true ),
+				() => tellMotion( false ),
+			] ) {
+				await change();
+				expect( paused() ).toEqual( STANDS );
+				expect( name() ).toBe( 'Play' );
+			}
+		} );
+
+		it( 'starts by itself only once without the loop, and not after a refusal', async () => {
+			start( 'data-video-autoplay' );
+			await view( 1 );
+			first.end();
+			await view( 0 );
+			await view( 1 );
+			expect( paused() ).toEqual( STANDS );
+			start( 'data-video-autoplay' );
+			first.play.mockRejectedValueOnce( new Error( 'refused' ) );
+			await view( 1 );
+			await view( 0 );
+			await view( 1 );
+			expect( paused() ).toEqual( STANDS );
+			expect( name() ).toBe( 'Play' );
+		} );
+
+		it( 'starts nothing by itself for less motion, but at a press', async () => {
+			isReduced = true;
+			start( 'data-video-autoplay' );
+			await view( 1 );
+			expect( paused() ).toEqual( STANDS );
+			await press();
+			expect( paused() ).toEqual( PLAYS );
+		} );
+
+		it( 'stops what started by itself when a visitor asks for less motion', async () => {
+			start( 'data-video-autoplay' );
+			await view( 1 );
+			tellMotion( true );
+			expect( paused() ).toEqual( STANDS );
+			start( 'data-video-autoplay' );
+			await view( 1 );
+			await press();
+			await press();
+			tellMotion( true );
+			expect( paused() ).toEqual( PLAYS );
+		} );
+	} );
+
 	it( 'leaves a comparison of images alone', () => {
 		document.body.innerHTML = '<div><img alt=""></div>';
 		expect( startVideos( document.body.firstElementChild ) ).toBe(
 			undefined
 		);
 	} );
+} );
+
+it.each( [
+	[ 0, 1 ],
+	[ NEAR, 1 ],
+	[ 0.041, 1 - NUDGE ],
+	[ FAR, 1 - NUDGE ],
+	[ 0.151, 'seek' ],
+	[ 60, 'seek' ],
+	// Behind the first.
+	[ -NEAR, 1 ],
+	[ -0.041, 1 + NUDGE ],
+	[ -FAR, 1 + NUDGE ],
+	[ -0.151, 'seek' ],
+	[ -60, 'seek' ],
+] )( 'corrects %s seconds with %s', ( drift, correction ) => {
+	expect( correctionFor( drift ) ).toBe( correction );
 } );
 
 it( 'shows the videos only with a video file on both sides, as the page', () => {
@@ -212,6 +582,7 @@ describe( 'the pickers', () => {
 	let container;
 	let root;
 	const onChange = jest.fn();
+	const setAttributes = jest.fn();
 
 	beforeEach( () => {
 		global.IS_REACT_ACT_ENVIRONMENT = true;
@@ -243,9 +614,16 @@ describe( 'the pickers', () => {
 		delete global.IS_REACT_ACT_ENVIRONMENT;
 	} );
 
-	const render = ( item ) =>
+	const render = ( item, attributes = {} ) =>
 		act( () =>
-			root.render( createElement( VideoPickers, { item, onChange } ) )
+			root.render(
+				createElement( VideoPickers, {
+					item,
+					onChange,
+					attributes,
+					setAttributes,
+				} )
+			)
 		);
 	const picker = ( name ) =>
 		container.querySelector( `[role="group"][aria-label="${ name }"]` );
@@ -261,6 +639,22 @@ describe( 'the pickers', () => {
 			[ 'before', 'https://example.com/video.mp4' ],
 			[ 'after', 'https://example.com/video.mp4' ],
 		] );
+	} );
+
+	it.each( [
+		[ 'Autoplay Videos', 'videoAutoplay' ],
+		[ 'Loop Videos', 'videoLoop' ],
+	] )( 'have a switch "%s"', ( label, name ) => {
+		const toggle = () =>
+			[ ...container.querySelectorAll( 'label' ) ].find(
+				( { textContent } ) => textContent === label
+			).control;
+		render( {} );
+		expect( toggle().checked ).toBe( false );
+		act( () => toggle().click() );
+		expect( setAttributes ).toHaveBeenLastCalledWith( { [ name ]: true } );
+		render( {}, { [ name ]: true } );
+		expect( toggle().checked ).toBe( true );
 	} );
 
 	it( 'name the file, take it away and keep the focus', () => {

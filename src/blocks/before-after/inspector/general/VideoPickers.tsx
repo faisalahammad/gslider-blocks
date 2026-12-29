@@ -1,9 +1,14 @@
 import { __ } from '@wordpress/i18n';
 import { MediaUpload, MediaUploadCheck } from '@wordpress/block-editor';
 import type { Media } from '@wordpress/block-editor';
-import { BaseControl, Button, Notice } from '@wordpress/components';
+import {
+	BaseControl,
+	Button,
+	Notice,
+	ToggleControl,
+} from '@wordpress/components';
 import { useRef } from '@wordpress/element';
-import type { ComparisonItem, Side } from '../../types';
+import type { ComparisonItem, InspectorProps, Side } from '../../types';
 import { videoFile } from '../../videosOf';
 
 interface VideoPickerProps {
@@ -89,20 +94,27 @@ const VideoPicker = ( { label, url, onChange }: VideoPickerProps ) => {
 	);
 };
 
-interface VideoPickersProps {
+interface VideoPickersProps extends InspectorProps {
 	item?: Partial< ComparisonItem >;
 	onChange: ( side: Side, url: string ) => void;
 }
 
 /**
- * The two video files of a comparison.
+ * The two video files of a comparison, and how they play.
  *
- * @param props          Component properties.
- * @param props.item     The comparison.
- * @param props.onChange Gets the side and the address of its file.
- * @return Both pickers.
+ * @param props               Component properties.
+ * @param props.item          The comparison.
+ * @param props.onChange      Gets the side and the address of its file.
+ * @param props.attributes    Block attributes.
+ * @param props.setAttributes Attribute setter.
+ * @return Both pickers and the two switches.
  */
-const VideoPickers = ( { item, onChange }: VideoPickersProps ) => (
+const VideoPickers = ( {
+	item,
+	onChange,
+	attributes,
+	setAttributes,
+}: VideoPickersProps ) => (
 	<>
 		<VideoPicker
 			label={ __( 'Before video', 'gslider-blocks' ) }
@@ -120,6 +132,24 @@ const VideoPickers = ( { item, onChange }: VideoPickersProps ) => (
 				'gslider-blocks'
 			) }
 		</p>
+		<ToggleControl
+			label={ __( 'Autoplay Videos', 'gslider-blocks' ) }
+			help={ __(
+				'Starts both when half of the picture is in view. Not for visitors who ask for less motion.',
+				'gslider-blocks'
+			) }
+			checked={ attributes.videoAutoplay === true }
+			onChange={ ( value ) => setAttributes( { videoAutoplay: value } ) }
+		/>
+		<ToggleControl
+			label={ __( 'Loop Videos', 'gslider-blocks' ) }
+			help={ __(
+				'Both start again together when the before video ends.',
+				'gslider-blocks'
+			) }
+			checked={ attributes.videoLoop === true }
+			onChange={ ( value ) => setAttributes( { videoLoop: value } ) }
+		/>
 	</>
 );
 

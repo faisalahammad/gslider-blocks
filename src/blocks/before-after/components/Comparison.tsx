@@ -57,6 +57,8 @@ export interface ComparisonProps {
 				| 'showPauseButton'
 				| 'moveWithScroll'
 				| 'showExpandButton'
+				| 'videoAutoplay'
+				| 'videoLoop'
 			>
 		> &
 		WatermarkAttributes;
@@ -165,6 +167,14 @@ const Comparison = ( {
 					: ''
 			}
 			labels={ showLabels !== false ? words : null }
+			frameData={ {
+				'data-video-autoplay':
+					videos && attributes.videoAutoplay === true
+						? ''
+						: undefined,
+				'data-video-loop':
+					videos && attributes.videoLoop === true ? '' : undefined,
+			} }
 			words={ words }
 			watermark={
 				<Watermark attributes={ attributes } media={ media } />

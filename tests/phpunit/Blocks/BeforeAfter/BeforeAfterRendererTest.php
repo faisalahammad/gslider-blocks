@@ -1926,12 +1926,19 @@ class BeforeAfterRendererTest {
 			$item = array( 'middleUrl' => 'https://example.com/middle.jpg' );
 			$type = array( 'compareType' => $type );
 			$html = $this->render( $item + $files, $type );
+			$moves = $this->render( $item + $files, $type + array( 'videoAutoplay' => true, 'videoLoop' => true ) );
 			if ( CompareType::uses( $type['compareType'], 'video' ) ) {
 				$this->assert_same( 2, substr_count( $html, '<video ' ), 'The type shows both videos: ' . $type['compareType'] );
+				$frame = '<div class="gslider-before-after-frame swiper-no-swiping"';
+				$this->assert_same( str_replace( $frame, $frame . ' data-video-autoplay="" data-video-loop=""', $html ), $moves, 'The two options are on the frame, and change nothing else: ' . $type['compareType'] );
+				$this->assert_same( $html, $this->render( $item + $files, $type + array( 'videoAutoplay' => 1, 'videoLoop' => 'true' ) ), 'Without them nothing is added: ' . $type['compareType'] );
 			} else {
 				$this->assert_same( $this->render( $item, $type ), $html, 'The type shows its images: ' . $type['compareType'] );
+				$this->assert_same( $html, $moves, 'Images have no option of videos: ' . $type['compareType'] );
 			}
 		}
+		$loop = $this->render( $files, array( 'videoLoop' => true ) );
+		$this->assert_true( false !== strpos( $loop, ' data-video-loop=""' ) && false === strpos( $loop, 'data-video-autoplay' ), 'Each option is there alone' );
 		$this->assert_same( 2, substr_count( $this->render( $files, array( 'compareType' => 'three' ) ), '<video ' ), 'Three images without the middle one are a wipe, also with videos' );
 	}
 

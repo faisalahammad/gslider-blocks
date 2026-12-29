@@ -1,11 +1,30 @@
 /**
  * Before/After Block - Two videos under one divider.
- * One button plays and pauses both. Nothing plays before it is pressed.
+ * One button plays and pauses both. Nothing plays before it is pressed, unless
+ * the author wants it. Out of view they pause.
  */
 
+/* eslint-disable import/no-unresolved */
+import {
+	onReducedMotionChange,
+	prefersReducedMotion,
+} from '@Utils/animation-utils';
+import isShown from './isShown';
+import { pairVideos } from './videoSync';
+
+const FRAME = '.gslider-before-after-frame';
 const PLAY = '.gslider-before-after-play';
 const VIDEO = 'video.gslider-before-after-image';
 const PLAYING = 'is-playing';
+
+/** This part of the frame has to be in view to play on. */
+const IN_VIEW = 0.01;
+
+/** And this part of it, or of the window for a tall one, to start by itself. */
+const START = 0.5;
+
+/** Time in ms between two looks whether a style hides the frame. */
+const LOOK = 400;
 
 /**
  * Starts the button of one comparison. A comparison that moves into the large
@@ -19,32 +38,24 @@ const PLAYING = 'is-playing';
 export const startVideos = (
 	wrapper: HTMLElement
 ): ( () => void ) | undefined => {
+	const frame = wrapper.querySelector< HTMLElement >( FRAME );
 	const button = wrapper.querySelector< HTMLButtonElement >( PLAY );
 	const [ first, second ] =
 		wrapper.querySelectorAll< HTMLVideoElement >( VIDEO );
-	if ( ! button || ! first || ! second ) {
+	if ( ! frame || ! button || ! first || ! second ) {
 		return undefined;
 	}
-	const videos = [ first, second ];
 
+	const isLoop = frame.dataset.videoLoop !== undefined;
+	/** Until a visitor or the browser stops them, or they are over. */
+	let startsItself = frame.dataset.videoAutoplay !== undefined;
+	let isReduced = prefersReducedMotion();
+	/** What the button says. Out of view they pause all the same. */
 	let isPlaying = false;
-	/** Counts the starts: a refusal can arrive after the next one. */
-	let starts = 0;
-
-	const show = ( isOn: boolean ) => {
-		isPlaying = isOn;
-		button.classList.toggle( PLAYING, isOn );
-		button.setAttribute(
-			'aria-label',
-			( isOn ? button.dataset.labelPause : button.dataset.labelPlay ) ??
-				''
-		);
-	};
-
-	const pause = () => {
-		show( false );
-		videos.forEach( ( video ) => video.pause() );
-	};
+	let isRunning = false;
+	let isInView = ! ( 'IntersectionObserver' in window );
+	let isStartInView = isInView;
+	let timer = 0;
 
 	/**
 	 * The after side gives the frame its shape: that of the poster until it plays,
@@ -57,55 +68,102 @@ export const startVideos = (
 		}
 	};
 
-	const play = () => {
-		const start = ++starts;
-		holdShape();
-		if ( first.ended ) {
-			first.currentTime = 0;
+	const update = () => {
+		window.clearTimeout( timer );
+		const isSeen = isInView && ! document.hidden && isShown( frame );
+		if ( startsItself ) {
+			isPlaying =
+				! isReduced && ( isPlaying || ( isSeen && isStartInView ) );
 		}
-		const time = first.currentTime;
-		second.currentTime = time;
-		show( true );
-		Promise.all(
-			videos
-				// One that is over would start again from its beginning.
-				.filter( ( { duration } ) => ! ( time >= duration ) )
-				.map( ( video ) => video.play() )
-		).catch( () => {
-			if ( start === starts ) {
-				pause();
+		button.classList.toggle( PLAYING, isPlaying );
+		button.setAttribute(
+			'aria-label',
+			( isPlaying
+				? button.dataset.labelPause
+				: button.dataset.labelPlay ) ?? ''
+		);
+		if ( isRunning !== ( isPlaying && isSeen ) ) {
+			isRunning = ! isRunning;
+			if ( isRunning ) {
+				holdShape();
+				pair.play();
+			} else {
+				pair.pause();
 			}
-		} );
-	};
-
-	const onPress = () => ( isPlaying ? pause() : play() );
-
-	/**
-	 * The first one has ended, or the browser has paused one of them. A shorter
-	 * second one keeps its last picture until the first has ended.
-	 *
-	 * @param event        The event.
-	 * @param event.target The video.
-	 */
-	const onPause = ( { target }: Event ) => {
-		const video = target as HTMLVideoElement;
-		const isShorter = video === second && second.ended;
-		// The event can come after the next start.
-		if ( isPlaying && video.paused && ! isShorter ) {
-			pause();
+		}
+		if ( ( isPlaying || startsItself ) && isInView && ! document.hidden ) {
+			// A slider can hide its slide, and nothing tells that.
+			timer = window.setTimeout( update, LOOK );
 		}
 	};
 
-	button.addEventListener( 'click', onPress );
-	videos.forEach( ( video ) => video.addEventListener( 'pause', onPause ) );
-	button.hidden = false;
+	const setPlaying = ( isOn: boolean ) => {
+		startsItself = false;
+		isPlaying = isOn;
+		update();
+	};
 
-	return () => {
-		pause();
+	const pair = pairVideos( first, second, () => {
+		if ( first.ended && isLoop ) {
+			pair.play();
+		} else if ( first.ended || ! document.hidden ) {
+			setPlaying( false );
+		}
+		// Else the browser has paused them with the page, before it tells.
+	} );
+
+	const onPress = () => setPlaying( ! isPlaying );
+
+	const observer =
+		'IntersectionObserver' in window
+			? new window.IntersectionObserver(
+					( entries ) => {
+						const {
+							isIntersecting,
+							intersectionRatio: part,
+							intersectionRect,
+						} = entries[ entries.length - 1 ];
+						// A slide beside the visible one touches the slider.
+						isInView = isIntersecting && part >= IN_VIEW;
+						isStartInView =
+							part >= START ||
+							intersectionRect.height >=
+								window.innerHeight * START;
+						update();
+					},
+					{ threshold: [ 0, IN_VIEW, 0.1, 0.2, 0.3, 0.4, START ] }
+			  )
+			: null;
+
+	const ignoreMotionChange = onReducedMotionChange( ( reduceMotion ) => {
+		isReduced = reduceMotion;
+		update();
+	} );
+
+	const stop = () => {
+		setPlaying( false );
+		pair.stop();
+		observer?.disconnect();
+		ignoreMotionChange();
+		document.removeEventListener( 'visibilitychange', update );
 		button.removeEventListener( 'click', onPress );
 		videos.forEach( ( video ) =>
-			video.removeEventListener( 'pause', onPause )
+			video.removeEventListener( 'error', stop )
 		);
 		button.hidden = true;
 	};
+
+	const videos = [ first, second ];
+	document.addEventListener( 'visibilitychange', update );
+	button.addEventListener( 'click', onPress );
+	// The posters are left, and no button that does nothing.
+	videos.forEach( ( video ) => video.addEventListener( 'error', stop ) );
+	button.hidden = false;
+	observer?.observe( frame );
+	update();
+	if ( videos.some( ( { error } ) => error ) ) {
+		stop();
+	}
+
+	return stop;
 };

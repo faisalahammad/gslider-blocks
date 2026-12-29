@@ -1079,7 +1079,11 @@ var motionAttributes = {
     type: "object",
     default: { Desktop: 4, Tablet: 4, Mobile: 4 }
   },
-  showPauseButton: { type: "boolean", default: true }
+  showPauseButton: { type: "boolean", default: true },
+  /** Two videos start when half of the frame is in view. Not for less motion */
+  videoAutoplay: { type: "boolean", default: false },
+  /** They start again together at the end of the first */
+  videoLoop: { type: "boolean", default: false }
 };
 var motionAttributes_default = motionAttributes;
 

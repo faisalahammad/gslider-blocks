@@ -209,6 +209,32 @@ describe( 'The markup of the editor preview', () => {
 		expect( typed ).not.toBe( html() );
 	} );
 
+	it( 'tells the script on the frame of two videos to loop and to start by itself', () => {
+		[ 'videos', 'videos-fade' ].forEach( ( videos ) => {
+			const markupCase = cases.find( ( { name } ) => name === videos );
+			const html = ( more ) =>
+				print( {
+					...markupCase,
+					attributes: { ...markupCase.attributes, ...more },
+				} );
+			const frame =
+				'class="gslider-before-after-frame swiper-no-swiping"';
+			expect( html( { videoAutoplay: true, videoLoop: true } ) ).toBe(
+				html().replace(
+					frame,
+					`${ frame } data-video-autoplay="" data-video-loop=""`
+				)
+			);
+			expect( html( { videoAutoplay: 1, videoLoop: 'true' } ) ).toBe(
+				html()
+			);
+		} );
+		const { attributes } = cases[ 0 ];
+		expect(
+			print( { attributes: { ...attributes, videoLoop: true } } )
+		).toBe( print( { attributes } ) );
+	} );
+
 	it( 'has the stored address of a watermark that is gone, in the last corner for a place it does not know', () => {
 		const { attributes, media } = cases.find(
 			( { name } ) => name === 'watermark-image'

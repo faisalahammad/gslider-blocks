@@ -439,7 +439,12 @@ const ImagesPanel = ( {
 				</>
 			) }
 			{ usesFeature( attributes.compareType, 'video' ) && (
-				<VideoPickers item={ item } onChange={ storeVideo } />
+				<VideoPickers
+					item={ item }
+					onChange={ storeVideo }
+					attributes={ attributes }
+					setAttributes={ setAttributes }
+				/>
 			) }
 			{ item && (
 				<div
