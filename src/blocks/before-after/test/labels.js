@@ -1,0 +1,286 @@
+/**
+ * The labels step aside for the divider.
+ */
+import { fadeLabels, labelOpacity } from '../labels';
+
+const SIZE = 400;
+
+/** Both labels: 14px from the edge of their image, 60px and 50px long. */
+const PLACES = {
+	before: { start: 14, end: 74 },
+	after: { start: 336, end: 386 },
+	size: SIZE,
+};
+
+/** The same frame, with each image on the other side. */
+const MIRRORED = {
+	before: { start: 326, end: 386 },
+	after: { start: 14, end: 64 },
+	size: SIZE,
+};
+
+const shareAt = ( px ) => ( px / SIZE ) * 100;
+
+describe( 'labelOpacity', () => {
+	it.each( [
+		[ 100, 1 ],
+		[ 36, 1 ],
+		[ 24, 0.5 ],
+		[ 12, 0 ],
+		[ 0, 0 ],
+		// The divider is on the label or past it.
+		[ -30, 0 ],
+		[ -74, 0 ],
+	] )( 'at %d px from the before label is %d', ( distance, opacity ) => {
+		const value = shareAt( 74 + distance );
+		expect( labelOpacity( value, PLACES ).before ).toBeCloseTo( opacity );
+		const mirrored = shareAt( SIZE - 326 + distance );
+		expect( labelOpacity( mirrored, MIRRORED ).before ).toBeCloseTo(
+			opacity
+		);
+	} );
+
+	it.each( [
+		[ 36, 1 ],
+		[ 24, 0.5 ],
+		[ 12, 0 ],
+		[ -50, 0 ],
+	] )( 'at %d px from the after label is %d', ( distance, opacity ) => {
+		const value = shareAt( 336 - distance );
+		expect( labelOpacity( value, PLACES ).after ).toBeCloseTo( opacity );
+		const mirrored = shareAt( SIZE - 64 - distance );
+		expect( labelOpacity( mirrored, MIRRORED ).after ).toBeCloseTo(
+			opacity
+		);
+	} );
+
+	it.each( [ [ PLACES ], [ MIRRORED ] ] )(
+		'leaves only the label of the image that shows',
+		( places ) => {
+			expect( labelOpacity( 0, places ) ).toEqual( {
+				before: 0,
+				after: 1,
+			} );
+			expect( labelOpacity( 50, places ) ).toEqual( {
+				before: 1,
+				after: 1,
+			} );
+			expect( labelOpacity( 100, places ) ).toEqual( {
+				before: 1,
+				after: 0,
+			} );
+		}
+	);
+} );
+
+describe( 'fadeLabels', () => {
+	let sizes;
+	let wrapper;
+	let frame;
+	let stop;
+	let frames;
+	let axis;
+
+	const label = ( side ) =>
+		wrapper.querySelector( `.gslider-before-after-label.is-${ side }` );
+	const shown = () =>
+		[ 'before', 'after' ].map( ( side ) =>
+			label( side ).style.getPropertyValue( '--gslider-ba-label-opacity' )
+		);
+	const moveTo = async ( value ) => {
+		frame.style.setProperty( '--gslider-ba-position', `${ value }%` );
+		await Promise.resolve();
+	};
+	const place = ( element, box ) =>
+		Object.entries( box ).forEach( ( [ name, value ] ) =>
+			Object.defineProperty( element, name, {
+				value,
+				configurable: true,
+			} )
+		);
+	const addLabels = () => {
+		frame.insertAdjacentHTML(
+			'afterbegin',
+			[ 'before', 'after' ]
+				.map(
+					( side ) =>
+						`<span class="gslider-before-after-label is-${ side }"></span>`
+				)
+				.join( '' )
+		);
+		place( label( 'before' ), {
+			offsetLeft: 14,
+			offsetWidth: 60,
+			offsetTop: 14,
+			offsetHeight: 28,
+		} );
+		place( label( 'after' ), {
+			offsetLeft: 336,
+			offsetWidth: 50,
+			offsetTop: 258,
+			offsetHeight: 28,
+		} );
+	};
+
+	beforeEach( () => {
+		sizes = null;
+		frames = [];
+		axis = '';
+		global.ResizeObserver = class {
+			constructor( callback ) {
+				this.tell = callback;
+				this.observed = [];
+				sizes = this;
+			}
+			observe( element ) {
+				this.observed.push( element );
+			}
+			disconnect() {
+				this.observed = [];
+			}
+		};
+		jest.spyOn( window, 'requestAnimationFrame' ).mockImplementation(
+			( callback ) => frames.push( callback )
+		);
+		jest.spyOn( window, 'cancelAnimationFrame' ).mockImplementation( () => {
+			frames = [];
+		} );
+		const { getComputedStyle } = window;
+		jest.spyOn( window, 'getComputedStyle' ).mockImplementation(
+			( element ) => ( {
+				getPropertyValue: ( name ) =>
+					name === '--gslider-ba-axis'
+						? axis
+						: getComputedStyle( element ).getPropertyValue( name ),
+			} )
+		);
+		document.body.innerHTML =
+			'<div class="gslider-before-after-wrapper"><div class="gslider-before-after-frame"></div></div>';
+		wrapper = document.body.firstElementChild;
+		frame = wrapper.firstElementChild;
+		place( frame, { clientWidth: SIZE, clientHeight: 300 } );
+		addLabels();
+		stop = fadeLabels( wrapper );
+	} );
+
+	afterEach( () => {
+		stop();
+		jest.restoreAllMocks();
+		delete global.ResizeObserver;
+	} );
+
+	it( 'waits for the sizes, then follows the divider', async () => {
+		expect( shown() ).toEqual( [ '', '' ] );
+		sizes.tell();
+		// Without a position the divider is in the middle.
+		expect( shown() ).toEqual( [ '1', '1' ] );
+		await moveTo( 0 );
+		expect( shown() ).toEqual( [ '0', '1' ] );
+		await moveTo( shareAt( 312 ) );
+		expect( shown() ).toEqual( [ '1', '0.5' ] );
+	} );
+
+	it( 'reads the sizes again when they change', async () => {
+		sizes.tell();
+		await moveTo( shareAt( 110 ) );
+		expect( shown()[ 0 ] ).toBe( '1' );
+		place( label( 'before' ), { offsetWidth: 72 } );
+		sizes.tell();
+		expect( shown()[ 0 ] ).toBe( '0.5' );
+		place( label( 'before' ), { offsetWidth: 60 } );
+		window.dispatchEvent( new window.Event( 'resize' ) );
+		expect( shown()[ 0 ] ).toBe( '1' );
+	} );
+
+	it( 'counts from top to bottom for a divider that goes up and down', async () => {
+		axis = 'y';
+		sizes.tell();
+		// 66px from the top, 24px below the label.
+		await moveTo( 22 );
+		expect( shown() ).toEqual( [ '0.5', '1' ] );
+	} );
+
+	it( 'draws every frame of a glide, and no more after it', async () => {
+		sizes.tell();
+		const glide = {
+			transitionProperty: '--gslider-ba-position',
+			playState: 'running',
+		};
+		frame.getAnimations = () => [ glide ];
+		await moveTo( 40 );
+		expect( frames ).toHaveLength( 1 );
+		frames.pop()();
+		expect( frames ).toHaveLength( 1 );
+		glide.playState = 'finished';
+		frames.pop()();
+		expect( frames ).toEqual( [] );
+
+		// Another animation of the frame is none of the divider.
+		frame.getAnimations = () => [
+			{ transitionProperty: 'opacity', playState: 'running' },
+			{ playState: 'running' },
+		];
+		await moveTo( 41 );
+		expect( frames ).toEqual( [] );
+	} );
+
+	it( 'finds labels that are taken away and put back', async () => {
+		label( 'before' ).remove();
+		label( 'after' ).remove();
+		await Promise.resolve();
+		expect( sizes.observed ).toEqual( [] );
+		addLabels();
+		await moveTo( 0 );
+		expect( shown() ).toEqual( [ '0', '1' ] );
+		expect( sizes.observed ).toEqual( [
+			frame,
+			label( 'before' ),
+			label( 'after' ),
+		] );
+	} );
+
+	it( 'stops and leaves the labels as they are', async () => {
+		sizes.tell();
+		await moveTo( 0 );
+		stop();
+		await moveTo( 100 );
+		window.dispatchEvent( new window.Event( 'resize' ) );
+		expect( shown() ).toEqual( [ '0', '1' ] );
+		expect( sizes.observed ).toEqual( [] );
+	} );
+
+	it( 'stops in the middle of a glide', async () => {
+		sizes.tell();
+		frame.getAnimations = () => [
+			{
+				transitionProperty: '--gslider-ba-position',
+				playState: 'running',
+			},
+		];
+		await moveTo( 40 );
+		expect( frames ).toHaveLength( 1 );
+		stop();
+		expect( frames ).toEqual( [] );
+	} );
+
+	it( 'stops by itself when the comparison has left the page', async () => {
+		sizes.tell();
+		wrapper.remove();
+		const removed = jest.spyOn( window, 'removeEventListener' );
+		// The size of an element that is gone changes to nothing.
+		sizes.tell();
+		expect( sizes.observed ).toEqual( [] );
+		expect( removed ).toHaveBeenCalledWith(
+			'resize',
+			expect.any( Function )
+		);
+		await moveTo( 0 );
+		expect( shown() ).toEqual( [ '1', '1' ] );
+	} );
+
+	it( 'does nothing without a frame', () => {
+		expect( () =>
+			fadeLabels( document.createElement( 'div' ) )()
+		).not.toThrow();
+	} );
+} );

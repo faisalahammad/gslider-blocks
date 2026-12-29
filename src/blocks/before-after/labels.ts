@@ -1,0 +1,201 @@
+/**
+ * Before/After Block - Labels that step aside.
+ * A label fades as the divider comes near, so the divider never crosses a label
+ * that can be read. This only watches where the divider is drawn, whoever moves
+ * it: a pointer, a key, or a glide of the stylesheet.
+ */
+
+import { START_POSITION } from './position';
+import type { Side } from './types';
+
+const POSITION = '--gslider-ba-position';
+
+/** `y` or `y-reverse` for a divider that goes up and down. */
+const AXIS = '--gslider-ba-axis';
+
+/** Read by the stylesheet, which can hide a label for another reason too. */
+const OPACITY = '--gslider-ba-label-opacity';
+
+/** From the divider to the label, in px: whole from here on. */
+const WHOLE = 36;
+
+/** From the divider to the label, in px: gone from here on. */
+const GONE = 12;
+
+/** Where a label begins and ends along the way of the divider, in px. */
+interface Span {
+	start: number;
+	end: number;
+}
+
+/** The two labels and the frame, along one axis. */
+export interface Places extends Record< Side, Span > {
+	size: number;
+}
+
+/**
+ * How much of each label shows. The before image reaches from its own edge to
+ * the divider. That edge is the one its label is at, so a frame that is mirrored
+ * needs no other rule.
+ *
+ * @param value         The share of the before image, in percent.
+ * @param places        Where the labels are.
+ * @param places.before
+ * @param places.after
+ * @param places.size
+ * @return Opacity of both labels, from 0 to 1.
+ */
+export const labelOpacity = (
+	value: number,
+	{ before, after, size }: Places
+): Record< Side, number > => {
+	const isMirrored = before.start > after.start;
+	const share = ( value / 100 ) * size;
+	const divider = isMirrored ? size - share : share;
+	const [ first, last ] = isMirrored ? [ after, before ] : [ before, after ];
+	const opacityAt = ( distance: number ) =>
+		Math.min( Math.max( ( distance - GONE ) / ( WHOLE - GONE ), 0 ), 1 );
+	const ofFirst = opacityAt( divider - first.end );
+	const ofLast = opacityAt( last.start - divider );
+	return isMirrored
+		? { before: ofLast, after: ofFirst }
+		: { before: ofFirst, after: ofLast };
+};
+
+/**
+ * Fades the labels of one comparison from now on.
+ *
+ * @param wrapper Wrapper of the block.
+ * @return Function that stops it. The labels stay as they are, like the divider.
+ */
+export const fadeLabels = ( wrapper: HTMLElement ): ( () => void ) => {
+	const frame = wrapper.querySelector< HTMLElement >(
+		'.gslider-before-after-frame'
+	);
+	if ( ! frame ) {
+		return () => {};
+	}
+
+	// The canvas of the editor is a page of its own.
+	const view = frame.ownerDocument.defaultView ?? window;
+	let labels: Record< Side, HTMLElement > | null = null;
+	let places: { x: Places; y: Places } | null = null;
+	let nextFrame = 0;
+
+	const isGliding = () =>
+		( frame.getAnimations?.() ?? [] ).some(
+			( animation ) =>
+				( animation as CSSTransition ).transitionProperty ===
+					POSITION && animation.playState === 'running'
+		);
+
+	const draw = () => {
+		view.cancelAnimationFrame( nextFrame );
+		if ( ! labels || ! places ) {
+			return;
+		}
+		const style = view.getComputedStyle( frame );
+		const value = parseFloat( style.getPropertyValue( POSITION ) );
+		const isUpright = style
+			.getPropertyValue( AXIS )
+			.trim()
+			.startsWith( 'y' );
+		const opacity = labelOpacity(
+			Number.isNaN( value ) ? START_POSITION : value,
+			places[ isUpright ? 'y' : 'x' ]
+		);
+		labels.before.style.setProperty(
+			OPACITY,
+			String( +opacity.before.toFixed( 3 ) )
+		);
+		labels.after.style.setProperty(
+			OPACITY,
+			String( +opacity.after.toFixed( 3 ) )
+		);
+		if ( isGliding() ) {
+			nextFrame = view.requestAnimationFrame( draw );
+		}
+	};
+
+	/** Reads where the labels are, without the scale of an entrance around them. */
+	const measure = () => {
+		// It left the page, and nothing else tells.
+		if ( ! frame.isConnected ) {
+			stop();
+			return;
+		}
+		if ( labels ) {
+			const { before, after } = labels;
+			const across = ( { offsetLeft, offsetWidth }: HTMLElement ) => ( {
+				start: offsetLeft,
+				end: offsetLeft + offsetWidth,
+			} );
+			const down = ( { offsetTop, offsetHeight }: HTMLElement ) => ( {
+				start: offsetTop,
+				end: offsetTop + offsetHeight,
+			} );
+			places = {
+				x: {
+					before: across( before ),
+					after: across( after ),
+					size: frame.clientWidth,
+				},
+				y: {
+					before: down( before ),
+					after: down( after ),
+					size: frame.clientHeight,
+				},
+			};
+		}
+		draw();
+	};
+
+	// Also tells when a hidden comparison shows, and when a font arrives.
+	const sizes = new ResizeObserver( measure );
+	const findLabels = () => {
+		const find = ( side: Side ) =>
+			frame.querySelector< HTMLElement >(
+				`.gslider-before-after-label.is-${ side }`
+			);
+		const before = find( 'before' );
+		const after = find( 'after' );
+		labels = before && after ? { before, after } : null;
+		places = null;
+		sizes.disconnect();
+		if ( labels ) {
+			[ frame, labels.before, labels.after ].forEach( ( element ) =>
+				sizes.observe( element )
+			);
+		}
+	};
+
+	const stop = () => {
+		sizes.disconnect();
+		changes.disconnect();
+		view.removeEventListener( 'resize', measure );
+		view.cancelAnimationFrame( nextFrame );
+	};
+
+	const changes = new MutationObserver( ( records ) => {
+		// The editor adds and removes the labels.
+		if ( records.some( ( { type } ) => type === 'childList' ) ) {
+			findLabels();
+			measure();
+		} else if ( records.some( ( { target } ) => target === wrapper ) ) {
+			measure();
+		} else {
+			draw();
+		}
+	} );
+	const attributes = {
+		attributes: true,
+		attributeFilter: [ 'class', 'style' ],
+	};
+	changes.observe( frame, { ...attributes, childList: true } );
+	changes.observe( wrapper, attributes );
+	// Another device can have another start, in a frame of the same size.
+	view.addEventListener( 'resize', measure );
+
+	findLabels();
+	return stop;
+};

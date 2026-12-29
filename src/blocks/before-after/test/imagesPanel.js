@@ -28,19 +28,19 @@ jest.mock(
 			generalControls
 );
 
-let root;
-let container;
-let items;
-const setAttributes = jest.fn( ( changed ) => {
-	items = changed.items;
-} );
-
 const defaults = Object.fromEntries(
 	Object.entries( attributes ).map( ( [ name, definition ] ) => [
 		name,
 		definition.default,
 	] )
 );
+
+let root;
+let container;
+let items;
+const setAttributes = jest.fn( ( changed ) => {
+	items = changed.items;
+} );
 
 const render = () =>
 	act( () =>

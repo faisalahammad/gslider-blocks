@@ -1,4 +1,6 @@
+/* eslint-disable import/no-unresolved */
 import { __ } from '@wordpress/i18n';
+import savedText from '@Carousel/savedText';
 import imageOf from '../imageOf';
 import type { LibraryImages } from '../imageOf';
 import { completeItem } from '../items';
@@ -6,7 +8,13 @@ import startPositions from '../startPosition';
 import type { BeforeAfterAttributes, Side } from '../types';
 
 interface ComparisonProps {
-	attributes: Pick< BeforeAfterAttributes, 'items' | 'startPosition' >;
+	attributes: Pick< BeforeAfterAttributes, 'items' | 'startPosition' > &
+		Partial<
+			Pick<
+				BeforeAfterAttributes,
+				'showLabels' | 'beforeLabel' | 'afterLabel'
+			>
+		>;
 	media?: LibraryImages;
 }
 
@@ -36,8 +44,18 @@ const Comparison = ( { attributes, media = {} }: ComparisonProps ) => {
 
 	// The script puts in the value of a smaller screen.
 	const { desktop } = startPositions( attributes.startPosition );
-	/* translators: {value} is a number from 0 to 100 and stays as it is: how much of the before image shows. */
-	const valueText = __( '{value}% before', 'gslider-blocks' );
+	const { showLabels, beforeLabel = '', afterLabel = '' } = attributes;
+	const typedLabels = {
+		before: savedText( beforeLabel ).trim(),
+		after: savedText( afterLabel ).trim(),
+	};
+	const valueText = typedLabels.before
+		? /* translators: {value} is a number from 0 to 100, {label} a text of the author, such as 2019. Both stay as they are: how much of this image shows. */
+		  __( '{value}% {label}', 'gslider-blocks' )
+				.split( '{label}' )
+				.join( typedLabels.before )
+		: /* translators: {value} is a number from 0 to 100 and stays as it is: how much of the before image shows. */
+		  __( '{value}% before', 'gslider-blocks' );
 	const image = ( side: Side ) => (
 		<img
 			{ ...images[ side ] }
@@ -54,12 +72,18 @@ const Comparison = ( { attributes, media = {} }: ComparisonProps ) => {
 			<div className="gslider-before-after-frame">
 				{ image( 'before' ) }
 				{ image( 'after' ) }
-				<span className="gslider-before-after-label is-before">
-					{ __( 'Before', 'gslider-blocks' ) }
-				</span>
-				<span className="gslider-before-after-label is-after">
-					{ __( 'After', 'gslider-blocks' ) }
-				</span>
+				{ showLabels !== false && (
+					<>
+						<span className="gslider-before-after-label is-before">
+							{ typedLabels.before ||
+								__( 'Before', 'gslider-blocks' ) }
+						</span>
+						<span className="gslider-before-after-label is-after">
+							{ typedLabels.after ||
+								__( 'After', 'gslider-blocks' ) }
+						</span>
+					</>
+				) }
 				<input
 					type="range"
 					className="gslider-before-after-range"

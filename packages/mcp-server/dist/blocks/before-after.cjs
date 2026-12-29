@@ -519,6 +519,58 @@ var itemsAttributes = {
 };
 var itemsAttributes_default = itemsAttributes;
 
+// ../../src/blocks/before-after/attributes/labelAttributes.ts
+var labelAttributes = {
+  showLabels: { type: "boolean", default: true },
+  /** Empty shows the translated word, which is never stored. */
+  beforeLabel: { type: "string", default: "" },
+  afterLabel: { type: "string", default: "" },
+  /** `always` or `hover` */
+  labelVisibility: { type: "string", default: "always" },
+  /** `start`, `center` or `end` */
+  labelPosition: { type: "string", default: "end" },
+  labelColor: { type: "string", default: "" },
+  labelBackgroundColor: { type: "string", default: "" },
+  labelFontFamily: { type: "string", default: "" },
+  labelFontSize: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  labelFontSizeUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
+  labelFontWeight: { type: "string", default: "" },
+  labelFontStyle: { type: "string", default: "" },
+  labelTextTransform: { type: "string", default: "" },
+  labelTextDecoration: { type: "string", default: "" },
+  labelLineHeight: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  labelLineHeightUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
+  labelLetterSpacing: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  labelLetterSpacingUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
+  labelWordSpacing: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  labelWordSpacingUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  }
+};
+var labelAttributes_default = labelAttributes;
+
 // ../../src/blocks/before-after/attributes.ts
 var { enableSchemaMarkup, ...globalAttributes2 } = globalAttributes_default;
 var attributes = {
@@ -528,6 +580,7 @@ var attributes = {
   preview: { type: "boolean", default: false },
   ...itemsAttributes_default,
   ...comparisonAttributes_default,
+  ...labelAttributes_default,
   ...globalAttributes2
 };
 var attributes_default = attributes;
@@ -652,8 +705,60 @@ var buildGlobalStyles = (attributes2, device) => {
   ].join(" ");
 };
 
+// ../../src/carousel/styling/styleHelpers.ts
+var buildTypographyCss = (attributes2, prefix, device = "Desktop", textDecorationImportant = false) => {
+  const fontFamily = attributes2[`${prefix}FontFamily`];
+  const fontSize = attributes2[`${prefix}FontSize`]?.[device];
+  const fontSizeUnit = attributes2[`${prefix}FontSizeUnits`]?.[device];
+  const fontWeight = attributes2[`${prefix}FontWeight`];
+  const fontStyle = attributes2[`${prefix}FontStyle`];
+  const textTransform = attributes2[`${prefix}TextTransform`];
+  const textDecoration = attributes2[`${prefix}TextDecoration`];
+  const lineHeight = attributes2[`${prefix}LineHeight`]?.[device];
+  const lineHeightUnit = attributes2[`${prefix}LineHeightUnits`]?.[device];
+  const letterSpacing = attributes2[`${prefix}LetterSpacing`]?.[device];
+  const letterSpacingUnit = attributes2[`${prefix}LetterSpacingUnits`]?.[device];
+  const wordSpacing = attributes2[`${prefix}WordSpacing`]?.[device];
+  const wordSpacingUnit = attributes2[`${prefix}WordSpacingUnits`]?.[device];
+  if (device !== "Desktop") {
+    return `
+			${fontSize && fontSizeUnit ? `font-size: ${fontSize}${fontSizeUnit};` : ""}
+			${lineHeight && lineHeightUnit ? `line-height: ${lineHeight}${lineHeightUnit};` : ""}
+			${letterSpacing && letterSpacingUnit ? `letter-spacing: ${letterSpacing}${letterSpacingUnit};` : ""}
+			${wordSpacing && wordSpacingUnit ? `word-spacing: ${wordSpacing}${wordSpacingUnit};` : ""}
+		`;
+  }
+  const textDecorationSuffix = textDecorationImportant ? " !important" : "";
+  return `
+		${fontFamily ? `font-family: ${fontFamily};` : ""}
+		${fontSize && fontSizeUnit ? `font-size: ${fontSize}${fontSizeUnit};` : ""}
+		${fontWeight ? `font-weight: ${fontWeight};` : ""}
+		${fontStyle ? `font-style: ${fontStyle};` : ""}
+		${textTransform ? `text-transform: ${textTransform};` : ""}
+		${textDecoration ? `text-decoration: ${textDecoration}${textDecorationSuffix};` : ""}
+		${lineHeight && lineHeightUnit ? `line-height: ${lineHeight}${lineHeightUnit};` : ""}
+		${letterSpacing && letterSpacingUnit ? `letter-spacing: ${letterSpacing}${letterSpacingUnit};` : ""}
+		${wordSpacing && wordSpacingUnit ? `word-spacing: ${wordSpacing}${wordSpacingUnit};` : ""}
+	`;
+};
+
+// ../../src/blocks/before-after/styling/buildLabelStyles.ts
+var buildLabelStyles = (attributes2, device) => {
+  const { blockId, labelColor, labelBackgroundColor } = attributes2;
+  const isDesktop = device === "Desktop";
+  const body = [
+    isDesktop && labelColor ? `color: ${labelColor};` : "",
+    isDesktop && labelBackgroundColor ? `background: ${labelBackgroundColor};` : "",
+    buildTypographyCss(attributes2, "label", device).trim()
+  ].filter(Boolean).join(" ");
+  return body ? `.${blockId}.gslider-before-after-wrapper .gslider-before-after-label { ${body} }` : "";
+};
+
 // ../../src/blocks/before-after/styling.ts
-var rulesFor = (attributes2, device) => [buildGlobalStyles(attributes2, device)].join(" ").trim();
+var rulesFor = (attributes2, device) => [
+  buildGlobalStyles(attributes2, device),
+  buildLabelStyles(attributes2, device)
+].join(" ").trim();
 var generateBeforeAfterStyle = (attributes2) => {
   const desktop = rulesFor(attributes2, "Desktop");
   const tablet = rulesFor(attributes2, "Tablet");

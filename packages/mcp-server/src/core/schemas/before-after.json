@@ -8,7 +8,7 @@
   "slideField": "items",
   "presets": [],
   "allowedEffects": {},
-  "totalAttributes": 75,
+  "totalAttributes": 95,
   "slideItemSchema": {
     "type": "object",
     "properties": {
@@ -52,6 +52,15 @@
     ],
     "globalBoxShadowValuesSwitcher": [
       "normal",
+      "hover"
+    ],
+    "labelPosition": [
+      "start",
+      "center",
+      "end"
+    ],
+    "labelVisibility": [
+      "always",
       "hover"
     ],
     "moveOn": [
@@ -138,6 +147,118 @@
     "hoverReturn": {
       "type": "boolean",
       "default": false
+    },
+    "showLabels": {
+      "type": "boolean",
+      "default": true
+    },
+    "beforeLabel": {
+      "type": "string",
+      "default": ""
+    },
+    "afterLabel": {
+      "type": "string",
+      "default": ""
+    },
+    "labelVisibility": {
+      "type": "string",
+      "default": "always"
+    },
+    "labelPosition": {
+      "type": "string",
+      "default": "end"
+    },
+    "labelColor": {
+      "type": "string",
+      "default": ""
+    },
+    "labelBackgroundColor": {
+      "type": "string",
+      "default": ""
+    },
+    "labelFontFamily": {
+      "type": "string",
+      "default": ""
+    },
+    "labelFontSize": {
+      "type": "object",
+      "default": {
+        "Desktop": "",
+        "Tablet": "",
+        "Mobile": ""
+      }
+    },
+    "labelFontSizeUnits": {
+      "type": "object",
+      "default": {
+        "Desktop": "px",
+        "Tablet": "px",
+        "Mobile": "px"
+      }
+    },
+    "labelFontWeight": {
+      "type": "string",
+      "default": ""
+    },
+    "labelFontStyle": {
+      "type": "string",
+      "default": ""
+    },
+    "labelTextTransform": {
+      "type": "string",
+      "default": ""
+    },
+    "labelTextDecoration": {
+      "type": "string",
+      "default": ""
+    },
+    "labelLineHeight": {
+      "type": "object",
+      "default": {
+        "Desktop": "",
+        "Tablet": "",
+        "Mobile": ""
+      }
+    },
+    "labelLineHeightUnits": {
+      "type": "object",
+      "default": {
+        "Desktop": "px",
+        "Tablet": "px",
+        "Mobile": "px"
+      }
+    },
+    "labelLetterSpacing": {
+      "type": "object",
+      "default": {
+        "Desktop": "",
+        "Tablet": "",
+        "Mobile": ""
+      }
+    },
+    "labelLetterSpacingUnits": {
+      "type": "object",
+      "default": {
+        "Desktop": "px",
+        "Tablet": "px",
+        "Mobile": "px"
+      }
+    },
+    "labelWordSpacing": {
+      "type": "object",
+      "default": {
+        "Desktop": "",
+        "Tablet": "",
+        "Mobile": ""
+      }
+    },
+    "labelWordSpacingUnits": {
+      "type": "object",
+      "default": {
+        "Desktop": "px",
+        "Tablet": "px",
+        "Mobile": "px"
+      }
     },
     "globalMarginUnits": {
       "type": "object",

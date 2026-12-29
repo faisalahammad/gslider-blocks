@@ -53,16 +53,20 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
          *
          * @param array         $attributes Block attributes.
          * @param string        $content    Block content (unused, the block is dynamic).
-         * @param WP_Block|null $block      Block instance (unused).
+         * @param WP_Block|null $block      Block instance.
          * @return string Rendered HTML, or an empty string when no comparison has both images.
          */
         public static function render( array $attributes, string $content = '', $block = null ): string {
-            unset( $content, $block );
+            unset( $content );
+
+            // The fonts of the page are collected from the attributes of each block after it is rendered. No label needs one here.
+            if ( false === ( $attributes['showLabels'] ?? true ) && $block instanceof \WP_Block ) {
+                unset( $block->parsed_block['attrs']['labelFontFamily'] );
+            }
 
             $items = isset( $attributes['items'] ) && is_array( $attributes['items'] ) ? $attributes['items'] : array();
-            $start = self::start_positions( $attributes );
             foreach ( $items as $item ) {
-                $comparison = is_array( $item ) ? self::render_comparison( $item, $start['desktop'] ) : '';
+                $comparison = is_array( $item ) ? self::render_comparison( $item, $attributes ) : '';
                 if ( '' !== $comparison ) {
                     return '<div ' . self::wrapper_attributes( $attributes ) . '>' . $comparison . '</div>';
                 }
@@ -107,24 +111,37 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
          *
          * @since 1.2.6
          *
-         * @param array $item  Stored item.
-         * @param int   $start Start position on a desktop. The script puts in the one of a smaller screen.
+         * @param array $item       Stored item.
+         * @param array $attributes Block attributes.
          * @return string The figure, or an empty string when an image is missing.
          */
-        private static function render_comparison( array $item, int $start ): string {
+        private static function render_comparison( array $item, array $attributes ): string {
             $before = self::render_image( $item, 'before' );
             $after  = self::render_image( $item, 'after' );
             if ( '' === $before || '' === $after ) {
                 return '';
             }
 
-            /* translators: {value} is a number from 0 to 100 and stays as it is: how much of the before image shows. */
-            $value_text = __( '{value}% before', 'gslider-blocks' );
+            $before_label = self::typed_label( $attributes, 'before' );
+            $after_label  = self::typed_label( $attributes, 'after' );
+
+            if ( '' !== $before_label ) {
+                /* translators: {value} is a number from 0 to 100, {label} a text of the author, such as 2019. Both stay as they are: how much of this image shows. */
+                $value_text = str_replace( '{label}', $before_label, __( '{value}% {label}', 'gslider-blocks' ) );
+            } else {
+                /* translators: {value} is a number from 0 to 100 and stays as it is: how much of the before image shows. */
+                $value_text = __( '{value}% before', 'gslider-blocks' );
+            }
+
+            // The script puts in the one of a smaller screen.
+            $start = self::start_positions( $attributes )['desktop'];
 
             $output  = '<figure class="gslider-before-after"><div class="gslider-before-after-frame">';
             $output .= $before . $after;
-            $output .= '<span class="gslider-before-after-label is-before">' . esc_html( __( 'Before', 'gslider-blocks' ) ) . '</span>';
-            $output .= '<span class="gslider-before-after-label is-after">' . esc_html( __( 'After', 'gslider-blocks' ) ) . '</span>';
+            if ( false !== ( $attributes['showLabels'] ?? true ) ) {
+                $output .= '<span class="gslider-before-after-label is-before">' . esc_html( '' !== $before_label ? $before_label : __( 'Before', 'gslider-blocks' ) ) . '</span>';
+                $output .= '<span class="gslider-before-after-label is-after">' . esc_html( '' !== $after_label ? $after_label : __( 'After', 'gslider-blocks' ) ) . '</span>';
+            }
             // The divider follows the input: the focus ring of the handle needs this order.
             // Without autocomplete="off" a browser puts the old value back after its Back button, but not the divider.
             $output .= '<input type="range" class="gslider-before-after-range" min="0" max="100" step="1" autocomplete="off" value="' . esc_attr( (string) $start ) . '"';
@@ -135,6 +152,50 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
             $output .= '</div></figure>';
 
             return $output;
+        }
+
+        /**
+         * The label the author typed for one side.
+         *
+         * @since 1.2.6
+         *
+         * @param array  $attributes Block attributes.
+         * @param string $side       `before` or `after`.
+         * @return string Text for esc_html() or esc_attr(), empty when the translated word shows.
+         */
+        private static function typed_label( array $attributes, string $side ): string {
+            $label = $attributes[ $side . 'Label' ] ?? '';
+            if ( ! is_string( $label ) ) {
+                return '';
+            }
+
+            // The same as savedText() and trim() of the editor: every space of Unicode counts, also one that is stored as an entity.
+            $label = html_entity_decode( $label, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+            $label = (string) preg_replace( '/^[\s\p{Z}\x{FEFF}]+|[\s\p{Z}\x{FEFF}]+$/u', '', $label );
+
+            // esc_html() and esc_attr() leave an entity as it is. This text has none left.
+            return str_replace( '&', '&amp;', $label );
+        }
+
+        /**
+         * The classes that tell when and where the labels show. The defaults have none.
+         *
+         * @since 1.2.6
+         *
+         * @param array $attributes Block attributes.
+         * @return string Class names, or an empty string.
+         */
+        private static function label_classes( array $attributes ): string {
+            $classes = array();
+            if ( 'hover' === ( $attributes['labelVisibility'] ?? '' ) ) {
+                $classes[] = 'has-labels-on-hover';
+            }
+            $position = $attributes['labelPosition'] ?? '';
+            if ( 'start' === $position || 'center' === $position ) {
+                $classes[] = 'is-labels-' . $position;
+            }
+
+            return implode( ' ', $classes );
         }
 
         /**
@@ -277,6 +338,7 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
                 true === ( $attributes['swapSides'] ?? false ) ? 'is-swapped' : '',
                 self::vertical_classes( $attributes ),
                 self::move_classes( $attributes ),
+                self::label_classes( $attributes ),
                 AttributeSanitizer::sanitize_global_classes( $attributes['globalClass'] ?? '' ),
             );
 

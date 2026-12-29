@@ -68,6 +68,13 @@ jest.mock( '@Utils/displayType', () => ( {
 	useDeviceType: () => mockDevice,
 } ) );
 jest.mock( '../inspector', () => () => null );
+const mockLoadFont = jest.fn();
+jest.mock( '@Utils/loadGoogleFont', () => ( font ) => mockLoadFont( font ) );
+const mockStopFade = jest.fn();
+const mockFade = jest.fn( () => mockStopFade );
+jest.mock( '../labels', () => ( {
+	fadeLabels: ( wrapper ) => mockFade( wrapper ),
+} ) );
 jest.mock( '../comparison', () => ( {
 	initComparison: ( wrapper ) => mockStart( wrapper ),
 } ) );
@@ -153,6 +160,8 @@ beforeEach( () => {
 	mockUndoSteps.mockClear();
 	mockStart.mockClear();
 	mockStop.mockClear();
+	mockFade.mockClear();
+	mockStopFade.mockClear();
 	library = {};
 	attributes = Object.fromEntries(
 		Object.entries( attributeDefinitions ).map(
@@ -327,6 +336,48 @@ it( 'shows the two sample pictures in the inserter preview', () => {
 		'https://example.com/plugin/assets/images/patterns/before-after-1-after.svg',
 	] );
 	expect( toolbar() ).toEqual( [] );
+} );
+
+it( 'fades the labels of every block that shows a comparison', () => {
+	render( false );
+	expect( mockFade ).not.toHaveBeenCalled();
+
+	attributes.items = [ BOTH ];
+	render( false );
+	render( true );
+	expect( mockFade.mock.calls ).toEqual( [
+		[ container.querySelector( '.gslider-before-after-wrapper' ) ],
+	] );
+	expect( mockStopFade ).not.toHaveBeenCalled();
+
+	attributes.items = [];
+	render( false );
+	expect( mockStopFade ).toHaveBeenCalledTimes( 1 );
+} );
+
+it( 'loads the font of the labels while they show', () => {
+	attributes.labelFontFamily = 'Lobster';
+	render();
+	expect( mockLoadFont ).toHaveBeenLastCalledWith( 'Lobster' );
+	attributes.showLabels = false;
+	render();
+	expect( mockLoadFont ).toHaveBeenLastCalledWith( '' );
+} );
+
+it( 'shows the typed labels, or none', () => {
+	attributes.items = [ BOTH ];
+	attributes.beforeLabel = '2019';
+	attributes.labelVisibility = 'hover';
+	render( false );
+	const labels = () =>
+		[ ...container.querySelectorAll( 'figure span' ) ]
+			.map( ( { textContent } ) => textContent )
+			.filter( Boolean );
+	expect( labels() ).toEqual( [ '2019', 'After' ] );
+	expect( container.querySelector( '.has-labels-on-hover' ) ).not.toBeNull();
+	attributes.showLabels = false;
+	render( false );
+	expect( labels() ).toEqual( [] );
 } );
 
 it( 'starts the comparison only in a selected block that shows one', () => {

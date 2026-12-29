@@ -2,7 +2,9 @@
  * The script of the page.
  */
 import { initComparison } from '../comparison';
+import { fadeLabels } from '../labels';
 
+jest.mock( '../labels', () => ( { fadeLabels: jest.fn() } ) );
 jest.mock( '../comparison', () => ( { initComparison: jest.fn() } ) );
 
 const load = () => jest.isolateModules( () => require( '../view' ) );
@@ -15,6 +17,7 @@ const setReadyState = ( value ) =>
 
 beforeEach( () => {
 	initComparison.mockClear();
+	fadeLabels.mockClear();
 	document.body.innerHTML =
 		'<div class="gslider-before-after-wrapper"></div>'.repeat( 2 );
 } );
@@ -31,6 +34,7 @@ it.each( [ 'interactive', 'complete' ] )(
 		expect(
 			initComparison.mock.calls.map( ( [ wrapper ] ) => wrapper )
 		).toEqual( [ ...document.body.children ] );
+		expect( fadeLabels.mock.calls ).toEqual( initComparison.mock.calls );
 		// A tool that delays scripts tells this again, or loads the script twice.
 		document.dispatchEvent( new window.Event( 'DOMContentLoaded' ) );
 		load();

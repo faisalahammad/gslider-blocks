@@ -11,6 +11,7 @@
  */
 
 import { buildGlobalStyles } from './styling/buildGlobalStyles';
+import { buildLabelStyles } from './styling/buildLabelStyles';
 import type { BeforeAfterAttributes, Device } from './types';
 
 /**
@@ -21,7 +22,12 @@ import type { BeforeAfterAttributes, Device } from './types';
  * @return CSS rules, empty when nothing is set.
  */
 const rulesFor = ( attributes: BeforeAfterAttributes, device: Device ) =>
-	[ buildGlobalStyles( attributes, device ) ].join( ' ' ).trim();
+	[
+		buildGlobalStyles( attributes, device ),
+		buildLabelStyles( attributes, device ),
+	]
+		.join( ' ' )
+		.trim();
 
 /**
  * Generate the block CSS.

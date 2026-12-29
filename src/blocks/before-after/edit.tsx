@@ -10,6 +10,7 @@ import { useMergeRefs } from '@wordpress/compose';
 import { useEffect, useRef } from '@wordpress/element';
 import useBlockIdGenerator from '@Utils/useBlockIdGenerator';
 import { useDeviceType } from '@Utils/displayType';
+import LoadGoogleFont from '@Utils/loadGoogleFont';
 import SwitchToBlockSettings from '@Utils/switchToBlockSettings';
 import useDerivedAttributes from '@Carousel/inspector/useDerivedAttributes';
 import Comparison from './components/Comparison';
@@ -22,6 +23,7 @@ import { completeItem } from './items';
 import startPositions from './startPosition';
 import generateBeforeAfterStyle from './styling';
 import useChangeImage from './useChangeImage';
+import useLabelFade from './useLabelFade';
 import useLibraryImages from './useLibraryImages';
 import useTryDivider from './useTryDivider';
 import verticalClasses from './verticalClasses';
@@ -97,6 +99,10 @@ export default function Edit( {
 		}
 	}, [ attributes, blockId, setDerivedAttributes ] );
 
+	LoadGoogleFont(
+		attributes.showLabels === false ? '' : attributes.labelFontFamily
+	);
+
 	const blockProps = useBlockProps( wrapperProps( attributes ) );
 	const wrapperRef = useRef< HTMLDivElement >( null );
 	SwitchToBlockSettings( wrapperRef );
@@ -138,6 +144,7 @@ export default function Edit( {
 			...verticalClasses( attributes.orientation ),
 		].join()
 	);
+	useLabelFade( wrapperRef, shownCount === SIDES.length );
 
 	return (
 		<>

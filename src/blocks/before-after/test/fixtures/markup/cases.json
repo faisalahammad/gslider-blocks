@@ -673,6 +673,214 @@
 		}
 	},
 	{
+		"name": "labels-typed",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"beforeLabel": "2019",
+			"afterLabel": " Now ",
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeId": 0,
+					"beforeUrl": "https://example.com/before.jpg",
+					"beforeAlt": "",
+					"afterId": 0,
+					"afterUrl": "https://example.com/after.jpg",
+					"afterAlt": ""
+				}
+			]
+		}
+	},
+	{
+		"name": "labels-one-typed",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"beforeLabel": "   ",
+			"afterLabel": "2024",
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeId": 0,
+					"beforeUrl": "https://example.com/before.jpg",
+					"beforeAlt": "",
+					"afterId": 0,
+					"afterUrl": "https://example.com/after.jpg",
+					"afterAlt": ""
+				}
+			]
+		}
+	},
+	{
+		"name": "labels-of-spaces",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"beforeLabel": " 　&nbsp;  ",
+			"afterLabel": "﻿&nbsp;Now then　",
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeId": 0,
+					"beforeUrl": "https://example.com/before.jpg",
+					"beforeAlt": "",
+					"afterId": 0,
+					"afterUrl": "https://example.com/after.jpg",
+					"afterAlt": ""
+				}
+			]
+		}
+	},
+	{
+		"name": "labels-entity-as-text",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"beforeLabel": "&amp;lt; is \"less\"",
+			"afterLabel": "R&D &amp; Q&amp;A",
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeId": 0,
+					"beforeUrl": "https://example.com/before.jpg",
+					"beforeAlt": "",
+					"afterId": 0,
+					"afterUrl": "https://example.com/after.jpg",
+					"afterAlt": ""
+				}
+			]
+		}
+	},
+	{
+		"name": "labels-escaped",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"beforeLabel": "<b>\"Old\"</b> & 5 < 6",
+			"afterLabel": "it's <i>new</i>",
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeId": 0,
+					"beforeUrl": "https://example.com/before.jpg",
+					"beforeAlt": "",
+					"afterId": 0,
+					"afterUrl": "https://example.com/after.jpg",
+					"afterAlt": ""
+				}
+			]
+		}
+	},
+	{
+		"name": "labels-saved-with-entities",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"beforeLabel": "Salt &amp; pepper",
+			"afterLabel": "A &lt; B",
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeId": 0,
+					"beforeUrl": "https://example.com/before.jpg",
+					"beforeAlt": "",
+					"afterId": 0,
+					"afterUrl": "https://example.com/after.jpg",
+					"afterAlt": ""
+				}
+			]
+		}
+	},
+	{
+		"name": "labels-off",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"showLabels": false,
+			"beforeLabel": "2019",
+			"afterLabel": "2024",
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeId": 0,
+					"beforeUrl": "https://example.com/before.jpg",
+					"beforeAlt": "",
+					"afterId": 0,
+					"afterUrl": "https://example.com/after.jpg",
+					"afterAlt": ""
+				}
+			]
+		}
+	},
+	{
+		"name": "labels-on-hover",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"labelVisibility": "hover",
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeId": 0,
+					"beforeUrl": "https://example.com/before.jpg",
+					"beforeAlt": "",
+					"afterId": 0,
+					"afterUrl": "https://example.com/after.jpg",
+					"afterAlt": ""
+				}
+			]
+		}
+	},
+	{
+		"name": "labels-at-start",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"labelPosition": "start",
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeId": 0,
+					"beforeUrl": "https://example.com/before.jpg",
+					"beforeAlt": "",
+					"afterId": 0,
+					"afterUrl": "https://example.com/after.jpg",
+					"afterAlt": ""
+				}
+			]
+		}
+	},
+	{
+		"name": "labels-at-center",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"labelPosition": "center",
+			"labelVisibility": "hover",
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeId": 0,
+					"beforeUrl": "https://example.com/before.jpg",
+					"beforeAlt": "",
+					"afterId": 0,
+					"afterUrl": "https://example.com/after.jpg",
+					"afterAlt": ""
+				}
+			]
+		}
+	},
+	{
+		"name": "labels-unknown-values",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"labelPosition": "middle",
+			"labelVisibility": "never",
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeId": 0,
+					"beforeUrl": "https://example.com/before.jpg",
+					"beforeAlt": "",
+					"afterId": 0,
+					"afterUrl": "https://example.com/after.jpg",
+					"afterAlt": ""
+				}
+			]
+		}
+	},
+	{
 		"name": "start-wrong-tablet",
 		"attributes": {
 			"blockId": "gslider-before-after-1a2b3c4d",

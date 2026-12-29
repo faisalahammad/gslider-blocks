@@ -1697,6 +1697,24 @@ const PAGES = {
 		),
 		'<!-- wp:html --><div style="height: 1500px"></div><!-- /wp:html -->',
 	],
+	// The labels of the Before/After block: typed, on hover, off, and in columns
+	// that are narrow.
+	'before-after-labels': [
+		'<!-- wp:html --><style>.e2e-narrow { width: 300px; } .e2e-tiny { width: 140px; }</style><!-- /wp:html -->',
+		comparison( { beforeLabel: '2019', afterLabel: '2024' } ),
+		comparison( { labelVisibility: 'hover', labelPosition: 'center' } ),
+		comparison( { showLabels: false, beforeLabel: '2019' } ),
+		'<!-- wp:group {"className":"e2e-narrow"} --><div class="wp-block-group e2e-narrow">',
+		comparison( { beforeLabel: 'Before the renovation' } ),
+		comparison( {
+			beforeLabel: 'قبل التجديد الكامل للمطبخ!',
+			afterLabel: 'בסוף?',
+		} ),
+		'</div><!-- /wp:group -->',
+		'<!-- wp:group {"className":"e2e-tiny"} --><div class="wp-block-group e2e-tiny">',
+		COMPARISON,
+		'</div><!-- /wp:group -->',
+	],
 	'two-sliders': [
 		[ 'post-carousel', POSTS ],
 		[ 'product-carousel', PRODUCTS ],

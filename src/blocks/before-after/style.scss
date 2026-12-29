@@ -1,6 +1,7 @@
 /* Before/After - two pictures of the same thing, compared in one frame. */
 
 @use "../../carousel/styles/focus-ring" as *;
+@use "styles/labels";
 
 /*
  * The divider is a line across: the before image is the upper part. Here once,
@@ -20,14 +21,7 @@
 		cursor: ns-resize;
 	}
 
-	.gslider-before-after-label {
-		max-width: calc(100% - 28px);
-
-		&.is-before {
-			top: 14px;
-			bottom: auto;
-		}
-	}
+	@include labels.up-down;
 
 	.gslider-before-after-divider {
 		--gslider-ba-place: var(--gslider-ba-position);
@@ -96,16 +90,6 @@
 
 		.gslider-before-after-divider {
 			--gslider-ba-place: calc(100% - var(--gslider-ba-position));
-		}
-
-		.gslider-before-after-label.is-before {
-			top: auto;
-			bottom: 14px;
-		}
-
-		.gslider-before-after-label.is-after {
-			top: 14px;
-			bottom: auto;
 		}
 	}
 
@@ -252,39 +236,6 @@
 
 	&.is-swapped .gslider-before-after-frame .gslider-before-after-image.is-before {
 		clip-path: inset(0 0 0 calc(100% - var(--gslider-ba-position)));
-	}
-
-	.gslider-before-after-label {
-		position: absolute;
-		z-index: 2;
-		bottom: 14px;
-		box-sizing: border-box;
-		max-width: calc(50% - 36px);
-		height: 28px;
-		padding: 0 12px;
-		overflow: hidden;
-		border-radius: 999px;
-		background: rgba(14, 18, 22, 0.7);
-		backdrop-filter: blur(12px) saturate(1.4);
-		color: #fff;
-		font-size: 13px;
-		font-weight: 600;
-		letter-spacing: 0.01em;
-		line-height: 28px;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-		pointer-events: none;
-
-		/* A text has its own direction, whatever that of the frame. */
-		unicode-bidi: plaintext;
-
-		&.is-before {
-			inset-inline-start: 14px;
-		}
-
-		&.is-after {
-			inset-inline-end: 14px;
-		}
 	}
 
 	/* The control. Seen as the handle, and the pointer belongs to the frame. */

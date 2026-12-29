@@ -2,6 +2,7 @@
 import sharedGlobalAttributes from '@Carousel/attributes/globalAttributes';
 import comparisonAttributes from './attributes/comparisonAttributes';
 import itemsAttributes from './attributes/itemsAttributes';
+import labelAttributes from './attributes/labelAttributes';
 
 // The block prints no schema markup, so it has no switch for it.
 const { enableSchemaMarkup, ...globalAttributes } = sharedGlobalAttributes;
@@ -14,6 +15,7 @@ const attributes = {
 
 	...itemsAttributes,
 	...comparisonAttributes,
+	...labelAttributes,
 	...globalAttributes,
 };
 

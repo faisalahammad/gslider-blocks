@@ -29,18 +29,38 @@ const moveClasses = ( moveOn: string, hoverReturn: boolean ) => {
 };
 
 /**
+ * The classes that tell when and where the labels show. The defaults have none.
+ *
+ * @param attributes                 Block attributes.
+ * @param attributes.labelVisibility `hover`; anything else is always.
+ * @param attributes.labelPosition   `start` or `center`; anything else is the end.
+ * @return Class names.
+ */
+const labelClasses = ( {
+	labelVisibility,
+	labelPosition,
+}: Pick< BeforeAfterAttributes, 'labelVisibility' | 'labelPosition' > ) => [
+	labelVisibility === 'hover' ? 'has-labels-on-hover' : '',
+	labelPosition === 'start' || labelPosition === 'center'
+		? `is-labels-${ labelPosition }`
+		: '',
+];
+
+/**
  * The attributes of the wrapper, as BeforeAfterRenderer::wrapper_attributes()
  * prints them. WordPress adds the class of the block itself.
  *
- * @param attributes               Block attributes.
- * @param attributes.blockId       ID of the block.
- * @param attributes.globalClass   Custom classes.
- * @param attributes.globalID      Custom HTML ID.
- * @param attributes.swapSides     Whether the after image stands at the start.
- * @param attributes.moveOn        `drag`, `hover` or `click`.
- * @param attributes.hoverReturn   Whether the divider goes back after a hover.
- * @param attributes.startPosition Share of the before image at first, per device.
- * @param attributes.orientation   `horizontal` or `vertical`, per device.
+ * @param attributes                 Block attributes.
+ * @param attributes.blockId         ID of the block.
+ * @param attributes.globalClass     Custom classes.
+ * @param attributes.globalID        Custom HTML ID.
+ * @param attributes.swapSides       Whether the after image stands at the start.
+ * @param attributes.moveOn          `drag`, `hover` or `click`.
+ * @param attributes.hoverReturn     Whether the divider goes back after a hover.
+ * @param attributes.startPosition   Share of the before image at first, per device.
+ * @param attributes.orientation     `horizontal` or `vertical`, per device.
+ * @param attributes.labelVisibility `always` or `hover`.
+ * @param attributes.labelPosition   `start`, `center` or `end`.
  * @return Class names, style and, when there is one, the ID.
  */
 const wrapperProps = ( {
@@ -52,6 +72,8 @@ const wrapperProps = ( {
 	hoverReturn,
 	startPosition,
 	orientation,
+	labelVisibility,
+	labelPosition,
 }: Pick<
 	BeforeAfterAttributes,
 	| 'blockId'
@@ -62,6 +84,8 @@ const wrapperProps = ( {
 	| 'hoverReturn'
 	| 'startPosition'
 	| 'orientation'
+	| 'labelVisibility'
+	| 'labelPosition'
 > ) => {
 	const id = cleanName( globalID );
 	const { desktop, tablet, mobile } = startPositions( startPosition );
@@ -74,6 +98,7 @@ const wrapperProps = ( {
 			swapSides === true ? 'is-swapped' : '',
 			...verticalClasses( orientation ),
 			...moveClasses( moveOn, hoverReturn ),
+			...labelClasses( { labelVisibility, labelPosition } ),
 			// Only the white space PHP splits at: a no-break space is no gap.
 			...globalClass.split( /[ \t\n\v\f\r]+/ ).map( cleanName ),
 		]

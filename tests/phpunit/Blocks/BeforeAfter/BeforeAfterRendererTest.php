@@ -10,8 +10,9 @@
  * 5. An ID of 0 or a deleted attachment falls back to the stored address, without srcset and sizes.
  * 6. An item with a missing image prints nothing, and a block without a complete item is empty.
  * 7. An alt text, a class and a translated label with markup in them come out escaped, and a script address prints nothing.
- * 8. The markup is the same on a right-to-left page.
- * 9. render.php prints what the renderer returns.
+ * 8. Labels: none when they are off, a typed text in place of the translated word and in the value text, and a class for each setting that is not the default.
+ * 9. The markup is the same on a right-to-left page.
+ * 10. render.php prints what the renderer returns.
  * 10. The markup is the one of the editor preview, for each case in src/blocks/before-after/test/fixtures/markup/.
  *
  * The files of these cases are checked here and by src/blocks/before-after/test/previewMarkup.js.
@@ -165,6 +166,15 @@ function wp_get_attachment_image( $attachment_id, $size = 'thumbnail', $icon = f
 	return $html . ' />';
 }
 
+/**
+ * Stub for the WP_Block of WordPress: what the filters after a block get to see.
+ */
+class WP_Block {
+
+	/** @var array Parsed block. */
+	public $parsed_block = array();
+}
+
 require_once dirname( __DIR__, 2 ) . '/bootstrap.php';
 
 set_error_handler(
@@ -264,6 +274,7 @@ class BeforeAfterRendererTest {
 		$this->test_missing_images();
 		$this->test_image_of_a_side();
 		$this->test_escaping();
+		$this->test_labels();
 		$this->test_right_to_left();
 		$this->test_render_file();
 		$this->test_markup_form();
@@ -540,6 +551,65 @@ class BeforeAfterRendererTest {
 		$this->assert_true( false !== strpos( $html, 'aria-label="Comparer &quot;avant&quot; &lt;i&gt;" aria-valuetext="50 % &quot;avant&quot;" data-value-text="{value} % &quot;avant&quot;"' ), 'The texts of the control are translated and escaped' );
 
 		$GLOBALS['gslider_test_translations'] = array();
+	}
+
+	/**
+	 * The settings of the labels.
+	 *
+	 * @return void
+	 */
+	public function test_labels(): void {
+		$default = $this->render();
+
+		$off = $this->render( array(), array( 'showLabels' => false, 'beforeLabel' => '2019' ) );
+		$this->assert_true( false === strpos( $off, 'gslider-before-after-label' ), 'Labels that are off are not printed' );
+		$this->assert_true( false !== strpos( $off, 'aria-valuetext="50% 2019" data-value-text="{value}% 2019"' ), 'The value text still tells the side when the labels are off' );
+
+		$typed = $this->render( array(), array( 'beforeLabel' => ' 2019 ', 'afterLabel' => '2024' ) );
+		$this->assert_true( false !== strpos( $typed, 'is-before">2019</span><span class="gslider-before-after-label is-after">2024</span>' ), 'A typed label shows in place of the translated word' );
+		$this->assert_true( false !== strpos( $typed, 'aria-valuetext="50% 2019" data-value-text="{value}% 2019"' ), 'The value text has the typed before label' );
+
+		$after = $this->render( array(), array( 'beforeLabel' => '  ', 'afterLabel' => '2024' ) );
+		$this->assert_true( false !== strpos( $after, 'is-before">Before</span>' ) && false !== strpos( $after, 'data-value-text="{value}% before"' ), 'A before label of spaces alone counts as empty' );
+
+		$markup = $this->render( array(), array( 'beforeLabel' => '"><b onclick="x">A</b>', 'afterLabel' => '<script>alert(1)</script>' ) );
+		$this->assert_true( false === strpos( $markup, '<b' ) && false === strpos( $markup, '<script' ), 'A label with markup in it comes out as text' );
+		$this->assert_true( false !== strpos( $markup, 'data-value-text="{value}% &quot;&gt;&lt;b onclick=&quot;x&quot;&gt;A&lt;/b&gt;"' ), 'The value text is escaped' );
+
+		$GLOBALS['gslider_test_translations'] = array( '{value}% {label}' => '{label}: {value} %' );
+		$this->assert_true( false !== strpos( $this->render( array(), array( 'beforeLabel' => 'Day' ) ), 'aria-valuetext="Day: 50 %" data-value-text="Day: {value} %"' ), 'A translation may change the order' );
+		$GLOBALS['gslider_test_translations'] = array();
+
+		foreach ( array( "\u{A0}\u{3000}", '&nbsp;', "\u{FEFF} \u{2003}", '&#160;&#x3000;' ) as $spaces ) {
+			$this->assert_same( $default, $this->render( array(), array( 'beforeLabel' => $spaces, 'afterLabel' => $spaces ) ), 'A label of special spaces alone counts as empty: ' . json_encode( $spaces ) );
+		}
+		$this->assert_true( false !== strpos( $this->render( array(), array( 'beforeLabel' => "&nbsp;Q&A\u{A0}1\u{3000}" ) ), "is-before\">Q&amp;A\u{A0}1</span>" ), 'Spaces go at both ends and stay in the middle' );
+
+		foreach ( array( false, true ) as $shows ) {
+			$block               = new WP_Block();
+			$block->parsed_block = array( 'attrs' => array( 'showLabels' => $shows, 'labelFontFamily' => 'Lobster' ) );
+			BeforeAfterRenderer::render( $block->parsed_block['attrs'] + array( 'items' => array( self::BY_URL ) ), '', $block );
+			$this->assert_same( $shows, isset( $block->parsed_block['attrs']['labelFontFamily'] ), $shows ? 'The font loader finds the font of the labels' : 'Without labels their font is not loaded' );
+		}
+
+		foreach (
+			array(
+				' has-labels-on-hover'                  => array( 'labelVisibility' => 'hover' ),
+				' is-labels-start'                      => array( 'labelPosition' => 'start' ),
+				' is-labels-center'                     => array( 'labelPosition' => 'center' ),
+				' has-labels-on-hover is-labels-center' => array( 'labelVisibility' => 'hover', 'labelPosition' => 'center' ),
+			) as $classes => $attributes
+		) {
+			$this->assert_same( str_replace( ' is-type-wipe', ' is-type-wipe' . $classes, $default ), $this->render( array(), $attributes ), "The wrapper gets the class{$classes}, and nothing else changes" );
+		}
+		foreach (
+			array(
+				array( 'showLabels' => true, 'beforeLabel' => '', 'afterLabel' => '', 'labelVisibility' => 'always', 'labelPosition' => 'end' ),
+				array( 'showLabels' => 'x', 'beforeLabel' => array( 'x' ), 'afterLabel' => null, 'labelVisibility' => 'never', 'labelPosition' => array( 'start' ) ),
+			) as $attributes
+		) {
+			$this->assert_same( $default, $this->render( array(), $attributes ), 'Defaults and unknown values print the markup of a block without them' );
+		}
 	}
 
 	/**

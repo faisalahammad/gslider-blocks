@@ -1,8 +1,8 @@
 /* eslint-disable import/no-unresolved */
 /**
  * Before/After Block - Inspector
- * General tab: the images and how they are compared. Advanced tab: the wrapper,
- * as in every block. The Style tab shows once it has a setting.
+ * General tab: the images, how they are compared and what stands on them. Style
+ * tab: how that looks. Advanced tab: the wrapper, as in every block.
  */
 
 import { useState, memo } from '@wordpress/element';
@@ -10,6 +10,8 @@ import InspectorControl from '@Components/inspector-controls';
 import AdvancedTab from '@Carousel/inspector/AdvancedTab';
 import ComparisonPanel from './inspector/general/ComparisonPanel';
 import ImagesPanel from './inspector/general/ImagesPanel';
+import LabelsPanel from './inspector/general/LabelsPanel';
+import LabelsStylePanel from './inspector/styles/LabelsStylePanel';
 import type { Device, InspectorProps } from './types';
 
 /**
@@ -24,6 +26,11 @@ const Inspector = ( { attributes, setAttributes }: InspectorProps ) => {
 	const [ openPanel, setOpenPanel ] = useState< string | null >( 'images' );
 	const togglePanel = ( panel: string ) =>
 		setOpenPanel( ( open ) => ( open === panel ? null : panel ) );
+	const [ openStylePanel, setOpenStylePanel ] = useState< string | null >(
+		'labels'
+	);
+	const toggleStylePanel = ( panel: string ) =>
+		setOpenStylePanel( ( open ) => ( open === panel ? null : panel ) );
 	const [ openAdvancedPanel, setOpenAdvancedPanel ] = useState<
 		string | null
 	>( 'layout' );
@@ -46,7 +53,22 @@ const Inspector = ( { attributes, setAttributes }: InspectorProps ) => {
 						openPanel={ openPanel }
 						onTogglePanel={ togglePanel }
 					/>
+					<LabelsPanel
+						attributes={ attributes }
+						setAttributes={ setAttributes }
+						openPanel={ openPanel }
+						onTogglePanel={ togglePanel }
+					/>
 				</>
+			}
+			styleControls={
+				<LabelsStylePanel
+					attributes={ attributes }
+					setAttributes={ setAttributes }
+					deviceType={ attributes.deviceType as Device }
+					openPanel={ openStylePanel }
+					onTogglePanel={ toggleStylePanel }
+				/>
 			}
 			advancedControls={
 				<AdvancedTab

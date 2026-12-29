@@ -4,6 +4,7 @@
  */
 
 import { initComparison } from './comparison';
+import { fadeLabels } from './labels';
 
 const start = () => {
 	document
@@ -14,6 +15,7 @@ const start = () => {
 			}
 			wrapper.dataset.comparisonInitialized = 'true';
 			initComparison( wrapper );
+			fadeLabels( wrapper );
 		} );
 };
 
