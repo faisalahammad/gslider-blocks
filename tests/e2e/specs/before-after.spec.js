@@ -71,6 +71,61 @@ test( 'before-after: the handle follows the mouse and stops at both ends', async
 	await comparison.expectAt( 40 );
 } );
 
+test( 'before-after: all parts move at once in a theme with transitions for every element', async ( {
+	page,
+} ) => {
+	const style = {
+		content: `*, *::before, *::after, main img, main input {
+			transition: all 10s;
+		}`,
+	};
+	const comparison = await open( page );
+	await page.addStyleTag( style );
+	const { mouse } = page;
+	await mouse.move( ...( await comparison.point( 50, 50 ) ) );
+	await mouse.down();
+	await mouse.move( ...( await comparison.point( 80, 50 ) ), { steps: 3 } );
+	const [ divider, cut, handle ] = await comparison.root.evaluate(
+		async ( root ) => {
+			const next = () =>
+				new Promise( ( done ) => window.requestAnimationFrame( done ) );
+			await next();
+			await next();
+			const find = ( name ) =>
+				root.querySelector( `.gslider-before-after-${ name }` );
+			const frame = find( 'frame' );
+			const { left, width } = find( 'handle' ).getBoundingClientRect();
+			const box = frame.getBoundingClientRect();
+			return [
+				window
+					.getComputedStyle( frame )
+					.getPropertyValue( '--gslider-ba-position' ),
+				// `inset(0 20% 0 0)`: what is cut off at the right.
+				window
+					.getComputedStyle( find( 'image.is-before' ) )
+					.clipPath.split( ' ' )[ 1 ],
+				( ( left + width / 2 - box.left ) / box.width ) * 100,
+			].map( parseFloat );
+		}
+	);
+	expect( divider ).toBeCloseTo( 80, 0 );
+	expect( cut ).toBeCloseTo( 100 - divider, 1 );
+	expect( handle ).toBeCloseTo( divider, 0 );
+	await mouse.up();
+
+	// The track of a fade, and the lens.
+	for ( const [ slug, name ] of [
+		[ 'fade', 'range' ],
+		[ 'spotlight', 'lens' ],
+	] ) {
+		await page.goto( `/before-after-${ slug }/` );
+		await page.addStyleTag( style );
+		await expect(
+			page.locator( `.gslider-before-after-${ name }` ).first()
+		).toHaveCSS( 'transition-duration', '0s' );
+	}
+} );
+
 test( 'before-after: a click on the picture moves the divider there', async ( {
 	page,
 } ) => {

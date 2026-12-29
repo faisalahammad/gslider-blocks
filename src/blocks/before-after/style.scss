@@ -194,6 +194,21 @@
 	}
 
 	/*
+	 * What follows the pointer does so at once. Some themes give a transition to
+	 * all images, inputs or elements, and each part would come after the pointer
+	 * by itself. A glide is one of the frame, which all of them follow.
+	 */
+	.gslider-before-after-divider,
+	.gslider-before-after-divider::before,
+	.gslider-before-after-divider::after,
+	.gslider-before-after-handle,
+	.gslider-before-after-label,
+	.gslider-before-after-lens,
+	.gslider-before-after-range {
+		transition: none;
+	}
+
+	/*
 	 * The after image stands in the flow and gives the frame its height. The
 	 * frame is in the selector of the images and of the control, so that a rule
 	 * of a theme for the images or inputs in its content does not win. Some
@@ -210,6 +225,7 @@
 		border: 0;
 		border-radius: 0;
 		box-shadow: none;
+		transition: none;
 
 		&.is-after {
 			position: relative;
