@@ -471,8 +471,8 @@ var globalAttributes_default = globalAttributes;
 // ../../src/blocks/before-after/attributes/comparisonAttributes.ts
 var comparisonAttributes = {
   /**
-   * `wipe`, `fade`, `switch`, `diagonal`, `three`, `sideBySide`,
-   * `spotlight` or `filter`. Any other value counts as `wipe`.
+   * `wipe`, `fade`, `switch`, `diagonal`, `curve`, `three`,
+   * `sideBySide`, `spotlight` or `filter`. Any other value counts as `wipe`.
    */
   compareType: { type: "string", default: "wipe" },
   /** `buttons` or `hold`, for `switch` only. Any other value counts as `buttons`. */
@@ -485,6 +485,8 @@ var comparisonAttributes = {
     type: "object",
     default: { Desktop: 15, Tablet: 15, Mobile: 15 }
   },
+  /** `wave` or `arc`, for `curve` only. Any other value counts as `wave`. */
+  curveShape: { type: "string", default: "wave" },
   /** The after image stands at the start: on the left, or on top */
   swapSides: { type: "boolean", default: false },
   /**
@@ -861,6 +863,7 @@ var USES = {
   fade: ["startPosition", "moveOn", "hover", "movement"],
   switch: ["labelPlace"],
   diagonal: FEATURES,
+  curve: FEATURES,
   three: ["direction", "swapSides", "handle", "moveOn", "labelPlace"],
   sideBySide: ["swapSides"],
   spotlight: [],

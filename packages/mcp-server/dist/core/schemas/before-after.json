@@ -8,7 +8,7 @@
   "slideField": "items",
   "presets": [],
   "allowedEffects": {},
-  "totalAttributes": 172,
+  "totalAttributes": 173,
   "slideItemSchema": {
     "type": "object",
     "properties": {
@@ -86,10 +86,15 @@
       "fade",
       "switch",
       "diagonal",
+      "curve",
       "three",
       "sideBySide",
       "spotlight",
       "filter"
+    ],
+    "curveShape": [
+      "wave",
+      "arc"
     ],
     "filterEffect": [
       "grayscale",
@@ -269,6 +274,10 @@
         "Tablet": 15,
         "Mobile": 15
       }
+    },
+    "curveShape": {
+      "type": "string",
+      "default": "wave"
     },
     "swapSides": {
       "type": "boolean",

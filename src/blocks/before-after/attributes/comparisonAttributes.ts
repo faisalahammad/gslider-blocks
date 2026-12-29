@@ -1,8 +1,8 @@
 /** How a visitor compares the images, and how they stand in the frame. */
 const comparisonAttributes = {
 	/**
-	 * `wipe`, `fade`, `switch`, `diagonal`, `three`, `sideBySide`,
-	 * `spotlight` or `filter`. Any other value counts as `wipe`.
+	 * `wipe`, `fade`, `switch`, `diagonal`, `curve`, `three`,
+	 * `sideBySide`, `spotlight` or `filter`. Any other value counts as `wipe`.
 	 */
 	compareType: { type: 'string', default: 'wipe' },
 	/** `buttons` or `hold`, for `switch` only. Any other value counts as `buttons`. */
@@ -15,6 +15,8 @@ const comparisonAttributes = {
 		type: 'object',
 		default: { Desktop: 15, Tablet: 15, Mobile: 15 },
 	},
+	/** `wave` or `arc`, for `curve` only. Any other value counts as `wave`. */
+	curveShape: { type: 'string', default: 'wave' },
 	/** The after image stands at the start: on the left, or on top */
 	swapSides: { type: 'boolean', default: false },
 	/**

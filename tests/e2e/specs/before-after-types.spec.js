@@ -1167,3 +1167,247 @@ test.describe( 'before-after as a filter', () => {
 		} );
 	}
 } );
+
+test.describe( 'before-after as a curve', () => {
+	const WAVE = 'before-after-curve';
+	const ARC = 'before-after-curve-arc';
+
+	/**
+	 * The image that shows at some places of the picture.
+	 *
+	 * @param {Comparison} comparison Comparison on the page.
+	 * @param {number[][]} places     Percent from the left and from the top.
+	 * @return {Promise<string>} A letter per place: before or after.
+	 */
+	const look = ( { frame }, places ) =>
+		frame.evaluate( ( element, all ) => {
+			const { left, top, width, height } =
+				element.getBoundingClientRect();
+			return all
+				.map( ( [ across, down ] ) =>
+					document
+						.elementsFromPoint(
+							left + ( width * across ) / 100,
+							top + ( height * down ) / 100
+						)
+						.find( ( part ) => part.matches( 'img' ) )
+						.classList.contains( 'is-before' )
+						? 'b'
+						: 'a'
+				)
+				.join( '' );
+		}, places );
+
+	// Both sides of the seam where it is furthest from the divider.
+	const AROUND_WAVE = [ 43, 45, 55, 57 ];
+	const wave = ( comparison ) =>
+		look( comparison, [
+			...AROUND_WAVE.map( ( across ) => [ across, 25 ] ),
+			...AROUND_WAVE.map( ( across ) => [ across, 75 ] ),
+		] );
+	// Near both ends of the seam.
+	const arc = ( comparison ) =>
+		look( comparison, [
+			[ 43, 1 ],
+			[ 50, 1 ],
+			[ 43, 99 ],
+			[ 50, 99 ],
+		] );
+
+	const turn = ( { root } ) =>
+		root.evaluate( ( wrapper ) => {
+			wrapper.parentElement.dir = 'rtl';
+		} );
+
+	test( 'the wave swings to both sides, and is mirrored with the text', async ( {
+		page,
+	} ) => {
+		const comparison = await open( page, WAVE );
+		expect( await wave( comparison ) ).toBe( 'bbbabaaa' );
+		await turn( comparison );
+		await expect.poll( () => wave( comparison ) ).toBe( 'abbbaaab' );
+	} );
+
+	test( 'the arc has both ends behind the divider, and is mirrored with the text', async ( {
+		page,
+	} ) => {
+		const comparison = await open( page, ARC );
+		expect( await arc( comparison ) ).toBe( 'baba' );
+		await turn( comparison );
+		await expect
+			.poll( () =>
+				look( comparison, [
+					[ 50, 1 ],
+					[ 57, 1 ],
+					[ 50, 99 ],
+					[ 57, 99 ],
+				] )
+			)
+			.toBe( 'abab' );
+	} );
+
+	for ( const name of [ WAVE, ARC ] ) {
+		test( `one image fills the frame at both ends: ${ name }`, async ( {
+			page,
+		} ) => {
+			const comparison = await open( page, name );
+			const edges = [ 1, 25, 50, 75, 99 ].flatMap( ( down ) => [
+				[ 0.5, down ],
+				[ 99.5, down ],
+			] );
+			await comparison.input.focus();
+			await page.keyboard.press( 'End' );
+			await expect
+				.poll( () => look( comparison, edges ) )
+				.toBe( 'b'.repeat( 10 ) );
+			await page.keyboard.press( 'Home' );
+			await expect
+				.poll( () => look( comparison, edges ) )
+				.toBe( 'a'.repeat( 10 ) );
+		} );
+
+		for ( const hasLine of [ true, false ] ) {
+			test( `without shape() ${
+				hasLine ? '' : 'and a way for the line '
+			}the seam is straight, with a line: ${ name }`, async ( {
+				page,
+			} ) => {
+				const comparison = await open( page, name );
+				await page.evaluate( ( knowsWay ) => {
+					// As the browser reads the rules that ask for what it lacks.
+					const drop = ( owner ) =>
+						[ ...owner.cssRules ].reverse().forEach( ( rule ) => {
+							const asks = rule.conditionText ?? '';
+							const isWay =
+								! knowsWay && asks.includes( 'offset-path' );
+							if ( ! isWay && ! asks.includes( 'shape(' ) ) {
+								return;
+							}
+							const at = [ ...owner.cssRules ].indexOf( rule );
+							const texts = asks.startsWith( 'not' )
+								? [ ...rule.cssRules ].map(
+										( { cssText } ) => cssText
+								  )
+								: [];
+							owner.deleteRule( at );
+							texts.forEach( ( text ) =>
+								owner.insertRule( text, at )
+							);
+						} );
+					[ ...document.styleSheets ]
+						.filter( ( { href } ) =>
+							href?.includes( 'before-after' )
+						)
+						.forEach( drop );
+				}, hasLine );
+				const straight = [ 1, 25, 75, 99 ].flatMap( ( down ) => [
+					[ 49, down ],
+					[ 51, down ],
+				] );
+				await expect
+					.poll( () => look( comparison, straight ) )
+					.toBe( 'babababa' );
+				expect(
+					await comparison.frame
+						.locator( '.gslider-before-after-divider' )
+						.evaluate(
+							( divider ) =>
+								window.getComputedStyle( divider, '::before' )
+									.display
+						)
+				).toBe( 'block' );
+			} );
+		}
+	}
+
+	/*
+	 * Where the seam goes straight on for a moment: its furthest point. The line
+	 * is there, as thick as set, and so is the seam: 6 percent from the divider
+	 * for a wave, on it for an arc.
+	 */
+	for ( const [ name, isVertical, along, away ] of [
+		[ WAVE, false, 0.25, 6 ],
+		[ WAVE, false, 0.75, -6 ],
+		[ WAVE, true, 0.25, 6 ],
+		[ ARC, false, 0.5, 0 ],
+		[ ARC, true, 0.5, 0 ],
+	] ) {
+		test( `the line is on the seam and as thick as set: ${ name }, ${
+			isVertical ? 'up and down, ' : ''
+		}at ${ along }`, async ( { page } ) => {
+			const comparison = await open( page, name );
+			const { root, frame } = comparison;
+			await page.addStyleTag( {
+				content: '.gslider-before-after-handle { display: none; }',
+			} );
+			await root.evaluate( ( wrapper, isUpright ) => {
+				Object.entries( {
+					'start-desktop': '40%',
+					'line-width': '2px',
+					'line-color': '#f0f',
+				} ).forEach( ( [ key, value ] ) =>
+					wrapper.style.setProperty( `--gslider-ba-${ key }`, value )
+				);
+				wrapper.classList.toggle( 'is-vertical-desktop', isUpright );
+			}, isVertical );
+			await comparison.show();
+			// The glide to the new start.
+			await page.waitForTimeout( 600 );
+			const picture = ( await frame.screenshot() ).toString( 'base64' );
+			const { thickness, place } = await page.evaluate(
+				async ( [ data, share, isUpright ] ) => {
+					const image = new window.Image();
+					image.src = `data:image/png;base64,${ data }`;
+					await image.decode();
+					const { width, height } = image;
+					const canvas = document.createElement( 'canvas' );
+					Object.assign( canvas, { width, height } );
+					const context = canvas.getContext( '2d' );
+					context.drawImage( image, 0, 0 );
+					const { data: pixels } = isUpright
+						? context.getImageData( width * share, 0, 1, height )
+						: context.getImageData( 0, height * share, width, 1 );
+					// How much of each pixel is the line, and not the photo.
+					let area = 0;
+					let sum = 0;
+					for ( let at = 0; at < pixels.length; at += 4 ) {
+						const [ red, green, blue ] = pixels.slice( at, at + 3 );
+						const part = ( Math.min( red, blue ) - green ) / 255;
+						if ( part > 0.2 ) {
+							area += part;
+							sum += part * ( at / 4 + 0.5 );
+						}
+					}
+					return {
+						thickness: area / window.devicePixelRatio,
+						place: ( sum / area / ( pixels.length / 4 ) ) * 100,
+					};
+				},
+				[ picture, along, isVertical ]
+			);
+			expect( Math.abs( thickness - 2 ) ).toBeLessThan( 0.5 );
+			expect( Math.abs( place - 40 - away ) ).toBeLessThan( 0.4 );
+		} );
+	}
+
+	test( 'a label steps aside for the bend beside it', async ( { page } ) => {
+		const comparison = await open( page, ARC );
+		const opacity = () =>
+			comparison.root
+				.locator( '.gslider-before-after-label.is-before' )
+				.evaluate( ( label ) =>
+					Number( window.getComputedStyle( label ).opacity )
+				);
+		// The label ends 40px before the divider, enough beside a straight seam.
+		// At its height the arc is nearly 6 percent of the frame nearer.
+		const frame = await comparison.frame.boundingBox();
+		const label = await comparison.root
+			.locator( '.gslider-before-after-label.is-before' )
+			.boundingBox();
+		const end = label.x + label.width - frame.x;
+		await comparison.input.fill(
+			String( Math.ceil( ( ( end + 40 ) / frame.width ) * 100 ) )
+		);
+		await expect.poll( opacity ).toBeLessThan( 0.5 );
+	} );
+} );

@@ -4,6 +4,7 @@
 
 import { initComparison } from '../comparison';
 import { fadeLabels } from '../labels';
+import { curveSeam, diagonalSeam } from '../seam';
 import { followFade, initFade } from './fade';
 import { typeClass } from './features';
 import type { CompareType, TypeClass } from './features';
@@ -33,7 +34,11 @@ export const SCRIPTS: Record< TypeClass, TypeScript > = {
 	'is-type-switch': { start: initSwitch },
 	'is-type-diagonal': {
 		start: initComparison,
-		follow: ( wrapper ) => fadeLabels( wrapper, true ),
+		follow: ( wrapper ) => fadeLabels( wrapper, diagonalSeam ),
+	},
+	'is-type-curve': {
+		start: initComparison,
+		follow: ( wrapper ) => fadeLabels( wrapper, curveSeam( wrapper ) ),
 	},
 	// The same script: it finds a second divider by its control.
 	'is-type-three': {

@@ -16,6 +16,7 @@ const TYPE_OPTIONS = [
 	{ label: __( 'Fade', 'gslider-blocks' ), value: 'fade' },
 	{ label: __( 'Switch', 'gslider-blocks' ), value: 'switch' },
 	{ label: __( 'Diagonal', 'gslider-blocks' ), value: 'diagonal' },
+	{ label: __( 'Curve', 'gslider-blocks' ), value: 'curve' },
 	{ label: __( 'Three Images', 'gslider-blocks' ), value: 'three' },
 	{ label: __( 'Side by Side', 'gslider-blocks' ), value: 'sideBySide' },
 	{ label: __( 'Spotlight', 'gslider-blocks' ), value: 'spotlight' },
@@ -25,6 +26,11 @@ const TYPE_OPTIONS = [
 const SWITCH_OPTIONS = [
 	{ label: __( 'Buttons', 'gslider-blocks' ), value: 'buttons' },
 	{ label: __( 'Press and Hold', 'gslider-blocks' ), value: 'hold' },
+];
+
+const CURVE_OPTIONS = [
+	{ label: __( 'Wave', 'gslider-blocks' ), value: 'wave' },
+	{ label: __( 'Arc', 'gslider-blocks' ), value: 'arc' },
 ];
 
 const DIRECTION_OPTIONS = [
@@ -58,6 +64,7 @@ const ComparisonPanel = ( {
 		compareType,
 		switchMode,
 		diagonalAngle,
+		curveShape,
 		orientation,
 		swapSides,
 		startPosition,
@@ -108,6 +115,16 @@ const ComparisonPanel = ( {
 					deviceType={ deviceType }
 					resetFallbackValue={ 15 }
 					isRangeUnit={ false }
+				/>
+			) }
+			{ compareTypeOf( compareType ) === 'curve' && (
+				<SwitcherControl
+					label={ __( 'Curve Shape', 'gslider-blocks' ) }
+					options={ CURVE_OPTIONS }
+					value={ curveShape === 'arc' ? 'arc' : 'wave' }
+					onChange={ ( value ) =>
+						setAttributes( { curveShape: value } )
+					}
 				/>
 			) }
 			{ compareTypeOf( compareType ) === 'spotlight' && (

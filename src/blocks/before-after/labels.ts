@@ -8,13 +8,11 @@
 import followScroll from './followScroll';
 import isGliding from './gliding';
 import { POSITION, SECOND_POSITION, START_POSITION } from './position';
+import type { Seam, SeamOffset } from './seam';
 import type { ImageSide, Side } from './types';
 
 /** `y` or `y-reverse` for a divider that goes up and down. */
 const AXIS = '--gslider-ba-axis';
-
-/** From the divider to the end of a seam that leans, in percent. */
-const LEAN = '--gslider-ba-lean';
 
 /** Read by the stylesheet, which can hide a label for another reason too. */
 const OPACITY = '--gslider-ba-label-opacity';
@@ -34,6 +32,9 @@ const FADE = 24;
 /** The same for three images. Each has a third of the frame, with less room. */
 const START_ROOM_OF_THREE = 20;
 const FADE_OF_THREE = 16;
+
+/** The places of a label that are compared with a seam: a bend can be between its ends. */
+const STEPS = Array.from( { length: 17 }, ( empty, step ) => step / 16 );
 
 /** Where a label begins and ends along the way of the divider, in px. */
 interface Span {
@@ -62,7 +63,7 @@ export interface Places extends Record< Side, Span > {
  * @param places.after
  * @param places.size
  * @param places.room
- * @param lean          How much further the seam is at the top, in percent.
+ * @param seam          How far the seam is from the divider, for one that is not straight.
  * @param cross         Where the labels are along the seam.
  * @param second        Where the after image begins, in percent.
  * @return Opacity of each label, from 0 to 1.
@@ -76,7 +77,7 @@ export const labelOpacity = (
 		size,
 		room = middle ? START_ROOM_OF_THREE : START_ROOM,
 	}: Places,
-	lean = 0,
+	seam?: SeamOffset,
 	cross?: Places,
 	second = value
 ): Record< Side, number > & Partial< Record< 'middle', number > > => {
@@ -84,19 +85,20 @@ export const labelOpacity = (
 	const fade = middle ? FADE_OF_THREE : FADE;
 	const opacityAt = ( distance: number ) =>
 		Math.min( Math.max( ( distance - room ) / fade + 1, 0 ), 1 );
-	// The seam at both ends of a label. The nearer one counts.
+	// The seam from one end of a label to the other. The nearest place counts.
 	const seamAt = ( side: ImageSide, position: number ) => {
 		const share = ( position / 100 ) * size;
 		const divider = isMirrored ? size - share : share;
-		const along = lean ? cross?.[ side ] : undefined;
-		return along && cross
-			? [ along.start, along.end ].map(
-					( place ) =>
+		const along = seam ? cross?.[ side ] : undefined;
+		return seam && along && cross
+			? STEPS.map( ( step ) => {
+					const place =
+						along.start + step * ( along.end - along.start );
+					return (
 						divider +
-						( lean / 100 ) *
-							size *
-							( 1 - ( 2 * place ) / cross.size )
-			  )
+						( seam( place / cross.size, isMirrored ) / 100 ) * size
+					);
+			  } )
 			: [ divider ];
 	};
 	// From a label to a divider that comes after it, seen from its image.
@@ -126,13 +128,13 @@ export const labelOpacity = (
 /**
  * Fades the labels of one comparison from now on.
  *
- * @param wrapper   Wrapper of the block.
- * @param isLeaning Whether the seam of this type leans.
+ * @param wrapper Wrapper of the block.
+ * @param seam    The seam of this type, for one that is not straight.
  * @return Function that stops it. The labels stay as they are, like the divider.
  */
 export const fadeLabels = (
 	wrapper: HTMLElement,
-	isLeaning = false
+	seam?: Seam
 ): ( () => void ) => {
 	const frame = wrapper.querySelector< HTMLElement >(
 		'.gslider-before-after-frame'
@@ -170,7 +172,7 @@ export const fadeLabels = (
 				...places[ isUpright ? 'y' : 'x' ],
 				room: Number.isNaN( room ) ? undefined : room,
 			},
-			isLeaning ? parseFloat( style.getPropertyValue( LEAN ) ) || 0 : 0,
+			seam?.( style, valueOf( POSITION ) ),
 			places[ isUpright ? 'x' : 'y' ],
 			valueOf( labels.middle ? SECOND_POSITION : POSITION )
 		);
@@ -194,14 +196,27 @@ export const fadeLabels = (
 		}
 		if ( labels ) {
 			const { before, middle, after } = labels;
-			const across = ( { offsetLeft, offsetWidth }: HTMLElement ) => ( {
-				start: offsetLeft,
-				end: offsetLeft + offsetWidth,
-			} );
-			const down = ( { offsetTop, offsetHeight }: HTMLElement ) => ( {
-				start: offsetTop,
-				end: offsetTop + offsetHeight,
-			} );
+			// A label in the middle is moved by half its size, which its offset
+			// leaves out.
+			const span = (
+				label: HTMLElement,
+				offset: number,
+				size: number,
+				axis: 0 | 1
+			) => {
+				const moved = view
+					.getComputedStyle( label )
+					.getPropertyValue( 'translate' )
+					.split( ' ' )[ axis ];
+				const start = moved?.endsWith( '%' )
+					? offset + ( parseFloat( moved ) / 100 ) * size
+					: offset;
+				return { start, end: start + size };
+			};
+			const across = ( label: HTMLElement ) =>
+				span( label, label.offsetLeft, label.offsetWidth, 0 );
+			const down = ( label: HTMLElement ) =>
+				span( label, label.offsetTop, label.offsetHeight, 1 );
 			places = {
 				x: {
 					before: across( before ),

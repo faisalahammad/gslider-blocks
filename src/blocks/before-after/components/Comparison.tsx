@@ -25,6 +25,7 @@ const STAGES: Record< CompareType, ComponentType< StageProps > > = {
 	fade: FadeStage,
 	switch: SwitchStage,
 	diagonal: WipeStage,
+	curve: WipeStage,
 	three: ThreeStage,
 	sideBySide: SideBySideStage,
 	spotlight: SpotlightStage,

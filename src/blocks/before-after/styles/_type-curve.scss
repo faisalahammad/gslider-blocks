@@ -1,0 +1,188 @@
+/*
+ * The type Curve: a wipe whose seam is a wave, or an arc. All the rest is the
+ * seam of `_type-diagonal.scss` without a lean. A browser that has no `shape()`
+ * shows that one: a straight wipe.
+ *
+ * Each bend is a piece of an ellipse. So the border of a round box draws the
+ * line on it, as thick as set and with its two thin edges, at every size.
+ */
+
+@use "handle";
+@use "type-diagonal";
+
+$seam: "var(--gslider-ba-seam)";
+$pull: "var(--gslider-ba-pull)";
+
+/* Past the frame: one between two pixels lets nothing through at its edges. */
+$before: -9px;
+$behind: "calc(100% + 9px)";
+
+/* A point, across and along the divider. Up and down turns the two. */
+@function -at($across, $along, $is-down) {
+
+	@if $is-down {
+
+		@return "#{$along} #{$across}";
+	}
+
+	@return "#{$across} #{$along}";
+}
+
+/* The seam: a list of bends, each with its end and its two control points. */
+@function -seam($start, $bends, $is-down) {
+	$path: "line to #{-at($start, $before, $is-down)}, line to #{-at($start, 0%, $is-down)}";
+
+	@each $out, $first, $second, $end in $bends {
+		$path: "#{$path}, curve to #{-at($start, $end, $is-down)} with #{-at($out, $first, $is-down)} / #{-at($out, $second, $is-down)}";
+	}
+
+	@return "#{$path}, line to #{-at($start, $behind, $is-down)}";
+}
+
+/* Written once for each way of the divider, and picked by the cut. */
+@mixin path($start, $bends) {
+	--gslider-ba-path: #{-seam($start, $bends, false)};
+	--gslider-ba-path-down: #{-seam($start, $bends, true)};
+}
+
+/* From the edge of the image to the seam, along it and back. */
+@mixin cut($path, $is-down) {
+
+	@each $name, $edge in (cut: "var(--gslider-ba-own)", rest-cut: "var(--gslider-ba-other)") {
+		--gslider-ba-#{$name}: shape(from #{-at($edge, $before, $is-down)}, var(#{$path}), line to #{-at($edge, $behind, $is-down)});
+	}
+}
+
+/*
+ * The boxes of the line. `--gslider-ba-side` is 1 for a bend away from the
+ * before image, and only that side of a box shows.
+ */
+@mixin upright-line {
+	--gslider-ba-hide: calc((1 + var(--gslider-ba-side) * (1 - 2 * var(--gslider-ba-far))) / 2 * (50% + 9px) - 9px);
+
+	top: var(--gslider-ba-middle);
+	inset-inline: calc(var(--gslider-ba-position) + var(--gslider-ba-side) * (var(--gslider-ba-rise) - var(--gslider-ba-radius))) auto;
+	width: calc(2 * (var(--gslider-ba-radius) + var(--gslider-ba-half)));
+	height: calc(var(--gslider-ba-length) + 2 * var(--gslider-ba-half));
+	translate: calc((2 * var(--gslider-ba-mirrored) - 1) * 50%) -50%;
+	clip-path: inset(var(--gslider-ba-ends) calc(50% - 9px - var(--gslider-ba-hide)) var(--gslider-ba-ends) var(--gslider-ba-hide));
+}
+
+@mixin flat-line {
+	top: calc(var(--gslider-ba-seam) + var(--gslider-ba-side) * (1 - 2 * var(--gslider-ba-far)) * (var(--gslider-ba-rise) - var(--gslider-ba-radius)));
+	inset-inline: var(--gslider-ba-middle) auto;
+	width: calc(var(--gslider-ba-length) + 2 * var(--gslider-ba-half));
+	height: calc(2 * (var(--gslider-ba-radius) + var(--gslider-ba-half)));
+	translate: -50% -50%;
+	clip-path: inset(var(--gslider-ba-hide) var(--gslider-ba-ends) calc(50% - 9px - var(--gslider-ba-hide)));
+}
+
+@mixin up-down {
+
+	.gslider-before-after-frame {
+
+		@include cut(--gslider-ba-path-down, true);
+
+		&::before,
+		&::after {
+
+			@include flat-line;
+		}
+	}
+}
+
+.gslider-before-after-wrapper.is-type-curve {
+	--gslider-ba-slant: 0%;
+
+	@supports (clip-path: shape(from 0 0, line to 0 0)) {
+
+		.gslider-before-after-frame {
+			--gslider-ba-half: calc(var(--gslider-ba-line) / 2);
+			--gslider-ba-line-edge: #{handle.edge(var(--gslider-ba-line-color, #fff), 0.55)};
+
+			/* It flattens near an end: at 0 and at 100 one image fills the frame. */
+			--gslider-ba-rise: min(6%, var(--gslider-ba-room));
+			--gslider-ba-pull: calc(var(--gslider-ba-rise) * 4 / 3 * (1 - 2 * var(--gslider-ba-far)));
+
+			/* The ellipse of a bend: its radius across, and its whole length along. */
+			--gslider-ba-radius: max(var(--gslider-ba-half), var(--gslider-ba-rise) * 5);
+			--gslider-ba-length: 83.333%;
+
+			/* What is left of the length at both ends of the bend. */
+			--gslider-ba-ends: calc(50% - (100% - 2 * var(--gslider-ba-half)) * 0.3 - 0.5px);
+
+
+			@include path($seam, (("calc(#{$seam} + #{$pull})", 14.815%, 35.185%, 50%), ("calc(#{$seam} - #{$pull})", 64.815%, 85.185%, 100%)));
+			@include cut(--gslider-ba-path, false);
+
+			&::before,
+			&::after {
+				content: "";
+				position: absolute;
+				z-index: 2;
+				box-sizing: border-box;
+				border: calc(2 * var(--gslider-ba-half)) solid var(--gslider-ba-line-color, #fff);
+				border-radius: 50%;
+
+				/* Not a shadow outside: Safari draws a thin line beside it. */
+				outline: 1px solid var(--gslider-ba-line-edge);
+				box-shadow: inset 0 0 0 1px var(--gslider-ba-line-edge);
+
+				@include upright-line;
+			}
+
+			&::before {
+				--gslider-ba-side: 1;
+				--gslider-ba-middle: 25%;
+			}
+
+			&::after {
+				--gslider-ba-side: -1;
+				--gslider-ba-middle: 75%;
+			}
+		}
+
+		&.is-curve-arc .gslider-before-after-frame {
+			--gslider-ba-radius: max(var(--gslider-ba-half), var(--gslider-ba-rise) * 7.4641);
+
+			/* Its middle is on the divider, and both ends are behind it. */
+			@include path("calc(#{$seam} - #{$pull} * 0.75)", (("calc(#{$seam} + #{$pull} * 0.25)", 30.94%, 69.06%, 100%),));
+
+			/* One longer bend. It stands behind the divider by as much as it rises. */
+			&::before {
+				--gslider-ba-middle: 50%;
+				--gslider-ba-rise: 0%;
+				--gslider-ba-length: 200%;
+				--gslider-ba-ends: -9px;
+			}
+
+			&::after {
+				content: none;
+			}
+		}
+
+		/* The straight line, and the ones above without a line. */
+		.gslider-before-after-frame .gslider-before-after-divider::before,
+		&.has-no-divider .gslider-before-after-frame::before,
+		&.has-no-divider .gslider-before-after-frame::after {
+			display: none;
+		}
+
+		/* The colors of the page would be gone, and the line with them. */
+		@media (forced-colors: active) {
+
+			.gslider-before-after-frame::before,
+			.gslider-before-after-frame::after {
+				--gslider-ba-line-color: CanvasText;
+				--gslider-ba-line-edge: Canvas;
+
+				forced-color-adjust: none;
+			}
+		}
+
+		@include type-diagonal.up-and-down {
+
+			@include up-down;
+		}
+	}
+}

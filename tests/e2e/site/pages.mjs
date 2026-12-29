@@ -1943,6 +1943,10 @@ const PAGES = {
 		} ),
 		comparison(),
 	],
+	'before-after-curve': [ comparison( { compareType: 'curve' } ) ],
+	'before-after-curve-arc': [
+		comparison( { compareType: 'curve', curveShape: 'arc' } ),
+	],
 	'before-after-side-by-side': [
 		comparison( {
 			compareType: 'sideBySide',

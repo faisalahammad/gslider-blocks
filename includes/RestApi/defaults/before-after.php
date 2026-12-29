@@ -38,6 +38,7 @@ return [
 		'Tablet' => 15,
 		'Mobile' => 15,
 	],
+	'curveShape' => 'wave',
 	'swapSides' => false,
 	'orientation' => [
 		'Desktop' => 'horizontal',

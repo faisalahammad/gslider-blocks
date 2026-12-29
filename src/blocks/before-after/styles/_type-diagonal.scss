@@ -42,7 +42,36 @@
 	}
 }
 
-.gslider-before-after-wrapper.is-type-diagonal {
+/* On the devices where the divider goes up and down. */
+@mixin up-and-down {
+
+	&.is-vertical-desktop {
+
+		@media (min-width: 1024.02px) {
+
+			@content;
+		}
+	}
+
+	&.is-vertical-tablet {
+
+		@media (min-width: 767.02px) and (max-width: 1024px) {
+
+			@content;
+		}
+	}
+
+	&.is-vertical-mobile {
+
+		@media (max-width: 767px) {
+
+			@content;
+		}
+	}
+}
+
+/* The type Curve is this one without a lean, and only its bends are its own. */
+.gslider-before-after-wrapper:is(.is-type-diagonal, .is-type-curve) {
 
 	.gslider-before-after-frame {
 
@@ -84,6 +113,10 @@
 			margin: 0;
 			offset: var(--gslider-ba-way) 25%;
 		}
+	}
+
+	/* A curve is straight there, so it keeps the line of a wipe. */
+	&.is-type-diagonal .gslider-before-after-frame .gslider-before-after-divider::before {
 
 		@supports not (offset-path: polygon(0 0, 1px 1px)) {
 			display: none;
@@ -99,28 +132,9 @@
 		clip-path: var(--gslider-ba-rest-cut) !important;
 	}
 
-	&.is-vertical-desktop {
+	@include up-and-down {
 
-		@media (min-width: 1024.02px) {
-
-			@include up-down;
-		}
-	}
-
-	&.is-vertical-tablet {
-
-		@media (min-width: 767.02px) and (max-width: 1024px) {
-
-			@include up-down;
-		}
-	}
-
-	&.is-vertical-mobile {
-
-		@media (max-width: 767px) {
-
-			@include up-down;
-		}
+		@include up-down;
 	}
 
 	/* The colors of the page would be gone, and the line with them. */

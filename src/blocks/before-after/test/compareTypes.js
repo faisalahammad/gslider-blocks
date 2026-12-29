@@ -6,6 +6,7 @@
 /**
  * Internal dependencies
  */
+import attributeDefinitions from '../attributes';
 import {
 	canMove,
 	followComparison,
@@ -26,6 +27,7 @@ import { initSpotlight } from '../compareTypes/spotlight';
 import { initSwitch } from '../compareTypes/switch';
 import types from './fixtures/compareTypes.json';
 import markupCases from './fixtures/markup/cases.json';
+import wrapperProps from '../wrapperProps';
 
 jest.mock( '../comparison', () => ( {
 	initComparison: jest.fn( () => 'stop wipe' ),
@@ -159,4 +161,26 @@ it( 'starts a wipe without a class it knows, and ignores a custom class after it
 	expect( startComparison( wrapperOf( 'is-type-fade is-type-wipe' ) ) ).toBe(
 		'stop fade'
 	);
+} );
+
+it.each( [
+	[ 'arc', 'is-curve-arc' ],
+	[ 'wave', 'is-curve-wave' ],
+	[ 'zigzag', 'is-curve-wave' ],
+	[ undefined, 'is-curve-wave' ],
+] )( 'has the class of its shape for a curve only: %s', ( shape, name ) => {
+	const defaults = Object.fromEntries(
+		Object.entries( attributeDefinitions ).map( ( [ key, value ] ) => [
+			key,
+			value.default,
+		] )
+	);
+	const classOf = ( compareType ) =>
+		wrapperProps( {
+			...defaults,
+			compareType,
+			curveShape: shape,
+		} ).className.split( ' ' );
+	expect( classOf( 'curve' ) ).toContain( name );
+	expect( classOf( 'wipe' ).join( ' ' ) ).not.toContain( 'is-curve' );
 } );

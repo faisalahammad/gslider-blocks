@@ -1382,6 +1382,10 @@ class BeforeAfterRendererTest {
 			'moveOn'      => 'hover',
 		);
 		$this->assert_same( str_replace( 'is-type-wipe', 'is-type-diagonal', $this->render( array(), $settings ) ), $this->render( array(), $settings + array( 'compareType' => 'diagonal' ) ), 'A diagonal has the markup of a wipe, with its own class' );
+		foreach ( array( 'arc' => 'arc', 'wave' => 'wave', '' => 'wave', 'zigzag' => 'wave' ) as $shape => $class ) {
+			$this->assert_same( str_replace( 'is-type-wipe', 'is-type-curve is-curve-' . $class, $this->render( array(), $settings ) ), $this->render( array(), $settings + array( 'compareType' => 'curve', 'curveShape' => $shape ) ), 'A curve has the markup of a wipe, with its own class and that of its shape: ' . $shape );
+		}
+		$this->assert_true( false === strpos( $this->render( array(), array( 'curveShape' => 'arc' ) ), 'is-curve' ), 'A wipe has no class for a shape' );
 
 		$fade = $this->render( array(), array( 'compareType' => 'fade' ) );
 		$frame = strstr( $fade, '</div>', true );

@@ -28,6 +28,7 @@ export type CompareType =
 	| 'fade'
 	| 'switch'
 	| 'diagonal'
+	| 'curve'
 	| 'three'
 	| 'sideBySide'
 	| 'spotlight'
@@ -38,6 +39,7 @@ const USES: Record< CompareType, readonly Feature[] > = {
 	fade: [ 'startPosition', 'moveOn', 'hover', 'movement' ],
 	switch: [ 'labelPlace' ],
 	diagonal: FEATURES,
+	curve: FEATURES,
 	three: [ 'direction', 'swapSides', 'handle', 'moveOn', 'labelPlace' ],
 	sideBySide: [ 'swapSides' ],
 	spotlight: [],

@@ -33,6 +33,19 @@
 			"labelPlace"
 		]
 	},
+	"curve": {
+		"class": "is-type-curve",
+		"uses": [
+			"startPosition",
+			"direction",
+			"swapSides",
+			"handle",
+			"moveOn",
+			"hover",
+			"movement",
+			"labelPlace"
+		]
+	},
 	"three": {
 		"class": "is-type-three",
 		"uses": [ "direction", "swapSides", "handle", "moveOn", "labelPlace" ]

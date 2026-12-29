@@ -36,6 +36,20 @@ const moveClasses = ( moveOn: string, hoverReturn: boolean ) => {
 };
 
 /**
+ * The class of the seam of a curve.
+ *
+ * @param compareType Type of the comparison.
+ * @param curveShape  `arc`; anything else is a wave.
+ * @return Class name, empty for every other type.
+ */
+const curveClass = ( compareType: string, curveShape: string ) => {
+	if ( compareTypeOf( compareType ) !== 'curve' ) {
+		return '';
+	}
+	return curveShape === 'arc' ? 'is-curve-arc' : 'is-curve-wave';
+};
+
+/**
  * The classes that tell when and where the labels show. The defaults have none.
  *
  * @param attributes                 Block attributes.
@@ -62,6 +76,7 @@ const labelClasses = ( {
  * @param attributes.globalClass     Custom classes.
  * @param attributes.globalID        Custom HTML ID.
  * @param attributes.compareType     Type of the comparison.
+ * @param attributes.curveShape      `wave` or `arc`.
  * @param attributes.swapSides       Whether the after image stands at the start.
  * @param attributes.moveOn          `drag`, `hover` or `click`.
  * @param attributes.hoverReturn     Whether the divider goes back after a hover.
@@ -86,6 +101,7 @@ const wrapperProps = ( {
 	globalClass = '',
 	globalID,
 	compareType,
+	curveShape,
 	swapSides,
 	moveOn,
 	hoverReturn,
@@ -109,6 +125,7 @@ const wrapperProps = ( {
 	| 'globalClass'
 	| 'globalID'
 	| 'compareType'
+	| 'curveShape'
 	| 'swapSides'
 	| 'moveOn'
 	| 'hoverReturn'
@@ -148,6 +165,7 @@ const wrapperProps = ( {
 			'gslider-before-after-wrapper',
 			cleanName( blockId ),
 			typeClass( compareTypeOf( compareType ) ),
+			curveClass( compareType, curveShape ),
 			uses( 'swapSides' ) && swapSides === true ? 'is-swapped' : '',
 			...( uses( 'direction' ) ? verticalClasses( orientation ) : [] ),
 			...( uses( 'moveOn' )

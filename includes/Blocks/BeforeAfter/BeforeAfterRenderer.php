@@ -273,6 +273,7 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
                     $picture = self::render_spotlight( $before . $after, self::render_watermark( $attributes ) );
                     break;
                 case 'diagonal': // The stylesheet cuts it another way.
+                case 'curve':
                 case 'filter': // The stylesheet has the filter.
                 default:
                     $picture = self::render_wipe( $before . $after, $labels, $start, $value_text, $attributes );
@@ -1047,6 +1048,7 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
                 'gslider-before-after-wrapper',
                 is_string( $block_id ) ? sanitize_html_class( $block_id ) : '',
                 CompareType::class_name( $type ),
+                'curve' === $type ? ( 'arc' === ( $attributes['curveShape'] ?? '' ) ? 'is-curve-arc' : 'is-curve-wave' ) : '',
                 CompareType::uses( $type, 'swapSides' ) && true === ( $attributes['swapSides'] ?? false ) ? 'is-swapped' : '',
                 CompareType::uses( $type, 'direction' ) ? self::vertical_classes( $attributes ) : '',
                 CompareType::uses( $type, 'moveOn' ) ? self::move_classes( $attributes, CompareType::uses( $type, 'hover' ) ) : '',

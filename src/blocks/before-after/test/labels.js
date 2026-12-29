@@ -2,6 +2,7 @@
  * The labels step aside for the divider.
  */
 import { fadeLabels, labelOpacity } from '../labels';
+import { curveSeam, diagonalSeam, leaning } from '../seam';
 
 const SIZE = 400;
 
@@ -94,24 +95,122 @@ describe( 'labelOpacity', () => {
 	it( 'counts from the seam at the label, not from the divider', () => {
 		// The seam ends 40px further to the left at the bottom.
 		const near = shareAt( 74 + 40 + 24 );
-		expect( labelOpacity( near, PLACES, 10, CROSS ).before ).toBeCloseTo(
-			0.5
+		expect(
+			labelOpacity( near, PLACES, leaning( 10 ), CROSS ).before
+		).toBeCloseTo( 0.5 );
+		expect( labelOpacity( near, PLACES, undefined, CROSS ).before ).toBe(
+			1
 		);
-		expect( labelOpacity( near, PLACES, 0, CROSS ).before ).toBe( 1 );
 		// To the right with the other slant, over the after label: its lower
 		// end is the nearer one.
 		const far = shareAt( 336 - 40 - 24 );
-		expect( labelOpacity( far, PLACES, -10, CROSS ).after ).toBeCloseTo(
-			0.5
-		);
+		expect(
+			labelOpacity( far, PLACES, leaning( -10 ), CROSS ).after
+		).toBeCloseTo( 0.5 );
 		// At the upper end of the label it leans less.
 		expect(
-			labelOpacity( shareAt( 336 + 28.8 - 24 ), PLACES, 10, CROSS ).after
+			labelOpacity(
+				shareAt( 336 + 28.8 - 24 ),
+				PLACES,
+				leaning( 10 ),
+				CROSS
+			).after
 		).toBeCloseTo( 0.5 );
 		// Mirrored: the seam leans the same way for the eye.
 		expect(
-			labelOpacity( shareAt( SIZE - 64 - 40 - 24 ), MIRRORED, 10, CROSS )
-				.after
+			labelOpacity(
+				shareAt( SIZE - 64 - 40 - 24 ),
+				MIRRORED,
+				leaning( 10 ),
+				CROSS
+			).after
+		).toBeCloseTo( 0.5 );
+	} );
+} );
+
+describe( 'a curve', () => {
+	const wrapper = ( name ) => {
+		const element = document.createElement( 'div' );
+		element.className = `is-type-curve ${ name }`;
+		return element;
+	};
+	const knowsShape = ( isKnown ) => {
+		window.CSS = { supports: () => isKnown };
+	};
+	const offsets = ( name, value, isMirrored ) => {
+		const at = curveSeam( wrapper( name ) )( null, value );
+		return [ 0, 0.25, 0.5, 0.75, 1 ].map(
+			( along ) => +at( along, isMirrored ).toFixed( 2 ) + 0
+		);
+	};
+
+	afterEach( () => {
+		delete window.CSS;
+	} );
+
+	it( 'bends as in the stylesheet, less near an end, and mirrored', () => {
+		knowsShape( true );
+		expect( offsets( 'is-curve-wave', 50, false ) ).toEqual( [
+			0, 6, 0, -6, 0,
+		] );
+		expect( offsets( 'is-curve-wave', 98, false ) ).toEqual( [
+			0, 2, 0, -2, 0,
+		] );
+		expect( offsets( 'is-curve-arc', 50, false ) ).toEqual( [
+			-6, -1.42, 0, -1.42, -6,
+		] );
+		expect( offsets( 'is-curve-arc', 50, true ) ).toEqual( [
+			6, 1.42, 0, 1.42, 6,
+		] );
+		expect( offsets( 'is-curve-arc', 0, false ) ).toEqual( [
+			0, 0, 0, 0, 0,
+		] );
+	} );
+
+	it( 'is the ellipse of the stylesheet between the ends of a bend', () => {
+		knowsShape( true );
+		const wave = curveSeam( wrapper( 'is-curve-wave' ) )( null, 50 );
+		expect( wave( 0.05, false ) ).toBeCloseTo( 2.32 );
+		expect( wave( 0.95, false ) ).toBeCloseTo( -2.32 );
+	} );
+
+	it( 'finds a bend that no end and no middle of a wide label is at', () => {
+		knowsShape( true );
+		const seam = curveSeam( wrapper( 'is-curve-wave' ) )( null, 11 );
+		const along = { start: 14, end: 386 };
+		// The divider is at 79px, and its bend at 36px crosses the label.
+		expect(
+			labelOpacity(
+				11,
+				{
+					before: { start: 14, end: 42 },
+					after: { start: 678, end: 706 },
+					size: 720,
+				},
+				seam,
+				{ before: along, after: along, size: 400 }
+			).before
+		).toBe( 0 );
+	} );
+
+	it( 'is straight in a browser that cannot draw it', () => {
+		knowsShape( false );
+		expect( curveSeam( wrapper( 'is-curve-wave' ) ) ).toBeUndefined();
+		delete window.CSS;
+		expect( curveSeam( wrapper( 'is-curve-wave' ) ) ).toBeUndefined();
+	} );
+
+	it( 'counts the nearest point of a bend, also between the ends of a label', () => {
+		knowsShape( true );
+		const seam = curveSeam( wrapper( 'is-curve-wave' ) )( null, 40 );
+		// Around the furthest point of the lower bend, 24px to the left.
+		const cross = {
+			before: { start: 120, end: 180 },
+			after: { start: 120, end: 180 },
+			size: 200,
+		};
+		expect(
+			labelOpacity( shareAt( 74 + 24 + 24 ), PLACES, seam, cross ).before
 		).toBeCloseTo( 0.5 );
 	} );
 } );
@@ -270,9 +369,38 @@ describe( 'fadeLabels', () => {
 		sizes.tell();
 		expect( shown() ).toEqual( [ '1', '1' ] );
 		stop();
-		stop = fadeLabels( wrapper, true );
+		stop = fadeLabels( wrapper, diagonalSeam );
 		sizes.tell();
 		expect( shown() ).toEqual( [ '0', '1' ] );
+	} );
+
+	it( 'counts from where a label in the middle is seen', async () => {
+		stop();
+		axis = 'y';
+		// Up and down, a label in the middle begins at 50% and is moved back.
+		[ 'before', 'after' ].forEach( ( side ) =>
+			place( label( side ), { offsetLeft: 200, offsetWidth: 300 } )
+		);
+		window.getComputedStyle.mockImplementation( ( element ) => ( {
+			getPropertyValue: ( name ) => {
+				if ( name === 'translate' ) {
+					return element.className.includes( 'label' )
+						? '-50%'
+						: 'none';
+				}
+				return name === '--gslider-ba-axis'
+					? axis
+					: element.style.getPropertyValue( name );
+			},
+		} ) );
+		const alongs = [];
+		stop = fadeLabels( wrapper, () => ( along ) => {
+			alongs.push( along * SIZE );
+			return 0;
+		} );
+		sizes.tell();
+		expect( Math.min( ...alongs ) ).toBe( 50 );
+		expect( Math.max( ...alongs ) ).toBe( 350 );
 	} );
 
 	it( 'waits for the sizes, then follows the divider', async () => {

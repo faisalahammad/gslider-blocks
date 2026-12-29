@@ -245,6 +245,24 @@ it( 'has a slant for a diagonal, and all settings of a wipe', () => {
 	expect( container.textContent ).not.toContain( 'Slant' );
 } );
 
+it( 'has a shape for a curve, and all settings of a wipe', () => {
+	render( { compareType: 'curve', curveShape: 'zigzag' } );
+	for ( const name of [
+		'Curve Shape',
+		'Divider Direction',
+		'Swap Sides',
+		'Start Position',
+		'Move On',
+	] ) {
+		expect( container.textContent ).toContain( name );
+	}
+	expect( button( 'Wave' ).className ).toContain( 'active' );
+	act( () => button( 'Arc' ).click() );
+	expect( setAttributes ).toHaveBeenCalledWith( { curveShape: 'arc' } );
+	render( { curveShape: 'arc' } );
+	expect( container.textContent ).not.toContain( 'Curve Shape' );
+} );
+
 it( 'has the size of the lens only for a Spotlight, and none of the other settings', () => {
 	const spotlightSize = { Desktop: 220, Tablet: 180, Mobile: 140 };
 	render( { spotlightSize } );

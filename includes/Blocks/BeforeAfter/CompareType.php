@@ -45,6 +45,7 @@ if ( ! class_exists( CompareType::class, false ) ) {
             'fade'       => array( 'startPosition', 'moveOn', 'hover', 'movement' ),
             'switch'     => array( 'labelPlace' ),
             'diagonal'   => array( 'startPosition', 'direction', 'swapSides', 'handle', 'moveOn', 'hover', 'movement', 'labelPlace' ),
+            'curve'      => array( 'startPosition', 'direction', 'swapSides', 'handle', 'moveOn', 'hover', 'movement', 'labelPlace' ),
             'three'      => array( 'direction', 'swapSides', 'handle', 'moveOn', 'labelPlace' ),
             'sideBySide' => array( 'swapSides' ),
             'spotlight'  => array(),
