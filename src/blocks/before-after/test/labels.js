@@ -116,6 +116,47 @@ describe( 'labelOpacity', () => {
 	} );
 } );
 
+describe( 'three images', () => {
+	// The frame is 300px wide: the dividers are at 99px and at 201px.
+	const places = {
+		before: { start: 14, end: 70 },
+		middle: { start: 120, end: 180 },
+		after: { start: 230, end: 286 },
+		size: 300,
+	};
+	const mirror = ( { start, end } ) => ( {
+		start: 300 - end,
+		end: 300 - start,
+	} );
+	const mirrored = {
+		before: mirror( places.before ),
+		middle: mirror( places.middle ),
+		after: mirror( places.after ),
+		size: 300,
+	};
+
+	it.each( [
+		[ 'stand whole at the start', 33, 67, [ 1, 1, 1 ] ],
+		[ 'middle goes as the first divider comes', 38, 67, [ 1, 0.125, 1 ] ],
+		[ 'middle is gone behind the first divider', 60, 80, [ 1, 0, 0 ] ],
+		[ 'middle is gone before the second divider', 5, 50, [ 0, 0, 1 ] ],
+		[ 'after goes as the second divider comes', 33, 74, [ 1, 1, 0.25 ] ],
+	] )( '%s', ( name, first, second, expected ) => {
+		for ( const seen of [ places, mirrored ] ) {
+			const { before, middle, after } = labelOpacity(
+				first,
+				seen,
+				0,
+				undefined,
+				second
+			);
+			[ before, middle, after ].forEach( ( opacity, index ) =>
+				expect( opacity ).toBeCloseTo( expected[ index ] )
+			);
+		}
+	} );
+} );
+
 describe( 'fadeLabels', () => {
 	let sizes;
 	let wrapper;

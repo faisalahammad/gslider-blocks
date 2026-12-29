@@ -6,26 +6,31 @@
  * tested against `test/fixtures/compareTypes.json`.
  */
 
-/** `labelPlace`: when and where the labels show on the picture. */
+/**
+ * `hover`: the comparison follows the mouse, one way of `moveOn`.
+ * `labelPlace`: when and where the labels show on the picture.
+ */
 export const FEATURES = [
 	'startPosition',
 	'direction',
 	'swapSides',
 	'handle',
 	'moveOn',
+	'hover',
 	'movement',
 	'labelPlace',
 ] as const;
 
 type Feature = ( typeof FEATURES )[ number ];
 
-export type CompareType = 'wipe' | 'fade' | 'switch' | 'diagonal';
+export type CompareType = 'wipe' | 'fade' | 'switch' | 'diagonal' | 'three';
 
 const USES: Record< CompareType, readonly Feature[] > = {
 	wipe: FEATURES,
-	fade: [ 'startPosition', 'moveOn', 'movement' ],
+	fade: [ 'startPosition', 'moveOn', 'hover', 'movement' ],
 	switch: [ 'labelPlace' ],
 	diagonal: FEATURES,
+	three: [ 'direction', 'swapSides', 'handle', 'moveOn', 'labelPlace' ],
 };
 
 /** The names of all types. */

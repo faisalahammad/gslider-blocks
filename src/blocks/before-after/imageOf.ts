@@ -1,5 +1,5 @@
 import savedText from '@Carousel/savedText';
-import type { ComparisonItem, Side } from './types';
+import type { ComparisonItem, ImageSide } from './types';
 
 /** One file of an image. */
 interface ImageFile {
@@ -82,7 +82,7 @@ const stripTags = ( text: string ) =>
  */
 const imageOf = (
 	item: ComparisonItem,
-	side: Side,
+	side: ImageSide,
 	media: LibraryImages,
 	size = 'full'
 ) => {

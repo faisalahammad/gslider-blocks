@@ -23,6 +23,12 @@ const itemsAttributes = {
 				beforeFocus: { type: 'object' },
 				/** Who made the image, or where it is from */
 				beforeCredit: { type: 'string' },
+				/** The type `three` shows a third image between the two */
+				middleId: { type: 'number' },
+				middleUrl: { type: 'string' },
+				middleAlt: { type: 'string' },
+				middleFocus: { type: 'object' },
+				middleCredit: { type: 'string' },
 				afterId: { type: 'number' },
 				afterUrl: { type: 'string' },
 				afterAlt: { type: 'string' },

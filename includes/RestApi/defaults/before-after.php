@@ -53,6 +53,7 @@ return [
 	'hoverReturn' => false,
 	'showLabels' => true,
 	'beforeLabel' => '',
+	'middleLabel' => '',
 	'afterLabel' => '',
 	'labelVisibility' => 'always',
 	'labelPosition' => 'end',

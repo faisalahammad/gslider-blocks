@@ -2,16 +2,16 @@
 import { __ } from '@wordpress/i18n';
 import type { ComponentType, CSSProperties } from 'react';
 import savedText from '@Carousel/savedText';
-import { compareTypeOf } from '../compareTypes/features';
 import type { CompareType } from '../compareTypes/features';
-import imageOf from '../imageOf';
 import type { LibraryImages } from '../imageOf';
-import { CENTER, completeItem } from '../items';
+import { CENTER } from '../items';
+import shownComparison from '../shownComparison';
 import startPositions from '../startPosition';
-import type { BeforeAfterAttributes, Focus, Side } from '../types';
+import type { BeforeAfterAttributes, Focus, ImageSide } from '../types';
 import Caption from './Caption';
 import FadeStage from './stages/FadeStage';
 import SwitchStage from './stages/SwitchStage';
+import ThreeStage from './stages/ThreeStage';
 import WipeStage from './stages/WipeStage';
 import type { StageProps } from './stages/types';
 import Watermark from './Watermark';
@@ -23,6 +23,7 @@ const STAGES: Record< CompareType, ComponentType< StageProps > > = {
 	fade: FadeStage,
 	switch: SwitchStage,
 	diagonal: WipeStage,
+	three: ThreeStage,
 };
 
 interface ComparisonProps {
@@ -34,6 +35,7 @@ interface ComparisonProps {
 				| 'switchMode'
 				| 'showLabels'
 				| 'beforeLabel'
+				| 'middleLabel'
 				| 'afterLabel'
 				| 'handleShape'
 				| 'handleIcon'
@@ -60,29 +62,29 @@ interface ComparisonProps {
  * @return The figure, or nothing without a complete item.
  */
 const Comparison = ( { attributes, media = {} }: ComparisonProps ) => {
-	const images = attributes.items
-		.map( ( stored ) => {
-			const item = completeItem( stored );
-			return {
-				before: imageOf( item, 'before', media, attributes.imageSize ),
-				after: imageOf( item, 'after', media, attributes.imageSize ),
-				item,
-			};
-		} )
-		.find( ( { before, after } ) => before.src && after.src );
-	if ( ! images ) {
+	const shown = shownComparison( attributes, media );
+	if ( ! shown ) {
 		return null;
 	}
+	const { item, images, compareType } = shown;
+	const isThree = compareType === 'three';
 
 	// The script puts in the value of a smaller screen.
 	const { desktop } = startPositions( attributes.startPosition );
-	const { showLabels, beforeLabel = '', afterLabel = '' } = attributes;
+	const {
+		showLabels,
+		beforeLabel = '',
+		middleLabel = '',
+		afterLabel = '',
+	} = attributes;
 	const typedLabels = {
 		before: savedText( beforeLabel ).trim(),
+		middle: savedText( middleLabel ).trim(),
 		after: savedText( afterLabel ).trim(),
 	};
 	const words = {
 		before: typedLabels.before || __( 'Before', 'gslider-blocks' ),
+		middle: typedLabels.middle || __( 'During', 'gslider-blocks' ),
 		after: typedLabels.after || __( 'After', 'gslider-blocks' ),
 	};
 	const valueText = typedLabels.before
@@ -96,7 +98,7 @@ const Comparison = ( { attributes, media = {} }: ComparisonProps ) => {
 		x === CENTER.x && y === CENTER.y
 			? undefined
 			: ( { '--gslider-ba-focus': `${ x }% ${ y }%` } as CSSProperties );
-	const image = ( side: Side ) => (
+	const image = ( side: ImageSide ) => (
 		<img
 			{ ...images[ side ] }
 			alt={ images[ side ].alt }
@@ -104,11 +106,11 @@ const Comparison = ( { attributes, media = {} }: ComparisonProps ) => {
 			loading="lazy"
 			decoding="async"
 			draggable={ false }
-			style={ focusStyle( images.item[ `${ side }Focus` ] ) }
+			style={ focusStyle( item[ `${ side }Focus` ] ) }
 		/>
 	);
 
-	const Stage = STAGES[ compareTypeOf( attributes.compareType ) ];
+	const Stage = STAGES[ compareType ];
 
 	return (
 		<figure className="gslider-before-after">
@@ -116,6 +118,7 @@ const Comparison = ( { attributes, media = {} }: ComparisonProps ) => {
 				images={
 					<>
 						{ image( 'before' ) }
+						{ isThree && image( 'middle' ) }
 						{ image( 'after' ) }
 					</>
 				}
@@ -124,11 +127,16 @@ const Comparison = ( { attributes, media = {} }: ComparisonProps ) => {
 				watermark={
 					<Watermark attributes={ attributes } media={ media } />
 				}
+				typedLabels={ typedLabels }
 				start={ desktop }
 				valueText={ valueText }
 				attributes={ attributes }
 			/>
-			<Caption item={ images.item } typedLabels={ typedLabels } />
+			<Caption
+				item={ item }
+				typedLabels={ typedLabels }
+				hasMiddle={ isThree }
+			/>
 		</figure>
 	);
 };

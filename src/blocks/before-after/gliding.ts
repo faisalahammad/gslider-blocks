@@ -1,4 +1,6 @@
-const POSITION = '--gslider-ba-position';
+import { POSITION, SECOND_POSITION } from './position';
+
+const POSITIONS = [ POSITION, SECOND_POSITION ];
 
 /**
  * Whether the stylesheet still moves a comparison to a new position.
@@ -9,8 +11,9 @@ const POSITION = '--gslider-ba-position';
 const isGliding = ( frame: HTMLElement ) =>
 	( frame.getAnimations?.() ?? [] ).some(
 		( animation ) =>
-			( animation as CSSTransition ).transitionProperty === POSITION &&
-			animation.playState === 'running'
+			POSITIONS.includes(
+				( animation as CSSTransition ).transitionProperty
+			) && animation.playState === 'running'
 	);
 
 export default isGliding;

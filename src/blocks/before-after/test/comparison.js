@@ -908,12 +908,13 @@ describe( 'the keyboard focus', () => {
 } );
 
 it( 'takes the handle where it is in the middle of a glide', () => {
-	const { frame, handle, moved, says } = add();
+	const { wrapper, frame, handle, moved, says } = add();
 	frame.style.setProperty( '--gslider-ba-position', '80%' );
-	// On its way from 50% to 80%.
+	// On its way from 50% to 80%. A drag has no glide: its class ends this one.
 	window.getComputedStyle.mockImplementation( () => ( {
 		direction: 'ltr',
-		getPropertyValue: () => '61.234%',
+		getPropertyValue: () =>
+			wrapper.classList.contains( 'is-dragging' ) ? '80%' : '61.234%',
 	} ) );
 	send( handle, 'down', 245, 150 );
 	expect( moved() ).toBe( '61.23%' );

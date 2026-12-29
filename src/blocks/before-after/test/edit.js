@@ -21,6 +21,15 @@ import attributeDefinitions from '../attributes';
 import Edit from '../edit';
 import { CENTER } from '../items';
 
+/** The keys of the middle image in a comparison of two images. */
+const NO_MIDDLE = {
+	middleId: 0,
+	middleUrl: '',
+	middleAlt: '',
+	middleFocus: CENTER,
+	middleCredit: '',
+};
+
 const mockPlaceholders = {};
 const mockUploads = [];
 const mockImageSizes = [ { slug: 'medium', name: 'Medium' } ];
@@ -158,6 +167,7 @@ const BOTH = {
 	afterAlt: '',
 	afterFocus: CENTER,
 	afterCredit: '',
+	...NO_MIDDLE,
 	captionHtml: '',
 };
 
@@ -193,6 +203,49 @@ it( 'names the block after its client ID, as the style of the page expects', () 
 	expect( attributes.blockId ).toBe( 'gslider-before-after-abcdef12' );
 } );
 
+it( 'asks for a middle image between the two for three images', () => {
+	attributes = {
+		...attributes,
+		compareType: 'three',
+		items: [ { ...BOTH, middleId: 9 } ],
+	};
+	library = {
+		9: { source_url: 'https://example.com/9.pdf', media_type: 'file' },
+	};
+	render();
+	expect( titles() ).toEqual( [ 'Middle image' ] );
+	expect(
+		container.querySelectorAll( '.gslider-before-after-sides > *' )
+	).toHaveLength( 3 );
+	expect( mockStart ).not.toHaveBeenCalled();
+
+	library = {
+		7: { source_url: 'https://example.com/7.jpg', media_type: 'image' },
+	};
+	choose( 'Middle image', uploaded( 7 ) );
+	expect( titles() ).toEqual( [] );
+	expect(
+		[ ...container.querySelectorAll( 'figure img' ) ].map( ( { src } ) =>
+			src.slice( 20 )
+		)
+	).toEqual( [ 'before.jpg', '7.jpg', 'after.jpg' ] );
+	expect( container.querySelectorAll( 'figure input' ) ).toHaveLength( 2 );
+	expect( mockStart ).toHaveBeenCalled();
+	expect( toolbar() ).toEqual( [
+		'Swap images',
+		'Replace before image',
+		'Replace middle image',
+		'Replace after image',
+	] );
+
+	// Another type keeps the image, and does not show it.
+	attributes = { ...attributes, compareType: 'wipe' };
+	render();
+	expect( container.querySelectorAll( 'figure img' ) ).toHaveLength( 2 );
+	expect( toolbar() ).not.toContain( 'Replace middle image' );
+	expect( attributes.items[ 0 ].middleId ).toBe( 7 );
+} );
+
 it( 'has a placeholder for each missing image, then the comparison', () => {
 	render();
 	expect( titles() ).toEqual( [ 'Before image', 'After image' ] );
@@ -225,6 +278,7 @@ it( 'has a placeholder for each missing image, then the comparison', () => {
 			afterAlt: '',
 			afterFocus: CENTER,
 			afterCredit: '',
+			...NO_MIDDLE,
 			captionHtml: '',
 		},
 	] );

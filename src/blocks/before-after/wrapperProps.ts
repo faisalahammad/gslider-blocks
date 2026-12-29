@@ -4,7 +4,7 @@ import {
 } from '@Carousel/styling/mediaFrame';
 import type { CSSProperties } from 'react';
 import { typeClass, compareTypeOf, usesFeature } from './compareTypes/features';
-import startPositions from './startPosition';
+import { startProperties } from './startPosition';
 import sweepPath from './sweepPath';
 import verticalClasses from './verticalClasses';
 import { handleShape as shapeOf } from './handleShape';
@@ -129,7 +129,7 @@ const wrapperProps = ( {
 	const hasHandle = uses( 'handle' );
 	const shape = hasHandle ? shapeOf( handleShape ) : 'circle';
 	const id = cleanName( globalID );
-	const { desktop, tablet, mobile } = startPositions( startPosition );
+	const start = startProperties( compareType, startPosition );
 	const path = sweepPath( {
 		compareType,
 		autoSweep,
@@ -147,7 +147,12 @@ const wrapperProps = ( {
 			typeClass( compareTypeOf( compareType ) ),
 			uses( 'swapSides' ) && swapSides === true ? 'is-swapped' : '',
 			...( uses( 'direction' ) ? verticalClasses( orientation ) : [] ),
-			...( uses( 'moveOn' ) ? moveClasses( moveOn, hoverReturn ) : [] ),
+			...( uses( 'moveOn' )
+				? moveClasses(
+						uses( 'hover' ) || moveOn !== 'hover' ? moveOn : 'drag',
+						hoverReturn
+				  )
+				: [] ),
 			...( uses( 'labelPlace' )
 				? labelClasses( { labelVisibility, labelPosition } )
 				: [] ),
@@ -169,13 +174,7 @@ const wrapperProps = ( {
 			// PHP takes a class named 0 for an empty one.
 			.filter( ( name ) => name && name !== '0' )
 			.join( ' ' ),
-		...( uses( 'startPosition' ) && {
-			style: {
-				'--gslider-ba-start-desktop': `${ desktop }%`,
-				'--gslider-ba-start-tablet': `${ tablet }%`,
-				'--gslider-ba-start-mobile': `${ mobile }%`,
-			} as CSSProperties,
-		} ),
+		...( start && { style: start as CSSProperties } ),
 		...( path && {
 			'data-sweep-from': String( path.from ),
 			'data-sweep-to': String( path.to ),

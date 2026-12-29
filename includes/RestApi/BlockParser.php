@@ -1534,6 +1534,7 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 			$size   = BeforeAfterRenderer::image_size( $attrs['imageSize'] ?? '' );
 			foreach ( self::before_after_items( $attrs ) as $item ) {
 				$before = BeforeAfterRenderer::image_of( $item, 'before', $size );
+				$middle = BeforeAfterRenderer::image_of( $item, 'middle', $size );
 				$after  = BeforeAfterRenderer::image_of( $item, 'after', $size );
 				if ( '' === $before['url'] || '' === $after['url'] ) {
 					continue;
@@ -1541,6 +1542,8 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 
 				$item['beforeUrl'] = $before['url'];
 				$item['beforeAlt'] = $before['alt'];
+				$item['middleUrl'] = $middle['url'];
+				$item['middleAlt'] = $middle['alt'];
 				$item['afterUrl']  = $after['url'];
 				$item['afterAlt']  = $after['alt'];
 

@@ -1,6 +1,6 @@
 import { useEffect, useRef } from '@wordpress/element';
 import type { RefObject } from 'react';
-import { POSITION } from './comparison';
+import { POSITION, SECOND_POSITION } from './position';
 import { startComparison } from './compareTypes';
 
 /** Travel in px after which a press is a drag and its click is none. */
@@ -25,9 +25,12 @@ const useTryDivider = (
 	useEffect( () => {
 		if ( lastStart.current !== start ) {
 			lastStart.current = start;
-			wrapperRef.current
-				?.querySelector< HTMLElement >( '.gslider-before-after-frame' )
-				?.style.removeProperty( POSITION );
+			const frame = wrapperRef.current?.querySelector< HTMLElement >(
+				'.gslider-before-after-frame'
+			);
+			[ POSITION, SECOND_POSITION ].forEach(
+				( name ) => frame?.style.removeProperty( name )
+			);
 		}
 	}, [ wrapperRef, start ] );
 

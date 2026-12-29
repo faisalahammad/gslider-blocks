@@ -32,6 +32,15 @@ jest.mock(
 			generalControls
 );
 
+/** The keys of the middle image in a comparison of two images. */
+const NO_MIDDLE = {
+	middleId: 0,
+	middleUrl: '',
+	middleAlt: '',
+	middleFocus: CENTER,
+	middleCredit: '',
+};
+
 const defaults = Object.fromEntries(
 	Object.entries( attributes ).map( ( [ name, definition ] ) => [
 		name,
@@ -42,6 +51,7 @@ const defaults = Object.fromEntries(
 let root;
 let container;
 let items;
+let compareType;
 const setAttributes = jest.fn( ( changed ) => {
 	items = changed.items;
 } );
@@ -50,7 +60,7 @@ const render = () =>
 	act( () =>
 		root.render(
 			createElement( Inspector, {
-				attributes: { ...defaults, items },
+				attributes: { ...defaults, items, compareType },
 				setAttributes,
 			} )
 		)
@@ -120,6 +130,7 @@ beforeEach( () => {
 	global.IS_REACT_ACT_ENVIRONMENT = true;
 	setAttributes.mockClear();
 	items = attributes.items.default;
+	compareType = 'wipe';
 	container = document.body.appendChild( document.createElement( 'div' ) );
 	root = createRoot( container );
 	render();
@@ -153,6 +164,7 @@ it( 'makes the first item with the first image, without its library text', () =>
 			afterAlt: '',
 			afterFocus: CENTER,
 			afterCredit: '',
+			...NO_MIDDLE,
 			captionHtml: '',
 		},
 	] );
@@ -161,6 +173,45 @@ it( 'makes the first item with the first image, without its library text', () =>
 		Object.keys( attributes.items.items.properties )
 	);
 	expect( attributes.items.default ).toEqual( [] );
+} );
+
+it( 'has every field of the middle image for three images only', () => {
+	items = [
+		{
+			...BOTH,
+			middleUrl: 'https://example.com/half.jpg',
+			middleFocus: { x: 20, y: 60 },
+		},
+	];
+	render();
+	expect( container.textContent ).not.toContain( 'Middle' );
+	compareType = 'three';
+	render();
+	expect(
+		[
+			...container.querySelectorAll( '.gslider-image-control-wrapper' ),
+		].map( ( { textContent } ) => textContent.match( /\w+ image/ )[ 0 ] )
+	).toEqual( [ 'Before image', 'Middle image', 'After image' ] );
+
+	const field = ( name ) =>
+		container.querySelector(
+			`[role="group"][aria-label="${ name }"] input`
+		);
+	type( field( 'Middle Alt Text' ), 'Half done' );
+	type( field( 'Middle Credit' ), 'Bo' );
+	const numbers = container.querySelectorAll( 'input[type="number"]' );
+	expect( numbers[ 2 ].value ).toBe( '20' );
+	type( numbers[ 3 ], '15' );
+	expect( items ).toEqual( [
+		{
+			...BOTH,
+			...NO_MIDDLE,
+			middleUrl: 'https://example.com/half.jpg',
+			middleAlt: 'Half done',
+			middleCredit: 'Bo',
+			middleFocus: { x: 20, y: 15 },
+		},
+	] );
 } );
 
 it( 'keeps the other image and the ID of the item', () => {
@@ -201,6 +252,7 @@ it( 'stores a removed image as 0 and an empty address', () => {
 			afterAlt: '',
 			afterFocus: CENTER,
 			afterCredit: '',
+			...NO_MIDDLE,
 			captionHtml: '',
 		},
 	] );
@@ -221,6 +273,7 @@ it( 'drops the alt text of a replaced image and leaves other keys and items', ()
 			afterAlt: 'Mine',
 			afterFocus: CENTER,
 			afterCredit: '',
+			...NO_MIDDLE,
 			captionHtml: '',
 			later: 'kept',
 		},
@@ -241,6 +294,7 @@ it( 'drops the alt text of a replaced image and leaves other keys and items', ()
 			afterAlt: 'Mine',
 			afterFocus: CENTER,
 			afterCredit: '',
+			...NO_MIDDLE,
 			captionHtml: '',
 			later: 'kept',
 		},
@@ -354,6 +408,7 @@ const BOTH = {
 	afterAlt: 'New',
 	afterFocus: CENTER,
 	afterCredit: 'Ann',
+	...NO_MIDDLE,
 	captionHtml: 'One <b>street</b>',
 };
 

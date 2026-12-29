@@ -132,3 +132,18 @@ it( 'keeps only the words for a type without labels on the picture', () => {
 		container.querySelectorAll( 'input:not([type="checkbox"])' )
 	).toHaveLength( 2 );
 } );
+
+it( 'has the label of the middle image for three images only', () => {
+	expect( container.textContent ).not.toContain( 'Middle Label' );
+	attributes.compareType = 'three';
+	render();
+	const fields = container.querySelectorAll( 'input:not([type=checkbox])' );
+	expect( fields ).toHaveLength( 3 );
+	type( fields[ 1 ], '2021' );
+	expect( attributes ).toMatchObject( {
+		beforeLabel: '',
+		middleLabel: '2021',
+		afterLabel: '',
+	} );
+	expect( container.textContent ).toContain( 'Visibility' );
+} );

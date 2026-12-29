@@ -7,10 +7,8 @@
 
 import followScroll from './followScroll';
 import isGliding from './gliding';
-import { START_POSITION } from './position';
-import type { Side } from './types';
-
-const POSITION = '--gslider-ba-position';
+import { POSITION, SECOND_POSITION, START_POSITION } from './position';
+import type { ImageSide, Side } from './types';
 
 /** `y` or `y-reverse` for a divider that goes up and down. */
 const AXIS = '--gslider-ba-axis';
@@ -33,14 +31,20 @@ const START_ROOM = 36;
 /** This much nearer to the divider, in px, the label is gone. */
 const FADE = 24;
 
+/** The same for three images. Each has a third of the frame, with less room. */
+const START_ROOM_OF_THREE = 20;
+const FADE_OF_THREE = 16;
+
 /** Where a label begins and ends along the way of the divider, in px. */
 interface Span {
 	start: number;
 	end: number;
 }
 
-/** The two labels and the frame, along one axis. */
+/** The labels and the frame, along one axis. */
 export interface Places extends Record< Side, Span > {
+	/** Only with three images. */
+	middle?: Span;
 	size: number;
 	/** From the divider to a label that is whole. */
 	room?: number;
@@ -54,29 +58,39 @@ export interface Places extends Record< Side, Span > {
  * @param value         The share of the before image, in percent.
  * @param places        Where the labels are.
  * @param places.before
+ * @param places.middle
  * @param places.after
  * @param places.size
  * @param places.room
  * @param lean          How much further the seam is at the top, in percent.
  * @param cross         Where the labels are along the seam.
- * @return Opacity of both labels, from 0 to 1.
+ * @param second        Where the after image begins, in percent.
+ * @return Opacity of each label, from 0 to 1.
  */
 export const labelOpacity = (
 	value: number,
-	{ before, after, size, room = START_ROOM }: Places,
+	{
+		before,
+		middle,
+		after,
+		size,
+		room = middle ? START_ROOM_OF_THREE : START_ROOM,
+	}: Places,
 	lean = 0,
-	cross?: Places
-): Record< Side, number > => {
+	cross?: Places,
+	second = value
+): Record< Side, number > & Partial< Record< 'middle', number > > => {
 	const isMirrored = before.start > after.start;
-	const share = ( value / 100 ) * size;
-	const divider = isMirrored ? size - share : share;
-	const [ first, last ] = isMirrored ? [ after, before ] : [ before, after ];
+	const fade = middle ? FADE_OF_THREE : FADE;
 	const opacityAt = ( distance: number ) =>
-		Math.min( Math.max( ( distance - room ) / FADE + 1, 0 ), 1 );
+		Math.min( Math.max( ( distance - room ) / fade + 1, 0 ), 1 );
 	// The seam at both ends of a label. The nearer one counts.
-	const seamAt = ( side: Side ) =>
-		cross && lean
-			? [ cross[ side ].start, cross[ side ].end ].map(
+	const seamAt = ( side: ImageSide, position: number ) => {
+		const share = ( position / 100 ) * size;
+		const divider = isMirrored ? size - share : share;
+		const along = lean ? cross?.[ side ] : undefined;
+		return along && cross
+			? [ along.start, along.end ].map(
 					( place ) =>
 						divider +
 						( lean / 100 ) *
@@ -84,14 +98,29 @@ export const labelOpacity = (
 							( 1 - ( 2 * place ) / cross.size )
 			  )
 			: [ divider ];
-	const [ firstSide, lastSide ]: Side[] = isMirrored
-		? [ 'after', 'before' ]
-		: [ 'before', 'after' ];
-	const ofFirst = opacityAt( Math.min( ...seamAt( firstSide ) ) - first.end );
-	const ofLast = opacityAt( last.start - Math.max( ...seamAt( lastSide ) ) );
-	return isMirrored
-		? { before: ofLast, after: ofFirst }
-		: { before: ofFirst, after: ofLast };
+	};
+	// From a label to a divider that comes after it, seen from its image.
+	const toNext = ( side: ImageSide, label: Span, position: number ) =>
+		isMirrored
+			? label.start - Math.max( ...seamAt( side, position ) )
+			: Math.min( ...seamAt( side, position ) ) - label.end;
+	// From a divider to the label that comes after it.
+	const toLast = ( side: ImageSide, label: Span, position: number ) =>
+		isMirrored
+			? Math.min( ...seamAt( side, position ) ) - label.end
+			: label.start - Math.max( ...seamAt( side, position ) );
+	return {
+		before: opacityAt( toNext( 'before', before, value ) ),
+		after: opacityAt( toLast( 'after', after, second ) ),
+		...( middle && {
+			middle: opacityAt(
+				Math.min(
+					toLast( 'middle', middle, value ),
+					toNext( 'middle', middle, second )
+				)
+			),
+		} ),
+	};
 };
 
 /**
@@ -114,7 +143,9 @@ export const fadeLabels = (
 
 	// The canvas of the editor is a page of its own.
 	const view = frame.ownerDocument.defaultView ?? window;
-	let labels: Record< Side, HTMLElement > | null = null;
+	let labels:
+		| ( Record< Side, HTMLElement > & { middle: HTMLElement | null } )
+		| null = null;
 	let places: { x: Places; y: Places } | null = null;
 	let nextFrame = 0;
 
@@ -124,29 +155,31 @@ export const fadeLabels = (
 			return;
 		}
 		const style = view.getComputedStyle( frame );
-		const value = parseFloat( style.getPropertyValue( POSITION ) );
+		const valueOf = ( name: string ) => {
+			const value = parseFloat( style.getPropertyValue( name ) );
+			return Number.isNaN( value ) ? START_POSITION : value;
+		};
 		const isUpright = style
 			.getPropertyValue( AXIS )
 			.trim()
 			.startsWith( 'y' );
 		const room = parseFloat( style.getPropertyValue( ROOM ) );
 		const opacity = labelOpacity(
-			Number.isNaN( value ) ? START_POSITION : value,
+			valueOf( POSITION ),
 			{
 				...places[ isUpright ? 'y' : 'x' ],
-				room: Number.isNaN( room ) ? START_ROOM : room,
+				room: Number.isNaN( room ) ? undefined : room,
 			},
 			isLeaning ? parseFloat( style.getPropertyValue( LEAN ) ) || 0 : 0,
-			places[ isUpright ? 'x' : 'y' ]
+			places[ isUpright ? 'x' : 'y' ],
+			valueOf( labels.middle ? SECOND_POSITION : POSITION )
 		);
-		labels.before.style.setProperty(
-			OPACITY,
-			String( +opacity.before.toFixed( 3 ) )
-		);
-		labels.after.style.setProperty(
-			OPACITY,
-			String( +opacity.after.toFixed( 3 ) )
-		);
+		for ( const side of [ 'before', 'middle', 'after' ] as const ) {
+			labels[ side ]?.style.setProperty(
+				OPACITY,
+				String( +( opacity[ side ] ?? 1 ).toFixed( 3 ) )
+			);
+		}
 		if ( isGliding( frame ) ) {
 			nextFrame = view.requestAnimationFrame( draw );
 		}
@@ -160,7 +193,7 @@ export const fadeLabels = (
 			return;
 		}
 		if ( labels ) {
-			const { before, after } = labels;
+			const { before, middle, after } = labels;
 			const across = ( { offsetLeft, offsetWidth }: HTMLElement ) => ( {
 				start: offsetLeft,
 				end: offsetLeft + offsetWidth,
@@ -172,11 +205,13 @@ export const fadeLabels = (
 			places = {
 				x: {
 					before: across( before ),
+					middle: middle ? across( middle ) : undefined,
 					after: across( after ),
 					size: frame.clientWidth,
 				},
 				y: {
 					before: down( before ),
+					middle: middle ? down( middle ) : undefined,
 					after: down( after ),
 					size: frame.clientHeight,
 				},
@@ -190,18 +225,21 @@ export const fadeLabels = (
 	const findHandle = () =>
 		frame.querySelector< HTMLElement >( '.gslider-before-after-handle' );
 	const findLabels = () => {
-		const find = ( side: Side ) =>
+		const find = ( side: ImageSide ) =>
 			frame.querySelector< HTMLElement >(
 				`.gslider-before-after-label.is-${ side }`
 			);
 		const before = find( 'before' );
 		const after = find( 'after' );
-		labels = before && after ? { before, after } : null;
+		labels =
+			before && after
+				? { before, middle: find( 'middle' ), after }
+				: null;
 		places = null;
 		sizes.disconnect();
 		if ( labels ) {
 			// The room follows the handle, which another setting makes larger.
-			[ frame, labels.before, labels.after, findHandle() ].forEach(
+			[ frame, ...Object.values( labels ), findHandle() ].forEach(
 				( element ) => element && sizes.observe( element )
 			);
 		}

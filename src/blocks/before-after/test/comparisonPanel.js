@@ -144,6 +144,18 @@ it( 'chooses the type, and takes an unknown one for a wipe', () => {
 	] );
 } );
 
+it( 'hides the start and the hover of three images, and keeps what is stored', () => {
+	render( { compareType: 'three', moveOn: 'hover', hoverReturn: true } );
+	for ( const name of [ 'Divider Direction', 'Swap Sides', 'Move On' ] ) {
+		expect( container.textContent ).toContain( name );
+	}
+	expect( container.textContent ).not.toContain( 'Start Position' );
+	expect( button( 'Hover' ) ).toBeUndefined();
+	expect( toggle( 'Return to Start' ) ).toBeUndefined();
+	expect( active() ).toBe( 'Drag' );
+	expect( setAttributes ).not.toHaveBeenCalled();
+} );
+
 it( 'hides what a fade does not use', () => {
 	const shown = () =>
 		[

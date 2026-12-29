@@ -9,8 +9,9 @@ import {
 	prefersReducedMotion,
 } from '@Utils/animation-utils';
 import { hasKeyboardFocus } from '@Carousel/focusHold';
-import { drawAt, POSITION, positionOf, tellInput } from './comparison';
+import { drawAt, positionOf, tellInput } from './comparison';
 import isShown from './isShown';
+import { POSITION } from './position';
 
 /** Seconds from one end to the other. The settings can write another time. */
 const TIME = '--gslider-ba-sweep-time';

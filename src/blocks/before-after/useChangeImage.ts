@@ -9,7 +9,7 @@ import savedText from '@Carousel/savedText';
 import { cleanAddress } from './imageOf';
 import { setAlt, setFocus, setImage, setText, swapItem } from './items';
 import type { TextKey } from './items';
-import type { ComparisonItem, Focus, InspectorProps, Side } from './types';
+import type { ComparisonItem, Focus, ImageSide, InspectorProps } from './types';
 
 interface NoticeActions {
 	createErrorNotice: ( text: string, options: { type: string } ) => void;
@@ -76,15 +76,18 @@ const useChangeImage = ( { attributes, setAttributes }: InspectorProps ) => {
 		} );
 	};
 
-	const storeImage = ( side: Side, url: string | null, id: number | null ) =>
-		write( setImage( items.current, side, url, id ) );
+	const storeImage = (
+		side: ImageSide,
+		url: string | null,
+		id: number | null
+	) => write( setImage( items.current, side, url, id ) );
 
 	return {
 		showError,
 		storeImage,
-		storeAlt: ( side: Side, alt: string ) =>
+		storeAlt: ( side: ImageSide, alt: string ) =>
 			write( setAlt( items.current, side, alt ), `${ side }Alt` ),
-		storeFocus: ( side: Side, focus: Focus, field: 'X' | 'Y' ) =>
+		storeFocus: ( side: ImageSide, focus: Focus, field: 'X' | 'Y' ) =>
 			write(
 				setFocus( items.current, side, focus ),
 				`${ side }Focus${ field }`
@@ -95,7 +98,7 @@ const useChangeImage = ( { attributes, setAttributes }: InspectorProps ) => {
 			const [ first, ...others ] = items.current;
 			write( [ swapItem( first ), ...others ] );
 		},
-		chooseAddress: ( side: Side, typed: string ) => {
+		chooseAddress: ( side: ImageSide, typed: string ) => {
 			// A copied address often has a space at its end.
 			const wanted = typed.trim();
 			const address = cleanAddress( wanted );
@@ -117,7 +120,7 @@ const useChangeImage = ( { attributes, setAttributes }: InspectorProps ) => {
 			storeImage( side, address, null );
 			return true;
 		},
-		chooseImage: ( side: Side, media?: Media ) => {
+		chooseImage: ( side: ImageSide, media?: Media ) => {
 			// While a file is on its way, the editor hands it over without an ID.
 			if ( ! media?.id ) {
 				return false;

@@ -5,7 +5,7 @@ import InputControls from '@Components/input-control';
 import SwitcherControl from '@Components/switcher-control';
 import savedText from '@Carousel/savedText';
 import { storedText } from '../../typedText';
-import { usesFeature } from '../../compareTypes/features';
+import { compareTypeOf, usesFeature } from '../../compareTypes/features';
 import type { PanelProps } from '../../types';
 
 /**
@@ -25,8 +25,10 @@ const LabelsPanel = ( {
 	onTogglePanel,
 }: PanelProps ) => {
 	const {
+		compareType,
 		showLabels,
 		beforeLabel,
+		middleLabel,
 		afterLabel,
 		labelVisibility,
 		labelPosition,
@@ -58,6 +60,21 @@ const LabelsPanel = ( {
 							'gslider-blocks'
 						) }
 					/>
+					{ compareTypeOf( compareType ) === 'three' && (
+						<InputControls
+							label={ __( 'Middle Label', 'gslider-blocks' ) }
+							value={ savedText( middleLabel ) }
+							onChangeValue={ ( value?: string ) =>
+								setAttributes( {
+									middleLabel: storedText( value ?? '' ),
+								} )
+							}
+							helpText={ __(
+								'Empty shows "During".',
+								'gslider-blocks'
+							) }
+						/>
+					) }
 					<InputControls
 						label={ __( 'After Label', 'gslider-blocks' ) }
 						value={ savedText( afterLabel ) }
@@ -71,7 +88,7 @@ const LabelsPanel = ( {
 							'gslider-blocks'
 						) }
 					/>
-					{ usesFeature( attributes.compareType, 'labelPlace' ) && (
+					{ usesFeature( compareType, 'labelPlace' ) && (
 						<>
 							<SwitcherControl
 								label={ __( 'Visibility', 'gslider-blocks' ) }

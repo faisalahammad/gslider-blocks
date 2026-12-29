@@ -100,6 +100,28 @@ const SWEEP = {
 	autoSweepSpeed: { Desktop: 2, Tablet: 2, Mobile: 2 },
 };
 
+/**
+ * A Before/After block with a middle image.
+ *
+ * @param {Object} attributes Attributes that are not the default.
+ * @param {Object} item       Keys of the comparison that differ.
+ * @return {string} Saved markup.
+ */
+const threeImages = ( attributes, item = {} ) =>
+	`<!-- wp:gslider-blocks/before-after ${ JSON.stringify( {
+		compareType: 'three',
+		...attributes,
+		items: [
+			{
+				id: 'k3v9x2pq',
+				beforeUrl: '/e2e-color/ff0000.svg',
+				middleUrl: '/e2e-color/00ff00.svg',
+				afterUrl: '/e2e-color/0000ff.svg',
+				...item,
+			},
+		],
+	} ) } /-->`;
+
 /** Slides of the Image Slider: two looping videos, an image, a video with a play button. */
 const LOOPS = SLIDES[ 'image-slider' ]
 	.slice( 0, 4 )
@@ -1866,6 +1888,30 @@ const PAGES = {
 			compareType: 'fade',
 			beforeLabel: 'Before the long renovation',
 		} ),
+	],
+	// Three images of one color each, which the test hands out itself.
+	'before-after-three': [
+		threeImages( {} ),
+		threeImages( { swapSides: true } ),
+		threeImages( { orientation: { Desktop: 'vertical' } } ),
+		threeImages( {
+			orientation: { Desktop: 'vertical' },
+			swapSides: true,
+		} ),
+		// The frame is 3:2, and its images are half as wide.
+		threeImages(
+			{ imageFit: 'contain', aspectRatio: { Desktop: '3/2' } },
+			{
+				beforeUrl: '/e2e-color/ff0000.svg?narrow',
+				middleUrl: '/e2e-color/00ff00.svg?narrow',
+				afterUrl: '/e2e-color/0000ff.svg?narrow',
+			}
+		),
+		threeImages( { showDivider: false, handleShape: 'none' } ),
+		threeImages( {}, { middleUrl: '' } ),
+		threeImages( { watermarkType: 'text', watermarkText: 'Studio' } ),
+		// Room below, so that a swipe can scroll the page.
+		'<!-- wp:html --><div style="height: 1500px"></div><!-- /wp:html -->',
 	],
 	// Saved in the editor: a Flexi Content slider with the keyboard on. Two slides
 	// hold a comparison, the third one holds it in a closed Details block.

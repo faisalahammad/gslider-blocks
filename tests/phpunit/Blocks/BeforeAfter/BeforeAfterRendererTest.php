@@ -376,6 +376,7 @@ class BeforeAfterRendererTest {
 		$this->test_render_file();
 		$this->test_markup_form();
 		$this->test_compare_type();
+		$this->test_three_images();
 		$this->test_editor_preview_markup();
 
 		echo "\nAll BeforeAfterRenderer unit tests passed successfully!\n";
@@ -1270,6 +1271,61 @@ class BeforeAfterRendererTest {
 		$typed = $this->render( array(), array( 'compareType' => 'switch', 'showLabels' => false, 'beforeLabel' => '<i>2019' ) );
 		$this->assert_true( strpos( $typed, 'aria-pressed="true">&lt;i&gt;2019</button>' ) > 0 && false === strpos( $typed, 'gslider-before-after-label' ), 'Its buttons have the typed words, escaped, also without labels' );
 		$this->assert_same( strstr( (string) strstr( $wipe, 'min="0"' ), '>', true ), strstr( (string) strstr( $fade, 'min="0"' ), '>', true ), 'The range input has the same value, name and value text' );
+	}
+
+	/**
+	 * Three images: two dividers with a control each, and a wipe without the middle image.
+	 *
+	 * @return void
+	 */
+	public function test_three_images(): void {
+		$item = array(
+			'beforeAlt'    => 'Old',
+			'middleUrl'    => 'https://example.com/middle.jpg',
+			'middleAlt'    => 'Half "done"',
+			'middleFocus'  => array( 'x' => 20, 'y' => 80 ),
+			'middleCredit' => 'Bo <b>',
+			'afterAlt'     => 'New',
+		);
+		$html = $this->render(
+			$item,
+			array(
+				'compareType'   => 'three',
+				'startPosition' => array( 'Desktop' => 10, 'Tablet' => 20, 'Mobile' => 90 ),
+				'middleLabel'   => '<i>2021</i>',
+				'afterLabel'    => '2024',
+				'moveOn'        => 'hover',
+			)
+		);
+		$this->assert_true( 0 === strpos( $html, '<div class="gslider-before-after-wrapper is-type-three wp-block-' ), 'It has the class of its type, and none for a hover' );
+		$this->assert_true( false !== strpos( $html, 'style="--gslider-ba-start-desktop:33%;--gslider-ba-start-tablet:33%;--gslider-ba-start-mobile:33%;--gslider-ba-position-2:67%"' ), 'The dividers start at 33 and 67, whatever start is stored' );
+		preg_match_all( '/<img[^>]* class="([^"]*)" alt="([^"]*)"/', $html, $images );
+		$this->assert_same( array( 'Old', 'Half &quot;done&quot;', 'New' ), $images[2], 'Three images in their order, with their alt texts' );
+		$this->assert_true( false !== strpos( $this->image( $html, 'middle' ), 'style="--gslider-ba-focus:20% 80%"' ), 'The middle image has its focus point' );
+		$this->assert_true( false !== strpos( $html, '<span class="gslider-before-after-label is-middle">&lt;i&gt;2021&lt;/i&gt;</span>' ), 'The third label is escaped' );
+		$this->assert_true( false !== strpos( $html, 'is-middle">&lt;i&gt;2021&lt;/i&gt;: Bo &lt;b&gt;</span>' ), 'The credit of the middle image has its label, and is escaped' );
+
+		preg_match_all( '/<input type="range"[^>]*>(?=<div class="([^"]*)")/', $html, $inputs );
+		$this->assert_same( array( 'gslider-before-after-divider', 'gslider-before-after-divider is-second' ), $inputs[1], 'Each control stands before its divider' );
+		$this->assert_same(
+			array(
+				'<input type="range" class="gslider-before-after-range" min="0" max="62" step="1" autocomplete="off" value="33" aria-label="Divider between before and middle" aria-valuetext="Before ends at 33%" data-value-text="Before ends at {value}%">',
+				'<input type="range" class="gslider-before-after-range" min="38" max="100" step="1" autocomplete="off" value="67" aria-label="Divider between middle and after" aria-valuetext="2024 starts at 67%" data-value-text="2024 starts at {value}%">',
+			),
+			$inputs[0],
+			'Both controls have a name, their limits and a value text'
+		);
+
+		$plain = $this->render( $item, array( 'compareType' => 'three' ) );
+		$this->assert_true( false !== strpos( $plain, 'is-middle">During</span>' ), 'Without a typed label the word is During' );
+		$this->assert_same( 0, substr_count( $this->render( $item, array( 'compareType' => 'three', 'showLabels' => false ) ), 'gslider-before-after-label' ), 'The labels can be off' );
+
+		// A stored attachment that is gone falls back to the address, and without one there is no middle image.
+		$wipe = $this->render( array( 'middleCredit' => 'Bo' ), array( 'middleLabel' => '2021', 'moveOn' => 'hover' ) );
+		foreach ( array( array(), array( 'middleId' => 999 ), array( 'middleUrl' => 'javascript:alert(1)' ) ) as $missing ) {
+			$this->assert_same( $wipe, $this->render( $missing + array( 'middleCredit' => 'Bo' ), array( 'compareType' => 'three', 'middleLabel' => '2021', 'moveOn' => 'hover' ) ), 'Without a middle image it is a wipe: ' . json_encode( $missing ) );
+		}
+		$this->assert_same( $this->render(), $this->render( array_intersect_key( $item, array_flip( array( 'middleUrl', 'middleAlt', 'middleCredit' ) ) ) ), 'A wipe does not show a stored middle image' );
 	}
 
 	/**

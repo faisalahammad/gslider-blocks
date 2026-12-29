@@ -9,6 +9,7 @@
 @use "styles/type-diagonal";
 @use "styles/type-fade";
 @use "styles/type-switch";
+@use "styles/type-three";
 @use "styles/pause-button";
 @use "styles/scroll-move";
 @use "styles/watermark";
@@ -31,6 +32,7 @@
 		cursor: ns-resize;
 	}
 
+	@include type-three.up-down;
 	@include handle.up-down;
 	@include image.up-down;
 	@include labels.up-down;

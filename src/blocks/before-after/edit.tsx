@@ -31,7 +31,7 @@ import useLibraryImages from './useLibraryImages';
 import useTryDivider from './useTryDivider';
 import verticalClasses from './verticalClasses';
 import wrapperProps from './wrapperProps';
-import type { ComparisonItem, Device, EditProps, Side } from './types';
+import type { ComparisonItem, Device, EditProps, ImageSide } from './types';
 
 /** Editor-only attributes that must not make useBlockIdGenerator issue a new ID. */
 const BLOCK_ID_EXCLUDE_KEYS = [ 'deviceType' ];
@@ -39,7 +39,9 @@ const BLOCK_ID_EXCLUDE_KEYS = [ 'deviceType' ];
 /** Attributes that hold an icon. */
 const ICON_KEYS: 'handleIcon'[] = [ 'handleIcon' ];
 
-const SIDES: Side[] = [ 'before', 'after' ];
+/** The images a comparison needs. */
+const SIDES: ImageSide[] = [ 'before', 'after' ];
+const THREE_SIDES: ImageSide[] = [ 'before', 'middle', 'after' ];
 
 /**
  * The images of the inserter preview.
@@ -123,14 +125,18 @@ export default function Edit( {
 	const imageSize = useImageSize( attributes.imageSize );
 	const images = {
 		before: imageOf( item, 'before', media, imageSize ),
+		middle: imageOf( item, 'middle', media, imageSize ),
 		after: imageOf( item, 'after', media, imageSize ),
 	};
-	const shownSides = SIDES.filter( ( side ) => images[ side ].src );
+	const compareType = compareTypeOf( attributes.compareType );
+	const sides = compareType === 'three' ? THREE_SIDES : SIDES;
+	const shownSides = sides.filter( ( side ) => images[ side ].src );
 
 	const { chooseImage, chooseAddress, swapImages, showError } =
 		useChangeImage( { attributes, setAttributes } );
 	// The placeholder that had the focus is gone after a choice.
 	const shownCount = shownSides.length;
+	const isComplete = shownCount === sides.length;
 	const lastShownCount = useRef( shownCount );
 	useEffect( () => {
 		const wrapper = wrapperRef.current;
@@ -145,10 +151,9 @@ export default function Edit( {
 		lastShownCount.current = shownCount;
 	}, [ shownCount, isSelected ] );
 
-	const compareType = compareTypeOf( attributes.compareType );
 	useTryDivider(
 		wrapperRef,
-		isSelected && shownCount === SIDES.length,
+		isSelected && isComplete,
 		[
 			compareType,
 			attributes.switchMode,
@@ -157,7 +162,7 @@ export default function Edit( {
 			...verticalClasses( attributes.orientation ),
 		].join()
 	);
-	useFollowComparison( wrapperRef, shownCount === SIDES.length, compareType );
+	useFollowComparison( wrapperRef, isComplete, compareType );
 
 	return (
 		<>
@@ -177,7 +182,7 @@ export default function Edit( {
 				<style>{ attributes.blockStyle }</style>
 			) }
 			<div { ...blockProps } ref={ mergedRef }>
-				{ shownCount === SIDES.length ? (
+				{ isComplete ? (
 					<Comparison
 						attributes={ {
 							...attributes,
@@ -188,6 +193,7 @@ export default function Edit( {
 					/>
 				) : (
 					<ImagePlaceholders
+						sides={ sides }
 						images={ images }
 						onSelect={ chooseImage }
 						onSelectAddress={ chooseAddress }

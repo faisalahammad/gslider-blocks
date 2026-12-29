@@ -120,6 +120,7 @@ it( 'registers no percentage that the build shortens to a plain 0', () => {
 	expect( values.map( ( [ , value ] ) => value ) ).toEqual( [
 		'36px',
 		'13.4%',
+		'67%',
 		'50%',
 	] );
 } );

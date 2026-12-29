@@ -9,7 +9,8 @@ import {
 	onReducedMotionChange,
 	prefersReducedMotion,
 } from '@Utils/animation-utils';
-import { drawAt, POSITION, positionOf, tellInput } from './comparison';
+import { drawAt, positionOf, tellInput } from './comparison';
+import { POSITION } from './position';
 
 /**
  * Time in ms without a scroll event: the page rests. Chrome does not send

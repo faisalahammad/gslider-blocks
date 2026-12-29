@@ -6,18 +6,25 @@ import {
 import type { Media } from '@wordpress/block-editor';
 import { ToolbarButton, ToolbarGroup } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
-import type { ComparisonItem, Side } from '../types';
+import type { ComparisonItem, ImageSide } from '../types';
+
+const replaceText = ( side: ImageSide ) =>
+	( {
+		before: __( 'Replace before image', 'gslider-blocks' ),
+		middle: __( 'Replace middle image', 'gslider-blocks' ),
+		after: __( 'Replace after image', 'gslider-blocks' ),
+	} )[ side ];
 
 interface ImageToolbarProps {
 	item: ComparisonItem;
 	/** The sides that have an image. */
-	sides: Side[];
-	onSelect: ( side: Side, media?: Media ) => void;
+	sides: ImageSide[];
+	onSelect: ( side: ImageSide, media?: Media ) => void;
 	onSwap: () => void;
 }
 
 /**
- * Block toolbar: a button that exchanges the images, and one for each image that
+ * Block toolbar: a button that exchanges the before and the after image, and one for each image that
  * replaces it.
  *
  * @param props          Component properties.
@@ -51,15 +58,7 @@ const ImageToolbar = ( {
 						}
 						render={ ( { open } ) => (
 							<ToolbarButton onClick={ open }>
-								{ side === 'before'
-									? __(
-											'Replace before image',
-											'gslider-blocks'
-									  )
-									: __(
-											'Replace after image',
-											'gslider-blocks'
-									  ) }
+								{ replaceText( side ) }
 							</ToolbarButton>
 						) }
 					/>

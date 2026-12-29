@@ -13,6 +13,7 @@ const TYPE_OPTIONS = [
 	{ label: __( 'Fade', 'gslider-blocks' ), value: 'fade' },
 	{ label: __( 'Switch', 'gslider-blocks' ), value: 'switch' },
 	{ label: __( 'Diagonal', 'gslider-blocks' ), value: 'diagonal' },
+	{ label: __( 'Three Images', 'gslider-blocks' ), value: 'three' },
 ];
 
 const SWITCH_OPTIONS = [
@@ -60,7 +61,9 @@ const ComparisonPanel = ( {
 	const uses = ( feature: Parameters< typeof usesFeature >[ 1 ] ) =>
 		usesFeature( compareType, feature );
 	const deviceType = attributes.deviceType as Device;
-	const isHover = moveOn === 'hover';
+	// With two dividers the mouse cannot tell which one it means.
+	const canHover = uses( 'hover' );
+	const isHover = canHover && moveOn === 'hover';
 
 	return (
 		<PanelBody
@@ -147,7 +150,9 @@ const ComparisonPanel = ( {
 				<>
 					<SwitcherControl
 						label={ __( 'Move On', 'gslider-blocks' ) }
-						options={ MOVE_ON_OPTIONS }
+						options={ MOVE_ON_OPTIONS.filter(
+							( { value } ) => canHover || value !== 'hover'
+						) }
 						value={
 							isHover || moveOn === 'click' ? moveOn : 'drag'
 						}

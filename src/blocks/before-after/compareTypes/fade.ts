@@ -8,10 +8,9 @@
 import { initComparison } from '../comparison';
 import followScroll from '../followScroll';
 import isGliding from '../gliding';
-import { START_POSITION } from '../position';
+import { POSITION, START_POSITION } from '../position';
 import { holdAutoplay } from '../slider';
 
-const POSITION = '--gslider-ba-position';
 const FRAME = '.gslider-before-after-frame';
 const RANGE = '.gslider-before-after-range';
 const READOUT = '.gslider-before-after-readout';

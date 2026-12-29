@@ -1,0 +1,109 @@
+/*
+ * The type Three Images: the middle image shows between two dividers. The
+ * first position is the end of the before image, the second one the start of
+ * the after image.
+ */
+
+/* Registered, so that the second divider can glide too. */
+@property --gslider-ba-position-2 {
+	syntax: "<percentage>";
+	inherits: true;
+	initial-value: 67%;
+}
+
+/* For dividers that go up and down. */
+@mixin up-down {
+
+	.gslider-before-after-frame .gslider-before-after-image.is-middle {
+		clip-path: inset(var(--gslider-ba-from) 0 var(--gslider-ba-to) 0);
+	}
+
+	&.is-swapped .gslider-before-after-frame .gslider-before-after-image.is-middle {
+		clip-path: inset(var(--gslider-ba-to) 0 var(--gslider-ba-from) 0);
+	}
+
+	&.is-type-three.is-fit-contain .gslider-before-after-frame .gslider-before-after-image.is-after {
+		clip-path: inset(var(--gslider-ba-position-2) 0 0 0);
+	}
+
+	&.is-type-three.is-fit-contain.is-swapped .gslider-before-after-frame .gslider-before-after-image.is-after {
+		clip-path: inset(0 0 var(--gslider-ba-position-2) 0);
+	}
+
+	/* Halfway down, at the side where the before label is. */
+	.gslider-before-after-label.is-middle {
+		inset-block: 0;
+		inset-inline: var(--gslider-ba-label-edge) auto;
+		height: fit-content;
+		margin-block: auto;
+		margin-inline: 0;
+		translate: none;
+	}
+}
+
+.gslider-before-after-wrapper {
+
+	/* On top of the after image, and under the before image. */
+	.gslider-before-after-frame .gslider-before-after-image.is-middle {
+
+		/* One pixel under the before image, or the after image shines through. */
+		--gslider-ba-from: max(0px, var(--gslider-ba-position) - 1px);
+		--gslider-ba-to: calc(100% - var(--gslider-ba-position-2));
+
+		position: absolute;
+		z-index: 1;
+		inset: 0;
+		height: 100% !important;
+		object-fit: cover;
+
+		/* From the left, or from the right when mirrored. */
+		clip-path: inset(0 calc(var(--gslider-ba-to) * (1 - var(--gslider-ba-mirrored)) + var(--gslider-ba-from) * var(--gslider-ba-mirrored)) 0 calc(var(--gslider-ba-from) * (1 - var(--gslider-ba-mirrored)) + var(--gslider-ba-to) * var(--gslider-ba-mirrored)));
+	}
+
+	/* It draws itself from the one position, so here that is the second. */
+	.gslider-before-after-divider.is-second {
+		--gslider-ba-position: var(--gslider-ba-position-2);
+	}
+
+	&.is-type-three {
+
+		/* 20px to a divider with the first handle, which is less than for a wipe. */
+		--gslider-ba-label-room: max(20px, calc(var(--gslider-ba-depth) / 2 - 2px));
+
+		/* The times and the ways are those of every divider. */
+		.gslider-before-after .gslider-before-after-frame {
+			transition-property: --gslider-ba-position, --gslider-ba-position-2;
+		}
+
+		.gslider-before-after-frame .gslider-before-after-image.is-before {
+			z-index: 2;
+		}
+
+		&.is-fit-contain .gslider-before-after-frame .gslider-before-after-image.is-after {
+			clip-path: inset(0 calc(var(--gslider-ba-position-2) * var(--gslider-ba-mirrored)) 0 calc(var(--gslider-ba-position-2) * (1 - var(--gslider-ba-mirrored))));
+		}
+
+		/*
+		 * A third of the frame for each: 14px to the edge, and the room to the
+		 * divider. In a frame too narrow for a short word, all three stand outside.
+		 */
+		.gslider-before-after-label {
+			--gslider-ba-label-edge: min(14px, (33% - 41px - var(--gslider-ba-label-room) - 3.4em) * 999);
+
+			z-index: 3;
+			max-width: calc(33% - 14px - var(--gslider-ba-label-room));
+		}
+
+		/* Above the before image, and still under the labels. */
+		.gslider-before-after-watermark {
+			z-index: 2;
+		}
+	}
+
+	/* In the middle by its margins: the script reads its place, not a shift. */
+	.gslider-before-after-label.is-middle {
+		inset-inline: max(0px, (41px + var(--gslider-ba-label-room) + 3.4em - 33%) * 999) 0;
+		width: fit-content;
+		margin-inline: auto;
+	}
+}

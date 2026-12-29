@@ -1,5 +1,5 @@
 import { storedHtml, storedText } from './typedText';
-import type { ComparisonItem, Focus, Side } from './types';
+import type { ComparisonItem, Focus, ImageSide } from './types';
 
 /** The middle of an image. */
 export const CENTER: Focus = { x: 50, y: 50 };
@@ -11,6 +11,11 @@ const EMPTY_ITEM: ComparisonItem = {
 	beforeAlt: '',
 	beforeFocus: CENTER,
 	beforeCredit: '',
+	middleId: 0,
+	middleUrl: '',
+	middleAlt: '',
+	middleFocus: CENTER,
+	middleCredit: '',
 	afterId: 0,
 	afterUrl: '',
 	afterAlt: '',
@@ -101,7 +106,7 @@ const changeFirst = (
 };
 
 /** The texts of a comparison under its picture. */
-export type TextKey = 'captionHtml' | 'beforeCredit' | 'afterCredit';
+export type TextKey = 'captionHtml' | `${ ImageSide }Credit`;
 
 /**
  * Sets the caption or a credit of the first comparison.
@@ -133,7 +138,7 @@ export const setText = (
  */
 export const setImage = (
 	items: ComparisonItem[],
-	side: Side,
+	side: ImageSide,
 	url: string | null,
 	id: number | null
 ) =>
@@ -153,8 +158,11 @@ export const setImage = (
  * @param alt   Its alt text as it was typed. Empty shows the text of the media library.
  * @return The comparisons with the change.
  */
-export const setAlt = ( items: ComparisonItem[], side: Side, alt: string ) =>
-	changeFirst( items, { [ `${ side }Alt` ]: storedText( alt ) } );
+export const setAlt = (
+	items: ComparisonItem[],
+	side: ImageSide,
+	alt: string
+) => changeFirst( items, { [ `${ side }Alt` ]: storedText( alt ) } );
 
 /**
  * Chooses the part of one image that stays in view.
@@ -164,12 +172,16 @@ export const setAlt = ( items: ComparisonItem[], side: Side, alt: string ) =>
  * @param focus Its focus point.
  * @return The comparisons with the change.
  */
-export const setFocus = ( items: ComparisonItem[], side: Side, focus: Focus ) =>
-	changeFirst( items, { [ `${ side }Focus` ]: focus } );
+export const setFocus = (
+	items: ComparisonItem[],
+	side: ImageSide,
+	focus: Focus
+) => changeFirst( items, { [ `${ side }Focus` ]: focus } );
 
 /**
  * Exchanges the two images: every key that starts with `before` changes its name
- * with the one that starts with `after`. A key that is added later goes along.
+ * with the one that starts with `after`. A key that is added later goes along,
+ * and the middle image stays in the middle.
  *
  * @param item A comparison.
  * @return The comparison with its images the other way round.

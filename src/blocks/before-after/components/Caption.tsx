@@ -2,7 +2,7 @@ import { __, sprintf } from '@wordpress/i18n';
 import type { MouseEvent } from 'react';
 import savedText from '@Carousel/savedText';
 import captionHtml from '../captionHtml';
-import type { ComparisonItem, Side } from '../types';
+import type { ComparisonItem, ImageSide } from '../types';
 
 /**
  * A link in the canvas would take the author out of the editor.
@@ -16,7 +16,9 @@ const stayInEditor = ( event: MouseEvent< HTMLElement > ) => {
 
 interface CaptionProps {
 	item: ComparisonItem;
-	typedLabels: Record< Side, string >;
+	typedLabels: Record< ImageSide, string >;
+	/** Whether the middle image shows. */
+	hasMiddle: boolean;
 }
 
 /**
@@ -25,11 +27,13 @@ interface CaptionProps {
  * @param props             Component properties.
  * @param props.item        The comparison, with every key.
  * @param props.typedLabels The labels the author typed, empty for the translated words.
+ * @param props.hasMiddle   Whether the middle image shows.
  * @return The caption of the figure, or nothing without a text.
  */
-const Caption = ( { item, typedLabels }: CaptionProps ) => {
+const Caption = ( { item, typedLabels, hasMiddle }: CaptionProps ) => {
 	const caption = captionHtml( item.captionHtml );
-	const credits = ( [ 'before', 'after' ] as Side[] )
+	const credits = ( [ 'before', 'middle', 'after' ] as const )
+		.filter( ( side ) => hasMiddle || side !== 'middle' )
 		.map( ( side ) => ( {
 			side,
 			name: savedText( item[ `${ side }Credit` ] ).trim(),
@@ -41,6 +45,7 @@ const Caption = ( { item, typedLabels }: CaptionProps ) => {
 
 	const labels = {
 		before: typedLabels.before || __( 'Before', 'gslider-blocks' ),
+		middle: typedLabels.middle || __( 'During', 'gslider-blocks' ),
 		after: typedLabels.after || __( 'After', 'gslider-blocks' ),
 	};
 	return (

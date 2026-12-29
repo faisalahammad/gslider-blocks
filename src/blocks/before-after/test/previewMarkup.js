@@ -26,6 +26,7 @@ import { resetLocaleData, setLocaleData } from '@wordpress/i18n';
  */
 import attributeDefinitions from '../attributes';
 import Comparison from '../components/Comparison';
+import shownComparison from '../shownComparison';
 import wrapperProps from '../wrapperProps';
 import generateSvgIcon from '../../../utils/generateSvgIcon';
 import { keepLibrary } from '../../../utils/iconLibrary';
@@ -55,7 +56,10 @@ const defaults = Object.fromEntries(
 
 const print = ( { attributes: stored, media } ) => {
 	const attributes = { ...defaults, ...stored };
-	const { className, ...props } = wrapperProps( attributes );
+	const { className, ...props } = wrapperProps( {
+		...attributes,
+		compareType: shownComparison( attributes, media )?.compareType,
+	} );
 	return renderToStaticMarkup(
 		<div
 			{ ...props }
@@ -221,6 +225,33 @@ describe( 'The markup of the editor preview', () => {
 		expect( html ).toContain(
 			'data-value-text="{value} % avant ({value})"'
 		);
+	} );
+
+	it( 'is a wipe without a middle image, and a wipe never shows a stored one', () => {
+		const [ item ] = cases[ 0 ].attributes.items;
+		const of = ( compareType, keys, media ) =>
+			print( {
+				attributes: {
+					compareType,
+					moveOn: 'hover',
+					items: [ { ...item, ...keys } ],
+				},
+				media,
+			} );
+		const wipe = of( 'wipe', {} );
+		const address = 'https://example.com/middle.jpg';
+		expect( of( 'three', { middleCredit: 'Bo' } ) ).toBe( wipe );
+		expect( of( 'three', { middleId: 12 } ) ).toBe( wipe );
+		expect( of( 'wipe', { middleUrl: address, middleCredit: 'Bo' } ) ).toBe(
+			wipe
+		);
+
+		const media = {
+			12: { url: address, alt: 'Half', width: 90, height: 60 },
+		};
+		const three = of( 'three', { middleId: 12 }, media );
+		expect( three ).toContain( 'is-type-three' );
+		expect( three ).toContain( `src="${ address }" alt="Half"` );
 	} );
 
 	it( 'is empty without a complete comparison', () => {

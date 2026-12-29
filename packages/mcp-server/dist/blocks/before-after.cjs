@@ -470,7 +470,7 @@ var globalAttributes_default = globalAttributes;
 
 // ../../src/blocks/before-after/attributes/comparisonAttributes.ts
 var comparisonAttributes = {
-  /** `wipe`, `fade`, `switch` or `diagonal`. Any other value counts as `wipe`. */
+  /** `wipe`, `fade`, `switch`, `diagonal` or `three`. Any other value counts as `wipe`. */
   compareType: { type: "string", default: "wipe" },
   /** `buttons` or `hold`, for `switch` only. Any other value counts as `buttons`. */
   switchMode: { type: "string", default: "buttons" },
@@ -500,7 +500,7 @@ var comparisonAttributes = {
     type: "object",
     default: { Desktop: 50, Tablet: "", Mobile: "" }
   },
-  /** `drag`, `hover` or `click`. Any other value counts as `drag`. */
+  /** `drag`, `hover` or `click`. Any other value counts as `drag`, and so does `hover` with two dividers. */
   moveOn: { type: "string", default: "drag" },
   /** Counts for `hover` only. */
   hoverReturn: { type: "boolean", default: false }
@@ -671,6 +671,12 @@ var itemsAttributes = {
         beforeFocus: { type: "object" },
         /** Who made the image, or where it is from */
         beforeCredit: { type: "string" },
+        /** The type `three` shows a third image between the two */
+        middleId: { type: "number" },
+        middleUrl: { type: "string" },
+        middleAlt: { type: "string" },
+        middleFocus: { type: "object" },
+        middleCredit: { type: "string" },
         afterId: { type: "number" },
         afterUrl: { type: "string" },
         afterAlt: { type: "string" },
@@ -689,6 +695,8 @@ var labelAttributes = {
   showLabels: { type: "boolean", default: true },
   /** Empty shows the translated word, which is never stored. */
   beforeLabel: { type: "string", default: "" },
+  /** Of the type `three` */
+  middleLabel: { type: "string", default: "" },
   afterLabel: { type: "string", default: "" },
   /** `always` or `hover` */
   labelVisibility: { type: "string", default: "always" },
@@ -822,14 +830,16 @@ var FEATURES = [
   "swapSides",
   "handle",
   "moveOn",
+  "hover",
   "movement",
   "labelPlace"
 ];
 var USES = {
   wipe: FEATURES,
-  fade: ["startPosition", "moveOn", "movement"],
+  fade: ["startPosition", "moveOn", "hover", "movement"],
   switch: ["labelPlace"],
-  diagonal: FEATURES
+  diagonal: FEATURES,
+  three: ["direction", "swapSides", "handle", "moveOn", "labelPlace"]
 };
 var COMPARE_TYPES = Object.keys(USES);
 var compareTypeOf = (stored) => COMPARE_TYPES.find((type) => type === stored) ?? "wipe";

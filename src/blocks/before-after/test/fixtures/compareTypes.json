@@ -7,13 +7,14 @@
 			"swapSides",
 			"handle",
 			"moveOn",
+			"hover",
 			"movement",
 			"labelPlace"
 		]
 	},
 	"fade": {
 		"class": "is-type-fade",
-		"uses": [ "startPosition", "moveOn", "movement" ]
+		"uses": [ "startPosition", "moveOn", "hover", "movement" ]
 	},
 	"switch": {
 		"class": "is-type-switch",
@@ -27,8 +28,13 @@
 			"swapSides",
 			"handle",
 			"moveOn",
+			"hover",
 			"movement",
 			"labelPlace"
 		]
+	},
+	"three": {
+		"class": "is-type-three",
+		"uses": [ "direction", "swapSides", "handle", "moveOn", "labelPlace" ]
 	}
 }

@@ -1,8 +1,10 @@
 /**
  * Before/After Block - One comparison.
  * Moves the divider with a mouse, a finger or a pen, and with the range input
- * for a keyboard or a screen reader. The page keeps scrolling: nothing here
- * prevents the default of a touch or measures an image.
+ * for a keyboard or a screen reader. A comparison of three images has two
+ * dividers, each with a range input, and one cannot pass the other. The page
+ * keeps scrolling: nothing here prevents the default of a touch or measures an
+ * image.
  */
 
 import followMouse from './hover';
@@ -11,14 +13,19 @@ import {
 	dragToValue,
 	pictureEdges,
 	pointToValue,
+	POSITION,
+	SECOND_POSITION,
 	START_POSITION,
 } from './position';
 import type { Edges, Hold } from './position';
 import { holdAutoplay, shareSwipe } from './slider';
 import type { SpareSwipe } from './slider';
 
-/** The share of the before image. The stylesheet draws everything from it. */
-export const POSITION = '--gslider-ba-position';
+/** What the script writes on the frame, for the first divider and the second. */
+const POSITIONS = [ POSITION, SECOND_POSITION ];
+
+/** Two dividers never get closer than this, in percent. */
+const GAP = 5;
 
 /** `y` or `y-reverse` while the divider goes up and down. */
 const AXIS = '--gslider-ba-axis';
@@ -32,7 +39,25 @@ const PICTURE = '.gslider-before-after-image';
 /** The handle and an area around it, in case the handle is drawn small. */
 export const HANDLE = '.gslider-before-after-divider';
 
+/** The drawn part of it, for the places where two lie on each other. */
+const GRIP = '.gslider-before-after-handle';
+
+/**
+ * From the center of a handle, in px: this much takes a press at least. Two
+ * handles whose centers are nearer to each other cannot be told apart.
+ */
+const GRIP_REACH = 12;
+
+/** One divider: its control, and the property that holds its position. */
+interface Divider {
+	input: HTMLInputElement;
+	property: string;
+}
+
 interface Press {
+	divider: Divider;
+	/** Two handles lie here: the way of the drag tells which one is meant. */
+	isOpen: boolean;
 	pointerId: number;
 	x: number;
 	y: number;
@@ -58,14 +83,15 @@ interface Press {
 /**
  * The position on the screen: where a visitor left it, or the start of this device.
  *
- * @param element The frame, or the wrapper for the start alone.
+ * @param element    The frame, or the wrapper for the start alone.
+ * @param [property] The property of the divider, that of the first one without it.
  * @return Number from 0 to 100.
  */
-export const positionOf = ( element: HTMLElement ) => {
+export const positionOf = ( element: HTMLElement, property = POSITION ) => {
 	// The canvas of the editor is a page of its own.
 	const view = element.ownerDocument.defaultView ?? window;
 	const value = parseFloat(
-		view.getComputedStyle( element ).getPropertyValue( POSITION )
+		view.getComputedStyle( element ).getPropertyValue( property )
 	);
 	return Number.isNaN( value ) ? START_POSITION : value;
 };
@@ -73,11 +99,15 @@ export const positionOf = ( element: HTMLElement ) => {
 /**
  * Moves the picture only. The range input does not know of it.
  *
- * @param frame The frame.
- * @param value Number from 0 to 100.
+ * @param frame      The frame.
+ * @param value      Number from 0 to 100.
+ * @param [property] The property of the divider, that of the first one without it.
  */
-export const drawAt = ( frame: HTMLElement, value: number ) =>
-	frame.style.setProperty( POSITION, `${ +value.toFixed( 2 ) }%` );
+export const drawAt = (
+	frame: HTMLElement,
+	value: number,
+	property = POSITION
+) => frame.style.setProperty( property, `${ +value.toFixed( 2 ) }%` );
 
 /**
  * Writes a position into the range input, as a number and as a text.
@@ -111,25 +141,126 @@ export const initComparison = (
 	const frame = wrapper.querySelector< HTMLElement >(
 		'.gslider-before-after-frame'
 	);
-	const input = wrapper.querySelector< HTMLInputElement >(
-		'.gslider-before-after-range'
+	const dividers = [
+		...wrapper.querySelectorAll< HTMLInputElement >(
+			'.gslider-before-after-range'
+		),
+	].map(
+		( input, index ): Divider => ( { input, property: POSITIONS[ index ] } )
 	);
-	if ( ! frame || ! input ) {
+	const [ first ] = dividers;
+	if ( ! frame || ! first ) {
 		return () => {};
 	}
+	const last = dividers[ dividers.length - 1 ];
 
 	// The canvas of the editor is a page of its own.
 	const view = frame.ownerDocument.defaultView ?? window;
 	let press: Press | null = null;
-	/** Whether the last press was one for the divider. */
-	let wasUsed = false;
+	/** The divider that the last press was for, if it was for one. */
+	let used: Divider | null = null;
 
-	const currentValue = () => positionOf( frame );
+	const currentValue = ( { property }: Divider ) =>
+		positionOf( frame, property );
 
-	const moveTo = ( value: number ) => {
+	/**
+	 * What a visitor has moved. Not by the hint: it gives the divider back to
+	 * the start.
+	 *
+	 * @param divider          Which divider.
+	 * @param divider.property
+	 * @return The position that is written on the frame, or an empty string.
+	 */
+	const writtenFor = ( { property }: Divider ) =>
+		wrapper.classList.contains( 'is-hinting' )
+			? ''
+			: frame.style.getPropertyValue( property );
+
+	/**
+	 * Where a divider stands once it has arrived: where the visitor left it, or
+	 * at the start position of the screen, or where the page scroll puts it. The
+	 * element around the frame has that at once, the frame can be on its way.
+	 *
+	 * @param divider Which divider.
+	 */
+	const restingValue = ( divider: Divider ) => {
+		const written = parseFloat( writtenFor( divider ) );
+		return Number.isNaN( written )
+			? positionOf( frame.parentElement ?? wrapper, divider.property )
+			: written;
+	};
+
+	/**
+	 * How far a divider can go: up to the other one, if there is one.
+	 *
+	 * @param divider Which divider.
+	 * @return The lowest and the highest position, whole numbers.
+	 */
+	const limitsOf = ( divider: Divider ) => [
+		divider === first ? 0 : Math.ceil( restingValue( first ) ) + GAP,
+		divider === last ? 100 : Math.floor( restingValue( last ) ) - GAP,
+	];
+
+	/** The keys and a screen reader go by the limits of the input. */
+	const tellLimits = () => {
+		if ( first !== last ) {
+			dividers.forEach( ( divider ) => {
+				const [ min, max ] = limitsOf( divider );
+				divider.input.min = String( min );
+				divider.input.max = String( max );
+			} );
+		}
+	};
+
+	const moveTo = ( divider: Divider, wanted: number ) => {
+		const [ min, max ] = limitsOf( divider );
+		const value = Math.max( min, Math.min( max, wanted ) );
 		beforeMove();
-		drawAt( frame, value );
-		tellInput( input, value );
+		drawAt( frame, value, divider.property );
+		tellInput( divider.input, value );
+		tellLimits();
+	};
+
+	/**
+	 * The divider that is nearer to a position, the first one of two that are
+	 * equally near.
+	 *
+	 * @param value Number from 0 to 100.
+	 */
+	const nearestTo = ( value: number ) =>
+		Math.abs( currentValue( last ) - value ) <
+		Math.abs( currentValue( first ) - value )
+			? last
+			: first;
+
+	/**
+	 * The dividers whose handle is at a place, the nearest first. Two handles can
+	 * lie on each other, and only one of them is on top.
+	 *
+	 * @param event         A press.
+	 * @param event.clientX
+	 * @param event.clientY
+	 * @return The dividers, with how far the center of the handle is, in px.
+	 */
+	const heldAt = ( { clientX, clientY }: MouseEvent ) => {
+		const grips = frame.querySelectorAll( GRIP );
+		return dividers
+			.flatMap( ( divider, index ) => {
+				const grip = grips[ index ]?.getBoundingClientRect();
+				// A divider can be without a handle.
+				if ( ! grip ) {
+					return [];
+				}
+				const x = clientX - ( grip.left + grip.right ) / 2;
+				const y = clientY - ( grip.top + grip.bottom ) / 2;
+				const isNear =
+					Math.abs( x ) <= Math.max( GRIP_REACH, grip.width / 2 ) &&
+					Math.abs( y ) <= Math.max( GRIP_REACH, grip.height / 2 );
+				return isNear ? [ { divider, x, y } ] : [];
+			} )
+			.sort(
+				( a, b ) => Math.hypot( a.x, a.y ) - Math.hypot( b.x, b.y )
+			);
 	};
 
 	/**
@@ -175,12 +306,12 @@ export const initComparison = (
 
 	const mouse = followMouse( {
 		wrapper,
-		input,
+		input: first.input,
 		view,
-		currentValue,
-		moveTo,
+		currentValue: () => currentValue( first ),
+		moveTo: ( value ) => moveTo( first, value ),
 		goToStart: () => {
-			frame.style.removeProperty( POSITION );
+			frame.style.removeProperty( first.property );
 			tellStart();
 		},
 		valueAt: ( event ) => {
@@ -214,9 +345,40 @@ export const initComparison = (
 		return shift !== 0;
 	};
 
+	/**
+	 * Holds a divider by its handle, from the place of the press.
+	 *
+	 * @param from    The press.
+	 * @param divider Which divider.
+	 */
+	const hold = ( from: Press, divider: Divider ) => {
+		const value = currentValue( divider );
+		from.divider = divider;
+		from.written = writtenFor( divider );
+		// The page can have scrolled since the press.
+		const x = from.hold?.x ?? ( from.isVertical ? from.y : from.x );
+		from.hold = { x, value };
+		// In the middle of a glide the divider stops under the finger.
+		if ( from.written ) {
+			moveTo( divider, value );
+		}
+	};
+
 	const dragTo = ( event: PointerEvent, from: Press ) => {
+		if ( from.isOpen && from.hold ) {
+			const travel = placeOf( event, from ) - from.hold.x;
+			if ( ! travel ) {
+				return;
+			}
+			from.isOpen = false;
+			hold(
+				from,
+				travel > 0 === ( from.direction !== 'rtl' ) ? last : first
+			);
+		}
 		from.hasMoved = true;
 		moveTo(
+			from.divider,
 			dragToValue(
 				placeOf( event, from ),
 				from.edges,
@@ -226,28 +388,33 @@ export const initComparison = (
 		);
 	};
 
-	/** Not by the hint: it gives the divider back to the start. */
-	const isMoved = () =>
-		!! frame.style.getPropertyValue( POSITION ) &&
-		! wrapper.classList.contains( 'is-hinting' );
+	/** Tells each input where its divider stands. */
+	const tellAll = () => {
+		tellLimits();
+		dividers.forEach( ( divider ) =>
+			tellInput( divider.input, restingValue( divider ) )
+		);
+	};
 
-	/**
-	 * Until the visitor moves the divider, it stands at the start position of
-	 * the screen, or where the page scroll puts it. The element around the frame
-	 * has that at once, the frame can be on its way.
-	 */
+	/** The start can change until the visitor moves a divider. */
 	const tellStart = () => {
-		if ( ! isMoved() ) {
-			tellInput( input, positionOf( frame.parentElement ?? wrapper ) );
-		}
+		tellLimits();
+		dividers
+			.filter( ( divider ) => ! writtenFor( divider ) )
+			.forEach( ( divider ) =>
+				tellInput( divider.input, restingValue( divider ) )
+			);
 	};
 
 	const tellDirection = () => {
-		if ( lay().isVertical ) {
-			input.setAttribute( 'aria-orientation', 'vertical' );
-		} else {
-			input.removeAttribute( 'aria-orientation' );
-		}
+		const { isVertical } = lay();
+		dividers.forEach( ( { input } ) => {
+			if ( isVertical ) {
+				input.setAttribute( 'aria-orientation', 'vertical' );
+			} else {
+				input.removeAttribute( 'aria-orientation' );
+			}
+		} );
 	};
 
 	/** Another width can have another start position and another direction. */
@@ -281,7 +448,7 @@ export const initComparison = (
 	// The arrow keys go on from where a press left the divider. A browser shows
 	// the ring for a focus that a script gives, so a class hides it until a key
 	// is used.
-	const takeFocus = () => {
+	const takeFocus = ( { input }: Divider ) => {
 		input.focus( { preventScroll: true } );
 		wrapper.classList.add( 'is-pointer-focus' );
 	};
@@ -291,7 +458,7 @@ export const initComparison = (
 		const isHandle = !! target.closest( HANDLE );
 		const isMouse = event.pointerType === 'mouse';
 		const isClickOnly = wrapper.classList.contains( 'is-move-click' );
-		wasUsed = false;
+		used = null;
 		let spare: SpareSwipe = 'none';
 		if (
 			! isMouse &&
@@ -323,27 +490,37 @@ export const initComparison = (
 		}
 
 		mouse.pause();
+		const now = way();
+		const held = isHandle && ! isClickOnly ? heldAt( event ) : [];
+		const divider =
+			held[ 0 ]?.divider ??
+			nearestTo(
+				pointToValue( placeOf( event, now ), now.edges, now.direction )
+			);
 		press = {
+			divider,
+			isOpen:
+				held.length > 1 &&
+				Math.hypot(
+					held[ 0 ].x - held[ 1 ].x,
+					held[ 0 ].y - held[ 1 ].y
+				) < GRIP_REACH,
 			pointerId: event.pointerId,
 			x: event.clientX,
 			y: event.clientY,
 			time: event.timeStamp,
 			isMouse,
-			...way(),
-			written: isMoved() ? frame.style.getPropertyValue( POSITION ) : '',
+			...now,
+			written: writtenFor( divider ),
 			isDragging: false,
 			hasMoved: false,
 			isClickOnly,
 			release: holdAutoplay( frame ),
 		};
 		if ( isHandle && ! isClickOnly ) {
-			const value = currentValue();
-			press.hold = { x: placeOf( event, press ), value };
+			// First, as a drag ends the glide.
+			hold( press, divider );
 			startDrag( press );
-			// In the middle of a glide the divider stops under the finger.
-			if ( press.written ) {
-				moveTo( value );
-			}
 		}
 		frame.setPointerCapture( event.pointerId );
 	};
@@ -413,6 +590,7 @@ export const initComparison = (
 		}
 		if ( ! isDragging ) {
 			moveTo(
+				ended.divider,
 				pointToValue(
 					placeOf( event, ended ),
 					ended.edges,
@@ -420,17 +598,17 @@ export const initComparison = (
 				)
 			);
 		}
-		wasUsed = true;
-		takeFocus();
+		used = ended.divider;
+		takeFocus( used );
 	};
 
 	// After a tap the browser sends the events of a mouse too, and its press
 	// takes the focus away again.
 	const onClick = ( event: MouseEvent ) => {
-		if ( wasUsed && isPicture( event.target as Element ) ) {
-			takeFocus();
+		if ( used && isPicture( event.target as Element ) ) {
+			takeFocus( used );
 		}
-		wasUsed = false;
+		used = null;
 	};
 
 	// The browser took the press for a page scroll, maybe after a drag had
@@ -441,12 +619,9 @@ export const initComparison = (
 			return;
 		}
 		if ( press.isDragging ) {
-			if ( press.written ) {
-				frame.style.setProperty( POSITION, press.written );
-			} else {
-				frame.style.removeProperty( POSITION );
-			}
-			tellInput( input, currentValue() );
+			// An empty one takes the position away.
+			frame.style.setProperty( press.divider.property, press.written );
+			tellAll();
 		}
 		press.hasMoved = false;
 		forget();
@@ -469,14 +644,14 @@ export const initComparison = (
 
 	// The other keys and the gesture of a screen reader change the input by
 	// themselves.
-	const onInput = () => {
-		const value = Number( input.value );
+	const onInput = ( divider: Divider ) => {
+		const value = Number( divider.input.value );
 		mouse.stop();
-		moveTo( value );
+		moveTo( divider, value );
 	};
 
 	// The glide of one key press is too slow for a key that is held down.
-	const onKeyDown = ( event: KeyboardEvent ) => {
+	const onKeyDown = ( event: KeyboardEvent, { input }: Divider ) => {
 		wrapper.classList.toggle( 'is-key-held', event.repeat );
 		wrapper.classList.remove( 'is-pointer-focus' );
 
@@ -512,7 +687,7 @@ export const initComparison = (
 		}
 	};
 	const onKeyUp = () => wrapper.classList.remove( 'is-key-held' );
-	const onBlur = () => {
+	const onBlur = ( { input }: Divider ) => {
 		onKeyUp();
 		// Another window has the focus now: the input gets it back later, still
 		// without a key.
@@ -535,17 +710,26 @@ export const initComparison = (
 	);
 	frame.addEventListener( 'selectstart', onSelect );
 	frame.addEventListener( 'click', onClick );
-	input.addEventListener( 'input', onInput );
-	input.addEventListener( 'keydown', onKeyDown );
-	input.addEventListener( 'keyup', onKeyUp );
-	input.addEventListener( 'blur', onBlur );
+	const ignoreInputs = dividers.map( ( divider ) => {
+		const { input } = divider;
+		const change = () => onInput( divider );
+		const keyDown = ( event: KeyboardEvent ) => onKeyDown( event, divider );
+		const blur = () => onBlur( divider );
+		input.addEventListener( 'input', change );
+		input.addEventListener( 'keydown', keyDown );
+		input.addEventListener( 'keyup', onKeyUp );
+		input.addEventListener( 'blur', blur );
+		return () => {
+			input.removeEventListener( 'input', change );
+			input.removeEventListener( 'keydown', keyDown );
+			input.removeEventListener( 'keyup', onKeyUp );
+			input.removeEventListener( 'blur', blur );
+		};
+	} );
 
 	view.addEventListener( 'resize', onResize, { passive: true } );
 
-	tellInput(
-		input,
-		positionOf( isMoved() ? frame : frame.parentElement ?? wrapper )
-	);
+	tellAll();
 	tellDirection();
 
 	return () => {
@@ -554,10 +738,7 @@ export const initComparison = (
 		);
 		frame.removeEventListener( 'selectstart', onSelect );
 		frame.removeEventListener( 'click', onClick );
-		input.removeEventListener( 'input', onInput );
-		input.removeEventListener( 'keydown', onKeyDown );
-		input.removeEventListener( 'keyup', onKeyUp );
-		input.removeEventListener( 'blur', onBlur );
+		ignoreInputs.forEach( ( ignore ) => ignore() );
 		wrapper.classList.remove( 'is-key-held', 'is-pointer-focus' );
 		view.removeEventListener( 'resize', onResize );
 		forget();

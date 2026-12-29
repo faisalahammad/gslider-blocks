@@ -12,6 +12,14 @@
 			grid-template-columns: 1fr;
 		}
 
+		&.has-three {
+			grid-template-columns: 1fr 1fr 1fr;
+
+			@media (max-width: 767px) {
+				grid-template-columns: 1fr;
+			}
+		}
+
 		img {
 			display: block;
 			width: 100%;

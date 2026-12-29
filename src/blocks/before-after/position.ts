@@ -5,6 +5,12 @@
 /** Where the divider stands when nothing else is known, in percent. */
 export const START_POSITION = 50;
 
+/** The share of the before image. The stylesheet draws everything from it. */
+export const POSITION = '--gslider-ba-position';
+
+/** Where the after image of three begins: the place of the second divider. */
+export const SECOND_POSITION = `${ POSITION }-2`;
+
 /** Travel in px after which a press of a finger is no tap any more. */
 const SLOP = 8;
 

@@ -2,9 +2,9 @@
 /**
  * Before/After Block Server-Side Renderer.
  *
- * Prints two images on top of each other, a native range input and what else the
- * type of the comparison has. The stylesheet draws the start position, so the
- * page shows the comparison without any script.
+ * Prints the images on top of each other, a native range input for each divider
+ * and what else the type of the comparison has. The stylesheet draws the start
+ * position, so the page shows the comparison without any script.
  *
  * @package GSlider\Blocks\BeforeAfter
  * @since   1.2.6
@@ -41,6 +41,15 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
         private const START_POSITION = 50;
 
         /**
+         * Where the two dividers of three images stand at first, in percent.
+         *
+         * @since 1.2.6
+         *
+         * @var int[]
+         */
+        private const THREE_STARTS = array( 33, 67 );
+
+        /**
          * Closer together than this, in percent, the two ends of the sweep are no path.
          *
          * @since 1.2.6
@@ -48,6 +57,15 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
          * @var int
          */
         private const SHORTEST_SWEEP = 5;
+
+        /**
+         * Two dividers never get closer than this, in percent. The script has the same.
+         *
+         * @since 1.2.6
+         *
+         * @var int
+         */
+        private const DIVIDER_GAP = 5;
 
         /**
          * Schemes the address of an image can have. The editor refuses the same ones.
@@ -142,9 +160,17 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
             $size  = self::image_size( $attributes['imageSize'] ?? '' );
             $items = isset( $attributes['items'] ) && is_array( $attributes['items'] ) ? $attributes['items'] : array();
             foreach ( $items as $item ) {
-                $comparison = is_array( $item ) ? self::render_comparison( $item, $size, $attributes ) : '';
+                if ( ! is_array( $item ) ) {
+                    continue;
+                }
+                // Three images without the middle one are a wipe.
+                $printed = $attributes;
+                if ( 'three' === CompareType::resolve( $attributes ) && '' === self::image_of( $item, 'middle', $size )['url'] ) {
+                    $printed['compareType'] = 'wipe';
+                }
+                $comparison = self::render_comparison( $item, $size, $printed );
                 if ( '' !== $comparison ) {
-                    return '<div ' . self::wrapper_attributes( $attributes ) . '>' . $comparison . '</div>';
+                    return '<div ' . self::wrapper_attributes( $printed ) . '>' . $comparison . '</div>';
                 }
             }
 
@@ -200,8 +226,19 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
                 return '';
             }
 
+            $type         = CompareType::resolve( $attributes );
             $before_label = self::typed_text( $attributes, 'beforeLabel' );
+            $middle_label = self::typed_text( $attributes, 'middleLabel' );
             $after_label  = self::typed_text( $attributes, 'afterLabel' );
+            // In the order of the images. The caption names each credit by them, also with the labels off.
+            $names = array(
+                'before' => '' !== $before_label ? $before_label : __( 'Before', 'gslider-blocks' ),
+                'middle' => '' !== $middle_label ? $middle_label : __( 'During', 'gslider-blocks' ),
+                'after'  => '' !== $after_label ? $after_label : __( 'After', 'gslider-blocks' ),
+            );
+            if ( 'three' !== $type ) {
+                unset( $names['middle'] );
+            }
 
             if ( '' !== $before_label ) {
                 /* translators: {value} is a number from 0 to 100, {label} a text of the author, such as 2019. Both stay as they are: how much of this image shows. */
@@ -214,25 +251,25 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
             // The script puts in the one of a smaller screen.
             $start = self::start_positions( $attributes )['desktop'];
 
-            $words  = array(
-                'before' => '' !== $before_label ? $before_label : __( 'Before', 'gslider-blocks' ),
-                'after'  => '' !== $after_label ? $after_label : __( 'After', 'gslider-blocks' ),
-            );
-            $labels = false !== ( $attributes['showLabels'] ?? true ) ? $words : array();
+            $labels = false !== ( $attributes['showLabels'] ?? true ) ? $names : array();
 
-            switch ( CompareType::resolve( $attributes ) ) {
+            switch ( $type ) {
                 case 'fade':
                     $picture = self::render_fade( $before . $after, $labels, $start, $value_text, $attributes );
                     break;
                 case 'switch':
-                    $picture = self::render_switch( $before . $after, $labels, $words, $attributes );
+                    $picture = self::render_switch( $before . $after, $labels, $names, $attributes );
+                    break;
+                case 'three':
+                    $images  = $before . self::render_image( $item, 'middle', $size, $attributes ) . $after;
+                    $picture = self::render_three( $images, $labels, $before_label, $after_label, $attributes );
                     break;
                 case 'diagonal': // The stylesheet cuts it another way.
                 default:
                     $picture = self::render_wipe( $before . $after, $labels, $start, $value_text, $attributes );
             }
 
-            return '<figure class="gslider-before-after">' . $picture . self::render_caption( ItemDefaults::complete( $item ), $before_label, $after_label ) . '</figure>';
+            return '<figure class="gslider-before-after">' . $picture . self::render_caption( ItemDefaults::complete( $item ), $names ) . '</figure>';
         }
 
         /**
@@ -249,15 +286,77 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
          */
         private static function render_wipe( string $images, array $labels, int $start, string $value_text, array $attributes ): string {
             // Swiper leaves a press alone that starts in an element with its class: in a slide, a drag moves the divider only.
-            $output = '<div class="gslider-before-after-frame swiper-no-swiping">' . $images;
+            $output = '<div class="gslider-before-after-frame swiper-no-swiping">' . $images . self::render_labels( $labels ) . self::render_watermark( $attributes );
+            // The divider follows the input: the focus ring of the handle needs this order.
+            $output .= self::render_range( 'gslider-before-after-range', $start, $value_text );
+            return $output . self::render_divider( $attributes ) . self::render_pause_button( $attributes ) . '</div>';
+        }
+
+        /**
+         * Renders the type Three Images: a divider on each side of the middle image.
+         *
+         * @since 1.2.6
+         *
+         * @param string                $images       The three images.
+         * @param array<string, string> $labels       The label of each image, empty when they are off.
+         * @param string                $before_label Typed label of the before image, as typed_text() gives it.
+         * @param string                $after_label  Typed label of the after image.
+         * @param array                 $attributes   Block attributes.
+         * @return string The frame.
+         */
+        private static function render_three( string $images, array $labels, string $before_label, string $after_label, array $attributes ): string {
+            if ( '' !== $before_label ) {
+                /* translators: {value} is a number from 0 to 100, {label} a text of the author, such as 2019. Both stay as they are: where the first of three images ends. */
+                $before_text = str_replace( '{label}', $before_label, __( '{label} ends at {value}%', 'gslider-blocks' ) );
+            } else {
+                /* translators: {value} is a number from 0 to 100 and stays as it is: where the first of three images ends. */
+                $before_text = __( 'Before ends at {value}%', 'gslider-blocks' );
+            }
+            if ( '' !== $after_label ) {
+                /* translators: {value} is a number from 0 to 100, {label} a text of the author, such as 2024. Both stay as they are: where the last of three images starts. */
+                $after_text = str_replace( '{label}', $after_label, __( '{label} starts at {value}%', 'gslider-blocks' ) );
+            } else {
+                /* translators: {value} is a number from 0 to 100 and stays as it is: where the last of three images starts. */
+                $after_text = __( 'After starts at {value}%', 'gslider-blocks' );
+            }
+
+            list( $first, $second ) = self::THREE_STARTS;
+
+            // Each divider follows its input. The limits keep the two apart; the script renews them.
+            $output  = '<div class="gslider-before-after-frame swiper-no-swiping">' . $images . self::render_labels( $labels ) . self::render_watermark( $attributes );
+            $output .= self::render_range( 'gslider-before-after-range', $first, $before_text, __( 'Divider between before and middle', 'gslider-blocks' ), 0, $second - self::DIVIDER_GAP );
+            $output .= self::render_divider( $attributes );
+            $output .= self::render_range( 'gslider-before-after-range', $second, $after_text, __( 'Divider between middle and after', 'gslider-blocks' ), $first + self::DIVIDER_GAP );
+            return $output . self::render_divider( $attributes, ' is-second' ) . '</div>';
+        }
+
+        /**
+         * Renders the labels on the picture.
+         *
+         * @since 1.2.6
+         *
+         * @param array<string, string> $labels The label of each image, empty when they are off.
+         * @return string The labels.
+         */
+        private static function render_labels( array $labels ): string {
+            $output = '';
             foreach ( $labels as $side => $label ) {
                 $output .= '<span class="gslider-before-after-label is-' . $side . '">' . esc_html( $label ) . '</span>';
             }
-            $output .= self::render_watermark( $attributes );
-            // The divider follows the input: the focus ring of the handle needs this order.
-            $output .= self::render_range( 'gslider-before-after-range', $start, $value_text );
-            $output .= '<div class="gslider-before-after-divider" aria-hidden="true"><span class="gslider-before-after-handle">' . self::render_handle_icon( $attributes ) . '</span></div>';
-            return $output . self::render_pause_button( $attributes ) . '</div>';
+            return $output;
+        }
+
+        /**
+         * Renders a line with its handle. The input before it does the work.
+         *
+         * @since 1.2.6
+         *
+         * @param array  $attributes Block attributes.
+         * @param string $more_class One more class name after a space, or an empty string.
+         * @return string The divider.
+         */
+        private static function render_divider( array $attributes, string $more_class = '' ): string {
+            return '<div class="gslider-before-after-divider' . $more_class . '" aria-hidden="true"><span class="gslider-before-after-handle">' . self::render_handle_icon( $attributes ) . '</span></div>';
         }
 
         /**
@@ -307,10 +406,7 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
          * @return string The frame and its buttons.
          */
         private static function render_switch( string $images, array $labels, array $words, array $attributes ): string {
-            foreach ( $labels as $side => $label ) {
-                $images .= '<span class="gslider-before-after-label is-' . $side . '">' . esc_html( $label ) . '</span>';
-            }
-            $images .= self::render_watermark( $attributes );
+            $images .= self::render_labels( $labels ) . self::render_watermark( $attributes );
 
             if ( 'hold' === ( $attributes['switchMode'] ?? 'buttons' ) ) {
                 return '<div class="gslider-before-after-frame is-hold swiper-no-swiping">' . $images . '</div>'
@@ -324,19 +420,23 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
         }
 
         /**
-         * Renders the control: a range input with the share of the before image.
+         * Renders a control: a range input with the share of the before image, or of how far the
+         * middle one of three goes.
          *
          * @since 1.2.6
          *
          * @param string $classes    Class names.
          * @param int    $start      Start position on the desktop, in percent.
          * @param string $value_text Value text with `{value}` in it.
+         * @param string $name       Name for a screen reader. The only control of a comparison needs none.
+         * @param int    $min        Lowest value.
+         * @param int    $max        Highest value.
          * @return string The input.
          */
-        private static function render_range( string $classes, int $start, string $value_text ): string {
+        private static function render_range( string $classes, int $start, string $value_text, string $name = '', int $min = 0, int $max = 100 ): string {
             // Without autocomplete="off" a browser puts the old value back after its Back button, but not the divider.
-            $output  = '<input type="range" class="' . esc_attr( $classes ) . '" min="0" max="100" step="1" autocomplete="off" value="' . esc_attr( (string) $start ) . '"';
-            $output .= ' aria-label="' . esc_attr( __( 'Compare before and after', 'gslider-blocks' ) ) . '"';
+            $output  = '<input type="range" class="' . esc_attr( $classes ) . '" min="' . esc_attr( (string) $min ) . '" max="' . esc_attr( (string) $max ) . '" step="1" autocomplete="off" value="' . esc_attr( (string) $start ) . '"';
+            $output .= ' aria-label="' . esc_attr( '' !== $name ? $name : __( 'Compare before and after', 'gslider-blocks' ) ) . '"';
             $output .= ' aria-valuetext="' . esc_attr( str_replace( '{value}', (string) $start, $value_text ) ) . '"';
             return $output . ' data-value-text="' . esc_attr( $value_text ) . '">';
         }
@@ -505,17 +605,12 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
          *
          * @since 1.2.6
          *
-         * @param array  $item         Item with every key.
-         * @param string $before_label Typed label of the before image, as typed_text() gives it.
-         * @param string $after_label  Typed label of the after image.
+         * @param array                 $item   Item with every key.
+         * @param array<string, string> $labels The name of each image that shows.
          * @return string The caption of the figure, or an empty string without a text.
          */
-        private static function render_caption( array $item, string $before_label, string $after_label ): string {
+        private static function render_caption( array $item, array $labels ): string {
             $caption = self::clean_caption( $item['captionHtml'] );
-            $labels  = array(
-                'before' => '' !== $before_label ? $before_label : __( 'Before', 'gslider-blocks' ),
-                'after'  => '' !== $after_label ? $after_label : __( 'After', 'gslider-blocks' ),
-            );
             $credits = '';
             foreach ( $labels as $side => $label ) {
                 $credit = trim( $item[ $side . 'Credit' ] );
@@ -808,11 +903,15 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
          * @since 1.2.6
          *
          * @param array $attributes Block attributes.
+         * @param bool  $can_hover  Whether the type can follow the mouse. If not, a hover is a drag.
          * @return string Class names, or an empty string.
          */
-        private static function move_classes( array $attributes ): string {
+        private static function move_classes( array $attributes, bool $can_hover ): string {
             $move_on = $attributes['moveOn'] ?? 'drag';
             if ( 'hover' === $move_on ) {
+                if ( ! $can_hover ) {
+                    return '';
+                }
                 return empty( $attributes['hoverReturn'] ) ? 'is-move-hover' : 'is-move-hover is-hover-return';
             }
 
@@ -885,7 +984,7 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
                 CompareType::class_name( $type ),
                 CompareType::uses( $type, 'swapSides' ) && true === ( $attributes['swapSides'] ?? false ) ? 'is-swapped' : '',
                 CompareType::uses( $type, 'direction' ) ? self::vertical_classes( $attributes ) : '',
-                CompareType::uses( $type, 'moveOn' ) ? self::move_classes( $attributes ) : '',
+                CompareType::uses( $type, 'moveOn' ) ? self::move_classes( $attributes, CompareType::uses( $type, 'hover' ) ) : '',
                 CompareType::uses( $type, 'labelPlace' ) ? self::label_classes( $attributes ) : '',
                 'circle' !== $shape ? 'is-handle-' . $shape : '',
                 $has_line ? '' : 'has-no-divider',
@@ -899,8 +998,11 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
 
             // The stylesheet takes the one that fits the screen. Always with the percent sign.
             $start = array();
-            foreach ( CompareType::uses( $type, 'startPosition' ) ? self::start_positions( $attributes ) : array() as $device => $position ) {
-                $start[] = '--gslider-ba-start-' . $device . ':' . $position . '%';
+            foreach ( 'three' === $type || CompareType::uses( $type, 'startPosition' ) ? self::start_positions( $attributes ) : array() as $device => $position ) {
+                $start[] = '--gslider-ba-start-' . $device . ':' . ( 'three' === $type ? self::THREE_STARTS[0] : $position ) . '%';
+            }
+            if ( 'three' === $type ) {
+                $start[] = '--gslider-ba-position-2:' . self::THREE_STARTS[1] . '%';
             }
 
             $data = $start ? array( 'style' => implode( ';', $start ) ) : array();

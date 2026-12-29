@@ -100,6 +100,7 @@ it( 'has a control for every attribute of the look', () => {
 	const general = [
 		'showLabels',
 		'beforeLabel',
+		'middleLabel',
 		'afterLabel',
 		'labelVisibility',
 		'labelPosition',

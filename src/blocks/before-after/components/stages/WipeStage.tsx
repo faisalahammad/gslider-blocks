@@ -1,6 +1,4 @@
-/* eslint-disable import/no-unresolved */
-import generateSvgIcon from '@Utils/generateSvgIcon';
-import { hasHandleIcon } from '../../handleShape';
+import Divider from '../Divider';
 import PauseButton from '../PauseButton';
 import RangeInput from '../RangeInput';
 import type { StageProps } from './types';
@@ -24,46 +22,29 @@ const WipeStage = ( {
 	start,
 	valueText,
 	attributes,
-}: StageProps ) => {
-	// Drawn from the icon library of the plugin. The saved markup of the icon is
-	// for PHP, which cleans it: in the editor it could hold a script.
-	const icon = hasHandleIcon( attributes.handleShape )
-		? generateSvgIcon( attributes.handleIcon )
-		: '';
-
-	return (
-		// A press in here moves the divider, not the slide around it.
-		<div className="gslider-before-after-frame swiper-no-swiping">
-			{ images }
-			{ labels && (
-				<>
-					<span className="gslider-before-after-label is-before">
-						{ labels.before }
-					</span>
-					<span className="gslider-before-after-label is-after">
-						{ labels.after }
-					</span>
-				</>
-			) }
-			{ watermark }
-			<RangeInput
-				className="gslider-before-after-range"
-				start={ start }
-				valueText={ valueText }
-			/>
-			<div className="gslider-before-after-divider" aria-hidden="true">
-				<span className="gslider-before-after-handle">
-					{ icon && (
-						<span
-							className="gslider-before-after-handle-icon"
-							dangerouslySetInnerHTML={ { __html: icon } }
-						/>
-					) }
+}: StageProps ) => (
+	// A press in here moves the divider, not the slide around it.
+	<div className="gslider-before-after-frame swiper-no-swiping">
+		{ images }
+		{ labels && (
+			<>
+				<span className="gslider-before-after-label is-before">
+					{ labels.before }
 				</span>
-			</div>
-			<PauseButton attributes={ attributes } />
-		</div>
-	);
-};
+				<span className="gslider-before-after-label is-after">
+					{ labels.after }
+				</span>
+			</>
+		) }
+		{ watermark }
+		<RangeInput
+			className="gslider-before-after-range"
+			start={ start }
+			valueText={ valueText }
+		/>
+		<Divider attributes={ attributes } />
+		<PauseButton attributes={ attributes } />
+	</div>
+);
 
 export default WipeStage;

@@ -1761,6 +1761,9 @@ class BlockParserTest {
 						'beforeId'  => 99,
 						'beforeUrl' => 'https://example.org/stored.jpg',
 						'beforeAlt' => 'Own text',
+						'middleId'     => 41,
+						'middleUrl'    => 'https://example.org/half.jpg',
+						'middleCredit' => '<b>Bo</b>',
 						'afterId'   => 41,
 						'afterUrl'  => '',
 						'afterAlt'  => 'Own words',
@@ -1783,6 +1786,11 @@ class BlockParserTest {
 				'beforeAlt'    => 'Library text',
 				'beforeFocus'  => [ 'x' => 30, 'y' => 70 ],
 				'beforeCredit' => 'City',
+				'middleId'     => 0,
+				'middleUrl'    => '',
+				'middleAlt'    => '',
+				'middleFocus'  => [ 'x' => 50, 'y' => 50 ],
+				'middleCredit' => '',
 				'afterId'      => 0,
 				'afterUrl'     => 'https://example.org/after.jpg',
 				'afterAlt'     => 'New kitchen',
@@ -1797,6 +1805,10 @@ class BlockParserTest {
 				&& 'https://example.org/library.jpg' === $block['slides'][1]['afterUrl'] && 'Own words' === $block['slides'][1]['afterAlt'],
 			'a deleted attachment falls back to the stored address, and the own text wins'
 		);
+		$this->assert_true(
+			'https://example.org/library.jpg' === $block['slides'][1]['middleUrl'] && 'Library text' === $block['slides'][1]['middleAlt'] && 'Bo' === $block['slides'][1]['middleCredit'],
+			'the middle image is read and cleaned as the other two'
+		);
 		$this->assert_true( false !== strpos( (string) json_encode( $block ), '"swiperConfig":{}' ), 'before-after swiperConfig is an empty JSON object' );
 
 		$items = $block['attrs']['items'];
@@ -1809,6 +1821,11 @@ class BlockParserTest {
 				'beforeAlt'    => '',
 				'beforeFocus'  => [ 'x' => 30, 'y' => 70 ],
 				'beforeCredit' => 'City',
+				'middleId'     => 0,
+				'middleUrl'    => '',
+				'middleAlt'    => '',
+				'middleFocus'  => [ 'x' => 50, 'y' => 50 ],
+				'middleCredit' => '',
 				'afterId'      => 0,
 				'afterUrl'     => 'https://example.org/after.jpg',
 				'afterAlt'     => 'New kitchen',

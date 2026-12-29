@@ -1920,5 +1920,67 @@
 				}
 			]
 		}
+	},
+	{
+		"name": "type-three",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"compareType": "three",
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeUrl": "https://example.com/before.jpg",
+					"middleUrl": "https://example.com/middle.jpg",
+					"middleAlt": "The kitchen without a floor",
+					"afterUrl": "https://example.com/after.jpg"
+				}
+			]
+		}
+	},
+	{
+		"name": "type-three-every-setting",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"compareType": "three",
+			"startPosition": {
+				"Desktop": 10,
+				"Tablet": 20,
+				"Mobile": 90
+			},
+			"orientation": {
+				"Desktop": "horizontal",
+				"Tablet": "",
+				"Mobile": "vertical"
+			},
+			"swapSides": true,
+			"moveOn": "hover",
+			"hoverReturn": true,
+			"handleShape": "pill",
+			"showDivider": false,
+			"labelVisibility": "hover",
+			"labelPosition": "center",
+			"beforeLabel": "2019",
+			"middleLabel": "2021 <i>& later</i>",
+			"watermarkType": "text",
+			"watermarkText": "Studio",
+			"autoSweep": true,
+			"moveWithScroll": true,
+			"afterLabel": "2024",
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeUrl": "https://example.com/before.jpg",
+					"beforeCredit": "City",
+					"middleUrl": "https://example.com/middle.jpg",
+					"middleFocus": {
+						"x": 20,
+						"y": 80
+					},
+					"middleCredit": "Bo & Ann",
+					"afterUrl": "https://example.com/after.jpg",
+					"captionHtml": "One <b>street</b>"
+				}
+			]
+		}
 	}
 ]

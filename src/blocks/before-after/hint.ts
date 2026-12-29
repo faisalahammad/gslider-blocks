@@ -5,7 +5,8 @@
 
 /* eslint-disable import/no-unresolved */
 import { prefersReducedMotion } from '@Utils/animation-utils';
-import { drawAt, HANDLE, POSITION, positionOf, tellInput } from './comparison';
+import { drawAt, HANDLE, positionOf, tellInput } from './comparison';
+import { POSITION } from './position';
 import isShown from './isShown';
 
 /** Time in ms in view before the divider moves. */

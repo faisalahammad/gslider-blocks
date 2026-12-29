@@ -1,6 +1,6 @@
 /** How a visitor compares the images, and how they stand in the frame. */
 const comparisonAttributes = {
-	/** `wipe`, `fade`, `switch` or `diagonal`. Any other value counts as `wipe`. */
+	/** `wipe`, `fade`, `switch`, `diagonal` or `three`. Any other value counts as `wipe`. */
 	compareType: { type: 'string', default: 'wipe' },
 	/** `buttons` or `hold`, for `switch` only. Any other value counts as `buttons`. */
 	switchMode: { type: 'string', default: 'buttons' },
@@ -30,7 +30,7 @@ const comparisonAttributes = {
 		type: 'object',
 		default: { Desktop: 50, Tablet: '', Mobile: '' },
 	},
-	/** `drag`, `hover` or `click`. Any other value counts as `drag`. */
+	/** `drag`, `hover` or `click`. Any other value counts as `drag`, and so does `hover` with two dividers. */
 	moveOn: { type: 'string', default: 'drag' },
 	/** Counts for `hover` only. */
 	hoverReturn: { type: 'boolean', default: false },

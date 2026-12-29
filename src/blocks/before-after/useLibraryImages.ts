@@ -30,7 +30,7 @@ interface CoreSelectors {
 }
 
 /**
- * Asks the media library for the two images of a comparison and the watermark.
+ * Asks the media library for the images of a comparison and the watermark.
  *
  * @param item        The comparison.
  * @param watermarkId Attachment ID of the watermark, 0 without one.
@@ -53,8 +53,10 @@ const useLibraryImages = ( item?: ComparisonItem, watermarkId = 0 ) => {
 			[ id ]
 		);
 	const beforeId = item?.beforeId;
+	const middleId = item?.middleId;
 	const afterId = item?.afterId;
 	const before = useAttachment( beforeId );
+	const middle = useAttachment( middleId );
 	const after = useAttachment( afterId );
 	const watermark = useAttachment( watermarkId );
 
@@ -79,10 +81,20 @@ const useLibraryImages = ( item?: ComparisonItem, watermarkId = 0 ) => {
 			}
 		};
 		add( beforeId, before );
+		add( middleId, middle );
 		add( afterId, after );
 		add( watermarkId, watermark );
 		return images;
-	}, [ beforeId, before, afterId, after, watermarkId, watermark ] );
+	}, [
+		beforeId,
+		before,
+		middleId,
+		middle,
+		afterId,
+		after,
+		watermarkId,
+		watermark,
+	] );
 };
 
 export default useLibraryImages;

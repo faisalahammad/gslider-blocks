@@ -20,6 +20,12 @@ export interface ComparisonItem {
 	beforeAlt: string;
 	beforeFocus: Focus;
 	beforeCredit: string;
+	/** Only the type `three` shows it. 0 without an attachment. */
+	middleId: number;
+	middleUrl: string;
+	middleAlt: string;
+	middleFocus: Focus;
+	middleCredit: string;
 	/** 0 without an attachment. */
 	afterId: number;
 	afterUrl: string;
@@ -31,6 +37,9 @@ export interface ComparisonItem {
 
 /** Which of the two images. */
 export type Side = 'before' | 'after';
+
+/** Which image of a comparison that can have three. */
+export type ImageSide = Side | 'middle';
 
 /** What the default of an attribute does not tell. */
 interface SavedValues {

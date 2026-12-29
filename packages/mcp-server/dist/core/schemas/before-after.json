@@ -8,7 +8,7 @@
   "slideField": "items",
   "presets": [],
   "allowedEffects": {},
-  "totalAttributes": 166,
+  "totalAttributes": 167,
   "slideItemSchema": {
     "type": "object",
     "properties": {
@@ -28,6 +28,21 @@
         "type": "object"
       },
       "beforeCredit": {
+        "type": "string"
+      },
+      "middleId": {
+        "type": "number"
+      },
+      "middleUrl": {
+        "type": "string"
+      },
+      "middleAlt": {
+        "type": "string"
+      },
+      "middleFocus": {
+        "type": "object"
+      },
+      "middleCredit": {
         "type": "string"
       },
       "afterId": {
@@ -70,7 +85,8 @@
       "wipe",
       "fade",
       "switch",
-      "diagonal"
+      "diagonal",
+      "three"
     ],
     "frameBorder": [
       "none",
@@ -192,6 +208,21 @@
           "beforeCredit": {
             "type": "string"
           },
+          "middleId": {
+            "type": "number"
+          },
+          "middleUrl": {
+            "type": "string"
+          },
+          "middleAlt": {
+            "type": "string"
+          },
+          "middleFocus": {
+            "type": "object"
+          },
+          "middleCredit": {
+            "type": "string"
+          },
           "afterId": {
             "type": "number"
           },
@@ -262,6 +293,10 @@
       "default": true
     },
     "beforeLabel": {
+      "type": "string",
+      "default": ""
+    },
+    "middleLabel": {
       "type": "string",
       "default": ""
     },

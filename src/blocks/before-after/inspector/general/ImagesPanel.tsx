@@ -9,13 +9,14 @@ import { toAllDevices } from '@Carousel/inspector/deviceIndependent';
 import savedText from '@Carousel/savedText';
 import AddressField from '../../components/AddressField';
 import { isFocusLost } from '../../focus';
+import { compareTypeOf } from '../../compareTypes/features';
 import useChangeImage from '../../useChangeImage';
 import { completeItem } from '../../items';
 import { typedHtml } from '../../typedText';
-import type { Device, PanelProps, Side } from '../../types';
+import type { Device, PanelProps, ImageSide } from '../../types';
 
 /**
- * General tab: the before image and the after image, each with its address,
+ * General tab: the images of the comparison, each with its address,
  * alt text, credit and focus point, and the caption of the comparison.
  *
  * @param props               Component properties.
@@ -33,6 +34,10 @@ const ImagesPanel = ( {
 }: PanelProps ) => {
 	const { items } = attributes;
 	const item = items[ 0 ];
+	const isThree = compareTypeOf( attributes.compareType ) === 'three';
+	const sides: ImageSide[] = isThree
+		? [ 'before', 'middle', 'after' ]
+		: [ 'before', 'after' ];
 	const {
 		chooseImage,
 		chooseAddress,
@@ -42,10 +47,11 @@ const ImagesPanel = ( {
 		storeText,
 	} = useChangeImage( { attributes, setAttributes } );
 	const beforeUrl = savedText( item?.beforeUrl ?? '' );
+	const middleUrl = savedText( item?.middleUrl ?? '' );
 	const afterUrl = savedText( item?.afterUrl ?? '' );
 	// The control has a value for each device, and a focus is one for all.
 	const deviceType = attributes.deviceType as Device;
-	const { beforeFocus, afterFocus } = completeItem( item );
+	const { beforeFocus, middleFocus, afterFocus } = completeItem( item );
 	const altHelp = __(
 		'Describes the image to people who cannot see it. Empty uses the text of the media library.',
 		'gslider-blocks'
@@ -65,9 +71,9 @@ const ImagesPanel = ( {
 		chosenUrl.current = url;
 	};
 	const panelRef = useRef< HTMLDivElement >( null );
-	const changedSide = useRef< Side | null >( null );
+	const changedSide = useRef< ImageSide | null >( null );
 
-	const change = ( side: Side, id?: number | null ) => {
+	const change = ( side: ImageSide, id?: number | null ) => {
 		const url = chosenUrl.current;
 		if ( ! url ) {
 			storeImage( side, null, null );
@@ -99,11 +105,13 @@ const ImagesPanel = ( {
 		if ( side && panel && isFocusLost( panel ) ) {
 			panel
 				.querySelectorAll( '.gslider-image-control-wrapper' )
-				[ side === 'before' ? 0 : 1 ]?.querySelector< HTMLElement >(
+				[ sides.indexOf( side ) ]?.querySelector< HTMLElement >(
 					'button:not(.gslider-image-delete)'
 				)
 				?.focus();
 		}
+		// Another type has other pickers, but no image was changed then.
+		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [ items ] );
 
 	return (
@@ -197,6 +205,116 @@ const ImagesPanel = ( {
 						resetFallbackValue="50"
 						isRangeUnit={ false }
 					/>
+				</>
+			) }
+			{ isThree && (
+				<>
+					<ImageControl
+						label={ __( 'Middle image', 'gslider-blocks' ) }
+						imageUrl={ middleUrl }
+						setImageUrl={ keepUrl }
+						setImageAlt={ () => {} }
+						imageID={ item?.middleId }
+						setImageID={ ( id ) => change( 'middle', id ) }
+						isImageSize={ false }
+					/>
+					<AddressField
+						label={ __( 'Middle Image URL', 'gslider-blocks' ) }
+						value={ middleUrl }
+						onCommit={ ( address ) =>
+							chooseAddress( 'middle', address )
+						}
+					/>
+					{ ( middleUrl || !! item?.middleId ) && (
+						<>
+							<div
+								role="group"
+								aria-label={ __(
+									'Middle Alt Text',
+									'gslider-blocks'
+								) }
+							>
+								<InputControl
+									label={ __(
+										'Middle Alt Text',
+										'gslider-blocks'
+									) }
+									value={ savedText( item?.middleAlt ?? '' ) }
+									onChangeValue={ ( alt?: string ) =>
+										storeAlt( 'middle', alt ?? '' )
+									}
+									helpText={ altHelp }
+								/>
+							</div>
+							<div
+								role="group"
+								aria-label={ __(
+									'Middle Credit',
+									'gslider-blocks'
+								) }
+							>
+								<InputControl
+									label={ __(
+										'Middle Credit',
+										'gslider-blocks'
+									) }
+									value={ savedText(
+										item?.middleCredit ?? ''
+									) }
+									onChangeValue={ ( text?: string ) =>
+										storeText( 'middleCredit', text ?? '' )
+									}
+									helpText={ creditHelp }
+								/>
+							</div>
+							<ResponsiveRangeControl
+								label={ __(
+									'Middle Focus X',
+									'gslider-blocks'
+								) }
+								min={ 0 }
+								max={ 100 }
+								step={ 1 }
+								rangeValue={ toAllDevices( middleFocus.x ) }
+								onChangeValue={ ( value ) =>
+									storeFocus(
+										'middle',
+										{
+											...middleFocus,
+											x: Number( value[ deviceType ] ),
+										},
+										'X'
+									)
+								}
+								deviceType={ deviceType }
+								resetFallbackValue="50"
+								isRangeUnit={ false }
+							/>
+							<ResponsiveRangeControl
+								label={ __(
+									'Middle Focus Y',
+									'gslider-blocks'
+								) }
+								min={ 0 }
+								max={ 100 }
+								step={ 1 }
+								rangeValue={ toAllDevices( middleFocus.y ) }
+								onChangeValue={ ( value ) =>
+									storeFocus(
+										'middle',
+										{
+											...middleFocus,
+											y: Number( value[ deviceType ] ),
+										},
+										'Y'
+									)
+								}
+								deviceType={ deviceType }
+								resetFallbackValue="50"
+								isRangeUnit={ false }
+							/>
+						</>
+					) }
 				</>
 			) }
 			<ImageControl

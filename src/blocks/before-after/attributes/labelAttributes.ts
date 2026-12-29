@@ -3,6 +3,8 @@ const labelAttributes = {
 	showLabels: { type: 'boolean', default: true },
 	/** Empty shows the translated word, which is never stored. */
 	beforeLabel: { type: 'string', default: '' },
+	/** Of the type `three` */
+	middleLabel: { type: 'string', default: '' },
 	afterLabel: { type: 'string', default: '' },
 	/** `always` or `hover` */
 	labelVisibility: { type: 'string', default: 'always' },

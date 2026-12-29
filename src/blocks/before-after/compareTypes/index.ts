@@ -33,6 +33,11 @@ export const SCRIPTS: Record< TypeClass, TypeScript > = {
 		start: initComparison,
 		follow: ( wrapper ) => fadeLabels( wrapper, true ),
 	},
+	// The same script: it finds a second divider by its control.
+	'is-type-three': {
+		start: initComparison,
+		follow: ( wrapper ) => fadeLabels( wrapper ),
+	},
 };
 
 /**

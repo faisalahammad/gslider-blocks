@@ -11,6 +11,15 @@ import {
 	swapItem,
 } from '../items';
 
+/** The keys of the middle image in a comparison of two images. */
+const NO_MIDDLE = {
+	middleId: 0,
+	middleUrl: '',
+	middleAlt: '',
+	middleFocus: CENTER,
+	middleCredit: '',
+};
+
 const item = {
 	id: 'k3v9x2pq',
 	beforeId: 12,
@@ -18,6 +27,7 @@ const item = {
 	beforeAlt: 'Old',
 	beforeFocus: CENTER,
 	beforeCredit: 'City archive',
+	...NO_MIDDLE,
 	afterId: 0,
 	afterUrl: 'https://example.com/new.jpg',
 	afterAlt: '',
@@ -34,6 +44,7 @@ it( 'exchanges the images with everything that belongs to them', () => {
 		beforeAlt: '',
 		beforeFocus: CENTER,
 		beforeCredit: 'Ann',
+		...NO_MIDDLE,
 		afterId: 12,
 		afterUrl: 'https://example.com/old.jpg',
 		afterAlt: 'Old',
@@ -47,6 +58,11 @@ it( 'takes along a key that is added later, also when only one image has it', ()
 	expect(
 		swapItem( { beforeFocus: { x: 1, y: 2 }, afterLater: 'Ann' } )
 	).toEqual( { afterFocus: { x: 1, y: 2 }, beforeLater: 'Ann' } );
+} );
+
+it( 'keeps the middle image in the middle', () => {
+	const middle = { middleId: 9, middleAlt: 'Half', middleCredit: 'Bo' };
+	expect( swapItem( { ...item, ...middle } ) ).toMatchObject( middle );
 } );
 
 it( 'leaves every other key', () => {
