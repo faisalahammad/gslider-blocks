@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import type { SweepAttributes } from '../../sweepPath';
 import type { BeforeAfterAttributes, Side } from '../../types';
 
 /** What the part of a type gets to print. */
@@ -16,7 +17,8 @@ export interface StageProps {
 	attributes: Partial<
 		Pick<
 			BeforeAfterAttributes,
-			'handleShape' | 'handleIcon' | 'switchMode'
+			'handleShape' | 'handleIcon' | 'switchMode' | 'showPauseButton'
 		>
-	>;
+	> &
+		SweepAttributes;
 }

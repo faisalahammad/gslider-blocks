@@ -244,6 +244,15 @@ return [
 		'Mobile' => 'px',
 	],
 	'hintOnView' => false,
+	'autoSweep' => false,
+	'autoSweepFrom' => 0,
+	'autoSweepTo' => 100,
+	'autoSweepSpeed' => [
+		'Desktop' => 4,
+		'Tablet' => 4,
+		'Mobile' => 4,
+	],
+	'showPauseButton' => true,
 	'globalMarginUnits' => [
 		'Desktop' => 'px',
 		'Tablet' => 'px',

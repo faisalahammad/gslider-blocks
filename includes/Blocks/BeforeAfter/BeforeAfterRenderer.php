@@ -14,6 +14,7 @@ namespace GSlider\Blocks\BeforeAfter;
 
 use GSlider\Carousel\AttributeSanitizer;
 use GSlider\Carousel\IconMarkup;
+use GSlider\Carousel\NavigationBuilder;
 use GSlider\Carousel\ResponsiveImages;
 use GSlider\Carousel\WrapperBuilder;
 
@@ -38,6 +39,15 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
          * @var int
          */
         private const START_POSITION = 50;
+
+        /**
+         * Closer together than this, in percent, the two ends of the sweep are no path.
+         *
+         * @since 1.2.6
+         *
+         * @var int
+         */
+        private const SHORTEST_SWEEP = 5;
 
         /**
          * Schemes the address of an image can have. The editor refuses the same ones.
@@ -203,7 +213,7 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
 
             switch ( CompareType::resolve( $attributes ) ) {
                 case 'fade':
-                    $picture = self::render_fade( $before . $after, $labels, $start, $value_text );
+                    $picture = self::render_fade( $before . $after, $labels, $start, $value_text, $attributes );
                     break;
                 case 'switch':
                     $picture = self::render_switch( $before . $after, $labels, $words, $attributes );
@@ -236,7 +246,7 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
             // The divider follows the input: the focus ring of the handle needs this order.
             $output .= self::render_range( 'gslider-before-after-range', $start, $value_text );
             $output .= '<div class="gslider-before-after-divider" aria-hidden="true"><span class="gslider-before-after-handle">' . self::render_handle_icon( $attributes ) . '</span></div>';
-            return $output . '</div>';
+            return $output . self::render_pause_button( $attributes ) . '</div>';
         }
 
         /**
@@ -249,12 +259,13 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
          * @param array<string, string> $labels     The label of each side, empty when they are off.
          * @param int                   $start      Start position on the desktop, in percent.
          * @param string                $value_text Value text with `{value}` in it.
+         * @param array                 $attributes Block attributes.
          * @return string The frame and what is under it.
          */
-        private static function render_fade( string $images, array $labels, int $start, string $value_text ): string {
+        private static function render_fade( string $images, array $labels, int $start, string $value_text, array $attributes ): string {
             $output = '<div class="gslider-before-after-frame swiper-no-swiping">' . $images;
             if ( ! $labels ) {
-                return $output . '</div>' . self::render_range( 'gslider-before-after-range swiper-no-swiping', $start, $value_text );
+                return $output . self::render_pause_button( $attributes ) . '</div>' . self::render_range( 'gslider-before-after-range swiper-no-swiping', $start, $value_text );
             }
 
             // What is drawn: one image alone, or how much of the first one. The script keeps it up to date.
@@ -264,7 +275,7 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
             );
             $text  = $drawn[ $start ] ?? str_replace( '{value}', (string) $start, $value_text );
 
-            $output .= '<span class="gslider-before-after-readout" aria-hidden="true">' . esc_html( $text ) . '</span></div>';
+            $output .= '<span class="gslider-before-after-readout" aria-hidden="true">' . esc_html( $text ) . '</span>' . self::render_pause_button( $attributes ) . '</div>';
             $output .= '<div class="gslider-before-after-ends swiper-no-swiping">';
             foreach ( $labels as $side => $label ) {
                 $output .= '<button type="button" class="gslider-before-after-end is-' . $side . '">' . esc_html( $label ) . '</button>';
@@ -715,6 +726,49 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
         }
 
         /**
+         * The button that stops the sweep. The last element of the frame, so that it is above the divider.
+         *
+         * @since 1.2.6
+         *
+         * @param array $attributes Block attributes.
+         * @return string The button, or an empty string.
+         */
+        private static function render_pause_button( array $attributes ): string {
+            return self::sweep_path( $attributes ) && false !== ( $attributes['showPauseButton'] ?? true )
+                ? NavigationBuilder::render_play_pause( __( 'Pause movement', 'gslider-blocks' ), __( 'Play movement', 'gslider-blocks' ) )
+                : '';
+        }
+
+        /**
+         * Between which positions the divider travels by itself.
+         *
+         * @since 1.2.6
+         *
+         * @param array $attributes Block attributes.
+         * @return array{from?: int, to?: int} The lower and the higher end, or an empty array when the divider stands still.
+         */
+        private static function sweep_path( array $attributes ): array {
+            if ( ! CompareType::uses( CompareType::resolve( $attributes ), 'movement' ) || true !== ( $attributes['autoSweep'] ?? false ) ) {
+                return array();
+            }
+
+            $ends = array();
+            foreach ( array(
+                'autoSweepFrom' => 0,
+                'autoSweepTo'   => 100,
+            ) as $name => $fallback ) {
+                $value     = $attributes[ $name ] ?? $fallback;
+                $is_number = ( is_int( $value ) || is_float( $value ) || is_string( $value ) ) && 1 === preg_match( '/^-?\d+(\.\d+)?$/D', (string) $value );
+                $ends[]    = $is_number ? (int) round( min( 100, max( 0, (float) $value ) ) ) : $fallback;
+            }
+
+            return max( $ends ) - min( $ends ) < self::SHORTEST_SWEEP ? array() : array(
+                'from' => min( $ends ),
+                'to'   => max( $ends ),
+            );
+        }
+
+        /**
          * Builds the attributes of the wrapper.
          *
          * @since 1.2.6
@@ -728,6 +782,7 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
             $type      = CompareType::resolve( $attributes );
             $shape     = CompareType::uses( $type, 'handle' ) ? self::handle_shape( $attributes ) : 'circle';
             $has_line  = ! CompareType::uses( $type, 'handle' ) || false !== ( $attributes['showDivider'] ?? true );
+            $sweep     = self::sweep_path( $attributes );
             $classes   = array(
                 'gslider-before-after-wrapper',
                 is_string( $block_id ) ? sanitize_html_class( $block_id ) : '',
@@ -739,7 +794,9 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
                 'circle' !== $shape ? 'is-handle-' . $shape : '',
                 $has_line ? '' : 'has-no-divider',
                 self::frame_classes( $attributes ),
-                CompareType::uses( $type, 'movement' ) && true === ( $attributes['hintOnView'] ?? false ) ? 'has-hint' : '',
+                $sweep ? 'has-auto-sweep' : '',
+                // A divider that travels needs no hint.
+                CompareType::uses( $type, 'movement' ) && ! $sweep && true === ( $attributes['hintOnView'] ?? false ) ? 'has-hint' : '',
                 AttributeSanitizer::sanitize_global_classes( $attributes['globalClass'] ?? '' ),
             );
 
@@ -749,9 +806,14 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
                 $start[] = '--gslider-ba-start-' . $device . ':' . $position . '%';
             }
 
+            $data = $start ? array( 'style' => implode( ';', $start ) ) : array();
+            foreach ( $sweep as $end => $position ) {
+                $data[ 'data-sweep-' . $end ] = (string) $position;
+            }
+
             return WrapperBuilder::attributes(
                 $classes,
-                $start ? array( 'style' => implode( ';', $start ) ) : array(),
+                $data,
                 is_string( $global_id ) ? sanitize_html_class( $global_id ) : ''
             );
         }

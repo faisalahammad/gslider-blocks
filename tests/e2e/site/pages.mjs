@@ -88,6 +88,14 @@ const comparison = ( attributes = {} ) => [
 ];
 const COMPARISON = comparison();
 
+/** A divider that travels by itself, from 20 to 80 percent in two seconds. */
+const SWEEP = {
+	autoSweep: true,
+	autoSweepFrom: 80,
+	autoSweepTo: 20,
+	autoSweepSpeed: { Desktop: 2, Tablet: 2, Mobile: 2 },
+};
+
 /** Slides of the Image Slider: two looping videos, an image, a video with a play button. */
 const LOOPS = SLIDES[ 'image-slider' ]
 	.slice( 0, 4 )
@@ -1808,6 +1816,35 @@ const PAGES = {
 				},
 			],
 		} ).replaceAll( '<', '\\u003c' ) } /-->`,
+	],
+	// The first two travel by themselves, the second without a pause button. The
+	// others have a label in each corner that the pause button can take.
+	'before-after-sweep': [
+		comparison( SWEEP ),
+		comparison( { ...SWEEP, showPauseButton: false } ),
+		...[ false, true ].flatMap( ( swapSides ) =>
+			[ 'horizontal', 'vertical' ].flatMap( ( direction ) =>
+				[ 'start', 'center', 'end' ].map( ( labelPosition ) =>
+					comparison( {
+						autoSweep: true,
+						swapSides,
+						labelPosition,
+						orientation: {
+							Desktop: direction,
+							Tablet: '',
+							Mobile: '',
+						},
+						beforeLabel: 'Before the long renovation',
+						afterLabel: 'After the long renovation',
+					} )
+				)
+			)
+		),
+		comparison( {
+			...SWEEP,
+			compareType: 'fade',
+			beforeLabel: 'Before the long renovation',
+		} ),
 	],
 	// Saved in the editor: a Flexi Content slider with the keyboard on. Two slides
 	// hold a comparison, the third one holds it in a closed Details block.

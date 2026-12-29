@@ -731,7 +731,18 @@ var labelAttributes_default = labelAttributes;
 // ../../src/blocks/before-after/attributes/motionAttributes.ts
 var motionAttributes = {
   /** One short movement when the comparison comes into view */
-  hintOnView: { type: "boolean", default: false }
+  hintOnView: { type: "boolean", default: false },
+  /** The divider travels there and back without end */
+  autoSweep: { type: "boolean", default: false },
+  /** The two ends of its path: the share of the before image, in percent */
+  autoSweepFrom: { type: "number", default: 0 },
+  autoSweepTo: { type: "number", default: 100 },
+  /** Seconds from one end to the other */
+  autoSweepSpeed: {
+    type: "object",
+    default: { Desktop: 4, Tablet: 4, Mobile: 4 }
+  },
+  showPauseButton: { type: "boolean", default: true }
 };
 var motionAttributes_default = motionAttributes;
 
@@ -1073,6 +1084,33 @@ var buildImageStyles = ({ blockId, aspectRatio }, device) => {
   return ratio && (!larger || ratios[device] !== ratios[larger]) ? `.${blockId}.gslider-before-after-wrapper .gslider-before-after-frame { ${ratio} }` : "";
 };
 
+// ../../src/blocks/before-after/sweepPath.ts
+var SHORTEST = 5;
+var toEnd = (stored, fallback) => /^-?\d+(\.\d+)?$/.test(String(stored)) ? Math.round(Math.min(100, Math.max(0, Number(stored)))) : fallback;
+var sweepPath = ({
+  compareType,
+  autoSweep,
+  autoSweepFrom,
+  autoSweepTo
+}) => {
+  const from = toEnd(autoSweepFrom, 0);
+  const to = toEnd(autoSweepTo, 100);
+  return usesFeature(compareType, "movement") && autoSweep === true && Math.abs(to - from) >= SHORTEST ? { from: Math.min(from, to), to: Math.max(from, to) } : null;
+};
+var sweepPath_default = sweepPath;
+
+// ../../src/blocks/before-after/styling/buildMotionStyles.ts
+var SHORTEST2 = 1;
+var LONGEST = 20;
+var buildMotionStyles = (attributes2, device) => {
+  const time = parseFloat(String(attributes2.autoSweepSpeed?.[device]));
+  if (!sweepPath_default(attributes2) || Number.isNaN(time)) {
+    return "";
+  }
+  const seconds = Math.min(LONGEST, Math.max(SHORTEST2, time));
+  return `.${attributes2.blockId}.gslider-before-after-wrapper { --gslider-ba-sweep-time: ${seconds}s; }`;
+};
+
 // ../../src/blocks/before-after/styling.ts
 var rulesFor = (attributes2, device) => [
   buildGlobalStyles(attributes2, device),
@@ -1080,7 +1118,8 @@ var rulesFor = (attributes2, device) => [
   buildHandleStyles(attributes2, device),
   buildImageStyles(attributes2, device),
   buildFrameStyles(attributes2, device),
-  buildCaptionStyles(attributes2, device)
+  buildCaptionStyles(attributes2, device),
+  buildMotionStyles(attributes2, device)
 ].join(" ").trim();
 var generateBeforeAfterStyle = (attributes2) => {
   const desktop = rulesFor(attributes2, "Desktop");

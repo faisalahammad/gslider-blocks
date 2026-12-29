@@ -18,4 +18,9 @@
 			height: auto;
 		}
 	}
+
+	/* The author sees the button also with reduced motion: here nothing moves. */
+	&.has-auto-sweep .gslider-play-pause {
+		display: inline-flex;
+	}
 }

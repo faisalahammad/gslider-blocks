@@ -8,7 +8,7 @@
   "slideField": "items",
   "presets": [],
   "allowedEffects": {},
-  "totalAttributes": 149,
+  "totalAttributes": 154,
   "slideItemSchema": {
     "type": "object",
     "properties": {
@@ -645,6 +645,30 @@
     "hintOnView": {
       "type": "boolean",
       "default": false
+    },
+    "autoSweep": {
+      "type": "boolean",
+      "default": false
+    },
+    "autoSweepFrom": {
+      "type": "number",
+      "default": 0
+    },
+    "autoSweepTo": {
+      "type": "number",
+      "default": 100
+    },
+    "autoSweepSpeed": {
+      "type": "object",
+      "default": {
+        "Desktop": 4,
+        "Tablet": 4,
+        "Mobile": 4
+      }
+    },
+    "showPauseButton": {
+      "type": "boolean",
+      "default": true
     },
     "globalMarginUnits": {
       "type": "object",

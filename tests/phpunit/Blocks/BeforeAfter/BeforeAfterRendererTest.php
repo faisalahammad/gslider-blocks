@@ -271,6 +271,7 @@ require_once ABSPATH . 'includes/Interfaces/Registrable.php';
 require_once ABSPATH . 'includes/Traits/SingletonTrait.php';
 require_once ABSPATH . 'includes/Classes/SupportSVG.php';
 require_once ABSPATH . 'includes/Carousel/IconMarkup.php';
+require_once ABSPATH . 'includes/Carousel/NavigationBuilder.php';
 require_once ABSPATH . 'includes/Blocks/BeforeAfter/ItemDefaults.php';
 require_once ABSPATH . 'includes/Blocks/BeforeAfter/BeforeAfterRenderer.php';
 
@@ -354,6 +355,7 @@ class BeforeAfterRendererTest {
 		$this->test_start_position();
 		$this->test_move_on();
 		$this->test_hint();
+		$this->test_sweep();
 		$this->test_library_images();
 		$this->test_frame_max_width();
 		$this->test_fallback();
@@ -526,6 +528,42 @@ class BeforeAfterRendererTest {
 		foreach ( array( false, 'yes', 1, null ) as $value ) {
 			$this->assert_same( $this->render(), $this->render( array(), array( 'hintOnView' => $value ) ), 'Only true turns the hint on, not a value of the type ' . gettype( $value ) );
 		}
+	}
+
+	/**
+	 * The divider that travels by itself, and its pause button.
+	 *
+	 * @return void
+	 */
+	public function test_sweep(): void {
+		$plain = $this->render();
+		foreach ( array( false, 'yes', 1, null ) as $value ) {
+			$this->assert_same( $plain, $this->render( array(), array( 'autoSweep' => $value ) ), 'Only true turns the sweep on, not a value of the type ' . gettype( $value ) );
+		}
+		$this->assert_same( $plain, $this->render( array(), array( 'showPauseButton' => true ) ), 'No button without a sweep' );
+
+		$html = $this->render( array(), array( 'autoSweep' => true ) );
+		$this->assert_true( false !== strpos( $html, 'is-type-wipe has-auto-sweep wp-block-' ), 'The sweep adds its class' );
+		$this->assert_true( false !== strpos( $html, ' data-sweep-from="0" data-sweep-to="100"' ), 'Without ends the path is the whole width' );
+		$this->assert_true( false !== strpos( $html, '</span></div><button type="button" class="gslider-play-pause" aria-label="Pause movement" data-label-pause="Pause movement" data-label-play="Play movement"><svg' ), 'The button comes after the divider' );
+		$this->assert_same( '</svg></button></div></figure></div>', substr( $html, -36 ), 'The button is the last element of the frame' );
+		$this->assert_same( $html, $this->render( array(), array( 'autoSweep' => true, 'hintOnView' => true ) ), 'A sweeping comparison gets no hint' );
+
+		$bare = $this->render( array(), array( 'autoSweep' => true, 'showPauseButton' => false ) );
+		$this->assert_true( false === strpos( $bare, '<button' ) && false !== strpos( $bare, 'has-auto-sweep' ), 'The button can be off' );
+
+		foreach ( array(
+			array( 20, 80, '20', '80' ),
+			array( 80, 20, '20', '80' ),
+			array( '12.6', '90', '13', '90' ),
+			array( -5, 400, '0', '100' ),
+			array( 'x', array(), '0', '100' ),
+			array( 50, 55, '50', '55' ),
+		) as list( $from, $to, $low, $high ) ) {
+			$html = $this->render( array(), array( 'autoSweep' => true, 'autoSweepFrom' => $from, 'autoSweepTo' => $to ) );
+			$this->assert_true( false !== strpos( $html, " data-sweep-from=\"$low\" data-sweep-to=\"$high\"" ), "The path from $low to $high" );
+		}
+		$this->assert_same( $plain, $this->render( array(), array( 'autoSweep' => true, 'autoSweepFrom' => 50, 'autoSweepTo' => 54 ) ), 'A path that is too short is none' );
 	}
 
 	/**

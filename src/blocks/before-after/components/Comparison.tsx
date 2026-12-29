@@ -35,6 +35,10 @@ interface ComparisonProps {
 				| 'handleShape'
 				| 'handleIcon'
 				| 'imageSize'
+				| 'autoSweep'
+				| 'autoSweepFrom'
+				| 'autoSweepTo'
+				| 'showPauseButton'
 			>
 		>;
 	media?: LibraryImages;

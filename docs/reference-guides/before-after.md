@@ -32,6 +32,9 @@ The block is in the inserter, unless it is switched off in the dashboard. Its pr
 | `src/blocks/before-after/inspector/general/MotionPanel.tsx` | Panel "Motion"; its attribute is in `attributes/motionAttributes.ts` |
 | `src/blocks/before-after/comparison.ts` | `initComparison()` binds one comparison to the pointer and to the range input; used by `view.ts` and `useTryDivider.ts` |
 | `src/blocks/before-after/hint.ts` | `initHint()` plays the hint of the setting "Hint Movement" once |
+| `src/blocks/before-after/autoSweep.ts` | `initAutoSweep()` moves the divider by itself for the setting "Automatic Sweep", and runs the pause button |
+| `src/blocks/before-after/sweepPath.ts` | Between which positions it travels; mirrors `BeforeAfterRenderer::sweep_path()` |
+| `src/blocks/before-after/components/PauseButton.tsx`, `styles/_pause-button.scss` | The pause button in the canvas, and its place |
 | `src/blocks/before-after/isShown.ts` | Whether a slide or a tab hides the comparison with a style |
 | `src/blocks/before-after/compareTypes/features.ts` | The types of comparison and which settings each one uses; PHP has the same list in `CompareType.php` |
 | `src/blocks/before-after/compareTypes/index.ts` | Starts the script of the type that the wrapper has |
@@ -41,6 +44,7 @@ The block is in the inserter, unless it is switched off in the dashboard. Its pr
 | `src/blocks/before-after/view.ts` | Starts every comparison on the page once |
 | `src/blocks/before-after/styling.ts` | Puts together the block CSS (`blockStyle`) for the three devices; empty while nothing is set |
 | `src/blocks/before-after/styling/buildGlobalStyles.ts` | CSS of the Advanced tab: spacing, stacking order, background, border and shadow of the wrapper |
+| `src/blocks/before-after/styling/buildMotionStyles.ts` | The time of the sweep per device |
 | `src/blocks/before-after/style.scss` | Structure and look of the comparison, on the page and in the canvas |
 | `src/blocks/before-after/editor.scss` | Styles of the placeholders |
 | `src/blocks/before-after/save.ts` | Returns `null` |
@@ -111,6 +115,7 @@ The value is the share of the before image, from 0% to 100%, always with the per
 - **Focus:** the handle shows the shared focus ring while the input has `:focus-visible`. A click, a tap or a drag gives the input the focus too, so the arrow keys go on from there. The class `is-pointer-focus` hides the ring until a key is used.
 - **Glide:** a tap, a click or a key moves the divider in 450 ms. While a key is held down (`is-key-held`) it takes 90 ms. A drag does not glide, and nothing does under `prefers-reduced-motion: reduce`. `--gslider-ba-position` is registered as a percentage for this; a browser without `@property` jumps.
 - **Hint:** with `hintOnView` the wrapper has the class `has-hint`, and the divider makes one short movement the first time half of the comparison is in view. The class `is-hinting` is there while it moves, and `has-hint` goes once the hint is used. Only the picture moves; the range input is told nothing. A tap, a drag, a key or the focus stops it. It does not play with reduced motion or in the editor.
+- **Automatic sweep:** with `autoSweep` the wrapper has the class `has-auto-sweep` and the two ends in `data-sweep-from` and `data-sweep-to`, and gets no hint. `is-sweeping` is there while the divider moves. It waits for a mouse over the picture or the control, for the keyboard focus, for four seconds after a visitor moved the divider, and while nobody can see it. The value text of the range input changes only when it stops. The pause button adds `is-paused`; without the button all is over after five seconds. With reduced motion there is no movement and no button, and on paper and without scripts there is no button.
 - **Forced colors:** the line and the handle get borders in a system color, and the focus ring is drawn inside the handle, where no photo can hide it.
 
 **In the editor:** the first click only selects the block. In a selected block the author can move the divider; that position is a preview and is not stored. Each choice of an image is an undo step of its own. A file that is no image is refused with a notice.
@@ -119,8 +124,8 @@ The value is the share of the before image, from 0% to 100%, always with the per
 
 `compareType` picks how the two images are compared. The wrapper has the class of the type, such as `is-type-wipe`. A value that is not known is a wipe. All of the above describes the wipe.
 
-- **Fade** (`is-type-fade`): the before image blends into the after image. The range input is a track under the picture, between two buttons with the label texts, and a text on the picture says what is drawn. "Before" is at the side where people start to read. A drag that ends within 4 points of an end goes there.
-- **Switch** (`is-type-switch`): the whole image changes. `switchMode` is `buttons` (two buttons above the picture; a press on the picture changes it too) or `hold` (the after image shows while the picture or the button below it is held down). The figure has the class `is-showing-after` while the after image shows. There is no divider and no range input, so the start position, the way to move and the hint do not apply. Without scripts each image has its half.
+- **Fade** (`is-type-fade`): the before image blends into the after image. The range input is a track under the picture, between two buttons with the label texts, and a text on the picture says what is drawn. "Before" is at the side where people start to read. A drag that ends within 4 points of an end goes there. In the automatic sweep the thumb goes along with the picture; in the hint it stays.
+- **Switch** (`is-type-switch`): the whole image changes. `switchMode` is `buttons` (two buttons above the picture; a press on the picture changes it too) or `hold` (the after image shows while the picture or the button below it is held down). The figure has the class `is-showing-after` while the after image shows. There is no divider and no range input, so the start position, the way to move, the hint and the sweep do not apply. Without scripts each image has its half.
 - A setting that a type does not use has no control in the editor and no class on the page. Its stored value stays.
 - `test/fixtures/compareTypes.json` lists what each type uses. The tests of both sides read it, so a new type is added there, in `features.ts`, in `CompareType.php`, in the script, in the renderer and in `components/stages/`.
 

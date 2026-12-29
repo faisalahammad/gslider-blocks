@@ -57,7 +57,7 @@ $dark: #111c2d;
 	top: 14px;
 	inset-inline-end: 14px;
 	box-sizing: border-box;
-	max-width: calc(100% - 28px);
+	max-width: calc(100% - 28px - var(--gslider-ba-button-room, 0px));
 
 	@include labels.pill;
 	font-variant-numeric: tabular-nums;

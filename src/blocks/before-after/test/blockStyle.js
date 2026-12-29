@@ -57,6 +57,20 @@ describe( 'Before/After blockStyle', () => {
 		expect( style( '0px 0px 0px 2px #000', '' ) ).toContain( 'box-shadow' );
 	} );
 
+	it( 'has the time of the sweep per device, and only for a type that moves', () => {
+		const sweep = { ...defaults, autoSweep: true };
+		const css = generateBeforeAfterStyle( sweep );
+		expect( css.match( /--gslider-ba-sweep-time: 4s;/g ) ).toHaveLength(
+			3
+		);
+		expect(
+			generateBeforeAfterStyle( { ...sweep, compareType: 'fade' } )
+		).toBe( css );
+		expect(
+			generateBeforeAfterStyle( { ...sweep, compareType: 'switch' } )
+		).toBe( '' );
+	} );
+
 	it( 'keeps to the selectors that the page prints', () => {
 		for ( const { name, attributes } of cases ) {
 			const css = generateBeforeAfterStyle( attributes );

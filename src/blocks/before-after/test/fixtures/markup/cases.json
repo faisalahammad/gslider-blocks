@@ -1693,6 +1693,73 @@
 			"moveOn": "hover",
 			"handleShape": "pill",
 			"showDivider": false,
+			"autoSweep": true,
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeUrl": "https://example.com/before.jpg",
+					"afterUrl": "https://example.com/after.jpg"
+				}
+			]
+		}
+	},
+	{
+		"name": "sweep",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"autoSweep": true,
+			"hintOnView": true,
+			"globalClass": "mine",
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeUrl": "https://example.com/before.jpg",
+					"afterUrl": "https://example.com/after.jpg"
+				}
+			]
+		}
+	},
+	{
+		"name": "sweep-every-setting",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"compareType": "fade",
+			"autoSweep": true,
+			"autoSweepFrom": 90.4,
+			"autoSweepTo": "-3",
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeUrl": "https://example.com/before.jpg",
+					"afterUrl": "https://example.com/after.jpg"
+				}
+			]
+		}
+	},
+	{
+		"name": "sweep-too-short",
+		"sameAs": "first-complete-item",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"autoSweep": true,
+			"autoSweepFrom": 50,
+			"autoSweepTo": 54,
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeUrl": "https://example.com/before.jpg",
+					"afterUrl": "https://example.com/after.jpg"
+				}
+			]
+		}
+	},
+	{
+		"name": "sweep-wrong-values",
+		"sameAs": "first-complete-item",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"autoSweep": "yes",
+			"showPauseButton": true,
 			"items": [
 				{
 					"id": "k3v9x2pq",

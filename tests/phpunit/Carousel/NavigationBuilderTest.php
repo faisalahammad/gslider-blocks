@@ -81,6 +81,7 @@ class NavigationBuilderTest {
 		$this->test_render_navigation_guards_and_default_icons();
 		$this->test_render_navigation_custom_svg_xss_and_image_icons();
 		$this->test_render_pagination_slots_and_block_id_scoping();
+		$this->test_play_pause();
 
 		fwrite( STDOUT, "\nAll NavigationBuilder unit tests passed successfully!\n" );
 	}
@@ -272,6 +273,26 @@ class NavigationBuilderTest {
 			'The scrollbar carries the name and value text view.js gives its slider'
 		);
 		$this->assert_same( '', NavigationBuilder::render_pagination( 'inside', 'gslider-abc', false, 'inside', 'swiper-pagination-post-carousel', 'scrollbar' ), 'A scrollbar that is off prints nothing' );
+	}
+
+	/**
+	 * The play/pause button, with the names of a carousel and with others.
+	 *
+	 * @return void
+	 */
+	public function test_play_pause(): void {
+		$icons = '<svg class="gslider-play-pause-icon is-pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>'
+			. '<svg class="gslider-play-pause-icon is-play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg></button>';
+		$this->assert_same(
+			'<button type="button" class="gslider-play-pause" aria-label="Pause carousel" data-label-pause="Pause carousel" data-label-play="Play carousel">' . $icons,
+			NavigationBuilder::render_play_pause(),
+			'Without names the button is the one of a carousel'
+		);
+		$this->assert_same(
+			'<button type="button" class="gslider-play-pause" aria-label="Stop &quot;it&quot;" data-label-pause="Stop &quot;it&quot;" data-label-play="&lt;Go&gt;">' . $icons,
+			NavigationBuilder::render_play_pause( 'Stop "it"', '<Go>' ),
+			'The names of the caller are escaped in all three attributes'
+		);
 	}
 }
 

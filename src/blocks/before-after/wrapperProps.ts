@@ -5,6 +5,7 @@ import {
 import type { CSSProperties } from 'react';
 import { typeClass, compareTypeOf, usesFeature } from './compareTypes/features';
 import startPositions from './startPosition';
+import sweepPath from './sweepPath';
 import verticalClasses from './verticalClasses';
 import { handleShape as shapeOf } from './handleShape';
 import type { BeforeAfterAttributes } from './types';
@@ -73,7 +74,10 @@ const labelClasses = ( {
  * @param attributes.aspectRatio     Ratio of the frame for each device.
  * @param attributes.imageFit        `cover` or `contain`.
  * @param attributes.hintOnView      Whether the divider moves a little when it comes into view.
- * @return Class names, style and, when there is one, the ID.
+ * @param attributes.autoSweep       Whether the divider travels by itself.
+ * @param attributes.autoSweepFrom   One end of its path.
+ * @param attributes.autoSweepTo     The other end.
+ * @return Class names, style and, when there are any, the path and the ID.
  */
 const wrapperProps = ( {
 	blockId,
@@ -92,6 +96,9 @@ const wrapperProps = ( {
 	aspectRatio,
 	imageFit,
 	hintOnView,
+	autoSweep,
+	autoSweepFrom,
+	autoSweepTo,
 }: Pick<
 	BeforeAfterAttributes,
 	| 'blockId'
@@ -110,6 +117,9 @@ const wrapperProps = ( {
 	| 'aspectRatio'
 	| 'imageFit'
 	| 'hintOnView'
+	| 'autoSweep'
+	| 'autoSweepFrom'
+	| 'autoSweepTo'
 > ) => {
 	const uses = ( feature: Parameters< typeof usesFeature >[ 1 ] ) =>
 		usesFeature( compareType, feature );
@@ -117,6 +127,12 @@ const wrapperProps = ( {
 	const shape = hasHandle ? shapeOf( handleShape ) : 'circle';
 	const id = cleanName( globalID );
 	const { desktop, tablet, mobile } = startPositions( startPosition );
+	const path = sweepPath( {
+		compareType,
+		autoSweep,
+		autoSweepFrom,
+		autoSweepTo,
+	} );
 	const ratios = resolveByDevice( aspectRatio );
 
 	return {
@@ -136,7 +152,11 @@ const wrapperProps = ( {
 			frameDeclarations( ratios.Tablet ) && 'has-ratio-tablet',
 			frameDeclarations( ratios.Mobile ) && 'has-ratio-mobile',
 			imageFit === 'contain' ? 'is-fit-contain' : '',
-			uses( 'movement' ) && hintOnView === true ? 'has-hint' : '',
+			path ? 'has-auto-sweep' : '',
+			// A divider that travels needs no hint.
+			uses( 'movement' ) && hintOnView === true && ! path
+				? 'has-hint'
+				: '',
 			// Only the white space PHP splits at: a no-break space is no gap.
 			...globalClass.split( /[ \t\n\v\f\r]+/ ).map( cleanName ),
 		]
@@ -149,6 +169,10 @@ const wrapperProps = ( {
 				'--gslider-ba-start-tablet': `${ tablet }%`,
 				'--gslider-ba-start-mobile': `${ mobile }%`,
 			} as CSSProperties,
+		} ),
+		...( path && {
+			'data-sweep-from': String( path.from ),
+			'data-sweep-to': String( path.to ),
 		} ),
 		...( id && { id } ),
 	};

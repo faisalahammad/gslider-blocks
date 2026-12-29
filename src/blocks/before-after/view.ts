@@ -4,6 +4,7 @@
  * example in a tab that loads its content. Stops one that leaves the page.
  */
 
+import initAutoSweep from './autoSweep';
 import { followComparison, startComparison } from './compareTypes';
 import initHint from './hint';
 
@@ -19,19 +20,35 @@ type Wrapper = HTMLElement & { isComparisonStarted?: boolean };
 /** The wrappers this script started, and how to stop them. */
 const started = new Map< Wrapper, () => void >();
 
+/**
+ * Starts what moves the divider without a visitor.
+ *
+ * @param wrapper Wrapper of the block.
+ * @return What to call when a visitor moves the divider, and when the
+ *         comparison leaves the page. Nothing without a movement.
+ */
+const startMotion = ( wrapper: HTMLElement ) => {
+	if ( wrapper.classList.contains( 'has-auto-sweep' ) ) {
+		return initAutoSweep( wrapper );
+	}
+	if ( wrapper.classList.contains( 'has-hint' ) ) {
+		const stop = initHint( wrapper );
+		return { onUse: stop, stop };
+	}
+	return undefined;
+};
+
 const start = () => {
 	document.querySelectorAll< Wrapper >( WRAPPER ).forEach( ( wrapper ) => {
 		if ( wrapper.isComparisonStarted ) {
 			return;
 		}
 		wrapper.isComparisonStarted = true;
-		const stopHint = wrapper.classList.contains( 'has-hint' )
-			? initHint( wrapper )
-			: undefined;
+		const motion = startMotion( wrapper );
 		const stops = [
-			startComparison( wrapper, stopHint ),
+			startComparison( wrapper, motion?.onUse ),
 			followComparison( wrapper ),
-			stopHint,
+			motion?.stop,
 		];
 		started.set( wrapper, () => stops.forEach( ( stop ) => stop?.() ) );
 	} );

@@ -1,6 +1,7 @@
 /**
  * The script of the page.
  */
+import initAutoSweep from '../autoSweep';
 import { initComparison } from '../comparison';
 import initHint from '../hint';
 import { fadeLabels } from '../labels';
@@ -10,6 +11,7 @@ const mockStopFade = jest.fn();
 jest.mock( '../comparison', () => ( {
 	initComparison: jest.fn( () => () => mockStop() ),
 } ) );
+jest.mock( '../autoSweep', () => jest.fn() );
 jest.mock( '../hint', () => jest.fn( () => () => {} ) );
 jest.mock( '../labels', () => ( {
 	fadeLabels: jest.fn( () => () => mockStopFade() ),
@@ -172,4 +174,21 @@ it( 'starts the hint only where it is on, and stops it with the comparison', asy
 	second.remove();
 	await settle();
 	expect( stopHint ).toHaveBeenCalledTimes( 1 );
+} );
+
+it( 'starts the sweep only where it is on, without a hint, and stops it with the comparison', async () => {
+	const [ first, second ] = document.body.children;
+	second.classList.add( 'has-auto-sweep', 'has-hint' );
+	const sweep = { onUse: () => {}, stop: jest.fn() };
+	initAutoSweep.mockReturnValueOnce( sweep );
+	load();
+	expect( wrappersOf( initAutoSweep ) ).toEqual( [ second ] );
+	expect( initHint ).not.toHaveBeenCalled();
+	expect( initComparison.mock.calls ).toEqual( [
+		[ first, undefined ],
+		[ second, sweep.onUse ],
+	] );
+	second.remove();
+	await settle();
+	expect( sweep.stop ).toHaveBeenCalledTimes( 1 );
 } );

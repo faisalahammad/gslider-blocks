@@ -1,3 +1,4 @@
+import PauseButton from '../PauseButton';
 import RangeInput from '../RangeInput';
 import type { StageProps } from './types';
 
@@ -5,14 +6,21 @@ import type { StageProps } from './types';
  * The type Fade: one image blends into the other. The control is under the
  * picture, below two words that go to its ends.
  *
- * @param props           Component properties.
- * @param props.images    Both images.
- * @param props.labels    The label of each side, or `null`.
- * @param props.start     Start position on the desktop.
- * @param props.valueText Value text of the control.
+ * @param props            Component properties.
+ * @param props.images     Both images.
+ * @param props.labels     The label of each side, or `null`.
+ * @param props.start      Start position on the desktop.
+ * @param props.valueText  Value text of the control.
+ * @param props.attributes Block attributes.
  * @return The frame and what is under it.
  */
-const FadeStage = ( { images, labels, start, valueText }: StageProps ) => {
+const FadeStage = ( {
+	images,
+	labels,
+	start,
+	valueText,
+	attributes,
+}: StageProps ) => {
 	// One image alone, or how much of the first one. The script goes on from here.
 	const drawn: Record< number, string | undefined > = {
 		0: labels?.after,
@@ -34,6 +42,7 @@ const FadeStage = ( { images, labels, start, valueText }: StageProps ) => {
 								.join( String( start ) ) }
 					</span>
 				) }
+				<PauseButton attributes={ attributes } />
 			</div>
 			{ labels && (
 				<div className="gslider-before-after-ends swiper-no-swiping">

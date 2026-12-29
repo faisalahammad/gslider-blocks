@@ -13,6 +13,7 @@ import labelDefinitions from '../../attributes/labelAttributes';
 import handleDefinitions from '../../attributes/handleAttributes';
 import frameDefinitions from '../../attributes/frameAttributes';
 import captionDefinitions from '../../attributes/captionAttributes';
+import motionDefinitions from '../../attributes/motionAttributes';
 import {
 	attributeSets,
 	DEVICES,
@@ -41,6 +42,7 @@ const sets = attributeSets(
 		...labelDefinitions,
 		...frameDefinitions,
 		...captionDefinitions,
+		...motionDefinitions,
 	} ),
 	BLOCK_ID,
 	{}
@@ -62,11 +64,24 @@ export const sameAs = {
 	'frame-without-devices': 'defaults',
 	'caption-empty': 'defaults',
 	'caption-without-devices': 'defaults',
+	'sweep-too-short': 'defaults',
 };
 
 export default [
 	{ name: 'defaults', attributes: defaults },
 	{ name: 'shown', attributes: { ...defaults, ...shown } },
+	{
+		name: 'sweep-times',
+		attributes: {
+			...defaults,
+			autoSweep: true,
+			autoSweepSpeed: { Desktop: '2.5', Tablet: '', Mobile: '99' },
+		},
+	},
+	{
+		name: 'sweep-too-short',
+		attributes: { ...defaults, autoSweep: true, autoSweepTo: 4 },
+	},
 	{ name: 'empty', attributes: { ...defaults, ...empty } },
 
 	{

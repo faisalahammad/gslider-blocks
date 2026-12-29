@@ -121,6 +121,16 @@ describe( 'The markup of the editor preview', () => {
 		expect( typed ).not.toBe( html() );
 	} );
 
+	it( 'has no pause button when it is off, and nothing else changes', () => {
+		const { attributes } = cases.find( ( { name } ) => name === 'sweep' );
+		const html = print( { attributes } );
+		const without = print( {
+			attributes: { ...attributes, showPauseButton: false },
+		} );
+		expect( html ).toContain( 'gslider-play-pause' );
+		expect( without ).toBe( html.replace( /<button .*<\/button>/, '' ) );
+	} );
+
 	it( 'has one file for each different markup and no other', () => {
 		expect(
 			fs

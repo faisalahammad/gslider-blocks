@@ -62,6 +62,7 @@ it.each( [
 	[ 'does not glide', 'is-dragging' ],
 	[ 'does not glide', 'is-following' ],
 	[ 'does not glide', 'is-hinting' ],
+	[ 'does not glide', 'is-sweeping' ],
 ] )( 'the divider %s with: %s', ( glides, classes ) => {
 	const { document } = window;
 	const wrapper = document.createElement( 'div' );
@@ -88,3 +89,20 @@ it( 'leaves the text of a fade to the label style of the author', () => {
 		'.gslider-before-after-wrapper.is-type-fade .gslider-before-after-readout',
 	] );
 } );
+
+it.each( [ 'print', '(prefers-reduced-motion: reduce)', '(scripting: none)' ] )(
+	'has no pause button for %s, without waiting for the script',
+	( media ) => {
+		const rules = [ ...window.document.styleSheets[ 0 ].cssRules ]
+			.filter( ( rule ) => rule.media?.mediaText === media )
+			.flatMap( ( rule ) => [ ...rule.cssRules ] )
+			.filter(
+				( { selectorText } ) =>
+					selectorText ===
+					'.gslider-before-after-wrapper .gslider-play-pause'
+			);
+		expect( rules.map( ( { style } ) => style.display ) ).toEqual( [
+			'none',
+		] );
+	}
+);

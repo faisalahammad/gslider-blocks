@@ -8,6 +8,7 @@
 @use "styles/labels";
 @use "styles/type-fade";
 @use "styles/type-switch";
+@use "styles/pause-button";
 
 /*
  * The divider is a line across: the before image is the upper part. Here once,
@@ -30,6 +31,7 @@
 	@include handle.up-down;
 	@include image.up-down;
 	@include labels.up-down;
+	@include pause-button.up-down;
 
 	/* The after image is the upper part, and the share counts from below. */
 	&.is-swapped {
@@ -134,7 +136,8 @@
 
 	/* The script moves the divider softly, frame by frame. */
 	&.is-following .gslider-before-after-frame,
-	&.is-hinting .gslider-before-after-frame {
+	&.is-hinting .gslider-before-after-frame,
+	&.is-sweeping .gslider-before-after-frame {
 		transition: none;
 	}
 

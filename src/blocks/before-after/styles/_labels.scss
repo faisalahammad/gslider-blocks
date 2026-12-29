@@ -39,9 +39,9 @@
 @mixin up-down {
 
 	.gslider-before-after-label {
-		--gslider-ba-label-edge: min(14px, (100% - 38px - 3.4em) * 999);
+		--gslider-ba-label-edge: min(14px, (100% - 38px - 3.4em - var(--gslider-ba-button-room, 0px)) * 999);
 
-		max-width: calc(100% - 28px);
+		max-width: calc(100% - 28px - var(--gslider-ba-button-room, 0px));
 
 		&.is-before {
 			top: 14px;
@@ -57,7 +57,7 @@
 	}
 
 	&.is-labels-start .gslider-before-after-label.is-after {
-		inset-inline: var(--gslider-ba-label-edge) auto;
+		inset-inline: calc(var(--gslider-ba-label-edge) + var(--gslider-ba-button-room, 0px)) auto;
 	}
 
 	&.is-labels-center .gslider-before-after-label {
@@ -93,7 +93,7 @@
 		 * space below, the padding and about "Before". It then stands outside the
 		 * frame, which cuts it off for the eye but not for a screen reader.
 		 */
-		--gslider-ba-label-edge: min(14px, (50% - 38px - var(--gslider-ba-label-room) - 3.4em) * 999);
+		--gslider-ba-label-edge: min(14px, (50% - 38px - var(--gslider-ba-label-room) - 3.4em - var(--gslider-ba-button-room, 0px)) * 999);
 
 		position: absolute;
 		z-index: 2;
@@ -101,7 +101,7 @@
 		box-sizing: border-box;
 
 		/* 14px to the edge, and the room to a divider in the middle. */
-		max-width: calc(50% - 14px - var(--gslider-ba-label-room));
+		max-width: calc(50% - 14px - var(--gslider-ba-label-room) - var(--gslider-ba-button-room, 0px));
 
 		@include pill;
 
@@ -109,11 +109,11 @@
 		opacity: var(--gslider-ba-label-opacity, 1);
 
 		&.is-before {
-			inset-inline-start: var(--gslider-ba-label-edge);
+			inset-inline-start: calc(var(--gslider-ba-label-edge) + var(--gslider-ba-button-room, 0px));
 		}
 
 		&.is-after {
-			inset-inline-end: var(--gslider-ba-label-edge);
+			inset-inline-end: calc(var(--gslider-ba-label-edge) + var(--gslider-ba-button-room, 0px));
 		}
 	}
 

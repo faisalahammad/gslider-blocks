@@ -1,6 +1,7 @@
 /* eslint-disable import/no-unresolved */
 import generateSvgIcon from '@Utils/generateSvgIcon';
 import { hasHandleIcon } from '../../handleShape';
+import PauseButton from '../PauseButton';
 import RangeInput from '../RangeInput';
 import type { StageProps } from './types';
 
@@ -57,6 +58,7 @@ const WipeStage = ( {
 					) }
 				</span>
 			</div>
+			<PauseButton attributes={ attributes } />
 		</div>
 	);
 };

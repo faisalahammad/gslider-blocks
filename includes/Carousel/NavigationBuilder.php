@@ -112,11 +112,13 @@ if ( ! class_exists( NavigationBuilder::class, false ) ) {
          * view.js swaps the name and the icon, and hides the button when reduced
          * motion keeps the carousel still.
          *
+         * @param string $pause_label Name while it moves. Empty for the one of a carousel.
+         * @param string $play_label  Name while it is paused. Empty for the one of a carousel.
          * @return string Button markup.
          */
-        public static function render_play_pause(): string {
-            $pause_label = __( 'Pause carousel', 'gslider-blocks' );
-            $play_label  = __( 'Play carousel', 'gslider-blocks' );
+        public static function render_play_pause( string $pause_label = '', string $play_label = '' ): string {
+            $pause_label = '' !== $pause_label ? $pause_label : __( 'Pause carousel', 'gslider-blocks' );
+            $play_label  = '' !== $play_label ? $play_label : __( 'Play carousel', 'gslider-blocks' );
 
             return '<button type="button" class="gslider-play-pause" aria-label="' . esc_attr( $pause_label ) . '"'
                 . ' data-label-pause="' . esc_attr( $pause_label ) . '" data-label-play="' . esc_attr( $play_label ) . '">'

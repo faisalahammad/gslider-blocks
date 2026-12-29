@@ -389,6 +389,19 @@ it( 'keeps the thumb and its track still during the hint, which moves the pictur
 	expect( input.style.getPropertyValue( POSITION ) ).toBe( '60%' );
 } );
 
+it( 'takes the thumb along in the sweep, and what the control says stays', async () => {
+	add();
+	stops.push( followFade( parts.wrapper ) );
+	parts.input.setAttribute( 'aria-valuetext', '50% 2019' );
+	parts.wrapper.classList.add( 'is-sweeping' );
+	parts.frame.style.setProperty( POSITION, '30.4%' );
+	await settle();
+	expect( parts.input.value ).toBe( '30' );
+	expect( written( parts.input ) ).toBe( '30.4%' );
+	expect( parts.readout.textContent ).toBe( '30% 2019' );
+	expect( parts.input.getAttribute( 'aria-valuetext' ) ).toBe( '50% 2019' );
+} );
+
 it( 'tells the blend that is drawn, also on the way', async () => {
 	const { readout } = add();
 	expect( readout.textContent ).toBe( '50% 2019' );
