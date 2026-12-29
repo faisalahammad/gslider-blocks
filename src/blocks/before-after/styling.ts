@@ -11,6 +11,7 @@
  */
 
 import { buildFrameStyles } from './styling/buildFrameStyles';
+import { buildCaptionStyles } from './styling/buildCaptionStyles';
 import { buildGlobalStyles } from './styling/buildGlobalStyles';
 import { buildLabelStyles } from './styling/buildLabelStyles';
 import { buildHandleStyles } from './styling/buildHandleStyles';
@@ -31,6 +32,7 @@ const rulesFor = ( attributes: BeforeAfterAttributes, device: Device ) =>
 		buildHandleStyles( attributes, device ),
 		buildImageStyles( attributes, device ),
 		buildFrameStyles( attributes, device ),
+		buildCaptionStyles( attributes, device ),
 	]
 		.join( ' ' )
 		.trim();

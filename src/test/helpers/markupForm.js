@@ -9,9 +9,8 @@
  *   joined by `;`. Both keep their order.
  * - Text with each run of white space as one space. The space at its edge stays
  *   where it touches an inline element, because it shows on the page: beside
- *   one, or at the edge inside one. Every other text is trimmed, and white space
- *   alone counts only between two inline elements. A no-break space is not white
- *   space here.
+ *   one, or at the edge inside one. White space alone counts when both its sides
+ *   do. Every other text is trimmed. A no-break space is not white space here.
  */
 
 const VOID_TAGS = [
@@ -73,13 +72,11 @@ const isInline = ( node ) =>
 
 const textOf = ( { data, previousSibling, nextSibling, parentNode } ) => {
 	const text = collapsed( data );
-	if ( text === ' ' ) {
-		return isInline( previousSibling ) && isInline( nextSibling )
-			? text
-			: '';
-	}
 	const start = isInline( previousSibling ?? parentNode );
 	const end = isInline( nextSibling ?? parentNode );
+	if ( text === ' ' ) {
+		return start && end ? text : '';
+	}
 	return text
 		.replace( /^ /, start ? ' ' : '' )
 		.replace( / $/, end ? ' ' : '' );

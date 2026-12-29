@@ -70,6 +70,9 @@ export declare const generateBlockInputZod: z.ZodObject<{
             x: z.ZodNumber;
             y: z.ZodNumber;
         }, z.core.$strict>>;
+        beforeCredit: z.ZodOptional<z.ZodString>;
+        afterCredit: z.ZodOptional<z.ZodString>;
+        captionHtml: z.ZodOptional<z.ZodString>;
         blocks: z.ZodOptional<z.ZodArray<z.ZodObject<{
             type: z.ZodEnum<{
                 button: "button";

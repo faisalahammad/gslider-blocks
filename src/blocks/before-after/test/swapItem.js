@@ -17,10 +17,13 @@ const item = {
 	beforeUrl: 'https://example.com/old.jpg',
 	beforeAlt: 'Old',
 	beforeFocus: CENTER,
+	beforeCredit: 'City archive',
 	afterId: 0,
 	afterUrl: 'https://example.com/new.jpg',
 	afterAlt: '',
 	afterFocus: CENTER,
+	afterCredit: 'Ann',
+	captionHtml: 'A <b>street</b>',
 };
 
 it( 'exchanges the images with everything that belongs to them', () => {
@@ -30,17 +33,20 @@ it( 'exchanges the images with everything that belongs to them', () => {
 		beforeUrl: 'https://example.com/new.jpg',
 		beforeAlt: '',
 		beforeFocus: CENTER,
+		beforeCredit: 'Ann',
 		afterId: 12,
 		afterUrl: 'https://example.com/old.jpg',
 		afterAlt: 'Old',
 		afterFocus: CENTER,
+		afterCredit: 'City archive',
+		captionHtml: 'A <b>street</b>',
 	} );
 } );
 
 it( 'takes along a key that is added later, also when only one image has it', () => {
 	expect(
-		swapItem( { beforeFocus: { x: 1, y: 2 }, afterCredit: 'Ann' } )
-	).toEqual( { afterFocus: { x: 1, y: 2 }, beforeCredit: 'Ann' } );
+		swapItem( { beforeFocus: { x: 1, y: 2 }, afterLater: 'Ann' } )
+	).toEqual( { afterFocus: { x: 1, y: 2 }, beforeLater: 'Ann' } );
 } );
 
 it( 'leaves every other key', () => {

@@ -9,6 +9,7 @@ import type { LibraryImages } from '../imageOf';
 import { CENTER, completeItem } from '../items';
 import startPositions from '../startPosition';
 import type { BeforeAfterAttributes, Focus, Side } from '../types';
+import Caption from './Caption';
 
 interface ComparisonProps {
 	attributes: Pick< BeforeAfterAttributes, 'items' | 'startPosition' > &
@@ -137,6 +138,7 @@ const Comparison = ( { attributes, media = {} }: ComparisonProps ) => {
 					</span>
 				</div>
 			</div>
+			<Caption item={ images.item } typedLabels={ typedLabels } />
 		</figure>
 	);
 };

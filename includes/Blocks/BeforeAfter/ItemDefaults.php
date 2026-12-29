@@ -41,15 +41,18 @@ if ( ! class_exists( ItemDefaults::class, false ) ) {
          * @var array<string, string|int|array<string, int>>
          */
         private const DEFAULTS = array(
-            'id'          => '',
-            'beforeId'    => 0,
-            'beforeUrl'   => '',
-            'beforeAlt'   => '',
-            'beforeFocus' => self::CENTER,
-            'afterId'     => 0,
-            'afterUrl'    => '',
-            'afterAlt'    => '',
-            'afterFocus'  => self::CENTER,
+            'id'           => '',
+            'beforeId'     => 0,
+            'beforeUrl'    => '',
+            'beforeAlt'    => '',
+            'beforeFocus'  => self::CENTER,
+            'beforeCredit' => '',
+            'afterId'      => 0,
+            'afterUrl'     => '',
+            'afterAlt'     => '',
+            'afterFocus'   => self::CENTER,
+            'afterCredit'  => '',
+            'captionHtml'  => '',
         );
 
         /**

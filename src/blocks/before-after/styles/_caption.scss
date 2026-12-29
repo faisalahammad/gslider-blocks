@@ -1,0 +1,41 @@
+/*
+ * The caption and the credits under the picture. They have the width of the
+ * block and the direction of the page, not those of the frame.
+ */
+.gslider-before-after-wrapper {
+
+	.gslider-before-after-caption {
+		display: block;
+		margin: 12px 0 0;
+		padding: 0;
+		font-size: 14px;
+		line-height: 1.5;
+		text-align: start;
+		overflow-wrap: break-word;
+	}
+
+	.gslider-before-after-caption-text {
+		display: block;
+	}
+
+	.gslider-before-after-credits {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 16px;
+		font-size: 0.86em;
+
+		/* One under the other, where the alignment of the text places them. */
+		@media (max-width: 767px) {
+			display: block;
+		}
+	}
+
+	.gslider-before-after-credit {
+		display: block;
+		min-width: 0;
+	}
+
+	.gslider-before-after-caption-text + .gslider-before-after-credits {
+		margin-block-start: 4px;
+	}
+}

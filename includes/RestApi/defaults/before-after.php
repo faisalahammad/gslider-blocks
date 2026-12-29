@@ -189,6 +189,58 @@ return [
 	'frameBorderLink' => true,
 	'frameBoxShadowValues' => [],
 	'frameBoxShadowCssValue' => '',
+	'captionColor' => '',
+	'creditColor' => '',
+	'captionAlign' => [
+		'Desktop' => '',
+		'Tablet' => '',
+		'Mobile' => '',
+	],
+	'captionFontFamily' => '',
+	'captionFontSize' => [
+		'Desktop' => '',
+		'Tablet' => '',
+		'Mobile' => '',
+	],
+	'captionFontSizeUnits' => [
+		'Desktop' => 'px',
+		'Tablet' => 'px',
+		'Mobile' => 'px',
+	],
+	'captionFontWeight' => '',
+	'captionFontStyle' => '',
+	'captionTextTransform' => '',
+	'captionTextDecoration' => '',
+	'captionLineHeight' => [
+		'Desktop' => '',
+		'Tablet' => '',
+		'Mobile' => '',
+	],
+	'captionLineHeightUnits' => [
+		'Desktop' => 'px',
+		'Tablet' => 'px',
+		'Mobile' => 'px',
+	],
+	'captionLetterSpacing' => [
+		'Desktop' => '',
+		'Tablet' => '',
+		'Mobile' => '',
+	],
+	'captionLetterSpacingUnits' => [
+		'Desktop' => 'px',
+		'Tablet' => 'px',
+		'Mobile' => 'px',
+	],
+	'captionWordSpacing' => [
+		'Desktop' => '',
+		'Tablet' => '',
+		'Mobile' => '',
+	],
+	'captionWordSpacingUnits' => [
+		'Desktop' => 'px',
+		'Tablet' => 'px',
+		'Mobile' => 'px',
+	],
 	'globalMarginUnits' => [
 		'Desktop' => 'px',
 		'Tablet' => 'px',

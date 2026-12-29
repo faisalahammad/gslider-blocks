@@ -14,6 +14,8 @@ export interface BundledBlock {
     }) => unknown;
     styling: (attributes: Record<string, unknown>) => string;
     deprecated: unknown[];
+    /** Only Before/After: takes out of a caption what the page would not print. */
+    cleanCaption?: (html: string) => string;
     /** Presets the block's picker offers: `{ value, attributes: [ { label, value } ] }`. */
     presets?: Array<{
         isDefault?: boolean;

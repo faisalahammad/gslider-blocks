@@ -8,7 +8,7 @@
   "slideField": "items",
   "presets": [],
   "allowedEffects": {},
-  "totalAttributes": 130,
+  "totalAttributes": 146,
   "slideItemSchema": {
     "type": "object",
     "properties": {
@@ -27,6 +27,9 @@
       "beforeFocus": {
         "type": "object"
       },
+      "beforeCredit": {
+        "type": "string"
+      },
       "afterId": {
         "type": "number"
       },
@@ -38,6 +41,12 @@
       },
       "afterFocus": {
         "type": "object"
+      },
+      "afterCredit": {
+        "type": "string"
+      },
+      "captionHtml": {
+        "type": "string"
       }
     }
   },
@@ -51,6 +60,11 @@
       "3/4",
       "2/3",
       "9/16"
+    ],
+    "captionAlign": [
+      "left",
+      "center",
+      "right"
     ],
     "frameBorder": [
       "none",
@@ -148,6 +162,9 @@
           "beforeFocus": {
             "type": "object"
           },
+          "beforeCredit": {
+            "type": "string"
+          },
           "afterId": {
             "type": "number"
           },
@@ -159,6 +176,12 @@
           },
           "afterFocus": {
             "type": "object"
+          },
+          "afterCredit": {
+            "type": "string"
+          },
+          "captionHtml": {
+            "type": "string"
           }
         }
       }
@@ -500,6 +523,106 @@
     "frameBoxShadowCssValue": {
       "type": "string",
       "default": ""
+    },
+    "captionColor": {
+      "type": "string",
+      "default": ""
+    },
+    "creditColor": {
+      "type": "string",
+      "default": ""
+    },
+    "captionAlign": {
+      "type": "object",
+      "default": {
+        "Desktop": "",
+        "Tablet": "",
+        "Mobile": ""
+      }
+    },
+    "captionFontFamily": {
+      "type": "string",
+      "default": ""
+    },
+    "captionFontSize": {
+      "type": "object",
+      "default": {
+        "Desktop": "",
+        "Tablet": "",
+        "Mobile": ""
+      }
+    },
+    "captionFontSizeUnits": {
+      "type": "object",
+      "default": {
+        "Desktop": "px",
+        "Tablet": "px",
+        "Mobile": "px"
+      }
+    },
+    "captionFontWeight": {
+      "type": "string",
+      "default": ""
+    },
+    "captionFontStyle": {
+      "type": "string",
+      "default": ""
+    },
+    "captionTextTransform": {
+      "type": "string",
+      "default": ""
+    },
+    "captionTextDecoration": {
+      "type": "string",
+      "default": ""
+    },
+    "captionLineHeight": {
+      "type": "object",
+      "default": {
+        "Desktop": "",
+        "Tablet": "",
+        "Mobile": ""
+      }
+    },
+    "captionLineHeightUnits": {
+      "type": "object",
+      "default": {
+        "Desktop": "px",
+        "Tablet": "px",
+        "Mobile": "px"
+      }
+    },
+    "captionLetterSpacing": {
+      "type": "object",
+      "default": {
+        "Desktop": "",
+        "Tablet": "",
+        "Mobile": ""
+      }
+    },
+    "captionLetterSpacingUnits": {
+      "type": "object",
+      "default": {
+        "Desktop": "px",
+        "Tablet": "px",
+        "Mobile": "px"
+      }
+    },
+    "captionWordSpacing": {
+      "type": "object",
+      "default": {
+        "Desktop": "",
+        "Tablet": "",
+        "Mobile": ""
+      }
+    },
+    "captionWordSpacingUnits": {
+      "type": "object",
+      "default": {
+        "Desktop": "px",
+        "Tablet": "px",
+        "Mobile": "px"
+      }
     },
     "globalMarginUnits": {
       "type": "object",

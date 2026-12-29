@@ -1567,8 +1567,8 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 		/**
 		 * Cleans one item of a Before/After block by the ending of its keys.
 		 *
-		 * `...Url` is an address, `...Html` is formatted text, and every other
-		 * string is plain text. Numbers, booleans and null keep their value and
+		 * `...Url` is an address, `captionHtml` is cleaned as on the page, any other
+		 * `...Html` is formatted text, and every other string is plain text. Numbers, booleans and null keep their value and
 		 * type. List items and per-device values use the key of the array that
 		 * holds them. An entry whose key contains `<` is dropped.
 		 *
@@ -1611,6 +1611,10 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 
 			if ( 'Url' === substr( $key, -3 ) ) {
 				return esc_url_raw( $value );
+			}
+
+			if ( 'captionHtml' === $key ) {
+				return BeforeAfterRenderer::clean_caption( $value );
 			}
 
 			return 'Html' === substr( $key, -4 ) ? wp_kses_post( $value ) : sanitize_text_field( $value );

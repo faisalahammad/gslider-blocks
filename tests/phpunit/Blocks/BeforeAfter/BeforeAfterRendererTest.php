@@ -176,6 +176,34 @@ function wp_get_attachment_image( $attachment_id, $size = 'thumbnail', $icon = f
 }
 
 /**
+ * Stub for WordPress wp_kses(): keeps the tags, attributes and protocols of the lists, and the contents of every other tag.
+ *
+ * @param string   $text      Text.
+ * @param array[]  $allowed   Attributes by tag.
+ * @param string[] $protocols Protocols of an address.
+ * @return string Allowed markup.
+ */
+function wp_kses( $text, $allowed, $protocols = array() ) {
+	return (string) preg_replace_callback(
+		'~<(/?)(\w+)([^>]*)>~',
+		static function ( $tag ) use ( $allowed, $protocols ) {
+			$name = strtolower( $tag[2] );
+			if ( ! isset( $allowed[ $name ] ) ) {
+				return '';
+			}
+			$kept = '';
+			preg_match_all( '~([\w-]+)="([^"]*)"~', $tag[3], $attributes, PREG_SET_ORDER );
+			foreach ( $attributes as $attribute ) {
+				$value = 'href' === $attribute[1] && preg_match( '~^(\w+):(.*)$~', $attribute[2], $address ) && ! in_array( $address[1], $protocols, true ) ? $address[2] : $attribute[2];
+				$kept .= isset( $allowed[ $name ][ strtolower( $attribute[1] ) ] ) ? ' ' . $attribute[1] . '="' . $value . '"' : '';
+			}
+			return '<' . $tag[1] . $name . $kept . '>';
+		},
+		(string) $text
+	);
+}
+
+/**
  * Stub for the WP_Block of WordPress: what the filters after a block get to see.
  */
 class WP_Block {
@@ -332,6 +360,7 @@ class BeforeAfterRendererTest {
 		$this->test_sizes();
 		$this->test_frame();
 		$this->test_focus();
+		$this->test_caption();
 		$this->test_escaping();
 		$this->test_labels();
 		$this->test_handle();
@@ -709,6 +738,62 @@ class BeforeAfterRendererTest {
 	}
 
 	/**
+	 * The caption and the credits.
+	 *
+	 * @return void
+	 */
+	public function test_caption(): void {
+		$caption = function ( array $item ): string {
+			preg_match( '~</div>(<figcaption.*</figcaption>)?</figure></div>$~s', $this->render( $item ), $match );
+			return $match[1] ?? 'none';
+		};
+		$text    = static function ( string $html ): string {
+			return '<figcaption class="gslider-before-after-caption"><span class="gslider-before-after-caption-text">' . $html . '</span></figcaption>';
+		};
+		$credit  = static function ( string $side, string $html ): string {
+			return '<span class="gslider-before-after-credit is-' . $side . '">' . $html . '</span>';
+		};
+		$credits = static function ( string $html ): string {
+			return '<span class="gslider-before-after-credits">' . $html . '</span>';
+		};
+
+		foreach ( array( array(), array( 'captionHtml' => ' ', 'beforeCredit' => "\n", 'afterCredit' => '' ), array( 'captionHtml' => array( 'x' ), 'beforeCredit' => null ), array( 'captionHtml' => '<script>alert(1)</script>' ), array( 'captionHtml' => '<b> </b>&nbsp;<br>' ), array( 'captionHtml' => "\u{200b}" ), array( 'captionHtml' => '<style>* { display: none }' ), array( 'captionHtml' => '<!-- x -->' ) ) as $item ) {
+			$this->assert_same( $this->render(), $this->render( $item ), 'Without a text there is no caption: ' . json_encode( $item ) );
+		}
+		$this->assert_same( $text( 'One street' ), $caption( array( 'captionHtml' => ' One street ' ) ), 'A caption alone' );
+		$this->assert_same( $text( '<a href="https://example.com/">City</a> &amp; <b>Ann</b>' ), $caption( array( 'captionHtml' => '<a href="https://example.com/" onclick="x()">City</a> &amp; <b>Ann</b>' ) ), 'A link and bold text stay, an event attribute goes' );
+		$this->assert_same( $text( 'Safe text' ), $caption( array( 'captionHtml' => "Safe<SCRIPT type=\"x\">alert(\n1 )</SCRIPT> text<style>b{}</style>" ) ), 'A script and a style go with what is in them' );
+		foreach (
+			array(
+				'<h2 class="a">a <b class="b" id="c" style="position:fixed">b</b></h2>' => 'a <b class="b">b</b>',
+				'a<img src="b.jpg"><button>b</button>' => 'ab',
+				'a<svg><title>b</title></svg><IFRAME src="b">c</IFRAME >d<textarea>e' => 'ad',
+				'<styled>a</styled>'               => 'a',
+				'1 <= 2 and 3 >= 2'                => '1 &lt;= 2 and 3 >= 2',
+				'I <3 <b>you</b>'                  => 'I &lt;3 <b>you</b>',
+				'a<!-- <b>x</b> -->b<!-->c<!-- <style> --!>d<!-- <i>e' => 'abcd',
+				'a<style><!--</style>b'            => 'ab',
+				'<b href="/a">a</b>'               => '<b>a</b>',
+				'<a href="javascript:x()">a</a>'   => '<a href="x()">a</a>',
+				'<a class="a" dir="rtl" lang="ar" title="b" href="mailto:c" rel="d" target="_blank">e</a>' => '<a class="a" dir="rtl" lang="ar" title="b" href="mailto:c" rel="d" target="_blank">e</a>',
+			) as $stored => $printed
+		) {
+			$this->assert_same( $text( $printed ), $caption( array( 'captionHtml' => $stored ) ), 'Only what the lists name is printed: ' . $stored );
+		}
+		$this->assert_same( $text( 'a<b>b</b>' ), $caption( array( 'captionHtml' => 'a</span></div><b>b' ) ), 'Tags without a partner cannot break the page' );
+		$this->assert_same( '<figcaption class="gslider-before-after-caption">' . $credits( $credit( 'before', 'Before: City archive' ) ) . '</figcaption>', $caption( array( 'beforeCredit' => ' City archive ' ) ), 'One credit alone' );
+		$this->assert_same(
+			str_replace( '</figcaption>', $credits( $credit( 'before', 'Before: &lt;b&gt;City&lt;/b&gt;' ) . $credit( 'after', 'After: Tom &amp; Ann' ) ) . '</figcaption>', $text( 'One street' ) ),
+			$caption( array( 'captionHtml' => 'One street', 'beforeCredit' => '<b>City</b>', 'afterCredit' => 'Tom &amp; Ann' ) ),
+			'All three, and markup in a credit comes out as text'
+		);
+
+		$GLOBALS['gslider_test_translations'] = array( 'Before' => 'Avant', '%1$s: %2$s' => '%2$s (%1$s)' );
+		$this->assert_true( false !== strpos( $caption( array( 'beforeCredit' => 'Ann' ) ), '>Ann (Avant)<' ), 'The label and the order are translated' );
+		$GLOBALS['gslider_test_translations'] = array();
+	}
+
+	/**
 	 * The stored address stands in for a missing attachment.
 	 *
 	 * @return void
@@ -957,6 +1042,8 @@ class BeforeAfterRendererTest {
 				'<p>by<a> Ann</a></p>'        => '<p>by<a>Ann</a></p>',
 				'<p><a>Ann </a>took it</p>'   => '<p><a>Ann</a>took it</p>',
 				'<p><b>a</b> <i>b</i></p>'    => '<p><b>a</b><i>b</i></p>',
+				'<p><a><b>x</b> </a>y</p>'    => '<p><a><b>x</b></a>y</p>',
+				'<p>x<a> <b>y</b></a></p>'    => '<p>x<a><b>y</b></a></p>',
 			) as $spaced => $joined
 		) {
 			$form = $this->markup_form( $spaced, array() );
@@ -1034,12 +1121,14 @@ class BeforeAfterRendererTest {
 			return $element && in_array( strtolower( $element->nodeName ), $tags, true );
 		};
 
-		$text = (string) preg_replace( '/[ \t\n\f\r]+/', ' ', $node->data );
+		$text  = (string) preg_replace( '/[ \t\n\f\r]+/', ' ', $node->data );
+		$start = $is_inline( $node->previousSibling ?? $node->parentNode );
+		$end   = $is_inline( $node->nextSibling ?? $node->parentNode );
 		if ( ' ' === $text ) {
-			return $is_inline( $node->previousSibling ) && $is_inline( $node->nextSibling ) ? $text : '';
+			return $start && $end ? $text : '';
 		}
-		$text = $is_inline( $node->previousSibling ?? $node->parentNode ) ? $text : ltrim( $text, ' ' );
-		return $is_inline( $node->nextSibling ?? $node->parentNode ) ? $text : rtrim( $text, ' ' );
+		$text = $start ? $text : ltrim( $text, ' ' );
+		return $end ? $text : rtrim( $text, ' ' );
 	}
 
 	/**

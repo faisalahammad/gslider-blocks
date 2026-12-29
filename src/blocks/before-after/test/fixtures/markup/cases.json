@@ -1245,6 +1245,200 @@
 		}
 	},
 	{
+		"name": "caption-only",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeUrl": "https://example.com/before.jpg",
+					"afterUrl": "https://example.com/after.jpg",
+					"captionHtml": " One street, <b>ten</b> years apart "
+				}
+			]
+		}
+	},
+	{
+		"name": "caption-with-link",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeUrl": "https://example.com/before.jpg",
+					"afterUrl": "https://example.com/after.jpg",
+					"captionHtml": "Photos: <a href=\"https://example.com/?a=1&amp;b=2\"><em>City</em> </a>archive &amp; <strong>Ann</strong>"
+				}
+			]
+		}
+	},
+	{
+		"name": "caption-without-code",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeUrl": "https://example.com/before.jpg",
+					"afterUrl": "https://example.com/after.jpg",
+					"captionHtml": "Safe<script>alert( 1 )</script> text<style>b { color: red }</style>"
+				}
+			]
+		}
+	},
+	{
+		"name": "caption-of-code-alone",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeUrl": "https://example.com/before.jpg",
+					"afterUrl": "https://example.com/after.jpg",
+					"captionHtml": "<script>alert( 1 )</script>",
+					"beforeCredit": "  "
+				}
+			]
+		}
+	},
+	{
+		"name": "caption-without-text",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeUrl": "https://example.com/before.jpg",
+					"afterUrl": "https://example.com/after.jpg",
+					"captionHtml": "<b> </b>&nbsp;<br>"
+				}
+			]
+		}
+	},
+	{
+		"name": "caption-of-other-tags",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeUrl": "https://example.com/before.jpg",
+					"afterUrl": "https://example.com/after.jpg",
+					"captionHtml": "<h2 onclick=\"x()\">One <b style=\"position:fixed\" id=\"a\">street</b></h2><img src=\"a.jpg\"><svg><title>Two</title></svg><style>* { display: none }"
+				}
+			]
+		}
+	},
+	{
+		"name": "caption-with-signs",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeUrl": "https://example.com/before.jpg",
+					"afterUrl": "https://example.com/after.jpg",
+					"captionHtml": "1 <= 2 and 3 >= 2"
+				}
+			]
+		}
+	},
+	{
+		"name": "texts-with-signs-of-an-author",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"beforeLabel": "1 &lt;= 2 and 3 >= 2, \"salt\" & pepper",
+			"afterLabel": "1 &lt;= 2 and 3 >= 2, \"salt\" & pepper",
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeUrl": "https://example.com/before.jpg",
+					"beforeAlt": "1 &lt;= 2 and 3 >= 2, \"salt\" & pepper",
+					"beforeCredit": "1 &lt;= 2 and 3 >= 2, \"salt\" & pepper",
+					"afterUrl": "https://example.com/after.jpg",
+					"afterAlt": "1 &lt;= 2 and 3 >= 2, \"salt\" & pepper",
+					"afterCredit": "1 &lt;= 2 and 3 >= 2, \"salt\" & pepper",
+					"captionHtml": "1 &#060;= 2 and 3 &#062;= 2, \"salt\" &#038; pepper"
+				}
+			]
+		}
+	},
+	{
+		"name": "caption-with-comments",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeUrl": "https://example.com/before.jpg",
+					"afterUrl": "https://example.com/after.jpg",
+					"captionHtml": "One <!-- <b>two</b> --><i>street</i><!-- <b>three</b>"
+				}
+			]
+		}
+	},
+	{
+		"name": "credit-before",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeUrl": "https://example.com/before.jpg",
+					"afterUrl": "https://example.com/after.jpg",
+					"beforeCredit": " City archive "
+				}
+			]
+		}
+	},
+	{
+		"name": "credit-after",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeUrl": "https://example.com/before.jpg",
+					"afterUrl": "https://example.com/after.jpg",
+					"afterCredit": "Jane Doe"
+				}
+			]
+		}
+	},
+	{
+		"name": "caption-and-credits",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeUrl": "https://example.com/before.jpg",
+					"afterUrl": "https://example.com/after.jpg",
+					"captionHtml": "One street",
+					"beforeCredit": "<b>City</b> & \"Sons\"",
+					"afterCredit": "Tom &amp; Ann"
+				}
+			]
+		}
+	},
+	{
+		"name": "credit-with-typed-labels",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"beforeLabel": " 2019 &amp; 2020 ",
+			"showLabels": false,
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeUrl": "https://example.com/before.jpg",
+					"beforeCredit": "Tom &amp; Ann",
+					"afterUrl": "https://example.com/after.jpg",
+					"afterCredit": "City"
+				}
+			]
+		}
+	},
+	{
 		"name": "start-wrong-tablet",
 		"attributes": {
 			"blockId": "gslider-before-after-1a2b3c4d",

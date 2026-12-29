@@ -4,6 +4,7 @@ import { PanelBody, ToggleControl } from '@wordpress/components';
 import InputControls from '@Components/input-control';
 import SwitcherControl from '@Components/switcher-control';
 import savedText from '@Carousel/savedText';
+import { storedText } from '../../typedText';
 import type { PanelProps } from '../../types';
 
 /**
@@ -47,7 +48,9 @@ const LabelsPanel = ( {
 						label={ __( 'Before Label', 'gslider-blocks' ) }
 						value={ savedText( beforeLabel ) }
 						onChangeValue={ ( value?: string ) =>
-							setAttributes( { beforeLabel: value ?? '' } )
+							setAttributes( {
+								beforeLabel: storedText( value ?? '' ),
+							} )
 						}
 						helpText={ __(
 							'Empty shows "Before". Screen readers hear this label too.',
@@ -58,7 +61,9 @@ const LabelsPanel = ( {
 						label={ __( 'After Label', 'gslider-blocks' ) }
 						value={ savedText( afterLabel ) }
 						onChangeValue={ ( value?: string ) =>
-							setAttributes( { afterLabel: value ?? '' } )
+							setAttributes( {
+								afterLabel: storedText( value ?? '' ),
+							} )
 						}
 						helpText={ __(
 							'Empty shows "After".',

@@ -7,7 +7,8 @@ import { __ } from '@wordpress/i18n';
 import isImageFile from '@Carousel/isImageFile';
 import savedText from '@Carousel/savedText';
 import { cleanAddress } from './imageOf';
-import { setAlt, setFocus, setImage, swapItem } from './items';
+import { setAlt, setFocus, setImage, setText, swapItem } from './items';
+import type { TextKey } from './items';
 import type { ComparisonItem, Focus, InspectorProps, Side } from './types';
 
 interface NoticeActions {
@@ -24,8 +25,8 @@ interface NoticeActions {
  *         image without one. `chooseImage()` takes a file of the editor and
  *         `chooseAddress()` a typed address; both tell whether the block changed.
  *         `storeAlt()` describes an image, `storeFocus()` keeps a part of it in
- *         view, `swapImages()` exchanges the two and
- *         `showError()` shows a notice.
+ *         view, `storeText()` sets the caption or a credit, `swapImages()`
+ *         exchanges the two and `showError()` shows a notice.
  */
 const useChangeImage = ( { attributes, setAttributes }: InspectorProps ) => {
 	const { createErrorNotice } = useDispatch(
@@ -88,6 +89,8 @@ const useChangeImage = ( { attributes, setAttributes }: InspectorProps ) => {
 				setFocus( items.current, side, focus ),
 				`${ side }Focus${ field }`
 			),
+		storeText: ( key: TextKey, text: string ) =>
+			write( setText( items.current, key, text ), key ),
 		swapImages: () => {
 			const [ first, ...others ] = items.current;
 			write( [ swapItem( first ), ...others ] );

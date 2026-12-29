@@ -31,10 +31,12 @@ export const BLOCK_SLUGS = [
 	'before-after',
 ];
 
-/** Blocks whose presets the generator applies, by the module that lists them. */
-const PRESET_EXPORTS = {
+/** What else the generator uses of a block: its presets, or the cleaning of a text. */
+const MORE_EXPORTS = {
 	'product-carousel':
 		"export { PRODUCT_CAROUSEL_PRESETS as presets } from './preset';",
+	'before-after':
+		"export const presets = []; export { default as cleanCaption } from './captionHtml';",
 };
 
 export const aliases = {
@@ -69,7 +71,7 @@ export async function bundleBlock( slug ) {
 			? "export { default as deprecated } from './deprecated';"
 			: 'export const deprecated = [];'
 	}
-    ${ PRESET_EXPORTS[ slug ] ?? 'export const presets = [];' }
+    ${ MORE_EXPORTS[ slug ] ?? 'export const presets = [];' }
   `;
 
 	const result = await esbuild.build( {

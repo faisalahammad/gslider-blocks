@@ -91,6 +91,9 @@ const SLIDE_FIELDS: Record< GeneratableSlug, string[] > = {
 		'afterId',
 		'beforeFocus',
 		'afterFocus',
+		'beforeCredit',
+		'afterCredit',
+		'captionHtml',
 	],
 };
 
@@ -198,6 +201,9 @@ const slideSchema = z
 		afterId: z.number().int().nonnegative().optional(),
 		beforeFocus: focusSchema.optional(),
 		afterFocus: focusSchema.optional(),
+		beforeCredit: z.string().optional(),
+		afterCredit: z.string().optional(),
+		captionHtml: z.string().optional(),
 		blocks: z
 			.array(
 				z
@@ -347,7 +353,7 @@ export const generateBlockToolDefinition = {
 				type: 'array',
 				minItems: 1,
 				description:
-					'One object per slide (required for base, testimonial, image-slider, logo-carousel, flexi-content, before-after; omit for the dynamic post-carousel, news-ticker and product-carousel). Fields must belong to the chosen block. before-after takes one object per comparison: beforeUrl and afterUrl (both required), beforeAlt, afterAlt, beforeId, afterId, beforeFocus and afterFocus (x and y from 0 to 100: the part of the image that stays in view when it is cut). For now the page shows the first comparison only.',
+					'One object per slide (required for base, testimonial, image-slider, logo-carousel, flexi-content, before-after; omit for the dynamic post-carousel, news-ticker and product-carousel). Fields must belong to the chosen block. before-after takes one object per comparison: beforeUrl and afterUrl (both required), beforeAlt, afterAlt, beforeId, afterId, beforeFocus and afterFocus (x and y from 0 to 100: the part of the image that stays in view when it is cut), beforeCredit and afterCredit (plain text), captionHtml (links, bold and italic text). For now the page shows the first comparison only.',
 				items: { type: 'object' },
 			},
 			layout: {
@@ -466,10 +472,17 @@ function buildSlide(
 			beforeUrl: slide.beforeUrl,
 			beforeAlt: slide.beforeAlt ?? '',
 			beforeFocus: slide.beforeFocus ?? { x: 50, y: 50 },
+			beforeCredit: slide.beforeCredit ?? '',
 			afterId: slide.afterId ?? 0,
 			afterUrl: slide.afterUrl,
 			afterAlt: slide.afterAlt ?? '',
 			afterFocus: slide.afterFocus ?? { x: 50, y: 50 },
+			afterCredit: slide.afterCredit ?? '',
+			// As the page and the canvas print it.
+			captionHtml:
+				loadBundledBlock( slug ).cleanCaption?.(
+					slide.captionHtml ?? ''
+				) ?? '',
 		};
 	}
 

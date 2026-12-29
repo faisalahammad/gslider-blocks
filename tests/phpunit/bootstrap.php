@@ -348,6 +348,33 @@ if ( ! function_exists( 'wp_strip_all_tags' ) ) {
 	}
 }
 
+if ( ! function_exists( 'force_balance_tags' ) ) {
+	/**
+	 * Stub for WordPress force_balance_tags(): closes what is open and drops an end tag without a start.
+	 *
+	 * @param string $text Text.
+	 * @return string Balanced markup.
+	 */
+	function force_balance_tags( $text ) {
+		$open = array();
+		$text = (string) preg_replace_callback(
+			'~<(/?)(\w+)[^>]*>~',
+			static function ( $tag ) use ( &$open ) {
+				if ( '' === $tag[1] ) {
+					$open[] = $tag[2];
+					return $tag[0];
+				}
+				return end( $open ) === $tag[2] && array_pop( $open ) ? $tag[0] : '';
+			},
+			(string) $text
+		);
+		while ( $open ) {
+			$text .= '</' . array_pop( $open ) . '>';
+		}
+		return $text;
+	}
+}
+
 if ( ! function_exists( 'wp_kses_post' ) ) {
 	function wp_kses_post( $text ) {
 		return (string) $text;

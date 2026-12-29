@@ -4,6 +4,7 @@ import comparisonAttributes from './attributes/comparisonAttributes';
 import handleAttributes from './attributes/handleAttributes';
 import imageAttributes from './attributes/imageAttributes';
 import frameAttributes from './attributes/frameAttributes';
+import captionAttributes from './attributes/captionAttributes';
 import itemsAttributes from './attributes/itemsAttributes';
 import labelAttributes from './attributes/labelAttributes';
 
@@ -22,6 +23,7 @@ const attributes = {
 	...handleAttributes,
 	...imageAttributes,
 	...frameAttributes,
+	...captionAttributes,
 	...globalAttributes,
 };
 

@@ -1,0 +1,1 @@
+.gslider-before-after-test0001.gslider-before-after-wrapper .gslider-before-after-credits { color: #654321; }

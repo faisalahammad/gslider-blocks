@@ -19,11 +19,14 @@ export interface ComparisonItem {
 	beforeUrl: string;
 	beforeAlt: string;
 	beforeFocus: Focus;
+	beforeCredit: string;
 	/** 0 without an attachment. */
 	afterId: number;
 	afterUrl: string;
 	afterAlt: string;
 	afterFocus: Focus;
+	afterCredit: string;
+	captionHtml: string;
 }
 
 /** Which of the two images. */

@@ -11,11 +11,12 @@ import AddressField from '../../components/AddressField';
 import { isFocusLost } from '../../focus';
 import useChangeImage from '../../useChangeImage';
 import { completeItem } from '../../items';
+import { typedHtml } from '../../typedText';
 import type { Device, PanelProps, Side } from '../../types';
 
 /**
  * General tab: the before image and the after image, each with its address,
- * its alt text and its focus point.
+ * alt text, credit and focus point, and the caption of the comparison.
  *
  * @param props               Component properties.
  * @param props.attributes    Block attributes.
@@ -32,8 +33,14 @@ const ImagesPanel = ( {
 }: PanelProps ) => {
 	const { items } = attributes;
 	const item = items[ 0 ];
-	const { chooseImage, chooseAddress, storeImage, storeAlt, storeFocus } =
-		useChangeImage( { attributes, setAttributes } );
+	const {
+		chooseImage,
+		chooseAddress,
+		storeImage,
+		storeAlt,
+		storeFocus,
+		storeText,
+	} = useChangeImage( { attributes, setAttributes } );
 	const beforeUrl = savedText( item?.beforeUrl ?? '' );
 	const afterUrl = savedText( item?.afterUrl ?? '' );
 	// The control has a value for each device, and a focus is one for all.
@@ -41,6 +48,14 @@ const ImagesPanel = ( {
 	const { beforeFocus, afterFocus } = completeItem( item );
 	const altHelp = __(
 		'Describes the image to people who cannot see it. Empty uses the text of the media library.',
+		'gslider-blocks'
+	);
+	const creditHelp = __(
+		'Who made the image, or where it is from. Shows under the picture.',
+		'gslider-blocks'
+	);
+	const captionHelp = __(
+		'Shows under the picture. Can hold HTML for links, bold and italic text.',
 		'gslider-blocks'
 	);
 	// The control tells the address first and the ID last, one by one. The item
@@ -129,6 +144,19 @@ const ImagesPanel = ( {
 							helpText={ altHelp }
 						/>
 					</div>
+					<div
+						role="group"
+						aria-label={ __( 'Before Credit', 'gslider-blocks' ) }
+					>
+						<InputControl
+							label={ __( 'Before Credit', 'gslider-blocks' ) }
+							value={ savedText( item?.beforeCredit ?? '' ) }
+							onChangeValue={ ( text?: string ) =>
+								storeText( 'beforeCredit', text ?? '' )
+							}
+							helpText={ creditHelp }
+						/>
+					</div>
 					<ResponsiveRangeControl
 						label={ __( 'Before Focus X', 'gslider-blocks' ) }
 						min={ 0 }
@@ -200,6 +228,19 @@ const ImagesPanel = ( {
 							helpText={ altHelp }
 						/>
 					</div>
+					<div
+						role="group"
+						aria-label={ __( 'After Credit', 'gslider-blocks' ) }
+					>
+						<InputControl
+							label={ __( 'After Credit', 'gslider-blocks' ) }
+							value={ savedText( item?.afterCredit ?? '' ) }
+							onChangeValue={ ( text?: string ) =>
+								storeText( 'afterCredit', text ?? '' )
+							}
+							helpText={ creditHelp }
+						/>
+					</div>
 					<ResponsiveRangeControl
 						label={ __( 'After Focus X', 'gslider-blocks' ) }
 						min={ 0 }
@@ -241,6 +282,21 @@ const ImagesPanel = ( {
 						isRangeUnit={ false }
 					/>
 				</>
+			) }
+			{ item && (
+				<div
+					role="group"
+					aria-label={ __( 'Caption', 'gslider-blocks' ) }
+				>
+					<InputControl
+						label={ __( 'Caption', 'gslider-blocks' ) }
+						value={ typedHtml( item.captionHtml ?? '' ) }
+						onChangeValue={ ( text?: string ) =>
+							storeText( 'captionHtml', text ?? '' )
+						}
+						helpText={ captionHelp }
+					/>
+				</div>
 			) }
 		</PanelBody>
 	);

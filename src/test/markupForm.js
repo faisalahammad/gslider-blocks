@@ -55,6 +55,8 @@ describe( 'markupForm', () => {
 		[ '<p>by<a> Ann</a></p>', '<p>by<a>Ann</a></p>' ],
 		[ '<p><a>Ann </a>took it</p>', '<p><a>Ann</a>took it</p>' ],
 		[ '<p><b>a</b> <i>b</i></p>', '<p><b>a</b><i>b</i></p>' ],
+		[ '<p><a><b>x</b> </a>y</p>', '<p><a><b>x</b></a>y</p>' ],
+		[ '<p>x<a> <b>y</b></a></p>', '<p>x<a><b>y</b></a></p>' ],
 	] )( 'tells %s from %s', ( spaced, joined ) => {
 		expect( markupForm( spaced ) ).not.toBe( markupForm( joined ) );
 		expect( markupForm( spaced.replace( / /g, ' \n\t' ) ) ).toBe(

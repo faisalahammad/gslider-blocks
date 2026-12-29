@@ -1727,13 +1727,15 @@ class BlockParserTest {
 	public function test_before_after_normalization(): void {
 		$name  = 'gslider-blocks/before-after';
 		$first = [
-			'id'          => 'aaaa1111',
-			'beforeId'    => 41,
-			'beforeUrl'   => 'https://old.example.org/before.jpg',
-			'beforeFocus' => [ 'x' => 30, 'y' => '70' ],
-			'afterUrl'    => 'https://example.org/after.jpg',
-			'afterAlt'    => '<b>New</b> kitchen',
-			'unknown'     => 'x',
+			'id'           => 'aaaa1111',
+			'beforeId'     => 41,
+			'beforeUrl'    => 'https://old.example.org/before.jpg',
+			'beforeFocus'  => [ 'x' => 30, 'y' => '70' ],
+			'beforeCredit' => '<i>City</i>',
+			'captionHtml'  => '1 <= 2 <!-- <i>x</i> --><b onclick="x">street</b>',
+			'afterUrl'     => 'https://example.org/after.jpg',
+			'afterAlt'     => '<b>New</b> kitchen',
+			'unknown'      => 'x',
 		];
 		$bad   = [
 			'id'        => 'cccc3333',
@@ -1775,15 +1777,18 @@ class BlockParserTest {
 		$this->assert_true( 'before-after' === $block['sliderType'] && 2 === $block['totalSlides'], 'before-after leaves out a comparison with a missing image' );
 		$this->assert_true(
 			[
-				'id'          => 'aaaa1111',
-				'beforeId'    => 41,
-				'beforeUrl'   => 'https://example.org/library.jpg',
-				'beforeAlt'   => 'Library text',
-				'beforeFocus' => [ 'x' => 30, 'y' => 70 ],
-				'afterId'     => 0,
-				'afterUrl'    => 'https://example.org/after.jpg',
-				'afterAlt'    => 'New kitchen',
-				'afterFocus'  => [ 'x' => 50, 'y' => 50 ],
+				'id'           => 'aaaa1111',
+				'beforeId'     => 41,
+				'beforeUrl'    => 'https://example.org/library.jpg',
+				'beforeAlt'    => 'Library text',
+				'beforeFocus'  => [ 'x' => 30, 'y' => 70 ],
+				'beforeCredit' => 'City',
+				'afterId'      => 0,
+				'afterUrl'     => 'https://example.org/after.jpg',
+				'afterAlt'     => 'New kitchen',
+				'afterFocus'   => [ 'x' => 50, 'y' => 50 ],
+				'afterCredit'  => '',
+				'captionHtml'  => '1 &lt;= 2 <b>street</b>',
 			] === $block['slides'][0],
 			'a comparison has every key, the image and text of the library, and plain text'
 		);
@@ -1798,15 +1803,18 @@ class BlockParserTest {
 		$this->assert_true( [ 'aaaa1111', 'bbbb2222', 'dddd4444' ] === array_column( $items, 'id' ), 'attrs.items holds every stored item, in order' );
 		$this->assert_true(
 			[
-				'id'          => 'aaaa1111',
-				'beforeId'    => 41,
-				'beforeUrl'   => 'https://old.example.org/before.jpg',
-				'beforeAlt'   => '',
-				'beforeFocus' => [ 'x' => 30, 'y' => 70 ],
-				'afterId'     => 0,
-				'afterUrl'    => 'https://example.org/after.jpg',
-				'afterAlt'    => 'New kitchen',
-				'afterFocus'  => [ 'x' => 50, 'y' => 50 ],
+				'id'           => 'aaaa1111',
+				'beforeId'     => 41,
+				'beforeUrl'    => 'https://old.example.org/before.jpg',
+				'beforeAlt'    => '',
+				'beforeFocus'  => [ 'x' => 30, 'y' => 70 ],
+				'beforeCredit' => 'City',
+				'afterId'      => 0,
+				'afterUrl'     => 'https://example.org/after.jpg',
+				'afterAlt'     => 'New kitchen',
+				'afterFocus'   => [ 'x' => 50, 'y' => 50 ],
+				'afterCredit'  => '',
+				'captionHtml'  => '1 &lt;= 2 <b>street</b>',
 			] === $items[0],
 			'attrs.items is completed and cleaned, with the stored images'
 		);

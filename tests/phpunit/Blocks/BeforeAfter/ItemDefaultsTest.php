@@ -40,10 +40,13 @@ class ItemDefaultsTest {
 		'beforeUrl' => '',
 		'beforeAlt' => '',
 		'beforeFocus' => array( 'x' => 50, 'y' => 50 ),
+		'beforeCredit' => '',
 		'afterId'   => 0,
 		'afterUrl'  => '',
 		'afterAlt'  => '',
 		'afterFocus' => array( 'x' => 50, 'y' => 50 ),
+		'afterCredit' => '',
+		'captionHtml' => '',
 	);
 
 	/**
@@ -84,10 +87,13 @@ class ItemDefaultsTest {
 			'beforeUrl' => 'https://example.com/a.jpg',
 			'beforeAlt' => 'Old "kitchen"',
 			'beforeFocus' => array( 'x' => 30, 'y' => 70 ),
+			'beforeCredit' => 'City archive',
 			'afterId'   => 13,
 			'afterUrl'  => 'https://example.com/b.jpg',
 			'afterAlt'  => 'New',
 			'afterFocus' => array( 'x' => 0, 'y' => 100 ),
+			'afterCredit' => 'Ann',
+			'captionHtml' => 'A <b>street</b>',
 		);
 		$this->assert_same( $item, ItemDefaults::complete( array_reverse( $item, true ) ), 'Stored values are kept, in the fixed order' );
 

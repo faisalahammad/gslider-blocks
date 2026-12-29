@@ -152,10 +152,13 @@ const BOTH = {
 	beforeUrl: 'https://example.com/before.jpg',
 	beforeAlt: 'Old',
 	beforeFocus: CENTER,
+	beforeCredit: '',
 	afterId: 0,
 	afterUrl: 'https://example.com/after.jpg',
 	afterAlt: '',
 	afterFocus: CENTER,
+	afterCredit: '',
+	captionHtml: '',
 };
 
 beforeEach( () => {
@@ -216,10 +219,13 @@ it( 'has a placeholder for each missing image, then the comparison', () => {
 			beforeUrl: 'https://example.com/8.jpg',
 			beforeAlt: '',
 			beforeFocus: CENTER,
+			beforeCredit: '',
 			afterId: 7,
 			afterUrl: 'https://example.com/7.jpg',
 			afterAlt: '',
 			afterFocus: CENTER,
+			afterCredit: '',
+			captionHtml: '',
 		},
 	] );
 	expect( itemWrites() ).toHaveLength( 2 );
@@ -364,13 +370,16 @@ it( 'fades the labels of every block that shows a comparison', () => {
 	expect( mockStopFade ).toHaveBeenCalledTimes( 1 );
 } );
 
-it( 'loads the font of the labels while they show', () => {
+it( 'loads the fonts of the caption, and of the labels while they show', () => {
 	attributes.labelFontFamily = 'Lobster';
 	render();
-	expect( mockLoadFont ).toHaveBeenLastCalledWith( 'Lobster' );
+	expect( mockLoadFont ).toHaveBeenCalledWith( 'Lobster' );
+	mockLoadFont.mockClear();
 	attributes.showLabels = false;
+	attributes.captionFontFamily = 'Oswald';
 	render();
-	expect( mockLoadFont ).toHaveBeenLastCalledWith( '' );
+	expect( mockLoadFont ).not.toHaveBeenCalledWith( 'Lobster' );
+	expect( mockLoadFont ).toHaveBeenCalledWith( 'Oswald' );
 } );
 
 it( 'shows the typed labels, or none', () => {

@@ -1773,6 +1773,21 @@ const PAGES = {
 			frameBorderDesktopCssStyle: '10px 10px 10px 10px',
 		} ),
 	],
+	// As it is stored. The block generator would clean the caption itself, and
+	// here PHP has to.
+	'before-after-caption': [
+		`<!-- wp:gslider-blocks/before-after ${ JSON.stringify( {
+			items: [
+				{
+					...COMPARISON[ 2 ][ 0 ],
+					captionHtml:
+						'Our <a href="/ready/">kitchen</a><script>window.e2eCaption = 1;</script><img src="/none.png" onerror="window.e2eCaption = 1">',
+					beforeCredit: 'Ada & Co',
+					afterCredit: '<b>Grace</b>',
+				},
+			],
+		} ).replaceAll( '<', '\\u003c' ) } /-->`,
+	],
 	'two-sliders': [
 		[ 'post-carousel', POSTS ],
 		[ 'product-carousel', PRODUCTS ],

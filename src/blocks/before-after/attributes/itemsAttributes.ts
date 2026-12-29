@@ -19,10 +19,15 @@ const itemsAttributes = {
 				beforeAlt: { type: 'string' },
 				/** The part that stays in view: `{ x, y }` in percent of the image */
 				beforeFocus: { type: 'object' },
+				/** Who made the image, or where it is from */
+				beforeCredit: { type: 'string' },
 				afterId: { type: 'number' },
 				afterUrl: { type: 'string' },
 				afterAlt: { type: 'string' },
 				afterFocus: { type: 'object' },
+				afterCredit: { type: 'string' },
+				/** Can hold a link, bold and italic text */
+				captionHtml: { type: 'string' },
 			},
 		},
 	},

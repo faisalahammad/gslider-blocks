@@ -1,3 +1,4 @@
+import { storedHtml, storedText } from './typedText';
 import type { ComparisonItem, Focus, Side } from './types';
 
 /** The middle of an image. */
@@ -9,10 +10,13 @@ const EMPTY_ITEM: ComparisonItem = {
 	beforeUrl: '',
 	beforeAlt: '',
 	beforeFocus: CENTER,
+	beforeCredit: '',
 	afterId: 0,
 	afterUrl: '',
 	afterAlt: '',
 	afterFocus: CENTER,
+	afterCredit: '',
+	captionHtml: '',
 };
 
 /**
@@ -96,9 +100,30 @@ const changeFirst = (
 	return [ { ...item, id: item.id || randomId(), ...changes }, ...others ];
 };
 
+/** The texts of a comparison under its picture. */
+export type TextKey = 'captionHtml' | 'beforeCredit' | 'afterCredit';
+
 /**
- * Sets or removes one image of the first comparison. The alt text and the focus
- * point go, because they belonged to the image that was there.
+ * Sets the caption or a credit of the first comparison.
+ *
+ * @param items The comparisons.
+ * @param key   Which text.
+ * @param text  The text as it was typed.
+ * @return The comparisons with the change.
+ */
+export const setText = (
+	items: ComparisonItem[],
+	key: TextKey,
+	text: string
+) =>
+	changeFirst( items, {
+		[ key ]:
+			key === 'captionHtml' ? storedHtml( text ) : storedText( text ),
+	} );
+
+/**
+ * Sets or removes one image of the first comparison. The alt text, the
+ * credit and the focus point go, because they belonged to the image that was there.
  *
  * @param items The comparisons.
  * @param side  Which image.
@@ -117,6 +142,7 @@ export const setImage = (
 		[ `${ side }Url` ]: url ?? '',
 		[ `${ side }Alt` ]: '',
 		[ `${ side }Focus` ]: CENTER,
+		[ `${ side }Credit` ]: '',
 	} );
 
 /**
@@ -124,11 +150,11 @@ export const setImage = (
  *
  * @param items The comparisons.
  * @param side  Which image.
- * @param alt   Its alt text. Empty shows the text of the media library.
+ * @param alt   Its alt text as it was typed. Empty shows the text of the media library.
  * @return The comparisons with the change.
  */
 export const setAlt = ( items: ComparisonItem[], side: Side, alt: string ) =>
-	changeFirst( items, { [ `${ side }Alt` ]: alt } );
+	changeFirst( items, { [ `${ side }Alt` ]: storedText( alt ) } );
 
 /**
  * Chooses the part of one image that stays in view.

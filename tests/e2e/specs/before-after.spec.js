@@ -1070,3 +1070,24 @@ test( 'before-after: a frame with a width, corners and a border', async ( {
 		}
 	}
 } );
+
+test( 'before-after: a caption and the credits stand under the picture, without a script', async ( {
+	page,
+} ) => {
+	const comparison = await open( page, 'before-after-caption' );
+	const caption = comparison.root.locator( 'figcaption' );
+	await expect( caption ).toContainText( 'Our kitchen' );
+	await expect(
+		caption.getByRole( 'link', { name: 'kitchen' } )
+	).toHaveAttribute( 'href', '/ready/' );
+	// A credit is plain text.
+	await expect( caption ).toContainText( 'Ada & Co' );
+	await expect( caption ).toContainText( '<b>Grace</b>' );
+	await expect( caption.locator( 'script, img, b' ) ).toHaveCount( 0 );
+	expect( await page.evaluate( () => window.e2eCaption ) ).toBeUndefined();
+
+	const frame = await comparison.frame.boundingBox();
+	const box = await caption.boundingBox();
+	expect( box.y ).toBeGreaterThanOrEqual( frame.y + frame.height );
+	await comparison.drag( 30 );
+} );

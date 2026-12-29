@@ -1,8 +1,8 @@
 /* eslint-disable import/no-unresolved */
 /**
  * Before/After Block - Inspector
- * General tab: the images, how they are compared and what stands on them. Style
- * tab: how that looks. Advanced tab: the wrapper, as in every block.
+ * General tab: the images with their texts, how they are compared and what
+ * stands on them. Style tab: how that looks. Advanced tab: the wrapper, as in every block.
  */
 
 import { useState, memo } from '@wordpress/element';
@@ -13,6 +13,7 @@ import HandlePanel from './inspector/general/HandlePanel';
 import ImageSettingsPanel from './inspector/general/ImageSettingsPanel';
 import ImagesPanel from './inspector/general/ImagesPanel';
 import LabelsPanel from './inspector/general/LabelsPanel';
+import CaptionStylePanel from './inspector/styles/CaptionStylePanel';
 import FrameStylePanel from './inspector/styles/FrameStylePanel';
 import HandleStylePanel from './inspector/styles/HandleStylePanel';
 import LabelsStylePanel from './inspector/styles/LabelsStylePanel';
@@ -95,6 +96,12 @@ const Inspector = ( { attributes, setAttributes }: InspectorProps ) => {
 						attributes={ attributes }
 						setAttributes={ setAttributes }
 						deviceType={ attributes.deviceType as Device }
+						openPanel={ openStylePanel }
+						onTogglePanel={ toggleStylePanel }
+					/>
+					<CaptionStylePanel
+						attributes={ attributes }
+						setAttributes={ setAttributes }
 						openPanel={ openStylePanel }
 						onTogglePanel={ toggleStylePanel }
 					/>

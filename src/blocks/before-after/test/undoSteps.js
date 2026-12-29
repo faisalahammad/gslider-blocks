@@ -125,6 +125,23 @@ it( 'ends the typing when another control changes the images', () => {
 	] ).toEqual( [ true, false, true, true, false ] );
 } );
 
+it( 'takes back a caption and each credit on its own', () => {
+	isStep( () => change.chooseImage( 'before', image( 1 ) ) );
+	expect( [
+		isStep( () => change.storeText( 'captionHtml', 'A' ) ),
+		isStep( () => change.storeText( 'captionHtml', 'A s' ) ),
+		isStep( () => change.storeText( 'beforeCredit', 'A' ) ),
+		isStep( () => change.storeText( 'beforeCredit', 'An' ) ),
+		isStep( () => change.storeText( 'afterCredit', 'B' ) ),
+		isStep( () => change.swapImages() ),
+	] ).toEqual( [ true, false, true, false, true, true ] );
+	expect( stored().items[ 0 ] ).toMatchObject( {
+		captionHtml: 'A s',
+		beforeCredit: 'B',
+		afterCredit: 'An',
+	} );
+} );
+
 it( 'takes back the way of one handle of a focus point', () => {
 	isStep( () => change.chooseImage( 'before', image( 1 ) ) );
 	expect( [

@@ -20,6 +20,7 @@ var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: tru
 var before_after_entry_exports = {};
 __export(before_after_entry_exports, {
   attributes: () => attributes_default,
+  cleanCaption: () => captionHtml_default,
   deprecated: () => deprecated_default,
   meta: () => block_default,
   presets: () => presets,
@@ -589,6 +590,55 @@ var frameAttributes = {
 };
 var frameAttributes_default = frameAttributes;
 
+// ../../src/blocks/before-after/attributes/captionAttributes.ts
+var captionAttributes = {
+  captionColor: { type: "string", default: "" },
+  creditColor: { type: "string", default: "" },
+  /** `left`, `center` or `right`. Empty follows the page */
+  captionAlign: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  captionFontFamily: { type: "string", default: "" },
+  captionFontSize: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  captionFontSizeUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
+  captionFontWeight: { type: "string", default: "" },
+  captionFontStyle: { type: "string", default: "" },
+  captionTextTransform: { type: "string", default: "" },
+  captionTextDecoration: { type: "string", default: "" },
+  captionLineHeight: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  captionLineHeightUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
+  captionLetterSpacing: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  captionLetterSpacingUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
+  captionWordSpacing: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  captionWordSpacingUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  }
+};
+var captionAttributes_default = captionAttributes;
+
 // ../../src/blocks/before-after/attributes/itemsAttributes.ts
 var itemsAttributes = {
   items: {
@@ -606,10 +656,15 @@ var itemsAttributes = {
         beforeAlt: { type: "string" },
         /** The part that stays in view: `{ x, y }` in percent of the image */
         beforeFocus: { type: "object" },
+        /** Who made the image, or where it is from */
+        beforeCredit: { type: "string" },
         afterId: { type: "number" },
         afterUrl: { type: "string" },
         afterAlt: { type: "string" },
-        afterFocus: { type: "object" }
+        afterFocus: { type: "object" },
+        afterCredit: { type: "string" },
+        /** Can hold a link, bold and italic text */
+        captionHtml: { type: "string" }
       }
     }
   }
@@ -681,6 +736,7 @@ var attributes = {
   ...handleAttributes_default,
   ...imageAttributes_default,
   ...frameAttributes_default,
+  ...captionAttributes_default,
   ...globalAttributes2
 };
 var attributes_default = attributes;
@@ -883,6 +939,24 @@ var buildTypographyCss = (attributes2, prefix, device = "Desktop", textDecoratio
 	`;
 };
 
+// ../../src/blocks/before-after/styling/buildCaptionStyles.ts
+var buildCaptionStyles = (attributes2, device) => {
+  const wrapper = `.${attributes2.blockId}.gslider-before-after-wrapper`;
+  const isDesktop = device === "Desktop";
+  const align = attributes2.captionAlign?.[device];
+  return [
+    rule(`${wrapper} .gslider-before-after-caption`, [
+      isDesktop ? declare("color", attributes2.captionColor) : "",
+      declare("text-align", align),
+      buildTypographyCss(attributes2, "caption", device).trim()
+    ]),
+    rule(`${wrapper} .gslider-before-after-credits`, [
+      isDesktop ? declare("color", attributes2.creditColor) : "",
+      declare("justify-content", align)
+    ])
+  ].filter(Boolean).join(" ");
+};
+
 // ../../src/blocks/before-after/styling/buildLabelStyles.ts
 var buildLabelStyles = (attributes2, device) => {
   const { blockId, labelColor, labelBackgroundColor } = attributes2;
@@ -957,7 +1031,8 @@ var rulesFor = (attributes2, device) => [
   buildLabelStyles(attributes2, device),
   buildHandleStyles(attributes2, device),
   buildImageStyles(attributes2, device),
-  buildFrameStyles(attributes2, device)
+  buildFrameStyles(attributes2, device),
+  buildCaptionStyles(attributes2, device)
 ].join(" ").trim();
 var generateBeforeAfterStyle = (attributes2) => {
   const desktop = rulesFor(attributes2, "Desktop");
@@ -975,11 +1050,96 @@ var styling_default = generateBeforeAfterStyle;
 var deprecated = [];
 var deprecated_default = deprecated;
 
+// ../../src/blocks/before-after/captionHtml.ts
+var CAPTION_TAGS = [
+  "a",
+  "b",
+  "br",
+  "code",
+  "em",
+  "i",
+  "mark",
+  "s",
+  "small",
+  "span",
+  "strong",
+  "sub",
+  "sup",
+  "u"
+];
+var CAPTION_ATTRIBUTES = ["class", "dir", "lang", "title"];
+var LINK_ATTRIBUTES = ["href", "rel", "target"];
+var LINK_PROTOCOLS = ["http", "https", "mailto", "tel"];
+var REMOVED_ELEMENTS = [
+  "iframe",
+  "math",
+  "noembed",
+  "noframes",
+  "noscript",
+  "object",
+  "plaintext",
+  "script",
+  "style",
+  "svg",
+  "template",
+  "textarea",
+  "title",
+  "xmp"
+];
+var VISIBLE = /[^\s\p{Z}\p{Cf}]/u;
+var isLinkAllowed = (address) => {
+  try {
+    const { protocol } = new URL(address, "https://example.com/");
+    return LINK_PROTOCOLS.includes(protocol.slice(0, -1));
+  } catch {
+    return false;
+  }
+};
+var copyAllowed = (from, to) => {
+  from.childNodes.forEach((node) => {
+    if (node.nodeType === node.TEXT_NODE) {
+      to.append(node.nodeValue ?? "");
+      return;
+    }
+    if (node.nodeType !== node.ELEMENT_NODE) {
+      return;
+    }
+    const element = node;
+    const name = element.localName;
+    if (REMOVED_ELEMENTS.includes(name)) {
+      return;
+    }
+    if (!CAPTION_TAGS.includes(name)) {
+      copyAllowed(element, to);
+      return;
+    }
+    const copy = to.ownerDocument.createElement(name);
+    const attributes2 = name === "a" ? [...CAPTION_ATTRIBUTES, ...LINK_ATTRIBUTES] : CAPTION_ATTRIBUTES;
+    attributes2.forEach((attribute) => {
+      const value = element.getAttribute(attribute);
+      if (value !== null && (attribute !== "href" || isLinkAllowed(value))) {
+        copy.setAttribute(attribute, value);
+      }
+    });
+    copyAllowed(element, copy);
+    to.append(copy);
+  });
+};
+var captionHtml = (html) => {
+  const { body } = document.implementation.createHTMLDocument("");
+  body.innerHTML = html;
+  const copy = body.ownerDocument.createElement("div");
+  copyAllowed(body, copy);
+  return VISIBLE.test(copy.textContent ?? "") ? copy.innerHTML.trim() : "";
+};
+var captionHtml_default = captionHtml;
+
 // ../../src/blocks/before-after/before-after-entry.js
 var presets = [];
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {
   attributes,
+  cleanCaption,
   deprecated,
   meta,
   presets,

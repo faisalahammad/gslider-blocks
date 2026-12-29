@@ -12,6 +12,7 @@ import allDefinitions from '../../attributes';
 import labelDefinitions from '../../attributes/labelAttributes';
 import handleDefinitions from '../../attributes/handleAttributes';
 import frameDefinitions from '../../attributes/frameAttributes';
+import captionDefinitions from '../../attributes/captionAttributes';
 import {
 	attributeSets,
 	DEVICES,
@@ -39,6 +40,7 @@ const sets = attributeSets(
 		...handleDefinitions,
 		...labelDefinitions,
 		...frameDefinitions,
+		...captionDefinitions,
 	} ),
 	BLOCK_ID,
 	{}
@@ -46,6 +48,7 @@ const sets = attributeSets(
 const handle = attributeSets( handleDefinitions, BLOCK_ID, {} );
 const labels = attributeSets( labelDefinitions, BLOCK_ID, {} );
 const frame = attributeSets( frameDefinitions, BLOCK_ID, {} );
+const caption = attributeSets( captionDefinitions, BLOCK_ID, {} );
 const { shown, empty, withoutDevices, onlyOn, everyBackground } = sets;
 
 export default [
@@ -202,5 +205,27 @@ export default [
 	{
 		name: 'frame-without-devices',
 		attributes: { ...defaults, ...frame.withoutDevices },
+	},
+	{ name: 'caption', attributes: { ...defaults, ...caption.shown } },
+	{ name: 'caption-empty', attributes: { ...defaults, ...caption.empty } },
+	...DEVICES.map( ( device ) => ( {
+		name: `caption-only-${ device.toLowerCase() }`,
+		attributes: {
+			...defaults,
+			...caption.shown,
+			...caption.onlyOn( device ),
+		},
+	} ) ),
+	...Object.entries( {
+		align: { captionAlign: { Desktop: 'center', Tablet: '', Mobile: '' } },
+		color: { captionColor: '#123456' },
+		'credit-color': { creditColor: '#654321' },
+	} ).map( ( [ name, attributes ] ) => ( {
+		name: `caption-${ name }`,
+		attributes: { ...defaults, ...attributes },
+	} ) ),
+	{
+		name: 'caption-without-devices',
+		attributes: { ...defaults, ...caption.withoutDevices },
 	},
 ];

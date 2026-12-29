@@ -1103,6 +1103,8 @@ for ( const comparisons of [
 			beforeId: 11,
 			beforeAlt: 'Kitchen; old',
 			beforeFocus: { x: 30, y: 70 },
+			beforeCredit: 'City',
+			captionHtml: 'One <b onclick="x()">street</b>',
 			afterId: 12,
 			afterAlt: 'Kitchen, new',
 		},
@@ -1144,11 +1146,18 @@ for ( const comparisons of [
 			beforeId: 0,
 			beforeAlt: '',
 			beforeFocus: { x: 50, y: 50 },
+			beforeCredit: '',
 			afterId: 0,
 			afterAlt: '',
 			afterFocus: { x: 50, y: 50 },
+			afterCredit: '',
+			captionHtml: '',
 			...comparisons[ index ],
 		};
+		expected.captionHtml = expected.captionHtml.replace(
+			' onclick="x()"',
+			''
+		);
 		if ( ! isDeepStrictEqual( stored, expected ) ) {
 			fail( `before-after item ${ JSON.stringify( item ) }` );
 		}

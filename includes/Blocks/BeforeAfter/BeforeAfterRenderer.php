@@ -58,6 +58,51 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
         private const HANDLE_SHAPES = array( 'pill', 'bar', 'arrows', 'none' );
 
         /**
+         * Tags that stay in a caption. Of any other, the contents stay. The editor has the same lists in src/blocks/before-after/captionHtml.ts.
+         *
+         * @since 1.2.6
+         *
+         * @var string[]
+         */
+        private const CAPTION_TAGS = array( 'a', 'b', 'br', 'code', 'em', 'i', 'mark', 's', 'small', 'span', 'strong', 'sub', 'sup', 'u' );
+
+        /**
+         * Attributes that every tag of a caption can have.
+         *
+         * @since 1.2.6
+         *
+         * @var string[]
+         */
+        private const CAPTION_ATTRIBUTES = array( 'class', 'dir', 'lang', 'title' );
+
+        /**
+         * Attributes that only a link in a caption can have.
+         *
+         * @since 1.2.6
+         *
+         * @var string[]
+         */
+        private const LINK_ATTRIBUTES = array( 'href', 'rel', 'target' );
+
+        /**
+         * Protocols of a link in a caption. An address without one stays too.
+         *
+         * @since 1.2.6
+         *
+         * @var string[]
+         */
+        private const LINK_PROTOCOLS = array( 'http', 'https', 'mailto', 'tel' );
+
+        /**
+         * Elements that go with their contents, which are code or no text of a page.
+         *
+         * @since 1.2.6
+         *
+         * @var string[]
+         */
+        private const REMOVED_ELEMENTS = array( 'iframe', 'math', 'noembed', 'noframes', 'noscript', 'object', 'plaintext', 'script', 'style', 'svg', 'template', 'textarea', 'title', 'xmp' );
+
+        /**
          * Renders the block.
          *
          * @since 1.2.6
@@ -163,7 +208,7 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
             $output .= ' aria-valuetext="' . esc_attr( str_replace( '{value}', (string) $start, $value_text ) ) . '"';
             $output .= ' data-value-text="' . esc_attr( $value_text ) . '">';
             $output .= '<div class="gslider-before-after-divider" aria-hidden="true"><span class="gslider-before-after-handle">' . self::render_handle_icon( $attributes ) . '</span></div>';
-            $output .= '</div></figure>';
+            $output .= '</div>' . self::render_caption( ItemDefaults::complete( $item ), $before_label, $after_label ) . '</figure>';
 
             return $output;
         }
@@ -243,6 +288,66 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
             // An SVG can be left without anything to draw. The arrows are better than an empty handle.
             $is_drawn = 1 === preg_match( '/<(?:path|circle|ellipse|rect|polygon|polyline|line)\b/i', $icon );
             return $is_drawn ? '<span class="gslider-before-after-handle-icon">' . $icon . '</span>' : '';
+        }
+
+        /**
+         * Renders the caption and the credits of a comparison.
+         *
+         * @since 1.2.6
+         *
+         * @param array  $item         Item with every key.
+         * @param string $before_label Typed label of the before image, as typed_label() gives it.
+         * @param string $after_label  Typed label of the after image.
+         * @return string The caption of the figure, or an empty string without a text.
+         */
+        private static function render_caption( array $item, string $before_label, string $after_label ): string {
+            $caption = self::clean_caption( $item['captionHtml'] );
+            $labels  = array(
+                'before' => '' !== $before_label ? $before_label : __( 'Before', 'gslider-blocks' ),
+                'after'  => '' !== $after_label ? $after_label : __( 'After', 'gslider-blocks' ),
+            );
+            $credits = '';
+            foreach ( $labels as $side => $label ) {
+                $credit = trim( $item[ $side . 'Credit' ] );
+                if ( '' !== $credit ) {
+                    /* translators: 1: the label of an image, such as Before. 2: who made the image, or where it is from. */
+                    $credits .= '<span class="gslider-before-after-credit is-' . $side . '">' . esc_html( sprintf( __( '%1$s: %2$s', 'gslider-blocks' ), $label, $credit ) ) . '</span>';
+                }
+            }
+            if ( '' === $caption . $credits ) {
+                return '';
+            }
+
+            $output  = '<figcaption class="gslider-before-after-caption">';
+            $output .= '' !== $caption ? '<span class="gslider-before-after-caption-text">' . $caption . '</span>' : '';
+            $output .= '' !== $credits ? '<span class="gslider-before-after-credits">' . $credits . '</span>' : '';
+            return $output . '</figcaption>';
+        }
+
+        /**
+         * Takes out of a caption what the lists do not name.
+         *
+         * @since 1.2.6
+         *
+         * @param string $html Stored caption, which can hold anything.
+         * @return string Safe HTML, or an empty string without a text to see.
+         */
+        public static function clean_caption( string $html ): string {
+            $attributes = array_fill_keys( self::CAPTION_ATTRIBUTES, true );
+            $allowed    = array_fill_keys( self::CAPTION_TAGS, $attributes );
+
+            $allowed['a'] += array_fill_keys( self::LINK_ATTRIBUTES, true );
+
+            // A sign that starts no tag is text, as in "1 <= 2". wp_kses() would take it for a tag.
+            $html = (string) preg_replace( '@<(?![a-z/!?])@i', '&lt;', $html );
+            // Comments go, and wp_kses() leaves the contents of a tag that it takes out. Without an end, a browser takes the rest as contents.
+            $html = (string) preg_replace( '@<!--(?:-?>|.*?(?:--!?>|$))|<(' . implode( '|', self::REMOVED_ELEMENTS ) . ')(?=[\s/>])[^>]*>.*?(?:</\\1(?=[\s/>])[^>]*>|$)@is', '', $html );
+            // A tag that is not closed would take in the rest of the page.
+            $html = trim( force_balance_tags( wp_kses( $html, $allowed, self::LINK_PROTOCOLS ) ) );
+
+            // Not only spaces and signs that nobody sees.
+            $text = html_entity_decode( wp_strip_all_tags( $html ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+            return preg_match( '/[^\s\p{Z}\p{Cf}]/u', $text ) ? $html : '';
         }
 
         /**

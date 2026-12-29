@@ -147,10 +147,13 @@ it( 'makes the first item with the first image, without its library text', () =>
 			beforeUrl: kitchen.url,
 			beforeAlt: '',
 			beforeFocus: CENTER,
+			beforeCredit: '',
 			afterId: 0,
 			afterUrl: '',
 			afterAlt: '',
 			afterFocus: CENTER,
+			afterCredit: '',
+			captionHtml: '',
 		},
 	] );
 	// Every key is one that the attribute declares.
@@ -192,10 +195,13 @@ it( 'stores a removed image as 0 and an empty address', () => {
 			beforeUrl: '',
 			beforeAlt: '',
 			beforeFocus: CENTER,
+			beforeCredit: '',
 			afterId: 13,
 			afterUrl: bath.url,
 			afterAlt: '',
 			afterFocus: CENTER,
+			afterCredit: '',
+			captionHtml: '',
 		},
 	] );
 } );
@@ -209,10 +215,13 @@ it( 'drops the alt text of a replaced image and leaves other keys and items', ()
 			beforeUrl: 'https://example.com/old.jpg',
 			beforeAlt: 'Old',
 			beforeFocus: CENTER,
+			beforeCredit: '',
 			afterId: 2,
 			afterUrl: 'https://example.com/after.jpg',
 			afterAlt: 'Mine',
 			afterFocus: CENTER,
+			afterCredit: '',
+			captionHtml: '',
 			later: 'kept',
 		},
 		second,
@@ -226,10 +235,13 @@ it( 'drops the alt text of a replaced image and leaves other keys and items', ()
 			beforeUrl: kitchen.url,
 			beforeAlt: '',
 			beforeFocus: CENTER,
+			beforeCredit: '',
 			afterId: 2,
 			afterUrl: 'https://example.com/after.jpg',
 			afterAlt: 'Mine',
 			afterFocus: CENTER,
+			afterCredit: '',
+			captionHtml: '',
 			later: 'kept',
 		},
 		second,
@@ -336,10 +348,13 @@ const BOTH = {
 	beforeUrl: 'https://example.com/old.jpg',
 	beforeAlt: 'Old',
 	beforeFocus: CENTER,
+	beforeCredit: 'City archive',
 	afterId: 13,
 	afterUrl: 'https://example.com/new.jpg',
 	afterAlt: 'New',
 	afterFocus: CENTER,
+	afterCredit: 'Ann',
+	captionHtml: 'One <b>street</b>',
 };
 
 it( 'has a field for each address, and one for the text of each image', () => {
@@ -347,7 +362,7 @@ it( 'has a field for each address, and one for the text of each image', () => {
 		fields().map( ( field ) =>
 			field
 				.closest( '.gslider-setting-label-text' )
-				.textContent.replace( /(URL|Text).*/, '$1' )
+				.textContent.replace( /(URL|Text|Credit|Caption).*/, '$1' )
 		);
 	expect( labels() ).toEqual( [ 'Before Image URL', 'After Image URL' ] );
 	items = [ BOTH ];
@@ -355,14 +370,20 @@ it( 'has a field for each address, and one for the text of each image', () => {
 	expect( labels() ).toEqual( [
 		'Before Image URL',
 		'Before Alt Text',
+		'Before Credit',
 		'After Image URL',
 		'After Alt Text',
+		'After Credit',
+		'Caption',
 	] );
 	expect( fields().map( ( { value } ) => value ) ).toEqual( [
 		BOTH.beforeUrl,
 		'Old',
+		'City archive',
 		BOTH.afterUrl,
 		'New',
+		'Ann',
+		BOTH.captionHtml,
 	] );
 } );
 
@@ -380,6 +401,7 @@ it( 'stores a typed address when the field is left, with the ID 0 and no alt tex
 			beforeUrl: 'https://example.com/typed.jpg',
 			beforeAlt: '',
 			beforeFocus: CENTER,
+			beforeCredit: '',
 		},
 	] );
 } );
@@ -424,14 +446,20 @@ it( 'removes the image when its address is emptied, and keeps the other one', ()
 	type( fields()[ 0 ], '' );
 	leave( fields()[ 0 ] );
 	expect( items ).toEqual( [
-		{ ...BOTH, beforeId: 0, beforeUrl: '', beforeAlt: '' },
+		{
+			...BOTH,
+			beforeId: 0,
+			beforeUrl: '',
+			beforeAlt: '',
+			beforeCredit: '',
+		},
 	] );
 } );
 
 it( 'stores the alt text while it is typed, and shows it without entities', () => {
 	items = [ { ...BOTH, afterAlt: 'Fish &amp; chips' } ];
 	render();
-	expect( fields()[ 3 ].value ).toBe( 'Fish & chips' );
+	expect( fields()[ 4 ].value ).toBe( 'Fish & chips' );
 	type( fields()[ 1 ], 'The old kitchen' );
 	expect( items[ 0 ] ).toEqual( {
 		...BOTH,
@@ -529,16 +557,17 @@ it( 'sets the size, the ratio of one device and the fit of the images', () => {
 it( 'writes the fields of the after image to the after image', () => {
 	items = [ BOTH ];
 	render();
-	type( fields()[ 3 ], 'The new kitchen' );
+	type( fields()[ 4 ], 'The new kitchen' );
 	expect( items ).toEqual( [ { ...BOTH, afterAlt: 'The new kitchen' } ] );
-	type( fields()[ 2 ], 'https://example.com/typed.jpg' );
-	leave( fields()[ 2 ] );
+	type( fields()[ 3 ], 'https://example.com/typed.jpg' );
+	leave( fields()[ 3 ] );
 	expect( items ).toEqual( [
 		{
 			...BOTH,
 			afterId: 0,
 			afterUrl: 'https://example.com/typed.jpg',
 			afterAlt: '',
+			afterCredit: '',
 		},
 	] );
 } );
@@ -604,7 +633,10 @@ it( 'gives each text field a name', () => {
 	).toEqual( [
 		'Before Image URL',
 		'Before Alt Text',
+		'Before Credit',
 		'After Image URL',
 		'After Alt Text',
+		'After Credit',
+		'Caption',
 	] );
 } );
