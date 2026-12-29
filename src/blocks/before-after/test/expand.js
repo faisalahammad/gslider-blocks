@@ -399,6 +399,16 @@ it( 'moves back when something else closes the dialog', () => {
 	expect( figure.firstElementChild ).toBe( frame );
 } );
 
+it( 'stays open when the event of the last closing comes after the next opening', () => {
+	const { frame, dialog, button, close } = add();
+	button.click();
+	close.click();
+	button.click();
+	dialog.dispatchEvent( new window.Event( 'close' ) );
+	expect( dialog.contains( frame ) ).toBe( true );
+	expect( dialog.close ).toHaveBeenCalledTimes( 1 );
+} );
+
 it( 'closes with a press beside the comparison, not with a drag that ends there', () => {
 	const { dialog, button, frame } = add();
 	button.click();

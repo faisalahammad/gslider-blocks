@@ -457,6 +457,29 @@ test( 'a Spotlight has a larger lens in the dialog, and its button and keys work
 	);
 } );
 
+test( 'a large view that is opened again at once stays open', async ( {
+	page,
+} ) => {
+	const { button, dialog } = await at( page, SPOTLIGHT );
+	await button.click();
+	await expect( dialog ).toBeVisible();
+	// The browser sends the `close` event of the first one after this.
+	const isOpen = await dialog.evaluate( async ( element ) => {
+		const closed = new Promise( ( resolve ) =>
+			element.addEventListener( 'close', resolve, { once: true } )
+		);
+		const open = element
+			.closest( 'figure' )
+			.querySelector( '.gslider-before-after-expand' );
+		element.querySelector( '.gslider-before-after-close' ).click();
+		open.click();
+		await closed;
+		return element.open;
+	} );
+	expect( isOpen ).toBe( true );
+	await expect( dialog ).toBeVisible();
+} );
+
 test( 'Side by Side has no large view', async ( { page } ) => {
 	await page.goto( '/before-after-expand/' );
 	const root = page

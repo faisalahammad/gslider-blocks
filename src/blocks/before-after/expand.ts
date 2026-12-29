@@ -309,6 +309,14 @@ const initExpand = ( wrapper: HTMLElement, button: HTMLElement ) => {
 		focusInPlace( button );
 	};
 
+	// Closed by something else. The event comes late: the dialog can be open
+	// again by then.
+	const onClosed = () => {
+		if ( ! dialog.open ) {
+			shut();
+		}
+	};
+
 	// Before the browser closes it, so that the page is never seen without its
 	// comparison.
 	const onCancel = ( event: Event ) => {
@@ -354,8 +362,7 @@ const initExpand = ( wrapper: HTMLElement, button: HTMLElement ) => {
 		[ button, 'click', open ],
 		[ close, 'click', shut ],
 		[ dialog, 'cancel', onCancel ],
-		// Closed by something else.
-		[ dialog, 'close', shut ],
+		[ dialog, 'close', onClosed ],
 		[ dialog, 'pointerdown', onDown ],
 		[ dialog, 'click', onClick ],
 		[ dialog, 'keydown', keep ],
