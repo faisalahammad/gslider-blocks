@@ -1,0 +1,208 @@
+<?php
+/**
+ * Before/After Block Server-Side Renderer.
+ *
+ * Prints two images on top of each other, a native range input and a divider.
+ * The stylesheet cuts the before image at the start position, so the page
+ * shows the comparison without any script.
+ *
+ * @package GSlider\Blocks\BeforeAfter
+ * @since   1.2.6
+ */
+
+namespace GSlider\Blocks\BeforeAfter;
+
+use GSlider\Carousel\AttributeSanitizer;
+use GSlider\Carousel\WrapperBuilder;
+
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
+
+if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
+
+    /**
+     * Renders the `gslider-blocks/before-after` block.
+     *
+     * @since 1.2.6
+     */
+    class BeforeAfterRenderer {
+
+        /**
+         * Where the divider stands before a visitor moves it: the share of the before image, in percent.
+         *
+         * @since 1.2.6
+         *
+         * @var int
+         */
+        private const START_POSITION = 50;
+
+        /**
+         * Renders the block.
+         *
+         * @since 1.2.6
+         *
+         * @param array         $attributes Block attributes.
+         * @param string        $content    Block content (unused, the block is dynamic).
+         * @param WP_Block|null $block      Block instance (unused).
+         * @return string Rendered HTML, or an empty string when no comparison has both images.
+         */
+        public static function render( array $attributes, string $content = '', $block = null ): string {
+            unset( $content, $block );
+
+            $items = isset( $attributes['items'] ) && is_array( $attributes['items'] ) ? $attributes['items'] : array();
+            foreach ( $items as $item ) {
+                $comparison = is_array( $item ) ? self::render_comparison( $item ) : '';
+                if ( '' !== $comparison ) {
+                    return '<div ' . self::wrapper_attributes( $attributes ) . '>' . $comparison . '</div>';
+                }
+            }
+
+            return '';
+        }
+
+        /**
+         * Decides which image a side shows: the attachment, or the stored address when there is none.
+         *
+         * @since 1.2.6
+         *
+         * @param array  $item Stored item.
+         * @param string $side `before` or `after`.
+         * @return array{id: int, url: string, alt: string} The attachment ID, 0 for an image by address;
+         *               the address, empty without an image; and the alt text, of the item or else of the media library.
+         */
+        public static function image_of( array $item, string $side ): array {
+            $item  = ItemDefaults::complete( $item );
+            $id    = $item[ $side . 'Id' ];
+            $alt   = $item[ $side . 'Alt' ];
+            $image = $id > 0 ? wp_get_attachment_image_src( $id, 'full' ) : false;
+
+            if ( $image ) {
+                return array(
+                    'id'  => $id,
+                    'url' => (string) $image[0],
+                    'alt' => '' !== $alt ? $alt : trim( wp_strip_all_tags( (string) get_post_meta( $id, '_wp_attachment_image_alt', true ) ) ),
+                );
+            }
+
+            return array(
+                'id'  => 0,
+                'url' => '' !== esc_url( $item[ $side . 'Url' ] ) ? $item[ $side . 'Url' ] : '',
+                'alt' => $alt,
+            );
+        }
+
+        /**
+         * Renders one comparison.
+         *
+         * @since 1.2.6
+         *
+         * @param array $item Stored item.
+         * @return string The figure, or an empty string when an image is missing.
+         */
+        private static function render_comparison( array $item ): string {
+            $before = self::render_image( $item, 'before' );
+            $after  = self::render_image( $item, 'after' );
+            if ( '' === $before || '' === $after ) {
+                return '';
+            }
+
+            /* translators: {value} is a number from 0 to 100 and stays as it is: how much of the before image shows. */
+            $value_text = __( '{value}% before', 'gslider-blocks' );
+
+            $output  = '<figure class="gslider-before-after"><div class="gslider-before-after-frame">';
+            $output .= $before . $after;
+            $output .= '<span class="gslider-before-after-label is-before">' . esc_html( __( 'Before', 'gslider-blocks' ) ) . '</span>';
+            $output .= '<span class="gslider-before-after-label is-after">' . esc_html( __( 'After', 'gslider-blocks' ) ) . '</span>';
+            // The divider follows the input: the focus ring of the handle needs this order.
+            $output .= '<input type="range" class="gslider-before-after-range" min="0" max="100" step="1" value="' . esc_attr( (string) self::START_POSITION ) . '"';
+            $output .= ' aria-label="' . esc_attr( __( 'Compare before and after', 'gslider-blocks' ) ) . '"';
+            $output .= ' aria-valuetext="' . esc_attr( str_replace( '{value}', (string) self::START_POSITION, $value_text ) ) . '"';
+            $output .= ' data-value-text="' . esc_attr( $value_text ) . '">';
+            $output .= '<div class="gslider-before-after-divider" aria-hidden="true"><span class="gslider-before-after-handle"></span></div>';
+            $output .= '</div></figure>';
+
+            return $output;
+        }
+
+        /**
+         * Renders the image of one side.
+         *
+         * @since 1.2.6
+         *
+         * @param array  $item Stored item.
+         * @param string $side `before` or `after`.
+         * @return string The image, or an empty string without one.
+         */
+        private static function render_image( array $item, string $side ): string {
+            $image = self::image_of( $item, $side );
+            $class = 'gslider-before-after-image is-' . $side;
+
+            if ( $image['id'] > 0 ) {
+                $attr = array(
+                    'class'     => $class,
+                    'loading'   => 'lazy',
+                    'decoding'  => 'async',
+                    'draggable' => 'false',
+                    'alt'       => $image['alt'],
+                );
+                // WordPress adds "auto" to the sizes of a lazy image. Without a width and a height,
+                // as for an SVG, the browser would then ignore the ratio the file has.
+                $source = wp_get_attachment_image_src( $image['id'], 'full' );
+                if ( ! empty( $source[1] ) && ! empty( $source[2] ) ) {
+                    $attr['sizes'] = self::image_sizes();
+                }
+
+                return (string) wp_get_attachment_image( $image['id'], 'full', false, $attr );
+            }
+
+            if ( '' === $image['url'] ) {
+                return '';
+            }
+
+            return '<img src="' . esc_url( $image['url'] ) . '" class="' . esc_attr( $class ) . '" alt="' . esc_attr( $image['alt'] ) . '" loading="lazy" decoding="async" draggable="false">';
+        }
+
+        /**
+         * The `sizes` of a library image: how wide the comparison stands on the page.
+         *
+         * @since 1.2.6
+         *
+         * @return string Value of the attribute.
+         */
+        private static function image_sizes(): string {
+            return '100vw';
+        }
+
+        /**
+         * Builds the attributes of the wrapper.
+         *
+         * @since 1.2.6
+         *
+         * @param array $attributes Block attributes.
+         * @return string Escaped attribute string.
+         */
+        private static function wrapper_attributes( array $attributes ): string {
+            $block_id  = $attributes['blockId'] ?? '';
+            $global_id = $attributes['globalID'] ?? '';
+            $classes   = array(
+                'gslider-before-after-wrapper',
+                is_string( $block_id ) ? sanitize_html_class( $block_id ) : '',
+                'is-type-wipe',
+                AttributeSanitizer::sanitize_global_classes( $attributes['globalClass'] ?? '' ),
+            );
+
+            // The stylesheet takes the one that fits the screen. Always with the percent sign.
+            $start = array();
+            foreach ( array( 'desktop', 'tablet', 'mobile' ) as $device ) {
+                $start[] = '--gslider-ba-start-' . $device . ':' . self::START_POSITION . '%';
+            }
+
+            return WrapperBuilder::attributes(
+                $classes,
+                array( 'style' => implode( ';', $start ) ),
+                is_string( $global_id ) ? sanitize_html_class( $global_id ) : ''
+            );
+        }
+    }
+}

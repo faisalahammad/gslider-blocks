@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-29T05:53:00+00:00\n"
+"POT-Creation-Date: 2026-12-29T06:06:38+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.11.0\n"
 "X-Domain: gslider-blocks\n"
@@ -197,6 +197,23 @@ msgid "GSlider Blocks could not read %d SVG file in your Media Library, so it wa
 msgid_plural "GSlider Blocks could not read %d SVG files in your Media Library, so they were not checked."
 msgstr[0] ""
 msgstr[1] ""
+
+#. translators: {value} is a number from 0 to 100 and stays as it is: how much of the before image shows.
+#: includes/Blocks/BeforeAfter/BeforeAfterRenderer.php:111
+msgid "{value}% before"
+msgstr ""
+
+#: includes/Blocks/BeforeAfter/BeforeAfterRenderer.php:115
+msgid "Before"
+msgstr ""
+
+#: includes/Blocks/BeforeAfter/BeforeAfterRenderer.php:116
+msgid "After"
+msgstr ""
+
+#: includes/Blocks/BeforeAfter/BeforeAfterRenderer.php:119
+msgid "Compare before and after"
+msgstr ""
 
 #: includes/Blocks/ImageSlider/SliderLabels.php:96
 #: includes/Blocks/ImageSlider/SliderLabels.php:162
