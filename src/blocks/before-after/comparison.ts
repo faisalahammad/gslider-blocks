@@ -9,7 +9,7 @@ import followMouse from './hover';
 import {
 	directionOfTravel,
 	dragToValue,
-	edgesOf,
+	pictureEdges,
 	pointToValue,
 	START_POSITION,
 } from './position';
@@ -135,7 +135,7 @@ export const initComparison = ( wrapper: HTMLElement ): ( () => void ) => {
 		return {
 			isVertical,
 			direction,
-			edges: edgesOf( frame.getBoundingClientRect(), isVertical ),
+			edges: pictureEdges( frame, isVertical ),
 		};
 	};
 
@@ -176,7 +176,7 @@ export const initComparison = ( wrapper: HTMLElement ): ( () => void ) => {
 		if ( ! from.isVertical ) {
 			return false;
 		}
-		const edges = edgesOf( frame.getBoundingClientRect(), true );
+		const edges = pictureEdges( frame, true );
 		const shift = edges.left - from.edges.left;
 		from.edges = edges;
 		if ( from.hold ) {

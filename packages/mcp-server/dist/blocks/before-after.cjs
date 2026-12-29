@@ -531,6 +531,64 @@ var imageAttributes = {
 };
 var imageAttributes_default = imageAttributes;
 
+// ../../src/blocks/before-after/attributes/frameAttributes.ts
+var frameAttributes = {
+  /** Empty has no limit of its own */
+  frameMaxWidth: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  frameMaxWidthUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
+  frameBorderRadiusUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
+  frameBorderRadiusDesktop: {
+    type: "object",
+    default: { top: "", right: "", bottom: "", left: "" }
+  },
+  frameBorderRadiusDesktopCssStyle: { type: "string", default: "" },
+  frameBorderRadiusTablet: {
+    type: "object",
+    default: { top: "", right: "", bottom: "", left: "" }
+  },
+  frameBorderRadiusTabletCssStyle: { type: "string", default: "" },
+  frameBorderRadiusMobile: {
+    type: "object",
+    default: { top: "", right: "", bottom: "", left: "" }
+  },
+  frameBorderRadiusMobileCssStyle: { type: "string", default: "" },
+  frameBorderRadiusLink: { type: "boolean", default: true },
+  frameBorder: { type: "string", default: "none" },
+  frameBorderColor: { type: "string", default: "" },
+  frameBorderUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
+  frameBorderDesktop: {
+    type: "object",
+    default: { top: "", right: "", bottom: "", left: "" }
+  },
+  frameBorderDesktopCssStyle: { type: "string", default: "" },
+  frameBorderTablet: {
+    type: "object",
+    default: { top: "", right: "", bottom: "", left: "" }
+  },
+  frameBorderTabletCssStyle: { type: "string", default: "" },
+  frameBorderMobile: {
+    type: "object",
+    default: { top: "", right: "", bottom: "", left: "" }
+  },
+  frameBorderMobileCssStyle: { type: "string", default: "" },
+  frameBorderLink: { type: "boolean", default: true },
+  frameBoxShadowValues: { type: "array", default: [] },
+  frameBoxShadowCssValue: { type: "string", default: "" }
+};
+var frameAttributes_default = frameAttributes;
+
 // ../../src/blocks/before-after/attributes/itemsAttributes.ts
 var itemsAttributes = {
   items: {
@@ -622,6 +680,7 @@ var attributes = {
   ...labelAttributes_default,
   ...handleAttributes_default,
   ...imageAttributes_default,
+  ...frameAttributes_default,
   ...globalAttributes2
 };
 var attributes_default = attributes;
@@ -746,6 +805,47 @@ var buildGlobalStyles = (attributes2, device) => {
   ].join(" ");
 };
 
+// ../../src/blocks/before-after/styling/buildFrameStyles.ts
+var upright = (borderWidth = "") => {
+  const sides = borderWidth.trim().split(/\s+/);
+  return sides.length === 4 ? `calc(${sides[0]} + ${sides[2]})` : "";
+};
+var buildFrameStyles = (attributes2, device) => {
+  const isDesktop = device === "Desktop";
+  const hasBorder = !!attributes2.frameBorder && attributes2.frameBorder !== "none";
+  const maxWidth = attributes2.frameMaxWidth?.[device];
+  const borderRadius = {
+    Desktop: attributes2.frameBorderRadiusDesktopCssStyle,
+    Tablet: attributes2.frameBorderRadiusTabletCssStyle,
+    Mobile: attributes2.frameBorderRadiusMobileCssStyle
+  }[device];
+  const borderWidth = {
+    Desktop: attributes2.frameBorderDesktopCssStyle,
+    Tablet: attributes2.frameBorderTabletCssStyle,
+    Mobile: attributes2.frameBorderMobileCssStyle
+  }[device];
+  return rule(
+    `.${attributes2.blockId}.gslider-before-after-wrapper .gslider-before-after-frame`,
+    [
+      // A width of 0 would hide the comparison. It is no limit, as for PHP.
+      // And a frame with a ratio and a smallest height could leave the page.
+      maxWidth && Number(maxWidth) !== 0 ? declare(
+        "max-width",
+        `min(100%, ${maxWidth}${attributes2.frameMaxWidthUnits?.[device] || "px"})`
+      ) : "",
+      declare("border-radius", borderRadius),
+      isDesktop && hasBorder ? declare("border-style", attributes2.frameBorder) : "",
+      declare("border-width", borderWidth),
+      hasBorder ? declare("--gslider-ba-frame-border", upright(borderWidth)) : "",
+      isDesktop ? declare("border-color", attributes2.frameBorderColor) : "",
+      isDesktop ? declare(
+        "box-shadow",
+        shadow(attributes2.frameBoxShadowCssValue)
+      ) : ""
+    ]
+  );
+};
+
 // ../../src/carousel/styling/styleHelpers.ts
 var buildTypographyCss = (attributes2, prefix, device = "Desktop", textDecorationImportant = false) => {
   const fontFamily = attributes2[`${prefix}FontFamily`];
@@ -856,7 +956,8 @@ var rulesFor = (attributes2, device) => [
   buildGlobalStyles(attributes2, device),
   buildLabelStyles(attributes2, device),
   buildHandleStyles(attributes2, device),
-  buildImageStyles(attributes2, device)
+  buildImageStyles(attributes2, device),
+  buildFrameStyles(attributes2, device)
 ].join(" ").trim();
 var generateBeforeAfterStyle = (attributes2) => {
   const desktop = rulesFor(attributes2, "Desktop");

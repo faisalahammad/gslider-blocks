@@ -11,6 +11,7 @@
 import allDefinitions from '../../attributes';
 import labelDefinitions from '../../attributes/labelAttributes';
 import handleDefinitions from '../../attributes/handleAttributes';
+import frameDefinitions from '../../attributes/frameAttributes';
 import {
 	attributeSets,
 	DEVICES,
@@ -34,12 +35,17 @@ export const { defaults } = attributeSets( allDefinitions, BLOCK_ID, {} );
 // A group of settings that came later has sets of its own, so that the files of
 // the first cases stay as they are.
 const sets = attributeSets(
-	without( allDefinitions, { ...handleDefinitions, ...labelDefinitions } ),
+	without( allDefinitions, {
+		...handleDefinitions,
+		...labelDefinitions,
+		...frameDefinitions,
+	} ),
 	BLOCK_ID,
 	{}
 );
 const handle = attributeSets( handleDefinitions, BLOCK_ID, {} );
 const labels = attributeSets( labelDefinitions, BLOCK_ID, {} );
+const frame = attributeSets( frameDefinitions, BLOCK_ID, {} );
 const { shown, empty, withoutDevices, onlyOn, everyBackground } = sets;
 
 export default [
@@ -142,5 +148,59 @@ export default [
 	{
 		name: 'ratio-same-again',
 		attributes: { ...defaults, ...ratio( '16/9', '16/9', '1/1' ) },
+	},
+
+	{ name: 'frame', attributes: { ...defaults, ...frame.shown } },
+	...DEVICES.map( ( device ) => ( {
+		name: `frame-only-${ device.toLowerCase() }`,
+		attributes: {
+			...defaults,
+			...frame.shown,
+			...frame.onlyOn( device ),
+		},
+	} ) ),
+	...Object.entries( {
+		'max-width': /^frameMaxWidth/,
+		radius: /^frameBorderRadius/,
+		'border-width': /^frameBorder(Units|Desktop|Tablet|Mobile)/,
+		'border-style': /^frameBorder$/,
+		'border-color': /^frameBorderColor$/,
+		shadow: /^frameBoxShadow/,
+	} ).map( ( [ name, pattern ] ) => ( {
+		name: `frame-${ name }`,
+		attributes: { ...defaults, ...frame.partOfShown( pattern ) },
+	} ) ),
+	{
+		name: 'frame-border-width-sides',
+		attributes: {
+			...defaults,
+			frameBorder: 'solid',
+			frameBorderDesktopCssStyle: '1px 2px 30px 4px',
+		},
+	},
+	{
+		// The reset button of the control stores a shadow of no size.
+		name: 'frame-shadow-reset',
+		attributes: {
+			...defaults,
+			frameBoxShadowCssValue: '0px 0px 0px 0px ',
+		},
+	},
+	{
+		name: 'frame-border-none',
+		attributes: { ...defaults, ...frame.shown, frameBorder: 'none' },
+	},
+	{
+		// A width of 0 would hide the comparison.
+		name: 'frame-max-width-zero',
+		attributes: {
+			...defaults,
+			frameMaxWidth: { Desktop: '600', Tablet: '0', Mobile: 0 },
+			frameMaxWidthUnits: { Desktop: 'px' },
+		},
+	},
+	{
+		name: 'frame-without-devices',
+		attributes: { ...defaults, ...frame.withoutDevices },
 	},
 ];

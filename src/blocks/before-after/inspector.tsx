@@ -13,6 +13,7 @@ import HandlePanel from './inspector/general/HandlePanel';
 import ImageSettingsPanel from './inspector/general/ImageSettingsPanel';
 import ImagesPanel from './inspector/general/ImagesPanel';
 import LabelsPanel from './inspector/general/LabelsPanel';
+import FrameStylePanel from './inspector/styles/FrameStylePanel';
 import HandleStylePanel from './inspector/styles/HandleStylePanel';
 import LabelsStylePanel from './inspector/styles/LabelsStylePanel';
 import type { Device, InspectorProps } from './types';
@@ -30,7 +31,7 @@ const Inspector = ( { attributes, setAttributes }: InspectorProps ) => {
 	const togglePanel = ( panel: string ) =>
 		setOpenPanel( ( open ) => ( open === panel ? null : panel ) );
 	const [ openStylePanel, setOpenStylePanel ] = useState< string | null >(
-		'handle'
+		'frame'
 	);
 	const toggleStylePanel = ( panel: string ) =>
 		setOpenStylePanel( ( open ) => ( open === panel ? null : panel ) );
@@ -78,6 +79,12 @@ const Inspector = ( { attributes, setAttributes }: InspectorProps ) => {
 			}
 			styleControls={
 				<>
+					<FrameStylePanel
+						attributes={ attributes }
+						setAttributes={ setAttributes }
+						openPanel={ openStylePanel }
+						onTogglePanel={ toggleStylePanel }
+					/>
 					<HandleStylePanel
 						attributes={ attributes }
 						setAttributes={ setAttributes }

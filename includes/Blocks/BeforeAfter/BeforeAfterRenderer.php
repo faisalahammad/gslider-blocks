@@ -276,8 +276,10 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
                 $height = (int) ( $file['height'] ?? $source[2] ?? 0 );
                 // WordPress adds "auto" to the sizes of a lazy image. Without a width and a height,
                 // as for an SVG, the browser would then ignore the ratio the file has.
+                $widths = array();
                 if ( $width > 0 && $height > 0 ) {
-                    $attr['sizes'] = self::image_sizes( $attributes, $width / $height );
+                    $widths        = self::image_widths( $attributes, $width / $height );
+                    $attr['sizes'] = self::image_sizes( $attributes, $widths );
                 }
                 if ( '' !== $style ) {
                     $attr['style'] = $style;
@@ -288,7 +290,7 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
                 }
 
                 $html = (string) wp_get_attachment_image( $image['id'], $file ? $size : 'full', false, $attr );
-                if ( '100vw' === ( $attr['sizes'] ?? '100vw' ) ) {
+                if ( ! $widths || max( $widths ) <= 100 ) {
                     return $html;
                 }
 
@@ -333,30 +335,56 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
         }
 
         /**
-         * The `sizes` of a library image: how wide it is drawn on each device.
+         * How wide a library image is drawn on each device, in percent of its frame.
          *
          * @since 1.2.6
          *
          * @param array $attributes  Block attributes.
          * @param float $image_ratio Width of the image by its height.
-         * @return string Value of the attribute.
+         * @return array<string, int> 100, or more for an image that a narrower frame cuts at its sides.
          */
-        private static function image_sizes( array $attributes, float $image_ratio ): string {
+        private static function image_widths( array $attributes, float $image_ratio ): array {
             $is_cut = 'contain' !== ( $attributes['imageFit'] ?? '' );
             $widths = array();
             foreach ( self::frame_ratios( $attributes ) as $device => $ratio ) {
                 // An image that fills a narrower frame is as high as the frame, and wider than it.
                 $wider             = $is_cut && $ratio > 0 ? max( 1, $image_ratio / $ratio ) : 1;
-                $widths[ $device ] = (int) ceil( round( 100 * $wider, 2 ) ) . 'vw';
+                $widths[ $device ] = (int) ceil( round( 100 * $wider, 2 ) );
+            }
+            return $widths;
+        }
+
+        /**
+         * The `sizes` of a library image. Only a largest width in px makes the frame narrower than the window.
+         *
+         * @since 1.2.6
+         *
+         * @param array              $attributes   Block attributes.
+         * @param array<string, int> $image_widths Width of the image on each device, in percent of the frame.
+         * @return string Value of the attribute.
+         */
+        private static function image_sizes( array $attributes, array $image_widths ): string {
+            $widths = $attributes['frameMaxWidth'] ?? array();
+            $units  = $attributes['frameMaxWidthUnits'] ?? array();
+            $limit  = 0;
+            $sizes  = array();
+            foreach ( $image_widths as $device => $percent ) {
+                $width = is_array( $widths ) ? $widths[ $device ] ?? '' : '';
+                // A device without a width has the one of the next larger device, as in the stylesheet.
+                if ( ( is_string( $width ) || is_int( $width ) || is_float( $width ) ) && preg_match( '/^\d+(\.\d+)?$/D', (string) $width ) && (float) $width > 0 ) {
+                    $unit  = is_array( $units ) ? $units[ $device ] ?? '' : '';
+                    $limit = in_array( $unit, array( '', 'px' ), true ) ? (float) $width : 0;
+                }
+                $sizes[ $device ] = $limit > 0 ? "min({$percent}vw, " . (int) ceil( round( $limit * $percent / 100, 2 ) ) . 'px)' : $percent . 'vw';
             }
 
             // The browser takes the first one that fits. The media queries are the ones of the stylesheet.
-            $value = $widths['Desktop'];
-            if ( $widths['Tablet'] !== $widths['Desktop'] ) {
-                $value = '(max-width: 1024px) ' . $widths['Tablet'] . ', ' . $value;
+            $value = $sizes['Desktop'];
+            if ( $sizes['Tablet'] !== $sizes['Desktop'] ) {
+                $value = '(max-width: 1024px) ' . $sizes['Tablet'] . ', ' . $value;
             }
-            if ( $widths['Mobile'] !== $widths['Tablet'] ) {
-                $value = '(max-width: 767px) ' . $widths['Mobile'] . ', ' . $value;
+            if ( $sizes['Mobile'] !== $sizes['Tablet'] ) {
+                $value = '(max-width: 767px) ' . $sizes['Mobile'] . ', ' . $value;
             }
             return $value;
         }

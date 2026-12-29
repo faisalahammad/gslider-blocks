@@ -64,7 +64,15 @@ class Comparison {
 			( root, [ edge, isVertical, isMirrored ] ) => {
 				const find = ( name ) =>
 					root.querySelector( `.gslider-before-after-${ name }` );
-				const box = find( 'frame' ).getBoundingClientRect();
+				const outer = find( 'frame' );
+				const { left, top } = outer.getBoundingClientRect();
+				// Without the border.
+				const box = {
+					left: left + outer.clientLeft,
+					top: top + outer.clientTop,
+					width: outer.clientWidth,
+					height: outer.clientHeight,
+				};
 				const length = isVertical ? box.height : box.width;
 				// Counts from the side of the before image.
 				const turn = ( place ) =>
@@ -139,7 +147,15 @@ class Comparison {
 	 * @return {Promise<number[]>} Place in the window.
 	 */
 	async point( across, down = 25 ) {
-		const box = await this.frame.boundingBox();
+		const box = await this.frame.evaluate( ( frame ) => {
+			const { left, top } = frame.getBoundingClientRect();
+			return {
+				x: left + frame.clientLeft,
+				y: top + frame.clientTop,
+				width: frame.clientWidth,
+				height: frame.clientHeight,
+			};
+		} );
 		return [
 			box.x + ( box.width * across ) / 100,
 			box.y + ( box.height * down ) / 100,
@@ -1010,5 +1026,47 @@ test( 'before-after: the browser loads a file as wide as the image is drawn', as
 			file: expect.stringMatching( file ),
 			isAuto,
 		} );
+	}
+} );
+
+test( 'before-after: a frame with a width, corners and a border', async ( {
+	page,
+} ) => {
+	for ( const openPage of [ open, openRightToLeft ] ) {
+		const comparison = await openPage( page, 'before-after-frame' );
+		const frame = await comparison.frame.boundingBox();
+		const root = await comparison.root.boundingBox();
+		expect( root.width ).toBeGreaterThan( 610 );
+		expect( frame.width ).toBeCloseTo( 600, 0 );
+		expect( frame.x + 300 ).toBeCloseTo( root.x + root.width / 2, 0 );
+
+		// The inner corners have a radius of 14px.
+		const corners = await comparison.frame.evaluate( ( element ) => {
+			const box = element.getBoundingClientRect();
+			const isImageAt = ( inset ) =>
+				[ box.left + inset, box.right - inset ].flatMap( ( x ) =>
+					[ box.top + inset, box.bottom - inset ].map( ( y ) =>
+						document
+							.elementsFromPoint( x, y )
+							.some( ( { classList } ) =>
+								classList.contains(
+									'gslider-before-after-image'
+								)
+							)
+					)
+				);
+			return [ isImageAt( 12 ), isImageAt( 18 ) ];
+		} );
+		expect( corners ).toEqual( [
+			[ false, false, false, false ],
+			[ true, true, true, true ],
+		] );
+
+		if ( openPage === open ) {
+			// The border is no part of the way.
+			await page.mouse.click( ...( await comparison.point( 10 ) ) );
+			await comparison.expectAt( 10 );
+			await comparison.drag( 50, 90 );
+		}
 	}
 } );

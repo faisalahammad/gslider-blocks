@@ -10,6 +10,7 @@
  * `.gslider-before-after-frame`, as the stylesheet does.
  */
 
+import { buildFrameStyles } from './styling/buildFrameStyles';
 import { buildGlobalStyles } from './styling/buildGlobalStyles';
 import { buildLabelStyles } from './styling/buildLabelStyles';
 import { buildHandleStyles } from './styling/buildHandleStyles';
@@ -29,6 +30,7 @@ const rulesFor = ( attributes: BeforeAfterAttributes, device: Device ) =>
 		buildLabelStyles( attributes, device ),
 		buildHandleStyles( attributes, device ),
 		buildImageStyles( attributes, device ),
+		buildFrameStyles( attributes, device ),
 	]
 		.join( ' ' )
 		.trim();

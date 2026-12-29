@@ -14,18 +14,49 @@ const REACH = 8;
 /** Where the way of a drag to the end begins to stretch, in px from the edge. */
 const STRETCH = 48;
 
+/**
+ * The two edges of the picture that the divider goes between. For one that goes
+ * up and down, `left` is the top and `right` the bottom.
+ */
 export type Edges = Pick< DOMRect, 'left' | 'right' >;
 
 /**
- * The edges of the way of the divider. An up/down divider is measured like a
- * left/right one that is turned: its place is `clientY`, its left edge the top.
+ * The edges of the picture in the window. The border of the frame is outside of
+ * them, as the stylesheet counts the position from its inner edge. An up/down
+ * divider is measured like a left/right one that is turned: its place is
+ * `clientY`, its left edge the top.
  *
- * @param rect       The frame, as `getBoundingClientRect()` gives it.
- * @param isVertical Whether the divider goes up and down.
- * @return Edges for the functions below.
+ * @param frame        The frame.
+ * @param [isVertical] Whether the divider goes up and down.
+ * @return Edges for the functions below, in px.
  */
-export const edgesOf = ( rect: DOMRect, isVertical: boolean ): Edges =>
-	isVertical ? { left: rect.top, right: rect.bottom } : rect;
+export const pictureEdges = (
+	frame: HTMLElement,
+	isVertical = false
+): Edges => {
+	const rect = frame.getBoundingClientRect();
+	const [ start, end, border, inner, outer ] = isVertical
+		? [
+				rect.top,
+				rect.bottom,
+				frame.clientTop,
+				frame.clientHeight,
+				frame.offsetHeight,
+		  ]
+		: [
+				rect.left,
+				rect.right,
+				frame.clientLeft,
+				frame.clientWidth,
+				frame.offsetWidth,
+		  ];
+	// A theme can show the whole block larger or smaller than it is.
+	const scale = outer ? ( end - start ) / outer : 1;
+	return {
+		left: start + border * scale,
+		right: end - ( outer - border - inner ) * scale,
+	};
+};
 
 /** How a handle is held. Its center is seldom hit exactly. */
 export interface Hold {
@@ -39,7 +70,7 @@ export interface Hold {
  * Measures a place from the edge that is 0: in a right-to-left frame the right one.
  *
  * @param x           Place from the left edge of the window, in px.
- * @param frame       The frame, as `getBoundingClientRect()` gives it.
+ * @param frame       The picture, as `pictureEdges()` gives it.
  * @param frame.left
  * @param frame.right
  * @param direction   Direction of the frame.
@@ -55,7 +86,7 @@ const toPercent = ( place: number, { left, right }: Edges ) =>
  * Turns a point into the share of the before image.
  *
  * @param x         Place from the left edge of the window, in px.
- * @param frame     The frame, as `getBoundingClientRect()` gives it.
+ * @param frame     The picture, as `pictureEdges()` gives it.
  * @param direction Direction of the frame.
  * @return A number from 0 to 100.
  */
@@ -84,7 +115,7 @@ const towardsEdge = ( passed: number, start: number, distance: number ) => {
  * reaches both ends however the handle is held, and never jumps.
  *
  * @param x         Place from the left edge of the window, in px.
- * @param frame     The frame, as `getBoundingClientRect()` gives it.
+ * @param frame     The picture, as `pictureEdges()` gives it.
  * @param direction Direction of the frame.
  * @param hold      How the handle is held. A drag on the picture has none: the
  *                  divider goes to the pointer.

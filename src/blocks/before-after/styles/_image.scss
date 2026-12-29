@@ -40,7 +40,9 @@ $smallest: 56px;
 @mixin styles {
 
 	.gslider-before-after-frame {
-		min-height: $smallest;
+
+		/* Of the picture: the height of the frame counts with its border. */
+		min-height: calc(#{$smallest} + var(--gslider-ba-frame-border, 0px));
 
 		/* With a ratio, the smallest height would make the frame wider. */
 		max-width: 100%;

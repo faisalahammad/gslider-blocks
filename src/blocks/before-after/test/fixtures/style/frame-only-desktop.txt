@@ -1,0 +1,1 @@
+.gslider-before-after-test0001.gslider-before-after-wrapper .gslider-before-after-frame { max-width: min(100%, d-frameMaxWidthd-frameMaxWidthUnits); border-radius: s-frameBorderRadiusDesktopCssStyle; border-style: s-frameBorder; border-width: s-frameBorderDesktopCssStyle; border-color: s-frameBorderColor; box-shadow: s-frameBoxShadowCssValue; }

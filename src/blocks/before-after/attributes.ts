@@ -3,6 +3,7 @@ import sharedGlobalAttributes from '@Carousel/attributes/globalAttributes';
 import comparisonAttributes from './attributes/comparisonAttributes';
 import handleAttributes from './attributes/handleAttributes';
 import imageAttributes from './attributes/imageAttributes';
+import frameAttributes from './attributes/frameAttributes';
 import itemsAttributes from './attributes/itemsAttributes';
 import labelAttributes from './attributes/labelAttributes';
 
@@ -20,6 +21,7 @@ const attributes = {
 	...labelAttributes,
 	...handleAttributes,
 	...imageAttributes,
+	...frameAttributes,
 	...globalAttributes,
 };
 

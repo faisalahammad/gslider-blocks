@@ -103,7 +103,7 @@ const backgroundStyles = ( background: Background, device: Device ) => {
  * @param value CSS value of the control.
  * @return The value, or nothing for a shadow of no size.
  */
-const shadow = ( value?: string ) =>
+export const shadow = ( value?: string ) =>
 	/^\s*(?:-?0(?:px)?\s*){4}$/.test( value ?? '' ) ? '' : value;
 
 /**

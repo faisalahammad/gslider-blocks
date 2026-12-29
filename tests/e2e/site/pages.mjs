@@ -1753,6 +1753,26 @@ const PAGES = {
 				} )
 		),
 	],
+	'before-after-frame': [
+		comparison( {
+			frameMaxWidth: { Desktop: '600', Tablet: '', Mobile: '' },
+			frameBorderRadiusDesktop: {
+				top: '24',
+				right: '24',
+				bottom: '24',
+				left: '24',
+			},
+			frameBorderRadiusDesktopCssStyle: '24px 24px 24px 24px',
+			frameBorder: 'solid',
+			frameBorderDesktop: {
+				top: '10',
+				right: '10',
+				bottom: '10',
+				left: '10',
+			},
+			frameBorderDesktopCssStyle: '10px 10px 10px 10px',
+		} ),
+	],
 	'two-sliders': [
 		[ 'post-carousel', POSTS ],
 		[ 'product-carousel', PRODUCTS ],

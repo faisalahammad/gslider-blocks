@@ -1,0 +1,8 @@
+/*
+ * The frame. Its width, corners, border and shadow are in the style the block
+ * saves; a width counts with the border and stands in the middle.
+ */
+.gslider-before-after-wrapper .gslider-before-after-frame {
+	box-sizing: border-box;
+	margin-inline: auto;
+}

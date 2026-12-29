@@ -324,6 +324,7 @@ class BeforeAfterRendererTest {
 		$this->test_start_position();
 		$this->test_move_on();
 		$this->test_library_images();
+		$this->test_frame_max_width();
 		$this->test_fallback();
 		$this->test_missing_images();
 		$this->test_image_of_a_side();
@@ -602,6 +603,11 @@ class BeforeAfterRendererTest {
 		$this->assert_same( 'auto, 100vw', $sizes( array( '9/16', '', '' ), array( 'imageFit' => 'contain' ) ), 'Contain draws no image wider than the frame' );
 		$this->assert_same( '178vw', $sizes( array( '9/16', '', '' ), array( 'imageSize' => 'thumbnail' ) ), 'The shape of the chosen file counts' );
 
+		$width = array( 'frameMaxWidth' => array( 'Desktop' => 600 ) );
+		$this->assert_same( 'min(317vw, 1902px)', $sizes( array( '9/16', '', '' ), $width ), 'A cut image in a frame with a largest width' );
+		$this->assert_same( '(max-width: 767px) min(317vw, 1902px), min(100vw, 600px)', $sizes( array( '', '', '9/16' ), $width ), 'Cut on the phone only' );
+		$this->assert_same( 'auto, min(100vw, 600px)', $sizes( array( '9/16', '', '' ), array( 'imageFit' => 'contain' ) + $width ), 'A largest width alone keeps "auto"' );
+
 		$image = '<img loading="lazy" sizes="auto, 317vw">';
 		$this->assert_same( '<img loading="lazy" sizes="317vw">', ResponsiveImages::remove_auto_size( $image ), 'WordPress cannot put "auto" before such a width' );
 		$image = '<img loading="lazy" sizes="auto, 100vw">';
@@ -639,6 +645,38 @@ class BeforeAfterRendererTest {
 		}
 		foreach ( array( '16/9', array( '16/9' ), array( 'Desktop' => array( '16/9' ) ), null ) as $value ) {
 			$this->assert_same( '', $classes( array( 'aspectRatio' => $value, 'imageFit' => array( 'contain' ) ) ), 'Another shape: ' . json_encode( $value ) );
+		}
+	}
+
+	/**
+	 * How wide the browser is told a library image is, in a frame with a largest width.
+	 *
+	 * @return void
+	 */
+	public function test_frame_max_width(): void {
+		$px    = array( 'Desktop' => 'px', 'Tablet' => 'px', 'Mobile' => 'px' );
+		$cases = array(
+			'no width'                      => array( array( 'Desktop' => '', 'Tablet' => '', 'Mobile' => '' ), $px, '100vw' ),
+			'a width for every device'      => array( array( 'Desktop' => '600', 'Tablet' => '', 'Mobile' => '' ), $px, 'min(100vw, 600px)' ),
+			'a width of its own for each'   => array( array( 'Desktop' => 900.0, 'Tablet' => 600.5, 'Mobile' => '300' ), $px, '(max-width: 767px) min(100vw, 300px), (max-width: 1024px) min(100vw, 601px), min(100vw, 900px)' ),
+			'a width from the tablet on'    => array( array( 'Desktop' => '', 'Tablet' => '500', 'Mobile' => '' ), $px, '(max-width: 1024px) min(100vw, 500px), 100vw' ),
+			'a width on the phone only'     => array( array( 'Desktop' => '', 'Tablet' => '', 'Mobile' => '300' ), $px, '(max-width: 767px) min(100vw, 300px), 100vw' ),
+			'another unit'                  => array( array( 'Desktop' => '50', 'Tablet' => '', 'Mobile' => '' ), array( 'Desktop' => '%' ) + $px, '100vw' ),
+			'another unit on the tablet'    => array( array( 'Desktop' => '600', 'Tablet' => '80', 'Mobile' => '300' ), array( 'Tablet' => 'vw' ) + $px, '(max-width: 767px) min(100vw, 300px), (max-width: 1024px) 100vw, min(100vw, 600px)' ),
+			'a width without a unit'        => array( array( 'Desktop' => '600' ), array(), 'min(100vw, 600px)' ),
+			'a width of 0, which is no one' => array( array( 'Desktop' => '600', 'Tablet' => '0', 'Mobile' => 0 ), $px, 'min(100vw, 600px)' ),
+			'a value that is no number'     => array( array( 'Desktop' => '1px" onload="x', 'Tablet' => array( 5 ), 'Mobile' => "300\n" ), $px, '100vw' ),
+			'values of another shape'       => array( 'x', 5, '100vw' ),
+		);
+		foreach ( $cases as $name => $case ) {
+			$html = $this->render(
+				array( 'beforeId' => 12, 'afterId' => 12 ),
+				array( 'frameMaxWidth' => $case[0], 'frameMaxWidthUnits' => $case[1] )
+			);
+			foreach ( array( 'before', 'after' ) as $side ) {
+				preg_match( '/ sizes="([^"]*)"/', $this->image( $html, $side ), $match );
+				$this->assert_same( 'auto, ' . $case[2], $match[1] ?? null, "The sizes of the {$side} image with {$name}" );
+			}
 		}
 	}
 

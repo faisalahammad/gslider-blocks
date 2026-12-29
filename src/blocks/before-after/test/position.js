@@ -1,7 +1,12 @@
 /**
  * The math of the divider.
  */
-import { directionOfTravel, dragToValue, pointToValue } from '../position';
+import {
+	directionOfTravel,
+	dragToValue,
+	pictureEdges,
+	pointToValue,
+} from '../position';
 
 /** A frame that starts 100px from the left and is 400px wide. */
 const FRAME = { left: 100, right: 500 };
@@ -131,5 +136,74 @@ describe( 'directionOfTravel', () => {
 		[ 20, 20, 'across' ],
 	] )( 'after %ipx sideways and %ipx down: %s', ( x, y, direction ) => {
 		expect( directionOfTravel( x, y ) ).toBe( direction );
+	} );
+} );
+
+describe( 'pictureEdges', () => {
+	/**
+	 * A frame that starts 100px from the left.
+	 *
+	 * @param {number} width   Its width with the border.
+	 * @param {number} start   Border on the left.
+	 * @param {number} end     Border on the right.
+	 * @param {number} [scale] How large it is shown.
+	 * @return {Object} What the function reads of the element.
+	 */
+	const frame = ( width, start, end, scale = 1 ) => ( {
+		getBoundingClientRect: () => ( {
+			left: 100,
+			right: 100 + width * scale,
+		} ),
+		offsetWidth: width,
+		clientLeft: start,
+		clientWidth: width - start - end,
+	} );
+
+	it( 'are the ones of a frame without a border', () => {
+		expect( pictureEdges( frame( 400, 0, 0 ) ) ).toEqual( FRAME );
+	} );
+
+	it.each( [ 'ltr', 'rtl' ] )(
+		'leave out the border, so the middle of the picture is 50: %s',
+		( direction ) => {
+			// The picture goes from 110px to 470px, 30px of border come after it.
+			const edges = pictureEdges( frame( 400, 10, 30 ) );
+			expect( edges ).toEqual( { left: 110, right: 470 } );
+			expect( pointToValue( 290, edges, direction ) ).toBe( 50 );
+			expect( pointToValue( 110, edges, direction ) ).toBe(
+				direction === 'rtl' ? 100 : 0
+			);
+			const even = pictureEdges( frame( 400, 10, 10 ) );
+			expect( pointToValue( 300, even, direction ) ).toBe( 50 );
+			expect( dragToValue( 300, even, direction ) ).toBe( 50 );
+		}
+	);
+
+	it( 'are the top and the bottom for a divider that goes up and down', () => {
+		const upright = {
+			getBoundingClientRect: () => ( {
+				left: 0,
+				right: 900,
+				top: 100,
+				bottom: 300,
+			} ),
+			offsetHeight: 400,
+			clientTop: 10,
+			clientHeight: 360,
+			offsetWidth: 900,
+			clientLeft: 50,
+			clientWidth: 800,
+		};
+		expect( pictureEdges( upright, true ) ).toEqual( {
+			left: 105,
+			right: 285,
+		} );
+	} );
+
+	it( 'count a border as large as it is shown', () => {
+		expect( pictureEdges( frame( 400, 10, 30, 0.5 ) ) ).toEqual( {
+			left: 105,
+			right: 285,
+		} );
 	} );
 } );

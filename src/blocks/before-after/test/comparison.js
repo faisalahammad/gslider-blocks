@@ -936,3 +936,18 @@ it( 'keeps the share of the before image when the sides are swapped', () => {
 	expect( moved() ).toBe( '75%' );
 	expect( input.value ).toBe( '75' );
 } );
+
+it( 'puts the divider under a pointer in a frame with a border', () => {
+	const { picture, frame, moved } = add();
+	// The picture is 300px wide and starts after 60px of border.
+	Object.entries( {
+		offsetWidth: WIDTH,
+		clientLeft: 60,
+		clientWidth: 300,
+	} ).forEach( ( [ name, value ] ) =>
+		Object.defineProperty( frame, name, { value } )
+	);
+	send( picture, 'down', 135, 150 );
+	send( frame, 'up', 135, 150 );
+	expect( moved() ).toBe( '25%' );
+} );

@@ -1,3 +1,4 @@
+import type { ShadowValues } from '@Components/box-shadow-control';
 import type { GlobalAttributes } from '@Carousel/types';
 import type { AttributeValue, Device, Responsive } from '@Utils/types';
 import type attributes from './attributes';
@@ -33,6 +34,7 @@ interface SavedValues {
 	items: ComparisonItem[];
 	/** The control stores a string, the default is a number. */
 	startPosition: Responsive< string | number >;
+	frameBoxShadowValues: ShadowValues;
 }
 
 export type BeforeAfterAttributes = {
