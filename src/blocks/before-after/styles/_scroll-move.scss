@@ -1,0 +1,40 @@
+/*
+ * The page scroll moves the divider: all "before" when the whole figure has
+ * come into view, all "after" when it starts to leave at the top.
+ *
+ * It is on the figure, so a visitor's value on the frame inside wins over it.
+ * The script moves the divider where a browser does not know this.
+ */
+@keyframes gslider-before-after-scroll {
+
+	from {
+		--gslider-ba-position: 100%;
+	}
+
+	to {
+		--gslider-ba-position: 0%;
+	}
+}
+
+.gslider-before-after-wrapper.has-scroll-move {
+
+	@supports (animation-timeline: view()) {
+
+		@media screen and (prefers-reduced-motion: no-preference) {
+
+			.gslider-before-after {
+				animation: gslider-before-after-scroll linear both;
+				animation-timeline: view();
+				animation-range: contain;
+			}
+		}
+	}
+
+	/* On paper too, where nothing scrolls: the start, or a visitor's value. */
+	@media print {
+
+		.gslider-before-after {
+			--gslider-ba-position: inherit !important;
+		}
+	}
+}

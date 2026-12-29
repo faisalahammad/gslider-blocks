@@ -732,6 +732,8 @@ var labelAttributes_default = labelAttributes;
 var motionAttributes = {
   /** One short movement when the comparison comes into view */
   hintOnView: { type: "boolean", default: false },
+  /** The page scroll moves the divider. It wins over the sweep and the hint */
+  moveWithScroll: { type: "boolean", default: false },
   /** The divider travels there and back without end */
   autoSweep: { type: "boolean", default: false },
   /** The two ends of its path: the share of the before image, in percent */
@@ -1091,11 +1093,12 @@ var sweepPath = ({
   compareType,
   autoSweep,
   autoSweepFrom,
-  autoSweepTo
+  autoSweepTo,
+  moveWithScroll
 }) => {
   const from = toEnd(autoSweepFrom, 0);
   const to = toEnd(autoSweepTo, 100);
-  return usesFeature(compareType, "movement") && autoSweep === true && Math.abs(to - from) >= SHORTEST ? { from: Math.min(from, to), to: Math.max(from, to) } : null;
+  return usesFeature(compareType, "movement") && autoSweep === true && moveWithScroll !== true && Math.abs(to - from) >= SHORTEST ? { from: Math.min(from, to), to: Math.max(from, to) } : null;
 };
 var sweepPath_default = sweepPath;
 

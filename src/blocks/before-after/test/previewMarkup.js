@@ -121,6 +121,25 @@ describe( 'The markup of the editor preview', () => {
 		expect( typed ).not.toBe( html() );
 	} );
 
+	it.each( [ 'first-complete-item', 'type-fade' ] )(
+		'has one more class while the page scroll moves it, instead of the sweep and the hint: %s',
+		( file ) => {
+			const { attributes } = cases.find( ( { name } ) => name === file );
+			const html = print( {
+				attributes: {
+					...attributes,
+					moveWithScroll: true,
+					autoSweep: true,
+					hintOnView: true,
+				},
+			} );
+			expect( html ).toContain( ' has-scroll-move ' );
+			expect( html.replace( ' has-scroll-move', '' ) ).toBe(
+				print( { attributes } )
+			);
+		}
+	);
+
 	it( 'has no pause button when it is off, and nothing else changes', () => {
 		const { attributes } = cases.find( ( { name } ) => name === 'sweep' );
 		const html = print( { attributes } );

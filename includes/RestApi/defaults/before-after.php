@@ -244,6 +244,7 @@ return [
 		'Mobile' => 'px',
 	],
 	'hintOnView' => false,
+	'moveWithScroll' => false,
 	'autoSweep' => false,
 	'autoSweepFrom' => 0,
 	'autoSweepTo' => 100,

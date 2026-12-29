@@ -7,6 +7,7 @@
 import initAutoSweep from './autoSweep';
 import { followComparison, startComparison } from './compareTypes';
 import initHint from './hint';
+import initScrollMove from './scrollMove';
 
 const WRAPPER = '.gslider-before-after-wrapper';
 
@@ -28,6 +29,9 @@ const started = new Map< Wrapper, () => void >();
  *         comparison leaves the page. Nothing without a movement.
  */
 const startMotion = ( wrapper: HTMLElement ) => {
+	if ( wrapper.classList.contains( 'has-scroll-move' ) ) {
+		return initScrollMove( wrapper );
+	}
 	if ( wrapper.classList.contains( 'has-auto-sweep' ) ) {
 		return initAutoSweep( wrapper );
 	}

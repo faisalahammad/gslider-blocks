@@ -63,11 +63,19 @@ it.each( [
 	[ 'does not glide', 'is-following' ],
 	[ 'does not glide', 'is-hinting' ],
 	[ 'does not glide', 'is-sweeping' ],
-] )( 'the divider %s with: %s', ( glides, classes ) => {
+	// Behind the page scroll. A tap writes the position on the frame.
+	[ 'does not glide', 'has-scroll-move' ],
+	[ 'glides', 'has-scroll-move', '--gslider-ba-position: 30%' ],
+	[
+		'does not glide',
+		'has-scroll-move is-dragging',
+		'--gslider-ba-position: 30%',
+	],
+] )( 'the divider %s with: %s %s', ( glides, classes, style = '' ) => {
 	const { document } = window;
 	const wrapper = document.createElement( 'div' );
 	wrapper.className = `gslider-before-after-wrapper ${ classes }`;
-	wrapper.innerHTML = '<div class="gslider-before-after-frame"></div>';
+	wrapper.innerHTML = `<div class="gslider-before-after-frame" style="${ style }"></div>`;
 	document.body.append( wrapper );
 	const { transition } = window.getComputedStyle( wrapper.firstChild );
 	expect( transition.includes( '--gslider-ba-position 450ms' ) ).toBe(

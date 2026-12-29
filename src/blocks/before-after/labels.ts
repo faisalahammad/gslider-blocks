@@ -5,6 +5,7 @@
  * it: a pointer, a key, or a glide of the stylesheet.
  */
 
+import followScroll from './followScroll';
 import isGliding from './gliding';
 import { START_POSITION } from './position';
 import type { Side } from './types';
@@ -181,9 +182,10 @@ export const fadeLabels = ( wrapper: HTMLElement ): ( () => void ) => {
 
 	const stop = () => {
 		sizes.disconnect();
+		ignoreScroll();
+		view.cancelAnimationFrame( nextFrame );
 		changes.disconnect();
 		view.removeEventListener( 'resize', measure );
-		view.cancelAnimationFrame( nextFrame );
 	};
 
 	const changes = new MutationObserver( ( records ) => {
@@ -203,6 +205,11 @@ export const fadeLabels = ( wrapper: HTMLElement ): ( () => void ) => {
 	};
 	changes.observe( frame, { ...attributes, childList: true } );
 	changes.observe( wrapper, attributes );
+	const ignoreScroll = followScroll( wrapper, frame, draw );
+	// Where the stylesheet cannot, the script moves it there.
+	if ( frame.parentElement ) {
+		changes.observe( frame.parentElement, attributes );
+	}
 	// Another device can have another start, in a frame of the same size.
 	view.addEventListener( 'resize', measure );
 

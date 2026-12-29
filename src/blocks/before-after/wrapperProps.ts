@@ -77,6 +77,7 @@ const labelClasses = ( {
  * @param attributes.autoSweep       Whether the divider travels by itself.
  * @param attributes.autoSweepFrom   One end of its path.
  * @param attributes.autoSweepTo     The other end.
+ * @param attributes.moveWithScroll  Whether the page scroll moves the divider.
  * @return Class names, style and, when there are any, the path and the ID.
  */
 const wrapperProps = ( {
@@ -99,6 +100,7 @@ const wrapperProps = ( {
 	autoSweep,
 	autoSweepFrom,
 	autoSweepTo,
+	moveWithScroll,
 }: Pick<
 	BeforeAfterAttributes,
 	| 'blockId'
@@ -120,6 +122,7 @@ const wrapperProps = ( {
 	| 'autoSweep'
 	| 'autoSweepFrom'
 	| 'autoSweepTo'
+	| 'moveWithScroll'
 > ) => {
 	const uses = ( feature: Parameters< typeof usesFeature >[ 1 ] ) =>
 		usesFeature( compareType, feature );
@@ -132,7 +135,9 @@ const wrapperProps = ( {
 		autoSweep,
 		autoSweepFrom,
 		autoSweepTo,
+		moveWithScroll,
 	} );
+	const scrolls = uses( 'movement' ) && moveWithScroll === true;
 	const ratios = resolveByDevice( aspectRatio );
 
 	return {
@@ -152,9 +157,10 @@ const wrapperProps = ( {
 			frameDeclarations( ratios.Tablet ) && 'has-ratio-tablet',
 			frameDeclarations( ratios.Mobile ) && 'has-ratio-mobile',
 			imageFit === 'contain' ? 'is-fit-contain' : '',
+			scrolls ? 'has-scroll-move' : '',
 			path ? 'has-auto-sweep' : '',
-			// A divider that travels needs no hint.
-			uses( 'movement' ) && hintOnView === true && ! path
+			// A divider that moves needs no hint.
+			uses( 'movement' ) && hintOnView === true && ! path && ! scrolls
 				? 'has-hint'
 				: '',
 			// Only the white space PHP splits at: a no-break space is no gap.

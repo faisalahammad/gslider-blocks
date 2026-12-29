@@ -6,6 +6,7 @@
  */
 
 import { initComparison } from '../comparison';
+import followScroll from '../followScroll';
 import isGliding from '../gliding';
 import { START_POSITION } from '../position';
 import { holdAutoplay } from '../slider';
@@ -18,6 +19,7 @@ const END = '.gslider-before-after-end';
 const DRAGGING = 'is-dragging';
 const HINTING = 'is-hinting';
 const SWEEPING = 'is-sweeping';
+const SCROLLING = 'has-scroll-move';
 
 /** A press on the track, and what was there before it. */
 interface TrackPress {
@@ -240,14 +242,16 @@ export const followFade = ( wrapper: HTMLElement ): ( () => void ) => {
 		if ( written !== input.style.getPropertyValue( POSITION ) ) {
 			input.style.setProperty( POSITION, written );
 		}
-		// The sweep takes the thumb along. What the control says stays as it is,
-		// so that no screen reader tells each step.
-		if ( wrapper.classList.contains( SWEEPING ) ) {
+		// The sweep and the page scroll take the thumb along. What the control
+		// says stays as it is, so that no screen reader tells each step.
+		const { classList } = wrapper;
+		const isScrolled = ! written && classList.contains( SCROLLING );
+		if ( isScrolled || classList.contains( SWEEPING ) ) {
 			input.value = String( shareOf( frame ) );
 		}
 		// In the canvas only a selected block has a control that runs, and the
 		// thumb of the others stands at the start of this device too.
-		if ( ! written ) {
+		if ( ! written && ! isScrolled ) {
 			const start = shareOf( wrapper );
 			if ( input.value !== String( start ) ) {
 				input.value = String( start );
@@ -278,10 +282,12 @@ export const followFade = ( wrapper: HTMLElement ): ( () => void ) => {
 	} );
 	// Another device can have another start.
 	view.addEventListener( 'resize', draw );
+	const ignoreScroll = followScroll( wrapper, frame, draw );
 	draw();
 
 	return () => {
 		changes.disconnect();
+		ignoreScroll();
 		view.removeEventListener( 'resize', draw );
 		view.cancelAnimationFrame( nextFrame );
 	};

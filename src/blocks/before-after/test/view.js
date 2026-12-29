@@ -2,6 +2,7 @@
  * The script of the page.
  */
 import initAutoSweep from '../autoSweep';
+import initScrollMove from '../scrollMove';
 import { initComparison } from '../comparison';
 import initHint from '../hint';
 import { fadeLabels } from '../labels';
@@ -12,6 +13,7 @@ jest.mock( '../comparison', () => ( {
 	initComparison: jest.fn( () => () => mockStop() ),
 } ) );
 jest.mock( '../autoSweep', () => jest.fn() );
+jest.mock( '../scrollMove', () => jest.fn() );
 jest.mock( '../hint', () => jest.fn( () => () => {} ) );
 jest.mock( '../labels', () => ( {
 	fadeLabels: jest.fn( () => () => mockStopFade() ),
@@ -37,9 +39,15 @@ const settle = () => new Promise( ( resolve ) => setTimeout( resolve ) );
 let observe;
 
 beforeEach( () => {
-	[ initComparison, initHint, fadeLabels, mockStop, mockStopFade ].forEach(
-		( mock ) => mock.mockClear()
-	);
+	[
+		initComparison,
+		initHint,
+		initAutoSweep,
+		initScrollMove,
+		fadeLabels,
+		mockStop,
+		mockStopFade,
+	].forEach( ( mock ) => mock.mockClear() );
 	document.body.innerHTML = MARKUP.repeat( 2 );
 	observe = jest.spyOn( window.MutationObserver.prototype, 'observe' );
 } );
@@ -191,4 +199,21 @@ it( 'starts the sweep only where it is on, without a hint, and stops it with the
 	second.remove();
 	await settle();
 	expect( sweep.stop ).toHaveBeenCalledTimes( 1 );
+} );
+
+it( 'starts the scroll movement only where it is on, instead of a sweep, and stops it', async () => {
+	const [ first, second ] = document.body.children;
+	second.classList.add( 'has-scroll-move', 'has-auto-sweep', 'has-hint' );
+	const stop = jest.fn();
+	const onUse = jest.fn();
+	initScrollMove.mockReturnValueOnce( { onUse, stop } );
+	load();
+	expect( wrappersOf( initScrollMove ) ).toEqual( [ second ] );
+	expect( initAutoSweep ).not.toHaveBeenCalled();
+	expect( initHint ).not.toHaveBeenCalled();
+	expect( initComparison ).toHaveBeenCalledWith( second, onUse );
+	expect( first.isConnected ).toBe( true );
+	second.remove();
+	await settle();
+	expect( stop ).toHaveBeenCalledTimes( 1 );
 } );

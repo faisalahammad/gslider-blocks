@@ -3,6 +3,9 @@ const motionAttributes = {
 	/** One short movement when the comparison comes into view */
 	hintOnView: { type: 'boolean', default: false },
 
+	/** The page scroll moves the divider. It wins over the sweep and the hint */
+	moveWithScroll: { type: 'boolean', default: false },
+
 	/** The divider travels there and back without end */
 	autoSweep: { type: 'boolean', default: false },
 	/** The two ends of its path: the share of the before image, in percent */

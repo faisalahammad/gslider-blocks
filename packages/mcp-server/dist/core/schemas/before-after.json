@@ -8,7 +8,7 @@
   "slideField": "items",
   "presets": [],
   "allowedEffects": {},
-  "totalAttributes": 154,
+  "totalAttributes": 155,
   "slideItemSchema": {
     "type": "object",
     "properties": {
@@ -643,6 +643,10 @@
       }
     },
     "hintOnView": {
+      "type": "boolean",
+      "default": false
+    },
+    "moveWithScroll": {
       "type": "boolean",
       "default": false
     },

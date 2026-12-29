@@ -402,6 +402,30 @@ it( 'takes the thumb along in the sweep, and what the control says stays', async
 	expect( parts.input.getAttribute( 'aria-valuetext' ) ).toBe( '50% 2019' );
 } );
 
+it( 'goes along with the page scroll, until a visitor moves it', async () => {
+	add();
+	const { wrapper, frame, input, readout } = parts;
+	wrapper.classList.add( 'has-scroll-move' );
+	input.setAttribute( 'aria-valuetext', '50% 2019' );
+	stops.push( followFade( wrapper ) );
+	// Where the stylesheet moves it, no attribute changes.
+	shown = 70;
+	window.dispatchEvent( new window.Event( 'scroll' ) );
+	frames.splice( 0 ).forEach( ( draw ) => draw() );
+	expect( input.value ).toBe( '70' );
+	expect( readout.textContent ).toBe( '70% 2019' );
+	// The scroll script tells it when the page rests.
+	expect( input.getAttribute( 'aria-valuetext' ) ).toBe( '50% 2019' );
+
+	shown = null;
+	input.value = '20';
+	frame.style.setProperty( POSITION, '20%' );
+	await settle();
+	window.dispatchEvent( new window.Event( 'scroll' ) );
+	frames.splice( 0 ).forEach( ( draw ) => draw() );
+	expect( input.value ).toBe( '20' );
+} );
+
 it( 'tells the blend that is drawn, also on the way', async () => {
 	const { readout } = add();
 	expect( readout.textContent ).toBe( '50% 2019' );

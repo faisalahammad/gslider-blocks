@@ -39,6 +39,7 @@ interface ComparisonProps {
 				| 'autoSweepFrom'
 				| 'autoSweepTo'
 				| 'showPauseButton'
+				| 'moveWithScroll'
 			>
 		>;
 	media?: LibraryImages;

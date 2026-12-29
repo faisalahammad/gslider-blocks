@@ -124,3 +124,14 @@ it( 'says why a path that is too short does nothing', () => {
 	render( { autoSweep: true, autoSweepFrom: 50, autoSweepTo: 55 } );
 	expect( container.textContent ).not.toContain( 'less than 5 points' );
 } );
+
+it( 'shows no other movement while the divider moves with the scroll', () => {
+	render( { moveWithScroll: true, autoSweep: true } );
+	expect( toggle( 'Move With Scroll' ).checked ).toBe( true );
+	[ 'Hint Movement', 'Automatic Sweep', 'Pause Button' ].forEach( ( name ) =>
+		expect( toggle( name ) ).toBeUndefined()
+	);
+	expect( numbers() ).toHaveLength( 0 );
+	act( () => toggle( 'Move With Scroll' ).click() );
+	expect( setAttributes ).toHaveBeenCalledWith( { moveWithScroll: false } );
+} );

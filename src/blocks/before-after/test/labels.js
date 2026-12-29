@@ -256,6 +256,74 @@ describe( 'fadeLabels', () => {
 		expect( frames ).toEqual( [] );
 	} );
 
+	it( 'follows a divider that moves with the page scroll', () => {
+		const scroll = () =>
+			window.dispatchEvent( new window.Event( 'scroll' ) );
+		sizes.tell();
+		scroll();
+		expect( frames ).toHaveLength( 0 );
+		stop();
+
+		wrapper.classList.add( 'has-scroll-move' );
+		stop = fadeLabels( wrapper );
+		sizes.tell();
+		expect( shown() ).toEqual( [ '1', '1' ] );
+		// The stylesheet moves it: no attribute changes.
+		const style = window.getComputedStyle;
+		window.getComputedStyle = ( element ) => ( {
+			getPropertyValue: ( name ) =>
+				name === '--gslider-ba-position'
+					? '0%'
+					: style( element ).getPropertyValue( name ),
+		} );
+		scroll();
+		expect( frames ).toHaveLength( 1 );
+		frames.pop()();
+		expect( shown() ).toEqual( [ '0', '1' ] );
+		stop();
+		scroll();
+		expect( frames ).toHaveLength( 0 );
+		window.getComputedStyle = style;
+	} );
+
+	it( 'does nothing on a page scroll while out of view', () => {
+		const scroll = () =>
+			window.dispatchEvent( new window.Event( 'scroll' ) );
+		let show;
+		const disconnect = jest.fn();
+		window.IntersectionObserver = class {
+			constructor( callback ) {
+				show = ( isIntersecting ) => callback( [ { isIntersecting } ] );
+			}
+			observe() {}
+			disconnect = disconnect;
+		};
+		stop();
+		wrapper.classList.add( 'has-scroll-move' );
+		stop = fadeLabels( wrapper );
+		sizes.tell();
+		window.getComputedStyle.mockClear();
+		scroll();
+		expect( frames ).toHaveLength( 0 );
+
+		show( true );
+		expect( window.getComputedStyle ).toHaveBeenCalledTimes( 1 );
+		scroll();
+		expect( frames ).toHaveLength( 1 );
+
+		show( false );
+		expect( frames ).toHaveLength( 0 );
+		scroll();
+		expect( frames ).toHaveLength( 0 );
+
+		show( true );
+		stop();
+		scroll();
+		expect( frames ).toHaveLength( 0 );
+		expect( disconnect ).toHaveBeenCalled();
+		delete window.IntersectionObserver;
+	} );
+
 	it( 'finds labels that are taken away and put back', async () => {
 		label( 'before' ).remove();
 		label( 'after' ).remove();

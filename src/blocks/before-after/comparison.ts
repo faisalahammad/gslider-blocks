@@ -233,11 +233,12 @@ export const initComparison = (
 
 	/**
 	 * Until the visitor moves the divider, it stands at the start position of
-	 * the screen. The wrapper has it at once, the frame can be on its way.
+	 * the screen, or where the page scroll puts it. The element around the frame
+	 * has that at once, the frame can be on its way.
 	 */
 	const tellStart = () => {
 		if ( ! isMoved() ) {
-			tellInput( input, positionOf( wrapper ) );
+			tellInput( input, positionOf( frame.parentElement ?? wrapper ) );
 		}
 	};
 
@@ -541,7 +542,10 @@ export const initComparison = (
 
 	view.addEventListener( 'resize', onResize, { passive: true } );
 
-	tellInput( input, positionOf( isMoved() ? frame : wrapper ) );
+	tellInput(
+		input,
+		positionOf( isMoved() ? frame : frame.parentElement ?? wrapper )
+	);
 	tellDirection();
 
 	return () => {

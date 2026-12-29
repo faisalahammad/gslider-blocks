@@ -23,4 +23,9 @@
 	&.has-auto-sweep .gslider-play-pause {
 		display: inline-flex;
 	}
+
+	/* The divider shows the start position while the author scrolls. */
+	&.has-scroll-move figure.gslider-before-after {
+		animation: none;
+	}
 }

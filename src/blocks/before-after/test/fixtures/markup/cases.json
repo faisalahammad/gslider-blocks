@@ -1694,6 +1694,7 @@
 			"handleShape": "pill",
 			"showDivider": false,
 			"autoSweep": true,
+			"moveWithScroll": true,
 			"items": [
 				{
 					"id": "k3v9x2pq",

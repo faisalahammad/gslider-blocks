@@ -356,6 +356,7 @@ class BeforeAfterRendererTest {
 		$this->test_move_on();
 		$this->test_hint();
 		$this->test_sweep();
+		$this->test_scroll_move();
 		$this->test_library_images();
 		$this->test_frame_max_width();
 		$this->test_fallback();
@@ -528,6 +529,25 @@ class BeforeAfterRendererTest {
 		foreach ( array( false, 'yes', 1, null ) as $value ) {
 			$this->assert_same( $this->render(), $this->render( array(), array( 'hintOnView' => $value ) ), 'Only true turns the hint on, not a value of the type ' . gettype( $value ) );
 		}
+	}
+
+	/**
+	 * The page scroll moves the divider.
+	 *
+	 * @return void
+	 */
+	public function test_scroll_move(): void {
+		$plain = $this->render();
+		foreach ( array( false, 'yes', 1, null ) as $value ) {
+			$this->assert_same( $plain, $this->render( array(), array( 'moveWithScroll' => $value ) ), 'Only true lets the scroll move the divider, not a value of the type ' . gettype( $value ) );
+		}
+		$html = $this->render( array(), array( 'moveWithScroll' => true ) );
+		$this->assert_same( str_replace( 'is-type-wipe ', 'is-type-wipe has-scroll-move ', $plain ), $html, 'The scroll movement adds its class and nothing else' );
+		$this->assert_same( $html, $this->render( array(), array( 'moveWithScroll' => true, 'autoSweep' => true, 'hintOnView' => true ) ), 'The scroll wins over the sweep, its button and the hint' );
+		$fade = $this->render( array(), array( 'compareType' => 'fade' ) );
+		$this->assert_same( str_replace( 'is-type-fade ', 'is-type-fade has-scroll-move ', $fade ), $this->render( array(), array( 'compareType' => 'fade', 'moveWithScroll' => true ) ), 'The scroll moves a fade too' );
+		$switch = array( 'compareType' => 'switch' );
+		$this->assert_same( $this->render( array(), $switch ), $this->render( array(), $switch + array( 'moveWithScroll' => true, 'autoSweep' => true, 'hintOnView' => true ) ), 'Nothing moves a switch by itself' );
 	}
 
 	/**

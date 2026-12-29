@@ -748,7 +748,8 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
          * @return array{from?: int, to?: int} The lower and the higher end, or an empty array when the divider stands still.
          */
         private static function sweep_path( array $attributes ): array {
-            if ( ! CompareType::uses( CompareType::resolve( $attributes ), 'movement' ) || true !== ( $attributes['autoSweep'] ?? false ) ) {
+            // With the scroll movement on too, the scroll wins.
+            if ( ! CompareType::uses( CompareType::resolve( $attributes ), 'movement' ) || true !== ( $attributes['autoSweep'] ?? false ) || true === ( $attributes['moveWithScroll'] ?? false ) ) {
                 return array();
             }
 
@@ -783,6 +784,7 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
             $shape     = CompareType::uses( $type, 'handle' ) ? self::handle_shape( $attributes ) : 'circle';
             $has_line  = ! CompareType::uses( $type, 'handle' ) || false !== ( $attributes['showDivider'] ?? true );
             $sweep     = self::sweep_path( $attributes );
+            $scrolls   = CompareType::uses( $type, 'movement' ) && true === ( $attributes['moveWithScroll'] ?? false );
             $classes   = array(
                 'gslider-before-after-wrapper',
                 is_string( $block_id ) ? sanitize_html_class( $block_id ) : '',
@@ -794,9 +796,10 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
                 'circle' !== $shape ? 'is-handle-' . $shape : '',
                 $has_line ? '' : 'has-no-divider',
                 self::frame_classes( $attributes ),
+                $scrolls ? 'has-scroll-move' : '',
                 $sweep ? 'has-auto-sweep' : '',
-                // A divider that travels needs no hint.
-                CompareType::uses( $type, 'movement' ) && ! $sweep && true === ( $attributes['hintOnView'] ?? false ) ? 'has-hint' : '',
+                // A divider that moves needs no hint.
+                CompareType::uses( $type, 'movement' ) && ! $sweep && ! $scrolls && true === ( $attributes['hintOnView'] ?? false ) ? 'has-hint' : '',
                 AttributeSanitizer::sanitize_global_classes( $attributes['globalClass'] ?? '' ),
             );
 

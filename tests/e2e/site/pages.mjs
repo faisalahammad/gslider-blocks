@@ -88,6 +88,10 @@ const comparison = ( attributes = {} ) => [
 ];
 const COMPARISON = comparison();
 
+/** Room to scroll. */
+const SPACER =
+	'<!-- wp:html --><div style="height: 1500px"></div><!-- /wp:html -->';
+
 /** A divider that travels by itself, from 20 to 80 percent in two seconds. */
 const SWEEP = {
 	autoSweep: true,
@@ -1816,6 +1820,23 @@ const PAGES = {
 				},
 			],
 		} ).replaceAll( '<', '\\u003c' ) } /-->`,
+	],
+	// The second is in a box that cuts off what is too much, as sections of some
+	// themes do. The third is in one that can scroll, but only by 12px.
+	'before-after-scroll': [
+		SPACER,
+		comparison( { moveWithScroll: true } ),
+		SPACER,
+		'<!-- wp:html --><div style="overflow:hidden"><!-- /wp:html -->',
+		comparison( { moveWithScroll: true } ),
+		'<!-- wp:html --></div><!-- /wp:html -->',
+		SPACER,
+		'<!-- wp:html --><div style="overflow-x:hidden;position:relative"><div style="position:absolute;top:100%;width:1px;height:12px"></div><!-- /wp:html -->',
+		comparison( { moveWithScroll: true } ),
+		'<!-- wp:html --></div><!-- /wp:html -->',
+		SPACER,
+		comparison( { moveWithScroll: true, compareType: 'fade' } ),
+		SPACER,
 	],
 	// The first two travel by themselves, the second without a pause button. The
 	// others have a label in each corner that the pause button can take.

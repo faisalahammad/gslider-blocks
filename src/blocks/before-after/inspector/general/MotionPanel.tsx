@@ -29,9 +29,11 @@ const MotionPanel = ( {
 		autoSweepTo,
 		autoSweepSpeed,
 		showPauseButton,
+		moveWithScroll,
 	} = attributes;
 	const deviceType = attributes.deviceType as Device;
-	const isOn = autoSweep === true;
+	const isScrolled = moveWithScroll === true;
+	const isOn = autoSweep === true && ! isScrolled;
 
 	return (
 		<PanelBody
@@ -39,8 +41,19 @@ const MotionPanel = ( {
 			opened={ openPanel === 'motion' }
 			onToggle={ () => onTogglePanel( 'motion' ) }
 		>
-			{ /* A divider that travels needs no hint. */ }
-			{ ! isOn && (
+			<ToggleControl
+				label={ __( 'Move With Scroll', 'gslider-blocks' ) }
+				help={ __(
+					'On the page, the divider goes from before to after as the visitor scrolls past. Visitors who prefer reduced motion see the start position.',
+					'gslider-blocks'
+				) }
+				checked={ isScrolled }
+				onChange={ ( value ) =>
+					setAttributes( { moveWithScroll: value } )
+				}
+			/>
+			{ /* A divider that moves needs no hint. */ }
+			{ ! isScrolled && ! isOn && (
 				<ToggleControl
 					label={ __( 'Hint Movement', 'gslider-blocks' ) }
 					help={ __(
@@ -53,15 +66,19 @@ const MotionPanel = ( {
 					}
 				/>
 			) }
-			<ToggleControl
-				label={ __( 'Automatic Sweep', 'gslider-blocks' ) }
-				help={ __(
-					'On the page, the divider travels there and back by itself. It waits while a visitor uses the comparison. Visitors who prefer reduced motion do not see it.',
-					'gslider-blocks'
-				) }
-				checked={ isOn }
-				onChange={ ( value ) => setAttributes( { autoSweep: value } ) }
-			/>
+			{ ! isScrolled && (
+				<ToggleControl
+					label={ __( 'Automatic Sweep', 'gslider-blocks' ) }
+					help={ __(
+						'On the page, the divider travels there and back by itself. It waits while a visitor uses the comparison. Visitors who prefer reduced motion do not see it.',
+						'gslider-blocks'
+					) }
+					checked={ isOn }
+					onChange={ ( value ) =>
+						setAttributes( { autoSweep: value } )
+					}
+				/>
+			) }
 			{ isOn && (
 				<>
 					<ResponsiveRangeControl
