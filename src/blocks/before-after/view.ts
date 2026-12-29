@@ -10,6 +10,7 @@ import { followComparison, startComparison } from './compareTypes';
 import { startExpand } from './expand';
 import initHint from './hint';
 import initScrollMove from './scrollMove';
+import { startVideos } from './video';
 
 const WRAPPER = '.gslider-before-after-wrapper';
 
@@ -58,6 +59,7 @@ const start = () => {
 				followComparison( comparison ),
 				motion?.stop,
 				startExpand( comparison ),
+				startVideos( comparison ),
 			];
 		} );
 		started.set( wrapper, () => stops.forEach( ( stop ) => stop?.() ) );

@@ -23,6 +23,8 @@ const itemsAttributes = {
 				beforeFocus: { type: 'object' },
 				/** Who made the image, or where it is from */
 				beforeCredit: { type: 'string' },
+				/** A video file. Shows once both sides have one; the image is its poster */
+				beforeVideoUrl: { type: 'string' },
 				/** The type `three` shows a third image between the two */
 				middleId: { type: 'number' },
 				middleUrl: { type: 'string' },
@@ -34,6 +36,7 @@ const itemsAttributes = {
 				afterAlt: { type: 'string' },
 				afterFocus: { type: 'object' },
 				afterCredit: { type: 'string' },
+				afterVideoUrl: { type: 'string' },
 				/** Can hold a link, bold and italic text */
 				captionHtml: { type: 'string' },
 				/** The short line above the title */

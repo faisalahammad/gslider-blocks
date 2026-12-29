@@ -108,8 +108,9 @@
 		animation: none;
 	}
 
-	/* The script of the page shows it. Here it opens nothing. */
-	.gslider-before-after-frame .gslider-before-after-expand[hidden] {
+	/* The script of the page shows them. Here they do nothing. */
+	.gslider-before-after-frame .gslider-before-after-expand[hidden],
+	.gslider-before-after-frame .gslider-before-after-play[hidden] {
 		display: grid;
 	}
 
@@ -126,5 +127,9 @@
 		display: block;
 		max-height: calc(var(--gslider-ba-hero-lines) * 1lh);
 		overflow-y: auto;
+	}
+
+	.gslider-before-after:has(.gslider-before-after-play) {
+		--gslider-ba-play-room: 40px;
 	}
 }

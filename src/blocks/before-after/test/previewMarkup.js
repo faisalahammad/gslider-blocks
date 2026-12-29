@@ -141,6 +141,32 @@ describe( 'The markup of the editor preview', () => {
 		).toEqual( [ true, false, true ] );
 	} );
 
+	it( 'names the button of two videos after its case', () => {
+		const { attributes } = cases.find(
+			( { name } ) => name === 'videos-fade'
+		);
+		const [ item ] = attributes.items;
+		const html = print( {
+			attributes: {
+				...attributes,
+				items: [ { ...item, title: 'Hall' }, item ],
+			},
+		} );
+		const names = ( attribute ) =>
+			[
+				...html.matchAll(
+					new RegExp( `<button[^>]* ${ attribute }="([^"]*)"`, 'g' )
+				),
+			].map( ( [ , name ] ) => name );
+		const play = [ 'Play videos, Hall', 'Play videos, case 2 of 2' ];
+		expect( names( 'aria-label' ) ).toEqual( play );
+		expect( names( 'data-label-play' ) ).toEqual( play );
+		expect( names( 'data-label-pause' ) ).toEqual( [
+			'Pause videos, Hall',
+			'Pause videos, case 2 of 2',
+		] );
+	} );
+
 	it( 'draws an icon as it is saved for the page', () => {
 		const icons = cases.filter(
 			( { attributes } ) => attributes.handleIcon

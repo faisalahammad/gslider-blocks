@@ -1,5 +1,5 @@
 import { storedHtml, storedText } from './typedText';
-import type { ComparisonItem, Detail, Focus, ImageSide } from './types';
+import type { ComparisonItem, Detail, Focus, ImageSide, Side } from './types';
 
 /** The middle of an image. */
 export const CENTER: Focus = { x: 50, y: 50 };
@@ -11,6 +11,7 @@ const EMPTY_ITEM: ComparisonItem = {
 	beforeAlt: '',
 	beforeFocus: CENTER,
 	beforeCredit: '',
+	beforeVideoUrl: '',
 	middleId: 0,
 	middleUrl: '',
 	middleAlt: '',
@@ -21,6 +22,7 @@ const EMPTY_ITEM: ComparisonItem = {
 	afterAlt: '',
 	afterFocus: CENTER,
 	afterCredit: '',
+	afterVideoUrl: '',
 	captionHtml: '',
 	eyebrow: '',
 	title: '',
@@ -331,6 +333,23 @@ export const setImage = (
 		},
 		index
 	);
+
+/**
+ * Sets or removes the video file of one side of one comparison. The image
+ * stays: it is the poster.
+ *
+ * @param items The comparisons.
+ * @param side  Which side.
+ * @param url   Address of the file, empty to remove it.
+ * @param index Which comparison, from 0.
+ * @return The comparisons with the change.
+ */
+export const setVideo = (
+	items: ComparisonItem[],
+	side: Side,
+	url: string,
+	index = 0
+) => changeItem( items, { [ `${ side }VideoUrl` ]: url }, index );
 
 /**
  * Describes one image of one comparison.

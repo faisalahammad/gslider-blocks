@@ -41,11 +41,11 @@ if ( ! class_exists( CompareType::class, false ) ) {
          * @var array<string, string[]>
          */
         public const USES = array(
-            'wipe'       => array( 'startPosition', 'direction', 'swapSides', 'handle', 'moveOn', 'hover', 'movement', 'labelPlace', 'expand', 'hero' ),
-            'fade'       => array( 'startPosition', 'moveOn', 'hover', 'movement', 'expand' ),
+            'wipe'       => array( 'startPosition', 'direction', 'swapSides', 'handle', 'moveOn', 'hover', 'movement', 'labelPlace', 'expand', 'hero', 'video' ),
+            'fade'       => array( 'startPosition', 'moveOn', 'hover', 'movement', 'expand', 'video' ),
             'switch'     => array( 'labelPlace', 'expand' ),
-            'diagonal'   => array( 'startPosition', 'direction', 'swapSides', 'handle', 'moveOn', 'hover', 'movement', 'labelPlace', 'expand', 'hero' ),
-            'curve'      => array( 'startPosition', 'direction', 'swapSides', 'handle', 'moveOn', 'hover', 'movement', 'labelPlace', 'expand', 'hero' ),
+            'diagonal'   => array( 'startPosition', 'direction', 'swapSides', 'handle', 'moveOn', 'hover', 'movement', 'labelPlace', 'expand', 'hero', 'video' ),
+            'curve'      => array( 'startPosition', 'direction', 'swapSides', 'handle', 'moveOn', 'hover', 'movement', 'labelPlace', 'expand', 'hero', 'video' ),
             'three'      => array( 'direction', 'swapSides', 'handle', 'moveOn', 'labelPlace', 'expand' ),
             'sideBySide' => array( 'swapSides' ),
             'spotlight'  => array( 'expand' ),

@@ -2448,5 +2448,71 @@
 				}
 			]
 		}
+	},
+	{
+		"name": "videos",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"showExpandButton": true,
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeUrl": "https://example.com/before.jpg",
+					"beforeFocus": { "x": 30, "y": 70 },
+					"beforeVideoUrl": "https://example.com/flat.mp4?a=1&amp;b=2",
+					"afterId": 13,
+					"afterUrl": "https://example.com/stored-after.jpg",
+					"afterAlt": "The \"graded\" shot",
+					"afterVideoUrl": " https://example.com/graded.webm "
+				}
+			]
+		},
+		"media": {
+			"13": {
+				"url": "https://example.com/library-after.jpg",
+				"alt": "Not shown",
+				"width": 1600,
+				"height": 900
+			}
+		}
+	},
+	{
+		"name": "videos-fade",
+		"isVideoFile": {
+			"https://example.com/a.mp4?x=1&amp;y=2": true,
+			" http://example.com:8080/a.b/C%20d.WebM#t=2 ": true,
+			"https://example.com/ভিডিও.mov": true,
+			"https://example.com/my video.mp4": false,
+			"https://example.com/a.mp4?x=a b": false,
+			"https://example.com/a.mp4?x='": false,
+			"https:example.com/a.mp4": false,
+			"https:/example.com/a.mp4": false,
+			"https://example.com/a.mp4/": false,
+			"https://example.com\\a.mp4": false,
+			"https://example.com?a.mp4": false,
+			"https://example.com/a.jpg": false,
+			"https://example.com/a.jpg?b=/a.mp4": false,
+			"https://www.youtube.com/watch?v=dQw4w9WgXcQ": false,
+			"https://www.youtube.com/watch/a.mp4?v=dQw4w9WgXcQ": false,
+			"https://vimeo.com/76979871": false,
+			"javascript:alert(1)//a.mp4": false,
+			"ftp://example.com/a.mp4": false,
+			"/a.mp4": false,
+			"a.mp4": false,
+			"": false
+		},
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"compareType": "fade",
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeUrl": "https://example.com/before.jpg",
+					"beforeVideoUrl": "https://example.com/before.mp4",
+					"afterUrl": "https://example.com/after.jpg",
+					"afterVideoUrl": "https://example.com/after.mp4"
+				}
+			]
+		}
 	}
 ]

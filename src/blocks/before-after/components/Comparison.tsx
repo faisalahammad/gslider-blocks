@@ -8,6 +8,7 @@ import type { LibraryImages } from '../imageOf';
 import { CENTER } from '../items';
 import shownComparisons from '../shownComparisons';
 import startPositions from '../startPosition';
+import videosOf from '../videosOf';
 import type { BeforeAfterAttributes, Focus, ImageSide } from '../types';
 import Caption from './Caption';
 import { ExpandButton, ExpandDialog } from './Expand';
@@ -18,6 +19,7 @@ import SwitchStage from './stages/SwitchStage';
 import ThreeStage from './stages/ThreeStage';
 import WipeStage from './stages/WipeStage';
 import type { StageProps } from './stages/types';
+import SideVideo, { PlayButton } from './SideVideo';
 import Watermark from './Watermark';
 import type { WatermarkAttributes } from './Watermark';
 
@@ -119,17 +121,26 @@ const Comparison = ( {
 		x === CENTER.x && y === CENTER.y
 			? undefined
 			: ( { '--gslider-ba-focus': `${ x }% ${ y }%` } as CSSProperties );
-	const image = ( side: ImageSide ) => (
-		<img
-			{ ...images[ side ] }
-			alt={ images[ side ].alt }
-			className={ `gslider-before-after-image is-${ side }` }
-			loading="lazy"
-			decoding="async"
-			draggable={ false }
-			style={ focusStyle( item[ `${ side }Focus` ] ) }
-		/>
-	);
+	const videos = videosOf( item, compareType );
+	const image = ( side: ImageSide ) =>
+		videos && side !== 'middle' ? (
+			<SideVideo
+				side={ side }
+				file={ videos[ side ] }
+				poster={ images[ side ] }
+				style={ focusStyle( item[ `${ side }Focus` ] ) }
+			/>
+		) : (
+			<img
+				{ ...images[ side ] }
+				alt={ images[ side ].alt }
+				className={ `gslider-before-after-image is-${ side }` }
+				loading="lazy"
+				decoding="async"
+				draggable={ false }
+				style={ focusStyle( item[ `${ side }Focus` ] ) }
+			/>
+		);
 
 	const isExpandable =
 		usesFeature( compareType, 'expand' ) &&
@@ -143,6 +154,7 @@ const Comparison = ( {
 					{ image( 'before' ) }
 					{ isThree && image( 'middle' ) }
 					{ image( 'after' ) }
+					{ videos && <PlayButton caseName={ caseName } /> }
 					{ isExpandable && <ExpandButton /> }
 				</>
 			}

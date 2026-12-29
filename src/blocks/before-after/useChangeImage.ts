@@ -14,6 +14,7 @@ import {
 	setImage,
 	setSwitch,
 	setText,
+	setVideo,
 	swapItem,
 } from './items';
 import { storedText } from './typedText';
@@ -24,6 +25,7 @@ import type {
 	Focus,
 	ImageSide,
 	InspectorProps,
+	Side,
 } from './types';
 
 interface NoticeActions {
@@ -44,7 +46,8 @@ interface NoticeActions {
  *         view, `storeText()` sets a text, `swapImages()` exchanges the two and
  *         `showError()` shows a notice. `storeSwitch()` is for the link of the
  *         button; `storeDetail()`, `addDetail()` and `removeDetail()` are for
- *         the rows of the details. `changesFor()` gives all of these for
+ *         the rows of the details, and `storeVideo()` for the
+ *         video file of a side. `changesFor()` gives all of these for
  *         another comparison, and `storeItems()` stores a changed list.
  */
 const useChangeImage = (
@@ -185,6 +188,8 @@ const useChangeImage = (
 						at
 					)
 				),
+			storeVideo: ( side: Side, url: string ) =>
+				change( ( all, at ) => setVideo( all, side, url, at ) ),
 			swapImages: () =>
 				change( ( all, at ) =>
 					all.map( ( item, place ) =>

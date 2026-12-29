@@ -26,6 +26,8 @@ export interface ComparisonItem {
 	beforeAlt: string;
 	beforeFocus: Focus;
 	beforeCredit: string;
+	/** A video file, which shows once both sides have one. */
+	beforeVideoUrl: string;
 	/** Only the type `three` shows it. 0 without an attachment. */
 	middleId: number;
 	middleUrl: string;
@@ -38,6 +40,7 @@ export interface ComparisonItem {
 	afterAlt: string;
 	afterFocus: Focus;
 	afterCredit: string;
+	afterVideoUrl: string;
 	captionHtml: string;
 	eyebrow: string;
 	title: string;

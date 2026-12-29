@@ -8,6 +8,7 @@ import ResponsiveRangeControl from '@Components/responsive-range-control';
 import { toAllDevices } from '@Carousel/inspector/deviceIndependent';
 import savedText from '@Carousel/savedText';
 import AddressField from '../../components/AddressField';
+import { usesFeature } from '../../compareTypes/features';
 import { chosenSides } from '../../filterType';
 import { isFocusLost } from '../../focus';
 import SelectedCase from '../../components/SelectedCase';
@@ -15,6 +16,7 @@ import useChangeImage from '../../useChangeImage';
 import { completeItem } from '../../items';
 import { typedHtml } from '../../typedText';
 import type { Device, PanelProps, ImageSide } from '../../types';
+import VideoPickers from './VideoPickers';
 
 /**
  * General tab: the images of the comparison, each with its address,
@@ -45,6 +47,7 @@ const ImagesPanel = ( {
 		storeAlt,
 		storeFocus,
 		storeText,
+		storeVideo,
 	} = useChangeImage( { attributes, setAttributes }, selectedCase );
 	const beforeUrl = savedText( item?.beforeUrl ?? '' );
 	const middleUrl = savedText( item?.middleUrl ?? '' );
@@ -434,6 +437,9 @@ const ImagesPanel = ( {
 						isRangeUnit={ false }
 					/>
 				</>
+			) }
+			{ usesFeature( attributes.compareType, 'video' ) && (
+				<VideoPickers item={ item } onChange={ storeVideo } />
 			) }
 			{ item && (
 				<div

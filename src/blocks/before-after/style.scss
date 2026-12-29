@@ -18,6 +18,7 @@
 @use "styles/type-three";
 @use "styles/pause-button";
 @use "styles/scroll-move";
+@use "styles/video";
 @use "styles/watermark";
 
 /* Last: at the same strength, it wins over the handle and the labels. */
@@ -47,6 +48,7 @@
 	@include image.up-down;
 	@include labels.up-down;
 	@include pause-button.up-down;
+	@include video.up-down;
 	@include watermark.up-down;
 	@include hero.up-down;
 

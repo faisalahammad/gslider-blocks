@@ -14,6 +14,8 @@
  * `hero`: the content of a case can lie over the picture. The other types have
  * buttons or a track around it, two pictures, two handles, or a lens that goes
  * everywhere.
+ * `video`: two video files can take the place of the images. Only where the two
+ * images share one frame that the divider cuts or blends: nothing else is needed.
  */
 export const FEATURES = [
 	'startPosition',
@@ -26,6 +28,7 @@ export const FEATURES = [
 	'labelPlace',
 	'expand',
 	'hero',
+	'video',
 ] as const;
 
 type Feature = ( typeof FEATURES )[ number ];
@@ -43,7 +46,7 @@ export type CompareType =
 
 const USES: Record< CompareType, readonly Feature[] > = {
 	wipe: FEATURES,
-	fade: [ 'startPosition', 'moveOn', 'hover', 'movement', 'expand' ],
+	fade: [ 'startPosition', 'moveOn', 'hover', 'movement', 'expand', 'video' ],
 	switch: [ 'labelPlace', 'expand' ],
 	diagonal: FEATURES,
 	curve: FEATURES,
@@ -57,7 +60,8 @@ const USES: Record< CompareType, readonly Feature[] > = {
 	],
 	sideBySide: [ 'swapSides' ],
 	spotlight: [ 'expand' ],
-	filter: FEATURES,
+	// The before side is made from the after image.
+	filter: FEATURES.filter( ( feature ) => feature !== 'video' ),
 };
 
 /** The names of all types. */

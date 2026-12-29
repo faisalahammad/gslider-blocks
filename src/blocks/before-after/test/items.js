@@ -9,6 +9,7 @@ import {
 	removeItem,
 	reorderItems,
 	setText,
+	setVideo,
 } from '../items';
 
 /** `more` stands for a key of a later version. */
@@ -62,6 +63,11 @@ it( 'takes an order only with each place in it once', () => {
 
 it( 'changes the comparison it is told, and keeps the others', () => {
 	const changed = setText( ITEMS, 'title', 'New', 1 );
+	expect( setVideo( ITEMS, 'after', 'a.mp4', 1 ) ).toMatchObject( [
+		ITEMS[ 0 ],
+		{ ...ITEMS[ 1 ], afterVideoUrl: 'a.mp4' },
+		ITEMS[ 2 ],
+	] );
 	expect( changed[ 1 ] ).toMatchObject( {
 		id: 'b',
 		more: 'b1',

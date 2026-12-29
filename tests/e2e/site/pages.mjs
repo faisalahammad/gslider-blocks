@@ -105,6 +105,22 @@ const comparisons = ( attributes, ...items ) => [
 	items.flatMap( ( item ) => comparison( {}, item )[ 2 ] ),
 ];
 
+/** Keys of a case with the clip on both sides. */
+const VIDEOS = {
+	beforeVideoUrl: `${ CLIP }?1`,
+	afterVideoUrl: `${ CLIP }?2`,
+};
+
+/**
+ * A Before/After block with the clip on both sides.
+ *
+ * @param {Object} attributes Attributes that are not the default.
+ * @param {Object} item       Keys of the case besides its files.
+ * @return {Array} The block, for the generator.
+ */
+const videos = ( attributes, item = {} ) =>
+	comparison( attributes, { ...VIDEOS, ...item } );
+
 /** Room to scroll. */
 const SPACER =
 	'<!-- wp:html --><div style="height: 1500px"></div><!-- /wp:html -->';
@@ -2256,6 +2272,53 @@ const PAGES = {
 				title: 'New oven',
 				textHtml: 'Read <a href="/ready/">the plan</a>.',
 			}
+		),
+	],
+	// Two videos under one divider: with every button, a fade, in a right-to-left
+	// element, one that goes up and down, and the two other types that can have them.
+	'before-after-video': [
+		videos( {
+			...SWEEP,
+			showExpandButton: true,
+			watermarkType: 'text',
+			watermarkText: 'Studio',
+			watermarkPosition: 'bottom-start',
+		} ),
+		videos( { compareType: 'fade', showExpandButton: true } ),
+		'<!-- wp:html --><div dir="rtl"><!-- /wp:html -->',
+		videos( {} ),
+		'<!-- wp:html --></div><!-- /wp:html -->',
+		videos( {
+			orientation: allDevices( 'vertical' ),
+			labelPosition: 'start',
+		} ),
+		videos( { compareType: 'diagonal' } ),
+		videos( { compareType: 'curve' } ),
+		// Two cases, each with a button of its own.
+		comparisons( {}, { ...VIDEOS, title: 'Kitchen' }, VIDEOS ),
+		// Under the content: a box at the bottom, one at the top, and beside a
+		// divider that goes up and down.
+		...[
+			{},
+			{ heroContentPosition: 'top-start' },
+			{
+				orientation: allDevices( 'vertical' ),
+				heroContentPosition: 'bottom-end',
+			},
+			{
+				orientation: allDevices( 'vertical' ),
+				heroContentPosition: 'top-start',
+			},
+		].map( ( attributes ) =>
+			videos(
+				{
+					...SWEEP,
+					contentLayout: 'hero',
+					showExpandButton: true,
+					...attributes,
+				},
+				HERO
+			)
 		),
 	],
 	// Saved in the editor: a Flexi Content slider with the keyboard on. Two slides

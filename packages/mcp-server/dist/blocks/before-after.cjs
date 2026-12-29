@@ -974,6 +974,8 @@ var itemsAttributes = {
         beforeFocus: { type: "object" },
         /** Who made the image, or where it is from */
         beforeCredit: { type: "string" },
+        /** A video file. Shows once both sides have one; the image is its poster */
+        beforeVideoUrl: { type: "string" },
         /** The type `three` shows a third image between the two */
         middleId: { type: "number" },
         middleUrl: { type: "string" },
@@ -985,6 +987,7 @@ var itemsAttributes = {
         afterAlt: { type: "string" },
         afterFocus: { type: "object" },
         afterCredit: { type: "string" },
+        afterVideoUrl: { type: "string" },
         /** Can hold a link, bold and italic text */
         captionHtml: { type: "string" },
         /** The short line above the title */
@@ -1154,11 +1157,12 @@ var FEATURES = [
   "movement",
   "labelPlace",
   "expand",
-  "hero"
+  "hero",
+  "video"
 ];
 var USES = {
   wipe: FEATURES,
-  fade: ["startPosition", "moveOn", "hover", "movement", "expand"],
+  fade: ["startPosition", "moveOn", "hover", "movement", "expand", "video"],
   switch: ["labelPlace", "expand"],
   diagonal: FEATURES,
   curve: FEATURES,
@@ -1172,7 +1176,8 @@ var USES = {
   ],
   sideBySide: ["swapSides"],
   spotlight: ["expand"],
-  filter: FEATURES
+  // The before side is made from the after image.
+  filter: FEATURES.filter((feature) => feature !== "video")
 };
 var COMPARE_TYPES = Object.keys(USES);
 var compareTypeOf = (stored) => COMPARE_TYPES.find((type) => type === stored) ?? "wipe";

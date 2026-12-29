@@ -30,6 +30,9 @@
       "beforeCredit": {
         "type": "string"
       },
+      "beforeVideoUrl": {
+        "type": "string"
+      },
       "middleId": {
         "type": "number"
       },
@@ -58,6 +61,9 @@
         "type": "object"
       },
       "afterCredit": {
+        "type": "string"
+      },
+      "afterVideoUrl": {
         "type": "string"
       },
       "captionHtml": {
@@ -291,6 +297,9 @@
           "beforeCredit": {
             "type": "string"
           },
+          "beforeVideoUrl": {
+            "type": "string"
+          },
           "middleId": {
             "type": "number"
           },
@@ -319,6 +328,9 @@
             "type": "object"
           },
           "afterCredit": {
+            "type": "string"
+          },
+          "afterVideoUrl": {
             "type": "string"
           },
           "captionHtml": {

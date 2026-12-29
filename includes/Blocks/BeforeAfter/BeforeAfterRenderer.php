@@ -558,7 +558,16 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
                 return '';
             }
 
-            $type         = CompareType::resolve( $attributes );
+            $type   = CompareType::resolve( $attributes );
+            $videos = VideoPair::files( $item, $type );
+            if ( $videos ) {
+                $before = self::render_video( $item, 'before', $videos['before'], $size );
+                $after  = self::render_video( $item, 'after', $videos['after'], $size ) . VideoPair::render_button(
+                    self::control_name( __( 'Play videos', 'gslider-blocks' ), $case_name ),
+                    self::control_name( __( 'Pause videos', 'gslider-blocks' ), $case_name )
+                );
+            }
+
             $before_label = self::typed_text( $attributes, 'beforeLabel' );
             $middle_label = self::typed_text( $attributes, 'middleLabel' );
             $after_label  = self::typed_text( $attributes, 'afterLabel' );
@@ -1084,8 +1093,7 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
                 $image['alt'] = '';
             }
             $class = 'gslider-before-after-image is-' . $side;
-            $focus = ItemDefaults::complete( $item )[ $side . 'Focus' ];
-            $style = ItemDefaults::CENTER === $focus ? '' : '--gslider-ba-focus:' . $focus['x'] . '% ' . $focus['y'] . '%';
+            $style = self::focus_style( $item, $side );
 
             if ( $image['id'] > 0 ) {
                 $attr = array(
@@ -1139,6 +1147,41 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
             }
 
             return '<img src="' . esc_url( $image['url'], self::PROTOCOLS ) . '" class="' . esc_attr( $class ) . '" alt="' . esc_attr( $image['alt'] ) . '" loading="lazy" decoding="async" draggable="false"' . ( '' !== $style ? ' style="' . esc_attr( $style ) . '"' : '' ) . '>';
+        }
+
+        /**
+         * The style of an image whose focus point is not the middle.
+         *
+         * @since 1.2.6
+         *
+         * @param array  $item Stored item.
+         * @param string $side `before` or `after`.
+         * @return string Declaration, or an empty string.
+         */
+        private static function focus_style( array $item, string $side ): string {
+            $focus = ItemDefaults::complete( $item )[ $side . 'Focus' ];
+            return ItemDefaults::CENTER === $focus ? '' : '--gslider-ba-focus:' . $focus['x'] . '% ' . $focus['y'] . '%';
+        }
+
+        /**
+         * Renders the video of one side, with the image of the side as its poster.
+         *
+         * @since 1.2.6
+         *
+         * @param array  $item Stored item.
+         * @param string $side `before` or `after`.
+         * @param string $file Address of the video file.
+         * @param string $size Registered image size.
+         * @return string The video.
+         */
+        private static function render_video( array $item, string $side, string $file, string $size ): string {
+            $image = self::image_of( $item, $side, $size );
+            // The after side gives the frame its height, before any file arrives.
+            $shape = 'after' === $side ? self::size_of( $image, $size ) : array(
+                'width'  => 0,
+                'height' => 0,
+            );
+            return VideoPair::render( $side, $file, $image, $shape, self::focus_style( $item, $side ) );
         }
 
         /**

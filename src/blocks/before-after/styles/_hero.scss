@@ -35,6 +35,9 @@ $label: 50px;
 $button: 56px;
 $room: "var(--gslider-ba-buttons, 0px)";
 
+/* The same at the start of the edge, for the button of two videos. */
+$play: "var(--gslider-ba-play-room, 0px)";
+
 /* From the center of the handle to its focus ring, and some air. */
 $handle: "(var(--gslider-ba-handle-size, 44px) / 2 + 8px)";
 
@@ -64,7 +67,7 @@ $edge: "calc(var(--gslider-ba-label-edge) + var(--gslider-ba-hero-room, 0px))";
 
 	.gslider-before-after-stage .gslider-before-after-content {
 		max-width: min(40%, 50% - #{$handle});
-		max-height: calc(100% - 2 * #{$space} - #{$room});
+		max-height: calc(100% - 2 * #{$space} - max(#{$room}, 1.2 * #{$play}));
 	}
 
 	/* A label at both edges, for the watermark. */
@@ -78,6 +81,13 @@ $edge: "calc(var(--gslider-ba-label-edge) + var(--gslider-ba-hero-room, 0px))";
 	&.is-hero-top-start:not(.is-swapped) .gslider-before-after-label.is-after,
 	&.is-hero-top-start.is-swapped .gslider-before-after-label.is-before {
 		--gslider-ba-hero-room: #{$room};
+	}
+
+	&.is-hero-bottom-end:not(.is-swapped) .gslider-before-after-label.is-before,
+	&.is-hero-bottom-end.is-swapped .gslider-before-after-label.is-after,
+	&.is-hero-top-end:not(.is-swapped) .gslider-before-after-label.is-after,
+	&.is-hero-top-end.is-swapped .gslider-before-after-label.is-before {
+		--gslider-ba-hero-room: #{$play};
 	}
 
 	@container gslider-ba-stage (min-width: 600px) {
@@ -441,6 +451,10 @@ $edge: "calc(var(--gslider-ba-label-edge) + var(--gslider-ba-hero-room, 0px))";
 			inset-block: 14px auto;
 			translate: none;
 		}
+
+		.gslider-before-after-play {
+			inset-block: 12px auto;
+		}
 	}
 
 	&:where(.is-hero-top-start, .is-hero-top-end) .gslider-before-after-stage {
@@ -456,6 +470,15 @@ $edge: "calc(var(--gslider-ba-label-edge) + var(--gslider-ba-hero-room, 0px))";
 		.gslider-play-pause {
 			inset-block: auto 12px;
 		}
+
+		.gslider-before-after-play {
+			inset-block: auto 12px;
+		}
+	}
+
+	&:where(.is-content-hero:not(.is-swapped)) .gslider-before-after-stage .gslider-before-after-label:where(.is-before),
+	&:where(.is-content-hero.is-swapped) .gslider-before-after-stage .gslider-before-after-label:where(.is-after) {
+		--gslider-ba-button-room: #{$play};
 	}
 
 	&:where(.is-content-hero:not(.is-swapped)) .gslider-before-after-stage .gslider-before-after-label:where(.is-after),

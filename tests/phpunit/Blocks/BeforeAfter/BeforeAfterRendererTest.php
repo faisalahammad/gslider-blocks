@@ -394,6 +394,7 @@ class BeforeAfterRendererTest {
 		$this->test_spotlight();
 		$this->test_filter();
 		$this->test_expand();
+		$this->test_videos();
 		$this->test_editor_preview_markup();
 
 		echo "\nAll BeforeAfterRenderer unit tests passed successfully!\n";
@@ -1258,6 +1259,17 @@ class BeforeAfterRendererTest {
 			BeforeAfterRenderer::render( array( 'items' => array( $titled, $titled ) ) + $three + $hero ),
 			'Three images have no hero, also when they are printed as a wipe'
 		);
+
+		// Two videos: each case decides by its own files.
+		$filmed = array(
+			'beforeVideoUrl' => 'https://example.com/a.mp4',
+			'afterVideoUrl'  => 'https://example.com/b.mp4',
+		) + $titled;
+		$html   = BeforeAfterRenderer::render( array( 'items' => array( $filmed, $titled, array( 'title' => '' ) + $filmed ) ) );
+		preg_match_all( '/<button[^>]* aria-label="([^"]*)" data-label-play="([^"]*)" data-label-pause="([^"]*)"/', $html, $found );
+		$this->assert_same( array( 'Play videos, Hall', 'Play videos, case 3 of 3' ), $found[1], 'Each button has the name of its case' );
+		$this->assert_same( $found[1], $found[2], 'Also after it was pressed twice' );
+		$this->assert_same( array( 'Pause videos, Hall', 'Pause videos, case 3 of 3' ), $found[3], 'And while the videos play' );
 	}
 
 	/**
@@ -1868,6 +1880,59 @@ class BeforeAfterRendererTest {
 
 		$type = array( 'compareType' => 'sideBySide' );
 		$this->assert_same( $this->render( array(), $type ), $this->render( array(), $type + array( 'showExpandButton' => true ) ), 'Side by Side has no large view' );
+	}
+
+	/**
+	 * Two video files take the place of the images, and nothing else does.
+	 *
+	 * @return void
+	 */
+	public function test_videos(): void {
+		$files = array(
+			'beforeVideoUrl' => 'https://example.com/a.mp4?x=1&y=2',
+			'afterVideoUrl'  => 'https://example.com/b.webm',
+		);
+		$old   = $this->render( array( 'beforeAlt' => 'Flat "<b>' ) );
+
+		$GLOBALS['gslider_test_translations'] = array(
+			'Play videos'  => 'Start "<b>',
+			'Pause videos' => 'Stop "<b>',
+		);
+		$html = $this->render( $files + array( 'beforeAlt' => 'Flat "<b>' ) );
+		$GLOBALS['gslider_test_translations'] = array();
+		$this->assert_true( false === strpos( $html, '<img' ), 'No image is left' );
+		$this->assert_true( false !== strpos( $html, '<video src="https://example.com/a.mp4?x=1&#038;y=2" class="gslider-before-after-image is-before" poster="https://example.com/before.jpg" aria-label="Flat &quot;&lt;b&gt;" muted playsinline preload="metadata"></video>' ), 'The before video has its image as the poster and the alt text as its name' );
+		$this->assert_true( false !== strpos( $html, '<video src="https://example.com/b.webm" class="gslider-before-after-image is-after" poster="https://example.com/after.jpg" aria-hidden="true" muted playsinline preload="metadata"></video>' ), 'A video without a text is decoration' );
+		$this->assert_true( false !== strpos( $html, '<button type="button" class="gslider-before-after-play" aria-label="Start &quot;&lt;b&gt;" data-label-play="Start &quot;&lt;b&gt;" data-label-pause="Stop &quot;&lt;b&gt;" hidden>' ), 'The button is hidden until the script shows it, and its names are escaped' );
+		$rest = static function ( string $markup ): string {
+			return (string) preg_replace( '~<video.*?</video>|<button.*?</button>|<img[^>]*>~', '', $markup );
+		};
+		$this->assert_same( $rest( $old ), $rest( $html ), 'All the rest is as before' );
+
+		$cases = json_decode( $this->read_file( ABSPATH . 'src/blocks/before-after/test/fixtures/markup/cases.json' ), true );
+		$lists = array_values( array_filter( array_column( $cases, 'isVideoFile' ) ) );
+		$this->assert_same( 1, count( $lists ), 'The list of addresses that the JavaScript test reads too' );
+		foreach ( array( 'beforeVideoUrl', 'afterVideoUrl' ) as $key ) {
+			foreach ( $lists[0] as $address => $is_file ) {
+				$html = $this->render( array( $key => $address ) + $files );
+				$this->assert_same( $is_file ? 2 : 0, substr_count( $html, '<video ' ), 'Videos with this address in ' . $key . ': ' . $address );
+			}
+			foreach ( array( '', 'https://example.com/a.jpg', array( 'x' ), null ) as $wrong ) {
+				$this->assert_same( $this->render(), $this->render( array( $key => $wrong ) + $files ), 'The images show with a wrong address in ' . $key . ': ' . json_encode( $wrong ) );
+			}
+		}
+
+		foreach ( array_keys( CompareType::USES ) as $type ) {
+			$item = array( 'middleUrl' => 'https://example.com/middle.jpg' );
+			$type = array( 'compareType' => $type );
+			$html = $this->render( $item + $files, $type );
+			if ( CompareType::uses( $type['compareType'], 'video' ) ) {
+				$this->assert_same( 2, substr_count( $html, '<video ' ), 'The type shows both videos: ' . $type['compareType'] );
+			} else {
+				$this->assert_same( $this->render( $item, $type ), $html, 'The type shows its images: ' . $type['compareType'] );
+			}
+		}
+		$this->assert_same( 2, substr_count( $this->render( $files, array( 'compareType' => 'three' ) ), '<video ' ), 'Three images without the middle one are a wipe, also with videos' );
 	}
 
 	/**

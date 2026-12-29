@@ -1,0 +1,95 @@
+/*
+ * Two videos under the divider. They have the classes of the images, so all but
+ * the button is as for the images. The button stands in the lower corner at the
+ * start of the line, as the page around it reads. A label in the same corner
+ * makes room for it.
+ */
+
+@use "expand";
+
+$edge: 12px;
+
+/* Width of the button and its distance to a label, if there is a button. */
+$room: var(--gslider-ba-play-room, 0px);
+
+/*
+ * For a divider that goes up and down. Its frame always goes from left to
+ * right, and the label of the lower image is at the bottom.
+ */
+@mixin up-down {
+
+	&:dir(ltr).is-labels-start:not(.is-swapped) .gslider-before-after-label.is-after {
+		--gslider-ba-button-room: #{$room};
+	}
+
+	&:dir(ltr).is-swapped:not(.is-labels-center) .gslider-before-after-label.is-before {
+		--gslider-ba-button-room: #{$room};
+	}
+
+	&:dir(rtl):not(.is-swapped):not(.is-labels-start):not(.is-labels-center) .gslider-before-after-label.is-after {
+		--gslider-ba-button-room: #{$room};
+	}
+
+	/* In the middle, the lower label keeps clear of the button on both sides. */
+	&.is-labels-center .gslider-before-after-label {
+		max-width: calc(100% - 28px - 2 * max(#{$room}, var(--gslider-ba-buttons, 0px)));
+	}
+}
+
+.gslider-before-after-wrapper {
+
+	.gslider-before-after:has(.gslider-before-after-play:not([hidden])) {
+
+		/* 6px from button to label: with more, "Before" has no room on a phone. */
+		--gslider-ba-play-room: 40px;
+	}
+
+	/* No more specific than the class of the label: up and down has its own. */
+	:where(&:not(.is-swapped):not(.is-labels-start):not(.is-labels-center)) .gslider-before-after-label:where(.is-before),
+	:where(&.is-swapped:not(.is-labels-start):not(.is-labels-center)) .gslider-before-after-label:where(.is-after) {
+		--gslider-ba-button-room: #{$room};
+	}
+
+	.gslider-before-after-play {
+		z-index: 4;
+
+		@include expand.round-button;
+
+		/* The start of the page, whichever way the frame goes. */
+		direction: var(--gslider-ba-page-flow);
+
+		&,
+		&:hover,
+		&:focus,
+		&:active {
+			inset-block: auto $edge;
+			inset-inline: $edge auto;
+		}
+
+		&[hidden] {
+			display: none;
+		}
+
+		.is-play {
+			fill: currentcolor;
+		}
+
+		.is-pause {
+			stroke-width: 4;
+		}
+
+		&:not(.is-playing) .is-pause,
+		&.is-playing .is-play {
+			display: none;
+		}
+
+		@media print {
+			display: none;
+		}
+	}
+
+	/* A watermark in the same corner stands above the button, 56px high. */
+	.gslider-before-after:has(.gslider-before-after-play) .gslider-before-after-watermark.is-bottom-start {
+		--gslider-ba-mark-bottom: max(var(--gslider-ba-mark-edge), var(--gslider-ba-labels-bottom, 0px), 1.4 * #{$room});
+	}
+}

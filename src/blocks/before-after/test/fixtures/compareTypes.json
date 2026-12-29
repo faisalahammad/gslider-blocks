@@ -11,12 +11,20 @@
 			"movement",
 			"labelPlace",
 			"expand",
-			"hero"
+			"hero",
+			"video"
 		]
 	},
 	"fade": {
 		"class": "is-type-fade",
-		"uses": [ "startPosition", "moveOn", "hover", "movement", "expand" ]
+		"uses": [
+			"startPosition",
+			"moveOn",
+			"hover",
+			"movement",
+			"expand",
+			"video"
+		]
 	},
 	"switch": {
 		"class": "is-type-switch",
@@ -34,7 +42,8 @@
 			"movement",
 			"labelPlace",
 			"expand",
-			"hero"
+			"hero",
+			"video"
 		]
 	},
 	"curve": {
@@ -49,7 +58,8 @@
 			"movement",
 			"labelPlace",
 			"expand",
-			"hero"
+			"hero",
+			"video"
 		]
 	},
 	"three": {
