@@ -9,11 +9,13 @@ const EDGE = 28;
 
 class Comparison {
 	/**
-	 * @param {Object} page  Playwright page.
-	 * @param {number} index Which one on the page.
+	 * @param {Object}  page       Playwright page.
+	 * @param {number}  index      Which one on the page.
+	 * @param {boolean} isVertical Whether the divider goes up and down.
 	 */
-	constructor( page, index = 0 ) {
+	constructor( page, index = 0, isVertical = false ) {
 		this.page = page;
+		this.isVertical = isVertical;
 		this.root = page
 			.locator( '.gslider-before-after-wrapper' )
 			.nth( index );
@@ -59,18 +61,20 @@ class Comparison {
 	 */
 	look() {
 		return this.root.evaluate(
-			( root, [ edge, isMirrored ] ) => {
+			( root, [ edge, isVertical, isMirrored ] ) => {
 				const find = ( name ) =>
 					root.querySelector( `.gslider-before-after-${ name }` );
 				const box = find( 'frame' ).getBoundingClientRect();
-				const fromSide = ( x ) =>
-					isMirrored ? box.right - x : x - box.left;
+				const length = isVertical ? box.height : box.width;
+				// Counts from the side of the before image.
+				const turn = ( place ) =>
+					isMirrored ? length - place : place;
 				// An image is not hit where it is cut off.
-				const imageAt = ( x ) => {
+				const imageAt = ( place ) => {
 					const image = document
 						.elementsFromPoint(
-							isMirrored ? box.right - x : box.left + x,
-							box.top + 10
+							box.left + ( isVertical ? 10 : turn( place ) ),
+							box.top + ( isVertical ? turn( place ) : 10 )
 						)
 						.find( ( element ) =>
 							element.matches( '.gslider-before-after-image' )
@@ -84,29 +88,29 @@ class Comparison {
 				};
 				let shown = 0;
 				while (
-					shown < box.width &&
+					shown < length &&
 					imageAt( shown + 0.5 ) === 'before'
 				) {
 					shown++;
 				}
 				const handle = find( 'handle' ).getBoundingClientRect();
-				const center = fromSide( handle.left + handle.width / 2 );
-				const line = Math.min(
-					Math.max( shown, edge ),
-					box.width - edge
+				const center = turn(
+					isVertical
+						? handle.top + handle.height / 2 - box.top
+						: handle.left + handle.width / 2 - box.left
 				);
+				const line = Math.min( Math.max( shown, edge ), length - edge );
 				const input = find( 'range' );
 				return {
-					before: Math.round( ( shown / box.width ) * 100 ),
+					before: Math.round( ( shown / length ) * 100 ),
 					isAfterThere:
-						shown >= box.width ||
-						imageAt( box.width - 0.5 ) === 'after',
+						shown >= length || imageAt( length - 0.5 ) === 'after',
 					isHandleThere: Math.abs( center - line ) <= 1.5,
 					value: input.value,
 					text: input.getAttribute( 'aria-valuetext' ),
 				};
 			},
-			[ EDGE, this.isMirrored ]
+			[ EDGE, this.isVertical, this.isMirrored ]
 		);
 	}
 
@@ -146,7 +150,7 @@ class Comparison {
 	 * Drags the handle with the mouse. It follows at once, not only after the
 	 * release.
 	 *
-	 * @param {number[]} stops Percent from the left, one after the other.
+	 * @param {number[]} stops Percent from the left or the top, one after the other.
 	 */
 	async drag( ...stops ) {
 		const { mouse } = this.page;
@@ -154,7 +158,8 @@ class Comparison {
 		await mouse.move( box.x + box.width / 2, box.y + box.height / 2 );
 		await mouse.down();
 		for ( const stop of stops ) {
-			await mouse.move( ...( await this.point( stop, 50 ) ), {
+			const spot = this.isVertical ? [ 50, stop ] : [ stop, 50 ];
+			await mouse.move( ...( await this.point( ...spot ) ), {
 				steps: 6,
 			} );
 			const place = Math.min( Math.max( stop, 0 ), 100 );
@@ -325,6 +330,96 @@ test.describe( 'before-after on a phone', () => {
 		await comparison.expectAt( 70 );
 		expect( await place() ).toEqual( before );
 	} );
+} );
+
+const openVertical = async ( page, index = 0 ) => {
+	await page.goto( '/before-after-vertical/' );
+	return new Comparison( page, index, true ).ready();
+};
+
+test( 'before-after: an up/down divider follows the mouse and the keys', async ( {
+	page,
+} ) => {
+	const comparison = await openVertical( page );
+	await comparison.expectAt( 50 );
+	await expect( comparison.input ).toHaveAttribute(
+		'aria-orientation',
+		'vertical'
+	);
+	await comparison.drag( 30, 70, 105, -5, 40 );
+	await page.mouse.click( ...( await comparison.point( 20, 75 ) ) );
+	await comparison.expectAt( 75 );
+	const top = await scrolled( page );
+	for ( const [ key, value ] of [
+		[ 'ArrowDown', 76 ],
+		[ 'ArrowRight', 77 ],
+		[ 'ArrowUp', 76 ],
+		[ 'ArrowLeft', 75 ],
+	] ) {
+		await page.keyboard.press( key );
+		await comparison.expectAt( value );
+	}
+	expect( await scrolled( page ) ).toBe( top );
+} );
+
+test( 'before-after: an up/down divider stays with the mouse while the wheel scrolls the page', async ( {
+	page,
+} ) => {
+	const comparison = await openVertical( page );
+	const { height } = await comparison.frame.boundingBox();
+	const spot = await comparison.point( 50, 50 );
+	const top = await scrolled( page );
+	await page.mouse.move( ...spot );
+	await page.mouse.down();
+	await page.mouse.wheel( 0, Math.round( height / 5 ) );
+	await expect
+		.poll( () => scrolled( page ) )
+		.toBe( top + Math.round( height / 5 ) );
+	await page.mouse.move( spot[ 0 ] + 1, spot[ 1 ] );
+	await comparison.expectAt( 70 );
+	await page.mouse.up();
+	await comparison.expectAt( 70 );
+} );
+
+test.describe( 'before-after up and down on a phone', () => {
+	test.use( { viewport: { width: 390, height: 844 }, hasTouch: true } );
+	test.beforeEach( ( { browserName } ) =>
+		test.skip( browserName !== 'chromium', 'No finger can be sent.' )
+	);
+
+	test( 'a finger drags the middle of the handle, not the page', async ( {
+		page,
+	} ) => {
+		const comparison = await openVertical( page );
+		const top = await scrolled( page );
+		let from = 50;
+		for ( const to of [ 80, 30 ] ) {
+			await comparison.swipe(
+				await comparison.point( 50, from ),
+				await comparison.point( 50, to )
+			);
+			await comparison.expectAt( to );
+			expect( await scrolled( page ) ).toBe( top );
+			from = to;
+		}
+	} );
+
+	for ( const [ name, index, start ] of [
+		[ 'from the picture', 0, [ 20, 80 ] ],
+		[ 'from a handle that is only clicked', 1, [ 50, 50 ] ],
+	] ) {
+		test( `a swipe ${ name } scrolls the page`, async ( { page } ) => {
+			const comparison = await openVertical( page, index );
+			const top = await scrolled( page );
+			const [ x, y ] = await comparison.point( ...start );
+			await comparison.swipe( [ x, y ], [ x, y - 220 ] );
+			await expect
+				.poll( () => scrolled( page ) )
+				.toBeGreaterThan( top + 100 );
+			await comparison.show();
+			await comparison.expectAt( 50 );
+		} );
+	}
 } );
 
 test( 'before-after: two on a page move on their own', async ( { page } ) => {

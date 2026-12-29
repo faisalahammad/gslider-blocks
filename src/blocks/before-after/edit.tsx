@@ -24,6 +24,7 @@ import generateBeforeAfterStyle from './styling';
 import useChangeImage from './useChangeImage';
 import useLibraryImages from './useLibraryImages';
 import useTryDivider from './useTryDivider';
+import verticalClasses from './verticalClasses';
 import wrapperProps from './wrapperProps';
 import type { ComparisonItem, Device, EditProps, Side } from './types';
 
@@ -134,6 +135,7 @@ export default function Edit( {
 		[
 			deviceType,
 			...Object.values( startPositions( attributes.startPosition ) ),
+			...verticalClasses( attributes.orientation ),
 		].join()
 	);
 

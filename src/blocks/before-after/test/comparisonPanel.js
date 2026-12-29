@@ -23,6 +23,11 @@ const render = ( attributes ) =>
 			createElement( ComparisonPanel, {
 				attributes: {
 					deviceType: 'Desktop',
+					orientation: {
+						Desktop: 'horizontal',
+						Tablet: '',
+						Mobile: '',
+					},
 					startPosition: { Desktop: 50, Tablet: '', Mobile: '' },
 					moveOn: 'drag',
 					hoverReturn: false,
@@ -104,4 +109,20 @@ it( 'sets the start position of the previewed device', () => {
 	expect( setAttributes ).toHaveBeenCalledWith( {
 		startPosition: { Desktop: 50, Tablet: '0', Mobile: '' },
 	} );
+} );
+
+it( 'sets the direction of the previewed device, and nothing else', () => {
+	render( { deviceType: 'Mobile' } );
+	act( () => button( 'Up/Down' ).click() );
+	expect( setAttributes.mock.calls ).toEqual( [
+		[
+			{
+				orientation: {
+					Desktop: 'horizontal',
+					Tablet: '',
+					Mobile: 'vertical',
+				},
+			},
+		],
+	] );
 } );

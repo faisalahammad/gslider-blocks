@@ -216,6 +216,33 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
         }
 
         /**
+         * The classes of the devices whose divider goes up and down. Left/right has none.
+         *
+         * An empty tablet or phone value follows the next larger device, and so does one that is no
+         * text. A text that is not known counts as left/right.
+         *
+         * @since 1.2.6
+         *
+         * @param array $attributes Block attributes.
+         * @return string Class names, or an empty string.
+         */
+        private static function vertical_classes( array $attributes ): string {
+            $stored      = $attributes['orientation'] ?? array();
+            $stored      = is_array( $stored ) ? $stored : array();
+            $orientation = '';
+            $classes     = array();
+            foreach ( array( 'Desktop', 'Tablet', 'Mobile' ) as $device ) {
+                $value       = $stored[ $device ] ?? '';
+                $orientation = is_string( $value ) && '' !== $value ? $value : $orientation;
+                if ( 'vertical' === $orientation ) {
+                    $classes[] = 'is-vertical-' . strtolower( $device );
+                }
+            }
+
+            return implode( ' ', $classes );
+        }
+
+        /**
          * The classes that tell the script how the divider moves. A drag has none.
          *
          * @since 1.2.6
@@ -248,6 +275,7 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
                 is_string( $block_id ) ? sanitize_html_class( $block_id ) : '',
                 'is-type-wipe',
                 true === ( $attributes['swapSides'] ?? false ) ? 'is-swapped' : '',
+                self::vertical_classes( $attributes ),
                 self::move_classes( $attributes ),
                 AttributeSanitizer::sanitize_global_classes( $attributes['globalClass'] ?? '' ),
             );

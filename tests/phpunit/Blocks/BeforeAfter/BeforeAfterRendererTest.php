@@ -256,6 +256,7 @@ class BeforeAfterRendererTest {
 	public function run_all_tests(): void {
 		$this->test_markup();
 		$this->test_wrapper();
+		$this->test_direction();
 		$this->test_start_position();
 		$this->test_move_on();
 		$this->test_library_images();
@@ -327,6 +328,31 @@ class BeforeAfterRendererTest {
 		$this->assert_true( 0 === strpos( $swapped, '<div class="gslider-before-after-wrapper is-type-wipe is-swapped wp-block-' ), 'Swap Sides adds a class' );
 		$this->assert_same( $this->render(), str_replace( ' is-swapped', '', $swapped ), 'Swap Sides changes nothing else in the markup' );
 		$this->assert_same( $this->render(), $this->render( array(), array( 'swapSides' => false ) ), 'Without Swap Sides nothing is added' );
+	}
+
+	/**
+	 * The direction of the divider on each device.
+	 *
+	 * @return void
+	 */
+	public function test_direction(): void {
+		$cases = array(
+			array( array( 'Desktop' => 'vertical', 'Tablet' => '', 'Mobile' => '' ), ' is-vertical-desktop is-vertical-tablet is-vertical-mobile' ),
+			array( array( 'Desktop' => 'vertical', 'Tablet' => 'horizontal', 'Mobile' => '' ), ' is-vertical-desktop' ),
+			array( array( 'Desktop' => 'vertical', 'Tablet' => 'horizontal', 'Mobile' => 'vertical' ), ' is-vertical-desktop is-vertical-mobile' ),
+			array( array( 'Desktop' => 'horizontal', 'Tablet' => 'vertical' ), ' is-vertical-tablet is-vertical-mobile' ),
+			array( array( 'Mobile' => 'vertical' ), ' is-vertical-mobile' ),
+			array( array( 'Desktop' => 'horizontal', 'Tablet' => '', 'Mobile' => '' ), '' ),
+			array( array( 'Desktop' => 'Vertical', 'Tablet' => array( 'vertical' ), 'Mobile' => 5 ), '' ),
+			array( array( 'Desktop' => 'vertical', 'Tablet' => 'diagonal' ), ' is-vertical-desktop' ),
+			array( array( 'Desktop' => 'vertical', 'Tablet' => false, 'Mobile' => 0 ), ' is-vertical-desktop is-vertical-tablet is-vertical-mobile' ),
+			array( array( 'Desktop' => true, 'Tablet' => 'vertical', 'Mobile' => array( 'horizontal' ) ), ' is-vertical-tablet is-vertical-mobile' ),
+			array( 'vertical', '' ),
+		);
+		foreach ( $cases as list( $stored, $expected ) ) {
+			$html = $this->render( array(), array( 'orientation' => $stored ) );
+			$this->assert_true( false !== strpos( $html, "is-type-wipe{$expected} wp-block-" ), 'The direction of each device: ' . json_encode( $stored ) );
+		}
 	}
 
 	/**

@@ -1686,6 +1686,17 @@ const PAGES = {
 			startPosition: { Desktop: '30', Tablet: '', Mobile: '70' },
 		} ),
 	],
+	// Up/down on every device: one to drag, one that is only clicked.
+	'before-after-vertical': [
+		'<!-- wp:html --><div style="height: 600px"></div><!-- /wp:html -->',
+		...[ 'drag', 'click' ].map( ( moveOn ) =>
+			comparison( {
+				orientation: { Desktop: 'vertical', Tablet: '', Mobile: '' },
+				moveOn,
+			} )
+		),
+		'<!-- wp:html --><div style="height: 1500px"></div><!-- /wp:html -->',
+	],
 	'two-sliders': [
 		[ 'post-carousel', POSTS ],
 		[ 'product-carousel', PRODUCTS ],

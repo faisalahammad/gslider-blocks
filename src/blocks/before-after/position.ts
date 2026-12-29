@@ -14,7 +14,18 @@ const REACH = 8;
 /** Where the way of a drag to the end begins to stretch, in px from the edge. */
 const STRETCH = 48;
 
-type Edges = Pick< DOMRect, 'left' | 'right' >;
+export type Edges = Pick< DOMRect, 'left' | 'right' >;
+
+/**
+ * The edges of the way of the divider. An up/down divider is measured like a
+ * left/right one that is turned: its place is `clientY`, its left edge the top.
+ *
+ * @param rect       The frame, as `getBoundingClientRect()` gives it.
+ * @param isVertical Whether the divider goes up and down.
+ * @return Edges for the functions below.
+ */
+export const edgesOf = ( rect: DOMRect, isVertical: boolean ): Edges =>
+	isVertical ? { left: rect.top, right: rect.bottom } : rect;
 
 /** How a handle is held. Its center is seldom hit exactly. */
 export interface Hold {

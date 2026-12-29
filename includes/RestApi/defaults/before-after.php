@@ -32,6 +32,11 @@ return [
 	'preview' => false,
 	'items' => [],
 	'swapSides' => false,
+	'orientation' => [
+		'Desktop' => 'horizontal',
+		'Tablet' => '',
+		'Mobile' => '',
+	],
 	'startPosition' => [
 		'Desktop' => 50,
 		'Tablet' => '',

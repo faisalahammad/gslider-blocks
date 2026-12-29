@@ -2,6 +2,126 @@
 
 @use "../../carousel/styles/focus-ring" as *;
 
+/*
+ * The divider is a line across: the before image is the upper part. Here once,
+ * for the devices below that have it. The script reads the axis.
+ */
+@mixin up-down {
+	--gslider-ba-axis: y;
+
+	/* Up and down do not turn around with the text. */
+	--gslider-ba-flow: ltr;
+
+	.gslider-before-after-frame .gslider-before-after-image.is-before {
+		clip-path: inset(0 0 calc(100% - var(--gslider-ba-position)) 0);
+	}
+
+	&.is-dragging .gslider-before-after-frame {
+		cursor: ns-resize;
+	}
+
+	.gslider-before-after-label {
+		max-width: calc(100% - 28px);
+
+		&.is-before {
+			top: 14px;
+			bottom: auto;
+		}
+	}
+
+	.gslider-before-after-divider {
+		--gslider-ba-place: var(--gslider-ba-position);
+		--gslider-ba-handle: clamp(28px, var(--gslider-ba-place), calc(100% - 28px));
+
+		&::before {
+			inset-block: var(--gslider-ba-place) auto;
+			inset-inline: 0;
+			width: auto;
+			height: 2px;
+			margin-block-start: -1px;
+			margin-inline-start: 0;
+		}
+
+		&::after {
+			top: var(--gslider-ba-handle);
+			inset-inline-start: 50%;
+			cursor: ns-resize;
+		}
+	}
+
+	.gslider-before-after-handle {
+		top: var(--gslider-ba-handle);
+		inset-inline-start: 50%;
+		cursor: ns-resize;
+
+		&::before,
+		&::after {
+			inset-inline: 0;
+			margin-block: 0;
+			margin-inline: auto;
+		}
+
+		&::before {
+			top: 12px;
+			rotate: 45deg;
+		}
+
+		&::after {
+			top: auto;
+			bottom: 12px;
+			rotate: 225deg;
+		}
+	}
+
+	/*
+	 * The page scrolls the same way, so only the handle keeps a finger. The area
+	 * around it is a pseudo-element, which takes this from the divider. A handle
+	 * that is not dragged leaves the finger to the page.
+	 */
+	&:not(.is-move-click) {
+
+		.gslider-before-after-divider,
+		.gslider-before-after-handle {
+			touch-action: pan-x;
+		}
+	}
+
+	/* The after image is the upper part, and the share counts from below. */
+	&.is-swapped {
+		--gslider-ba-axis: y-reverse;
+
+		.gslider-before-after-frame .gslider-before-after-image.is-before {
+			clip-path: inset(calc(100% - var(--gslider-ba-position)) 0 0 0);
+		}
+
+		.gslider-before-after-divider {
+			--gslider-ba-place: calc(100% - var(--gslider-ba-position));
+		}
+
+		.gslider-before-after-label.is-before {
+			top: auto;
+			bottom: 14px;
+		}
+
+		.gslider-before-after-label.is-after {
+			top: 14px;
+			bottom: auto;
+		}
+	}
+
+	@media (forced-colors: active) {
+
+		.gslider-before-after-divider::before {
+			width: auto;
+			height: 4px;
+			margin-block-start: -2px;
+			margin-inline-start: 0;
+			border-block: 1px solid CanvasText;
+			border-inline: 0;
+		}
+	}
+}
+
 /* Registered, so that the divider can glide. An older browser jumps. */
 @property --gslider-ba-position {
 	syntax: "<percentage>";
@@ -273,16 +393,6 @@
 		@include focus-ring;
 	}
 
-	/* The whole picture takes a click, the handle is not dragged. */
-	&.is-move-click {
-
-		.gslider-before-after-image,
-		.gslider-before-after-divider::after,
-		.gslider-before-after-divider .gslider-before-after-handle {
-			cursor: pointer;
-		}
-	}
-
 	/* Shadows are gone and backgrounds have one color: borders draw the edges. */
 	@media (forced-colors: active) {
 
@@ -301,6 +411,41 @@
 		&:not(.is-pointer-focus) .gslider-before-after-range:focus-visible + .gslider-before-after-divider .gslider-before-after-handle {
 			outline: 2px solid CanvasText;
 			outline-offset: -7px;
+		}
+	}
+
+	/* The ranges meet without a gap, also at a width that is no whole number. */
+	&.is-vertical-desktop {
+
+		@media (min-width: 1024.02px) {
+
+			@include up-down;
+		}
+	}
+
+	&.is-vertical-tablet {
+
+		@media (min-width: 767.02px) and (max-width: 1024px) {
+
+			@include up-down;
+		}
+	}
+
+	&.is-vertical-mobile {
+
+		@media (max-width: 767px) {
+
+			@include up-down;
+		}
+	}
+
+	/* The whole picture takes a click, the handle is not dragged. */
+	&.is-move-click {
+
+		.gslider-before-after-image,
+		.gslider-before-after-divider::after,
+		.gslider-before-after-divider .gslider-before-after-handle {
+			cursor: pointer;
 		}
 	}
 }

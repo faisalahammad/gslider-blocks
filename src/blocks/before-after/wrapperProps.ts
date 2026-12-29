@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react';
 import startPositions from './startPosition';
+import verticalClasses from './verticalClasses';
 import type { BeforeAfterAttributes } from './types';
 
 /**
@@ -39,6 +40,7 @@ const moveClasses = ( moveOn: string, hoverReturn: boolean ) => {
  * @param attributes.moveOn        `drag`, `hover` or `click`.
  * @param attributes.hoverReturn   Whether the divider goes back after a hover.
  * @param attributes.startPosition Share of the before image at first, per device.
+ * @param attributes.orientation   `horizontal` or `vertical`, per device.
  * @return Class names, style and, when there is one, the ID.
  */
 const wrapperProps = ( {
@@ -49,6 +51,7 @@ const wrapperProps = ( {
 	moveOn,
 	hoverReturn,
 	startPosition,
+	orientation,
 }: Pick<
 	BeforeAfterAttributes,
 	| 'blockId'
@@ -58,6 +61,7 @@ const wrapperProps = ( {
 	| 'moveOn'
 	| 'hoverReturn'
 	| 'startPosition'
+	| 'orientation'
 > ) => {
 	const id = cleanName( globalID );
 	const { desktop, tablet, mobile } = startPositions( startPosition );
@@ -68,6 +72,7 @@ const wrapperProps = ( {
 			cleanName( blockId ),
 			'is-type-wipe',
 			swapSides === true ? 'is-swapped' : '',
+			...verticalClasses( orientation ),
 			...moveClasses( moveOn, hoverReturn ),
 			// Only the white space PHP splits at: a no-break space is no gap.
 			...globalClass.split( /[ \t\n\v\f\r]+/ ).map( cleanName ),

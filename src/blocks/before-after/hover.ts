@@ -3,8 +3,6 @@
  * A finger and a pen never do this: they drag and tap, as without it.
  */
 
-import { pointToValue } from './position';
-
 /** Time in ms the mouse has to be gone before the divider goes back. */
 const RETURN_WAIT = 500;
 
@@ -28,11 +26,12 @@ const RETURNING = 'is-returning';
 
 interface Parts {
 	wrapper: HTMLElement;
-	frame: HTMLElement;
 	input: HTMLInputElement;
 	/** The window that shows the comparison. */
 	view: Window;
 	currentValue: () => number;
+	/** The position that belongs to the place of the mouse. */
+	valueAt: ( event: PointerEvent ) => number;
 	moveTo: ( value: number ) => void;
 	/** Gives the divider back to the start position of the device. */
 	goToStart: () => void;
@@ -46,10 +45,10 @@ interface Parts {
  *
  * @param parts              Parts of the comparison and what it can do.
  * @param parts.wrapper      Wrapper of the block.
- * @param parts.frame        The frame with the images.
  * @param parts.input        The range input.
  * @param parts.view         The window that shows the comparison.
  * @param parts.currentValue Tells the position that is seen now.
+ * @param parts.valueAt      Tells the position for a place of the mouse.
  * @param parts.moveTo       Moves the divider.
  * @param parts.goToStart    Gives the divider back to the start position.
  * @param parts.isPicture    Whether an element belongs to the comparison itself.
@@ -60,10 +59,10 @@ interface Parts {
  */
 const followMouse = ( {
 	wrapper,
-	frame,
 	input,
 	view,
 	currentValue,
+	valueAt,
 	moveTo,
 	goToStart,
 	isPicture,
@@ -127,11 +126,7 @@ const followMouse = ( {
 			return;
 		}
 
-		target = pointToValue(
-			event.clientX,
-			frame.getBoundingClientRect(),
-			view.getComputedStyle( frame ).direction
-		);
+		target = valueAt( event );
 		isByMouse = true;
 		isGone = false;
 		if ( ! isFollowing ) {

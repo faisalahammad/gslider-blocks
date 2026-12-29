@@ -544,6 +544,135 @@
 		}
 	},
 	{
+		"name": "direction-vertical",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"orientation": {
+				"Desktop": "vertical",
+				"Tablet": "",
+				"Mobile": ""
+			},
+			"moveOn": "click",
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeUrl": "https://example.com/before.jpg",
+					"afterUrl": "https://example.com/after.jpg"
+				}
+			]
+		}
+	},
+	{
+		"name": "direction-phone-left-right",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"orientation": {
+				"Desktop": "vertical",
+				"Tablet": "",
+				"Mobile": "horizontal"
+			},
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeUrl": "https://example.com/before.jpg",
+					"afterUrl": "https://example.com/after.jpg"
+				}
+			]
+		}
+	},
+	{
+		"name": "direction-tablet-up",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"orientation": {
+				"Desktop": "horizontal",
+				"Tablet": "vertical",
+				"Mobile": ""
+			},
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeUrl": "https://example.com/before.jpg",
+					"afterUrl": "https://example.com/after.jpg"
+				}
+			]
+		}
+	},
+	{
+		"name": "direction-phone-up",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"orientation": {
+				"Desktop": "horizontal",
+				"Tablet": "",
+				"Mobile": "vertical"
+			},
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeUrl": "https://example.com/before.jpg",
+					"afterUrl": "https://example.com/after.jpg"
+				}
+			]
+		}
+	},
+	{
+		"name": "direction-wrong-value",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"orientation": {
+				"Desktop": "diagonal",
+				"Tablet": "Vertical"
+			},
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeUrl": "https://example.com/before.jpg",
+					"afterUrl": "https://example.com/after.jpg"
+				}
+			]
+		}
+	},
+	{
+		"name": "direction-no-text",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"orientation": {
+				"Desktop": "vertical",
+				"Tablet": false,
+				"Mobile": 5
+			},
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeUrl": "https://example.com/before.jpg",
+					"afterUrl": "https://example.com/after.jpg"
+				}
+			]
+		}
+	},
+	{
+		"name": "direction-vertical-swapped",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"swapSides": true,
+			"orientation": {
+				"Desktop": "vertical",
+				"Tablet": "",
+				"Mobile": "horizontal"
+			},
+			"moveOn": "click",
+			"globalClass": "mine",
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeUrl": "https://example.com/before.jpg",
+					"afterUrl": "https://example.com/after.jpg"
+				}
+			]
+		}
+	},
+	{
 		"name": "start-wrong-tablet",
 		"attributes": {
 			"blockId": "gslider-before-after-1a2b3c4d",
