@@ -64,6 +64,36 @@ const keepNextCase = ( wrapper: HTMLElement ) => {
 	};
 };
 
+/**
+ * Brings a thumbnail that gets the focus into the strip as a whole. Swiper does
+ * so only for one that is out of view, not for one that the edge cuts.
+ *
+ * @param wrapper Wrapper of the block.
+ */
+const showFocusedThumb = ( wrapper: HTMLElement ) => {
+	const strip = wrapper.querySelector< SwiperElement >(
+		'.gslider-post-thumbs'
+	);
+	strip?.addEventListener( 'focusin', ( { target } ) =>
+		// After the browser has scrolled by itself.
+		requestAnimationFrame( () => {
+			const thumb = target as HTMLElement;
+			if ( ! strip.swiper || ! thumb.matches( ':focus-visible' ) ) {
+				return;
+			}
+			strip.scrollLeft = 0;
+			const edge = strip.getBoundingClientRect();
+			const { left, right } = thumb.getBoundingClientRect();
+			if ( left < edge.left - 1 || right > edge.right + 1 ) {
+				const place = Array.from( strip.swiper.slides ).indexOf(
+					thumb
+				);
+				strip.swiper.slideTo( place, 0 );
+			}
+		} )
+	);
+};
+
 document.addEventListener( 'DOMContentLoaded', () => {
 	// The start-up takes the first button of this class for the one that pauses
 	// the slider. Here each belongs to the divider of its case, and the slider
@@ -75,6 +105,7 @@ document.addEventListener( 'DOMContentLoaded', () => {
 
 	const wrappers = document.querySelectorAll< HTMLElement >( WRAPPER );
 	wrappers.forEach( ( wrapper ) => alignArrows( wrapper ) );
+	wrappers.forEach( showFocusedThumb );
 	const bind = () => {
 		wrappers.forEach( bindCaseCount );
 		wrappers.forEach( keepNextCase );

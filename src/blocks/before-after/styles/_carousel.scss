@@ -1,3 +1,4 @@
+@use "../../../carousel/styles/focus-ring" as *;
 @use "../../../carousel/styles/navigation-pagination";
 @use "../../../carousel/styles/pre-init";
 @use "../../../carousel/styles/thumb-strip";
@@ -98,6 +99,36 @@ $dots: ".swiper-pagination:not(.swiper-pagination-progressbar, .swiper-paginatio
 	/* The gap that Swiper gives the thumbnails, until it has started too. */
 	> .gslider-post-thumbs {
 		--gslider-gap: 10px;
+
+		.gslider-newsroom-queue-item.swiper-slide {
+
+			/* Themes draw an outline after a tap too, and the strip cuts it. */
+			&:focus {
+				outline: none;
+			}
+
+			&:focus-visible {
+				opacity: 1;
+			}
+
+			/* Inside the frame of the case in view, so the two are told apart. */
+			&:focus-visible::after {
+
+				@include focus-ring($inset: true);
+			}
+
+			&:focus-visible:not(.swiper-slide-thumb-active)::after {
+				border-width: 0;
+			}
+
+			/* There the frame and the ring have one color, and a gap parts them. */
+			@media (forced-colors: active) {
+
+				&.swiper-slide-thumb-active:focus-visible::after {
+					outline-offset: -8px;
+				}
+			}
+		}
 	}
 }
 

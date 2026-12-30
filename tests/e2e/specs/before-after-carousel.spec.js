@@ -606,6 +606,44 @@ test.describe( 'the thumbnails', () => {
 		expect( await marked() ).toEqual( [ 7 ] );
 	} );
 
+	test( 'are whole in the strip and show a ring with the keyboard, also the one of the case in view', async ( {
+		page,
+	} ) => {
+		await page.setViewportSize( { width: 390, height: 844 } );
+		const { strip, thumbs, marked } = await openThumbs( page );
+		const ringOf = ( thumb ) =>
+			thumb.evaluate( ( button ) => {
+				const ring = window.getComputedStyle( button, '::after' );
+				// An outline of the button itself would be cut by the strip.
+				const own = window.getComputedStyle( button ).outlineStyle;
+				return [ own, ring.outlineStyle, ring.outlineWidth ];
+			} );
+		await page.keyboard.press( 'Shift' );
+		expect( await marked() ).toEqual( [ 0 ] );
+		for ( let place = 0; place < 8; place++ ) {
+			const thumb = thumbs.nth( place );
+			await thumb.focus();
+			expect( await ringOf( thumb ) ).toEqual( [
+				'none',
+				'solid',
+				'2px',
+			] );
+			await expect( thumb ).toHaveCSS( 'opacity', '1' );
+			await expect
+				.poll( async () => {
+					const [ edge, box ] = await Promise.all( [
+						strip.boundingBox(),
+						thumb.boundingBox(),
+					] );
+					return (
+						box.x >= edge.x - 1 &&
+						box.x + box.width <= edge.x + edge.width + 1
+					);
+				} )
+				.toBe( true );
+		}
+	} );
+
 	test( 'stay buttons with the names of their cases', async ( { page } ) => {
 		const { slider, thumbs, marked } = await openThumbs( page );
 		const expectNames = async () => {
