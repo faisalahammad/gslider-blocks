@@ -49,12 +49,6 @@ var block_default = {
     "logo carousel",
     "logo slider"
   ],
-  example: {
-    attributes: {
-      preview: true
-    },
-    viewportWidth: 410
-  },
   supports: {
     html: false,
     anchor: false,
