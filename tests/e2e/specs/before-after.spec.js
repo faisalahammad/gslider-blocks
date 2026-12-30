@@ -641,7 +641,8 @@ test( 'before-after: over the picture, each picture of a row fills its cell', as
 		);
 		return second.bottom - second.top;
 	};
-	expect( await expectFilled() ).toBe( 480 );
+	// With the longest text in the row.
+	expect( await expectFilled() ).toBeGreaterThan( 480 );
 
 	const square = new Comparison(
 		page,
@@ -3433,23 +3434,25 @@ for ( const width of [ 1280, 820, 390 ] ) {
 		const comparison = new Comparison( page, LEANING );
 		await comparison.show();
 		const { root, frame } = comparison;
-		const linesOf = ( name ) =>
-			root
-				.locator( `.gslider-before-after-${ name }` )
-				.evaluate( ( element ) => {
-					const style = window.getComputedStyle( element );
-					return Math.round(
-						( element.clientHeight -
-							parseFloat( style.paddingTop ) -
-							parseFloat( style.paddingBottom ) ) /
-							parseFloat( style.lineHeight )
-					);
-				} );
-		expect( await linesOf( 'title' ) ).toBe( 3 );
-		expect( await linesOf( 'text' ) ).toBeGreaterThan( 0 );
-		expect( await linesOf( 'button' ) ).toBe( 2 );
+		// Every line of the title, and the frame is higher for it.
+		const lines = await root
+			.locator( '.gslider-before-after-title' )
+			.evaluate(
+				( title ) =>
+					title.offsetHeight /
+					parseFloat( window.getComputedStyle( title ).lineHeight )
+			);
+		expect( lines ).toBeCloseTo( 4, 1 );
+		const stage = await root
+			.locator( '.gslider-before-after-stage' )
+			.boundingBox();
+		expect( stage.height ).toBeGreaterThan( width === 390 ? 480 : 440 );
+		expect( ( await frame.boundingBox() ).height ).toBeCloseTo(
+			stage.height,
+			0
+		);
 
-		// The arrow, in the first line of a button that is cut.
+		// The arrow, in the first line of a button with more than one.
 		const link = await root
 			.locator( '.gslider-before-after-button' )
 			.boundingBox();
@@ -3462,6 +3465,12 @@ for ( const width of [ 1280, 820, 390 ] ) {
 		expect( Math.min( ...arrow.flat() ) ).toBeLessThan( 100 );
 
 		// The handle is on the seam: halfway between the places above and below.
+		// The dark layer of a phone, which goes with the box, would hide it.
+		await root
+			.locator( '.gslider-before-after-content' )
+			.evaluate( ( box ) => {
+				box.style.visibility = 'hidden';
+			} );
 		const handle = await comparison.handle.boundingBox();
 		const { x, width: whole } = await frame.boundingBox();
 		const seam = [];
@@ -3545,6 +3554,21 @@ test( 'before-after: Case with Hero has room for its text in the column of a pos
 	const box = root.locator( '.gslider-before-after-content' );
 	// 40 % would be 258 px.
 	await expect( box ).toHaveCSS( 'width', '400px' );
+
+	// With a divider that goes up and down, a narrow picture keeps its ratio,
+	// and the text is below it.
+	await page.setViewportSize( { width: 390, height: 844 } );
+	await root.evaluate( ( { classList, style } ) => {
+		classList.add( 'is-vertical-mobile' );
+		style.setProperty( 'width', '330px', 'important' );
+	} );
+	const frame = await root
+		.locator( '.gslider-before-after-frame' )
+		.boundingBox();
+	expect( frame.width / frame.height ).toBeCloseTo( 4 / 3, 1 );
+	expect( ( await box.boundingBox() ).y ).toBeGreaterThanOrEqual(
+		frame.y + frame.height - 1
+	);
 } );
 
 test( 'before-after: Case with Hero moves beside its text, waits after a drag, and stops for good with the button', async ( {

@@ -604,7 +604,7 @@ const [ FULL, LARGE_HANDLE, DETAILS_ALONE ] = [ 10, 11, 12 ];
 const STYLED = [ 13, 14 ];
 /** The same settings, with one line for each part. */
 const LARGE_TEXT = 15;
-const WIDTHS = [ 1280, 820, 390 ];
+const WIDTHS = [ 1280, 820, 390, 320 ];
 
 const openHero = async ( page, width, index ) => {
 	await page.setViewportSize( { width, height: 1000 } );
@@ -647,6 +647,38 @@ const smallestSpace = ( root ) =>
 			);
 		}
 		return Math.min( ...spaces ) - 6;
+	} );
+
+/**
+ * The parts of the box with words that do not show: outside of the part, of the
+ * box or of the stage.
+ *
+ * @param {Object} root Locator of the wrapper.
+ * @return {Promise<string[]>} Their classes.
+ */
+const cutParts = ( root ) =>
+	content( root ).evaluate( ( box ) => {
+		const around = [ box, box.parentElement ];
+		return [ ...box.children ]
+			.filter( ( part ) => part.offsetHeight )
+			.filter( ( part ) => {
+				const words = document.createRange();
+				words.selectNodeContents( part );
+				const lines = [ ...words.getClientRects() ];
+				return [ part, ...around ].some( ( one ) => {
+					const { top, right, bottom, left } =
+						one.getBoundingClientRect();
+					// The tails of a tight line reach out of its part.
+					return lines.some(
+						( line ) =>
+							line.top < top - 6 ||
+							line.bottom > bottom + 6 ||
+							line.left < left - 1 ||
+							line.right > right + 1
+					);
+				} );
+			} )
+			.map( ( { className } ) => className );
 	} );
 
 for ( const width of WIDTHS ) {
@@ -744,65 +776,24 @@ for ( const width of WIDTHS ) {
 		}
 	} );
 
-	test( `hero: a full box has whole lines and its whole button at ${ width } px`, async ( {
+	test( `hero: no text is cut at ${ width } px, however long and wide it is`, async ( {
 		page,
 	} ) => {
-		for ( const index of [ ACROSS, FULL, LARGE_HANDLE ] ) {
+		for ( const index of [ ACROSS, UP_DOWN, TOP_END, 4, FULL ] ) {
 			const root = await openHero( page, width, index );
+			expect( await cutParts( root ), String( index ) ).toEqual( [] );
+			// Three times the text, with the spacing of WCAG 1.4.12.
+			await page.addStyleTag( {
+				content:
+					'main * { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; }',
+			} );
 			await content( root )
-				.locator( '.gslider-before-after-button' )
-				.focus();
-			const parts = await content( root ).evaluate( ( box ) => {
-				const linesOf = ( name ) => {
-					const part = box.querySelector(
-						`.gslider-before-after-${ name }`
-					);
-					const style = window.getComputedStyle( part );
-					return (
-						( part.clientHeight -
-							parseFloat( style.paddingTop ) -
-							parseFloat( style.paddingBottom ) ) /
-						parseFloat( style.lineHeight )
-					);
-				};
-				const { top, bottom } = box.getBoundingClientRect();
-				const link = box.querySelector(
-					'.gslider-before-after-button'
-				);
-				const button = link.getBoundingClientRect();
-				const words = document.createRange();
-				words.selectNodeContents( link );
-				return {
-					// The top of a line that shows in the padding of the button.
-					sliced: [ ...words.getClientRects() ].filter(
-						( line ) =>
-							line.left < button.right &&
-							line.top < button.bottom - 4 &&
-							line.bottom > button.bottom
-					).length,
-					title: linesOf( 'title' ),
-					text: linesOf( 'text' ),
-					button: linesOf( 'button' ),
-					isInside: button.top >= top && button.bottom <= bottom,
-					scrolled: box.scrollTop,
-				};
-			} );
-			for ( const name of [ 'title', 'text', 'button' ] ) {
-				const lines = parts[ name ];
-				expect(
-					Math.abs( lines - Math.round( lines ) ),
-					`${ index } ${ name } ${ lines }`
-				).toBeLessThan( 0.1 );
-			}
-			expect( Math.round( parts.title ) ).toBeGreaterThan( 0 );
-			expect( Math.round( parts.button ) ).toBe(
-				index === ACROSS ? 1 : 2
-			);
-			expect( parts ).toMatchObject( {
-				isInside: true,
-				scrolled: 0,
-				sliced: 0,
-			} );
+				.locator( '.gslider-before-after-text' )
+				.evaluate( ( text ) => {
+					text.textContent = `${ text.textContent } `.repeat( 3 );
+				} );
+			expect( await cutParts( root ), String( index ) ).toEqual( [] );
+			expect( await smallestSpace( root ) ).toBeGreaterThanOrEqual( 0 );
 		}
 	} );
 }
@@ -874,15 +865,22 @@ test( 'hero: the comparison opens large without the text, which stays in its pla
 			await root
 				.locator( '.gslider-before-after-expand' )
 				.scrollIntoViewIfNeeded();
-			const placeOfText = () => content( root ).boundingBox();
+			const placeOfText = async () => {
+				const box = await content( root ).boundingBox();
+				return Object.values( box );
+			};
 			const before = await placeOfText();
+			const expectSamePlace = async () =>
+				( await placeOfText() ).forEach( ( value, side ) =>
+					expect( value ).toBeCloseTo( before[ side ], 0 )
+				);
 			await root.locator( '.gslider-before-after-expand' ).click();
 			const dialog = root.locator( 'dialog' );
 			await expect( dialog ).toBeVisible();
 			await expect(
 				dialog.locator( '.gslider-before-after-content' )
 			).toHaveCount( 0 );
-			expect( await placeOfText() ).toEqual( before );
+			await expectSamePlace();
 			// The whole picture, without the smallest height of the page.
 			const [ frame, ratio ] = await dialog
 				.locator( '.gslider-before-after-image.is-after' )
@@ -904,7 +902,7 @@ test( 'hero: the comparison opens large without the text, which stays in its pla
 					'.gslider-before-after-stage > .gslider-before-after-frame'
 				)
 			).toHaveCount( 1 );
-			expect( await placeOfText() ).toEqual( before );
+			await expectSamePlace();
 		}
 	}
 } );

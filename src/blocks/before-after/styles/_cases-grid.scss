@@ -89,10 +89,13 @@ $small-edge: 4px;
 	/* Over the picture: a lower one is cut at its sides, to fill its cell. */
 	&.is-content-hero .gslider-before-after-case {
 
-		> .gslider-before-after,
-		.gslider-before-after-stage {
+		> .gslider-before-after {
 			display: flex;
 			flex-direction: column;
+		}
+
+		> .gslider-before-after,
+		.gslider-before-after-stage {
 			flex-grow: 1;
 			box-sizing: border-box;
 
@@ -101,7 +104,7 @@ $small-edge: 4px;
 		}
 
 		/* Without a content, the frame is in no stage. */
-		:is(.gslider-before-after-stage, .gslider-before-after) > .gslider-before-after-frame {
+		> .gslider-before-after > .gslider-before-after-frame {
 			display: grid;
 			flex-grow: 1;
 			width: 100%;

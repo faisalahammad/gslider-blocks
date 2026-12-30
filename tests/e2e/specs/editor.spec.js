@@ -5936,7 +5936,8 @@ test( 'a full box over a picture has fields that take a click', async ( {
 					element.clientHeight /
 					parseFloat( window.getComputedStyle( element ).lineHeight )
 			);
-		await expect.poll( () => linesOf( 'title' ) ).toBeCloseTo( 2, 1 );
+		// All of it, not only the first two lines.
+		await expect.poll( () => linesOf( 'title' ) ).toBeGreaterThan( 2.9 );
 		expect( await linesOf( 'text' ) ).toBeGreaterThan( 0.95 );
 		await field( 'text' ).click();
 		await page.keyboard.press( 'ControlOrMeta+a' );

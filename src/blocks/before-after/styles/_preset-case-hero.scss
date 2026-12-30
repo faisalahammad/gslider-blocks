@@ -9,8 +9,9 @@
  * setting of the author, which has four.
  *
  * The handle rides at the free edge under the labels, and not in the middle of
- * the height, so the box may be nearly as high as the picture. Only for a
- * divider that goes left and right: up and down has the box of `_hero.scss`.
+ * the height, so the box may be nearly as high as the picture, and a text that
+ * needs more makes the picture higher. Only for a divider that goes left and
+ * right: up and down has the box of `_hero.scss`.
  */
 
 /*
@@ -24,9 +25,12 @@ $lean: 0.61364;
 $wave: 0.95341;
 $arc: -0.35982;
 
+/* The rows of `_hero.scss`, with a line at this share. */
+$rows: "[top] 19.318fr [share] 2.349fr [narrow] 28.333fr [middle] 50fr [bottom]";
+$turned: "[top] 50fr [middle] 28.333fr [narrow] 2.349fr [share] 19.318fr [bottom]";
+
 /* From the center of the handle to its focus ring, and some air. */
 $around: "(var(--gslider-ba-handle-size, 44px) / 2 + 8px)";
-$above: "(#{$handle} + #{$around})";
 $space: "var(--gslider-ba-hero-space, 0px)";
 
 /* Under this width of the picture, only one button fits into a line. */
@@ -148,36 +152,18 @@ $pausing: ".gslider-before-after:has(.gslider-play-pause:not([hidden]))";
 		min-height: 440px;
 	}
 
-	/* Every ratio is higher, so it counts in the large view only. */
-	&:where(.has-ratio-desktop) .gslider-before-after-stage .gslider-before-after-frame {
-		width: 100%;
-		max-height: clamp(440px, 46cqi, 560px);
-	}
-
 	.gslider-before-after-stage .gslider-before-after-content {
 		width: min(var(--gslider-ba-hero-box), 100% - 2 * #{$space});
 
-		/* The text gives way first, but keeps a line. */
-		grid-template-rows: auto minmax(0, max-content) minmax(auto, 1fr) auto;
-
-		/* Room for the tails of the letters in the last line, which is low. */
 		> :where(.gslider-before-after-title) {
-			--gslider-ba-hero-lines: 3;
-
-			box-sizing: content-box;
-			margin-block-end: -0.12em;
-			padding-block-end: 0.12em;
 			line-height: 1.05;
 		}
 
 		> :where(.gslider-before-after-eyebrow + .gslider-before-after-title) {
-			--gslider-ba-hero-above: 10px;
+			margin-block-start: 10px;
 		}
 
 		> :where(.gslider-before-after-text) {
-			--gslider-ba-hero-lines: 3;
-
-			min-height: 1lh;
 			line-height: 1.5;
 
 			/* No color of the theme behind white letters. */
@@ -187,10 +173,9 @@ $pausing: ".gslider-before-after:has(.gslider-play-pause:not([hidden]))";
 		}
 
 		> :where(* + .gslider-before-after-text) {
-			--gslider-ba-hero-above: 14px;
+			margin-block-start: 14px;
 		}
 
-		/* One or two lines, see `_hero.scss`. */
 		> :where(.gslider-before-after-button) {
 			min-height: 0;
 			padding: 11px 22px;
@@ -239,7 +224,7 @@ $pausing: ".gslider-before-after:has(.gslider-play-pause:not([hidden]))";
 		}
 
 		.gslider-before-after-stage .gslider-before-after-content {
-			width: auto;
+			width: 100%;
 		}
 	}
 
@@ -265,7 +250,8 @@ $pausing: ".gslider-before-after:has(.gslider-play-pause:not([hidden]))";
 				}
 
 				.gslider-before-after-content {
-					max-height: calc(100% - #{$above} - #{$space});
+					--gslider-ba-hero-line: top;
+					--gslider-ba-hero-clear: calc(#{$handle} + #{$around});
 				}
 
 				.gslider-before-after-handle,
@@ -280,6 +266,15 @@ $pausing: ".gslider-before-after:has(.gslider-play-pause:not([hidden]))";
 				.gslider-before-after-divider::after {
 					margin-block: -12px;
 				}
+			}
+
+			&:where(.is-type-diagonal, .is-type-curve) .gslider-before-after-stage .gslider-before-after-content {
+				--gslider-ba-hero-line: share;
+				--gslider-ba-hero-clear: calc(#{$around});
+			}
+
+			&:where(#{$at-top}:not(.is-type-diagonal, .is-type-curve)) .gslider-before-after-stage .gslider-before-after-content {
+				--gslider-ba-hero-line: bottom;
 			}
 
 			&:where(#{$at-top}) .gslider-before-after-stage {
@@ -342,12 +337,41 @@ $pausing: ".gslider-before-after:has(.gslider-play-pause:not([hidden]))";
 
 #{$strong} {
 
+	.gslider-before-after-stage {
+		grid-template-rows: #{$rows};
+	}
+
+	&:is(#{$at-top}) .gslider-before-after-stage {
+		grid-template-rows: #{$turned};
+	}
+
+	/*
+	 * Every ratio is higher, so it counts in the large view only. The smallest
+	 * height is the usual one, and a longer text can make it higher.
+	 */
+	@container gslider-ba-stage (min-width: 600px) {
+
+		&.has-ratio-desktop .gslider-before-after-stage .gslider-before-after-frame {
+			aspect-ratio: auto;
+			min-height: clamp(440px, 46cqi, 560px);
+		}
+	}
+
 	/* As high as the frame, whatever its smallest height is. */
 	.gslider-before-after-stage .gslider-before-after-frame .gslider-before-after-image.is-after {
 		min-height: inherit;
 	}
 
 	@include across {
+
+		/* The same, but not where the content is below the picture. */
+		@container gslider-ba-stage (max-width: 599.98px) {
+
+			&.has-ratio-desktop .gslider-before-after-stage .gslider-before-after-frame {
+				aspect-ratio: auto;
+				max-height: none;
+			}
+		}
 
 		/* The label at the top has the corner for itself, or with one button. */
 		&:where(:not(#{$at-top})) .gslider-before-after:has(.gslider-before-after-stage) {
