@@ -2077,26 +2077,19 @@ test( 'before-after: a frame with a width, corners and a border', async ( {
 		expect( frame.width ).toBeCloseTo( 600, 0 );
 		expect( frame.x + 300 ).toBeCloseTo( root.x + root.width / 2, 0 );
 
-		// The inner corners have a radius of 14px.
-		const corners = await comparison.frame.evaluate( ( element ) => {
-			const box = element.getBoundingClientRect();
-			const isImageAt = ( inset ) =>
-				[ box.left + inset, box.right - inset ].flatMap( ( x ) =>
-					[ box.top + inset, box.bottom - inset ].map( ( y ) =>
-						document
-							.elementsFromPoint( x, y )
-							.some( ( { classList } ) =>
-								classList.contains(
-									'gslider-before-after-image'
-								)
-							)
-					)
-				);
-			return [ isImageAt( 12 ), isImageAt( 18 ) ];
-		} );
-		expect( corners ).toEqual( [
-			[ false, false, false, false ],
+		// The inner corners have a radius of 14px, so the dark border reaches
+		// further in there. Read from a picture: WebKit finds an image under the
+		// pointer also where the corner cuts it.
+		const rows = await brightnessOf( page, frame );
+		const isBorderAt = ( inset ) =>
+			[ rows.at( inset ), rows.at( -1 - inset ) ].flatMap( ( row ) =>
+				[ row.at( inset ), row.at( -1 - inset ) ].map(
+					( brightness ) => brightness < 40
+				)
+			);
+		expect( [ isBorderAt( 12 ), isBorderAt( 18 ) ] ).toEqual( [
 			[ true, true, true, true ],
+			[ false, false, false, false ],
 		] );
 
 		// The border is no part of the way.

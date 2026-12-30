@@ -389,6 +389,8 @@ test.describe( 'before-after as a switch', () => {
 		await expectLook( comparison, ...BEFORE, 'true', 'false' );
 		await after.click();
 		await expectLook( comparison, ...AFTER, 'false', 'true' );
+		// In Safari a click gives a button no focus.
+		await after.focus();
 		await page.keyboard.press( 'Shift+Tab' );
 		await expect( before ).toBeFocused();
 		await page.keyboard.press( 'Enter' );

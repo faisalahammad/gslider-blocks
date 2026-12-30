@@ -155,7 +155,10 @@ const seen = async ( comparison, isUpright = false ) => {
 			parts.push( [ name, Math.round( ( at / names.length ) * 100 ) ] );
 		}
 	} );
-	// WebKit adds the row below a frame that ends between two pixels.
+	// WebKit adds the row above or below a frame that ends between two pixels.
+	if ( parts[ 0 ]?.join() === 'page,0' && parts[ 1 ]?.[ 1 ] === 0 ) {
+		parts.shift();
+	}
 	if ( parts.at( -1 )?.join() === 'page,100' ) {
 		parts.pop();
 	}
