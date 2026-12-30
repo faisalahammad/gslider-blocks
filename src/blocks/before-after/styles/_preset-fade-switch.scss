@@ -19,8 +19,8 @@ $button: 44px;
 /* What the switch takes from the picture, with 8px above. */
 $room: $edge + 2 * $padding + $button + 8px;
 
-/* The picture, less the edge on both sides: the author can make it narrower. */
-$inside: "var(--gslider-ba-frame-width, 100%) - #{2 * $edge}";
+/* The picture, less the edge on both sides. */
+$inside: "100% - #{2 * $edge}";
 
 /* A button on the dark glass, which has the shape and the color for both. */
 @mixin button {
@@ -79,11 +79,6 @@ $inside: "var(--gslider-ba-frame-width, 100%) - #{2 * $edge}";
 	}
 
 	@include on-picture;
-
-	/* The width of the author is the one of the picture on the page. */
-	.gslider-before-after-dialog {
-		--gslider-ba-frame-width: 100%;
-	}
 
 	.gslider-before-after-switch ~ .gslider-before-after-close {
 		top: $edge;

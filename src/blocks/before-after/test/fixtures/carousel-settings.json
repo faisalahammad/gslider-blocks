@@ -65,7 +65,8 @@
 			},
 			"a11y": {
 				"prevSlideMessage": "Previous case",
-				"nextSlideMessage": "Next case"
+				"nextSlideMessage": "Next case",
+				"paginationBulletMessage": "Go to case {{index}}"
 			}
 		}
 	},
@@ -176,7 +177,8 @@
 			},
 			"a11y": {
 				"prevSlideMessage": "Previous case",
-				"nextSlideMessage": "Next case"
+				"nextSlideMessage": "Next case",
+				"paginationBulletMessage": "Go to case {{index}}"
 			}
 		}
 	},
@@ -285,7 +287,8 @@
 			"centeredSlides": true,
 			"a11y": {
 				"prevSlideMessage": "Previous case",
-				"nextSlideMessage": "Next case"
+				"nextSlideMessage": "Next case",
+				"paginationBulletMessage": "Go to case {{index}}"
 			}
 		}
 	}

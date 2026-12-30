@@ -15,9 +15,20 @@ $edge: 12px;
 		grid-template-columns: minmax(0, 1fr);
 	}
 
-	/* How wide it is, for the buttons. The block then needs the mixin `room`. */
+	/*
+	 * How wide the picture is, for the buttons. They are not in the frame, so the
+	 * largest width of the author is the one of the whole figure. The block then
+	 * needs the mixin `room`.
+	 */
 	.gslider-before-after {
 		container: gslider-ba-cell / inline-size;
+		width: 100%;
+		max-width: var(--gslider-ba-frame-width, 100%);
+		margin-inline: auto;
+
+		> :is(.gslider-before-after-frame, .gslider-before-after-stage) {
+			max-width: none;
+		}
 	}
 
 	.gslider-before-after-dialog {
@@ -63,7 +74,7 @@ $edge: 12px;
 		.gslider-before-after > #{$buttons} {
 			grid-area: auto / 1;
 			place-self: start center;
-			width: var(--gslider-ba-frame-width, 100%);
+			width: 100%;
 			min-width: 0;
 			max-width: 100%;
 			margin: 8px 0 0;

@@ -2759,8 +2759,15 @@ for ( const width of [ 1280, 820, 390 ] ) {
 				width === 390 ? 4 / 3 : 16 / 9,
 				1
 			);
-			expect( place.bottom ).toBeCloseTo( 12, 0 );
 			expect( place.left ).toBeCloseTo( place.right, 0 );
+			// The author made these two narrower, too small for buttons on them.
+			if ( width === 390 && index > 0 ) {
+				expect( frame.width ).toBeLessThan( 220 );
+				expect( place.bottom + place.height ).toBeCloseTo( -8, 0 );
+				expect( place.width ).toBeCloseTo( frame.width, 0 );
+				continue;
+			}
+			expect( place.bottom ).toBeCloseTo( 12, 0 );
 			expect( place.left ).toBeGreaterThanOrEqual( 12 );
 			expect( place.y ).toBeGreaterThan( frame.y );
 			// As wide as its text, also where a theme fills the line.

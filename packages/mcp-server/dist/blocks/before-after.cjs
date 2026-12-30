@@ -3403,7 +3403,12 @@ var editorCarouselSettings = (attributes2, device, count) => {
     },
     a11y: {
       prevSlideMessage: (0, import_i18n.__)("Previous case", "gslider-blocks"),
-      nextSlideMessage: (0, import_i18n.__)("Next case", "gslider-blocks")
+      nextSlideMessage: (0, import_i18n.__)("Next case", "gslider-blocks"),
+      paginationBulletMessage: (0, import_i18n.sprintf)(
+        /* translators: %s: the place of a comparison in a list. */
+        (0, import_i18n.__)("Go to case %s", "gslider-blocks"),
+        "{{index}}"
+      )
     }
   };
 };

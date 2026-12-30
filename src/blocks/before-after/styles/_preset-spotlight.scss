@@ -33,11 +33,6 @@ $button: 44px;
 	/* What the button takes from the picture, with 8px above. */
 	@include lift-watermark($edge + $button + 8px);
 
-	/* A narrower frame stands in the middle, but not in the large view. */
-	.gslider-before-after-dialog {
-		--gslider-ba-frame-width: 100%;
-	}
-
 	.gslider-before-after-lens {
 		box-shadow:
 			0 0 0 1.5px $rim,
@@ -63,8 +58,6 @@ $button: 44px;
 		text-shadow: none;
 		transform: none;
 
-		--gslider-ba-beside: calc((100% - var(--gslider-ba-frame-width, 100%)) / 2 + #{$edge});
-
 		&,
 		&:hover,
 		&:focus,
@@ -73,9 +66,9 @@ $button: 44px;
 			@include at-lower-edge;
 			place-self: end;
 			min-width: 0;
-			max-width: calc(var(--gslider-ba-frame-width, 100%) - #{2 * $edge});
+			max-width: calc(100% - #{2 * $edge});
 			min-height: $button;
-			margin-inline-end: calc(var(--gslider-ba-beside) + var(--gslider-ba-border-end, 0px));
+			margin-inline-end: calc(#{$edge} + var(--gslider-ba-border-end, 0px));
 			padding: 8px 18px;
 			border: 0;
 			border-radius: $button * 0.5;

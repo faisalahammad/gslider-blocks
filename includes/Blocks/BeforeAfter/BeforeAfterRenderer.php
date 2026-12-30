@@ -587,8 +587,10 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
             $settings = SwiperSettingsBuilder::build( self::swiper_attributes( $attributes ), self::build_render_context( $attributes, $count ), self::PAGINATION_CLASS );
 
             $settings['a11y'] = array(
-                'prevSlideMessage' => $labels['prev'],
-                'nextSlideMessage' => $labels['next'],
+                'prevSlideMessage'        => $labels['prev'],
+                'nextSlideMessage'        => $labels['next'],
+                /* translators: %s: the place of a comparison in a list. */
+                'paginationBulletMessage' => sprintf( __( 'Go to case %s', 'gslider-blocks' ), '{{index}}' ),
             );
             return $settings;
         }

@@ -1,4 +1,4 @@
-import { __ } from '@wordpress/i18n';
+import { __, sprintf } from '@wordpress/i18n';
 import type { SwiperOptions } from 'swiper/types';
 import type { BeforeAfterAttributes, Device } from './types';
 
@@ -262,6 +262,11 @@ export const editorCarouselSettings = (
 		a11y: {
 			prevSlideMessage: __( 'Previous case', 'gslider-blocks' ),
 			nextSlideMessage: __( 'Next case', 'gslider-blocks' ),
+			paginationBulletMessage: sprintf(
+				/* translators: %s: the place of a comparison in a list. */
+				__( 'Go to case %s', 'gslider-blocks' ),
+				'{{index}}'
+			),
 		},
 	} satisfies SwiperOptions;
 };

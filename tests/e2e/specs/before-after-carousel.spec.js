@@ -84,6 +84,7 @@ test( 'the arrows and the dots show one case after the other', async ( {
 	await expect( slides ).toHaveCount( 4 );
 	await expect( slider.dots ).toHaveCount( 4 );
 	await expect( slider.next ).toHaveAccessibleName( 'Next case' );
+	await expect( slider.dots.nth( 2 ) ).toHaveAccessibleName( 'Go to case 3' );
 
 	// Level with the picture, not with the picture and its text.
 	const middle = async ( locator ) => {

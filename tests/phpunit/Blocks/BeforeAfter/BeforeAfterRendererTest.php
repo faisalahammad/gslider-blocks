@@ -1560,11 +1560,12 @@ class BeforeAfterRendererTest {
 		$this->assert_same( array( 'slide', false, false, true ), array( $settings['effect'], $settings['loop'], $settings['autoplay'], $settings['allowTouchMove'] ), 'It slides, ends, and never moves by itself' );
 		$this->assert_same(
 			array(
-				'prevSlideMessage' => 'Previous case',
-				'nextSlideMessage' => 'Next case',
+				'prevSlideMessage'        => 'Previous case',
+				'nextSlideMessage'        => 'Next case',
+				'paginationBulletMessage' => 'Go to case {{index}}',
 			),
 			$settings['a11y'],
-			'Swiper has the names of the arrows'
+			'Swiper has the names of the arrows and the dots'
 		);
 		$devices = static function ( array $settings ): array {
 			return array_map( static fn( $width ) => array( $width['slidesPerView'], $width['spaceBetween'], $width['navigation']['enabled'], $width['pagination']['enabled'] ), $settings['breakpoints'] );
