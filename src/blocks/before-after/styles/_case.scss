@@ -200,22 +200,32 @@
 			padding: 10px 20px;
 			border: 1px solid #fff;
 			border-radius: 4px;
-			background-color: #1e1e1e;
-			color: #fff;
 			line-height: 1.5;
 			text-align: center;
-			text-decoration: none;
 		}
+	}
+}
 
-		:where(.gslider-before-after-button:hover) {
-			background-color: #3c3c3c;
-			color: #fff;
-		}
+/*
+ * Stronger than a theme's rule for a focused link, which can have four classes
+ * and an element. The settings have five.
+ */
+div.gslider-before-after-wrapper .gslider-before-after-case .gslider-before-after-content a.gslider-before-after-button {
+	background-color: #1e1e1e;
+	color: #fff;
+	text-decoration: none;
 
-		/* Stronger than the rule of a theme for every link: the ring must show. */
-		.gslider-before-after-button:focus-visible {
+	&:where(:hover) {
+		background-color: #3c3c3c;
+	}
 
-			@include focus-ring;
-		}
+	&:where(:not(:focus-visible)) {
+		box-shadow: none;
+	}
+
+	/* Some themes make the outline of a focused link transparent. */
+	&:focus-visible {
+
+		@include focus-ring;
 	}
 }

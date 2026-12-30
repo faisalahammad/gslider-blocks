@@ -56,6 +56,52 @@ for ( const index of [ PLAIN, CARD ] ) {
 	} );
 }
 
+/** What some themes have for all their links. */
+const LINKS = `
+	main a.gslider-before-after-button { box-shadow: inset 0 -1px 0 #000; text-decoration: underline; }
+	a.gslider-before-after-button:is(:focus, :hover):not(.a):not(.b) { outline: 2px solid transparent; background: #fff; color: #ff0; text-decoration: underline; }
+`;
+
+for ( const slug of [
+	'case',
+	'preset-case-split',
+	'preset-case-hero',
+	'preset-collection-cards',
+] ) {
+	test( `the button keeps its look in a theme with rules for every link: ${ slug }`, async ( {
+		page,
+	} ) => {
+		await page.goto( `/before-after-${ slug }/` );
+		const button = page.locator( '.gslider-before-after-button' ).first();
+		const look = () =>
+			button.evaluate( ( element ) => {
+				const style = window.getComputedStyle( element );
+				return [
+					'backgroundColor',
+					'color',
+					'outlineColor',
+					'boxShadow',
+					'textDecorationLine',
+				].map( ( name ) => style[ name ] );
+			} );
+		const all = async () => {
+			await page.mouse.move( 1, 1 );
+			await button.evaluate( ( element ) => element.blur() );
+			const looks = [ await look() ];
+			await button.focus();
+			looks.push( await look() );
+			await button.hover();
+			return [ ...looks, await look() ];
+		};
+		await page.addStyleTag( {
+			content: 'a { transition: none !important; }',
+		} );
+		const own = await all();
+		await page.addStyleTag( { content: LINKS } );
+		expect( await all() ).toEqual( own );
+	} );
+}
+
 test( 'in every type the content stands under the comparison, and stays there while that is large', async ( {
 	page,
 } ) => {

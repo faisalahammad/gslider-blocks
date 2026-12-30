@@ -307,7 +307,13 @@ describe( 'Before/After blockStyle', () => {
 	describe( 'the look of a case', () => {
 		const wrapper =
 			'.gslider-before-after-test0001.gslider-before-after-wrapper';
-		const part = ( name ) => `${ wrapper } .gslider-before-after-${ name }`;
+		// The one of the button is stronger than the rules of a theme for links.
+		const part = ( name ) =>
+			`${ wrapper } ${
+				name === 'button'
+					? '.gslider-before-after-case .gslider-before-after-content '
+					: ''
+			}.gslider-before-after-${ name }`;
 		const style = ( attributes ) =>
 			generateBeforeAfterStyle( { ...defaults, ...attributes } );
 
@@ -401,7 +407,9 @@ describe( 'Before/After blockStyle', () => {
 
 		it( 'names the stage of a hero, and moves its button with the text', () => {
 			const inHero = ( name ) =>
-				`${ wrapper } .gslider-before-after-stage .gslider-before-after-${ name }`;
+				`${ wrapper } .gslider-before-after-stage ${
+					name === 'button' ? '.gslider-before-after-content ' : ''
+				}.gslider-before-after-${ name }`;
 			const look = {
 				contentLayout: 'hero',
 				caseTitleColor: 'red',
@@ -439,7 +447,7 @@ describe( 'Before/After blockStyle', () => {
 			'has the background and the padding of a card not in the layout %s',
 			( contentLayout ) => {
 				const css = style( { ...caseLook.shown, contentLayout } );
-				expect( css ).not.toContain( `${ part( 'case' ) } ` );
+				expect( css ).not.toContain( `${ part( 'case' ) } {` );
 				expect( css ).toContain( `${ part( 'content' ) } ` );
 				expect( css ).toContain( `${ part( 'button' ) } ` );
 			}

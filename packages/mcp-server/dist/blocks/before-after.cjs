@@ -3610,14 +3610,15 @@ var buildCaseTextStyles = (attributes2, device) => {
 
 // ../../src/blocks/before-after/styling/buildCaseButtonStyles.ts
 var buildCaseButtonStyles = (attributes2, device) => {
-  const button = `${caseScope(attributes2)} .gslider-before-after-button`;
+  const isHero = contentLayout(attributes2) === "hero";
+  const button = `${caseScope(attributes2)}${isHero ? "" : " .gslider-before-after-case"} .gslider-before-after-content .gslider-before-after-button`;
   const isDesktop = device === "Desktop";
   const padding = {
     Desktop: attributes2.caseButtonPaddingDesktopCssStyle,
     Tablet: attributes2.caseButtonPaddingTabletCssStyle,
     Mobile: attributes2.caseButtonPaddingMobileCssStyle
   }[device];
-  const align = contentLayout(attributes2) === "hero" || attributes2.items.length > 1 && isGrid(attributes2) ? attributes2.caseContentAlign?.[device] : "";
+  const align = isHero || attributes2.items.length > 1 && isGrid(attributes2) ? attributes2.caseContentAlign?.[device] : "";
   return [
     rule(button, [
       isDesktop ? declare("color", attributes2.caseButtonColor) : "",

@@ -21,7 +21,13 @@ export const buildCaseButtonStyles = (
 	attributes: BeforeAfterAttributes,
 	device: Device
 ) => {
-	const button = `${ caseScope( attributes ) } .gslider-before-after-button`;
+	const isHero = contentLayout( attributes ) === 'hero';
+	// Five classes: a theme's rule for a focused link can have four and an
+	// element, and so has the rule in `_case.scss`. The scope of `hero` has one
+	// more than the others.
+	const button = `${ caseScope( attributes ) }${
+		isHero ? '' : ' .gslider-before-after-case'
+	} .gslider-before-after-content .gslider-before-after-button`;
 	const isDesktop = device === 'Desktop';
 	const padding = {
 		Desktop: attributes.caseButtonPaddingDesktopCssStyle,
@@ -31,8 +37,7 @@ export const buildCaseButtonStyles = (
 	// Over the picture and at the bottom of a cell the button is no part of a
 	// line, so the alignment of the text does not move it.
 	const align =
-		contentLayout( attributes ) === 'hero' ||
-		( attributes.items.length > 1 && isGrid( attributes ) )
+		isHero || ( attributes.items.length > 1 && isGrid( attributes ) )
 			? attributes.caseContentAlign?.[ device ]
 			: '';
 
