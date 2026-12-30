@@ -54,6 +54,14 @@ const SpotlightStage = ( { images, watermark, caseName }: StageProps ) => (
 			type="button"
 			className="gslider-before-after-reveal swiper-no-swiping"
 			aria-pressed="false"
+			aria-label={
+				caseName
+					? controlName(
+							__( 'Show whole picture', 'gslider-blocks' ),
+							caseName
+					  )
+					: undefined
+			}
 		>
 			{ __( 'Show whole picture', 'gslider-blocks' ) }
 		</button>

@@ -1,4 +1,5 @@
 import { __ } from '@wordpress/i18n';
+import { controlName } from '../../caseName';
 import type { StageProps } from './types';
 
 /**
@@ -11,6 +12,7 @@ import type { StageProps } from './types';
  * @param props.watermark  The mark over both images.
  * @param props.words      The name of each side, also while the labels are off.
  * @param props.attributes Block attributes.
+ * @param props.caseName   Name of the case, one of several.
  * @return The frame and its buttons.
  */
 const SwitchStage = ( {
@@ -19,6 +21,7 @@ const SwitchStage = ( {
 	watermark,
 	words,
 	attributes,
+	caseName,
 }: StageProps ) => {
 	const isHold = attributes.switchMode === 'hold';
 
@@ -28,7 +31,10 @@ const SwitchStage = ( {
 				<div
 					className="gslider-before-after-switch"
 					role="group"
-					aria-label={ __( 'Image shown', 'gslider-blocks' ) }
+					aria-label={ controlName(
+						__( 'Image shown', 'gslider-blocks' ),
+						caseName
+					) }
 				>
 					{ /* The script changes the state, React does not. */ }
 					<button type="button" aria-pressed="true">
@@ -62,6 +68,14 @@ const SwitchStage = ( {
 					type="button"
 					className="gslider-before-after-hold swiper-no-swiping"
 					aria-pressed="false"
+					aria-label={
+						caseName
+							? controlName(
+									__( 'Hold to see after', 'gslider-blocks' ),
+									caseName
+							  )
+							: undefined
+					}
 				>
 					{ __( 'Hold to see after', 'gslider-blocks' ) }
 				</button>

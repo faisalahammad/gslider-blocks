@@ -2,20 +2,26 @@ import { __, sprintf } from '@wordpress/i18n';
 // eslint-disable-next-line import/no-unresolved
 import savedText from '@Carousel/savedText';
 import { cleanName, isCarousel } from '../carouselSettings';
+import { controlName } from '../caseName';
 import type { BeforeAfterAttributes, ComparisonItem } from '../types';
 
 /**
  * The button that opens the comparison large. It is hidden until the script of
  * the page runs. The canvas shows it, and it opens nothing there.
  *
+ * @param props          Component properties.
+ * @param props.caseName Name of the case, one of several.
  * @return The button.
  */
-export const ExpandButton = () => (
+export const ExpandButton = ( { caseName }: { caseName?: string } ) => (
 	<button
 		type="button"
 		className="gslider-before-after-expand"
 		aria-haspopup="dialog"
-		aria-label={ __( 'Enlarge comparison', 'gslider-blocks' ) }
+		aria-label={ controlName(
+			__( 'Enlarge comparison', 'gslider-blocks' ),
+			caseName
+		) }
 		hidden
 	>
 		<svg viewBox="0 0 24 24" aria-hidden="true">

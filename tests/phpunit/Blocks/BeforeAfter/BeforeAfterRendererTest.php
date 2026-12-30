@@ -1308,6 +1308,15 @@ class BeforeAfterRendererTest {
 			$this->assert_same( 2 * $inputs, count( array_unique( $names( $html ) ) ), "Every input of the type {$type} has its own name" );
 		}
 
+		// The buttons too. The word that shows stays the same, and begins the name.
+		foreach ( array( array( 'wipe', 'Enlarge comparison', '" hidden>' ), array( 'switch', 'Image shown', '"><button' ), array( 'switch', 'Hold to see after', '">Hold to see after</button>', 'hold' ), array( 'spotlight', 'Show whole picture', '">Show whole picture</button>' ) ) as $control ) {
+			list( $type, $name, $end ) = $control;
+			$html                      = BeforeAfterRenderer::render( array( 'compareType' => $type, 'switchMode' => $control[3] ?? 'buttons', 'showExpandButton' => true, 'items' => $items ) );
+			foreach ( array( 'case 1 of 3', '&lt;b&gt;Hall&lt;/b&gt; &quot;2&quot;', 'case 3 of 3' ) as $case ) {
+				$this->assert_same( 1, substr_count( $html, " aria-label=\"{$name}, {$case}{$end}" ), "{$name} has the name of its case: {$case}" );
+			}
+		}
+
 		// Three images: the type is the one of the whole block.
 		$three = array( 'compareType' => 'three' );
 		$whole = array( 'middleUrl' => 'https://example.com/middle.jpg' ) + self::BY_URL;

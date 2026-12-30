@@ -146,6 +146,27 @@ describe( 'The markup of the editor preview', () => {
 		}
 	);
 
+	it.each( [
+		[ 'wipe', 'Enlarge comparison', 'buttons' ],
+		[ 'switch', 'Image shown', 'buttons' ],
+		[ 'switch', 'Hold to see after', 'hold' ],
+		[ 'spotlight', 'Show whole picture', 'buttons' ],
+	] )( 'names the case in a control of %s: %s', ( type, name, mode ) => {
+		const { attributes } = cases.find( ( one ) => one.name === 'hero' );
+		const { id, beforeUrl, afterUrl } = attributes.items[ 0 ];
+		const item = { id, beforeUrl, afterUrl };
+		const html = print( {
+			attributes: {
+				compareType: type,
+				switchMode: mode,
+				showExpandButton: true,
+				items: [ { ...item, title: 'Hall' }, item ],
+			},
+		} );
+		expect( html ).toContain( ` aria-label="${ name }, Hall"` );
+		expect( html ).toContain( ` aria-label="${ name }, case 2 of 2"` );
+	} );
+
 	it( 'has no content over the picture with details alone', () => {
 		const { attributes } = cases.find( ( { name } ) => name === 'hero' );
 		const { id, beforeUrl, afterUrl } = attributes.items[ 0 ];

@@ -154,7 +154,7 @@ const Comparison = ( {
 	const isExpandable =
 		usesFeature( compareType, 'expand' ) &&
 		attributes.showExpandButton === true;
-	const expandButton = isExpandable && <ExpandButton />;
+	const expandButton = isExpandable && <ExpandButton caseName={ caseName } />;
 	const Stage = STAGES[ compareType ];
 
 	const picture = (

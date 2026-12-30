@@ -974,7 +974,7 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
             $data   = $videos ? VideoPair::frame_attributes( $attributes ) : '';
 
             $is_expandable = CompareType::uses( $type, 'expand' ) && true === ( $attributes['showExpandButton'] ?? false );
-            $expand        = $is_expandable ? self::render_expand_button() : '';
+            $expand        = $is_expandable ? self::render_expand_button( $case_name ) : '';
             $middle        = 'three' === $type ? self::render_image( $item, 'middle', $size, $attributes ) : '';
             $images        = $before . $middle . $after . $expand;
 
@@ -983,7 +983,7 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
                     $picture = self::render_fade( $images, $labels, $start, $value_text, $attributes, $case_name, $data );
                     break;
                 case 'switch':
-                    $picture = self::render_switch( $images, $labels, $names, $attributes );
+                    $picture = self::render_switch( $images, $labels, $names, $attributes, $case_name );
                     break;
                 case 'three':
                     $picture = self::render_three( $images, $labels, $before_label, $after_label, $attributes, $case_name );
@@ -1014,10 +1014,11 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
          *
          * @since 1.2.6
          *
+         * @param string $case_name Its name in a list of cases, or an empty string for the only one.
          * @return string The button.
          */
-        private static function render_expand_button(): string {
-            return '<button type="button" class="gslider-before-after-expand" aria-haspopup="dialog" aria-label="' . esc_attr( __( 'Enlarge comparison', 'gslider-blocks' ) ) . '" hidden>'
+        private static function render_expand_button( string $case_name ): string {
+            return '<button type="button" class="gslider-before-after-expand" aria-haspopup="dialog" aria-label="' . esc_attr( self::control_name( __( 'Enlarge comparison', 'gslider-blocks' ), $case_name ) ) . '" hidden>'
                 . '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button>';
         }
 
@@ -1211,7 +1212,9 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
                 $output .= '<input type="range" class="gslider-before-after-lens-range is-' . $axis . '" dir="ltr" min="0" max="100" step="1" autocomplete="off" value="50"';
                 $output .= ( 'y' === $axis ? ' aria-orientation="vertical"' : '' ) . ' aria-label="' . esc_attr( self::control_name( $name, $case_name ) ) . '">';
             }
-            return $output . '</div></div><button type="button" class="gslider-before-after-reveal swiper-no-swiping" aria-pressed="false">' . esc_html( __( 'Show whole picture', 'gslider-blocks' ) ) . '</button>';
+            $text = __( 'Show whole picture', 'gslider-blocks' );
+            $name = '' !== $case_name ? ' aria-label="' . esc_attr( self::control_name( $text, $case_name ) ) . '"' : '';
+            return $output . '</div></div><button type="button" class="gslider-before-after-reveal swiper-no-swiping" aria-pressed="false"' . $name . '>' . esc_html( $text ) . '</button>';
         }
 
         /**
@@ -1224,17 +1227,20 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
          * @param array<string, string> $labels     The label of each side, empty when they are off.
          * @param array<string, string> $words      The name of each side, also when the labels are off.
          * @param array                 $attributes Block attributes.
+         * @param string                $case_name  Its name in a list of cases, or an empty string for the only one.
          * @return string The frame and its buttons.
          */
-        private static function render_switch( string $images, array $labels, array $words, array $attributes ): string {
+        private static function render_switch( string $images, array $labels, array $words, array $attributes, string $case_name ): string {
             $images .= self::render_labels( $labels ) . self::render_watermark( $attributes );
 
             if ( 'hold' === ( $attributes['switchMode'] ?? 'buttons' ) ) {
+                $text = __( 'Hold to see after', 'gslider-blocks' );
+                $name = '' !== $case_name ? ' aria-label="' . esc_attr( self::control_name( $text, $case_name ) ) . '"' : '';
                 return '<div class="gslider-before-after-frame is-hold swiper-no-swiping">' . $images . '</div>'
-                    . '<button type="button" class="gslider-before-after-hold swiper-no-swiping" aria-pressed="false">' . esc_html__( 'Hold to see after', 'gslider-blocks' ) . '</button>';
+                    . '<button type="button" class="gslider-before-after-hold swiper-no-swiping" aria-pressed="false"' . $name . '>' . esc_html( $text ) . '</button>';
             }
 
-            return '<div class="gslider-before-after-switch" role="group" aria-label="' . esc_attr__( 'Image shown', 'gslider-blocks' ) . '">'
+            return '<div class="gslider-before-after-switch" role="group" aria-label="' . esc_attr( self::control_name( __( 'Image shown', 'gslider-blocks' ), $case_name ) ) . '">'
                 . '<button type="button" aria-pressed="true">' . esc_html( $words['before'] ) . '</button>'
                 . '<button type="button" aria-pressed="false">' . esc_html( $words['after'] ) . '</button></div>'
                 . '<div class="gslider-before-after-frame">' . $images . '</div>';
