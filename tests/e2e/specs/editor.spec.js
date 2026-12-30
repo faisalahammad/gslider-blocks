@@ -2480,6 +2480,10 @@ test( 'the cases of a carousel are chosen with its arrows and changed in their s
 	const cases = canvas.locator( '.gslider-before-after-item' );
 	const button = ( name ) =>
 		canvas.getByRole( 'button', { name, exact: true } );
+	const tool = ( name ) =>
+		page
+			.getByRole( 'toolbar', { name: 'Block tools' } )
+			.getByRole( 'button', { name, exact: true } );
 	// One case is in the slider, and it is the selected one.
 	const expectShown = async ( index ) => {
 		await expect( cases.nth( index ) ).toHaveClass( /is-selected-case/ );
@@ -2507,11 +2511,11 @@ test( 'the cases of a carousel are chosen with its arrows and changed in their s
 	await page.evaluate( () =>
 		window.wp.data.dispatch( 'core/block-editor' ).clearSelectedBlock()
 	);
-	await expect( button( 'Move case 2 earlier' ) ).toBeHidden();
+	await expect( tool( 'Move case 2 earlier' ) ).toBeHidden();
 	const dots = canvas.locator( '.swiper-pagination-bullet' );
 	await dots.nth( 2 ).click();
 	await expectShown( 2 );
-	await expect( button( 'Move case 3 earlier' ) ).toBeVisible();
+	await expect( tool( 'Move case 3 earlier' ) ).toBeVisible();
 	await dots.nth( 1 ).click();
 	await expectShown( 1 );
 
@@ -2536,9 +2540,9 @@ test( 'the cases of a carousel are chosen with its arrows and changed in their s
 	await expectShown( 1 );
 
 	// The slide goes with the case, and comes back with undo.
-	await button( 'Move case 2 earlier' ).focus();
+	await tool( 'Move case 2 earlier' ).focus();
 	await page.keyboard.press( 'Enter' );
-	await expect( button( 'Move case 1 earlier' ) ).toBeFocused();
+	await expect( tool( 'Move case 1 earlier' ) ).toBeFocused();
 	await expectShown( 0 );
 	await page.evaluate( () =>
 		window.wp.data.dispatch( 'core/editor' ).undo()
@@ -2620,12 +2624,12 @@ test( 'the cases of a carousel are chosen with its arrows and changed in their s
 	await page.keyboard.press( 'Enter' );
 	await expectShown( 0 );
 	await expect( thumbs.nth( 0 ) ).toHaveClass( isMarked );
-	await button( 'Move case 1 later' ).click();
+	await tool( 'Move case 1 later' ).click();
 	await expect( thumbs ).toHaveText( [ 'One', 'Two new', 'Three' ] );
 	await expectShown( 1 );
 	await expect( thumbs.nth( 1 ) ).toHaveClass( isMarked );
 	await expect( thumbs.nth( 0 ) ).not.toHaveClass( isMarked );
-	await button( 'Move case 2 earlier' ).click();
+	await tool( 'Move case 2 earlier' ).click();
 	await expectShown( 0 );
 
 	const link = await page.evaluate( async () => {
@@ -2769,8 +2773,33 @@ test( 'the cases of a comparison are added, copied, moved and removed with the k
 		);
 	} );
 	const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
-	const button = ( name ) =>
-		canvas.getByRole( 'button', { name, exact: true } );
+	const cases = canvas.locator( '.gslider-before-after-item' );
+	const tool = ( name ) =>
+		page
+			.getByRole( 'toolbar', { name: 'Block tools' } )
+			.getByRole( 'button', { name, exact: true } );
+	// The menu has the name of the selected case. Escape and arrows are its own.
+	const pick = async ( menu, name ) => {
+		await tool( menu ).focus();
+		await page.keyboard.press( 'Enter' );
+		const entry = page
+			.getByRole( 'menu' )
+			.getByText( name, { exact: true } )
+			.locator( 'xpath=ancestor-or-self::button' );
+		for ( let presses = 0; presses < 10; presses++ ) {
+			if (
+				await entry.evaluate(
+					( element ) =>
+						element === element.ownerDocument.activeElement
+				)
+			) {
+				break;
+			}
+			await page.keyboard.press( 'ArrowDown' );
+		}
+		await expect( entry ).toBeFocused();
+		await page.keyboard.press( 'Enter' );
+	};
 	const said = page.locator( '#a11y-speak-polite' );
 	const titles = () =>
 		page.evaluate( () =>
@@ -2781,43 +2810,28 @@ test( 'the cases of a comparison are added, copied, moved and removed with the k
 				.attributes.items.map( ( { title } ) => title )
 		);
 
-	// The Tab key alone goes from the first control through both cases.
-	await expect( button( 'Add case' ) ).toBeVisible();
-	await canvas.getByRole( 'slider' ).first().focus();
-	const tabTo = async ( name ) => {
-		for ( let presses = 0; presses < 20; presses++ ) {
-			if (
-				await button( name ).evaluate(
-					( element ) =>
-						element === element.ownerDocument.activeElement
-				)
-			) {
-				break;
-			}
-			await page.keyboard.press( 'Tab' );
-		}
-		await expect( button( name ) ).toBeFocused();
-	};
-	await tabTo( 'Move case 2 up' );
+	await pick( 'Case 1 of 2', 'Two' );
+	await expect( cases.nth( 1 ) ).toHaveClass( /is-selected-case/ );
+	await tool( 'Move case 2 up' ).focus();
 	await page.keyboard.press( 'Enter' );
-	await expect( button( 'Move case 1 up' ) ).toBeFocused();
+	await expect( tool( 'Move case 1 up' ) ).toBeFocused();
 	await expect( said ).toHaveText( 'Case 2 moved to place 1 of 2.' );
 	expect( await titles() ).toEqual( [ 'Two', 'One' ] );
 
-	await tabTo( 'Duplicate case 2' );
-	await page.keyboard.press( 'Enter' );
-	await expect( button( 'Duplicate case 3' ) ).toBeFocused();
+	await pick( 'Case 1 of 2', 'One' );
+	await pick( 'Case 2 of 2', 'Duplicate case' );
+	await expect( tool( 'Case 3 of 3' ) ).toBeFocused();
 	expect( await titles() ).toEqual( [ 'Two', 'One', 'One' ] );
 
-	await tabTo( 'Add case' );
-	await page.keyboard.press( 'Enter' );
+	// A new case starts with its images.
+	await pick( 'Case 3 of 3', 'Add case' );
 	await expect( said ).toHaveText( 'Case 4 added.' );
 	await expect(
 		canvas.getByText( 'This case does not show on the page' )
 	).toBeVisible();
-	await tabTo( 'Remove case 4' );
-	await page.keyboard.press( 'Enter' );
-	await expect( button( 'Remove case 3' ) ).toBeFocused();
+	await expect( cases.nth( 3 ).getByRole( 'button' ).first() ).toBeFocused();
+	await pick( 'Case 4 of 4', 'Remove case' );
+	await expect( tool( 'Case 3 of 3' ) ).toBeFocused();
 	await expect( said ).toHaveText( 'Case 4 removed.' );
 
 	const link = await page.evaluate( async () => {

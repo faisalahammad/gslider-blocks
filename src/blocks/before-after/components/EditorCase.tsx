@@ -36,6 +36,8 @@ interface EditorCaseProps {
 	isShown: boolean;
 	/** Whether the block is selected, and not a preview. */
 	isActive: boolean;
+	/** Whether a title and a text that are empty have their fields. */
+	hasEmptyFields: boolean;
 	changes: Pick<
 		ReturnType< Changes[ 'changesFor' ] >,
 		'chooseImage' | 'chooseAddress' | 'storeText'
@@ -48,19 +50,20 @@ interface EditorCaseProps {
  * One case on the canvas: a placeholder for each missing image, then the
  * comparison of the page.
  *
- * @param props            Component properties.
- * @param props.attributes Block attributes, with an image size that exists.
- * @param props.stored     The stored comparison.
- * @param props.index      Its place, from 0.
- * @param props.caseKey    What the editor knows it by.
- * @param props.count      How many cases there are.
- * @param props.media      What the media library knows about the images.
- * @param props.deviceType The previewed device.
- * @param props.isShown    Whether the page prints it.
- * @param props.isActive   Whether the author can use it.
- * @param props.changes    How its images and texts change.
- * @param props.onError    Gets the message of a failed upload.
- * @param props.wrapperRef Wrapper of the block.
+ * @param props                Component properties.
+ * @param props.attributes     Block attributes, with an image size that exists.
+ * @param props.stored         The stored comparison.
+ * @param props.index          Its place, from 0.
+ * @param props.caseKey        What the editor knows it by.
+ * @param props.count          How many cases there are.
+ * @param props.media          What the media library knows about the images.
+ * @param props.deviceType     The previewed device.
+ * @param props.isShown        Whether the page prints it.
+ * @param props.isActive       Whether the author can use it.
+ * @param props.hasEmptyFields Whether an empty title and text have fields.
+ * @param props.changes        How its images and texts change.
+ * @param props.onError        Gets the message of a failed upload.
+ * @param props.wrapperRef     Wrapper of the block.
  * @return The case.
  */
 const EditorCase = ( {
@@ -73,6 +76,7 @@ const EditorCase = ( {
 	deviceType,
 	isShown,
 	isActive,
+	hasEmptyFields,
 	changes,
 	onError,
 	wrapperRef,
@@ -109,7 +113,7 @@ const EditorCase = ( {
 					'.gslider-before-after-sides button'
 				) ??
 				row?.querySelector< HTMLElement >(
-					'.gslider-before-after-case-buttons button'
+					'input, button, [contenteditable="true"]'
 				);
 			( next ?? wrapper ).focus();
 		}
@@ -132,6 +136,13 @@ const EditorCase = ( {
 	useFollowComparison( comparisonRef, isComplete, compareType );
 
 	if ( isComplete ) {
+		const { title, text } = caseFields(
+			item,
+			attributes.caseTitleTag,
+			changes.storeText,
+			caseKey,
+			name
+		);
 		return (
 			<Case
 				attributes={ {
@@ -141,13 +152,16 @@ const EditorCase = ( {
 				media={ media }
 				fields={
 					isActive
-						? caseFields(
-								item,
-								attributes.caseTitleTag,
-								changes.storeText,
-								caseKey,
-								name
-						  )
+						? {
+								title:
+									hasEmptyFields || item.title
+										? title
+										: undefined,
+								text:
+									hasEmptyFields || item.textHtml
+										? text
+										: undefined,
+						  }
 						: {}
 				}
 				caseName={ name }

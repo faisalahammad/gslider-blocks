@@ -1,19 +1,39 @@
+/* eslint-disable import/no-unresolved */
 import {
 	BlockControls,
 	MediaUpload,
 	MediaUploadCheck,
 } from '@wordpress/block-editor';
 import type { Media } from '@wordpress/block-editor';
-import { ToolbarButton, ToolbarGroup } from '@wordpress/components';
+import {
+	ToolbarButton,
+	ToolbarDropdownMenu,
+	ToolbarGroup,
+} from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
+import type { ReactElement } from 'react';
 import type { ComparisonItem, ImageSide } from '../types';
 
-const replaceText = ( side: ImageSide ) =>
+const ALL_SIDES: ImageSide[] = [ 'before', 'middle', 'after' ];
+
+const imageName = ( side: ImageSide ) =>
 	( {
-		before: __( 'Replace before image', 'gslider-blocks' ),
-		middle: __( 'Replace middle image', 'gslider-blocks' ),
-		after: __( 'Replace after image', 'gslider-blocks' ),
+		before: __( 'Before image', 'gslider-blocks' ),
+		middle: __( 'Middle image', 'gslider-blocks' ),
+		after: __( 'After image', 'gslider-blocks' ),
 	} )[ side ];
+
+const swapIcon = (
+	<svg
+		xmlns="http://www.w3.org/2000/svg"
+		width="24"
+		height="24"
+		viewBox="0 0 24 24"
+		fill="currentColor"
+	>
+		<path d="M15.5 4.5 14.4 5.6 16.8 8H4v1.5h12.8l-2.4 2.4 1.1 1.1L19.7 8.75zM8.5 11l-4.2 4.25L8.5 19.5l1.1-1.1L7.2 16H20v-1.5H7.2l2.4-2.4z" />
+	</svg>
+);
 
 interface ImageToolbarProps {
 	item: ComparisonItem;
@@ -25,8 +45,8 @@ interface ImageToolbarProps {
 }
 
 /**
- * Block toolbar: a button that exchanges the before and the after image, and one for each image that
- * replaces it.
+ * Block toolbar: a menu that replaces an image, and a button that exchanges the
+ * before and the after image.
  *
  * @param props          Component properties.
  * @param props.item     The comparison.
@@ -40,35 +60,63 @@ const ImageToolbar = ( {
 	sides,
 	onSelect,
 	onSwap,
-}: ImageToolbarProps ) => (
-	<BlockControls>
-		{ onSwap && (
-			<ToolbarGroup>
-				<ToolbarButton onClick={ onSwap }>
-					{ __( 'Swap images', 'gslider-blocks' ) }
+}: ImageToolbarProps ) => {
+	// The libraries are around the menu: one in it would go as the menu closes,
+	// before a file is chosen. Every side always has its own: an open library
+	// must not become the one of another side as an upload of that one ends.
+	const withLibraries = (
+		left: ImageSide[],
+		opens: Partial< Record< ImageSide, () => void > >
+	): ReactElement => {
+		const [ side, ...others ] = left;
+		if ( side ) {
+			return (
+				<MediaUpload
+					allowedTypes={ [ 'image' ] }
+					value={ item[ `${ side }Id` ] }
+					onSelect={ ( media ) => onSelect( side, media as Media ) }
+					render={ ( { open } ) =>
+						withLibraries( others, { ...opens, [ side ]: open } )
+					}
+				/>
+			);
+		}
+		if ( sides.length === 1 ) {
+			return (
+				<ToolbarButton onClick={ opens[ sides[ 0 ] ] }>
+					{ __( 'Replace', 'gslider-blocks' ) }
 				</ToolbarButton>
-			</ToolbarGroup>
-		) }
-		<MediaUploadCheck>
+			);
+		}
+		return (
+			<ToolbarDropdownMenu
+				icon={ null }
+				text={ __( 'Replace', 'gslider-blocks' ) }
+				label={ __( 'Replace an image', 'gslider-blocks' ) }
+				controls={ sides.map( ( name ) => ( {
+					title: imageName( name ),
+					onClick: opens[ name ],
+				} ) ) }
+			/>
+		);
+	};
+
+	return (
+		<BlockControls>
 			<ToolbarGroup>
-				{ sides.map( ( side ) => (
-					<MediaUpload
-						key={ side }
-						allowedTypes={ [ 'image' ] }
-						value={ item[ `${ side }Id` ] }
-						onSelect={ ( media ) =>
-							onSelect( side, media as Media )
-						}
-						render={ ( { open } ) => (
-							<ToolbarButton onClick={ open }>
-								{ replaceText( side ) }
-							</ToolbarButton>
-						) }
+				<MediaUploadCheck>
+					{ withLibraries( ALL_SIDES, {} ) }
+				</MediaUploadCheck>
+				{ onSwap && (
+					<ToolbarButton
+						icon={ swapIcon }
+						label={ __( 'Swap images', 'gslider-blocks' ) }
+						onClick={ onSwap }
 					/>
-				) ) }
+				) }
 			</ToolbarGroup>
-		</MediaUploadCheck>
-	</BlockControls>
-);
+		</BlockControls>
+	);
+};
 
 export default ImageToolbar;

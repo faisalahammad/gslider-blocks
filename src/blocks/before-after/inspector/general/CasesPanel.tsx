@@ -107,7 +107,7 @@ const CasesPanel = ( {
 			<ContentOrderControl
 				label={ __( 'Case Order', 'gslider-blocks' ) }
 				help={ __(
-					'Drag a case to change its position. Add, duplicate and remove cases in the block itself.',
+					'Drag a case to change its position. Add, duplicate and remove cases in the toolbar of the block.',
 					'gslider-blocks'
 				) }
 				items={ items.map( ( stored, index ) => {

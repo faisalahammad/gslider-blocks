@@ -7,11 +7,11 @@ const STOPS =
 
 /**
  * Lets the Tab key go through the whole block. The editor sends it to the
- * sidebar at the first text field, so the buttons after a title could not be
- * reached with the keyboard. At both ends of the block it does so still.
+ * sidebar at the first text field, so the next field or case after a title could
+ * not be reached with the keyboard. At both ends of the block it does so still.
  *
  * @param wrapperRef Wrapper of the block.
- * @param isActive   Whether the block is selected and has its buttons.
+ * @param isActive   Whether the block is selected and has a case.
  */
 const useTabInside = (
 	wrapperRef: RefObject< HTMLElement >,

@@ -7,7 +7,6 @@
 
 import { speak } from '@wordpress/a11y';
 import { useBlockProps } from '@wordpress/block-editor';
-import { Button } from '@wordpress/components';
 import { useMergeRefs } from '@wordpress/compose';
 import { useEffect, useRef, useState } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
@@ -19,19 +18,22 @@ import useDerivedAttributes from '@Carousel/inspector/useDerivedAttributes';
 import useIconMarkup from '@Carousel/inspector/useIconMarkup';
 import { isCarousel, PAGINATION_CLASS } from './carouselSettings';
 import { isGrid } from './casesGrid';
+import { contentLayout } from './caseLayout';
 import { hasCategoryFilter } from './categories';
 import { compareTypeOf, hasLabels } from './compareTypes/features';
-import CaseButtons from './components/CaseButtons';
-import type { CaseAction } from './components/CaseButtons';
 import CaseCarousel from './components/CaseCarousel';
 import CaseList from './components/CaseList';
+import CaseToolbar from './components/CaseToolbar';
+import type { CaseAction } from './components/CaseToolbar';
 import CategoryFilter from './components/CategoryFilter';
 import RowDots from './components/RowDots';
 import EditorCase from './components/EditorCase';
 import ImageToolbar from './components/ImageToolbar';
 import PresetToolbar from './components/PresetToolbar';
+import TextToolbar from './components/TextToolbar';
 import useEditorSlider from './components/useEditorSlider';
 import { chosenSides, imagesOf, shownItem } from './filterType';
+import { isFocusLost } from './focus';
 import Inspector from './inspector';
 import {
 	addItem,
@@ -183,25 +185,29 @@ export default function Edit( {
 	const { chooseImage, swapImages, changesFor, showError, storeItems } =
 		useChangeImage( { attributes, setAttributes }, selectedCase );
 
-	// What a pressed button leaves to do once its change is drawn: the button is
-	// gone, or belongs to another case.
-	const afterChange = useRef< {
-		index: number;
-		target: string;
-		message: string;
-	} | null >( null );
+	// What a change of the list leaves to do once it is drawn.
+	const afterChange = useRef< { index?: number; message: string } | null >(
+		null
+	);
 	useEffect( () => {
 		const wrapper = wrapperRef.current;
 		if ( ! wrapper || ! afterChange.current ) {
 			return;
 		}
-		const { index, target, message } = afterChange.current;
+		const { index, message } = afterChange.current;
 		afterChange.current = null;
-		// The only case is not in a list.
-		const row = wrapper.querySelectorAll( '.gslider-before-after-item' )[
-			index
-		];
-		( row ?? wrapper ).querySelector< HTMLElement >( target )?.focus();
+		if ( index !== undefined ) {
+			// A new case starts with its images.
+			wrapper
+				.querySelectorAll( '.gslider-before-after-item' )
+				[ index ]?.querySelector< HTMLElement >(
+					'.gslider-before-after-sides button'
+				)
+				?.focus();
+		} else if ( isFocusLost( wrapper ) ) {
+			// The menu has gone with the last but one.
+			wrapper.focus();
+		}
 		// Not before: a new placeholder has a message too, and the last one counts.
 		speak( message );
 	}, [ items ] );
@@ -211,28 +217,41 @@ export default function Edit( {
 	 *
 	 * @param changed The comparisons.
 	 * @param index   Which one is selected now, from 0.
-	 * @param target  Selector of the button in it that gets the focus.
 	 * @param message What a screen reader says.
+	 * @param isNew   Whether the selected one is new and gets the focus.
 	 */
 	const changeCases = (
 		changed: ComparisonItem[],
 		index: number,
-		target: string,
-		message: string
+		message: string,
+		isNew = false
 	) => {
-		afterChange.current = { index, target, message };
+		afterChange.current = { index: isNew ? index : undefined, message };
 		storeItems( changed );
 		selectCase( index, changed );
 	};
 
-	const onCaseButton = ( index: number, action: CaseAction ) => {
-		const target = `.is-${ action }`;
+	const onCaseAction = ( action: CaseAction ) => {
+		const index = selectedCase;
 		const place = index + 1;
+		if ( action === 'add' ) {
+			const changed = addItem( items );
+			changeCases(
+				changed,
+				changed.length - 1,
+				sprintf(
+					/* translators: %d: the place of a new comparison. */
+					__( 'Case %d added.', 'gslider-blocks' ),
+					changed.length
+				),
+				true
+			);
+			return;
+		}
 		if ( action === 'duplicate' ) {
 			changeCases(
 				duplicateItem( items, index ),
 				place,
-				target,
 				sprintf(
 					/* translators: 1: the place of a comparison. 2: the place of its copy. */
 					__(
@@ -249,7 +268,6 @@ export default function Edit( {
 			changeCases(
 				removeItem( items, index ),
 				Math.min( index, items.length - 2 ),
-				target,
 				/* translators: %d: the place that a comparison had. */
 				sprintf( __( 'Case %d removed.', 'gslider-blocks' ), place )
 			);
@@ -259,7 +277,6 @@ export default function Edit( {
 		changeCases(
 			moveItem( items, index, to ),
 			to,
-			target,
 			sprintf(
 				/* translators: 1: the place that a comparison had. 2: its new place. 3: how many there are. */
 				__(
@@ -273,15 +290,45 @@ export default function Edit( {
 		);
 	};
 
-	const onAddCase = () => {
-		const changed = addItem( items );
-		changeCases(
-			changed,
-			changed.length - 1,
-			'.gslider-before-after-sides button',
-			/* translators: %d: the place of a new comparison. */
-			sprintf( __( 'Case %d added.', 'gslider-blocks' ), changed.length )
-		);
+	// A layout with a place for the text shows it empty, too. Elsewhere the author
+	// asks for the fields. Another layout starts anew.
+	const layout = contentLayout( attributes );
+	const [ asked, setAsked ] = useState( {
+		layout,
+		isShown: layout !== 'plain',
+	} );
+	const hasEmptyFields =
+		asked.layout === layout ? asked.isShown : layout !== 'plain';
+	const isTextAsked = useRef( false );
+	const onToggleText = () => {
+		setAsked( { layout, isShown: ! hasEmptyFields } );
+		isTextAsked.current = ! hasEmptyFields;
+	};
+	useEffect( () => {
+		if ( ! hasEmptyFields || ! isTextAsked.current ) {
+			return;
+		}
+		isTextAsked.current = false;
+		const wrapper = wrapperRef.current;
+		const row = wrapper?.querySelectorAll( '.gslider-before-after-item' )[
+			selectedCase
+		];
+		( row ?? wrapper )
+			?.querySelector< HTMLElement >( '.gslider-before-after-title' )
+			?.focus();
+	}, [ hasEmptyFields, selectedCase ] );
+	const caseChanges = ( index: number ) => {
+		const changes = changesFor( index );
+		return {
+			...changes,
+			storeText: (
+				...change: Parameters< typeof changes.storeText >
+			) => {
+				// A field that is emptied stays, with the cursor in it.
+				setAsked( { layout, isShown: true } );
+				changes.storeText( ...change );
+			},
+		};
 	};
 
 	// A press that selects the block shows its fields only when it is over. Shown
@@ -307,58 +354,30 @@ export default function Edit( {
 	};
 
 	const isActive = isSelected && ! preview && ! isOnControl;
-	// A new block starts with its two placeholders and nothing else.
-	const hasButtons = isActive && items.length > 0;
-	useTabInside( wrapperRef, hasButtons );
-	// In a carousel they keep their room: the press that selects the block must
-	// not move a dot away under the pointer.
-	const hasButtonRow = isInCarousel ? ! preview : hasButtons;
-	const addButton = (
-		<Button
-			variant="secondary"
-			className="gslider-before-after-add-case"
-			onClick={ onAddCase }
-		>
-			{ __( 'Add case', 'gslider-blocks' ) }
-		</Button>
-	);
+	useTabInside( wrapperRef, isActive && items.length > 0 );
 	const renderCase = ( index: number ) => (
-		<>
-			<EditorCase
-				attributes={ shownAttributes }
-				stored={ shownItems[ index ] }
-				index={ index }
-				caseKey={ keys[ index ] }
-				count={ count }
-				media={ media }
-				deviceType={ deviceType }
-				isShown={ printed.includes( shownItems[ index ] ) }
-				isActive={ isActive }
-				changes={ changesFor( index ) }
-				onError={ showError }
-				wrapperRef={ wrapperRef }
-			/>
-			{ hasButtonRow && (
-				<CaseButtons
-					isHidden={ ! hasButtons }
-					place={ index + 1 }
-					count={ count }
-					isSideways={
-						isListed && ( isInCarousel || isGrid( attributes ) )
-					}
-					onPress={ ( action ) => onCaseButton( index, action ) }
-				>
-					{ isInCarousel && index === selectedCase && addButton }
-				</CaseButtons>
-			) }
-		</>
+		<EditorCase
+			attributes={ shownAttributes }
+			stored={ shownItems[ index ] }
+			index={ index }
+			caseKey={ keys[ index ] }
+			count={ count }
+			media={ media }
+			deviceType={ deviceType }
+			isShown={ printed.includes( shownItems[ index ] ) }
+			isActive={ isActive }
+			hasEmptyFields={ hasEmptyFields }
+			changes={ caseChanges( index ) }
+			onError={ showError }
+			wrapperRef={ wrapperRef }
+		/>
 	);
 
 	const itemClass = `gslider-before-after-item${
 		isInCarousel ? ' swiper-slide' : ''
 	}`;
 	const shownCases = keys.map( ( key, index ) => (
-		// The buttons in it take the keys, it only listens.
+		// The fields in it take the keys, it only listens.
 		// eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions
 		<div
 			// React moves a case with its element, so that its images are not
@@ -394,6 +413,24 @@ export default function Edit( {
 					sides={ shownSides }
 					onSelect={ chooseImage }
 					onSwap={ sides.length > 1 ? swapImages : undefined }
+				/>
+			) }
+			{ ! preview && shownSides.length === sides.length && (
+				<TextToolbar
+					isPressed={ hasEmptyFields }
+					onToggle={ onToggleText }
+				/>
+			) }
+			{ /* A new block starts with its two placeholders and nothing else. */ }
+			{ ! preview && items.length > 0 && (
+				<CaseToolbar
+					selectedCase={ selectedCase }
+					titles={ items.map(
+						( stored ) => completeItem( stored ).title
+					) }
+					isSideways={ isInCarousel || isGrid( attributes ) }
+					onPress={ onCaseAction }
+					onSelectCase={ selectCase }
 				/>
 			) }
 			{ ! preview && (
@@ -433,8 +470,6 @@ export default function Edit( {
 					count={ comparisons.length }
 				/>
 				{ ! isListed && renderCase( 0 ) }
-				{ /* A carousel has it in the slide: under the slider are the dots. */ }
-				{ hasButtons && ! isInCarousel && addButton }
 			</div>
 		</>
 	);

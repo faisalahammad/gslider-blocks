@@ -4,10 +4,6 @@ import { settingsOf } from './cases';
 import { POSITION, SECOND_POSITION } from './position';
 import { startComparison } from './compareTypes';
 
-/** The buttons that only the canvas has. */
-const EDITOR_BUTTONS =
-	'.gslider-before-after-case-buttons, .gslider-before-after-add-case';
-
 /** Travel in px after which a press is a drag and its click is none. */
 const DRAG = 3;
 
@@ -56,10 +52,7 @@ const useTryDivider = (
 		let pressed: PointerEvent | null = null;
 		let isDrag = false;
 		const onDown = ( event: PointerEvent ) => {
-			// The buttons of the case are not a part of it.
-			pressed = ( event.target as Element ).closest( EDITOR_BUTTONS )
-				? null
-				: event;
+			pressed = event;
 			isDrag = false;
 		};
 		const onMove = ( event: PointerEvent ) => {

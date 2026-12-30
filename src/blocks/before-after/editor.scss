@@ -17,6 +17,19 @@
 	}
 }
 
+/* The two buttons of the toolbar that move a case. */
+.gslider-before-after-move-case {
+
+	&.is-stacked svg {
+		rotate: 90deg;
+	}
+
+	/* Beside each other, the cases go the way of the text. */
+	&:not(.is-stacked):dir(rtl) svg {
+		scale: -1 1;
+	}
+}
+
 .gslider-before-after-wrapper {
 
 	/* While an image is missing: both sides next to each other. */
@@ -44,70 +57,19 @@
 		}
 	}
 
-	/* Several cases, or the buttons under the only one. */
-	.gslider-before-after-case-buttons {
-		display: flex;
-		gap: 4px;
-		margin-block-start: 8px;
-
-		/* The canvas has the colors of the theme behind them. */
-		.components-button {
-			min-width: 36px;
-			height: 36px;
-			padding: 6px;
-			background: #fff;
-			box-shadow: inset 0 0 0 1px #949494;
-			color: #1e1e1e;
-
-			&:focus-visible {
-				box-shadow:
-					inset 0 0 0 1px #fff,
-					0 0 0 2px var(--wp-admin-theme-color, #3858e9);
-			}
-
-			&[aria-disabled="true"] {
-				color: #949494;
-			}
-
-			&.is-up svg,
-			&.is-down svg {
-				rotate: 90deg;
-			}
-		}
-	}
-
-	/* Beside each other, the cases go the way of the text. */
-	&:is(.is-cases-grid, .is-cases-carousel) .gslider-before-after-case-buttons .components-button:is(.is-up, .is-down) svg {
-		rotate: none;
-	}
-
-	&:is(.is-cases-grid, .is-cases-carousel):dir(rtl) .gslider-before-after-case-buttons .components-button:is(.is-up, .is-down) svg {
-		scale: -1 1;
-	}
-
-	.gslider-before-after-add-case.components-button {
-		width: fit-content;
-		margin-block-start: 16px;
-		background: #fff;
-	}
-
 	/* The one that the sidebar is for. */
 	.gslider-before-after-item.is-selected-case {
 		outline: 2px solid var(--wp-admin-theme-color, #3858e9);
 		outline-offset: 6px;
 	}
 
-	/* The cells of a row have one height, with the buttons at their end. */
+	/* The cells of a row have one height. */
 	&.is-cases-grid .gslider-before-after-item {
 		display: flex;
 		flex-direction: column;
 
 		> .gslider-before-after-case {
 			flex-grow: 1;
-		}
-
-		> .gslider-before-after-case-buttons {
-			flex-wrap: wrap;
 		}
 	}
 
@@ -142,16 +104,6 @@
 		> .gslider-before-after-case {
 			flex-grow: 1;
 		}
-
-		> .gslider-before-after-case-buttons {
-			flex-wrap: wrap;
-			padding: 0 6px 6px;
-		}
-	}
-
-	/* Arrows at the bottom of the slider have their place under the buttons. */
-	&.is-cases-carousel.inside:is(.bottom-left, .bottom-center, .bottom-right) .gslider-before-after-case-buttons {
-		padding-block-end: 60px;
 	}
 
 	/* Free of the arrows, and of a progress bar at the top. */
@@ -160,11 +112,6 @@
 		@media (min-width: 768px) {
 			padding-inline: 44px;
 		}
-	}
-
-	.gslider-before-after-case-buttons > .gslider-before-after-add-case.components-button {
-		margin-block-start: 0;
-		padding-inline: 12px;
 	}
 
 	.gslider-before-after-not-shown {

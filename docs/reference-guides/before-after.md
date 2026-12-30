@@ -19,7 +19,7 @@ The block is in the inserter, unless it is switched off in the dashboard. Its pr
 | `src/blocks/before-after/items.ts` | `completeItem()` gives a comparison every key; `setImage()` sets or removes one image; `addItem()`, `duplicateItem()`, `removeItem()`, `moveItem()` and `reorderItems()` change the list |
 | `src/blocks/before-after/edit.tsx` | Canvas: the cases, which one is selected, and what adds, moves and removes them |
 | `components/EditorCase.tsx` | One case in the canvas: placeholders until its images are there, then the comparison |
-| `components/CaseList.tsx`, `components/CaseButtons.tsx`, `inspector/general/CasesPanel.tsx` | The list of several cases, the buttons of each one in the canvas, and the panel "Cases" with the layout and the order |
+| `components/CaseList.tsx`, `components/CaseToolbar.tsx`, `inspector/general/CasesPanel.tsx` | The list of several cases, the toolbar that adds, selects, moves, copies and removes one, and the panel "Cases" with the layout and the order |
 | `carouselSettings.ts`, `components/CaseCarousel.tsx`, `components/useEditorSlider.ts` | The carousel in the canvas: the settings of the page for the previewed device, its markup, and Swiper |
 | `inspector/general/CarouselPanel.tsx`, `styling/carouselStyles.ts` | The panel "Carousel", and the CSS of its arrows and its pagination, which the shared code in `src/carousel/` builds |
 | `carousel.ts`, `arrowOffset.ts`, `styles/_carousel.scss` | The carousel on the page: its start, the height of centered arrows, and the look before Swiper starts |
@@ -31,13 +31,14 @@ The block is in the inserter, unless it is switched off in the dashboard. Its pr
 | `src/blocks/before-after/caseName.ts` | The name of a case, and of a control in it; mirrors `case_name()` and `control_name()` of the renderer |
 | `src/blocks/before-after/components/Comparison.tsx` | The same figure as PHP; the part of each type is in `components/stages/` |
 | `src/blocks/before-after/components/ImagePlaceholders.tsx` | The place to choose a missing image |
-| `src/blocks/before-after/components/ImageToolbar.tsx` | Toolbar buttons that swap and replace the images |
+| `src/blocks/before-after/components/ImageToolbar.tsx` | Toolbar menu that replaces an image, and the button that swaps them |
+| `src/blocks/before-after/components/TextToolbar.tsx` | Toolbar button that shows the fields for a title and a text while they are empty. A layout with a place for them shows them at once |
 | `src/blocks/before-after/wrapperProps.ts` | Classes, ID and start position of the wrapper; mirrors `BeforeAfterRenderer::wrapper_attributes()` |
 | `src/blocks/before-after/imageOf.ts` | Which image and alt text a side shows; mirrors `BeforeAfterRenderer::image_of()` |
 | `src/blocks/before-after/useLibraryImages.ts` | Asks the media library for the images of all cases |
 | `src/blocks/before-after/useChangeImage.ts` | The one way a control changes an image; refuses a file that is no image |
 | `src/blocks/before-after/useTryDivider.ts` | Lets the author move the divider in a selected block |
-| `src/blocks/before-after/useTabInside.ts` | Lets the Tab key reach every field and button of a selected block; the editor would leave at the first text field |
+| `src/blocks/before-after/useTabInside.ts` | Lets the Tab key reach every field of a selected block; the editor would leave at the first text field |
 | `src/blocks/before-after/focus.ts` | `isFocusLost()`: whether the editor may move the focus after a change |
 | `src/blocks/before-after/inspector.tsx` | Settings sidebar: the General and Advanced tabs, and which panel is open. The Advanced tab is the shared `src/carousel/inspector/AdvancedTab.tsx` |
 | `src/blocks/before-after/inspector/general/ImagesPanel.tsx` | Panel "Images" with the two image controls and, for the types that can show videos, `VideoPickers.tsx` |
@@ -198,7 +199,7 @@ The value is the share of the before image, from 0% to 100%, always with the per
 - **Forced colors:** the line and the handle get borders in a system color, and the focus ring is drawn inside the handle, where no photo can hide it.
 - **Stylesheet:** it loads only on a page that uses the block. A block theme does this by itself, and so does a classic theme since WordPress 6.9. Before, and where a site has switched the loading on demand off, WordPress adds the styles of all blocks to every page; `ComparisonStyles::drop_unused()` takes the one of this block out again, unless a post of the page, one of its synced patterns or a block widget in a sidebar has the block. A pattern or a template part of the theme in a post counts as a possible block. A block that WordPress renders anywhere else gets the style at the end of the page. A block printed after the footer styles, or as stored HTML, has no style there.
 
-**In the editor:** the first click only selects the block. In a selected block the author can move the divider; that position is a preview and is not stored. Each choice of an image is an undo step of its own. Under each case are buttons that move, duplicate and remove it, and under the last one a button that adds a case; a new block has them once it has an image. The toolbar and the sidebar work on the case that was clicked or has the focus. A case that the page leaves out says so. A file that is no image is refused with a notice.
+**In the editor:** the first click only selects the block. In a selected block the author can move the divider; that position is a preview and is not stored. Each choice of an image is an undo step of its own. The block toolbar replaces and swaps the images, shows the fields for a title and a text, and adds a case. With several cases it also moves the selected one, and its menu duplicates and removes it or selects another one. A new block has the actions for cases once it has an image. The toolbar and the sidebar work on the case that was clicked, has the focus or was chosen in the menu. A case that the page leaves out says so. A file that is no image is refused with a notice.
 
 ### Comparison types
 

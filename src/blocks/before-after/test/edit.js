@@ -156,11 +156,39 @@ const titles = () =>
 		...container.querySelectorAll( '.gslider-before-after-sides button' ),
 	].map( ( { textContent } ) => textContent );
 
-/** The buttons for the images: the menu of the presets has an icon. */
+const nameOf = ( element ) =>
+	element.getAttribute( 'aria-label' ) ?? element.textContent;
+
+/** The buttons of the block toolbar. */
 const toolbar = () =>
-	[ ...container.querySelectorAll( 'nav button:not([aria-label])' ) ].map(
-		( { textContent } ) => textContent
+	[ ...container.querySelectorAll( 'nav button' ) ].map( nameOf );
+
+const pressTool = ( name ) =>
+	act( () =>
+		[ ...container.querySelectorAll( 'nav button' ) ]
+			.find( ( element ) => nameOf( element ) === name )
+			.click()
 	);
+
+const menuItems = () => [
+	...document.querySelectorAll( '[role^="menuitem"]' ),
+];
+
+/**
+ * Opens or closes a menu, which finds its place a moment later.
+ *
+ * @param {string} name Name of its button.
+ * @return {Promise} Done when it stands.
+ */
+const pressMenu = ( name ) => act( async () => pressTool( name ) );
+
+/** The images that the menu "Replace an image" lists. */
+const replaceable = async () => {
+	await pressMenu( 'Replace an image' );
+	const names = menuItems().map( ( { textContent } ) => textContent );
+	await pressMenu( 'Replace an image' );
+	return names;
+};
 
 const uploaded = ( id ) => ( {
 	id,
@@ -236,7 +264,7 @@ it( 'names the block after its client ID, as the style of the page expects', () 
 	expect( attributes.blockId ).toBe( 'gslider-before-after-abcdef12' );
 } );
 
-it( 'asks for a middle image between the two for three images', () => {
+it( 'asks for a middle image between the two for three images', async () => {
 	attributes = {
 		...attributes,
 		compareType: 'three',
@@ -264,40 +292,48 @@ it( 'asks for a middle image between the two for three images', () => {
 	).toEqual( [ 'before.jpg', '7.jpg', 'after.jpg' ] );
 	expect( container.querySelectorAll( 'figure input' ) ).toHaveLength( 2 );
 	expect( mockStart ).toHaveBeenCalled();
-	expect( toolbar() ).toEqual( [
-		'Swap images',
-		'Replace before image',
-		'Replace middle image',
-		'Replace after image',
+	expect( toolbar() ).toContain( 'Swap images' );
+	expect( await replaceable() ).toEqual( [
+		'Before image',
+		'Middle image',
+		'After image',
 	] );
 
 	// Another type keeps the image, and does not show it.
 	attributes = { ...attributes, compareType: 'wipe' };
 	render();
 	expect( container.querySelectorAll( 'figure img' ) ).toHaveLength( 2 );
-	expect( toolbar() ).not.toContain( 'Replace middle image' );
+	expect( await replaceable() ).toEqual( [ 'Before image', 'After image' ] );
 	expect( attributes.items[ 0 ].middleId ).toBe( 7 );
 } );
 
-it( 'has a placeholder for each missing image, then the comparison', () => {
+it( 'has a placeholder for each missing image, then the comparison', async () => {
 	render();
 	expect( titles() ).toEqual( [ 'Before image', 'After image' ] );
-	expect( toolbar() ).toEqual( [] );
+	expect( toolbar() ).toEqual( [ 'Preset' ] );
 
 	choose( 'After image', uploaded( 7 ) );
 	expect( titles() ).toEqual( [ 'Before image' ] );
 	expect( container.querySelectorAll( 'img' ) ).toHaveLength( 1 );
-	expect( toolbar() ).toEqual( [ 'Swap images', 'Replace after image' ] );
+	expect( toolbar() ).toEqual( [
+		'Replace',
+		'Swap images',
+		'Add case',
+		'Preset',
+	] );
 
 	const { id } = attributes.items[ 0 ];
 	choose( 'Before image', uploaded( 8 ) );
 	expect( titles() ).toEqual( [] );
 	expect( container.querySelectorAll( 'figure img' ) ).toHaveLength( 2 );
 	expect( toolbar() ).toEqual( [
+		'Replace an image',
 		'Swap images',
-		'Replace before image',
-		'Replace after image',
+		'Title and text',
+		'Add case',
+		'Preset',
 	] );
+	expect( await replaceable() ).toEqual( [ 'Before image', 'After image' ] );
 	expect( attributes.items ).toEqual( [
 		{
 			id,
@@ -330,6 +366,26 @@ it( 'has a placeholder for each missing image, then the comparison', () => {
 	expect( itemWrites() ).toHaveLength( 2 );
 	// Each choice is an undo step of its own.
 	expect( mockUndoSteps ).toHaveBeenCalledTimes( 2 );
+} );
+
+it( 'keeps an open library for its image when another image arrives', () => {
+	attributes.items = [ { ...BOTH, beforeUrl: '' } ];
+	render();
+	let id = 20;
+	// Which image each library of the toolbar sets.
+	const places = () => {
+		mockUploads.length = 0;
+		render();
+		return [ ...mockUploads ].map( ( { onSelect } ) => {
+			id++;
+			act( () => onSelect( uploaded( id ) ) );
+			const [ { beforeId, middleId, afterId } ] = attributes.items;
+			return [ beforeId, middleId, afterId ].indexOf( id );
+		} );
+	};
+	expect( places() ).toEqual( [ 0, 1, 2 ] );
+	attributes.items = [ BOTH ];
+	expect( places() ).toEqual( [ 0, 1, 2 ] );
 } );
 
 it( 'replaces an image from the toolbar and keeps the rest', () => {
@@ -557,7 +613,8 @@ it( 'needs one image for a filter, and brings the first one back', () => {
 			image.alt,
 		] );
 	expect( pictures() ).toHaveLength( 2 );
-	expect( toolbar() ).toEqual( [ 'Replace after image' ] );
+	expect( toolbar() ).toContain( 'Replace' );
+	expect( toolbar() ).not.toContain( 'Swap images' );
 	expect( mockStart ).toHaveBeenCalledTimes( 1 );
 
 	attributes.items = [ { ...BOTH, afterAlt: 'New' } ];
@@ -688,7 +745,7 @@ it( 'swaps the images with one press, which is one undo step', () => {
 	attributes.items = [ BOTH, second ];
 	render();
 	const press = () => {
-		act( () => container.querySelector( 'nav button' ).click() );
+		pressTool( 'Swap images' );
 		render();
 	};
 	press();
@@ -815,16 +872,55 @@ describe( 'The content of the case', () => {
 			( { localName, className } ) => `${ localName }.${ className }`
 		);
 
-	it( 'has fields for the title and the text in a selected block only', () => {
+	const FIELDS = [
+		'h2.gslider-before-after-title',
+		'p.gslider-before-after-text',
+	];
+
+	it( 'has empty fields in a selected block once the author asks for them', () => {
 		attributes.items = [ BOTH ];
 		attributes.caseTitleTag = 'h2';
+		render();
+		expect( content() ).toEqual( [] );
+		pressTool( 'Title and text' );
+		expect( content() ).toEqual( FIELDS );
 		render( false );
 		expect( content() ).toEqual( [] );
 		render();
-		expect( content() ).toEqual( [
-			'h2.gslider-before-after-title',
-			'p.gslider-before-after-text',
-		] );
+		pressTool( 'Title and text' );
+		expect( content() ).toEqual( [] );
+	} );
+
+	it( 'starts anew with its fields in another layout', () => {
+		attributes.items = [ BOTH ];
+		attributes.caseTitleTag = 'h2';
+		render();
+		pressTool( 'Title and text' );
+		pressTool( 'Title and text' );
+		expect( content() ).toEqual( [] );
+		attributes.contentLayout = 'split';
+		render();
+		expect( content() ).toEqual( FIELDS );
+		pressTool( 'Title and text' );
+		expect( content() ).toEqual( [] );
+	} );
+
+	it( 'has the field of a text that is there, and keeps it when it is emptied', () => {
+		attributes.items = [ { ...BOTH, title: 'A' } ];
+		attributes.caseTitleTag = 'h2';
+		render();
+		expect( content() ).toEqual( [ FIELDS[ 0 ] ] );
+		act( () => mockFields.title.onChange( '' ) );
+		render();
+		expect( content() ).toEqual( FIELDS );
+	} );
+
+	it( 'has its fields at once in a layout with a place for them, not in a preview', () => {
+		attributes.items = [ BOTH ];
+		attributes.caseTitleTag = 'h2';
+		attributes.contentLayout = 'split';
+		render();
+		expect( content() ).toEqual( FIELDS );
 		attributes.preview = true;
 		render();
 		expect( content() ).toEqual( [] );
@@ -877,6 +973,7 @@ describe( 'The content of the case', () => {
 	] )( 'stores what is typed in the field %s', ( field, key ) => {
 		attributes.items = [ BOTH, { id: 'second' } ];
 		render();
+		pressTool( 'Title and text' );
 		act( () => mockFields[ field ].onChange( 'New ' ) );
 		expect( attributes.items ).toEqual( [
 			{ ...BOTH, [ key ]: 'New ' },
@@ -889,6 +986,7 @@ describe( 'The content of the case', () => {
 	it( 'keeps a title with signs when an author saves', () => {
 		attributes.items = [ BOTH ];
 		render();
+		pressTool( 'Title and text' );
 		act( () => mockFields.title.onChange( '1 <= 2 and 3 >= 2, &amp;' ) );
 		expect( attributes.items ).toEqual( [
 			{ ...BOTH, title: '1 &lt;= 2 and 3 >= 2, &amp;amp;' },
@@ -910,6 +1008,7 @@ describe( 'The content of the case', () => {
 		);
 		attributes.items = [ BOTH ];
 		render();
+		pressTool( 'Title and text' );
 		act( () => mockFields.textHtml.onChange( written ) );
 		expect( attributes.items ).toEqual( [
 			{ ...BOTH, textHtml: written },
@@ -936,7 +1035,7 @@ describe( 'The content of the case', () => {
 		expect( mockFields.textHtml.value ).toBe( '<b>a</b>' );
 	} );
 
-	it( 'does not follow its button', () => {
+	it( 'does not follow its button', async () => {
 		attributes.items = [ { ...BOTH, buttonText: 'Book', buttonUrl: '/a' } ];
 		render();
 		const event = new window.MouseEvent( 'click', {
@@ -954,23 +1053,26 @@ describe( 'The content of the case', () => {
 
 describe( 'Several cases', () => {
 	const press = ( name ) => {
-		act( () =>
-			[ ...container.querySelectorAll( 'button' ) ]
-				.find(
-					( element ) =>
-						( element.getAttribute( 'aria-label' ) ??
-							element.textContent ) === name
-				)
+		pressTool( name );
+		render();
+	};
+	// In the menu that has the name of the selected case.
+	const pick = async ( name ) => {
+		await pressMenu(
+			toolbar().find( ( tool ) => /^Case \d/.test( tool ) )
+		);
+		await act( async () =>
+			menuItems()
+				.find( ( { textContent } ) => textContent === name )
 				.click()
 		);
 		render();
 	};
+	const useCase = ( index ) => act( () => rows()[ index ].click() );
 	const rows = () => [
 		...container.querySelectorAll( '.gslider-before-after-item' ),
 	];
 	const names = () => attributes.items.map( ( { title } ) => title );
-	const focused = () =>
-		container.ownerDocument.activeElement.getAttribute( 'aria-label' );
 	const THREE = [ 'One', 'Two', 'Three' ].map( ( title, index ) => ( {
 		...BOTH,
 		id: `case000${ index }`,
@@ -982,40 +1084,43 @@ describe( 'Several cases', () => {
 		render();
 	};
 
-	it( 'have no buttons in a new block, while it is not selected and in a preview', () => {
-		const buttons = () =>
-			container.querySelectorAll(
-				'.gslider-before-after-case-buttons, .gslider-before-after-add-case'
-			).length;
+	it( 'have their buttons in the toolbar and none in the block', () => {
+		const tools = () =>
+			toolbar().filter( ( name ) => /case/i.test( name ) );
 		render();
-		expect( buttons() ).toBe( 0 );
+		expect( tools() ).toEqual( [] );
 		renderThree();
-		expect( buttons() ).toBe( 4 );
-		render( false );
-		expect( buttons() ).toBe( 0 );
+		expect( tools() ).toEqual( [
+			'Move case 1 up',
+			'Move case 1 down',
+			'Case 1 of 3',
+		] );
+		expect(
+			container.querySelectorAll( '.gslider-before-after-item button' )
+		).toHaveLength( 0 );
+		attributes.preview = true;
+		render();
+		expect( tools() ).toEqual( [] );
 	} );
 
-	it( 'keep the room of their buttons in a carousel that is not selected', () => {
-		renderThree( { collectionLayout: 'carousel' } );
-		const rooms = () =>
-			[
-				...container.querySelectorAll(
-					'.gslider-before-after-case-buttons'
-				),
-			].map( ( row ) => [
-				row.style.visibility,
-				row.querySelectorAll( 'button' ).length,
-			] );
-		const shown = [
-			[ '', 5 ],
-			[ '', 4 ],
-			[ '', 4 ],
-		];
-		expect( rooms() ).toEqual( shown );
-		render( false );
-		expect( rooms() ).toEqual(
-			shown.map( ( [ , count ] ) => [ 'hidden', count ] )
-		);
+	it( 'are listed in the menu, by title or place, to select one', async () => {
+		renderThree( { items: [ THREE[ 0 ], BOTH, null ] } );
+		await pick( 'Case 2' );
+		expect( mockInspector.selectedCase ).toBe( 1 );
+		await pressMenu( 'Case 2 of 3' );
+		expect(
+			menuItems().map( ( item ) => [
+				item.textContent,
+				item.getAttribute( 'aria-checked' ),
+			] )
+		).toEqual( [
+			[ 'Add case', null ],
+			[ 'Duplicate case', null ],
+			[ 'Remove case', null ],
+			[ 'One', 'false' ],
+			[ 'Case 2', 'true' ],
+			[ 'Case 3', 'false' ],
+		] );
 	} );
 
 	it.each( [
@@ -1068,19 +1173,18 @@ describe( 'Several cases', () => {
 		expect( speak ).toHaveBeenLastCalledWith( 'Case 2 added.' );
 	} );
 
-	it( 'move, and the focus and the selection go with them', () => {
+	it( 'move, and the selection goes with them', () => {
 		renderThree();
 		const last = rows()[ 2 ];
+		useCase( 2 );
 		press( 'Move case 3 up' );
 		expect( names() ).toEqual( [ 'One', 'Three', 'Two' ] );
 		expect( rows()[ 1 ] ).toBe( last );
-		expect( focused() ).toBe( 'Move case 2 up' );
 		expect( mockInspector.selectedCase ).toBe( 1 );
 		expect( speak ).toHaveBeenLastCalledWith(
 			'Case 3 moved to place 2 of 3.'
 		);
 		press( 'Move case 2 up' );
-		expect( focused() ).toBe( 'Move case 1 up' );
 		speak.mockClear();
 		press( 'Move case 1 up' );
 		expect( names() ).toEqual( [ 'Three', 'One', 'Two' ] );
@@ -1089,26 +1193,27 @@ describe( 'Several cases', () => {
 		expect( names() ).toEqual( [ 'One', 'Three', 'Two' ] );
 	} );
 
-	it( 'are copied and removed, down to the only one', () => {
+	it( 'are copied and removed, down to the only one', async () => {
 		renderThree();
-		press( 'Duplicate case 2' );
+		useCase( 1 );
+		await pick( 'Duplicate case' );
 		expect( names() ).toEqual( [ 'One', 'Two', 'Two', 'Three' ] );
-		expect( focused() ).toBe( 'Duplicate case 3' );
-		press( 'Remove case 4' );
+		expect( mockInspector.selectedCase ).toBe( 2 );
+		useCase( 3 );
+		await pick( 'Remove case' );
 		// There is no next one.
-		expect( focused() ).toBe( 'Remove case 3' );
+		expect( mockInspector.selectedCase ).toBe( 2 );
 		expect( speak ).toHaveBeenLastCalledWith( 'Case 4 removed.' );
-		press( 'Remove case 1' );
-		expect( focused() ).toBe( 'Remove case 1' );
-		press( 'Remove case 1' );
-		expect( focused() ).toBe( 'Remove case 1' );
-		press( 'Remove case 1' );
+		useCase( 0 );
+		await pick( 'Remove case' );
+		await pick( 'Remove case' );
 		expect( names() ).toEqual( [ 'Two' ] );
+		expect( toolbar() ).toContain( 'Add case' );
 	} );
 
 	it( 'give the toolbar and the inspector the one that is used', () => {
 		renderThree();
-		act( () => rows()[ 1 ].querySelector( 'button' ).focus() );
+		useCase( 1 );
 		expect( mockInspector.selectedCase ).toBe( 1 );
 		expect( rows()[ 1 ].className ).toContain( 'is-selected-case' );
 		act( () => mockUploads.at( -1 ).onSelect( uploaded( 8 ) ) );
@@ -1121,10 +1226,11 @@ describe( 'Several cases', () => {
 		expect( mockInspector.selectedCase ).toBe( 0 );
 	} );
 
-	it( 'stay selected at another place, also after undo and a drag in the panel', () => {
+	it( 'stay selected at another place, also after undo and a drag in the panel', async () => {
 		const selected = () => names()[ mockInspector.selectedCase ];
 		renderThree();
 		const last = rows()[ 2 ];
+		useCase( 2 );
 		press( 'Move case 3 up' );
 		expect( selected() ).toBe( 'Three' );
 		const moved = attributes.items;
@@ -1135,7 +1241,7 @@ describe( 'Several cases', () => {
 		renderThree( { items: moved } );
 		expect( selected() ).toBe( 'Three' );
 		// The copy goes, and comes back.
-		press( 'Duplicate case 2' );
+		await pick( 'Duplicate case' );
 		const copied = attributes.items;
 		renderThree();
 		renderThree( { items: copied } );
@@ -1145,7 +1251,7 @@ describe( 'Several cases', () => {
 		[ THREE, THREE.map( ( item ) => ( { ...item, id: 'same' } ) ) ].forEach(
 			( items ) => {
 				renderThree( { items } );
-				act( () => rows()[ 2 ].querySelector( 'button' ).focus() );
+				useCase( 2 );
 				const dragged = [ items[ 1 ], items[ 2 ], items[ 0 ] ];
 				act( () => mockInspector.onSelectCase( 1, dragged ) );
 				renderThree( { items: dragged } );
@@ -1202,7 +1308,7 @@ describe( 'Several cases', () => {
 		choose( 'Before image', uploaded( 8 ) );
 		expect( document.activeElement.textContent ).toBe( 'After image' );
 		choose( 'After image', uploaded( 9 ) );
-		expect( focused() ).toBe( 'Move case 2 up' );
+		expect( rows()[ 1 ].contains( document.activeElement ) ).toBe( true );
 	} );
 
 	it( 'keep the editor from dragging the block while a divider moves', () => {
@@ -1246,7 +1352,11 @@ describe( 'Several cases', () => {
 		).toBe( false );
 		expect(
 			reaches(
-				container.querySelector( '.gslider-before-after-add-case' )
+				[
+					...container.querySelectorAll(
+						'.gslider-before-after-title'
+					),
+				].at( -1 )
 			)
 		).toBe( true );
 		rects.mockRestore();
@@ -1254,10 +1364,9 @@ describe( 'Several cases', () => {
 
 	it( 'move earlier and later where they stand beside each other', () => {
 		const labels = () =>
-			[ '.is-up', '.is-down' ].map( ( name ) =>
-				rows()[ 1 ].querySelector( name ).getAttribute( 'aria-label' )
-			);
+			toolbar().filter( ( name ) => name.startsWith( 'Move' ) );
 		renderThree();
+		useCase( 1 );
 		expect( labels() ).toEqual( [ 'Move case 2 up', 'Move case 2 down' ] );
 		[ 'grid', 'carousel' ].forEach( ( collectionLayout ) => {
 			attributes = { ...attributes, collectionLayout };
@@ -1269,25 +1378,6 @@ describe( 'Several cases', () => {
 		} );
 		press( 'Move case 2 later' );
 		expect( names() ).toEqual( [ 'One', 'Three', 'Two' ] );
-	} );
-
-	it( 'have "Add case" in the selected slide of a carousel', () => {
-		renderThree( { collectionLayout: 'carousel' } );
-		const slides = () => [
-			...container.querySelectorAll( '.swiper-slide' ),
-		];
-		const places = () =>
-			slides().map(
-				( slide ) =>
-					slide.querySelector( '.gslider-before-after-add-case' ) !==
-					null
-			);
-		expect( places() ).toEqual( [ true, false, false ] );
-		act( () => slides()[ 2 ].click() );
-		expect( places() ).toEqual( [ false, false, true ] );
-		expect(
-			container.querySelectorAll( '.gslider-before-after-add-case' )
-		).toHaveLength( 1 );
 	} );
 
 	it( 'let the Tab key go on to the dots of a carousel', () => {
@@ -1309,7 +1399,7 @@ describe( 'Several cases', () => {
 						bubbles: true,
 					} )
 				);
-		tabFrom( '.gslider-before-after-case-buttons button' );
+		tabFrom( '.gslider-before-after-title' );
 		expect( onKeyDown ).not.toHaveBeenCalled();
 		tabFrom( '.swiper-pagination span' );
 		expect( onKeyDown ).toHaveBeenCalledTimes( 1 );
