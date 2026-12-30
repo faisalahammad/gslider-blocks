@@ -2093,6 +2093,11 @@ const PAGES = {
 				} ) )
 			)
 		),
+		// The pictures have their own ratio.
+		comparisons(
+			{ ...GALLERY, aspectRatio: allDevices( '' ) },
+			...GALLERY_CASES.slice( 0, 3 )
+		),
 		SPACER,
 	],
 	// Three cards with texts of different lengths, wide and at the normal width.

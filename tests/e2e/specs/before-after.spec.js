@@ -3674,7 +3674,12 @@ for ( const [ slug, from, name ] of [
 
 /** The page of the preset Collection with Gallery, and what is on it. */
 const GALLERY = 'before-after-preset-collection-gallery';
-const [ GALLERY_OF_SEVEN, MIRRORED_GALLERY, GALLERY_OF_THREE ] = [ 0, 1, 2 ];
+const [
+	GALLERY_OF_SEVEN,
+	MIRRORED_GALLERY,
+	GALLERY_OF_THREE,
+	GALLERY_WITHOUT_RATIO,
+] = [ 0, 1, 2, 5 ];
 
 /**
  * A gallery on its page.
@@ -3739,15 +3744,17 @@ for ( const [ width, columns, gap ] of [
 			).toBeLessThanOrEqual( 1 );
 		}
 
-		// A narrow place in a wide window has one.
+		// A narrow place in a wide window has one, with and without a ratio.
 		if ( columns === 3 ) {
-			const narrow = galleryOn( page, GALLERY_OF_THREE );
-			await narrow.root.evaluate( ( element ) => {
-				element.style.width = '500px';
-			} );
-			expect(
-				( await narrow.pictures() ).map( ( one ) => one.width )
-			).toEqual( [ 500, 500, 500 ] );
+			for ( const index of [ GALLERY_OF_THREE, GALLERY_WITHOUT_RATIO ] ) {
+				const narrow = galleryOn( page, index );
+				await narrow.root.evaluate( ( element ) => {
+					element.style.width = '500px';
+				} );
+				expect(
+					( await narrow.pictures() ).map( ( one ) => one.width )
+				).toEqual( [ 500, 500, 500 ] );
+			}
 		}
 
 		// The buttons take a press on 44px, in one row on a phone.

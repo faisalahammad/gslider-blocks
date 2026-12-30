@@ -10,12 +10,12 @@ $small-edge: 4px;
 /*
  * Two columns, or one, where a wide window has a narrow place for the block.
  * For the wrapper of a layout. On a tablet and a phone the setting of that
- * device counts. A block without a ratio and without the row has no container,
- * see `_case.scss`.
+ * device counts. A container takes no width from its content, but every grid
+ * has one of its own: see `room` in `_case.scss`.
  */
 @mixin fewer-columns {
 
-	&.is-cases-grid.has-ratio-desktop {
+	&.is-cases-grid {
 		container: gslider-ba-grid / inline-size;
 	}
 
