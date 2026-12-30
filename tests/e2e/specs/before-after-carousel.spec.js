@@ -734,6 +734,50 @@ test.describe( 'the thumbnails', () => {
 	} );
 } );
 
+for ( const hasTouch of [ false, true ] ) {
+	test.describe( `the dots on a phone, pressed with a ${
+		hasTouch ? 'finger' : 'mouse'
+	}`, () => {
+		test.use( {
+			viewport: { width: 390, height: 844 },
+			hasTouch,
+			isMobile: hasTouch,
+		} );
+
+		for ( const path of [
+			'before-after-carousel',
+			'before-after-preset-collection-carousel',
+		] ) {
+			test( `have 24 pixels each: ${ path }`, async ( { page } ) => {
+				const { slider } = await open( page, 0, false, path );
+				await slider.dots.first().scrollIntoViewIfNeeded();
+				const missed = await slider.dots.evaluateAll( ( dots ) =>
+					dots.flatMap( ( dot, index ) => {
+						const { left, top, width, height } =
+							dot.getBoundingClientRect();
+						const [ x, y ] = [ left + width / 2, top + height / 2 ];
+						return [
+							[ -11, 0 ],
+							[ 11, 0 ],
+							[ 0, -11 ],
+							[ 0, 11 ],
+						]
+							.filter(
+								( [ right, down ] ) =>
+									dot.ownerDocument.elementFromPoint(
+										x + right,
+										y + down
+									) !== dot
+							)
+							.map( ( place ) => [ index, ...place ] );
+					} )
+				);
+				expect( missed ).toEqual( [] );
+			} );
+		}
+	} );
+}
+
 test.describe( 'the count', () => {
 	const openCount = async ( page, index ) => {
 		const { slider, place } = await open(

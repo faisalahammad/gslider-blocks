@@ -100,6 +100,11 @@ $dots: "> .swiper-pagination-bullets:not(.swiper-pagination-bullets-dynamic, .is
 				content: "";
 				position: absolute;
 				inset: -17px -7px;
+
+				/* The rules for all dots center it with these. */
+				width: auto;
+				height: auto;
+				transform: none;
 			}
 		}
 	}

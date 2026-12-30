@@ -1,4 +1,5 @@
 @use "../../../carousel/styles/focus-ring" as *;
+@use "../../../carousel/styles/hit-area";
 @use "../../../carousel/styles/navigation-pagination";
 @use "../../../carousel/styles/pre-init";
 @use "../../../carousel/styles/thumb-strip";
@@ -20,6 +21,20 @@
 .gslider-before-after-wrapper:where(.is-cases-carousel) {
 
 	@include navigation-pagination.base;
+
+	/*
+	 * The shared rules give a dot 24px to press on touch screens only. A phone
+	 * can have a mouse too, and it shows no arrows. Weaker than the rules of
+	 * the dots that Swiper scales.
+	 */
+	:where(.swiper-pagination-bullets:not(.is-numbers, .is-lines)) {
+		--swiper-pagination-bullet-horizontal-gap: 8px;
+
+		.swiper-pagination-bullet {
+
+			@include hit-area.bullet-hit-area;
+		}
+	}
 }
 
 /* Room for the pagination: under the slider, or in it under the cases. */
