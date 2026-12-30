@@ -3796,6 +3796,8 @@ test( 'an image that failed before the script ran is missing, and one that has l
 	await page.locator( '.gslider-before-after-expand' ).first().click();
 	const dialog = page.locator( 'dialog[open]' );
 	await expect( dialog ).toHaveCount( 1 );
+	// Only a picture that has loaded stays.
+	await before.evaluate( ( element ) => element.decode() );
 	await before.evaluate(
 		( element ) =>
 			new Promise( ( resolve ) => {
