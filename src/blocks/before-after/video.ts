@@ -23,6 +23,9 @@ const IN_VIEW = 0.01;
 /** And this part of it, or of the window for a tall one, to start by itself. */
 const START = 0.5;
 
+/** The events that tell of a first picture. A paused video sends only the first. */
+const PICTURE = [ 'loadeddata', 'timeupdate' ];
+
 /** Time in ms between two looks whether a style hides the frame. */
 const LOOK = 400;
 
@@ -88,10 +91,12 @@ export const startVideos = (
 		const release = () => {
 			if ( video.readyState >= video.HAVE_CURRENT_DATA ) {
 				video.style.backgroundImage = '';
-				video.removeEventListener( 'timeupdate', release );
+				PICTURE.forEach( ( type ) =>
+					video.removeEventListener( type, release )
+				);
 			}
 		};
-		video.addEventListener( 'timeupdate', release );
+		PICTURE.forEach( ( type ) => video.addEventListener( type, release ) );
 	};
 
 	const update = () => {

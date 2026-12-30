@@ -444,6 +444,17 @@ describe( 'the button of the page', () => {
 			expect( first.style.backgroundImage ).toBe( '' );
 		} );
 
+		it( 'takes the poster away from a video that was paused before its picture came', async () => {
+			first.poster = 'https://example.com/a.jpg';
+			change( first, { readyState: 1 } );
+			await press();
+			await press();
+			expect( first.style.backgroundImage ).toContain( 'a.jpg' );
+			change( first, { readyState: 4 } );
+			first.dispatchEvent( new window.Event( 'loadeddata' ) );
+			expect( first.style.backgroundImage ).toBe( '' );
+		} );
+
 		it( 'both wait for a second of data, but not for more than there is', async () => {
 			await press();
 			change( second, loaded( 0.2 ) );
