@@ -48,12 +48,41 @@ const startMotion = ( wrapper: HTMLElement ) => {
 	return undefined;
 };
 
+/**
+ * Marks a picture that is missing, until it arrives: a script can load it late,
+ * or once more. The stylesheet then shows the other one alone.
+ *
+ * @param image An image of a comparison.
+ */
+const watchImage = ( image: HTMLImageElement ) => {
+	// One that has loaded once stays, also when a larger file of it fails.
+	let hasLoaded = false;
+	const mark = ( isMissing: boolean ) => {
+		hasLoaded = hasLoaded || ! isMissing;
+		image.classList.toggle( 'is-missing', ! hasLoaded );
+	};
+	image.addEventListener( 'load', () => mark( false ) );
+	image.addEventListener( 'error', () => mark( true ) );
+	// Before this script ran. An SVG file can have loaded without a size.
+	if ( image.complete && image.currentSrc ) {
+		image.decode().then(
+			() => mark( false ),
+			() => image.complete && ! image.naturalWidth && mark( true )
+		);
+	}
+};
+
 const start = () => {
 	document.querySelectorAll< Wrapper >( WRAPPER ).forEach( ( wrapper ) => {
 		if ( wrapper.isComparisonStarted ) {
 			return;
 		}
 		wrapper.isComparisonStarted = true;
+		wrapper
+			.querySelectorAll< HTMLImageElement >(
+				'img.gslider-before-after-image'
+			)
+			.forEach( watchImage );
 		const stops = comparisonsOf( wrapper ).flatMap( ( comparison ) => {
 			const motion = startMotion( comparison );
 			return [

@@ -301,7 +301,7 @@ const openers = new WeakMap< Element, Opener >();
 
 /**
  * The cases a visitor can go through: those of the list that show, in their
- * order. A category can hide some.
+ * order. A category can hide some, and one can miss a picture.
  *
  * @param element One case.
  * @return The cases.
@@ -309,7 +309,12 @@ const openers = new WeakMap< Element, Opener >();
 const shownCases = ( element: HTMLElement ) =>
 	(
 		[ ...( element.parentElement?.children ?? [] ) ] as HTMLElement[]
-	 ).filter( ( one ) => ! one.hidden && openers.has( one ) );
+	 ).filter(
+		( one ) =>
+			! one.hidden &&
+			openers.has( one ) &&
+			! one.querySelector( '.is-missing' )
+	);
 
 /**
  * Shows the comparison the visitor saw last: another one than the page was at.

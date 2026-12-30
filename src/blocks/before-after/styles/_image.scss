@@ -7,6 +7,11 @@
 /* Holds the handle, whose center keeps 28px from each edge. */
 $smallest: 56px;
 
+$image: ".gslider-before-after-image";
+
+/* What only a comparison has. */
+$controls: ".gslider-before-after-label, .gslider-before-after-divider, .gslider-before-after-lens, .gslider-before-after-readout, .gslider-before-after-switch, .gslider-before-after-ends, .gslider-before-after-hold, .gslider-before-after-reveal, .gslider-before-after-expand, .gslider-play-pause";
+
 /* Both images fill a frame that has a ratio of its own. */
 @mixin fill {
 
@@ -94,6 +99,47 @@ $smallest: 56px;
 
 			/* On the left, or on the right when mirrored. */
 			clip-path: inset(0 calc(var(--gslider-ba-position) * var(--gslider-ba-mirrored)) 0 calc(var(--gslider-ba-position) * (1 - var(--gslider-ba-mirrored))));
+		}
+	}
+
+	/*
+	 * The script marks a picture that is missing. The other one would show on
+	 * both sides of the divider, so it shows alone. Not in the large view, where
+	 * a control that goes away would take the focus with it.
+	 */
+	.gslider-before-after:has(#{$image}.is-missing):has(#{$image}:not(.is-missing)):not(:has(dialog[open])) {
+
+		.gslider-before-after-frame {
+			grid-template-columns: minmax(0, 1fr) !important;
+
+			/* The line of the divider in some looks. */
+			&::before,
+			&::after {
+				content: none !important;
+			}
+		}
+
+		#{$image} {
+			position: relative !important;
+			min-height: $smallest;
+			clip-path: none !important;
+			mask-image: none !important;
+			opacity: 1 !important;
+			filter: none !important;
+			cursor: auto !important;
+		}
+
+		/* Of three, the first one stays. Without a box, a lazy one never loads. */
+		#{$image}.is-missing,
+		#{$image}:not(.is-missing) ~ #{$image},
+		.gslider-before-after-side:has(> .is-missing) {
+			position: absolute !important;
+			inset: 0;
+			visibility: hidden;
+		}
+
+		:is(input, #{$controls}) {
+			display: none !important;
 		}
 	}
 }

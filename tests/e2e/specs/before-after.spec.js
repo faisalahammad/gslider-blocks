@@ -3696,6 +3696,122 @@ for ( const [ slug, from, name ] of [
 	} );
 }
 
+/**
+ * Answers with no picture. A failed request would be an error in the console.
+ *
+ * @param {Object} route Playwright route.
+ */
+const noPicture = ( route ) =>
+	route.fulfill( { contentType: 'text/html', body: 'Gone' } );
+
+/**
+ * Opens a page on which one side of every comparison has no file.
+ *
+ * @param {Object} page Playwright page.
+ * @param {string} slug The page.
+ * @param {string} side The side: `before` or `after`.
+ * @return {Object} Locators of the first comparison.
+ */
+const openWithout = async ( page, slug, side ) => {
+	await page.route( `**/before-after-1-${ side }.svg`, noPicture );
+	await page.goto( `/${ slug }/` );
+	const figure = page.locator( '.gslider-before-after' ).first();
+	await figure.scrollIntoViewIfNeeded();
+	return {
+		figure,
+		image: figure.locator( '.gslider-before-after-image:visible' ),
+	};
+};
+
+for ( const [ slug, side ] of [
+	[ 'before-after', 'before' ],
+	[ 'before-after', 'after' ],
+	[ 'before-after-switch', 'before' ],
+	[ 'before-after-spotlight', 'after' ],
+	[ 'before-after-side-by-side', 'before' ],
+	[ 'before-after-carousel', 'before' ],
+	[ 'before-after-preset-collection-gallery', 'after' ],
+] ) {
+	test( `${ slug } without its ${ side } image shows the other one as a plain picture`, async ( {
+		page,
+	} ) => {
+		const { figure, image } = await openWithout( page, slug, side );
+		await expect( image ).toHaveCount( 1 );
+		const other = side === 'before' ? 'after' : 'before';
+		await expect( image ).toHaveAttribute(
+			'src',
+			new RegExp( `before-after-1-${ other }` )
+		);
+		await expect( image ).toHaveCSS( 'clip-path', 'none' );
+		await expect( image ).toHaveCSS( 'opacity', '1' );
+		const controls = figure.locator(
+			':is(input, button, .gslider-before-after-label, .gslider-before-after-divider):visible'
+		);
+		await expect( controls ).toHaveCount( 0 );
+
+		// It fills the frame.
+		const frame = figure.locator( '.gslider-before-after-frame' );
+		const { width, height } = await frame.boundingBox();
+		const box = await image.boundingBox();
+		expect( Math.abs( box.width - width ) ).toBeLessThanOrEqual( 1 );
+		expect( Math.abs( box.height - height ) ).toBeLessThanOrEqual( 1 );
+
+		// A script loads the missing one after all.
+		await page.unrouteAll( { behavior: 'ignoreErrors' } );
+		await figure
+			.locator( '.is-missing' )
+			.evaluate( ( element ) => ( element.src += '?again' ) );
+		await expect( image ).toHaveCount( 2 );
+		await expect( controls ).not.toHaveCount( 0 );
+	} );
+}
+
+test( 'an image that failed before the script ran is missing, and one that has loaded is not', async ( {
+	page,
+} ) => {
+	let start;
+	const isHeld = new Promise( ( resolve ) => ( start = resolve ) );
+	await page.route( '**/before-after/view.js*', async ( route ) => {
+		await isHeld;
+		await route.continue();
+	} );
+	await page.route( '**/before-after-1-before.svg', noPicture );
+	await page.goto( '/before-after-expand/', { waitUntil: 'commit' } );
+	const [ before, after ] = [ 0, 1 ].map( ( index ) =>
+		page.locator( '.gslider-before-after-image' ).nth( index )
+	);
+	// Safari asks for a lazy one only after the scripts.
+	await before.evaluate( ( element ) => {
+		element.loading = 'eager';
+	} );
+	await expect
+		.poll( () => before.evaluate( ( { complete } ) => complete ) )
+		.toBe( true );
+	start();
+	await expect( before ).toBeHidden();
+
+	// The larger file of the large view is not there.
+	await page.unrouteAll( { behavior: 'ignoreErrors' } );
+	await page.reload();
+	await page.locator( '.gslider-before-after-expand' ).first().click();
+	const dialog = page.locator( 'dialog[open]' );
+	await expect( dialog ).toHaveCount( 1 );
+	await before.evaluate(
+		( element ) =>
+			new Promise( ( resolve ) => {
+				element.addEventListener( 'error', resolve );
+				element.src = 'data:image/png,gone';
+			} )
+	);
+	await page.keyboard.press( 'Escape' );
+	await expect( dialog ).toHaveCount( 0 );
+	await expect( before ).toBeVisible();
+	await expect( after ).toBeVisible();
+	await expect(
+		page.locator( '.gslider-before-after-expand' ).first()
+	).toBeFocused();
+} );
+
 /** The page of the preset Collection with Gallery, and what is on it. */
 const GALLERY = 'before-after-preset-collection-gallery';
 const [
