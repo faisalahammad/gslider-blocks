@@ -116,6 +116,8 @@ export const pairVideos = (
 	/** Whether both have jumped to one time since they rest. */
 	let hasMet = true;
 	let timer = 0;
+	/** Whether the first one was over and not paused at the last look. */
+	let wasLeft = false;
 	const videos = [ first, second ];
 
 	/** Without the second one once it is over: it would start again. */
@@ -158,9 +160,14 @@ export const pairVideos = (
 			if ( isWaiting ) {
 				run();
 			}
-		} else if ( ! isWaiting ) {
+		} else {
 			isWaiting = true;
-			videos.forEach( ( video ) => video.pause() );
+			// Safari on iOS loads nothing more for a paused video without a picture.
+			videos.forEach( ( video ) => {
+				if ( video.readyState >= video.HAVE_FUTURE_DATA ) {
+					video.pause();
+				}
+			} );
 		}
 	};
 
@@ -183,6 +190,19 @@ export const pairVideos = (
 		if ( ! second.ended || time < second.duration ) {
 			jumpTo( second, time );
 		}
+	};
+
+	/**
+	 * Safari on iOS can leave a WebM file at its end without an event. A pause
+	 * tells it, and only after a second look: elsewhere the event is on its way.
+	 */
+	const tick = () => {
+		const isLeft = first.ended && ! first.paused;
+		if ( isLeft && wasLeft ) {
+			first.pause();
+		}
+		wasLeft = isLeft;
+		look();
 	};
 
 	const pause = () => {
@@ -208,7 +228,7 @@ export const pairVideos = (
 		videos.forEach( ( video ) => ( video.preload = 'auto' ) );
 		run();
 		window.clearInterval( timer );
-		timer = window.setInterval( look, LOOK );
+		timer = window.setInterval( tick, LOOK );
 	};
 
 	const onPause = ( { target }: Event ) => {

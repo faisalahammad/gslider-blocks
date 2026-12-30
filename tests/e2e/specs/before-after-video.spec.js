@@ -327,7 +327,8 @@ test( 'nothing starts by itself for less motion, but the button plays', async ( 
 } );
 
 for ( const [ late, side ] of [ 'first', 'second' ].entries() ) {
-	test( `both wait while the ${ side } has nothing to show`, async ( {
+	// That one is not paused: Safari on iOS would load nothing more for it.
+	test( `the other one waits while the ${ side } has nothing to show`, async ( {
 		page,
 	} ) => {
 		const { videos, button } = await at( page, FADE );
@@ -350,7 +351,7 @@ for ( const [ late, side ] of [ 'first', 'second' ].entries() ) {
 			.poll( async () =>
 				( await statesOf( videos ) ).map( ( { paused } ) => paused )
 			)
-			.toEqual( [ true, true ] );
+			.toEqual( [ late !== 0, late !== 1 ] );
 		await expect( button ).toHaveAccessibleName( 'Pause videos' );
 		await setLoaded( true );
 		await expectPlaying( videos );

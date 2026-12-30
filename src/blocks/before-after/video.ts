@@ -68,6 +68,32 @@ export const startVideos = (
 		}
 	};
 
+	/**
+	 * Safari drops the poster at the press, and shows nothing until the first
+	 * picture is there. So the poster stays behind it for that time.
+	 *
+	 * @param video One of the two.
+	 */
+	const holdPoster = ( video: HTMLVideoElement ) => {
+		if ( ! video.poster || video.readyState >= video.HAVE_CURRENT_DATA ) {
+			return;
+		}
+		const { objectFit, objectPosition } = window.getComputedStyle( video );
+		Object.assign( video.style, {
+			backgroundImage: `url(${ JSON.stringify( video.poster ) })`,
+			backgroundPosition: objectPosition,
+			backgroundRepeat: 'no-repeat',
+			backgroundSize: objectFit === 'fill' ? '100% 100%' : objectFit,
+		} );
+		const release = () => {
+			if ( video.readyState >= video.HAVE_CURRENT_DATA ) {
+				video.style.backgroundImage = '';
+				video.removeEventListener( 'timeupdate', release );
+			}
+		};
+		video.addEventListener( 'timeupdate', release );
+	};
+
 	const update = () => {
 		window.clearTimeout( timer );
 		const isSeen = isInView && ! document.hidden && isShown( frame );
@@ -86,6 +112,7 @@ export const startVideos = (
 			isRunning = ! isRunning;
 			if ( isRunning ) {
 				holdShape();
+				[ first, second ].forEach( holdPoster );
 				pair.play();
 			} else {
 				pair.pause();

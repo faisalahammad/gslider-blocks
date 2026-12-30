@@ -394,11 +394,54 @@ describe( 'the button of the page', () => {
 			second.currentTime = 2;
 			change( video, late );
 			await look();
-			expect( paused() ).toEqual( [ true, true ] );
+			// iOS loads nothing for a paused one, so without data it plays on.
+			expect( video.paused ).toBe( late.readyState === undefined );
+			expect( ( video === first ? second : first ).paused ).toBe( true );
 			expect( name() ).toBe( 'Pause' );
 			change( video, ready );
 			await look();
 			expect( paused() ).toEqual( [ false, false ] );
+		} );
+
+		it.each( [ 'first', 'second' ] )(
+			'leaves the %s to load when both have no picture, and starts them at one time',
+			async ( which ) => {
+				const [ early, late ] =
+					which === 'first' ? [ second, first ] : [ first, second ];
+				change( first, { readyState: 1 } );
+				change( second, { readyState: 1 } );
+				await press();
+				await look();
+				expect( paused() ).toEqual( [ false, false ] );
+				change( early, { readyState: 4 } );
+				await look();
+				expect( [ early.paused, late.paused ] ).toEqual( [
+					true,
+					false,
+				] );
+				// It plays alone until the next look.
+				late.currentTime = 0.24;
+				change( late, { readyState: 4 } );
+				await look();
+				expect( paused() ).toEqual( [ false, false ] );
+				expect( second.currentTime ).toBe( first.currentTime );
+				await press();
+				expect( paused() ).toEqual( [ true, true ] );
+			}
+		);
+
+		it( 'keeps the poster behind a video until it has a picture', async () => {
+			first.poster = 'https://example.com/a.jpg';
+			change( first, { readyState: 1 } );
+			await press();
+			const tell = () =>
+				first.dispatchEvent( new window.Event( 'timeupdate' ) );
+			tell();
+			expect( first.style.backgroundImage ).toContain( 'a.jpg' );
+			expect( second.style.backgroundImage ).toBe( '' );
+			change( first, { readyState: 4 } );
+			tell();
+			expect( first.style.backgroundImage ).toBe( '' );
 		} );
 
 		it( 'both wait for a second of data, but not for more than there is', async () => {
@@ -442,6 +485,28 @@ describe( 'the button of the page', () => {
 		expect( name() ).toBe( 'Pause' );
 		await press();
 		expect( paused() ).toEqual( [ true, true ] );
+	} );
+
+	it( 'with the loop, goes on from an end that the browser does not tell', async () => {
+		jest.useFakeTimers();
+		start( 'data-video-loop' );
+		button.click();
+		// Over by its time, but not paused, and no event.
+		Object.defineProperty( first, 'ended', {
+			get: () => first.currentTime === 5,
+			configurable: true,
+		} );
+		first.currentTime = 5;
+		first.play.mockClear();
+		jest.advanceTimersByTime( 250 );
+		expect( first.play ).not.toHaveBeenCalled();
+		jest.advanceTimersByTime( 250 );
+		expect( first.play ).toHaveBeenCalledTimes( 1 );
+		expect( [ first.currentTime, second.currentTime ] ).toEqual( [ 0, 0 ] );
+		jest.advanceTimersByTime( 1000 );
+		expect( first.play ).toHaveBeenCalledTimes( 1 );
+		expect( paused() ).toEqual( [ false, false ] );
+		jest.useRealTimers();
 	} );
 
 	describe( 'in and out of view', () => {
