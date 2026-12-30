@@ -960,7 +960,7 @@ test.describe( 'the preset Collection', () => {
 	}
 
 	for ( const dir of [ 'ltr', 'rtl' ] ) {
-		test( `leaves the picture to the divider and the edge alone, ${ dir }`, async ( {
+		test( `leaves the picture to the divider, and the edge only to a swipe, ${ dir }`, async ( {
 			page,
 			browserName,
 		} ) => {
@@ -995,6 +995,23 @@ test.describe( 'the preset Collection', () => {
 			await expect( slider.prev ).toBeFocused();
 			await page.keyboard.press( `Shift+${ key }` );
 			await expect( link ).toBeFocused();
+			expect( await valuesOf( slider.root ) ).toEqual( values );
+
+			// On a phone a finger often begins at the edge.
+			const [ second ] = await shown( slider );
+			const [ x, y ] = [
+				dir === 'rtl' ? box.x + 10 : box.x + box.width - 10,
+				( await slider.track.boundingBox() ).y + 100,
+			];
+			await page.mouse.move( x, y );
+			await page.mouse.down();
+			await page.mouse.move( dir === 'rtl' ? x + 300 : x - 300, y, {
+				steps: 8,
+			} );
+			await page.mouse.up();
+			await slider.settle();
+			expect( second ).toMatch( /^2\*/ );
+			expect( ( await shown( slider ) )[ 0 ] ).toMatch( /^3\*/ );
 			expect( await valuesOf( slider.root ) ).toEqual( values );
 		} );
 	}

@@ -72,11 +72,15 @@ $dots: "> .swiper-pagination-bullets:not(.swiper-pagination-bullets-dynamic, .is
 	}
 
 	/*
-	 * The edge is there to be seen: a press on it moves no divider. The script
-	 * marks the controls of a case that is out of view.
+	 * The edge is there to be seen: a press on it moves no divider and opens no
+	 * link, but a swipe brings it into view. The script marks the controls of a
+	 * case that is out of view.
 	 */
-	.swiper-slide:not(.swiper-slide-active):has([data-gslider-tabindex]) {
-		pointer-events: none;
+	.swiper-slide:not(.swiper-slide-active):has([data-gslider-tabindex])::after {
+		content: "";
+		position: absolute;
+		z-index: 10;
+		inset: 0;
 	}
 
 	/* The dots follow the count. */

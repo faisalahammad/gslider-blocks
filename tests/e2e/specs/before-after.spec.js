@@ -250,6 +250,25 @@ test.describe( 'before-after on a phone', () => {
 		await comparison.expectAt( 70 );
 		expect( await place() ).toEqual( before );
 	} );
+
+	test( 'in a row of cases the handle keeps the whole drag, and only there', async ( {
+		page,
+	} ) => {
+		const actionOf = ( part ) =>
+			page
+				.locator( `.is-cases-grid .gslider-before-after-${ part }` )
+				.first()
+				.evaluate(
+					( element ) =>
+						window.getComputedStyle( element ).touchAction
+				);
+		await page.goto( '/before-after-grid-row/' );
+		// With "pan-y" Safari on iOS scrolls the row in place of the divider.
+		expect( await actionOf( 'handle' ) ).toBe( 'pinch-zoom' );
+		await page.setViewportSize( { width: 820, height: 1180 } );
+		expect( await actionOf( 'handle' ) ).toBe( 'auto' );
+		expect( await actionOf( 'frame' ) ).toBe( 'pan-y pinch-zoom' );
+	} );
 } );
 
 const openVertical = async ( page, index = 0 ) => {

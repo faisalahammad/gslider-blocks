@@ -52,7 +52,9 @@ $next: 36px;
 			}
 
 			&:not(.is-move-click) .gslider-before-after-cases :is(.gslider-before-after-divider, .gslider-before-after-handle) {
-				touch-action: var(--gslider-ba-grip, pan-y pinch-zoom);
+
+				/* No "pan-y": Safari on iOS would scroll the row sideways with it. */
+				touch-action: var(--gslider-ba-grip, pinch-zoom);
 			}
 
 			/* The row cuts what is around its cases. */
