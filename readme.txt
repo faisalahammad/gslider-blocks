@@ -117,6 +117,24 @@ Show products from your WooCommerce store as a carousel of product cards, with e
 * Converts from the WooCommerce Product Collection and product grid blocks, and back to Product Collection
 * Keyboard, screen reader, right-to-left and reduced-motion support
 
+**9. Before/After Block**
+Show two pictures of the same thing, before and after, and let visitors compare them.
+
+* 6 presets with their layouts: Slider (Classic, Editorial), Fade (Track, Switch), Spotlight, Side by Side, Case (Split, Hero), and Collection (Carousel, Gallery, Cards)
+* 3 patterns with pictures to replace: Before/After Comparison, Before/After Case Card, and Before/After Case Carousel
+* 9 ways to compare: Wipe, Fade, Switch, Diagonal, Curve, Three Images, Side by Side, Spotlight, and Filter, which makes the before side from the after image
+* Divider: Left/right or up/down and a start position for each device, moved by drag, hover, or click
+* Handle: Circle, pill, bar, arrows, or none, with your own icon, size, and colors
+* Labels: Your own words, always shown or on hover, at one of three places
+* Movement: A short hint when the comparison comes into view, an automatic sweep with a pause button, or a divider that moves with the page scroll
+* Images: Size of the file, aspect ratio for each device, fit, focus point, caption, credits, and a text or image watermark
+* Large View: A button opens the comparison large over the page, where it works the same, with buttons for the previous and the next case
+* Videos: Two video files that play together with one button, for Wipe, Fade, Diagonal, and Curve; the two images show until the videos play
+* Case Content: A short line, title, text, details, and a button, below the comparison, as a card, beside it, or over the picture
+* Several Cases: One below the other, as a carousel with thumbnails, or as a grid with buttons that filter by category and a row to swipe on phones
+* Block Transforms: Convert two Image blocks, or a Gallery with two images, into a comparison, and a single comparison without texts back into two Image blocks
+* Keyboard, screen reader, right-to-left and reduced-motion support
+
 == Key Features ==
 
 * **Multiple Transition Effects:** Slide, Fade, Coverflow, Flip, and Creative (Image Slider, and Base Slider, Flexi Content, and Testimonial in slider mode), with Cube and Cards in Image Slider; Slide and Coverflow in carousel mode and for Logo Carousel
@@ -294,6 +312,16 @@ The plugin does not track usage or send any data about the site.
 11. Style settings: the typography of a slide title in the block editor.
 
 == Changelog ==
+
+= 1.2.6 =
+* New Block: Before/After shows two pictures of the same thing and lets visitors compare them, with a divider to move and eight other ways to compare, 6 presets, and several cases in one block.
+* On a site that has switched blocks off, the new Before/After block is on after the update. You can switch it off under GSlider Blocks > Blocks in the dashboard.
+* New Patterns: Before/After Comparison, Before/After Case Card, and Before/After Case Carousel.
+* MCP Server: The GSlider MCP server knows the Before/After block and its presets.
+* Fix: Product Carousel: The setting Large First Product shows again for the preset Mosaic.
+* Fix: Product Carousel: The order "Custom Field (Number)" stays selected and shows the field for its key.
+* Fix: News Ticker: The settings Related Posts Mode and Match Taxonomy By are saved.
+* Fix: Post Carousel and News Ticker: With Related Posts Mode on, a page without a post to relate to shows the posts of the normal query.
 
 = 1.2.5 – December 28, 2026 =
 

@@ -10,6 +10,9 @@ GSlider Blocks bundles high-impact, production-ready block patterns for hero sli
 
 ```text
 patterns/
+├── before-after-case-card.php          # One case as a card with facts and a button (Before/After)
+├── before-after-case-carousel.php      # Four cases in a carousel (Before/After)
+├── before-after-comparison.php         # One comparison with a divider (Before/After)
 ├── content-hero-slider.php              # Full-height split hero slider with CTA buttons
 ├── full-width-hero-slider.php          # High-impact edge-to-edge image slider
 ├── partner-brand-logo-carousel.php      # Continuous loop client logo carousel

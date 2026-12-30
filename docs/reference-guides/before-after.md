@@ -31,7 +31,7 @@ The block is in the inserter, unless it is switched off in the dashboard. Its pr
 | `src/blocks/before-after/caseName.ts` | The name of a case, and of a control in it; mirrors `case_name()` and `control_name()` of the renderer |
 | `src/blocks/before-after/components/Comparison.tsx` | The same figure as PHP; the part of each type is in `components/stages/` |
 | `src/blocks/before-after/components/ImagePlaceholders.tsx` | The place to choose a missing image |
-| `src/blocks/before-after/components/ReplaceToolbar.tsx` | Toolbar buttons that replace an image |
+| `src/blocks/before-after/components/ImageToolbar.tsx` | Toolbar buttons that swap and replace the images |
 | `src/blocks/before-after/wrapperProps.ts` | Classes, ID and start position of the wrapper; mirrors `BeforeAfterRenderer::wrapper_attributes()` |
 | `src/blocks/before-after/imageOf.ts` | Which image and alt text a side shows; mirrors `BeforeAfterRenderer::image_of()` |
 | `src/blocks/before-after/useLibraryImages.ts` | Asks the media library for the images of all cases |
@@ -65,7 +65,7 @@ The block is in the inserter, unless it is switched off in the dashboard. Its pr
 | `src/blocks/before-after/styles/_preset-spotlight.scss` | Spotlight: the ring of the lens, how it opens over the whole picture, and its button on the picture |
 | `src/blocks/before-after/styles/_preset-side-by-side.scss` | Side by Side: the arrow between the pictures, and labels of one line |
 | `src/blocks/before-after/styles/_preset-case-split.scss` | Case with Split: the texts, the row of figures and the button beside the comparison |
-| `src/blocks/before-after/styles/_preset-case-hero.scss` | Case with Hero: the dark layer over the full height, the handle under the labels, the height of the box and the place of the pause button |
+| `src/blocks/before-after/styles/_preset-case-hero.scss` | Case with Hero: the dark layer over the full height, the handle under the labels, the smallest height of the picture and the place of the pause button |
 | `src/blocks/before-after/styles/_case-parts.scss` | Mixins for the presets Case and Collection: the short line and the button with its arrow |
 | `src/blocks/before-after/styles/_on-picture.scss` | Mixins for the presets with buttons on the picture: Fade with Switch and Spotlight |
 | `src/blocks/before-after/styles/_fit-screen.scss` | A wide or full-width frame with a ratio is never higher than the screen allows; at normal width the ratio always holds |
@@ -102,6 +102,18 @@ The block is in the inserter, unless it is switched off in the dashboard. Its pr
 | `includes/Blocks/BeforeAfter/BeforeAfterRenderer.php` | Front-end markup |
 | `includes/Blocks/BeforeAfter/CompareType.php` | The type of a block, its class and which settings it uses |
 | `includes/Blocks/BeforeAfter/ItemDefaults.php` | Every key of a comparison with its default and type |
+| `CarouselAssets.php` in the same folder | Loads what only the carousel of cases needs |
+| `components/stages/` | What is in the frame for each type: `WipeStage.tsx` (also Diagonal, Curve and Filter), `FadeStage.tsx`, `SwitchStage.tsx`, `ThreeStage.tsx`, `SideBySideStage.tsx` and `SpotlightStage.tsx` |
+| `components/Divider.tsx`, `components/RangeInput.tsx`, `components/Caption.tsx` | The line with its handle, the control, and the caption with the credits |
+| `components/AddressField.tsx`, `components/SelectedCase.tsx` | The field for an address, and the line that names the selected case in a panel |
+| `hover.ts`, `slider.ts`, `labels.ts`, `gliding.ts` | On the page: the divider follows the mouse, a slider around the comparison gets the swipes the divider does not need, a label steps aside for the divider, and whether the divider still glides |
+| `startPosition.ts`, `verticalClasses.ts`, `handleShape.ts`, `casesGrid.ts` | What the page shows for a stored start position, direction, handle shape and grid; PHP decides the same |
+| `captionHtml.ts`, `typedText.ts`, `stayInEditor.ts` | What a formatted text can hold, how a typed text is stored, and links that do not leave the editor |
+| `useCaseKeys.ts`, `useFollowComparison.ts`, `useImageSize.ts` | In the canvas: what each case is known by, labels that step aside, and the image size the page loads |
+| `inspector/general/` | One file for each other panel of the General tab: `ComparisonPanel.tsx` with `SideBySideControls.tsx`, `SpotlightControls.tsx` and `FilterControls.tsx`, `HandlePanel.tsx`, `LabelsPanel.tsx` and `ImageSettingsPanel.tsx` |
+| `inspector/styles/`, `styling/` | The panels of the Styles tab and their CSS: Handle, Labels, Frame and Caption, such as `HandleStylePanel.tsx` with `buildHandleStyles.ts`. The CSS of the panel "Image Settings" is in `buildImageStyles.ts` |
+| `styles/_type-*.scss` | The look of each type that is no plain wipe |
+| `styles/_frame.scss`, `styles/_image.scss`, `styles/_handle.scss`, `styles/_labels.scss`, `styles/_caption.scss`, `styles/_cases-grid.scss`, `styles/_in-slider.scss` | The look of these parts, and of a comparison in the slide of a slider |
 
 There is one file per panel. Its attributes go into a file in `attributes/`, the panel into a file in `inspector/`, and its CSS into a file in `styling/`, so two changes to different panels do not meet.
 
@@ -127,7 +139,7 @@ There is one file per panel. Its attributes go into a file in `attributes/`, the
 ```
 
 - **Which comparisons:** the block prints every entry of `items` that has both images. Without one it prints nothing. With three images an entry without the middle one is left out too, unless none has one: then all are a wipe.
-- **Several cases:** with more than one, the wrapper has the class `is-cases-stack` and holds `<div class="gslider-before-after-cases" role="list">`, with one `<div class="gslider-before-after-case" role="listitem">` per case, with or without content. One case prints no list. In a carousel the class is `is-cases-carousel`, and the cases are the slides of a `.swiper` region with arrows and pagination. The name of each range input ends in the title of its case, or in "case 2 of 5", where only the printed cases count.
+- **Several cases:** with more than one, the wrapper has the class `is-cases-stack` and holds `<div class="gslider-before-after-cases" role="list">`, with one `<div class="gslider-before-after-case" role="listitem">` per case, with or without content. One case prints no list. In a carousel the class is `is-cases-carousel`, and the cases are the slides of a `.swiper` region with arrows and pagination. The name of each range input ends in the title of its case, or in "case 2 of 5", where only the printed cases count. The button of the large view, the buttons "Show whole picture" and "Hold to see after" and the group "Image shown" have names of the same kind.
 - **Preset and layout:** the two classes come from `presetStyle` and `presetLayout`, also when the preset left the list. A name that is empty, or has other signs than lower-case letters, digits and hyphens, counts as `slider` or `classic`. No other class of the wrapper starts with `has-layout-`.
 - **Which image:** `BeforeAfterRenderer::image_of()` decides. The attachment comes first; the stored address is used when the ID is 0 or the attachment is gone. An address that `esc_url()` refuses counts as no image.
 - **Library image:** printed by `wp_get_attachment_image()`, with `srcset`, `sizes`, `width` and `height`. An image without a stored size, such as an SVG, gets no `sizes`, so that the browser keeps its ratio.
@@ -139,7 +151,7 @@ There is one file per panel. Its attributes go into a file in `attributes/`, the
 
 ## 3. How the reveal works
 
-1. PHP writes the start position for each device on the wrapper: `--gslider-ba-start-desktop`, `--gslider-ba-start-tablet` and `--gslider-ba-start-mobile`. All three are 50%.
+1. PHP writes the start position for each device on the wrapper: `--gslider-ba-start-desktop`, `--gslider-ba-start-tablet` and `--gslider-ba-start-mobile`. Without a setting all three are 50%. An empty tablet or mobile value of `startPosition` takes the one of the next larger device.
 2. `style.scss` sets `--gslider-ba-position` on the wrapper from the one that fits the screen: tablet up to 1024px, mobile up to 767px.
 3. The before image is cut with `clip-path` at `--gslider-ba-position`. The line and the handle stand at the same place.
 4. When the visitor moves the divider, `comparison.ts` writes `--gslider-ba-position` on the frame. That value is nearer to the images, so it wins over the one of the wrapper.
@@ -162,8 +174,8 @@ The value is the share of the before image, from 0% to 100%, always with the per
 - **State classes:** the classes of a state in this list, such as `is-dragging` while dragging, are on the wrapper. With several cases they are on the element of the case, and so is `has-hint` once the script has started. The settings are always on the wrapper.
 - **Several blocks on a page, and several cases in a block,** move independently. A script starts once for each element that `comparisonsOf()` gives.
 - **Space between the cases:** `casesGap` per device; without it 32px, and 24px up to 1024px. The space in a carousel is `carouselPerColumnGap`.
-- **Layout of the cases:** `collectionLayout` is `stack`, `grid` or `carousel`, chosen in the panel "Cases" with more than one case. An unknown value is a stack. The panel "Carousel" has the cases per view, the gap, the arrows and the pagination per device. Where a device has neither arrows nor pagination while another one has, PHP keeps the pagination there. `showCaseCount` prints a count such as "01 / 04" under the slides, in one row with an outside pagination and outside arrows at the bottom; it is hidden from assistive technology. With more than five cases it takes the place of the pagination on each device that has arrows. A carousel of cases has no autoplay, no free scroll and one row, whatever is stored.
-- **Grid of cases:** `gridColumns` per device, from 1 to 6; without it 3, 2 up to 1024px and 1 up to 767px. A device without a number never has more columns than the next larger one, so 4 on the desktop alone gives 4, 2 and 1. The cells of a row have one height, with the button at the bottom; with the content over the picture, the picture fills the cell. `sizes` of a library image counts the columns. In a cell with a comparison of 180px or less, the button of the large view and the pause button are 24px.
+- **Layout of the cases:** `collectionLayout` is `stack`, `grid` or `carousel`, chosen in the panel "Cases" with more than one case. An unknown value is a stack. The panel "Carousel" has the cases per view, the gap, the arrows and the pagination per device. Where a device has neither arrows nor pagination while another one has, PHP keeps the pagination there. `showCaseCount` prints a count such as "01 / 04" under the slides, in one row with an outside pagination and outside arrows at the bottom; it is hidden from assistive technology. With more than five cases it takes the place of the pagination on each device that has arrows. `showThumbsNav` puts the after images as buttons under the slides, with `ThumbStripBuilder` and the wrapper class `has-thumb-strip`; each button has the title of its case as its name, or "Case 2". `carousel.ts` tells the shared script to leave these names alone (`THUMBS_A11Y`), and moves the strip when a thumbnail that its edge cuts gets the keyboard focus (`showFocusedThumb()`). The dots of the pagination have names such as "Go to case 2". A carousel of cases has no autoplay, no free scroll and one row, whatever is stored.
+- **Grid of cases:** `gridColumns` per device, from 1 to 6; without it 3, 2 up to 1024px and 1 up to 767px. A device without a number never has more columns than the next larger one, so 4 on the desktop alone gives 4, 2 and 1. The cells of a row have one height, with the button at the bottom; with the content over the picture, the picture fills the cell. `sizes` of a library image counts the columns. A grid that gets fewer columns is higher, so a slider with a fixed height around it can cut it. In a cell with a comparison of 180px or less, the button of the large view and the pause button are 24px.
 - **Row on phones:** `gridPhoneRow` gives a grid the class `is-grid-row`. Where the block is narrower than 520px, the cases stand in one row that the browser scrolls sideways, with 36px of the next one in view. The stylesheet sets `--gslider-ba-drag: handle` there: a finger drags the divider by its handle only, a tap still moves it, and a mouse drags as before. The handle has `touch-action: pinch-zoom` there, because Safari on iOS scrolls the row sideways in spite of `pan-y`; so a page scroll does not begin on the handle. Up to eight cases have dots, which have the attribute `hidden` until the script starts. In the editor the dots do nothing.
 - **Filter by category:** `showCategoryFilter` prints a button for each category over a grid, once the printed cases have two different ones. `sanitize_title()` decides what is one category; the first spelling shows. `categoryAllLabel` names the first button, which shows every case. The row has the attribute `hidden` until the script starts, so without scripts there is no button. A press gives the other cases `hidden`, and the element with `role="status"` tells how many show. In the editor every case stays.
 - **Right-to-left pages:** the comparison looks the same as on a left-to-right page. The frame has `direction: ltr` (`--gslider-ba-flow`), so the before image stays on the left. The script reads the direction of the frame at each press.
@@ -175,7 +187,9 @@ The value is the share of the before image, from 0% to 100%, always with the per
 - **Move with scroll:** with `moveWithScroll` the wrapper has the class `has-scroll-move`, and gets neither the sweep nor the hint. The divider goes from "before", when the whole figure has come into view, to "after", when it starts to leave at the top. The position is on the figure, so what a visitor sets on the frame wins, until the comparison has left the screen. The range input is told when the page rests. With reduced motion the divider stays at its start. The canvas shows the start position.
 - **Watermark:** a text or an image at one of nine places, in every type of comparison. It is above both images and under the labels, the line and the handle, and keeps clear of a label at its edge, so it stands after the labels in the markup. It takes no press, and `aria-hidden` keeps it from screen readers. Swapped sides do not move it.
 - **Large view:** with `showExpandButton` a button in the top end corner opens the comparison in a `<dialog>` that PHP prints before the caption. The script shows the button. It moves the frame itself, with what stands above and under it for its type, and an empty element keeps the place on the page. So the divider keeps its position, its range input and its listeners. The images get `sizes="100vw"` until it closes, or more where the frame cuts them at the sides. While it is open the wheel, the keys and a finger do not scroll the page, the sliders around it wait and the sweep stands still. Escape, the Close button, a press beside the comparison or printing closes it, and the focus goes back to the button. In a view that two fingers zoomed (`is-zoomed` on the dialog) the wheel and one finger move the view, and the page is put back when it closes. Nothing is written on `html` or `body`: the scroll bar stays, and a slider would take such a change for an update. The lens of a Spotlight is at least 30% of the shorter side of the window there. Side by Side is as wide as the window allows there, up to 1600px, and one above the other below 600px. When the pictures are higher than the window (`is-tall` on the dialog), its frame scrolls with the wheel, a finger and the keys, and the page still does not. In the canvas the button opens nothing.
+- **Previous and next case in the large view:** with several cases in a stack or a grid, each dialog has a head with the title of its case and the buttons for the previous case, the next case and Close. The next dialog opens before this one closes, in one task, so the page behind does not show. The order goes round, and leaves out what the category filter hides; with one case left the two buttons are hidden. On Close the focus goes to the button of the case shown last. In a carousel the head has the title and Close only, and a block with one case has no head.
 - **Videos:** a comparison with a video file on both sides shows them in place of its images, in the types with `video` in `features.ts` (Wipe, Fade, Diagonal, Curve). One file, an address of a video site or another type shows the images. The `<video>` elements have the classes of the images, so the divider needs no code for them, and the images are their posters. They are muted, load only `metadata` and play after a press on the one button in the lower start corner; both play from the time of the first and stop with it. `videoAutoplay` (`data-video-autoplay` on the frame) starts them when half of the picture, or half of the window, is in view, but not under `prefers-reduced-motion: reduce`. `videoLoop` (`data-video-loop`) starts them again together at the end of the first. The button is always there, and a pair that the visitor paused never starts by itself. Out of view, in a hidden slide and in a hidden browser tab they pause. The first press holds the shape of the picture, because a file can have another one than its poster. It also puts the poster behind the video until the first picture is there, because Safari drops the poster at once. A move into the large view and back does not pause a video. Filter keeps its images: its before side is a copy of the after image.
+- **Missing picture:** when an image cannot be loaded, the script gives it the class `is-missing` and the stylesheet shows the other one alone, without the divider, the labels and the buttons, until the missing one arrives. Only that case changes. Without scripts the comparison stays as it is. An image that has loaded once never counts as missing, and an open large view stays; its buttons for the previous and the next case leave such a case out. So where a script for lazy loading shows a small placeholder first, a file that is gone goes unnoticed: the placeholder has loaded.
 - **Videos in step:** `videoSync.ts` looks four times a second. The first video leads. `correctionFor()` leaves up to 0.04 s alone, plays the second 5% faster or slower up to 0.15 s, and lets it jump above that. When one of them jumps or has no data, both wait until both can go on. One without a picture yet is not paused for that: Safari on iOS loads nothing more for a paused one, and neither would ever start. The first one is paused by the script when it is over and the browser does not tell, as Safari on iOS does with a WebM file, so the loop goes on. `buffered` tells that too, because WebKit counts `currentTime` on while the picture stands at the end of what has loaded. Paused by the visitor, or out of view, both show one moment: each video stops at a time of its own, so after the `pause` event both jump once to the time of the first, less a millisecond, because Chrome ignores a jump to the same time. A shorter second one shows its end.
 - **Content of the case:** a comparison can have an eyebrow, a title, a text, details (a list of label and value) and a button. They stand in `gslider-before-after-content` after the figure, and never in the frame, so they look the same with every type and stay on the page while the large view is open. A part prints only when it is filled in: a detail needs both texts, and the button a text and an address (`http`, `https`, `mailto`, `tel` or a place on the page). Without content and card the block prints the figure alone; otherwise both are in `gslider-before-after-case`. `contentLayout` is `plain`, `card` (`is-content-card`), `split` (`is-content-split`) or `hero` (`is-content-hero`), and `caseTitleTag` is the tag of the title.
 - **Split case:** the comparison and its content stand beside each other where the case is at least 760px wide, and under each other elsewhere. The width of the case decides, by a container query, and not the one of the window. `splitMediaWidth` is the share of the comparison and `splitGap` the space between the two, per device. The preset Case with Split leaves at most 24px where the two stand under each other in a narrow place of a wide window, because the value of the desktop is meant for two columns. `splitVerticalAlign` is `top`, `center` or `bottom`. With `splitReverse` the content comes first in the markup, so the order is the same on the screen, for a screen reader and for the Tab key. Without content the comparison has the whole width.
@@ -211,6 +225,10 @@ The value is the share of the before image, from 0% to 100%, always with the per
 | `beforeId`, `afterId` | number | Attachment ID, 0 for an image by address |
 | `beforeUrl`, `afterUrl` | string | Address of the image, empty without one |
 | `beforeAlt`, `afterAlt` | string | Alt text. Empty shows the text of the media library |
+| `beforeFocus`, `afterFocus` | object | `x` and `y` from 0 to 100: the part of the image that stays in view when the frame cuts it. 50 and 50 without a choice |
+| `beforeCredit`, `afterCredit` | string | Who made the image, shown under the picture |
+| `middleId`, `middleUrl`, `middleAlt`, `middleFocus`, `middleCredit` | as above | The middle one of Three Images |
+| `captionHtml` | string | The caption under the picture, with links, bold and italic text |
 | `eyebrow`, `title`, `buttonText` | string | Plain texts of the case |
 | `textHtml` | string | Its text, with links, bold and italic text |
 | `details` | array | Rows of `label` and `value` |
@@ -235,6 +253,8 @@ The value is the share of the before image, from 0% to 100%, always with the per
 | `blockStyle` from `styling.ts` | No, the post stores it. The editor writes it again when the post is opened and saved |
 
 So structure and behavior belong in `style.scss` and in the script. `blockStyle` is only for what the author set.
+
+For the arrows and the pagination, the selectors in `blockStyle` start with two classes of the wrapper, as in `.ID.gslider-before-after-wrapper .swiper-pagination-bullet`. Some have more, such as `.ID.gslider-before-after-wrapper .swiper-pagination.is-numbers .swiper-pagination-bullet-active`. CSS of a site has to be more specific than the rule it changes, or use `!important`.
 
 ## 7. Dashboard, REST and MCP
 
@@ -279,3 +299,323 @@ So structure and behavior belong in `style.scss` and in the script. `blockStyle`
 11. A new key of a comparison is added to `ItemDefaults`, to `items.ts` and to the page generator.
 12. A preset is another design, and related designs are layouts of one preset. All of them set the same attributes, those of `presets/baseStyles.ts`. A new attribute goes there when it is look or layout, or into the list of `test/presets.js` when it is the author's own; the test names the one that is in neither.
 13. Generated files are committed with the change: `npm run mcp:build`, `npm run defaults:generate`, `npm run makepot` when strings move, `npm run admin:build` when the dashboard changes.
+
+## 10. Attributes
+
+Types and defaults are those of `packages/mcp-server/src/core/schemas/before-after.json`, a generated file. In the column "Default":
+
+- **"per device"** is an object with the keys `Desktop`, `Tablet` and `Mobile`. Three values with slashes between them are those of the three devices, in this order.
+- **"on each side"** is an object with the keys `top`, `right`, `bottom` and `left`.
+- **"none"** is an attribute without a default, and **"empty"** is an empty string.
+- An empty value writes no CSS. The stylesheet then decides.
+
+### Names that come in sets
+
+A **typography** set has 13 attributes that start with the same word. `FontFamily`, `FontWeight`, `FontStyle`, `TextTransform` and `TextDecoration` are strings, empty by default. `FontSize`, `LineHeight`, `LetterSpacing` and `WordSpacing` are empty per device, and each has a unit, such as `FontSizeUnits`, with `px` per device. The sets are:
+
+`label…`, `caption…`, `caseTitle…`, `caseText…`, `caseDetails…`, `caseButton…`, `filterButton…`, `paginationFraction…`.
+
+A **box** set has eight attributes: `Units` (`px` per device), `Desktop`, `Tablet` and `Mobile` (empty on each side), `DesktopCssStyle`, `TabletCssStyle` and `MobileCssStyle` (the same as CSS, an empty string) and `Link` (`true`: the four sides change together). The sets are:
+
+`frameBorderRadius…`, `frameBorder…`, `heroContentPadding…`, `caseCardPadding…`, `caseButtonPadding…`, `globalMargin…`, `globalPadding…`, `globalBorder…`, `globalBorderRadius…`.
+
+### The block itself
+
+| Attribute | Type | Default | Meaning |
+| :--- | :--- | :--- | :--- |
+| `blockId` | string | empty | Class that ties the block to its CSS, made by the editor |
+| `deviceType` | string | `Desktop` | Device the settings sidebar shows |
+| `blockStyle` | string | empty | The CSS of the block, see section 6 |
+| `preview` | boolean | `false` | `true` in the preview of the inserter only |
+| `items` | array | `[]` | The comparisons, see section 5 |
+| `presetStyle` | string | `slider` | Name of the preset |
+| `presetLayout` | string | `classic` | Name of its layout |
+
+### Comparison
+
+From `comparisonAttributes.ts`.
+
+| Attribute | Type | Default | Meaning |
+| :--- | :--- | :--- | :--- |
+| `compareType` | string | `wipe` | `wipe`, `fade`, `switch`, `diagonal`, `curve`, `three`, `sideBySide`, `spotlight` or `filter` |
+| `switchMode` | string | `buttons` | Switch: `buttons` or `hold` |
+| `diagonalAngle` | object | `15` per device | Diagonal: from -45 to 45 |
+| `curveShape` | string | `wave` | Curve: `wave` or `arc` |
+| `swapSides` | boolean | `false` | The after image stands at the start: on the left, or on top |
+| `orientation` | object | `horizontal` / empty / empty | `horizontal` for left/right, `vertical` for up/down. Empty takes the value of the next larger device |
+| `startPosition` | object | `50` / empty / empty | Share of the before image at first, 0 to 100. Empty takes the value of the next larger device |
+| `moveOn` | string | `drag` | `drag`, `hover` or `click` |
+| `hoverReturn` | boolean | `false` | With `hover`: the divider goes back when the mouse has left |
+| `sideGap` | object | `16` / `12` / `8` | Side by Side: space between the images in px |
+| `sideStack` | boolean | `true` | Side by Side: one above the other on a phone |
+| `spotlightSize` | object | `220` / `180` / `140` | Spotlight: diameter of the lens in px |
+| `filterEffect` | string | `grayscale` | Filter: `grayscale`, `sepia`, `blur`, `saturate` or `brightness` |
+| `filterAmount` | object | `100` per device | Filter: how much of the effect, 0 to 100 |
+| `showExpandButton` | boolean | `false` | The button that opens the large view |
+
+### Labels
+
+From `labelAttributes.ts`.
+
+| Attribute | Type | Default | Meaning |
+| :--- | :--- | :--- | :--- |
+| `showLabels` | boolean | `true` | The labels on the picture |
+| `beforeLabel` | string | empty | Empty shows the translated "Before" |
+| `middleLabel` | string | empty | Three Images: empty shows the translated "During" |
+| `afterLabel` | string | empty | Empty shows the translated "After" |
+| `labelVisibility` | string | `always` | `always` or `hover` |
+| `labelPosition` | string | `end` | `start`, `center` or `end` |
+| `labelColor` | string | empty | Text color |
+| `labelBackgroundColor` | string | empty | Background color |
+
+### Handle and divider
+
+From `handleAttributes.ts`.
+
+| Attribute | Type | Default | Meaning |
+| :--- | :--- | :--- | :--- |
+| `handleShape` | string | `circle` | `circle`, `pill`, `bar`, `arrows` or `none` |
+| `handleIcon` | string | empty | Name of an icon in the icon library. Empty shows two arrows |
+| `handleIconHtml` | string | empty | The markup of that icon |
+| `handleSize` | object | empty per device | In px |
+| `handleColor` | string | empty | Color of the icon |
+| `handleBackgroundColor` | string | empty | Background color |
+| `handleBorderColor` | string | empty | Border color |
+| `showDivider` | boolean | `true` | The line of the divider |
+| `dividerWidth` | object | empty per device | Its thickness in px |
+| `dividerColor` | string | empty | Its color |
+
+### Images and frame
+
+From `imageAttributes.ts`, `frameAttributes.ts`.
+
+| Attribute | Type | Default | Meaning |
+| :--- | :--- | :--- | :--- |
+| `imageSize` | string | `full` | Registered image size that library images load |
+| `aspectRatio` | object | empty per device | Such as `16/9`. Empty takes the ratio of the next larger device, and without any the one of the after image |
+| `imageFit` | string | `cover` | `cover` or `contain` |
+| `frameMaxWidth` | object | empty per device | Empty has no limit |
+| `frameMaxWidthUnits` | object | `px` per device | Its unit |
+| `frameBorder` | string | `none` | Border style |
+| `frameBorderColor` | string | empty | Border color |
+| `frameBoxShadowValues` | array | `[]` | The shadow, as the control stores it |
+| `frameBoxShadowCssValue` | string | empty | The same as CSS |
+
+### Caption and credits
+
+From `captionAttributes.ts`.
+
+| Attribute | Type | Default | Meaning |
+| :--- | :--- | :--- | :--- |
+| `captionColor` | string | empty | Color of the caption |
+| `creditColor` | string | empty | Color of the credits |
+| `captionAlign` | object | empty per device | `left`, `center` or `right`. Empty follows the page |
+
+### Movement and videos
+
+From `motionAttributes.ts`.
+
+| Attribute | Type | Default | Meaning |
+| :--- | :--- | :--- | :--- |
+| `hintOnView` | boolean | `false` | One short movement when the comparison comes into view |
+| `moveWithScroll` | boolean | `false` | The page scroll moves the divider |
+| `autoSweep` | boolean | `false` | The divider travels by itself |
+| `autoSweepFrom` | number | `0` | One end of its way, in percent |
+| `autoSweepTo` | number | `100` | The other end |
+| `autoSweepSpeed` | object | `4` per device | Seconds from one end to the other |
+| `showPauseButton` | boolean | `true` | The pause button of the sweep |
+| `videoAutoplay` | boolean | `false` | Two videos start when they come into view |
+| `videoLoop` | boolean | `false` | They start again together |
+
+### Watermark
+
+From `watermarkAttributes.ts`.
+
+| Attribute | Type | Default | Meaning |
+| :--- | :--- | :--- | :--- |
+| `watermarkType` | string | `none` | `none`, `text` or `image` |
+| `watermarkText` | string | empty | The text |
+| `watermarkImageId` | number | `0` | Attachment ID, 0 for an image by address |
+| `watermarkImageUrl` | string | empty | Address of the image |
+| `watermarkPosition` | string | `bottom-end` | `top`, `center` or `bottom`, joined by a hyphen with `start`, `center` or `end` |
+| `watermarkOffset` | object | empty per device | Space to the edges in px |
+| `watermarkImageWidth` | object | empty per device | Percent of the width of the frame |
+| `watermarkTextSize` | object | empty per device | In px |
+| `watermarkOpacity` | object | empty per device | In percent |
+| `watermarkColor` | string | empty | Text color |
+
+### Case and layout of the cases
+
+From `caseAttributes.ts`.
+
+| Attribute | Type | Default | Meaning |
+| :--- | :--- | :--- | :--- |
+| `contentLayout` | string | `plain` | `plain`, `card`, `split` or `hero` |
+| `caseTitleTag` | string | `h3` | Tag of the title |
+| `splitReverse` | boolean | `false` | Split: the content comes first |
+| `splitMediaWidth` | object | empty per device | Split: share of the comparison in percent |
+| `splitGap` | object | empty per device | Split: space between the two in px |
+| `splitVerticalAlign` | string | `center` | Split: `top`, `center` or `bottom` |
+| `heroContentPosition` | string | `bottom-start` | Hero: `bottom-start`, `bottom-end`, `top-start` or `top-end` |
+| `heroContentWidth` | object | empty per device | Hero: width of the content in percent |
+| `heroOverlay` | string | `gradient` | Hero: `gradient`, `panel` or `none` |
+| `heroOverlayColor` | string | empty | Hero: its color |
+| `collectionLayout` | string | `stack` | Several cases: `stack`, `grid` or `carousel` |
+| `gridColumns` | object | empty per device | Grid: from 1 to 6 |
+| `gridPhoneRow` | boolean | `false` | Grid: one row that scrolls sideways where the block is narrow |
+| `casesGap` | object | empty per device | Space between the cases of a stack or a grid in px |
+
+### Look of the case
+
+From `caseCardAttributes.ts`, `caseTextAttributes.ts`, `caseButtonAttributes.ts`.
+
+| Attribute | Type | Default | Meaning |
+| :--- | :--- | :--- | :--- |
+| `caseCardBackgroundColor` | string | empty | Background of the card |
+| `caseContentAlign` | object | empty per device | `left`, `center` or `right`. Empty follows the page |
+| `caseTitleColor` | string | empty | Color of the title |
+| `caseTextColor` | string | empty | Color of the text |
+| `caseDetailsColor` | string | empty | Color of the details |
+| `caseButtonColorSwitcher` | string | `normal` | Colors that the panel shows: `normal` or `hover` |
+| `caseButtonColor` | string | empty | Text color |
+| `caseButtonColorHover` | string | empty | Text color on hover and keyboard focus |
+| `caseButtonBackgroundColor` | string | empty | Background color |
+| `caseButtonBackgroundColorHover` | string | empty | Background color on hover and keyboard focus |
+
+### Carousel of cases
+
+From `casesCarouselAttributes.ts`.
+
+| Attribute | Type | Default | Meaning |
+| :--- | :--- | :--- | :--- |
+| `carouselPerColumn` | object | `1` per device | Cases per view |
+| `carouselPerColumnGap` | object | `24` / `24` / `16` | Space between them in px |
+| `infiniteLoop` | boolean | `false` | After the last case comes the first |
+| `showNavigation` | object | `true` / `true` / `false` | The arrows |
+| `showPagination` | object | `true` per device | The pagination |
+| `paginationPositionType` | string | `outside` | `outside` or `inside` |
+| `showCaseCount` | boolean | `false` | The count, such as "01 / 04" |
+| `showThumbsNav` | boolean | `false` | The after images as thumbnails under the carousel. A shared attribute, like the next one |
+| `thumbStripSize` | string | `small` | `small`, or `fill` for equal thumbnails across the width |
+
+### Category filter
+
+From `categoryFilterAttributes.ts`.
+
+| Attribute | Type | Default | Meaning |
+| :--- | :--- | :--- | :--- |
+| `showCategoryFilter` | boolean | `false` | A button for each category over a grid |
+| `categoryAllLabel` | string | empty | Text of the first button. Empty shows the translated "All" |
+| `filterAlign` | object | empty per device | `left`, `center` or `right` |
+| `filterButtonColor` | string | empty | Text color |
+| `filterButtonBackgroundColor` | string | empty | Background color |
+| `filterButtonActiveColor` | string | empty | Text color of the pressed button |
+| `filterButtonActiveBackgroundColor` | string | empty | Its background color |
+
+### Shared attributes of a carousel
+
+From `src/carousel/attributes/carouselAttributes.ts`, which other blocks use too. The look and the place of the arrows and of the pagination have controls in this block. A carousel of cases has no autoplay, no free scroll and one row, whatever is stored.
+
+| Attributes | Type | Default |
+| :--- | :--- | :--- |
+| `carouselRows`, `slidesPerStep` | object | `1` per device |
+| `adaptiveHeight`, `autoplay`, `enableLazyLoad`, `stopOnLastSlide`, `reverseDirection`, `centeredSlides`, `freeMode`, `mousewheelControl`, `keyboardNavigation`, `dynamicBullets`, `showAutoplayProgress`, `navigationArrowsIconSwitcher`, `navigationArrowNormalCustomGradientSwitcher`, `navigationArrowHoverCustomGradientSwitcher` | boolean | `false` |
+| `speed` | object | `800` per device |
+| `autoplayDelay` | object | `5000` per device |
+| `allowTouchMove`, `pauseOnHover`, `marqueePauseOnHover`, `showPlayPause`, `navigationArrowBorderLink`, `navigationArrowBorderRadiusLink`, `paginationDotsMarginLink`, `paginationNormalDotsBorderLink`, `paginationNormalDotsBorderRadiusLink`, `paginationActiveDotsBorderLink`, `paginationActiveDotsBorderRadiusLink` | boolean | `true` |
+| `carouselEffect` | string | `slide` |
+| `carouselDirection` | string | `horizontal` |
+| `carouselVerticalHeight`, `navigationArrowPositionTopOffset`, `navigationArrowPositionLeftOffset`, `navigationArrowPositionRightOffset`, `navigationArrowPositionBottomOffset`, `paginationDotsPosition`, `paginationProgressbarPosition`, `paginationNormalDotsWidth`, `paginationNormalDotsHeight`, `paginationNormalDotsBorderRadius`, `paginationActiveDotsWidth`, `paginationActiveDotsHeight`, `paginationProgressbarHeight` | object | empty per device |
+| `paginationType` | string | `bullets` |
+| `carouselMode` | string | `carousel` |
+| `marqueeSpeed` | number | `6000` |
+| `autoplayProgressPosition` | string | `top` |
+| `autoplayProgressColor` | string | `#007cba` |
+| `autoplayProgressHeight` | number | `4` |
+| `desktopGridColumns` | number | `3` |
+| `desktopGridGap` | number | `24` |
+| `navigationArrowsIconLeftAlign`, `navigationArrowsIconRightAlign` | string | `icon` |
+| `navigationArrowsIconLeft` | string | `arrow-left` |
+| `navigationArrowsIconLeftHtml`, `navigationArrowsIconLeftImageUrl`, `navigationArrowsIconLeftImageID`, `navigationArrowsIconRightHtml`, `navigationArrowsIconRightImageUrl`, `navigationArrowsIconRightImageID`, `navigationArrowColorHover`, `navigationArrowNormalGradientColor`, `navigationArrowNormalCustomGradientInputValue`, `navigationArrowHoverGradientColor`, `navigationArrowHoverCustomGradientInputValue`, `navigationArrowBorderColor`, `navigationArrowBorderHoverColor`, `navigationArrowDesktopBorderCssStyle`, `navigationArrowTabletBorderCssStyle`, `navigationArrowMobileBorderCssStyle`, `navigationArrowBoxShadowCssValue`, `navigationArrowBoxShadowHoverCssValue`, `paginationDotsDesktopMarginCssStyle`, `paginationDotsTabletMarginCssStyle`, `paginationDotsMobileMarginCssStyle`, `paginationActiveDotsBgColor`, `paginationNormalDotsBorderColor`, `paginationNormalDotsDesktopBorderCssStyle`, `paginationNormalDotsTabletBorderCssStyle`, `paginationNormalDotsMobileBorderCssStyle`, `paginationActiveDotsBorderColor`, `paginationActiveDotsDesktopBorderCssStyle`, `paginationActiveDotsTabletBorderCssStyle`, `paginationActiveDotsMobileBorderCssStyle`, `paginationActiveDotsDesktopBorderRadiusCssStyle`, `paginationActiveDotsTabletBorderRadiusCssStyle`, `paginationActiveDotsMobileBorderRadiusCssStyle`, `paginationFractionColor`, `paginationFractionColorHover`, `paginationProgressbarBGColor` | string | empty |
+| `navigationArrowsIconLeftImageAlt` | string | `Left Arrow` |
+| `navigationArrowsIconRight` | string | `arrow-right` |
+| `navigationArrowsIconRightImageAlt` | string | `Right Arrow` |
+| `navigationArrowSize` | object | `16` / `16` / `14` |
+| `navigationArrowSizeUnits`, `navigationArrowWidthUnits`, `navigationArrowHeightUnits`, `navigationArrowBorderUnits`, `navigationArrowBorderRadiusUnits`, `navigationArrowGapUnits`, `navigationArrowPositionOutsidePaddingUnits`, `paginationDotsMarginUnits`, `paginationOutsideOffsetUnits`, `paginationNormalDotsWidthUnits`, `paginationNormalDotsHeightUnits`, `paginationNormalDotsBorderUnits`, `paginationNormalDotsBorderRadiusUnits`, `paginationActiveDotsWidthUnits`, `paginationActiveDotsHeightUnits`, `paginationActiveDotsBorderUnits`, `paginationActiveDotsBorderRadiusUnits`, `paginationProgressbarHeightUnits` | object | `px` per device |
+| `navigationArrowColorSwitcher`, `navigationArrowBorderColorSwitcher`, `navigationArrowBoxShadowValuesSwitcher`, `paginationDotsSwitcher`, `paginationNormalDotsBorderColorSwitcher`, `paginationActiveDotsBorderColorSwitcher`, `paginationFractionColorSwitcher`, `paginationProgressbarBGColorSwitcher` | string | `normal` |
+| `navigationArrowColor`, `paginationNormalDotsBgColor` | string | `#333333` |
+| `navigationArrowNormalBackgroundType`, `navigationArrowHoverBackgroundType` | string | `classic` |
+| `navigationArrowNormalClassicColor` | string | `#d2d2d2c7` |
+| `navigationArrowHoverClassicColor` | string | `#787878b8` |
+| `navigationArrowWidth`, `navigationArrowHeight` | object | `46` / `46` / `32` |
+| `navigationArrowBorder`, `paginationNormalDotsBorder`, `paginationActiveDotsBorder` | string | `none` |
+| `navigationArrowDesktopBorder`, `navigationArrowTabletBorder`, `navigationArrowMobileBorder`, `paginationDotsDesktopMargin`, `paginationDotsTabletMargin`, `paginationDotsMobileMargin`, `paginationNormalDotsDesktopBorder`, `paginationNormalDotsTabletBorder`, `paginationNormalDotsMobileBorder`, `paginationActiveDotsDesktopBorder`, `paginationActiveDotsTabletBorder`, `paginationActiveDotsMobileBorder`, `paginationActiveDotsDesktopBorderRadius`, `paginationActiveDotsTabletBorderRadius`, `paginationActiveDotsMobileBorderRadius` | object | empty on each side |
+| `navigationArrowDesktopBorderRadius`, `navigationArrowTabletBorderRadius`, `navigationArrowMobileBorderRadius`, `paginationNormalDotsDesktopBorderRadius`, `paginationNormalDotsTabletBorderRadius`, `paginationNormalDotsMobileBorderRadius` | object | `50` on each side |
+| `navigationArrowDesktopBorderRadiusCssStyle`, `navigationArrowTabletBorderRadiusCssStyle`, `navigationArrowMobileBorderRadiusCssStyle`, `paginationNormalDotsDesktopBorderRadiusCssStyle`, `paginationNormalDotsTabletBorderRadiusCssStyle`, `paginationNormalDotsMobileBorderRadiusCssStyle` | string | `50px 50px 50px 50px` |
+| `navigationArrowBoxShadowValues`, `navigationArrowBoxShadowHoverValues` | array | `[]` |
+| `navigationArrowPositionType` | string | `outside` |
+| `navigationArrowVisibility` | string | `always` |
+| `navigationArrowPosition` | string | `center` |
+| `navigationArrowDirection` | string | `row` |
+| `navigationArrowPositionTopOffsetUnits`, `navigationArrowPositionLeftOffsetUnits`, `navigationArrowPositionRightOffsetUnits`, `navigationArrowPositionBottomOffsetUnits`, `paginationDotsPositionUnits`, `paginationProgressbarPositionUnits` | object | `%` per device |
+| `navigationArrowGap` | object | `10` per device |
+| `navigationArrowPositionOutsidePadding` | object | `56` / `56` / `40` |
+| `paginationOutsideOffset` | object | `30` per device |
+| `paginationNormalDotsBorderHoverColor`, `paginationActiveDotsBorderHoverColor`, `paginationProgressbarBGActiveColor` | string | none |
+
+### Shared attributes of the Advanced tab
+
+From `src/carousel/attributes/globalAttributes.ts`, for the wrapper of the block.
+
+| Attributes | Type | Default |
+| :--- | :--- | :--- |
+| `globalZIndex`, `globalNormalBackgroundImageUrl`, `globalHoverBackgroundImageUrl` | object | empty per device |
+| `globalID`, `globalClass`, `globalNormalClassicColor`, `globalNormalGradientColor`, `globalNormalCustomGradientInputValue`, `globalHoverClassicColor`, `globalHoverGradientColor`, `globalHoverCustomGradientInputValue`, `globalBoxShadowCssValue`, `globalBoxShadowHoverCssValue`, `globalCustomCSS` | string | empty |
+| `globalNormalBackgroundType`, `globalHoverBackgroundType` | string | `classic` |
+| `globalNormalCustomGradientSwitcher`, `globalHoverCustomGradientSwitcher` | boolean | `false` |
+| `globalNormalBackgroundImagePosition`, `globalHoverBackgroundImagePosition` | object | `{"x": 0.5, "y": 0.5}` per device |
+| `globalNormalBackgroundImageAttachment`, `globalHoverBackgroundImageAttachment` | object | `scroll` per device |
+| `globalNormalBackgroundImageRepeat`, `globalHoverBackgroundImageRepeat` | object | `no-repeat` per device |
+| `globalNormalBackgroundImageSize`, `globalHoverBackgroundImageSize` | object | `cover` per device |
+| `globalBorder` | string | `none` |
+| `globalBorderColorSwitcher`, `globalBoxShadowValuesSwitcher` | string | `normal` |
+| `globalBorderColor`, `globalBorderHoverColor` | string | none |
+| `globalBoxShadowValues`, `globalBoxShadowHoverValues` | array | `[]` |
+
+## 11. Presets and layouts
+
+`preset.ts` has the list, and each preset has a file in `presets/`. A preset writes the values of the settings in `presets/baseStyles.ts`. Images, texts, links and the watermark stay.
+
+| Preset | Layout | Classes of the wrapper | What it is |
+| :--- | :--- | :--- | :--- |
+| Slider | Classic | `is-preset-slider has-layout-classic` | A divider the visitor moves. The look of a new block |
+| Slider | Editorial | `is-preset-slider has-layout-editorial` | A thin rule with a marker, and the labels under the picture |
+| Fade | Track | `is-preset-fade has-layout-track` | One image turns into the other, with a track under the picture |
+| Fade | Switch | `is-preset-fade has-layout-switch` | One image or the other, with a switch on the picture |
+| Spotlight | Standard | `is-preset-spotlight has-layout-standard` | A round lens shows the after image at one spot |
+| Side by Side | Standard | `is-preset-side-by-side has-layout-standard` | Both images whole, with an arrow from the first to the second |
+| Case | Split | `is-preset-case has-layout-split` | The texts and the button beside the comparison |
+| Case | Hero | `is-preset-case has-layout-hero` | The texts and the button on the picture |
+| Collection | Carousel | `is-preset-collection has-layout-carousel` | Several cases, one after the other, with a count and arrows |
+| Collection | Gallery | `is-preset-collection has-layout-gallery` | Many small comparisons in a grid, with category buttons and a large view |
+| Collection | Cards | `is-preset-collection has-layout-cards` | Several cases as cards in a grid, and as a row on a phone |
+
+## 12. Patterns
+
+| File | Title | What it has |
+| :--- | :--- | :--- |
+| `patterns/before-after-comparison.php` | Before/After Comparison | One comparison |
+| `patterns/before-after-case-card.php` | Before/After Case Card | One case as a card: a title, a line of text, two facts and a button |
+| `patterns/before-after-case-carousel.php` | Before/After Case Carousel | Four cases in a carousel, each with a title |
+
+All three have the look of Slider with Classic. Their pictures are drawings in `assets/images/patterns/`.
+
+## 13. Transforms
+
+| From | To | When |
+| :--- | :--- | :--- |
+| Two Image blocks | Before/After | Both have an address. The first one becomes the before image |
+| Gallery | Before/After | It holds exactly two images, and does not load them from a query |
+| Before/After | Two Image blocks | It has one comparison with both images, and no eyebrow, title, text, details, button text, button link or shown middle image, which an Image block could not hold |
+
+An image that still uploads, or that takes its values from a block binding, cannot be changed into a comparison. Only the images and their alt texts go over, and the HTML anchor of a Gallery.

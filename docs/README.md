@@ -23,7 +23,7 @@ docs/
 │   ├── block-attributes.md            # Standardized spacing, typography & color schemas
 │   ├── post-carousel.md               # Post Carousel block: files, pipeline, presets, behaviour
 │   ├── news-ticker.md                 # News Ticker block: files, markup, ticker styles, pausing
-│   ├── before-after.md                # Before/After block: files, markup, reveal, items, rules
+│   ├── before-after.md                # Before/After block: files, markup, behavior, attributes, presets, rules
 │   ├── product-carousel.md            # Product Carousel block: features, attributes, sources, and events
 │   └── php-hooks.md                   # WordPress actions & filters reference
 └── getting-started/                   # Onboarding & environment setup guides
@@ -69,7 +69,7 @@ Exhaustive technical references for APIs, schemas, and extension points.
 - **[News Ticker Block Reference](reference-guides/news-ticker.md)**
   File map, markup, the four ticker styles, autoplay and pausing, and the REST output.
 - **[Before/After Block Reference](reference-guides/before-after.md)**
-  File map, markup, how the divider moves, the shape of a comparison, and the rules for changing the block.
+  File map, markup, behavior, the types of comparison, all attributes, presets, patterns and transforms, and the rules for changing the block.
 - 🛒 **[Product Carousel Block Reference](reference-guides/product-carousel.md)**
   Features, requirements, attributes, product sources and filters, and the WooCommerce product events the carousel sends for analytics extensions.
 - 🪝 **[PHP Actions & Filters Reference](reference-guides/php-hooks.md)**
