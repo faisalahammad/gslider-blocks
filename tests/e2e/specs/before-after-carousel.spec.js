@@ -644,6 +644,15 @@ test.describe( 'the thumbnails', () => {
 		}
 	} );
 
+	test( 'have no arrows on a phone, where they are off, also not in a corner', async ( {
+		page,
+	} ) => {
+		const { slider } = await openThumbs( page, 2 );
+		await expect( slider.next ).toBeVisible();
+		await page.setViewportSize( { width: 390, height: 900 } );
+		await expect( slider.next ).toBeHidden();
+	} );
+
 	test( 'stay buttons with the names of their cases', async ( { page } ) => {
 		const { slider, thumbs, marked } = await openThumbs( page );
 		const expectNames = async () => {
@@ -965,6 +974,32 @@ test.describe( 'the preset Collection', () => {
 				).toBeLessThanOrEqual( 1 );
 			}
 			expect( text.y ).toBeGreaterThan( slides.y + slides.height );
+
+			// WordPress can print the stylesheet after the settings.
+			await page.evaluate(
+				() =>
+					new Promise( ( resolve ) => {
+						const sheet = document.getElementById(
+							'gslider-blocks-before-after-style-css'
+						);
+						// Moved, it loads again.
+						sheet.onload = resolve;
+						document.body.append( sheet );
+					} )
+			);
+			// The dots change their size in a transition.
+			await root
+				.locator( '> .swiper-pagination' )
+				.evaluate( ( element ) =>
+					Promise.all(
+						element
+							.getAnimations( { subtree: true } )
+							.map( ( { finished } ) => finished )
+					)
+				);
+			for ( const [ index, box ] of [ active, dot ].entries() ) {
+				expect( await dots.nth( index ).boundingBox() ).toEqual( box );
+			}
 
 			// At the corner of its press area, not on the dot.
 			await page.mouse.click( dot.x - 5, dot.y - 15 );

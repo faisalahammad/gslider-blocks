@@ -21,6 +21,9 @@ const NO_ROOM = { Desktop: '0', Tablet: '0', Mobile: '0' };
 /** Class of the block wrapper, as BeforeAfterRenderer prints it. */
 const WRAPPER_CLASS = 'gslider-before-after-wrapper';
 
+/** The class it has in this layout. */
+const CAROUSEL_CLASS = 'is-cases-carousel';
+
 /**
  * The row of the count under the slides: its height, which is the room that the
  * arrows or the pagination have without a count, and how high above its end the
@@ -104,6 +107,9 @@ export const buildCarouselStyles = (
 	);
 	const shared = {
 		...attributes,
+		// The shared code writes one class. With two, the settings win over the
+		// stylesheet also on a page that has it after them.
+		blockId: `${ attributes.blockId }.${ WRAPPER_CLASS }`,
 		equalHeight: true,
 		// The room for them is on the devices where the page has them.
 		showNavigation: arrows,
@@ -127,7 +133,7 @@ export const buildCarouselStyles = (
 					: ''
 			}
 		}
-		${ buildNavigationStyles( shared, device, WRAPPER_CLASS ) }
-		${ buildPaginationStyles( shared, device, WRAPPER_CLASS ) }
+		${ buildNavigationStyles( shared, device, CAROUSEL_CLASS ) }
+		${ buildPaginationStyles( shared, device, CAROUSEL_CLASS ) }
 	`;
 };

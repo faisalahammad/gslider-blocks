@@ -877,6 +877,24 @@ for ( const width of [ 1280, 390 ] ) {
 			1
 		);
 		expect( next.right ).toBeLessThan( all.left );
+
+		// A setting wins, also where the stylesheet comes after it.
+		await block.evaluate( ( element ) => {
+			const id = element.className.match(
+				/gslider-before-after-(?!wrapper)[\w-]+/
+			)[ 0 ];
+			const style = document.createElement( 'style' );
+			style.textContent = `.${ id }.gslider-before-after-wrapper .gslider-before-after-filter { justify-content: center; }`;
+			const sheet = document.getElementById(
+				'gslider-blocks-before-after-style-css'
+			);
+			return new Promise( ( resolve ) => {
+				// Moved, it loads again.
+				sheet.onload = resolve;
+				document.body.append( style, sheet );
+			} );
+		} );
+		await expect( row ).toHaveCSS( 'justify-content', 'center' );
 	} );
 }
 

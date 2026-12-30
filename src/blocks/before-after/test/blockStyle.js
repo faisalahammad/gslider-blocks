@@ -546,13 +546,14 @@ describe( 'Before/After blockStyle', () => {
 			const selectors = css
 				.replace( /@media[^{]+/g, '' )
 				.split( /[{}]/ )
-				.filter( ( part ) => part.trim() && ! part.includes( ': ' ) );
+				.filter( ( part ) => part.trim() && ! part.includes( ': ' ) )
+				.flatMap( ( part ) => part.split( ',' ) );
 			for ( const selector of selectors ) {
 				expect( [ name, selector.trim() ] ).toEqual( [
 					name,
 					expect.stringMatching(
-						// The shared rules of the arrows and the pagination name the block only.
-						/^\.gslider-before-after-test0001(\.gslider-before-after-wrapper| \.swiper-| \.gslider-(navigation|carousel-scrollbar))(?!.*(:(not|has|is|where)\b|[+~]))/
+						// With two classes a setting wins over the stylesheet, also where a page has that after it.
+						/^\.gslider-before-after-test0001\.gslider-before-after-wrapper(?!.*(:(not|has|is|where)\b|[+~]))/
 					),
 				] );
 			}

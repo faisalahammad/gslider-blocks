@@ -16,7 +16,7 @@
 	}
 }
 
-/* Under one class: the settings write the look of the dots with two. */
+/* Under one class: the settings write the look of the dots with more. */
 .gslider-before-after-wrapper:where(.is-cases-carousel) {
 
 	@include navigation-pagination.base;
@@ -52,7 +52,12 @@ $dots: ".swiper-pagination:not(.swiper-pagination-progressbar, .swiper-paginatio
 		display: none !important;
 	}
 
-	@include navigation-pagination.unavailable-arrows;
+	/* Stronger than the settings, which lay the arrows out with five classes. */
+	&.gslider-before-after-wrapper {
+
+		@include navigation-pagination.unavailable-arrows;
+	}
+
 	@include pre-init.styles;
 
 	/*

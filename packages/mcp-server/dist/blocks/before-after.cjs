@@ -3416,6 +3416,7 @@ var editorCarouselSettings = (attributes2, device, count) => {
 // ../../src/blocks/before-after/styling/carouselStyles.ts
 var NO_ROOM = { Desktop: "0", Tablet: "0", Mobile: "0" };
 var WRAPPER_CLASS = "gslider-before-after-wrapper";
+var CAROUSEL_CLASS = "is-cases-carousel";
 var countRow = (attributes2, device, hasArrows) => {
   const {
     navigationArrowPositionOutsidePadding: room,
@@ -3459,6 +3460,9 @@ var buildCarouselStyles = (attributes2, device) => {
   );
   const shared = {
     ...attributes2,
+    // The shared code writes one class. With two, the settings win over the
+    // stylesheet also on a page that has it after them.
+    blockId: `${attributes2.blockId}.${WRAPPER_CLASS}`,
     equalHeight: true,
     // The room for them is on the devices where the page has them.
     showNavigation: arrows,
@@ -3478,8 +3482,8 @@ var buildCarouselStyles = (attributes2, device) => {
     isArrowRow && arrows[device]
   ) : ""}
 		}
-		${buildNavigationStyles(shared, device, WRAPPER_CLASS)}
-		${buildPaginationStyles(shared, device, WRAPPER_CLASS)}
+		${buildNavigationStyles(shared, device, CAROUSEL_CLASS)}
+		${buildPaginationStyles(shared, device, CAROUSEL_CLASS)}
 	`;
 };
 

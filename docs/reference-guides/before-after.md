@@ -269,7 +269,7 @@ So structure and behavior belong in `style.scss` and in the script. `blockStyle`
 3. Every setting uses a control from `src/components/` as it is. Nothing in that folder changes.
 4. Code another block could use goes to `src/carousel/` or `includes/Carousel/` and names no block. An edit to a shared file comes with proof that the other blocks are unchanged.
 5. Sizes come from CSS. The script reads no image size and waits for no image.
-6. Structure and behavior live in `style.scss`, and `blockStyle` holds only what the author set.
+6. Structure and behavior live in `style.scss`, and `blockStyle` holds only what the author set. A page can have the stylesheet after `blockStyle`, so a rule of a setting is stronger than the one it replaces, never equal.
 7. The control is the native range input, and the handle is decoration. Every way to move the divider has a way without dragging. Motion honors reduced motion, and motion longer than five seconds has a pause button.
 8. Say how the change behaves on a right-to-left page, and test it.
 9. Text is escaped when it is printed. The script writes text only as text. Translated text is never stored.
