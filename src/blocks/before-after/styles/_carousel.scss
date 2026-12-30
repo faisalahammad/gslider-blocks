@@ -71,6 +71,44 @@ $dots: ".swiper-pagination:not(.swiper-pagination-progressbar, .swiper-paginatio
 	&.gslider-before-after-wrapper {
 
 		@include navigation-pagination.unavailable-arrows;
+
+		/*
+		 * The system takes the backgrounds and the shadows away. What is current
+		 * is full or has a frame, so no color has to tell it from the others.
+		 */
+		@media (forced-colors: active) {
+
+			.swiper-pagination-bullet,
+			.swiper-pagination-progressbar,
+			.gslider-carousel-scrollbar {
+				box-sizing: border-box;
+				border: 1px solid ButtonText;
+				background: Canvas;
+			}
+
+			/* A lower one would be all frame. */
+			.swiper-pagination-progressbar {
+				min-height: 4px;
+			}
+
+			/* Swiper makes the others smaller here, too small for a ring. */
+			.swiper-pagination-bullets-dynamic .swiper-pagination-bullet,
+			.swiper-pagination-bullet-active,
+			.swiper-pagination-progressbar .swiper-pagination-progressbar-fill,
+			.gslider-carousel-scrollbar .swiper-scrollbar-drag {
+				background: ButtonText;
+			}
+
+			/* A full one would hide its number. */
+			.is-numbers .swiper-pagination-bullet {
+				border-width: 0;
+				background: none;
+
+				&-active {
+					border-width: 2px;
+				}
+			}
+		}
 	}
 
 	@include pre-init.styles;

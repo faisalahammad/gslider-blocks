@@ -129,20 +129,11 @@ $dots: "> .swiper-pagination-bullets:not(.swiper-pagination-bullets-dynamic, .is
 		}
 	}
 
-	/* The system takes the backgrounds and the shadow away. */
+	/* The system takes the shadow away. */
 	@media (forced-colors: active) {
 
 		:is(#{$arrows}) {
 			border: 1px solid;
-		}
-
-		.swiper-pagination-bullet {
-			background: ButtonText;
-			forced-color-adjust: none;
-
-			&-active {
-				background: Highlight;
-			}
 		}
 	}
 }

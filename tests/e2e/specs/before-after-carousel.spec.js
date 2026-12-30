@@ -78,6 +78,7 @@ const valuesOf = ( root ) =>
 
 test( 'the arrows and the dots show one case after the other', async ( {
 	page,
+	browserName,
 } ) => {
 	const { slider, first, place } = await open( page );
 	const slides = slider.root.locator( '.swiper-slide' );
@@ -113,6 +114,36 @@ test( 'the arrows and the dots show one case after the other', async ( {
 	await expect( slider.next ).toBeDisabled();
 	await slider.prev.click();
 	await expect.poll( place ).toBe( 2 );
+
+	// Rings, and a full dot for the case in view. WebKit has no forced colors.
+	if ( browserName !== 'webkit' ) {
+		await page.emulateMedia( { forcedColors: 'active' } );
+		await expect
+			.poll( () =>
+				slider.dots.evaluateAll( ( dots ) =>
+					dots.map( ( dot ) => {
+						const {
+							borderTopWidth,
+							borderTopColor,
+							backgroundColor,
+						} =
+							dot.ownerDocument.defaultView.getComputedStyle(
+								dot
+							);
+						return [
+							borderTopWidth,
+							backgroundColor === borderTopColor,
+						];
+					} )
+				)
+			)
+			.toEqual(
+				[ false, false, true, false ].map( ( isFull ) => [
+					'1px',
+					isFull,
+				] )
+			);
+	}
 } );
 
 test( 'an arrow and a dot move no divider and no other carousel', async ( {
