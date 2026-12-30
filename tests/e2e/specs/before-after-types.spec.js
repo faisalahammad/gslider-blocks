@@ -33,7 +33,14 @@ const STRICT_THEME = `
 		text-transform: uppercase;
 	}
 	main button:hover, main button:focus { transform: translateY(-4px); }
+	button:not(:hover):not(:active):not(.has-background) { background: #28303d; color: #d1e4dd; }
 `;
+
+const colorsOf = ( button ) =>
+	button.evaluate( ( element ) => {
+		const { backgroundColor, color } = window.getComputedStyle( element );
+		return [ backgroundColor, color ];
+	} );
 
 for ( const [ slug, name, height ] of [
 	[ 'before-after-fade', 'Before', 28 ],
@@ -48,7 +55,13 @@ for ( const [ slug, name, height ] of [
 		const { root } = await open( page, slug );
 		const button = root.getByRole( 'button', { name } );
 		const { width } = await button.boundingBox();
+		// Not the pressed button of a switch, which has a stronger rule.
+		const other = root
+			.locator( 'button:not([aria-pressed="true"])' )
+			.first();
+		const own = await colorsOf( other );
 		await page.addStyleTag( { content: STRICT_THEME } );
+		expect( await colorsOf( other ) ).toEqual( own );
 		await button.hover();
 		for ( const property of [
 			'text-shadow',

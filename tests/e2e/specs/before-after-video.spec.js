@@ -109,6 +109,18 @@ test( 'nothing plays by itself, and one button plays and pauses both', async ( {
 	await page.waitForTimeout( 1000 );
 	await expectPaused( videos );
 	expect( await page.evaluate( () => window.jumps ) ).toBe( 2 );
+
+	// Some themes have such a rule for every button.
+	await page.addStyleTag( {
+		content:
+			'button:not(:hover):not(:active):not(.has-background) { background-color: #28303d; color: #d1e4dd; }',
+	} );
+	await page.mouse.move( 1, 1 );
+	await expect( button ).toHaveCSS(
+		'background-color',
+		'rgb(255, 255, 255)'
+	);
+	await expect( button ).toHaveCSS( 'color', 'rgb(14, 18, 22)' );
 } );
 
 for ( const [ name, index ] of Object.entries( {

@@ -247,3 +247,12 @@ $place: var(--gslider-ba-x, 50%) var(--gslider-ba-y, 50%);
 		}
 	}
 }
+
+/*
+ * Some themes color each button that is not hovered, with a selector as strong
+ * as three classes. A preset and the pressed state have four.
+ */
+div.gslider-before-after-wrapper.is-type-spotlight button.gslider-before-after-reveal {
+	background: none;
+	color: inherit;
+}

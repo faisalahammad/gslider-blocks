@@ -592,6 +592,64 @@ test( 'a divider that travels by itself waits while it is large', async ( {
 	await expect( root ).toHaveClass( /is-sweeping/ );
 } );
 
+/** What some themes have for all their buttons. */
+const THEME = `
+	button:not(:hover):not(:active):not(.has-background) { background-color: #28303d; }
+	button:not(:hover):not(:active):not(.has-text-color) { color: #d1e4dd; }
+	button:focus { background-color: #767676; }
+	main button { min-width: 90px; min-height: 60px; box-shadow: 0 1px 2px #000; text-shadow: 0 1px #000; }
+	main button:hover, main button:focus { transform: translateY(-4px); }
+`;
+
+test( 'the round buttons keep their look in a theme with rules for every button', async ( {
+	page,
+} ) => {
+	const { root, button, close } = await at( page, SWEEP );
+	const pause = root.locator( '.gslider-play-pause' );
+	const looksOf = async ( one ) => {
+		const look = () =>
+			one.evaluate( ( element ) => {
+				const style = window.getComputedStyle( element );
+				return [
+					'backgroundColor',
+					'color',
+					'boxShadow',
+					'textShadow',
+					'transform',
+					'width',
+					'height',
+				].map( ( name ) => style[ name ] );
+			} );
+		await page.mouse.move( 1, 1 );
+		await one.evaluate( ( element ) => element.blur() );
+		const looks = [ await look() ];
+		await one.hover();
+		looks.push( await look() );
+		await one.focus();
+		looks.push( await look() );
+		await page.mouse.move( 1, 1 );
+		return [ ...looks, await look() ];
+	};
+	await page.addStyleTag( {
+		content: 'button { transition: none !important; }',
+	} );
+	const all = async () => {
+		const looks = [ await looksOf( pause ), await looksOf( button ) ];
+		await button.click();
+		looks.push( await looksOf( close ) );
+		// With a key: after a press, WebKit shows no ring for the next focus.
+		await page.keyboard.press( 'Escape' );
+		return looks;
+	};
+	const own = await all();
+	expect( own[ 0 ][ 0 ].slice( 0, 2 ) ).toEqual( [
+		'rgba(17, 28, 45, 0.75)',
+		'rgb(255, 255, 255)',
+	] );
+	await page.addStyleTag( { content: THEME } );
+	expect( await all() ).toEqual( own );
+} );
+
 test( 'a press beside the comparison closes it, a drag that ends there does not', async ( {
 	page,
 } ) => {

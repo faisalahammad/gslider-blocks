@@ -236,3 +236,16 @@ $time: 300ms;
 		}
 	}
 }
+
+/*
+ * Some themes color each button that is not hovered, with a selector as strong
+ * as three classes. A preset and the pressed state have four.
+ */
+div.gslider-before-after-wrapper.is-type-switch {
+
+	.gslider-before-after-switch button,
+	button.gslider-before-after-hold {
+		background: #fff;
+		color: $dark;
+	}
+}

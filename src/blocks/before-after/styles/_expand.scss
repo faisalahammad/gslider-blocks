@@ -13,6 +13,12 @@ $edge: 12px;
 $head: 76px;
 $press: 44px;
 
+/*
+ * For the colors of a round button. Some themes color each button that is not
+ * hovered, with a selector as strong as three classes.
+ */
+$over-themes: ":not(.has-background):not(.has-text-color)";
+
 /* Seen on any picture: white, with a dark edge and a dark sign. */
 @mixin round-button {
 	display: grid;
@@ -34,10 +40,17 @@ $press: 44px;
 		padding: 0;
 		border: 0;
 		border-radius: 50%;
-		background: #fff;
 		box-shadow: 0 0 0 1.5px rgba(14, 18, 22, 0.7);
-		color: #0e1216;
 		cursor: pointer;
+
+		/* Some themes move their buttons, or give them a shadow. */
+		text-shadow: none;
+		transform: none;
+	}
+
+	&#{$over-themes} {
+		background: #fff;
+		color: #0e1216;
 	}
 
 	/* A finger needs 44px. */
@@ -71,6 +84,9 @@ $press: 44px;
 		&:focus,
 		&:active {
 			border: 2px solid ButtonText;
+		}
+
+		&#{$over-themes} {
 			background: ButtonFace;
 			color: ButtonText;
 		}

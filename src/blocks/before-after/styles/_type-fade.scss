@@ -242,3 +242,12 @@ $dark: #111c2d;
 		}
 	}
 }
+
+/*
+ * Some themes color each button that is not hovered, with a selector as strong
+ * as three classes. A preset and the pressed state have four.
+ */
+div.gslider-before-after-wrapper.is-type-fade button.gslider-before-after-end {
+	background: none;
+	color: inherit;
+}

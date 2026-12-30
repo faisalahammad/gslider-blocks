@@ -1,4 +1,5 @@
 @use "../../../carousel/styles/play-pause";
+@use "expand";
 
 /*
  * The pause button of a divider that travels by itself. It stands in the upper
@@ -78,6 +79,29 @@ $room: var(--gslider-ba-buttons, 0px);
 
 	.gslider-play-pause {
 		direction: var(--gslider-ba-page-flow);
+		min-width: 0;
+		min-height: 0;
+
+		/* Some themes move their buttons, color them or give them a shadow. */
+		&,
+		&:hover,
+		&:focus {
+			text-shadow: none;
+			transform: none;
+		}
+
+		&:not(:focus-visible) {
+			box-shadow: none;
+		}
+
+		&#{expand.$over-themes} {
+			background: rgb(17 28 45 / 75%);
+			color: #fff;
+
+			&:hover {
+				background: rgb(17 28 45 / 92%);
+			}
+		}
 
 		/* A finger needs 44px. */
 		&::after {

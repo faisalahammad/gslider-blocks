@@ -1,4 +1,5 @@
 @use "case-parts";
+@use "expand";
 @use "hero";
 
 /*
@@ -303,9 +304,12 @@ $pausing: ".gslider-before-after:has(.gslider-play-pause:not([hidden]))";
 				min-width: 0;
 				height: 44px;
 				min-height: 0;
-				background: #fff;
 				box-shadow: 0 0 0 1.5px rgb(14 18 22 / 70%), 0 6px 16px -2px rgb(14 18 22 / 40%);
-				color: #0e1216;
+
+				&#{expand.$over-themes} {
+					background: #fff;
+					color: #0e1216;
+				}
 
 				/* The dark ring of the focus again, for a light picture. */
 				&:focus-visible {
@@ -318,8 +322,11 @@ $pausing: ".gslider-before-after:has(.gslider-play-pause:not([hidden]))";
 
 				@media (forced-colors: active) {
 					border: 2px solid ButtonText;
-					background: ButtonFace;
-					color: ButtonText;
+
+					&#{expand.$over-themes} {
+						background: ButtonFace;
+						color: ButtonText;
+					}
 				}
 			}
 		}

@@ -837,8 +837,17 @@ for ( const width of [ 1280, 390 ] ) {
 		const button = row.locator( 'button' ).first();
 		await button.focus();
 		const own = await boxes();
-		await page.addStyleTag( { content: STRICT_THEME } );
+		// Nor does it color one that is not hovered.
+		await page.addStyleTag( {
+			content: `${ STRICT_THEME } button:not(:hover):not(:active):not(.has-background) { background: #28303d; color: #d1e4dd; }`,
+		} );
 		expect( await boxes() ).toEqual( own );
+		const [ light, dark ] = [ 'rgb(255, 255, 255)', 'rgb(17, 28, 45)' ];
+		await expect( button ).toHaveCSS( 'background-color', dark );
+		await expect( button ).toHaveCSS( 'color', light );
+		const other = row.locator( 'button' ).nth( 1 );
+		await expect( other ).toHaveCSS( 'background-color', light );
+		await expect( other ).toHaveCSS( 'color', dark );
 		await expect( button ).toHaveCSS( 'text-shadow', 'none' );
 
 		await block.evaluate( ( root ) => {

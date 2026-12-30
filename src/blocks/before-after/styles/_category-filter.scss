@@ -60,9 +60,7 @@ $dark: #111c2d;
 		padding: 6px 16px;
 		border: 1px solid currentcolor;
 		border-radius: 999px;
-		background: #fff;
 		box-shadow: 0 0 0 1px #fff;
-		color: $dark;
 		font: inherit;
 		font-size: 14px;
 		font-weight: 600;
@@ -81,8 +79,6 @@ $dark: #111c2d;
 	/* The line stays whatever colors are set: not only a color tells it. */
 	&[aria-pressed="true"] {
 		border-color: transparent;
-		background: $dark;
-		color: #fff;
 		text-decoration-line: underline !important;
 		text-underline-offset: 3px;
 	}
@@ -97,5 +93,19 @@ $dark: #111c2d;
 		display: inline-block;
 		margin-inline-start: 6px;
 		font-weight: 400;
+	}
+}
+
+/*
+ * Some themes color each button that is not hovered, with a selector as strong
+ * as three classes. The settings have four, and win over these.
+ */
+.gslider-before-after-wrapper div.gslider-before-after-filter button.gslider-before-after-filter-button {
+	background: #fff;
+	color: $dark;
+
+	&:where([aria-pressed="true"]) {
+		background: $dark;
+		color: #fff;
 	}
 }
