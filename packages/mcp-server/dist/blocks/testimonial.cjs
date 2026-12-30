@@ -48,12 +48,6 @@ var block_default = {
     "slider",
     "carousel"
   ],
-  example: {
-    attributes: {
-      preview: true
-    },
-    viewportWidth: 410
-  },
   supports: {
     html: false,
     anchor: false,
