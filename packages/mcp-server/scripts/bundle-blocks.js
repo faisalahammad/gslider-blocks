@@ -36,7 +36,7 @@ const MORE_EXPORTS = {
 	'product-carousel':
 		"export { PRODUCT_CAROUSEL_PRESETS as presets } from './preset';",
 	'before-after':
-		"export const presets = []; export { default as cleanCaption } from './captionHtml';",
+		"export { BEFORE_AFTER_PRESETS as presets } from './preset'; export { default as cleanCaption } from './captionHtml';",
 };
 
 export const aliases = {

@@ -267,7 +267,9 @@ Generates paste-ready Gutenberg block markup with valid delimiter comments (`<!-
   - `blockSlug` (*string*, required): Target block slug.
   - `slides` (*array*): Array of slide content items. Required for the static blocks and for `before-after`, which takes one object per comparison (`beforeUrl` and `afterUrl`, optionally `beforeAlt`, `afterAlt`, `beforeId`, `afterId`); left out for the dynamic `post-carousel`, `news-ticker` and `product-carousel`, which render posts or products from their query attributes.
   - `layout` (*object*, optional): High-level layout configuration (`columns`, `gap`, `speed`, `autoplay`, `effect`, `navigation`, `pagination`). `news-ticker` takes only `effect` (`slide` or `fade`), `speed`, `autoplay`, `autoplayDelay`, `pauseOnHover` and `navigation` (one boolean); its style (`step`, `marquee`, `vertical`, `typewriter`) is the `tickerStyle` attribute. `before-after` takes no `layout`.
-  - `attributes` (*object*, optional): Raw block attributes overrides.
+  - `attributes` (*object*, optional): Raw block attributes overrides. They win over the preset.
+  - `preset` (*string*, optional): For `product-carousel`, a card preset; without it the default preset is applied. For `before-after`, the name of one of its presets, such as `slider`; without it no preset is applied.
+  - `presetLayout` (*string*, optional): For `before-after` with a `preset`: a layout of that preset, such as `classic`. Without it the first layout counts.
 - **Returns**:
   ```json
   {

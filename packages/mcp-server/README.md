@@ -238,15 +238,20 @@ The dynamic `post-carousel`, `news-ticker` and `product-carousel` take no slides
 - **`preset`:** one of its card presets (`studio`, `runway`, `lookbook`, `big-sale`, `spec`, `market`, `noir`, `candy`, `launch`, `stage`, `mosaic`, `journal`, `ticker`). It is applied as the editor's preset picker applies it, with the preset's spacing written as the `*CssStyle` values the styles read.
 - **`source`:** the product source (`latest`, `featured`, `on_sale`, `best_selling`, `top_rated`, `related`, `upsells`, `cross_sells`, `category`, `tag`, `picked`).
 
-Raw `attributes` win over both.
+`before-after` takes one object per comparison in `slides`, and also:
+- **`preset`:** the name of one of its presets, such as `slider`. Without it, no preset is applied.
+- **`presetLayout`:** a layout of that preset, such as `classic`. Without it, the first layout counts. It needs a `preset`.
+
+A preset is applied as the editor applies it. Raw `attributes` win over the preset, its layout and the source.
 
 Errors are rejected with a message that names what was wrong:
 - an unknown preset (the message lists the presets);
+- an unknown layout (the message lists the layouts of that preset), or `presetLayout` without a `preset`;
 - an unknown source;
-- `preset` or `source` given for another block;
+- `preset`, `presetLayout` or `source` given for another block;
 - an unknown attribute key, which is named.
 
-`before-after` takes one object per comparison in `slides`: `beforeUrl` and `afterUrl` are required, `beforeAlt`, `afterAlt`, `beforeId` and `afterId` are optional. It takes no `layout`. The page shows the first comparison only.
+The comparisons of `before-after`: `beforeUrl` and `afterUrl` are required, `beforeAlt`, `afterAlt`, `beforeId` and `afterId` are optional. It takes no `layout`. The page shows all of them: one below the other, or as a grid or a carousel with the attribute `collectionLayout`, which some presets set.
 
 `gslider_generate_block` also accepts `flexi-content`. Each slide is a `blocks` array of `paragraph`, `heading`, `image`, or `button`. Those become `gslider-blocks/flexi-content-item` child blocks. A lone `flexi-content-item` is rejected.
 

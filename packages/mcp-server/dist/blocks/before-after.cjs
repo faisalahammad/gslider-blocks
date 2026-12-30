@@ -23,7 +23,7 @@ __export(before_after_entry_exports, {
   cleanCaption: () => captionHtml_default,
   deprecated: () => deprecated_default,
   meta: () => block_default,
-  presets: () => presets,
+  presets: () => BEFORE_AFTER_PRESETS,
   save: () => save,
   styling: () => styling_default
 });
@@ -3720,8 +3720,8 @@ var four = (value) => {
   const all = String(value || "").trim().split(/\s+/).map((one) => one === "0" ? "0px" : one);
   return all.length === 4 ? all : [];
 };
-var innerCorners = (corners, border) => {
-  const radius = four(corners);
+var innerCorners = (corners7, border) => {
+  const radius = four(corners7);
   const width = four(border);
   if (!radius.length || !width.length) {
     return "";
@@ -3780,7 +3780,7 @@ var buildOpenFrameStyles = (attributes2, device) => {
   const line = attributes2.labelLineHeight?.[device];
   const lineUnit = attributes2.labelLineHeightUnits?.[device] || "px";
   const hasPad = device === "Desktop" && !!attributes2.labelBackgroundColor;
-  const corners = resolveByDevice({
+  const corners7 = resolveByDevice({
     Desktop: attributes2.frameBorderRadiusDesktopCssStyle,
     Tablet: attributes2.frameBorderRadiusTabletCssStyle,
     Mobile: attributes2.frameBorderRadiusMobileCssStyle
@@ -3798,7 +3798,7 @@ var buildOpenFrameStyles = (attributes2, device) => {
       hasPad ? declare("--gslider-ba-label-pad", "4px") : "",
       declare(
         "--gslider-ba-inner-corners",
-        innerCorners(corners, border)
+        innerCorners(corners7, border)
       ),
       borderBelow
     ]),
@@ -4034,6 +4034,919 @@ var styling_default = generateBeforeAfterStyle;
 var deprecated = [];
 var deprecated_default = deprecated;
 
+// ../../src/blocks/before-after/presets/presetCase.tsx
+var import_i18n2 = require("@wordpress/i18n");
+
+// ../../src/blocks/before-after/presets/baseStyles.ts
+var allDevices = (value) => ({
+  Desktop: value,
+  Tablet: value,
+  Mobile: value
+});
+var unset = allDevices("");
+var box = (value) => ({
+  top: value,
+  right: value,
+  bottom: value,
+  left: value
+});
+var emptyBox = box("");
+var baseStyles = {
+  /* Comparison */
+  compareType: "wipe",
+  switchMode: "buttons",
+  diagonalAngle: allDevices(15),
+  curveShape: "wave",
+  orientation: { Desktop: "horizontal", Tablet: "", Mobile: "" },
+  startPosition: { Desktop: 50, Tablet: "", Mobile: "" },
+  moveOn: "drag",
+  hoverReturn: false,
+  sideGap: { Desktop: 16, Tablet: 12, Mobile: 8 },
+  sideStack: true,
+  spotlightSize: { Desktop: 220, Tablet: 180, Mobile: 140 },
+  filterEffect: "grayscale",
+  filterAmount: allDevices(100),
+  showExpandButton: false,
+  /* Labels */
+  showLabels: true,
+  labelVisibility: "always",
+  labelPosition: "end",
+  labelColor: "",
+  labelBackgroundColor: "",
+  labelFontFamily: "",
+  labelFontSize: unset,
+  labelFontSizeUnits: allDevices("px"),
+  labelFontWeight: "",
+  labelFontStyle: "",
+  labelTextTransform: "",
+  labelTextDecoration: "",
+  labelLineHeight: unset,
+  labelLineHeightUnits: allDevices("px"),
+  labelLetterSpacing: unset,
+  labelLetterSpacingUnits: allDevices("px"),
+  labelWordSpacing: unset,
+  labelWordSpacingUnits: allDevices("px"),
+  /* Handle and divider */
+  handleShape: "circle",
+  handleIcon: "",
+  handleSize: unset,
+  handleColor: "",
+  handleBackgroundColor: "",
+  handleBorderColor: "",
+  showDivider: true,
+  dividerWidth: unset,
+  dividerColor: "",
+  /* Images */
+  aspectRatio: unset,
+  imageFit: "cover",
+  /* Frame */
+  frameMaxWidth: unset,
+  frameMaxWidthUnits: allDevices("px"),
+  frameBorderRadiusUnits: allDevices("px"),
+  frameBorderRadiusDesktop: emptyBox,
+  frameBorderRadiusTablet: emptyBox,
+  frameBorderRadiusMobile: emptyBox,
+  frameBorder: "none",
+  frameBorderColor: "",
+  frameBorderUnits: allDevices("px"),
+  frameBorderDesktop: emptyBox,
+  frameBorderTablet: emptyBox,
+  frameBorderMobile: emptyBox,
+  frameBoxShadowValues: [],
+  frameBoxShadowCssValue: "",
+  /* Caption */
+  captionColor: "",
+  creditColor: "",
+  captionAlign: unset,
+  captionFontFamily: "",
+  captionFontSize: unset,
+  captionFontSizeUnits: allDevices("px"),
+  captionFontWeight: "",
+  captionFontStyle: "",
+  captionTextTransform: "",
+  captionTextDecoration: "",
+  captionLineHeight: unset,
+  captionLineHeightUnits: allDevices("px"),
+  captionLetterSpacing: unset,
+  captionLetterSpacingUnits: allDevices("px"),
+  captionWordSpacing: unset,
+  captionWordSpacingUnits: allDevices("px"),
+  /* Motion */
+  hintOnView: false,
+  moveWithScroll: false,
+  autoSweep: false,
+  autoSweepFrom: 0,
+  autoSweepTo: 100,
+  autoSweepSpeed: allDevices(4),
+  showPauseButton: true,
+  /* Case */
+  contentLayout: "plain",
+  splitReverse: false,
+  splitMediaWidth: unset,
+  splitGap: unset,
+  splitVerticalAlign: "center",
+  heroContentPosition: "bottom-start",
+  heroContentWidth: unset,
+  heroOverlay: "gradient",
+  heroOverlayColor: "",
+  heroContentPaddingUnits: allDevices("px"),
+  heroContentPaddingDesktop: emptyBox,
+  heroContentPaddingTablet: emptyBox,
+  heroContentPaddingMobile: emptyBox,
+  /* Several cases */
+  collectionLayout: "stack",
+  gridColumns: unset,
+  gridPhoneRow: false,
+  casesGap: unset,
+  /* Carousel of the cases, as far as a preset sets it */
+  carouselPerColumn: allDevices(1),
+  carouselPerColumnGap: { Desktop: 24, Tablet: 24, Mobile: 16 },
+  infiniteLoop: false,
+  speed: allDevices(800),
+  showNavigation: { Desktop: true, Tablet: true, Mobile: false },
+  showPagination: allDevices(true),
+  showCaseCount: false,
+  /* Its arrows */
+  navigationArrowPositionType: "outside",
+  navigationArrowPosition: "center",
+  navigationArrowPositionOutsidePadding: {
+    Desktop: "56",
+    Tablet: "56",
+    Mobile: "40"
+  },
+  navigationArrowPositionOutsidePaddingUnits: allDevices("px"),
+  navigationArrowWidth: { Desktop: "46", Tablet: "46", Mobile: "32" },
+  navigationArrowWidthUnits: allDevices("px"),
+  navigationArrowHeight: { Desktop: "46", Tablet: "46", Mobile: "32" },
+  navigationArrowHeightUnits: allDevices("px"),
+  navigationArrowSize: { Desktop: "16", Tablet: "16", Mobile: "14" },
+  navigationArrowSizeUnits: allDevices("px"),
+  navigationArrowColor: "#333333",
+  navigationArrowNormalClassicColor: "#d2d2d2c7",
+  navigationArrowHoverClassicColor: "#787878b8",
+  /* Its pagination */
+  paginationType: "bullets",
+  paginationPositionType: "outside",
+  paginationNormalDotsBgColor: "#333333",
+  paginationActiveDotsBgColor: "",
+  paginationNormalDotsWidth: unset,
+  paginationNormalDotsWidthUnits: allDevices("px"),
+  paginationNormalDotsHeight: unset,
+  paginationNormalDotsHeightUnits: allDevices("px"),
+  paginationActiveDotsWidth: unset,
+  paginationActiveDotsWidthUnits: allDevices("px"),
+  paginationActiveDotsHeight: unset,
+  paginationActiveDotsHeightUnits: allDevices("px"),
+  /* Buttons of the categories */
+  showCategoryFilter: false,
+  filterAlign: unset,
+  filterButtonColor: "",
+  filterButtonBackgroundColor: "",
+  filterButtonActiveColor: "",
+  filterButtonActiveBackgroundColor: "",
+  filterButtonFontFamily: "",
+  filterButtonFontSize: unset,
+  filterButtonFontSizeUnits: allDevices("px"),
+  filterButtonFontWeight: "",
+  filterButtonFontStyle: "",
+  filterButtonTextTransform: "",
+  filterButtonTextDecoration: "",
+  filterButtonLineHeight: unset,
+  filterButtonLineHeightUnits: allDevices("px"),
+  filterButtonLetterSpacing: unset,
+  filterButtonLetterSpacingUnits: allDevices("px"),
+  filterButtonWordSpacing: unset,
+  filterButtonWordSpacingUnits: allDevices("px"),
+  /* Card of the case */
+  caseCardBackgroundColor: "",
+  caseCardPaddingUnits: allDevices("px"),
+  caseCardPaddingDesktop: emptyBox,
+  caseCardPaddingTablet: emptyBox,
+  caseCardPaddingMobile: emptyBox,
+  /* Texts of the case */
+  caseContentAlign: unset,
+  caseTitleColor: "",
+  caseTitleFontFamily: "",
+  caseTitleFontSize: unset,
+  caseTitleFontSizeUnits: allDevices("px"),
+  caseTitleFontWeight: "",
+  caseTitleFontStyle: "",
+  caseTitleTextTransform: "",
+  caseTitleTextDecoration: "",
+  caseTitleLineHeight: unset,
+  caseTitleLineHeightUnits: allDevices("px"),
+  caseTitleLetterSpacing: unset,
+  caseTitleLetterSpacingUnits: allDevices("px"),
+  caseTitleWordSpacing: unset,
+  caseTitleWordSpacingUnits: allDevices("px"),
+  caseTextColor: "",
+  caseTextFontFamily: "",
+  caseTextFontSize: unset,
+  caseTextFontSizeUnits: allDevices("px"),
+  caseTextFontWeight: "",
+  caseTextFontStyle: "",
+  caseTextTextTransform: "",
+  caseTextTextDecoration: "",
+  caseTextLineHeight: unset,
+  caseTextLineHeightUnits: allDevices("px"),
+  caseTextLetterSpacing: unset,
+  caseTextLetterSpacingUnits: allDevices("px"),
+  caseTextWordSpacing: unset,
+  caseTextWordSpacingUnits: allDevices("px"),
+  caseDetailsColor: "",
+  caseDetailsFontFamily: "",
+  caseDetailsFontSize: unset,
+  caseDetailsFontSizeUnits: allDevices("px"),
+  caseDetailsFontWeight: "",
+  caseDetailsFontStyle: "",
+  caseDetailsTextTransform: "",
+  caseDetailsTextDecoration: "",
+  caseDetailsLineHeight: unset,
+  caseDetailsLineHeightUnits: allDevices("px"),
+  caseDetailsLetterSpacing: unset,
+  caseDetailsLetterSpacingUnits: allDevices("px"),
+  caseDetailsWordSpacing: unset,
+  caseDetailsWordSpacingUnits: allDevices("px"),
+  /* Button of the case */
+  caseButtonColor: "",
+  caseButtonColorHover: "",
+  caseButtonBackgroundColor: "",
+  caseButtonBackgroundColorHover: "",
+  caseButtonFontFamily: "",
+  caseButtonFontSize: unset,
+  caseButtonFontSizeUnits: allDevices("px"),
+  caseButtonFontWeight: "",
+  caseButtonFontStyle: "",
+  caseButtonTextTransform: "",
+  caseButtonTextDecoration: "",
+  caseButtonLineHeight: unset,
+  caseButtonLineHeightUnits: allDevices("px"),
+  caseButtonLetterSpacing: unset,
+  caseButtonLetterSpacingUnits: allDevices("px"),
+  caseButtonWordSpacing: unset,
+  caseButtonWordSpacingUnits: allDevices("px"),
+  caseButtonPaddingUnits: allDevices("px"),
+  caseButtonPaddingDesktop: emptyBox,
+  caseButtonPaddingTablet: emptyBox,
+  caseButtonPaddingMobile: emptyBox
+};
+var presetAttributes2 = (styles3) => Object.entries(styles3).map(([label, value]) => ({
+  label,
+  value
+}));
+
+// ../../src/blocks/before-after/presets/presetCase.tsx
+var import_jsx_runtime = require("react/jsx-runtime");
+var corners = box("16");
+var buttonPadding = { top: "8", right: "22", bottom: "8", left: "22" };
+var labels = {
+  labelColor: "#ffffff",
+  labelBackgroundColor: "#0e1216b3",
+  labelFontSize: allDevices("13"),
+  labelFontWeight: "600"
+};
+var splitStyles = {
+  ...baseStyles,
+  presetStyle: "case",
+  presetLayout: "split",
+  contentLayout: "split",
+  splitMediaWidth: allDevices("51"),
+  splitGap: { Desktop: "48", Tablet: "32", Mobile: "24" },
+  hintOnView: true,
+  aspectRatio: { Desktop: "4/3", Tablet: "3/2", Mobile: "4/3" },
+  frameBorderRadiusDesktop: corners,
+  frameBorderRadiusTablet: corners,
+  frameBorderRadiusMobile: corners,
+  handleSize: allDevices("44"),
+  ...labels,
+  caseTitleFontSize: { Desktop: "36", Tablet: "30", Mobile: "28" },
+  caseTitleFontWeight: "700",
+  caseTextFontSize: { Desktop: "17", Tablet: "16", Mobile: "16" },
+  caseDetailsFontSize: allDevices("24"),
+  caseDetailsFontWeight: "700",
+  caseButtonColor: "#ffffff",
+  caseButtonColorHover: "#ffffff",
+  caseButtonBackgroundColor: "#2f5cf0",
+  caseButtonBackgroundColorHover: "#2047c8",
+  caseButtonPaddingDesktop: buttonPadding,
+  caseButtonPaddingTablet: buttonPadding,
+  caseButtonPaddingMobile: buttonPadding
+};
+var heroStyles = {
+  ...baseStyles,
+  presetStyle: "case",
+  presetLayout: "hero",
+  contentLayout: "hero",
+  heroContentWidth: { Desktop: "40", Tablet: "60", Mobile: "100" },
+  heroOverlayColor: "#06090cbd",
+  heroContentPaddingDesktop: box("36"),
+  heroContentPaddingTablet: box("28"),
+  heroContentPaddingMobile: box("20"),
+  startPosition: { Desktop: 73, Tablet: "", Mobile: "" },
+  autoSweep: true,
+  autoSweepFrom: 56,
+  autoSweepTo: 90,
+  autoSweepSpeed: allDevices(6),
+  aspectRatio: { Desktop: "16/9", Tablet: "16/9", Mobile: "4/3" },
+  handleSize: allDevices("44"),
+  ...labels,
+  caseTitleFontSize: { Desktop: "40", Tablet: "36", Mobile: "30" },
+  caseTitleFontWeight: "700",
+  caseTextFontSize: { Desktop: "17", Tablet: "16", Mobile: "16" },
+  caseButtonColor: "#0e1216",
+  caseButtonBackgroundColor: "#ffffff"
+};
+var CasePreview = () => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(
+  "svg",
+  {
+    viewBox: "0 0 120 90",
+    width: "120",
+    height: "90",
+    fill: "none",
+    "aria-hidden": "true",
+    children: [
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", { x: "6", y: "22", width: "56", height: "46", rx: "4", fill: "#dfe4ea" }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M6 58l18-16 10 9v17H10a4 4 0 0 1-4-4z", fill: "#b4bcc7" }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M34 22h24a4 4 0 0 1 4 4v38a4 4 0 0 1-4 4H34z", fill: "#a9c7e8" }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M34 54l12-14 16 16v8a4 4 0 0 1-4 4H34z", fill: "#5f8fc4" }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M34 22v46", stroke: "#ffffff", strokeWidth: "2" }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", { cx: "34", cy: "45", r: "6", fill: "#ffffff" }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", { x: "72", y: "26", width: "42", height: "6", rx: "3", fill: "#15171a" }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", { x: "72", y: "38", width: "38", height: "4", rx: "2", fill: "#b4bcc7" }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", { x: "72", y: "45", width: "30", height: "4", rx: "2", fill: "#b4bcc7" }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", { x: "72", y: "55", width: "28", height: "11", rx: "3", fill: "#2f5cf0" })
+    ]
+  }
+);
+var presetCase = {
+  value: "case",
+  label: (0, import_i18n2.__)("Case", "gslider-blocks"),
+  description: (0, import_i18n2.__)(
+    "One comparison with a title, a text and a button: for a landing page that tells the story of one result.",
+    "gslider-blocks"
+  ),
+  preview: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CasePreview, {}),
+  layouts: [
+    {
+      value: "split",
+      label: (0, import_i18n2.__)("Split", "gslider-blocks"),
+      styles: splitStyles
+    },
+    {
+      value: "hero",
+      label: (0, import_i18n2.__)("Hero", "gslider-blocks"),
+      styles: heroStyles
+    }
+  ],
+  styles: splitStyles,
+  attributes: presetAttributes2(splitStyles)
+};
+var presetCase_default = presetCase;
+
+// ../../src/blocks/before-after/presets/presetCollection.tsx
+var import_i18n3 = require("@wordpress/i18n");
+var import_jsx_runtime2 = require("react/jsx-runtime");
+var corners2 = box("16");
+var carouselStyles = {
+  ...baseStyles,
+  presetStyle: "collection",
+  presetLayout: "carousel",
+  collectionLayout: "carousel",
+  carouselPerColumnGap: allDevices(12),
+  infiniteLoop: true,
+  speed: allDevices(550),
+  showNavigation: allDevices(true),
+  showCaseCount: true,
+  navigationArrowPosition: "bottom-right",
+  navigationArrowPositionOutsidePadding: allDevices("64"),
+  navigationArrowWidth: allDevices("44"),
+  navigationArrowHeight: allDevices("44"),
+  navigationArrowSize: allDevices("18"),
+  navigationArrowColor: "#0e1216",
+  navigationArrowNormalClassicColor: "#ffffff",
+  navigationArrowHoverClassicColor: "#eceef1",
+  paginationNormalDotsBgColor: "#76808c",
+  paginationActiveDotsBgColor: "#0e1216",
+  paginationNormalDotsWidth: allDevices("10"),
+  paginationNormalDotsHeight: allDevices("10"),
+  paginationActiveDotsWidth: allDevices("24"),
+  paginationActiveDotsHeight: allDevices("10"),
+  aspectRatio: { Desktop: "16/9", Tablet: "16/9", Mobile: "1/1" },
+  frameBorderRadiusDesktop: corners2,
+  frameBorderRadiusTablet: corners2,
+  frameBorderRadiusMobile: corners2,
+  handleSize: allDevices("44"),
+  labelColor: "#ffffff",
+  labelBackgroundColor: "#0e1216b3",
+  labelFontSize: allDevices("13"),
+  labelFontWeight: "600",
+  caseTitleFontSize: allDevices("18"),
+  caseTitleFontWeight: "700"
+};
+var smallCorners = box("12");
+var galleryStyles = {
+  ...baseStyles,
+  presetStyle: "collection",
+  presetLayout: "gallery",
+  collectionLayout: "grid",
+  gridColumns: { Desktop: 3, Tablet: 2, Mobile: 1 },
+  casesGap: { Desktop: 24, Tablet: 20, Mobile: 24 },
+  showExpandButton: true,
+  showCategoryFilter: true,
+  filterAlign: allDevices("left"),
+  filterButtonColor: "#30363d",
+  filterButtonBackgroundColor: "#ffffff",
+  filterButtonActiveColor: "#ffffff",
+  filterButtonActiveBackgroundColor: "#0e1216",
+  filterButtonFontSize: allDevices("14"),
+  filterButtonFontWeight: "600",
+  aspectRatio: allDevices("4/3"),
+  frameBorderRadiusDesktop: smallCorners,
+  frameBorderRadiusTablet: smallCorners,
+  frameBorderRadiusMobile: smallCorners,
+  handleSize: allDevices("32"),
+  labelColor: "#ffffff",
+  labelBackgroundColor: "#0e1216b3",
+  labelFontSize: allDevices("11"),
+  labelFontWeight: "600",
+  caseTitleFontSize: allDevices("16"),
+  caseTitleFontWeight: "700"
+};
+var flush = box("0");
+var cardsStyles = {
+  ...baseStyles,
+  presetStyle: "collection",
+  presetLayout: "cards",
+  collectionLayout: "grid",
+  contentLayout: "card",
+  gridColumns: { Desktop: 3, Tablet: 2, Mobile: 1 },
+  gridPhoneRow: true,
+  casesGap: { Desktop: 20, Tablet: 20, Mobile: 12 },
+  aspectRatio: allDevices("3/2"),
+  handleSize: allDevices("36"),
+  labelColor: "#ffffff",
+  labelBackgroundColor: "#0e1216b3",
+  labelFontSize: allDevices("11"),
+  labelFontWeight: "600",
+  caseCardBackgroundColor: "#ffffff",
+  caseCardPaddingDesktop: flush,
+  caseCardPaddingTablet: flush,
+  caseCardPaddingMobile: flush,
+  caseTitleColor: "#0e1216",
+  caseTitleFontSize: allDevices("21"),
+  caseTitleFontWeight: "700",
+  caseTextColor: "#5c6570",
+  caseTextFontSize: allDevices("15"),
+  caseDetailsColor: "#0e1216",
+  caseDetailsFontSize: allDevices("14"),
+  caseButtonColor: "#0e1216",
+  caseButtonColorHover: "#0e1216",
+  caseButtonBackgroundColor: "transparent",
+  caseButtonBackgroundColorHover: "transparent",
+  caseButtonFontSize: allDevices("15"),
+  caseButtonFontWeight: "600",
+  caseButtonPaddingDesktop: flush,
+  caseButtonPaddingTablet: flush,
+  caseButtonPaddingMobile: flush
+};
+var CollectionPreview = () => /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(
+  "svg",
+  {
+    viewBox: "0 0 120 90",
+    width: "120",
+    height: "90",
+    fill: "none",
+    "aria-hidden": "true",
+    children: [
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("rect", { x: "8", y: "10", width: "92", height: "54", rx: "3", fill: "#b4bcc7" }),
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("path", { d: "M54 10h43a3 3 0 0 1 3 3v48a3 3 0 0 1-3 3H54z", fill: "#5f8fc4" }),
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("path", { d: "M104 13a3 3 0 0 1 3-3h5v54h-5a3 3 0 0 1-3-3z", fill: "#dfe4ea" }),
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("path", { d: "M54 10v54", stroke: "#ffffff", strokeWidth: "2" }),
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("circle", { cx: "54", cy: "37", r: "8", fill: "#ffffff" }),
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+        "path",
+        {
+          d: "M51.5 34l-3 3 3 3M56.5 34l3 3-3 3",
+          stroke: "#333333",
+          strokeWidth: "1.5"
+        }
+      ),
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("rect", { x: "8", y: "73", width: "12", height: "5", rx: "2.5", fill: "#15171a" }),
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("circle", { cx: "26.5", cy: "75.5", r: "2.5", fill: "#76808c" }),
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("circle", { cx: "34.5", cy: "75.5", r: "2.5", fill: "#76808c" }),
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("circle", { cx: "91", cy: "75.5", r: "6", stroke: "#76808c" }),
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("circle", { cx: "106", cy: "75.5", r: "6", stroke: "#76808c" }),
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+        "path",
+        {
+          d: "M92 73l-2.5 2.5L92 78M105 73l2.5 2.5L105 78",
+          stroke: "#15171a"
+        }
+      )
+    ]
+  }
+);
+var presetCollection = {
+  value: "collection",
+  label: (0, import_i18n3.__)("Collection", "gslider-blocks"),
+  description: (0, import_i18n3.__)(
+    "For several cases in one block. The visitor moves from case to case, and the divider in each one.",
+    "gslider-blocks"
+  ),
+  preview: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(CollectionPreview, {}),
+  layouts: [
+    {
+      value: "carousel",
+      label: (0, import_i18n3.__)("Carousel", "gslider-blocks"),
+      styles: carouselStyles
+    },
+    {
+      value: "gallery",
+      label: (0, import_i18n3.__)("Gallery", "gslider-blocks"),
+      styles: galleryStyles
+    },
+    {
+      value: "cards",
+      label: (0, import_i18n3.__)("Cards", "gslider-blocks"),
+      styles: cardsStyles
+    }
+  ],
+  styles: carouselStyles,
+  attributes: presetAttributes2(carouselStyles)
+};
+var presetCollection_default = presetCollection;
+
+// ../../src/blocks/before-after/presets/presetFade.tsx
+var import_i18n4 = require("@wordpress/i18n");
+var import_jsx_runtime3 = require("react/jsx-runtime");
+var corners3 = box("16");
+var trackStyles = {
+  ...baseStyles,
+  presetStyle: "fade",
+  presetLayout: "track",
+  compareType: "fade",
+  startPosition: { Desktop: 0, Tablet: "", Mobile: "" },
+  hintOnView: true,
+  aspectRatio: { Desktop: "16/9", Tablet: "16/9", Mobile: "4/3" },
+  frameBorderRadiusDesktop: corners3,
+  frameBorderRadiusTablet: corners3,
+  frameBorderRadiusMobile: corners3,
+  labelColor: "#ffffff",
+  labelBackgroundColor: "#0e1216b3",
+  labelFontSize: allDevices("13"),
+  labelFontWeight: "600"
+};
+var switchStyles = {
+  ...baseStyles,
+  presetStyle: "fade",
+  presetLayout: "switch",
+  compareType: "switch",
+  aspectRatio: { Desktop: "16/9", Tablet: "16/9", Mobile: "4/3" },
+  frameBorderRadiusDesktop: corners3,
+  frameBorderRadiusTablet: corners3,
+  frameBorderRadiusMobile: corners3,
+  showLabels: false
+};
+var FadePreview = () => /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
+  "svg",
+  {
+    viewBox: "0 0 120 90",
+    width: "120",
+    height: "90",
+    fill: "none",
+    "aria-hidden": "true",
+    children: [
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("rect", { x: "8", y: "8", width: "104", height: "56", rx: "3", fill: "#a9c7e8" }),
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+        "path",
+        {
+          d: "M8 54l30-24 24 18 20-20 30 26v7a3 3 0 0 1-3 3H8z",
+          fill: "#5f8fc4"
+        }
+      ),
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+        "path",
+        {
+          d: "M8 46l24-20 30 24 26-14 24 16v9a3 3 0 0 1-3 3H8z",
+          fill: "#dfe4ea",
+          fillOpacity: "0.55"
+        }
+      ),
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("rect", { x: "13", y: "13", width: "22", height: "6", rx: "3", fill: "#15171a" }),
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("rect", { x: "8", y: "75", width: "104", height: "4", rx: "2", fill: "#b4bcc7" }),
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("rect", { x: "8", y: "75", width: "66", height: "4", rx: "2", fill: "#15171a" }),
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("circle", { cx: "74", cy: "77", r: "6", fill: "#15171a" }),
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+        "circle",
+        {
+          cx: "74",
+          cy: "77",
+          r: "4.75",
+          fill: "none",
+          stroke: "#ffffff",
+          strokeWidth: "1.5"
+        }
+      )
+    ]
+  }
+);
+var presetFade = {
+  value: "fade",
+  label: (0, import_i18n4.__)("Fade", "gslider-blocks"),
+  description: (0, import_i18n4.__)(
+    "One image turns into the other, without a divider: for two images taken from the same spot.",
+    "gslider-blocks"
+  ),
+  preview: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(FadePreview, {}),
+  layouts: [
+    {
+      value: "track",
+      label: (0, import_i18n4.__)("Track", "gslider-blocks"),
+      styles: trackStyles
+    },
+    {
+      value: "switch",
+      label: (0, import_i18n4.__)("Switch", "gslider-blocks"),
+      styles: switchStyles
+    }
+  ],
+  styles: trackStyles,
+  attributes: presetAttributes2(trackStyles)
+};
+var presetFade_default = presetFade;
+
+// ../../src/blocks/before-after/presets/presetSideBySide.tsx
+var import_i18n5 = require("@wordpress/i18n");
+var import_jsx_runtime4 = require("react/jsx-runtime");
+var corners4 = box("16");
+var styles = {
+  ...baseStyles,
+  presetStyle: "side-by-side",
+  presetLayout: "standard",
+  compareType: "sideBySide",
+  sideGap: { Desktop: 56, Tablet: 40, Mobile: 12 },
+  sideStack: false,
+  aspectRatio: { Desktop: "4/3", Tablet: "4/3", Mobile: "3/4" },
+  showExpandButton: true,
+  labelFontSize: allDevices("13"),
+  labelFontWeight: "700",
+  labelTextTransform: "uppercase",
+  labelLetterSpacing: allDevices("1"),
+  frameBorderRadiusDesktop: corners4,
+  frameBorderRadiusTablet: corners4,
+  frameBorderRadiusMobile: corners4
+};
+var SideBySidePreview = () => /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
+  "svg",
+  {
+    viewBox: "0 0 120 90",
+    width: "120",
+    height: "90",
+    fill: "none",
+    "aria-hidden": "true",
+    children: [
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("rect", { x: "6", y: "20", width: "22", height: "4", rx: "2", fill: "#15171a" }),
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("rect", { x: "71", y: "20", width: "22", height: "4", rx: "2", fill: "#15171a" }),
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("rect", { x: "6", y: "30", width: "43", height: "38", rx: "4", fill: "#dfe4ea" }),
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+        "path",
+        {
+          d: "M6 57l13-13 10 9 9-9 11 12v8a4 4 0 0 1-4 4H10a4 4 0 0 1-4-4z",
+          fill: "#b4bcc7"
+        }
+      ),
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("rect", { x: "71", y: "30", width: "43", height: "38", rx: "4", fill: "#a9c7e8" }),
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+        "path",
+        {
+          d: "M71 57l13-13 10 9 9-9 11 12v8a4 4 0 0 1-4 4H75a4 4 0 0 1-4-4z",
+          fill: "#5f8fc4"
+        }
+      ),
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+        "path",
+        {
+          d: "M54 49h12M61.5 44.5l4.5 4.5-4.5 4.5",
+          stroke: "#15171a",
+          strokeWidth: "1.75",
+          strokeLinecap: "round",
+          strokeLinejoin: "round"
+        }
+      )
+    ]
+  }
+);
+var presetSideBySide = {
+  value: "side-by-side",
+  label: (0, import_i18n5.__)("Side by Side", "gslider-blocks"),
+  description: (0, import_i18n5.__)(
+    "Both images stand whole next to each other: for medical and legal cases, where nothing may be hidden.",
+    "gslider-blocks"
+  ),
+  preview: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(SideBySidePreview, {}),
+  layouts: [
+    {
+      value: "standard",
+      label: (0, import_i18n5.__)("Standard", "gslider-blocks"),
+      styles
+    }
+  ],
+  styles,
+  attributes: presetAttributes2(styles)
+};
+var presetSideBySide_default = presetSideBySide;
+
+// ../../src/blocks/before-after/presets/presetSlider.tsx
+var import_i18n6 = require("@wordpress/i18n");
+var import_jsx_runtime5 = require("react/jsx-runtime");
+var corners5 = box("16");
+var classicStyles = {
+  ...baseStyles,
+  presetStyle: "slider",
+  presetLayout: "classic",
+  aspectRatio: { Desktop: "16/9", Tablet: "16/9", Mobile: "4/3" },
+  frameBorderRadiusDesktop: corners5,
+  frameBorderRadiusTablet: corners5,
+  frameBorderRadiusMobile: corners5,
+  handleSize: allDevices("44"),
+  dividerWidth: allDevices("2"),
+  hintOnView: true,
+  labelColor: "#ffffff",
+  labelBackgroundColor: "#0e1216b3",
+  labelFontSize: allDevices("13"),
+  labelFontWeight: "600"
+};
+var editorialStyles = {
+  ...baseStyles,
+  presetStyle: "slider",
+  presetLayout: "editorial",
+  moveOn: "hover",
+  hoverReturn: true,
+  startPosition: { Desktop: 54, Tablet: "", Mobile: "" },
+  aspectRatio: { Desktop: "16/9", Tablet: "16/9", Mobile: "4/3" },
+  handleShape: "bar",
+  handleSize: allDevices("40"),
+  dividerWidth: allDevices("1"),
+  dividerColor: "#ffffff",
+  labelFontSize: allDevices("12"),
+  labelFontWeight: "700",
+  labelTextTransform: "uppercase",
+  labelLetterSpacing: allDevices("1.4"),
+  captionFontSize: allDevices("15")
+};
+var SliderPreview = () => /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(
+  "svg",
+  {
+    viewBox: "0 0 120 90",
+    width: "120",
+    height: "90",
+    fill: "none",
+    "aria-hidden": "true",
+    children: [
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("rect", { x: "8", y: "12", width: "104", height: "66", rx: "3", fill: "#dfe4ea" }),
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("path", { d: "M8 66l30-26 22 18v20H11a3 3 0 0 1-3-3z", fill: "#b4bcc7" }),
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("path", { d: "M60 12h49a3 3 0 0 1 3 3v60a3 3 0 0 1-3 3H60z", fill: "#a9c7e8" }),
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("path", { d: "M60 58l20-24 32 30v11a3 3 0 0 1-3 3H60z", fill: "#5f8fc4" }),
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("path", { d: "M60 12v66", stroke: "#ffffff", strokeWidth: "2" }),
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("circle", { cx: "60", cy: "45", r: "9", fill: "#ffffff" }),
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
+        "path",
+        {
+          d: "M57 41.5L53.5 45l3.5 3.5M63 41.5l3.5 3.5-3.5 3.5",
+          stroke: "#333333",
+          strokeWidth: "1.5"
+        }
+      ),
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("rect", { x: "13", y: "67", width: "18", height: "6", rx: "3", fill: "#15171a" }),
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("rect", { x: "89", y: "67", width: "18", height: "6", rx: "3", fill: "#15171a" })
+    ]
+  }
+);
+var presetSlider = {
+  value: "slider",
+  label: (0, import_i18n6.__)("Slider", "gslider-blocks"),
+  description: (0, import_i18n6.__)(
+    "The two images on top of each other, with a divider the visitor moves: the look of a new block.",
+    "gslider-blocks"
+  ),
+  preview: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(SliderPreview, {}),
+  isDefault: true,
+  layouts: [
+    {
+      value: "classic",
+      label: (0, import_i18n6.__)("Classic", "gslider-blocks"),
+      styles: classicStyles
+    },
+    {
+      value: "editorial",
+      label: (0, import_i18n6.__)("Editorial", "gslider-blocks"),
+      styles: editorialStyles
+    }
+  ],
+  styles: classicStyles,
+  attributes: presetAttributes2(classicStyles)
+};
+var presetSlider_default = presetSlider;
+
+// ../../src/blocks/before-after/presets/presetSpotlight.tsx
+var import_i18n7 = require("@wordpress/i18n");
+var import_jsx_runtime6 = require("react/jsx-runtime");
+var corners6 = box("16");
+var styles2 = {
+  ...baseStyles,
+  presetStyle: "spotlight",
+  presetLayout: "standard",
+  compareType: "spotlight",
+  spotlightSize: { Desktop: 240, Tablet: 200, Mobile: 130 },
+  aspectRatio: { Desktop: "16/9", Tablet: "16/9", Mobile: "4/3" },
+  frameBorderRadiusDesktop: corners6,
+  frameBorderRadiusTablet: corners6,
+  frameBorderRadiusMobile: corners6
+};
+var SpotlightPreview = () => /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(
+  "svg",
+  {
+    viewBox: "0 0 120 90",
+    width: "120",
+    height: "90",
+    fill: "none",
+    "aria-hidden": "true",
+    children: [
+      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("rect", { x: "8", y: "10", width: "104", height: "70", rx: "3", fill: "#dfe4ea" }),
+      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
+        "path",
+        {
+          d: "M8 62l30-28 24 21 20-22 30 28v16a3 3 0 0 1-3 3H11a3 3 0 0 1-3-3z",
+          fill: "#b4bcc7"
+        }
+      ),
+      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("circle", { cx: "52", cy: "45", r: "21", fill: "#a9c7e8" }),
+      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
+        "path",
+        {
+          d: "M31.5 40L38 34l24 21 9.2-10.1A21 21 0 0 1 31 45z",
+          fill: "#5f8fc4"
+        }
+      ),
+      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
+        "circle",
+        {
+          cx: "52",
+          cy: "45",
+          r: "21",
+          fill: "none",
+          stroke: "#15171a",
+          strokeWidth: "4"
+        }
+      ),
+      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
+        "circle",
+        {
+          cx: "52",
+          cy: "45",
+          r: "21",
+          fill: "none",
+          stroke: "#ffffff",
+          strokeWidth: "2"
+        }
+      ),
+      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("rect", { x: "82", y: "67", width: "25", height: "8", rx: "4", fill: "#15171a" })
+    ]
+  }
+);
+var presetSpotlight = {
+  value: "spotlight",
+  label: (0, import_i18n7.__)("Spotlight", "gslider-blocks"),
+  description: (0, import_i18n7.__)(
+    "A round lens shows the other image at one spot: for details, as in restoration and retouching.",
+    "gslider-blocks"
+  ),
+  preview: /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(SpotlightPreview, {}),
+  layouts: [
+    {
+      value: "standard",
+      label: (0, import_i18n7.__)("Standard", "gslider-blocks"),
+      styles: styles2
+    }
+  ],
+  styles: styles2,
+  attributes: presetAttributes2(styles2)
+};
+var presetSpotlight_default = presetSpotlight;
+
+// ../../src/blocks/before-after/preset.ts
+var BEFORE_AFTER_PRESETS = [
+  presetSlider_default,
+  presetFade_default,
+  presetSpotlight_default,
+  presetSideBySide_default,
+  presetCase_default,
+  presetCollection_default
+];
+var presetStyles = Object.fromEntries(
+  BEFORE_AFTER_PRESETS.map(({ value, styles: styles3 }) => [value, styles3])
+);
+
 // ../../src/blocks/before-after/captionHtml.ts
 var CAPTION_TAGS = [
   "a",
@@ -4122,9 +5035,6 @@ var captionHtml = (html) => {
   return VISIBLE.test(copy.textContent ?? "") ? copy.innerHTML.trim() : "";
 };
 var captionHtml_default = captionHtml;
-
-// ../../src/blocks/before-after/before-after-entry.js
-var presets = [];
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {
   attributes,

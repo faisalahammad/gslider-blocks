@@ -103,8 +103,12 @@ const DYNAMIC_SLUGS = [
     'news-ticker',
     'product-carousel',
 ];
-/** Blocks that take a preset and a product source. */
+/** Blocks that take a product source, and get their default preset without one. */
 const PRODUCT_SLUGS = ['product-carousel'];
+/** Blocks that take a preset. */
+const PRESET_SLUGS = [...PRODUCT_SLUGS, 'before-after'];
+/** Blocks whose presets have layouts. */
+const LAYOUT_SLUGS = ['before-after'];
 /**
  * The layout fields a News Ticker has. It shows one line of headlines, so it
  * has no slider mode, columns, gap, loop setting or pagination, and its
@@ -255,19 +259,34 @@ export const generateBlockInputZod = z
         .optional(),
     attributes: z.record(z.string(), z.unknown()).optional(),
     preset: z.string().optional(),
+    presetLayout: z.string().optional(),
     source: z.string().optional(),
 })
     .strict()
     .superRefine((data, ctx) => {
-    for (const key of ['preset', 'source']) {
+    const blocksOf = {
+        preset: PRESET_SLUGS,
+        presetLayout: LAYOUT_SLUGS,
+        source: PRODUCT_SLUGS,
+    };
+    for (const key of ['preset', 'presetLayout', 'source']) {
         if (data[key] !== undefined &&
-            !PRODUCT_SLUGS.includes(data.blockSlug)) {
+            !blocksOf[key].includes(data.blockSlug)) {
             ctx.addIssue({
                 code: 'custom',
                 path: [key],
-                message: `${key} applies to product-carousel only.`,
+                message: `${key} applies to ${blocksOf[key].join(' and ')} only.`,
             });
         }
+    }
+    if (data.presetLayout !== undefined &&
+        data.preset === undefined &&
+        LAYOUT_SLUGS.includes(data.blockSlug)) {
+        ctx.addIssue({
+            code: 'custom',
+            path: ['presetLayout'],
+            message: 'presetLayout needs a preset: it chooses one of its layouts.',
+        });
     }
     if (DYNAMIC_SLUGS.includes(data.blockSlug)) {
         if (data.slides !== undefined) {
@@ -328,7 +347,7 @@ function iconMarkup(changed, defaults) {
 }
 export const generateBlockToolDefinition = {
     name: 'gslider_generate_block',
-    description: "Generates paste-ready Gutenberg markup for a GSlider block. The markup is produced by the block's own save function and checked with validateBlock before it is returned. Flexi Content slides are child flexi-content-item blocks; Post Carousel, News Ticker and Product Carousel are dynamic server-rendered blocks (save returns null) configured without slides. Before/After is server-rendered too, and takes one object per comparison in slides. Product Carousel also takes a preset and a product source.",
+    description: "Generates paste-ready Gutenberg markup for a GSlider block. The markup is produced by the block's own save function and checked with validateBlock before it is returned. Flexi Content slides are child flexi-content-item blocks; Post Carousel, News Ticker and Product Carousel are dynamic server-rendered blocks (save returns null) configured without slides. Before/After is server-rendered too, and takes one object per comparison in slides, and a preset with a presetLayout. Product Carousel also takes a preset and a product source.",
     inputSchema: {
         type: 'object',
         properties: {
@@ -353,7 +372,11 @@ export const generateBlockToolDefinition = {
             },
             preset: {
                 type: 'string',
-                description: 'product-carousel only: a card preset slug (studio, runway, lookbook, big-sale, spec, market, noir, candy, launch, stage, mosaic, journal, ticker). Applied as the editor applies it; without one, the default preset is.',
+                description: 'product-carousel: a card preset slug (studio, runway, lookbook, big-sale, spec, market, noir, candy, launch, stage, mosaic, journal, ticker). Without one, the default preset is applied. before-after: the name of a preset, such as slider. Without one, no preset is applied. Both are applied as the editor applies them; an unknown name is answered with the list of names.',
+            },
+            presetLayout: {
+                type: 'string',
+                description: 'before-after only, together with preset: a layout of that preset, such as classic of slider. Without it, the first layout of the preset counts; an unknown name is answered with the list of layouts.',
             },
             source: {
                 type: 'string',
@@ -566,13 +589,14 @@ function coreBlock(blocksApi, inner) {
  * the values, the preset slug, and the `*CssStyle` string of each spacing
  * box the preset sets, so the block's styles see the preset's spacing.
  *
- * @param slug     Block slug.
- * @param bundled  Bundled block code.
- * @param preset   Preset slug.
- * @param defaults Attribute defaults.
+ * @param slug         Block slug.
+ * @param bundled      Bundled block code, of which only the presets count.
+ * @param preset       Preset slug.
+ * @param defaults     Attribute defaults.
+ * @param presetLayout Layout of the preset. Without it, the first one counts.
  * @return Attribute updates.
  */
-function presetUpdates(slug, bundled, preset, defaults) {
+export function presetUpdates(slug, bundled, preset, defaults, presetLayout) {
     const presets = bundled.presets ?? [];
     const found = presets.find((item) => item?.value === preset);
     if (!found) {
@@ -581,8 +605,19 @@ function presetUpdates(slug, bundled, preset, defaults) {
             .filter(Boolean)
             .join(', ')}.`);
     }
-    const updates = {};
-    for (const item of found.attributes ?? []) {
+    const layouts = found.layouts ?? [];
+    const chosen = presetLayout === undefined
+        ? layouts[0]
+        : layouts.find((item) => item.value === presetLayout);
+    if (presetLayout !== undefined && !chosen) {
+        throw new GeneratorInputError(layouts.length > 0
+            ? `Unknown presetLayout "${presetLayout}" for the preset "${preset}" of ${slug}. Layouts: ${layouts
+                .map((item) => item.value)
+                .join(', ')}.`
+            : `The preset "${preset}" of ${slug} has no layouts.`);
+    }
+    const updates = { ...chosen?.styles };
+    for (const item of chosen ? [] : found.attributes ?? []) {
         if (item?.label) {
             updates[item.label] = item.value;
         }
@@ -712,7 +747,7 @@ function generate(input) {
             ? bundled.presets?.find((item) => item?.isDefault)?.value
             : undefined);
     if (preset !== undefined) {
-        Object.assign(changed, presetUpdates(slug, bundled, preset, defaults));
+        Object.assign(changed, presetUpdates(slug, bundled, preset, defaults, input.presetLayout));
     }
     if (input.source !== undefined) {
         const allowed = schema.allowedValues?.productSource ?? [];

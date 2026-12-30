@@ -14,11 +14,15 @@ export interface BundledBlock {
 	deprecated: unknown[];
 	/** Only Before/After: takes out of a caption what the page would not print. */
 	cleanCaption?: ( html: string ) => string;
-	/** Presets the block's picker offers: `{ value, attributes: [ { label, value } ] }`. */
+	/**
+	 * Presets the block's picker offers: `{ value, attributes: [ { label, value } ] }`.
+	 * One with layouts has the values of each layout in `styles`.
+	 */
 	presets?: Array< {
 		isDefault?: boolean;
 		value?: string;
 		attributes?: Array< { label?: string; value?: unknown } >;
+		layouts?: Array< { value: string; styles: Record< string, unknown > } >;
 	} >;
 }
 

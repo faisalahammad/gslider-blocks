@@ -1,7 +1,10 @@
 /* eslint-disable no-console */
 import { readFileSync } from 'fs';
 import { isDeepStrictEqual } from 'util';
-import { handleGenerateBlock } from '../dist/tools/generate-block.js';
+import {
+	handleGenerateBlock,
+	presetUpdates,
+} from '../dist/tools/generate-block.js';
 import { handleValidateBlock } from '../dist/tools/validate-block.js';
 import {
 	attributeDefaults,
@@ -878,7 +881,7 @@ await rejects(
 );
 await rejects(
 	{ blockSlug: 'base', slides: [ slideFor( 'base' ) ], preset: 'noir' },
-	'preset applies to product-carousel only'
+	'preset applies to product-carousel and before-after only'
 );
 await rejects(
 	{ blockSlug: 'post-carousel', source: 'on_sale' },
@@ -1298,6 +1301,24 @@ for ( const [ input, needle ] of [
 		{ slides: [ comparison ], attributes: { items: [] } },
 		'pass slides instead',
 	],
+	[
+		{ slides: [ comparison ], preset: 'neon' },
+		`Unknown preset "neon" for before-after. Presets: ${ comparisonBundled.presets
+			.map( ( { value } ) => value )
+			.join( ', ' ) }.`,
+	],
+	[
+		{ slides: [ comparison ], preset: 'slider', presetLayout: 'neon' },
+		'Unknown presetLayout "neon" for the preset "slider" of before-after. Layouts: classic, ',
+	],
+	[
+		{ slides: [ comparison ], presetLayout: 'classic' },
+		'presetLayout needs a preset',
+	],
+	[
+		{ slides: [ comparison ], source: 'latest' },
+		'source applies to product-carousel only',
+	],
 ] ) {
 	await rejects( { blockSlug: 'before-after', ...input }, needle );
 }
@@ -1308,6 +1329,155 @@ await rejects(
 	},
 	'"beforeAlt" is not valid for image-slider'
 );
+for ( const input of [
+	{ blockSlug: 'product-carousel', preset: 'noir' },
+	{ blockSlug: 'base', slides: [ slideFor( 'base' ) ] },
+] ) {
+	await rejects(
+		{ ...input, presetLayout: 'classic' },
+		'presetLayout applies to before-after only'
+	);
+}
+
+// Without a preset nothing of one is written. Every preset and layout has all of
+// its values, and what equals a default is not in the comment.
+const comparisonDefaults = attributeDefaults( comparisonBundled.attributes );
+const plainComparison = await generate( {
+	blockSlug: 'before-after',
+	slides: [ comparison ],
+} );
+if (
+	Object.keys( plainComparison.attributes ).sort().join() !== 'blockId,items'
+) {
+	fail(
+		`before-after without a preset wrote ${ Object.keys(
+			plainComparison.attributes
+		) }`
+	);
+}
+for ( const { value: preset, layouts } of comparisonBundled.presets ) {
+	for ( const [ index, { value: presetLayout, styles } ] of [
+		...layouts.entries(),
+	] ) {
+		const input = {
+			blockSlug: 'before-after',
+			slides: [ comparison ],
+			preset,
+		};
+		const result = await generate( { ...input, presetLayout } );
+		const saved = { ...comparisonDefaults, ...result.attributes };
+		const name = `before-after preset ${ preset }, ${ presetLayout }`;
+		for ( const [ key, value ] of Object.entries( {
+			...styles,
+			presetStyle: preset,
+			presetLayout,
+		} ) ) {
+			if ( ! isDeepStrictEqual( saved[ key ], value ) ) {
+				fail( `${ name } misses ${ key }` );
+			}
+			if (
+				isDeepStrictEqual( value, comparisonDefaults[ key ] ) &&
+				key in result.attributes
+			) {
+				fail( `${ name } wrote the default of ${ key }` );
+			}
+		}
+		const report = JSON.parse(
+			( await handleValidateBlock( { markup: result.markup } ) )
+				.content[ 0 ].text
+		);
+		if ( ! report.isValid || report.warnings.length !== 0 ) {
+			fail( `${ name }: ${ JSON.stringify( report ) }` );
+		}
+		if ( index === 0 ) {
+			const first = ( await generate( input ) ).attributes;
+			for ( const key of Object.keys( styles ) ) {
+				if (
+					! isDeepStrictEqual(
+						first[ key ],
+						result.attributes[ key ]
+					)
+				) {
+					fail( `${ name } is not the first layout: ${ key }` );
+				}
+			}
+		}
+	}
+}
+const classicComparison = await generate( {
+	blockSlug: 'before-after',
+	slides: [ comparison ],
+	preset: 'slider',
+	attributes: { labelColor: '#ff0000' },
+} );
+if (
+	classicComparison.attributes.labelColor !== '#ff0000' ||
+	classicComparison.attributes.labelFontWeight !== '600' ||
+	classicComparison.attributes.frameBorderRadiusDesktopCssStyle !==
+		'16px 16px 16px 16px'
+) {
+	fail( 'before-after: attributes do not win over the preset alone' );
+}
+
+// Layouts that no block has, so that the names above can change.
+const madeUp = {
+	presets: [
+		{
+			value: 'twin',
+			attributes: [ { label: 'size', value: 1 } ],
+			layouts: [
+				{ value: 'one', styles: { size: 1 } },
+				{
+					value: 'two',
+					styles: {
+						size: 2,
+						gapUnits: { Desktop: 'em' },
+						gapDesktop: {
+							top: '1',
+							right: '',
+							bottom: '2',
+							left: '',
+						},
+					},
+				},
+			],
+		},
+		{ value: 'single', attributes: [ { label: 'size', value: 3 } ] },
+	],
+};
+const updatesOf = ( ...names ) =>
+	presetUpdates( 'made-up', madeUp, names[ 0 ], {}, names[ 1 ] );
+for ( const [ names, expected ] of [
+	[ [ 'twin' ], { size: 1, presetStyle: 'twin' } ],
+	[
+		[ 'twin', 'two' ],
+		{
+			...madeUp.presets[ 0 ].layouts[ 1 ].styles,
+			gapDesktopCssStyle: '1em 0 2em 0',
+			presetStyle: 'twin',
+		},
+	],
+	[ [ 'single' ], { size: 3, presetStyle: 'single' } ],
+] ) {
+	if ( ! isDeepStrictEqual( updatesOf( ...names ), expected ) ) {
+		fail(
+			`presetUpdates( ${ names } ): ${ JSON.stringify(
+				updatesOf( ...names )
+			) }`
+		);
+	}
+}
+let refusal = '';
+try {
+	updatesOf( 'single', 'one' );
+} catch ( error ) {
+	refusal = error.message;
+}
+if ( refusal !== 'The preset "single" of made-up has no layouts.' ) {
+	fail( `a layout of a preset without layouts: ${ refusal }` );
+}
+console.log( 'ok before-after presets' );
+
 // An empty style may be missing from the comment. Any other difference is told.
 for ( const input of [
 	{
