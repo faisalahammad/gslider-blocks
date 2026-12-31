@@ -280,6 +280,7 @@ Thank you to all the amazing people who contribute to GSlider Blocks!
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/rue-eru"><img src="https://avatars.githubusercontent.com/u/162464326?v=4" width="100px;" alt="L"/></a><br /><sub><b>L</b></sub></td>
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/Sinkleberg"><img src="https://avatars.githubusercontent.com/u/1676751?v=4" width="100px;" alt="Sgt_Sinky"/></a><br /><sub><b>Sgt_Sinky</b></sub></td>
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/tu-lasizzzz"><img src="https://avatars.githubusercontent.com/u/172914448?v=4" width="100px;" alt="Tulasi&nbsp..."/></a><br /><sub><b>Tulasi&nbsp...</b></sub></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/SARTH-SINGH"><img src="https://avatars.githubusercontent.com/u/143053458?v=4" width="100px;" alt="SARTH&nbsp;SINGH"/></a><br /><sub><b>SARTH&nbsp;SINGH</b></sub></td>
     </tr>
   </tbody>
 </table>
