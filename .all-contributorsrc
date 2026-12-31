@@ -161,7 +161,7 @@
     },
     {
       "login": "anansi-sime",
-      "name": "Anansi&nbsp;Sime",
+      "name": "Anansi&nbsp...",
       "avatar_url": "https://avatars.githubusercontent.com/u/123372788?v=4",
       "profile": "https://github.com/anansi-sime",
       "contributions": [
@@ -209,6 +209,15 @@
       "name": "Flávio&nbsp...",
       "avatar_url": "https://avatars.githubusercontent.com/u/60192455?v=4",
       "profile": "https://github.com/flaviomartil",
+      "contributions": [
+        "code"
+      ]
+    },
+    {
+      "login": "gautamggg53",
+      "name": "gautamggg53",
+      "avatar_url": "https://avatars.githubusercontent.com/u/80590118?v=4",
+      "profile": "https://github.com/gautamggg53",
       "contributions": [
         "code"
       ]
