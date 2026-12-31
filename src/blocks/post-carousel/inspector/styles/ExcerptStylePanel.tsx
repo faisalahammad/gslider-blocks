@@ -65,7 +65,7 @@ const ExcerptStylePanel = ( {
 			onToggle={ onToggle }
 		>
 			<HtmlTagControl
-				label={ __( 'Html Tag', 'gslider-blocks' ) }
+				label={ __( 'HTML Tag', 'gslider-blocks' ) }
 				options={ HTML_TAGS }
 				value={ postExcerptHtmlTag }
 				onChange={ ( value ) =>
