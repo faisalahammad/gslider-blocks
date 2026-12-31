@@ -24,7 +24,7 @@ patterns/
 
 ### Registration Lifecycle
 
-All bundled patterns are handled by [`RegistrationPatterns.php`](file:///includes/Classes/RegistrationPatterns.php):
+All bundled patterns are handled by [`RegistrationPatterns.php`](../../includes/Classes/RegistrationPatterns.php):
 
 1. **Native Gutenberg Category:** Registers the `gslider-blocks` category (`GSlider Blocks`) via `register_block_pattern_category()`.
 2. **Automatic File Discovery:** Recursively scans the `patterns/` directory on the WordPress `init` hook.
