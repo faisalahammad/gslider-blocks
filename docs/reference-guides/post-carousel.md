@@ -1,6 +1,6 @@
 # Post Carousel Block — Complete Reference
 
-> Block name: `gslider-blocks/post-carousel` · Block version `1.1.6` · first shipped in plugin `1.2.3` (WP ≥ 6.6, PHP ≥ 7.4)
+> Block name: `gslider-blocks/post-carousel` · first shipped in plugin `1.2.3` (WP ≥ 6.6, PHP ≥ 7.4)
 > Type: **dynamic** (server-rendered via `render.php`, `save()` returns `null`)
 > Attributes: **964** (as extracted into the MCP schema)
 
