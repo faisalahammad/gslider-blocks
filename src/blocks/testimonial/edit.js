@@ -1065,7 +1065,10 @@ export default function Edit( {
 																					value
 																				)
 																			}
-																			placeholder="Enter author name"
+																			placeholder={ __(
+																				'Enter author name',
+																				'gslider-blocks'
+																			) }
 																		/>
 																	</div>
 																) }
