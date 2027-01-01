@@ -70,9 +70,9 @@
 		"sass-loader": "^17.2.0",
 		"storybook": "^8.6.19",
 		"style-loader": "^4.0.0",
-		"typescript": "~5.8.3",
-		"webpack": "^5.114.2",
-		"webpack-cli": "^7.3.3"
+		"typescript": "~5.9.3",
+		"webpack": "^5.114.4",
+		"webpack-cli": "^7.3.4"
 	},
 	"dependencies": {
 		"@dnd-kit/core": "^6.3.1",
