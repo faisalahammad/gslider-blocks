@@ -793,7 +793,10 @@ export default function Edit( {
 																				value
 																			)
 																		}
-																		placeholder="Enter description"
+																		placeholder={ __(
+																			'Enter description',
+																			'gslider-blocks'
+																		) }
 																	/>
 																</div>
 															) }
