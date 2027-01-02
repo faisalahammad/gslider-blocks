@@ -2352,6 +2352,18 @@ var presetAttributes = {
 };
 var presetAttributes_default = presetAttributes;
 
+// ../../src/blocks/before-after/attributes/textSwitchAttributes.ts
+var textSwitchAttributes = {
+  showCaption: { type: "boolean", default: true },
+  showCredits: { type: "boolean", default: true },
+  showEyebrow: { type: "boolean", default: true },
+  showTitle: { type: "boolean", default: true },
+  showText: { type: "boolean", default: true },
+  showDetails: { type: "boolean", default: true },
+  showButton: { type: "boolean", default: true }
+};
+var textSwitchAttributes_default = textSwitchAttributes;
+
 // ../../src/blocks/before-after/attributes/watermarkAttributes.ts
 var watermarkAttributes = {
   /** `none`, `text` or `image` */
@@ -2394,6 +2406,7 @@ var attributes = {
   blockStyle: { type: "string", default: "" },
   preview: { type: "boolean", default: false },
   ...itemsAttributes_default,
+  ...textSwitchAttributes_default,
   ...presetAttributes_default,
   ...comparisonAttributes_default,
   ...labelAttributes_default,

@@ -16,6 +16,7 @@ import itemsAttributes from './attributes/itemsAttributes';
 import labelAttributes from './attributes/labelAttributes';
 import motionAttributes from './attributes/motionAttributes';
 import presetAttributes from './attributes/presetAttributes';
+import textSwitchAttributes from './attributes/textSwitchAttributes';
 import watermarkAttributes from './attributes/watermarkAttributes';
 
 // The block prints no schema markup, so it has no switch for it.
@@ -28,6 +29,7 @@ const attributes = {
 	preview: { type: 'boolean', default: false },
 
 	...itemsAttributes,
+	...textSwitchAttributes,
 	...presetAttributes,
 	...comparisonAttributes,
 	...labelAttributes,

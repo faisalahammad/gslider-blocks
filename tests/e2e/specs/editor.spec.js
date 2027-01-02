@@ -2457,6 +2457,72 @@ test( 'the images of a comparison can be changed in a locked pattern', async ( {
 	await expect.poll( images ).toEqual( [ after, before ] );
 } );
 
+test( 'a text of a comparison is switched off for every case and comes back as it was', async ( {
+	page,
+} ) => {
+	await openEditor( page, '/wp-admin/post-new.php' );
+	await page.evaluate( () => {
+		const images =
+			'/wp-content/plugins/gslider-blocks/assets/images/patterns';
+		const { dispatch } = window.wp.data;
+		dispatch( 'core/block-editor' ).insertBlock(
+			window.wp.blocks.createBlock( 'gslider-blocks/before-after', {
+				items: [ 'One', 'Two' ].map( ( title, index ) => ( {
+					id: `case000${ index }`,
+					beforeUrl: `${ images }/before-after-1-before.svg`,
+					afterUrl: `${ images }/before-after-1-after.svg`,
+					title,
+					captionHtml: `Street ${ title }`,
+				} ) ),
+			} )
+		);
+		dispatch( 'core/edit-post' ).openGeneralSidebar( 'edit-post/block' );
+	} );
+	const sidebar = page.getByRole( 'region', { name: 'Editor settings' } );
+	const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
+	const title = ( scope ) => scope.locator( '.gslider-before-after-title' );
+	const caption = ( scope ) =>
+		scope.locator( '.gslider-before-after-caption' );
+	const save = () =>
+		page.evaluate( async () => {
+			const { select, dispatch } = window.wp.data;
+			await dispatch( 'core/editor' ).editPost( {
+				title: 'Comparison with switches',
+				status: 'publish',
+			} );
+			await dispatch( 'core/editor' ).savePost();
+			return select( 'core/editor' ).getPermalink();
+		} );
+
+	await expect( title( canvas ) ).toHaveText( [ 'One', 'Two' ] );
+	await sidebar
+		.locator( 'h2' )
+		.getByRole( 'button', { name: 'Texts', exact: true } )
+		.click();
+	await sidebar.getByLabel( 'Show Title' ).uncheck();
+	await expect( title( canvas ) ).toHaveCount( 0 );
+	await expect( caption( canvas ) ).toHaveText( [
+		'Street One',
+		'Street Two',
+	] );
+
+	const link = await save();
+	const visitor = await page.context().newPage();
+	await visitor.goto( link );
+	await expect( caption( visitor ) ).toHaveText( [
+		'Street One',
+		'Street Two',
+	] );
+	await expect( title( visitor ) ).toHaveCount( 0 );
+
+	await sidebar.getByLabel( 'Show Title' ).check();
+	await expect( title( canvas ) ).toHaveText( [ 'One', 'Two' ] );
+	await save();
+	await visitor.reload();
+	await expect( title( visitor ) ).toHaveText( [ 'One', 'Two' ] );
+	await visitor.close();
+} );
+
 test( 'the cases of a carousel are chosen with its arrows and changed in their slides', async ( {
 	page,
 } ) => {

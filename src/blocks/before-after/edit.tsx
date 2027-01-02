@@ -124,11 +124,23 @@ export default function Edit( {
 			? ''
 			: attributes.labelFontFamily
 	);
-	LoadGoogleFont( attributes.captionFontFamily );
-	LoadGoogleFont( attributes.caseTitleFontFamily );
-	LoadGoogleFont( attributes.caseTextFontFamily );
-	LoadGoogleFont( attributes.caseDetailsFontFamily );
-	LoadGoogleFont( attributes.caseButtonFontFamily );
+	LoadGoogleFont(
+		attributes.showCaption === false && attributes.showCredits === false
+			? ''
+			: attributes.captionFontFamily
+	);
+	LoadGoogleFont(
+		attributes.showTitle === false ? '' : attributes.caseTitleFontFamily
+	);
+	LoadGoogleFont(
+		attributes.showText === false ? '' : attributes.caseTextFontFamily
+	);
+	LoadGoogleFont(
+		attributes.showDetails === false ? '' : attributes.caseDetailsFontFamily
+	);
+	LoadGoogleFont(
+		attributes.showButton === false ? '' : attributes.caseButtonFontFamily
+	);
 	LoadGoogleFont(
 		hasCategoryFilter( attributes ) ? attributes.filterButtonFontFamily : ''
 	);
@@ -299,6 +311,8 @@ export default function Edit( {
 	} );
 	const hasEmptyFields =
 		asked.layout === layout ? asked.isShown : layout !== 'plain';
+	const hasFields =
+		attributes.showTitle !== false || attributes.showText !== false;
 	const isTextAsked = useRef( false );
 	const onToggleText = () => {
 		setAsked( { layout, isShown: ! hasEmptyFields } );
@@ -314,7 +328,9 @@ export default function Edit( {
 			selectedCase
 		];
 		( row ?? wrapper )
-			?.querySelector< HTMLElement >( '.gslider-before-after-title' )
+			?.querySelector< HTMLElement >(
+				'.gslider-before-after-title, .gslider-before-after-text'
+			)
 			?.focus();
 	}, [ hasEmptyFields, selectedCase ] );
 	const caseChanges = ( index: number ) => {
@@ -415,7 +431,7 @@ export default function Edit( {
 					onSwap={ sides.length > 1 ? swapImages : undefined }
 				/>
 			) }
-			{ ! preview && shownSides.length === sides.length && (
+			{ ! preview && hasFields && shownSides.length === sides.length && (
 				<TextToolbar
 					isPressed={ hasEmptyFields }
 					onToggle={ onToggleText }

@@ -4,6 +4,7 @@ import { contentLayout } from '../caseLayout';
 import { isCarousel } from '../carouselSettings';
 import shownComparisons from '../shownComparisons';
 import type { BeforeAfterAttributes } from '../types';
+import withoutHidden, { canShowContent } from '../withoutHidden';
 import CaseContent from './CaseContent';
 import type { CaseFields } from './CaseContent';
 import Comparison from './Comparison';
@@ -61,7 +62,7 @@ const Case = ( {
 	const layout = contentLayout( attributes );
 	// Called and not drawn: only its result tells whether there is content.
 	const content = CaseContent( {
-		item: shown.item,
+		item: withoutHidden( shown.item, attributes ),
 		caseTitleTag: attributes.caseTitleTag,
 		fields,
 		isHero: layout === 'hero',
@@ -69,7 +70,9 @@ const Case = ( {
 	const isAlone = ! content && ! fields;
 	// Not empty for the canvas: the stage stays when the last text goes.
 	const part = <Fragment key="content">{ content }</Fragment>;
-	const isHero = layout === 'hero' && ! isAlone;
+	// With every text switched off none can come: the picture is the one of the page.
+	const isHero =
+		layout === 'hero' && ! isAlone && canShowContent( attributes, true );
 	const figure = (
 		<Comparison
 			key="figure"

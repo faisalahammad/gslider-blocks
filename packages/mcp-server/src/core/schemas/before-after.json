@@ -15,7 +15,7 @@
     "collection"
   ],
   "allowedEffects": {},
-  "totalAttributes": 497,
+  "totalAttributes": 504,
   "slideItemSchema": {
     "type": "object",
     "properties": {
@@ -489,6 +489,34 @@
           }
         }
       }
+    },
+    "showCaption": {
+      "type": "boolean",
+      "default": true
+    },
+    "showCredits": {
+      "type": "boolean",
+      "default": true
+    },
+    "showEyebrow": {
+      "type": "boolean",
+      "default": true
+    },
+    "showTitle": {
+      "type": "boolean",
+      "default": true
+    },
+    "showText": {
+      "type": "boolean",
+      "default": true
+    },
+    "showDetails": {
+      "type": "boolean",
+      "default": true
+    },
+    "showButton": {
+      "type": "boolean",
+      "default": true
     },
     "presetStyle": {
       "type": "string",

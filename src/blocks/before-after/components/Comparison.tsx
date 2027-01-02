@@ -10,6 +10,8 @@ import shownComparisons from '../shownComparisons';
 import startPositions from '../startPosition';
 import videosOf from '../videosOf';
 import type { BeforeAfterAttributes, Focus, ImageSide } from '../types';
+import withoutHidden from '../withoutHidden';
+import type { TextSwitches } from '../withoutHidden';
 import Caption from './Caption';
 import { ExpandButton, ExpandDialog } from './Expand';
 import type { Place } from './Expand';
@@ -64,7 +66,8 @@ export interface ComparisonProps {
 				| 'collectionLayout'
 			>
 		> &
-		WatermarkAttributes;
+		WatermarkAttributes &
+		TextSwitches;
 	media?: LibraryImages;
 	/** What stands over the picture. A stage holds the two, also while it is empty. */
 	overlay?: ReactNode;
@@ -100,6 +103,7 @@ const Comparison = ( {
 	}
 	const { item, images, compareType } = shown;
 	const isThree = compareType === 'three';
+	const shownTexts = withoutHidden( item, attributes );
 
 	// The script puts in the value of a smaller screen.
 	const { desktop } = startPositions( attributes.startPosition );
@@ -208,13 +212,13 @@ const Comparison = ( {
 			) }
 			{ isExpandable && (
 				<ExpandDialog
-					item={ item }
+					item={ shownTexts }
 					attributes={ attributes }
 					place={ place }
 				/>
 			) }
 			<Caption
-				item={ item }
+				item={ shownTexts }
 				typedLabels={ typedLabels }
 				hasMiddle={ isThree }
 			/>

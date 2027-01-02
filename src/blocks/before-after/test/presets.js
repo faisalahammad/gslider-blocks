@@ -211,6 +211,7 @@ const STAYS = [
 	/^(blockId|blockStyle|deviceType|preview|items)$/,
 	/^(before|middle|after|categoryAll)Label$/,
 	/^swapSides$/,
+	/^show(Caption|Credits|Eyebrow|Title|Text|Details|Button)$/,
 	/^watermark/,
 	/^global/,
 	// How the two files play depends on what they show.

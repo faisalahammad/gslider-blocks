@@ -655,6 +655,10 @@ it.each( [ 'Title', 'Text', 'Details', 'Button' ] )(
 		attributes[ `case${ part }FontFamily` ] = `Lobster ${ part }`;
 		render();
 		expect( mockLoadFont ).toHaveBeenCalledWith( `Lobster ${ part }` );
+		mockLoadFont.mockClear();
+		attributes[ `show${ part }` ] = false;
+		render();
+		expect( mockLoadFont ).not.toHaveBeenCalledWith( `Lobster ${ part }` );
 	}
 );
 
@@ -926,6 +930,40 @@ describe( 'The content of the case', () => {
 		expect( content() ).toEqual( [] );
 	} );
 
+	it( 'has no field for a title or a text that is switched off', () => {
+		attributes.items = [ { ...BOTH, title: 'A', textHtml: 'B' } ];
+		attributes.caseTitleTag = 'h2';
+		attributes.contentLayout = 'split';
+		attributes.showTitle = false;
+		render();
+		expect( content() ).toEqual( [ FIELDS[ 1 ] ] );
+		attributes.showTitle = true;
+		attributes.showText = false;
+		render();
+		expect( content() ).toEqual( [ FIELDS[ 0 ] ] );
+		attributes.showTitle = false;
+		render();
+		expect( content() ).toEqual( [] );
+		expect( () => pressTool( 'Title and text' ) ).toThrow();
+		expect( attributes.items[ 0 ] ).toMatchObject( {
+			title: 'A',
+			textHtml: 'B',
+		} );
+	} );
+
+	it( 'puts the cursor in the text when only that can show', () => {
+		attributes.items = [ BOTH ];
+		attributes.showTitle = false;
+		render();
+		const focus = jest.spyOn( window.HTMLElement.prototype, 'focus' );
+		pressTool( 'Title and text' );
+		expect( content() ).toEqual( [ FIELDS[ 1 ] ] );
+		expect( focus.mock.contexts.pop().className ).toBe(
+			'gslider-before-after-text'
+		);
+		focus.mockRestore();
+	} );
+
 	it( 'keeps the figure when the block is selected or left', () => {
 		attributes.items = [ BOTH ];
 		render( false );
@@ -942,6 +980,27 @@ describe( 'The content of the case', () => {
 		expect( figure.previousElementSibling.className ).toBe(
 			'gslider-before-after-content'
 		);
+	} );
+
+	it( 'has the plain picture in a hero with every text switched off', () => {
+		attributes.items = [ { ...BOTH, title: 'A', buttonText: 'B' } ];
+		attributes.contentLayout = 'hero';
+		const stage = () =>
+			container.querySelector( '.gslider-before-after-stage' );
+		render();
+		expect( stage() ).toBeTruthy();
+		attributes.showEyebrow = false;
+		attributes.showTitle = false;
+		attributes.showText = false;
+		render();
+		expect( stage() ).toBeTruthy();
+		attributes.showButton = false;
+		mockStart.mockClear();
+		render();
+		expect( stage() ).toBeNull();
+		expect( container.querySelector( 'figure' ) ).toBeTruthy();
+		// The picture is a new element, so the divider starts again on it.
+		expect( mockStart ).toHaveBeenCalledTimes( 1 );
 	} );
 
 	it( 'keeps the stage of a hero when the block is selected or its last text goes', () => {

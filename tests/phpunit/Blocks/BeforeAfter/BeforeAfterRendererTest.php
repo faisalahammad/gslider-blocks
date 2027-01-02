@@ -428,6 +428,7 @@ class BeforeAfterRendererTest {
 		$this->test_caption();
 		$this->test_case_content();
 		$this->test_case_button();
+		$this->test_text_switches();
 		$this->test_content_layout();
 		$this->test_split_layout();
 		$this->test_split_sizes();
@@ -1052,6 +1053,57 @@ class BeforeAfterRendererTest {
 			$this->assert_same( '<p class="gslider-before-after-text">' . BeforeAfterRenderer::clean_caption( $html ) . '</p>', $this->content( array( 'textHtml' => $html ) ), 'The text is cleaned as a caption: ' . $html );
 		}
 		$this->assert_same( '<p class="gslider-before-after-text">ab</p>', $this->content( array( 'textHtml' => 'a<script>x()</script>b' ) ), 'A script goes with what is in it' );
+	}
+
+	/**
+	 * Each switch takes its own text off the page, and only `false` does.
+	 *
+	 * @return void
+	 */
+	public function test_text_switches(): void {
+		$item  = array(
+			'captionHtml'  => 'One street',
+			'beforeCredit' => 'City Archive',
+			'afterCredit'  => 'Studio',
+			'eyebrow'      => 'Dental care',
+			'title'        => 'Whitening',
+			'textHtml'     => 'Two visits',
+			'details'      => array( array( 'label' => 'Duration', 'value' => '2 weeks' ) ),
+			'buttonText'   => 'Book',
+			'buttonUrl'    => '/book',
+		);
+		$parts = array(
+			'showCaption' => array( '<span class="gslider-before-after-caption-text">One street</span>' ),
+			'showCredits' => array( '<span class="gslider-before-after-credits"><span class="gslider-before-after-credit is-before">Before: City Archive</span><span class="gslider-before-after-credit is-after">After: Studio</span></span>' ),
+			'showEyebrow' => array( '<p class="gslider-before-after-eyebrow">Dental care</p>' ),
+			'showTitle'   => array( '<h3 class="gslider-before-after-title">Whitening</h3>', 'caseTitleFontFamily' ),
+			'showText'    => array( '<p class="gslider-before-after-text">Two visits</p>', 'caseTextFontFamily' ),
+			'showDetails' => array( '<dl class="gslider-before-after-details"><div><dt>Duration</dt><dd>2 weeks</dd></div></dl>', 'caseDetailsFontFamily' ),
+			'showButton'  => array( '<a class="gslider-before-after-button" href="/book">Book</a>', 'caseButtonFontFamily' ),
+		);
+		$fonts = static function ( array $attributes ): array {
+			$names               = array( 'captionFontFamily', 'caseTitleFontFamily', 'caseTextFontFamily', 'caseDetailsFontFamily', 'caseButtonFontFamily' );
+			$block               = new WP_Block();
+			$block->parsed_block = array( 'attrs' => $attributes + array_fill_keys( $names, 'Lobster' ) );
+			BeforeAfterRenderer::render( $block->parsed_block['attrs'] + array( 'items' => array( self::BY_URL ) ), '', $block );
+			return array_values( array_diff( $names, array_keys( $block->parsed_block['attrs'] ) ) );
+		};
+
+		$all = $this->render( $item );
+		foreach ( $parts as $switch => $part ) {
+			$this->assert_same( 1, substr_count( $all, $part[0] ), "$switch: the part shows by default" );
+			$this->assert_same( str_replace( $part[0], '', $all ), $this->render( $item, array( $switch => false ) ), "$switch: nothing else changes" );
+			foreach ( array( true, null, 0, '', 'false' ) as $stored ) {
+				$this->assert_same( $all, $this->render( $item, array( $switch => $stored ) ), "$switch: only false hides it" );
+			}
+			$this->assert_same( array_slice( $part, 1 ), $fonts( array( $switch => false ) ), "$switch: the font of a hidden part is not loaded" );
+		}
+		$this->assert_same( array( 'captionFontFamily' ), $fonts( array( 'showCaption' => false, 'showCredits' => false ) ), 'The caption and the credits share a font' );
+
+		$off = array_fill_keys( array_keys( $parts ), false );
+		foreach ( array( 'plain', 'card', 'split', 'hero' ) as $layout ) {
+			$this->assert_same( $this->render( array(), array( 'contentLayout' => $layout ) ), $this->render( $item, $off + array( 'contentLayout' => $layout ) ), "$layout: with every text off it is a comparison without texts" );
+		}
 	}
 
 	/**

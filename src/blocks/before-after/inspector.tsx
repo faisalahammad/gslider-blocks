@@ -26,6 +26,7 @@ import ImagesPanel from './inspector/general/ImagesPanel';
 import LabelsPanel from './inspector/general/LabelsPanel';
 import MotionPanel from './inspector/general/MotionPanel';
 import PresetPanel from './inspector/general/PresetPanel';
+import TextsPanel from './inspector/general/TextsPanel';
 import WatermarkPanel from './inspector/general/WatermarkPanel';
 import CaseCardStylePanel from './inspector/styles/CaseCardStylePanel';
 import CaseTextStylePanel from './inspector/styles/CaseTextStylePanel';
@@ -41,6 +42,7 @@ import CaseContent, { hasCaseButton } from './components/CaseContent';
 import { completeItem } from './items';
 import { hasLabels, usesFeature } from './compareTypes/features';
 import type { ComparisonItem, Device, InspectorProps } from './types';
+import withoutHidden, { canShowContent } from './withoutHidden';
 
 interface BeforeAfterInspectorProps extends InspectorProps {
 	selectedCase?: number;
@@ -66,10 +68,14 @@ const Inspector = ( {
 	const hasHandle = usesFeature( attributes.compareType, 'handle' );
 	const layout = contentLayout( attributes );
 	// The look is the one of every case, so one case with a part is enough.
-	const cases = attributes.items.map( completeItem );
+	const cases = attributes.items.map( ( item ) =>
+		withoutHidden( completeItem( item ), attributes )
+	);
 	// Asked and not drawn: it has the rule for which parts a page shows.
 	const hasCase =
-		layout !== 'plain' || cases.some( ( item ) => CaseContent( { item } ) );
+		layout === 'plain'
+			? cases.some( ( item ) => CaseContent( { item } ) )
+			: canShowContent( attributes, layout === 'hero' );
 	const deviceType = attributes.deviceType as Device;
 	const isInCarousel =
 		attributes.items.length > 1 && isCarousel( attributes );
@@ -168,6 +174,12 @@ const Inspector = ( {
 						openPanel={ openPanel }
 						onTogglePanel={ togglePanel }
 					/>
+					<TextsPanel
+						attributes={ attributes }
+						setAttributes={ setAttributes }
+						openPanel={ openPanel }
+						onTogglePanel={ togglePanel }
+					/>
 					<ImageSettingsPanel
 						attributes={ attributes }
 						setAttributes={ setAttributes }
@@ -237,12 +249,15 @@ const Inspector = ( {
 							onTogglePanel={ toggleStylePanel }
 						/>
 					) }
-					<CaptionStylePanel
-						attributes={ attributes }
-						setAttributes={ setAttributes }
-						openPanel={ openStylePanel }
-						onTogglePanel={ toggleStylePanel }
-					/>
+					{ ( attributes.showCaption !== false ||
+						attributes.showCredits !== false ) && (
+						<CaptionStylePanel
+							attributes={ attributes }
+							setAttributes={ setAttributes }
+							openPanel={ openStylePanel }
+							onTogglePanel={ toggleStylePanel }
+						/>
+					) }
 					{ layout === 'card' && (
 						<CaseCardStylePanel
 							attributes={ attributes }

@@ -229,6 +229,23 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
         private const MAX_ROW_DOTS = 8;
 
         /**
+         * The switch of each text, and the keys of an item that it hides. The editor has the same in withoutHidden.ts.
+         *
+         * @since 1.2.6
+         *
+         * @var array<string, string[]>
+         */
+        private const TEXT_SWITCHES = array(
+            'showCaption' => array( 'captionHtml' ),
+            'showCredits' => array( 'beforeCredit', 'middleCredit', 'afterCredit' ),
+            'showEyebrow' => array( 'eyebrow' ),
+            'showTitle'   => array( 'title' ),
+            'showText'    => array( 'textHtml' ),
+            'showDetails' => array( 'details' ),
+            'showButton'  => array( 'buttonText' ),
+        );
+
+        /**
          * Renders the block.
          *
          * @since 1.2.6
@@ -245,6 +262,16 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
             $has_labels = false !== ( $attributes['showLabels'] ?? true ) && CompareType::has_labels( CompareType::resolve( $attributes ) );
             if ( ! $has_labels && $block instanceof \WP_Block ) {
                 unset( $block->parsed_block['attrs']['labelFontFamily'] );
+            }
+            if ( $block instanceof \WP_Block ) {
+                foreach ( array( 'Title', 'Text', 'Details', 'Button' ) as $part ) {
+                    if ( false === ( $attributes[ 'show' . $part ] ?? true ) ) {
+                        unset( $block->parsed_block['attrs'][ 'case' . $part . 'FontFamily' ] );
+                    }
+                }
+                if ( false === ( $attributes['showCaption'] ?? true ) && false === ( $attributes['showCredits'] ?? true ) ) {
+                    unset( $block->parsed_block['attrs']['captionFontFamily'] );
+                }
             }
 
             $size  = self::image_size( $attributes['imageSize'] ?? '' );
@@ -713,7 +740,7 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
          */
         private static function render_case( array $item, string $size, array $attributes, string $case_name = '', bool $is_slide = false, array $categories = array(), array $place = array() ): string {
             $layout  = self::content_layout( $attributes );
-            $content = self::render_content( ItemDefaults::complete( $item ), $attributes );
+            $content = self::render_content( self::without_hidden( ItemDefaults::complete( $item ), $attributes ), $attributes );
             if ( '' === $content && 'card' !== $layout ) {
                 // Nothing stands beside the comparison or over it: it has the whole width and its own height.
                 $attributes['contentLayout'] = 'plain';
@@ -740,6 +767,26 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
                 $case = '<div class="swiper-slide gslider-before-after-case">';
             }
             return $case . ( $is_reversed ? $content . $figure : $figure . $content ) . '</div>';
+        }
+
+        /**
+         * Empties each text that the author has switched off. What is left prints as if the text was never there.
+         *
+         * @since 1.2.6
+         *
+         * @param array $item       Item with every key.
+         * @param array $attributes Block attributes.
+         * @return array The item to show.
+         */
+        private static function without_hidden( array $item, array $attributes ): array {
+            foreach ( self::TEXT_SWITCHES as $switch => $keys ) {
+                if ( false === ( $attributes[ $switch ] ?? true ) ) {
+                    foreach ( $keys as $key ) {
+                        $item[ $key ] = 'details' === $key ? array() : '';
+                    }
+                }
+            }
+            return $item;
         }
 
         /**
@@ -1006,7 +1053,7 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
                 $picture = '<div class="gslider-before-after-stage">' . $picture . $content . '</div>';
             }
 
-            return '<figure class="gslider-before-after">' . $picture . ( $is_expandable ? self::render_dialog( $item, $attributes, $place ) : '' ) . self::render_caption( ItemDefaults::complete( $item ), $names ) . '</figure>';
+            return '<figure class="gslider-before-after">' . $picture . ( $is_expandable ? self::render_dialog( $item, $attributes, $place ) : '' ) . self::render_caption( self::without_hidden( ItemDefaults::complete( $item ), $attributes ), $names ) . '</figure>';
         }
 
         /**
@@ -1043,7 +1090,7 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
                 return '<dialog class="gslider-before-after-dialog swiper-no-swiping" aria-label="' . esc_attr( __( 'Enlarged comparison', 'gslider-blocks' ) ) . '">' . $close . '</dialog>';
             }
 
-            $item     = ItemDefaults::complete( $item );
+            $item     = self::without_hidden( ItemDefaults::complete( $item ), $attributes );
             $eyebrow  = self::plain_text( $item['eyebrow'] );
             $title    = self::plain_text( $item['title'] );
             $block_id = $attributes['blockId'] ?? '';

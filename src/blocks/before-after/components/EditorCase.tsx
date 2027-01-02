@@ -16,6 +16,7 @@ import useFollowComparison from '../useFollowComparison';
 import useTryDivider from '../useTryDivider';
 import verticalClasses from '../verticalClasses';
 import type { BeforeAfterAttributes, ComparisonItem, Device } from '../types';
+import { canShowContent } from '../withoutHidden';
 import Case from './Case';
 import caseFields from './caseFields';
 import ImagePlaceholders from './ImagePlaceholders';
@@ -130,7 +131,8 @@ const EditorCase = ( {
 			...Object.values( startPositions( attributes.startPosition ) ),
 			...verticalClasses( attributes.orientation ),
 			// The picture is drawn anew in its stage, and back.
-			contentLayout( attributes ) === 'hero',
+			contentLayout( attributes ) === 'hero' &&
+				canShowContent( attributes, true ),
 		].join()
 	);
 	useFollowComparison( comparisonRef, isComplete, compareType );
@@ -154,11 +156,13 @@ const EditorCase = ( {
 					isActive
 						? {
 								title:
-									hasEmptyFields || item.title
+									attributes.showTitle !== false &&
+									( hasEmptyFields || item.title )
 										? title
 										: undefined,
 								text:
-									hasEmptyFields || item.textHtml
+									attributes.showText !== false &&
+									( hasEmptyFields || item.textHtml )
 										? text
 										: undefined,
 						  }
